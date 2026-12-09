@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6">
       <header className="py-6">
         <Link href="/" className="text-[17px] font-bold tracking-tight">
-          T-Max
+          {BRAND.name}
         </Link>
       </header>
       <div className="flex flex-1 flex-col justify-center pb-24">
@@ -98,7 +99,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
             </>
           ) : (
             <>
-              Neu bei T-Max?{" "}
+              Neu bei {BRAND.name}?{" "}
               <Link href="/register" className="font-medium text-neutral-900 underline underline-offset-4">
                 Konto erstellen
               </Link>

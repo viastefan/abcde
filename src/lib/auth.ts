@@ -42,7 +42,11 @@ export function createSessionToken(user: SessionUser): string {
 export function readSessionToken(token: string | undefined): SessionUser | null {
   if (!token) return null;
   const [body, sig] = token.split(".");
-  if (!body || !sig || sign(body) !== sig) return null;
+  if (!body || !sig) return null;
+  // Signatur zeitkonstant vergleichen (kein Timing-Leck).
+  const expected = Buffer.from(sign(body));
+  const given = Buffer.from(sig);
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
   try {
     const data = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
     if (!data.exp || data.exp < Math.floor(Date.now() / 1000)) return null;

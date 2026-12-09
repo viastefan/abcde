@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
 import { createSessionToken, findUser, sessionCookieHeader, verifyPassword } from "@/lib/auth";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
 
 export async function POST(req: Request) {
   const { email, password } = await req.json().catch(() => ({}));
   const cleanEmail = String(email || "").trim().toLowerCase();
-  const user = await findUser(cleanEmail);
+  // Bremse gegen Passwort-Raten: pro IP + Konto gedeckelt.
+  if (!rateLimit(`login:${clientIp(req)}:${cleanEmail}`, 12, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { error: "Zu viele Versuche. Bitte in ein paar Minuten noch einmal versuchen." },
+      { status: 429 },
+    );
+  }
+  const user = cleanEmail ? await findUser(cleanEmail) : null;
   if (!user || !(await verifyPassword(String(password || ""), user.passwordHash))) {
     return NextResponse.json({ error: "E-Mail oder Passwort stimmt nicht." }, { status: 401 });
   }

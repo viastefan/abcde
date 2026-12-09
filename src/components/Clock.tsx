@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { formatDuration, netMs, type Shift } from "@/lib/types";
 
 type Geo = { lat: number; lng: number; accuracy?: number };
@@ -30,30 +29,25 @@ function dayLabel(iso: string): string {
   return new Date(iso).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
 }
 
-export default function Clock({ userName }: { userName: string }) {
-  const router = useRouter();
-  const [shifts, setShifts] = useState<Shift[]>([]);
+export default function Clock({
+  shifts,
+  onChanged,
+}: {
+  shifts: Shift[];
+  onChanged: () => Promise<void> | void;
+}) {
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState(false);
-  const [geoHint, setGeoHint] = useState("");
+  const [hint, setHint] = useState("");
   const [, setTick] = useState(0);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const load = useCallback(async () => {
-    const res = await fetch("/api/shifts", { cache: "no-store" });
-    if (res.ok) {
-      const data = await res.json();
-      setShifts(data.shifts || []);
-    }
-  }, []);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editLabel, setEditLabel] = useState("");
+  const [editNote, setEditNote] = useState("");
 
   useEffect(() => {
-    void load();
-    timer.current = setInterval(() => setTick((t) => t + 1), 1000);
-    return () => {
-      if (timer.current) clearInterval(timer.current);
-    };
-  }, [load]);
+    const t = setInterval(() => setTick((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
 
   const active = useMemo(
     () => shifts.find((s) => s.status === "running" || s.status === "paused"),
@@ -70,9 +64,9 @@ export default function Clock({ userName }: { userName: string }) {
 
   async function act(kind: "start" | "pause" | "resume" | "stop") {
     setBusy(true);
-    setGeoHint("");
+    setHint("");
     const geo = await getGeo();
-    if (!geo) setGeoHint("Standort wurde nicht freigegeben — Zeit ist trotzdem erfasst.");
+    if (!geo) setHint("Standort wurde nicht freigegeben — Zeit ist trotzdem erfasst.");
     try {
       if (kind === "start") {
         const res = await fetch("/api/shifts", {
@@ -90,34 +84,51 @@ export default function Clock({ userName }: { userName: string }) {
         });
         if (!res.ok) throw new Error();
       }
-      await load();
+      await onChanged();
     } catch {
-      setGeoHint("Das hat gerade nicht geklappt. Bitte noch einmal versuchen.");
+      setHint("Das hat gerade nicht geklappt. Bitte noch einmal versuchen.");
     }
     setBusy(false);
   }
 
-  async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/");
-    router.refresh();
+  function startEdit(s: Shift) {
+    setEditId(s.id);
+    setEditLabel(s.label || "");
+    setEditNote(s.note || "");
   }
 
-  const firstName = userName.split(" ")[0] || userName;
+  async function saveEdit() {
+    if (!editId) return;
+    setBusy(true);
+    await fetch("/api/shifts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: editId, action: "edit", label: editLabel, note: editNote }),
+    }).catch(() => undefined);
+    setEditId(null);
+    await onChanged();
+    setBusy(false);
+  }
+
+  async function deleteShift(id: string) {
+    setBusy(true);
+    await fetch("/api/shifts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, action: "delete" }),
+    }).catch(() => undefined);
+    if (editId === id) setEditId(null);
+    await onChanged();
+    setBusy(false);
+  }
+
+  const inputCls =
+    "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-neutral-200 placeholder:text-neutral-400 focus:ring-2 focus:ring-neutral-900/70";
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6">
-      <header className="flex items-center justify-between py-6">
-        <span className="text-[17px] font-bold tracking-tight">T-Max</span>
-        <button onClick={logout} className="text-sm font-medium text-neutral-500 transition hover:text-neutral-900">
-          Abmelden
-        </button>
-      </header>
-
-      <p className="mt-2 text-neutral-500">Hallo {firstName}</p>
-
+    <>
       {/* Stempeluhr */}
-      <section className="mt-6 rounded-[28px] bg-neutral-50 px-6 py-8 text-center">
+      <section className="rounded-[28px] bg-neutral-50 px-6 py-8 text-center">
         {active ? (
           <>
             <p className="text-sm font-medium uppercase tracking-wide text-neutral-400">
@@ -178,11 +189,11 @@ export default function Clock({ userName }: { userName: string }) {
             </button>
           </>
         )}
-        {geoHint && <p className="mt-4 text-[13px] text-neutral-400">{geoHint}</p>}
+        {hint && <p className="mt-4 text-[13px] text-neutral-400">{hint}</p>}
       </section>
 
       {/* Übersicht */}
-      <section className="mt-10 pb-16">
+      <section className="mt-10 pb-4">
         <h2 className="text-lg font-semibold tracking-tight">Deine Schichten</h2>
         {done.length === 0 ? (
           <p className="mt-3 text-sm text-neutral-400">
@@ -200,16 +211,57 @@ export default function Clock({ userName }: { userName: string }) {
                   {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
                   {s.label ? ` · ${s.label}` : ""}
                   {s.breaks.length > 0
-                    ? ` · ${s.breaks.length} Pause${s.breaks.length > 1 ? "n" : ""}`
+                    ? ` · ${s.breaks.length} Pause${s.breaks.length > 1 ? "n" : ""} (${formatDuration(
+                        s.breaks.reduce(
+                          (sum, b) => sum + (new Date(b.endAt || b.startAt).getTime() - new Date(b.startAt).getTime()),
+                          0,
+                        ),
+                      )})`
                     : ""}
                   {s.startGeo ? " · Standort ✓" : ""}
                 </p>
                 {s.note && <p className="mt-1 text-sm text-neutral-500">{s.note}</p>}
+
+                {editId === s.id ? (
+                  <div className="mt-3 flex flex-col gap-2">
+                    <input value={editLabel} onChange={(e) => setEditLabel(e.target.value)} placeholder="Ort oder Kunde" className={inputCls} />
+                    <input value={editNote} onChange={(e) => setEditNote(e.target.value)} placeholder="Notiz" className={inputCls} />
+                    <div className="flex gap-2">
+                      <button
+                        onClick={saveEdit}
+                        disabled={busy}
+                        className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-50"
+                      >
+                        Speichern
+                      </button>
+                      <button
+                        onClick={() => setEditId(null)}
+                        className="rounded-full bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-neutral-200 transition hover:bg-neutral-100"
+                      >
+                        Abbrechen
+                      </button>
+                      <button
+                        onClick={() => deleteShift(s.id)}
+                        disabled={busy}
+                        className="ml-auto rounded-full px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                      >
+                        Löschen
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => startEdit(s)}
+                    className="mt-2 text-[13px] font-medium text-neutral-400 transition hover:text-neutral-900"
+                  >
+                    Bearbeiten
+                  </button>
+                )}
               </li>
             ))}
           </ul>
         )}
       </section>
-    </main>
+    </>
   );
 }

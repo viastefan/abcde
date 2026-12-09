@@ -1,4 +1,4 @@
-# T-Max
+# Schifta
 
 **Zeiterfassung ohne Zettelwirtschaft.** Ein Tipp genügt: Arbeitszeit und Standort sind erfasst — Pausen inklusive, für jeden Beruf und jeden Einsatzort.
 
@@ -9,7 +9,7 @@
 - **Standort** — Bei Start und Stopp wird die Position per Browser-Geolocation erfasst, inklusive gemessener Genauigkeit (nur mit Freigabe des Geräts, kein Dauer-Tracking).
 - **Übersicht** — Heutige Arbeitszeit groß, abgeschlossene Schichten als ruhige Liste mit Dauer, Pausen und Standort-Markierung.
 - **Daten** — Ein JSON-Datensatz pro Nutzer/Schicht in Vercel Blob (lokal ohne Token: In-Memory-Fallback).
-- **Mails** — Willkommens-Mail über Resend im Festag-Template (Absender `noreply@festag.app`, Anzeigename „T-Max"), sobald `RESEND_API_KEY` gesetzt ist.
+- **Mails** — Willkommens-Mail über Resend im Festag-Template (Absender `noreply@festag.app`, Anzeigename „Schifta"), sobald `RESEND_API_KEY` gesetzt ist.
 
 ## Als Nächstes (Wochenplan)
 

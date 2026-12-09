@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/session";
-import { listJson, putJson } from "@/lib/store";
+import { deleteJson, listJson, putJson } from "@/lib/store";
 import type { GeoPoint, Shift } from "@/lib/types";
 
 const shiftPath = (email: string, id: string) =>
@@ -12,12 +12,20 @@ function cleanGeo(input: unknown): GeoPoint | undefined {
   if (!input || typeof input !== "object") return undefined;
   const g = input as { lat?: unknown; lng?: unknown; accuracy?: unknown };
   if (typeof g.lat !== "number" || typeof g.lng !== "number") return undefined;
-  return {
-    lat: g.lat,
-    lng: g.lng,
-    accuracy: typeof g.accuracy === "number" ? g.accuracy : undefined,
-    at: new Date().toISOString(),
-  };
+  // Nur physikalisch mögliche Werte übernehmen.
+  if (!Number.isFinite(g.lat) || !Number.isFinite(g.lng)) return undefined;
+  if (g.lat < -90 || g.lat > 90 || g.lng < -180 || g.lng > 180) return undefined;
+  const accuracy =
+    typeof g.accuracy === "number" && Number.isFinite(g.accuracy) && g.accuracy >= 0 && g.accuracy <= 100000
+      ? g.accuracy
+      : undefined;
+  return { lat: g.lat, lng: g.lng, accuracy, at: new Date().toISOString() };
+}
+
+function cleanText(value: unknown, max: number): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, max) : undefined;
 }
 
 export async function GET() {
@@ -52,7 +60,7 @@ export async function POST(req: Request) {
   return NextResponse.json({ shift }, { status: 201 });
 }
 
-/** pause | resume | stop */
+/** pause | resume | stop | edit | delete */
 export async function PATCH(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
@@ -63,6 +71,22 @@ export async function PATCH(req: Request) {
   const shift = shifts.find((s) => s.id === id);
   if (!shift) return NextResponse.json({ error: "Schicht nicht gefunden." }, { status: 404 });
   const now = new Date().toISOString();
+
+  if (action === "delete") {
+    await deleteJson(shiftPath(user.email, shift.id));
+    return NextResponse.json({ ok: true });
+  }
+  if (action === "edit") {
+    // Ort/Kunde und Notiz korrigieren (z. B. Tippfehler, vergessene Notiz).
+    const label = cleanText(body.label, 80);
+    const note = cleanText(body.note, 500);
+    if (label !== undefined) shift.label = label;
+    if (typeof body.label === "string" && !body.label.trim()) shift.label = undefined;
+    if (note !== undefined) shift.note = note;
+    if (typeof body.note === "string" && !body.note.trim()) shift.note = undefined;
+    await putJson(shiftPath(user.email, shift.id), shift);
+    return NextResponse.json({ shift });
+  }
 
   if (action === "pause" && shift.status === "running") {
     shift.status = "paused";

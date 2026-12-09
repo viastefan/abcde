@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 
 const features = [
   {
@@ -7,7 +8,7 @@ const features = [
   },
   {
     title: "Für jeden Einsatzort.",
-    text: "Fitnessstudio um 23 Uhr, Baustelle um 6 Uhr, Kunde um 12 Uhr: T-Max weiß, wo die Schicht war — mit gemessener Genauigkeit.",
+    text: `Fitnessstudio um 23 Uhr, Baustelle um 6 Uhr, Kunde um 12 Uhr: ${BRAND.name} weiß, wo die Schicht war — mit gemessener Genauigkeit.`,
   },
   {
     title: "Abrechnung fast von allein.",
@@ -19,7 +20,7 @@ export default function Home() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-6">
       <header className="flex items-center justify-between py-6">
-        <span className="text-[17px] font-bold tracking-tight">T-Max</span>
+        <span className="text-[17px] font-bold tracking-tight">{BRAND.name}</span>
         <Link
           href="/login"
           className="rounded-full bg-neutral-100 px-4 py-2 text-sm font-medium text-neutral-900 transition hover:bg-neutral-200"
@@ -30,7 +31,7 @@ export default function Home() {
 
       <section className="flex flex-1 flex-col items-center justify-center py-16 text-center">
         <h1 className="max-w-xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
-          Zeiterfassung ohne Zettelwirtschaft.
+          {BRAND.tagline}
         </h1>
         <p className="mt-6 max-w-md text-lg leading-relaxed text-neutral-500">
           Ein Tipp genügt: Arbeitszeit und Standort sind erfasst — Pausen inklusive,
@@ -54,8 +55,8 @@ export default function Home() {
       </section>
 
       <footer className="flex items-center justify-between border-t border-neutral-100 py-6 text-[13px] text-neutral-400">
-        <span>T-Max</span>
-        <span>Zeit + Standort. Einfach erfasst.</span>
+        <span>{BRAND.name}</span>
+        <span>{BRAND.claim}</span>
       </footer>
     </main>
   );

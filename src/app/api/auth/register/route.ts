@@ -2,13 +2,23 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { createSessionToken, findUser, hashPassword, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { sendWelcomeMail } from "@/lib/mail";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
 import type { StoredUser } from "@/lib/types";
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export async function POST(req: Request) {
+  if (!rateLimit(`register:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
+    return NextResponse.json(
+      { error: "Zu viele Versuche. Bitte in ein paar Minuten noch einmal versuchen." },
+      { status: 429 },
+    );
+  }
   const { name, email, password } = await req.json().catch(() => ({}));
   const cleanEmail = String(email || "").trim().toLowerCase();
-  const cleanName = String(name || "").trim();
-  if (!cleanName || !cleanEmail.includes("@") || String(password || "").length < 8) {
+  const cleanName = String(name || "").trim().slice(0, 80);
+  const cleanPassword = String(password || "");
+  if (!cleanName || cleanEmail.length > 254 || !EMAIL_RE.test(cleanEmail) || cleanPassword.length < 8 || cleanPassword.length > 200) {
     return NextResponse.json(
       { error: "Bitte Name, gültige E-Mail und ein Passwort mit mindestens 8 Zeichen angeben." },
       { status: 400 },
@@ -21,7 +31,7 @@ export async function POST(req: Request) {
     id: randomUUID(),
     name: cleanName,
     email: cleanEmail,
-    passwordHash: await hashPassword(String(password)),
+    passwordHash: await hashPassword(cleanPassword),
     role: "solo",
     createdAt: new Date().toISOString(),
   };
