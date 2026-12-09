@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { BRAND } from "@/lib/brand";
+import { esc, mailLayout, sendMail } from "@/lib/mail";
+import { invoicePdf } from "@/lib/pdf";
+import { currentUser } from "@/lib/session";
+import { listJson, putJson } from "@/lib/store";
+import { formatEuro, type Invoice } from "@/lib/types";
+
+const invoicePath = (email: string, id: string) =>
+  `tmax/invoices/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
+const invoicePrefix = (email: string) => `tmax/invoices/${encodeURIComponent(email.toLowerCase())}/`;
+
+/** Rechnung als PDF-Anhang per Mail versenden. */
+export async function POST(req: Request) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  const id = String(body.id || "");
+  const to = String(body.to || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    return NextResponse.json({ error: "Gültige Empfänger-Adresse wird gebraucht." }, { status: 400 });
+  }
+  const invoices = await listJson<Invoice>(invoicePrefix(user.email));
+  const invoice = invoices.find((i) => i.id === id);
+  if (!invoice) return NextResponse.json({ error: "Rechnung nicht gefunden." }, { status: 404 });
+
+  const pdf = await invoicePdf(invoice, user.name);
+  const sent = await sendMail({
+    to,
+    subject: `Rechnung ${invoice.number} — ${formatEuro(invoice.totalGross)}`,
+    html: mailLayout({
+      headline: `Rechnung ${invoice.number}`,
+      lead: `Im Anhang findest du die Rechnung über ${esc(formatEuro(invoice.totalGross))} (Zeitraum ${esc(
+        new Date(invoice.periodFrom).toLocaleDateString("de-DE"),
+      )} – ${esc(new Date(invoice.periodTo).toLocaleDateString("de-DE"))}). Ausgestellt von ${esc(user.name)} über ${esc(BRAND.name)}.`,
+    }),
+    attachments: [{ filename: `${invoice.number}.pdf`, contentBase64: pdf.toString("base64") }],
+  });
+  if (!sent) {
+    return NextResponse.json(
+      { error: "Mail wurde nicht gesendet — der Mail-Schlüssel ist im Projekt noch nicht hinterlegt." },
+      { status: 503 },
+    );
+  }
+  invoice.sentAt = new Date().toISOString();
+  invoice.sentTo = to;
+  if (invoice.status === "draft") invoice.status = "open";
+  await putJson(invoicePath(user.email, invoice.id), invoice);
+  return NextResponse.json({ invoice });
+}

@@ -1,0 +1,78 @@
+import { NextResponse } from "next/server";
+import { shiftsPdf } from "@/lib/pdf";
+import { currentUser } from "@/lib/session";
+import { listJson } from "@/lib/store";
+import { formatDuration, netMs, type Shift } from "@/lib/types";
+
+const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
+
+function cleanDate(value: string | null): string | undefined {
+  if (!value) return undefined;
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+}
+
+function csvCell(value: string): string {
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
+/** Zeiten-Export als CSV oder PDF (?format=csv|pdf&from=YYYY-MM-DD&to=YYYY-MM-DD). */
+export async function GET(req: Request) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const params = new URL(req.url).searchParams;
+  const format = params.get("format") === "pdf" ? "pdf" : "csv";
+  const now = new Date();
+  const from = cleanDate(params.get("from")) || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+  const to = cleanDate(params.get("to")) || now.toISOString().slice(0, 10);
+  const fromMs = new Date(`${from}T00:00:00`).getTime();
+  const toMs = new Date(`${to}T23:59:59`).getTime();
+
+  const shifts = (await listJson<Shift>(shiftPrefix(user.email)))
+    .filter((s) => s.status === "done")
+    .filter((s) => {
+      const t = new Date(s.startAt).getTime();
+      return t >= fromMs && t <= toMs;
+    })
+    .sort((a, b) => a.startAt.localeCompare(b.startAt));
+
+  if (format === "pdf") {
+    const pdf = await shiftsPdf(shifts, from, to);
+    return new NextResponse(new Uint8Array(pdf), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="zeiten-${from}-bis-${to}.pdf"`,
+      },
+    });
+  }
+
+  const rows: string[] = [
+    ["Datum", "Start", "Ende", "Netto", "Pausen", "Ort/Kunde", "Standort", "Notiz"].map(csvCell).join(";"),
+  ];
+  for (const s of shifts) {
+    const breakMs = s.breaks.reduce(
+      (sum, b) => sum + (new Date(b.endAt || b.startAt).getTime() - new Date(b.startAt).getTime()),
+      0,
+    );
+    rows.push(
+      [
+        new Date(s.startAt).toLocaleDateString("de-DE"),
+        new Date(s.startAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }),
+        s.endAt ? new Date(s.endAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "",
+        formatDuration(netMs(s)),
+        s.breaks.length ? formatDuration(breakMs) : "",
+        s.label || "",
+        s.startGeo ? `${s.startGeo.lat},${s.startGeo.lng}` : "",
+        s.note || "",
+      ]
+        .map(csvCell)
+        .join(";"),
+    );
+  }
+  const csv = "﻿" + rows.join("\r\n"); // BOM, damit Excel Umlaute richtig zeigt
+  return new NextResponse(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="zeiten-${from}-bis-${to}.csv"`,
+    },
+  });
+}

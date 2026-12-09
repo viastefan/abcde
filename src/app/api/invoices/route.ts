@@ -1,0 +1,126 @@
+import { randomUUID } from "crypto";
+import { NextResponse } from "next/server";
+import { currentUser } from "@/lib/session";
+import { deleteJson, listJson, putJson } from "@/lib/store";
+import { netMs, type Contract, type Invoice, type InvoiceItem, type Shift } from "@/lib/types";
+
+const invoicePath = (email: string, id: string) =>
+  `tmax/invoices/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
+const invoicePrefix = (email: string) => `tmax/invoices/${encodeURIComponent(email.toLowerCase())}/`;
+const contractPrefix = (email: string) => `tmax/contracts/${encodeURIComponent(email.toLowerCase())}/`;
+const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
+
+function cleanDate(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+export async function GET() {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const invoices = await listJson<Invoice>(invoicePrefix(user.email));
+  invoices.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return NextResponse.json({ invoices });
+}
+
+/** Rechnung aus den erfassten Zeiten eines Zeitraums + Vertrags erzeugen. */
+export async function POST(req: Request) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  const contractId = String(body.contractId || "");
+  const from = cleanDate(body.from);
+  const to = cleanDate(body.to);
+  if (!contractId || !from || !to || from > to) {
+    return NextResponse.json({ error: "Vertrag und gültiger Zeitraum werden gebraucht." }, { status: 400 });
+  }
+  const contracts = await listJson<Contract>(contractPrefix(user.email));
+  const contract = contracts.find((c) => c.id === contractId);
+  if (!contract) return NextResponse.json({ error: "Vertrag nicht gefunden." }, { status: 404 });
+
+  const fromMs = new Date(`${from}T00:00:00`).getTime();
+  const toMs = new Date(`${to}T23:59:59`).getTime();
+  const shifts = (await listJson<Shift>(shiftPrefix(user.email)))
+    .filter((s) => s.status === "done")
+    .filter((s) => {
+      const t = new Date(s.startAt).getTime();
+      return t >= fromMs && t <= toMs;
+    })
+    .sort((a, b) => a.startAt.localeCompare(b.startAt));
+  if (!shifts.length) {
+    return NextResponse.json(
+      { error: "Keine abgeschlossenen Schichten in diesem Zeitraum." },
+      { status: 422 },
+    );
+  }
+
+  const items: InvoiceItem[] = shifts.map((s) => {
+    const hours = round2(netMs(s) / 3600000);
+    const date = new Date(s.startAt).toLocaleDateString("de-DE", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+    return {
+      description: `Arbeitszeit ${date}${s.label ? ` — ${s.label}` : ""}`,
+      hours,
+      rate: contract.hourlyRate,
+      amount: round2(hours * contract.hourlyRate),
+    };
+  });
+  const totalNet = round2(items.reduce((sum, i) => sum + i.amount, 0));
+  const vatRate = 19;
+  const totalVat = round2((totalNet * vatRate) / 100);
+
+  const existing = await listJson<Invoice>(invoicePrefix(user.email));
+  const year = new Date().getFullYear();
+  const number = `RE-${year}-${String(existing.length + 1).padStart(3, "0")}`;
+
+  const invoice: Invoice = {
+    id: randomUUID(),
+    userEmail: user.email,
+    number,
+    client: contract.client,
+    contractId: contract.id,
+    periodFrom: from,
+    periodTo: to,
+    items,
+    totalNet,
+    vatRate,
+    totalVat,
+    totalGross: round2(totalNet + totalVat),
+    status: "draft",
+    createdAt: new Date().toISOString(),
+  };
+  await putJson(invoicePath(user.email, invoice.id), invoice);
+  return NextResponse.json({ invoice }, { status: 201 });
+}
+
+/** status | delete */
+export async function PATCH(req: Request) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  const id = String(body.id || "");
+  const action = String(body.action || "");
+  const invoices = await listJson<Invoice>(invoicePrefix(user.email));
+  const invoice = invoices.find((i) => i.id === id);
+  if (!invoice) return NextResponse.json({ error: "Rechnung nicht gefunden." }, { status: 404 });
+
+  if (action === "delete") {
+    await deleteJson(invoicePath(user.email, id));
+    return NextResponse.json({ ok: true });
+  }
+  if (action === "status") {
+    const status = String(body.status || "");
+    if (status !== "draft" && status !== "open" && status !== "paid") {
+      return NextResponse.json({ error: "Unbekannter Status." }, { status: 400 });
+    }
+    invoice.status = status;
+    await putJson(invoicePath(user.email, invoice.id), invoice);
+    return NextResponse.json({ invoice });
+  }
+  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+}
