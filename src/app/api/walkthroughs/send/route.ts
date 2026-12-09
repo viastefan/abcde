@@ -1,0 +1,48 @@
+import { NextResponse } from "next/server";
+import { BRAND } from "@/lib/brand";
+import { esc, mailLayout, sendMail } from "@/lib/mail";
+import { currentUser } from "@/lib/session";
+import { listJson, putJson } from "@/lib/store";
+import type { Walkthrough } from "@/lib/types";
+
+const walkPath = (email: string, id: string) =>
+  `tmax/walks/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
+const walkPrefix = (email: string) => `tmax/walks/${encodeURIComponent(email.toLowerCase())}/`;
+
+/** Rundgang-Bericht an die Gegenseite mailen (automatisch nach Abschluss). */
+export async function POST(req: Request) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  const id = String(body.id || "");
+  const to = String(body.to || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    return NextResponse.json({ error: "Gültige Empfänger-Adresse wird gebraucht." }, { status: 400 });
+  }
+  const walks = await listJson<Walkthrough>(walkPrefix(user.email));
+  const walk = walks.find((w) => w.id === id);
+  if (!walk) return NextResponse.json({ error: "Rundgang nicht gefunden." }, { status: 404 });
+  if (!walk.report) {
+    return NextResponse.json({ error: "Bitte den Rundgang zuerst abschließen." }, { status: 400 });
+  }
+
+  const summaryHtml = esc(walk.report.summary).replace(/\n/g, "<br>");
+  const sent = await sendMail({
+    to,
+    subject: `Rundgang-Bericht: ${walk.title}`,
+    html: mailLayout({
+      headline: `Rundgang: ${walk.title}`,
+      lead: `${summaryHtml}<br><br>Erstellt von ${esc(user.name)} mit ${esc(BRAND.name)}.`,
+    }),
+  });
+  if (!sent) {
+    return NextResponse.json(
+      { error: "Mail wurde nicht gesendet — der Mail-Schlüssel ist im Projekt noch nicht hinterlegt." },
+      { status: 503 },
+    );
+  }
+  walk.report.sentTo = to;
+  walk.report.sentAt = new Date().toISOString();
+  await putJson(walkPath(user.email, walk.id), walk);
+  return NextResponse.json({ walk });
+}
