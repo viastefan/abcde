@@ -6,6 +6,10 @@ import { BRAND } from "@/lib/brand";
 import type { Shift } from "@/lib/types";
 import Clock from "./Clock";
 import WeekView from "./WeekView";
+import ScheduleView from "./ScheduleView";
+import ContractsView from "./ContractsView";
+import InvoicesView from "./InvoicesView";
+import WalkView from "./WalkView";
 
 export type Tab = "clock" | "week" | "schedule" | "contracts" | "invoices" | "walk";
 
@@ -76,7 +80,7 @@ export default function AppShell({ userName }: { userName: string }) {
   }
 
   const firstName = userName.split(" ")[0] || userName;
-  const visibleTabs: Tab[] = ["clock", "week"];
+  const visibleTabs: Tab[] = ["clock", "week", "schedule", "contracts", "invoices", "walk"];
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6">
@@ -95,6 +99,10 @@ export default function AppShell({ userName }: { userName: string }) {
       <div className="mt-6 flex-1 pb-28">
         {tab === "clock" && <Clock shifts={shifts} onChanged={loadShifts} />}
         {tab === "week" && <WeekView shifts={shifts} />}
+        {tab === "schedule" && <ScheduleView shifts={shifts} />}
+        {tab === "contracts" && <ContractsView />}
+        {tab === "invoices" && <InvoicesView />}
+        {tab === "walk" && <WalkView />}
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-100 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur">

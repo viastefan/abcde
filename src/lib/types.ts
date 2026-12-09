@@ -61,3 +61,106 @@ export function formatDuration(ms: number): string {
   if (h <= 0) return `${m} min`;
   return `${h} h ${String(m).padStart(2, "0")} min`;
 }
+
+/** „1.234,56 €" — deutsches Geldformat. */
+export function formatEuro(value: number): string {
+  return `${value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+}
+
+/* ── Stufe 3: Arbeits-Kalender ─────────────────────────────────────────── */
+
+export type ScheduleEntry = {
+  id: string;
+  userEmail: string;
+  /** YYYY-MM-DD */
+  date: string;
+  /** "HH:MM" */
+  startTime: string;
+  endTime?: string;
+  /** Was / wo — z. B. „Fitnessstudio putzen" */
+  title: string;
+  label?: string;
+  createdAt: string;
+};
+
+/* ── Stufe 4/5: Verträge + Rechnungen ──────────────────────────────────── */
+
+export type Contract = {
+  id: string;
+  userEmail: string;
+  client: string;
+  /** Stundensatz in Euro */
+  hourlyRate: number;
+  startDate?: string;
+  endDate?: string;
+  note?: string;
+  createdAt: string;
+};
+
+export type InvoiceItem = {
+  description: string;
+  hours: number;
+  rate: number;
+  amount: number;
+};
+
+export type InvoiceStatus = "draft" | "open" | "paid";
+
+export type Invoice = {
+  id: string;
+  userEmail: string;
+  /** z. B. „RE-2026-001" */
+  number: string;
+  client: string;
+  contractId?: string;
+  /** YYYY-MM-DD */
+  periodFrom: string;
+  periodTo: string;
+  items: InvoiceItem[];
+  totalNet: number;
+  vatRate: number;
+  totalVat: number;
+  totalGross: number;
+  status: InvoiceStatus;
+  createdAt: string;
+  sentAt?: string;
+  sentTo?: string;
+};
+
+/* ── Stufe 6/7: Rundgang + Bericht ─────────────────────────────────────── */
+
+export type WalkCategory = "ok" | "mangel" | "dringend";
+
+export type WalkEntry = {
+  id: string;
+  note: string;
+  category: WalkCategory;
+  /** Blob-URL (produktiv) oder Data-URL (Vorschau-Modus ohne Blob-Store) */
+  photoUrl?: string;
+  geo?: GeoPoint;
+  at: string;
+};
+
+export type WalkReport = {
+  /** Strukturierte Zusammenfassung (automatisch erstellt) */
+  summary: string;
+  counts: { ok: number; mangel: number; dringend: number };
+  createdAt: string;
+  sentTo?: string;
+  sentAt?: string;
+};
+
+export type WalkStatus = "running" | "done";
+
+export type Walkthrough = {
+  id: string;
+  userEmail: string;
+  /** Objekt, z. B. „Fitnessstudio Landshut" */
+  title: string;
+  status: WalkStatus;
+  startedAt: string;
+  endedAt?: string;
+  entries: WalkEntry[];
+  report?: WalkReport;
+  createdAt: string;
+};

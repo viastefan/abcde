@@ -1,0 +1,228 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { formatEuro, type Contract, type Invoice, type InvoiceStatus } from "@/lib/types";
+
+const inputCls =
+  "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-neutral-200 placeholder:text-neutral-400 focus:ring-2 focus:ring-neutral-900/70";
+
+const STATUS_LABEL: Record<InvoiceStatus, string> = {
+  draft: "Entwurf",
+  open: "Offen",
+  paid: "Bezahlt",
+};
+
+function monthRange(): { from: string; to: string } {
+  const now = new Date();
+  const from = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+  return { from, to: now.toISOString().slice(0, 10) };
+}
+
+function dateLabel(iso: string): string {
+  return new Date(`${iso}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export default function InvoicesView() {
+  const [contracts, setContracts] = useState<Contract[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [contractId, setContractId] = useState("");
+  const [from, setFrom] = useState(monthRange().from);
+  const [to, setTo] = useState(monthRange().to);
+  const [exFrom, setExFrom] = useState(monthRange().from);
+  const [exTo, setExTo] = useState(monthRange().to);
+  const [sendTo, setSendTo] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [hint, setHint] = useState("");
+
+  async function load() {
+    const [cRes, iRes] = await Promise.all([
+      fetch("/api/contracts", { cache: "no-store" }).catch(() => null),
+      fetch("/api/invoices", { cache: "no-store" }).catch(() => null),
+    ]);
+    if (cRes?.ok) {
+      const list: Contract[] = (await cRes.json()).contracts || [];
+      setContracts(list);
+      if (!contractId && list.length) setContractId(list[0].id);
+    }
+    if (iRes?.ok) setInvoices((await iRes.json()).invoices || []);
+  }
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const openInvoices = useMemo(() => invoices.filter((i) => i.status === "open"), [invoices]);
+  const openTotal = openInvoices.reduce((sum, i) => sum + i.totalGross, 0);
+
+  async function generate() {
+    if (!contractId) return;
+    setBusy(true);
+    setHint("");
+    const res = await fetch("/api/invoices", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contractId, from, to }),
+    }).catch(() => null);
+    if (res?.ok) {
+      await load();
+    } else {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setHint(data.error || "Das hat gerade nicht geklappt.");
+    }
+    setBusy(false);
+  }
+
+  async function patch(id: string, body: Record<string, unknown>) {
+    setBusy(true);
+    await fetch("/api/invoices", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, ...body }),
+    }).catch(() => undefined);
+    await load();
+    setBusy(false);
+  }
+
+  async function send(id: string) {
+    const toAddr = (sendTo[id] || "").trim();
+    if (!toAddr) return;
+    setBusy(true);
+    setHint("");
+    const res = await fetch("/api/invoices/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, to: toAddr }),
+    }).catch(() => null);
+    if (res?.ok) {
+      await load();
+    } else {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setHint(data.error || "Versand hat nicht geklappt.");
+    }
+    setBusy(false);
+  }
+
+  const exportHref = (format: string) =>
+    `/api/export?format=${format}&from=${exFrom}&to=${exTo}`;
+
+  return (
+    <section className="pb-16">
+      <h2 className="text-lg font-semibold tracking-tight">Rechnungen</h2>
+      <p className="mt-1 text-sm text-neutral-400">Aus deinen Zeiten wird per Tipp eine Rechnung — als PDF, auf Wunsch direkt per Mail.</p>
+
+      {openInvoices.length > 0 && (
+        <p className="mt-5 rounded-3xl bg-neutral-900 px-5 py-4 text-sm font-medium text-white">
+          {openInvoices.length} offene Rechnung{openInvoices.length > 1 ? "en" : ""} über insgesamt {formatEuro(openTotal)} — noch nicht bezahlt.
+        </p>
+      )}
+
+      <div className="mt-6 flex flex-col gap-2 rounded-[28px] bg-neutral-50 p-5">
+        <h3 className="text-base font-semibold tracking-tight">Rechnung erstellen</h3>
+        {contracts.length === 0 ? (
+          <p className="text-sm text-neutral-500">Lege zuerst unter „Verträge" einen Kunden mit Stundensatz an.</p>
+        ) : (
+          <>
+            <select value={contractId} onChange={(e) => setContractId(e.target.value)} className={inputCls} aria-label="Vertrag">
+              {contracts.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.client} — {formatEuro(c.hourlyRate)} / Std.
+                </option>
+              ))}
+            </select>
+            <div className="grid grid-cols-2 gap-2">
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={inputCls} aria-label="Zeitraum von" />
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={inputCls} aria-label="Zeitraum bis" />
+            </div>
+            <button
+              onClick={generate}
+              disabled={busy || !contractId}
+              className="mt-1 rounded-full bg-neutral-900 px-6 py-3 text-base font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-50"
+            >
+              Rechnung aus Zeiten erstellen
+            </button>
+          </>
+        )}
+        {hint && <p className="text-[13px] text-neutral-500">{hint}</p>}
+      </div>
+
+      <div className="mt-4 flex flex-col gap-2 rounded-[28px] bg-neutral-50 p-5">
+        <h3 className="text-base font-semibold tracking-tight">Zeiten exportieren</h3>
+        <div className="grid grid-cols-2 gap-2">
+          <input type="date" value={exFrom} onChange={(e) => setExFrom(e.target.value)} className={inputCls} aria-label="Export von" />
+          <input type="date" value={exTo} onChange={(e) => setExTo(e.target.value)} className={inputCls} aria-label="Export bis" />
+        </div>
+        <div className="flex gap-2">
+          <a href={exportHref("csv")} className="flex-1 rounded-full bg-white px-5 py-2.5 text-center text-sm font-semibold ring-1 ring-neutral-200 transition hover:bg-neutral-100">
+            CSV herunterladen
+          </a>
+          <a href={exportHref("pdf")} className="flex-1 rounded-full bg-white px-5 py-2.5 text-center text-sm font-semibold ring-1 ring-neutral-200 transition hover:bg-neutral-100">
+            PDF herunterladen
+          </a>
+        </div>
+      </div>
+
+      {invoices.length === 0 ? (
+        <p className="mt-6 text-sm text-neutral-400">Noch keine Rechnungen.</p>
+      ) : (
+        <ul className="mt-6 flex flex-col gap-3">
+          {invoices.map((inv) => (
+            <li key={inv.id} className="rounded-3xl bg-neutral-50 px-5 py-4">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-semibold tracking-tight">{inv.number}</span>
+                <span className="font-semibold tabular-nums">{formatEuro(inv.totalGross)}</span>
+              </div>
+              <p className="mt-1 text-sm text-neutral-500">
+                {inv.client} · {dateLabel(inv.periodFrom)} – {dateLabel(inv.periodTo)} · {inv.items.length} Positionen ·{" "}
+                <span className={inv.status === "open" ? "font-semibold text-neutral-900" : ""}>{STATUS_LABEL[inv.status]}</span>
+                {inv.sentTo ? ` · gesendet an ${inv.sentTo}` : ""}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <a
+                  href={`/api/invoices/pdf?id=${inv.id}`}
+                  className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-neutral-200 transition hover:bg-neutral-100"
+                >
+                  PDF
+                </a>
+                {(Object.keys(STATUS_LABEL) as InvoiceStatus[])
+                  .filter((s) => s !== inv.status)
+                  .map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => patch(inv.id, { action: "status", status: s })}
+                      disabled={busy}
+                      className="rounded-full bg-white px-4 py-2 text-[13px] font-medium ring-1 ring-neutral-200 transition hover:bg-neutral-100"
+                    >
+                      Als „{STATUS_LABEL[s]}" markieren
+                    </button>
+                  ))}
+                <button
+                  onClick={() => patch(inv.id, { action: "delete" })}
+                  disabled={busy}
+                  className="ml-auto px-2 py-2 text-[13px] font-medium text-neutral-400 transition hover:text-red-600"
+                >
+                  Löschen
+                </button>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <input
+                  value={sendTo[inv.id] || ""}
+                  onChange={(e) => setSendTo((prev) => ({ ...prev, [inv.id]: e.target.value }))}
+                  placeholder="Rechnung an E-Mail senden …"
+                  inputMode="email"
+                  className="min-w-0 flex-1 rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-neutral-200 placeholder:text-neutral-400 focus:ring-2 focus:ring-neutral-900/70"
+                />
+                <button
+                  onClick={() => send(inv.id)}
+                  disabled={busy || !(sendTo[inv.id] || "").trim()}
+                  className="rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-50"
+                >
+                  Senden
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

@@ -18,6 +18,13 @@ function sameDay(a: Date, b: Date): boolean {
 
 export default function WeekView({ shifts }: { shifts: Shift[] }) {
   const [offset, setOffset] = useState(0); // Wochen relativ zu heute
+  const [reportState, setReportState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+
+  async function sendWeeklyReport() {
+    setReportState("sending");
+    const res = await fetch("/api/reports/weekly", { method: "POST" }).catch(() => null);
+    setReportState(res?.ok ? "sent" : "failed");
+  }
 
   const { days, totalMs, rangeLabel } = useMemo(() => {
     const start = mondayOf(new Date());
@@ -77,6 +84,25 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           in dieser Woche{workedDays > 0 ? ` · an ${workedDays} ${workedDays === 1 ? "Tag" : "Tagen"} gearbeitet` : ""}
         </p>
       </div>
+
+      {offset === 0 && (
+        <div className="mt-5 flex items-center justify-between rounded-3xl bg-neutral-50 px-5 py-4">
+          <p className="text-sm text-neutral-500">
+            {reportState === "sent"
+              ? "Wochenbericht ist unterwegs zu deiner E-Mail."
+              : reportState === "failed"
+                ? "Versand ging nicht — Mail-Schlüssel fehlt im Projekt oder es gab ein Problem."
+                : "Wochenbericht automatisch per Mail an dich senden."}
+          </p>
+          <button
+            onClick={sendWeeklyReport}
+            disabled={reportState === "sending" || reportState === "sent"}
+            className="ml-3 shrink-0 rounded-full bg-neutral-900 px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-50"
+          >
+            {reportState === "sending" ? "Sendet …" : "Senden"}
+          </button>
+        </div>
+      )}
 
       <ul className="mt-5 flex flex-col gap-2">
         {days.map(({ date, ms, count }) => {

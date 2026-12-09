@@ -1,0 +1,75 @@
+import { randomUUID } from "crypto";
+import { NextResponse } from "next/server";
+import { currentUser } from "@/lib/session";
+import { deleteJson, listJson, putJson } from "@/lib/store";
+import type { ScheduleEntry } from "@/lib/types";
+
+const entryPath = (email: string, id: string) =>
+  `tmax/schedule/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
+const entryPrefix = (email: string) => `tmax/schedule/${encodeURIComponent(email.toLowerCase())}/`;
+
+function cleanText(value: unknown, max: number): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, max) : undefined;
+}
+
+function cleanDate(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+}
+
+function cleanTime(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : undefined;
+}
+
+export async function GET() {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const entries = await listJson<ScheduleEntry>(entryPrefix(user.email));
+  entries.sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`));
+  return NextResponse.json({ entries });
+}
+
+/** Einsatz planen. */
+export async function POST(req: Request) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  const date = cleanDate(body.date);
+  const startTime = cleanTime(body.startTime);
+  const title = cleanText(body.title, 120);
+  if (!date || !startTime || !title) {
+    return NextResponse.json({ error: "Datum, Startzeit und Titel werden gebraucht." }, { status: 400 });
+  }
+  const entry: ScheduleEntry = {
+    id: randomUUID(),
+    userEmail: user.email,
+    date,
+    startTime,
+    endTime: cleanTime(body.endTime),
+    title,
+    label: cleanText(body.label, 80),
+    createdAt: new Date().toISOString(),
+  };
+  await putJson(entryPath(user.email, entry.id), entry);
+  return NextResponse.json({ entry }, { status: 201 });
+}
+
+/** delete */
+export async function PATCH(req: Request) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  const id = String(body.id || "");
+  if (String(body.action || "") !== "delete" || !id) {
+    return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+  }
+  const entries = await listJson<ScheduleEntry>(entryPrefix(user.email));
+  if (!entries.some((e) => e.id === id)) {
+    return NextResponse.json({ error: "Eintrag nicht gefunden." }, { status: 404 });
+  }
+  await deleteJson(entryPath(user.email, id));
+  return NextResponse.json({ ok: true });
+}
