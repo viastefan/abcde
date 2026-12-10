@@ -25,9 +25,20 @@ type Member = {
   todayPlan: { startTime: string; endTime?: string; title: string; label?: string }[];
   openTasks: OpenTask[];
 };
+type PlanToday = {
+  planId: string;
+  siteName: string;
+  title: string;
+  assigneeName: string;
+  startTime?: string;
+  done: number;
+  total: number;
+  complete: boolean;
+};
 type Overview = {
   members: Member[];
   summary: { total: number; present: number; plannedToday: number; openTasks: number };
+  plansToday?: PlanToday[];
   company: { id: string; name: string; inviteCode: string } | null;
 };
 
@@ -232,6 +243,36 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
           )}
         </div>
       </div>
+
+      {/* Putzpläne heute — je Objekt, was ansteht und wie weit es ist */}
+      {(data.plansToday || []).length > 0 && (
+        <>
+          <h4 className="mt-10 text-section font-bold tracking-tight">Putzpläne heute</h4>
+          <ul className="mt-3 flex flex-col gap-3">
+            {(data.plansToday || []).map((p) => (
+              <li key={p.planId} className="rounded-card px-5 py-4 ring-1 ring-line">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="font-semibold tracking-tight">{p.siteName}</span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-faint">
+                    {p.done}/{p.total} Bereiche
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-soft">
+                  {p.title} · {p.assigneeName}
+                  {p.startTime ? ` · ab ${p.startTime} Uhr` : ""}
+                  {p.complete ? " · erledigt" : ""}
+                </p>
+                <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-fill">
+                  <div
+                    className="h-full rounded-full bg-ink transition-all"
+                    style={{ width: `${p.total ? (p.done / p.total) * 100 : 0}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {/* Offene Aufgaben des Teams */}
       {openList.length > 0 && (

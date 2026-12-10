@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { companyMembers, companyOfOwner } from "@/lib/company";
 import { findUser } from "@/lib/auth";
 import { listCompanyInvites } from "@/lib/invites";
+import { materializeCompanyPlans } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
 import { inviteStatus, type ScheduleEntry, type Shift, type Task } from "@/lib/types";
@@ -34,6 +35,9 @@ export async function GET() {
   const me = await findUser(user.email);
   const company = me ? await companyOfOwner(me.email) : null;
   if (!company) return NextResponse.json({ members: [], company: null });
+  // Putzpläne: kommende Einsätze auffüllen, damit die Heute-Ansicht
+  // des Betreibers (und der Arbeitskräfte) immer aktuell ist.
+  await materializeCompanyPlans(company.id);
   const today = todayStr();
   const memberUsers = await companyMembers(company.id);
   const people = [
@@ -100,6 +104,26 @@ export async function GET() {
       openTasks,
     });
   }
+  // Heutige Putzplan-Einsätze je Objekt (aus den erzeugten Aufgaben) —
+  // der Betreiber sieht auf einen Blick, was heute wo ansteht.
+  const nameOf = new Map(people.map((p) => [p.email.toLowerCase(), p.name]));
+  const plansToday = allTasks
+    .filter((t) => t.companyId === company.id && t.planId && t.date === today)
+    .map((t) => ({
+      planId: t.planId as string,
+      siteName: t.siteName || t.title,
+      title: t.title,
+      assigneeEmail: t.forEmail,
+      assigneeName: nameOf.get(t.forEmail.toLowerCase()) || t.forEmail,
+      startTime: t.dueTime,
+      done: t.areas.filter((a) => a.done).length,
+      total: t.areas.length,
+      complete: Boolean(t.completedAt),
+    }))
+    .sort(
+      (a, b) =>
+        a.siteName.localeCompare(b.siteName) || (a.startTime || "").localeCompare(b.startTime || ""),
+    );
   members.sort((a, b) => a.name.localeCompare(b.name));
   const summary = {
     total: members.length,
@@ -119,6 +143,7 @@ export async function GET() {
   return NextResponse.json({
     members,
     summary,
+    plansToday,
     invites,
     company: {
       id: company.id,

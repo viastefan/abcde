@@ -6,7 +6,9 @@
  *   → Rechnung + Rechnungs-PDF → Firma anlegen → Beitritt per Code
  *   → Admin-Zuweisung → Aufgabe mit Bereichen → Bereiche abhaken
  *   → Fortschritt + Audit-Log → System-Status → Einladungslinks
- *   → Lead-Herkunft (Registrierung/Beitritt + Bereinigung).
+ *   → Lead-Herkunft (Registrierung/Beitritt + Bereinigung)
+ *   → Putzpläne (Plan je Objekt → Einsätze + Aufgaben in der
+ *     Heute-Ansicht der Arbeitskraft, Idempotenz, Pausieren).
  *
  * Aufruf:  BASE=http://localhost:3109 node scripts/e2e-core-flow.mjs
  * Erwartet einen laufenden Server (npm run build && npm run start).
@@ -1220,6 +1222,90 @@ step(
     w3Member?.source?.utm_source === "partner" &&
     (w3Member?.source?.utm_campaign || "").length === 120,
   `Quelle: ${JSON.stringify(w3Member?.source || null)}`,
+);
+
+/* 36) Putzpläne (Betreiber-Modus): Plan je Objekt → Einsätze + Aufgaben
+   entstehen automatisch und stehen in der Heute-Ansicht der Arbeitskraft. */
+const planSiteRes = await call(adm, "POST", "/api/company", {
+  action: "site.add",
+  name: "E2E Bürohaus",
+  lat: 48.137,
+  lng: 11.575,
+  radiusM: 200,
+});
+const planSiteData = await planSiteRes.json().catch(() => ({}));
+const planSite = (planSiteData.sites || []).find((s) => s.name === "E2E Bürohaus");
+step("Betreiber legt Objekt für den Putzplan an", planSiteRes.status === 201 && Boolean(planSite?.id));
+
+const todayWeekday = (new Date().getDay() + 6) % 7;
+const planCreateRes = await call(adm, "POST", "/api/admin/plans", {
+  siteId: planSite?.id,
+  title: "Reinigung E2E Bürohaus",
+  weekdays: [todayWeekday],
+  startTime: "07:00",
+  endTime: "09:00",
+  assigneeEmail: EMP.email,
+  areas: [{ label: "Klo" }, { label: "Boden" }],
+});
+const planCreateData = await planCreateRes.json().catch(() => ({}));
+const planId = planCreateData.plan?.id;
+step(
+  "Putzplan anlegen erzeugt sofort Einsätze",
+  planCreateRes.status === 201 && Boolean(planId) && (planCreateData.created || 0) >= 1,
+  `${planCreateData.created ?? 0} Einsätze`,
+);
+
+// Arbeitskraft: Aufgabe von heute mit frischer Checkliste + Einsatz im Plan.
+const planTasksRes = await call(emp, "GET", "/api/tasks");
+const planEmpTasks = (await planTasksRes.json().catch(() => ({}))).tasks || [];
+const todayPlanTask = planEmpTasks.find((t) => t.planId === planId && t.date === day(today));
+step(
+  "Plan-Aufgabe steht heute bei der Arbeitskraft (Checkliste frisch)",
+  Boolean(
+    todayPlanTask &&
+      todayPlanTask.siteName === "E2E Bürohaus" &&
+      todayPlanTask.areas.length === 2 &&
+      todayPlanTask.areas.every((a) => !a.done),
+  ),
+);
+const planScheduleRes = await call(emp, "GET", "/api/schedule");
+const planEntries = (await planScheduleRes.json().catch(() => ({}))).entries || [];
+step(
+  "Plan-Einsatz steht heute im Dienstplan der Arbeitskraft",
+  planEntries.some((e) => e.planId === planId && e.date === day(today)),
+);
+
+// Betreiber-Heute: heutige Pläne je Objekt in der Admin-Übersicht.
+const planOverviewRes = await call(adm, "GET", "/api/admin/overview");
+const planOverview = await planOverviewRes.json().catch(() => ({}));
+step(
+  "Admin-Übersicht zeigt den heutigen Plan je Objekt",
+  (planOverview.plansToday || []).some((p) => p.planId === planId && p.siteName === "E2E Bürohaus"),
+);
+
+// Idempotenz: erneutes Auffüllen (GET Pläne) erzeugt keine Duplikate.
+const countPlanTasks = async () => {
+  const r = await call(emp, "GET", "/api/tasks");
+  const list = (await r.json().catch(() => ({}))).tasks || [];
+  return list.filter((t) => t.planId === planId).length;
+};
+const beforeCount = await countPlanTasks();
+await call(adm, "GET", "/api/admin/plans");
+const afterCount = await countPlanTasks();
+step("Erneutes Auffüllen erzeugt keine Duplikate", beforeCount >= 1 && afterCount === beforeCount, `${beforeCount} Plan-Aufgaben`);
+
+// Pausieren entfernt die zukünftigen, unangetasteten Vorkommen.
+const pauseRes = await call(adm, "PATCH", "/api/admin/plans", { action: "toggle", id: planId, active: false });
+step(
+  "Putzplan pausieren entfernt die kommenden Einsätze",
+  pauseRes.status === 200 && (await countPlanTasks()) === 0,
+);
+
+// Aktivieren stellt sie wieder her.
+const resumeRes = await call(adm, "PATCH", "/api/admin/plans", { action: "toggle", id: planId, active: true });
+step(
+  "Putzplan aktivieren stellt die Einsätze wieder her",
+  resumeRes.status === 200 && (await countPlanTasks()) === beforeCount,
 );
 
 // Vercel Analytics hängt im Root-Layout: Die Komponente injiziert ihr

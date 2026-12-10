@@ -41,7 +41,12 @@ export type AuditEntry = {
     | "company.join-link"
     | "company.member-role"
     | "site.client"
-    | "inspection.create";
+    | "inspection.create"
+    | "plan.create"
+    | "plan.update"
+    | "plan.delete"
+    | "plan.activate"
+    | "plan.pause";
   summary: string;
 };
 

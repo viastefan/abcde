@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { taskProgress, type Source, type Task } from "@/lib/types";
 import { sourceLabel } from "@/lib/source";
 import AdminPlanning from "./AdminPlanning";
+import CleaningPlans from "./CleaningPlans";
+import OperatorStart from "./OperatorStart";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import TeamCalendarView from "./TeamCalendarView";
 
@@ -539,8 +541,16 @@ export default function AdminView() {
         <span className="rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold text-white">Admin-Bereich</span>
       </div>
 
+      {/* ── Betreiber-Start (geführte Einrichtung) ────────────────── */}
+      <OperatorStart
+        companyLoaded={companyLoaded}
+        hasCompany={Boolean(company)}
+        sitesCount={(company?.sites || []).length}
+        memberCount={members.length}
+      />
+
       {/* ── Firma ─────────────────────────────────────────────────── */}
-      <div className="mt-6 rounded-card p-5 ring-1 ring-line">
+      <div id="start-firma" className="mt-6 scroll-mt-24 rounded-card p-5 ring-1 ring-line">
         <h3 className="text-base font-semibold tracking-tight">Firma</h3>
         {!companyLoaded ? (
           <p className="mt-2 text-sm text-faint">Einen Moment …</p>
@@ -674,7 +684,7 @@ export default function AdminView() {
 
       {/* ── Einsatzorte mit Stempel-Radius ─────────────────────────── */}
       {company && (
-        <div className="mt-6 rounded-card p-5 ring-1 ring-line">
+        <div id="start-objekte" className="mt-6 scroll-mt-24 rounded-card p-5 ring-1 ring-line">
           <h3 className="text-base font-semibold tracking-tight">Einsatzorte</h3>
           <p className="mt-1.5 text-[15px] leading-[1.5] text-soft">
             Je Ort ein Radius: Stempelt jemand mit diesem Ort im Feld „Ort oder Kunde" außerhalb, bekommt die
@@ -774,6 +784,16 @@ export default function AdminView() {
             Einsatzort speichern
           </button>
           {siteNote && <p className="mt-2 text-[13px] text-soft">{siteNote}</p>}
+        </div>
+      )}
+
+      {/* ── Putzpläne (Betreiber-Modus) ───────────────────────────── */}
+      {company && (
+        <div id="start-plaene" className="scroll-mt-24">
+          <CleaningPlans
+            sites={company.sites || []}
+            members={members.map((m) => ({ name: m.name, email: m.email }))}
+          />
         </div>
       )}
 

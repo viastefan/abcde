@@ -204,6 +204,14 @@ export type Task = {
   /** E-Mail des Mitarbeiters, der die Aufgabe erledigt. */
   forEmail: string;
   createdBy: string;
+  /**
+   * Gesetzt, wenn diese Aufgabe automatisch aus einem Putzplan erzeugt
+   * wurde (CleaningPlan.id) — macht die Erzeugung idempotent und die
+   * Herkunft in der Heute-Ansicht nachvollziehbar.
+   */
+  planId?: string;
+  /** Objekt-Name als Momentaufnahme (nur bei Plan-Aufgaben gesetzt). */
+  siteName?: string;
   /** YYYY-MM-DD — der Tag, an dem die Aufgabe ansteht. */
   date: string;
   /** Optionale Fälligkeits-Uhrzeit "HH:MM". */
@@ -417,6 +425,66 @@ export function formatEuro(value: number): string {
   return `${value.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 }
 
+/* ── Putzpläne (Betreiber-Modus) ──────────────────────────────────────── */
+
+/** Ein Bereich der Checkliste eines Putzplans (ohne Erledigt-Zustand). */
+export type CleaningPlanArea = {
+  label: string;
+  /** Schlüssel aus der kuratierten Icon-Auswahl (lib/taskicons.tsx). */
+  icon: string;
+};
+
+/**
+ * Wiederkehrender Reinigungsplan je Objekt: Der Betreiber (Admin) legt
+ * einmal fest, an welchen Wochentagen ein Objekt mit welcher Checkliste,
+ * in welchem Zeitfenster und von wem gereinigt wird. Daraus entstehen
+ * automatisch die kommenden Einsätze (ScheduleEntry) und Aufgaben
+ * (Task mit frischer Checkliste) in der Heute-Ansicht der Arbeitskraft
+ * — siehe lib/plans.ts (Materialisierung, rollierender Horizont).
+ */
+export type CleaningPlan = {
+  id: string;
+  companyId: string;
+  /** Einsatzort aus den Objekten der Firma (JobSite.id). */
+  siteId: string;
+  /** Objekt-Name als Momentaufnahme (Anzeige bleibt stabil). */
+  siteName: string;
+  title: string;
+  /** Wochentage im Firmen-Raster (0 = Mo … 6 = So), an denen gereinigt wird. */
+  weekdays: number[];
+  /** Zeitfenster-Beginn "HH:MM". */
+  startTime: string;
+  /** Zeitfenster-Ende "HH:MM" (optional). */
+  endTime?: string;
+  /** Verantwortliche Arbeitskraft (Mitglied oder der Betreiber selbst). */
+  assigneeEmail: string;
+  /** Name der Arbeitskraft als Momentaufnahme. */
+  assigneeName: string;
+  areas: CleaningPlanArea[];
+  note?: string;
+  /** Pausierte Pläne erzeugen keine neuen Einsätze. */
+  active: boolean;
+  /** Erster gültiger Tag (YYYY-MM-DD). */
+  startsOn: string;
+  /** Letzter gültiger Tag (YYYY-MM-DD), falls befristet. */
+  endsOn?: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Wochentag-Kurzlabels im Firmen-Raster (0 = Montag … 6 = Sonntag). */
+export const WEEKDAY_SHORT = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+
+/** „Mo, Mi, Fr" — kompakte Tagesangabe eines Plans. */
+export function planDaysLabel(weekdays: number[]): string {
+  return [...weekdays]
+    .sort((a, b) => a - b)
+    .map((d) => WEEKDAY_SHORT[d] || "")
+    .filter(Boolean)
+    .join(", ");
+}
+
 /* ── Stufe 3: Arbeits-Kalender ─────────────────────────────────────────── */
 
 export type ScheduleEntry = {
@@ -432,6 +500,8 @@ export type ScheduleEntry = {
   label?: string;
   /** Gesetzt, wenn ein Admin diesen Einsatz für den Nutzer geplant hat. */
   assignedBy?: string;
+  /** Gesetzt, wenn der Einsatz automatisch aus einem Putzplan erzeugt wurde. */
+  planId?: string;
   /** Gesetzt, solange der Einsatz in der Tausch-Börse angeboten wird. */
   swapOffer?: { offeredAt: string; note?: string };
   createdAt: string;
