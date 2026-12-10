@@ -5,6 +5,7 @@ import { findUser, saveUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { absencePath, listAbsences } from "@/lib/planning";
+import { removeAbsenceOccurrences } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, putJson } from "@/lib/store";
 import {
@@ -192,6 +193,13 @@ export async function PATCH(req: Request) {
       decidedAt: new Date().toISOString(),
     };
     await putJson(absencePath(company.id, id), updated);
+    if (decision === "genehmigt") {
+      // Putzplan-Vorkommen an den Abwesenheits-Tagen entfernen — die
+      // Materialisierung erzeugt dort auch nichts Neues (lib/plans).
+      await removeAbsenceOccurrences(company.id, absence.userEmail, absence.from, absence.to).catch(
+        () => undefined,
+      );
+    }
     await recordAudit({
       actorEmail: me.email,
       actorName: me.name,

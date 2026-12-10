@@ -5,7 +5,7 @@ import { companyMembers, companyOfOwner } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
 import { listJson, putJson } from "@/lib/store";
-import { netMs, type Company, type Shift } from "@/lib/types";
+import { breakMsTotal, netMs, type Company, type Shift } from "@/lib/types";
 
 const shiftPath = (email: string, id: string) =>
   `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
@@ -36,6 +36,10 @@ export type TimeRow = {
   endAt?: string;
   label?: string;
   netMinutes: number;
+  /** Pausenzeit als EIGENE Größe neben der Arbeitszeit (Bündel 3). */
+  breakMinutes: number;
+  /** Die einzelnen Pausen als feste Einträge (von–bis). */
+  breaks: { startAt: string; endAt?: string }[];
   offline?: boolean;
   approval?: Shift["approval"];
 };
@@ -87,6 +91,8 @@ export async function GET(req: Request) {
         endAt: s.endAt,
         label: s.label,
         netMinutes: Math.round(netMs(s) / 60000),
+        breakMinutes: Math.round(breakMsTotal(s) / 60000),
+        breaks: (s.breaks || []).map((b) => ({ startAt: b.startAt, endAt: b.endAt })),
         offline: s.offline || undefined,
         approval: s.approval,
       });

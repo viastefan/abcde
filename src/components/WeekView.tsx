@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CONDITION_LABELS, formatDuration, netMs, type Shift } from "@/lib/types";
+import { breakMsTotal, CONDITION_LABELS, formatDuration, netMs, type Shift } from "@/lib/types";
 import { StoryTimeline } from "./SessionStory";
 
 /** Montag 00:00 der Woche, in der `d` liegt. */
@@ -32,11 +32,12 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
     setReportState(res?.ok ? "sent" : "failed");
   }
 
-  const { days, totalMs, rangeLabel } = useMemo(() => {
+  const { days, totalMs, totalBreakMs, rangeLabel } = useMemo(() => {
     const start = mondayOf(new Date());
     start.setDate(start.getDate() + offset * 7);
-    const days: { date: Date; ms: number; count: number; dayShifts: Shift[] }[] = [];
+    const days: { date: Date; ms: number; breakMs: number; count: number; dayShifts: Shift[] }[] = [];
     let total = 0;
+    let totalBreak = 0;
     for (let i = 0; i < 7; i++) {
       const date = new Date(start);
       date.setDate(start.getDate() + i);
@@ -44,12 +45,14 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
         .filter((s) => sameDay(new Date(s.startAt), date))
         .sort((a, b) => a.startAt.localeCompare(b.startAt));
       const ms = dayShifts.reduce((sum, s) => sum + netMs(s), 0);
-      days.push({ date, ms, count: dayShifts.length, dayShifts });
+      const breakMs = dayShifts.reduce((sum, s) => sum + breakMsTotal(s), 0);
+      days.push({ date, ms, breakMs, count: dayShifts.length, dayShifts });
       total += ms;
+      totalBreak += breakMs;
     }
     const end = days[6].date;
     const fmt = (d: Date) => d.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
-    return { days, totalMs: total, rangeLabel: `${fmt(start)} – ${fmt(end)}` };
+    return { days, totalMs: total, totalBreakMs: totalBreak, rangeLabel: `${fmt(start)} – ${fmt(end)}` };
   }, [shifts, offset]);
 
   const maxMs = Math.max(...days.map((d) => d.ms), 1);
@@ -58,7 +61,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
   return (
     <section>
       <div className="flex items-center justify-between">
-        <h2 className="text-headline font-bold tracking-tight">Woche</h2>
+        <h2 className="text-headline font-bold tracking-tight">Stundenzettel</h2>
         <div className="flex items-center gap-1">
           <button
             onClick={() => setOffset((o) => o - 1)}
@@ -85,10 +88,23 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
       </div>
       <p className="mt-2 text-sm text-faint">{rangeLabel}</p>
 
-      <p className="mt-8 text-hero font-bold leading-none tabular-nums tracking-tight">{formatDuration(totalMs)}</p>
+      {/* Arbeitszeit und Pausenzeit getrennt nebeneinander — die Pause
+          geht in der Summe nicht mehr unter (Bündel 3). */}
+      <div className="mt-8 flex flex-wrap gap-x-12 gap-y-4">
+        <div>
+          <p className="text-hero font-bold leading-none tabular-nums tracking-tight">{formatDuration(totalMs)}</p>
+          <p className="mt-2 text-[15px] font-medium text-soft">Arbeitszeit</p>
+        </div>
+        <div>
+          <p className="text-hero font-bold leading-none tabular-nums tracking-tight text-pause">
+            {formatDuration(totalBreakMs)}
+          </p>
+          <p className="mt-2 text-[15px] font-medium text-soft">Pausenzeit</p>
+        </div>
+      </div>
 
       <ul className="mt-8 flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-14">
-        {days.map(({ date, ms, count, dayShifts }) => {
+        {days.map(({ date, ms, breakMs, count, dayShifts }) => {
           const isToday = sameDay(date, today);
           const key = date.toISOString();
           const isOpen = openDay === key;
@@ -116,6 +132,9 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                   </span>
                   <span className="text-sm tabular-nums text-soft">
                     {ms > 0 ? formatDuration(ms) : "—"}
+                    {breakMs > 0 && (
+                      <span className="font-semibold text-pause"> · Pause {formatDuration(breakMs)}</span>
+                    )}
                     {count > 1 ? ` · ${count} Schichten` : ""}
                     {hasStory ? " · Story" : ""}
                   </span>
@@ -135,6 +154,15 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                         {s.label || "Schicht"} · {timeLabel(s.startAt)}–{s.endAt ? timeLabel(s.endAt) : "…"} Uhr ·{" "}
                         {formatDuration(netMs(s))}
                       </p>
+                      {/* Jede Pause als eigene Zeile im Stundenzettel. */}
+                      {(s.breaks || []).map((b) => (
+                        <p key={b.id} className="mt-0.5 text-[13px] font-semibold text-pause">
+                          ❚❚ Pause {timeLabel(b.startAt)}–{b.endAt ? timeLabel(b.endAt) : "…"} Uhr
+                          {b.endAt
+                            ? ` · ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}`
+                            : ""}
+                        </p>
+                      ))}
                       {s.offline && <p className="mt-0.5 text-[13px] text-faint">Offline erfasst</p>}
                       {s.approval?.status === "freigegeben" && (
                         <p className="mt-0.5 text-[13px] font-semibold text-live">
@@ -172,7 +200,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           <button
             onClick={sendWeeklyReport}
             disabled={reportState === "sending" || reportState === "sent"}
-            className="shrink-0 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+            className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
           >
             {reportState === "sending" ? "Sendet …" : reportState === "sent" ? "Gesendet" : "Per Mail senden"}
           </button>

@@ -109,10 +109,13 @@ export async function joinCompany(user: StoredUser, code: string, rawSource?: un
   if (company.ownerEmail === user.email.toLowerCase()) return company; // eigene Firma
   const fresh = (await findUser(user.email)) || user;
   fresh.companyId = company.id;
-  // Als Client eingeladen? Dann gilt ab dem Beitritt die Client-Rolle.
-  if ((company.clientEmails || []).includes(user.email.toLowerCase())) {
-    fresh.memberRole = "client";
-  }
+  // Als Client eingeladen? Dann gilt ab dem Beitritt die Client-Rolle,
+  // sonst die Mitarbeiter-Rolle — automatisch, ohne Auswahl.
+  fresh.memberRole = (company.clientEmails || []).includes(user.email.toLowerCase()) ? "client" : "worker";
+  // Rollen-Modell: Wer einer fremden Firma beitritt und keine eigene
+  // besitzt, ist Mitglied — das Konto wird von „lead" (Direkt-
+  // Registrierung = Inhaber) auf „solo" zurückgestuft.
+  if (!(await companyOfOwner(fresh.email))) fresh.role = "solo";
   const source = sanitizeSource(rawSource);
   if (source && !fresh.source) fresh.source = source;
   await saveUser(fresh);

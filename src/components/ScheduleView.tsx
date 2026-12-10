@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { formatDuration, netMs, type ScheduleEntry, type Shift } from "@/lib/types";
-import AbsencesView from "./AbsencesView";
+import { ABSENCE_LABELS, formatDuration, netMs, type Absence, type ScheduleEntry, type Shift } from "@/lib/types";
 import AvailabilityView from "./AvailabilityView";
 import SwapBoard from "./SwapBoard";
 
@@ -35,6 +34,8 @@ function plannedMinutes(e: ScheduleEntry): number | null {
 
 export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
   const [entries, setEntries] = useState<ScheduleEntry[]>([]);
+  const [absences, setAbsences] = useState<Absence[]>([]);
+  const [mode, setMode] = useState<"monat" | "tag">("monat");
   const [cursor, setCursor] = useState(() => {
     const d = new Date();
     return { year: d.getFullYear(), month: d.getMonth() };
@@ -51,10 +52,23 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
   async function load() {
     const res = await fetch("/api/schedule", { cache: "no-store" }).catch(() => null);
     if (res?.ok) setEntries((await res.json()).entries || []);
+    // Eigene Abwesenheiten als Kalender-Markierung (genehmigt + beantragt).
+    const abs = await fetch("/api/absences", { cache: "no-store" }).catch(() => null);
+    if (abs?.ok) {
+      const data = await abs.json();
+      const myEmail = String(data.me?.email || "").toLowerCase();
+      setAbsences(
+        (data.absences || []).filter(
+          (a: Absence) => a.userEmail.toLowerCase() === myEmail && a.status !== "abgelehnt",
+        ),
+      );
+    }
   }
   useEffect(() => {
     void load();
   }, []);
+
+  const absenceOn = (date: string) => absences.find((a) => a.from <= date && date <= a.to);
 
   async function create() {
     if (!title.trim()) return;
@@ -127,6 +141,15 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
     });
   }
 
+  function shiftDay(delta: number) {
+    const d = new Date(`${selected}T12:00:00`);
+    d.setDate(d.getDate() + delta);
+    const key = dateStr(d);
+    setSelected(key);
+    setDate(key);
+    setCursor({ year: d.getFullYear(), month: d.getMonth() });
+  }
+
   const reminders = useMemo(() => {
     const out: string[] = [];
     const now = new Date();
@@ -156,10 +179,31 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
   return (
     <>
     <section className="lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-x-12">
-      {/* Monatskalender auf Weiß — Tage schlicht markiert */}
+      {/* Monatskalender auf Weiß — Tage farbig markiert (Bündel 3):
+          Primär = Putzplan, Schwarz = gestempelt, Amber = Abwesenheit */}
       <div>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-headline font-bold tracking-tight">Kalender</h2>
+          <div className="flex rounded-full bg-fill p-1" role="tablist" aria-label="Ansicht">
+            {(["monat", "tag"] as const).map((m) => (
+              <button
+                key={m}
+                role="tab"
+                aria-selected={mode === m}
+                onClick={() => setMode(m)}
+                className={`rounded-full px-4 py-1.5 text-[13px] font-semibold transition ${
+                  mode === m ? "bg-primary text-white" : "text-soft hover:text-ink"
+                }`}
+              >
+                {m === "monat" ? "Monat" : "Tag"}
+              </button>
+            ))}
+          </div>
+        </div>
+        {mode === "monat" && (
+        <>
+        <div className="mt-5 flex items-center justify-between">
+          <span className="text-[15px] font-semibold">{monthName}</span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => moveMonth(-1)}
@@ -168,7 +212,6 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
             >
               ‹
             </button>
-            <span className="min-w-32 text-center text-[15px] font-semibold">{monthName}</span>
             <button
               onClick={() => moveMonth(1)}
               aria-label="Nächster Monat"
@@ -192,6 +235,8 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
             const isSelected = key === selected;
             const hasPlan = planByDate.has(key);
             const hasDone = (shiftsByDate.get(key) || []).some((s) => s.status === "done");
+            const hasPlanTask = (planByDate.get(key) || []).some((e) => e.planId);
+            const absence = absenceOn(key);
             return (
               <button
                 key={key}
@@ -199,27 +244,55 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
                   setSelected(key);
                   setDate(key);
                 }}
-                className="relative flex h-11 items-center justify-center"
+                className="relative flex h-12 flex-col items-center justify-center gap-0.5"
                 aria-label={key}
               >
                 <span
-                  className={`flex h-9 w-9 items-center justify-center rounded-full text-[15px] tabular-nums transition ${
+                  className={`flex h-8 w-8 items-center justify-center rounded-full text-[15px] tabular-nums transition ${
                     isToday
-                      ? "bg-ink font-bold text-white"
+                      ? "bg-primary font-bold text-white"
                       : hasPlan
-                        ? "font-semibold ring-1 ring-ink"
+                        ? "font-semibold ring-1 ring-primary/50"
                         : ""
-                  } ${isSelected && !isToday ? "bg-fill" : ""} ${inMonth ? "" : "opacity-35"}`}
+                  } ${isSelected && !isToday ? "bg-primary-faint" : ""} ${inMonth ? "" : "opacity-35"}`}
                 >
                   {d.getDate()}
                 </span>
-                {hasDone && (
-                  <span className="absolute bottom-0.5 h-1.5 w-1.5 rounded-full bg-ink" />
-                )}
+                <span className="flex h-1.5 items-center gap-1" aria-hidden>
+                  {hasPlanTask && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
+                  {hasDone && <span className="h-1.5 w-1.5 rounded-full bg-ink" />}
+                  {absence && <span className="h-1.5 w-1.5 rounded-full bg-pause" />}
+                </span>
               </button>
             );
           })}
         </div>
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] font-medium text-soft">
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-primary" /> Putzplan</span>
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-ink" /> Gestempelt</span>
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-pause" /> Abwesenheit</span>
+        </p>
+        </>
+        )}
+        {mode === "tag" && (
+          <div className="mt-5 flex items-center justify-between">
+            <button
+              onClick={() => shiftDay(-1)}
+              aria-label="Voriger Tag"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
+            >
+              ‹
+            </button>
+            <span className="text-[15px] font-semibold">{dateLabel(selected)}</span>
+            <button
+              onClick={() => shiftDay(1)}
+              aria-label="Nächster Tag"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
+            >
+              ›
+            </button>
+          </div>
+        )}
       </div>
 
       <div>
@@ -236,6 +309,15 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
       {/* Tages-Details: Soll + Ist */}
       <div className="mt-8">
         <h3 className="text-section font-bold tracking-tight">{dateLabel(selected)}</h3>
+        {(() => {
+          const absence = absenceOn(selected);
+          if (!absence) return null;
+          return (
+            <p className="mt-3 inline-flex rounded-full bg-pause/10 px-3.5 py-1.5 text-[13px] font-semibold text-pause">
+              Abwesend · {ABSENCE_LABELS[absence.kind]} · {absence.status === "genehmigt" ? "genehmigt" : "beantragt"}
+            </p>
+          );
+        })()}
         {(dayPlannedMin > 0 || dayActualMs > 0) && (
           <p className="mt-1 text-sm text-soft">
             {dayPlannedMin > 0 && <>Soll {formatDuration(dayPlannedMin * 60000)}</>}
@@ -263,6 +345,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
                   Geplant{e.label ? ` · ${e.label}` : ""}
                   {plannedMinutes(e) ? ` · Soll ${formatDuration(plannedMinutes(e)! * 60000)}` : ""}
                   {e.assignedBy ? " · vom Admin geplant" : ""}
+                  {e.planId && <span className="ml-2 rounded-full bg-secondary-soft px-2 py-0.5 text-[11px] font-bold text-secondary">Putzplan</span>}
                 </p>
                 <button
                   onClick={() => remove(e.id)}
@@ -309,7 +392,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
         <button
           onClick={create}
           disabled={busy || !title.trim()}
-          className="mt-1 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+          className="mt-1 rounded-full bg-primary px-6 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
         >
           Einsatz planen
         </button>
@@ -317,7 +400,8 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
       </div>
       </div>
     </section>
-    <AbsencesView />
+    {/* Abwesenheiten sind jetzt ein eigener Bereich (Schnellzugriff auf
+        der Home-Ansicht); hier bleiben Verfügbarkeit + Tausch-Börse. */}
     <AvailabilityView />
     <SwapBoard />
     </>

@@ -65,7 +65,9 @@ async function signIn(origin: string, profile: OAuthProfile) {
       // Kein Passwort: Anmeldung läuft nur über den Anbieter. Der
       // Passwort-Check schlägt mit leerem Hash immer fehl (auth.ts).
       passwordHash: "",
-      role: "solo",
+      // Wie bei der E-Mail-Registrierung: Direkt-Anmeldung = immer
+      // Firmen-Inhaber (Admin); Mitarbeiter/Clients nur per Einladung.
+      role: "lead",
       avatarUrl: profile.avatarUrl,
       oauthProvider: profile.provider,
       // Herkunft des ersten Besuchs (Lead-Messung), falls mitgekommen.

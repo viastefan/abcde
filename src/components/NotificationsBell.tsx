@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationKind } from "@/lib/types";
 
 const KIND_LABEL: Record<NotificationKind, string> = {
+  "chat.message": "Nachricht",
+  "material.request": "Material",
+  "material.status": "Material",
+  "form.submitted": "Formular",
   assignment: "Einsatz",
   "time.decision": "Zeiten",
   inspection: "Kontrolle",

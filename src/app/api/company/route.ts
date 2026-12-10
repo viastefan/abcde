@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
-import { findUser, saveUser } from "@/lib/auth";
+import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany } from "@/lib/company";
 import { createInvite, inviteByToken, listCompanyInvites, revokeInvite } from "@/lib/invites";
 import { sendInviteMail } from "@/lib/mail";
@@ -81,6 +81,15 @@ export async function GET() {
         memberRole: m.memberRole || "worker",
         avatarUrl: m.avatarUrl,
         source: m.source,
+        // Zugangs-Stand sieht nur der Inhaber: ID + ob der vorläufige
+        // Zugang noch offen ist („ausstehend") oder das Konto aktiv ist.
+        ...(isOwner
+          ? {
+              loginId: m.loginId,
+              accessState: m.mustSetPassword ? ("ausstehend" as const) : ("aktiv" as const),
+              tempExpiresAt: m.mustSetPassword ? m.tempPasswordExpiresAt : undefined,
+            }
+          : {}),
       })),
     ],
   });
@@ -145,7 +154,15 @@ export async function POST(req: Request) {
         body: `${user.name} ist „${company.name}" per Einladungs-Code beigetreten.`,
       });
     }
-    return NextResponse.json({ company: { id: company.id, name: company.name } });
+    const res = NextResponse.json({ company: { id: company.id, name: company.name } });
+    // Der Beitritt kann die Rolle geändert haben (Inhaber → Mitglied):
+    // Session mit der frischen Rolle neu ausstellen, damit sie sofort gilt.
+    const fresh = await findUser(user.email);
+    if (fresh && fresh.role !== user.role) {
+      const token = createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role });
+      res.headers.set("Set-Cookie", sessionCookieHeader(token));
+    }
+    return res;
   }
 
   if (action === "invite") {

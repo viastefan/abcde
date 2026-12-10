@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner } from "@/lib/company";
+import { companyMembers, companyOfOwner, companyOfUser } from "@/lib/company";
 import { currentUser } from "@/lib/session";
 import { deleteJson, listJson, putFile, putJson } from "@/lib/store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
@@ -91,16 +91,30 @@ export async function GET() {
   return NextResponse.json({ tasks: tasks.filter((t) => t.forEmail === user.email.toLowerCase()), scope: "own" });
 }
 
-/** Aufgabe anlegen (nur Admin, nur für Mitglieder der eigenen Firma). */
+/**
+ * Aufgabe anlegen: Admins für Mitglieder der eigenen Firma;
+ * Arbeitskräfte für sich selbst (eigene Aufgabe, Bündel 3).
+ */
 export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
-  if (user.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
   const me = await findUser(user.email);
-  const company = me ? await companyOfOwner(me.email) : null;
-  if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+  const company = me
+    ? user.role === "lead"
+      ? await companyOfOwner(me.email)
+      : await companyOfUser(me)
+    : null;
+  if (!company) {
+    return NextResponse.json(
+      { error: user.role === "lead" ? "Lege zuerst deine Firma an." : "Tritt zuerst einer Firma bei." },
+      { status: 400 },
+    );
+  }
   const body = await req.json().catch(() => ({}));
-  const forEmail = String(body.forEmail || "").trim().toLowerCase();
+  const forEmail =
+    user.role === "lead"
+      ? String(body.forEmail || "").trim().toLowerCase()
+      : user.email.toLowerCase();
   const members = await companyMembers(company.id);
   const isMember = forEmail === user.email.toLowerCase() || members.some((m) => m.email.toLowerCase() === forEmail);
   if (!forEmail || !isMember) {
@@ -164,6 +178,14 @@ export async function PATCH(req: Request) {
     task.completedAt = taskProgress(task).complete ? task.completedAt || new Date().toISOString() : undefined;
     await putJson(taskPath(task.id), task);
     return NextResponse.json({ task });
+  }
+
+  // Eigene, selbst angelegte Aufgabe löschen darf auch die Arbeitskraft.
+  const isOwnSelfCreated =
+    task.createdBy === user.email.toLowerCase() && task.forEmail === user.email.toLowerCase();
+  if (action === "delete" && isOwnSelfCreated && !task.planId) {
+    await deleteJson(taskPath(task.id));
+    return NextResponse.json({ ok: true });
   }
 
   if (!isAdmin) return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });

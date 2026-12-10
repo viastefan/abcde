@@ -8,7 +8,14 @@
  *   → Fortschritt + Audit-Log → System-Status → Einladungslinks
  *   → Lead-Herkunft (Registrierung/Beitritt + Bereinigung)
  *   → Putzpläne (Plan je Objekt → Einsätze + Aufgaben in der
- *     Heute-Ansicht der Arbeitskraft, Idempotenz, Pausieren).
+ *     Heute-Ansicht der Arbeitskraft, Idempotenz, Pausieren)
+ *   → Bündel 3: Rollen-Modell ohne Auswahl (direkt = Admin, Beitritt
+ *     nur per Einladung), Team-Chat, Materialbestellung mit Status,
+ *     Formulare (Vorlage übernehmen + ausfüllen), genehmigte
+ *     Abwesenheit blockt Plan-Tage, Team-Kalender mit planId,
+ *     Pausen als eigene Einträge + getrennte Summen (Worker/Admin/PDF),
+ *     Mitarbeiter-Zugang per Identifikationsnummer + vorläufigem
+ *     Passwort (Login → Zwang zum eigenen Passwort → Reset).
  *
  * Aufruf:  BASE=http://localhost:3109 node scripts/e2e-core-flow.mjs
  * Erwartet einen laufenden Server (npm run build && npm run start).
@@ -16,8 +23,8 @@
  */
 const BASE = (process.env.BASE || "http://localhost:3109").replace(/\/$/, "");
 const stamp = Date.now().toString(36);
-const EMP = { name: "E2E Anna", email: `e2e-anna-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
-const ADM = { name: "E2E Chef", email: `e2e-chef-${stamp}@test.local`, password: "testpass123", accountType: "admin" };
+const EMP = { name: "E2E Anna", email: `e2e-anna-${stamp}@test.local`, password: "testpass123" };
+const ADM = { name: "E2E Chef", email: `e2e-chef-${stamp}@test.local`, password: "testpass123" };
 const PHOTO =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
@@ -54,8 +61,18 @@ const regEmp = await register(EMP);
 step("Registrieren Mitarbeiterin", regEmp.status === 200 && regEmp.cookie.includes("tmax_session"));
 const regAdm = await register(ADM);
 step("Registrieren Admin", regAdm.status === 200 && regAdm.cookie.includes("tmax_session"));
-const emp = regEmp.cookie;
+let emp = regEmp.cookie;
 const adm = regAdm.cookie;
+
+/* 1b) Rollen-Modell (Bündel 3): Es gibt KEINE Rollen-Auswahl mehr —
+   eine direkte Registrierung ist immer Firmen-Inhaber (Admin-Rolle,
+   Aufgaben-Scope „all"); Mitarbeiter wird man nur per Einladung. */
+const preJoinTasks = await (await call(emp, "GET", "/api/tasks")).json().catch(() => ({}));
+step(
+  "Direkte Registrierung = Firmen-Inhaber (keine Rollen-Auswahl)",
+  preJoinTasks.scope === "company",
+  `Scope vor Beitritt: ${preJoinTasks.scope}`,
+);
 
 /* 2) Stempeln: Schicht starten */
 const startRes = await call(emp, "POST", "/api/shifts", { label: "Fitnessstudio", geo: { lat: 48.137, lng: 11.575, accuracy: 18 } });
@@ -207,6 +224,15 @@ step("Beitritt mit falschem Code wird abgelehnt", joinWrong.status === 404);
 const joinRes = await call(emp, "POST", "/api/company", { action: "join", code: companyData.company?.inviteCode });
 const joinData = await joinRes.json().catch(() => ({}));
 step("Beitritt per Code", joinRes.status === 200 && joinData.company?.name === "E2E Reinigung GmbH");
+// Der Beitritt setzt die Mitarbeiter-Rolle — die Antwort trägt die
+// frische Session (Rolle „solo"), die der Test ab hier nutzt.
+emp = (joinRes.headers.get("set-cookie") || "").split(";")[0] || emp;
+const postJoinTasks = await (await call(emp, "GET", "/api/tasks")).json().catch(() => ({}));
+step(
+  "Beitritt per Einladung macht die Arbeitskraft (Scope „own“)",
+  postJoinTasks.scope === "own",
+  `Scope nach Beitritt: ${postJoinTasks.scope}`,
+);
 const overviewRes = await call(adm, "GET", "/api/admin/overview");
 const overviewData = await overviewRes.json().catch(() => ({}));
 step(
@@ -254,13 +280,26 @@ step(
     task.areas[1].icon === "waschbecken" &&
     task.areas[2].icon === "boden",
 );
-const empTaskDenied = await call(emp, "POST", "/api/tasks", {
-  title: "Nicht erlaubt",
-  forEmail: EMP.email,
+// Bündel 3: Aufgaben erstellen ist eine volle Schnellzugriff-Funktion —
+// die Arbeitskraft darf eigene Aufgaben anlegen, aber keine für andere.
+const empOwnTaskRes = await call(emp, "POST", "/api/tasks", {
+  title: "Eigene Aufgabe der Mitarbeiterin",
   date: day(today),
   areas: [{ label: "Klo" }],
 });
-step("Mitarbeiterin kann keine Aufgabe erstellen", empTaskDenied.status === 403);
+step("Mitarbeiterin erstellt eine eigene Aufgabe", empOwnTaskRes.status === 201);
+const empTaskDenied = await call(emp, "POST", "/api/tasks", {
+  title: "Fremdzuweisung",
+  forEmail: ADM.email,
+  date: day(today),
+  areas: [{ label: "Klo" }],
+});
+const empTaskDeniedData = await empTaskDenied.json().catch(() => ({}));
+step(
+  "Mitarbeiterin kann keine Aufgabe für andere erstellen (Zuweisung wird auf sie selbst erzwungen)",
+  empTaskDenied.status === 201 && empTaskDeniedData.task?.forEmail === EMP.email,
+  `forEmail: ${empTaskDeniedData.task?.forEmail || "—"}`,
+);
 const empTasksRes = await call(emp, "GET", "/api/tasks");
 const empTasksData = await empTasksRes.json().catch(() => ({}));
 const myTask = (empTasksData.tasks || []).find((t) => t.id === task?.id);
@@ -982,10 +1021,10 @@ const coLate = await coLateRes.json().catch(() => ({}));
 step("Abschluss lässt sich nach dem Ausstempeln nachtragen", coLateRes.status === 200 && coLate.shift?.closeout?.condition === "leicht");
 
 // Client-Rolle: Admin lädt den Auftraggeber ein, er tritt per Code bei.
-const CLI = { name: "E2E Kundin", email: `e2e-kundin-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const CLI = { name: "E2E Kundin", email: `e2e-kundin-${stamp}@test.local`, password: "testpass123" };
 const regCli = await register(CLI);
 step("Registrieren Client", regCli.status === 200 && regCli.cookie.includes("tmax_session"));
-const cli = regCli.cookie;
+let cli = regCli.cookie;
 const inviteCliRes = await call(adm, "POST", "/api/company", { action: "invite", email: CLI.email, client: true });
 const inviteCli = await inviteCliRes.json().catch(() => ({}));
 step("Admin lädt den Auftraggeber als Client ein", inviteCliRes.status === 200 && inviteCli.client === true);
@@ -993,6 +1032,7 @@ const compAdmRes = await call(adm, "GET", "/api/company");
 const compAdm = await compAdmRes.json().catch(() => ({}));
 const joinCliRes = await call(cli, "POST", "/api/company", { action: "join", code: compAdm.company?.inviteCode });
 step("Client tritt per Code bei", joinCliRes.status === 200);
+cli = (joinCliRes.headers.get("set-cookie") || "").split(";")[0] || cli;
 const compCliRes = await call(cli, "GET", "/api/company");
 const compCli = await compCliRes.json().catch(() => ({}));
 step("Beitritt verleiht die Client-Rolle", compCli.myMemberRole === "client");
@@ -1082,12 +1122,13 @@ step(
     infoAnon.viewer?.loggedIn === false,
 );
 
-const LW = { name: "E2E Link-Werker", email: `e2e-link-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const LW = { name: "E2E Link-Werker", email: `e2e-link-${stamp}@test.local`, password: "testpass123" };
 const regLw = await register(LW);
 step("Registrieren Link-Mitarbeiter", regLw.status === 200 && regLw.cookie.includes("tmax_session"));
-const lw = regLw.cookie;
+let lw = regLw.cookie;
 const invAcceptRes = await call(lw, "POST", `/api/invite/${workerToken}`);
 const invAccept = await invAcceptRes.json().catch(() => ({}));
+lw = (invAcceptRes.headers.get("set-cookie") || "").split(";")[0] || lw;
 step("Beitritt per Link setzt die Mitarbeiter-Rolle", invAcceptRes.status === 200 && invAccept.memberRole === "worker");
 const compLwRes = await call(lw, "GET", "/api/company");
 const compLw = await compLwRes.json().catch(() => ({}));
@@ -1102,11 +1143,12 @@ step("Erneuter Beitritt ist idempotent (alreadyMember)", acceptAgainRes.status =
 const clientLinkRes = await call(adm, "POST", "/api/company", { action: "invite.link", role: "client" });
 const clientLink = await clientLinkRes.json().catch(() => ({}));
 step("Admin erstellt einen Auftraggeber-Einladungslink", clientLinkRes.status === 201 && Boolean(clientLink.token));
-const LC = { name: "E2E Link-Kundin", email: `e2e-linkkundin-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const LC = { name: "E2E Link-Kundin", email: `e2e-linkkundin-${stamp}@test.local`, password: "testpass123" };
 const regLc = await register(LC);
-const lc = regLc.cookie;
+let lc = regLc.cookie;
 const acceptCliRes = await call(lc, "POST", `/api/invite/${clientLink.token}`);
 const invAcceptCli = await acceptCliRes.json().catch(() => ({}));
+lc = (acceptCliRes.headers.get("set-cookie") || "").split(";")[0] || lc;
 step("Beitritt per Client-Link verleiht die Client-Rolle", acceptCliRes.status === 200 && invAcceptCli.memberRole === "client");
 const inspLcRes = await call(lc, "GET", "/api/inspections");
 step("Per Link beigetretener Client darf Kontrollen sehen", inspLcRes.status === 200);
@@ -1131,7 +1173,7 @@ step("Admin widerruft den Mitarbeiter-Link", revokeRes.status === 200);
 const infoRevokedRes = await fetch(`${BASE}/api/invite/${workerToken}`);
 const infoRevoked = await infoRevokedRes.json().catch(() => ({}));
 step("Widerrufener Link zeigt den Zustand ehrlich an", infoRevoked.status === "revoked");
-const LX = { name: "E2E Zu-Spät", email: `e2e-spaet-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const LX = { name: "E2E Zu-Spät", email: `e2e-spaet-${stamp}@test.local`, password: "testpass123" };
 const regLx = await register(LX);
 const invAcceptRevokedRes = await call(regLx.cookie, "POST", `/api/invite/${workerToken}`);
 step("Beitritt mit widerrufenem Link wird abgelehnt", invAcceptRevokedRes.status === 410);
@@ -1150,7 +1192,7 @@ step(
    Registrierung speichert die Herkunft, der Einladungs-Beitritt hält
    sie am Beitritt + am Konto fest, der Code-Beitritt trägt sie nach,
    und kaputte Angaben werden serverseitig bereinigt. */
-const ADM2 = { name: "E2E Herkunfts-Chef", email: `e2e-herkunft-${stamp}@test.local`, password: "testpass123", accountType: "admin" };
+const ADM2 = { name: "E2E Herkunfts-Chef", email: `e2e-herkunft-${stamp}@test.local`, password: "testpass123" };
 const SRC_ADM2 = {
   referrer: "instagram.com",
   landing: "/?utm_source=instagram&utm_medium=social&utm_campaign=e2e-test",
@@ -1176,7 +1218,7 @@ step(
 // und füllt die Konto-Herkunft des neuen Mitglieds.
 const link2Res = await call(adm2, "POST", "/api/company", { action: "invite.link", role: "worker" });
 const link2 = await link2Res.json().catch(() => ({}));
-const W2 = { name: "E2E Link-Werker", email: `e2e-linkwerker-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const W2 = { name: "E2E Link-Werker", email: `e2e-linkwerker-${stamp}@test.local`, password: "testpass123" };
 const regW2 = await register(W2);
 const SRC_W2 = { referrer: "google.com", landing: `/einladung/${link2.token}`, utm_source: "google", utm_medium: "organic", utm_campaign: "" };
 const join2Res = await call(regW2.cookie, "POST", `/api/invite/${link2.token}`, { source: SRC_W2 });
@@ -1208,7 +1250,7 @@ step(
 );
 
 // Bereinigung: Nicht-Text fällt weg, Überlänge wird auf die Kappe gekürzt.
-const W3 = { name: "E2E Kaputt-Quelle", email: `e2e-kaputt-${stamp}@test.local`, password: "testpass123", accountType: "admin" };
+const W3 = { name: "E2E Kaputt-Quelle", email: `e2e-kaputt-${stamp}@test.local`, password: "testpass123" };
 const regW3 = await register({
   ...W3,
   source: { referrer: 42, landing: "/start", utm_source: "partner", utm_medium: "", utm_campaign: "x".repeat(500) },
@@ -1306,6 +1348,253 @@ const resumeRes = await call(adm, "PATCH", "/api/admin/plans", { action: "toggle
 step(
   "Putzplan aktivieren stellt die Einsätze wieder her",
   resumeRes.status === 200 && (await countPlanTasks()) === beforeCount,
+);
+
+/* 37) Team-Chat (Bündel 3): Nachricht schicken → ungelesen beim Admin →
+   Thread lesen → als gelesen markieren → Antwort zurück. */
+const chatSendRes = await call(emp, "POST", "/api/chat", { toEmail: ADM.email, body: "Hallo Chef, der E2E-Chat läuft." });
+step("Chat: Arbeitskraft schickt eine Nachricht", chatSendRes.status === 201);
+const chatAdmRes = await call(adm, "GET", "/api/chat");
+const chatAdm = await chatAdmRes.json().catch(() => ({}));
+const chatConvoAdm = (chatAdm.conversations || []).find((c) => c.person?.email === EMP.email);
+step(
+  "Chat: Admin sieht die Konversation als ungelesen",
+  Boolean(chatConvoAdm && chatConvoAdm.unread >= 1 && chatAdm.totalUnread >= 1),
+  `Ungelesen: ${chatAdm.totalUnread ?? 0}`,
+);
+const chatThreadRes = await call(adm, "GET", `/api/chat?with=${encodeURIComponent(EMP.email)}`);
+const chatThread = await chatThreadRes.json().catch(() => ({}));
+step(
+  "Chat: Thread enthält die Nachricht",
+  (chatThread.messages || []).some((m) => (m.body || "").includes("E2E-Chat")),
+);
+const chatReadRes = await call(adm, "PATCH", "/api/chat", { action: "read", with: EMP.email });
+step("Chat: Als gelesen markieren", chatReadRes.status === 200);
+const chatAdm2 = await (await call(adm, "GET", "/api/chat")).json().catch(() => ({}));
+step(
+  "Chat: Ungelesen-Zähler ist danach 0",
+  ((chatAdm2.conversations || []).find((c) => c.person?.email === EMP.email)?.unread || 0) === 0,
+);
+await call(adm, "POST", "/api/chat", { toEmail: EMP.email, body: "Alles klar, danke!" });
+const chatEmp = await (await call(emp, "GET", "/api/chat")).json().catch(() => ({}));
+step("Chat: Antwort erscheint bei der Arbeitskraft als ungelesen", (chatEmp.totalUnread || 0) >= 1);
+
+/* 38) Materialbestellung (Bündel 3): einreichen → Admin sieht sie →
+   Status „bestellt" → Arbeitskraft sieht den Status, darf ihn nicht setzen. */
+const matCreateRes = await call(emp, "POST", "/api/materials", {
+  items: [
+    { label: "Allzweckreiniger", qty: "5 Flaschen" },
+    { label: "Müllbeutel 120 l", qty: "2 Rollen" },
+  ],
+  note: "Für das E2E Bürohaus",
+});
+const matCreate = await matCreateRes.json().catch(() => ({}));
+step("Material: Bestellung einreichen", matCreateRes.status === 201 && matCreate.order?.status === "offen");
+const matAdm = await (await call(adm, "GET", "/api/materials")).json().catch(() => ({}));
+step(
+  "Material: Admin sieht die Bestellung mit Positionen",
+  (matAdm.orders || []).some((o) => o.id === matCreate.order?.id && o.items.length === 2),
+);
+const matStatusRes = await call(adm, "PATCH", "/api/materials", { action: "status", id: matCreate.order?.id, status: "bestellt" });
+step("Material: Admin setzt den Status auf „bestellt\"", matStatusRes.status === 200);
+const matEmp = await (await call(emp, "GET", "/api/materials")).json().catch(() => ({}));
+step(
+  "Material: Arbeitskraft sieht den neuen Status",
+  (matEmp.orders || []).find((o) => o.id === matCreate.order?.id)?.status === "bestellt",
+);
+const matForbiddenRes = await call(emp, "PATCH", "/api/materials", { action: "status", id: matCreate.order?.id, status: "erledigt" });
+step("Material: Arbeitskraft darf den Status nicht setzen (403)", matForbiddenRes.status === 403);
+
+/* 39) Formulare (Bündel 3): Admin übernimmt die Start-Vorlage
+   „Übergabeprotokoll" → Arbeitskraft füllt aus → Admin sieht die
+   Einreichung; Vorlagen anlegen bleibt Admin-Sache. */
+const formAdoptRes = await call(adm, "POST", "/api/forms", { action: "adopt", builtinKey: "uebergabeprotokoll" });
+const formAdopt = await formAdoptRes.json().catch(() => ({}));
+step("Formulare: Admin übernimmt die Start-Vorlage", formAdoptRes.status === 201 && Boolean(formAdopt.template?.id));
+// Werte werden über die Feld-IDs der übernommenen Vorlage eingereicht.
+const objektField = (formAdopt.template?.fields || []).find((f) => f.label === "Objekt");
+const zustandField = (formAdopt.template?.fields || []).find((f) => f.label === "Zustand bei Übernahme");
+const formSubmitRes = await call(emp, "POST", "/api/forms", {
+  action: "submit",
+  templateId: formAdopt.template?.id,
+  values: { [objektField?.id]: "E2E Bürohaus", [zustandField?.id]: "Gut" },
+});
+step("Formulare: Arbeitskraft füllt das Übergabeprotokoll aus", formSubmitRes.status === 201);
+const formAdm = await (await call(adm, "GET", "/api/forms")).json().catch(() => ({}));
+step(
+  "Formulare: Admin sieht die Einreichung",
+  (formAdm.submissions || []).some(
+    (s) =>
+      s.templateId === formAdopt.template?.id &&
+      s.byEmail === EMP.email &&
+      s.values?.[objektField?.id] === "E2E Bürohaus",
+  ),
+);
+const formForbiddenRes = await call(emp, "POST", "/api/forms", {
+  action: "template",
+  name: "Eigenbau",
+  fields: [{ key: "x", label: "X", type: "text" }],
+});
+step("Formulare: Arbeitskraft darf keine Vorlage anlegen (403)", formForbiddenRes.status === 403);
+
+/* 40) Genehmigte Abwesenheit blockt die Plan-Materialisierung (Bündel 3):
+   Antrag auf einen künftigen Plan-Tag → Genehmigung entfernt Einsatz +
+   Aufgabe dieses Tages → erneutes Auffüllen stellt sie NICHT wieder her. */
+const planTasksNow = (await (await call(emp, "GET", "/api/tasks")).json().catch(() => ({}))).tasks || [];
+const futurePlanTask = planTasksNow
+  .filter((t) => t.planId === planId && t.date > day(today))
+  .sort((a, b) => a.date.localeCompare(b.date))[0];
+step("Abwesenheit/Plan: künftiges Plan-Vorkommen gefunden", Boolean(futurePlanTask), futurePlanTask?.date || "—");
+const blockDate = futurePlanTask?.date;
+const absCreateRes = await call(emp, "POST", "/api/absences", {
+  kind: "urlaub",
+  from: blockDate,
+  to: blockDate,
+  note: "E2E Block-Test",
+});
+const absCreate = await absCreateRes.json().catch(() => ({}));
+step("Abwesenheit/Plan: Antrag auf den Plan-Tag stellen", absCreateRes.status === 201 && Boolean(absCreate.absence?.id));
+const absApproveRes = await call(adm, "PATCH", "/api/absences", { action: "decide", id: absCreate.absence?.id, decision: "genehmigt" });
+step("Abwesenheit/Plan: Admin genehmigt", absApproveRes.status === 200);
+const tasksAfterAbs = (await (await call(emp, "GET", "/api/tasks")).json().catch(() => ({}))).tasks || [];
+const entriesAfterAbs = (await (await call(emp, "GET", "/api/schedule")).json().catch(() => ({}))).entries || [];
+step(
+  "Abwesenheit/Plan: Einsatz + Aufgabe dieses Tages sind entfernt",
+  !tasksAfterAbs.some((t) => t.planId === planId && t.date === blockDate) &&
+    !entriesAfterAbs.some((e) => e.planId === planId && e.date === blockDate),
+);
+await call(adm, "GET", "/api/admin/plans");
+const tasksAfterRefill = (await (await call(emp, "GET", "/api/tasks")).json().catch(() => ({}))).tasks || [];
+step(
+  "Abwesenheit/Plan: Auffüllen stellt den Tag NICHT wieder her (andere Tage bleiben)",
+  !tasksAfterRefill.some((t) => t.planId === planId && t.date === blockDate) &&
+    tasksAfterRefill.some((t) => t.planId === planId),
+);
+
+/* 41) Team-Kalender (Bündel 3): Der Monats-Abruf des Admins führt die
+   Plan-Einsätze mit ihrer planId (Putzplan-Markierung). */
+const calMonth = day(today).slice(0, 7);
+const b3CalRes = await call(adm, "GET", `/api/admin/calendar?month=${calMonth}`);
+const b3CalData = await b3CalRes.json().catch(() => ({}));
+const b3CalEmp = (b3CalData.members || []).find((m) => m.email === EMP.email);
+step(
+  "Kalender: Plan-Einsätze tragen die planId im Team-Kalender",
+  Boolean(b3CalEmp && b3CalEmp.entries.some((e) => e.planId === planId)),
+);
+
+/* 42) Pausen-Sichtbarkeit (Bündel 3): Pause starten/beenden erzeugt einen
+   eigenen Eintrag mit Start + Ende; Admin-Zeiten führen Pausenzeit und
+   Pausen-Liste getrennt; der PDF-Bericht weist die Pausenzeit aus. */
+const pauseStartRes = await call(emp, "POST", "/api/shifts", { label: "Pausen-Test" });
+const pauseShift = (await pauseStartRes.json().catch(() => ({}))).shift;
+step("Pause: Schicht für den Pausen-Test startet", pauseStartRes.status === 201 && Boolean(pauseShift?.id));
+await call(emp, "PATCH", "/api/shifts", { id: pauseShift?.id, action: "pause" });
+await new Promise((r) => setTimeout(r, 1200));
+await call(emp, "PATCH", "/api/shifts", { id: pauseShift?.id, action: "resume" });
+const pauseStopRes = await call(emp, "PATCH", "/api/shifts", { id: pauseShift?.id, action: "stop" });
+const pauseStopped = (await pauseStopRes.json().catch(() => ({}))).shift;
+step(
+  "Pause: Beendete Pause ist ein eigener Eintrag (Start + Ende)",
+  Boolean(
+    pauseStopped?.breaks?.length === 1 &&
+      pauseStopped.breaks[0].startAt &&
+      pauseStopped.breaks[0].endAt &&
+      pauseStopped.breaks[0].endAt > pauseStopped.breaks[0].startAt,
+  ),
+);
+const admTimes = await (await call(adm, "GET", "/api/admin/times")).json().catch(() => ({}));
+const pauseRow = (admTimes.times || []).find((r) => r.id === pauseShift?.id);
+step(
+  "Pause: Admin-Zeiten führen Pausenzeit + Pausen-Liste getrennt",
+  Boolean(pauseRow && typeof pauseRow.breakMinutes === "number" && pauseRow.breaks?.length === 1),
+);
+const pausePdfRes = await fetch(`${BASE}/api/export?format=pdf`, { headers: { Cookie: emp } });
+const pausePdfBuf = Buffer.from(await pausePdfRes.arrayBuffer());
+let pausePdfText = "";
+{
+  const { inflateSync } = await import("zlib");
+  const raw = pausePdfBuf.toString("latin1");
+  const chunks = [raw];
+  let idx = 0;
+  while (true) {
+    const s = raw.indexOf("stream", idx);
+    if (s < 0) break;
+    const startAt = s + 6 + (raw[s + 6] === "\r" ? 2 : 1);
+    const end = raw.indexOf("endstream", startAt);
+    if (end < 0) break;
+    try {
+      chunks.push(inflateSync(pausePdfBuf.subarray(startAt, end)).toString("latin1"));
+    } catch { /* unkomprimierter Stream */ }
+    idx = end + 9;
+  }
+  pausePdfText = [...chunks.join("\n").matchAll(/<([0-9a-fA-F]+)>\s*Tj/g)]
+    .map((m) => Buffer.from(m[1], "hex").toString("latin1"))
+    .join(" ");
+}
+step("Pause: PDF-Bericht weist die Pausenzeit getrennt aus", pausePdfText.includes("Pausenzeit"));
+
+/* 43) Mitarbeiter-Zugang per Mail-Muster (Bündel 3): Admin legt den
+   Mitarbeiter an → Identifikationsnummer + vorläufiges Passwort →
+   Login damit → Zwang zum eigenen Passwort → vorläufiges Passwort
+   danach ungültig → Zurücksetzen erzeugt einen neuen Einmal-Zugang. */
+const NEWBIE = { name: "E2E Neu Kollege", email: `e2e-neu-${stamp}@test.local` };
+const memberCreateRes = await call(adm, "POST", "/api/admin/members", NEWBIE);
+const memberCreate = await memberCreateRes.json().catch(() => ({}));
+const newbieAccess = memberCreate.member || {};
+const tempExpiryMs = newbieAccess.expiresAt ? new Date(newbieAccess.expiresAt).getTime() - Date.now() : 0;
+step(
+  "Zugang: Admin legt Mitarbeiter an (ID + vorläufiges Passwort, 7 Tage gültig)",
+  memberCreateRes.status === 201 &&
+    /^\d{6}$/.test(newbieAccess.loginId || "") &&
+    Boolean(newbieAccess.tempPassword) &&
+    tempExpiryMs > 6 * 24 * 3600 * 1000 &&
+    tempExpiryMs < 8 * 24 * 3600 * 1000,
+  `ID ${newbieAccess.loginId || "—"}`,
+);
+async function loginAttempt(identifier, password) {
+  const res = await fetch(`${BASE}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier, password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  return { status: res.status, data, cookie: (res.headers.get("set-cookie") || "").split(";")[0] };
+}
+const wrongTemp = await loginAttempt(newbieAccess.loginId, "falsch-1234");
+step("Zugang: Falsches vorläufiges Passwort wird abgelehnt", wrongTemp.status === 401);
+const tempLogin = await loginAttempt(newbieAccess.loginId, newbieAccess.tempPassword);
+step(
+  "Zugang: Login mit ID + vorläufigem Passwort verlangt das eigene Passwort",
+  tempLogin.status === 200 && tempLogin.data.mustSetPassword === true && tempLogin.cookie.includes("tmax_session"),
+);
+const setPwRes = await fetch(`${BASE}/api/auth/set-password`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Cookie: tempLogin.cookie },
+  body: JSON.stringify({ password: "eigenes-passwort-1" }),
+});
+step("Zugang: Eigenes Passwort vergeben", setPwRes.status === 200);
+const tempAgain = await loginAttempt(newbieAccess.loginId, newbieAccess.tempPassword);
+step("Zugang: Vorläufiges Passwort ist nach der Vergabe ungültig", tempAgain.status === 401);
+const ownLogin = await loginAttempt(newbieAccess.loginId, "eigenes-passwort-1");
+step(
+  "Zugang: Login mit ID + eigenem Passwort klappt (kein Zwang mehr)",
+  ownLogin.status === 200 && ownLogin.data.mustSetPassword === false,
+);
+const ownTasks = await (await call(ownLogin.cookie, "GET", "/api/tasks")).json().catch(() => ({}));
+step("Zugang: Neuer Mitarbeiter landet als Arbeitskraft in der Firma (Scope „own“)", ownTasks.scope === "own");
+const resetRes = await call(adm, "PATCH", "/api/admin/members", { action: "resetAccess", email: NEWBIE.email });
+const resetData = await resetRes.json().catch(() => ({}));
+const resetAccess = resetData.member || {};
+step(
+  "Zugang: Admin setzt den Zugang zurück (neue ID + neues vorläufiges Passwort)",
+  resetRes.status === 200 && Boolean(resetAccess.tempPassword) && Boolean(resetAccess.loginId),
+);
+const oldPwAfterReset = await loginAttempt(resetAccess.loginId, "eigenes-passwort-1");
+step("Zugang: Nach dem Zurücksetzen gilt das alte Passwort nicht mehr", oldPwAfterReset.status === 401);
+const newTempLogin = await loginAttempt(resetAccess.loginId, resetAccess.tempPassword);
+step(
+  "Zugang: Neues vorläufiges Passwort verlangt erneut die Passwort-Vergabe",
+  newTempLogin.status === 200 && newTempLogin.data.mustSetPassword === true,
 );
 
 // Vercel Analytics hängt im Root-Layout: Die Komponente injiziert ihr

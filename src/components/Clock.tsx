@@ -578,6 +578,8 @@ export default function Clock({
 
   const grossActive = active ? Date.now() - new Date(active.startAt).getTime() : 0;
   const pauseActive = active ? breakMs(active) : 0;
+  const openBreak = active?.breaks?.find((b) => !b.endAt);
+  const doneBreaks = (active?.breaks || []).filter((b) => b.endAt);
   const driveActive = active ? driveMsTotal(active) : 0;
   const driveOpen = Boolean(active?.drives?.some((d) => !d.endAt));
 
@@ -600,6 +602,26 @@ export default function Clock({
             {queue.length} {queue.length === 1 ? "Stempel wartet" : "Stempel warten"} auf die Synchronisierung — gespeichert
             auf diesem Gerät.
           </p>
+        )}
+        {/* Pausen-Karte: Läuft eine Pause, ist sie ein eigener, unübersehbarer
+            Zustand — große laufende Dauer statt nur eines kleinen Toggles. */}
+        {active?.status === "paused" && openBreak && (
+          <div className="mx-auto mt-6 max-w-md rounded-card bg-pause/10 p-5 text-center ring-1 ring-pause/40">
+            <p className="text-[12px] font-bold uppercase tracking-widest text-pause">❚❚ Pause läuft</p>
+            <p className="mt-2 text-hero font-bold leading-none tabular-nums tracking-tight text-pause">
+              {timerText(Date.now() - new Date(openBreak.startAt).getTime())}
+            </p>
+            <p className="mt-2 text-sm font-medium text-soft">
+              seit {clockTime(openBreak.startAt)} Uhr · wird automatisch von deiner Arbeitszeit abgezogen
+            </p>
+            <button
+              onClick={() => act("resume")}
+              disabled={busy}
+              className="mt-4 w-full rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+            >
+              Pause beenden
+            </button>
+          </div>
         )}
         <div className="mt-5">
           <TimerRing
@@ -631,6 +653,21 @@ export default function Clock({
               Start {clockTime(active.startAt)} Uhr
               {active.startGeo ? ` · Standort erfasst (± ${active.startGeo.accuracy ?? "?"} m)` : " · ohne Standort"}
             </p>
+            {/* Beendete Pausen dieser Session als feste Einträge — sie
+                verschwinden nicht, sondern stehen mit Von–Bis + Dauer da. */}
+            {doneBreaks.length > 0 && (
+              <ul className="mx-auto mt-3 flex max-w-xs flex-col gap-1">
+                {doneBreaks.map((b) => (
+                  <li
+                    key={b.id}
+                    className="rounded-full bg-pause/10 px-4 py-1.5 text-center text-[13px] font-semibold text-pause"
+                  >
+                    ❚❚ Pause {clockTime(b.startAt)}–{b.endAt ? clockTime(b.endAt) : "…"} Uhr ·{" "}
+                    {formatDuration(new Date(b.endAt!).getTime() - new Date(b.startAt).getTime())}
+                  </li>
+                ))}
+              </ul>
+            )}
             {active.geoFlag && (
               <p className="mx-auto mt-3 max-w-xs rounded-2xl bg-warn/10 px-4 py-2.5 text-center text-[13px] font-medium text-warn">
                 Standort-Hinweis: Start {active.geoFlag.distanceM} m von „{active.geoFlag.siteName}“ entfernt
@@ -813,7 +850,7 @@ export default function Clock({
                   </span>
                   {s.breaks.length > 0 && (
                     <span className="rounded-full bg-pause/10 px-2.5 py-0.5 text-[12px] font-semibold text-pause">
-                      ❚❚ {s.breaks.length} Pause{s.breaks.length > 1 ? "n" : ""} · {formatDuration(breakMs(s))}
+                      ❚❚ Pause gesamt · {formatDuration(breakMs(s))}
                     </span>
                   )}
                   {driveMsTotal(s) > 0 && (
@@ -848,6 +885,20 @@ export default function Clock({
                     </span>
                   )}
                 </p>
+                {/* Jede Pause als eigene, feste Zeile — Von–Bis + Dauer,
+                    getrennt von der Arbeitszeit ausgewiesen. */}
+                {s.breaks.length > 0 && (
+                  <ul className="mt-2 flex flex-col gap-1">
+                    {s.breaks.map((b) => (
+                      <li key={b.id} className="text-[13px] font-semibold text-pause">
+                        ❚❚ Pause {clockTime(b.startAt)}–{b.endAt ? clockTime(b.endAt) : "…"} Uhr
+                        {b.endAt
+                          ? ` · ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}`
+                          : ""}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {s.note && <p className="mt-1 text-sm text-soft">{s.note}</p>}
 
                 {s.story && s.story.length > 0 && (

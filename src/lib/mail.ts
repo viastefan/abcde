@@ -105,3 +105,32 @@ export async function sendInviteMail(opts: {
     }),
   });
 }
+
+/**
+ * Mitarbeiter-Zugang per Mail (Bündel 3, Pland-Muster): EINE Mail mit
+ * allem — Login-Link (füllt die Identifikationsnummer vor),
+ * Identifikationsnummer und vorläufigem Passwort. Gibt ehrlich zurück,
+ * ob die Mail rausging (false = kein RESEND_API_KEY → der Admin sieht
+ * die Zugangsdaten in der App und kann sie persönlich übergeben).
+ */
+export async function sendAccessMail(opts: {
+  to: string;
+  name: string;
+  companyName: string;
+  loginId: string;
+  tempPassword: string;
+  expiresAt: string;
+}): Promise<boolean> {
+  const first = opts.name.split(" ")[0] || opts.name;
+  const expiry = new Date(opts.expiresAt).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
+  return sendMail({
+    to: opts.to,
+    subject: `Dein Zugang zu ${opts.companyName} auf ${BRAND.name}`,
+    html: mailLayout({
+      headline: `Hallo ${first}, dein Zugang ist bereit.`,
+      lead: `${opts.companyName} hat dir einen Zugang zu ${BRAND.name} angelegt. Klicke auf den Link, um ${BRAND.name} zu öffnen und dich einzuloggen. Deine Identifikationsnummer: ${opts.loginId} · Dein vorläufiges Passwort: ${opts.tempPassword}. Beim ersten Login vergibst du dein eigenes Passwort — das vorläufige gilt bis zum ${expiry} und nur bis zur Passwort-Vergabe.`,
+      ctaLabel: APP_URL ? "Klicke hier, um dich einzuloggen" : undefined,
+      ctaHref: APP_URL ? `${APP_URL}/login?id=${encodeURIComponent(opts.loginId)}` : undefined,
+    }),
+  });
+}

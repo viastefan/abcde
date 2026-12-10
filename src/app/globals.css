@@ -7,7 +7,12 @@
  * Farb-Lockerung (9. Dez. 2026, 20:35 Uhr, Vorbild Wettbewerber-Apps):
  * Bereichs-Icons tragen je eine gedeckte eigene Farbe (lib/taskicons),
  * Status ist farbcodiert (live = Grün, Pause = Amber, läuft = Akzent-Blau).
- * Farbe sitzt nur in Icons, Punkten, Chips und Kanten — Grund bleibt Weiß.
+ * FARB-AUSBAU (10. Dez. 2026, 21:07 Uhr, Pland-Vorbild): Schifta wird
+ * ausdrücklich MIT Farben ausgebaut — begrenzte Palette (max. 3):
+ * Primär-Blau für Interaktion (Start-Knopf, Fortschritts-Ring, aktive
+ * Zustände), Sekundär-Violett als zweite Familie, Neutral Weiß/
+ * Fast-Schwarz als Grund. Weich getönte Karten (Stundenzettel-Karte)
+ * und farbige Kacheln/Chips; KEINE Verläufe, Zeilenhöhen bleiben eng.
  * Alle Screens nutzen ausschließlich diese Tokens (bg-paper, text-ink,
  * ring-line, rounded-card, shadow-pop, text-headline …) — keine
  * Ad-hoc-Farben/-Radien/-Schatten in Komponenten.
@@ -24,6 +29,11 @@
   --color-divider: #f5f5f5; /* feine Trennlinien zwischen Zeilen */
   --color-fill: #f5f5f5; /* Sekundärflächen, Eingabefelder, Segment-Leiste */
   --color-accent: #0a84ff; /* EIN Akzent — nur funktional (laufende Session, Senden, Logo-Punkt) */
+  --color-primary: #2563eb; /* PRIMÄR (Farb-Ausbau): Start-Knopf, Fortschritts-Ring, aktive Zustände, Senden */
+  --color-primary-soft: #e3eafc; /* weiche Tönung der Primärfarbe — getönte Karten (Stundenzettel-Karte) */
+  --color-primary-faint: #eef2fd; /* leiseste Primär-Tönung — Kachel-/Chip-Gründe */
+  --color-secondary: #7763b4; /* SEKUNDÄR: zweite Akzentfamilie (Kacheln, Chips, Plan-Markierung) */
+  --color-secondary-soft: #ebe8f6; /* weiche Tönung der Sekundärfarbe */
   --color-live: #1e9e5a; /* Status: eingestempelt / anwesend / erledigt (gedecktes Grün) */
   --color-pause: #d97706; /* Status: Pause (gedecktes Amber) */
   --color-danger: #dc2626; /* funktionale Statusfarbe (dringend, Fehler, Löschen) */

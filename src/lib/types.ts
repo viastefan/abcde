@@ -56,6 +56,21 @@ export type StoredUser = {
   memberRole?: MemberRole;
   /** Urlaubsanspruch in Tagen pro Jahr (vom Admin setzbar; Standard 30). */
   vacationDays?: number;
+  /**
+   * Mitarbeiter-Zugang (Bündel 3, Pland-Muster): kurze, menschenlesbare
+   * Identifikationsnummer, mit der sich der Mitarbeiter statt der
+   * E-Mail einloggen kann. Wird beim Anlegen durch den Admin vergeben.
+   */
+  loginId?: string;
+  /** Hash des vorläufigen Passworts (Einmal-Zugang, vom Admin vergeben). */
+  tempPasswordHash?: string;
+  /** Ablauf des vorläufigen Passworts (ISO) — danach ist es wertlos. */
+  tempPasswordExpiresAt?: string;
+  /**
+   * true = Konto vom Admin angelegt/zurückgesetzt: Beim nächsten Login
+   * muss ein eigenes Passwort vergeben werden, vorher geht nichts.
+   */
+  mustSetPassword?: boolean;
   createdAt: string;
 };
 
@@ -708,7 +723,11 @@ export type NotificationKind =
   | "invite" // Einladung erhalten / neues Mitglied beigetreten
   | "time.decision" // Zeiten freigegeben / zurückgeschickt (an den Mitarbeiter)
   | "inspection" // neue Kontrolle/Rundgang zu einem Objekt
-  | "geo.flag"; // Stempel außerhalb des Orts-Radius (an den Admin)
+  | "geo.flag" // Stempel außerhalb des Orts-Radius (an den Admin)
+  | "chat.message" // neue Chat-Nachricht (an den Empfänger)
+  | "material.request" // neue Materialbestellung (an den Admin)
+  | "material.status" // Status einer Materialbestellung geändert (an den Besteller)
+  | "form.submitted"; // neues Formular eingereicht (an den Admin)
 
 export type AppNotification = {
   id: string;
@@ -734,5 +753,98 @@ export type Walkthrough = {
   endedAt?: string;
   entries: WalkEntry[];
   report?: WalkReport;
+  createdAt: string;
+};
+
+/* ── Bündel 3: Team-Chat, Materialbestellungen, Formulare ─────────────── */
+
+/**
+ * Team-Chat: schlanke 1:1-Nachrichten zwischen zwei Mitgliedern
+ * derselben Firma (Arbeitskraft ↔ Arbeitskraft, Arbeitskraft ↔ Admin).
+ * Eine Konversation ist das Paar aus beiden E-Mails (convoKey).
+ */
+export type ChatMessage = {
+  id: string;
+  companyId: string;
+  /** Sortierte, kodierte Paar-Kennung der beiden Teilnehmer. */
+  convoKey: string;
+  fromEmail: string;
+  fromName: string;
+  toEmail: string;
+  body: string;
+  createdAt: string;
+  /** Gesetzt, sobald der Empfänger die Konversation geöffnet hat. */
+  readAt?: string;
+};
+
+/** Materialbestellung: Positionen als Freitext (Artikel + Menge). */
+export type MaterialItem = {
+  label: string;
+  qty: string;
+};
+
+export type MaterialStatus = "offen" | "bestellt" | "erledigt";
+
+export const MATERIAL_STATUS_LABELS: Record<MaterialStatus, string> = {
+  offen: "Offen",
+  bestellt: "Bestellt",
+  erledigt: "Erledigt",
+};
+
+export type MaterialOrder = {
+  id: string;
+  companyId: string;
+  userEmail: string;
+  userName: string;
+  items: MaterialItem[];
+  note?: string;
+  status: MaterialStatus;
+  statusBy?: string;
+  statusAt?: string;
+  createdAt: string;
+};
+
+/** Ein Feld einer Formular-Vorlage. */
+export type FormFieldType = "text" | "textarea" | "number" | "checkbox" | "select";
+
+export type FormField = {
+  id: string;
+  label: string;
+  type: FormFieldType;
+  /** Auswahl-Werte (nur bei type "select", kommasepariert gepflegt). */
+  options?: string[];
+  required?: boolean;
+};
+
+/**
+ * Formular-Vorlage: vom Admin angelegt (oder aus den mitgelieferten
+ * Reinigungs-Start-Vorlagen übernommen). `builtinKey` markiert die
+ * Herkunft aus dem Start-Katalog, solange die Vorlage nicht kopiert ist.
+ */
+export type FormTemplate = {
+  id: string;
+  companyId: string;
+  name: string;
+  description?: string;
+  fields: FormField[];
+  active: boolean;
+  builtinKey?: string;
+  createdBy: string;
+  createdAt: string;
+};
+
+/** Eine ausgefüllte Formular-Einreichung einer Arbeitskraft. */
+export type FormSubmission = {
+  id: string;
+  companyId: string;
+  templateId: string;
+  /** Name der Vorlage als Momentaufnahme (bleibt lesbar, auch wenn die Vorlage weg ist). */
+  templateName: string;
+  byEmail: string;
+  byName: string;
+  /** Objekt/Einsatzort, auf den sich die Einreichung bezieht (Freitext). */
+  site?: string;
+  /** Feld-ID → Antwort (Text oder „Ja"/„Nein" bei Checkboxen). */
+  values: Record<string, string>;
   createdAt: string;
 };

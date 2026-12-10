@@ -5,7 +5,7 @@
  */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { BRAND } from "./brand";
-import { driveMsTotal, formatDuration, formatEuro, netMs, type Invoice, type Shift } from "./types";
+import { breakMsTotal, driveMsTotal, formatDuration, formatEuro, netMs, type Invoice, type Shift } from "./types";
 
 const PAGE_W = 595.28; // A4
 const PAGE_H = 841.89;
@@ -125,25 +125,31 @@ export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string)
 
   let total = 0;
   let totalDrive = 0;
+  let totalBreak = 0;
   for (const s of shifts) {
     const ms = netMs(s);
     total += ms;
     const drive = driveMsTotal(s);
     totalDrive += drive;
+    totalBreak += breakMsTotal(s);
     const label = s.label ? ` · ${s.label}` : "";
     columns(ctx, `${dateDe(s.startAt)}${label}`, formatDuration(ms), 11.5, ctx.regular);
-    const breaks = s.breaks.length
-      ? ` · ${s.breaks.length} Pause${s.breaks.length > 1 ? "n" : ""}`
-      : "";
     const driveText = drive > 0 ? ` · Fahrzeit ${formatDuration(drive)}` : "";
     line(
       ctx,
-      `${timeDe(s.startAt)}–${s.endAt ? timeDe(s.endAt) : "…"} Uhr${breaks}${driveText}${s.startGeo ? " · Standort erfasst" : ""}`,
+      `${timeDe(s.startAt)}–${s.endAt ? timeDe(s.endAt) : "…"} Uhr${driveText}${s.startGeo ? " · Standort erfasst" : ""}`,
       10,
       ctx.regular,
       GREY,
       12,
     );
+    // Jede Pause als eigene Zeile — Von–Bis + Dauer, damit sie im
+    // Bericht nicht als Nebensatz in der Schicht-Zeile untergeht.
+    for (const b of s.breaks || []) {
+      const dur = b.endAt ? formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime()) : "…";
+      line(ctx, `Pause ${timeDe(b.startAt)}–${b.endAt ? timeDe(b.endAt) : "…"} Uhr · ${dur}`, 10, ctx.regular, GREY, 3);
+    }
+    if ((s.breaks || []).length > 0) ctx.y -= 6;
     // Session-Story: die während der Session festgehaltenen Momente gehören
     // zur Dokumentation dieser Schicht und stehen damit auch im Bericht.
     if (s.story && s.story.length > 0) {
@@ -158,7 +164,10 @@ export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string)
     }
   }
   ctx.y -= 8;
-  columns(ctx, "Gesamt (netto)", formatDuration(total), 13, ctx.bold);
+  columns(ctx, "Gesamt Arbeitszeit (netto)", formatDuration(total), 13, ctx.bold);
+  if (totalBreak > 0) {
+    columns(ctx, "Gesamt Pausenzeit", formatDuration(totalBreak), 13, ctx.bold);
+  }
   if (totalDrive > 0) {
     columns(ctx, "Gesamt Fahrzeit", formatDuration(totalDrive), 13, ctx.bold);
   }
@@ -179,7 +188,13 @@ export async function storyReportPdf(shift: Shift, userName: string): Promise<Bu
   line(ctx, `${dateDe(shift.startAt)} · ${timeDe(shift.startAt)}–${shift.endAt ? timeDe(shift.endAt) : "…"} Uhr`, 12, ctx.regular);
   columns(ctx, "Arbeitszeit (netto)", formatDuration(netMs(shift)), 12, ctx.regular, INK, 6);
   if (shift.breaks.length > 0) {
-    line(ctx, `${shift.breaks.length} Pause${shift.breaks.length > 1 ? "n" : ""}`, 12, ctx.regular, INK, 6);
+    // Pausenzeit als eigene Summe + jede Pause als eigene Zeile.
+    columns(ctx, "Pausenzeit", formatDuration(breakMsTotal(shift)), 12, ctx.regular, INK, 6);
+    for (const b of shift.breaks) {
+      const dur = b.endAt ? formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime()) : "…";
+      line(ctx, `Pause ${timeDe(b.startAt)}–${b.endAt ? timeDe(b.endAt) : "…"} Uhr · ${dur}`, 11.5, ctx.regular, GREY, 3);
+    }
+    ctx.y -= 4;
   }
   const drive = driveMsTotal(shift);
   if (drive > 0) {

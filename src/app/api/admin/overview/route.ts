@@ -5,7 +5,7 @@ import { listCompanyInvites } from "@/lib/invites";
 import { materializeCompanyPlans } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
-import { inviteStatus, type ScheduleEntry, type Shift, type Task } from "@/lib/types";
+import { breakMsTotal, inviteStatus, type ScheduleEntry, type Shift, type Task } from "@/lib/types";
 
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
 const schedulePrefix = (email: string) => `tmax/schedule/${encodeURIComponent(email.toLowerCase())}/`;
@@ -81,7 +81,15 @@ export async function GET() {
       // dezent in der Team-Karte; fehlt sie, bleibt die Zeile weg.
       source: u.source,
       active: active
-        ? { status: active.status, startAt: active.startAt, label: active.label }
+        ? {
+            status: active.status,
+            startAt: active.startAt,
+            label: active.label,
+            // Pausenzeit heute (inkl. laufender Pause) — eigene Größe,
+            // damit sie in der Übersicht nicht in der Arbeitszeit untergeht.
+            breakMinutes: Math.round(breakMsTotal(active) / 60000),
+            breakStartedAt: active.breaks?.find((b) => !b.endAt)?.startAt,
+          }
         : null,
       todayShifts: todayShifts.map((s) => ({
         startAt: s.startAt,
@@ -89,6 +97,7 @@ export async function GET() {
         status: s.status,
         label: s.label,
         geoFlag: s.geoFlag,
+        breakMinutes: Math.round(breakMsTotal(s) / 60000),
       })),
       todayPlan: plan.map((e) => ({
         startTime: e.startTime,

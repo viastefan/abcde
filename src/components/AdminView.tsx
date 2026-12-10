@@ -5,6 +5,7 @@ import { taskProgress, type Source, type Task } from "@/lib/types";
 import { sourceLabel } from "@/lib/source";
 import AdminPlanning from "./AdminPlanning";
 import CleaningPlans from "./CleaningPlans";
+import MemberAccess from "./MemberAccess";
 import OperatorStart from "./OperatorStart";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import TeamCalendarView from "./TeamCalendarView";
@@ -58,6 +59,8 @@ type TimeRowInfo = {
   endAt?: string;
   label?: string;
   netMinutes: number;
+  breakMinutes: number;
+  breaks?: { startAt: string; endAt?: string }[];
   offline?: boolean;
   approval?: { status: "freigegeben" | "zurueck"; byName?: string; at: string; comment?: string };
 };
@@ -524,7 +527,8 @@ export default function AdminView() {
       <section>
         <h2 className="text-headline font-bold tracking-tight">Team</h2>
         <p className="mt-3 text-[15px] text-soft">
-          Dieser Bereich ist für Admins. Admin-Konten werden bei der Registrierung als „Admin / Team“ angelegt.
+          Dieser Bereich ist für Admins. Wer sich direkt registriert, ist Firmen-Inhaber (Admin) — Mitarbeiter
+          und Auftraggeber kommen nur per Einladung dazu.
         </p>
       </section>
     );
@@ -681,6 +685,9 @@ export default function AdminView() {
         )}
         {hint && !company && <p className="mt-2 text-[13px] text-danger">{hint}</p>}
       </div>
+
+      {/* ── Mitarbeiter-Zugang (Anlegen + vorläufige Passwörter) ────── */}
+      {company && <MemberAccess />}
 
       {/* ── Einsatzorte mit Stempel-Radius ─────────────────────────── */}
       {company && (
@@ -958,7 +965,7 @@ export default function AdminView() {
                         {t.dueTime ? ` · bis ${t.dueTime} Uhr` : ""} · {t.areas.map((a) => a.label).join(", ")}
                       </p>
                       <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-fill">
-                        <div className="h-full rounded-full bg-ink transition-all" style={{ width: `${p.total ? (p.done / p.total) * 100 : 0}%` }} />
+                        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${p.total ? (p.done / p.total) * 100 : 0}%` }} />
                       </div>
                       <button
                         onClick={() => deleteTask(t.id)}
@@ -1034,13 +1041,20 @@ export default function AdminView() {
               <div className="mt-3 flex flex-col gap-4">
                 {[...groups.entries()].map(([email, group]) => {
                   const total = group.rows.reduce((s, r) => s + r.netMinutes, 0);
+                  const totalBreak = group.rows.reduce((s, r) => s + (r.breakMinutes || 0), 0);
                   const comment = (backComments[email] || "").trim();
                   return (
                     <div key={email} className="rounded-card p-5 ring-1 ring-line">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <p className="text-base font-semibold tracking-tight">{group.name}</p>
                         <p className="text-sm text-soft">
-                          {group.rows.length} offen · {fmtMin(total)}
+                          {group.rows.length} offen · Arbeit {fmtMin(total)}
+                          {totalBreak > 0 && (
+                            <>
+                              {" · "}
+                              <span className="font-bold text-pause">Pause {fmtMin(totalBreak)}</span>
+                            </>
+                          )}
                         </p>
                       </div>
                       <ul className="mt-2 flex flex-col">
@@ -1056,14 +1070,27 @@ export default function AdminView() {
                                 month: "short",
                               })}{" "}
                               · {row.label || "Schicht"} · {timeLabel(row.startAt)}–
-                              {row.endAt ? timeLabel(row.endAt) : "…"} Uhr · {fmtMin(row.netMinutes)}
+                              {row.endAt ? timeLabel(row.endAt) : "…"} Uhr · Arbeit {fmtMin(row.netMinutes)}
+                              {(row.breakMinutes || 0) > 0 && (
+                                <span className="font-bold text-pause"> · Pause {fmtMin(row.breakMinutes)}</span>
+                              )}
                               {row.offline && <span className="text-faint"> · offline erfasst</span>}
+                              {(row.breaks || []).length > 0 && (
+                                <span className="block text-[13px] font-medium text-pause">
+                                  {(row.breaks || [])
+                                    .map(
+                                      (b) =>
+                                        `❚❚ Pause ${timeLabel(b.startAt)}–${b.endAt ? timeLabel(b.endAt) : "…"} Uhr`,
+                                    )
+                                    .join("  ·  ")}
+                                </span>
+                              )}
                             </span>
                             <span className="flex gap-1.5">
                               <button
                                 onClick={() => void decideTimes([row.id], "freigegeben")}
                                 disabled={busy}
-                                className="rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                                className="rounded-full bg-primary px-3.5 py-1.5 text-[13px] font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
                               >
                                 Freigeben
                               </button>
@@ -1095,7 +1122,7 @@ export default function AdminView() {
                         <button
                           onClick={() => void decideTimes(group.rows.map((r) => r.id), "freigegeben")}
                           disabled={busy}
-                          className="flex-1 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                          className="flex-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
                         >
                           Alle von {group.name.split(" ")[0]} freigeben
                         </button>
@@ -1126,7 +1153,11 @@ export default function AdminView() {
                       day: "numeric",
                       month: "short",
                     })}{" "}
-                    · {row.label || "Schicht"} —{" "}
+                    · {row.label || "Schicht"} · Arbeit {fmtMin(row.netMinutes)}
+                    {(row.breakMinutes || 0) > 0 && (
+                      <span className="font-semibold text-pause"> · Pause {fmtMin(row.breakMinutes)}</span>
+                    )}{" "}
+                    —{" "}
                     {row.approval?.status === "freigegeben" ? (
                       <span className="font-semibold text-live">freigegeben</span>
                     ) : (

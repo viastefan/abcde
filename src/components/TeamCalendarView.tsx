@@ -10,12 +10,17 @@ import { useCallback, useEffect, useMemo, useState } from "react";
  * Arbeit sind ruhig abgesetzt. Daten: /api/admin/calendar.
  */
 
-type CalEntry = { id: string; date: string; startTime: string; endTime?: string; title: string; label?: string };
+type CalEntry = { id: string; date: string; startTime: string; endTime?: string; title: string; label?: string; planId?: string };
 type CalShift = { id: string; date: string; startAt: string; endAt?: string; status: string; label?: string };
 type CalMember = { name: string; email: string; role: string; entries: CalEntry[]; shifts: CalShift[] };
 type CalData = { from: string; to: string; workdays: number[]; members: CalMember[] };
+type CalAbsence = { userEmail: string; userName: string; kind: string; from: string; to: string; status: string };
+const ABSENCE_KIND_LABEL: Record<string, string> = { urlaub: "Urlaub", krank: "Krank", sonstiges: "Sonstiges" };
+type CalInspection = { site: string; byName: string; at: string };
 
 const DAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+/** Dezente Personen-Farben für die Monats-Markierungen (Bündel 3). */
+const MEMBER_COLORS = ["#2563eb", "#7763b4", "#5b8c4e", "#a97b2f", "#0f766e", "#b84a72", "#0284c7", "#96684c"];
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -46,8 +51,18 @@ export default function TeamCalendarView() {
   const [anchor, setAnchor] = useState(() => new Date());
   const [selected, setSelected] = useState(todayStr());
   const [data, setData] = useState<CalData | null>(null);
+  const [absences, setAbsences] = useState<CalAbsence[]>([]);
+  const [inspections, setInspections] = useState<CalInspection[]>([]);
   const [noCompany, setNoCompany] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  const memberColor = (email: string) => {
+    const idx = (data?.members || []).findIndex((m) => m.email === email);
+    return MEMBER_COLORS[Math.max(0, idx) % MEMBER_COLORS.length];
+  };
+  const absencesOn = (key: string) =>
+    absences.filter((a) => a.status !== "abgelehnt" && a.from <= key && key <= a.to);
+  const inspectionsOn = (key: string) => inspections.filter((i) => dateStr(new Date(i.at)) === key);
 
   const range = useMemo(() => {
     if (mode === "week") {
@@ -67,6 +82,11 @@ export default function TeamCalendarView() {
       return;
     }
     if (res?.ok) setData(await res.json());
+    // Markierungen zusätzlich: Abwesenheiten (Team) + Kontrollen.
+    const abs = await fetch("/api/absences", { cache: "no-store" }).catch(() => null);
+    if (abs?.ok) setAbsences((await abs.json()).absences || []);
+    const insp = await fetch("/api/inspections", { cache: "no-store" }).catch(() => null);
+    if (insp?.ok) setInspections((await insp.json()).inspections || []);
   }, [range.from, range.to]);
 
   useEffect(() => {
@@ -160,7 +180,7 @@ export default function TeamCalendarView() {
               aria-selected={mode === m}
               onClick={() => setMode(m)}
               className={`rounded-full px-4 py-1.5 text-[13px] font-semibold transition ${
-                mode === m ? "bg-ink text-white" : "text-soft hover:text-ink"
+                mode === m ? "bg-primary text-white" : "text-soft hover:text-ink"
               }`}
             >
               {m === "week" ? "Woche" : "Monat"}
@@ -181,7 +201,7 @@ export default function TeamCalendarView() {
               disabled={busy}
               aria-pressed={on}
               className={`h-10 w-10 rounded-full text-sm font-semibold transition ${
-                on ? "bg-ink text-white" : "bg-white text-faint ring-1 ring-line hover:text-ink"
+                on ? "bg-primary text-white" : "bg-white text-faint ring-1 ring-line hover:text-ink"
               }`}
             >
               {label}
@@ -226,7 +246,7 @@ export default function TeamCalendarView() {
                       className={`pb-3 text-left align-bottom text-[13px] font-semibold ${isWork ? "" : "text-faint"} ${key === today ? "text-ink" : "text-soft"}`}
                     >
                       {DAY_LABELS[(d.getDay() + 6) % 7]}{" "}
-                      <span className={`tabular-nums ${key === today ? "rounded-full bg-ink px-1.5 py-0.5 text-white" : ""}`}>
+                      <span className={`tabular-nums ${key === today ? "rounded-full bg-primary px-1.5 py-0.5 text-white" : ""}`}>
                         {d.getDate()}
                       </span>
                     </th>
@@ -238,7 +258,10 @@ export default function TeamCalendarView() {
               {data.members.map((m) => (
                 <tr key={m.email}>
                   <td className="border-t border-divider py-3 pr-3 align-top">
-                    <span className="text-[15px] font-semibold tracking-tight">{m.name}</span>
+                    <span className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: memberColor(m.email) }} aria-hidden />
+                      {m.name}
+                    </span>
                   </td>
                   {range.days.map((d) => {
                     const key = dateStr(d);
@@ -294,17 +317,22 @@ export default function TeamCalendarView() {
               const inMonth = d.getMonth() === anchor.getMonth();
               const isWork = workdays.includes((d.getDay() + 6) % 7);
               const totals = dayTotals.get(key);
+              const dayMembers = data.members.filter((m) =>
+                (byMemberDate.get(`${m.email}|${key}`)?.entries.length || 0) > 0,
+              );
+              const dayAbsences = absencesOn(key);
+              const dayInspections = inspectionsOn(key);
               return (
                 <button
                   key={key}
                   onClick={() => setSelected(key)}
                   className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 transition ${
-                    key === selected ? "bg-fill" : "hover:bg-fill/60"
+                    key === selected ? "bg-primary-faint" : "hover:bg-fill/60"
                   } ${inMonth ? "" : "opacity-35"} ${isWork ? "" : "text-faint"}`}
                 >
                   <span
                     className={`flex h-7 w-7 items-center justify-center rounded-full text-[14px] tabular-nums ${
-                      key === today ? "bg-ink font-bold text-white" : "font-medium"
+                      key === today ? "bg-primary font-bold text-white" : "font-medium"
                     }`}
                   >
                     {d.getDate()}
@@ -314,10 +342,24 @@ export default function TeamCalendarView() {
                       {totals.planned} geplant{totals.present ? ` · ${totals.present} da` : ""}
                     </span>
                   )}
+                  {(dayMembers.length > 0 || dayAbsences.length > 0 || dayInspections.length > 0) && (
+                    <span className="flex items-center gap-1" aria-hidden>
+                      {dayMembers.slice(0, 4).map((m) => (
+                        <span key={m.email} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: memberColor(m.email) }} />
+                      ))}
+                      {dayAbsences.length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-pause" />}
+                      {dayInspections.length > 0 && <span className="h-1.5 w-1.5 rounded-full bg-[#0f766e]" />}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] font-medium text-soft">
+            <span>Punkte = Personen mit Einsätzen (Farbe je Person)</span>
+            <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-pause" /> Abwesenheit</span>
+            <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#0f766e]" /> Kontrolle</span>
+          </p>
 
           {/* Tages-Detail */}
           <div className="mt-6 border-t border-divider pt-5">
@@ -330,12 +372,16 @@ export default function TeamCalendarView() {
                 if (!cell.entries.length && !cell.shifts.length) return null;
                 return (
                   <li key={m.email} className="border-b border-divider py-3">
-                    <p className="text-[15px] font-semibold tracking-tight">{m.name}</p>
+                    <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: memberColor(m.email) }} aria-hidden />
+                      {m.name}
+                    </p>
                     {cell.entries.map((e) => (
                       <p key={e.id} className="mt-0.5 text-sm text-soft">
                         Geplant: {e.startTime}
                         {e.endTime ? `–${e.endTime}` : ""} Uhr · {e.title}
                         {e.label ? ` · ${e.label}` : ""}
+                        {e.planId && <span className="ml-2 rounded-full bg-secondary-soft px-2 py-0.5 text-[11px] font-bold text-secondary">Putzplan</span>}
                       </p>
                     ))}
                     {cell.shifts.map((s) => (
@@ -354,9 +400,31 @@ export default function TeamCalendarView() {
                   </li>
                 );
               })}
-              {[...byMemberDate.keys()].every((k) => !k.endsWith(`|${selected}`)) && (
-                <li className="py-3 text-sm text-faint">An diesem Tag ist nichts geplant oder gestempelt.</li>
-              )}
+              {absencesOn(selected).map((a) => (
+                <li key={`${a.userEmail}-${a.from}`} className="border-b border-divider py-3">
+                  <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-pause" aria-hidden />
+                    {a.userName}
+                  </p>
+                  <p className="mt-0.5 text-sm text-soft">
+                    Abwesend · {ABSENCE_KIND_LABEL[a.kind] || a.kind} · {a.status === "genehmigt" ? "genehmigt" : a.status}
+                  </p>
+                </li>
+              ))}
+              {inspectionsOn(selected).map((i, idx) => (
+                <li key={idx} className="border-b border-divider py-3">
+                  <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0f766e]" aria-hidden />
+                    Kontrolle · {i.site}
+                  </p>
+                  <p className="mt-0.5 text-sm text-soft">von {i.byName} · {timeLabel(i.at)} Uhr</p>
+                </li>
+              ))}
+              {[...byMemberDate.keys()].every((k) => !k.endsWith(`|${selected}`)) &&
+                absencesOn(selected).length === 0 &&
+                inspectionsOn(selected).length === 0 && (
+                  <li className="py-3 text-sm text-faint">An diesem Tag ist nichts geplant oder gestempelt.</li>
+                )}
             </ul>
           </div>
         </>

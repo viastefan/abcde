@@ -20,7 +20,7 @@
  */
 import { randomUUID } from "crypto";
 import { deleteJson, listJson, putJson } from "./store";
-import { schedulePath, schedulePrefix } from "./planning";
+import { approvedAbsenceOn, listAbsences, schedulePath, schedulePrefix } from "./planning";
 import {
   eachDate,
   weekdayOf,
@@ -81,7 +81,12 @@ export async function materializePlan(
   if (!plan.active) return { created: 0 };
   const today = todayStr();
   const horizon = dateStr(new Date(Date.now() + HORIZON_DAYS * 86_400_000));
-  const dates = planDates(plan, today, horizon);
+  // Genehmigte Abwesenheit blockt die Materialisierung: An Tagen, an
+  // denen die Person genehmigt abwesend ist, entsteht kein Vorkommen.
+  const absences = await listAbsences(plan.companyId);
+  const dates = planDates(plan, today, horizon).filter(
+    (d) => !approvedAbsenceOn(absences, plan.assigneeEmail, d),
+  );
   if (dates.length === 0) return { created: 0 };
 
   const tasks = existing?.tasks ?? (await companyTasks(plan.companyId));
@@ -175,6 +180,44 @@ export async function removeFutureOccurrences(
   for (const entry of entries) {
     if (entry.planId !== plan.id || entry.date < from) continue;
     await deleteJson(schedulePath(plan.assigneeEmail, entry.id));
+  }
+  return { removed };
+}
+
+/**
+ * Plan-Vorkommen einer Person in einem Zeitraum entfernen — wird beim
+ * Genehmigen einer Abwesenheit gerufen: Was an den Abwesenheits-Tagen
+ * (ab heute) noch unangetastet aus Putzplänen ansteht, fällt weg;
+ * begonnene Arbeit bleibt als Verlauf stehen. Zusammen mit der
+ * Blockade in materializePlan entsteht dort auch nichts Neues.
+ */
+export async function removeAbsenceOccurrences(
+  companyId: string,
+  email: string,
+  from: string,
+  to: string,
+): Promise<{ removed: number }> {
+  const lower = email.toLowerCase();
+  const plans = (await listPlans(companyId)).filter((p) => p.assigneeEmail.toLowerCase() === lower);
+  if (plans.length === 0) return { removed: 0 };
+  const planIds = new Set(plans.map((p) => p.id));
+  const start = from < todayStr() ? todayStr() : from;
+  if (to < start) return { removed: 0 };
+  let removed = 0;
+  const tasks = await companyTasks(companyId);
+  for (const task of tasks) {
+    if (!task.planId || !planIds.has(task.planId)) continue;
+    if (task.date < start || task.date > to) continue;
+    const touched = Boolean(task.completedAt) || task.areas.some((a) => a.done);
+    if (touched) continue;
+    await deleteJson(taskPath(task.id));
+    removed += 1;
+  }
+  const entries = await listJson<ScheduleEntry>(schedulePrefix(email));
+  for (const entry of entries) {
+    if (!entry.planId || !planIds.has(entry.planId)) continue;
+    if (entry.date < start || entry.date > to) continue;
+    await deleteJson(schedulePath(email, entry.id));
   }
   return { removed };
 }

@@ -13,7 +13,7 @@
  */
 import { randomBytes, randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";
-import { companyById } from "./company";
+import { companyById, companyOfOwner } from "./company";
 import { sanitizeSource } from "./source";
 import { getJson, listJson, putJson } from "./store";
 import { inviteStatus, type Company, type CompanyInvite, type InviteRole, type Source, type StoredUser } from "./types";
@@ -100,6 +100,10 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
   const alreadyMember = fresh.companyId === company.id && (fresh.memberRole || "worker") === invite.role;
   fresh.companyId = company.id;
   fresh.memberRole = invite.role;
+  // Rollen-Modell wie beim Code-Beitritt: Mitglied einer fremden Firma
+  // ohne eigene Firma wird auf „solo" zurückgestuft (die Rolle in der
+  // Firma trägt memberRole).
+  if (!(await companyOfOwner(fresh.email))) fresh.role = "solo";
   if (source && !fresh.source) fresh.source = source;
   await saveUser(fresh);
 

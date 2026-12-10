@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatDuration } from "@/lib/types";
 
 /**
  * Arbeitgeber-Start: der Blick des Admins auf heute — wer ist da,
@@ -14,12 +15,13 @@ type Member = {
   name: string;
   email: string;
   role: string;
-  active: { status: string; startAt: string; label?: string } | null;
+  active: { status: string; startAt: string; label?: string; breakMinutes?: number; breakStartedAt?: string } | null;
   todayShifts: {
     startAt: string;
     endAt?: string;
     status: string;
     label?: string;
+    breakMinutes?: number;
     geoFlag?: { siteName: string; distanceM: number; radiusM: number; at: "start" | "stop" };
   }[];
   todayPlan: { startTime: string; endTime?: string; title: string; label?: string }[];
@@ -57,9 +59,18 @@ function dateLabel(iso: string): string {
     Der Ton steuert die Statusfarbe des Punktes: läuft = Grün (pulsierend),
     Pause = Amber, fertig = Grün, geplant/offen = Grau. */
 function memberState(m: Member): { text: string; tone: "running" | "paused" | "done" | "idle" } {
+  // Pausenzeit heute als eigene Größe — sie steht immer sichtbar neben
+  // dem Zustand, statt in der Arbeitszeit unterzugehen (Bündel 3).
+  const breakMin =
+    (m.active?.breakMinutes || 0) +
+    m.todayShifts.filter((s) => s.status === "done").reduce((sum, s) => sum + (s.breakMinutes || 0), 0);
+  const breakSuffix = breakMin > 0 ? ` · Pause heute ${formatDuration(breakMin * 60000)}` : "";
   if (m.active) {
     return {
-      text: `${m.active.status === "paused" ? "Pause" : "Eingestempelt"} seit ${timeLabel(m.active.startAt)} Uhr${m.active.label ? ` · ${m.active.label}` : ""}`,
+      text:
+        m.active.status === "paused"
+          ? `In Pause seit ${m.active.breakStartedAt ? timeLabel(m.active.breakStartedAt) : timeLabel(m.active.startAt)} Uhr${breakSuffix}`
+          : `Eingestempelt seit ${timeLabel(m.active.startAt)} Uhr${m.active.label ? ` · ${m.active.label}` : ""}${breakSuffix}`,
       tone: m.active.status === "paused" ? "paused" : "running",
     };
   }
@@ -74,7 +85,7 @@ function memberState(m: Member): { text: string; tone: "running" | "paused" | "d
   const done = m.todayShifts.filter((s) => s.status === "done");
   if (done.length) {
     const last = done[done.length - 1];
-    return { text: `Fertig für heute · ${timeLabel(last.startAt)}–${last.endAt ? timeLabel(last.endAt) : "…"} Uhr`, tone: "done" };
+    return { text: `Fertig für heute · ${timeLabel(last.startAt)}–${last.endAt ? timeLabel(last.endAt) : "…"} Uhr${breakSuffix}`, tone: "done" };
   }
   if (m.todayPlan.length) {
     const p = m.todayPlan[0];

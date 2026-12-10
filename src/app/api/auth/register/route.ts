@@ -15,7 +15,7 @@ export async function POST(req: Request) {
       { status: 429 },
     );
   }
-  const { name, email, password, accountType, source } = await req.json().catch(() => ({}));
+  const { name, email, password, source } = await req.json().catch(() => ({}));
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cleanName = String(name || "").trim().slice(0, 80);
   const cleanPassword = String(password || "");
@@ -33,8 +33,12 @@ export async function POST(req: Request) {
     name: cleanName,
     email: cleanEmail,
     passwordHash: await hashPassword(cleanPassword),
-    // „admin" = Team-Admin (stellt Pläne/Verträge für Mitarbeiter ein), sonst eigene Ansicht.
-    role: accountType === "admin" ? "lead" : "solo",
+    // Keine Rollen-Auswahl mehr: Wer sich direkt registriert, ist immer
+    // Firmen-Inhaber (Admin) und legt seine eigene Firma an. Mitarbeiter-
+    // und Client-Rollen entstehen ausschließlich per Einladung (Link/Code/
+    // Mail) — der Beitritt weist die Rolle automatisch zu und stuft das
+    // Konto dafür auf „solo" zurück (lib/company.joinCompany / acceptInvite).
+    role: "lead",
     // Herkunft des ersten Besuchs (Lead-Messung) — bereinigt, darf fehlen.
     source: sanitizeSource(source),
     createdAt: new Date().toISOString(),

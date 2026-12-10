@@ -73,6 +73,7 @@ export async function GET(req: Request) {
         title: e.title,
         label: e.label,
         assignedBy: e.assignedBy,
+        planId: e.planId,
       }));
     const shifts = (await listJson<Shift>(shiftPrefix(u.email)))
       .filter((s) => {

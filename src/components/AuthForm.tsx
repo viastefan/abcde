@@ -35,18 +35,20 @@ export default function AuthForm({
   oauth,
   oauthNotice,
   inviteToken,
+  initialIdentifier,
 }: {
   mode: "login" | "register";
   oauth: OAuthFlags;
   oauthNotice?: string | null;
   /** Einladungslink-Token (?invite=) — wird nach der Anmeldung angewendet. */
   inviteToken?: string;
+  /** Vorgefüllte Identifikationsnummer (aus dem Login-Link der Zugangs-Mail). */
+  initialIdentifier?: string;
 }) {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialIdentifier || "");
   const [password, setPassword] = useState("");
-  const [accountType, setAccountType] = useState<"mitarbeiter" | "admin">("mitarbeiter");
   const [error, setError] = useState("");
   const [socialHint, setSocialHint] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,14 +68,25 @@ export default function AuthForm({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(
         mode === "register"
-          ? { name, email, password, accountType, source: captureSource() }
-          : { email, password },
+          ? { name, email, password, source: captureSource() }
+          : { identifier: email, password },
       ),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
       setError(data.error || "Etwas ist schiefgegangen.");
+      return;
+    }
+    // Vorläufiger Zugang: Erst das eigene Passwort vergeben, dann weiter.
+    if (data.mustSetPassword) {
+      setBusy(false);
+      router.push(
+        inviteToken
+          ? `/passwort-setzen?next=${encodeURIComponent(`/einladung/${inviteToken}`)}`
+          : "/passwort-setzen",
+      );
+      router.refresh();
       return;
     }
     // Einladungslink: Beitritt direkt nach der Anmeldung anwenden.
@@ -191,11 +204,11 @@ export default function AuthForm({
             )}
             <input
               className={inputCls}
-              placeholder="E-Mail"
-              type="email"
+              placeholder={mode === "register" ? "E-Mail" : "E-Mail oder Identifikationsnummer"}
+              type={mode === "register" ? "email" : "text"}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
+              autoComplete={mode === "register" ? "email" : "username"}
               required
             />
             <input
@@ -207,34 +220,6 @@ export default function AuthForm({
               autoComplete={mode === "register" ? "new-password" : "current-password"}
               required
             />
-            {mode === "register" && (
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAccountType("mitarbeiter")}
-                  className={`rounded-2xl px-4 py-3 text-left ring-1 transition ${
-                    accountType === "mitarbeiter" ? "bg-ink text-white ring-ink" : "bg-fill ring-transparent hover:bg-line"
-                  }`}
-                >
-                  <span className="block text-sm font-semibold">Für mich / Mitarbeiter</span>
-                  <span className={`mt-0.5 block text-[12px] ${accountType === "mitarbeiter" ? "text-white/70" : "text-soft"}`}>
-                    Stempeln, Kalender, eigene Zeiten
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAccountType("admin")}
-                  className={`rounded-2xl px-4 py-3 text-left ring-1 transition ${
-                    accountType === "admin" ? "bg-ink text-white ring-ink" : "bg-fill ring-transparent hover:bg-line"
-                  }`}
-                >
-                  <span className="block text-sm font-semibold">Admin / Team</span>
-                  <span className={`mt-0.5 block text-[12px] ${accountType === "admin" ? "text-white/70" : "text-soft"}`}>
-                    Pläne + Verträge fürs Team einstellen
-                  </span>
-                </button>
-              </div>
-            )}
             {error && <p className="text-sm text-danger">{error}</p>}
             <button
               type="submit"

@@ -44,7 +44,7 @@ function ProgressRing({ done, total, size = 46 }: { done: number; total: number;
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#1e9e5a"
+          stroke="#2563eb"
           strokeWidth="4"
           strokeLinecap="round"
           strokeDasharray={c}
@@ -274,7 +274,7 @@ export default function TasksView({ heading = true }: { heading?: boolean }) {
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-fill">
             <div
-              className="h-full rounded-full bg-live transition-all duration-500"
+              className="h-full rounded-full bg-primary transition-all duration-500"
               style={{ width: `${totalAreas ? (doneAreas / totalAreas) * 100 : 0}%` }}
             />
           </div>

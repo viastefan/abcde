@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
-import { findUser } from "@/lib/auth";
+import { createSessionToken, findUser, sessionCookieHeader } from "@/lib/auth";
 import { companyById } from "@/lib/company";
 import { acceptInvite, inviteByToken } from "@/lib/invites";
 import { notifyUser } from "@/lib/notify";
@@ -96,9 +96,17 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
       body: `${session.name} ist „${company.name}" per Einladungslink beigetreten (${invite.role === "client" ? "als Auftraggeber" : "als Mitarbeiter"}).`,
     });
   }
-  return NextResponse.json({
+  const res = NextResponse.json({
     company: { id: company.id, name: company.name },
     memberRole: invite.role,
     alreadyMember,
   });
+  // Beitritt kann die Rolle geändert haben (Inhaber → Mitglied):
+  // Session mit der frischen Rolle neu ausstellen.
+  const fresh = await findUser(session.email);
+  if (fresh && fresh.role !== session.role) {
+    const token = createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role });
+    res.headers.set("Set-Cookie", sessionCookieHeader(token));
+  }
+  return res;
 }

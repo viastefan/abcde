@@ -46,7 +46,14 @@ export type AuditEntry = {
     | "plan.update"
     | "plan.delete"
     | "plan.activate"
-    | "plan.pause";
+    | "plan.pause"
+    | "member.create"
+    | "member.accessReset"
+    | "member.passwordSet"
+    | "material.create"
+    | "material.status"
+    | "form.template"
+    | "form.submit";
   summary: string;
 };
 
