@@ -10,6 +10,7 @@ import {
   OAUTH_STATE_COOKIE,
 } from "@/lib/oauth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { encodeSource, sourceFromQuery } from "@/lib/source";
 
 /**
  * OAuth-Start: leitet zum Anbieter weiter. Ist der Anbieter nicht
@@ -27,6 +28,20 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   const inviteRaw = url.searchParams.get("invite");
   const invite = isInviteToken(inviteRaw) ? inviteRaw : "";
   const inviteQs = invite ? `&invite=${invite}` : "";
+  // Herkunft des Besuchs (Lead-Messung): Der Client hängt sie an den
+  // Start-Link; sie wandert ins State-Cookie, weil die Browser-Erfassung
+  // die Anbieter-Weiterleitung nicht überlebt. In der ehrlichen
+  // „wird eingerichtet"-Rückleitung bleiben die UTM-Parameter als echte
+  // Query-Parameter erhalten, damit die E-Mail-Registrierung sie dort
+  // noch erfassen kann.
+  const source = sourceFromQuery(url.searchParams);
+  const utmQs = source
+    ? `&${new URLSearchParams({
+        ...(source.utm_source ? { utm_source: source.utm_source } : {}),
+        ...(source.utm_medium ? { utm_medium: source.utm_medium } : {}),
+        ...(source.utm_campaign ? { utm_campaign: source.utm_campaign } : {}),
+      }).toString()}`
+    : "";
   if (!rateLimit(`oauth-start:${clientIp(req)}`, 30, 10 * 60 * 1000)) {
     return NextResponse.redirect(new URL(`${backTo}?oauth=fehler${inviteQs}`, url.origin));
   }
@@ -36,7 +51,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   }
   const configured = provider === "google" ? googleConfig() : appleConfig();
   if (!configured) {
-    return NextResponse.redirect(new URL(`${backTo}?oauth=${provider}-off${inviteQs}`, url.origin));
+    return NextResponse.redirect(new URL(`${backTo}?oauth=${provider}-off${inviteQs}${utmQs}`, url.origin));
   }
 
   const state = randomBytes(24).toString("hex");
@@ -73,7 +88,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
       : "SameSite=Lax";
   res.headers.append(
     "Set-Cookie",
-    `${OAUTH_STATE_COOKIE}=${state}|${from}|${invite}; Path=/; HttpOnly; Max-Age=600; ${attrs}`,
+    `${OAUTH_STATE_COOKIE}=${state}|${from}|${invite}${source ? `|${encodeSource(source)}` : ""}; Path=/; HttpOnly; Max-Age=600; ${attrs}`,
   );
   return res;
 }

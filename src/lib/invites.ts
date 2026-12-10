@@ -14,8 +14,9 @@
 import { randomBytes, randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";
 import { companyById } from "./company";
+import { sanitizeSource } from "./source";
 import { getJson, listJson, putJson } from "./store";
-import { inviteStatus, type Company, type CompanyInvite, type InviteRole, type StoredUser } from "./types";
+import { inviteStatus, type Company, type CompanyInvite, type InviteRole, type Source, type StoredUser } from "./types";
 
 const invitePath = (token: string) => `tmax/invites/${token}.json`;
 const invitePrefix = "tmax/invites/";
@@ -81,8 +82,11 @@ export type AcceptInviteResult =
  * Einladung anwenden: Nutzer wird Mitglied der Firma des Links, die
  * Rolle kommt aus dem Link (Client-Links verleihen die Client-Rolle).
  * Der Firmen-Inhaber selbst braucht keine Einladung (own-company).
+ * Die Herkunft des Beitritts (Lead-Messung) wird — falls mitgegeben —
+ * am Beitritt festgehalten und füllt die Konto-Herkunft, solange dort
+ * noch keine steht.
  */
-export async function acceptInvite(user: StoredUser, token: string): Promise<AcceptInviteResult> {
+export async function acceptInvite(user: StoredUser, token: string, rawSource?: unknown): Promise<AcceptInviteResult> {
   const invite = await inviteByToken(token);
   const status = inviteStatus(invite);
   if (!invite || status === "notfound") return { ok: false, reason: "notfound" };
@@ -91,10 +95,12 @@ export async function acceptInvite(user: StoredUser, token: string): Promise<Acc
   if (!company) return { ok: false, reason: "notfound" };
   if (company.ownerEmail === user.email.toLowerCase()) return { ok: false, reason: "own-company" };
 
+  const source: Source | undefined = sanitizeSource(rawSource);
   const fresh = (await findUser(user.email)) || user;
   const alreadyMember = fresh.companyId === company.id && (fresh.memberRole || "worker") === invite.role;
   fresh.companyId = company.id;
   fresh.memberRole = invite.role;
+  if (source && !fresh.source) fresh.source = source;
   await saveUser(fresh);
 
   // Client-Links zusätzlich in der Client-Liste der Firma spiegeln,
@@ -107,7 +113,12 @@ export async function acceptInvite(user: StoredUser, token: string): Promise<Acc
   if (!invite.usedBy.some((u) => u.email === fresh.email.toLowerCase())) {
     invite.usedBy = [
       ...invite.usedBy,
-      { email: fresh.email.toLowerCase(), name: fresh.name, at: new Date().toISOString() },
+      {
+        email: fresh.email.toLowerCase(),
+        name: fresh.name,
+        at: new Date().toISOString(),
+        ...(source ? { source } : {}),
+      },
     ];
     await putJson(invitePath(invite.token), invite);
   }

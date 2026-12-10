@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { captureSource, sourceQueryString } from "@/lib/source";
 import Logo from "./Logo";
 
 /** Offizielles Google-„G" (Mehrfarb-Logo nach Googles Button-Vorlage). */
@@ -49,6 +50,12 @@ export default function AuthForm({
   const [error, setError] = useState("");
   const [socialHint, setSocialHint] = useState("");
   const [busy, setBusy] = useState(false);
+  // Herkunft des Besuchs (Lead-Messung) als Query-String für die
+  // Social-Login-Links — erst nach dem Mount bekannt (Browser-Werte).
+  const [srcQs, setSrcQs] = useState("");
+  useEffect(() => {
+    setSrcQs(sourceQueryString());
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,7 +64,11 @@ export default function AuthForm({
     const res = await fetch(`/api/auth/${mode}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(mode === "register" ? { name, email, password, accountType } : { email, password }),
+      body: JSON.stringify(
+        mode === "register"
+          ? { name, email, password, accountType, source: captureSource() }
+          : { email, password },
+      ),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -69,7 +80,11 @@ export default function AuthForm({
     // Klappt er nicht (abgelaufen/widerrufen), zeigt die Einladungsseite
     // den Zustand ehrlich an, statt still in der App zu landen.
     if (inviteToken) {
-      const joinRes = await fetch(`/api/invite/${inviteToken}`, { method: "POST" }).catch(() => null);
+      const joinRes = await fetch(`/api/invite/${inviteToken}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ source: captureSource() }),
+      }).catch(() => null);
       setBusy(false);
       if (!joinRes?.ok) {
         router.push(`/einladung/${inviteToken}`);
@@ -101,7 +116,7 @@ export default function AuthForm({
       return (
         <a
           key={provider}
-          href={`/api/auth/oauth/${provider}?from=${mode}${inviteToken ? `&invite=${inviteToken}` : ""}`}
+          href={`/api/auth/oauth/${provider}?from=${mode}${inviteToken ? `&invite=${inviteToken}` : ""}${srcQs ? `&${srcQs}` : ""}`}
           className={cls}
         >
           {icon}

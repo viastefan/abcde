@@ -5,7 +5,8 @@
  *   → Stopp → Planen → Bericht (Zeiten-PDF mit Session-Story) → Vertrag
  *   → Rechnung + Rechnungs-PDF → Firma anlegen → Beitritt per Code
  *   → Admin-Zuweisung → Aufgabe mit Bereichen → Bereiche abhaken
- *   → Fortschritt + Audit-Log → System-Status.
+ *   → Fortschritt + Audit-Log → System-Status → Einladungslinks
+ *   → Lead-Herkunft (Registrierung/Beitritt + Bereinigung).
  *
  * Aufruf:  BASE=http://localhost:3109 node scripts/e2e-core-flow.mjs
  * Erwartet einen laufenden Server (npm run build && npm run start).
@@ -1142,6 +1143,100 @@ step(
     (i) => i.token === workerToken && i.status === "revoked" && (i.usedBy || []).some((u) => u.email === LW.email),
   ),
 );
+
+/* 35) Lead-Herkunft (Messbarkeit, Lead-Audit 10. Dez. 2026):
+   Registrierung speichert die Herkunft, der Einladungs-Beitritt hält
+   sie am Beitritt + am Konto fest, der Code-Beitritt trägt sie nach,
+   und kaputte Angaben werden serverseitig bereinigt. */
+const ADM2 = { name: "E2E Herkunfts-Chef", email: `e2e-herkunft-${stamp}@test.local`, password: "testpass123", accountType: "admin" };
+const SRC_ADM2 = {
+  referrer: "instagram.com",
+  landing: "/?utm_source=instagram&utm_medium=social&utm_campaign=e2e-test",
+  utm_source: "instagram",
+  utm_medium: "social",
+  utm_campaign: "e2e-test",
+};
+const regAdm2 = await register({ ...ADM2, source: SRC_ADM2 });
+step("Registrieren Herkunfts-Admin (mit Herkunft)", regAdm2.status === 200 && regAdm2.cookie.includes("tmax_session"));
+const adm2 = regAdm2.cookie;
+const comp2Res = await call(adm2, "POST", "/api/company", { action: "create", name: "E2E Herkunft GmbH" });
+const comp2 = await comp2Res.json().catch(() => ({}));
+step("Herkunfts-Admin legt seine Firma an", comp2Res.status === 201 && Boolean(comp2.company?.inviteCode));
+const comp2Get = await (await call(adm2, "GET", "/api/company")).json().catch(() => ({}));
+const adm2Member = (comp2Get.members || []).find((m) => m.email === ADM2.email);
+step(
+  "Herkunft der Registrierung ist am Konto gespeichert",
+  adm2Member?.source?.utm_campaign === "e2e-test" && adm2Member?.source?.referrer === "instagram.com",
+  `Quelle: ${JSON.stringify(adm2Member?.source || null)}`,
+);
+
+// Beitritt per Einladungslink MIT Herkunft: steht am Beitritt (usedBy)
+// und füllt die Konto-Herkunft des neuen Mitglieds.
+const link2Res = await call(adm2, "POST", "/api/company", { action: "invite.link", role: "worker" });
+const link2 = await link2Res.json().catch(() => ({}));
+const W2 = { name: "E2E Link-Werker", email: `e2e-linkwerker-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const regW2 = await register(W2);
+const SRC_W2 = { referrer: "google.com", landing: `/einladung/${link2.token}`, utm_source: "google", utm_medium: "organic", utm_campaign: "" };
+const join2Res = await call(regW2.cookie, "POST", `/api/invite/${link2.token}`, { source: SRC_W2 });
+step("Beitritt per Link mit Herkunft klappt", join2Res.status === 200);
+const comp2Get2 = await (await call(adm2, "GET", "/api/company")).json().catch(() => ({}));
+const w2Member = (comp2Get2.members || []).find((m) => m.email === W2.email);
+step(
+  "Beitritts-Herkunft steht am Mitglied",
+  w2Member?.source?.utm_source === "google" && w2Member?.source?.referrer === "google.com",
+  `Quelle: ${JSON.stringify(w2Member?.source || null)}`,
+);
+const link2Entry = (comp2Get2.invites || []).find((i) => i.token === link2.token);
+const w2Used = (link2Entry?.usedBy || []).find((u) => u.email === W2.email);
+step("Beitritts-Herkunft steht am Link (usedBy)", w2Used?.source?.utm_source === "google");
+
+// Code-Beitritt trägt die Herkunft nach (LX aus Abschnitt 34 hat noch keine).
+const joinLxRes = await call(regLx.cookie, "POST", "/api/company", {
+  action: "join",
+  code: comp2.company?.inviteCode,
+  source: { referrer: "", landing: "/", utm_source: "newsletter", utm_medium: "email", utm_campaign: "dezember" },
+});
+step("Code-Beitritt mit Herkunft klappt", joinLxRes.status === 200);
+const comp2Get3 = await (await call(adm2, "GET", "/api/company")).json().catch(() => ({}));
+const lxMember = (comp2Get3.members || []).find((m) => m.email === LX.email);
+step(
+  "Code-Beitritt trägt die Herkunft am Konto nach",
+  lxMember?.source?.utm_source === "newsletter",
+  `Quelle: ${JSON.stringify(lxMember?.source || null)}`,
+);
+
+// Bereinigung: Nicht-Text fällt weg, Überlänge wird auf die Kappe gekürzt.
+const W3 = { name: "E2E Kaputt-Quelle", email: `e2e-kaputt-${stamp}@test.local`, password: "testpass123", accountType: "admin" };
+const regW3 = await register({
+  ...W3,
+  source: { referrer: 42, landing: "/start", utm_source: "partner", utm_medium: "", utm_campaign: "x".repeat(500) },
+});
+await call(regW3.cookie, "POST", "/api/company", { action: "create", name: "E2E Kaputt GmbH" });
+const comp3Get = await (await call(regW3.cookie, "GET", "/api/company")).json().catch(() => ({}));
+const w3Member = (comp3Get.members || []).find((m) => m.email === W3.email);
+step(
+  "Herkunft wird serverseitig bereinigt (Typ + Länge)",
+  w3Member?.source?.referrer === "" &&
+    w3Member?.source?.utm_source === "partner" &&
+    (w3Member?.source?.utm_campaign || "").length === 120,
+  `Quelle: ${JSON.stringify(w3Member?.source || null)}`,
+);
+
+// Vercel Analytics hängt im Root-Layout: Die Komponente injiziert ihr
+// Script clientseitig — prüfbar ist deshalb das ausgelieferte Layout-
+// Bundle der Startseite, das den Insights-Loader enthalten muss. (Das
+// Script selbst liefert erst Vercel unter /_vercel/insights aus.)
+const homeHtml = await (await fetch(`${BASE}/`)).text().catch(() => "");
+const chunkUrls = [...new Set([...homeHtml.matchAll(/\/_next\/static\/chunks\/[A-Za-z0-9_\-./]+\.js/g)].map((m) => m[0]))];
+let analyticsWired = false;
+for (const chunkUrl of chunkUrls) {
+  const chunk = await (await fetch(`${BASE}${chunkUrl}`)).text().catch(() => "");
+  if (chunk.includes("_vercel/insights")) {
+    analyticsWired = true;
+    break;
+  }
+}
+step("Vercel-Analytics-Loader steckt im Layout-Bundle", analyticsWired);
 
 console.log(failures === 0 ? "\nALLE SCHRITTE BESTANDEN" : `\n${failures} SCHRITT(E) FEHLGESCHLAGEN`);
 process.exit(failures === 0 ? 0 : 1);

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { createSessionToken, findUser, hashPassword, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { sendWelcomeMail } from "@/lib/mail";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { sanitizeSource } from "@/lib/source";
 import type { StoredUser } from "@/lib/types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
       { status: 429 },
     );
   }
-  const { name, email, password, accountType } = await req.json().catch(() => ({}));
+  const { name, email, password, accountType, source } = await req.json().catch(() => ({}));
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cleanName = String(name || "").trim().slice(0, 80);
   const cleanPassword = String(password || "");
@@ -34,6 +35,8 @@ export async function POST(req: Request) {
     passwordHash: await hashPassword(cleanPassword),
     // „admin" = Team-Admin (stellt Pläne/Verträge für Mitarbeiter ein), sonst eigene Ansicht.
     role: accountType === "admin" ? "lead" : "solo",
+    // Herkunft des ersten Besuchs (Lead-Messung) — bereinigt, darf fehlen.
+    source: sanitizeSource(source),
     createdAt: new Date().toISOString(),
   };
   await saveUser(user);

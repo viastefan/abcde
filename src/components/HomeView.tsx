@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { formatDuration, netMs, type FestagDecision, type ScheduleEntry, type Shift, type UserRole } from "@/lib/types";
+import { captureSource } from "@/lib/source";
 import TasksView from "./TasksView";
 import EmployerToday from "./EmployerToday";
 
@@ -82,7 +83,7 @@ export default function HomeView({
     const res = await fetch("/api/company", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "join", code: joinCode }),
+      body: JSON.stringify({ action: "join", code: joinCode, source: captureSource() }),
     }).catch(() => null);
     if (res?.ok) {
       window.location.reload();

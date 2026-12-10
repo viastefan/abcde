@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import OfflineBar from "@/components/OfflineBar";
 import PwaRegister from "@/components/PwaRegister";
+import SourceCapture from "@/components/SourceCapture";
 import { BRAND } from "@/lib/brand";
 
 const SITE_URL = (
@@ -60,6 +62,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <OfflineBar />
         <PwaRegister />
+        <SourceCapture />
+        {/* Vercel Web Analytics: cookieless Besucher-Messung (Lead-Audit 10. Dez. 2026). */}
+        <Analytics />
       </body>
     </html>
   );

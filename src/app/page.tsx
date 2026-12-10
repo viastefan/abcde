@@ -58,7 +58,7 @@ const features = [
   {
     icon: <IconCompany />,
     title: "Firmenbereich & Rollen",
-    text: "Firma anlegen, Team per Code oder Mail einladen: Admins planen und weisen zu, Mitarbeitende stempeln und erledigen.",
+    text: "Firma anlegen, Team per Link, Code oder Mail einladen — die Rolle kommt automatisch mit: Admins planen und weisen zu, Mitarbeitende stempeln und erledigen.",
   },
   {
     icon: <IconCalendar />,

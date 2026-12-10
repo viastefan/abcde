@@ -7,6 +7,7 @@
  */
 import { randomBytes, randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";
+import { sanitizeSource } from "./source";
 import { getJson, listJson, putJson } from "./store";
 import type { AutomationSettings, Company, StoredUser } from "./types";
 
@@ -97,8 +98,12 @@ export async function saveCompanyAutomations(
   return updated;
 }
 
-/** Nutzer per Code einer Firma zuordnen. Gibt die Firma zurück oder null. */
-export async function joinCompany(user: StoredUser, code: string): Promise<Company | null> {
+/**
+ * Nutzer per Code einer Firma zuordnen. Gibt die Firma zurück oder null.
+ * Die Herkunft des Beitritts (Lead-Messung) füllt — falls mitgegeben —
+ * die Konto-Herkunft, solange dort noch keine steht.
+ */
+export async function joinCompany(user: StoredUser, code: string, rawSource?: unknown): Promise<Company | null> {
   const company = await companyByInviteCode(code);
   if (!company) return null;
   if (company.ownerEmail === user.email.toLowerCase()) return company; // eigene Firma
@@ -108,6 +113,8 @@ export async function joinCompany(user: StoredUser, code: string): Promise<Compa
   if ((company.clientEmails || []).includes(user.email.toLowerCase())) {
     fresh.memberRole = "client";
   }
+  const source = sanitizeSource(rawSource);
+  if (source && !fresh.source) fresh.source = source;
   await saveUser(fresh);
   return company;
 }

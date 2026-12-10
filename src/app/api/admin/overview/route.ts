@@ -37,8 +37,8 @@ export async function GET() {
   const today = todayStr();
   const memberUsers = await companyMembers(company.id);
   const people = [
-    ...(me ? [{ name: me.name, email: me.email, role: me.role }] : []),
-    ...memberUsers.map((m) => ({ name: m.name, email: m.email, role: m.role })),
+    ...(me ? [{ name: me.name, email: me.email, role: me.role, source: me.source }] : []),
+    ...memberUsers.map((m) => ({ name: m.name, email: m.email, role: m.role, source: m.source })),
   ];
   const allTasks = await listJson<Task>("tmax/tasks/");
   const members = [];
@@ -73,6 +73,9 @@ export async function GET() {
       name: u.name,
       email: u.email,
       role: u.role,
+      // Herkunft des Mitglieds (Lead-Messung) — der Admin sieht sie
+      // dezent in der Team-Karte; fehlt sie, bleibt die Zeile weg.
+      source: u.source,
       active: active
         ? { status: active.status, startAt: active.startAt, label: active.label }
         : null,

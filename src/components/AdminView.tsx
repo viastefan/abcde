@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { taskProgress, type Task } from "@/lib/types";
+import { taskProgress, type Source, type Task } from "@/lib/types";
+import { sourceLabel } from "@/lib/source";
 import AdminPlanning from "./AdminPlanning";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import TeamCalendarView from "./TeamCalendarView";
@@ -15,6 +16,8 @@ type Member = {
   email: string;
   role: string;
   memberRole?: string;
+  /** Herkunft bei Registrierung/Beitritt (Lead-Messung) — darf fehlen. */
+  source?: Source;
   active: { status: string; startAt: string; label?: string } | null;
   todayShifts: { startAt: string; endAt?: string; status: string; label?: string; geoFlag?: GeoFlagInfo }[];
   todayPlan: { startTime: string; endTime?: string; title: string; label?: string }[];
@@ -887,6 +890,9 @@ export default function AdminView() {
                   Aufgaben heute:{" "}
                   {m.tasksToday.map((t) => `„${t.title}“ ${t.done}/${t.total}`).join(" · ")}
                 </p>
+              )}
+              {sourceLabel(m.source) && (
+                <p className="mt-1 text-[12px] text-faint">Quelle: {sourceLabel(m.source)}</p>
               )}
             </li>
           ))}

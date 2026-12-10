@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { captureSource, sourceQueryString } from "@/lib/source";
 import Logo from "@/components/Logo";
 
 /** Offizielles Google-„G" (wie im AuthForm). */
@@ -44,6 +45,11 @@ export default function InviteLandingPage() {
   const [info, setInfo] = useState<InviteInfo | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Herkunft des Besuchs (Lead-Messung) für die Social-Login-Links.
+  const [srcQs, setSrcQs] = useState("");
+  useEffect(() => {
+    setSrcQs(sourceQueryString());
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -61,7 +67,11 @@ export default function InviteLandingPage() {
   async function accept() {
     setBusy(true);
     setError("");
-    const res = await fetch(`/api/invite/${token}`, { method: "POST" }).catch(() => null);
+    const res = await fetch(`/api/invite/${token}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: captureSource() }),
+    }).catch(() => null);
     const data = (await res?.json().catch(() => ({}))) as { error?: string };
     setBusy(false);
     if (!res?.ok) {
@@ -151,14 +161,14 @@ export default function InviteLandingPage() {
                 <>
                   <div className="mt-6 flex flex-col gap-3">
                     <a
-                      href={`/api/auth/oauth/google?from=register&invite=${token}`}
+                      href={`/api/auth/oauth/google?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`}
                       className={`${socialBtn} bg-white text-ink ring-1 ring-line hover:bg-fill`}
                     >
                       <GoogleIcon />
                       Mit Google beitreten
                     </a>
                     <a
-                      href={`/api/auth/oauth/apple?from=register&invite=${token}`}
+                      href={`/api/auth/oauth/apple?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`}
                       className={`${socialBtn} bg-ink text-white hover:bg-ink/70`}
                     >
                       <AppleIcon />

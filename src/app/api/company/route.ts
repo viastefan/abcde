@@ -72,7 +72,7 @@ export async function GET() {
     clientEmails: company.clientEmails || [],
     members: [
       ...(owner
-        ? [{ name: owner.name, email: owner.email, role: owner.role, memberRole: "admin" as const, avatarUrl: owner.avatarUrl }]
+        ? [{ name: owner.name, email: owner.email, role: owner.role, memberRole: "admin" as const, avatarUrl: owner.avatarUrl, source: owner.source }]
         : []),
       ...members.map((m) => ({
         name: m.name,
@@ -80,6 +80,7 @@ export async function GET() {
         role: m.role,
         memberRole: m.memberRole || "worker",
         avatarUrl: m.avatarUrl,
+        source: m.source,
       })),
     ],
   });
@@ -126,7 +127,7 @@ export async function POST(req: Request) {
     if (!(await companyByInviteCode(code))) {
       return NextResponse.json({ error: "Dieser Code gehört zu keiner Firma." }, { status: 404 });
     }
-    const company = await joinCompany(me, code);
+    const company = await joinCompany(me, code, body.source);
     if (!company) return NextResponse.json({ error: "Beitritt hat nicht geklappt." }, { status: 400 });
     await recordAudit({
       actorEmail: user.email,

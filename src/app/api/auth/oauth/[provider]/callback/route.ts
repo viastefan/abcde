@@ -15,7 +15,8 @@ import {
   type OAuthProvider,
 } from "@/lib/oauth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
-import type { StoredUser } from "@/lib/types";
+import { decodeSource } from "@/lib/source";
+import type { Source, StoredUser } from "@/lib/types";
 
 /**
  * OAuth-Callback: Code gegen Identität tauschen, Nutzer finden oder
@@ -29,13 +30,15 @@ function fail(origin: string, from: string) {
 
 async function stateOk(
   stateParam: string | null,
-): Promise<{ ok: boolean; from: string; invite: string }> {
+): Promise<{ ok: boolean; from: string; invite: string; source?: Source }> {
   const jar = await cookies();
   const raw = jar.get(OAUTH_STATE_COOKIE)?.value || "";
-  const [expected, fromRaw, inviteRaw] = raw.split("|");
+  const [expected, fromRaw, inviteRaw, sourceRaw] = raw.split("|");
   const from = fromRaw === "register" ? "register" : "login";
   const invite = isInviteToken(inviteRaw) ? inviteRaw : "";
-  return { ok: Boolean(expected) && Boolean(stateParam) && expected === stateParam, from, invite };
+  // Herkunft aus dem State-Cookie (vom Start-Link übernommen, bereinigt).
+  const source = decodeSource(sourceRaw);
+  return { ok: Boolean(expected) && Boolean(stateParam) && expected === stateParam, from, invite, source };
 }
 
 type OAuthProfile = {
@@ -46,6 +49,8 @@ type OAuthProfile = {
   provider: OAuthProvider;
   /** Einladungslink-Token aus dem State-Cookie (Beitritt nach dem Login). */
   invite?: string;
+  /** Herkunft des Besuchs aus dem State-Cookie (Lead-Messung). */
+  source?: Source;
 };
 
 async function signIn(origin: string, profile: OAuthProfile) {
@@ -63,6 +68,8 @@ async function signIn(origin: string, profile: OAuthProfile) {
       role: "solo",
       avatarUrl: profile.avatarUrl,
       oauthProvider: profile.provider,
+      // Herkunft des ersten Besuchs (Lead-Messung), falls mitgekommen.
+      source: profile.source,
       createdAt: new Date().toISOString(),
     } satisfies StoredUser;
     await saveUser(user);
@@ -83,6 +90,11 @@ async function signIn(origin: string, profile: OAuthProfile) {
       user.name = cleanName;
       changed = true;
     }
+    // Herkunft nachtragen, solange am Konto noch keine steht.
+    if (profile.source && !user.source) {
+      user.source = profile.source;
+      changed = true;
+    }
     if (changed) await saveUser(user);
   }
 
@@ -90,7 +102,7 @@ async function signIn(origin: string, profile: OAuthProfile) {
   // nach der Anmeldung angewendet — Firma + Rolle kommen aus dem Link.
   let target = "/app";
   if (profile.invite) {
-    const accepted = await acceptInvite(user, profile.invite).catch(() => null);
+    const accepted = await acceptInvite(user, profile.invite, profile.source).catch(() => null);
     if (!accepted?.ok && accepted?.reason !== "own-company") {
       // Link abgelaufen/widerrufen: ehrlich auf der Einladungsseite zeigen.
       target = `/einladung/${profile.invite}`;
@@ -107,7 +119,7 @@ async function signIn(origin: string, profile: OAuthProfile) {
 async function handleGoogle(req: Request, url: URL): Promise<NextResponse> {
   const cfg = googleConfig();
   if (!cfg) return fail(url.origin, "login");
-  const { ok, from, invite } = await stateOk(url.searchParams.get("state"));
+  const { ok, from, invite, source } = await stateOk(url.searchParams.get("state"));
   const code = url.searchParams.get("code");
   if (!ok || !code || url.searchParams.get("error")) return fail(url.origin, from);
 
@@ -144,6 +156,7 @@ async function handleGoogle(req: Request, url: URL): Promise<NextResponse> {
     avatarUrl: typeof info.picture === "string" && info.picture.startsWith("https://") ? info.picture : undefined,
     provider: "google",
     invite,
+    source,
   });
 }
 
@@ -153,7 +166,7 @@ async function handleApple(req: Request, url: URL): Promise<NextResponse> {
   const form = await req.formData().catch(() => null);
   const code = String(form?.get("code") || "");
   const stateParam = String(form?.get("state") || "") || null;
-  const { ok, from, invite } = await stateOk(stateParam);
+  const { ok, from, invite, source } = await stateOk(stateParam);
   if (!ok || !code || form?.get("error")) return fail(url.origin, from);
 
   const redirectUri = callbackUrl("apple", appBaseUrl(url.origin));
@@ -192,7 +205,7 @@ async function handleApple(req: Request, url: URL): Promise<NextResponse> {
     }
   }
   // Apple liefert kein Profilbild — nur Name (erste Zustimmung) + E-Mail.
-  return signIn(url.origin, { email: claims.email, name, provider: "apple", invite });
+  return signIn(url.origin, { email: claims.email, name, provider: "apple", invite, source });
 }
 
 export async function GET(req: Request, ctx: { params: Promise<{ provider: string }> }) {

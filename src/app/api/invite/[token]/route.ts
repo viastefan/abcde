@@ -65,7 +65,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
   const me = await findUser(session.email);
   if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
 
-  const result = await acceptInvite(me, token);
+  // Herkunft des Beitritts (Lead-Messung) — der Client schickt sie mit,
+  // acceptInvite bereinigt sie und hält sie am Beitritt fest.
+  const body = await req.json().catch(() => ({}));
+  const result = await acceptInvite(me, token, body?.source);
   if (!result.ok) {
     const messages = {
       notfound: "Dieser Einladungslink ist unbekannt.",

@@ -11,6 +11,22 @@ export type UserRole = "solo" | "lead";
 /** Rolle INNERHALB einer Firma: Mitarbeiter oder Auftraggeber (Client). */
 export type MemberRole = "worker" | "client";
 
+/**
+ * Herkunft eines Kontos bzw. Beitritts (Lead-Messung, gleiches Muster
+ * wie forma-si.de/Myulo): Verweis-Adresse, erste aufgerufene Seite und
+ * die Kampagnen-Parameter des ersten Besuchs. Wird bei der Registrierung
+ * und beim Einladungs-Beitritt mitgespeichert und ist für den Firmen-
+ * Admin je Mitglied sichtbar. Alle Felder dürfen leer sein (direkter
+ * Aufruf ohne Verweis/Kampagne) — dann gilt ehrlich „direkt/unbekannt".
+ */
+export type Source = {
+  referrer: string;
+  landing: string;
+  utm_source: string;
+  utm_medium: string;
+  utm_campaign: string;
+};
+
 export type StoredUser = {
   id: string;
   name: string;
@@ -25,6 +41,12 @@ export type StoredUser = {
   avatarUrl?: string;
   /** Anbieter, über den dieses Konto angelegt/angemeldet wurde (Social Login). */
   oauthProvider?: "google" | "apple";
+  /**
+   * Herkunft bei der Registrierung (siehe Source). Fehlt sie, wird sie
+   * beim ersten Einladungs-Beitritt nachgetragen, wenn der Beitritt
+   * eine Herkunft mitbringt.
+   */
+  source?: Source;
   /** Firma, der dieser Nutzer beigetreten ist (Beitritt per Einladungs-Code). */
   companyId?: string;
   /**
@@ -140,7 +162,7 @@ export type CompanyInvite = {
   createdAt: string;
   expiresAt: string;
   revokedAt?: string;
-  usedBy: { email: string; name: string; at: string }[];
+  usedBy: { email: string; name: string; at: string; source?: Source }[];
 };
 
 /** Lebenszustand eines Einladungslinks. */
