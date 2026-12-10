@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { shiftsPdf } from "@/lib/pdf";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
-import { formatDuration, netMs, type Shift } from "@/lib/types";
+import { driveMsTotal, formatDuration, netMs, type Shift } from "@/lib/types";
 
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
 
@@ -22,8 +22,9 @@ export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const format = params.get("format") === "pdf" ? "pdf" : "csv";
   const now = new Date();
+  const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const from = cleanDate(params.get("from")) || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
-  const to = cleanDate(params.get("to")) || now.toISOString().slice(0, 10);
+  const to = cleanDate(params.get("to")) || localToday;
   const fromMs = new Date(`${from}T00:00:00`).getTime();
   const toMs = new Date(`${to}T23:59:59`).getTime();
 
@@ -46,13 +47,14 @@ export async function GET(req: Request) {
   }
 
   const rows: string[] = [
-    ["Datum", "Start", "Ende", "Netto", "Pausen", "Ort/Kunde", "Standort", "Notiz"].map(csvCell).join(";"),
+    ["Datum", "Start", "Ende", "Netto", "Pausen", "Fahrzeit", "Ort/Kunde", "Standort", "Standort-Hinweis", "Notiz"].map(csvCell).join(";"),
   ];
   for (const s of shifts) {
     const breakMs = s.breaks.reduce(
       (sum, b) => sum + (new Date(b.endAt || b.startAt).getTime() - new Date(b.startAt).getTime()),
       0,
     );
+    const driveMs = driveMsTotal(s);
     rows.push(
       [
         new Date(s.startAt).toLocaleDateString("de-DE"),
@@ -60,8 +62,10 @@ export async function GET(req: Request) {
         s.endAt ? new Date(s.endAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "",
         formatDuration(netMs(s)),
         s.breaks.length ? formatDuration(breakMs) : "",
+        driveMs ? formatDuration(driveMs) : "",
         s.label || "",
         s.startGeo ? `${s.startGeo.lat},${s.startGeo.lng}` : "",
+        s.geoFlag ? `${s.geoFlag.distanceM} m von ${s.geoFlag.siteName} (Radius ${s.geoFlag.radiusM} m)` : "",
         s.note || "",
       ]
         .map(csvCell)

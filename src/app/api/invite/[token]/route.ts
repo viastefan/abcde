@@ -1,0 +1,101 @@
+import { NextResponse } from "next/server";
+import { recordAudit } from "@/lib/audit";
+import { findUser } from "@/lib/auth";
+import { companyById } from "@/lib/company";
+import { acceptInvite, inviteByToken } from "@/lib/invites";
+import { notifyUser } from "@/lib/notify";
+import { oauthEnabled } from "@/lib/oauth";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { currentUser } from "@/lib/session";
+import { inviteStatus } from "@/lib/types";
+
+/**
+ * Einladungslink-Endpunkt:
+ *   GET  — öffentliche Vorschau (Firma, Einladender, Rolle, Zustand),
+ *          damit die Landing-Seite „Du wurdest eingeladen von …"
+ *          zeigen kann, bevor ein Konto existiert.
+ *   POST — Beitritt anwenden (nur eingeloggt): Firma + Rolle des
+ *          Links werden gesetzt.
+ */
+
+export async function GET(_req: Request, ctx: { params: Promise<{ token: string }> }) {
+  const { token } = await ctx.params;
+  const invite = await inviteByToken(token);
+  const status = inviteStatus(invite);
+  if (!invite || status === "notfound") {
+    return NextResponse.json({ status: "notfound" }, { status: 404 });
+  }
+  const company = await companyById(invite.companyId);
+  if (!company) return NextResponse.json({ status: "notfound" }, { status: 404 });
+
+  // Eingeloggt? Dann weiß die Landing-Seite, ob der Beitritt schon gilt.
+  let viewer: { loggedIn: boolean; alreadyMember: boolean; isOwner: boolean } = {
+    loggedIn: false,
+    alreadyMember: false,
+    isOwner: false,
+  };
+  const session = await currentUser();
+  if (session) {
+    const me = await findUser(session.email);
+    viewer = {
+      loggedIn: true,
+      alreadyMember: Boolean(me && me.companyId === company.id && (me.memberRole || "worker") === invite.role),
+      isOwner: company.ownerEmail === session.email.toLowerCase(),
+    };
+  }
+
+  return NextResponse.json({
+    status,
+    role: invite.role,
+    companyName: company.name,
+    inviterName: invite.createdByName,
+    expiresAt: invite.expiresAt,
+    oauth: { google: oauthEnabled("google"), apple: oauthEnabled("apple") },
+    viewer,
+  });
+}
+
+export async function POST(req: Request, ctx: { params: Promise<{ token: string }> }) {
+  const { token } = await ctx.params;
+  const session = await currentUser();
+  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (!rateLimit(`invite-accept:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "Zu viele Versuche. Bitte kurz warten." }, { status: 429 });
+  }
+  const me = await findUser(session.email);
+  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+
+  const result = await acceptInvite(me, token);
+  if (!result.ok) {
+    const messages = {
+      notfound: "Dieser Einladungslink ist unbekannt.",
+      expired: "Dieser Einladungslink ist abgelaufen.",
+      revoked: "Dieser Einladungslink wurde widerrufen.",
+      "own-company": "Das ist deine eigene Firma — du brauchst keine Einladung.",
+    } as const;
+    return NextResponse.json({ error: messages[result.reason] }, { status: result.reason === "own-company" ? 400 : 410 });
+  }
+
+  const { company, invite, alreadyMember } = result;
+  if (!alreadyMember) {
+    await recordAudit({
+      actorEmail: session.email,
+      actorName: session.name,
+      targetEmail: company.ownerEmail,
+      action: "company.join-link",
+      summary: `${session.name} ist „${company.name}" per Einladungslink beigetreten (${invite.role === "client" ? "Client" : "Mitarbeiter"}).`,
+    });
+    await notifyUser({
+      userEmail: company.ownerEmail,
+      companyId: company.id,
+      kind: "invite",
+      title: "Neues Mitglied in deiner Firma",
+      body: `${session.name} ist „${company.name}" per Einladungslink beigetreten (${invite.role === "client" ? "als Auftraggeber" : "als Mitarbeiter"}).`,
+    });
+  }
+  return NextResponse.json({
+    company: { id: company.id, name: company.name },
+    memberRole: invite.role,
+    alreadyMember,
+  });
+}

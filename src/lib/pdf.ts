@@ -5,7 +5,7 @@
  */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { BRAND } from "./brand";
-import { formatDuration, formatEuro, netMs, type Invoice, type Shift } from "./types";
+import { driveMsTotal, formatDuration, formatEuro, netMs, type Invoice, type Shift } from "./types";
 
 const PAGE_W = 595.28; // A4
 const PAGE_H = 841.89;
@@ -99,6 +99,23 @@ export async function invoicePdf(invoice: Invoice, issuerName: string): Promise<
   return finish(ctx);
 }
 
+/** Einfacher Wortumbruch für PDF-Zeilen (Helvetica, feste Zeichenbreite geschätzt). */
+function wrapText(text: string, maxChars: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let current = "";
+  for (const w of words) {
+    if ((current + " " + w).trim().length > maxChars) {
+      if (current) lines.push(current);
+      current = w;
+    } else {
+      current = (current + " " + w).trim();
+    }
+  }
+  if (current) lines.push(current);
+  return lines.slice(0, 4);
+}
+
 /** Zeiten-Export als PDF (Liste der Schichten eines Zeitraums). */
 export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string): Promise<Buffer> {
   const ctx = await newDoc();
@@ -107,24 +124,160 @@ export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string)
   line(ctx, `Zeitraum: ${dateDe(fromIso)} – ${dateDe(toIso)}`, 12, ctx.regular, INK, 22);
 
   let total = 0;
+  let totalDrive = 0;
   for (const s of shifts) {
     const ms = netMs(s);
     total += ms;
+    const drive = driveMsTotal(s);
+    totalDrive += drive;
     const label = s.label ? ` · ${s.label}` : "";
     columns(ctx, `${dateDe(s.startAt)}${label}`, formatDuration(ms), 11.5, ctx.regular);
     const breaks = s.breaks.length
       ? ` · ${s.breaks.length} Pause${s.breaks.length > 1 ? "n" : ""}`
       : "";
+    const driveText = drive > 0 ? ` · Fahrzeit ${formatDuration(drive)}` : "";
     line(
       ctx,
-      `${timeDe(s.startAt)}–${s.endAt ? timeDe(s.endAt) : "…"} Uhr${breaks}${s.startGeo ? " · Standort erfasst" : ""}`,
+      `${timeDe(s.startAt)}–${s.endAt ? timeDe(s.endAt) : "…"} Uhr${breaks}${driveText}${s.startGeo ? " · Standort erfasst" : ""}`,
       10,
       ctx.regular,
       GREY,
       12,
     );
+    // Session-Story: die während der Session festgehaltenen Momente gehören
+    // zur Dokumentation dieser Schicht und stehen damit auch im Bericht.
+    if (s.story && s.story.length > 0) {
+      line(ctx, "Session-Story:", 10, ctx.bold, GREY, 4);
+      for (const m of s.story) {
+        const text = `${timeDe(m.at)} Uhr — ${m.note || "Foto festgehalten"}${m.photoUrl ? " (Foto liegt bei)" : ""}${m.geo ? " · Standort erfasst" : ""}`;
+        for (const part of wrapText(text, 92)) {
+          line(ctx, part, 10, ctx.regular, GREY, 3);
+        }
+      }
+      ctx.y -= 6;
+    }
   }
   ctx.y -= 8;
   columns(ctx, "Gesamt (netto)", formatDuration(total), 13, ctx.bold);
+  if (totalDrive > 0) {
+    columns(ctx, "Gesamt Fahrzeit", formatDuration(totalDrive), 13, ctx.bold);
+  }
   return finish(ctx);
+}
+
+/**
+ * Session-Bericht als PDF: der fertige Bericht zu EINER Schicht aus ihrer
+ * Session-Story — Kopf mit Einsatz-Daten, darunter die Momente als
+ * chronologische Dokumentation. Geht an die Gegenseite (Kunde/Objekt).
+ * Gleiches ruhiges Layout wie der Zeiten-Export.
+ */
+export async function storyReportPdf(shift: Shift, userName: string): Promise<Buffer> {
+  const ctx = await newDoc();
+  header(ctx);
+  line(ctx, "Session-Bericht", 24, ctx.bold, INK, 10);
+  line(ctx, shift.label || "Schicht", 15, ctx.bold, INK, 8);
+  line(ctx, `${dateDe(shift.startAt)} · ${timeDe(shift.startAt)}–${shift.endAt ? timeDe(shift.endAt) : "…"} Uhr`, 12, ctx.regular);
+  columns(ctx, "Arbeitszeit (netto)", formatDuration(netMs(shift)), 12, ctx.regular, INK, 6);
+  if (shift.breaks.length > 0) {
+    line(ctx, `${shift.breaks.length} Pause${shift.breaks.length > 1 ? "n" : ""}`, 12, ctx.regular, INK, 6);
+  }
+  const drive = driveMsTotal(shift);
+  if (drive > 0) {
+    columns(ctx, "Fahrzeit", formatDuration(drive), 12, ctx.regular, INK, 6);
+  }
+  if (shift.geoFlag) {
+    line(
+      ctx,
+      `Standort-Hinweis: ${shift.geoFlag.at === "start" ? "Start" : "Stopp"} ${shift.geoFlag.distanceM} m von „${shift.geoFlag.siteName}" (Radius ${shift.geoFlag.radiusM} m)`,
+      11.5,
+      ctx.regular,
+      INK,
+      6,
+    );
+  }
+  line(
+    ctx,
+    `Standort beim Start ${shift.startGeo ? "erfasst" : "nicht erfasst"} · beim Stopp ${shift.endGeo ? "erfasst" : "nicht erfasst"}`,
+    12,
+    ctx.regular,
+    INK,
+    24,
+  );
+  if (shift.note) {
+    line(ctx, "Notiz", 12, ctx.bold, INK, 5);
+    for (const part of wrapText(shift.note, 88)) line(ctx, part, 11.5, ctx.regular, INK, 3);
+    ctx.y -= 16;
+  }
+  if (shift.closeout) {
+    const labels = { leicht: "Leicht verschmutzt", normal: "Normal", stark: "Stark verschmutzt" } as const;
+    line(ctx, "Abschluss der Schicht", 12, ctx.bold, INK, 5);
+    line(ctx, `Zustand: ${labels[shift.closeout.condition]}`, 11.5, ctx.regular, INK, 3);
+    if (shift.closeout.note) {
+      for (const part of wrapText(shift.closeout.note, 88)) line(ctx, part, 11.5, ctx.regular, INK, 3);
+    }
+    ctx.y -= 16;
+  }
+
+  const moments = [...(shift.story || [])].sort((a, b) => a.at.localeCompare(b.at));
+  line(ctx, "Session-Story", 15, ctx.bold, INK, 10);
+  if (moments.length === 0) {
+    line(ctx, "Keine Momente festgehalten.", 11.5, ctx.regular, GREY, 10);
+  }
+  for (const m of moments) {
+    const head = `${timeDe(m.at)} Uhr${m.photoUrl ? " · Foto" : ""}${m.geo ? " · Standort erfasst" : ""}`;
+    line(ctx, head, 11.5, ctx.bold, INK, 4);
+    if (m.note) {
+      for (const part of wrapText(m.note, 88)) line(ctx, part, 11.5, ctx.regular, INK, 3);
+    }
+    ctx.y -= 8;
+  }
+
+  // Kundenunterschrift (falls vorhanden): Bild + Klarschrift-Name + Datum.
+  if (shift.signature) {
+    ctx.y -= 18;
+    line(ctx, "Unterschrift Kunde", 12, ctx.bold, INK, 6);
+    const img = await signatureImage(ctx.doc, shift.signature.imageUrl);
+    if (img) {
+      const maxW = 220;
+      const maxH = 70;
+      const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+      ctx.page.drawImage(img, { x: MARGIN, y: ctx.y - img.height * scale, width: img.width * scale, height: img.height * scale });
+      ctx.y -= img.height * scale + 4;
+    }
+    line(
+      ctx,
+      `Unterschrieben von ${shift.signature.name} am ${dateDe(shift.signature.signedAt)}`,
+      11.5,
+      ctx.regular,
+      INK,
+      4,
+    );
+  }
+
+  ctx.y -= 14;
+  line(ctx, `Erstellt mit ${BRAND.name} von ${userName}.`, 10, ctx.regular, GREY);
+  return finish(ctx);
+}
+
+/** Unterschrifts-Bild (PNG/JPG als Data-URL oder http-URL) ins PDF einbetten — Fehler bleiben still. */
+async function signatureImage(doc: PDFDocument, imageUrl: string) {
+  try {
+    let bytes: Uint8Array | null = null;
+    let isPng = false;
+    if (imageUrl.startsWith("data:image/")) {
+      const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(imageUrl);
+      if (!match) return null;
+      bytes = new Uint8Array(Buffer.from(match[2], "base64"));
+      isPng = match[1].includes("png");
+    } else if (imageUrl.startsWith("http")) {
+      const res = await fetch(imageUrl);
+      if (!res.ok) return null;
+      bytes = new Uint8Array(await res.arrayBuffer());
+      isPng = (res.headers.get("content-type") || "").includes("png");
+    }
+    if (!bytes) return null;
+    return isPng ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+  } catch {
+    return null;
+  }
 }

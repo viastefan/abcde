@@ -1,0 +1,115 @@
+/**
+ * Einladungslinks: teilbare Links mit Token (`/einladung/<token>`).
+ *
+ * Ergänzt den kurzen Einladungs-Code und die E-Mail-Einladung: Wer den
+ * Link öffnet, landet direkt bei der richtigen Firma und bekommt beim
+ * Beitritt automatisch die Rolle des Links (Mitarbeiter oder Client).
+ * Der Beitritt funktioniert per E-Mail-Konto genauso wie über die
+ * Social-Logins (Google/Apple) — die Einladung wird nach der Anmeldung
+ * angewendet (siehe OAuth-Callback und AuthForm).
+ *
+ * Sicherheit: Token mit 192 Bit Zufall, Ablauf nach 14 Tagen,
+ * Widerruf jederzeit durch den Admin, jeder Beitritt wird festgehalten.
+ */
+import { randomBytes, randomUUID } from "crypto";
+import { findUser, saveUser } from "./auth";
+import { companyById } from "./company";
+import { getJson, listJson, putJson } from "./store";
+import { inviteStatus, type Company, type CompanyInvite, type InviteRole, type StoredUser } from "./types";
+
+const invitePath = (token: string) => `tmax/invites/${token}.json`;
+const invitePrefix = "tmax/invites/";
+const companyPath = (id: string) => `tmax/companies/${id}.json`;
+
+/** Gültigkeit eines frischen Links in Tagen. */
+export const INVITE_TTL_DAYS = 14;
+
+const TOKEN_RE = /^[A-Za-z0-9_-]{16,80}$/;
+
+export function isInviteToken(value: unknown): value is string {
+  return typeof value === "string" && TOKEN_RE.test(value);
+}
+
+/** Neuen Einladungslink für eine Firma anlegen (nur Admin-Aktionen rufen das auf). */
+export async function createInvite(
+  company: Company,
+  role: InviteRole,
+  admin: { email: string; name: string },
+): Promise<CompanyInvite> {
+  const token = randomBytes(24).toString("base64url");
+  const now = new Date();
+  const invite: CompanyInvite = {
+    id: randomUUID(),
+    companyId: company.id,
+    token,
+    role,
+    createdBy: admin.email.toLowerCase(),
+    createdByName: admin.name,
+    createdAt: now.toISOString(),
+    expiresAt: new Date(now.getTime() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+    usedBy: [],
+  };
+  await putJson(invitePath(token), invite);
+  return invite;
+}
+
+export async function inviteByToken(token: string): Promise<CompanyInvite | null> {
+  if (!isInviteToken(token)) return null;
+  return getJson<CompanyInvite>(invitePath(token));
+}
+
+/** Alle Links einer Firma (neueste zuerst) — für die Admin-Ansicht. */
+export async function listCompanyInvites(companyId: string): Promise<CompanyInvite[]> {
+  const all = await listJson<CompanyInvite>(invitePrefix);
+  return all
+    .filter((i) => i.companyId === companyId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Link widerrufen — ab sofort tritt damit niemand mehr bei. */
+export async function revokeInvite(invite: CompanyInvite): Promise<CompanyInvite> {
+  const updated: CompanyInvite = { ...invite, revokedAt: new Date().toISOString() };
+  await putJson(invitePath(invite.token), updated);
+  return updated;
+}
+
+export type AcceptInviteResult =
+  | { ok: true; company: Company; invite: CompanyInvite; alreadyMember: boolean }
+  | { ok: false; reason: "notfound" | "expired" | "revoked" | "own-company" };
+
+/**
+ * Einladung anwenden: Nutzer wird Mitglied der Firma des Links, die
+ * Rolle kommt aus dem Link (Client-Links verleihen die Client-Rolle).
+ * Der Firmen-Inhaber selbst braucht keine Einladung (own-company).
+ */
+export async function acceptInvite(user: StoredUser, token: string): Promise<AcceptInviteResult> {
+  const invite = await inviteByToken(token);
+  const status = inviteStatus(invite);
+  if (!invite || status === "notfound") return { ok: false, reason: "notfound" };
+  if (status !== "ok") return { ok: false, reason: status };
+  const company = await companyById(invite.companyId);
+  if (!company) return { ok: false, reason: "notfound" };
+  if (company.ownerEmail === user.email.toLowerCase()) return { ok: false, reason: "own-company" };
+
+  const fresh = (await findUser(user.email)) || user;
+  const alreadyMember = fresh.companyId === company.id && (fresh.memberRole || "worker") === invite.role;
+  fresh.companyId = company.id;
+  fresh.memberRole = invite.role;
+  await saveUser(fresh);
+
+  // Client-Links zusätzlich in der Client-Liste der Firma spiegeln,
+  // damit die bestehende Code-/Mail-Logik dieselbe Rolle vergibt.
+  if (invite.role === "client" && !(company.clientEmails || []).includes(fresh.email.toLowerCase())) {
+    const clientEmails = [...new Set([...(company.clientEmails || []), fresh.email.toLowerCase()])];
+    await putJson(companyPath(company.id), { ...company, clientEmails });
+  }
+
+  if (!invite.usedBy.some((u) => u.email === fresh.email.toLowerCase())) {
+    invite.usedBy = [
+      ...invite.usedBy,
+      { email: fresh.email.toLowerCase(), name: fresh.name, at: new Date().toISOString() },
+    ];
+    await putJson(invitePath(invite.token), invite);
+  }
+  return { ok: true, company, invite, alreadyMember };
+}

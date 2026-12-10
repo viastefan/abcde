@@ -1,5 +1,8 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { findUser } from "@/lib/auth";
+import { companyOfUser } from "@/lib/company";
+import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
 import { deleteJson, listJson, putFile, putJson } from "@/lib/store";
 import { buildWalkSummary, suggestCategory } from "@/lib/summary";
@@ -117,6 +120,18 @@ export async function PATCH(req: Request) {
     const { summary, counts } = buildWalkSummary(walk);
     walk.report = { summary, counts, createdAt: new Date().toISOString() };
     await putJson(walkPath(user.email, walk.id), walk);
+    // Neuer Bericht → der Admin erfährt es im Benachrichtigungs-Center.
+    const me = await findUser(user.email);
+    const company = me ? await companyOfUser(me) : null;
+    if (company && company.ownerEmail.toLowerCase() !== user.email.toLowerCase()) {
+      await notifyUser({
+        userEmail: company.ownerEmail,
+        companyId: company.id,
+        kind: "report",
+        title: "Neuer Rundgang-Bericht",
+        body: `${user.name} hat den Rundgang „${walk.title}" abgeschlossen — ${walk.entries.length} Punkte, ${counts.dringend} dringend.`,
+      });
+    }
     return NextResponse.json({ walk });
   }
   return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });

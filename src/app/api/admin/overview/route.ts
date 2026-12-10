@@ -1,0 +1,128 @@
+import { NextResponse } from "next/server";
+import { companyMembers, companyOfOwner } from "@/lib/company";
+import { findUser } from "@/lib/auth";
+import { listCompanyInvites } from "@/lib/invites";
+import { currentUser } from "@/lib/session";
+import { listJson } from "@/lib/store";
+import { inviteStatus, type ScheduleEntry, type Shift, type Task } from "@/lib/types";
+
+const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
+const schedulePrefix = (email: string) => `tmax/schedule/${encodeURIComponent(email.toLowerCase())}/`;
+
+function todayStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function sameDay(iso: string, dateStr: string): boolean {
+  const d = new Date(iso);
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return key === dateStr;
+}
+
+/**
+ * Team-Übersicht für Admins — nur die eigene Firma: Wer ist
+ * eingestempelt, wer arbeitet heute wann/wo, welche Aufgaben stehen.
+ * Ohne Firma gibt es kein Team (members leer, company null).
+ */
+export async function GET() {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (user.role !== "lead") {
+    return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  }
+  const me = await findUser(user.email);
+  const company = me ? await companyOfOwner(me.email) : null;
+  if (!company) return NextResponse.json({ members: [], company: null });
+  const today = todayStr();
+  const memberUsers = await companyMembers(company.id);
+  const people = [
+    ...(me ? [{ name: me.name, email: me.email, role: me.role }] : []),
+    ...memberUsers.map((m) => ({ name: m.name, email: m.email, role: m.role })),
+  ];
+  const allTasks = await listJson<Task>("tmax/tasks/");
+  const members = [];
+  for (const u of people) {
+    const shifts = await listJson<Shift>(shiftPrefix(u.email));
+    const plan = (await listJson<ScheduleEntry>(schedulePrefix(u.email))).filter((e) => e.date === today);
+    const active = shifts.find((s) => s.status === "running" || s.status === "paused") || null;
+    const todayShifts = shifts
+      .filter((s) => sameDay(s.startAt, today))
+      .sort((a, b) => a.startAt.localeCompare(b.startAt));
+    const tasksToday = allTasks.filter((t) => t.companyId === company.id && t.forEmail === u.email.toLowerCase() && t.date === today);
+    // Offene Aufgaben: fällig bis heute und noch nicht abgeschlossen —
+    // das ist die Arbeitsliste des Arbeitgebers, nicht nur der Tagesstand.
+    const openTasks = allTasks
+      .filter(
+        (t) =>
+          t.companyId === company.id &&
+          t.forEmail === u.email.toLowerCase() &&
+          !t.completedAt &&
+          t.date <= today,
+      )
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        date: t.date,
+        dueTime: t.dueTime,
+        done: t.areas.filter((a) => a.done).length,
+        total: t.areas.length,
+      }));
+    members.push({
+      name: u.name,
+      email: u.email,
+      role: u.role,
+      active: active
+        ? { status: active.status, startAt: active.startAt, label: active.label }
+        : null,
+      todayShifts: todayShifts.map((s) => ({
+        startAt: s.startAt,
+        endAt: s.endAt,
+        status: s.status,
+        label: s.label,
+        geoFlag: s.geoFlag,
+      })),
+      todayPlan: plan.map((e) => ({
+        startTime: e.startTime,
+        endTime: e.endTime,
+        title: e.title,
+        label: e.label,
+      })),
+      tasksToday: tasksToday.map((t) => ({
+        title: t.title,
+        done: t.areas.filter((a) => a.done).length,
+        total: t.areas.length,
+      })),
+      openTasks,
+    });
+  }
+  members.sort((a, b) => a.name.localeCompare(b.name));
+  const summary = {
+    total: members.length,
+    present: members.filter((m) => m.active).length,
+    plannedToday: members.filter((m) => m.todayPlan.length > 0).length,
+    openTasks: members.reduce((sum, m) => sum + m.openTasks.length, 0),
+  };
+  const invites = (await listCompanyInvites(company.id)).map((i) => ({
+    token: i.token,
+    role: i.role,
+    createdAt: i.createdAt,
+    expiresAt: i.expiresAt,
+    revokedAt: i.revokedAt,
+    status: inviteStatus(i),
+    usedBy: i.usedBy,
+  }));
+  return NextResponse.json({
+    members,
+    summary,
+    invites,
+    company: {
+      id: company.id,
+      name: company.name,
+      inviteCode: company.inviteCode,
+      ownerEmail: company.ownerEmail,
+      sites: company.sites || [],
+    },
+  });
+}

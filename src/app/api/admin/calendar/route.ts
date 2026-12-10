@@ -1,0 +1,122 @@
+import { NextResponse } from "next/server";
+import { recordAudit } from "@/lib/audit";
+import { findUser } from "@/lib/auth";
+import { companyMembers, companyOfOwner, saveCompanyWorkdays } from "@/lib/company";
+import { currentUser } from "@/lib/session";
+import { listJson } from "@/lib/store";
+import { companyWorkdays, type Company, type ScheduleEntry, type Shift } from "@/lib/types";
+
+const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
+const schedulePrefix = (email: string) => `tmax/schedule/${encodeURIComponent(email.toLowerCase())}/`;
+
+function cleanDate(value: string | null): string | undefined {
+  if (!value) return undefined;
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+}
+
+function dateStr(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+async function ownCompany(): Promise<{ user: NonNullable<Awaited<ReturnType<typeof currentUser>>>; company: Company } | { error: NextResponse }> {
+  const user = await currentUser();
+  if (!user) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
+  if (user.role !== "lead") {
+    return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
+  }
+  const me = await findUser(user.email);
+  const company = me ? await companyOfOwner(me.email) : null;
+  if (!company) {
+    return { error: NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 }) };
+  }
+  return { user, company };
+}
+
+/**
+ * Team-Kalender: geplante Einsätze + gestempelte Schichten aller
+ * Firmenmitglieder in einem Zeitraum (max. 62 Tage) — die Datengrundlage
+ * für die Arbeitgeber-Hauptansicht. Arbeitstage der Firma inklusive.
+ */
+export async function GET(req: Request) {
+  const ctx = await ownCompany();
+  if ("error" in ctx) return ctx.error;
+  const { user, company } = ctx;
+  const params = new URL(req.url).searchParams;
+  const today = new Date();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  const from = cleanDate(params.get("from")) || dateStr(monday);
+  const to = cleanDate(params.get("to")) || dateStr(sunday);
+  if (to < from || (new Date(to).getTime() - new Date(from).getTime()) / 86400000 > 62) {
+    return NextResponse.json({ error: "Zeitraum ungültig (max. 62 Tage)." }, { status: 400 });
+  }
+
+  const me = await findUser(user.email);
+  const memberUsers = await companyMembers(company.id);
+  const people = [
+    ...(me ? [{ name: me.name, email: me.email, role: me.role }] : []),
+    ...memberUsers.map((m) => ({ name: m.name, email: m.email, role: m.role })),
+  ];
+
+  const members = [];
+  for (const u of people) {
+    const entries = (await listJson<ScheduleEntry>(schedulePrefix(u.email)))
+      .filter((e) => e.date >= from && e.date <= to)
+      .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))
+      .map((e) => ({
+        id: e.id,
+        date: e.date,
+        startTime: e.startTime,
+        endTime: e.endTime,
+        title: e.title,
+        label: e.label,
+        assignedBy: e.assignedBy,
+      }));
+    const shifts = (await listJson<Shift>(shiftPrefix(u.email)))
+      .filter((s) => {
+        const key = dateStr(new Date(s.startAt));
+        return key >= from && key <= to;
+      })
+      .sort((a, b) => a.startAt.localeCompare(b.startAt))
+      .map((s) => ({
+        id: s.id,
+        date: dateStr(new Date(s.startAt)),
+        startAt: s.startAt,
+        endAt: s.endAt,
+        status: s.status,
+        label: s.label,
+      }));
+    members.push({ name: u.name, email: u.email, role: u.role, entries, shifts });
+  }
+  members.sort((a, b) => a.name.localeCompare(b.name));
+  return NextResponse.json({
+    from,
+    to,
+    workdays: companyWorkdays(company),
+    company: { id: company.id, name: company.name },
+    members,
+  });
+}
+
+/** Arbeitstage der Firma setzen (0 = Montag … 6 = Sonntag). */
+export async function POST(req: Request) {
+  const ctx = await ownCompany();
+  if ("error" in ctx) return ctx.error;
+  const { user, company } = ctx;
+  const body = await req.json().catch(() => ({}));
+  if (!Array.isArray(body.workdays)) {
+    return NextResponse.json({ error: "Arbeitstage werden gebraucht." }, { status: 400 });
+  }
+  const updated = await saveCompanyWorkdays(company, body.workdays.map(Number));
+  const labels = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  await recordAudit({
+    actorEmail: user.email,
+    actorName: user.name,
+    targetEmail: user.email,
+    action: "company.workdays",
+    summary: `Arbeitstage gesetzt: ${companyWorkdays(updated).map((d) => labels[d]).join(", ") || "keine"}`,
+  });
+  return NextResponse.json({ workdays: companyWorkdays(updated) });
+}

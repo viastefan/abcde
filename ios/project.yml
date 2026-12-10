@@ -1,0 +1,64 @@
+# Schifta iOS-App — XcodeGen-Projektdefinition (gleiches Muster wie bei Festag/Myulo).
+# Auf dem Mac:  cd ios && xcodegen generate  → erzeugt Schifta.xcodeproj
+name: Schifta
+options:
+  bundleIdPrefix: de.schifta
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Schifta:
+    type: application
+    platform: iOS
+    sources:
+      - path: Schifta
+    info:
+      path: Schifta/Info.plist
+      properties:
+        CFBundleDisplayName: Schifta
+        CFBundleName: Schifta
+        # Moderner Launch-Screen ohne Storyboard: Logo + weißer Grund (Assets).
+        UILaunchScreen:
+          UIImageName: LaunchLogo
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        NSCameraUsageDescription: "Schifta braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten möchtest."
+        NSPhotoLibraryUsageDescription: "Schifta braucht Zugriff auf deine Fotos nur, wenn du ein Bild zu einem Moment oder einer Kontrolle hinzufügen möchtest."
+        NSLocationWhenInUseUsageDescription: "Schifta erfasst deinen Standort nur beim Ein- und Ausstempeln und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht."
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    entitlements:
+      path: Schifta/Schifta.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.schifta.app
+        PRODUCT_NAME: Schifta
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_EMIT_LOC_STRINGS: NO
+schemes:
+  Schifta:
+    build:
+      targets:
+        Schifta: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+    archive:
+      config: Release

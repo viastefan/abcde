@@ -14,7 +14,7 @@ export async function POST(req: Request) {
       { status: 429 },
     );
   }
-  const { name, email, password } = await req.json().catch(() => ({}));
+  const { name, email, password, accountType } = await req.json().catch(() => ({}));
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cleanName = String(name || "").trim().slice(0, 80);
   const cleanPassword = String(password || "");
@@ -32,7 +32,8 @@ export async function POST(req: Request) {
     name: cleanName,
     email: cleanEmail,
     passwordHash: await hashPassword(cleanPassword),
-    role: "solo",
+    // „admin" = Team-Admin (stellt Pläne/Verträge für Mitarbeiter ein), sonst eigene Ansicht.
+    role: accountType === "admin" ? "lead" : "solo",
     createdAt: new Date().toISOString(),
   };
   await saveUser(user);

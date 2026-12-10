@@ -1,0 +1,113 @@
+/**
+ * Firmenbereich: Ein Admin legt eine Firma an und lädt seine Leute
+ * per Einladungs-Code (teilen) oder E-Mail ein. Wer mit dem Code
+ * beitritt, wird der Firma zugeordnet (StoredUser.companyId).
+ * Team-Funktionen (Übersicht, Zuweisungen, Aufgaben) sehen nur noch
+ * die Mitglieder der eigenen Firma.
+ */
+import { randomBytes, randomUUID } from "crypto";
+import { findUser, saveUser } from "./auth";
+import { getJson, listJson, putJson } from "./store";
+import type { AutomationSettings, Company, StoredUser } from "./types";
+
+const companyPath = (id: string) => `tmax/companies/${id}.json`;
+const companyPrefix = "tmax/companies/";
+const userPrefix = "tmax/users/";
+
+/** Lesbarer Code aus 6 Zeichen (ohne verwechselbare Zeichen wie 0/O, 1/I). */
+function makeInviteCode(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = randomBytes(6);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+
+export async function listCompanies(): Promise<Company[]> {
+  return listJson<Company>(companyPrefix);
+}
+
+/** Die Firma, die dieser Admin besitzt (höchstens eine pro Admin). */
+export async function companyOfOwner(ownerEmail: string): Promise<Company | null> {
+  const all = await listCompanies();
+  return all.find((c) => c.ownerEmail === ownerEmail.toLowerCase()) || null;
+}
+
+export async function companyById(id: string): Promise<Company | null> {
+  return getJson<Company>(companyPath(id));
+}
+
+export async function companyByInviteCode(code: string): Promise<Company | null> {
+  const clean = code.trim().toUpperCase();
+  if (!clean) return null;
+  const all = await listCompanies();
+  return all.find((c) => c.inviteCode === clean) || null;
+}
+
+export async function createCompany(owner: StoredUser, name: string): Promise<Company> {
+  const existing = await companyOfOwner(owner.email);
+  if (existing) return existing;
+  let code = makeInviteCode();
+  // Kollision praktisch ausgeschlossen, trotzdem eindeutig halten.
+  while (await companyByInviteCode(code)) code = makeInviteCode();
+  const company: Company = {
+    id: randomUUID(),
+    name,
+    ownerEmail: owner.email.toLowerCase(),
+    inviteCode: code,
+    createdAt: new Date().toISOString(),
+  };
+  await putJson(companyPath(company.id), company);
+  return company;
+}
+
+/** Firma eines beliebigen Nutzers: eigene (Admin) oder beigetretene (Mitarbeiter). */
+export async function companyOfUser(user: StoredUser): Promise<Company | null> {
+  if (user.role === "lead") {
+    const own = await companyOfOwner(user.email);
+    if (own) return own;
+  }
+  if (user.companyId) return companyById(user.companyId);
+  return null;
+}
+
+/** Mitglieder einer Firma (ohne den Inhaber selbst). */
+export async function companyMembers(companyId: string): Promise<StoredUser[]> {
+  const users = await listJson<StoredUser>(userPrefix);
+  return users
+    .filter((u) => u.companyId === companyId)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Arbeitstage der Firma speichern (vom Admin gesetzt, 0 = Mo … 6 = So). */
+export async function saveCompanyWorkdays(company: Company, workdays: number[]): Promise<Company> {
+  const clean = [...new Set(workdays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort(
+    (a, b) => a - b,
+  );
+  const updated: Company = { ...company, workdays: clean };
+  await putJson(companyPath(company.id), updated);
+  return updated;
+}
+
+/** Automationen der Firma speichern (nur Admin-Aktionen rufen das auf). */
+export async function saveCompanyAutomations(
+  company: Company,
+  automations: AutomationSettings,
+): Promise<Company> {
+  const updated: Company = { ...company, automations };
+  await putJson(companyPath(company.id), updated);
+  return updated;
+}
+
+/** Nutzer per Code einer Firma zuordnen. Gibt die Firma zurück oder null. */
+export async function joinCompany(user: StoredUser, code: string): Promise<Company | null> {
+  const company = await companyByInviteCode(code);
+  if (!company) return null;
+  if (company.ownerEmail === user.email.toLowerCase()) return company; // eigene Firma
+  const fresh = (await findUser(user.email)) || user;
+  fresh.companyId = company.id;
+  // Als Client eingeladen? Dann gilt ab dem Beitritt die Client-Rolle.
+  if ((company.clientEmails || []).includes(user.email.toLowerCase())) {
+    fresh.memberRole = "client";
+  }
+  await saveUser(fresh);
+  return company;
+}

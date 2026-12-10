@@ -8,14 +8,197 @@ export type GeoPoint = {
 
 export type UserRole = "solo" | "lead";
 
+/** Rolle INNERHALB einer Firma: Mitarbeiter oder Auftraggeber (Client). */
+export type MemberRole = "worker" | "client";
+
 export type StoredUser = {
   id: string;
   name: string;
   email: string;
   passwordHash: string;
   role: UserRole;
+  /**
+   * Profilbild aus dem Social-Login (Google liefert eine Bild-URL;
+   * Apple liefert keins). Wird bei der Anmeldung übernommen und im
+   * Profil/Mitgliederlisten angezeigt. Fehlt es, gilt der Name.
+   */
+  avatarUrl?: string;
+  /** Anbieter, über den dieses Konto angelegt/angemeldet wurde (Social Login). */
+  oauthProvider?: "google" | "apple";
+  /** Firma, der dieser Nutzer beigetreten ist (Beitritt per Einladungs-Code). */
+  companyId?: string;
+  /**
+   * Rolle in der beigetretenen Firma. Fehlt das Feld, gilt „worker".
+   * Clients sehen nur ihre Objekte + Kontrollen (eigene Shell).
+   */
+  memberRole?: MemberRole;
+  /** Urlaubsanspruch in Tagen pro Jahr (vom Admin setzbar; Standard 30). */
+  vacationDays?: number;
   createdAt: string;
 };
+
+/* ── Firmenbereich ─────────────────────────────────────────────────────── */
+
+/** Ein Einsatzort mit erlaubtem Stempel-Radius (vom Admin gesetzt). */
+export type JobSite = {
+  id: string;
+  /** Name des Orts — wird gegen das Schicht-Label (Ort/Kunde) abgeglichen. */
+  name: string;
+  lat: number;
+  lng: number;
+  /** Radius in Metern, innerhalb dessen ein Stempel als „am Einsatzort" gilt. */
+  radiusM: number;
+  /**
+   * Auftraggeber (Client) dieses Objekts: Nur dieser Client (und der
+   * Admin) sehen die Kontroll-Historie des Objekts.
+   */
+  clientEmail?: string;
+};
+
+/** Standard-Radius für neue Einsatzorte, solange der Admin nichts anderes setzt. */
+export const DEFAULT_SITE_RADIUS_M = 200;
+
+export type Company = {
+  id: string;
+  name: string;
+  /** E-Mail des Admins, der die Firma angelegt hat (Inhaber). */
+  ownerEmail: string;
+  /** Einladungs-Code zum Teilen — Beitritt ordnet der Firma zu. */
+  inviteCode: string;
+  /**
+   * Arbeitstage der Firma (0 = Montag … 6 = Sonntag), vom Admin gesetzt.
+   * Fehlt das Feld, gelten Mo–Fr als Arbeitstage.
+   */
+  workdays?: number[];
+  /** Einsatzorte mit Stempel-Radius (Standort-Alarm), vom Admin gepflegt. */
+  sites?: JobSite[];
+  /** Automationen der Firma (Masterplan Phase E) — Fehlen = Standardwerte. */
+  automations?: AutomationSettings;
+  /**
+   * E-Mails, die als Client (Auftraggeber) eingeladen wurden: Tritt eine
+   * dieser Adressen der Firma bei, bekommt sie die Client-Rolle.
+   */
+  clientEmails?: string[];
+  createdAt: string;
+};
+
+/**
+ * Automationen (Phase E): Erinnerungen und Auto-Berichte als Schalter.
+ * Alles bleibt ehrlich: „shiftReminder" zeigt den Hinweis in der App
+ * (kein Push), „weeklyReport" erlaubt den Freitags-Wochenbericht,
+ * „invoiceReminder" zeigt dem Admin offene Rechnungen als Hinweis —
+ * an Kunden geht nie etwas ohne ausdrückliche Freigabe raus.
+ */
+export type AutomationSettings = {
+  /** Hinweis, wenn ein geplanter Start >10 Min. vorbei ist und niemand eingestempelt hat. */
+  shiftReminder: boolean;
+  /** Wochenbericht (freitags) per Mail an Mitarbeiter + Admin. */
+  weeklyReport: boolean;
+  /** Hinweis an den Admin bei lange offenen Rechnungen (nie automatisch an Kunden). */
+  invoiceReminder: boolean;
+};
+
+/** Standardwerte, solange der Admin nichts anderes eingestellt hat. */
+export const DEFAULT_AUTOMATIONS: AutomationSettings = {
+  shiftReminder: true,
+  weeklyReport: true,
+  invoiceReminder: false,
+};
+
+/** Wirksame Automationen einer Firma (mit Standards aufgefüllt). */
+export function companyAutomations(
+  company: { automations?: AutomationSettings } | null | undefined,
+): AutomationSettings {
+  const a = company?.automations;
+  return {
+    shiftReminder: typeof a?.shiftReminder === "boolean" ? a.shiftReminder : DEFAULT_AUTOMATIONS.shiftReminder,
+    weeklyReport: typeof a?.weeklyReport === "boolean" ? a.weeklyReport : DEFAULT_AUTOMATIONS.weeklyReport,
+    invoiceReminder:
+      typeof a?.invoiceReminder === "boolean" ? a.invoiceReminder : DEFAULT_AUTOMATIONS.invoiceReminder,
+  };
+}
+
+/** Rolle, die ein Einladungslink verleiht: Mitarbeiter oder Client (Auftraggeber). */
+export type InviteRole = "worker" | "client";
+
+/**
+ * Teilbarer Einladungslink (Token in der URL): Der Admin erstellt ihn,
+ * die eingeladene Person öffnet `/einladung/<token>` und tritt damit
+ * direkt der richtigen Firma in der richtigen Rolle bei — ohne Code
+ * einzutippen oder eine Firma zu suchen. Links laufen ab (Standard
+ * 14 Tage) und lassen sich jederzeit widerrufen; Mehrfachnutzung ist
+ * möglich (Team-Link), jeder Beitritt wird in `usedBy` festgehalten.
+ */
+export type CompanyInvite = {
+  id: string;
+  companyId: string;
+  /** Das geheime Token aus der URL (base64url, 32 Zeichen). */
+  token: string;
+  role: InviteRole;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  expiresAt: string;
+  revokedAt?: string;
+  usedBy: { email: string; name: string; at: string }[];
+};
+
+/** Lebenszustand eines Einladungslinks. */
+export type InviteStatus = "ok" | "notfound" | "expired" | "revoked";
+
+export function inviteStatus(invite: CompanyInvite | null | undefined, now = Date.now()): InviteStatus {
+  if (!invite) return "notfound";
+  if (invite.revokedAt) return "revoked";
+  if (new Date(invite.expiresAt).getTime() <= now) return "expired";
+  return "ok";
+}
+
+/** Standard-Arbeitstage, solange der Admin nichts anderes gesetzt hat. */
+export const DEFAULT_WORKDAYS = [0, 1, 2, 3, 4];
+
+export function companyWorkdays(company: { workdays?: number[] } | null | undefined): number[] {
+  const days = (company?.workdays || []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
+  return days.length ? [...new Set(days)].sort((a, b) => a - b) : [...DEFAULT_WORKDAYS];
+}
+
+/* ── Aufgaben mit Bereichen ────────────────────────────────────────────── */
+
+export type TaskArea = {
+  id: string;
+  label: string;
+  /** Schlüssel aus der kuratierten Icon-Auswahl (lib/taskicons.tsx). */
+  icon: string;
+  done: boolean;
+  doneAt?: string;
+  /** Optionales Foto zum Bereich (Blob-URL oder Data-URL im Vorschau-Modus). */
+  photoUrl?: string;
+  note?: string;
+};
+
+export type Task = {
+  id: string;
+  companyId: string;
+  title: string;
+  /** E-Mail des Mitarbeiters, der die Aufgabe erledigt. */
+  forEmail: string;
+  createdBy: string;
+  /** YYYY-MM-DD — der Tag, an dem die Aufgabe ansteht. */
+  date: string;
+  /** Optionale Fälligkeits-Uhrzeit "HH:MM". */
+  dueTime?: string;
+  note?: string;
+  areas: TaskArea[];
+  createdAt: string;
+  /** Gesetzt, sobald alle Bereiche abgehakt sind. */
+  completedAt?: string;
+};
+
+/** Fortschritt einer Aufgabe: erledigte von allen Bereichen. */
+export function taskProgress(task: Task): { done: number; total: number; complete: boolean } {
+  const total = task.areas.length;
+  const done = task.areas.filter((a) => a.done).length;
+  return { done, total, complete: total > 0 && done === total };
+}
 
 export type SessionUser = { id: string; email: string; name: string; role: UserRole };
 
@@ -25,7 +208,69 @@ export type BreakPeriod = {
   endAt?: string;
 };
 
+/** Fahrzeit-Abschnitt innerhalb einer Schicht — eigene Kategorie neben Arbeitszeit und Pause. */
+export type DrivePeriod = {
+  id: string;
+  startAt: string;
+  endAt?: string;
+};
+
+/**
+ * Standort-Markierung: Ein Stempel (Start oder Stopp) lag außerhalb des
+ * Radius des zugeordneten Einsatzorts. Nur eine Kennzeichnung — die
+ * Schicht läuft normal weiter, der Admin sieht den Hinweis.
+ */
+export type GeoFlag = {
+  siteName: string;
+  /** Gemessene Entfernung zum Einsatzort in Metern (gerundet). */
+  distanceM: number;
+  /** Erlaubter Radius in Metern. */
+  radiusM: number;
+  /** Welcher Stempel auffällig war. */
+  at: "start" | "stop";
+  flaggedAt: string;
+};
+
+/** Kundenunterschrift auf dem Session-Bericht (PlanD-Kernfunktion). */
+export type ReportSignature = {
+  /** Name des Unterzeichners in Klarschrift (Kunde / Gegenseite). */
+  name: string;
+  /** Unterschrifts-Bild: Blob-URL (produktiv) oder Data-URL (Vorschau-Modus). */
+  imageUrl: string;
+  signedAt: string;
+};
+
 export type ShiftStatus = "running" | "paused" | "done";
+
+/**
+ * Zeit-Freigabe (Masterplan Phase B / Masterprompt 9.4): Der Admin gibt
+ * erfasste Zeiten frei oder schickt sie mit einem Kommentar zurück.
+ * Fehlt das Feld, ist die Schicht „offen" (noch nicht entschieden).
+ * Freigegebene Zeiten sind die Grundlage für Rechnungen und die
+ * Lohn-Vorbereitung; eine Änderung an einer freigegebenen Schicht
+ * löscht die Freigabe (neue Freigabe nötig).
+ */
+export type ShiftApproval = {
+  status: "freigegeben" | "zurueck";
+  /** E-Mail + Name des entscheidenden Admins. */
+  by: string;
+  byName?: string;
+  at: string;
+  /** Kurzer Kommentar — Pflicht beim Zurückschicken, sonst optional. */
+  comment?: string;
+};
+
+/** Ein festgehaltener Moment der Session-Story (Foto/Notiz, Standort + Zeit automatisch). */
+export type StoryMoment = {
+  id: string;
+  /** Kurze Notiz des Nutzers (optional, wenn ein Foto da ist) */
+  note?: string;
+  /** Blob-URL (produktiv) oder Data-URL (Vorschau-Modus ohne Blob-Store) */
+  photoUrl?: string;
+  /** Standort zum Zeitpunkt des Moments — nur wenn das Gerät ihn freigegeben hat. */
+  geo?: GeoPoint;
+  at: string; // ISO
+};
 
 export type Shift = {
   id: string;
@@ -36,21 +281,104 @@ export type Shift = {
   startGeo?: GeoPoint;
   endGeo?: GeoPoint;
   breaks: BreakPeriod[];
+  /** Fahrzeit-Abschnitte dieser Schicht (eigene Kategorie, getrennt ausgewiesen). */
+  drives?: DrivePeriod[];
   /** Ort oder Kunde, optional */
   label?: string;
   note?: string;
+  /** Standort-Markierung, wenn ein Stempel außerhalb des Orts-Radius lag. */
+  geoFlag?: GeoFlag;
+  /** Session-Story: während der Session festgehaltene Momente, dauerhaft gespeichert. */
+  story?: StoryMoment[];
+  /** Versand-Status des Session-Berichts (PDF aus der Session-Story) an die Gegenseite. */
+  storyReport?: { sentTo: string; sentAt: string };
+  /** Kundenunterschrift auf dem Session-Bericht (Canvas in der App). */
+  signature?: ReportSignature;
+  /** Zeit-Freigabe des Admins (9.4) — fehlt = offen. */
+  approval?: ShiftApproval;
+  /**
+   * Offline erfasst (Phase H): Der Stempel entstand ohne Verbindung auf
+   * dem Gerät (Geräte-Zeit) und wurde später synchronisiert. Wird offen
+   * angezeigt, nie versteckt.
+   */
+  offline?: boolean;
+  /** Schicht-Abschluss der Arbeitskraft (Zustand + optionaler Kurztext). */
+  closeout?: ShiftCloseout;
   createdAt: string;
 };
 
-/** Netto-Arbeitszeit in Millisekunden (Pausen abgezogen). */
+/** Zustands-Skala (Reinigung): wie wurde der Bereich/die Schicht vorgefunden bzw. hinterlassen? */
+export type ConditionLevel = "leicht" | "normal" | "stark";
+
+export const CONDITION_LABELS: Record<ConditionLevel, string> = {
+  leicht: "Leicht verschmutzt",
+  normal: "Normal",
+  stark: "Stark verschmutzt",
+};
+
+/** Schicht-Abschluss: Die Arbeitskraft hält beim Ausstempeln fest, wie es war. */
+export type ShiftCloseout = {
+  condition: ConditionLevel;
+  note?: string;
+  byEmail: string;
+  byName: string;
+  at: string;
+};
+
+/** Ein kontrollierter Bereich innerhalb einer Kontrolle/eines Rundgangs. */
+export type InspectionArea = {
+  label: string;
+  done: boolean;
+  condition?: ConditionLevel;
+};
+
+/**
+ * Kontrolle / Rundgang / Abnahme: Admin (Rundgang) oder Client
+ * (Auftraggeber-Kontrolle) bewerten ein Objekt Bereich für Bereich.
+ * Die Historie je Objekt ist für Admin + zuständigen Client sichtbar.
+ */
+export type Inspection = {
+  id: string;
+  companyId: string;
+  byEmail: string;
+  byName: string;
+  byRole: "admin" | "client";
+  /** Objekt/Einsatzort (Name, wie in den Einsatzorten der Firma). */
+  site: string;
+  at: string;
+  areas: InspectionArea[];
+  note?: string;
+  /** Foto als Data-URL (komprimiert), wie bei den Story-Momenten. */
+  photo?: string;
+};
+
+/** Summe einer Periodenliste in Millisekunden (offene Perioden bis „jetzt"). */
+function periodsMs(periods: { startAt: string; endAt?: string }[] | undefined, now: number): number {
+  return (periods || []).reduce((sum, p) => {
+    const end = p.endAt ? new Date(p.endAt).getTime() : now;
+    return sum + Math.max(0, end - new Date(p.startAt).getTime());
+  }, 0);
+}
+
+/** Pausenzeit einer Schicht in Millisekunden. */
+export function breakMsTotal(shift: Shift, now = Date.now()): number {
+  return periodsMs(shift.breaks, now);
+}
+
+/** Fahrzeit einer Schicht in Millisekunden — eigene Kategorie, getrennt von der Arbeitszeit. */
+export function driveMsTotal(shift: Shift, now = Date.now()): number {
+  return periodsMs(shift.drives, now);
+}
+
+/**
+ * Netto-Arbeitszeit in Millisekunden: Brutto minus Pausen minus Fahrzeit.
+ * So sind Arbeitszeit, Pause und Fahrzeit drei sauber getrennte Kategorien,
+ * die sich zur Gesamtzeit der Schicht addieren.
+ */
 export function netMs(shift: Shift, now = Date.now()): number {
   const end = shift.endAt ? new Date(shift.endAt).getTime() : now;
-  let total = end - new Date(shift.startAt).getTime();
-  for (const b of shift.breaks) {
-    const bEnd = b.endAt ? new Date(b.endAt).getTime() : now;
-    total -= bEnd - new Date(b.startAt).getTime();
-  }
-  return Math.max(0, total);
+  const gross = end - new Date(shift.startAt).getTime();
+  return Math.max(0, gross - breakMsTotal(shift, now) - driveMsTotal(shift, now));
 }
 
 /** „7 h 23 min" / „42 min" — ruhige, lesbare Dauer. */
@@ -80,6 +408,117 @@ export type ScheduleEntry = {
   /** Was / wo — z. B. „Fitnessstudio putzen" */
   title: string;
   label?: string;
+  /** Gesetzt, wenn ein Admin diesen Einsatz für den Nutzer geplant hat. */
+  assignedBy?: string;
+  /** Gesetzt, solange der Einsatz in der Tausch-Börse angeboten wird. */
+  swapOffer?: { offeredAt: string; note?: string };
+  createdAt: string;
+};
+
+/* ── PlanD-Lücken: Abwesenheiten, Verfügbarkeiten, Vorlagen, Tausch ───── */
+
+export type AbsenceKind = "urlaub" | "krank" | "sonstiges";
+export type AbsenceStatus = "beantragt" | "genehmigt" | "abgelehnt";
+
+export const ABSENCE_LABELS: Record<AbsenceKind, string> = {
+  urlaub: "Urlaub",
+  krank: "Krank",
+  sonstiges: "Sonstiges",
+};
+
+/** Standard-Urlaubsanspruch, solange der Admin nichts anderes gesetzt hat. */
+export const DEFAULT_VACATION_DAYS = 30;
+
+export function vacationEntitlement(user: { vacationDays?: number } | null | undefined): number {
+  const v = user?.vacationDays;
+  return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 366 ? Math.round(v) : DEFAULT_VACATION_DAYS;
+}
+
+export type Absence = {
+  id: string;
+  companyId: string;
+  userEmail: string;
+  userName: string;
+  kind: AbsenceKind;
+  /** YYYY-MM-DD */
+  from: string;
+  /** YYYY-MM-DD */
+  to: string;
+  note?: string;
+  status: AbsenceStatus;
+  decidedBy?: string;
+  decidedAt?: string;
+  createdAt: string;
+};
+
+/** Wochentag eines Datums im Firmen-Raster: 0 = Montag … 6 = Sonntag. */
+export function weekdayOf(dateStr: string): number {
+  return (new Date(`${dateStr}T12:00:00`).getDay() + 6) % 7;
+}
+
+/** Alle Tage eines Zeitraums als YYYY-MM-DD (aufsteigend, max. 370). */
+export function eachDate(from: string, to: string): string[] {
+  const out: string[] = [];
+  const d = new Date(`${from}T12:00:00`);
+  const end = new Date(`${to}T12:00:00`);
+  while (d <= end && out.length < 370) {
+    out.push(
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+    );
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+}
+
+/** Abwesenheitstage, die auf Firmen-Arbeitstage fallen (so zählt das Urlaubskonto). */
+export function absenceWorkdays(absence: { from: string; to: string }, workdays: number[]): number {
+  return eachDate(absence.from, absence.to).filter((d) => workdays.includes(weekdayOf(d))).length;
+}
+
+/** Wochen-Verfügbarkeit eines Mitarbeiters: je Wochentag ein Zeitfenster oder „off" (nicht verfügbar). Fehlt der Tag, ist nichts hinterlegt. */
+export type AvailabilityWindow = { from: string; to: string };
+export type Availability = {
+  userEmail: string;
+  weekly: Partial<Record<number, AvailabilityWindow | "off">>;
+  updatedAt: string;
+};
+
+/** Wiederkehrendes Schicht-Muster eines Admins (Vorlage). */
+export type ShiftTemplate = {
+  id: string;
+  companyId: string;
+  title: string;
+  label?: string;
+  /** "HH:MM" */
+  startTime: string;
+  endTime?: string;
+  /** Wochentage im Firmen-Raster (0 = Mo … 6 = So), an denen die Vorlage läuft. */
+  weekdays: number[];
+  createdBy: string;
+  createdAt: string;
+};
+
+export type SwapStatus = "offen" | "genehmigt" | "abgelehnt";
+
+/** Übernahme-Anfrage zu einem angebotenen Einsatz aus der Tausch-Börse. */
+export type SwapRequest = {
+  id: string;
+  companyId: string;
+  entryId: string;
+  /** Aktueller Besitzer des Einsatzes. */
+  fromEmail: string;
+  fromName: string;
+  /** Kollege, der übernehmen will. */
+  toEmail: string;
+  toName: string;
+  /** Momentaufnahme des Einsatzes (für die Anzeige, auch wenn er sich ändert). */
+  entryTitle: string;
+  entryDate: string;
+  entryStartTime: string;
+  entryEndTime?: string;
+  status: SwapStatus;
+  decidedBy?: string;
+  decidedAt?: string;
   createdAt: string;
 };
 
@@ -94,7 +533,22 @@ export type Contract = {
   startDate?: string;
   endDate?: string;
   note?: string;
+  /** Gesetzt, wenn ein Admin diesen Vertrag für den Nutzer angelegt hat. */
+  assignedBy?: string;
   createdAt: string;
+};
+
+/* ── Festag-Anbindung: offene Entscheidungen (Anzeige + Verlinkung) ────── */
+
+export type FestagDecision = {
+  id: string;
+  title: string;
+  project: string;
+  context?: string;
+  /** z. B. „fällig heute" */
+  dueLabel?: string;
+  /** Tiefen-Link in Festag — dort wird entschieden (System of Record). */
+  url: string;
 };
 
 export type InvoiceItem = {
@@ -148,6 +602,32 @@ export type WalkReport = {
   createdAt: string;
   sentTo?: string;
   sentAt?: string;
+};
+
+/* ── Benachrichtigungen (In-App-Center) ────────────────────────────────── */
+
+export type NotificationKind =
+  | "assignment" // neue/geänderte Schicht oder Zuweisung
+  | "absence.request" // Abwesenheits-Antrag eingegangen (an den Admin)
+  | "absence.decision" // Abwesenheit entschieden (an den Mitarbeiter)
+  | "swap.request" // Tausch-Anfrage (an Admin + Einsatz-Besitzer)
+  | "swap.decision" // Tausch freigegeben/abgelehnt (an beide Seiten)
+  | "report" // neuer Bericht (Rundgang fertig / Session-Bericht gesendet)
+  | "invite" // Einladung erhalten / neues Mitglied beigetreten
+  | "time.decision" // Zeiten freigegeben / zurückgeschickt (an den Mitarbeiter)
+  | "inspection" // neue Kontrolle/Rundgang zu einem Objekt
+  | "geo.flag"; // Stempel außerhalb des Orts-Radius (an den Admin)
+
+export type AppNotification = {
+  id: string;
+  /** Empfänger (E-Mail, kleingeschrieben). */
+  userEmail: string;
+  companyId?: string;
+  kind: NotificationKind;
+  title: string;
+  body: string;
+  createdAt: string;
+  readAt?: string;
 };
 
 export type WalkStatus = "running" | "done";

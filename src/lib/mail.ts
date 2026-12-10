@@ -83,3 +83,25 @@ export async function sendWelcomeMail(name: string, email: string): Promise<void
     }),
   });
 }
+
+/**
+ * Firmen-Einladung per Mail. Gibt ehrlich zurück, ob die Mail wirklich
+ * rausging (false = kein RESEND_API_KEY gesetzt → „Versand ausstehend").
+ */
+export async function sendInviteMail(opts: {
+  to: string;
+  companyName: string;
+  inviterName: string;
+  code: string;
+}): Promise<boolean> {
+  return sendMail({
+    to: opts.to,
+    subject: `Einladung: ${opts.companyName} auf ${BRAND.name}`,
+    html: mailLayout({
+      headline: `${opts.inviterName} lädt dich zu ${opts.companyName} ein.`,
+      lead: `Erstelle ein kostenloses Konto und tritt der Firma mit diesem Code bei: ${opts.code}. Den Code gibst du nach der Anmeldung unter „Heute" bzw. im Team-Bereich ein.`,
+      ctaLabel: APP_URL ? `${BRAND.name} öffnen` : undefined,
+      ctaHref: APP_URL ? `${APP_URL}/register` : undefined,
+    }),
+  });
+}

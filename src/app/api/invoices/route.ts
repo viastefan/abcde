@@ -76,7 +76,14 @@ export async function POST(req: Request) {
 
   const existing = await listJson<Invoice>(invoicePrefix(user.email));
   const year = new Date().getFullYear();
-  const number = `RE-${year}-${String(existing.length + 1).padStart(3, "0")}`;
+  // Nächste freie Nummer = höchste vergebene + 1 (NICHT Anzahl + 1 —
+  // sonst entstünde nach dem Löschen einer Rechnung eine doppelte
+  // Rechnungsnummer).
+  const maxSeq = existing.reduce((max, inv) => {
+    const m = new RegExp(`^RE-${year}-(\\d+)$`).exec(inv.number || "");
+    return m ? Math.max(max, Number(m[1])) : max;
+  }, 0);
+  const number = `RE-${year}-${String(maxSeq + 1).padStart(3, "0")}`;
 
   const invoice: Invoice = {
     id: randomUUID(),

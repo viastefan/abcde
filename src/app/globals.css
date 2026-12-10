@@ -1,8 +1,55 @@
 @import "tailwindcss";
 
+/**
+ * SCHIFTA MASTERBRAND — die eine Token-Quelle für die ganze App.
+ * Design-Linie (9. Dez. 2026, 17:30 Uhr): einfach Weiß, Fast-Schwarz,
+ * Grau nur als feine Struktur, keine Verläufe, keine Farbflächen.
+ * Farb-Lockerung (9. Dez. 2026, 20:35 Uhr, Vorbild Wettbewerber-Apps):
+ * Bereichs-Icons tragen je eine gedeckte eigene Farbe (lib/taskicons),
+ * Status ist farbcodiert (live = Grün, Pause = Amber, läuft = Akzent-Blau).
+ * Farbe sitzt nur in Icons, Punkten, Chips und Kanten — Grund bleibt Weiß.
+ * Alle Screens nutzen ausschließlich diese Tokens (bg-paper, text-ink,
+ * ring-line, rounded-card, shadow-pop, text-headline …) — keine
+ * Ad-hoc-Farben/-Radien/-Schatten in Komponenten.
+ */
 @theme {
   --font-sans: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --color-accent: #0a84ff;
+
+  /* Farben */
+  --color-paper: #ffffff; /* Grund überall */
+  --color-ink: #111111; /* Text + Primär-Knöpfe */
+  --color-soft: #737373; /* Sekundärtext */
+  --color-faint: #a3a3a3; /* leiseste Textstufe, Platzhalter */
+  --color-line: #e5e5e5; /* Karten-Ringe, Eingabe-Ränder */
+  --color-divider: #f5f5f5; /* feine Trennlinien zwischen Zeilen */
+  --color-fill: #f5f5f5; /* Sekundärflächen, Eingabefelder, Segment-Leiste */
+  --color-accent: #0a84ff; /* EIN Akzent — nur funktional (laufende Session, Senden, Logo-Punkt) */
+  --color-live: #1e9e5a; /* Status: eingestempelt / anwesend / erledigt (gedecktes Grün) */
+  --color-pause: #d97706; /* Status: Pause (gedecktes Amber) */
+  --color-danger: #dc2626; /* funktionale Statusfarbe (dringend, Fehler, Löschen) */
+  --color-warn: #b45309; /* funktionale Statusfarbe (Rundgang: zu verbessern) */
+
+  /* Radien */
+  --radius-card: 28px; /* Karten + Formular-Blöcke */
+  --radius-sheet: 24px; /* Vorschau-/Hinweis-Karten */
+  --radius-composer: 26px; /* AI-Eingabe-Pille */
+
+  /* Schatten (nur Elevation von Karten/Pille — niemals an Schrift) */
+  --shadow-card: 0 18px 50px rgba(0, 0, 0, 0.07);
+  --shadow-pop: 0 16px 44px rgba(0, 0, 0, 0.14);
+  --shadow-composer: 0 14px 40px rgba(0, 0, 0, 0.13);
+
+  /* Schriftgrößen (Aussagen als Überschrift — keine Sublines).
+     Zeilenhöhen verbindlich MODERN = ENG (Stefan-Regel): Überschriften
+     1,0–1,2, Fließtext 1,45–1,55 — nie der luftige Browser-Standard. */
+  --text-hero: 3.25rem; /* 52 px — große Kennzahl */
+  --text-hero--line-height: 1;
+  --text-title: 2.125rem; /* 34 px — Begrüßung */
+  --text-title--line-height: 1.08;
+  --text-headline: 1.625rem; /* 26 px — Screen-Überschrift */
+  --text-headline--line-height: 1.12;
+  --text-section: 1.25rem; /* 20 px — Abschnitts-Überschrift */
+  --text-section--line-height: 1.2;
 }
 
 html {
@@ -11,13 +58,158 @@ html {
 }
 
 body {
-  background: #ffffff;
-  color: #111111;
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   letter-spacing: -0.011em;
+  line-height: 1.5; /* modern-eng statt Browser-Standard (~1.5–1.6 je nach Schrift) */
 }
 
 ::selection {
-  background: #111111;
-  color: #ffffff;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* Ruhiger Mikro-Übergang für die Anmelde-Screens. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise {
+  animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Logo-Punkte: organisches Schweben auf gekrümmter Bahn — vom Ursprung
+   über einen Zwischenpunkt (--mx/--my) zum Endpunkt (--dx/--dy) und
+   zurück. Jeder Punkt trägt eigene Werte (Inline-Style); die Bahn
+   bleibt rechnerisch in der Form (siehe lib/logodots.ts), ein Clip
+   im SVG sichert zusätzlich hart ab. */
+@keyframes dotdrift {
+  0% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(var(--mx, 0), var(--my, 0));
+  }
+  100% {
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+}
+.logo-dot {
+  animation-name: dotdrift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+/* Logo-Linie: langsames „Atmen" der organischen Ringform — kaum
+   merkliches, nicht-uniformes Skalieren lässt die Linie weich morphen.
+   Die Skalierung ist im Enthalten-Beweis der Punkte eingerechnet
+   (schlimmster Schrumpf-Faktor 0.988, siehe lib/logodots.ts). */
+@keyframes logobreathe {
+  0% {
+    transform: scale(1, 1);
+  }
+  35% {
+    transform: scale(1.018, 0.988);
+  }
+  70% {
+    transform: scale(0.994, 1.008);
+  }
+  100% {
+    transform: scale(1.008, 0.996);
+  }
+}
+.logo-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logobreathe 11s ease-in-out infinite alternate;
+}
+
+/* Welcome-Splash: ruhiges Einatmen (Skala + Deckkraft), sonst nichts */
+@keyframes splash-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.splash-in {
+  animation: splash-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-in {
+    animation: none;
+  }
+}
+
+/* Composer: rotierender Beispiel-Satz (sanft ein-/ausblenden + leicht steigen). */
+@keyframes phrase-in {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  88% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+.animate-phrase {
+  animation: phrase-in 3.6s ease both;
+}
+
+/* Aufgaben-Bereich abhaken: Häkchen zeichnet sich, Kreis füllt sich. */
+@keyframes check-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-check {
+  animation: check-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.animate-checkdraw {
+  stroke-dasharray: 26;
+  animation: check-draw 0.3s ease-out 0.05s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-dot,
+  .logo-ring,
+  .animate-phrase,
+  .animate-check,
+  .animate-checkdraw,
+  .animate-rise {
+    animation: none !important;
+  }
 }

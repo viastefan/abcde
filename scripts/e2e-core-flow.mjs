@@ -1,0 +1,1147 @@
+#!/usr/bin/env node
+/**
+ * Schifta Kernfluss-Test (E2E über die echte API, kein Mock):
+ *   Registrieren → Login → Stempeln (Start) → Story-Moment (Foto + Notiz)
+ *   → Stopp → Planen → Bericht (Zeiten-PDF mit Session-Story) → Vertrag
+ *   → Rechnung + Rechnungs-PDF → Firma anlegen → Beitritt per Code
+ *   → Admin-Zuweisung → Aufgabe mit Bereichen → Bereiche abhaken
+ *   → Fortschritt + Audit-Log → System-Status.
+ *
+ * Aufruf:  BASE=http://localhost:3109 node scripts/e2e-core-flow.mjs
+ * Erwartet einen laufenden Server (npm run build && npm run start).
+ * Exit-Code 0 = alle Schritte bestanden.
+ */
+const BASE = (process.env.BASE || "http://localhost:3109").replace(/\/$/, "");
+const stamp = Date.now().toString(36);
+const EMP = { name: "E2E Anna", email: `e2e-anna-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const ADM = { name: "E2E Chef", email: `e2e-chef-${stamp}@test.local`, password: "testpass123", accountType: "admin" };
+const PHOTO =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+let failures = 0;
+function step(name, ok, extra = "") {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${extra ? ` — ${extra}` : ""}`);
+  if (!ok) failures += 1;
+}
+
+async function call(cookie, method, path, body) {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(cookie ? { Cookie: cookie } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return res;
+}
+async function register(user) {
+  const res = await fetch(`${BASE}/api/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(user),
+  });
+  return { status: res.status, cookie: (res.headers.get("set-cookie") || "").split(";")[0] };
+}
+const today = new Date();
+const day = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/* 1) Registrieren (Mitarbeiterin + Admin) */
+const regEmp = await register(EMP);
+step("Registrieren Mitarbeiterin", regEmp.status === 200 && regEmp.cookie.includes("tmax_session"));
+const regAdm = await register(ADM);
+step("Registrieren Admin", regAdm.status === 200 && regAdm.cookie.includes("tmax_session"));
+const emp = regEmp.cookie;
+const adm = regAdm.cookie;
+
+/* 2) Stempeln: Schicht starten */
+const startRes = await call(emp, "POST", "/api/shifts", { label: "Fitnessstudio", geo: { lat: 48.137, lng: 11.575, accuracy: 18 } });
+const startData = await startRes.json().catch(() => ({}));
+step("Schicht starten", startRes.status === 201 && startData.shift?.status === "running");
+const shiftId = startData.shift?.id;
+
+/* 3) Story-Moment mit Foto + Notiz + Standort */
+const storyRes = await call(emp, "PATCH", "/api/shifts", {
+  id: shiftId,
+  action: "addStory",
+  note: "Spiegel im Eingangsbereich gesprungen",
+  photo: PHOTO,
+  geo: { lat: 48.137, lng: 11.575, accuracy: 18 },
+});
+const storyData = await storyRes.json().catch(() => ({}));
+const moment = storyData.shift?.story?.[0];
+step(
+  "Story-Moment gespeichert",
+  storyRes.status === 200 && Boolean(moment?.note && moment?.photoUrl && moment?.geo && moment?.at),
+);
+
+/* 4) Schicht stoppen */
+const stopRes = await call(emp, "PATCH", "/api/shifts", { id: shiftId, action: "stop", geo: { lat: 48.137, lng: 11.575, accuracy: 20 } });
+const stopData = await stopRes.json().catch(() => ({}));
+step("Schicht stoppen", stopRes.status === 200 && stopData.shift?.status === "done" && Boolean(stopData.shift?.endAt));
+
+/* 5) Planen: eigener Einsatz */
+const planRes = await call(emp, "POST", "/api/schedule", {
+  date: day(today),
+  startTime: "08:00",
+  endTime: "16:00",
+  title: "Fitnessstudio putzen",
+  label: "Fitnessstudio",
+});
+step("Einsatz planen", planRes.status === 201);
+
+/* 6) Bericht: Zeiten-PDF enthält die Session-Story */
+const pdfRes = await fetch(`${BASE}/api/export?format=pdf`, { headers: { Cookie: emp } });
+const pdfBuf = Buffer.from(await pdfRes.arrayBuffer());
+let pdfText = "";
+{
+  // pdf-lib schreibt Text als Hex-Strings in (ggf. komprimierten) Streams.
+  const { inflateSync } = await import("zlib");
+  const raw = pdfBuf.toString("latin1");
+  const chunks = [raw];
+  let idx = 0;
+  while (true) {
+    const s = raw.indexOf("stream", idx);
+    if (s < 0) break;
+    const startAt = s + 6 + (raw[s + 6] === "\r" ? 2 : 1);
+    const end = raw.indexOf("endstream", startAt);
+    if (end < 0) break;
+    try {
+      chunks.push(inflateSync(pdfBuf.subarray(startAt, end)).toString("latin1"));
+    } catch { /* unkomprimierter Stream */ }
+    idx = end + 9;
+  }
+  const joined = chunks.join("\n");
+  pdfText = [...joined.matchAll(/<([0-9a-fA-F]+)>\s*Tj/g)]
+    .map((m) => Buffer.from(m[1], "hex").toString("latin1"))
+    .join(" ");
+}
+step(
+  "Bericht (Zeiten-PDF) mit Session-Story",
+  pdfRes.status === 200 && pdfBuf.subarray(0, 5).toString() === "%PDF-" && pdfText.includes("Session-Story") && pdfText.includes("Spiegel"),
+);
+
+/* 7) Vertrag anlegen */
+const contractRes = await call(emp, "POST", "/api/contracts", { client: "Fitnessstudio Landshut", hourlyRate: 30 });
+const contractData = await contractRes.json().catch(() => ({}));
+step("Vertrag anlegen", contractRes.status === 201 && Boolean(contractData.contract?.id));
+
+/* 8) Rechnung erzeugen + Rechnungs-PDF */
+const invRes = await call(emp, "POST", "/api/invoices", {
+  contractId: contractData.contract?.id,
+  from: day(today),
+  to: day(today),
+});
+const invData = await invRes.json().catch(() => ({}));
+step("Rechnung erzeugen", invRes.status === 201 && /^RE-\d{4}-\d{3}$/.test(invData.invoice?.number || ""));
+const invPdfRes = await fetch(`${BASE}/api/invoices/pdf?id=${invData.invoice?.id}`, { headers: { Cookie: emp } });
+const invPdfBuf = Buffer.from(await invPdfRes.arrayBuffer());
+step("Rechnungs-PDF", invPdfRes.status === 200 && invPdfBuf.subarray(0, 5).toString() === "%PDF-");
+
+/* 8b) Rechnungsnummern bleiben nach dem Löschen eindeutig */
+const inv2Res = await call(emp, "POST", "/api/invoices", {
+  contractId: contractData.contract?.id,
+  from: day(today),
+  to: day(today),
+});
+const inv2Data = await inv2Res.json().catch(() => ({}));
+await call(emp, "PATCH", "/api/invoices", { id: invData.invoice?.id, action: "delete" });
+const inv3Res = await call(emp, "POST", "/api/invoices", {
+  contractId: contractData.contract?.id,
+  from: day(today),
+  to: day(today),
+});
+const inv3Data = await inv3Res.json().catch(() => ({}));
+step(
+  "Rechnungsnummern eindeutig trotz Löschung",
+  inv2Res.status === 201 &&
+    inv3Res.status === 201 &&
+    inv2Data.invoice?.number !== inv3Data.invoice?.number &&
+    inv3Data.invoice?.number !== invData.invoice?.number,
+  `${invData.invoice?.number} → gelöscht → ${inv2Data.invoice?.number}, ${inv3Data.invoice?.number}`,
+);
+
+/* 8c) CSV-Export der Zeiten */
+const csvRes = await fetch(`${BASE}/api/export?format=csv&from=${day(today)}&to=${day(today)}`, { headers: { Cookie: emp } });
+const csvText = await csvRes.text();
+step("Zeiten-Export (CSV)", csvRes.status === 200 && csvText.includes("Datum") && csvText.includes("Netto"));
+
+/* 8d) Wochenbericht ohne Mail-Schlüssel: ehrlich „ausstehend" (503) */
+const weeklyRes = await call(emp, "POST", "/api/reports/weekly");
+step(
+  "Wochenbericht ohne Mail-Schlüssel ehrlich blockiert",
+  weeklyRes.status === 503,
+  `Status ${weeklyRes.status} (mit RESEND_API_KEY würde er senden)`,
+);
+
+/* 8e) OAuth-Start ohne Zugangsdaten: ehrliche Rückleitung statt Fake-Login */
+const oauthRes = await fetch(`${BASE}/api/auth/oauth/google`, { redirect: "manual" });
+const oauthLoc = oauthRes.headers.get("location") || "";
+step(
+  "Google-OAuth ohne Konfiguration leitet ehrlich zurück",
+  (oauthRes.status === 302 || oauthRes.status === 307) && oauthLoc.includes("oauth=google-off"),
+  oauthLoc,
+);
+
+/* 9) Firma: Admin legt an, Mitarbeiterin tritt per Code bei */
+const assignBefore = await call(adm, "POST", "/api/admin/assign", {
+  kind: "schedule",
+  forEmail: EMP.email,
+  dates: [day(today)],
+  startTime: "08:00",
+  title: "Zu früh",
+});
+step("Zuweisung ohne Firma wird abgelehnt", assignBefore.status === 400);
+const companyRes = await call(adm, "POST", "/api/company", { action: "create", name: "E2E Reinigung GmbH" });
+const companyData = await companyRes.json().catch(() => ({}));
+step(
+  "Firma anlegen + Einladungs-Code",
+  companyRes.status === 201 && companyData.company?.name === "E2E Reinigung GmbH" && /^[A-Z2-9]{6}$/.test(companyData.company?.inviteCode || ""),
+  `Code: ${companyData.company?.inviteCode || "—"}`,
+);
+const joinWrong = await call(emp, "POST", "/api/company", { action: "join", code: "XXXXXX" });
+step("Beitritt mit falschem Code wird abgelehnt", joinWrong.status === 404);
+const joinRes = await call(emp, "POST", "/api/company", { action: "join", code: companyData.company?.inviteCode });
+const joinData = await joinRes.json().catch(() => ({}));
+step("Beitritt per Code", joinRes.status === 200 && joinData.company?.name === "E2E Reinigung GmbH");
+const overviewRes = await call(adm, "GET", "/api/admin/overview");
+const overviewData = await overviewRes.json().catch(() => ({}));
+step(
+  "Team-Übersicht zeigt die Firma + Mitglieder",
+  overviewRes.status === 200 &&
+    overviewData.company?.name === "E2E Reinigung GmbH" &&
+    (overviewData.members || []).some((m) => m.email === EMP.email) &&
+    (overviewData.members || []).some((m) => m.email === ADM.email),
+);
+
+/* 10) Admin-Zuweisung (Composer-Pfad) + Audit-Log */
+const assignRes = await call(adm, "POST", "/api/admin/assign", {
+  kind: "schedule",
+  forEmail: EMP.email,
+  dates: [day(today)],
+  startTime: "08:00",
+  endTime: "16:00",
+  title: "Schicht Fitnessstudio",
+  label: "Fitnessstudio",
+});
+step("Admin-Zuweisung", assignRes.status === 201);
+const auditRes = await call(adm, "GET", "/api/admin/audit");
+const auditData = await auditRes.json().catch(() => ({}));
+step(
+  "Audit-Log führt die Zuweisung",
+  auditRes.status === 200 && (auditData.entries || []).some((e) => e.targetEmail === EMP.email && e.action === "schedule.create"),
+);
+const auditDenied = await call(emp, "GET", "/api/admin/audit");
+step("Audit-Log für Mitarbeiter gesperrt", auditDenied.status === 403);
+
+/* 11) Aufgabe mit Bereichen: erstellen → abhaken → Fortschritt */
+const taskRes = await call(adm, "POST", "/api/tasks", {
+  title: "Bad putzen",
+  forEmail: EMP.email,
+  date: day(today),
+  areas: [{ label: "Klo" }, { label: "Waschbecken" }, { label: "Boden" }],
+});
+const taskData = await taskRes.json().catch(() => ({}));
+const task = taskData.task;
+step(
+  "Aufgabe mit Bereichen + Icons erstellt",
+  taskRes.status === 201 &&
+    task?.areas?.length === 3 &&
+    task.areas[0].icon === "klo" &&
+    task.areas[1].icon === "waschbecken" &&
+    task.areas[2].icon === "boden",
+);
+const empTaskDenied = await call(emp, "POST", "/api/tasks", {
+  title: "Nicht erlaubt",
+  forEmail: EMP.email,
+  date: day(today),
+  areas: [{ label: "Klo" }],
+});
+step("Mitarbeiterin kann keine Aufgabe erstellen", empTaskDenied.status === 403);
+const empTasksRes = await call(emp, "GET", "/api/tasks");
+const empTasksData = await empTasksRes.json().catch(() => ({}));
+const myTask = (empTasksData.tasks || []).find((t) => t.id === task?.id);
+step("Mitarbeiterin sieht ihre Aufgabe", Boolean(myTask) && myTask.areas.every((a) => !a.done));
+const progressOf = (t) => `${t.areas.filter((a) => a.done).length}/${t.areas.length}`;
+let toggleRes = await call(emp, "PATCH", "/api/tasks", { id: task.id, action: "toggle", areaId: task.areas[0].id, done: true });
+let toggleData = await toggleRes.json().catch(() => ({}));
+step(
+  "Bereich 1 abgehakt — Fortschritt 1/3, Aufgabe offen",
+  toggleRes.status === 200 && progressOf(toggleData.task) === "1/3" && !toggleData.task.completedAt,
+);
+toggleRes = await call(emp, "PATCH", "/api/tasks", {
+  id: task.id,
+  action: "toggle",
+  areaId: task.areas[1].id,
+  done: true,
+  note: "Spiegel auch gleich mitgemacht",
+});
+toggleData = await toggleRes.json().catch(() => ({}));
+step(
+  "Bereich 2 abgehakt + Notiz — Fortschritt 2/3",
+  toggleRes.status === 200 && progressOf(toggleData.task) === "2/3" && toggleData.task.areas[1].note === "Spiegel auch gleich mitgemacht",
+);
+toggleRes = await call(emp, "PATCH", "/api/tasks", {
+  id: task.id,
+  action: "toggle",
+  areaId: task.areas[2].id,
+  done: true,
+  photo: PHOTO,
+});
+toggleData = await toggleRes.json().catch(() => ({}));
+step(
+  "Bereich 3 abgehakt + Foto — Aufgabe erledigt",
+  toggleRes.status === 200 &&
+    progressOf(toggleData.task) === "3/3" &&
+    Boolean(toggleData.task.completedAt) &&
+    Boolean(toggleData.task.areas[2].photoUrl),
+);
+const audit2Res = await call(adm, "GET", "/api/admin/audit");
+const audit2Data = await audit2Res.json().catch(() => ({}));
+step(
+  "Audit-Log führt Firma, Beitritt + Aufgabe",
+  audit2Res.status === 200 &&
+    (audit2Data.entries || []).some((e) => e.action === "company.create") &&
+    (audit2Data.entries || []).some((e) => e.action === "company.join") &&
+    (audit2Data.entries || []).some((e) => e.action === "task.create" && e.targetEmail === EMP.email),
+);
+
+/* 12) System-Status (Diagnose) */
+const sysRes = await call(adm, "GET", "/api/admin/system");
+const sysData = await sysRes.json().catch(() => ({}));
+step(
+  "System-Status ehrlich",
+  sysRes.status === 200 &&
+    (sysData.dataBackend === "memory" || sysData.dataBackend === "blob") &&
+    typeof sysData.dataDurable === "boolean" &&
+    typeof sysData.appUrlSet === "boolean" &&
+    typeof sysData.festagConfigured === "boolean" &&
+    typeof sysData.mailConfigured === "boolean" &&
+    typeof sysData.oauth?.google === "boolean" &&
+    typeof sysData.oauth?.apple === "boolean",
+  `Backend: ${sysData.dataBackend}, dauerhaft: ${sysData.dataDurable}`,
+);
+
+/* 13) Arbeitgeber-Start: Übersicht liefert Kennzahlen + offene Aufgaben */
+const openTaskRes = await call(adm, "POST", "/api/tasks", {
+  title: "Lager sortieren",
+  forEmail: EMP.email,
+  date: day(today),
+  areas: [{ label: "Regale" }, { label: "Kisten" }],
+});
+step("Zweite Aufgabe (offen) erstellt", openTaskRes.status === 201);
+const overview2Res = await call(adm, "GET", "/api/admin/overview");
+const overview2Data = await overview2Res.json().catch(() => ({}));
+const annaOverview = (overview2Data.members || []).find((m) => m.email === EMP.email);
+step(
+  "Arbeitgeber-Start: Kennzahlen + offene Aufgaben",
+  overview2Res.status === 200 &&
+    overview2Data.summary?.total >= 2 &&
+    typeof overview2Data.summary?.present === "number" &&
+    overview2Data.summary?.openTasks >= 1 &&
+    (annaOverview?.openTasks || []).some((t) => t.title === "Lager sortieren" && t.done === 0 && t.total === 2),
+  `Offen gesamt: ${overview2Data.summary?.openTasks}`,
+);
+
+/* 14) Team-Kalender: Bereich + Arbeitstage setzen */
+const monday = new Date(today);
+monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+const sunday = new Date(monday);
+sunday.setDate(monday.getDate() + 6);
+const calRes = await call(adm, "GET", `/api/admin/calendar?from=${day(monday)}&to=${day(sunday)}`);
+const calData = await calRes.json().catch(() => ({}));
+const annaCal = (calData.members || []).find((m) => m.email === EMP.email);
+step(
+  "Team-Kalender zeigt Einsätze + Schichten der Woche",
+  calRes.status === 200 &&
+    JSON.stringify(calData.workdays) === JSON.stringify([0, 1, 2, 3, 4]) &&
+    (annaCal?.entries || []).some((e) => e.date === day(today)) &&
+    (annaCal?.shifts || []).some((s) => s.date === day(today) && s.status === "done"),
+);
+const calDenied = await call(emp, "GET", `/api/admin/calendar?from=${day(monday)}&to=${day(sunday)}`);
+step("Team-Kalender für Mitarbeiter gesperrt", calDenied.status === 403);
+const workdaysRes = await call(adm, "POST", "/api/admin/calendar", { workdays: [0, 1, 2, 3, 4, 5] });
+const workdaysData = await workdaysRes.json().catch(() => ({}));
+step(
+  "Arbeitstage setzen (Mo–Sa)",
+  workdaysRes.status === 200 && JSON.stringify(workdaysData.workdays) === JSON.stringify([0, 1, 2, 3, 4, 5]),
+);
+const cal2Res = await call(adm, "GET", `/api/admin/calendar?from=${day(monday)}&to=${day(sunday)}`);
+const cal2Data = await cal2Res.json().catch(() => ({}));
+step("Arbeitstage bleiben gespeichert", JSON.stringify(cal2Data.workdays) === JSON.stringify([0, 1, 2, 3, 4, 5]));
+
+/* 15) Composer-Pfade: Schicht ändern + streichen (Assign-API) */
+const calTodayRes = await call(adm, "GET", `/api/admin/calendar?from=${day(today)}&to=${day(today)}`);
+const calTodayData = await calTodayRes.json().catch(() => ({}));
+const annaToday = (calTodayData.members || []).find((m) => m.email === EMP.email);
+const entryToChange = (annaToday?.entries || [])[0];
+step("Zu ändernder Einsatz im Kalender gefunden", Boolean(entryToChange?.id));
+const updateRes = await call(adm, "POST", "/api/admin/assign", {
+  kind: "schedule.update",
+  forEmail: EMP.email,
+  entryId: entryToChange?.id,
+  startTime: "09:00",
+  endTime: "17:00",
+});
+const updateData = await updateRes.json().catch(() => ({}));
+step(
+  "Schicht ändern (Composer-Pfad)",
+  updateRes.status === 200 && updateData.entry?.startTime === "09:00" && updateData.entry?.endTime === "17:00",
+);
+const deleteRes = await call(adm, "POST", "/api/admin/assign", {
+  kind: "schedule.delete",
+  forEmail: EMP.email,
+  entryId: entryToChange?.id,
+});
+step("Schicht streichen (Composer-Pfad)", deleteRes.status === 200);
+const calToday2Res = await call(adm, "GET", `/api/admin/calendar?from=${day(today)}&to=${day(today)}`);
+const calToday2Data = await calToday2Res.json().catch(() => ({}));
+const annaToday2 = (calToday2Data.members || []).find((m) => m.email === EMP.email);
+step(
+  "Gestrichener Einsatz ist weg",
+  !(annaToday2?.entries || []).some((e) => e.id === entryToChange?.id),
+);
+const audit3Res = await call(adm, "GET", "/api/admin/audit");
+const audit3Data = await audit3Res.json().catch(() => ({}));
+step(
+  "Audit-Log führt Änderung, Streichung + Arbeitstage",
+  audit3Res.status === 200 &&
+    (audit3Data.entries || []).some((e) => e.action === "schedule.update") &&
+    (audit3Data.entries || []).some((e) => e.action === "schedule.delete") &&
+    (audit3Data.entries || []).some((e) => e.action === "company.workdays"),
+);
+
+/* 16) Einladung per Composer-Pfad: ohne Mail-Schlüssel ehrlich „ausstehend" */
+const inviteRes = await call(adm, "POST", "/api/company", { action: "invite", email: "neu@test.local" });
+const inviteData = await inviteRes.json().catch(() => ({}));
+step(
+  "Einladung ohne Mail-Schlüssel ehrlich ausstehend",
+  inviteRes.status === 200 && inviteData.mailSent === false && Boolean(inviteData.inviteCode),
+);
+
+/* 17) Session-Bericht: PDF aus der Story + ehrlicher Versand-Status */
+async function pdfTextOf(buf) {
+  const { inflateSync } = await import("zlib");
+  const raw = buf.toString("latin1");
+  const chunks = [raw];
+  let idx = 0;
+  while (true) {
+    const s = raw.indexOf("stream", idx);
+    if (s < 0) break;
+    const startAt = s + 6 + (raw[s + 6] === "\r" ? 2 : 1);
+    const end = raw.indexOf("endstream", startAt);
+    if (end < 0) break;
+    try {
+      chunks.push(inflateSync(buf.subarray(startAt, end)).toString("latin1"));
+    } catch { /* unkomprimierter Stream */ }
+    idx = end + 9;
+  }
+  return [...chunks.join("\n").matchAll(/<([0-9a-fA-F]+)>\s*Tj/g)]
+    .map((m) => Buffer.from(m[1], "hex").toString("latin1"))
+    .join(" ");
+}
+const reportRes = await fetch(`${BASE}/api/shifts/report?id=${shiftId}`, { headers: { Cookie: emp } });
+const reportBuf = Buffer.from(await reportRes.arrayBuffer());
+const reportText = reportRes.status === 200 ? await pdfTextOf(reportBuf) : "";
+step(
+  "Session-Bericht (PDF) aus der Story",
+  reportRes.status === 200 &&
+    reportBuf.subarray(0, 5).toString() === "%PDF-" &&
+    reportText.includes("Session-Bericht") &&
+    reportText.includes("Session-Story") &&
+    reportText.includes("Spiegel"),
+);
+const reportSendRes = await call(emp, "POST", "/api/shifts/report", { id: shiftId, to: "kunde@test.local" });
+const reportSendData = await reportSendRes.json().catch(() => ({}));
+step(
+  "Bericht-Versand ohne Mail-Schlüssel ehrlich ausstehend",
+  reportSendRes.status === 503 && reportSendData.pending === true,
+  `Status ${reportSendRes.status} (mit RESEND_API_KEY würde er senden)`,
+);
+const reportForeignRes = await fetch(`${BASE}/api/shifts/report?id=${shiftId}`, { headers: { Cookie: adm } });
+step("Bericht fremder Schichten nicht abrufbar", reportForeignRes.status === 404);
+
+/* 18) PlanD-Lücken: Verfügbarkeit hinterlegen + Admin sieht sie, Mitarbeiter nicht fremde */
+const availRes = await call(emp, "PUT", "/api/availability", {
+  weekly: { 0: { from: "07:00", to: "15:00" }, 6: "off" },
+});
+const availData = await availRes.json().catch(() => ({}));
+step(
+  "Verfügbarkeit gespeichert",
+  availRes.status === 200 && availData.availability?.weekly?.[0]?.from === "07:00" && availData.availability?.weekly?.[6] === "off",
+);
+const availAdmRes = await call(adm, "GET", `/api/availability?email=${encodeURIComponent(EMP.email)}`);
+const availAdmData = await availAdmRes.json().catch(() => ({}));
+step("Admin liest Mitarbeiter-Verfügbarkeit", availAdmRes.status === 200 && availAdmData.availability?.weekly?.[0]?.to === "15:00");
+const availDenied = await call(emp, "GET", `/api/availability?email=${encodeURIComponent(ADM.email)}`);
+step("Fremde Verfügbarkeit für Mitarbeiter gesperrt", availDenied.status === 403);
+
+/* 19) Abwesenheit: Antrag (Urlaub Mo–Mi nächste Woche) → Konto offen → Admin genehmigt → Konto gebucht */
+const dow = (today.getDay() + 6) % 7; // 0 = Montag
+const untilMonday = (7 - dow) % 7 || 7;
+const absFromD = new Date(today);
+absFromD.setDate(today.getDate() + untilMonday);
+const absToD = new Date(absFromD);
+absToD.setDate(absFromD.getDate() + 2);
+const absFrom = day(absFromD);
+const absTo = day(absToD);
+const absRes = await call(emp, "POST", "/api/absences", { kind: "urlaub", from: absFrom, to: absTo, note: "Familienurlaub" });
+const absData = await absRes.json().catch(() => ({}));
+step("Urlaubsantrag gestellt", absRes.status === 201 && absData.absence?.status === "beantragt");
+const absenceId = absData.absence?.id;
+const kontoOpenRes = await call(emp, "GET", "/api/absences");
+const kontoOpen = await kontoOpenRes.json().catch(() => ({}));
+step(
+  "Urlaubskonto zeigt 3 offene Tage",
+  kontoOpenRes.status === 200 && kontoOpen.vacation?.pendingDays === 3 && kontoOpen.vacation?.entitlement === 30,
+  `offen=${kontoOpen.vacation?.pendingDays}`,
+);
+const decideRes = await call(adm, "PATCH", "/api/absences", { action: "decide", id: absenceId, decision: "genehmigt" });
+step("Admin genehmigt den Urlaub", decideRes.status === 200);
+const kontoRes = await call(emp, "GET", "/api/absences");
+const konto = await kontoRes.json().catch(() => ({}));
+step(
+  "Urlaubskonto gebucht (3 genehmigt, 27 übrig)",
+  konto.vacation?.approvedDays === 3 && konto.vacation?.remaining === 27,
+  `genehmigt=${konto.vacation?.approvedDays} übrig=${konto.vacation?.remaining}`,
+);
+const empDecideDenied = await call(emp, "PATCH", "/api/absences", { action: "decide", id: absenceId, decision: "abgelehnt" });
+step("Mitarbeiter darf Anträge nicht entscheiden", empDecideDenied.status === 403);
+
+/* 20) Konflikt-Warnung: Zuweisung in genehmigte Abwesenheit warnt; freie Schicht für den Tausch */
+const conflictRes = await call(adm, "POST", "/api/admin/assign", {
+  kind: "schedule",
+  forEmail: EMP.email,
+  dates: [absFrom],
+  startTime: "08:00",
+  endTime: "16:00",
+  title: "Kollidiert mit Urlaub",
+});
+const conflictData = await conflictRes.json().catch(() => ({}));
+step(
+  "Zuweisung trotz Abwesenheit möglich — aber mit Warnung",
+  conflictRes.status === 201 && (conflictData.warnings || []).some((w) => w.includes("abwesend")),
+  (conflictData.warnings || [])[0] || "keine Warnung",
+);
+const swapDateD = new Date(absFromD);
+swapDateD.setDate(absFromD.getDate() + 11); // Freitag der Folgewoche
+const swapDate = day(swapDateD);
+const swapAssignRes = await call(adm, "POST", "/api/admin/assign", {
+  kind: "schedule",
+  forEmail: EMP.email,
+  dates: [swapDate],
+  startTime: "09:00",
+  endTime: "17:00",
+  title: "Tausch-Schicht",
+});
+step("Schicht für die Tausch-Börse zugewiesen", swapAssignRes.status === 201);
+
+/* 21) Schicht-Vorlage anlegen, auf 2 Dienstage anwenden, löschen */
+const tplRes = await call(adm, "POST", "/api/admin/templates", {
+  title: "E2E Vorlage Frühschicht",
+  startTime: "06:00",
+  endTime: "14:00",
+  weekdays: [1],
+});
+const tplData = await tplRes.json().catch(() => ({}));
+step("Schicht-Vorlage angelegt", tplRes.status === 201 && tplData.template?.id);
+const tue1D = new Date(absFromD);
+tue1D.setDate(absFromD.getDate() + 22); // Dienstag in 3 Wochen
+const tue2D = new Date(tue1D);
+tue2D.setDate(tue1D.getDate() + 7);
+const applyRes = await call(adm, "PATCH", "/api/admin/templates", {
+  action: "apply",
+  templateId: tplData.template?.id,
+  forEmail: EMP.email,
+  from: day(tue1D),
+  to: day(tue2D),
+});
+const applyData = await applyRes.json().catch(() => ({}));
+step("Vorlage erzeugt genau 2 Einsätze (2 Dienstage)", applyRes.status === 201 && applyData.created === 2, `created=${applyData.created}`);
+const tplDelRes = await call(adm, "PATCH", "/api/admin/templates", { action: "delete", templateId: tplData.template?.id });
+step("Vorlage gelöscht", tplDelRes.status === 200);
+
+/* 22) Tausch-Börse: anbieten → Admin will übernehmen → Admin gibt frei → Einsatz wechselt Besitzer */
+const empSchedRes = await call(emp, "GET", "/api/schedule");
+const empSched = await empSchedRes.json().catch(() => ({}));
+const swapEntry = (empSched.entries || []).find((e) => e.title === "Tausch-Schicht");
+step("Tausch-Schicht liegt bei der Mitarbeiterin", Boolean(swapEntry?.id));
+const offerRes = await call(emp, "POST", "/api/swaps", { action: "offer", entryId: swapEntry?.id });
+const offerData = await offerRes.json().catch(() => ({}));
+step("Einsatz in der Börse angeboten", offerRes.status === 200 && Boolean(offerData.entry?.swapOffer));
+const boardRes = await call(adm, "GET", "/api/swaps");
+const board = await boardRes.json().catch(() => ({}));
+step("Admin sieht das Angebot", (board.offers || []).some((o) => o.id === swapEntry?.id));
+const acceptRes = await call(adm, "POST", "/api/swaps", { action: "accept", entryId: swapEntry?.id, ownerEmail: EMP.email });
+const acceptData = await acceptRes.json().catch(() => ({}));
+step("Übernahme angefragt", acceptRes.status === 201 && acceptData.swap?.status === "offen");
+const empSwapDecide = await call(emp, "POST", "/api/swaps", { action: "decide", requestId: acceptData.swap?.id, decision: "genehmigt" });
+step("Mitarbeiter darf Tausche nicht freigeben", empSwapDecide.status === 403);
+const swapDecideRes = await call(adm, "POST", "/api/swaps", { action: "decide", requestId: acceptData.swap?.id, decision: "genehmigt" });
+step("Admin gibt den Tausch frei", swapDecideRes.status === 200);
+const admSchedRes = await call(adm, "GET", "/api/schedule");
+const admSched = await admSchedRes.json().catch(() => ({}));
+const empSched2Res = await call(emp, "GET", "/api/schedule");
+const empSched2 = await empSched2Res.json().catch(() => ({}));
+step(
+  "Einsatz ist zum Admin gewechselt",
+  (admSched.entries || []).some((e) => e.id === swapEntry?.id) && !(empSched2.entries || []).some((e) => e.id === swapEntry?.id),
+);
+
+/* 23) Vertretung: Einsatz per Reassign übertragen */
+const coverDateD = new Date(absFromD);
+coverDateD.setDate(absFromD.getDate() + 18);
+const coverAssignRes = await call(adm, "POST", "/api/admin/assign", {
+  kind: "schedule",
+  forEmail: EMP.email,
+  dates: [day(coverDateD)],
+  startTime: "10:00",
+  endTime: "18:00",
+  title: "Vertretungs-Schicht",
+});
+step("Vertretungs-Schicht zugewiesen", coverAssignRes.status === 201);
+const empSched3Res = await call(emp, "GET", "/api/schedule");
+const empSched3 = await empSched3Res.json().catch(() => ({}));
+const coverEntry = (empSched3.entries || []).find((e) => e.title === "Vertretungs-Schicht");
+const reassignRes = await call(adm, "POST", "/api/admin/reassign", {
+  entryId: coverEntry?.id,
+  fromEmail: EMP.email,
+  toEmail: ADM.email,
+});
+step("Vertretung übertragen", reassignRes.status === 200);
+const admSched2Res = await call(adm, "GET", "/api/schedule");
+const admSched2 = await admSched2Res.json().catch(() => ({}));
+step("Übertragener Einsatz liegt beim Admin", (admSched2.entries || []).some((e) => e.id === coverEntry?.id));
+
+/* 24) Urlaubsanspruch setzen + Antrag zurückziehen */
+const setDaysRes = await call(adm, "PATCH", "/api/absences", { action: "vacationDays", email: EMP.email, days: 25 });
+step("Admin setzt Urlaubsanspruch auf 25", setDaysRes.status === 200);
+const konto2Res = await call(emp, "GET", "/api/absences");
+const konto2 = await konto2Res.json().catch(() => ({}));
+step("Urlaubskonto rechnet mit 25 (22 übrig)", konto2.vacation?.entitlement === 25 && konto2.vacation?.remaining === 22);
+const sickRes = await call(emp, "POST", "/api/absences", { kind: "krank", from: swapDate, to: swapDate });
+const sickData = await sickRes.json().catch(() => ({}));
+const cancelRes = await call(emp, "PATCH", "/api/absences", { action: "cancel", id: sickData.absence?.id });
+step("Offener Antrag lässt sich zurückziehen", cancelRes.status === 200);
+const konto3Res = await call(emp, "GET", "/api/absences");
+const konto3 = await konto3Res.json().catch(() => ({}));
+step("Zurückgezogener Antrag ist weg", !(konto3.absences || []).some((a) => a.id === sickData.absence?.id));
+
+/* 25) Auswertung + Lohn-Vorbereitung (nur Admin) */
+const month = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+const reportTeamRes = await call(adm, "GET", `/api/admin/report?month=${month}`);
+const reportTeam = await reportTeamRes.json().catch(() => ({}));
+const empRow = (reportTeam.rows || []).find((r) => r.email === EMP.email);
+step(
+  "Team-Auswertung mit Mitarbeiterin + Planzahlen",
+  reportTeamRes.status === 200 && Boolean(empRow) && empRow.plannedMinutes > 0,
+  `Soll=${empRow?.plannedMinutes} Min.`,
+);
+const reportDenied = await call(emp, "GET", `/api/admin/report?month=${month}`);
+step("Auswertung für Mitarbeiter gesperrt", reportDenied.status === 403);
+const payrollRes = await fetch(`${BASE}/api/admin/payroll?month=${month}`, { headers: { Cookie: adm } });
+const payrollText = await payrollRes.text();
+step(
+  "Lohn-Vorbereitung als CSV mit Mitarbeiterin",
+  payrollRes.status === 200 && payrollText.includes("Mitarbeiter") && payrollText.includes(EMP.email),
+);
+
+/* 26) Benachrichtigungs-Center: Ereignisse der vorigen Schritte sind angekommen */
+const notifEmpRes = await call(emp, "GET", "/api/notifications");
+const notifEmp = await notifEmpRes.json().catch(() => ({}));
+const empKinds = (notifEmp.notifications || []).map((n) => n.kind);
+step(
+  "Mitarbeiterin hat Benachrichtigungen (Zuweisung + Entscheidung + Tausch)",
+  notifEmpRes.status === 200 &&
+    empKinds.includes("assignment") &&
+    empKinds.includes("absence.decision") &&
+    empKinds.includes("swap.request") &&
+    empKinds.includes("swap.decision") &&
+    notifEmp.unread > 0,
+  `${(notifEmp.notifications || []).length} Einträge, ${notifEmp.unread} ungelesen`,
+);
+step(
+  "Kanal-Status ehrlich: Push nicht eingerichtet",
+  notifEmp.pushConfigured === false && typeof notifEmp.mailConfigured === "boolean",
+  `Mail konfiguriert: ${notifEmp.mailConfigured}`,
+);
+const notifAdmRes = await call(adm, "GET", "/api/notifications");
+const notifAdm = await notifAdmRes.json().catch(() => ({}));
+const admKinds = (notifAdm.notifications || []).map((n) => n.kind);
+step(
+  "Admin hat Benachrichtigungen (Abwesenheits-Antrag + Beitritt)",
+  notifAdmRes.status === 200 && admKinds.includes("absence.request") && admKinds.includes("invite"),
+  `Arten: ${[...new Set(admKinds)].join(", ")}`,
+);
+const firstUnread = (notifEmp.notifications || []).find((n) => !n.readAt);
+const readOneRes = await call(emp, "PATCH", "/api/notifications", { action: "read", id: firstUnread?.id });
+const readOne = await readOneRes.json().catch(() => ({}));
+step("Einzelne Benachrichtigung als gelesen markieren", readOneRes.status === 200 && readOne.unread === notifEmp.unread - 1);
+const readAllRes = await call(emp, "PATCH", "/api/notifications", { action: "readAll" });
+const notifEmp2Res = await call(emp, "GET", "/api/notifications");
+const notifEmp2 = await notifEmp2Res.json().catch(() => ({}));
+step("Alle gelesen → Zähler auf 0", readAllRes.status === 200 && notifEmp2.unread === 0);
+
+/* 27) Einsatzort mit Radius: Stempel weit außerhalb → Markierung + Admin-Hinweis */
+const siteRes = await call(adm, "POST", "/api/company", {
+  action: "site.add",
+  name: "Fitnessstudio",
+  lat: 48.137,
+  lng: 11.575,
+  radiusM: 200,
+});
+const siteData = await siteRes.json().catch(() => ({}));
+step(
+  "Admin legt Einsatzort mit Radius 200 m an",
+  siteRes.status === 201 && (siteData.sites || []).some((s) => s.name === "Fitnessstudio" && s.radiusM === 200),
+);
+const farRes = await call(emp, "POST", "/api/shifts", {
+  label: "Fitnessstudio",
+  geo: { lat: 48.35, lng: 11.85, accuracy: 15 },
+});
+const farData = await farRes.json().catch(() => ({}));
+step(
+  "Stempel weit außerhalb → Schicht markiert (kein Blocken)",
+  farRes.status === 201 &&
+    farData.shift?.geoFlag?.siteName === "Fitnessstudio" &&
+    farData.shift?.geoFlag?.at === "start" &&
+    farData.shift?.geoFlag?.distanceM > 200,
+  farData.shift?.geoFlag ? `${farData.shift.geoFlag.distanceM} m entfernt` : "keine Markierung",
+);
+const notifAdm2Res = await call(adm, "GET", "/api/notifications");
+const notifAdm2 = await notifAdm2Res.json().catch(() => ({}));
+step(
+  "Admin wird über den Standort-Stempel benachrichtigt",
+  (notifAdm2.notifications || []).some((n) => n.kind === "geo.flag"),
+);
+await call(emp, "PATCH", "/api/shifts", { id: farData.shift?.id, action: "stop", geo: { lat: 48.35, lng: 11.85, accuracy: 15 } });
+const nearRes = await call(emp, "POST", "/api/shifts", {
+  label: "Fitnessstudio",
+  geo: { lat: 48.137, lng: 11.575, accuracy: 10 },
+});
+const nearData = await nearRes.json().catch(() => ({}));
+step("Stempel am Einsatzort → keine Markierung", nearRes.status === 201 && !nearData.shift?.geoFlag);
+await call(emp, "PATCH", "/api/shifts", { id: nearData.shift?.id, action: "stop", geo: { lat: 48.137, lng: 11.575, accuracy: 10 } });
+const overviewGeoRes = await call(adm, "GET", "/api/admin/overview");
+const overviewGeo = await overviewGeoRes.json().catch(() => ({}));
+const empMember2 = (overviewGeo.members || []).find((m) => m.email === EMP.email);
+step(
+  "Admin-Übersicht zeigt die Standort-Markierung von heute",
+  (empMember2?.todayShifts || []).some((s) => s.geoFlag?.siteName === "Fitnessstudio"),
+);
+
+/* 28) Fahrzeit: Start/Stopp in der Schicht + nachträglich, getrennt ausgewiesen */
+const driveStartRes = await call(emp, "POST", "/api/shifts", { label: "Fahrzeit-Test" });
+const driveShift = (await driveStartRes.json().catch(() => ({}))).shift;
+const dStartRes = await call(emp, "PATCH", "/api/shifts", { id: driveShift?.id, action: "driveStart" });
+const dStart = await dStartRes.json().catch(() => ({}));
+step("Fahrzeit starten", dStartRes.status === 200 && (dStart.shift?.drives || []).some((d) => !d.endAt));
+const dStart2Res = await call(emp, "PATCH", "/api/shifts", { id: driveShift?.id, action: "driveStart" });
+step("Zweite Fahrzeit parallel wird abgelehnt", dStart2Res.status === 400);
+const dStopRes = await call(emp, "PATCH", "/api/shifts", { id: driveShift?.id, action: "driveStop" });
+const dStop = await dStopRes.json().catch(() => ({}));
+step("Fahrzeit stoppen", dStopRes.status === 200 && (dStop.shift?.drives || []).every((d) => d.endAt));
+const retroRes = await call(emp, "PATCH", "/api/shifts", {
+  id: driveShift?.id,
+  action: "addDrive",
+  startAt: driveShift?.startAt,
+  endAt: new Date().toISOString(),
+});
+const retro = await retroRes.json().catch(() => ({}));
+step("Fahrzeit nachträglich eintragen", retroRes.status === 200 && (retro.shift?.drives || []).length === 2);
+const retroBadRes = await call(emp, "PATCH", "/api/shifts", {
+  id: driveShift?.id,
+  action: "addDrive",
+  startAt: new Date(Date.now() + 3600_000).toISOString(),
+  endAt: new Date(Date.now() + 7200_000).toISOString(),
+});
+step("Fahrzeit außerhalb der Schicht wird abgelehnt", retroBadRes.status === 400);
+await call(emp, "PATCH", "/api/shifts", { id: driveShift?.id, action: "stop" });
+const payroll2Res = await fetch(`${BASE}/api/admin/payroll?month=${month}`, { headers: { Cookie: adm } });
+const payroll2Text = await payroll2Res.text();
+step("Lohn-Vorbereitung weist Fahrzeit getrennt aus", payroll2Res.status === 200 && payroll2Text.includes("Fahrzeit-Stunden"));
+const exportCsvRes = await fetch(`${BASE}/api/export?format=csv`, { headers: { Cookie: emp } });
+const exportCsvText = await exportCsvRes.text();
+step("Zeiten-Export (CSV) hat eine Fahrzeit-Spalte", exportCsvRes.status === 200 && exportCsvText.includes("Fahrzeit"));
+const report2Res = await call(adm, "GET", `/api/admin/report?month=${month}`);
+const report2 = await report2Res.json().catch(() => ({}));
+const empRow2 = (report2.rows || []).find((r) => r.email === EMP.email);
+step("Team-Auswertung führt Fahrzeit-Minuten", typeof empRow2?.driveMinutes === "number");
+
+/* 29) Kundenunterschrift auf dem Session-Bericht (PDF) */
+const signBadRes = await call(emp, "PATCH", "/api/shifts", { id: shiftId, action: "sign", name: "", image: PHOTO });
+step("Unterschrift ohne Namen wird abgelehnt", signBadRes.status === 400);
+const signRes = await call(emp, "PATCH", "/api/shifts", { id: shiftId, action: "sign", name: "Kunde Test", image: PHOTO });
+const signData = await signRes.json().catch(() => ({}));
+step(
+  "Kundenunterschrift speichern (Canvas-Bild + Klarschrift)",
+  signRes.status === 200 && signData.shift?.signature?.name === "Kunde Test" && Boolean(signData.shift?.signature?.imageUrl),
+);
+const reportPdfRes = await fetch(`${BASE}/api/shifts/report?id=${shiftId}`, { headers: { Cookie: emp } });
+const reportPdfBuf = Buffer.from(await reportPdfRes.arrayBuffer());
+let reportPdfText = "";
+{
+  const { inflateSync } = await import("zlib");
+  const raw = reportPdfBuf.toString("latin1");
+  const chunks = [raw];
+  let idx = 0;
+  while (true) {
+    const s = raw.indexOf("stream", idx);
+    if (s < 0) break;
+    const startAt = s + 6 + (raw[s + 6] === "\r" ? 2 : 1);
+    const end = raw.indexOf("endstream", startAt);
+    if (end < 0) break;
+    try {
+      chunks.push(inflateSync(reportPdfBuf.subarray(startAt, end)).toString("latin1"));
+    } catch { /* unkomprimierter Stream */ }
+    idx = end + 9;
+  }
+  const joined = chunks.join("\n");
+  reportPdfText = [...joined.matchAll(/<([0-9a-fA-F]+)>\s*Tj/g)]
+    .map((m) => Buffer.from(m[1], "hex").toString("latin1"))
+    .join(" ");
+}
+step(
+  "Session-Bericht (PDF) enthält die Unterschrift",
+  reportPdfRes.status === 200 && reportPdfText.includes("Unterschrieben") && reportPdfText.includes("Kunde Test"),
+);
+
+/* 30) Rundgang-Bericht → Admin wird benachrichtigt */
+const walkRes = await call(emp, "POST", "/api/walkthroughs", { title: "Objekt E2E" });
+const walkData = await walkRes.json().catch(() => ({}));
+const walkFinishRes = await call(emp, "PATCH", "/api/walkthroughs", { id: walkData.walk?.id, action: "finish" });
+step("Rundgang abschließen", walkFinishRes.status === 200);
+const notifAdm3Res = await call(adm, "GET", "/api/notifications");
+const notifAdm3 = await notifAdm3Res.json().catch(() => ({}));
+step(
+  "Admin wird über den neuen Bericht benachrichtigt",
+  (notifAdm3.notifications || []).some((n) => n.kind === "report"),
+);
+
+/* 31) Einsatzort wieder entfernen (Aufräumen + Rückweg) */
+const siteDelRes = await call(adm, "POST", "/api/company", {
+  action: "site.remove",
+  siteId: (siteData.sites || []).find((s) => s.name === "Fitnessstudio")?.id,
+});
+const siteDel = await siteDelRes.json().catch(() => ({}));
+step("Einsatzort entfernen", siteDelRes.status === 200 && !(siteDel.sites || []).some((s) => s.name === "Fitnessstudio"));
+
+/* 32) Stufe 3: Offline-Stempel (Phase H), Zeit-Freigaben (9.4), Automationen (9.5) */
+// Sicherheitshalber: keine laufende Schicht der Mitarbeiterin offen lassen.
+const preShiftsRes = await call(emp, "GET", "/api/shifts");
+const preShifts = await preShiftsRes.json().catch(() => ({}));
+for (const s of preShifts.shifts || []) {
+  if (s.status === "running" || s.status === "paused") {
+    await call(emp, "PATCH", "/api/shifts", { id: s.id, action: "stop" });
+  }
+}
+// Offline erfasster Start: Geräte-Zeit 3 Std. zurück wird übernommen + markiert.
+const offlineStart = new Date(Date.now() - 3 * 3600_000).toISOString();
+const offStartRes = await call(emp, "POST", "/api/shifts", { label: "Offline-Test", clientAt: offlineStart });
+const offStart = await offStartRes.json().catch(() => ({}));
+step(
+  "Offline-Start übernimmt die Geräte-Zeit und markiert die Schicht",
+  offStartRes.status === 201 &&
+    offStart.shift?.offline === true &&
+    Math.abs(new Date(offStart.shift?.startAt || 0).getTime() - new Date(offlineStart).getTime()) < 5000,
+);
+const offlineEnd = new Date(Date.now() - 2 * 3600_000).toISOString();
+const offStopRes = await call(emp, "PATCH", "/api/shifts", {
+  id: offStart.shift?.id,
+  action: "stop",
+  clientAt: offlineEnd,
+});
+const offStop = await offStopRes.json().catch(() => ({}));
+step(
+  "Offline-Stopp übernimmt die Geräte-Zeit",
+  offStopRes.status === 200 &&
+    offStop.shift?.status === "done" &&
+    Math.abs(new Date(offStop.shift?.endAt || 0).getTime() - new Date(offlineEnd).getTime()) < 5000,
+);
+// Unplausible Geräte-Zeit (Zukunft) wird nicht übernommen.
+const futureRes = await call(emp, "POST", "/api/shifts", {
+  label: "Zukunfts-Test",
+  clientAt: new Date(Date.now() + 3600_000).toISOString(),
+});
+const futureData = await futureRes.json().catch(() => ({}));
+step(
+  "Geräte-Zeit in der Zukunft wird ehrlich verworfen",
+  futureRes.status === 201 && !futureData.shift?.offline,
+);
+if (futureData.shift?.id) {
+  await call(emp, "PATCH", "/api/shifts", { id: futureData.shift.id, action: "stop" });
+}
+
+// Zeit-Freigaben: Admin sieht die abgeschlossene Schicht der Mitarbeiterin offen.
+const timesRes = await call(adm, "GET", "/api/admin/times");
+const timesData = await timesRes.json().catch(() => ({}));
+const timeRow = (timesData.times || []).find((t) => t.id === stopData.shift?.id);
+step("Admin sieht die Zeiten der Firma mit Freigabe-Stand", timesRes.status === 200 && Boolean(timeRow) && !timeRow.approval);
+const timesDenied = await call(emp, "GET", "/api/admin/times");
+step("Zeiten-Liste für Mitarbeiter gesperrt", timesDenied.status === 403);
+const decideDenied = await call(emp, "PATCH", "/api/admin/times", { decision: "freigegeben", ids: [stopData.shift?.id] });
+step("Mitarbeiter darf keine Zeiten freigeben", decideDenied.status === 403);
+const backNoComment = await call(adm, "PATCH", "/api/admin/times", { decision: "zurueck", ids: [stopData.shift?.id] });
+step("Zurückschicken ohne Kommentar wird abgelehnt", backNoComment.status === 400);
+const backRes = await call(adm, "PATCH", "/api/admin/times", {
+  decision: "zurueck",
+  ids: [stopData.shift?.id],
+  comment: "Startzeit bitte prüfen",
+});
+step("Admin schickt die Zeit mit Kommentar zurück", backRes.status === 200);
+const times2Res = await call(adm, "GET", "/api/admin/times");
+const times2 = await times2Res.json().catch(() => ({}));
+const backRow = (times2.times || []).find((t) => t.id === stopData.shift?.id);
+step(
+  "Zurück-Status + Kommentar sind gespeichert",
+  backRow?.approval?.status === "zurueck" && backRow?.approval?.comment === "Startzeit bitte prüfen",
+);
+const notifBackRes = await call(emp, "GET", "/api/notifications");
+const notifBack = await notifBackRes.json().catch(() => ({}));
+step(
+  "Mitarbeiterin wird über die Rückgabe benachrichtigt",
+  (notifBack.notifications || []).some((n) => n.kind === "time.decision"),
+);
+// Korrektur durch die Mitarbeiterin löscht die Entscheidung (neue Freigabe nötig).
+const editRes = await call(emp, "PATCH", "/api/shifts", { id: stopData.shift?.id, action: "edit", note: "Korrigiert" });
+const editData = await editRes.json().catch(() => ({}));
+step(
+  "Korrektur löscht die Entscheidung (neue Freigabe nötig)",
+  editRes.status === 200 && editData.shift && !editData.shift.approval,
+);
+const approveRes = await call(adm, "PATCH", "/api/admin/times", { decision: "freigegeben", ids: [stopData.shift?.id] });
+step("Admin gibt die korrigierte Zeit frei", approveRes.status === 200);
+const times3Res = await call(adm, "GET", "/api/admin/times");
+const times3 = await times3Res.json().catch(() => ({}));
+const okRow = (times3.times || []).find((t) => t.id === stopData.shift?.id);
+step("Freigabe ist gespeichert", okRow?.approval?.status === "freigegeben");
+const payroll3Res = await call(adm, "GET", `/api/admin/payroll?month=${month}`);
+const payroll3Text = await payroll3Res.text();
+step(
+  "Lohn-Vorbereitung führt freigegebene Stunden + offene Schichten",
+  payroll3Res.status === 200 && payroll3Text.includes("Freigegebene Stunden") && payroll3Text.includes("Offene Schichten"),
+);
+
+// Automationen: Stand lesen, Mitarbeiter darf nicht ändern, Admin schaltet.
+const autoEmpRes = await call(emp, "GET", "/api/automations");
+const autoEmp = await autoEmpRes.json().catch(() => ({}));
+step(
+  "Mitarbeiterin liest die Automationen ihrer Firma (Standard an)",
+  autoEmpRes.status === 200 && autoEmp.automations?.weeklyReport === true && autoEmp.isAdmin === false,
+);
+const autoPutDenied = await call(emp, "PUT", "/api/automations", { weeklyReport: false });
+step("Mitarbeiterin darf Automationen nicht ändern", autoPutDenied.status === 403);
+const autoOffRes = await call(adm, "PUT", "/api/automations", { weeklyReport: false });
+const autoOff = await autoOffRes.json().catch(() => ({}));
+step("Admin schaltet die Wochenberichte aus", autoOffRes.status === 200 && autoOff.automations?.weeklyReport === false);
+const weeklyBlocked = await call(emp, "POST", "/api/reports/weekly");
+step("Wochenbericht wird bei ausgeschalteter Automation ehrlich verweigert", weeklyBlocked.status === 409);
+const autoOnRes = await call(adm, "PUT", "/api/automations", { weeklyReport: true });
+const autoOn = await autoOnRes.json().catch(() => ({}));
+step("Admin schaltet die Wochenberichte wieder ein", autoOnRes.status === 200 && autoOn.automations?.weeklyReport === true);
+
+/* 33) Feature-Paket: Schicht-Abschluss + Kontrolle + Client-Rolle */
+// Abschluss direkt beim Ausstempeln (Zustand + Kurztext).
+const coStartRes = await call(emp, "POST", "/api/shifts", { label: "Objekt E2E" });
+const coStart = await coStartRes.json().catch(() => ({}));
+const coStopRes = await call(emp, "PATCH", "/api/shifts", {
+  id: coStart.shift?.id,
+  action: "stop",
+  closeout: { condition: "stark", note: "Küche stark verschmutzt" },
+});
+const coStop = await coStopRes.json().catch(() => ({}));
+step(
+  "Schicht-Abschluss wird beim Ausstempeln gespeichert",
+  coStopRes.status === 200 && coStop.shift?.closeout?.condition === "stark" && coStop.shift?.closeout?.note === "Küche stark verschmutzt",
+);
+// Ungültiger Zustand wird ehrlich ignoriert; Abschluss lässt sich nachtragen.
+const co2StartRes = await call(emp, "POST", "/api/shifts", { label: "Objekt E2E" });
+const co2Start = await co2StartRes.json().catch(() => ({}));
+const coEarlyRes = await call(emp, "PATCH", "/api/shifts", {
+  id: co2Start.shift?.id,
+  action: "closeout",
+  closeout: { condition: "normal" },
+});
+step("Abschluss an laufender Schicht wird abgelehnt", coEarlyRes.status === 400);
+const co2StopRes = await call(emp, "PATCH", "/api/shifts", {
+  id: co2Start.shift?.id,
+  action: "stop",
+  closeout: { condition: "extrem" },
+});
+const co2Stop = await co2StopRes.json().catch(() => ({}));
+step("Ungültiger Zustands-Wert wird nicht gespeichert", co2StopRes.status === 200 && !co2Stop.shift?.closeout);
+const coLateRes = await call(emp, "PATCH", "/api/shifts", {
+  id: co2Start.shift?.id,
+  action: "closeout",
+  closeout: { condition: "leicht" },
+});
+const coLate = await coLateRes.json().catch(() => ({}));
+step("Abschluss lässt sich nach dem Ausstempeln nachtragen", coLateRes.status === 200 && coLate.shift?.closeout?.condition === "leicht");
+
+// Client-Rolle: Admin lädt den Auftraggeber ein, er tritt per Code bei.
+const CLI = { name: "E2E Kundin", email: `e2e-kundin-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const regCli = await register(CLI);
+step("Registrieren Client", regCli.status === 200 && regCli.cookie.includes("tmax_session"));
+const cli = regCli.cookie;
+const inviteCliRes = await call(adm, "POST", "/api/company", { action: "invite", email: CLI.email, client: true });
+const inviteCli = await inviteCliRes.json().catch(() => ({}));
+step("Admin lädt den Auftraggeber als Client ein", inviteCliRes.status === 200 && inviteCli.client === true);
+const compAdmRes = await call(adm, "GET", "/api/company");
+const compAdm = await compAdmRes.json().catch(() => ({}));
+const joinCliRes = await call(cli, "POST", "/api/company", { action: "join", code: compAdm.company?.inviteCode });
+step("Client tritt per Code bei", joinCliRes.status === 200);
+const compCliRes = await call(cli, "GET", "/api/company");
+const compCli = await compCliRes.json().catch(() => ({}));
+step("Beitritt verleiht die Client-Rolle", compCli.myMemberRole === "client");
+
+// Objekt anlegen + dem Client zuordnen.
+const siteAddRes = await call(adm, "POST", "/api/company", {
+  action: "site.add",
+  name: "Objekt E2E",
+  lat: 48.137,
+  lng: 11.575,
+  radiusM: 200,
+});
+const siteAdd = await siteAddRes.json().catch(() => ({}));
+const e2eSite = (siteAdd.sites || []).find((s) => s.name === "Objekt E2E");
+step("Admin legt das Objekt an", siteAddRes.status === 201 && Boolean(e2eSite?.id));
+const siteClientRes = await call(adm, "POST", "/api/company", {
+  action: "site.client",
+  siteId: e2eSite?.id,
+  clientEmail: CLI.email,
+});
+step("Admin ordnet das Objekt dem Client zu", siteClientRes.status === 200);
+
+// Kontrollen: Mitarbeiter gesperrt, Client trägt seine Abnahme ein.
+const inspDenied = await call(emp, "GET", "/api/inspections");
+step("Kontrollen für Mitarbeiter gesperrt", inspDenied.status === 403);
+const inspCliRes = await call(cli, "POST", "/api/inspections", {
+  site: "Objekt E2E",
+  areas: [
+    { label: "Büros", done: true, condition: "stark" },
+    { label: "Küche", done: false },
+  ],
+  note: "Wöchentliche Abnahme",
+  photo: PHOTO,
+});
+const inspCli = await inspCliRes.json().catch(() => ({}));
+step(
+  "Client trägt seine Kontrolle ein (mit Foto + Zustands-Skala)",
+  inspCliRes.status === 201 && inspCli.inspection?.byRole === "client" && inspCli.inspection?.areas?.length === 2,
+);
+const inspForeignRes = await call(cli, "POST", "/api/inspections", { site: "Fremdes Objekt", areas: [{ label: "Büros", done: true }] });
+step("Client kann kein fremdes Objekt kontrollieren", inspForeignRes.status === 403);
+const inspAdmPostRes = await call(adm, "POST", "/api/inspections", {
+  site: "Objekt E2E",
+  areas: [{ label: "Sanitärbereiche", done: true, condition: "normal" }],
+});
+const inspAdmPost = await inspAdmPostRes.json().catch(() => ({}));
+step("Admin trägt seinen Rundgang ein", inspAdmPostRes.status === 201 && inspAdmPost.inspection?.byRole === "admin");
+const inspAdmRes = await call(adm, "GET", "/api/inspections");
+const inspAdm = await inspAdmRes.json().catch(() => ({}));
+step(
+  "Admin sieht beide Kontrollen des Objekts",
+  (inspAdm.inspections || []).filter((i) => i.site === "Objekt E2E").length >= 2,
+);
+const inspCliListRes = await call(cli, "GET", "/api/inspections");
+const inspCliList = await inspCliListRes.json().catch(() => ({}));
+step(
+  "Client sieht die Historie seines Objekts (eigene + Rundgang)",
+  inspCliListRes.status === 200 &&
+    (inspCliList.inspections || []).filter((i) => i.site === "Objekt E2E").length >= 2 &&
+    (inspCliList.sites || []).some((s) => s.name === "Objekt E2E"),
+);
+// Rollenwechsel zurück zum Mitarbeiter sperrt die Kontrollen wieder.
+const roleBackRes = await call(adm, "POST", "/api/company", { action: "member.role", email: CLI.email, memberRole: "worker" });
+step("Admin macht den Client zum Mitarbeiter", roleBackRes.status === 200);
+const inspNowDenied = await call(cli, "GET", "/api/inspections");
+step("Als Mitarbeiter sind Kontrollen wieder gesperrt", inspNowDenied.status === 403);
+const roleClientRes = await call(adm, "POST", "/api/company", { action: "member.role", email: CLI.email, memberRole: "client" });
+step("Admin stellt die Client-Rolle wieder her", roleClientRes.status === 200);
+
+/* 34) Einladungslinks: erstellen → Vorschau ohne Konto → Beitritt setzt
+   Firma + Rolle → Widerruf sperrt. Plus: Der OAuth-Start behält die
+   Einladung auch in der ehrlichen „wird eingerichtet"-Rückleitung. */
+const linkCreateRes = await call(adm, "POST", "/api/company", { action: "invite.link", role: "worker" });
+const linkCreate = await linkCreateRes.json().catch(() => ({}));
+step("Admin erstellt einen Mitarbeiter-Einladungslink", linkCreateRes.status === 201 && Boolean(linkCreate.token));
+const workerToken = linkCreate.token;
+
+const infoAnonRes = await fetch(`${BASE}/api/invite/${workerToken}`);
+const infoAnon = await infoAnonRes.json().catch(() => ({}));
+step(
+  "Einladungs-Vorschau ohne Konto zeigt Firma + Einladenden",
+  infoAnonRes.status === 200 &&
+    infoAnon.status === "ok" &&
+    infoAnon.role === "worker" &&
+    Boolean(infoAnon.companyName) &&
+    Boolean(infoAnon.inviterName) &&
+    infoAnon.viewer?.loggedIn === false,
+);
+
+const LW = { name: "E2E Link-Werker", email: `e2e-link-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const regLw = await register(LW);
+step("Registrieren Link-Mitarbeiter", regLw.status === 200 && regLw.cookie.includes("tmax_session"));
+const lw = regLw.cookie;
+const invAcceptRes = await call(lw, "POST", `/api/invite/${workerToken}`);
+const invAccept = await invAcceptRes.json().catch(() => ({}));
+step("Beitritt per Link setzt die Mitarbeiter-Rolle", invAcceptRes.status === 200 && invAccept.memberRole === "worker");
+const compLwRes = await call(lw, "GET", "/api/company");
+const compLw = await compLwRes.json().catch(() => ({}));
+step(
+  "Link-Beitritt ordnet der richtigen Firma zu",
+  compLw.company?.id === compAdm.company?.id && compLw.myMemberRole === "worker",
+);
+const acceptAgainRes = await call(lw, "POST", `/api/invite/${workerToken}`);
+const invAcceptAgain = await acceptAgainRes.json().catch(() => ({}));
+step("Erneuter Beitritt ist idempotent (alreadyMember)", acceptAgainRes.status === 200 && invAcceptAgain.alreadyMember === true);
+
+const clientLinkRes = await call(adm, "POST", "/api/company", { action: "invite.link", role: "client" });
+const clientLink = await clientLinkRes.json().catch(() => ({}));
+step("Admin erstellt einen Auftraggeber-Einladungslink", clientLinkRes.status === 201 && Boolean(clientLink.token));
+const LC = { name: "E2E Link-Kundin", email: `e2e-linkkundin-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const regLc = await register(LC);
+const lc = regLc.cookie;
+const acceptCliRes = await call(lc, "POST", `/api/invite/${clientLink.token}`);
+const invAcceptCli = await acceptCliRes.json().catch(() => ({}));
+step("Beitritt per Client-Link verleiht die Client-Rolle", acceptCliRes.status === 200 && invAcceptCli.memberRole === "client");
+const inspLcRes = await call(lc, "GET", "/api/inspections");
+step("Per Link beigetretener Client darf Kontrollen sehen", inspLcRes.status === 200);
+
+// OAuth-Start ohne hinterlegte Schlüssel: ehrliche Rückleitung, und die
+// Einladung bleibt im Query-String erhalten (Kombination Link + Google).
+const oauthStartRes = await fetch(`${BASE}/api/auth/oauth/google?from=register&invite=${workerToken}`, {
+  redirect: "manual",
+});
+const oauthLocation = oauthStartRes.headers.get("location") || "";
+step(
+  "OAuth-Start (nicht eingerichtet) behält die Einladung in der Rückleitung",
+  oauthStartRes.status >= 300 &&
+    oauthStartRes.status < 400 &&
+    oauthLocation.includes("oauth=google-off") &&
+    oauthLocation.includes(`invite=${workerToken}`),
+);
+
+// Widerruf: Danach zeigt die Vorschau „revoked" und der Beitritt scheitert.
+const revokeRes = await call(adm, "POST", "/api/company", { action: "invite.revoke", token: workerToken });
+step("Admin widerruft den Mitarbeiter-Link", revokeRes.status === 200);
+const infoRevokedRes = await fetch(`${BASE}/api/invite/${workerToken}`);
+const infoRevoked = await infoRevokedRes.json().catch(() => ({}));
+step("Widerrufener Link zeigt den Zustand ehrlich an", infoRevoked.status === "revoked");
+const LX = { name: "E2E Zu-Spät", email: `e2e-spaet-${stamp}@test.local`, password: "testpass123", accountType: "mitarbeiter" };
+const regLx = await register(LX);
+const invAcceptRevokedRes = await call(regLx.cookie, "POST", `/api/invite/${workerToken}`);
+step("Beitritt mit widerrufenem Link wird abgelehnt", invAcceptRevokedRes.status === 410);
+const infoUnknownRes = await fetch(`${BASE}/api/invite/unbekanntes-token-123`);
+step("Unbekannter Link liefert 404", infoUnknownRes.status === 404);
+const invitesAdmRes = await call(adm, "GET", "/api/company");
+const invitesAdm = await invitesAdmRes.json().catch(() => ({}));
+step(
+  "Admin sieht seine Links inkl. Nutzung",
+  (invitesAdm.invites || []).some(
+    (i) => i.token === workerToken && i.status === "revoked" && (i.usedBy || []).some((u) => u.email === LW.email),
+  ),
+);
+
+console.log(failures === 0 ? "\nALLE SCHRITTE BESTANDEN" : `\n${failures} SCHRITT(E) FEHLGESCHLAGEN`);
+process.exit(failures === 0 ? 0 : 1);

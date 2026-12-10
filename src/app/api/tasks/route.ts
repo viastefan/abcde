@@ -1,0 +1,205 @@
+import { randomUUID } from "crypto";
+import { NextResponse } from "next/server";
+import { recordAudit } from "@/lib/audit";
+import { findUser } from "@/lib/auth";
+import { companyMembers, companyOfOwner } from "@/lib/company";
+import { currentUser } from "@/lib/session";
+import { deleteJson, listJson, putFile, putJson } from "@/lib/store";
+import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
+import { taskProgress, type Task, type TaskArea } from "@/lib/types";
+
+const taskPrefix = "tmax/tasks/";
+const taskPath = (id: string) => `${taskPrefix}${id}.json`;
+
+function cleanText(value: unknown, max: number): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, max) : undefined;
+}
+function cleanDate(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+}
+function cleanTime(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : undefined;
+}
+function todayStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Bereiche aus der Eingabe säubern; Icon wird vorgeschlagen, wenn keins/ungültiges kommt. */
+function cleanAreas(input: unknown, existing: TaskArea[] = []): TaskArea[] | null {
+  if (!Array.isArray(input) || input.length === 0 || input.length > 24) return null;
+  const out: TaskArea[] = [];
+  for (const raw of input) {
+    if (!raw || typeof raw !== "object") return null;
+    const item = raw as { id?: unknown; label?: unknown; icon?: unknown };
+    const label = cleanText(item.label, 60);
+    if (!label) return null;
+    const icon =
+      typeof item.icon === "string" && TASK_ICON_KEYS.includes(item.icon)
+        ? item.icon
+        : suggestTaskIcon(label);
+    const prev = typeof item.id === "string" ? existing.find((a) => a.id === item.id) : undefined;
+    out.push({
+      id: prev?.id || randomUUID(),
+      label,
+      icon,
+      done: prev?.done || false,
+      doneAt: prev?.doneAt,
+      photoUrl: prev?.photoUrl,
+      note: prev?.note,
+    });
+  }
+  return out;
+}
+
+/** Bereichs-Foto entgegennehmen: Data-URL → Blob-Datei (produktiv) oder Data-URL behalten (Vorschau). */
+async function storeAreaPhoto(taskId: string, dataUrl: unknown): Promise<string | undefined> {
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return undefined;
+  if (dataUrl.length > 2_800_000) return undefined;
+  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl);
+  if (!match) return undefined;
+  const buffer = Buffer.from(match[2], "base64");
+  const ext = match[1].includes("png") ? "png" : "jpg";
+  const url = await putFile(`tmax/tasks/${taskId}/${randomUUID()}.${ext}`, buffer, match[1]);
+  return url ?? dataUrl;
+}
+
+async function allTasks(): Promise<Task[]> {
+  const tasks = await listJson<Task>(taskPrefix);
+  tasks.sort((a, b) => `${a.date}T${a.dueTime || ""}`.localeCompare(`${b.date}T${b.dueTime || ""}`));
+  return tasks;
+}
+
+/**
+ * Aufgaben lesen: Mitarbeiter sehen ihre eigenen, Admins alle Aufgaben
+ * ihrer Firma.
+ */
+export async function GET() {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const tasks = await allTasks();
+  if (user.role === "lead") {
+    const me = await findUser(user.email);
+    const company = me ? await companyOfOwner(me.email) : null;
+    const visible = company ? tasks.filter((t) => t.companyId === company.id) : [];
+    return NextResponse.json({ tasks: visible, scope: "company" });
+  }
+  return NextResponse.json({ tasks: tasks.filter((t) => t.forEmail === user.email.toLowerCase()), scope: "own" });
+}
+
+/** Aufgabe anlegen (nur Admin, nur für Mitglieder der eigenen Firma). */
+export async function POST(req: Request) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (user.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  const me = await findUser(user.email);
+  const company = me ? await companyOfOwner(me.email) : null;
+  if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+  const body = await req.json().catch(() => ({}));
+  const forEmail = String(body.forEmail || "").trim().toLowerCase();
+  const members = await companyMembers(company.id);
+  const isMember = forEmail === user.email.toLowerCase() || members.some((m) => m.email.toLowerCase() === forEmail);
+  if (!forEmail || !isMember) {
+    return NextResponse.json({ error: "Die Person gehört nicht zu deiner Firma." }, { status: 404 });
+  }
+  const title = cleanText(body.title, 120);
+  const areas = cleanAreas(body.areas);
+  if (!title || !areas) {
+    return NextResponse.json({ error: "Titel und mindestens ein Bereich werden gebraucht." }, { status: 400 });
+  }
+  const task: Task = {
+    id: randomUUID(),
+    companyId: company.id,
+    title,
+    forEmail,
+    createdBy: user.email.toLowerCase(),
+    date: cleanDate(body.date) || todayStr(),
+    dueTime: cleanTime(body.dueTime),
+    note: cleanText(body.note, 300),
+    areas,
+    createdAt: new Date().toISOString(),
+  };
+  await putJson(taskPath(task.id), task);
+  await recordAudit({
+    actorEmail: user.email,
+    actorName: user.name,
+    targetEmail: forEmail,
+    action: "task.create",
+    summary: `Aufgabe erstellt: „${title}" · ${areas.length} ${areas.length === 1 ? "Bereich" : "Bereiche"} (${areas.map((a) => a.label).join(", ")})`,
+  });
+  return NextResponse.json({ task }, { status: 201 });
+}
+
+/** toggle (Bereich abhaken, optional Foto/Notiz) · update (Admin) · delete (Admin) */
+export async function PATCH(req: Request) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  const id = String(body.id || "");
+  const action = String(body.action || "");
+  const tasks = await allTasks();
+  const task = tasks.find((t) => t.id === id);
+  if (!task) return NextResponse.json({ error: "Aufgabe nicht gefunden." }, { status: 404 });
+  const isAdmin = user.role === "lead" && task.createdBy === user.email.toLowerCase();
+  const isAssignee = task.forEmail === user.email.toLowerCase();
+
+  if (action === "toggle") {
+    if (!isAssignee && !isAdmin) return NextResponse.json({ error: "Nicht deine Aufgabe." }, { status: 403 });
+    const area = task.areas.find((a) => a.id === String(body.areaId || ""));
+    if (!area) return NextResponse.json({ error: "Bereich nicht gefunden." }, { status: 404 });
+    if (typeof body.done === "boolean") {
+      area.done = body.done;
+      area.doneAt = body.done ? new Date().toISOString() : undefined;
+    }
+    const note = cleanText(body.note, 300);
+    if (note !== undefined) area.note = note;
+    if (typeof body.note === "string" && !body.note.trim()) area.note = undefined;
+    const photoUrl = await storeAreaPhoto(task.id, body.photo);
+    if (photoUrl) area.photoUrl = photoUrl;
+    if (body.removePhoto === true) area.photoUrl = undefined;
+    task.completedAt = taskProgress(task).complete ? task.completedAt || new Date().toISOString() : undefined;
+    await putJson(taskPath(task.id), task);
+    return NextResponse.json({ task });
+  }
+
+  if (!isAdmin) return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+
+  if (action === "delete") {
+    await deleteJson(taskPath(task.id));
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: task.forEmail,
+      action: "task.delete",
+      summary: `Aufgabe gelöscht: „${task.title}"`,
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "update") {
+    const title = cleanText(body.title, 120);
+    if (title) task.title = title;
+    const date = cleanDate(body.date);
+    if (date) task.date = date;
+    const dueTime = cleanTime(body.dueTime);
+    if (dueTime) task.dueTime = dueTime;
+    if (body.dueTime === null) task.dueTime = undefined;
+    const note = cleanText(body.note, 300);
+    if (note !== undefined) task.note = note;
+    if (typeof body.note === "string" && !body.note.trim()) task.note = undefined;
+    if (body.areas !== undefined) {
+      const areas = cleanAreas(body.areas, task.areas);
+      if (!areas) return NextResponse.json({ error: "Mindestens ein Bereich wird gebraucht." }, { status: 400 });
+      task.areas = areas;
+      task.completedAt = taskProgress(task).complete ? task.completedAt || new Date().toISOString() : undefined;
+    }
+    await putJson(taskPath(task.id), task);
+    return NextResponse.json({ task });
+  }
+
+  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+}

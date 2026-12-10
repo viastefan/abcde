@@ -33,8 +33,9 @@ function sign(payload: string): string {
 }
 
 export function createSessionToken(user: SessionUser): string {
+  const now = Math.floor(Date.now() / 1000);
   const body = Buffer.from(
-    JSON.stringify({ ...user, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS }),
+    JSON.stringify({ ...user, iat: now, exp: now + SESSION_TTL_SECONDS }),
   ).toString("base64url");
   return `${body}.${sign(body)}`;
 }

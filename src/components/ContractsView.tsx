@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { formatEuro, type Contract } from "@/lib/types";
 
 const inputCls =
-  "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-neutral-200 placeholder:text-neutral-400 focus:ring-2 focus:ring-neutral-900/70";
+  "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
 
 function dateLabel(iso?: string): string {
   if (!iso) return "";
@@ -69,40 +69,40 @@ export default function ContractsView() {
   }
 
   return (
-    <section className="pb-16">
-      <h2 className="text-lg font-semibold tracking-tight">Verträge</h2>
-      <p className="mt-1 text-sm text-neutral-400">Kunden und Stundensätze — daraus entstehen deine Rechnungen.</p>
+    <section>
+      <h2 className="text-headline font-bold tracking-tight">Verträge</h2>
 
-      <div className="mt-6 flex flex-col gap-2 rounded-[28px] bg-neutral-50 p-5">
+      <div className="lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-x-10">
+      <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line lg:mt-6">
         <input value={client} onChange={(e) => setClient(e.target.value)} placeholder="Kunde, z. B. Fitnessstudio Landshut" className={inputCls} />
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <input value={rate} onChange={(e) => setRate(e.target.value)} inputMode="decimal" placeholder="Satz €/Std." className={inputCls} aria-label="Stundensatz in Euro" />
           <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={inputCls} aria-label="Laufzeit von" />
-          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={inputCls} aria-label="Laufzeit bis" />
+          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className={`${inputCls} col-span-2`} aria-label="Laufzeit bis" />
         </div>
         <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Notiz (optional)" className={inputCls} />
         <button
           onClick={create}
           disabled={busy || !client.trim() || !rate.trim()}
-          className="mt-1 rounded-full bg-neutral-900 px-6 py-3 text-base font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-50"
+          className="mt-1 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
         >
           Vertrag anlegen
         </button>
-        {hint && <p className="text-[13px] text-neutral-400">{hint}</p>}
+        {hint && <p className="text-[13px] text-faint">{hint}</p>}
       </div>
 
       {contracts.length === 0 ? (
-        <p className="mt-6 text-sm text-neutral-400">Noch keine Verträge. Lege oben deinen ersten Kunden an.</p>
+        <p className="mt-6 text-sm text-faint">Noch keine Verträge. Lege oben deinen ersten Kunden an.</p>
       ) : (
-        <ul className="mt-6 flex flex-col gap-3">
+        <ul className="mt-6 flex flex-col gap-3 xl:grid xl:grid-cols-2 xl:items-start">
           {contracts.map((c) => (
-            <li key={c.id} className="rounded-3xl bg-neutral-50 px-5 py-4">
+            <li key={c.id} className="rounded-card px-5 py-4 ring-1 ring-line">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="font-semibold tracking-tight">{c.client}</span>
                 <span className="font-semibold tabular-nums">{formatEuro(c.hourlyRate)} / Std.</span>
               </div>
               {(c.startDate || c.endDate || c.note) && (
-                <p className="mt-1 text-sm text-neutral-500">
+                <p className="mt-1 text-sm text-soft">
                   {c.startDate ? `ab ${dateLabel(c.startDate)}` : ""}
                   {c.endDate ? ` bis ${dateLabel(c.endDate)}` : ""}
                   {c.note ? ` · ${c.note}` : ""}
@@ -111,7 +111,7 @@ export default function ContractsView() {
               <button
                 onClick={() => remove(c.id)}
                 disabled={busy}
-                className="mt-2 text-[13px] font-medium text-neutral-400 transition hover:text-red-600"
+                className="mt-2 text-[13px] font-medium text-faint transition hover:text-danger"
               >
                 Entfernen
               </button>
@@ -119,6 +119,7 @@ export default function ContractsView() {
           ))}
         </ul>
       )}
+      </div>
     </section>
   );
 }

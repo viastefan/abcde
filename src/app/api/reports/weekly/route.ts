@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { findUser } from "@/lib/auth";
 import { BRAND } from "@/lib/brand";
+import { companyOfUser } from "@/lib/company";
 import { esc, mailLayout, sendMail } from "@/lib/mail";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
-import { formatDuration, netMs, type Shift } from "@/lib/types";
+import { companyAutomations, formatDuration, netMs, type Shift } from "@/lib/types";
 
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
 
@@ -11,6 +13,16 @@ const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.t
 export async function POST() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  // Automation „Freitags-Wochenberichte" (9.5): Ist sie in der Firma
+  // ausgeschaltet, wird ehrlich nichts versendet.
+  const me = await findUser(user.email);
+  const company = me ? await companyOfUser(me) : null;
+  if (company && !companyAutomations(company).weeklyReport) {
+    return NextResponse.json(
+      { error: "Die Wochenberichte sind in deiner Firma ausgeschaltet.", sent: false },
+      { status: 409 },
+    );
+  }
   const now = new Date();
   const monday = new Date(now);
   monday.setHours(0, 0, 0, 0);

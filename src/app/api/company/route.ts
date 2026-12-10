@@ -1,0 +1,355 @@
+import { randomUUID } from "crypto";
+import { NextResponse } from "next/server";
+import { recordAudit } from "@/lib/audit";
+import { findUser, saveUser } from "@/lib/auth";
+import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany } from "@/lib/company";
+import { createInvite, inviteByToken, listCompanyInvites, revokeInvite } from "@/lib/invites";
+import { sendInviteMail } from "@/lib/mail";
+import { notifyUser } from "@/lib/notify";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { currentUser } from "@/lib/session";
+import { putJson } from "@/lib/store";
+import { inviteStatus, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
+
+const companyPath = (id: string) => `tmax/companies/${id}.json`;
+
+function cleanCoord(value: unknown, min: number, max: number): number | undefined {
+  const n = typeof value === "string" ? Number(value.replace(",", ".")) : value;
+  return typeof n === "number" && Number.isFinite(n) && n >= min && n <= max ? n : undefined;
+}
+function cleanRadius(value: unknown): number {
+  const n = typeof value === "string" ? Number(value) : value;
+  return typeof n === "number" && Number.isFinite(n) && n >= 25 && n <= 5000
+    ? Math.round(n)
+    : DEFAULT_SITE_RADIUS_M;
+}
+
+function cleanText(value: unknown, max: number): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, max) : undefined;
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Firmenbereich lesen: meine Firma (Admin: eigene, Mitarbeiter:
+ * beigetretene) + Mitglieder + meine Rolle darin.
+ */
+export async function GET() {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const me = await findUser(user.email);
+  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  const company = await companyOfUser(me);
+  if (!company) return NextResponse.json({ company: null, members: [], isOwner: false });
+  const members = await companyMembers(company.id);
+  const owner = await findUser(company.ownerEmail);
+  const isOwner = company.ownerEmail === user.email.toLowerCase();
+  // Einladungslinks sieht nur der Inhaber (Admin) — inkl. Zustand und Nutzung.
+  const invites = isOwner
+    ? (await listCompanyInvites(company.id)).map((i) => ({
+        token: i.token,
+        role: i.role,
+        createdAt: i.createdAt,
+        expiresAt: i.expiresAt,
+        revokedAt: i.revokedAt,
+        status: inviteStatus(i),
+        usedBy: i.usedBy,
+      }))
+    : [];
+  return NextResponse.json({
+    company: {
+      id: company.id,
+      name: company.name,
+      inviteCode: company.inviteCode,
+      ownerEmail: company.ownerEmail,
+      sites: company.sites || [],
+    },
+    invites,
+    isOwner,
+    myMemberRole: me.memberRole || "worker",
+    clientEmails: company.clientEmails || [],
+    members: [
+      ...(owner
+        ? [{ name: owner.name, email: owner.email, role: owner.role, memberRole: "admin" as const, avatarUrl: owner.avatarUrl }]
+        : []),
+      ...members.map((m) => ({
+        name: m.name,
+        email: m.email,
+        role: m.role,
+        memberRole: m.memberRole || "worker",
+        avatarUrl: m.avatarUrl,
+      })),
+    ],
+  });
+}
+
+/**
+ * Aktionen: create (Admin legt Firma an) · join (per Code beitreten) ·
+ * invite (Admin lädt per E-Mail ein — ehrlich: mailSent=false, solange
+ * kein RESEND_API_KEY gesetzt ist).
+ */
+export async function POST(req: Request) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const body = await req.json().catch(() => ({}));
+  const action = String(body.action || "");
+  const me = await findUser(user.email);
+  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+
+  if (action === "create") {
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur Admins legen eine Firma an." }, { status: 403 });
+    }
+    const name = cleanText(body.name, 80);
+    if (!name) return NextResponse.json({ error: "Bitte einen Firmennamen angeben." }, { status: 400 });
+    const existed = await companyOfOwner(me.email);
+    const company = await createCompany(me, name);
+    if (!existed) {
+      await recordAudit({
+        actorEmail: user.email,
+        actorName: user.name,
+        targetEmail: user.email,
+        action: "company.create",
+        summary: `Firma angelegt: „${company.name}" (Einladungs-Code ${company.inviteCode})`,
+      });
+    }
+    return NextResponse.json({ company: { id: company.id, name: company.name, inviteCode: company.inviteCode } }, { status: 201 });
+  }
+
+  if (action === "join") {
+    if (!rateLimit(`join:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
+      return NextResponse.json({ error: "Zu viele Versuche. Bitte kurz warten." }, { status: 429 });
+    }
+    const code = String(body.code || "");
+    if (!(await companyByInviteCode(code))) {
+      return NextResponse.json({ error: "Dieser Code gehört zu keiner Firma." }, { status: 404 });
+    }
+    const company = await joinCompany(me, code);
+    if (!company) return NextResponse.json({ error: "Beitritt hat nicht geklappt." }, { status: 400 });
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: company.ownerEmail,
+      action: "company.join",
+      summary: `${user.name} ist der Firma „${company.name}" beigetreten.`,
+    });
+    if (company.ownerEmail !== user.email.toLowerCase()) {
+      await notifyUser({
+        userEmail: company.ownerEmail,
+        companyId: company.id,
+        kind: "invite",
+        title: "Neues Mitglied in deiner Firma",
+        body: `${user.name} ist „${company.name}" per Einladungs-Code beigetreten.`,
+      });
+    }
+    return NextResponse.json({ company: { id: company.id, name: company.name } });
+  }
+
+  if (action === "invite") {
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    }
+    const company = await companyOfOwner(me.email);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const to = String(body.email || "").trim().toLowerCase();
+    if (!EMAIL_RE.test(to) || to.length > 254) {
+      return NextResponse.json({ error: "Bitte eine gültige E-Mail angeben." }, { status: 400 });
+    }
+    const asClient = body.client === true;
+    if (asClient) {
+      // Client-Einladung merken: Beim Beitritt gilt die Client-Rolle.
+      const clientEmails = [...new Set([...(company.clientEmails || []), to])];
+      await putJson(companyPath(company.id), { ...company, clientEmails });
+      await recordAudit({
+        actorEmail: user.email,
+        actorName: user.name,
+        targetEmail: to,
+        action: "company.client-invite",
+        summary: `${to} als Client (Auftraggeber) zu „${company.name}" eingeladen.`,
+      });
+    }
+    const sent = await sendInviteMail({ to, companyName: company.name, inviterName: user.name, code: company.inviteCode });
+    // Hat die eingeladene Person schon ein Konto, erfährt sie es auch in der App.
+    const invited = await findUser(to);
+    if (invited && invited.email.toLowerCase() !== user.email.toLowerCase()) {
+      // Ist sie schon Mitglied und wird jetzt Client, gilt die Rolle sofort.
+      if (asClient && invited.companyId === company.id && invited.memberRole !== "client") {
+        invited.memberRole = "client";
+        await saveUser(invited);
+      }
+      await notifyUser({
+        userEmail: invited.email,
+        companyId: company.id,
+        kind: "invite",
+        title: `Einladung zu „${company.name}"`,
+        body: asClient
+          ? `${user.name} lädt dich als Auftraggeber ein — du siehst deine Objekte und kannst Kontrollen eintragen. Tritt mit dem Code ${company.inviteCode} bei (unter „Heute" eingeben).`
+          : `${user.name} lädt dich ein — tritt mit dem Code ${company.inviteCode} bei (unter „Heute" eingeben).`,
+      });
+    }
+    return NextResponse.json({ mailSent: sent, inviteCode: company.inviteCode, client: asClient });
+  }
+
+  if (action === "invite.link") {
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    }
+    const company = await companyOfOwner(me.email);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const role = body.role === "client" ? "client" : body.role === "worker" ? "worker" : null;
+    if (!role) return NextResponse.json({ error: "Rolle (worker/client) wird gebraucht." }, { status: 400 });
+    const invite = await createInvite(company, role, { email: user.email, name: user.name });
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: user.email,
+      action: "company.invite-link",
+      summary: `Einladungslink für ${role === "client" ? "Auftraggeber (Client)" : "Mitarbeiter"} zu „${company.name}" erstellt (gültig bis ${new Date(invite.expiresAt).toLocaleDateString("de-DE")}).`,
+    });
+    return NextResponse.json(
+      { token: invite.token, role: invite.role, expiresAt: invite.expiresAt, path: `/einladung/${invite.token}` },
+      { status: 201 },
+    );
+  }
+
+  if (action === "invite.revoke") {
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    }
+    const company = await companyOfOwner(me.email);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const invite = await inviteByToken(String(body.token || ""));
+    if (!invite || invite.companyId !== company.id) {
+      return NextResponse.json({ error: "Einladungslink nicht gefunden." }, { status: 404 });
+    }
+    if (!invite.revokedAt) {
+      await revokeInvite(invite);
+      await recordAudit({
+        actorEmail: user.email,
+        actorName: user.name,
+        targetEmail: user.email,
+        action: "company.invite-revoke",
+        summary: `Einladungslink (${invite.role === "client" ? "Client" : "Mitarbeiter"}) zu „${company.name}" widerrufen.`,
+      });
+    }
+    return NextResponse.json({ token: invite.token, revoked: true });
+  }
+
+  if (action === "member.role") {
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    }
+    const company = await companyOfOwner(me.email);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const email = String(body.email || "").trim().toLowerCase();
+    const memberRole = body.memberRole === "client" ? "client" : body.memberRole === "worker" ? "worker" : null;
+    if (!EMAIL_RE.test(email) || !memberRole) {
+      return NextResponse.json({ error: "E-Mail und Rolle (client/worker) werden gebraucht." }, { status: 400 });
+    }
+    const target = await findUser(email);
+    if (!target || target.companyId !== company.id) {
+      return NextResponse.json({ error: "Diese Person ist kein Mitglied deiner Firma." }, { status: 404 });
+    }
+    target.memberRole = memberRole;
+    await saveUser(target);
+    // Client-Liste synchron halten, damit ein späterer Beitritt gleich zieht.
+    const clientEmails =
+      memberRole === "client"
+        ? [...new Set([...(company.clientEmails || []), email])]
+        : (company.clientEmails || []).filter((e) => e !== email);
+    await putJson(companyPath(company.id), { ...company, clientEmails });
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: email,
+      action: "company.member-role",
+      summary: `${target.name} ist jetzt ${memberRole === "client" ? "Client (Auftraggeber)" : "Mitarbeiter"} in „${company.name}".`,
+    });
+    return NextResponse.json({ email, memberRole });
+  }
+
+  if (action === "site.client") {
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    }
+    const company = await companyOfOwner(me.email);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const siteId = String(body.siteId || "");
+    const rawClient = typeof body.clientEmail === "string" ? body.clientEmail.trim().toLowerCase() : "";
+    const sites = [...(company.sites || [])];
+    const site = sites.find((s) => s.id === siteId);
+    if (!site) return NextResponse.json({ error: "Einsatzort nicht gefunden." }, { status: 404 });
+    if (rawClient) {
+      const member = await findUser(rawClient);
+      if (!member || member.companyId !== company.id || member.memberRole !== "client") {
+        return NextResponse.json({ error: "Diese E-Mail gehört zu keinem Client deiner Firma." }, { status: 400 });
+      }
+      site.clientEmail = rawClient;
+    } else {
+      delete site.clientEmail;
+    }
+    await putJson(companyPath(company.id), { ...company, sites });
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: rawClient || user.email,
+      action: "site.client",
+      summary: rawClient
+        ? `Objekt „${site.name}" dem Client ${rawClient} zugeordnet.`
+        : `Client-Zuordnung für „${site.name}" entfernt.`,
+    });
+    return NextResponse.json({ sites });
+  }
+
+  if (action === "site.add" || action === "site.remove") {
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    }
+    const company = await companyOfOwner(me.email);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const sites: JobSite[] = [...(company.sites || [])];
+    if (action === "site.add") {
+      const name = cleanText(body.name, 80);
+      const lat = cleanCoord(body.lat, -90, 90);
+      const lng = cleanCoord(body.lng, -180, 180);
+      if (!name || lat === undefined || lng === undefined) {
+        return NextResponse.json({ error: "Name und Standort (Breiten-/Längengrad) werden gebraucht." }, { status: 400 });
+      }
+      if (sites.some((s) => s.name.trim().toLowerCase() === name.toLowerCase())) {
+        return NextResponse.json({ error: "Diesen Einsatzort gibt es schon." }, { status: 400 });
+      }
+      const site: JobSite = { id: randomUUID(), name, lat, lng, radiusM: cleanRadius(body.radiusM) };
+      sites.push(site);
+      const updated: Company = { ...company, sites };
+      await putJson(companyPath(company.id), updated);
+      await recordAudit({
+        actorEmail: user.email,
+        actorName: user.name,
+        targetEmail: user.email,
+        action: "site.add",
+        summary: `Einsatzort angelegt: „${site.name}" · Radius ${site.radiusM} m`,
+      });
+      return NextResponse.json({ sites }, { status: 201 });
+    }
+    const siteId = String(body.siteId || "");
+    const removed = sites.find((s) => s.id === siteId);
+    const next = sites.filter((s) => s.id !== siteId);
+    if (!removed) {
+      return NextResponse.json({ error: "Einsatzort nicht gefunden." }, { status: 404 });
+    }
+    const updated: Company = { ...company, sites: next };
+    await putJson(companyPath(company.id), updated);
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: user.email,
+      action: "site.remove",
+      summary: `Einsatzort entfernt: „${removed.name}"`,
+    });
+    return NextResponse.json({ sites: next });
+  }
+
+  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+}

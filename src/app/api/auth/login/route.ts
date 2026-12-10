@@ -12,8 +12,9 @@ export async function POST(req: Request) {
       { status: 429 },
     );
   }
+  const cleanPassword = String(password || "").slice(0, 200);
   const user = cleanEmail ? await findUser(cleanEmail) : null;
-  if (!user || !(await verifyPassword(String(password || ""), user.passwordHash))) {
+  if (!user || !(await verifyPassword(cleanPassword, user.passwordHash))) {
     return NextResponse.json({ error: "E-Mail oder Passwort stimmt nicht." }, { status: 401 });
   }
   const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role });

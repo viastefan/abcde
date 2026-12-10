@@ -1,0 +1,12 @@
+# Von XcodeGen erzeugt — nicht einchecken
+Schifta.xcodeproj/
+*.xcworkspace
+
+# Xcode-Nutzerdaten
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build-dev/
+
+# Sonstiges
+.DS_Store

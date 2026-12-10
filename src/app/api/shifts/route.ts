@@ -1,8 +1,59 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { findUser } from "@/lib/auth";
+import { companyOfUser } from "@/lib/company";
+import { evaluateGeoFlag } from "@/lib/geo";
+import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
-import { deleteJson, listJson, putJson } from "@/lib/store";
-import type { GeoPoint, Shift } from "@/lib/types";
+import { deleteJson, listJson, putFile, putJson } from "@/lib/store";
+import type {
+  BreakPeriod,
+  Company,
+  ConditionLevel,
+  DrivePeriod,
+  GeoFlag,
+  GeoPoint,
+  Shift,
+  ShiftCloseout,
+  StoryMoment,
+} from "@/lib/types";
+
+const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
+
+/** Schicht-Abschluss aus dem Body lesen (Zustand Pflicht, Kurztext optional). */
+function cleanCloseout(
+  body: Record<string, unknown>,
+  user: { email: string; name: string },
+): ShiftCloseout | undefined {
+  const raw = (body.closeout || {}) as { condition?: unknown; note?: unknown };
+  if (!CONDITIONS.includes(raw.condition as ConditionLevel)) return undefined;
+  const note = cleanText(raw.note, 300);
+  return {
+    condition: raw.condition as ConditionLevel,
+    ...(note ? { note } : {}),
+    byEmail: user.email.toLowerCase(),
+    byName: user.name,
+    at: new Date().toISOString(),
+  };
+}
+
+/** Hinweis an den Admin, wenn ein Stempel außerhalb des Orts-Radius lag. */
+async function flagAdmin(opts: {
+  me: { email: string; name: string };
+  company: Company | null;
+  flag: GeoFlag;
+}) {
+  if (!opts.company) return;
+  const owner = opts.company.ownerEmail.toLowerCase();
+  if (owner === opts.me.email.toLowerCase()) return; // Admin stempelt selbst — kein Selbst-Hinweis
+  await notifyUser({
+    userEmail: owner,
+    companyId: opts.company.id,
+    kind: "geo.flag",
+    title: "Stempel außerhalb des Einsatzorts",
+    body: `${opts.me.name} hat ${opts.flag.at === "start" ? "eingestempelt" : "ausgestempelt"} — ${opts.flag.distanceM} m von „${opts.flag.siteName}" entfernt (Radius ${opts.flag.radiusM} m). Die Schicht läuft normal weiter.`,
+  });
+}
 
 const shiftPath = (email: string, id: string) =>
   `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
@@ -22,10 +73,42 @@ function cleanGeo(input: unknown): GeoPoint | undefined {
   return { lat: g.lat, lng: g.lng, accuracy, at: new Date().toISOString() };
 }
 
+/**
+ * Geräte-Zeit eines offline erfassten Stempels (Phase H): Der Client
+ * schickt seine lokale Zeit mit; übernommen wird sie nur, wenn sie
+ * plausibel ist (nicht in der Zukunft, nicht älter als 48 Stunden).
+ * Liefert die Geräte-Zeit + die Markierung, ob sie von der Server-Zeit
+ * nennenswert abweicht (dann gilt der Stempel als offline erfasst).
+ */
+function clientTime(body: Record<string, unknown>): { at: string; offline: boolean } {
+  const serverNow = new Date();
+  const raw = typeof body.clientAt === "string" ? new Date(body.clientAt) : null;
+  if (!raw || Number.isNaN(raw.getTime())) return { at: serverNow.toISOString(), offline: false };
+  const diff = serverNow.getTime() - raw.getTime();
+  if (diff < -5 * 60_000 || diff > 48 * 3600_000) return { at: serverNow.toISOString(), offline: false };
+  return { at: raw.toISOString(), offline: diff > 60_000 };
+}
+
 function cleanText(value: unknown, max: number): string | undefined {
   if (typeof value !== "string") return undefined;
   const trimmed = value.trim();
   return trimmed ? trimmed.slice(0, max) : undefined;
+}
+
+/** Story-Foto entgegennehmen: Data-URL → Blob-Datei (produktiv) oder Data-URL behalten (Vorschau). */
+async function storeStoryPhoto(email: string, shiftId: string, dataUrl: unknown): Promise<string | undefined> {
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return undefined;
+  if (dataUrl.length > 2_800_000) return undefined; // ~2 MB Bildobergrenze
+  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl);
+  if (!match) return undefined;
+  const buffer = Buffer.from(match[2], "base64");
+  const ext = match[1].includes("png") ? "png" : "jpg";
+  const url = await putFile(
+    `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${shiftId}/story/${randomUUID()}.${ext}`,
+    buffer,
+    match[1],
+  );
+  return url ?? dataUrl;
 }
 
 export async function GET() {
@@ -46,21 +129,32 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Es läuft schon eine Schicht." }, { status: 409 });
   }
   const now = new Date().toISOString();
+  // Offline erfasster Start (Phase H): Geräte-Zeit zählt, ehrlich markiert.
+  const start = clientTime(body);
   const shift: Shift = {
     id: randomUUID(),
     userEmail: user.email,
     status: "running",
-    startAt: now,
+    startAt: start.at,
     startGeo: cleanGeo(body.geo),
     breaks: [],
+    drives: [],
     label: typeof body.label === "string" && body.label.trim() ? body.label.trim().slice(0, 80) : undefined,
+    offline: start.offline || undefined,
     createdAt: now,
   };
+  // Standort-Radius: passt ein Einsatzort zum Label, wird der Start-Stempel
+  // geprüft — außerhalb gibt es nur eine Markierung, kein Blocken.
+  const me = await findUser(user.email);
+  const company = me ? await companyOfUser(me) : null;
+  const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });
+  if (flag) shift.geoFlag = flag;
   await putJson(shiftPath(user.email, shift.id), shift);
+  if (flag) await flagAdmin({ me: user, company, flag });
   return NextResponse.json({ shift }, { status: 201 });
 }
 
-/** pause | resume | stop | edit | delete */
+/** pause | resume | stop | edit | delete | addStory | driveStart | driveStop | addDrive | sign */
 export async function PATCH(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
@@ -76,6 +170,27 @@ export async function PATCH(req: Request) {
     await deleteJson(shiftPath(user.email, shift.id));
     return NextResponse.json({ ok: true });
   }
+  if (action === "addStory") {
+    // Moment zur Session-Story: nur während der laufenden/pausierten Session.
+    if (shift.status === "done") {
+      return NextResponse.json({ error: "Die Session ist schon beendet." }, { status: 400 });
+    }
+    const note = cleanText(body.note, 500);
+    const photoUrl = await storeStoryPhoto(user.email, shift.id, body.photo);
+    if (!note && !photoUrl) {
+      return NextResponse.json({ error: "Bitte ein Foto oder eine Notiz festhalten." }, { status: 400 });
+    }
+    const moment: StoryMoment = {
+      id: randomUUID(),
+      note,
+      photoUrl,
+      geo: cleanGeo(body.geo),
+      at: now,
+    };
+    shift.story = [...(shift.story || []), moment];
+    await putJson(shiftPath(user.email, shift.id), shift);
+    return NextResponse.json({ shift });
+  }
   if (action === "edit") {
     // Ort/Kunde und Notiz korrigieren (z. B. Tippfehler, vergessene Notiz).
     const label = cleanText(body.label, 80);
@@ -84,24 +199,115 @@ export async function PATCH(req: Request) {
     if (typeof body.label === "string" && !body.label.trim()) shift.label = undefined;
     if (note !== undefined) shift.note = note;
     if (typeof body.note === "string" && !body.note.trim()) shift.note = undefined;
+    // Änderung an einer entschiedenen Schicht (9.4): Die Freigabe gilt
+    // nicht mehr — der Admin muss erneut entscheiden.
+    if (shift.approval) delete shift.approval;
+    await putJson(shiftPath(user.email, shift.id), shift);
+    return NextResponse.json({ shift });
+  }
+  if (action === "driveStart") {
+    // Fahrzeit starten: nur in der laufenden Schicht, nicht parallel zu Pause/Fahrt.
+    if (shift.status !== "running") {
+      return NextResponse.json({ error: "Fahrzeit geht nur in der laufenden Schicht." }, { status: 400 });
+    }
+    const drives = shift.drives || [];
+    if (drives.some((d) => !d.endAt)) {
+      return NextResponse.json({ error: "Die Fahrzeit läuft schon." }, { status: 400 });
+    }
+    drives.push({ id: randomUUID(), startAt: now });
+    shift.drives = drives;
+    await putJson(shiftPath(user.email, shift.id), shift);
+    return NextResponse.json({ shift });
+  }
+  if (action === "driveStop") {
+    const open = (shift.drives || []).find((d) => !d.endAt);
+    if (!open) return NextResponse.json({ error: "Keine laufende Fahrzeit." }, { status: 400 });
+    open.endAt = now;
+    await putJson(shiftPath(user.email, shift.id), shift);
+    return NextResponse.json({ shift });
+  }
+  if (action === "addDrive") {
+    // Fahrzeit nachträglich eintragen: klare Von/Bis-Zeiten innerhalb der Schicht.
+    const start = typeof body.startAt === "string" ? new Date(body.startAt) : null;
+    const end = typeof body.endAt === "string" ? new Date(body.endAt) : null;
+    if (!start || !end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+      return NextResponse.json({ error: "Bitte eine gültige Von- und Bis-Zeit angeben (Bis nach Von)." }, { status: 400 });
+    }
+    const shiftStart = new Date(shift.startAt).getTime();
+    const shiftEnd = shift.endAt ? new Date(shift.endAt).getTime() : Date.now();
+    if (start.getTime() < shiftStart || end.getTime() > shiftEnd) {
+      return NextResponse.json({ error: "Die Fahrzeit muss innerhalb der Schicht liegen." }, { status: 400 });
+    }
+    if (end.getTime() - start.getTime() > 12 * 3600_000) {
+      return NextResponse.json({ error: "Fahrzeit ist zu lang (max. 12 Stunden)." }, { status: 400 });
+    }
+    const period: DrivePeriod = { id: randomUUID(), startAt: start.toISOString(), endAt: end.toISOString() };
+    shift.drives = [...(shift.drives || []), period];
+    await putJson(shiftPath(user.email, shift.id), shift);
+    return NextResponse.json({ shift });
+  }
+  if (action === "closeout") {
+    // Schicht-Abschluss: Zustand + optionaler Kurztext, nur an beendeten
+    // Schichten und nur durch die Arbeitskraft selbst (eigene Schicht).
+    if (shift.status !== "done") {
+      return NextResponse.json({ error: "Der Abschluss geht erst nach dem Ausstempeln." }, { status: 400 });
+    }
+    const closeout = cleanCloseout(body, user);
+    if (!closeout) {
+      return NextResponse.json({ error: "Bitte einen Zustand wählen (leicht / normal / stark)." }, { status: 400 });
+    }
+    shift.closeout = closeout;
+    await putJson(shiftPath(user.email, shift.id), shift);
+    return NextResponse.json({ shift });
+  }
+  if (action === "sign") {
+    // Kundenunterschrift auf dem Session-Bericht: nur für beendete Schichten.
+    if (shift.status !== "done") {
+      return NextResponse.json({ error: "Unterschreiben geht erst nach dem Ausstempeln." }, { status: 400 });
+    }
+    const name = cleanText(body.name, 80);
+    if (!name) return NextResponse.json({ error: "Bitte den Namen des Unterzeichners angeben." }, { status: 400 });
+    const imageUrl = await storeStoryPhoto(user.email, shift.id, body.image);
+    if (!imageUrl) return NextResponse.json({ error: "Bitte zuerst auf dem Feld unterschreiben." }, { status: 400 });
+    shift.signature = { name, imageUrl, signedAt: now };
     await putJson(shiftPath(user.email, shift.id), shift);
     return NextResponse.json({ shift });
   }
 
+  // Offline nachsynchronisierte Stempel (Phase H) tragen ihre Geräte-Zeit.
+  const stamp = clientTime(body);
+  const stampAt = stamp.offline || body.clientAt ? stamp.at : now;
+  if (stamp.offline) shift.offline = true;
+
   if (action === "pause" && shift.status === "running") {
     shift.status = "paused";
-    shift.breaks.push({ id: randomUUID(), startAt: now });
+    shift.breaks.push({ id: randomUUID(), startAt: stampAt });
   } else if (action === "resume" && shift.status === "paused") {
     shift.status = "running";
     const open = shift.breaks.find((b) => !b.endAt);
-    if (open) open.endAt = now;
+    if (open) open.endAt = stampAt;
   } else if (action === "stop" && (shift.status === "running" || shift.status === "paused")) {
     const open = shift.breaks.find((b) => !b.endAt);
-    if (open) open.endAt = now;
+    if (open) open.endAt = stampAt;
+    const openDrive = (shift.drives || []).find((d) => !d.endAt);
+    if (openDrive) openDrive.endAt = stampAt;
     shift.status = "done";
-    shift.endAt = now;
+    shift.endAt = stampAt;
     shift.endGeo = cleanGeo(body.geo);
     if (typeof body.note === "string" && body.note.trim()) shift.note = body.note.trim().slice(0, 500);
+    // Abschluss direkt beim Ausstempeln mitgeben (Zustand + Kurztext).
+    const closeout = cleanCloseout(body, user);
+    if (closeout) shift.closeout = closeout;
+    // Auch der Stopp-Stempel wird gegen den Orts-Radius geprüft.
+    const me = await findUser(user.email);
+    const company = me ? await companyOfUser(me) : null;
+    const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.endGeo, at: "stop" });
+    if (flag && !shift.geoFlag) {
+      shift.geoFlag = flag;
+      await putJson(shiftPath(user.email, shift.id), shift);
+      await flagAdmin({ me: user, company, flag });
+      return NextResponse.json({ shift });
+    }
   } else {
     return NextResponse.json({ error: "Aktion passt nicht zum Schicht-Status." }, { status: 400 });
   }
