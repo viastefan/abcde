@@ -47,7 +47,7 @@ const blocks = [
     alt: "Schifta Monats-Kalender mit Team-Planung",
     kicker: "Planen",
     title: "Pläne, die sich selbst schreiben.",
-    text: "Putzpläne je Objekt, Einsätze fürs ganze Team — Änderungen sind sofort auf jedem Handy.",
+    text: "Putzpläne je Objekt. Änderungen sofort auf jedem Handy.",
     points: ["Putzpläne je Objekt", "Monats-Kalender fürs Team", "Abwesenheiten in der App"],
   },
   {
@@ -56,7 +56,7 @@ const blocks = [
     alt: "Schifta Arbeitsuhr mit laufender Pause",
     kicker: "Erfassen",
     title: "Ein Tipp. Zeit läuft.",
-    text: "Zeiten, Pausen und Fahrten per Tipp vor Ort — der Stundenzettel schreibt sich selbst.",
+    text: "Zeiten, Pausen, Fahrten per Tipp — Stundenzettel von selbst.",
     points: ["Start mit Standort", "Pausen als eigene Zeile", "Stundenzettel automatisch"],
   },
   {
@@ -65,7 +65,7 @@ const blocks = [
     alt: "Schifta Aufgaben-Ansicht mit Bereichs-Tags und Erklär-Text",
     kicker: "Aufgaben",
     title: "Jede Aufgabe erklärt sich selbst.",
-    text: "Bereiche als Tags, kurzer Erklär-Text dazu — niemand muss raten.",
+    text: "Bereiche als Tags. Niemand muss raten.",
     points: ["Bereiche als Tags mit Icon", "„So läuft diese Aufgabe“ inklusive", "Abhaken mit Fortschritt"],
   },
   {
@@ -74,7 +74,7 @@ const blocks = [
     alt: "Schifta Team-Chat",
     kicker: "Zusammenarbeiten",
     title: "Alles im Team. Eine App.",
-    text: "Nachrichten, Formulare und Material laufen dort, wo auch die Einsätze stehen.",
+    text: "Nachrichten, Formulare, Material — am selben Ort.",
     points: ["Team-Chat in der App", "Formulare ausfüllen & ansehen", "Material bestellen"],
   },
   {
@@ -83,7 +83,7 @@ const blocks = [
     alt: "Schifta Betreiber-Heute-Ansicht",
     kicker: "Nachweisen & abrechnen",
     title: "Qualität, die der Kunde sieht.",
-    text: "Foto-Berichte aus jedem Rundgang, Kontrollen durch deine Auftraggeber, Rechnung per Tipp.",
+    text: "Foto-Berichte, Kontrollen, Rechnung per Tipp.",
     points: ["Rundgang mit Foto-Bericht", "Auftraggeber kontrollieren mit", "Rechnung aus den Zeiten"],
   },
 ];
@@ -92,17 +92,17 @@ const steps = [
   {
     nr: "1",
     title: "Schicht starten",
-    text: "Am Einsatzort ein Tipp: Zeit und Standort sind erfasst, die Session läuft.",
+    text: "Ein Tipp am Einsatzort: Zeit + Standort erfasst.",
   },
   {
     nr: "2",
     title: "Arbeiten",
-    text: "Pausen, Momente, Rundgänge und Aufgaben laufen in der Session mit — alles an einem Ort.",
+    text: "Pausen, Momente, Aufgaben — in der Session.",
   },
   {
     nr: "3",
     title: "Fertig",
-    text: "Zeiten sind dokumentiert, Berichte sind versandbereit, die Rechnung entsteht aus deinen Stunden.",
+    text: "Dokumentiert. Versandbereit. Rechnung aus den Stunden.",
   },
 ];
 
@@ -244,7 +244,7 @@ export default function Home() {
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       {/* Team-Kugel: Menschen statt Stock-Icons (Symbolbilder,
           Unsplash — Nachweis in /kugel/CREDITS.md) */}
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-24">
         <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
           Gebaut für Teams, die draußen arbeiten.
         </h2>
@@ -259,9 +259,9 @@ export default function Home() {
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       {/* Funktions-Blöcke im Wechsel — das Struktur-Prinzip des Vorbilds */}
-      <section id="funktionen" className="scroll-mt-28 py-16 sm:py-24">
+      <section id="funktionen" className="scroll-mt-28 py-12 sm:py-24">
         <h2 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
-          Alles, was dein Betrieb braucht. In einer App.
+          Alles in einer App.
         </h2>
         <div className="mt-16 flex flex-col gap-8 sm:gap-10">
           {blocks.map((b, i) => (
@@ -463,7 +463,7 @@ export default function Home() {
       </section>
 
       {/* Start-Logik — unser Gegenstück zur Demo-/Preis-Logik des Vorbilds */}
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-24">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
           Loslegen statt Demo buchen.
         </h2>
@@ -518,7 +518,7 @@ export default function Home() {
 
       {/* Wissen & Anleitungen — Karten-Raster wie Claudes
           Ressourcen-Bereich (Stefan, 15:09 Uhr) */}
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Wissen &amp; Anleitungen.</h2>
           <Link href="/blog" className="text-[15px] font-semibold text-primary transition hover:text-primary/75">

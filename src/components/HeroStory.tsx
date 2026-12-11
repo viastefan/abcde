@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import AppShowcase from "@/components/AppShowcase";
 import { PhoneShot } from "@/components/SiteChrome";
@@ -14,22 +14,51 @@ import { PhoneShot } from "@/components/SiteChrome";
  * mehr: alle weiteren Abschnitte laufen auf dem reinen Seiten-Grund
  * bzw. als volle Farbflächen.
  */
-export function HeroGrow({ children }: { children: React.ReactNode }) {
-  const [wide, setWide] = useState(false);
+export function HeroGrow({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onScroll = () => setWide(window.scrollY > 30);
-    onScroll();
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const p = Math.min(1, Math.max(0, window.scrollY / 260));
+      ref.current?.style.setProperty("--hg-p", p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, []);
   return (
-    <div
-      className={`bg-paper text-ink transition-all duration-500 ease-out ${
-        wide ? "mx-0 rounded-none" : "mx-1.5 rounded-b-[28px] sm:mx-5"
-      }`}
-    >
-      {children}
-    </div>
+    <>
+      <div
+        ref={ref}
+        className="bg-paper text-ink"
+        style={
+          {
+            "--hg-p": 0,
+            marginTop: "calc(12px * (1 - var(--hg-p)))",
+            marginInline: "calc(10px * (1 - var(--hg-p)))",
+            borderRadius: "calc(24px * (1 - var(--hg-p)))",
+            overflow: "clip",
+          } as CSSProperties
+        }
+      >
+        {children}
+      </div>
+      {/* Ausblenden statt harter Kante (Stefan, 19:30 Uhr): Der
+          Container läuft nach unten NICHT weiter — ein weicher
+          Farbverlauf von der Container-Fläche ins Transparente
+          über dem folgenden Abschnitt. */}
+      <div
+        aria-hidden
+        className="pointer-events-none relative z-10 -mb-16 h-16 bg-gradient-to-b from-paper to-transparent"
+      />
+    </>
   );
 }
 
@@ -53,7 +82,7 @@ const STAGE_CONTENT = [
   {
     kicker: "Aufgaben",
     title: "Jeder Einsatz. Klar geregelt.",
-    text: "Bereiche als Tags, Fortschritt auf einen Blick — dein Team weiß, was zu tun ist.",
+    text: "Bereiche als Tags. Fortschritt auf einen Blick.",
     img: "/screens/aufgaben.png",
     alt: "Schifta Aufgaben-Ansicht mit Bereichen und Fortschritt",
     side: "right" as const,
@@ -61,7 +90,7 @@ const STAGE_CONTENT = [
   {
     kicker: "KI-Chat",
     title: "Frag einfach. Die KI macht den Rest.",
-    text: "Hinschreiben statt klicken: Die KI plant, trägt ein und legt dir alles zur Bestätigung vor.",
+    text: "Hinschreiben statt klicken. Die KI legt dir alles zur Bestätigung vor.",
     img: "/screens/chat.png",
     alt: "Schifta KI-Chat als aufziehbares Blatt über der App",
     side: "left" as const,
@@ -97,9 +126,6 @@ function HandShot() {
           loading="lazy"
         />
       </div>
-      <p className="mt-3 text-center text-[12.5px] font-medium text-paperfix/55">
-        Echte Hand, echte App — Schifta auf dem Handy deines Teams.
-      </p>
     </div>
   );
 }
@@ -111,8 +137,7 @@ function HandStageText() {
         Alles im Blick. Überall.
       </h2>
       <p className="mt-4 max-w-md text-[16.5px] leading-[1.55] text-paperfix/70">
-        Wer arbeitet wo, was ist erledigt, was fehlt — live in deiner Hand, für Inhaber und
-        Teamleitung.
+        Wer arbeitet wo. Was fehlt. Live in deiner Hand.
       </p>
     </div>
   );
@@ -248,7 +273,7 @@ function HeroPrompt() {
   }, [line, chars]);
 
   return (
-    <div className="mt-8 flex w-full max-w-xl items-center gap-3 rounded-full bg-ink py-2 pl-4 pr-2 text-left text-paper shadow-card">
+    <div className="mt-8 flex w-full max-w-xl flex-wrap items-center gap-x-3 gap-y-2 rounded-[26px] bg-ink py-2 pl-4 pr-2 text-left text-paper shadow-card sm:flex-nowrap sm:rounded-full">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/connectors/claude-glyph.png" alt="Claude" width={20} height={20} className="h-5 w-5 shrink-0" />
       <p className="min-w-0 flex-1 truncate text-[13.5px] font-semibold" aria-label="Deine KI richtet Schifta ein">
@@ -270,17 +295,88 @@ function HeroPrompt() {
       >
         {copied ? "Kopiert ✓" : "Prompt kopieren"}
       </button>
+      <button
+        type="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(HERO_PROMPT);
+          } catch {
+            /* Zwischenablage nicht verfügbar — der Prompt reist
+               trotzdem über den Link mit. */
+          }
+          window.open(
+            `https://claude.ai/new?q=${encodeURIComponent(HERO_PROMPT)}`,
+            "_blank",
+            "noopener,noreferrer",
+          );
+        }}
+        className="btn-gradient shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold text-white transition hover:opacity-90"
+      >
+        In Claude öffnen
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Erklär-Video im Hero (Stefan, 19:21 Uhr): kleines, rechteckiges
+ * Video DIREKT unter den Hero-Buttons — Betriebs-/Arbeits-Szenen
+ * (Loop-Film der App), mit Play-Knopf darin; Tippen spielt ab,
+ * erneutes Tippen pausiert. Ruhig, ohne Autoplay-Ton.
+ */
+function HeroVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div className="relative mt-8 aspect-video w-full max-w-xl overflow-hidden rounded-[20px] bg-ink">
+      <video
+        ref={ref}
+        src="/media/loop/loop.mp4"
+        poster="/photos/reinigung-einsatz.jpg"
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        className="h-full w-full object-cover"
+        onClick={() => {
+          const v = ref.current;
+          if (!v) return;
+          if (v.paused) {
+            void v.play();
+            setPlaying(true);
+          } else {
+            v.pause();
+            setPlaying(false);
+          }
+        }}
+      />
+      {!playing && (
+        <button
+          type="button"
+          aria-label="Video abspielen"
+          onClick={() => {
+            void ref.current?.play();
+            setPlaying(true);
+          }}
+          className="absolute inset-0 grid place-items-center bg-ink/25 transition hover:bg-ink/35"
+        >
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-white/85 text-ink shadow-pop backdrop-blur-md transition hover:scale-105">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <path d="M8 5.5v13l11-6.5z" />
+            </svg>
+          </span>
+        </button>
+      )}
     </div>
   );
 }
 
 function HeroHeadline() {
   return (
-    <div className="flex flex-col items-center text-center">
-      {/* H1 (Stefan, 15:41 + 16:03 Uhr): direktes Angebots-Statement,
-          auf Reinigung gelenkt, zentriert, am Desktop zwei Zeilen.
-          Farbe FIX inkfix — in beiden Modi voll kontrastiert. */}
-      <h1 className="max-w-3xl text-[40px] font-bold leading-[1.02] tracking-[-0.015em] text-ink sm:text-6xl lg:text-[64px]">
+    <div className="flex flex-col items-start text-left">
+      {/* H1 LINKSBÜNDIG wie forma.si.de (Stefan, 19:19 Uhr) —
+          direktes Angebots-Statement, auf Reinigung gelenkt. */}
+      <h1 className="max-w-3xl text-[38px] font-bold leading-[1.02] tracking-[-0.015em] text-ink sm:text-6xl lg:text-[64px]">
         {/* Liquid-Glass-Wort-Reveal (16:06 Uhr): Wörter fließen
             nacheinander weich ein; der Endzustand ist immer die
             volle Farbe (animation-fill-mode both auf das Ziel). */}
@@ -289,23 +385,24 @@ function HeroHeadline() {
         <br className="hidden md:block" />{" "}
         <span className="word-in" style={{ animationDelay: "220ms" }}>Reinigungsteams.</span>
       </h1>
-      <p className="mt-5 max-w-xl text-[17px] font-medium leading-[1.5] text-soft">
-        Schicht starten, Rundgang dokumentieren — Berichte &amp; Stundenzettel entstehen von selbst.
+      <p className="mt-4 max-w-md text-[16.5px] font-medium leading-[1.45] text-soft">
+        Schicht starten. Rundgang dokumentieren. Fertig.
       </p>
-      <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+      <div className="mt-6 flex flex-wrap items-center gap-2.5">
         <Link
           href="/register"
-          className="rounded-full bg-primary px-8 py-3.5 text-[15.5px] font-semibold text-white transition hover:bg-primary/85"
+          className="btn-gradient rounded-full px-7 py-3.5 text-[15.5px] font-semibold text-white transition hover:opacity-90"
         >
           Kostenlos starten
         </Link>
         <Link
           href="#demo"
-          className="rounded-full bg-fill px-8 py-3.5 text-[15.5px] font-semibold text-ink transition hover:bg-line"
+          className="rounded-full bg-fill px-7 py-3.5 text-[15.5px] font-semibold text-ink transition hover:bg-line"
         >
           Demo ausprobieren
         </Link>
       </div>
+      <HeroVideo />
       <HeroPrompt />
       {/* Menschen-Kreise im Hero (15:37 Uhr): echte Porträts als
           Kreis-Cluster (Credits: public/kugel/CREDITS.md). */}
@@ -322,9 +419,6 @@ function HeroHeadline() {
           />
         ))}
       </div>
-      <p className="mt-3 text-[13px] font-medium text-soft">
-        Kostenlos · Keine Kreditkarte · Direkt im Browser
-      </p>
     </div>
   );
 }

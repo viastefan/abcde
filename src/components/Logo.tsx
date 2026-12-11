@@ -21,9 +21,13 @@ const ANIM_CSS = `
 @media (prefers-reduced-motion: reduce) { .wortmarke-in { animation: none; } }
 `;
 
-/** Fibonacci-Kugel wie im Original — statisch, 96 Punkte, Ruhezustand. */
+/** Fibonacci-Kugel wie im Original — statisch, Ruhezustand.
+    FEINERE Punkte (Stefan, 19:21 Uhr): 140 Punkte mit Radius
+    1.15 + f·1.25 statt 96 mit 2.1 + f·2.3 — die Kugel wirkt jetzt
+    wie ein feines Punkte-Raster statt wie dicke Tropfen. Die
+    Icon-Dateien (favicon/PWA) tragen dieselbe Geometrie. */
 function irisCircles(light: boolean) {
-  const N = 96;
+  const N = 140;
   const GA = Math.PI * (3 - Math.sqrt(5));
   const yaw = 0.55;
   const pitch = 0.42;
@@ -49,7 +53,7 @@ function irisCircles(light: boolean) {
         key={i}
         cx={(50 + x1 * 40).toFixed(1)}
         cy={(50 - y2 * 40).toFixed(1)}
-        r={(2.1 + f * 2.3).toFixed(2)}
+        r={(1.15 + f * 1.25).toFixed(2)}
         fill={`rgb(${cr},${cg},${cb})`}
         fillOpacity={(0.55 + f * 0.45).toFixed(2)}
       />,

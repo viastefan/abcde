@@ -356,7 +356,10 @@ export default function Iris({
         const scale = focal / (focal - z);
         const front = Math.min(1, Math.max(0, (z / radius + 1) / 2));
         const blur = Math.min(1, Math.max(0, Math.abs(z - near) / (radius * 1.5)));
-        const d = unit * (0.92 + 0.62 * front) * scale + blur * blur * unit * 0.9;
+        // Feinere Punkte (Stefan, 19:21 Uhr — die Iris-Punkte waren
+        // viel zu dick): Basis-Durchmesser ~40 % kleiner, auch der
+        // Tiefenunschärfe-Anteil schmaler.
+        const d = unit * (0.55 + 0.38 * front) * scale + blur * blur * unit * 0.5;
         const alpha =
           ((0.14 + 0.86 * front * front) * (1 - blur * 0.3)) / (1 + blur * blur * 0.9) *
           sim.p.bright;
