@@ -43,13 +43,20 @@
 
   /* Farben — Neutral-Töne seit 11. Dez. 2026 einen Schritt wärmer
      (Hybrid: Myulo-Wärme, ohne die Apple-Klarheit zu stören). */
-  --color-paper: #ffffff; /* Grund überall */
-  --color-ink: #171410; /* Text + Primär-Knöpfe (warm) */
-  --color-soft: #67635c; /* Sekundärtext (warm) — Kontrast-Schritt 11.12.2026 */
-  --color-faint: #9b968a; /* leiseste Textstufe, Platzhalter (warm) — Kontrast-Schritt 11.12.2026 */
-  --color-line: #e9e5df; /* Karten-Ringe, Eingabe-Ränder (warm) */
-  --color-divider: #f9f6f2; /* feine Trennlinien zwischen Zeilen (warm) */
-  --color-fill: #f7f3ee; /* Sekundärflächen, Eingabefelder, Segment-Leiste (warm) */
+  /* LIGHTMODE NEU (Stefan, 19:48 Uhr — „komplett modern neu"):
+     Ruhige, kühle Helligkeit statt Warm-Weiß: Der Grund ist ein
+     feines Blau-Grau (#f4f6fa), Karten stehen REIN WEISS darauf —
+     Tiefe entsteht über Fläche + Schatten, nicht über Linien.
+     Texte in tiefem Tinten-Blau-Schwarz mit klaren Kontraststufen,
+     keine dünnen Schnitte (Manrope lädt nur 500–800). Der Darkmode
+     bleibt unverändert. */
+  --color-paper: #f4f6fa; /* App-Grund: ruhiges Blau-Grau */
+  --color-ink: #131722; /* Text: tiefes Tinten-Schwarz */
+  --color-soft: #47536b; /* Sekundärtext — klar lesbar (≈7:1) */
+  --color-faint: #8494ab; /* leiseste Stufe — nur Platzhalter/Großes */
+  --color-line: #dde3ec; /* Karten-Ringe, Eingabe-Ränder */
+  --color-divider: #e8ecf3; /* feine Trennflächen zwischen Zeilen */
+  --color-fill: #eceff5; /* Sekundärflächen, Eingabefelder, Chips */
   --color-accent: #2545d3; /* EIN Akzent — nur funktional (laufende Session, Senden); seit 11. Dez. 2026 = Primär, ersetzt das alte System-Blau #0a84ff */
   --color-primary: #2545d3; /* PRIMÄR (Farb-Ausbau): Start-Knopf, Fortschritts-Ring, aktive Zustände, Senden */
   --color-primary-soft: #e4e9fb; /* weiche Tönung der Primärfarbe — getönte Karten (Stundenzettel-Karte) */
@@ -357,8 +364,17 @@ h4,
 .card-soft {
   background-color: #fff;
   box-shadow:
-    0 1px 2px rgba(23, 26, 23, 0.05),
-    0 10px 30px -18px rgba(23, 26, 23, 0.25);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(16, 24, 40, 0.05),
+    0 12px 32px -16px rgba(16, 24, 40, 0.18);
+}
+
+/* Primär-Verlauf (Stefan, 19:30 Uhr): Der blaue Gradient von
+   PRAXIO ist die Referenz — 135°, helles Blau (#3b82f6) über das
+   Marken-Blau (#2563eb) ins tiefe Navy (#0a1128). Sparsam nur für
+   Primär-Knöpfe und Hero-Akzente, beide Modi. */
+.btn-gradient {
+  background-image: linear-gradient(135deg, #3b82f6 0%, #2563eb 48%, #0a1128 130%);
 }
 .dark .card-soft {
   background-color: var(--color-fill);
@@ -667,13 +683,11 @@ h4,
     background: var(--color-fill);
   }
   .sb-open .sb-page {
-    /* KEIN Verkleinern mehr (Stefan, 16:24 Uhr): Der Inhalt behält bei
-       offener Sidebar seine volle Größe — die Seite schiebt nur zur
-       Seite, nichts wird gestaucht oder skaliert. */
+    /* KEIN Verkleinern, KEIN Container-Effekt (Stefan, 16:24 Uhr +
+       Korrektur 19:25 Uhr): Die Seite schiebt nur 1:1 zur Seite —
+       keine runden Ecken, kein Schatten, kein Clip. Der frühere
+       Radius gab dem Inhalt einen „zusammengezogenen" Karten-Look. */
     transform: translateX(min(300px, 84vw));
-    border-radius: 28px;
-    box-shadow: none;
-    overflow: clip;
   }
   .sb-open .sb-composer,
   .sb-open .sb-pill {
