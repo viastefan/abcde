@@ -84,7 +84,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
   const [admin, setAdmin] = useState<AdminState | null>(null);
   const [team, setTeam] = useState<{ enabled: boolean; team: TeamRow[] } | null>(null);
   const [msg, setMsg] = useState("");
-  const [tarif, setTarif] = useState<"free" | "team">("free");
+  const [tarif, setTarif] = useState<"free" | "team" | "ultra">("free");
   const [busy, setBusy] = useState("");
   // Prämien-Formular (Admin)
   const [rTitle, setRTitle] = useState("");
@@ -100,7 +100,8 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
     const cRes = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
     if (cRes?.ok) {
       const cd = await cRes.json().catch(() => null);
-      if (cd?.company) setTarif(cd.company.tarif === "team" ? "team" : "free");
+      if (cd?.company)
+        setTarif(cd.company.tarif === "ultra" ? "ultra" : cd.company.tarif === "team" ? "team" : "free");
     }
     if (teamRes?.ok) setTeam((await teamRes.json()) as { enabled: boolean; team: TeamRow[] });
     if (isAdmin) {

@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LOCALES } from "@/lib/i18n";
 import { LICENSES } from "@/lib/licenses-data";
-import { TARIFE, tarifPreisLabel } from "@/lib/tarif";
+import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
 import Avatar from "./Avatar";
 import ConnectorsView from "./ConnectorsView";
@@ -567,7 +567,7 @@ export default function SettingsView({
 
       <ul className={page ? "mt-8 grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3" : "mt-6 flex flex-col divide-y divide-divider"}>
         <li className={cardLi}><Row title="Profil" value="Foto & Name" onClick={() => setPanel("profil")} /></li>
-        <li className={cardLi}><Row title="Tarif" value="Free / Team" onClick={() => setPanel("tarif")} /></li>
+        <li className={cardLi}><Row title="Tarif" value="Free / Team / Ultra" onClick={() => setPanel("tarif")} /></li>
         <li className={cardLi}><Row title="Erscheinungsbild" value="Hell · Dunkel · System" onClick={() => setPanel("erscheinungsbild")} /></li>
         <li className={cardLi}><Row title="Verbinde deine KI" value="Claude · ChatGPT · Muse" onClick={() => setPanel("konnektoren")} /></li>
         <li className={cardLi}><Row title="Standort-Freigabe" value="Admin-Genehmigung" onClick={() => setPanel("standort")} /></li>
@@ -644,7 +644,7 @@ export default function SettingsView({
  * nichts abgebucht. Nur der Inhaber kann wechseln.
  */
 function TarifPanel() {
-  const [stand, setStand] = useState<{ tarif: "free" | "team"; tarifSeit?: string; isOwner: boolean } | null>(null);
+  const [stand, setStand] = useState<{ tarif: TarifId; tarifSeit?: string; isOwner: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
@@ -654,7 +654,7 @@ function TarifPanel() {
     const d = await res.json().catch(() => null);
     if (d?.company) {
       setStand({
-        tarif: d.company.tarif === "team" ? "team" : "free",
+        tarif: tarifIdOf(d.company),
         tarifSeit: d.company.tarifSeit,
         isOwner: Boolean(d.isOwner),
       });
@@ -665,7 +665,7 @@ function TarifPanel() {
     void load();
   }, [load]);
 
-  async function wechseln(ziel: "free" | "team") {
+  async function wechseln(ziel: TarifId) {
     setBusy(true);
     setNote("");
     const res = await fetch("/api/company/tarif", {
@@ -676,7 +676,11 @@ function TarifPanel() {
     const d = res ? await res.json().catch(() => null) : null;
     setBusy(false);
     if (res?.ok) {
-      setNote(ziel === "team" ? "Team ist aktiv — alles freigeschaltet. Viel Spaß!" : "Zurück auf Free. Deine Daten bleiben alle erhalten.");
+      setNote(
+        ziel === "free"
+          ? "Zurück auf Free. Deine Daten bleiben alle erhalten."
+          : `${TARIFE[ziel].name} ist aktiv — alles freigeschaltet. Viel Spaß!`,
+      );
       void load();
     } else {
       setNote(d?.error || "Das hat nicht geklappt — bitte erneut versuchen.");
@@ -687,7 +691,8 @@ function TarifPanel() {
     return <p className="py-10 text-center text-[14.5px] font-medium text-soft">Dein Tarif lädt …</p>;
   }
   const aktuell = TARIFE[stand.tarif];
-  const team = TARIFE.team;
+  const stufe: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };
+  const upgrades = (Object.keys(TARIFE) as TarifId[]).filter((id) => stufe[id] > stufe[stand.tarif]);
   return (
     <div className="mt-5">
       {/* Aktueller Tarif — groß und deutlich */}
@@ -695,8 +700,8 @@ function TarifPanel() {
         <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-primary">Aktueller Tarif</p>
         <h3 className="mt-1 text-[26px] font-bold leading-[1.05] tracking-tight">Schifta {aktuell.name}</h3>
         <p className="mt-1 text-[14.5px] font-medium text-soft">
-          {stand.tarif === "team"
-            ? `Aktiv${stand.tarifSeit ? ` seit ${new Date(stand.tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""} · ${tarifPreisLabel()}`
+          {stand.tarif !== "free"
+            ? `Aktiv${stand.tarifSeit ? ` seit ${new Date(stand.tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""} · ${preisLabelFuer(stand.tarif)}`
             : "Kostenlos — kein Ablauf, keine Kündigung nötig."}
         </p>
         <ul className="mt-3.5 flex flex-col gap-1.5">
@@ -709,50 +714,53 @@ function TarifPanel() {
         </ul>
       </section>
 
-      {/* Upgrade-Fläche (Free) bzw. Team-Status + Rückweg (Team) */}
-      {stand.tarif === "free" ? (
-        <section className="mt-4 rounded-card bg-primary p-5 text-white">
-          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/70">Upgrade</p>
-          <h3 className="mt-1 text-[24px] font-bold leading-[1.08] tracking-tight">Schifta {team.name}</h3>
-          <p className="mt-1 text-[15px] font-semibold text-white/90">{tarifPreisLabel()}</p>
-          <ul className="mt-3.5 flex flex-col gap-1.5">
-            {team.features.map((f) => (
-              <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium leading-snug text-white/95">
-                <span aria-hidden className="mt-0.5 font-bold">✓</span>
-                {f}
-              </li>
-            ))}
-          </ul>
-          {stand.isOwner ? (
-            <button
-              type="button"
-              onClick={() => void wechseln("team")}
-              disabled={busy}
-              className="mt-4 w-full rounded-full bg-white py-3 text-[15px] font-bold text-primary transition hover:bg-white/85 disabled:opacity-50"
-            >
-              {busy ? "Einen Moment …" : "Team aktivieren"}
-            </button>
-          ) : (
-            <p className="mt-4 text-[13.5px] font-medium text-white/80">
-              Das Upgrade aktiviert dein Admin — sprich ihn einfach an.
+      {/* Upgrade-Flächen für alle höheren Tarife */}
+      {upgrades.map((id) => {
+        const ziel = TARIFE[id];
+        return (
+          <section key={id} className="mt-4 rounded-card bg-primary p-5 text-white">
+            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/70">Upgrade</p>
+            <h3 className="mt-1 text-[24px] font-bold leading-[1.08] tracking-tight">Schifta {ziel.name}</h3>
+            <p className="mt-1 text-[15px] font-semibold text-white/90">{preisLabelFuer(id)}</p>
+            <ul className="mt-3.5 flex flex-col gap-1.5">
+              {ziel.features.map((f) => (
+                <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium leading-snug text-white/95">
+                  <span aria-hidden className="mt-0.5 font-bold">✓</span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+            {stand.isOwner ? (
+              <button
+                type="button"
+                onClick={() => void wechseln(id)}
+                disabled={busy}
+                className="mt-4 w-full rounded-full bg-white py-3 text-[15px] font-bold text-primary transition hover:bg-white/85 disabled:opacity-50"
+              >
+                {busy ? "Einen Moment …" : `${ziel.name} aktivieren`}
+              </button>
+            ) : (
+              <p className="mt-4 text-[13.5px] font-medium text-white/80">
+                Das Upgrade aktiviert dein Admin — sprich ihn einfach an.
+              </p>
+            )}
+            <p className="mt-3 text-[12.5px] font-medium leading-snug text-white/65">
+              Ehrlich: Solange der Preis noch nicht feststeht, wird nichts abgebucht —
+              {` ${ziel.name} läuft bis dahin ohne Abrechnung.`}
             </p>
-          )}
-          <p className="mt-3 text-[12.5px] font-medium leading-snug text-white/65">
-            Ehrlich: Solange der Preis noch nicht feststeht, wird nichts abgebucht —
-            Team läuft bis dahin ohne Abrechnung.
-          </p>
-        </section>
-      ) : (
-        stand.isOwner && (
-          <button
-            type="button"
-            onClick={() => void wechseln("free")}
-            disabled={busy}
-            className="mt-4 w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-soft transition hover:bg-line disabled:opacity-50"
-          >
-            Zu Free wechseln
-          </button>
-        )
+          </section>
+        );
+      })}
+
+      {stand.tarif !== "free" && stand.isOwner && (
+        <button
+          type="button"
+          onClick={() => void wechseln("free")}
+          disabled={busy}
+          className="mt-4 w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-soft transition hover:bg-line disabled:opacity-50"
+        >
+          Zu Free wechseln
+        </button>
       )}
       {note && <p className="mt-3 rounded-2xl bg-secondary-soft px-4 py-3 text-[14px] font-medium">{note}</p>}
     </div>

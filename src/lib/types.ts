@@ -162,7 +162,7 @@ export type Company = {
       Aufruf den ganzen Seed-Scan bezahlt. */
   demoSeededAt?: string;
   /** Aktiver Tarif der Firma (lib/tarif.ts) — Fehlen = Free. */
-  tarif?: "free" | "team";
+  tarif?: "free" | "team" | "ultra";
   /** Seit wann der aktuelle Tarif läuft (ISO). */
   tarifSeit?: string;
   createdAt: string;
@@ -1178,6 +1178,8 @@ export type AvailabilityV2 = {
   weekly: Partial<Record<number, AvailabilityWindow[] | "off">>;
   /** „Lieber nicht"-Wochentage — weiches Scoring, kein hartes Filter. */
   undesiredWeekdays?: number[];
+  /** Pensum: gewünschte Einsätze pro Monat (Auto-Einteilung, Ultra). */
+  monthlyTarget?: number;
   updatedAt: string;
 };
 

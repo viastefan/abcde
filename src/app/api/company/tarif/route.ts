@@ -3,10 +3,10 @@ import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyOfOwner, saveCompanyTarif } from "@/lib/company";
 import { currentUser } from "@/lib/session";
-import { TARIFE, type TarifId } from "@/lib/tarif";
+import { TARIFE, tarifIdOf, type TarifId } from "@/lib/tarif";
 
 /**
- * Tarif-Wechsel (nur Inhaber): Free ↔ Team.
+ * Tarif-Wechsel (nur Inhaber): Free ↔ Team ↔ Ultra.
  * Der Wechsel wird sofort gespeichert und gilt ab dann in der ganzen
  * App (Profil-Pop-up, Einstellungen, Upgrade-Flächen lesen denselben
  * Stand aus /api/company). Eine Zahlung wird NICHT vorgetäuscht:
@@ -23,10 +23,10 @@ export async function PATCH(req: Request) {
 
   const body = await req.json().catch(() => ({}));
   const ziel = String(body.tarif || "") as TarifId;
-  if (ziel !== "free" && ziel !== "team") {
+  if (ziel !== "free" && ziel !== "team" && ziel !== "ultra") {
     return NextResponse.json({ error: "Unbekannter Tarif." }, { status: 400 });
   }
-  const vorher: TarifId = company.tarif === "team" ? "team" : "free";
+  const vorher: TarifId = tarifIdOf(company);
   if (vorher === ziel) {
     return NextResponse.json({ ok: true, tarif: ziel, unchanged: true });
   }

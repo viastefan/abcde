@@ -94,7 +94,7 @@ export async function saveCompanyWorkdays(company: Company, workdays: number[]):
 /** Tarif der Firma speichern (Free ↔ Team, nur Inhaber). */
 export async function saveCompanyTarif(
   company: Company,
-  tarif: "free" | "team",
+  tarif: "free" | "team" | "ultra",
 ): Promise<Company> {
   const tarifSeit = new Date().toISOString();
   const updated = await updateJson<Company>(companyPath(company.id), (current) =>

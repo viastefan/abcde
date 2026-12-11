@@ -110,6 +110,20 @@ export default function PreisePage() {
             </Link>
           </p>
         </article>
+
+        {/* Ultra — Auto-Einteilung, ehrlich ohne Preis (Entscheidung offen) */}
+        <article className="rounded-card bg-inkfix p-8 text-paperfix sm:p-10">
+          <h2 className="text-3xl font-bold tracking-tight">Schifta Ultra</h2>
+          <p className="mt-3 text-[16px] leading-[1.55] text-paperfix/75">
+            Der Plan entsteht von selbst: Die Auto-Einteilung mischt die Verfügbarkeiten deines
+            Teams, erstellt die Einsätze automatisch und schiebt bei Ausfällen den Nächsten nach,
+            der kann.
+          </p>
+          <p className="mt-8 rounded-card bg-paperfix/10 p-6 text-[15px] font-medium leading-[1.55]">
+            Auch der Ultra-Preis ist noch nicht festgelegt — er steht hier, sobald er gilt.
+            Keine erfundenen Zahlen.
+          </p>
+        </article>
       </section>
 
       {/* Ehrlicher Preis-Kontext */}

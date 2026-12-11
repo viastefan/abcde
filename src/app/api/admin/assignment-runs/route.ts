@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
-import { createRun, decideProposal, listRuns } from "@/lib/assignment";
+import { autoApplyRun, createRun, decideProposal, listRuns } from "@/lib/assignment";
 import { companyOfOwner } from "@/lib/company";
 import { currentUser } from "@/lib/session";
+import { hatAutoEinteilung } from "@/lib/tarif";
 
 /**
  * Auto-Einteilung (Integrationsplan Phase 3): Läufe erzeugen
@@ -29,8 +30,48 @@ export async function GET() {
 export async function POST(req: Request) {
   const ctx = await adminCompany();
   if ("error" in ctx) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
+  // Auto-Einteilung ist Ultra-exklusiv (Stefan, 11.12.2026, 20:27 Uhr):
+  // Läufe erzeugen/entscheiden geht nur im Ultra-Plan — sonst ehrlicher
+  // Upgrade-Hinweis statt stiller Funktion.
+  if (!hatAutoEinteilung(ctx.company)) {
+    return NextResponse.json(
+      {
+        error: "Die Auto-Einteilung ist Teil von Schifta Ultra.",
+        upgrade: true,
+        tarif: "ultra",
+      },
+      { status: 403 },
+    );
+  }
   const body = await req.json().catch(() => ({}));
 
+  if (body.action === "auto") {
+    // Vollautomatisch (Ultra-Spezifikation): Lauf erzeugen UND jeden
+    // Vorschlag mit dem besten Kandidaten direkt buchen — der Admin
+    // erstellt nichts selbst, er wird nur informiert.
+    const from = String(body.from || "");
+    const to = String(body.to || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+      return NextResponse.json({ error: "Zeitraum fehlt." }, { status: 400 });
+    }
+    const run = await createRun({
+      company: ctx.company,
+      from,
+      to,
+      trigger: "manual",
+      createdBy: ctx.me.email,
+    });
+    const applied = await autoApplyRun({
+      company: ctx.company,
+      runId: run.id,
+      decidedBy: ctx.me.email,
+    });
+    return NextResponse.json({
+      run: applied?.run || run,
+      booked: applied?.booked ?? 0,
+      open: applied?.open ?? run.proposals.length,
+    });
+  }
   if (body.action === "decide") {
     const run = await decideProposal({
       company: ctx.company,
