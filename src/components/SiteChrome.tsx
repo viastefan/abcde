@@ -74,11 +74,11 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 -mx-6 bg-paper/90 px-6 backdrop-blur-md lg:-mx-10 lg:px-10">
-      <div className="relative flex items-center justify-between py-3">
+      <div className="relative flex items-center justify-between py-2">
         <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
-          <Logo size={33} animated={false} className="tracking-[-0.03em]" />
+          <Logo size={30} animated={false} className="tracking-[-0.03em]" />
         </Link>
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[14.5px] font-medium tracking-[-0.01em] text-soft lg:flex">
+        <nav className="font-serif-display absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-soft lg:flex">
           {SITE_NAV.map((n) => (
             <Link key={n.href} href={n.href} className="underline-offset-8 transition hover:text-ink hover:underline hover:decoration-primary/50 hover:decoration-2">
               {n.label}
@@ -96,9 +96,10 @@ export function SiteHeader() {
             href="/register"
             className="flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 py-[7px] text-[13.5px] font-semibold text-white shadow-[0_2px_14px_rgba(37,69,211,0.35)] transition hover:bg-primary/85"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M12 2.5c.8 5.9 2.6 7.7 8.5 8.5-5.9.8-7.7 2.6-8.5 8.5-.8-5.9-2.6-7.7-8.5-8.5C9.4 10.2 11.2 8.4 12 2.5Z" />
-                <circle cx="19" cy="18.6" r="1.7" />
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <circle cx="13.5" cy="6.4" r="3.1" />
+                <path d="M13.5 10.6c-3.4 0-6.1 2-6.1 4.9 0 .9.7 1.6 1.6 1.6h9c.9 0 1.6-.7 1.6-1.6 0-2.9-2.7-4.9-6.1-4.9Z" />
+                <path d="M2.2 9.2h3.4M1.2 13h4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" fill="none" />
               </svg>
             Kostenlos starten
           </Link>

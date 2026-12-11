@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
+import { GarantieParagraphen, GarantieSiegel, Marker } from "@/components/Garantie";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -24,10 +25,6 @@ export const metadata: Metadata = {
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
-
-/** Garantie-Wortlaut der Firma (Bündel 13) — wörtlich, nicht umschreiben. */
-const GARANTIE =
-  "Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher — jede nachträgliche Änderung bleibt für immer sichtbar.";
 
 const chain = [
   {
@@ -119,14 +116,29 @@ export default function SicherheitPage() {
       </section>
 
       {/* Garantie */}
-      <section className="mt-16 rounded-card bg-ink p-8 text-paper sm:mt-20 sm:p-12">
-        <p className="max-w-3xl text-2xl font-bold leading-[1.2] tracking-tight sm:text-4xl">
-          {GARANTIE}
+      <section className="relative mt-16 overflow-hidden rounded-card bg-ink p-8 text-paper sm:mt-20 sm:p-12">
+        <GarantieSiegel tone="light" className="pointer-events-none absolute -right-14 -top-8 w-[300px] rotate-12 sm:w-[380px]" />
+        <div className="relative">
+          <p className="max-w-3xl text-2xl font-bold leading-[1.25] tracking-tight sm:text-4xl">
+            Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher —{" "}
+            <Marker>jede nachträgliche Änderung bleibt für immer sichtbar.</Marker>
+          </p>
+          <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-paper/70">
+            Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem
+            Bericht, den deine Kunden bekommen.
+          </p>
+        </div>
+      </section>
+
+      {/* Garantie im Wortlaut — die Paragraphen (§ 1–§ 4) */}
+      <section className="mt-20 border-t border-divider pt-14 sm:mt-24">
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Die Garantie im Wortlaut.</h2>
+        <p className="mt-3 max-w-xl text-[15.5px] font-medium leading-[1.6] text-soft">
+          Vier kurze Klauseln — und nur das, was die Technik wirklich leistet.
         </p>
-        <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-paper/70">
-          Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem
-          Bericht, den deine Kunden bekommen.
-        </p>
+        <div className="mt-10">
+          <GarantieParagraphen />
+        </div>
       </section>
 
       {/* Die Punkte */}

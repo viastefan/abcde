@@ -10,6 +10,9 @@ import ZoomShot from "@/components/ZoomShot";
 import TeamKugel from "@/components/TeamKugel";
 import ConnectorsBand from "@/components/ConnectorsBand";
 import ServiceSection from "@/components/ServiceSection";
+import SectorSwitcher from "@/components/SectorSwitcher";
+import BlogGrid from "@/components/BlogGrid";
+import Reveal from "@/components/Reveal";
 import PriceBand from "@/components/PriceBand";
 import InstallButton from "@/components/InstallButton";
 import SiteChat from "@/components/SiteChat";
@@ -39,6 +42,7 @@ const professions = [
 const blocks = [
   {
     img: "/screens/kalender.png",
+    tone: "bg-primary",
     alt: "Schifta Monats-Kalender mit Team-Planung",
     kicker: "Planen",
     title: "Pläne, die sich selbst schreiben.",
@@ -47,6 +51,7 @@ const blocks = [
   },
   {
     img: "/screens/pause.png",
+    tone: "bg-secondary-soft",
     alt: "Schifta Arbeitsuhr mit laufender Pause",
     kicker: "Erfassen",
     title: "Ein Tipp. Zeit läuft.",
@@ -55,6 +60,7 @@ const blocks = [
   },
   {
     img: "/screens/aufgaben.png",
+    tone: "bg-primary-faint",
     alt: "Schifta Aufgaben-Ansicht mit Bereichs-Tags und Erklär-Text",
     kicker: "Aufgaben",
     title: "Jede Aufgabe erklärt sich selbst.",
@@ -63,6 +69,7 @@ const blocks = [
   },
   {
     img: "/screens/chat.png",
+    tone: "bg-ink",
     alt: "Schifta Team-Chat",
     kicker: "Zusammenarbeiten",
     title: "Alles im Team. Eine App.",
@@ -71,6 +78,7 @@ const blocks = [
   },
   {
     img: "/screens/admin-heute.png",
+    tone: "bg-secondary",
     alt: "Schifta Betreiber-Heute-Ansicht",
     kicker: "Nachweisen & abrechnen",
     title: "Qualität, die der Kunde sieht.",
@@ -216,7 +224,7 @@ export default function Home() {
       {/* Ankündigungs-Leiste (Linear-Muster): ehrliche Neuigkeit,
           rechts der Sprung zur Spiel-Sektion. */}
       <div className="border-b border-white/10 bg-ink text-paper">
-        <div className="flex items-center justify-between gap-4 px-5 py-2 text-[13px] font-semibold sm:px-8 lg:px-12">
+        <div className="flex items-center justify-between gap-4 px-4 py-1.5 text-[13px] font-semibold sm:px-5 lg:px-6">
           <span className="truncate">Neu bei Schifta: Meilenstein-Strecke mit Coins, Pokalen &amp; Prämien</span>
           <a href="#spiel" className="shrink-0 whitespace-nowrap text-paper/85 transition hover:text-paper">
             Ansehen →
@@ -227,11 +235,11 @@ export default function Home() {
       {/* Kopf — schlank, Inhalt an den Rändern, Menü zentriert
           (Stefan, 14:42 Uhr) */}
       <header className="sticky top-0 z-40 bg-ink/95 text-paper backdrop-blur-md">
-        <div className="relative flex items-center justify-between px-5 py-3 sm:px-8 lg:px-12">
+        <div className="relative flex items-center justify-between px-4 py-2 sm:px-5 lg:px-6">
           <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
-            <Logo size={33} animated={false} tone="light" className="tracking-[-0.03em]" />
+            <Logo size={30} animated={false} tone="light" className="tracking-[-0.03em]" />
           </Link>
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[14.5px] font-medium tracking-[-0.01em] text-paper/65 lg:flex">
+          <nav className="font-serif-display absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-paper/70 lg:flex">
             <Link href="/funktionen" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Funktionen</Link>
             <Link href="#demo" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Demo</Link>
             <Link href="/reinigung" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Reinigung</Link>
@@ -249,9 +257,10 @@ export default function Home() {
               href="/register"
               className="flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 py-[7px] text-[13.5px] font-semibold text-white shadow-[0_2px_14px_rgba(37,69,211,0.4)] transition hover:bg-primary/85"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M12 2.5c.8 5.9 2.6 7.7 8.5 8.5-5.9.8-7.7 2.6-8.5 8.5-.8-5.9-2.6-7.7-8.5-8.5C9.4 10.2 11.2 8.4 12 2.5Z" />
-                <circle cx="19" cy="18.6" r="1.7" />
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <circle cx="13.5" cy="6.4" r="3.1" />
+                <path d="M13.5 10.6c-3.4 0-6.1 2-6.1 4.9 0 .9.7 1.6 1.6 1.6h9c.9 0 1.6-.7 1.6-1.6 0-2.9-2.7-4.9-6.1-4.9Z" />
+                <path d="M2.2 9.2h3.4M1.2 13h4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" fill="none" />
               </svg>
               Kostenlos starten
             </Link>
@@ -298,36 +307,49 @@ export default function Home() {
         <h2 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
           Alles, was dein Betrieb braucht. In einer App.
         </h2>
-        <div className="mt-16 flex flex-col gap-20 sm:gap-28">
+        <div className="mt-16 flex flex-col gap-8 sm:gap-10">
           {blocks.map((b, i) => (
-            <article
-              key={b.kicker}
-              className={`grid items-center gap-10 md:grid-cols-2 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}
-            >
-              <div className="mx-auto w-full max-w-[300px]">
-                <ZoomShot src={b.img} alt={b.alt} />
-              </div>
-              <div>
-                <p className="text-[13px] font-bold uppercase tracking-wide text-primary">
-                  {b.kicker}
-                </p>
-                <h3 className="mt-3 text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
-                  {b.title}
-                </h3>
-                <p className="mt-3 max-w-md text-[16px] leading-[1.55] text-soft">{b.text}</p>
-                <ul className="mt-6 flex flex-col gap-3">
-                  {b.points.map((p) => (
-                    <CheckPoint key={p}>{p}</CheckPoint>
-                  ))}
-                </ul>
-                <Link
-                  href="/funktionen"
-                  className="mt-7 inline-block text-[15px] font-semibold text-primary transition hover:text-primary/75"
+            <Reveal key={b.kicker}>
+              <article className="grid overflow-hidden rounded-[32px] ring-1 ring-line md:grid-cols-2">
+                <div
+                  className={`flex items-end justify-center overflow-hidden px-8 pt-10 ${b.tone} ${
+                    i % 2 ? "md:order-2" : ""
+                  }`}
                 >
-                  Mehr dazu →
-                </Link>
-              </div>
-            </article>
+                  <div className="w-full max-w-[230px] translate-y-8 transition duration-500 hover:translate-y-5 sm:max-w-[250px]">
+                    <ZoomShot src={b.img} alt={b.alt} />
+                  </div>
+                </div>
+                <div className="flex flex-col justify-center p-8 sm:p-12">
+                  <p className="text-[13px] font-bold uppercase tracking-wide text-primary">
+                    {b.kicker}
+                  </p>
+                  <h3 className="mt-3 text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
+                    {b.title}
+                  </h3>
+                  <p className="mt-3 max-w-md text-[16px] leading-[1.55] text-soft">{b.text}</p>
+                  <ul className="mt-6 flex flex-col gap-3">
+                    {b.points.map((p) => (
+                      <CheckPoint key={p}>{p}</CheckPoint>
+                    ))}
+                  </ul>
+                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                    <Link
+                      href="/funktionen"
+                      className="rounded-full bg-ink px-6 py-3 text-[14.5px] font-semibold text-paper transition hover:bg-ink/85"
+                    >
+                      Mehr dazu
+                    </Link>
+                    <Link
+                      href="/register"
+                      className="rounded-full px-6 py-3 text-[14.5px] font-semibold text-primary ring-1 ring-primary/35 transition hover:bg-primary-faint"
+                    >
+                      Kostenlos starten
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -434,21 +456,10 @@ export default function Home() {
             Schifta für Reinigung →
           </span>
         </Link>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {[
-            { src: "/photos/handwerk-elektro.jpg", label: "Handwerk", alt: "Elektriker bei der Arbeit an einer Schalttafel" },
-            { src: "/photos/bau-team.jpg", label: "Bau", alt: "Bau-Team bespricht den Plan auf der Baustelle" },
-            { src: "/photos/team-buero.jpg", label: "Praxen & Büros", alt: "Team arbeitet gemeinsam in einem hellen Büro" },
-          ].map((c) => (
-            <figure key={c.label} className="relative overflow-hidden rounded-card">
-              <Image src={c.src} alt={c.alt} width={800} height={600} className="aspect-[4/3] w-full object-cover" />
-              <figcaption className="absolute bottom-3 left-3 rounded-full bg-ink/80 px-3.5 py-1.5 text-[13px] font-bold text-paper">
-                {c.label}
-              </figcaption>
-            </figure>
-          ))}
+        <div className="mt-12">
+          <SectorSwitcher />
         </div>
-        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+        <div className="mt-10 flex flex-wrap items-center gap-2.5">
           {professions
             .filter((p) => p !== "Reinigung")
             .map((p) => (
@@ -555,6 +566,20 @@ export default function Home() {
 
       {/* Preis & Vergleich — nur belegte Fakten (11.12.2026) */}
       <PriceBand />
+
+      {/* Wissen & Anleitungen — Karten-Raster wie Claudes
+          Ressourcen-Bereich (Stefan, 15:09 Uhr) */}
+      <section className="border-t border-divider py-16 sm:py-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Wissen &amp; Anleitungen.</h2>
+          <Link href="/blog" className="text-[15px] font-semibold text-primary transition hover:text-primary/75">
+            Alle Beiträge →
+          </Link>
+        </div>
+        <div className="mt-12">
+          <BlogGrid />
+        </div>
+      </section>
 
       {/* Fragen */}
       <section id="fragen" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">

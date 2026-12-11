@@ -56,7 +56,7 @@ function StageText({ idx, dark }: { idx: number; dark: boolean }) {
       <p className={`text-[13px] font-bold uppercase tracking-wide ${dark ? "text-paper/60" : "text-primary"}`}>
         {c.kicker}
       </p>
-      <h2 className="mt-3 text-4xl font-bold leading-[1.04] tracking-tight sm:text-6xl">{c.title}</h2>
+      <h2 className="font-serif-display mt-3 text-4xl font-medium leading-[1.06] tracking-[-0.01em] sm:text-6xl">{c.title}</h2>
       <p className={`mt-4 max-w-md text-[16.5px] leading-[1.55] ${dark ? "text-paper/70" : "text-soft"}`}>
         {c.text}
       </p>
@@ -109,7 +109,7 @@ function HandStageText({ dark }: { dark: boolean }) {
       <p className={`text-[13px] font-bold uppercase tracking-wide ${dark ? "text-paper/60" : "text-primary"}`}>
         Überblick
       </p>
-      <h2 className="mt-3 text-4xl font-bold leading-[1.04] tracking-tight sm:text-6xl">
+      <h2 className="font-serif-display mt-3 text-4xl font-medium leading-[1.06] tracking-[-0.01em] sm:text-6xl">
         Alles im Blick. Überall.
       </h2>
       <p className={`mt-4 max-w-md text-[16.5px] leading-[1.55] ${dark ? "text-paper/70" : "text-soft"}`}>
@@ -208,7 +208,7 @@ export default function HeroStory() {
               const w = hardW(sf, 0);
               return (
                 <div
-                  className="flex h-full flex-col pb-8 pt-24"
+                  className="relative flex h-full flex-col pb-8 pt-24"
                   style={{
                     opacity: w,
                     transform: `translateY(${(sf - 0) * -26}px)`,
@@ -223,6 +223,7 @@ export default function HeroStory() {
                   >
                     <AppShowcase />
                   </div>
+                  <FloatingCards p={p} />
                 </div>
               );
             })()}
@@ -300,10 +301,54 @@ export default function HeroStory() {
   );
 }
 
+/**
+ * Schwebende Anwendungs-Kärtchen + Mini-Video im Hero (Stefan,
+ * 15:09 Uhr, claude.com-Muster): kleine Use-Case-Karten mit Bild
+ * schweben mit sanfter Eigenbewegung um die Headline; das kleine
+ * Erklär-Video sitzt als Karte über der Demo-Bühne. Nur ab xl —
+ * darunter bleibt der Hero ruhig. Parallax über den Wrapper,
+ * Eigenbewegung über die CSS-Animation (transform/opacity, 60 fps).
+ */
+function FloatingCards({ p }: { p: number }) {
+  const cards = [
+    { img: "/photos/team-einsatz-fenster.jpg", label: "Reinigung — Rundgang dokumentiert", cls: "right-8 top-24", anim: "animate-floaty" },
+    { img: "/photos/handwerk-elektro.jpg", label: "Handwerk — Schicht läuft", cls: "right-64 top-[330px]", anim: "animate-floaty-slow" },
+  ];
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20 hidden xl:block" aria-hidden>
+      {cards.map((c, i) => (
+        <div key={c.label} className={`absolute ${c.cls}`} style={{ transform: `translateY(${p * (i === 0 ? -34 : -18)}px)` }}>
+          <figure className={`${c.anim} w-44 overflow-hidden rounded-2xl bg-paper shadow-card ring-1 ring-line`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={c.img} alt="" className="h-20 w-full object-cover" loading="lazy" />
+            <figcaption className="px-3 py-2 text-[12px] font-bold leading-tight text-ink">{c.label}</figcaption>
+          </figure>
+        </div>
+      ))}
+      <div className="absolute bottom-16 right-8" style={{ transform: `translateY(${p * -46}px)` }}>
+        <figure className="animate-floaty-slow pointer-events-auto w-[168px] overflow-hidden rounded-2xl bg-ink shadow-card ring-1 ring-ink/20">
+          <video
+            src="/media/loop/loop.mp4"
+            poster="/media/loop/poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="aspect-[9/14] w-full object-cover"
+          />
+          <figcaption className="px-3 py-2 text-[12px] font-bold leading-tight text-paper">
+            Schifta in 16 Sekunden
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  );
+}
+
 function HeroHeadline() {
   return (
     <>
-      <h1 className="max-w-3xl text-[42px] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+      <h1 className="font-serif-display max-w-3xl text-[44px] font-medium leading-[1.04] tracking-[-0.01em] sm:text-6xl lg:text-7xl">
         Zeiterfassung ohne
         <br className="hidden md:block" /> Zettelwirtschaft.
       </h1>

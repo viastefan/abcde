@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight } from "next/font/google";
+import { Inter_Tight, Newsreader } from "next/font/google";
 import "./globals.css";
 import OfflineBar from "@/components/OfflineBar";
 import PwaRegister from "@/components/PwaRegister";
@@ -64,6 +64,19 @@ export const viewport: Viewport = {
 /* Display-Schrift der Myulo-Website (Hybrid-Entscheidung 11. Dez. 2026):
    Inter Tight — sitzt per Basis-Regel in globals.css auf Überschriften
    und großen Zahlen der App; Fließtext bleibt unverändert lesbar. */
+/* Editorial-Serif für den Website-Kopfbereich (Stefan, 15:18 Uhr):
+   Claudes Headline-Schrift ist proprietär (Anthropic Serif) — die
+   hochwertigste freie Entsprechung mit derselben Anmutung ist
+   Newsreader (optische Größen, feine Serifen). Nur Navigation +
+   Hero-Headlines der Website, Rest bleibt Inter Tight. */
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
+
 const interTight = Inter_Tight({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
@@ -73,7 +86,7 @@ const interTight = Inter_Tight({
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de" className={interTight.variable}>
+    <html lang="de" className={`${interTight.variable} ${newsreader.variable}`}>
       <body>
         {children}
         <OfflineBar />

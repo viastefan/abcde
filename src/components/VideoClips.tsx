@@ -69,7 +69,7 @@ export default function VideoClips() {
                 key={c.id}
                 type="button"
                 onClick={() => play(c.id)}
-                className={`group relative overflow-hidden rounded-2xl text-left ring-2 transition ${
+                className={`group relative min-w-0 overflow-hidden rounded-2xl text-left ring-2 transition ${
                   active === c.id ? "ring-primary" : "ring-transparent hover:ring-paper/40"
                 }`}
                 aria-label={`Video abspielen: ${c.title}`}
@@ -79,7 +79,7 @@ export default function VideoClips() {
                   src={`/media/clips/poster-${c.id}.jpg`}
                   alt={`Vorschaubild: ${c.title}`}
                   loading="lazy"
-                  className="aspect-[9/12] w-full object-cover transition duration-300 group-hover:scale-[1.04] lg:aspect-[16/8]"
+                  className="aspect-[4/5] w-full object-cover object-top"
                 />
                 <span className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-black/55 p-3">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-ink">

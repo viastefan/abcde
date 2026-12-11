@@ -370,6 +370,12 @@ h4,
     var(--font-site), "Inter Tight", "Inter", -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
+/* Serif-Display nur für Navigation + Hero-Headlines der Website */
+.font-serif-display {
+  font-family: var(--font-newsreader), "Newsreader", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+}
+
 .site-scope h1,
 .site-scope h2 {
   letter-spacing: -0.032em;
@@ -983,4 +989,16 @@ h4,
 .hash-chain__node { animation: chain-pulse 3.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .hash-chain__node { animation: none; }
+}
+
+/* Schwebende Hero-Kärtchen (Stefan, 15:09 Uhr): sanfte Eigenbewegung,
+   nur transform — bei reduced-motion ruhig gestellt. */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+.animate-floaty { animation: floaty 7s ease-in-out infinite; }
+.animate-floaty-slow { animation: floaty 10s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-floaty, .animate-floaty-slow { animation: none; }
 }

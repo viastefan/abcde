@@ -73,72 +73,67 @@ export default function ServiceSection() {
         </div>
       </div>
 
-      {/* Persönlicher Support (Stefan, 13:56 Uhr): echte Menschen
-          mit Gesichtern — Betreuung als Verkaufsargument. */}
-      <div className="mt-6 rounded-card p-8 ring-1 ring-line sm:p-10">
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div className="max-w-md">
-            <h3 className="text-3xl font-bold leading-[1.08] tracking-tight">Echte Menschen. Kein Callcenter.</h3>
-            <p className="mt-3 text-[15.5px] leading-[1.55] text-soft">
-              Du sprichst mit den Leuten, die Schifta bauen und betreuen — nicht mit einer Hotline.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={openChat}
-                data-open-chat
-                className="rounded-full bg-primary px-6 py-3 text-[14.5px] font-semibold text-white transition hover:bg-primary/85"
-              >
-                Chat starten
-              </button>
-              <a
-                href={`mailto:${SERVICE_MAIL}`}
-                className="rounded-full bg-fill px-6 py-3 text-[14.5px] font-semibold transition hover:bg-line"
-              >
-                E-Mail
-              </a>
-              <Link
-                href="/kontakt"
-                className="rounded-full bg-fill px-6 py-3 text-[14.5px] font-semibold transition hover:bg-line"
-              >
-                Rückruf anfragen
-              </Link>
+      {/* Persönlicher Support (Stefan, 13:56 Uhr; Feinschliff
+          15:17 Uhr): echte Menschen, aber DEZENT — kleine Porträts
+          als ruhige Zeile statt großer Bühne, Wege kompakt daneben. */}
+      <div className="mt-6 rounded-card p-7 ring-1 ring-line sm:p-8">
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
+          <div className="min-w-0">
+            <div className="flex items-center gap-4">
+              <div className="flex -space-x-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/stefan-480w.webp"
+                  alt="Stefan Dirnberger, Gründer von Schifta"
+                  width={96}
+                  height={96}
+                  loading="lazy"
+                  className="h-12 w-12 rounded-full object-cover ring-2 ring-paper"
+                  style={{ objectPosition: "50% 25%" }}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/team-hardware-480w.webp"
+                  alt="Ramon, Support und Betreuung bei Schifta"
+                  width={96}
+                  height={96}
+                  loading="lazy"
+                  className="h-12 w-12 rounded-full object-cover ring-2 ring-paper"
+                  style={{ objectPosition: "50% 30%" }}
+                />
+              </div>
+              <div>
+                <h3 className="text-[19px] font-bold leading-tight tracking-tight">Echte Menschen. Kein Callcenter.</h3>
+                <p className="mt-0.5 text-[13.5px] font-medium text-soft">
+                  Stefan (Gründer) &amp; Ramon (Support) — die Leute, die Schifta bauen und betreuen.
+                </p>
+              </div>
             </div>
-            <p className="mt-5 text-[13.5px] font-medium text-soft">
-              Kurze Hilfe zuerst? <Link href="/faq" className="font-semibold text-primary">Häufige Fragen →</Link>
-              {" · "}
-              <Link href="#fragen" className="font-semibold text-primary">Fragen auf dieser Seite →</Link>
-            </p>
           </div>
-          <div className="flex gap-5">
-            <figure className="text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/stefan-480w.webp"
-                alt="Stefan Dirnberger, Gründer von Schifta"
-                width={128}
-                height={128}
-                loading="lazy"
-                className="h-28 w-28 rounded-full object-cover ring-1 ring-line sm:h-32 sm:w-32"
-                style={{ objectPosition: "50% 25%" }}
-              />
-              <figcaption className="mt-2.5 text-[14px] font-bold tracking-tight">Stefan</figcaption>
-              <p className="text-[12.5px] font-medium text-soft">Gründer &amp; Entwickler</p>
-            </figure>
-            <figure className="text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/team-hardware-480w.webp"
-                alt="Ramon, Support und Betreuung bei Schifta"
-                width={128}
-                height={128}
-                loading="lazy"
-                className="h-28 w-28 rounded-full object-cover ring-1 ring-line sm:h-32 sm:w-32"
-                style={{ objectPosition: "50% 30%" }}
-              />
-              <figcaption className="mt-2.5 text-[14px] font-bold tracking-tight">Ramon</figcaption>
-              <p className="text-[12.5px] font-medium text-soft">Support &amp; Betreuung</p>
-            </figure>
+          <div className="flex flex-wrap items-center gap-2.5 sm:ml-auto">
+            <button
+              type="button"
+              onClick={openChat}
+              data-open-chat
+              className="rounded-full bg-primary px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-primary/85"
+            >
+              Chat starten
+            </button>
+            <a
+              href={`mailto:${SERVICE_MAIL}`}
+              className="rounded-full bg-fill px-5 py-2.5 text-[14px] font-semibold transition hover:bg-line"
+            >
+              E-Mail
+            </a>
+            <Link
+              href="/kontakt"
+              className="rounded-full bg-fill px-5 py-2.5 text-[14px] font-semibold transition hover:bg-line"
+            >
+              Rückruf anfragen
+            </Link>
+            <Link href="/faq" className="px-2 text-[14px] font-semibold text-primary">
+              Häufige Fragen →
+            </Link>
           </div>
         </div>
       </div>

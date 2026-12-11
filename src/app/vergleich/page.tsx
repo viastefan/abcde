@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import HashChain from "@/components/HashChain";
 import ProductLoop from "@/components/ProductLoop";
+import { GarantieSiegel, Marker } from "@/components/Garantie";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -167,7 +169,9 @@ export default function VergleichPage() {
       {/* FÄLSCHUNGSSICHER — der stärkste Abschnitt der Seite:
           dunkle Bühne, Riesen-Headline, Hash-Kette als Grafik,
           daneben der Produkt-Loop. */}
-      <section className="mt-16 overflow-hidden rounded-card bg-ink p-8 text-paper sm:mt-24 sm:p-12">
+      <section className="relative mt-16 overflow-hidden rounded-card bg-ink p-8 text-paper sm:mt-24 sm:p-12">
+        <GarantieSiegel tone="light" className="pointer-events-none absolute -right-16 -top-10 w-[340px] rotate-12 sm:w-[420px]" />
+        <div className="relative">
         <p className="text-[13px] font-bold uppercase tracking-wide text-paper/60">Das Schifta-Protokoll</p>
         <h2 className="mt-4 text-[44px] font-bold leading-[0.98] tracking-tight sm:text-7xl">
           FÄLSCHUNGS-
@@ -176,9 +180,9 @@ export default function VergleichPage() {
         </h2>
         <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.5fr_1fr]">
           <div>
-            <p className="max-w-xl text-[19px] font-semibold leading-[1.45] tracking-tight sm:text-[21px]">
-              Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher — jede nachträgliche
-              Änderung bleibt für immer sichtbar.
+            <p className="max-w-xl text-[19px] font-semibold leading-[1.5] tracking-tight sm:text-[21px]">
+              Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher —{" "}
+              <Marker>jede nachträgliche Änderung bleibt für immer sichtbar.</Marker>
             </p>
             <p className="mt-4 max-w-xl text-[15.5px] font-medium leading-[1.6] text-paper/70">
               Jeder Eintrag trägt eine Prüfsumme, die sich aus dem vorherigen Eintrag ableitet.
@@ -190,6 +194,12 @@ export default function VergleichPage() {
             </div>
           </div>
           <ProductLoop />
+        </div>
+        <p className="mt-10">
+          <Link href="/sicherheit" className="text-[15px] font-semibold text-paper underline decoration-paper/40 underline-offset-8 transition hover:decoration-paper">
+            Die Garantie im Wortlaut — § 1 bis § 4 →
+          </Link>
+        </p>
         </div>
       </section>
 
