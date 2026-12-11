@@ -313,7 +313,8 @@ const sbRowCls = (active: boolean) =>
  * Claude-App): fährt von LINKS ein, die App-Seite schiebt als
  * gerundeter Container mit (siehe .sb-page in globals.css). Inhalt:
  * Identität oben, Navigation + Bereiche mit großzügigen Zeilen und
- * Icons links, unten abgesetzt Einstellungen / Admin / Abmelden.
+ * Icons links, unten abgesetzt Preise / Einstellungen / Admin
+ * (kein Abmelde-Knopf — der steckt in den Einstellungen + Konto-Sheet).
  * Helles System (Creme-Grund, Weiß-Zeilen, Primär-Blau aktiv).
  * Schließen: Tipp auf die sichtbare Seite, Wisch nach links, Escape.
  * Nur mobil — am Desktop steht die feste Seitenleiste der Shell.
@@ -331,7 +332,6 @@ function SidebarNav({
   settingsLabel = "Einstellungen",
   onSettings,
   onAdmin,
-  onLogout,
 }: {
   open: boolean;
   onClose: () => void;
@@ -345,7 +345,6 @@ function SidebarNav({
   settingsLabel?: string;
   onSettings?: () => void;
   onAdmin?: () => void;
-  onLogout: () => void;
 }) {
   const touchX = useRef<number | null>(null);
   const [preiseOpen, setPreiseOpen] = useState(false);
@@ -440,8 +439,9 @@ function SidebarNav({
       </nav>
 
       {/* Unten: Konto-Aktionen NUR als Icons (Stefan, 19:26 Uhr —
-          wie am Desktop; die Text-Einträge „Einstellungen"/
-          „Abmelden" sind raus). Runde Glas-Knöpfe ohne Rand. */}
+          wie am Desktop). Runde Glas-Knöpfe ohne Rand. Der
+          Abmelde-Knopf ist seit 22:01 Uhr ganz raus (Stefan):
+          Abmelden läuft über Einstellungen und Konto-Sheet. */}
       <div
         className="flex items-center gap-2.5 px-5 pt-4"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }}
@@ -482,15 +482,8 @@ function SidebarNav({
             <TabIcon icon={ICONS.admin} size={21} />
           </button>
         )}
-        <button
-          type="button"
-          onClick={onLogout}
-          aria-label="Abmelden"
-          title="Abmelden"
-          className="grid h-11 w-11 place-items-center rounded-full bg-white/65 text-danger shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
-        >
-          <TabIcon icon={LOGOUT_ICON} size={21} />
-        </button>
+        {/* Kein Abmelde-Knopf mehr hier unten (Stefan, 22:01 Uhr):
+            Abmelden steckt in den Einstellungen und im Konto-Sheet. */}
       </div>
     </aside>
     <PreiseSheet open={preiseOpen} onClose={() => setPreiseOpen(false)} />
@@ -1362,7 +1355,6 @@ export default function AppShell({
             userAvatarUrl={userAvatarUrl}
             isAdmin={false}
             items={clientItems}
-            onLogout={logout}
           />
           <AccountSheet
             open={accountOpen}
@@ -1619,7 +1611,7 @@ export default function AppShell({
         </Sheet>
 
         {/* Seitenleiste (mobil): alle Navigations-Punkte + Bereiche,
-            unten Einstellungen / Admin & System / Abmelden. */}
+            unten Preise / Einstellungen / Admin & System. */}
         <SidebarNav
           open={navOpen}
           onClose={() => setNavOpen(false)}
@@ -1656,7 +1648,6 @@ export default function AppShell({
             setTimeout(() => setSettingsOpen(true), 280);
           }}
           onAdmin={isAdmin ? () => { goTab("admin"); setNavOpen(false); } : undefined}
-          onLogout={logout}
         />
 
         {/* Konto-Sheet (Desktop-Menü an der festen Seitenleiste). */}
