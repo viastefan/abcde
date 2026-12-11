@@ -635,34 +635,40 @@ export default function Clock({
     };
   }, [active?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* Heutige Start als ruhige Liste (Bündel 11): Start, Pausen, Stopp —
-     jeder Eintrag mit seiner Standort-Kurzinfo. */
-  const todayEvents: { key: string; title: string; meta: string }[] = [];
+  /* „Heute"-Verlauf als Schicht-Karten (Stefan, 11.12.2026, Nr. 156):
+     Pro Schicht EINE klare Karte — Objekt + Status oben, darin kompakt
+     Start → Pause(n) → Stopp mit Standort-Kurzinfo. Keine flache
+     Ereignis-Liste mehr, keine abgeschnittenen Texte, keine Linien. */
+  type TodayEvent = { key: string; title: string; meta: string };
+  const todayCards: { shift: Shift; events: TodayEvent[] }[] = [];
   {
     const today = new Date().toDateString();
     const todays = allShifts
       .filter((s) => new Date(s.startAt).toDateString() === today)
       .sort((a, b) => a.startAt.localeCompare(b.startAt));
     for (const s of todays) {
-      todayEvents.push({
-        key: `${s.id}-start`,
-        title: `Start ${clockTime(s.startAt)} Uhr${s.label ? ` · ${s.label}` : ""}`,
-        meta: stampLocationText(s, sites, s.startGeo),
-      });
+      const events: TodayEvent[] = [
+        {
+          key: `${s.id}-start`,
+          title: `Start ${clockTime(s.startAt)} Uhr`,
+          meta: stampLocationText(s, sites, s.startGeo),
+        },
+      ];
       for (const b of s.breaks || []) {
-        todayEvents.push({
+        events.push({
           key: `${s.id}-break-${b.id}`,
           title: `❚❚ Pause ${clockTime(b.startAt)}–${b.endAt ? clockTime(b.endAt) : "…"} Uhr`,
           meta: b.startGeo ? "Standort ✓" : "ohne Standort",
         });
       }
       if (s.status === "done" && s.endAt) {
-        todayEvents.push({
+        events.push({
           key: `${s.id}-stop`,
           title: `Stopp ${clockTime(s.endAt)} Uhr`,
           meta: stampLocationText(s, sites, s.endGeo),
         });
       }
+      todayCards.push({ shift: s, events });
     }
   }
 
@@ -881,20 +887,37 @@ export default function Clock({
 
         {/* Heute-Liste (Bündel 11): die Starts des Tages als ruhige
             Zeilen — Start, Pausen, Stopp, jeder mit Standort-Kurzinfo. */}
-        {todayEvents.length > 0 && (
+        {todayCards.length > 0 && (
           <div className="mt-10">
             <h2 className="text-section font-bold tracking-tight">Heute</h2>
-            <ul className="mt-1 flex flex-col">
-              {todayEvents.map((ev) => (
-                <li
-                  key={ev.key}
-                  className="flex items-baseline justify-between gap-3 border-b border-divider py-2.5 last:border-0"
-                >
-                  <span className="min-w-0 truncate text-[15px] font-medium">{ev.title}</span>
-                  <span className="shrink-0 text-[13px] text-faint">{ev.meta}</span>
-                </li>
+            <div className="mt-3 flex flex-col gap-3">
+              {todayCards.map(({ shift: s, events }) => (
+                <article key={s.id} className="rounded-card bg-white p-4 card-soft">
+                  <header className="flex items-baseline justify-between gap-3">
+                    <h3 className="min-w-0 text-[16px] font-bold tracking-tight">
+                      {s.label || "Schicht"}
+                    </h3>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
+                        s.status === "running"
+                          ? "bg-live/10 text-live"
+                          : "bg-fill text-soft"
+                      }`}
+                    >
+                      {s.status === "running" ? "läuft" : formatDuration(netMs(s))}
+                    </span>
+                  </header>
+                  <ul className="mt-2.5 flex flex-col gap-2">
+                    {events.map((ev) => (
+                      <li key={ev.key} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                        <span className="text-[15px] font-medium">{ev.title}</span>
+                        <span className="text-[13px] font-medium text-soft">{ev.meta}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
               ))}
-            </ul>
+            </div>
           </div>
         )}
       </section>
