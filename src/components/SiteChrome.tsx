@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Manrope } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
-import SiteAccountButton from "@/components/SiteAccountButton";
+import SiteNav from "@/components/SiteNav";
+import FooterPhrases from "@/components/FooterPhrases";
 import { ConsentOpenButton } from "@/components/CookieBanner";
 import FinaleBand from "@/components/FinaleBand";
 
@@ -72,27 +73,13 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
   },
 ];
 
+/**
+ * Kopf der Unterseiten = die gemeinsame Kopfzeile (SiteNav, forma.si-
+ * Muster, volle Breite oben). Die Info-Leiste gibt es nur auf der
+ * Startseite — die ruft SiteNav direkt mit infoBar auf.
+ */
 export function SiteHeader() {
-  return (
-    <header className="sticky top-0 z-40 -mx-6 bg-paper/90 px-6 backdrop-blur-md lg:-mx-10 lg:px-10">
-      <div className="relative flex items-center justify-between py-2">
-        <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
-          <Logo size={30} animated={false} live className="tracking-[-0.03em]" />
-        </Link>
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-soft lg:flex">
-          {SITE_NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="underline-offset-8 transition hover:text-ink hover:underline hover:decoration-primary/50 hover:decoration-2">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        {/* Wie forma.si (16:47 Uhr): kein separater Anmelden-Button —
-            Anmeldung steht im Menü; rechts sitzungsbewusst der
-            Start-Button oder das runde Profilbild. */}
-        <SiteAccountButton />
-      </div>
-    </header>
-  );
+  return <SiteNav />;
 }
 
 /**
@@ -107,23 +94,23 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="rounded-[28px] bg-inkfix px-6 py-12 text-[14px] text-paperfix/70 sm:px-10">
-      <div className="grid gap-10 border-b border-white/10 pb-9 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-10 pb-9 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <Logo size={30} animated={false} tone="light" />
-          <p className="mt-4 max-w-[420px] leading-[1.55]">
-            Schifta ist die Zeiterfassung für Reinigungsteams und Betriebe mit Teams vor Ort:
-            Schichten starten per Tipp, Rundgänge mit Foto dokumentieren, Stundenzettel und
-            Berichte entstehen von selbst — fälschungssicher protokolliert.
+          <div className="mt-5">
+            <FooterPhrases />
+          </div>
+          <p className="mt-3 max-w-[420px] leading-[1.55]">
+            Zeiterfassung für Reinigungsteams: Schicht starten, Rundgang dokumentieren — Rest läuft von selbst.
           </p>
           <p className="mt-3 max-w-[420px] leading-[1.55] text-paperfix/50">
-            Verarbeitung in Deutschland, keine US-Tracker. Die Fotos auf dieser Seite sind
-            Symbolbilder.
+            Verarbeitung in Deutschland, keine US-Tracker. Fotos: Symbolbilder.
           </p>
         </div>
         <div>
           <p className="text-[16px] font-bold tracking-tight text-paperfix">Persönlich erreichbar — keine Warteschleife.</p>
           <p className="mt-2 leading-[1.55]">
-            Stefan &amp; Ramon nehmen Anfragen selbst entgegen und antworten persönlich.
+            Stefan &amp; Ramon antworten selbst.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
@@ -157,11 +144,10 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <div className="mt-10 border-t border-white/10 pt-6">
+      <div className="mt-10 pt-6">
         <p className="text-[15px] font-bold tracking-tight text-paperfix">Fragen zu Schifta?</p>
         <p className="mt-1.5 max-w-[560px] leading-[1.55]">
-          Schreib uns über die Kontaktseite oder direkt im Chat unten rechts — wir antworten
-          persönlich, in der Regel am selben Werktag.
+          Schreib uns im Chat unten rechts — Antwort meist am selben Werktag.
         </p>
         <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-paperfix/50">
           <span>
@@ -216,7 +202,7 @@ export function PhoneShot({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-[2.6rem] bg-paper shadow-card ring-1 ring-line ${className}`}
+      className={`overflow-hidden rounded-[2.6rem] bg-paper shadow-card ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

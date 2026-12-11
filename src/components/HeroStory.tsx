@@ -1,9 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShowcase from "@/components/AppShowcase";
 import { PhoneShot } from "@/components/SiteChrome";
+
+/**
+ * Erster Container der Startseite (Stefan, 11.12.2026, 18:40 Uhr —
+ * wie forma.si.de): Er startet eingerückt mit runden Ecken und wird
+ * beim Scrollen GANZ BREIT — die Seitenfläche übernimmt seine Farbe
+ * (Lightmode hell, Darkmode dunkel, weil Grund + Container über
+ * dieselben Modus-Tokens laufen). Darunter gibt es keine Container
+ * mehr: alle weiteren Abschnitte laufen auf dem reinen Seiten-Grund
+ * bzw. als volle Farbflächen.
+ */
+export function HeroGrow({ children }: { children: React.ReactNode }) {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setWide(window.scrollY > 30);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <div
+      className={`bg-paper text-ink transition-all duration-500 ease-out ${
+        wide ? "mx-0 rounded-none" : "mx-1.5 rounded-b-[28px] sm:mx-5"
+      }`}
+    >
+      {children}
+    </div>
+  );
+}
 
 /**
  * Hero-Bühne — STATISCH (Klarstellung Stefan, 11.12.2026, 16:42 Uhr):
@@ -60,7 +88,7 @@ function StageText({ idx, dark }: { idx: number; dark: boolean }) {
 function HandShot() {
   return (
     <div className="relative mx-auto w-full max-w-[520px]">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[26px] shadow-2xl ring-1 ring-white/15">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[26px] shadow-2xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/photos/hand-phone.jpg"
@@ -93,7 +121,7 @@ function HandStageText() {
 export default function HeroStory() {
   return (
     <>
-      <section className="relative overflow-hidden rounded-[28px] bg-white px-5 pb-10 pt-12 ring-1 ring-line sm:px-8 sm:pt-16">
+      <section className="relative overflow-hidden px-5 pb-10 pt-12 sm:px-8 sm:pt-16">
         <HeroHeadline />
         <div className="relative mt-10">
           <AppShowcase />
@@ -103,7 +131,7 @@ export default function HeroStory() {
       {STAGE_CONTENT.map((c, i) => (
         <section
           key={c.kicker}
-          className="mt-6 grid items-center gap-8 rounded-[28px] px-5 py-12 sm:px-8 md:grid-cols-2"
+          className="grid items-center gap-8 px-5 py-12 sm:px-8 md:grid-cols-2"
           style={{ backgroundColor: STAGES[i + 1].bg }}
         >
           <div className={c.side === "left" ? "md:order-2" : ""}>
@@ -115,7 +143,7 @@ export default function HeroStory() {
         </section>
       ))}
       <section
-        className="mt-6 grid items-center gap-8 rounded-[28px] px-5 py-12 sm:px-8 md:grid-cols-2"
+        className="grid items-center gap-8 px-5 py-12 sm:px-8 md:grid-cols-2"
         style={{ backgroundColor: STAGES[3].bg }}
       >
         <HandStageText />
@@ -141,7 +169,7 @@ function FloatingCards() {
     <div className="pointer-events-none absolute inset-0 z-20 hidden xl:block" aria-hidden>
       {cards.map((c) => (
         <div key={c.label} className={`absolute ${c.cls}`}>
-          <figure className={`${c.anim} w-44 overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line`}>
+          <figure className={`${c.anim} w-44 overflow-hidden rounded-2xl shadow-card`} style={{ backgroundColor: "#ffffff" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={c.img} alt="" className="h-20 w-full object-cover" loading="lazy" />
             <figcaption className="px-3 py-2 text-[12px] font-bold leading-tight text-inkfix">{c.label}</figcaption>
@@ -149,7 +177,7 @@ function FloatingCards() {
         </div>
       ))}
       <div className="absolute bottom-4 right-8">
-        <figure className="animate-floaty-slow pointer-events-auto w-[168px] overflow-hidden rounded-2xl bg-inkfix shadow-card ring-1 ring-inkfix/20">
+        <figure className="animate-floaty-slow pointer-events-auto w-[168px] overflow-hidden rounded-2xl bg-inkfix shadow-card">
           <video
             src="/media/loop/loop.mp4"
             poster="/media/loop/poster.jpg"
@@ -184,40 +212,64 @@ const HERO_PROMPT = `Richte mir Schifta ein und verknüpfe es mit dir:
 
 Führe mich Schritt für Schritt und frag mich an jeder Stelle, statt etwas anzunehmen.`;
 
+/** Zeilen, die der Mini-Prompt nacheinander tippt — der Ablauf, wie
+ *  ihn die KI des Besuchers danach wirklich durchläuft. */
+const PROMPT_LINES = [
+  "Richte mir Schifta ein …",
+  "Konto auf cleum.vercel.app anlegen …",
+  "Token erstellen, MCP verbinden …",
+  "schifta_team_list aufrufen — Verbindung steht ✓",
+];
+
+/**
+ * Prompt-Block KLEIN + INTERAKTIV (Stefan, 11.12.2026, 18:37 Uhr):
+ * Statt des statischen Textblocks eine kompakte Zeile, die den
+ * Ablauf Zeile für Zeile tippt — so sieht man, wie der Prompt in
+ * Claude/Cursor läuft. Kopieren bleibt (der volle Prompt geht in die
+ * Zwischenablage). Farben als Modus-Paar (ink/paper) — in beiden
+ * Modi kontrastiert.
+ */
 function HeroPrompt() {
   const [copied, setCopied] = useState(false);
+  const [line, setLine] = useState(0);
+  const [chars, setChars] = useState(0);
+
+  useEffect(() => {
+    const full = PROMPT_LINES[line];
+    if (chars < full.length) {
+      const t = setTimeout(() => setChars((c) => c + 1), 26);
+      return () => clearTimeout(t);
+    }
+    const hold = setTimeout(() => {
+      setChars(0);
+      setLine((l) => (l + 1) % PROMPT_LINES.length);
+    }, 1500);
+    return () => clearTimeout(hold);
+  }, [line, chars]);
+
   return (
-    <div className="mt-9 w-full max-w-2xl text-left">
-      <div className="overflow-hidden rounded-[22px] bg-inkfix text-paperfix shadow-card">
-        <div className="flex items-center justify-between gap-3 px-5 pt-4">
-          <p className="flex items-center gap-2.5 text-[13px] font-bold">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/connectors/claude-glyph.png" alt="Claude" width={20} height={20} className="h-5 w-5" />
-            Oder lass deine KI alles einrichten
-          </p>
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(HERO_PROMPT);
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2200);
-              } catch {
-                setCopied(false);
-              }
-            }}
-            className="shrink-0 rounded-full bg-white/10 px-4 py-1.5 text-[12.5px] font-bold text-paperfix ring-1 ring-white/20 transition hover:bg-white/20"
-          >
-            {copied ? "Kopiert ✓" : "Prompt kopieren"}
-          </button>
-        </div>
-        <pre className="max-h-[168px] overflow-hidden whitespace-pre-wrap px-5 pb-5 pt-3 font-sans text-[12.5px] font-medium leading-[1.55] text-paperfix/75 [mask-image:linear-gradient(to_bottom,black_62%,transparent)]">
-          {HERO_PROMPT}
-        </pre>
-      </div>
-      <p className="mt-2.5 text-center text-[12.5px] font-semibold text-[#67635c]">
-        Einfügen bei Claude, ChatGPT oder Cursor — die KI führt dich durch Anmeldung &amp; Verknüpfung.
+    <div className="mt-8 flex w-full max-w-xl items-center gap-3 rounded-full bg-ink py-2 pl-4 pr-2 text-left text-paper shadow-card">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/connectors/claude-glyph.png" alt="Claude" width={20} height={20} className="h-5 w-5 shrink-0" />
+      <p className="min-w-0 flex-1 truncate text-[13.5px] font-semibold" aria-label="Deine KI richtet Schifta ein">
+        {PROMPT_LINES[line].slice(0, chars)}
+        <span aria-hidden className="ml-0.5 inline-block h-[13px] w-[7px] animate-pulse rounded-[2px] bg-current align-[-2px] opacity-70" />
       </p>
+      <button
+        type="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(HERO_PROMPT);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2200);
+          } catch {
+            setCopied(false);
+          }
+        }}
+        className="shrink-0 rounded-full bg-paper/15 px-4 py-2 text-[12.5px] font-bold transition hover:bg-paper/25"
+      >
+        {copied ? "Kopiert ✓" : "Prompt kopieren"}
+      </button>
     </div>
   );
 }
@@ -228,7 +280,7 @@ function HeroHeadline() {
       {/* H1 (Stefan, 15:41 + 16:03 Uhr): direktes Angebots-Statement,
           auf Reinigung gelenkt, zentriert, am Desktop zwei Zeilen.
           Farbe FIX inkfix — in beiden Modi voll kontrastiert. */}
-      <h1 className="max-w-3xl text-[40px] font-bold leading-[1.02] tracking-[-0.015em] text-inkfix sm:text-6xl lg:text-[64px]">
+      <h1 className="max-w-3xl text-[40px] font-bold leading-[1.02] tracking-[-0.015em] text-ink sm:text-6xl lg:text-[64px]">
         {/* Liquid-Glass-Wort-Reveal (16:06 Uhr): Wörter fließen
             nacheinander weich ein; der Endzustand ist immer die
             volle Farbe (animation-fill-mode both auf das Ziel). */}
@@ -237,9 +289,8 @@ function HeroHeadline() {
         <br className="hidden md:block" />{" "}
         <span className="word-in" style={{ animationDelay: "220ms" }}>Reinigungsteams.</span>
       </h1>
-      <p className="mt-5 max-w-xl text-[17px] font-medium leading-[1.5] text-[#5d594f]">
-        Schichten starten, Rundgänge dokumentieren, Aufgaben abhaken —
-        Zeiten, Berichte und Stundenzettel entstehen von selbst.
+      <p className="mt-5 max-w-xl text-[17px] font-medium leading-[1.5] text-soft">
+        Schicht starten, Rundgang dokumentieren — Berichte &amp; Stundenzettel entstehen von selbst.
       </p>
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <Link
@@ -250,34 +301,28 @@ function HeroHeadline() {
         </Link>
         <Link
           href="#demo"
-          className="rounded-full bg-fill px-8 py-3.5 text-[15.5px] font-semibold text-inkfix transition hover:bg-line"
+          className="rounded-full bg-fill px-8 py-3.5 text-[15.5px] font-semibold text-ink transition hover:bg-line"
         >
           Demo ausprobieren
         </Link>
       </div>
       <HeroPrompt />
       {/* Menschen-Kreise im Hero (15:37 Uhr): echte Porträts als
-          Kreis-Cluster, ehrlich als Symbolbilder benannt
-          (Credits: public/kugel/CREDITS.md). */}
-      <div className="mt-7 flex flex-col items-center gap-2">
-        <div className="flex -space-x-2.5">
-          {["p03", "p07", "p11", "p15", "p19"].map((p) => (
-            <img
-              key={p}
-              src={`/kugel/${p}.webp`}
-              alt=""
-              width={38}
-              height={38}
-              loading="lazy"
-              className="h-[38px] w-[38px] rounded-full object-cover ring-2 ring-white"
-            />
-          ))}
-        </div>
-        <p className="text-[12.5px] font-semibold text-[#67635c]">
-          Für Teams, die jeden Tag draußen arbeiten
-        </p>
+          Kreis-Cluster (Credits: public/kugel/CREDITS.md). */}
+      <div className="mt-7 flex -space-x-2.5">
+        {["p03", "p07", "p11", "p15", "p19"].map((p) => (
+          <img
+            key={p}
+            src={`/kugel/${p}.webp`}
+            alt=""
+            width={38}
+            height={38}
+            loading="lazy"
+            className="h-[38px] w-[38px] rounded-full object-cover"
+          />
+        ))}
       </div>
-      <p className="mt-3 text-[13px] font-medium text-[#67635c]">
+      <p className="mt-3 text-[13px] font-medium text-soft">
         Kostenlos · Keine Kreditkarte · Direkt im Browser
       </p>
     </div>

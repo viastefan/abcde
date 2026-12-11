@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import Logo from "@/components/Logo";
 import KiFigur from "@/components/KiFigur";
-import HeroStory from "@/components/HeroStory";
+import HeroStory, { HeroGrow } from "@/components/HeroStory";
+import SiteNav from "@/components/SiteNav";
 import DemoPlay from "@/components/DemoPlay";
 import VideoClips from "@/components/VideoClips";
 import ZoomShot from "@/components/ZoomShot";
@@ -17,7 +17,6 @@ import Reveal from "@/components/Reveal";
 import PriceBand from "@/components/PriceBand";
 import InstallButton from "@/components/InstallButton";
 import SiteChat from "@/components/SiteChat";
-import SiteAccountButton from "@/components/SiteAccountButton";
 import { PhoneShot, SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { IconGlobe, IconPhone } from "@/components/WebIcons";
 
@@ -66,7 +65,7 @@ const blocks = [
     alt: "Schifta Aufgaben-Ansicht mit Bereichs-Tags und Erklär-Text",
     kicker: "Aufgaben",
     title: "Jede Aufgabe erklärt sich selbst.",
-    text: "Bereiche als Tags mit Icon, dazu ein kurzer Erklär-Text aus den echten Daten — niemand muss raten, was zu tun ist.",
+    text: "Bereiche als Tags, kurzer Erklär-Text dazu — niemand muss raten.",
     points: ["Bereiche als Tags mit Icon", "„So läuft diese Aufgabe“ inklusive", "Abhaken mit Fortschritt"],
   },
   {
@@ -223,45 +222,20 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      {/* Ankündigungs-Leiste (Linear-Muster): ehrliche Neuigkeit,
-          rechts der Sprung zur Spiel-Sektion. */}
-      <div className="border-b border-white/10 bg-inkfix text-paperfix">
-        <div className="flex items-center justify-between gap-4 px-4 py-1.5 text-[13px] font-semibold sm:px-5 lg:px-6">
-          <span className="min-w-0 leading-snug">Neu bei Schifta: Meilenstein-Strecke mit Coins, Pokalen &amp; Prämien</span>
-          <a href="#spiel" className="shrink-0 whitespace-nowrap text-paperfix/85 transition hover:text-paperfix">
-            Ansehen →
-          </a>
-        </div>
-      </div>
+      {/* Kopf wie forma.si.de (Stefan, 18:36–18:37 Uhr): Info-Leiste
+          (nur Startseite, in beiden Modi weiß) + Kopfzeile in VOLLER
+          Breite ganz oben — nicht floating; beim Scrollen bleibt sie
+          oben stehen und der Hero-Container rollt darunter weg.
+          Rechts: „Anfragen"-Pille + Menü-Knopf; eingeloggt das runde
+          Profilbild. */}
+      <SiteNav infoBar />
 
-      {/* Kopf — schlank, Inhalt an den Rändern, Menü zentriert
-          (Stefan, 14:42 Uhr) */}
-      <header className="sticky top-2 z-40 mx-1.5 mt-2 rounded-t-[28px] bg-inkfix/95 text-paperfix backdrop-blur-md sm:mx-5 sm:mt-4">
-        <div className="relative flex items-center justify-between px-4 py-2 sm:px-5 lg:px-6">
-          <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
-            <Logo size={30} animated={false} live tone="light" className="tracking-[-0.03em]" />
-          </Link>
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-paperfix/70 lg:flex">
-            <Link href="/funktionen" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Funktionen</Link>
-            <Link href="#demo" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Demo</Link>
-            <Link href="/reinigung" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Reinigung</Link>
-            <Link href="/vergleich" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Vergleich</Link>
-            <Link href="#fragen" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Fragen</Link>
-            <Link href="/login" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Anmelden</Link>
-          </nav>
-          {/* Kopf-Aktion wie forma.si (16:47 Uhr): ausgeloggt nur der
-              Start-Button, eingeloggt das runde Profilbild mit
-              Konto-Menü — der separate Anmelden-Button ist raus,
-              Anmelden steht jetzt im Menü. */}
-          <SiteAccountButton dark />
-        </div>
-      </header>
-
-      {/* Hero-Bühne + Scroll-Story (Linear-Gerüst): eingerahmte Bühne,
-          die beim Scrollen auf volle Breite wächst. */}
-      <div className="mx-1.5 mb-1.5 rounded-b-[28px] bg-inkfix px-2.5 pb-2.5 sm:mx-5 sm:mb-5 sm:px-5 sm:pb-5">
+      {/* Erster Container: startet eingerückt, wird beim Scrollen
+          ganz breit und geht in den Seiten-Grund über (HeroGrow).
+          Darunter keine Container mehr. */}
+      <HeroGrow>
         <HeroStory />
-      </div>
+      </HeroGrow>
 
       {/* Zweiter Abschnitt im selben Dunkel: Die Hero-Bühne endet in
           Stufe 4 (dunkel) und geht nahtlos in die Demo über — keine
@@ -274,16 +248,9 @@ export default function Home() {
         <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
           Gebaut für Teams, die draußen arbeiten.
         </h2>
-        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
-          Reinigung, Handwerk, Pflege, Bau — Schifta läuft dort, wo die Arbeit passiert:
-          auf dem Handy, nicht am Schreibtisch.
-        </p>
         <div className="mt-10">
           <TeamKugel />
         </div>
-        <p className="mt-4 text-center text-[12.5px] font-medium text-faint">
-          Symbolbilder (Unsplash) — die Menschen stehen für die Berufe, nicht für Kunden.
-        </p>
       </section>
 
           <DemoPlay />
@@ -292,14 +259,14 @@ export default function Home() {
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       {/* Funktions-Blöcke im Wechsel — das Struktur-Prinzip des Vorbilds */}
-      <section id="funktionen" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">
+      <section id="funktionen" className="scroll-mt-28 py-16 sm:py-24">
         <h2 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
           Alles, was dein Betrieb braucht. In einer App.
         </h2>
         <div className="mt-16 flex flex-col gap-8 sm:gap-10">
           {blocks.map((b, i) => (
             <Reveal key={b.kicker}>
-              <article className="grid overflow-hidden rounded-[32px] ring-1 ring-line md:grid-cols-2">
+              <article className="grid overflow-hidden md:grid-cols-2">
                 <div
                   className={`flex items-end justify-center overflow-hidden px-8 pt-10 ${b.tone} ${
                     i % 2 ? "md:order-2" : ""
@@ -377,8 +344,7 @@ export default function Home() {
           Motivation, die man sieht.
         </h2>
         <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
-          Gute Arbeit sammelt Coins — für pünktliche Schichten, erledigte Aufgaben und
-          dokumentierte Rundgänge. Dazu Pokale, Level und echte Prämien von deiner Firma.
+          Coins für gute Arbeit — dazu Pokale, Level und echte Prämien.
         </p>
         <div className="mt-12 grid items-start gap-10 md:grid-cols-2">
           <div className="mx-auto w-full max-w-[300px]">
@@ -386,12 +352,12 @@ export default function Home() {
           </div>
           <div className="flex flex-col gap-4">
             {[
-              { t: "Coins für echte Leistung", d: "Jede Buchung steht im Coin-Konto — nachvollziehbar, serverseitig geprüft, kein Fake-Zähler." },
-              { t: "Pokale & Level", d: "Erste Schicht, 10 Schichten, starke Woche: Meilensteine auf einer sichtbaren Strecke." },
-              { t: "Prämien von der Firma", d: "Gutschein, Extra-Pause, Bonus — die Firma legt sie an, du löst ein, der Admin bestätigt." },
-              { t: "Rangliste nur, wenn die Firma will", d: "Standardmäßig aus. Positiv statt bloßstellend." },
+              { t: "Coins für echte Leistung", d: "Jede Buchung im Coin-Konto — serverseitig geprüft." },
+              { t: "Pokale & Level", d: "Meilensteine auf einer sichtbaren Strecke." },
+              { t: "Prämien von der Firma", d: "Gutschein, Extra-Pause, Bonus — vom Admin bestätigt." },
+              { t: "Rangliste nur auf Wunsch", d: "Standardmäßig aus. Positiv statt bloßstellend." },
             ].map((c) => (
-              <article key={c.t} className="rounded-card p-6 ring-1 ring-line">
+              <article key={c.t} className="rounded-card bg-fill p-6">
                 <h3 className="text-section font-bold tracking-tight">{c.t}</h3>
                 <p className="mt-1.5 text-[15px] leading-[1.55] text-soft">{c.d}</p>
               </article>
@@ -432,8 +398,7 @@ export default function Home() {
               Reinigung — unser Schwerpunkt
             </span>
             <span className="mt-1 block max-w-lg text-[15px] leading-[1.55] text-soft">
-              Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Kontrollen durch deine
-              Auftraggeber.
+              Putzpläne je Objekt, Rundgänge mit Foto-Bericht.
             </span>
             </span>
           </span>
@@ -459,11 +424,11 @@ export default function Home() {
       </section>
 
       {/* Ablauf */}
-      <section id="ablauf" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">
+      <section id="ablauf" className="scroll-mt-28 py-16 sm:py-24">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">So funktioniert es.</h2>
         <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
           {steps.map((s) => (
-            <div key={s.nr} className="border-t-2 border-inkfix pt-6">
+            <div key={s.nr}>
               <p className="text-[15px] font-bold tabular-nums text-faint">{s.nr}</p>
               <h3 className="mt-3 text-headline font-bold tracking-tight">{s.title}</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-soft">{s.text}</p>
@@ -498,7 +463,7 @@ export default function Home() {
       </section>
 
       {/* Start-Logik — unser Gegenstück zur Demo-/Preis-Logik des Vorbilds */}
-      <section className="border-t border-divider py-16 sm:py-24">
+      <section className="py-16 sm:py-24">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
           Loslegen statt Demo buchen.
         </h2>
@@ -506,33 +471,32 @@ export default function Home() {
           Kein Verkaufsgespräch, keine Wartezeit: Schifta startet kostenlos im Browser.
         </p>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
-          <article className="rounded-card p-7 ring-1 ring-line">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-ink">
+          <article className="rounded-card bg-fill p-7">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-paper text-ink">
               <IconGlobe />
             </span>
             <h3 className="mt-6 text-section font-bold tracking-tight">Im Browser starten</h3>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Sofort, ohne Download — auf Handy, Tablet und Computer.
+              Sofort, ohne Download.
             </p>
           </article>
-          <article className="rounded-card p-7 ring-1 ring-line">
+          <article className="rounded-card bg-fill p-7">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-faint text-primary">
               <IconPhone />
             </span>
             <h3 className="mt-6 text-section font-bold tracking-tight">Als App installieren</h3>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Vom Browser auf den Startbildschirm — öffnet sich wie eine eigene App.
+              Auf den Startbildschirm — wie eine eigene App.
             </p>
             <InstallButton variant="card" className="mt-6" />
           </article>
-          <article className="rounded-card p-7 ring-1 ring-line">
+          <article className="rounded-card bg-fill p-7">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary-soft px-3 text-center text-[13px] font-bold leading-tight text-secondary">
               Bald
             </span>
             <h3 className="mt-6 text-section font-bold tracking-tight">App Store & Google Play</h3>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Die nativen Apps für iOS und Android sind in Vorbereitung. Bis dahin ist die Web-App
-              der schnellste Weg.
+              In Vorbereitung — bis dahin ist die Web-App der schnellste Weg.
             </p>
           </article>
         </div>
@@ -554,7 +518,7 @@ export default function Home() {
 
       {/* Wissen & Anleitungen — Karten-Raster wie Claudes
           Ressourcen-Bereich (Stefan, 15:09 Uhr) */}
-      <section className="border-t border-divider py-16 sm:py-24">
+      <section className="py-16 sm:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Wissen &amp; Anleitungen.</h2>
           <Link href="/blog" className="text-[15px] font-semibold text-primary transition hover:text-primary/75">
@@ -567,11 +531,11 @@ export default function Home() {
       </section>
 
       {/* Fragen */}
-      <section id="fragen" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">
+      <section id="fragen" className="scroll-mt-28 py-16 sm:py-24">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Fragen, kurz beantwortet.</h2>
-        <div className="mt-14 grid gap-x-10 md:grid-cols-2">
+        <div className="mt-14 grid gap-x-10 gap-y-10 md:grid-cols-2">
           {faqs.map((f) => (
-            <article key={f.q} className="border-t-2 border-inkfix py-7">
+            <article key={f.q}>
               <h3 className="text-section font-bold tracking-tight">{f.q}</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-soft">{f.a}</p>
             </article>

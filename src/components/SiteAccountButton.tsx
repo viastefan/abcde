@@ -24,7 +24,17 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export default function SiteAccountButton({ dark = false }: { dark?: boolean }) {
+export default function SiteAccountButton({
+  dark = false,
+  profileOnly = false,
+}: {
+  dark?: boolean;
+  /** Nur das Profilbild zeigen (neue Kopfzeile wie forma.si: rechts
+   *  stehen „Anfragen"-Pille + Menü-Knopf; „Kostenlos starten" und
+   *  „Anmelden" leben im Menü). Ausgeloggt rendert die Komponente
+   *  dann nichts. */
+  profileOnly?: boolean;
+}) {
   const [me, setMe] = useState<Me | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
@@ -62,8 +72,14 @@ export default function SiteAccountButton({ dark = false }: { dark?: boolean }) 
 
   // Bis der Status da ist: Platzhalter in Button-Größe, damit nichts springt.
   if (!loaded) {
-    return <span className="h-[30px] w-[118px] shrink-0" aria-hidden />;
+    return profileOnly ? (
+      <span className="h-[34px] w-[34px] shrink-0" aria-hidden />
+    ) : (
+      <span className="h-[30px] w-[118px] shrink-0" aria-hidden />
+    );
   }
+
+  if (!me && profileOnly) return null;
 
   if (!me) {
     return (
@@ -88,7 +104,7 @@ export default function SiteAccountButton({ dark = false }: { dark?: boolean }) 
         onClick={() => setOpen((v) => !v)}
         aria-label="Konto-Menü öffnen"
         aria-expanded={open}
-        className="block h-[34px] w-[34px] overflow-hidden rounded-full ring-2 ring-white/70 transition hover:ring-white"
+        className="block h-[34px] w-[34px] overflow-hidden rounded-full shadow-card transition hover:opacity-90"
       >
         {me.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element

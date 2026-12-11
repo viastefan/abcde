@@ -95,7 +95,7 @@ export default function KonnektorenPage() {
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Einrichten in drei Schritten.</h2>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {steps.map((s) => (
-              <article key={s.nr} className="rounded-card bg-white p-7 ring-1 ring-line">
+              <article key={s.nr} className="rounded-card bg-fill p-7">
                 <p className="text-[15px] font-bold tabular-nums text-primary">{s.nr}</p>
                 <h3 className="mt-3 text-section font-bold tracking-tight">{s.title}</h3>
                 <p className="mt-2 text-[15px] leading-[1.55] text-soft">{s.text}</p>
@@ -125,7 +125,7 @@ export default function KonnektorenPage() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {reels.map((r) => (
               <figure key={r.src} className="mx-auto w-full max-w-[320px]">
-                <div className="overflow-hidden rounded-[36px] bg-inkfix p-[8px] shadow-xl ring-1 ring-line">
+                <div className="overflow-hidden rounded-[36px] bg-inkfix p-[8px] shadow-xl">
                   <video
                     className="aspect-[9/16] w-full rounded-[28px] bg-black object-cover"
                     controls
@@ -154,7 +154,7 @@ export default function KonnektorenPage() {
           </p>
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {tools.map((t) => (
-              <article key={t.name} className="rounded-card bg-white p-6 ring-1 ring-line">
+              <article key={t.name} className="rounded-card bg-fill p-6">
                 <h3 className="font-mono text-[14.5px] font-bold tracking-tight text-primary">{t.name}</h3>
                 <p className="mt-1.5 text-[15px] leading-[1.55] text-soft">{t.text}</p>
               </article>
@@ -172,7 +172,7 @@ export default function KonnektorenPage() {
               Schlüssel wird serverseitig verwahrt und nie im Klartext angezeigt.
             </p>
           </article>
-          <article className="rounded-card p-8 ring-1 ring-line">
+          <article className="rounded-card bg-fill p-8">
             <h2 className="text-section font-bold tracking-tight">Sicher per Design</h2>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
               Token = deine Rechte, nicht mehr. Widerruf mit einem Tipp in den Einstellungen —

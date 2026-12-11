@@ -148,7 +148,7 @@ export default function ReinigungPage() {
         </h2>
         <div className="mt-14 grid gap-4 sm:grid-cols-2">
           {blocks.map((b) => (
-            <article key={b.title} className="rounded-card p-8 ring-1 ring-line">
+            <article key={b.title} className="rounded-card bg-fill p-8">
               <h3 className="text-headline font-bold tracking-tight">{b.title}</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-soft">{b.text}</p>
             </article>

@@ -15,7 +15,7 @@ import Link from "next/link";
  */
 export default function PriceBand() {
   return (
-    <section id="preise" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">
+    <section id="preise" className="scroll-mt-28 py-16 sm:py-24">
       <h2 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
         So günstig, so direkt.
       </h2>

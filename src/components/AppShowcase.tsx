@@ -50,10 +50,10 @@ export default function AppShowcase() {
               loading="eager"
             />
             <div className="absolute inset-x-4 bottom-4 hidden rounded-[10px] bg-white/95 p-3.5 backdrop-blur-md sm:left-[17.5rem] sm:right-auto sm:block sm:max-w-sm">
-              <strong className="block text-[15px] font-semibold tracking-tight text-ink">
+              <strong className="block text-[15px] font-semibold tracking-tight text-inkfix">
                 Dein Betrieb. Eine App.
               </strong>
-              <span className="mt-0.5 block text-[12.5px] leading-[1.45] text-soft">
+              <span className="mt-0.5 block text-[12.5px] leading-[1.45] text-[#5d594f]">
                 Planen, starten, nachweisen — alles an einem Ort.
               </span>
               <span className="mt-2 inline-block rounded-full bg-inkfix px-3 py-[5px] text-[12px] font-medium text-white">

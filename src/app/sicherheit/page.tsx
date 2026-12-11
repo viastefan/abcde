@@ -146,7 +146,7 @@ export default function SicherheitPage() {
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Und alles drumherum.</h2>
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {points.map((p) => (
-            <article key={p.title} className="rounded-card p-7 ring-1 ring-line">
+            <article key={p.title} className="rounded-card bg-fill p-7">
               <h3 className="text-section font-bold tracking-tight">{p.title}</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-soft">{p.text}</p>
             </article>

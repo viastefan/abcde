@@ -91,7 +91,7 @@ export default function PreisePage() {
         </article>
 
         {/* Team-Preis — offene Lücke, ehrlich markiert (Preis-Entscheidung steht noch aus) */}
-        <article className="rounded-card p-8 ring-1 ring-line sm:p-10">
+        <article className="rounded-card bg-fill p-8 sm:p-10">
           <h2 className="text-3xl font-bold tracking-tight">Für Teams</h2>
           <p className="mt-3 text-[16px] leading-[1.55] text-soft">
             Die Team-Preise sind noch nicht festgelegt. Sobald sie gelten, stehen sie genau hier —
@@ -116,19 +116,19 @@ export default function PreisePage() {
       <section className="mt-20 border-t border-divider pt-14 sm:mt-24">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Der Preis-Kontext, ehrlich.</h2>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
-          <article className="rounded-card p-7 ring-1 ring-line">
+          <article className="rounded-card bg-fill p-7">
             <h3 className="text-section font-bold tracking-tight">Schifta</h3>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
               Kostenlos starten, direkt selbst einrichten — der Team-Preis wird hier offen gezeigt.
             </p>
           </article>
-          <article className="rounded-card p-7 ring-1 ring-line">
+          <article className="rounded-card bg-fill p-7">
             <h3 className="text-section font-bold tracking-tight">PlanD</h3>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
               Preis nur auf Anfrage — du erfährst ihn erst nach einer Demo.
             </p>
           </article>
-          <article className="rounded-card p-7 ring-1 ring-line">
+          <article className="rounded-card bg-fill p-7">
             <h3 className="text-section font-bold tracking-tight">Mendato</h3>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
               Pakete ab 99&nbsp;€ im Monat (für bis zu 15 Reinigungskräfte).

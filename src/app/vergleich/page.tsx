@@ -126,7 +126,7 @@ export default function VergleichPage() {
             <article
               key={c.name}
               className={
-                c.strong ? "rounded-card bg-primary-faint p-8" : "rounded-card p-8 ring-1 ring-line"
+                c.strong ? "rounded-card bg-primary-faint p-8" : "rounded-card bg-fill p-8"
               }
             >
               <h2 className="text-section font-bold tracking-tight">{c.name}</h2>
@@ -142,7 +142,7 @@ export default function VergleichPage() {
       <section className="mt-16 sm:mt-24">
         <div className="flex flex-col gap-3.5">
           {rows.map((r) => (
-            <article key={r.label} className="rounded-card bg-white p-6 ring-1 ring-line sm:p-7">
+            <article key={r.label} className="rounded-card bg-fill p-6 sm:p-7">
               <h2 className="text-[13px] font-bold uppercase tracking-wide text-soft">{r.label}</h2>
               <div className="mt-3 grid gap-5 md:grid-cols-2 md:gap-8">
                 <div>

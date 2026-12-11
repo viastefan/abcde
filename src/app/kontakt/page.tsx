@@ -84,7 +84,7 @@ export default function KontaktPage() {
 
       <section className="mt-16 grid gap-4 sm:mt-20 md:grid-cols-3">
         {topics.map((t) => (
-          <article key={t.title} className="rounded-card p-8 ring-1 ring-line">
+          <article key={t.title} className="rounded-card bg-fill p-8">
             <h2 className="text-headline font-bold tracking-tight">{t.title}</h2>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">{t.text}</p>
           </article>

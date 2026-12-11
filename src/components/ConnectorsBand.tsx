@@ -53,7 +53,7 @@ export default function ConnectorsBand() {
 
       <div className="mt-12 grid gap-4 md:grid-cols-3">
         {karten.map((k) => (
-          <article key={k.name} className="rounded-card p-7 ring-1 ring-line">
+          <article key={k.name} className="rounded-card bg-fill p-7">
             <div className="flex items-center gap-3">
               {k.logo}
               <h3 className="text-section font-bold tracking-tight">{k.name}</h3>

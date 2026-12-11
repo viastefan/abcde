@@ -296,7 +296,7 @@ export default function FunktionenPage() {
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {g.features.map((f) => (
-              <article key={f.title} className="rounded-card p-7 ring-1 ring-line">
+              <article key={f.title} className="rounded-card bg-fill p-7">
                 <h3 className="text-section font-bold tracking-tight">{f.title}</h3>
                 <p className="mt-2 text-[15px] leading-[1.55] text-soft">{f.text}</p>
               </article>

@@ -76,7 +76,7 @@ export default function ServiceSection() {
       {/* Persönlicher Support (Stefan, 13:56 Uhr; Feinschliff
           15:17 Uhr): echte Menschen, aber DEZENT — kleine Porträts
           als ruhige Zeile statt großer Bühne, Wege kompakt daneben. */}
-      <div className="mt-6 rounded-card p-7 ring-1 ring-line sm:p-8">
+      <div className="mt-6 rounded-card bg-fill p-7 sm:p-8">
         <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
           <div className="min-w-0">
             <div className="flex items-center gap-4">
@@ -88,7 +88,7 @@ export default function ServiceSection() {
                   width={96}
                   height={96}
                   loading="lazy"
-                  className="h-12 w-12 rounded-full object-cover ring-2 ring-paper"
+                  className="h-12 w-12 rounded-full object-cover "
                   style={{ objectPosition: "50% 25%" }}
                 />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -98,7 +98,7 @@ export default function ServiceSection() {
                   width={96}
                   height={96}
                   loading="lazy"
-                  className="h-12 w-12 rounded-full object-cover ring-2 ring-paper"
+                  className="h-12 w-12 rounded-full object-cover "
                   style={{ objectPosition: "50% 30%" }}
                 />
               </div>
@@ -140,13 +140,13 @@ export default function ServiceSection() {
 
       {/* Deutschland-Vertrauen — drei kurze Fakten, keine Siegel-Erfindungen */}
       <div className="mt-6 grid gap-4 md:grid-cols-3">
-        <article className="rounded-card p-7 ring-1 ring-line">
+        <article className="rounded-card bg-fill p-7">
           <h3 className="text-section font-bold tracking-tight">Hosting in Deutschland</h3>
           <p className="mt-2 text-[15px] leading-[1.55] text-soft">
             Deine Daten: Hosting in Deutschland (Frankfurt).
           </p>
         </article>
-        <article className="rounded-card p-7 ring-1 ring-line">
+        <article className="rounded-card bg-fill p-7">
           <h3 className="text-section font-bold tracking-tight">DSGVO</h3>
           <p className="mt-2 text-[15px] leading-[1.55] text-soft">
             Verarbeitung nach DSGVO — deine Daten gehören dir, Löschung jederzeit.
@@ -154,7 +154,7 @@ export default function ServiceSection() {
         </article>
         <Link
           href="#vertrauen"
-          className="group rounded-card p-7 ring-1 ring-line transition hover:bg-fill"
+          className="group rounded-card bg-fill p-7 transition hover:bg-fill"
         >
           <h3 className="text-section font-bold tracking-tight">Prüfsicherheit</h3>
           <p className="mt-2 text-[15px] leading-[1.55] text-soft">

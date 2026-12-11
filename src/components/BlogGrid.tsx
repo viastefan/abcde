@@ -45,7 +45,7 @@ export default function BlogGrid({ limit }: { limit?: number }) {
         <Link
           key={g.href}
           href={g.href}
-          className="group overflow-hidden rounded-card bg-paper ring-1 ring-line transition duration-300 hover:-translate-y-1 hover:shadow-card"
+          className="group overflow-hidden rounded-card bg-fill transition duration-300 hover:-translate-y-1 hover:shadow-card"
         >
           <div className="relative aspect-[16/10] overflow-hidden bg-fill">
             <Image src={g.img} alt="" width={640} height={400} className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]" />

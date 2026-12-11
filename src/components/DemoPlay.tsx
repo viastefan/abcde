@@ -53,7 +53,7 @@ export default function DemoPlay() {
           </p>
         </div>
         <div className="mx-auto w-full max-w-[330px]">
-          <div className="relative aspect-[9/19] overflow-hidden rounded-[44px] bg-inkfix p-[10px] shadow-2xl ring-1 ring-line">
+          <div className="relative aspect-[9/19] overflow-hidden rounded-[44px] bg-inkfix p-[10px] shadow-2xl">
             <div className="relative h-full w-full overflow-hidden rounded-[36px] bg-paper">
               {started ? (
                 <iframe
