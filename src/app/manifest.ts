@@ -2,11 +2,10 @@ import type { MetadataRoute } from "next";
 import { BRAND } from "@/lib/brand";
 
 /**
- * PWA-Manifest — Name aus der zentralen Marken-Stelle, Icons aus dem
- * Blob-Logo-Set (scripts/gen-pwa-icons.mjs): vollflächige PNGs —
- * 192/512 „any" (Tinte auf Creme) und 512 „maskable" (Weiß auf
- * Primär-Blau, Figur in der Safe-Zone). Start ist die App-Ansicht;
- * der Splash läuft über background_color + WelcomeSplash in der App.
+ * PWA-Manifest — Name aus der zentralen Marken-Stelle, Icons:
+ * Blau auf Weiß (Stefan, 11.12.2026) — „S" in #2545D3 auf weißem
+ * Grund, 192/512 „any" + 512 „maskable" (Safe-Zone). Start ist die
+ * App-Ansicht; der Splash läuft über background_color + WelcomeSplash.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
