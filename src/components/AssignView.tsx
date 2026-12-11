@@ -47,6 +47,7 @@ function todayStr() {
  * Verfügbarkeiten des Teams und die Planungs-Einstellungen.
  */
 export default function AssignView() {
+  const [tarif, setTarif] = useState<string | null>(null);
   const [members, setMembers] = useState<{ name: string; email: string; avatarUrl?: string }[]>([]);
   const [demands, setDemands] = useState<StaffingDemand[]>([]);
   const [runs, setRuns] = useState<AssignmentRun[]>([]);
@@ -64,6 +65,10 @@ export default function AssignView() {
         const list = (data?.people || data?.members || []) as { name: string; email: string; avatarUrl?: string }[];
         setMembers(list.filter((p) => p.email));
       })
+      .catch(() => undefined);
+    fetch("/api/company", { cache: "no-store" })
+      .then((x) => (x.ok ? x.json() : null))
+      .then((data) => setTarif(data?.company?.tarif === "ultra" ? "ultra" : data?.company ? "andere" : null))
       .catch(() => undefined);
   }, []);
 
@@ -96,6 +101,26 @@ export default function AssignView() {
       cancelled = true;
     };
   }, [members]);
+
+  async function autoPlan() {
+    setBusy(true);
+    setHint("");
+    const res = await fetch("/api/admin/assignment-runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "auto", from: weekStart, to: addDays(weekStart, 6) }),
+    }).catch(() => null);
+    setBusy(false);
+    if (res?.ok) {
+      const data = await res.json();
+      setHint(
+        data.booked > 0
+          ? `Plan erstellt: ${data.booked} Einsatz${data.booked === 1 ? "" : "e"} automatisch eingeteilt${data.open ? `, ${data.open} ohne verfügbare Person offen` : ""}. Das Team wurde informiert.`
+          : "Keine offenen Slots in dieser Woche — alles besetzt oder kein Bedarf aktiv.",
+      );
+      void load();
+    } else setHint("Automatischer Plan ging nicht — bitte nochmal versuchen.");
+  }
 
   async function createRun() {
     setBusy(true);
@@ -173,14 +198,50 @@ export default function AssignView() {
 
   const openRuns = runs.filter((r) => r.status !== "abgeschlossen");
 
+  // Tarif-Gate (Stefan, 11.12.2026, 20:27 Uhr): Die Auto-Einteilung
+  // ist Ultra-exklusiv — niedrigere Pläne sehen die Upgrade-Fläche.
+  if (tarif !== null && tarif !== "ultra") {
+    return (
+      <section>
+        <div className="rounded-card bg-primary p-6 text-white">
+          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/70">Schifta Ultra</p>
+          <h3 className="mt-1.5 text-[24px] font-bold leading-[1.08] tracking-tight">
+            Der Plan entsteht von selbst.
+          </h3>
+          <p className="mt-2 max-w-md text-[15px] font-medium leading-[1.55] text-white/90">
+            Die Auto-Einteilung mischt die Verfügbarkeiten deines Teams, erstellt den Einsatzplan
+            automatisch und schiebt bei Ausfällen den Nächsten nach, der kann — inklusive
+            Nachricht an den Ersatz und Meldung an dich.
+          </p>
+          <ul className="mt-4 flex flex-col gap-1.5">
+            {[
+              "Plan automatisch aus Verfügbarkeiten + Pensum",
+              "Ausfall-Ersatz automatisch, mit Benachrichtigung",
+              "Auto-Switch ins passende Projekt",
+            ].map((f) => (
+              <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium leading-snug text-white/95">
+                <span aria-hidden className="mt-0.5 font-bold">✓</span>
+                {f}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-[13.5px] font-medium text-white/75">
+            Ultra aktivierst du in den Einstellungen unter „Tarif".
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section>
       {/* Kein eigener Titel hier: Die Shell zeigt „Auto-Einteilung"
           bereits als Abschnitts-Überschrift — nichts doppelt
           (Stefan, 15:24 Uhr: Icon/Titel je Stelle nur einmal). */}
       <p className="max-w-lg text-[15px] leading-[1.5] text-soft">
-        Shifta schlägt vor, wer wann wo arbeitet — geprüft gegen Verfügbarkeit, Abwesenheiten,
-        Ruhezeit und Wochenstunden. Gebucht wird erst, wenn du bestätigst.
+        Shifta mischt die Verfügbarkeiten deines Teams und erstellt den Plan automatisch —
+        geprüft gegen Abwesenheiten, Ruhezeiten, Wochenstunden und das Pensum jeder Person.
+        Bei einem Ausfall wird der Nächste, der kann, automatisch nachgeschoben.
       </p>
 
       {/* Woche + Lauf */}
@@ -189,8 +250,11 @@ export default function AssignView() {
           Woche ab
           <input type="date" value={weekStart} onChange={(e) => setWeekStart(mondayOf(e.target.value || todayStr()))} className={inputCls} />
         </label>
-        <button type="button" onClick={() => void createRun()} disabled={busy} className="rounded-full bg-primary px-6 py-2.5 text-[14.5px] font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50">
-          {busy ? "Rechnet …" : "Vorschläge für diese Woche erstellen"}
+        <button type="button" onClick={() => void autoPlan()} disabled={busy} className="btn-gradient rounded-full px-6 py-2.5 text-[14.5px] font-semibold text-white transition disabled:opacity-50">
+          {busy ? "Plant …" : "Plan automatisch erstellen"}
+        </button>
+        <button type="button" onClick={() => void createRun()} disabled={busy} className="rounded-full bg-fill px-5 py-2.5 text-[14.5px] font-semibold text-ink transition hover:bg-line disabled:opacity-50">
+          Nur Vorschläge erstellen
         </button>
         <button type="button" onClick={() => void derive()} disabled={busy} className="rounded-full bg-fill px-5 py-2.5 text-[14.5px] font-semibold text-ink transition hover:bg-line disabled:opacity-50">
           Bedarf aus Putzplänen ableiten

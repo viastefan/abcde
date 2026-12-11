@@ -254,6 +254,21 @@ export function scoreCandidates(
       score += 2;
       reasons.push("Im Wunsch-Fenster");
     }
+    // Pensum (Stefan, 20:28 Uhr): Wer sein Monats-Ziel noch nicht
+    // erreicht hat, wird bevorzugt; wer drüber ist, rutscht nach hinten
+    // (bleibt aber Ersatz, wenn sonst niemand kann).
+    const target = p.availability?.monthlyTarget;
+    if (target && target > 0) {
+      const month = slot.date.slice(0, 7);
+      const count = [...p.entries, ...extra].filter((e) => e.date.startsWith(month)).length;
+      if (count < target) {
+        score += 2;
+        reasons.push(`Pensum offen (${count}/${target})`);
+      } else {
+        score -= 4;
+        reasons.push(`Pensum erreicht (${count}/${target})`);
+      }
+    }
     if (p.availability?.undesiredWeekdays?.includes(weekdayOf(slot.date))) {
       score -= 2;
       reasons.push("Tag ist „lieber nicht\"");
@@ -502,6 +517,54 @@ export async function decideProposal(opts: {
   proposal.decidedAt = new Date().toISOString();
   await saveRun(run);
   return run;
+}
+
+/**
+ * Auto-Anwendung (Ultra, Stefan 20:28 Uhr): Der Plan entsteht OHNE
+ * Admin-Handgriff — jeder offene Vorschlag mit Kandidaten wird mit dem
+ * bestbewerteten Kandidaten bestätigt (bucht + benachrichtigt die
+ * Person über decideProposal). Vorschläge ganz ohne Kandidaten bleiben
+ * ehrlich offen. Der Admin (Inhaber) bekommt eine Sammel-Meldung.
+ */
+export async function autoApplyRun(opts: {
+  company: Company;
+  runId: string;
+  decidedBy: string;
+}): Promise<{ run: AssignmentRun; booked: number; open: number } | null> {
+  let run = await getRun(opts.company.id, opts.runId);
+  if (!run) return null;
+  let booked = 0;
+  for (const proposal of run.proposals) {
+    if (proposal.status !== "vorgeschlagen" || proposal.candidates.length === 0) continue;
+    const updated = await decideProposal({
+      company: opts.company,
+      runId: opts.runId,
+      proposalId: proposal.id,
+      decision: "bestaetigt",
+      decidedBy: opts.decidedBy,
+    });
+    if (updated) run = updated;
+    booked += 1;
+  }
+  const open = run.proposals.filter(
+    (p) => p.status === "vorgeschlagen",
+  ).length;
+  if (booked > 0 || run.trigger === "absence") {
+    await notifyUser({
+      userEmail: opts.company.ownerEmail,
+      companyId: opts.company.id,
+      kind: "assignment",
+      title:
+        run.trigger === "absence"
+          ? "Ausfall-Ersatz automatisch eingeteilt"
+          : "Auto-Einteilung: Plan erstellt",
+      body:
+        `${booked} Einsatz${booked === 1 ? "" : "e"} automatisch besetzt` +
+        (open > 0 ? `, ${open} ohne verfügbare Person offen` : "") +
+        ` (${run.from} – ${run.to}).`,
+    }).catch(() => undefined);
+  }
+  return { run, booked, open };
 }
 
 /** Firmen-Kontext eines Nutzers für die Routen. */

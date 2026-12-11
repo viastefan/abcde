@@ -200,11 +200,18 @@ export async function PATCH(req: Request) {
         () => undefined,
       );
       // Krank-Ersatz (Integrationsplan Phase 3): Re-Solve NUR für die
-      // betroffenen Einsätze — alles andere bleibt gepinnt. Der Lauf
-      // liegt danach in der Auto-Einteilung zur Bestätigung bereit.
+      // betroffenen Einsätze — alles andere bleibt gepinnt. Im Ultra-
+      // Plan (Stefan, 20:28 Uhr) wird der Ersatz danach AUTOMATISCH
+      // eingeteilt: Der Nächste, der kann, wird gebucht + angeschrieben,
+      // der Admin bekommt die Meldung (autoApplyRun). Sonst liegt der
+      // Lauf in der Auto-Einteilung zur Bestätigung bereit.
       if (updated.kind === "krank") {
-        const { createAbsenceRun } = await import("@/lib/assignment");
-        await createAbsenceRun(company, updated, me.email).catch(() => undefined);
+        const { createAbsenceRun, autoApplyRun } = await import("@/lib/assignment");
+        const { hatAutoEinteilung } = await import("@/lib/tarif");
+        const run = await createAbsenceRun(company, updated, me.email).catch(() => null);
+        if (run && hatAutoEinteilung(company)) {
+          await autoApplyRun({ company, runId: run.id, decidedBy: me.email }).catch(() => undefined);
+        }
       }
     }
     await recordAudit({

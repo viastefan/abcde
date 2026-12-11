@@ -87,7 +87,12 @@ export async function PUT(req: Request) {
   const undesired = Array.isArray(body.undesiredWeekdays)
     ? body.undesiredWeekdays.filter((d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6)
     : existing?.undesiredWeekdays || [];
-  const saved = await saveAvailabilityV2(company.id, me.email, weekly, undesired as number[]);
+  // Pensum (Einsätze/Monat): fehlt das Feld, bleibt der Bestandswert.
+  const monthlyTarget =
+    typeof body.monthlyTarget === "number"
+      ? body.monthlyTarget
+      : existing?.monthlyTarget;
+  const saved = await saveAvailabilityV2(company.id, me.email, weekly, undesired as number[], monthlyTarget);
   return NextResponse.json({ availability: saved });
 }
 

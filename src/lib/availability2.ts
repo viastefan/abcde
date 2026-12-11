@@ -44,12 +44,17 @@ export async function saveAvailabilityV2(
   email: string,
   weekly: AvailabilityV2["weekly"],
   undesiredWeekdays?: number[],
+  monthlyTarget?: number,
 ): Promise<AvailabilityV2> {
   const record: AvailabilityV2 = {
     companyId,
     userEmail: email.toLowerCase(),
     weekly,
     undesiredWeekdays: undesiredWeekdays || [],
+    monthlyTarget:
+      typeof monthlyTarget === "number" && monthlyTarget > 0
+        ? Math.min(31, Math.round(monthlyTarget))
+        : undefined,
     updatedAt: new Date().toISOString(),
   };
   await putJson(v2Path(companyId, email), record);

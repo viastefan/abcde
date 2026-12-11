@@ -28,6 +28,8 @@ export default function AvailabilityView() {
   const [exFrom, setExFrom] = useState("09:00");
   const [exTo, setExTo] = useState("13:00");
   const [exNote, setExNote] = useState("");
+  const [pensum, setPensum] = useState("");
+  const [monthOffset, setMonthOffset] = useState(0);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/availability", { cache: "no-store" }).catch(() => null);
@@ -45,6 +47,7 @@ export default function AvailabilityView() {
       }),
     );
     setUndesired(v2?.undesiredWeekdays || []);
+    setPensum(v2?.monthlyTarget ? String(v2.monthlyTarget) : "");
     setExceptions(data.exceptions || []);
     setLoaded(true);
   }, []);
@@ -64,7 +67,11 @@ export default function AvailabilityView() {
     const res = await fetch("/api/availability", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ weekly, undesiredWeekdays: undesired }),
+      body: JSON.stringify({
+        weekly,
+        undesiredWeekdays: undesired,
+        monthlyTarget: pensum.trim() === "" ? 0 : Number(pensum),
+      }),
     }).catch(() => null);
     setBusy(false);
     setHint(res?.ok ? "Gespeichert — so plant die Einteilung mit dir." : "Speichern ging nicht.");
@@ -94,6 +101,25 @@ export default function AvailabilityView() {
 
   async function removeException(id: string) {
     await fetch(`/api/availability?id=${encodeURIComponent(id)}`, { method: "DELETE" }).catch(() => null);
+    void load();
+  }
+
+  /** Tag antippen (Stefan, 20:28 Uhr): verfügbar ↔ nicht verfügbar —
+      läuft über die Datums-Ausnahmen, die Wochenregel bleibt Basis. */
+  async function toggleDay(dateStr: string) {
+    const ex = exceptions.find((e) => e.date === dateStr);
+    if (ex?.kind === "off") {
+      await removeException(ex.id);
+      return;
+    }
+    if (ex) return; // Fenster-Ausnahme bleibt dem Formular unten überlassen.
+    setBusy(true);
+    await fetch("/api/availability", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: dateStr, kind: "off" }),
+    }).catch(() => null);
+    setBusy(false);
     void load();
   }
 
@@ -222,6 +248,109 @@ export default function AvailabilityView() {
         {busy ? "Speichert …" : "Verfügbarkeit speichern"}
       </button>
       {hint && <p className="mt-2.5 text-sm font-medium text-soft">{hint}</p>}
+
+      {/* Pensum — wie viele Einsätze im Monat (Auto-Einteilung, Ultra) */}
+      <div className="mt-8 flex flex-wrap items-center gap-3 rounded-card bg-white p-4 ring-1 ring-line">
+        <div className="min-w-0 flex-1">
+          <p className="text-[15.5px] font-bold tracking-tight">Mein Pensum</p>
+          <p className="mt-0.5 text-[13.5px] font-medium leading-snug text-soft">
+            So viele Einsätze im Monat passen für dich — die Auto-Einteilung plant damit.
+          </p>
+        </div>
+        <label className="flex items-center gap-2 text-[14px] font-semibold text-soft">
+          <input
+            type="number"
+            min={0}
+            max={31}
+            value={pensum}
+            onChange={(e) => setPensum(e.target.value)}
+            placeholder="z. B. 15"
+            className="w-24 rounded-xl bg-white px-3 py-2 text-[15px] font-semibold text-ink outline-none ring-1 ring-line focus:ring-2 focus:ring-ink/70"
+          />
+          Einsätze / Monat
+        </label>
+      </div>
+
+      {/* Tage antippen — Kalender des Monats (Stefan, 20:28 Uhr) */}
+      {(() => {
+        const now = new Date();
+        const base = new Date(now.getFullYear(), now.getMonth() + monthOffset, 1);
+        const year = base.getFullYear();
+        const month = base.getMonth();
+        const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // Mo = 0
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const todayStr = now.toLocaleDateString("sv-SE");
+        const cells: (string | null)[] = [
+          ...Array.from({ length: firstWeekday }, () => null),
+          ...Array.from({ length: daysInMonth }, (_, i) => {
+            const d = new Date(year, month, i + 1);
+            return d.toLocaleDateString("sv-SE");
+          }),
+        ];
+        return (
+          <div className="mt-8">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-section font-bold tracking-tight">
+                {base.toLocaleDateString("de-DE", { month: "long", year: "numeric" })}
+              </h3>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMonthOffset((v) => Math.max(0, v - 1))}
+                  disabled={monthOffset === 0}
+                  className="rounded-full bg-fill px-4 py-1.5 text-[13.5px] font-semibold text-ink transition hover:bg-line disabled:opacity-40"
+                >
+                  ← Monat zurück
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMonthOffset((v) => Math.min(2, v + 1))}
+                  disabled={monthOffset === 2}
+                  className="rounded-full bg-fill px-4 py-1.5 text-[13.5px] font-semibold text-ink transition hover:bg-line disabled:opacity-40"
+                >
+                  Monat vor →
+                </button>
+              </div>
+            </div>
+            <p className="mt-1.5 text-[13.5px] font-medium text-soft">
+              Tippe Tage an, an denen du nicht kannst — sie werden für die Einteilung gesperrt.
+              Nochmal tippen macht den Tag wieder frei.
+            </p>
+            <div className="mt-4 grid grid-cols-7 gap-1.5">
+              {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d) => (
+                <span key={d} className="py-1 text-center text-[12px] font-bold text-soft">
+                  {d}
+                </span>
+              ))}
+              {cells.map((dateStr, i) => {
+                if (!dateStr) return <span key={`leer-${i}`} />;
+                const ex = exceptions.find((e) => e.date === dateStr);
+                const blocked = ex?.kind === "off";
+                const custom = ex?.kind === "window";
+                const past = dateStr < todayStr;
+                return (
+                  <button
+                    key={dateStr}
+                    type="button"
+                    disabled={past || busy}
+                    onClick={() => void toggleDay(dateStr)}
+                    className={`rounded-xl py-2.5 text-[14px] font-bold tabular-nums transition ${
+                      blocked
+                        ? "bg-danger/15 text-danger ring-1 ring-danger/40"
+                        : custom
+                          ? "bg-primary-faint text-primary ring-1 ring-primary/30"
+                          : "bg-fill text-ink hover:bg-line"
+                    } ${past ? "opacity-35" : ""} ${dateStr === todayStr ? "ring-2 ring-ink/50" : ""}`}
+                    title={blocked ? "Nicht verfügbar — antippen zum Freigeben" : custom ? "Andere Zeit (Ausnahme unten)" : "Antippen: an dem Tag nicht verfügbar"}
+                  >
+                    {Number(dateStr.slice(8))}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
 
       <h3 className="mt-10 text-section font-bold tracking-tight">Ausnahmen</h3>
       {exceptions.length === 0 ? (
