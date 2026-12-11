@@ -280,9 +280,9 @@ export default function SiteChat() {
               dismissTeaser();
               setOpen(true);
             }}
-            className="block w-full rounded-[1.25rem] bg-paper p-4 pr-10 text-left shadow-pop ring-1 ring-line transition hover:-translate-y-0.5"
+            className="block w-full rounded-[1.25rem] bg-white p-4 pr-10 text-left shadow-pop ring-1 ring-black/10 transition hover:-translate-y-0.5 dark:bg-[#23262d] dark:ring-white/15"
           >
-            <span className="block text-[13.5px] font-medium leading-snug tracking-tight text-ink">
+            <span className="block text-[13.5px] font-medium leading-snug tracking-tight text-[#171410] dark:text-[#f2f0eb]">
               Hast du Fragen? Oder willst du einen Gratis-Account?
             </span>
           </button>
@@ -303,10 +303,10 @@ export default function SiteChat() {
           onClick={() => setOpen(true)}
           aria-expanded={false}
           aria-label="Chat öffnen"
-          className="site-chat__pill fixed bottom-4 right-4 z-[60] flex items-center gap-2.5 rounded-full bg-paper/90 p-1.5 pr-4 shadow-pop ring-1 ring-line backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] sm:bottom-6 sm:right-6"
+          className="site-chat__pill fixed bottom-4 right-4 z-[60] flex items-center gap-2 rounded-full bg-white/90 p-1 pr-3 shadow-pop ring-1 ring-black/10 backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] dark:bg-[#23262d]/92 dark:ring-white/15 sm:bottom-6 sm:right-6"
         >
-          <Faces sizeClass="size-8" />
-          <span className="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight text-ink">
+          <Faces sizeClass="size-7" />
+          <span className="flex items-center gap-1.5 text-[13px] font-semibold tracking-tight text-[#171410] dark:text-[#f2f0eb]">
             <span className="text-soft">
               <IconChat />
             </span>
@@ -321,7 +321,7 @@ export default function SiteChat() {
             type="button"
             aria-label="Chat schließen"
             onClick={() => setOpen(false)}
-            className="site-chat__backdrop fixed inset-0 z-[60] bg-ink/30 backdrop-blur-[2px] sm:hidden"
+            className="site-chat__backdrop fixed inset-0 z-[60] bg-inkfix/30 backdrop-blur-[2px] sm:hidden"
           />
           <div
             role="dialog"

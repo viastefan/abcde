@@ -85,7 +85,7 @@ const jsonLd = {
 export default function SicherheitPage() {
   return (
     <div className={siteScopeClass}>
-    <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -106,7 +106,7 @@ export default function SicherheitPage() {
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">So funktioniert die Kette.</h2>
         <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
           {chain.map((s) => (
-            <div key={s.nr} className="border-t-2 border-ink pt-6">
+            <div key={s.nr} className="border-t-2 border-inkfix pt-6">
               <p className="text-[15px] font-bold tabular-nums text-faint">{s.nr}</p>
               <h3 className="mt-3 text-headline font-bold tracking-tight">{s.title}</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-soft">{s.text}</p>
@@ -116,14 +116,14 @@ export default function SicherheitPage() {
       </section>
 
       {/* Garantie */}
-      <section className="relative mt-16 overflow-hidden rounded-card bg-ink p-8 text-paper sm:mt-20 sm:p-12">
+      <section className="relative mt-16 overflow-hidden rounded-card bg-inkfix p-8 text-paperfix sm:mt-20 sm:p-12">
         <GarantieSiegel tone="light" className="pointer-events-none absolute -right-14 -top-8 w-[300px] rotate-12 sm:w-[380px]" />
         <div className="relative">
           <p className="max-w-3xl text-2xl font-bold leading-[1.25] tracking-tight sm:text-4xl">
             Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher —{" "}
             <Marker>jede nachträgliche Änderung bleibt für immer sichtbar.</Marker>
           </p>
-          <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-paper/70">
+          <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-paperfix/70">
             Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem
             Bericht, den deine Kunden bekommen.
           </p>

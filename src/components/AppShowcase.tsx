@@ -56,7 +56,7 @@ export default function AppShowcase() {
               <span className="mt-0.5 block text-[12.5px] leading-[1.45] text-soft">
                 Planen, starten, nachweisen — alles an einem Ort.
               </span>
-              <span className="mt-2 inline-block rounded-full bg-ink px-3 py-[5px] text-[12px] font-medium text-white">
+              <span className="mt-2 inline-block rounded-full bg-inkfix px-3 py-[5px] text-[12px] font-medium text-white">
                 Kostenlos starten
               </span>
             </div>
@@ -80,7 +80,7 @@ export default function AppShowcase() {
         </div>
 
         {/* 3 · Handy-Mock (vorn rechts, überlappend) */}
-        <div className="absolute -bottom-6 right-2 z-[3] w-[112px] overflow-hidden rounded-[24px] border-[6px] border-ink bg-white shadow-[0_16px_40px_rgba(0,0,0,0.22)] sm:w-[132px]">
+        <div className="absolute -bottom-6 right-2 z-[3] w-[112px] overflow-hidden rounded-[24px] border-[6px] border-inkfix bg-white shadow-[0_16px_40px_rgba(0,0,0,0.22)] sm:w-[132px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/screens/heute.png"
@@ -91,7 +91,7 @@ export default function AppShowcase() {
           <div className="px-2.5 py-2.5">
             <strong className="block text-[12px] font-semibold tracking-tight text-ink">Heute</strong>
             <span className="block text-[11px] leading-[1.4] text-soft">3 Einsätze · 1 läuft</span>
-            <span className="mt-2 inline-block rounded-full bg-ink px-2.5 py-1 text-[11px] font-medium text-white">
+            <span className="mt-2 inline-block rounded-full bg-inkfix px-2.5 py-1 text-[11px] font-medium text-white">
               Starten
             </span>
           </div>

@@ -18,14 +18,14 @@ export default function DemoPlay() {
     <section id="demo" className="scroll-mt-28 py-16 sm:py-24">
       <div className="grid items-center gap-10 md:grid-cols-2">
         <div>
-          <h2 className="text-4xl font-bold leading-[1.05] tracking-tight text-paper sm:text-5xl">
+          <h2 className="text-4xl font-bold leading-[1.05] tracking-tight text-paperfix sm:text-5xl">
             Nicht anschauen. Ausprobieren.
           </h2>
-          <p className="mt-4 max-w-md text-[16px] leading-[1.55] text-paper/70">
+          <p className="mt-4 max-w-md text-[16px] leading-[1.55] text-paperfix/70">
             Das ist die echte Schifta-App — Schicht starten, Aufgaben abhaken, Chat öffnen.
             Ohne Registrierung, ohne Download.
           </p>
-          <ul className="mt-6 flex flex-col gap-2.5 text-[15px] font-medium text-paper/85">
+          <ul className="mt-6 flex flex-col gap-2.5 text-[15px] font-medium text-paperfix/85">
             <li>· Als Inhaber (Admin) einsteigen — Team, Zeiten, Fortschritt</li>
             <li>· Aufgaben öffnen und Bereiche abhaken</li>
             <li>· Unten ins Feld schreiben — die KI antwortet</li>
@@ -43,17 +43,17 @@ export default function DemoPlay() {
             </button>
             <a
               href="/demo-start"
-              className="rounded-full bg-white/10 px-7 py-3.5 text-[15px] font-semibold text-paper transition hover:bg-white/20"
+              className="rounded-full bg-white/10 px-7 py-3.5 text-[15px] font-semibold text-paperfix transition hover:bg-white/20"
             >
               Demo im Vollbild öffnen
             </a>
           </div>
-          <p className="mt-4 text-[13px] font-medium text-paper/50">
+          <p className="mt-4 text-[13px] font-medium text-paperfix/50">
             Demo-Daten sind Beispiele und werden regelmäßig zurückgesetzt.
           </p>
         </div>
         <div className="mx-auto w-full max-w-[330px]">
-          <div className="relative aspect-[9/19] overflow-hidden rounded-[44px] bg-ink p-[10px] shadow-2xl ring-1 ring-line">
+          <div className="relative aspect-[9/19] overflow-hidden rounded-[44px] bg-inkfix p-[10px] shadow-2xl ring-1 ring-line">
             <div className="relative h-full w-full overflow-hidden rounded-[36px] bg-paper">
               {started ? (
                 <iframe

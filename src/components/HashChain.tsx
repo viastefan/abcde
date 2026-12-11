@@ -29,17 +29,17 @@ export default function HashChain() {
               style={{ animationDelay: `${i * 0.45}s` }}
             >
               <p className="flex items-center justify-between gap-2">
-                <span className="text-[15px] font-bold tracking-tight text-paper">{b.label}</span>
-                <span className="text-[12.5px] font-semibold text-paper/60">{b.time} Uhr</span>
+                <span className="text-[15px] font-bold tracking-tight text-paperfix">{b.label}</span>
+                <span className="text-[12.5px] font-semibold text-paperfix/60">{b.time} Uhr</span>
               </p>
-              <p className="mt-2 font-mono text-[13px] font-semibold tracking-wide text-paper/85">
+              <p className="mt-2 font-mono text-[13px] font-semibold tracking-wide text-paperfix/85">
                 ✓ {b.hash}
               </p>
               {b.state === "changed" && (
                 <p className="mt-1.5 text-[12.5px] font-bold text-[#ff8589]">Nachträglich geändert — Prüfsumme passt nicht mehr</p>
               )}
               {b.state === "broken" && (
-                <p className="mt-1.5 text-[12.5px] font-bold text-paper/55">Kette ab hier gebrochen — für immer sichtbar</p>
+                <p className="mt-1.5 text-[12.5px] font-bold text-paperfix/55">Kette ab hier gebrochen — für immer sichtbar</p>
               )}
             </div>
             {i < BLOCKS.length - 1 && (
@@ -53,7 +53,7 @@ export default function HashChain() {
           </div>
         ))}
       </div>
-      <p className="mt-4 text-center text-[12.5px] font-medium text-paper/50">
+      <p className="mt-4 text-center text-[12.5px] font-medium text-paperfix/50">
         Prinzip-Darstellung mit Beispiel-Werten — so verkettet Schifta jeden Eintrag im echten Protokoll.
       </p>
     </div>

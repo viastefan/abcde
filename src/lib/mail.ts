@@ -23,7 +23,7 @@ export const MAIL_FROM = mailFrom();
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "";
 
 const FONT =
-  "'Inter Tight', 'Inter', 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+  "'Manrope', 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
 export function esc(s: string): string {
   return String(s ?? "").replace(/[&<>\"']/g, (c) => (({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string));
@@ -49,9 +49,12 @@ export function mailLayout(opts: {
         `<p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:14px 0 0;">${esc(p)}</p>`,
     )
     .join("");
-  // Kopf: nur die Wortmarke als Text (Logo-Entscheid 11.12.2026 —
-  // kein Zeichen mehr, auch nicht in Mails).
-  const mark = "";
+  // Kopf: IRIS-Zeichen + Wortmarke (Logo-Entscheid 16:39 Uhr — die
+  // Punkte-Kugel ist das Logo, auch in Mails; Bild vom eigenen Server,
+  // Text-Wortmarke bleibt als Fallback daneben stehen).
+  const mark = APP_URL
+    ? `<td style="padding-right:10px;"><img src="${APP_URL}/icons/icon-192.png" width="30" height="30" alt="" style="display:block;border-radius:8px;" /></td>`
+    : "";
   return `<!doctype html><html><body style="margin:0;padding:0;background:#f5f5f4;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px;">
     <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:24px;">
@@ -97,7 +100,10 @@ export async function sendLoginCodeMail(email: string, code: string): Promise<vo
       lead: "Gib diesen Code in der App ein — er ist 10 Minuten gültig und funktioniert nur einmal. Du hast keinen Code angefordert? Dann ignoriere diese Mail einfach.",
       ctaLabel: undefined,
       ctaHref: undefined,
-      extra: `<p style="margin:18px 0 4px;font-size:34px;font-weight:800;letter-spacing:8px;color:#171410;">${code}</p>`,
+      // Code-Design (Stefan, 16:20 Uhr): Der Code als ruhige, große
+      // Ziffern-Gruppe in einer weichen Blau-Fläche — auf einen Blick
+      // ablesbar und in die App übertragbar (dort 6 Ziffern-Felder).
+      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" style="background:#EEF1FD;border-radius:18px;padding:20px 34px;"><span style="font-family:${FONT};font-size:40px;font-weight:800;letter-spacing:10px;color:#2545D3;">${code}</span></td></tr></table><p style="font-family:${FONT};font-size:13.5px;font-weight:600;color:#67635c;margin:8px 0 0;">Einfach in der App eintippen oder einfügen — der Code füllt alle Felder.</p>`,
     }),
   });
 }

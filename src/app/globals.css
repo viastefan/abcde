@@ -26,13 +26,20 @@
      schreiben — die Stufe „normal" (400) rendert appweit als 500,
      Fließtexte und Anleitungen stehen damit einen Schritt dicker. */
   --font-weight-normal: 500;
-  --font-sans: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* Fixe Farbwerte, die NIE mit dem Modus kippen (Website-Chrome:
+     Kopf/Ankündigung/Abschluss sind in beiden Modi dunkel; Bühnen-
+     Flächen der Website sind feste Hex-Werte). Bug-Fix 16:41 Uhr:
+     Mit den kappenden Tokens wurde die dunkle Kopfzeile im Darkmode
+     hell und die weiße Wortmarke unsichtbar. */
+  --color-inkfix: #171410;
+  --color-paperfix: #faf9f6;
+  --font-sans: var(--font-manrope), "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   /* Display-Schrift (Hybrid-Entscheidung 11. Dez. 2026): Inter Tight —
      dieselbe Schrift wie die Myulo-Website (dort per next/font geladen).
      Sitzt auf Überschriften + großen Zahlen (Basis-Regel unten); der
      Fließtext behält die ruhige Sans-Lesbarkeit. Geladen wird sie in
      src/app/layout.tsx (Variable --font-inter-tight). */
-  --font-display: var(--font-inter-tight), "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-manrope), "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* Farben — Neutral-Töne seit 11. Dez. 2026 einen Schritt wärmer
      (Hybrid: Myulo-Wärme, ohne die Apple-Klarheit zu stören). */
@@ -407,7 +414,7 @@ h4,
   --color-line: #e2d9c4;
   --color-divider: #ede6d6;
   font-family:
-    var(--font-site), "Inter Tight", "Inter", -apple-system,
+    var(--font-site), "Manrope", -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 /* SERIF-ENTSCHEIDUNG AUFGEHOBEN (Stefan, 11.12.2026, 15:37 Uhr):

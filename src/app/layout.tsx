@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight } from "next/font/google";
+import { Manrope } from "next/font/google";
 import "./globals.css";
 import ThemeSync from "@/components/ThemeSync";
 import OfflineBar from "@/components/OfflineBar";
@@ -65,16 +65,15 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/* Display-Schrift der Myulo-Website (Hybrid-Entscheidung 11. Dez. 2026):
-   Inter Tight — sitzt per Basis-Regel in globals.css auf Überschriften
-   und großen Zahlen der App; Fließtext bleibt unverändert lesbar.
-   SERIF AUFGEHOBEN (Stefan, 11.12.2026, 15:37 Uhr): Die zwischen-
-   zeitlich eingesetzte Editorial-Serif ist wieder raus — Schifta
-   bleibt komplett bei der Grotesk. */
-const interTight = Inter_Tight({
+/* SCHRIFT (Stefan, 11.12.2026, 16:27 Uhr): NEUE Schrift — MANROPE.
+   Charakterstarke, moderne Grotesk mit sattem Gewichts-Spielraum;
+   geladen werden NUR die kräftigen Schnitte 500–800, damit UI-Texte
+   nie in dünnen Schnitten laufen können. Ersetzt Inter Tight komplett
+   (App + Website einheitlich). Serif bleibt gestrichen. */
+const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter-tight",
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-manrope",
   display: "swap",
 });
 
@@ -84,7 +83,7 @@ const THEME_INIT = `(function(){try{var m=localStorage.getItem("schifta-theme");
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de" className={interTight.variable} suppressHydrationWarning>
+    <html lang="de" className={manrope.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>

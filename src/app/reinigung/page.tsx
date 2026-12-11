@@ -70,7 +70,7 @@ const jsonLd = {
 export default function ReinigungPage() {
   return (
     <div className={siteScopeClass}>
-    <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -167,11 +167,11 @@ export default function ReinigungPage() {
       </section>
 
       {/* Wechsel-Band */}
-      <section className="rounded-card bg-ink p-8 text-paper sm:p-12">
+      <section className="rounded-card bg-inkfix p-8 text-paperfix sm:p-12">
         <h2 className="max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
           Aktuell PlanD im Einsatz?
         </h2>
-        <p className="mt-3 max-w-xl text-[15px] leading-[1.55] text-paper/70">
+        <p className="mt-3 max-w-xl text-[15px] leading-[1.55] text-paperfix/70">
           Preis nur auf Anfrage, Demo-Termin, Branchensuite. Schifta startet kostenlos, ohne
           Verkaufsgespräch — und kann alles, was dein Betrieb täglich braucht.
         </p>

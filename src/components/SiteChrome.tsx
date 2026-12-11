@@ -1,19 +1,19 @@
 import Link from "next/link";
-import { Inter_Tight } from "next/font/google";
+import { Manrope } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
+import SiteAccountButton from "@/components/SiteAccountButton";
 import { ConsentOpenButton } from "@/components/CookieBanner";
 import FinaleBand from "@/components/FinaleBand";
 
 /**
- * Hybrid-Design (Bündel 9, Stefan 11.12.2026): Die Website übernimmt
- * die Schrift der Myulo-Website — Inter Tight, dort ebenfalls per
- * next/font/google geladen (--font-inter-tight). Hier als --font-site
- * nur im Website-Scope (.site-scope in globals.css) aktiv.
+ * Website-Schrift = MANROPE wie in der App (Stefan, 16:27 Uhr: eine
+ * Schrift für alles, nur kräftige Schnitte 500–800). Als --font-site
+ * im Website-Scope (.site-scope in globals.css) aktiv.
  */
-export const siteFont = Inter_Tight({
+export const siteFont = Manrope({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["500", "600", "700", "800"],
   variable: "--font-site",
   display: "swap",
 });
@@ -77,7 +77,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 -mx-6 bg-paper/90 px-6 backdrop-blur-md lg:-mx-10 lg:px-10">
       <div className="relative flex items-center justify-between py-2">
         <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
-          <Logo size={30} animated={false} className="tracking-[-0.03em]" />
+          <Logo size={30} animated={false} live className="tracking-[-0.03em]" />
         </Link>
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-soft lg:flex">
           {SITE_NAV.map((n) => (
@@ -86,25 +86,10 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <span className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <Link
-            href="/login"
-            className="whitespace-nowrap rounded-full px-3.5 py-[5px] text-[13px] font-semibold text-ink ring-1 ring-line transition hover:bg-fill"
-          >
-            Anmelden
-          </Link>
-          <Link
-            href="/register"
-            className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-[5px] pl-3 pr-3.5 text-[13px] font-semibold text-white shadow-[0_2px_14px_rgba(37,69,211,0.35)] transition hover:bg-primary/85"
-          >
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="-mr-0.5 shrink-0">
-                <circle cx="13.5" cy="6.4" r="3.1" />
-                <path d="M13.5 10.6c-3.4 0-6.1 2-6.1 4.9 0 .9.7 1.6 1.6 1.6h9c.9 0 1.6-.7 1.6-1.6 0-2.9-2.7-4.9-6.1-4.9Z" />
-                <path d="M2.2 9.2h3.4M1.2 13h4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" fill="none" />
-              </svg>
-            Kostenlos starten
-          </Link>
-        </span>
+        {/* Wie forma.si (16:47 Uhr): kein separater Anmelden-Button —
+            Anmeldung steht im Menü; rechts sitzungsbewusst der
+            Start-Button oder das runde Profilbild. */}
+        <SiteAccountButton />
       </div>
     </header>
   );
@@ -121,7 +106,7 @@ export function SiteHeader() {
  */
 export function SiteFooter() {
   return (
-    <footer className="rounded-[28px] bg-ink px-6 py-12 text-[14px] text-paper/70 sm:px-10">
+    <footer className="rounded-[28px] bg-inkfix px-6 py-12 text-[14px] text-paperfix/70 sm:px-10">
       <div className="grid gap-10 border-b border-white/10 pb-9 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <Logo size={30} animated={false} tone="light" />
@@ -130,13 +115,13 @@ export function SiteFooter() {
             Schichten starten per Tipp, Rundgänge mit Foto dokumentieren, Stundenzettel und
             Berichte entstehen von selbst — fälschungssicher protokolliert.
           </p>
-          <p className="mt-3 max-w-[420px] leading-[1.55] text-paper/50">
+          <p className="mt-3 max-w-[420px] leading-[1.55] text-paperfix/50">
             Verarbeitung in Deutschland, keine US-Tracker. Die Fotos auf dieser Seite sind
             Symbolbilder.
           </p>
         </div>
         <div>
-          <p className="text-[16px] font-bold tracking-tight text-paper">Persönlich erreichbar — keine Warteschleife.</p>
+          <p className="text-[16px] font-bold tracking-tight text-paperfix">Persönlich erreichbar — keine Warteschleife.</p>
           <p className="mt-2 leading-[1.55]">
             Stefan &amp; Ramon nehmen Anfragen selbst entgegen und antworten persönlich.
           </p>
@@ -149,7 +134,7 @@ export function SiteFooter() {
             </Link>
             <Link
               href="/#demo"
-              className="rounded-full bg-white/10 px-6 py-3 text-[14px] font-semibold text-paper transition hover:bg-white/20"
+              className="rounded-full bg-white/10 px-6 py-3 text-[14px] font-semibold text-paperfix transition hover:bg-white/20"
             >
               Demo ausprobieren
             </Link>
@@ -159,11 +144,11 @@ export function SiteFooter() {
       <div className="grid gap-10 pt-9 sm:grid-cols-2 lg:grid-cols-4">
         {SITE_FOOTER_COLS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <p className="text-[13px] font-bold tracking-tight text-paper">{col.title}</p>
+            <p className="text-[13px] font-bold tracking-tight text-paperfix">{col.title}</p>
             <ul className="mt-4 flex flex-col gap-2.5">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="transition hover:text-paper">
+                  <Link href={l.href} className="transition hover:text-paperfix">
                     {l.label}
                   </Link>
                 </li>
@@ -173,16 +158,16 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="mt-10 border-t border-white/10 pt-6">
-        <p className="text-[15px] font-bold tracking-tight text-paper">Fragen zu Schifta?</p>
+        <p className="text-[15px] font-bold tracking-tight text-paperfix">Fragen zu Schifta?</p>
         <p className="mt-1.5 max-w-[560px] leading-[1.55]">
           Schreib uns über die Kontaktseite oder direkt im Chat unten rechts — wir antworten
           persönlich, in der Regel am selben Werktag.
         </p>
-        <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-paper/50">
+        <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-paperfix/50">
           <span>
             © {new Date().getFullYear()} {BRAND.name} — Zeiterfassung ohne Zettelwirtschaft.
           </span>
-          <ConsentOpenButton className="font-medium text-paper/70 underline-offset-2 transition hover:text-paper hover:underline" />
+          <ConsentOpenButton className="font-medium text-paperfix/70 underline-offset-2 transition hover:text-paperfix hover:underline" />
         </p>
       </div>
     </footer>

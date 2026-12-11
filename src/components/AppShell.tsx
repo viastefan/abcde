@@ -267,7 +267,21 @@ export function ChevronMenuButton({
 }
 
 function MenuButton({ onClick }: { onClick: () => void }) {
-  return <ChevronMenuButton onClick={onClick} />;
+  // Kopf-Regel (Stefan, 16:26 Uhr): LINKS im Header das Menü-Icon als
+  // ZWEI STRICHE (Muse-/Claude-App-Muster) — der frühere Pfeil fliegt
+  // raus. Rechts sitzen die Benachrichtigungen (Glocke).
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Menü öffnen"
+      className="grid h-10 w-10 place-items-center rounded-full text-ink transition hover:bg-fill active:scale-95"
+    >
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+        <path d="M4 9h16M4 15h16" />
+      </svg>
+    </button>
+  );
 }
 
 const LOGOUT_ICON = (
@@ -1255,13 +1269,14 @@ export default function AppShell({
                   (Zeichen + Profil) steht jetzt in der Teilnehmer-
                   Reihe an der Begrüßung. */}
               <div className="flex items-center gap-2">
-                <span className="w-[88px] shrink-0" aria-hidden />
+                <span className="flex w-[88px] shrink-0 items-center justify-start">
+                  <MenuButton onClick={() => setNavOpen(true)} />
+                </span>
                 <span className="animate-hdr-title min-w-0 flex-1 truncate text-center text-[19px] font-bold tracking-tight">
                   {companyName || BRAND.name}
                 </span>
                 <span className="flex w-[88px] shrink-0 items-center justify-end gap-2">
                   <NotificationsBell />
-                  <MenuButton onClick={() => setNavOpen(true)} />
                 </span>
               </div>
             </header>
@@ -1438,13 +1453,14 @@ export default function AppShell({
             öffnet sie), unten steht allein das KI-Feld. ────────────── */}
         <header className="pt-6 lg:hidden">
           <div className="flex items-center gap-2">
-            <span className="w-[88px] shrink-0" aria-hidden />
+            <span className="flex w-[88px] shrink-0 items-center justify-start">
+              <MenuButton onClick={() => setNavOpen(true)} />
+            </span>
             <span className="animate-hdr-title min-w-0 flex-1 truncate text-center text-[19px] font-bold tracking-tight">
               {companyName || BRAND.name}
             </span>
             <span className="flex w-[88px] shrink-0 items-center justify-end gap-2">
               <NotificationsBell />
-              <MenuButton onClick={() => setNavOpen(true)} />
             </span>
           </div>
         </header>

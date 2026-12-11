@@ -1,5 +1,6 @@
 # Hand mit Phone — Bildnachweis
-hand-phone.jpg: Unsplash photo-1510557880182-3d4d3cba35a5 (Unsplash
-License, Symbolbild). Der App-Screen darauf ist ein echter
-Schifta-Screen (Overlay), das Foto selbst zeigt ein beliebiges Phone
-in einer Hand.
+hand-phone.jpg: Unsplash photo-1551650975-87deedd944c3 (Unsplash
+License, Symbolbild) — Hand hält ein Phone in natürlichem Griff in
+einer echten Büro-Umgebung. Der Display-Inhalt ist ein echter
+Schifta-App-Screen (Admin-Heute), perspektivisch exakt in das
+Display eingepasst (Compositing, keine Pose/kein Studio-Hintergrund).

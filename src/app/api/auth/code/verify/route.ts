@@ -31,7 +31,7 @@ export async function POST(req: Request) {
       check.reason === "expired"
         ? "Der Code ist abgelaufen — fordere einfach einen neuen an."
         : check.reason === "locked"
-          ? "Zu viele Fehlversuche — fordere in 30 Minuten einen neuen Code an."
+          ? "Zu viele Fehlversuche — fordere in wenigen Minuten einen neuen Code an."
           : check.reason === "none"
             ? "Für diese E-Mail liegt kein Code vor — fordere zuerst einen an."
             : `Code stimmt nicht${check.attemptsLeft ? ` — noch ${check.attemptsLeft} ${check.attemptsLeft === 1 ? "Versuch" : "Versuche"}` : ""}.`;

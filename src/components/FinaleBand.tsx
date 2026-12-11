@@ -39,14 +39,14 @@ export default function FinaleBand() {
   }, []);
 
   return (
-    <section className="overflow-hidden rounded-[28px] bg-ink px-6 py-16 text-center text-paper sm:py-20">
+    <section className="overflow-hidden rounded-[28px] bg-inkfix px-6 py-16 text-center text-paperfix sm:py-20">
       <div className="flex justify-center" aria-hidden>
         <KiFigur variante="weiss" zustand="ruhig" spell={spell} className="h-28 w-28" />
       </div>
       <h2 className="mx-auto mt-8 max-w-2xl text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl">
         Schichten starten statt Zettel sortieren.
       </h2>
-      <p className="mx-auto mt-4 max-w-md text-[16px] font-medium leading-[1.5] text-paper/70">
+      <p className="mx-auto mt-4 max-w-md text-[16px] font-medium leading-[1.5] text-paperfix/70">
         Dein Reinigungsteam ist unterwegs — Schifta hält Zeiten, Rundgänge und Berichte fest.
       </p>
       <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -58,7 +58,7 @@ export default function FinaleBand() {
         </Link>
         <Link
           href="#demo"
-          className="rounded-full bg-white/10 px-8 py-3.5 text-[15.5px] font-semibold text-paper transition hover:bg-white/20"
+          className="rounded-full bg-white/10 px-8 py-3.5 text-[15.5px] font-semibold text-paperfix transition hover:bg-white/20"
         >
           Demo ausprobieren
         </Link>

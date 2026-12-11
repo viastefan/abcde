@@ -50,7 +50,7 @@ const jsonLd = {
 export default function KontaktPage() {
   return (
     <div className={siteScopeClass}>
-    <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

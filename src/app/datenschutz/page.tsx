@@ -80,7 +80,7 @@ const sections: { title: string; paragraphs: string[] }[] = [
 export default function DatenschutzPage() {
   return (
     <div className={siteScopeClass}>
-    <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       <SiteHeader />
 
       <PageHero

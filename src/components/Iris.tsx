@@ -126,7 +126,7 @@ function targets(word: string, count: number, size: number): Goal[] {
       spellings.set(key, out);
       return out;
     }
-    const font = `600 ${fs * 2}px "Inter Tight", "Inter", system-ui, sans-serif`;
+    const font = `600 ${fs * 2}px "Manrope", system-ui, sans-serif`;
     mctx.font = font;
     try {
       (mctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${-fs * 0.03 * 2}px`;

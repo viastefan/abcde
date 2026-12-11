@@ -83,7 +83,7 @@ const reels = [
 export default function KonnektorenPage() {
   return (
     <div className={siteScopeClass}>
-      <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
         <SiteHeader />
         <PageHero
           title="Deine KI. Deine Firma. Verbunden."
@@ -104,15 +104,15 @@ export default function KonnektorenPage() {
           </div>
 
           {/* Fertige Konfiguration zum Kopieren */}
-          <div className="mt-6 overflow-hidden rounded-card bg-ink text-paper">
+          <div className="mt-6 overflow-hidden rounded-card bg-inkfix text-paperfix">
             <div className="flex flex-wrap items-center justify-between gap-2 px-6 pt-5">
               <h3 className="text-section font-bold tracking-tight">Deine MCP-Konfiguration</h3>
               <span className="rounded-full bg-paper/10 px-3 py-1 text-[12px] font-bold">Server: {MCP_URL}</span>
             </div>
-            <pre className="overflow-x-auto px-6 pb-6 pt-4 font-mono text-[13px] leading-[1.6] text-paper/85">
+            <pre className="overflow-x-auto px-6 pb-6 pt-4 font-mono text-[13px] leading-[1.6] text-paperfix/85">
               {configSnippet}
             </pre>
-            <p className="border-t border-white/10 px-6 py-4 text-[13.5px] font-medium text-paper/60">
+            <p className="border-t border-white/10 px-6 py-4 text-[13.5px] font-medium text-paperfix/60">
               Token durch deinen eigenen ersetzen — er steht nur einmal in den Einstellungen.
               Funktioniert mit jedem MCP-fähigen Client (Claude, Muse, ChatGPT u. a.).
             </p>
@@ -125,7 +125,7 @@ export default function KonnektorenPage() {
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {reels.map((r) => (
               <figure key={r.src} className="mx-auto w-full max-w-[320px]">
-                <div className="overflow-hidden rounded-[36px] bg-ink p-[8px] shadow-xl ring-1 ring-line">
+                <div className="overflow-hidden rounded-[36px] bg-inkfix p-[8px] shadow-xl ring-1 ring-line">
                   <video
                     className="aspect-[9/16] w-full rounded-[28px] bg-black object-cover"
                     controls

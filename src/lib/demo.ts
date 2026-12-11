@@ -247,7 +247,7 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
   // Gamification-Demo (Stefan, 11.12.2026): Kerstin startet mit
   // sichtbarem Fortschritt — Coin-Buchungen der letzten zwei Wochen
   // (feste IDs → idempotent, kein Doppel-Seed), daraus ergeben sich
-  // Level 3 „Macher", 4 Pokale und der Wochen-Bonus ehrlich aus den
+  // Level 3 „Routinier", 4 Pokale und der Wochen-Bonus ehrlich aus den
   // Regeln in lib/game.ts. Dazu zwei Prämien der Demo-Firma, damit
   // auch das Einlösen in der Demo funktioniert.
   const existingLedger = await listJson<CoinEntry>(ledgerPrefix(company.id, DEMO_WORKER_EMAIL));

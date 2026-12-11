@@ -80,7 +80,7 @@ export function lifetimeOf(entries: CoinEntry[]): number {
 export const LEVELS: { at: number; name: string }[] = [
   { at: 0, name: "Neuling" },
   { at: 100, name: "Anpacker" },
-  { at: 250, name: "Macher" },
+  { at: 250, name: "Routinier" },
   { at: 500, name: "Zuverlässige Kraft" },
   { at: 900, name: "Profi" },
   { at: 1500, name: "Experte" },

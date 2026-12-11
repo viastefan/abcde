@@ -369,6 +369,63 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     setReportDraft(null);
   }
 
+  /**
+   * Kontext-Antwort der Iris (Stefan, 16:32 Uhr): Begrüßungen, Small-
+   * talk und „Was steht heute an?" werden aus den ECHTEN Tagesdaten
+   * beantwortet (eigene Einsätze, offene Aufgaben, laufende Schicht;
+   * Admin: Team-Anwesenheit) — keine feste Wiederhol-Zeile mehr.
+   * Aktionen laufen weiter über die bestehenden Bestätigungs-Karten.
+   */
+  async function answerWithToday(value: string, admin: boolean): Promise<string> {
+    const v = value.toLowerCase();
+    const hour = new Date().getHours();
+    const greet = /^(hi|hallo|hey|guten (morgen|tag|abend)|was geht|na)\b/.test(v.trim());
+    const salutation = hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      if (admin) {
+        const res = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
+        const data = res?.ok ? await res.json().catch(() => null) : null;
+        const rows: { name: string; state: string }[] = data?.rows || data?.people || [];
+        const present = rows.filter((r) => r.state && r.state !== "off").length;
+        const base = rows.length
+          ? `Heute sind ${present} von ${rows.length} im Einsatz.`
+          : "Für heute liegen mir noch keine Einsätze vor.";
+        return greet
+          ? `${salutation}! ${base} Frag mich zu Einsätzen, Aufgaben oder Zeiten — oder schreib einen Auftrag, ich lege ihn dir zur Bestätigung vor.`
+          : `${base} Wenn du etwas ändern willst (Einsatz, Aufgabe, Einladung), schreib es einfach — ich bereite es zur Bestätigung vor.`;
+      }
+      const [schedRes, taskRes, shiftRes] = await Promise.all([
+        fetch("/api/schedule", { cache: "no-store" }).catch(() => null),
+        fetch("/api/tasks", { cache: "no-store" }).catch(() => null),
+        fetch("/api/shifts", { cache: "no-store" }).catch(() => null),
+      ]);
+      const sched = schedRes?.ok ? await schedRes.json().catch(() => null) : null;
+      const tasks = taskRes?.ok ? await taskRes.json().catch(() => null) : null;
+      const shifts = shiftRes?.ok ? await shiftRes.json().catch(() => null) : null;
+      const mine = (sched?.entries || []).filter((e: { date: string }) => e.date === today);
+      const open = (tasks?.tasks || []).filter((t: { status: string }) => t.status !== "done");
+      const active = (shifts?.shifts || []).find((s: { status: string }) => s.status === "running" || s.status === "paused");
+      const parts: string[] = [];
+      if (active) parts.push(active.status === "paused" ? "Du bist gerade in Pause." : "Deine Schicht läuft.");
+      if (mine.length) {
+        const e = mine[0];
+        parts.push(`Dein Einsatz heute: ${e.title} · ${e.startTime}${e.endTime ? `–${e.endTime}` : ""} Uhr.`);
+      } else if (!active) {
+        parts.push("Für heute ist kein Einsatz eingetragen.");
+      }
+      if (open.length) parts.push(`Offene Aufgaben: ${open.length}${open[0]?.title ? ` — zuerst „${open[0].title}"` : ""}.`);
+      const facts = parts.join(" ");
+      return greet
+        ? `${salutation}! ${facts} Ich kann Urlaub/Krank eintragen, einen Tausch anbieten oder deine Verfügbarkeit ändern — schreib es einfach.`
+        : `${facts} Willst du etwas eintragen oder ändern (Urlaub, Krank, Tausch, Verfügbarkeit)? Schreib es einfach — ich lege es dir zur Bestätigung vor.`;
+    } catch {
+      return greet
+        ? `${salutation}! Schön, dass du da bist. Schreib mir einen Auftrag (Urlaub, Tausch, Verfügbarkeit) — ich lege ihn dir zur Bestätigung vor.`
+        : "Dazu habe ich gerade keine Daten laden können. Aufträge wie Urlaub, Tausch oder Verfügbarkeit nehme ich gern entgegen — schreib sie einfach.";
+    }
+  }
+
   async function submit(spoken?: string) {
     const value = (spoken ?? text).trim();
     if (!value || busy) return;
@@ -660,9 +717,18 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     }
 
     if (!isAdmin) {
-      // Ehrlich: Einsätze und Aufgaben fürs Team stellt der Admin ein — kein Fake-Parsing.
+      // Kontext-Antwort statt fester Zeile (Stefan, 16:32 Uhr — Chat
+      // wie bei Festag: echte Antworten aus den realen Daten).
       clearPreviews();
-      setNote("Für dich: Urlaub/Krank, Tausch, Verfügbarkeit, Entscheidungen.");
+      setNote(await answerWithToday(value, false));
+      setBusy(false);
+      return;
+    }
+    // Begrüßung / „Was steht heute an?" auch beim Admin kontextbezogen
+    // beantworten (echte Team-Daten statt Wiederhol-Text, 16:32 Uhr).
+    if (/^(hi|hallo|hey|guten (morgen|tag|abend)|was geht|na)\b/i.test(value.trim()) || /was steht (heute )?an|was ist heute/i.test(value)) {
+      clearPreviews();
+      setNote(await answerWithToday(value, true));
       setBusy(false);
       return;
     }
@@ -2211,7 +2277,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             mit Seitenabstand. Plus ohne Container (nur Glyphe). */}
         <div
           data-ai-field
-          className="flex h-14 shrink-0 items-center gap-1 rounded-full bg-white/70 px-1.5 shadow-composer ring-1 ring-white/70 backdrop-blur-xl"
+          className="flex h-14 shrink-0 items-center gap-1 rounded-full bg-white/90 px-1.5 shadow-composer ring-1 ring-line backdrop-blur-xl dark:bg-fill/90 dark:ring-line"
         >
           <button
             onClick={openPlusMenu}
@@ -2242,7 +2308,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             {!text && (
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-0 flex items-center overflow-hidden px-1 text-base text-faint"
+                className="pointer-events-none absolute inset-0 flex items-center overflow-hidden px-1 text-base font-medium text-soft"
               >
                 {phraseActive ? (
                   <span key={phraseIdx} className="animate-phrase block truncate">

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function BlogPage() {
   return (
     <div className={siteScopeClass}>
-      <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
         <SiteHeader />
         <section className="py-14 sm:py-20">
           <h1 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">

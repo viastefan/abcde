@@ -49,7 +49,7 @@ export default function VideoClips() {
 
       {active !== null && (
         <div className="mx-auto mt-5 w-full max-w-3xl">
-          <div className="overflow-hidden rounded-[22px] bg-ink shadow-card">
+          <div className="overflow-hidden rounded-[22px] bg-inkfix shadow-card">
             <video
               ref={videoRef}
               className="aspect-video w-full object-contain"
@@ -60,7 +60,7 @@ export default function VideoClips() {
               preload="none"
             />
           </div>
-          <p className="mx-auto mt-3 w-fit rounded-full bg-white/55 px-4 py-1.5 text-[13.5px] font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] ring-1 ring-ink/10 backdrop-blur-md">
+          <p className="mx-auto mt-3 w-fit rounded-full bg-white/55 px-4 py-1.5 text-[13.5px] font-semibold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] ring-1 ring-inkfix/10 backdrop-blur-md">
             {CLIPS[active - 1].title} — {CLIPS[active - 1].sub}
           </p>
         </div>
@@ -73,7 +73,7 @@ export default function VideoClips() {
             type="button"
             onClick={() => play(c.id)}
             className={`group relative min-w-0 overflow-hidden rounded-[20px] text-left ring-2 transition ${
-              active === c.id ? "ring-primary" : "ring-ink/10 hover:ring-primary/50"
+              active === c.id ? "ring-primary" : "ring-inkfix/10 hover:ring-primary/50"
             }`}
             aria-label={`Video abspielen: ${c.title}`}
           >

@@ -38,7 +38,7 @@ export default function AppPreview() {
                 <p className="mt-0.5 text-[19px] font-bold tabular-nums tracking-tight">1 h 12 min</p>
                 <p className="text-[12px] text-faint">läuft · seit 08:02 Uhr · Standort erfasst</p>
               </div>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-inkfix text-white">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <circle cx="12" cy="13" r="7.5" />
                   <path d="M12 9.5V13l2.5 2M9.5 3.5h5" />
@@ -67,7 +67,7 @@ export default function AppPreview() {
             <p className="shrink-0 text-[12px] font-semibold text-soft">2 von 4 Bereichen</p>
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-fill">
-            <div className="h-full w-1/2 rounded-full bg-ink" />
+            <div className="h-full w-1/2 rounded-full bg-inkfix" />
           </div>
           <div className="mt-4 flex flex-col gap-2.5">
             {[
@@ -84,7 +84,7 @@ export default function AppPreview() {
                   {a.label}
                 </span>
                 {a.done ? (
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-inkfix text-white">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M4 12.5l5 5L20 6.5" />
                     </svg>

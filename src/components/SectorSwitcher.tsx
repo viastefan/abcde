@@ -71,7 +71,7 @@ export default function SectorSwitcher() {
               aria-selected={i === active}
               onClick={() => setActive(i)}
               className={`rounded-full px-5 py-2.5 text-[14.5px] font-semibold transition ${
-                i === active ? "bg-ink text-paper" : "bg-fill text-ink hover:bg-line"
+                i === active ? "bg-inkfix text-paperfix" : "bg-fill text-ink hover:bg-line"
               }`}
             >
               {x.label}
@@ -105,7 +105,7 @@ export default function SectorSwitcher() {
             >
               <Image src={x.img} alt={isFront ? x.alt : ""} width={1120} height={840} className="h-full w-full object-cover" />
               {isFront && (
-                <figcaption className="absolute bottom-4 left-4 rounded-full bg-ink/80 px-4 py-2 text-[13.5px] font-bold text-paper">
+                <figcaption className="absolute bottom-4 left-4 rounded-full bg-inkfix/80 px-4 py-2 text-[13.5px] font-bold text-paperfix">
                   {x.label}
                 </figcaption>
               )}

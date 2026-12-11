@@ -17,6 +17,7 @@ import Reveal from "@/components/Reveal";
 import PriceBand from "@/components/PriceBand";
 import InstallButton from "@/components/InstallButton";
 import SiteChat from "@/components/SiteChat";
+import SiteAccountButton from "@/components/SiteAccountButton";
 import { PhoneShot, SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { IconGlobe, IconPhone } from "@/components/WebIcons";
 
@@ -70,7 +71,7 @@ const blocks = [
   },
   {
     img: "/screens/chat.png",
-    tone: "bg-ink",
+    tone: "bg-inkfix",
     alt: "Schifta Team-Chat",
     kicker: "Zusammenarbeiten",
     title: "Alles im Team. Eine App.",
@@ -224,10 +225,10 @@ export default function Home() {
 
       {/* Ankündigungs-Leiste (Linear-Muster): ehrliche Neuigkeit,
           rechts der Sprung zur Spiel-Sektion. */}
-      <div className="border-b border-white/10 bg-ink text-paper">
+      <div className="border-b border-white/10 bg-inkfix text-paperfix">
         <div className="flex items-center justify-between gap-4 px-4 py-1.5 text-[13px] font-semibold sm:px-5 lg:px-6">
-          <span className="truncate">Neu bei Schifta: Meilenstein-Strecke mit Coins, Pokalen &amp; Prämien</span>
-          <a href="#spiel" className="shrink-0 whitespace-nowrap text-paper/85 transition hover:text-paper">
+          <span className="min-w-0 leading-snug">Neu bei Schifta: Meilenstein-Strecke mit Coins, Pokalen &amp; Prämien</span>
+          <a href="#spiel" className="shrink-0 whitespace-nowrap text-paperfix/85 transition hover:text-paperfix">
             Ansehen →
           </a>
         </div>
@@ -235,51 +236,38 @@ export default function Home() {
 
       {/* Kopf — schlank, Inhalt an den Rändern, Menü zentriert
           (Stefan, 14:42 Uhr) */}
-      <header className="sticky top-0 z-40 bg-ink/95 text-paper backdrop-blur-md">
+      <header className="sticky top-2 z-40 mx-1.5 mt-2 rounded-t-[28px] bg-inkfix/95 text-paperfix backdrop-blur-md sm:mx-5 sm:mt-4">
         <div className="relative flex items-center justify-between px-4 py-2 sm:px-5 lg:px-6">
           <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
-            <Logo size={30} animated={false} tone="light" className="tracking-[-0.03em]" />
+            <Logo size={30} animated={false} live tone="light" className="tracking-[-0.03em]" />
           </Link>
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-paper/70 lg:flex">
-            <Link href="/funktionen" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Funktionen</Link>
-            <Link href="#demo" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Demo</Link>
-            <Link href="/reinigung" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Reinigung</Link>
-            <Link href="/vergleich" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Vergleich</Link>
-            <Link href="#fragen" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Fragen</Link>
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-paperfix/70 lg:flex">
+            <Link href="/funktionen" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Funktionen</Link>
+            <Link href="#demo" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Demo</Link>
+            <Link href="/reinigung" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Reinigung</Link>
+            <Link href="/vergleich" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Vergleich</Link>
+            <Link href="#fragen" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Fragen</Link>
+            <Link href="/login" className="underline-offset-8 transition hover:text-paperfix hover:underline hover:decoration-paper/40 hover:decoration-2">Anmelden</Link>
           </nav>
-          <span className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <Link
-              href="/login"
-              className="whitespace-nowrap rounded-full px-3.5 py-[5px] text-[13px] font-semibold text-paper/85 ring-1 ring-white/25 transition hover:bg-white/10 hover:text-paper hover:ring-white/45"
-            >
-              Anmelden
-            </Link>
-            <Link
-              href="/register"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-[5px] pl-3 pr-3.5 text-[13px] font-semibold text-white shadow-[0_2px_14px_rgba(37,69,211,0.4)] transition hover:bg-primary/85"
-            >
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="-mr-0.5 shrink-0">
-                <circle cx="13.5" cy="6.4" r="3.1" />
-                <path d="M13.5 10.6c-3.4 0-6.1 2-6.1 4.9 0 .9.7 1.6 1.6 1.6h9c.9 0 1.6-.7 1.6-1.6 0-2.9-2.7-4.9-6.1-4.9Z" />
-                <path d="M2.2 9.2h3.4M1.2 13h4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" fill="none" />
-              </svg>
-              Kostenlos starten
-            </Link>
-          </span>
+          {/* Kopf-Aktion wie forma.si (16:47 Uhr): ausgeloggt nur der
+              Start-Button, eingeloggt das runde Profilbild mit
+              Konto-Menü — der separate Anmelden-Button ist raus,
+              Anmelden steht jetzt im Menü. */}
+          <SiteAccountButton dark />
         </div>
       </header>
 
       {/* Hero-Bühne + Scroll-Story (Linear-Gerüst): eingerahmte Bühne,
           die beim Scrollen auf volle Breite wächst. */}
-      <div className="bg-ink px-2.5 pb-2.5 sm:px-5 sm:pb-5">
+      <div className="mx-1.5 mb-1.5 rounded-b-[28px] bg-inkfix px-2.5 pb-2.5 sm:mx-5 sm:mb-5 sm:px-5 sm:pb-5">
         <HeroStory />
       </div>
 
       {/* Zweiter Abschnitt im selben Dunkel: Die Hero-Bühne endet in
           Stufe 4 (dunkel) und geht nahtlos in die Demo über — keine
           Kante, keine Ecke (Stefan, 14:56 Uhr). */}
-      <div className="bg-ink text-paper">
-        <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+      <div className="bg-inkfix text-paperfix">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       {/* Team-Kugel: Menschen statt Stock-Icons (Symbolbilder,
           Unsplash — Nachweis in /kugel/CREDITS.md) */}
       <section className="py-16 sm:py-24">
@@ -302,7 +290,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       {/* Funktions-Blöcke im Wechsel — das Struktur-Prinzip des Vorbilds */}
       <section id="funktionen" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">
         <h2 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
@@ -334,7 +322,7 @@ export default function Home() {
                   <div className="mt-8 flex flex-wrap items-center gap-3">
                     <Link
                       href="/funktionen"
-                      className="rounded-full bg-ink px-6 py-3 text-[14.5px] font-semibold text-paper transition hover:bg-ink/85"
+                      className="rounded-full bg-inkfix px-6 py-3 text-[14.5px] font-semibold text-paperfix transition hover:bg-inkfix/85"
                     >
                       Mehr dazu
                     </Link>
@@ -475,7 +463,7 @@ export default function Home() {
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">So funktioniert es.</h2>
         <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
           {steps.map((s) => (
-            <div key={s.nr} className="border-t-2 border-ink pt-6">
+            <div key={s.nr} className="border-t-2 border-inkfix pt-6">
               <p className="text-[15px] font-bold tabular-nums text-faint">{s.nr}</p>
               <h3 className="mt-3 text-headline font-bold tracking-tight">{s.title}</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-soft">{s.text}</p>
@@ -491,12 +479,12 @@ export default function Home() {
 
       {/* Vertrauen — Garantie-Wortlaut von Bündel 13, wörtlich. Das
           Band ist das Ziel der ServiceSection-Karte „Prüfsicherheit". */}
-      <section id="vertrauen" className="scroll-mt-28 rounded-card bg-ink p-8 text-paper sm:p-12">
+      <section id="vertrauen" className="scroll-mt-28 rounded-card bg-inkfix p-8 text-paperfix sm:p-12">
         <p className="max-w-3xl text-2xl font-bold leading-[1.2] tracking-tight sm:text-4xl">
           Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher — jede nachträgliche
           Änderung bleibt für immer sichtbar.
         </p>
-        <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-paper/70">
+        <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-paperfix/70">
           Jeder Eintrag im Protokoll trägt eine Prüfsumme, die sich aus dem vorherigen Eintrag
           ableitet — die Kette ist lückenlos prüfbar. Das Schild „Fälschungssicher protokolliert"
           steht im Protokoll deiner App und auf jedem Bericht, den deine Kunden bekommen.
@@ -583,7 +571,7 @@ export default function Home() {
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Fragen, kurz beantwortet.</h2>
         <div className="mt-14 grid gap-x-10 md:grid-cols-2">
           {faqs.map((f) => (
-            <article key={f.q} className="border-t-2 border-ink py-7">
+            <article key={f.q} className="border-t-2 border-inkfix py-7">
               <h3 className="text-section font-bold tracking-tight">{f.q}</h3>
               <p className="mt-2 text-[15px] leading-[1.55] text-soft">{f.a}</p>
             </article>

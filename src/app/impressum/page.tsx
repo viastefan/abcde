@@ -31,7 +31,7 @@ const incomplete = !PROVIDER.street || !PROVIDER.email;
 export default function ImpressumPage() {
   return (
     <div className={siteScopeClass}>
-    <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       <SiteHeader />
 
       <PageHero title="Impressum." text="Angaben gemäß § 5 DDG." />

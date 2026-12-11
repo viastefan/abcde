@@ -107,7 +107,7 @@ const jsonLd = {
 export default function VergleichPage() {
   return (
     <div className={siteScopeClass}>
-    <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -169,7 +169,7 @@ export default function VergleichPage() {
       {/* FÄLSCHUNGSSICHER — der stärkste Abschnitt der Seite:
           dunkle Bühne, Riesen-Headline, Hash-Kette als Grafik,
           daneben der Produkt-Loop. */}
-      <section className="relative mt-16 overflow-hidden rounded-card bg-ink p-8 text-paper sm:mt-24 sm:p-12">
+      <section className="relative mt-16 overflow-hidden rounded-card bg-inkfix p-8 text-paperfix sm:mt-24 sm:p-12">
         <GarantieSiegel tone="light" className="pointer-events-none absolute -right-16 -top-10 w-[340px] rotate-12 sm:w-[420px]" />
         <div className="relative">
         <h2 className="text-[44px] font-bold leading-[0.98] tracking-tight sm:text-7xl">
@@ -183,7 +183,7 @@ export default function VergleichPage() {
               Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher —{" "}
               <Marker>jede nachträgliche Änderung bleibt für immer sichtbar.</Marker>
             </p>
-            <p className="mt-4 max-w-xl text-[15.5px] font-medium leading-[1.6] text-paper/70">
+            <p className="mt-4 max-w-xl text-[15.5px] font-medium leading-[1.6] text-paperfix/70">
               Jeder Eintrag trägt eine Prüfsumme, die sich aus dem vorherigen Eintrag ableitet.
               Wer später etwas verändert, bricht die Kette — und genau das steht dann im Protokoll,
               auf jedem Bericht, für dich und deine Kunden prüfbar.
@@ -195,7 +195,7 @@ export default function VergleichPage() {
           <ProductLoop />
         </div>
         <p className="mt-10">
-          <Link href="/sicherheit" className="text-[15px] font-semibold text-paper underline decoration-paper/40 underline-offset-8 transition hover:decoration-paper">
+          <Link href="/sicherheit" className="text-[15px] font-semibold text-paperfix underline decoration-paper/40 underline-offset-8 transition hover:decoration-paper">
             Die Garantie im Wortlaut — § 1 bis § 4 →
           </Link>
         </p>

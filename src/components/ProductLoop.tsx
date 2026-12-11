@@ -6,7 +6,7 @@
 export default function ProductLoop() {
   return (
     <figure className="mx-auto w-full max-w-[290px]">
-      <div className="overflow-hidden rounded-[40px] bg-ink p-[9px] shadow-2xl ring-1 ring-line">
+      <div className="overflow-hidden rounded-[40px] bg-inkfix p-[9px] shadow-2xl ring-1 ring-line">
         <video
           className="aspect-[9/19] w-full rounded-[32px] object-cover"
           autoPlay

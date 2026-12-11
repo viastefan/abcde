@@ -544,7 +544,8 @@ export default function HomeView({
           />
         </span>
         <h2 className="mt-2.5 text-[24px] font-bold leading-[1.04] tracking-tight lg:text-[28px]">{greetingText || greeting()}</h2>
-        <p className="mt-1 text-[16px] font-medium leading-[1.2] text-soft">{userName}</p>
+        {/* FINAL (Stefan, 16:38 Uhr): Unter der Begrüßung steht NICHTS —
+            kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}
       </div>
 
       {/* ── Teilnehmer-Reihen (11.12.2026): je Projekt die Kreise der

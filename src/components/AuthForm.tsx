@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
@@ -113,6 +113,7 @@ export default function AuthForm({
   // Passwortlos (Stefan, 11.12.2026): Schritt 1 E-Mail, Schritt 2 Code.
   const [step, setStep] = useState<"email" | "code">("email");
   const [code, setCode] = useState("");
+  const codeRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [resendIn, setResendIn] = useState(0);
   const [error, setError] = useState("");
   const [dupAccount, setDupAccount] = useState(false);
@@ -386,16 +387,45 @@ export default function AuthForm({
                   Code an <strong className="font-semibold text-ink">{email}</strong> geschickt —
                   10 Minuten gültig.
                 </p>
-                <input
-                  className={`${inputCls} text-center text-[22px] font-bold tracking-[0.45em]`}
-                  placeholder="••••••"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  required
-                  autoFocus
-                />
+                {/* Code-Eingabe (Stefan, 16:20 Uhr): 6 große Ziffern-
+                    Felder im Liquid-Glass-Stil — Auto-Weiter beim Tippen,
+                    ganzer Code per Einfügen, Rücktaste springt zurück. */}
+                <div className="flex justify-between gap-2" role="group" aria-label="Anmelde-Code, 6 Ziffern">
+                  {[0, 1, 2, 3, 4, 5].map((i) => (
+                    <input
+                      key={i}
+                      ref={(el) => {
+                        codeRefs.current[i] = el;
+                      }}
+                      className="h-14 w-full min-w-0 rounded-2xl bg-white/70 text-center text-[22px] font-extrabold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-12px_rgba(23,20,16,0.35)] ring-1 ring-white/70 backdrop-blur-md outline-none transition placeholder:text-faint focus:bg-white/90 focus:ring-2 focus:ring-primary"
+                      placeholder="·"
+                      inputMode="numeric"
+                      autoComplete={i === 0 ? "one-time-code" : "off"}
+                      value={code[i] || ""}
+                      autoFocus={i === 0}
+                      onChange={(e) => {
+                        const v = e.target.value.replace(/\D/g, "");
+                        if (v.length > 1) {
+                          // Einfügen: ganzer Code verteilt sich auf die Felder.
+                          const all = v.slice(0, 6);
+                          setCode(all);
+                          codeRefs.current[Math.min(all.length, 5)]?.focus();
+                          return;
+                        }
+                        const arr = code.split("");
+                        arr[i] = v; // "" löscht nur diese Stelle
+                        setCode(arr.join("").slice(0, 6));
+                        if (v && i < 5) codeRefs.current[i + 1]?.focus();
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Backspace" && !code[i] && i > 0) {
+                          codeRefs.current[i - 1]?.focus();
+                        }
+                      }}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  ))}
+                </div>
                 <button
                   type="button"
                   disabled={resendIn > 0 || busy}
@@ -426,7 +456,7 @@ export default function AuthForm({
             <button
               type="submit"
               disabled={busy || (step === "code" && code.length !== 6)}
-              className="mt-2 rounded-full bg-ink py-3.5 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+              className="mt-2 rounded-full bg-ink/90 py-3.5 text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_14px_30px_-12px_rgba(23,20,16,0.5)] ring-1 ring-white/25 backdrop-blur-md transition hover:bg-ink/80 disabled:opacity-50"
             >
               {busy
                 ? "Einen Moment …"

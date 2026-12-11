@@ -25,7 +25,7 @@ export default function ZoomShot({ src, alt }: { src: string; alt: string }) {
       </button>
       {open && (
         <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/70 p-5 backdrop-blur-sm"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-inkfix/70 p-5 backdrop-blur-sm"
           onClick={() => setOpen(false)}
           role="dialog"
           aria-modal="true"

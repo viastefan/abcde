@@ -32,7 +32,7 @@ export default function ServiceSection() {
   return (
     <section id="service" className="scroll-mt-28 py-16 sm:py-24">
       {/* Blickfang: dunkle Karte, weiße Figur — wie Stefans Vorlage */}
-      <div className="rounded-card bg-ink p-8 text-paper sm:p-12">
+      <div className="rounded-card bg-inkfix p-8 text-paperfix sm:p-12">
         <div className="grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-14">
           <KiFigur
             variante="weiss"
@@ -40,13 +40,13 @@ export default function ServiceSection() {
             className="mx-auto h-36 w-36 shrink-0 sm:h-44 sm:w-44"
           />
           <div>
-            <p className="inline-flex rounded-full bg-paper/10 px-3 py-1 text-[12px] font-bold text-paper">
+            <p className="inline-flex rounded-full bg-paper/10 px-3 py-1 text-[12px] font-bold text-paperfix">
               Kundenservice
             </p>
             <h2 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
               Frag einfach.
             </h2>
-            <p className="mt-4 max-w-lg text-[16px] leading-[1.55] text-paper/75">
+            <p className="mt-4 max-w-lg text-[16px] leading-[1.55] text-paperfix/75">
               Unsere KI hilft dir in der App sofort — Tag und Nacht. Und wenn es ernst
               wird, übernimmt ein Mensch: Kundenservice aus Deutschland.
             </p>
@@ -66,7 +66,7 @@ export default function ServiceSection() {
                 E-Mail schreiben
               </a>
             </div>
-            <p className="mt-5 text-[13px] font-medium text-paper/55">
+            <p className="mt-5 text-[13px] font-medium text-paperfix/55">
               Im Chat antworten dir Ramon &amp; Stefan — echte Menschen, keine Warteschleife.
             </p>
           </div>
