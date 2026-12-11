@@ -175,8 +175,10 @@ export default function AssignView() {
 
   return (
     <section>
-      <h2 className="text-headline font-bold tracking-tight">Auto-Einteilung</h2>
-      <p className="mt-1.5 max-w-lg text-[15px] leading-[1.5] text-soft">
+      {/* Kein eigener Titel hier: Die Shell zeigt „Auto-Einteilung"
+          bereits als Abschnitts-Überschrift — nichts doppelt
+          (Stefan, 15:24 Uhr: Icon/Titel je Stelle nur einmal). */}
+      <p className="max-w-lg text-[15px] leading-[1.5] text-soft">
         Shifta schlägt vor, wer wann wo arbeitet — geprüft gegen Verfügbarkeit, Abwesenheiten,
         Ruhezeit und Wochenstunden. Gebucht wird erst, wenn du bestätigst.
       </p>
@@ -230,7 +232,7 @@ export default function AssignView() {
                       <div className="mt-3 flex flex-col gap-2">
                         {p.candidates.map((c) => (
                           <div key={c.email} className="flex flex-wrap items-center gap-2.5 rounded-2xl bg-paper px-3.5 py-2.5">
-                            <Avatar name={c.name} size={30} />
+                            <Avatar name={c.name} avatarUrl={members.find((m) => m.email.toLowerCase() === c.email.toLowerCase())?.avatarUrl} size={30} />
                             <span className="text-[14.5px] font-bold">{c.name}</span>
                             <span className="flex flex-wrap gap-1.5">
                               {c.reasons.map((r) => (

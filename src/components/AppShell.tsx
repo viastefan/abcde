@@ -1033,28 +1033,38 @@ export default function AppShell({
       : []),
     { id: "devices", label: "Geräte", icon: ICONS.devices, color: "text-primary", tile: "bg-primary-faint" },
     { id: "documents", label: "Dokumente", icon: ICONS.documents, color: "text-secondary", tile: "bg-secondary-soft" },
-    { id: "settings", label: "Einstellungen", icon: ICONS.settings, color: "text-primary", tile: "bg-primary-faint" },
+    // Einstellungen stehen NICHT mehr hier — sie sitzen im Konto-Menü
+    // unten in der Leiste (SidebarAccount). Kein Punkt doppelt.
   ];
 
-  /** Desktop-Navigation: Haupt-Tabs + die weiteren Bereiche direkt. */
-  const sideItems: { key: string; label: string; icon: ReactNode; badge?: number; active: boolean; go: () => void }[] = [
-    ...visibleTabs.map((id) => ({
-      key: id,
-      label: TAB_LABELS[id],
-      icon: ICONS[id],
-      badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
-      active: !section && tab === id,
-      go: () => goTab(id),
-    })),
-    ...sectionItems.map((item) => ({
-      key: item.id,
-      label: item.label,
-      icon: item.icon,
-      badge: undefined,
-      active: section === item.id,
-      go: () => openSection(item.id),
-    })),
-  ];
+  /** Desktop-Navigation (Stefan, 15:24 Uhr): NICHT mehr eine lange
+   *  Liste — drei ruhige Gruppen: Haupt (jeden Tag), Betrieb,
+   *  Verwaltung. Jeder Punkt steht nur EINMAL in der Leiste. */
+  type SideItem = { key: string; label: string; icon: ReactNode; badge?: number; active: boolean; go: () => void };
+  const sideMain: SideItem[] = visibleTabs.map((id) => ({
+    key: id,
+    label: TAB_LABELS[id],
+    icon: ICONS[id],
+    badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
+    active: !section && tab === id,
+    go: () => goTab(id),
+  }));
+  const sideGroup = (ids: Section[]): SideItem[] =>
+    sectionItems
+      .filter((item) => ids.includes(item.id))
+      .map((item) => ({
+        key: item.id,
+        label: item.label,
+        icon: item.icon,
+        badge: undefined,
+        active: section === item.id,
+        go: () => openSection(item.id),
+      }));
+  const sideGroups: { title: string; items: SideItem[] }[] = [
+    { title: "", items: sideMain },
+    { title: "Betrieb", items: sideGroup(["walk", "inspections", "assign", "fortschritt"]) },
+    { title: "Verwaltung", items: sideGroup(["contracts", "invoices", "devices", "documents"]) },
+  ].filter((g) => g.items.length > 0);
 
   // Client-Shell (Auftraggeber): nur seine Objekte + Kontrollen — keine
   // Start, keine Team-Daten, kein Composer. Strikte Rollen-Trennung.
@@ -1212,21 +1222,35 @@ export default function AppShell({
           collapsed={sbCollapsed}
         />
 
-        <nav className="mt-9 flex flex-col gap-1" aria-label="Hauptnavigation">
-          {sideItems.map((item) => (
-            <button
-              key={item.key}
-              onClick={item.go}
-              aria-current={item.active ? "page" : undefined}
-              title={item.label}
-              className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-all duration-300 ${
-                sbCollapsed ? "justify-center px-2" : "px-4"
-              } ${item.active ? "bg-primary text-white shadow" : "text-soft hover:bg-fill hover:text-ink"}`}
-            >
-              <TabIcon icon={item.icon} size={19} />
-              {!sbCollapsed && <span className="flex-1">{item.label}</span>}
-              {!sbCollapsed && item.badge ? <Badge count={item.badge} /> : null}
-            </button>
+        <nav className="mt-9 flex flex-col" aria-label="Hauptnavigation">
+          {sideGroups.map((group, gi) => (
+            <div key={group.title || "haupt"} className={gi > 0 ? "mt-6" : ""}>
+              {gi > 0 &&
+                (sbCollapsed ? (
+                  <div className="mx-3 mb-3 border-t border-line" aria-hidden />
+                ) : (
+                  <p className="px-4 pb-2 text-[11.5px] font-bold uppercase tracking-[0.08em] text-faint">
+                    {group.title}
+                  </p>
+                ))}
+              <div className="flex flex-col gap-1">
+                {group.items.map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={item.go}
+                    aria-current={item.active ? "page" : undefined}
+                    title={item.label}
+                    className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-all duration-300 ${
+                      sbCollapsed ? "justify-center px-2" : "px-4"
+                    } ${item.active ? "bg-primary text-white shadow" : "text-soft hover:bg-fill hover:text-ink"}`}
+                  >
+                    <TabIcon icon={item.icon} size={19} />
+                    {!sbCollapsed && <span className="flex-1">{item.label}</span>}
+                    {!sbCollapsed && item.badge ? <Badge count={item.badge} /> : null}
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
 
@@ -1249,19 +1273,25 @@ export default function AppShell({
           onClickCapture={navOpen ? (e) => { e.stopPropagation(); setNavOpen(false); } : undefined}
         >
         {demo && (
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white">
-            <span>Demo · Beispiel-Daten</span>
+          <div className="fixed right-3 top-3 z-[65] flex items-center gap-2.5 rounded-full bg-ink/95 py-1.5 pl-3.5 pr-2 text-[12px] font-semibold text-white shadow-pop backdrop-blur-sm">
+            <span className="flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-live" aria-hidden />
+              Demo
+            </span>
             {isAdmin ? (
-              <button onClick={() => void switchDemo("worker")} className="underline underline-offset-2">
-                Als Mitarbeiter ansehen
+              <button onClick={() => void switchDemo("worker")} className="text-white/75 underline-offset-2 transition hover:text-white hover:underline">
+                Mitarbeiter-Ansicht
               </button>
             ) : (
-              <button onClick={() => void switchDemo("admin")} className="underline underline-offset-2">
-                Als Admin ansehen
+              <button onClick={() => void switchDemo("admin")} className="text-white/75 underline-offset-2 transition hover:text-white hover:underline">
+                Admin-Ansicht
               </button>
             )}
-            <button onClick={() => void logout()} className="ml-auto underline underline-offset-2">
-              Demo verlassen
+            <button
+              onClick={() => void logout()}
+              className="rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-bold transition hover:bg-white/25"
+            >
+              Verlassen
             </button>
           </div>
         )}
