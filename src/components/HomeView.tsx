@@ -22,6 +22,7 @@ import Avatar from "./Avatar";
 import { SiteCircle, SitePin, siteByName } from "./SiteMark";
 import type { SiteRecord } from "@/lib/sites";
 import KiFigur from "./KiFigur";
+import DailyReportButton from "./DailyReportButton";
 import Logo from "./Logo";
 import { EmptyState } from "./UiStates";
 
@@ -535,14 +536,20 @@ export default function HomeView({
           „Guten Tag, <Situations-Satz>" (Komma-Form aus /api/greeting)
           und darunter ruhig der Name. Zeilenhöhe eng. */}
       <div className="flex flex-col items-start">
-        <span className="animate-hallo shrink-0" aria-hidden>
-          <KiFigur
-            variante="blau"
-            zustand="ruhig"
-            spell={greetSpell}
-            className="h-11 w-11 drop-shadow-[0_3px_8px_rgba(23,20,16,0.20)]"
-          />
-        </span>
+        <div className="flex w-full items-start justify-between gap-3">
+          <span className="animate-hallo shrink-0" aria-hidden>
+            <KiFigur
+              variante="blau"
+              zustand="ruhig"
+              spell={greetSpell}
+              className="h-11 w-11 drop-shadow-[0_3px_8px_rgba(23,20,16,0.20)]"
+            />
+          </span>
+          {/* Gesprochener Tagesbericht (Feature-Paket 16:30 Uhr):
+              sitzt NEBEN der Iris — unter der Begrüßung steht
+              weiterhin nichts (Regel 16:38 Uhr). */}
+          <DailyReportButton />
+        </div>
         <h2 className="mt-2.5 text-[24px] font-bold leading-[1.04] tracking-tight lg:text-[28px]">{greetingText || greeting()}</h2>
         {/* FINAL (Stefan, 16:38 Uhr): Unter der Begrüßung steht NICHTS —
             kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}

@@ -122,6 +122,34 @@ export default function AuthForm({
   // Neuer erster Screen (11.12.2026): Vollbild-Foto + Logo + eine
   // Headline + zwei Buttons — die Formulare öffnen sich dahinter.
   const [formOpen, setFormOpen] = useState(Boolean(oauthNotice || inviteToken));
+  // Mobil-Sheet (Stefan, 11.12.2026, 19:14 Uhr): Die Formular-Karte
+  // ist auf dem Handy ein Sheet mit Drag-Griff über der Video-Bühne.
+  // sheetY = aktueller Zieh-Versatz (nur mobil wirksam; der Griff ist
+  // ab sm ausgeblendet, Desktop bleibt die zentrierte Glas-Karte).
+  const [sheetY, setSheetY] = useState(0);
+  const [sheetDrag, setSheetDrag] = useState(false);
+  const sheetStart = useRef<{ y: number; base: number } | null>(null);
+  const sheetMoved = useRef(false);
+
+  const onSheetDown = (e: React.PointerEvent) => {
+    sheetStart.current = { y: e.clientY, base: sheetY };
+    sheetMoved.current = false;
+    setSheetDrag(true);
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const onSheetMove = (e: React.PointerEvent) => {
+    if (!sheetStart.current) return;
+    const dy = e.clientY - sheetStart.current.y;
+    if (Math.abs(dy) > 6) sheetMoved.current = true;
+    setSheetY(Math.max(0, Math.min(190, sheetStart.current.base + dy)));
+  };
+  const onSheetUp = () => {
+    sheetStart.current = null;
+    setSheetDrag(false);
+    // Einrasten: weit gezogen = Ruhe-Position (Sheet sitzt tiefer,
+    // mehr Video sichtbar), sonst ganz offen.
+    setSheetY((y) => (y > 110 ? 120 : 0));
+  };
   // Herkunft des Besuchs (Lead-Messung) als Query-String für die
   // Social-Login-Links — erst nach dem Mount bekannt (Browser-Werte).
   const [srcQs, setSrcQs] = useState("");
@@ -332,8 +360,29 @@ export default function AuthForm({
         ) : (
           <>
         <div
-          className="auth-card animate-rise rounded-card p-7 shadow-pop sm:p-8"
+          className={`auth-card animate-rise rounded-card p-7 shadow-pop max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:max-h-[94dvh] max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-[28px] max-sm:px-6 max-sm:pb-9 max-sm:pt-3 sm:p-8 ${
+            sheetDrag ? "" : "transition-transform duration-300 ease-out"
+          }`}
+          style={{ transform: sheetY ? `translateY(${sheetY}px)` : undefined }}
         >
+          {/* Drag-Griff — nur mobil (Desktop: zentrierte Karte ohne
+              Griff, Regel vom 11.12.). Ziehen bewegt das Sheet,
+              Tippen wechselt zwischen offen und Ruhe-Position. */}
+          <div
+            className="mb-4 flex cursor-grab touch-none justify-center pb-1 pt-1 active:cursor-grabbing sm:hidden"
+            role="button"
+            aria-label="Formular-Blatt ziehen"
+            onPointerDown={onSheetDown}
+            onPointerMove={onSheetMove}
+            onPointerUp={onSheetUp}
+            onPointerCancel={onSheetUp}
+            onClick={() => {
+              // Nur ein echter Tipp (kein Ziehen) wechselt die Position.
+              if (!sheetMoved.current) setSheetY((y) => (y > 0 ? 0 : 120));
+            }}
+          >
+            <span className="h-[5px] w-11 rounded-full bg-ink/25" aria-hidden />
+          </div>
           <h1 className="text-headline font-bold tracking-tight">
             {mode === "register" ? "Konto erstellen" : "Willkommen zurück"}
           </h1>
@@ -470,9 +519,34 @@ export default function AuthForm({
                     : "Anmelden"}
             </button>
           </form>
+          {/* Modus-Wechsel INSIDE des Sheets (nur mobil — am Desktop
+              steht die Zeile wie bisher unter der Karte). */}
+          <p className="mt-5 text-center text-sm text-soft sm:hidden">
+            {mode === "register" ? (
+              <>
+                Schon ein Konto?{" "}
+                <Link
+                  href={inviteToken ? `/login?invite=${inviteToken}` : "/login"}
+                  className="font-semibold text-ink underline underline-offset-4"
+                >
+                  Anmelden
+                </Link>
+              </>
+            ) : (
+              <>
+                Neu bei {BRAND.name}?{" "}
+                <Link
+                  href={inviteToken ? `/register?invite=${inviteToken}` : "/register"}
+                  className="font-semibold text-ink underline underline-offset-4"
+                >
+                  Konto erstellen
+                </Link>
+              </>
+            )}
+          </p>
         </div>
 
-        <p className="animate-rise mt-6 text-center text-sm text-white/80">
+        <p className="animate-rise mt-6 text-center text-sm text-white/80 max-sm:hidden">
           {mode === "register" ? (
             <>
               Schon ein Konto?{" "}
@@ -495,7 +569,7 @@ export default function AuthForm({
             </>
           )}
         </p>
-        <p className="mt-4 text-center text-[11px] text-white/50">Videos: Tima Miroshnichenko / Pexels</p>
+        <p className="mt-4 text-center text-[11px] text-white/50 max-sm:hidden">Videos: Tima Miroshnichenko / Pexels</p>
           </>
         )}
       </div>
