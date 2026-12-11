@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Inter_Tight } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
+import { ConsentOpenButton } from "@/components/CookieBanner";
 
 /**
  * Hybrid-Design (Bündel 9, Stefan 11.12.2026): Die Website übernimmt
@@ -73,30 +74,39 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 -mx-6 bg-paper/90 px-6 backdrop-blur-md lg:-mx-10 lg:px-10">
-      <div className="flex items-center justify-between border-b border-divider py-4">
-        <Link href="/" className="flex items-center gap-2.5">
-          <Logo size={30} animated={false} />
-          <span className="text-[19px] font-bold tracking-tight">{BRAND.name}</span>
+      <div className="relative flex items-center justify-between py-3">
+        <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
+          <Logo size={29} animated={false} />
         </Link>
-        <nav className="hidden items-center gap-8 text-[15px] font-medium text-soft md:flex">
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-[15px] font-medium text-soft lg:flex">
           {SITE_NAV.map((n) => (
             <Link key={n.href} href={n.href} className="transition hover:text-ink">
               {n.label}
             </Link>
           ))}
         </nav>
-        <span className="flex items-center gap-2 sm:gap-3">
+        <span className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Link
             href="/login"
-            className="whitespace-nowrap rounded-full px-2 py-2.5 text-sm font-semibold transition hover:bg-fill sm:px-4"
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-fill sm:px-4"
           >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <circle cx="12" cy="8" r="3.6" />
+              <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" />
+            </svg>
             Anmelden
           </Link>
           <Link
             href="/register"
-            className="whitespace-nowrap rounded-full bg-primary px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/85 sm:px-5"
+            className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/85 sm:px-5"
           >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z" />
+            </svg>
             Kostenlos starten
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </Link>
         </span>
       </div>
@@ -110,8 +120,7 @@ export function SiteFooter() {
       <div className="grid gap-10 sm:grid-cols-[1.2fr_repeat(4,1fr)]">
         <div>
           <span className="flex items-center gap-2">
-            <Logo size={22} animated={false} />
-            <span className="text-[16px] font-bold tracking-tight">{BRAND.name}</span>
+            <Logo size={26} animated={false} />
           </span>
           <p className="mt-3 max-w-[220px] text-[13px] leading-[1.55] text-faint">
             {BRAND.tagline}
@@ -132,8 +141,11 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <p className="mt-12 text-[13px] text-faint">
-        © {new Date().getFullYear()} {BRAND.name} — Zeiterfassung ohne Zettelwirtschaft.
+      <p className="mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-faint">
+        <span>
+          © {new Date().getFullYear()} {BRAND.name} — Zeiterfassung ohne Zettelwirtschaft.
+        </span>
+        <ConsentOpenButton className="font-medium text-soft underline-offset-2 transition hover:text-ink hover:underline" />
       </p>
     </footer>
   );

@@ -7,7 +7,7 @@
  * Bereichs-Farben aus lib/taskicons), Weiß als Schrift.
  */
 const AVATAR_COLORS = [
-  "#2563eb", // Primär
+  "#2545d3", // Primär
   "#7763b4", // Sekundär
   "#0f766e", // Teal (Bereichs-Familie)
   "#0284c7", // Himmel

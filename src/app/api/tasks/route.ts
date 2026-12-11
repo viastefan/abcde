@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfOwner, companyOfUser } from "@/lib/company";
+import { awardCoins, COIN_RULES } from "@/lib/game";
+import { explainTask } from "@/lib/taskexplain";
 import { currentUser } from "@/lib/session";
 import { deleteJson, listJson, putFile, putJson } from "@/lib/store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
@@ -82,13 +84,20 @@ export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const tasks = await allTasks();
+  // Erklär-Text der App-KI zu jeder Aufgabe (lib/taskexplain.ts):
+  // deterministisch aus den echten Daten erzeugt, per Daten-Hash
+  // versioniert — bei jeder Änderung entsteht automatisch der neue Text.
+  const withExplain = (list: Task[]) => list.map((t) => ({ ...t, explain: explainTask(t) }));
   if (user.role === "lead") {
     const me = await findUser(user.email);
     const company = me ? await companyOfOwner(me.email) : null;
     const visible = company ? tasks.filter((t) => t.companyId === company.id) : [];
-    return NextResponse.json({ tasks: visible, scope: "company" });
+    return NextResponse.json({ tasks: withExplain(visible), scope: "company" });
   }
-  return NextResponse.json({ tasks: tasks.filter((t) => t.forEmail === user.email.toLowerCase()), scope: "own" });
+  return NextResponse.json({
+    tasks: withExplain(tasks.filter((t) => t.forEmail === user.email.toLowerCase())),
+    scope: "own",
+  });
 }
 
 /**
@@ -175,8 +184,30 @@ export async function PATCH(req: Request) {
     const photoUrl = await storeAreaPhoto(task.id, body.photo);
     if (photoUrl) area.photoUrl = photoUrl;
     if (body.removePhoto === true) area.photoUrl = undefined;
+    const wasComplete = taskProgress(task).complete;
     task.completedAt = taskProgress(task).complete ? task.completedAt || new Date().toISOString() : undefined;
     await putJson(taskPath(task.id), task);
+    // Gamification: Aufgabe selbst komplett abgehakt → Coins an die
+    // ausführende Person (serverseitig, idempotent — lib/game.ts).
+    if (!wasComplete && task.completedAt && isAssignee) {
+      try {
+        const me = await findUser(user.email);
+        const company = me ? await companyOfUser(me) : null;
+        if (company) {
+          const game = await awardCoins({
+            companyId: company.id,
+            userEmail: user.email,
+            kind: "aufgabe",
+            coins: COIN_RULES.aufgabe,
+            reason: `Aufgabe erledigt: ${task.title}`,
+            refId: task.id,
+          });
+          return NextResponse.json({ task, game });
+        }
+      } catch {
+        /* Spiel-Feedback darf das Abhaken nie blockieren. */
+      }
+    }
     return NextResponse.json({ task });
   }
 

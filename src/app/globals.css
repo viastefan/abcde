@@ -35,10 +35,10 @@
   --color-line: #e9e5df; /* Karten-Ringe, Eingabe-Ränder (warm) */
   --color-divider: #f9f6f2; /* feine Trennlinien zwischen Zeilen (warm) */
   --color-fill: #f7f3ee; /* Sekundärflächen, Eingabefelder, Segment-Leiste (warm) */
-  --color-accent: #2563eb; /* EIN Akzent — nur funktional (laufende Session, Senden); seit 11. Dez. 2026 = Primär, ersetzt das alte System-Blau #0a84ff */
-  --color-primary: #2563eb; /* PRIMÄR (Farb-Ausbau): Start-Knopf, Fortschritts-Ring, aktive Zustände, Senden */
-  --color-primary-soft: #e3eafc; /* weiche Tönung der Primärfarbe — getönte Karten (Stundenzettel-Karte) */
-  --color-primary-faint: #eef2fd; /* leiseste Primär-Tönung — Kachel-/Chip-Gründe */
+  --color-accent: #2545d3; /* EIN Akzent — nur funktional (laufende Session, Senden); seit 11. Dez. 2026 = Primär, ersetzt das alte System-Blau #0a84ff */
+  --color-primary: #2545d3; /* PRIMÄR (Farb-Ausbau): Start-Knopf, Fortschritts-Ring, aktive Zustände, Senden */
+  --color-primary-soft: #e4e9fb; /* weiche Tönung der Primärfarbe — getönte Karten (Stundenzettel-Karte) */
+  --color-primary-faint: #eef1fd; /* leiseste Primär-Tönung — Kachel-/Chip-Gründe */
   --color-secondary: #7763b4; /* SEKUNDÄR: zweite Akzentfamilie (Kacheln, Chips, Plan-Markierung) */
   --color-secondary-soft: #ebe8f6; /* weiche Tönung der Sekundärfarbe */
   --color-live: #1e9e5a; /* Status: eingestempelt / anwesend / erledigt (gedecktes Grün) */
@@ -358,7 +358,7 @@ h4,
    Website spricht die Design-Sprache von Myulo — Inter Tight (dort
    per next/font geladen, hier als --font-site im Site-Scope),
    Creme-Wärme statt Reinweiß, große enge Headlines. Schiftas
-   Marken-Farben (Primär #2563EB, Sekundär #7763B4) bleiben.
+   Marken-Farben (Primär #2545D3, Sekundär #7763B4) bleiben.
    Wirkt NUR in .site-scope (Landing + Unterseiten); die App-Ober-
    flächen bleiben unverändert Apple-klar auf Weiß. */
 .site-scope {
@@ -713,4 +713,264 @@ h4,
 }
 .drag-handle-on-dark {
   background: #ffffff;
+}
+
+/* ── Portrait-Kugel der Website (Muster: forma-si.de-Community-Kugel,
+   für Schifta adaptiert — eigene Porträts, Farbwelt Weiß/Blau/Violett,
+   kein Orange): Überlappende Portrait-Kreise als Cluster (Fibonacci-
+   Gitter, deterministisch). Ohne JS liegen die Kreise bereits geordnet
+   da; mit JS + Sichtbarkeit fahren sie aus der Streuposition ein.
+   Hover (nur feine Zeiger): Kreis wächst ×1,17. Klick/Tap: Pop ×1,30
+   mit ausklingendem Ring (Primär-Blau). Reduced Motion: ruhiges,
+   statisches Cluster ohne Streuung und ohne Pop. ─────────────────── */
+.site-scope .kugel__stage {
+  position: relative;
+  height: clamp(380px, 50vw, 540px);
+  container-type: size;
+}
+.site-scope .kugel__disc {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(520px, 94cqw, 94cqh);
+  aspect-ratio: 1;
+}
+.site-scope .kugel__c {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  --ks: 1;
+  scale: var(--ks);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale 0.38s cubic-bezier(0.34, 1.4, 0.64, 1),
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 1.05s ease;
+}
+.site-scope .kugel__c .kugel__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(23, 20, 16, 0.14);
+  background: var(--color-primary-faint);
+}
+.site-scope .kugel__c img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.site-scope .kugel__c::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--color-primary);
+  opacity: 0;
+  pointer-events: none;
+}
+.site-scope .kugel__c--scatter {
+  transform: translate(-50%, -50%) translate(var(--scx), var(--scy));
+  opacity: var(--so);
+}
+.site-scope .kugel__c--pop {
+  animation: kugel-pop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.site-scope .kugel__c--pop::after {
+  animation: kugel-ring 0.55s ease-out;
+}
+@keyframes kugel-pop {
+  0% { scale: var(--ks); }
+  40% { scale: calc(var(--ks) * 1.3); }
+  100% { scale: var(--ks); }
+}
+@keyframes kugel-ring {
+  0% { opacity: 0.75; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-scope .kugel__c:hover {
+    scale: calc(var(--ks) * 1.17);
+    z-index: 40 !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-scope .kugel__c {
+    transition: none;
+    animation: none;
+  }
+  .site-scope .kugel__c--scatter {
+    transform: translate(-50%, -50%);
+    opacity: var(--to);
+  }
+  .site-scope .kugel__c--pop::after {
+    animation: none;
+  }
+}
+
+/* ── Desktop-Pop-ups (Bedienmuster ChatGPT/Claude, Stefan 11.12.2026):
+   Karten schweben ÜBER dem Inhalt, am Auslöser verankert — dezenter
+   Schatten, leichtes Einblenden mit Mini-Skalierung vom Anker her.
+   Schließen per Klick daneben + Escape (Logik in den Komponenten). */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.pop-in {
+  animation: pop-in 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: 12px 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop-in {
+    animation: none;
+  }
+}
+
+/* ── Animierte Leerzustände (Stefan, 11.12.2026): Punkte-Netz in
+   der Sprache der KI-Figur — sanftes Pulsieren der Punkte, ganz
+   langsame Drehung der Gruppe. Ruhig und hochwertig, keine Schleifen-
+   Hektik; Reduced Motion = stillstehend. */
+.empty-net__dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: empty-pulse 2.8s ease-in-out infinite;
+}
+.empty-net__spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: empty-spin 46s linear infinite;
+}
+@keyframes empty-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+}
+@keyframes empty-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .empty-net__dot,
+  .empty-net__spin {
+    animation: none;
+  }
+}
+
+/* ── Live-Puls (Stefan, 11.12.2026): DICKER grüner Puls-Punkt für
+   Personen im laufenden Einsatz — kräftiger Kern + auslaufender
+   Ring, dauerhaft animiert (nur transform/opacity, GPU-freundlich,
+   auch bei vielen Personen ruhig). Reduced Motion: statischer Kern
+   mit festem Ring. ─────────────────────────────────────────── */
+.live-pulse {
+  position: relative;
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background: var(--color-live, #1d9e62);
+  box-shadow: 0 0 0 2px #fff;
+  flex: none;
+}
+.live-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 3px solid var(--color-live, #1d9e62);
+  opacity: 0.55;
+  animation: live-ring 2s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+@keyframes live-ring {
+  0% { transform: scale(0.65); opacity: 0.65; }
+  70% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-pulse::after { animation: none; opacity: 0.35; transform: scale(1.5); }
+}
+
+/* ── Bento-Grid der Startseite (Stefan, 14:21 Uhr): Die Container
+   unter dem Hero ordnen sich am Desktop in einem ruhigen Raster —
+   volle Breite für die Betriebs-Übersicht, halbe Kacheln für
+   Stundenzettel / Spiel-Karte / Schnellzugriffe. Mobil bleibt der
+   Stapel. Inhalte bestimmen die Größen, keine starren Höhen. ── */
+@media (min-width: 1024px) {
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+    margin-top: 8px;
+  }
+  .bento > * { margin-top: 0 !important; }
+  .bento .bento-full { grid-column: 1 / -1; }
+  /* Reihenfolge im Raster: Stundenzettel + Spiel-Karte teilen sich
+     eine Reihe, die Aufgabenliste läuft voll darunter. */
+  .bento { grid-auto-flow: dense; }
+  .bento .bento-tasks { order: 5; }
+  .bento > section, .bento > div > section { margin-top: 0; }
+}
+
+
+/* ── Kalender (EventCalendar, MIT) im Schifta-Look ─────────────────
+   Ruhig und hell: echte Tages-Zellen, Heute klar markiert, lesbare
+   Schrift (Schrift-Regel: nichts dünn), Primär #2545D3. */
+.schifta-calendar .ec {
+  --ec-bg-color: #ffffff;
+  --ec-text-color: var(--color-ink);
+  --ec-border-color: var(--color-line);
+  --ec-today-bg-color: #eef1fd;
+  --ec-highlight-color: rgba(37, 69, 211, 0.08);
+  --ec-event-bg-color: var(--color-primary);
+  --ec-event-text-color: #ffffff;
+  --ec-button-bg-color: #ffffff;
+  --ec-button-text-color: var(--color-ink);
+  --ec-button-border-color: var(--color-line);
+  --ec-button-active-bg-color: var(--color-primary);
+  --ec-button-active-text-color: #ffffff;
+  --ec-list-day-bg-color: var(--color-paper);
+  font-family: inherit;
+}
+.schifta-calendar .ec-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.schifta-calendar .ec-button { font-weight: 600; font-size: 13.5px; border-radius: 999px; padding: 6px 13px; }
+.schifta-calendar .ec-day-head, .schifta-calendar .ec-col-head { font-weight: 700; font-size: 13px; color: var(--color-soft); }
+.schifta-calendar .ec-day-number, .schifta-calendar .ec-day-other .ec-day-number { font-weight: 600; font-size: 13.5px; }
+.schifta-calendar .ec-event { border-radius: 7px; font-weight: 600; font-size: 12.5px; padding: 1px 5px; }
+.schifta-calendar .ec-today .ec-day-number {
+  background: var(--color-primary); color: #fff; border-radius: 999px;
+  min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
+}
+.schifta-calendar .ec-resource { font-weight: 700; font-size: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  .schifta-calendar .ec * { transition: none !important; }
+}
+
+
+/* Website mobil: ruhigere, größere Abstände zwischen den Abschnitten
+   (Stefan, 13:56 Uhr) — nur im Site-Scope, App bleibt unberührt. */
+@media (max-width: 768px) {
+  .site-scope main section {
+    margin-top: 1.25rem;
+  }
+  .site-scope main > div > section + section {
+    margin-top: 2.75rem;
+  }
 }

@@ -40,7 +40,7 @@ const blocks = [
   },
   {
     title: "Fast ohne Text für die Kräfte",
-    text: "Ein Tipp zum Stempeln, ein Knopf zum Starten. Kein Handbuch, keine Schulung, keine Zettel.",
+    text: "Ein Tipp zum Schichtstart, ein Knopf zum Starten. Kein Handbuch, keine Schulung, keine Zettel.",
   },
 ];
 
@@ -83,7 +83,7 @@ export default function ReinigungPage() {
           Für Reinigungsbetriebe
         </p>
         <h1 className="mt-6 max-w-4xl text-[40px] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
-          <span className="block">Geplant. Gestempelt.</span>
+          <span className="block">Geplant. Gestartet.</span>
           <span className="block">Nachgewiesen.</span>
         </h1>
         <p className="mt-6 max-w-xl text-[17px] leading-[1.55] text-soft">

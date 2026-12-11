@@ -1,7 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { findUser, hashPassword, saveUser, verifyPassword } from "./auth";
 import { companyOfOwner, createCompany } from "./company";
-import { listJson, putJson } from "./store";
+import {
+  ledgerPath,
+  ledgerPrefix,
+  listRewards,
+  refreshTrophies,
+  rewardPath,
+  type CoinEntry,
+  type CoinKind,
+  type GameReward,
+} from "./game";
+import { deleteJson, listJson, putJson } from "./store";
 import type { Shift, StoredUser, Task } from "./types";
 
 /**
@@ -33,12 +43,9 @@ const SITE_BUERO = { name: "Büro am Stadtpark", address: "Am Stadtpark 3, 84028
 async function ensureUser(email: string, name: string, role: StoredUser["role"]): Promise<StoredUser> {
   const existing = await findUser(email);
   if (existing) {
-    // Festes Demo-Passwort durchsetzen (ältere Demo-Nutzer hatten ein
-    // zufälliges Passwort, mit dem sich niemand anmelden konnte).
-    if (!(await verifyPassword(DEMO_PASSWORD, existing.passwordHash))) {
-      existing.passwordHash = await hashPassword(DEMO_PASSWORD);
-      await saveUser(existing);
-    }
+    // Passwortloser Zugang (11.12.2026): Demo-Konten brauchen kein
+    // Passwort mehr — der Einstieg läuft über den Demo-Button
+    // (eigene Demo-Sitzung). Ein vorhandener Alt-Hash bleibt ungenutzt.
     return existing;
   }
   const user: StoredUser = {
@@ -142,38 +149,151 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
     writes.push(putJson(`tmax/shifts/${encodeURIComponent(DEMO_MARCO_EMAIL)}/${shift.id}.json`, shift));
   }
 
-  // Aufgaben für heute — nur anlegen, wenn für heute noch keine existieren.
+  // Aufgaben für heute — sprechende, UNTERSCHIEDLICHE Titel je Objekt und
+  // Bereich (Stefan, 11.12.2026: früher trugen die Einträge fast identische
+  // Bereichs-Summen-Titel und wirkten wie Duplikate). Frische-Regel: Fehlt
+  // der heutige Satz oder stammt er noch aus dem alten Seed (Titel-Menge
+  // weicht ab) und ist nichts davon angefasst, wird er ersetzt — was ein
+  // Demo-Besucher schon abgehakt hat, bleibt unangetastet stehen.
+  const DEMO_TASKS: { title: string; forEmail: string; site: typeof SITE_PRAXIS; areas: { label: string; icon: string; done: boolean }[] }[] = [
+    {
+      title: "Wartezimmer + Empfang reinigen",
+      forEmail: DEMO_WORKER_EMAIL,
+      site: SITE_PRAXIS,
+      areas: [
+        { label: "Wartezimmer", icon: "fenster", done: true },
+        { label: "Empfang", icon: "buero", done: false },
+        { label: "Sanitär", icon: "waschbecken", done: false },
+      ],
+    },
+    {
+      title: "Behandlungsräume wischen + desinfizieren",
+      forEmail: DEMO_WORKER_EMAIL,
+      site: SITE_PRAXIS,
+      areas: [
+        { label: "Behandlungsraum 1", icon: "spiegel", done: false },
+        { label: "Behandlungsraum 2", icon: "spiegel", done: false },
+      ],
+    },
+    {
+      title: "Konferenzraum für den Kundentermin vorbereiten",
+      forEmail: DEMO_MARCO_EMAIL,
+      site: SITE_BUERO,
+      areas: [
+        { label: "Konferenzraum", icon: "buero", done: false },
+        { label: "Küche", icon: "kueche", done: false },
+      ],
+    },
+    {
+      title: "Büros + Flur saugen und wischen",
+      forEmail: DEMO_MARCO_EMAIL,
+      site: SITE_BUERO,
+      areas: [
+        { label: "Großraumbüro", icon: "boden", done: false },
+        { label: "Flur + Treppe", icon: "treppe", done: false },
+        { label: "Müll rausbringen", icon: "muell", done: false },
+      ],
+    },
+  ];
   const allTasks = await listJson<Task>(`tmax/tasks/`);
-  const hasTodayTasks = allTasks.some((t) => t.companyId === company.id && t.date === todayStr);
-  if (!hasTodayTasks) {
-    const tasks: Task[] = [
-      {
+  const todays = allTasks.filter((t) => t.companyId === company.id && t.date === todayStr);
+  const canonical = DEMO_TASKS.map((t) => t.title);
+  const setMatches =
+    todays.length === canonical.length && canonical.every((title) => todays.some((t) => t.title === title));
+  const anyTouched = todays.some((t) => t.completedAt || t.areas.some((a) => a.done && t.title !== canonical[0]));
+  if (!setMatches && !anyTouched) {
+    for (const t of todays) writes.push(deleteJson(`tmax/tasks/${t.id}.json`));
+    DEMO_TASKS.forEach((tpl, i) => {
+      const task: Task = {
         id: randomUUID(),
         companyId: company.id,
-        title: "Wartezimmer + Empfang reinigen",
-        forEmail: DEMO_WORKER_EMAIL,
+        title: tpl.title,
+        forEmail: tpl.forEmail,
         createdBy: DEMO_ADMIN_EMAIL,
-        siteName: SITE_PRAXIS.name,
+        siteName: tpl.site.name,
         date: todayStr,
-        areas: [
-          { id: randomUUID(), label: "Wartezimmer", icon: "fenster", done: true },
-          { id: randomUUID(), label: "Empfang", icon: "fenster", done: false },
-        ],
-        createdAt: at(2 * 3600 * 1000),
+        areas: tpl.areas.map((a) => ({ id: randomUUID(), label: a.label, icon: a.icon, done: a.done })),
+        createdAt: at((2 - i * 0.25) * 3600 * 1000),
+      };
+      writes.push(putJson(`tmax/tasks/${task.id}.json`, task));
+    });
+  }
+
+  // Gamification-Demo (Stefan, 11.12.2026): Kerstin startet mit
+  // sichtbarem Fortschritt — Coin-Buchungen der letzten zwei Wochen
+  // (feste IDs → idempotent, kein Doppel-Seed), daraus ergeben sich
+  // Level 3 „Macher", 4 Pokale und der Wochen-Bonus ehrlich aus den
+  // Regeln in lib/game.ts. Dazu zwei Prämien der Demo-Firma, damit
+  // auch das Einlösen in der Demo funktioniert.
+  const existingLedger = await listJson<CoinEntry>(ledgerPrefix(company.id, DEMO_WORKER_EMAIL));
+  if (!existingLedger.length) {
+    const day = 24 * 3600 * 1000;
+    const seed: { kind: CoinKind; coins: number; reason: string; daysAgo: number }[] = [];
+    // 11 Schichten in den letzten 13 Tagen — 5 davon in der Vorwoche
+    // (Mo–Fr relativ zu heute grob angenähert: Tage 8–12) → Starke Woche.
+    for (let i = 0; i < 11; i++) {
+      seed.push({ kind: "schicht", coins: 10, reason: "Schicht abgeschlossen — starke Arbeit!", daysAgo: 12 - i });
+    }
+    for (let i = 0; i < 6; i++) {
+      seed.push({ kind: "puenktlich", coins: 5, reason: "Pünktlich gestartet — weiter so!", daysAgo: 11 - i * 2 });
+    }
+    for (let i = 0; i < 14; i++) {
+      seed.push({ kind: "aufgabe", coins: 8, reason: "Aufgabe erledigt", daysAgo: Math.max(1, 12 - Math.floor(i / 2)) });
+    }
+    for (let i = 0; i < 3; i++) {
+      seed.push({ kind: "rundgang", coins: 12, reason: "Rundgang dokumentiert — danke fürs genaue Hinsehen!", daysAgo: 10 - i * 3 });
+    }
+    seed.push({ kind: "woche", coins: 25, reason: "Starke Woche — 5 Schichten geschafft!", daysAgo: 8 });
+    seed.forEach((e, i) => {
+      const entry: CoinEntry = {
+        id: `demo-coin-${i + 1}`,
+        companyId: company.id,
+        userEmail: DEMO_WORKER_EMAIL,
+        kind: e.kind,
+        coins: e.coins,
+        reason: e.reason,
+        refId: `demo-seed-${i + 1}`,
+        at: at(e.daysAgo * day + (i % 5) * 3600 * 1000),
+      };
+      writes.push(putJson(ledgerPath(company.id, DEMO_WORKER_EMAIL, entry.id), entry));
+    });
+    const entries = seed.map((e, i) => ({
+      id: `demo-coin-${i + 1}`,
+      companyId: company.id,
+      userEmail: DEMO_WORKER_EMAIL,
+      kind: e.kind,
+      coins: e.coins,
+      reason: e.reason,
+      refId: `demo-seed-${i + 1}`,
+      at: at(e.daysAgo * day + (i % 5) * 3600 * 1000),
+    })) as CoinEntry[];
+    await refreshTrophies(company.id, DEMO_WORKER_EMAIL, entries);
+  }
+  const existingRewards = await listRewards(company.id);
+  if (!existingRewards.length) {
+    const rewards: GameReward[] = [
+      {
+        id: "demo-reward-pause",
+        companyId: company.id,
+        title: "Extra-Pause: 30 Minuten",
+        description: "Einmalig 30 Minuten mehr Pause an einem Tag deiner Wahl.",
+        cost: 120,
+        active: true,
+        createdBy: DEMO_ADMIN_EMAIL,
+        createdAt: at(6 * 24 * 3600 * 1000),
       },
       {
-        id: randomUUID(),
+        id: "demo-reward-gutschein",
         companyId: company.id,
-        title: "Konferenzraum vorbereiten",
-        forEmail: DEMO_MARCO_EMAIL,
+        title: "Gutschein 10 €",
+        description: "Ein 10-€-Gutschein deiner Wahl — sprich deinen Admin an.",
+        cost: 300,
+        active: true,
         createdBy: DEMO_ADMIN_EMAIL,
-        siteName: SITE_BUERO.name,
-        date: todayStr,
-        areas: [{ id: randomUUID(), label: "Konferenzraum", icon: "fenster", done: false }],
-        createdAt: at(1 * 3600 * 1000),
+        createdAt: at(6 * 24 * 3600 * 1000),
       },
     ];
-    for (const t of tasks) writes.push(putJson(`tmax/tasks/${t.id}.json`, t));
+    for (const r of rewards) writes.push(putJson(rewardPath(company.id, r.id), r));
   }
 
   await Promise.all(writes);

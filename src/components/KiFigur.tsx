@@ -30,7 +30,7 @@ export type KiFigurZustand = "ruhig" | "sprechen" | "denken";
 const FARBEN: Record<KiFigurVariante, { koerper: string; augen: string }> = {
   tinte: { koerper: "#171A17", augen: "#FBFAF7" },
   weiss: { koerper: "#FFFFFF", augen: "#171A17" },
-  blau: { koerper: "#2563EB", augen: "#FFFFFF" },
+  blau: { koerper: "#2545D3", augen: "#FFFFFF" },
 };
 
 const KF_CSS = `

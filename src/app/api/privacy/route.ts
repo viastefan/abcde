@@ -52,7 +52,7 @@ export async function GET() {
     },
     isCompanyOwner: Boolean(company),
     storage:
-      "Standort wird nur im Moment des Stempelns erfasst. Fotos liegen nur in Rundgängen und der Session-Story.",
+      "Standort wird nur im Moment des Schichtstarts erfasst. Fotos liegen nur in Rundgängen und der Session-Story.",
   });
 }
 

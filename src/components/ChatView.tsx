@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
 import Avatar from "./Avatar";
 import { EmptyState } from "./UiStates";
+import { setChatTarget } from "@/lib/chat-context";
 
 /**
  * Team-Chat (Bündel 3): Konversationsliste mit Ungelesen-Markierung,
- * Verlauf je Person, Nachrichten schicken. Schlankes Polling (5 s im
+ * Verlauf je Person. Geschrieben wird über das EINE globale
+ * Eingabefeld unten (Chat-Kontext, lib/chat-context.ts). Polling (5 s im
  * offenen Verlauf), keine Push-Behauptung — zusätzlich landet jede
  * Nachricht als Hinweis in den „Hinweisen" (System-Ansicht, Bündel
  * 10). Hier stehen nur Nachrichten ans Team.
@@ -29,8 +31,6 @@ export default function ChatView({ myName }: { myName: string }) {
   const [myEmail, setMyEmail] = useState("");
   const [openEmail, setOpenEmail] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const loadOverview = useCallback(async () => {
@@ -70,22 +70,27 @@ export default function ChatView({ myName }: { myName: string }) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, openEmail]);
 
-  async function send() {
-    const text = draft.trim();
-    if (!text || !openEmail) return;
-    setBusy(true);
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ toEmail: openEmail, body: text }),
-    }).catch(() => null);
-    setBusy(false);
-    if (res?.ok) {
-      setDraft("");
-      void loadThread(openEmail);
-      void loadOverview();
-    }
-  }
+  // Das EINE Eingabefeld unten bekommt den Chat-Kontext (Stefan,
+  // 11.12.2026): Geschriebenes geht an die offene Unterhaltung.
+  useEffect(() => {
+    const name = openEmail
+      ? conversations.find((c) => c.person.email === openEmail)?.person.name
+      : undefined;
+    setChatTarget(openEmail && name ? { email: openEmail, name } : null);
+    return () => setChatTarget(null);
+  }, [openEmail, conversations]);
+
+  // Composer hat eine Nachricht geschickt → Verlauf sofort neu laden.
+  useEffect(() => {
+    const onSent = () => {
+      if (openEmail) {
+        void loadThread(openEmail);
+        void loadOverview();
+      }
+    };
+    window.addEventListener("schifta:chat-sent", onSent);
+    return () => window.removeEventListener("schifta:chat-sent", onSent);
+  }, [openEmail, loadThread, loadOverview]);
 
   if (hasCompany === null) return <p className="text-sm text-faint">Einen Moment …</p>;
   if (!hasCompany) {
@@ -141,28 +146,9 @@ export default function ChatView({ myName }: { myName: string }) {
           <div ref={bottomRef} />
         </div>
 
-        <div className="mt-3 flex gap-2">
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                void send();
-              }
-            }}
-            placeholder={`Nachricht an ${partner.name.split(" ")[0]} …`}
-            className="min-w-0 flex-1 rounded-full bg-fill px-5 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60"
-            aria-label="Nachricht"
-          />
-          <button
-            onClick={() => void send()}
-            disabled={busy || !draft.trim()}
-            className="shrink-0 rounded-full bg-primary px-5 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
-          >
-            Senden
-          </button>
-        </div>
+        <p className="mt-3 text-center text-[13px] font-medium text-soft">
+          Schreib unten ins Feld — deine Nachricht geht an {partner.name.split(" ")[0]}.
+        </p>
       </section>
     );
   }

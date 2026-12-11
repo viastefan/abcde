@@ -5,7 +5,7 @@ import { loadQueue, OFFLINE_QUEUE_EVENT } from "@/lib/offlinequeue";
 
 /**
  * Offline-Hinweis (Phase H): Erscheint, sobald das Gerät offline ist
- * oder Stempel auf ihre Synchronisierung warten — ruhig als dunkle
+ * oder Start auf ihre Synchronisierung warten — ruhig als dunkle
  * Pille oben, verschwindet von selbst, wenn alles synchron ist.
  */
 export default function OfflineBar() {
@@ -38,7 +38,7 @@ export default function OfflineBar() {
         <span className={`h-2 w-2 shrink-0 rounded-full ${online ? "bg-live" : "bg-pause"}`} aria-hidden />
         {online
           ? `${pending} warten auf Sync.`
-          : `Offline — Stempel werden gespeichert${pending ? ` · ${pending} offen` : ""}.`}
+          : `Offline — Starts werden gespeichert${pending ? ` · ${pending} offen` : ""}.`}
       </p>
     </div>
   );

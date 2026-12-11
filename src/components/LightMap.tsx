@@ -1,0 +1,213 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import LiveDot from "./LiveDot";
+
+/**
+ * Helle Karte im Apple-Maps-Stil (Stefan, 11.12.2026): ruhige,
+ * helle Basiskarte (CARTO Light über OpenStreetMap-Daten), minimale
+ * Bedienelemente (keine Zoom-Knöpfe, kein Chrom), einfache klare
+ * Marker. Das einzige starke Signal ist der dicke grüne Live-Puls
+ * (LiveDot) bei Personen im Einsatz. Marker antippen → kleine,
+ * schlichte Karte mit Objekt/Person. Eigene, gekapselte Komponente
+ * (Web-Mercator-Projektion + Kacheln), damit sie austauschbar bleibt.
+ */
+export type LightMapMarker = {
+  id: string;
+  lat: number;
+  lng: number;
+  label: string;
+  sub?: string;
+  live?: boolean;
+  paused?: boolean;
+  /** Avatar-Element (Person) — sonst Objekt-Pin in `color`. */
+  avatar?: ReactNode;
+  color?: string;
+  href?: string;
+};
+
+const TILE = 256;
+function project(lat: number, lng: number, zoom: number) {
+  const size = TILE * Math.pow(2, zoom);
+  const x = ((lng + 180) / 360) * size;
+  const sin = Math.sin((lat * Math.PI) / 180);
+  const y = (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size;
+  return { x, y };
+}
+
+/** Ruhige Objekt-Farben (Schifta-Palette, keine Verläufe). */
+const SITE_COLORS = ["#2545d3", "#7763b4", "#0e9594", "#b07d4f", "#1d9e62", "#64748b", "#a16207", "#7c6aa8"];
+export function siteColor(name: string): string {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (Math.imul(h, 31) + name.charCodeAt(i)) | 0;
+  return SITE_COLORS[Math.abs(h) % SITE_COLORS.length];
+}
+
+export default function LightMap({
+  markers,
+  height = 260,
+}: {
+  markers: LightMapMarker[];
+  height?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 840, h: height });
+  const [selected, setSelected] = useState<string | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      setSize({ w: el.clientWidth, h: el.clientHeight });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const view = useMemo(() => {
+    if (!markers.length) return null;
+    const lats = markers.map((m) => m.lat);
+    const lngs = markers.map((m) => m.lng);
+    const cLat = (Math.max(...lats) + Math.min(...lats)) / 2;
+    const cLng = (Math.max(...lngs) + Math.min(...lngs)) / 2;
+    let zoom = 15;
+    for (let z = 17; z >= 10; z--) {
+      const pts = markers.map((m) => project(m.lat, m.lng, z));
+      const xs = pts.map((p) => p.x);
+      const ys = pts.map((p) => p.y);
+      if (
+        Math.max(...xs) - Math.min(...xs) <= size.w - 110 &&
+        Math.max(...ys) - Math.min(...ys) <= size.h - 110
+      ) {
+        zoom = z;
+        break;
+      }
+      zoom = z;
+    }
+    const center = project(cLat, cLng, zoom);
+    return { zoom, center };
+  }, [markers, size]);
+
+  if (!view || markers.length === 0) return null;
+  const { zoom, center } = view;
+  const originX = center.x - size.w / 2;
+  const originY = center.y - size.h / 2;
+  const tx0 = Math.floor(originX / TILE);
+  const ty0 = Math.floor(originY / TILE);
+  const tilesX = Math.ceil(size.w / TILE) + 1;
+  const tilesY = Math.ceil(size.h / TILE) + 1;
+  const maxTile = Math.pow(2, zoom) - 1;
+  const tiles: { x: number; y: number; left: number; top: number }[] = [];
+  for (let i = 0; i < tilesX; i++) {
+    for (let j = 0; j < tilesY; j++) {
+      const x = tx0 + i;
+      const y = ty0 + j;
+      if (x < 0 || y < 0 || x > maxTile || y > maxTile) continue;
+      tiles.push({ x, y, left: x * TILE - originX, top: y * TILE - originY });
+    }
+  }
+  const pos = (m: LightMapMarker) => {
+    const p = project(m.lat, m.lng, zoom);
+    return { left: p.x - originX, top: p.y - originY };
+  };
+  const sel = markers.find((m) => m.id === selected) || null;
+  const anyLive = markers.some((m) => m.live);
+
+  return (
+    <div
+      ref={ref}
+      className="relative w-full overflow-hidden rounded-panel bg-[#f2f1ec] ring-1 ring-line"
+      style={{ height }}
+      role="application"
+      aria-label="Karte der Einsatzorte"
+    >
+      {tiles.map((t) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={`${t.x}-${t.y}`}
+          src={`https://basemaps.cartocdn.com/light_all/${zoom}/${t.x}/${t.y}@2x.png`}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="absolute select-none"
+          style={{ left: t.left, top: t.top, width: TILE, height: TILE }}
+          loading="lazy"
+        />
+      ))}
+
+      {anyLive && (
+        <span className="absolute left-3 top-3 z-10 flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[12.5px] font-bold tracking-tight shadow-sm ring-1 ring-line backdrop-blur">
+          <LiveDot /> Live
+        </span>
+      )}
+
+      {markers.map((m) => {
+        const p = pos(m);
+        const isSel = selected === m.id;
+        return (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => setSelected(isSel ? null : m.id)}
+            aria-label={`${m.label}${m.sub ? ` — ${m.sub}` : ""}`}
+            className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
+            style={{ left: p.left, top: p.top }}
+          >
+            {m.avatar ? (
+              <span className={`relative block rounded-full ring-2 ${isSel ? "ring-primary" : "ring-white"} shadow-md`}>
+                {m.avatar}
+                {m.live && (
+                  <span className="absolute -bottom-1 -right-1 scale-[0.66]">
+                    <LiveDot />
+                  </span>
+                )}
+                {m.paused && (
+                  <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-pause ring-2 ring-white" aria-hidden />
+                )}
+              </span>
+            ) : (
+              <span
+                className={`block h-4 w-4 rounded-full ring-[2.5px] ring-white shadow-md ${isSel ? "scale-125" : ""} transition-transform`}
+                style={{ backgroundColor: m.color || "#2545d3" }}
+                aria-hidden
+              />
+            )}
+          </button>
+        );
+      })}
+
+      {sel && (
+        <div
+          className="pop-in absolute z-20 w-[220px] -translate-x-1/2 rounded-[16px] bg-white p-3.5 shadow-pop ring-1 ring-line"
+          style={{
+            left: Math.min(Math.max(pos(sel).left, 118), size.w - 118),
+            top: Math.max(pos(sel).top - 14, 8),
+            transform: `translate(-50%, ${pos(sel).top > 150 ? "-100%" : "24px"})`,
+          }}
+          role="dialog"
+          aria-label={sel.label}
+        >
+          <p className="flex items-center gap-2 text-[14.5px] font-bold tracking-tight">
+            {sel.live && <LiveDot />}
+            <span className="truncate">{sel.label}</span>
+          </p>
+          {sel.sub && <p className="mt-0.5 text-[13px] font-medium leading-snug text-soft">{sel.sub}</p>}
+          {sel.href && (
+            <a
+              href={sel.href}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-block text-[13px] font-semibold text-primary"
+            >
+              In Karten öffnen →
+            </a>
+          )}
+        </div>
+      )}
+
+      <span className="absolute bottom-1.5 right-2 z-10 text-[10px] font-medium text-ink/45">
+        © OpenStreetMap · © CARTO
+      </span>
+    </div>
+  );
+}

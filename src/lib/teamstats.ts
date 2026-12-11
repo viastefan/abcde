@@ -1,5 +1,5 @@
 /**
- * Team-Auswertung + Lohn-Vorbereitung: fasst Plan (Soll), Stempelzeiten (Ist)
+ * Team-Auswertung + Lohn-Vorbereitung: fasst Plan (Soll), Arbeitszeiten (Ist)
  * und genehmigte Abwesenheiten je Mitarbeiter und Monat zusammen.
  * Ehrlich eine *Vorbereitung* — kein DATEV-Originalformat, keine Lohnabrechnung.
  */

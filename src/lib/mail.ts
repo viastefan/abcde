@@ -1,7 +1,7 @@
 /**
  * Mail-Versand über Resend im Schifta-Look (Stefans Ansage 11.12.2026,
  * 05:38 Uhr: „Mails gleich branden auf Schifta"): Kopf mit Blob-Zeichen
- * + Produktname, Akzent Schifta-Blau (#2563EB), ruhiges einspaltiges
+ * + Produktname, Akzent Schifta-Blau (#2545D3), ruhiges einspaltiges
  * Layout, eine Aktion, Fußzeile mit Produktname. Absender steht in der
  * zentralen Marken-Stelle (lib/brand): „Schifta <noreply@festag.app>" —
  * die Festag-Domain ist nur der Übergang im Hintergrund (eigene Domain
@@ -34,6 +34,8 @@ export function mailLayout(opts: {
   lead: string;
   /** Weitere Absätze unter dem Lead (werden escaped). */
   more?: string[];
+  /** Rohes HTML unter dem Lead (z. B. der große Anmelde-Code). */
+  extra?: string;
   ctaLabel?: string;
   ctaHref?: string;
 }): string {
@@ -47,11 +49,9 @@ export function mailLayout(opts: {
         `<p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:14px 0 0;">${esc(p)}</p>`,
     )
     .join("");
-  // Kopf: Blob-Zeichen (PNG aus public/brand, absolut über die App-URL)
-  // + Produktname. Ohne gesetzte App-URL bleibt es bei der Text-Wortmarke.
-  const mark = APP_URL
-    ? `<td style="padding-right:10px;"><img src="${esc(APP_URL)}/brand/mail-zeichen-blau.png" width="34" height="34" alt="" style="display:block;border:0;"></td>`
-    : "";
+  // Kopf: nur die Wortmarke als Text (Logo-Entscheid 11.12.2026 —
+  // kein Zeichen mehr, auch nicht in Mails).
+  const mark = "";
   return `<!doctype html><html><body style="margin:0;padding:0;background:#f5f5f4;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px;">
     <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:24px;">
@@ -60,7 +60,7 @@ export function mailLayout(opts: {
         <div style="width:34px;height:3px;border-radius:2px;background:${BRAND.accent};margin-top:18px;"></div>
         <h1 style="font-family:${FONT};font-size:28px;line-height:1.15;font-weight:700;color:#111111;margin:22px 0 12px;">${esc(opts.headline)}</h1>
         <p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0;">${esc(opts.lead)}</p>
-        ${more}
+        ${opts.extra || ""}${more}
         ${cta}
         <p style="font-family:${FONT};font-size:12.5px;color:#999999;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
       </td></tr>
@@ -81,6 +81,25 @@ export async function sendMail(opts: {
   // NIE eine echte Mail verschickt — der Demo-Zugang bleibt folgenlos.
   if (/@beispiel\.de$/i.test(String(opts.to || "").trim())) return false;
   return enqueueMail(opts);
+}
+
+/**
+ * Einmal-Code für die passwortlose Anmeldung (Stefan, 11.12.2026):
+ * Der Code steht groß und klar in der Mail, 10 Minuten gültig.
+ * Absender wie immer: Schifta <noreply@festag.app> (über sendMail).
+ */
+export async function sendLoginCodeMail(email: string, code: string): Promise<void> {
+  await sendMail({
+    to: email,
+    subject: `Dein Anmelde-Code: ${code}`,
+    html: mailLayout({
+      headline: "Dein Anmelde-Code",
+      lead: "Gib diesen Code in der App ein — er ist 10 Minuten gültig und funktioniert nur einmal. Du hast keinen Code angefordert? Dann ignoriere diese Mail einfach.",
+      ctaLabel: undefined,
+      ctaHref: undefined,
+      extra: `<p style="margin:18px 0 4px;font-size:34px;font-weight:800;letter-spacing:8px;color:#171410;">${code}</p>`,
+    }),
+  });
 }
 
 export async function sendWelcomeMail(name: string, email: string): Promise<void> {

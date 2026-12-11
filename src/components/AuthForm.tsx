@@ -32,6 +32,66 @@ function AppleIcon() {
 
 export type OAuthFlags = { google: boolean; apple: boolean };
 
+const LOGIN_SLIDES = [
+  "/media/login/slide-1.mp4",
+  "/media/login/slide-2.mp4",
+  "/media/login/slide-3.mp4",
+  "/media/login/slide-4.mp4",
+];
+
+/**
+ * Hintergrund-Diashow des Anmelde-Schirms (Stefan, 11.12.2026):
+ * Helle Arbeits-/Team-Videos (Coverr, Nachweis public/media/login/
+ * CREDITS.md) mit weichen Überblendungen, stumm + Loop. Poster als
+ * Fallback; bei Reduced Motion steht nur das Poster. Lädt schlank:
+ * immer nur ein Video-Element, die Quelle rotiert im Takt.
+ */
+function LoginSlideshow() {
+  const [idx, setIdx] = useState(0);
+  const [visible, setVisible] = useState(true);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    if (mq.matches) return;
+    const t = window.setInterval(() => {
+      if (document.hidden) return;
+      setVisible(false);
+      window.setTimeout(() => {
+        setIdx((i) => (i + 1) % LOGIN_SLIDES.length);
+        setVisible(true);
+      }, 650);
+    }, 7000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  if (reduced) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/media/login/poster.jpg"
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    );
+  }
+  return (
+    <video
+      key={idx}
+      src={LOGIN_SLIDES[idx]}
+      poster="/media/login/poster.jpg"
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-hidden
+      className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[650ms] ${visible ? "opacity-100" : "opacity-0"}`}
+    />
+  );
+}
+
 export default function AuthForm({
   mode,
   oauth,
@@ -50,7 +110,10 @@ export default function AuthForm({
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState(initialIdentifier || "");
-  const [password, setPassword] = useState("");
+  // Passwortlos (Stefan, 11.12.2026): Schritt 1 E-Mail, Schritt 2 Code.
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [code, setCode] = useState("");
+  const [resendIn, setResendIn] = useState(0);
   const [error, setError] = useState("");
   const [dupAccount, setDupAccount] = useState(false);
   const [socialHint, setSocialHint] = useState("");
@@ -64,6 +127,12 @@ export default function AuthForm({
   useEffect(() => {
     setSrcQs(sourceQueryString());
   }, []);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn((v) => v - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
 
   /** Demo-Vorschau: Beispiel-Konto öffnen (kein echtes Konto nötig).
    *  Mit Lade-Zustand und ehrlicher Fehlermeldung — ein stiller,
@@ -90,56 +159,55 @@ export default function AuthForm({
     setDemoError("Die Demo ließ sich gerade nicht öffnen — bitte in einem Moment erneut versuchen.");
   }
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    const res = await fetch(`/api/auth/${mode}`, {
+  async function requestCode() {
+    const res = await fetch("/api/auth/code/request", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        mode === "register"
-          ? { name, email, password, source: captureSource() }
-          : { identifier: email, password },
-      ),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
+      body: JSON.stringify({ email }),
+    }).catch(() => null);
+    const data = (await res?.json().catch(() => ({}))) as { error?: string };
+    if (!res?.ok) {
+      setError(data.error || "Code konnte nicht geschickt werden.");
+      return false;
+    }
+    setStep("code");
+    setResendIn(45);
+    return true;
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setDupAccount(false);
+    if (step === "email") {
+      await requestCode();
       setBusy(false);
-      // Konto existiert schon (409): klare Meldung + direkter Weg zum
-      // Anmelden — es wird KEIN Doppel-Konto angelegt (Server-Regel).
-      setDupAccount(mode === "register" && res.status === 409);
-      setError(data.error || "Fehlgeschlagen.");
       return;
     }
-    // Vorläufiger Zugang: Erst das eigene Passwort vergeben, dann weiter.
-    if (data.mustSetPassword) {
-      setBusy(false);
-      router.push(
-        inviteToken
-          ? `/passwort-setzen?next=${encodeURIComponent(`/einladung/${inviteToken}`)}`
-          : "/passwort-setzen",
-      );
-      router.refresh();
-      return;
-    }
-    // Einladungslink: Beitritt direkt nach der Anmeldung anwenden.
-    // Klappt er nicht (abgelaufen/widerrufen), zeigt die Einladungsseite
-    // den Zustand ehrlich an, statt still in der App zu landen.
-    if (inviteToken) {
-      const joinRes = await fetch(`/api/invite/${inviteToken}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source: captureSource() }),
-      }).catch(() => null);
-      setBusy(false);
-      if (!joinRes?.ok) {
-        router.push(`/einladung/${inviteToken}`);
-        router.refresh();
+    const res = await fetch("/api/auth/code/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        code,
+        name: mode === "register" ? name : undefined,
+        inviteToken: inviteToken || undefined,
+        source: captureSource(),
+      }),
+    }).catch(() => null);
+    const data = (await res?.json().catch(() => ({}))) as { error?: string; needName?: boolean };
+    setBusy(false);
+    if (!res?.ok) {
+      // Neues Konto ohne Name (Anmelde-Modus): Name nachfragen statt Fehler.
+      if (data.needName) {
+        setError("Für diese E-Mail gibt es noch kein Konto — trag deinen Namen ein und fordere einen neuen Code an.");
+        setStep("email");
         return;
       }
-    } else {
-      setBusy(false);
+      setError(data.error || "Anmeldung fehlgeschlagen.");
+      return;
     }
     router.push("/app");
     router.refresh();
@@ -190,22 +258,15 @@ export default function AuthForm({
 
   return (
     <main className="relative min-h-dvh w-full overflow-hidden bg-ink">
-      {/* Echtes Foto als Vollbild (Pexels, Quelle: BUENDEL-9-WEBSITE.md) —
-          gleichmäßig abgedunkelt, kein Text-Schatten. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/photos/reinigung-einsatz.jpg"
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+      {/* Hintergrund: Video-Diashow (helle Arbeits-/Team-Szenen,
+          Coverr) — gleichmäßig abgedunkelt, kein Text-Schatten. */}
+      <LoginSlideshow />
       <div className="absolute inset-0 bg-ink/40" aria-hidden />
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pb-8 pt-10">
-        <div className="flex items-center gap-2.5">
-          <Logo size={30} tone="light" />
-          <span className="text-[22px] font-bold tracking-tight text-white">{BRAND.name.toLowerCase()}</span>
-        </div>
-
-        <div className="flex-1" />
+      {/* Wortmarke links oben am Bildschirmrand (nur der Schriftzug). */}
+      <div className="absolute left-6 top-6 z-20 sm:left-10 sm:top-8">
+        <Logo size={34} tone="light" />
+      </div>
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-6 py-24">
 
         {!formOpen ? (
           <div className="animate-rise">
@@ -294,50 +355,86 @@ export default function AuthForm({
           </div>
 
           <form onSubmit={submit} className="flex flex-col gap-3">
-            {mode === "register" && (
-              <input
-                className={inputCls}
-                placeholder="Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoComplete="name"
-                required
-              />
+            {step === "email" ? (
+              <>
+                {(mode === "register" || dupAccount) && (
+                  <input
+                    className={inputCls}
+                    placeholder="Name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    autoComplete="name"
+                    required={mode === "register"}
+                  />
+                )}
+                <input
+                  className={inputCls}
+                  placeholder="E-Mail"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                />
+                <p className="text-[13.5px] leading-snug text-soft">
+                  Kein Passwort: Wir schicken dir einen Code per E-Mail — eingeben, fertig.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-[14.5px] leading-snug text-soft">
+                  Code an <strong className="font-semibold text-ink">{email}</strong> geschickt —
+                  10 Minuten gültig.
+                </p>
+                <input
+                  className={`${inputCls} text-center text-[22px] font-bold tracking-[0.45em]`}
+                  placeholder="••••••"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  required
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  disabled={resendIn > 0 || busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    setError("");
+                    await requestCode();
+                    setBusy(false);
+                  }}
+                  className="text-left text-[13.5px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
+                >
+                  {resendIn > 0 ? `Neuen Code senden (in ${resendIn} s)` : "Neuen Code senden"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep("email");
+                    setCode("");
+                    setError("");
+                  }}
+                  className="text-left text-[13.5px] font-medium text-faint transition hover:text-ink"
+                >
+                  E-Mail ändern
+                </button>
+              </>
             )}
-            <input
-              className={inputCls}
-              placeholder={mode === "register" ? "E-Mail" : "E-Mail oder Identifikationsnummer"}
-              type={mode === "register" ? "email" : "text"}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete={mode === "register" ? "email" : "username"}
-              required
-            />
-            <input
-              className={inputCls}
-              placeholder={mode === "register" ? "Passwort (mind. 8 Zeichen)" : "Passwort"}
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === "register" ? "new-password" : "current-password"}
-              required
-            />
             {error && <ErrorNote>{error}</ErrorNote>}
-            {dupAccount && (
-              <p className="text-sm text-soft">
-                Konto existiert bereits —{" "}
-                <Link href="/login" className="font-semibold text-ink underline underline-offset-4">
-                  direkt anmelden
-                </Link>
-                .
-              </p>
-            )}
             <button
               type="submit"
-              disabled={busy}
+              disabled={busy || (step === "code" && code.length !== 6)}
               className="mt-2 rounded-full bg-ink py-3.5 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
             >
-              {busy ? "Einen Moment …" : mode === "register" ? "Konto erstellen" : "Anmelden"}
+              {busy
+                ? "Einen Moment …"
+                : step === "email"
+                  ? "Code senden"
+                  : mode === "register"
+                    ? "Konto erstellen"
+                    : "Anmelden"}
             </button>
           </form>
         </div>

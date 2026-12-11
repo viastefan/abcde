@@ -15,6 +15,12 @@ import { taskProgress, type Absence, type ScheduleEntry, type Shift, type Task }
  * da), sonst der Tageszeit-Satz. Template-Pool: exakt 20 Sätze,
  * Auswahl deterministisch nach Tageszeit (Europe/Berlin) + echtem
  * App-Zustand, Füllwerte aus den echten Daten.
+ *
+ * Anrede-Regel (Stefan, 11.12.2026): VOR dem situativen Satz steht
+ * IMMER zuerst die Tageszeit-Anrede („Guten Morgen" / „Guten Tag" /
+ * „Guten Abend" / nachts „Hallo", Europe/Berlin) — für Admin,
+ * Mitarbeiter und alle Rollen. Sie wird vorangestellt, nie doppelt:
+ * Beginnt eine Vorlage selbst mit einer Anrede, bleibt sie allein.
  */
 
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
@@ -151,7 +157,7 @@ export async function GET() {
       greeting = { text: "Alle da, alles im Plan — guter Tag heute.", kind: "positiv", template: 10 };
     } else if (present > 0 && people.length > 1) {
       greeting = {
-        text: `${present} von ${people.length} sind schon eingestempelt.`,
+        text: `${present} von ${people.length} sind schon im Einsatz.`,
         kind: "positiv",
         template: 11,
       };
@@ -195,17 +201,35 @@ export async function GET() {
     } else if (weekday === 0 || weekday === 6) {
       greeting = { text: "Wochenend-Dienst — schön, dass du da bist.", kind: "tageszeit", template: 20 };
     } else if (hour >= 22 || hour < 5) {
-      greeting = { text: "Späte Stunde — hallo.", kind: "tageszeit", template: 18 };
+      greeting = { text: "Hallo — späte Stunde, schön, dass du da bist.", kind: "tageszeit", template: 18 };
     } else if (hour < 11) {
       greeting = { text: "Guten Morgen.", kind: "tageszeit", template: 13 };
     } else if (hour < 14) {
       greeting = { text: "Guten Tag.", kind: "tageszeit", template: 15 };
     } else if (hour < 18) {
-      greeting = { text: "Schönen Nachmittag.", kind: "tageszeit", template: 16 };
+      greeting = { text: "Guten Tag.", kind: "tageszeit", template: 16 };
     } else {
       greeting = { text: "Guten Abend.", kind: "tageszeit", template: 17 };
     }
   }
 
-  return NextResponse.json({ ...greeting, isOwner, company: company ? { name: company.name } : null });
+  // Anrede voranstellen (nie doppelt, s. Kopf-Kommentar).
+  const salutation =
+    hour >= 5 && hour < 11
+      ? "Guten Morgen"
+      : hour >= 11 && hour < 18
+        ? "Guten Tag"
+        : hour >= 18 && hour < 23
+          ? "Guten Abend"
+          : "Hallo";
+  const startsWithSalutation = /^(Guten Morgen|Guten Tag|Guten Abend|Hallo)\b/.test(greeting.text);
+  const text = startsWithSalutation ? greeting.text : `${salutation}. ${greeting.text}`;
+
+  return NextResponse.json({
+    ...greeting,
+    text,
+    salutation,
+    isOwner,
+    company: company ? { name: company.name } : null,
+  });
 }

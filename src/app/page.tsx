@@ -3,8 +3,11 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
 import KiFigur from "@/components/KiFigur";
-import SiteHeroSpot from "@/components/SiteHeroSpot";
-import AppShowcase from "@/components/AppShowcase";
+import HeroStory from "@/components/HeroStory";
+import DemoPlay from "@/components/DemoPlay";
+import VideoClips from "@/components/VideoClips";
+import ZoomShot from "@/components/ZoomShot";
+import TeamKugel from "@/components/TeamKugel";
 import ConnectorsBand from "@/components/ConnectorsBand";
 import ServiceSection from "@/components/ServiceSection";
 import PriceBand from "@/components/PriceBand";
@@ -44,11 +47,19 @@ const blocks = [
   },
   {
     img: "/screens/pause.png",
-    alt: "Schifta Stempeluhr mit laufender Pause",
+    alt: "Schifta Arbeitsuhr mit laufender Pause",
     kicker: "Erfassen",
     title: "Ein Tipp. Zeit läuft.",
     text: "Zeiten, Pausen und Fahrten per Tipp vor Ort — der Stundenzettel schreibt sich selbst.",
-    points: ["Stempeln mit Standort", "Pausen als eigene Zeile", "Stundenzettel automatisch"],
+    points: ["Start mit Standort", "Pausen als eigene Zeile", "Stundenzettel automatisch"],
+  },
+  {
+    img: "/screens/aufgaben.png",
+    alt: "Schifta Aufgaben-Ansicht mit Bereichs-Tags und Erklär-Text",
+    kicker: "Aufgaben",
+    title: "Jede Aufgabe erklärt sich selbst.",
+    text: "Bereiche als Tags mit Icon, dazu ein kurzer Erklär-Text aus den echten Daten — niemand muss raten, was zu tun ist.",
+    points: ["Bereiche als Tags mit Icon", "„So läuft diese Aufgabe“ inklusive", "Abhaken mit Fortschritt"],
   },
   {
     img: "/screens/chat.png",
@@ -71,7 +82,7 @@ const blocks = [
 const steps = [
   {
     nr: "1",
-    title: "Einstempeln",
+    title: "Schicht starten",
     text: "Am Einsatzort ein Tipp: Zeit und Standort sind erfasst, die Session läuft.",
   },
   {
@@ -89,15 +100,15 @@ const steps = [
 const faqs = [
   {
     q: "Was ist Schifta?",
-    a: "Schifta ist eine Zeiterfassungs-App für jeden Beruf: Einstempeln mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
+    a: "Zeiterfassung für jeden Beruf: Schicht per Tipp am Einsatzort starten — Zeit, Standort und Pausen sind erfasst. Dazu Kalender, Aufgaben, Rundgänge mit Foto-Bericht, Verträge und Rechnungen. Läuft als Web-App im Browser, ohne Download.",
   },
   {
     q: "Für wen ist Schifta?",
-    a: "Für alle, die unterwegs oder an wechselnden Einsatzorten arbeiten — zum Beispiel Reinigung, Handwerk, Pflege, Bau und Gastronomie. Besonders stark ist Schifta auf Reinigung zugeschnitten: mit Putzplänen je Objekt, Rundgang-Dokumentation mit Fotos und Kontrollen, die auch Auftraggeber je Objekt einsehen können.",
+    a: "Für alle, die an wechselnden Orten arbeiten — Reinigung, Handwerk, Pflege, Bau, Gastronomie. Schwerpunkt Reinigung: Putzpläne je Objekt, Rundgänge mit Fotos, Kontrollen auch für Auftraggeber.",
   },
   {
     q: "Wird mein Standort dauerhaft überwacht?",
-    a: "Nein. Der Standort wird nur in dem Moment erfasst, in dem du ein- oder ausstempelst — als Nachweis, dass du am Einsatzort warst. Es gibt kein laufendes Tracking.",
+    a: "Nein. Der Standort wird nur in dem Moment erfasst, in dem du deine Schicht startest oder beendest — als Nachweis, dass du am Einsatzort warst. Es gibt kein laufendes Tracking.",
   },
   {
     q: "Wie werden Pausen gezählt?",
@@ -105,7 +116,7 @@ const faqs = [
   },
   {
     q: "Kann ich meine Zeiten exportieren?",
-    a: "Ja. Deine Zeiten lassen sich als PDF oder CSV exportieren — inklusive der Session-Story mit Fotos und Notizen. Aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
+    a: "Ja — PDF oder CSV, inklusive Fotos und Notizen. Aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
   },
   {
     q: "Wer sieht meine Zeiten?",
@@ -113,7 +124,7 @@ const faqs = [
   },
   {
     q: "Funktioniert Schifta auch ohne Internet?",
-    a: "Ja. Stempel ohne Verbindung werden auf deinem Gerät gespeichert, offen als „offline erfasst“ markiert und automatisch synchronisiert, sobald du wieder Netz hast.",
+    a: "Ja. Start ohne Verbindung werden auf deinem Gerät gespeichert, offen als „offline erfasst“ markiert und automatisch synchronisiert, sobald du wieder Netz hast.",
   },
   {
     q: "Was kostet Schifta?",
@@ -192,7 +203,7 @@ function CheckPoint({ children }: { children: React.ReactNode }) {
 export default function Home() {
   return (
     <div className={siteScopeClass}>
-    <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+    <main className="w-full">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -202,87 +213,65 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      {/* Kopf */}
-      <header className="sticky top-0 z-40 -mx-6 bg-paper/90 px-6 backdrop-blur-md lg:-mx-10 lg:px-10">
-        <div className="flex items-center justify-between border-b border-divider py-4">
-          <span className="flex items-center gap-2.5">
-            <Logo size={30} animated={false} />
-            <span className="text-[19px] font-bold tracking-tight">{BRAND.name}</span>
-          </span>
-          <nav className="hidden items-center gap-8 text-[15px] font-medium text-soft md:flex">
-            <Link href="/funktionen" className="transition hover:text-ink">
-              Funktionen
-            </Link>
-            <Link href="/reinigung" className="transition hover:text-ink">
-              Reinigung
-            </Link>
-            <Link href="/vergleich" className="transition hover:text-ink">
-              Vergleich
-            </Link>
-            <Link href="#fragen" className="transition hover:text-ink">
-              Fragen
-            </Link>
+      {/* Ankündigungs-Leiste (Linear-Muster): ehrliche Neuigkeit,
+          rechts der Sprung zur Spiel-Sektion. */}
+      <div className="bg-ink text-paper">
+        <div className="flex items-center justify-between gap-4 px-5 py-2 text-[13px] font-semibold sm:px-8 lg:px-12">
+          <span className="truncate">Neu bei Schifta: Meilenstein-Strecke mit Coins, Pokalen &amp; Prämien</span>
+          <a href="#spiel" className="shrink-0 whitespace-nowrap text-paper/85 transition hover:text-paper">
+            Ansehen →
+          </a>
+        </div>
+      </div>
+
+      {/* Kopf — schlank, Inhalt an den Rändern, Menü zentriert
+          (Stefan, 14:42 Uhr) */}
+      <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur-md">
+        <div className="relative flex items-center justify-between px-5 py-3 sm:px-8 lg:px-12">
+          <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
+            <Logo size={29} animated={false} />
+          </Link>
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-[15px] font-medium text-soft lg:flex">
+            <Link href="/funktionen" className="transition hover:text-ink">Funktionen</Link>
+            <Link href="#demo" className="transition hover:text-ink">Demo</Link>
+            <Link href="/reinigung" className="transition hover:text-ink">Reinigung</Link>
+            <Link href="/vergleich" className="transition hover:text-ink">Vergleich</Link>
+            <Link href="#fragen" className="transition hover:text-ink">Fragen</Link>
           </nav>
-          <span className="flex items-center gap-2 sm:gap-3">
+          <span className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link
               href="/login"
-              className="whitespace-nowrap rounded-full px-2 py-2.5 text-sm font-semibold transition hover:bg-fill sm:px-4"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-fill sm:px-4"
             >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <circle cx="12" cy="8" r="3.6" />
+                <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" />
+              </svg>
               Anmelden
             </Link>
             <Link
               href="/register"
-              className="whitespace-nowrap rounded-full bg-primary px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/85 sm:px-5"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/85 sm:px-5"
             >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z" />
+              </svg>
               Kostenlos starten
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </Link>
           </span>
         </div>
       </header>
 
-      {/* Hero — ein Satz, eine Aktion, echte Screens (statt Demo-Logik des Vorbilds) */}
-      <section className="flex flex-col items-start pt-14 text-left sm:pt-20">
-        <SiteHeroSpot />
-        <h1 className="mt-8 max-w-4xl text-[42px] font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl">
-          <span className="block">Zeiterfassung</span>
-          <span className="block">ohne</span>
-          <span className="block">Zettelwirtschaft.</span>
-        </h1>
-        <p className="mt-6 max-w-xl text-[17px] leading-[1.55] text-soft">
-          {BRAND.description}
-        </p>
-        <div className="mt-9 flex flex-wrap items-center justify-start gap-3">
-          <Link
-            href="/register"
-            className="rounded-full bg-primary px-9 py-4 text-base font-semibold text-white transition hover:bg-primary/85"
-          >
-            Kostenlos starten
-          </Link>
-          <Link
-            href="/funktionen"
-            className="rounded-full bg-fill px-9 py-4 text-base font-semibold transition hover:bg-line"
-          >
-            Funktionen ansehen
-          </Link>
-          {/* Installation wie bei Festag: nativer Dialog (Chromium),
-              Anleitung im Sheet (iOS/Android/macOS) oder Web-App —
-              die Weiche sitzt in lib/install.ts. */}
-          <InstallButton variant="website" />
-        </div>
-        <p className="mt-5 text-[13px] font-medium text-faint">
-          Kostenlos · Keine Kreditkarte · Keine Demo — direkt loslegen
-        </p>
+      {/* Hero-Bühne + Scroll-Story (Linear-Gerüst): eingerahmte Bühne,
+          die beim Scrollen auf volle Breite wächst. */}
+      <div className="px-2.5 sm:px-5">
+        <HeroStory />
+      </div>
 
-        {/* App-Präsentation im Praxio-Muster (Stefan, 11.12.2026):
-            Browser-Mock + Portal-Karte + Handy-Mock als ein
-            geschichtetes Produkt-Bild (Komponente AppShowcase) —
-            ersetzt die frühere Zwei-Handy-Bühne. Die finalen
-            Bündel-11-Screens werden in public/screens/ ausgetauscht. */}
-        <div className="mt-12 w-full sm:mt-16">
-          <AppShowcase />
-        </div>
-      </section>
-
+      <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
       {/* Funktions-Blöcke im Wechsel — das Struktur-Prinzip des Vorbilds */}
       <section id="funktionen" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">
         <h2 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
@@ -295,7 +284,7 @@ export default function Home() {
               className={`grid items-center gap-10 md:grid-cols-2 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}
             >
               <div className="mx-auto w-full max-w-[300px]">
-                <PhoneShot src={b.img} alt={b.alt} />
+                <ZoomShot src={b.img} alt={b.alt} />
               </div>
               <div>
                 <p className="text-[13px] font-bold uppercase tracking-wide text-primary">
@@ -321,6 +310,10 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <VideoClips />
+
+      <DemoPlay />
 
       {/* KI — unser Gegenstück zur Assistentin des Vorbilds, ehrlich beschrieben */}
       <section className="rounded-card bg-secondary-soft p-8 sm:p-12">
@@ -350,6 +343,37 @@ export default function Home() {
       {/* KI-Konnektoren — eigene KI verbinden (Bündel 13, 11.12.2026) */}
       <ConnectorsBand />
 
+      {/* Spiel-System (Gamification): Coins, Pokale, Prämien —
+          Motivation, die man sieht. */}
+      <section id="spiel" className="scroll-mt-28 py-16 sm:py-24">
+        <p className="text-[13px] font-bold uppercase tracking-wide text-secondary">Neu: Fortschritt</p>
+        <h2 className="mt-3 max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+          Motivation, die man sieht.
+        </h2>
+        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
+          Gute Arbeit sammelt Coins — für pünktliche Schichten, erledigte Aufgaben und
+          dokumentierte Rundgänge. Dazu Pokale, Level und echte Prämien von deiner Firma.
+        </p>
+        <div className="mt-12 grid items-start gap-10 md:grid-cols-2">
+          <div className="mx-auto w-full max-w-[300px]">
+            <ZoomShot src="/screens/fortschritt.png" alt="Schifta Fortschritt: Level, Coins, Pokale und Prämien" />
+          </div>
+          <div className="flex flex-col gap-4">
+            {[
+              { t: "Coins für echte Leistung", d: "Jede Buchung steht im Coin-Konto — nachvollziehbar, serverseitig geprüft, kein Fake-Zähler." },
+              { t: "Pokale & Level", d: "Erste Schicht, 10 Schichten, starke Woche: Meilensteine auf einer sichtbaren Strecke." },
+              { t: "Prämien von der Firma", d: "Gutschein, Extra-Pause, Bonus — die Firma legt sie an, du löst ein, der Admin bestätigt." },
+              { t: "Rangliste nur, wenn die Firma will", d: "Standardmäßig aus. Positiv statt bloßstellend." },
+            ].map((c) => (
+              <article key={c.t} className="rounded-card p-6 ring-1 ring-line">
+                <h3 className="text-section font-bold tracking-tight">{c.t}</h3>
+                <p className="mt-1.5 text-[15px] leading-[1.55] text-soft">{c.d}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Foto-Band — echte Fotografie, großzügig wie im Myulo-Auftritt
           (Pexels, Tima Miroshnichenko — Nachweis in BUENDEL-9-WEBSITE.md) */}
       <figure className="overflow-hidden rounded-card">
@@ -362,6 +386,24 @@ export default function Home() {
         />
       </figure>
 
+      {/* Team-Kugel: Menschen statt Stock-Icons (Symbolbilder,
+          Unsplash — Nachweis in /kugel/CREDITS.md) */}
+      <section className="py-16 sm:py-24">
+        <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+          Gebaut für Teams, die draußen arbeiten.
+        </h2>
+        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
+          Reinigung, Handwerk, Pflege, Bau — Schifta läuft dort, wo die Arbeit passiert:
+          auf dem Handy, nicht am Schreibtisch.
+        </p>
+        <div className="mt-10">
+          <TeamKugel />
+        </div>
+        <p className="mt-4 text-center text-[12.5px] font-medium text-faint">
+          Symbolbilder (Unsplash) — die Menschen stehen für die Berufe, nicht für Kunden.
+        </p>
+      </section>
+
       {/* Branchen — Reinigung als Schwerpunkt-Karte, Rest als Chips */}
       <section id="berufe" className="scroll-mt-28 py-16 sm:py-24">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Für jeden Beruf gemacht.</h2>
@@ -369,7 +411,15 @@ export default function Home() {
           href="/reinigung"
           className="mt-12 flex flex-col gap-3 rounded-card bg-primary-faint p-8 transition hover:bg-primary-soft sm:flex-row sm:items-center sm:justify-between"
         >
-          <span>
+          <span className="flex items-center gap-5">
+            <Image
+              src="/photos/team-einsatz-fenster.jpg"
+              alt="Reinigungskraft bei der Fensterreinigung"
+              width={160}
+              height={160}
+              className="hidden h-24 w-24 shrink-0 rounded-2xl object-cover sm:block"
+            />
+            <span>
             <span className="block text-headline font-bold tracking-tight">
               Reinigung — unser Schwerpunkt
             </span>
@@ -377,11 +427,26 @@ export default function Home() {
               Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Kontrollen durch deine
               Auftraggeber.
             </span>
+            </span>
           </span>
           <span className="shrink-0 text-[15px] font-semibold text-primary">
             Schifta für Reinigung →
           </span>
         </Link>
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {[
+            { src: "/photos/handwerk-elektro.jpg", label: "Handwerk", alt: "Elektriker bei der Arbeit an einer Schalttafel" },
+            { src: "/photos/bau-team.jpg", label: "Bau", alt: "Bau-Team bespricht den Plan auf der Baustelle" },
+            { src: "/photos/team-buero.jpg", label: "Praxen & Büros", alt: "Team arbeitet gemeinsam in einem hellen Büro" },
+          ].map((c) => (
+            <figure key={c.label} className="relative overflow-hidden rounded-card">
+              <Image src={c.src} alt={c.alt} width={800} height={600} className="aspect-[4/3] w-full object-cover" />
+              <figcaption className="absolute bottom-3 left-3 rounded-full bg-ink/80 px-3.5 py-1.5 text-[13px] font-bold text-paper">
+                {c.label}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
           {professions
             .filter((p) => p !== "Reinigung")
@@ -522,6 +587,7 @@ export default function Home() {
 
       {/* Fuß */}
       <SiteFooter />
+      </div>
     </main>
     <SiteChat />
     </div>

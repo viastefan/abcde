@@ -23,16 +23,16 @@ const sections: { title: string; paragraphs: string[] }[] = [
     title: "Was gespeichert wird",
     paragraphs: [
       "Konto: Name und E-Mail-Adresse, mit denen du dich registrierst — plus deine Rolle (Admin, Mitarbeiter oder Auftraggeber).",
-      "Arbeitsdaten: Stempelzeiten mit dem Standort im Moment des Stempelns, Pausen und Fahrzeiten, Schichten und Pläne, Aufgaben, Abwesenheiten.",
+      "Arbeitsdaten: Arbeitszeiten mit dem Standort im Moment des Schichtstarts, Pausen und Fahrzeiten, Schichten und Pläne, Aufgaben, Abwesenheiten.",
       "Dokumentation: Fotos und Notizen aus Rundgängen und der Session-Story, Berichte, Verträge, Formulare, Material-Bestellungen und Ausgaben-Belege, die du oder dein Team erfassen.",
       "Kommunikation: Nachrichten im Team-Chat und Hinweise der App.",
     ],
   },
   {
-    title: "Standort — nur beim Stempeln",
+    title: "Standort — nur beim Schichtstart",
     paragraphs: [
-      "Dein Standort wird ausschließlich in dem Moment erfasst, in dem du ein- oder ausstempelst — als Nachweis, dass du am Einsatzort warst. Es gibt kein laufendes Tracking.",
-      "Eine Ausnahme bestimmst du selbst: Du kannst deinen Live-Standort für eine laufende Schicht freigeben. Er läuft nur, solange du eingestempelt bist, und endet mit dem Ausstempeln.",
+      "Dein Standort wird ausschließlich in dem Moment erfasst, in dem du deine Schicht startest oder beendest — als Nachweis, dass du am Einsatzort warst. Es gibt kein laufendes Tracking.",
+      "Eine Ausnahme bestimmst du selbst: Du kannst deinen Live-Standort für eine laufende Schicht freigeben. Er läuft nur, solange deine Schicht läuft, und endet mit dem Schichtende.",
     ],
   },
   {
@@ -59,6 +59,13 @@ const sections: { title: string; paragraphs: string[] }[] = [
     title: "Wer was sehen kann",
     paragraphs: [
       "Der Zugriff folgt den Rollen: Admins sehen die Daten ihrer Firma, Mitarbeiter ihre eigenen Schichten und Aufgaben, Auftraggeber ausschließlich ihre eigenen Objekte und deren Kontrollen und Berichte — keine Zeiten und keine Team-Daten anderer.",
+    ],
+  },
+  {
+    title: "Website-Statistik nur mit deiner Zustimmung",
+    paragraphs: [
+      "Diese Website läuft ohne Werbe-Tracker und ohne US-Tracking-Dienste. Nur wenn du im Cookie-Banner zustimmst, messen wir anonym und cookiefrei, wie die Website genutzt wird (Vercel Web Analytics) — ohne Profile, ohne Weitergabe an Werbenetzwerke. Ohne Zustimmung läuft nur, was für den Betrieb nötig ist.",
+      "Deine Auswahl wird auf deinem Gerät gespeichert. Du kannst sie jederzeit über den Punkt Cookie-Einstellungen in der Fußzeile ändern oder widerrufen.",
     ],
   },
   {

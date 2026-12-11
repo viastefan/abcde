@@ -2,7 +2,7 @@
  * Admin-Protokoll (Bündel 13, Prüfsicherheit): Die fälschungssichere
  * Sicht auf einen Monat — Ketten-Status (nachgerechnet), die letzten
  * Protokoll-Einträge und je Schicht die Fakten, die einen Arbeits-
- * nachweis belastbar machen: Stempel-Zeiten, Stempel-Orte, Datensatz-
+ * nachweis belastbar machen: Start-Zeiten, Start-Orte, Datensatz-
  * Version, Inhalts-Prüfsumme, Freigabe und Unterschriften. Änderungen
  * an einer Schicht erhöhen ihre Version und verändern ihre Prüfsumme —
  * und die Schicht-Ereignisse selbst stehen in der Kette.

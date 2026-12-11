@@ -1,6 +1,6 @@
 /**
  * Plan-Ist-Abgleich (Bündel 8): Je Einsatz eines Tages automatisch
- * Soll (Plan-Eintrag) gegen Ist (gestempelte Schicht) — zu spät
+ * Soll (Plan-Eintrag) gegen Ist (erfasste Schicht) — zu spät
  * begonnen, früher gegangen, Über-/Unterzeit, fehlender Einsatz.
  * Die Zuordnung läuft über Person + Tag, der zeitlich nächste
  * Schicht-Start gewinnt. Toleranzen: 5 Minuten beim Start/Ende,
@@ -21,7 +21,7 @@ export type DeviationFlag =
   | "earlyLeave" // früher gegangen
   | "over" // Überzeit
   | "under" // Unterzeit
-  | "missing" // geplanter Einsatz ohne Stempel
+  | "missing" // geplanter Einsatz ohne Start
   | "extra"; // Schicht ohne Plan-Eintrag
 
 export type DeviationTone = "ok" | "warn" | "danger" | "live" | "neutral";

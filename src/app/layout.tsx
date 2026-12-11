@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import OfflineBar from "@/components/OfflineBar";
 import PwaRegister from "@/components/PwaRegister";
 import SourceCapture from "@/components/SourceCapture";
+import CookieBanner from "@/components/CookieBanner";
+import ConsentAnalytics from "@/components/ConsentAnalytics";
 import { BRAND } from "@/lib/brand";
 
 const SITE_URL = (
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   keywords: [
     "Zeiterfassung",
-    "Stempeluhr",
+    "Arbeitsuhr",
     "Arbeitszeit erfassen",
     "Standort",
     "Schichtplanung",
@@ -78,8 +79,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <OfflineBar />
         <PwaRegister />
         <SourceCapture />
-        {/* Vercel Web Analytics: cookieless Besucher-Messung (Lead-Audit 10. Dez. 2026). */}
-        <Analytics />
+        {/* Cookie-Banner (Praxio-Stil) mit echter Consent-Logik:
+            Vercel Web Analytics (cookiefrei) lädt erst nach Zustimmung. */}
+        <CookieBanner />
+        <ConsentAnalytics />
       </body>
     </html>
   );

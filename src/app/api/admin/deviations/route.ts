@@ -5,7 +5,7 @@ import { deviationsForDate } from "@/lib/planist";
 import { currentUser } from "@/lib/session";
 
 /**
- * Plan-Ist-Abgleich (Bündel 8): Soll (Plan) gegen Ist (Stempel) je Tag —
+ * Plan-Ist-Abgleich (Bündel 8): Soll (Plan) gegen Ist (Start) je Tag —
  * zu spät, früher gegangen, Über-/Unterzeit, fehlender Einsatz.
  * GET ?date=YYYY-MM-DD (Standard: heute).
  */

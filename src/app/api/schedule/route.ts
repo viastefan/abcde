@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/session";
-import { deleteJson, listJson, putJson } from "@/lib/store";
+import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
 import type { ScheduleEntry } from "@/lib/types";
 
 const entryPath = (email: string, id: string) =>
@@ -63,6 +63,18 @@ export async function PATCH(req: Request) {
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
+  if (String(body.action || "") === "move" && id) {
+    const date = cleanDate(body.date);
+    const startTime = cleanTime(body.startTime);
+    if (!date || !startTime) {
+      return NextResponse.json({ error: "Datum und Startzeit werden gebraucht." }, { status: 400 });
+    }
+    const existing = await getJson<ScheduleEntry>(entryPath(user.email, id));
+    if (!existing) return NextResponse.json({ error: "Eintrag nicht gefunden." }, { status: 404 });
+    const moved: ScheduleEntry = { ...existing, date, startTime, endTime: cleanTime(body.endTime) || existing.endTime };
+    await putJson(entryPath(user.email, id), moved);
+    return NextResponse.json({ entry: moved });
+  }
   if (String(body.action || "") !== "delete" || !id) {
     return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
   }

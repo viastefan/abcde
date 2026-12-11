@@ -49,8 +49,8 @@ export async function GET(req: Request) {
   const rows: string[] = [
     [
       "Datum", "Start", "Ende", "Netto", "Pausen", "Fahrzeit", "Ort/Kunde",
-      // Stempel-Standorte je Schicht (Bündel 11): Start, Stopp und jede
-      // Pause mit ihren Koordinaten — nachvollziehbar, wo gestempelt wurde.
+      // Start-Standorte je Schicht (Bündel 11): Start, Stopp und jede
+      // Pause mit ihren Koordinaten — nachvollziehbar, wo gestartet wurde.
       "Standort Start", "Standort Stopp", "Standorte Pausen", "Standort-Hinweis", "Notiz",
     ].map(csvCell).join(";"),
   ];

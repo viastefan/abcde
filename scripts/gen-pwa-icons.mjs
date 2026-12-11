@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Erzeugt die PWA-/Apple-Icons aus dem Blob-Logo-Set (public/brand/):
- * Vollflächige Quadrate (keine schwarzen Ecken wie in den 1024er-Basen),
- * Figur aus logo-figur-tinte.svg (Tinte auf Creme) bzw.
- * logo-figur-weiss.svg (Weiß auf Primär-Blau, maskable mit Safe-Zone).
+ * Erzeugt die PWA-/Apple-Icons (Logo-Entscheid 11.12.2026: nur die
+ * Wortmarke — als Icon ein schlichtes „S" in Inter Tight, Weiß auf
+ * dem Royal-Blau #2545D3; maskable mit Safe-Zone). Die PNGs liegen
+ * bereits erzeugt in public/icons/ — dieses Skript hält das Design
+ * als SVG-Quelle fest.
  *
  * Aufruf: node scripts/gen-pwa-icons.mjs   (braucht sharp aus next)
  */
@@ -17,7 +18,7 @@ const require = createRequire(join(root, "package.json"));
 const sharp = require("sharp");
 
 const CREAM = { r: 0xf7, g: 0xf3, b: 0xec, alpha: 1 }; // #F7F3EC (Grund der Icon-Basis)
-const BLUE = { r: 0x25, g: 0x63, b: 0xeb, alpha: 1 }; // #2563EB Primär (BRAND.accent)
+const BLUE = { r: 0x25, g: 0x45, b: 0xd3, alpha: 1 }; // #2545D3 Primär (BRAND.accent)
 
 const tinteSvg = readFileSync(join(root, "public/brand/logo-figur-tinte.svg"));
 const weissSvg = readFileSync(join(root, "public/brand/logo-figur-weiss.svg"));

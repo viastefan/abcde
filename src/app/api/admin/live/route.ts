@@ -10,11 +10,11 @@ import { breakMsTotal, netMs, type LivePosition, type Shift } from "@/lib/types"
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
 
 /**
- * Admin-Live-Übersicht (Bündel 11): Wer ist GERADE eingestempelt — an
- * welchem Objekt, seit wann, mit welchem Stempel-Standort (Entfernung
- * zum Objekt + Bereichs-Status). Gezeigt werden Stempel-Punkte
+ * Admin-Live-Übersicht (Bündel 11): Wer ist GERADE im Einsatz — an
+ * welchem Objekt, seit wann, mit welchem Start-Standort (Entfernung
+ * zum Objekt + Bereichs-Status). Gezeigt werden Start-Punkte
  * (Start/Pause), kein Bewegungsverlauf — Standort gibt es in Schifta
- * nur im Moment des Stempelns.
+ * nur im Moment des Schichtstarts.
  */
 export async function GET() {
   const user = await currentUser();
@@ -33,6 +33,7 @@ export async function GET() {
           {
             name: me.name,
             email: me.email,
+            avatarUrl: me.avatarUrl,
             memberRole: "admin" as string,
             isOwner: company.ownerEmail === me.email.toLowerCase(),
           },
@@ -43,6 +44,7 @@ export async function GET() {
       .map((m) => ({
         name: m.name,
         email: m.email,
+        avatarUrl: m.avatarUrl,
         memberRole: m.memberRole || "worker",
         isOwner: company.ownerEmail === m.email.toLowerCase(),
       })),
@@ -98,6 +100,7 @@ export async function GET() {
     live.push({
       name: person.name,
       email: person.email,
+      avatarUrl: person.avatarUrl,
       memberRole: person.memberRole,
       isOwner: person.isOwner,
       status: active.status,

@@ -11,7 +11,7 @@ const SITE_URL = (
 export const metadata: Metadata = {
   title: `Sicherheit & Prüfsicherheit — ${BRAND.name}`,
   description:
-    "Schiftas Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Bericht, Änderungen für immer sichtbar. Dazu DSGVO, Standort nur beim Stempeln und Daten-Hosting in Frankfurt.",
+    "Schiftas Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Bericht, Änderungen für immer sichtbar. Dazu DSGVO, Standort nur beim Schichtstart und Daten-Hosting in Frankfurt.",
   alternates: { canonical: "/sicherheit" },
   openGraph: {
     type: "website",
@@ -33,7 +33,7 @@ const chain = [
   {
     nr: "1",
     title: "Jeder Eintrag zählt",
-    text: "Stempel, Pause, Foto, Bericht — jeder Eintrag im Protokoll bekommt eine eigene Prüfsumme.",
+    text: "Start, Pause, Foto, Bericht — jeder Eintrag im Protokoll bekommt eine eigene Prüfsumme.",
   },
   {
     nr: "2",
@@ -57,8 +57,8 @@ const points = [
     text: "Wer was wann geändert hat, steht im Protokoll — für Admins einsehbar, nicht löschbar.",
   },
   {
-    title: "Standort nur beim Stempeln",
-    text: "Der Ort wird im Moment des Stempelns erfasst, als Nachweis. Live-Standort gibt es nur, wenn eine Kraft ihn für ihre Schicht selbst freigibt — und nur, solange sie eingestempelt ist.",
+    title: "Standort nur beim Schichtstart",
+    text: "Der Ort wird im Moment des Schichtstarts erfasst, als Nachweis. Live-Standort gibt es nur, wenn eine Kraft ihn für ihre Schicht selbst freigibt — und nur, solange ihre Schicht läuft.",
   },
   {
     title: "Daten in Frankfurt",

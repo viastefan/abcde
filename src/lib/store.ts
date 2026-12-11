@@ -398,15 +398,32 @@ export async function migrateRecordVersions(prefixes: string[]): Promise<number>
  * sondern vom Hintergrund-Job; das Ergebnis steht im Job-Bericht.
  */
 export async function storeSelfTest(): Promise<{ ok: boolean; detail: string }> {
-  const probe = `tmax/meta/selftest-${process.pid}.json`;
+  // Eindeutiger Probe-Pfad je Lauf: Der Blob-Adapter liest über die
+  // öffentliche CDN-URL — ein wiederverwendeter Pfad (früher: Prozess-ID)
+  // kann dort kurz den ALTEN Stand liefern (Eventual-Konsistenz) und hat
+  // in Produktion dauerhaft „ok: false" im Gesundheits-Signal erzeugt,
+  // obwohl der Speicher einwandfrei arbeitete (Fehlalarm, Audit 11.12.2026).
+  // Deshalb: frischer Pfad + begrenzte Lese-Wiederholung mit Abstand —
+  // der Test bleibt streng (Schreiben/Lesen/updateJson/Version müssen
+  // wirklich ankommen), toleriert aber die kurze Sichtbarkeits-Verzögerung.
+  const probe = `tmax/meta/selftest-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  async function readUntil<T>(fn: () => Promise<T | null>, ok: (v: T) => boolean): Promise<T | null> {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const v = await fn();
+      if (v && ok(v)) return v;
+      if (attempt < 5) await wait(250 * (attempt + 1));
+    }
+    return null;
+  }
   try {
     await putJson(probe, { probe: true, n: 1 });
-    const first = await getJson<{ n: number }>(probe);
-    if (!first || first.n !== 1) return { ok: false, detail: "Lesen nach Schreiben fehlgeschlagen." };
+    const first = await readUntil(() => getJson<{ n: number }>(probe), (v) => v.n === 1);
+    if (!first) return { ok: false, detail: "Lesen nach Schreiben fehlgeschlagen." };
     const updated = await updateJson<{ n: number }>(probe, (cur) => ({ n: (cur?.n || 0) + 1 }));
     if (!updated || updated.n !== 2) return { ok: false, detail: "updateJson ohne Wirkung." };
-    const versioned = await getVersionedJson(probe);
-    if (!versioned || versioned.version < 2) return { ok: false, detail: "Versionszähler fehlt." };
+    const versioned = await readUntil(() => getVersionedJson(probe), (v) => v.version >= 2);
+    if (!versioned) return { ok: false, detail: "Versionszähler fehlt." };
     await deleteJson(probe);
     return { ok: true, detail: `Schreiben/Lesen/updateJson ok (Backend: ${activeBackend()}).` };
   } catch (err) {

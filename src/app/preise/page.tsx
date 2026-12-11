@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 
 const included = [
   "Firma anlegen und Team einladen",
-  "Stempeln mit Standort, Pausen inklusive",
+  "Start mit Standort, Pausen inklusive",
   "Pläne, Kalender und Aufgaben",
   "Fälschungssicheres Protokoll",
   "Direkt im Browser — ohne Download",

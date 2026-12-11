@@ -40,7 +40,7 @@ function timeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
 
-/** Stempel-Standort im Stundenzettel (Bündel 11): Objekt + Adresse +
+/** Start-Standort im Stundenzettel (Bündel 11): Objekt + Adresse +
     Entfernung, wenn das Objekt zugeordnet ist — sonst Koordinaten. */
 function stampText(s: Shift, geo: NonNullable<Shift["startGeo"]>, sites: JobSite[]): string {
   const m = siteMatchFor(sites, s.label, geo);
@@ -257,8 +257,8 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                           </span>
                         )}
                       </p>
-                      {/* Stempel-Standorte der Schicht (Bündel 11): je
-                          Stempel eine Zeile — Objekt/Adresse oder
+                      {/* Start-Standorte der Schicht (Bündel 11): je
+                          Start eine Zeile — Objekt/Adresse oder
                           Koordinaten, dazu der Karten-Link. */}
                       {s.startGeo && (
                         <p className="mt-0.5 text-[13px] text-faint">
@@ -376,7 +376,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
               </div>
               <div>
                 <label className={labelCls} htmlFor="nc-reason">Grund</label>
-                <input id="nc-reason" value={corrForm.reason} onChange={(e) => setCorrForm({ ...corrForm, reason: e.target.value })} placeholder="z. B. Stempeln vergessen" className={inputCls} />
+                <input id="nc-reason" value={corrForm.reason} onChange={(e) => setCorrForm({ ...corrForm, reason: e.target.value })} placeholder="z. B. Schichtstart vergessen" className={inputCls} />
               </div>
             </div>
             {corrError && (

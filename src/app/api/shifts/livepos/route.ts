@@ -14,8 +14,8 @@ async function activeShift(email: string): Promise<Shift | null> {
 
 /**
  * Live-Standort (strikt Opt-in, Standard AUS): Positionen werden NUR
- * angenommen, solange der Mitarbeiter eingestempelt ist UND das Teilen in
- * seinen Einstellungen eingeschaltet hat. Beim Ausstempeln löscht die
+ * angenommen, solange der Mitarbeiter im Einsatz ist UND das Teilen in
+ * seinen Einstellungen eingeschaltet hat. Beim Schicht beenden löscht die
  * Schicht-Route die Position; außerhalb der Schicht überträgt nichts.
  */
 export async function GET() {
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   }
   const active = await activeShift(user.email);
   if (!active) {
-    return NextResponse.json({ error: "Nicht eingestempelt — Live-Standort läuft nur während der Schicht." }, { status: 409 });
+    return NextResponse.json({ error: "Nicht im Einsatz — Live-Standort läuft nur während der Schicht." }, { status: 409 });
   }
   const body = await req.json().catch(() => ({}));
   const lat = Number(body.lat);

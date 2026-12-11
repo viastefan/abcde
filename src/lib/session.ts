@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { findUser, readSessionToken, SESSION_COOKIE } from "./auth";
+import { sessionExists, touchDeviceSession } from "./sessions";
 import type { SessionUser } from "./types";
 
 /**
@@ -15,6 +16,13 @@ export async function currentUser(): Promise<SessionUser | null> {
   const stored = await findUser(session.email);
   if (!stored) return null;
   if ((stored.sessionEpoch || 0) !== (session.epoch || 0)) return null;
+  // Geräte-Sitzung: Trägt das Token eine sid, muss der Datensatz
+  // existieren — gelöscht (Gerät abgemeldet) heißt ausgeloggt.
+  // Demo-Sitzungen und Alt-Tokens ohne sid bleiben davon unberührt.
+  if (session.sid && !session.demo) {
+    if (!(await sessionExists(session.email, session.sid))) return null;
+    void touchDeviceSession(session.email, session.sid);
+  }
   // Logik-Fix (Final-Push 11.12.2026): Die ROLLE kommt aus dem
   // gespeicherten Konto, nicht aus dem Token. Das Token wird bei der
   // Registrierung mit Rolle „lead" ausgestellt; tritt das Konto danach

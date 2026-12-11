@@ -32,7 +32,7 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Was ist Schifta?",
-        a: "Schifta ist eine Zeiterfassungs-App für jeden Beruf: Einstempeln mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
+        a: "Schifta ist eine Zeiterfassungs-App für jeden Beruf: Schicht starten mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
       },
       {
         q: "Wie installiere ich die App?",
@@ -44,7 +44,7 @@ const groups: FaqGroup[] = [
       },
       {
         q: "Funktioniert Schifta auch ohne Internet?",
-        a: "Ja. Stempel ohne Verbindung werden auf deinem Gerät gespeichert, offen als „offline erfasst“ markiert und automatisch synchronisiert, sobald du wieder Netz hast.",
+        a: "Ja. Start ohne Verbindung werden auf deinem Gerät gespeichert, offen als „offline erfasst“ markiert und automatisch synchronisiert, sobald du wieder Netz hast.",
       },
     ],
   },
@@ -70,7 +70,7 @@ const groups: FaqGroup[] = [
       },
       {
         q: "Wird mein Standort dauerhaft überwacht?",
-        a: "Nein. Der Standort wird nur in dem Moment erfasst, in dem du ein- oder ausstempelst — als Nachweis, dass du am Einsatzort warst. Einen Live-Standort gibt es nur, wenn du ihn für deine laufende Schicht selbst freigibst — und nur, solange du eingestempelt bist.",
+        a: "Nein. Der Standort wird nur in dem Moment erfasst, in dem du deine Schicht startest oder beendest — als Nachweis, dass du am Einsatzort warst. Einen Live-Standort gibt es nur, wenn du ihn für deine laufende Schicht selbst freigibst — und nur, solange deine Schicht läuft.",
       },
       {
         q: "Wer sieht meine Zeiten?",

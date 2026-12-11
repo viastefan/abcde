@@ -119,7 +119,7 @@ export default function InviteLandingPage() {
               <p className="mt-3 text-center text-[15px] leading-[1.55] text-soft">
                 {info.role === "client"
                   ? "Du siehst deine Objekte und deren Kontrollen und trägst deine eigenen Abnahmen ein. Team-Daten der Firma siehst du nicht."
-                  : "Du stempelst deine Zeiten am Einsatzort, siehst deine Einsätze und Aufgaben — alles in einer App."}
+                  : "Du startest deine Zeiten am Einsatzort, siehst deine Einsätze und Aufgaben — alles in einer App."}
               </p>
 
               {info.viewer?.isOwner ? (

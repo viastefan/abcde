@@ -69,7 +69,7 @@ export async function POST(req: Request) {
   const to = cleanDate(body.to) || berlinDateStr(now);
   if (to < from) return NextResponse.json({ error: "Zeitraum ungültig." }, { status: 400 });
 
-  // Zeiten: Schichten aller Mitglieder, deren Stempel-Label das Objekt ist.
+  // Zeiten: Schichten aller Mitglieder, deren Start-Label das Objekt ist.
   const memberUsers = await companyMembers(company.id);
   const people = [
     ...(ctx.me ? [{ name: ctx.me.name, email: ctx.me.email }] : []),

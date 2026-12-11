@@ -38,13 +38,13 @@ export type TimeRow = {
   endAt?: string;
   label?: string;
   netMinutes: number;
-  /** Stempel-Standorte der Schicht (Bündel 11) — der Admin sieht je
-      Schicht, wo ein- und ausgestempelt wurde. */
+  /** Start-Standorte der Schicht (Bündel 11) — der Admin sieht je
+      Schicht, wo ein- und beendet wurde. */
   startGeo?: Shift["startGeo"];
   endGeo?: Shift["endGeo"];
   /** Pausenzeit als EIGENE Größe neben der Arbeitszeit (Bündel 3). */
   breakMinutes: number;
-  /** Die einzelnen Pausen als feste Einträge (von–bis + Stempel-Standorte). */
+  /** Die einzelnen Pausen als feste Einträge (von–bis + Start-Standorte). */
   breaks: { startAt: string; endAt?: string; startGeo?: Shift["startGeo"]; endGeo?: Shift["endGeo"] }[];
   offline?: boolean;
   /** Nachtrag-Markierung (Bündel 10): Schicht aus freigegebenem Zeit-Nachtrag. */

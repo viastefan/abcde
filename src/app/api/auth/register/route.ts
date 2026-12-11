@@ -1,13 +1,22 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
-import { createSessionToken, findUser, hashPassword, saveUser, sessionCookieHeader } from "@/lib/auth";
+import { findUser, saveUser } from "@/lib/auth";
 import { sendWelcomeMail } from "@/lib/mail";
+import { verifyLoginCode } from "@/lib/otp";
+import { createDeviceSession } from "@/lib/sessions";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { sanitizeSource } from "@/lib/source";
 import type { StoredUser } from "@/lib/types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/**
+ * Registrierung im passwortlosen Zugang (Stefan, 11.12.2026):
+ * Name + E-Mail + Einmal-Code (vorher über /api/auth/code/request
+ * angefordert). Wer sich direkt registriert, ist Firmen-Inhaber
+ * (Rolle „lead") — Mitarbeiter-/Kunden-Rollen entstehen per
+ * Einladung. Kein Passwort mehr: Der Code beweist den Postfach-Zugriff.
+ */
 export async function POST(req: Request) {
   if (!(await rateLimitOk(`register:${clientIp(req)}`, 10, 10 * 60 * 1000))) {
     return NextResponse.json(
@@ -15,39 +24,39 @@ export async function POST(req: Request) {
       { status: 429 },
     );
   }
-  const { name, email, password, source } = await req.json().catch(() => ({}));
+  const { name, email, code, source } = await req.json().catch(() => ({}));
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cleanName = String(name || "").trim().slice(0, 80);
-  const cleanPassword = String(password || "");
-  if (!cleanName || cleanEmail.length > 254 || !EMAIL_RE.test(cleanEmail) || cleanPassword.length < 8 || cleanPassword.length > 200) {
+  const cleanCode = String(code || "").trim();
+  if (!cleanName || cleanEmail.length > 254 || !EMAIL_RE.test(cleanEmail) || !/^\d{6}$/.test(cleanCode)) {
     return NextResponse.json(
-      { error: "Bitte Name, gültige E-Mail und ein Passwort mit mindestens 8 Zeichen angeben." },
+      { error: "Bitte Name, gültige E-Mail und den 6-stelligen Code angeben." },
       { status: 400 },
     );
   }
   if (await findUser(cleanEmail)) {
-    return NextResponse.json({ error: "Für diese E-Mail gibt es schon ein Konto." }, { status: 409 });
+    return NextResponse.json(
+      { error: "Für diese E-Mail gibt es schon ein Konto — melde dich einfach per Code an." },
+      { status: 409 },
+    );
+  }
+  const check = await verifyLoginCode(cleanEmail, cleanCode);
+  if (!check.ok) {
+    return NextResponse.json(
+      { error: "Code stimmt nicht oder ist abgelaufen — fordere einen neuen an." },
+      { status: 401 },
+    );
   }
   const user: StoredUser = {
     id: randomUUID(),
     name: cleanName,
     email: cleanEmail,
-    passwordHash: await hashPassword(cleanPassword),
-    // Keine Rollen-Auswahl mehr: Wer sich direkt registriert, ist immer
-    // Firmen-Inhaber (Admin) und legt seine eigene Firma an. Mitarbeiter-
-    // und Client-Rollen entstehen ausschließlich per Einladung (Link/Code/
-    // Mail) — der Beitritt weist die Rolle automatisch zu und stuft das
-    // Konto dafür auf „solo" zurück (lib/company.joinCompany / acceptInvite).
     role: "lead",
-    // Herkunft des ersten Besuchs (Lead-Messung) — bereinigt, darf fehlen.
     source: sanitizeSource(source),
     createdAt: new Date().toISOString(),
   };
   await saveUser(user);
   void sendWelcomeMail(user.name, user.email);
-  const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0 });
-  return NextResponse.json(
-    { ok: true },
-    { headers: { "Set-Cookie": sessionCookieHeader(token) } },
-  );
+  const { cookie } = await createDeviceSession(user, req.headers.get("user-agent"));
+  return NextResponse.json({ ok: true }, { headers: { "Set-Cookie": cookie } });
 }

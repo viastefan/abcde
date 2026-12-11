@@ -1,23 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { coordsText, osmEmbedUrl, osmPointUrl } from "@/lib/geo";
+import EmptyState from "./EmptyState";
+import Avatar from "./Avatar";
+import LightMap, { siteColor, type LightMapMarker } from "./LightMap";
+import LiveDot from "./LiveDot";
+import { coordsText, osmPointUrl } from "@/lib/geo";
 import { roleBadgeLabel } from "@/lib/rolebadge";
 import { formatDuration } from "@/lib/types";
 import RoleBadge from "./RoleBadge";
 
 /**
- * Admin-Live-Übersicht (Bündel 11): Wer ist gerade eingestempelt — an
- * welchem Objekt, seit wann, mit welchem Stempel-Standort. Karte
- * (OpenStreetMap-Einbettung, ohne Schlüssel) + Liste mit Entfernung
- * und Bereich je Person. Gezeigt werden Stempel-Punkte — Standort
- * gibt es in Schifta nur im Moment des Stempelns, nie als Verlauf.
+ * Admin-Live-Übersicht (Bündel 11): Wer ist gerade im Einsatz — an
+ * welchem Objekt, seit wann, mit welchem Start-Standort. Karte
+ * (helle LightMap im Apple-Stil, CARTO/OSM) + Liste mit Entfernung
+ * und Bereich je Person. Gezeigt werden Start-Punkte — Standort
+ * gibt es in Schifta nur im Moment des Schichtstarts, nie als Verlauf.
  * Daten: /api/admin/live, Aktualisierung alle 30 Sekunden.
  */
 
 type LiveEntry = {
   name: string;
   email: string;
+  avatarUrl?: string;
   memberRole?: string;
   isOwner?: boolean;
   status: "running" | "paused";
@@ -84,30 +89,56 @@ export default function LiveOverview() {
 
   if (!data?.company) return null;
   const { live, sites } = data;
-  const stampPoints = live.filter((e) => e.startGeo).map((e) => e.startGeo!);
-  const embed = osmEmbedUrl([...stampPoints, ...sites.map((s) => ({ lat: s.lat, lng: s.lng }))]);
+  // Helle Karte (Apple-Stil, LightMap): Personen-Marker mit dickem
+  // Live-Puls + Objekt-Pins in Objektfarben; Tipp öffnet die kleine
+  // Detail-Karte am Marker. Standort nur im bestehenden Rahmen
+  // (Start-Standort bzw. Live-Position bei Opt-in).
+  const mapMarkers: LightMapMarker[] = [
+    ...live
+      .filter((e) => e.livePos || e.startGeo)
+      .map((e) => {
+        const p = e.livePos || e.startGeo!;
+        return {
+          id: `person-${e.email}`,
+          lat: p.lat,
+          lng: p.lng,
+          label: e.name,
+          sub: e.site
+            ? `${e.site.name}${e.site.address ? ` · ${e.site.address}` : ""}`
+            : e.label || "Im Einsatz",
+          live: e.status !== "paused",
+          paused: e.status === "paused",
+          href: osmPointUrl(p.lat, p.lng),
+          avatar: <Avatar name={e.name} email={e.email} avatarUrl={e.avatarUrl} size={34} />,
+        } satisfies LightMapMarker;
+      }),
+    ...sites.map((s2) => ({
+      id: `site-${s2.id}`,
+      lat: s2.lat,
+      lng: s2.lng,
+      label: s2.name,
+      sub: s2.address,
+      color: siteColor(s2.name),
+      href: osmPointUrl(s2.lat, s2.lng),
+    })),
+  ];
 
   return (
     <div className="mt-6 rounded-card p-5 ring-1 ring-line">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-base font-semibold tracking-tight">Live — wer ist da</h3>
         <span className="shrink-0 text-[13px] font-semibold text-soft">
-          {live.length} {live.length === 1 ? "Person" : "Personen"} eingestempelt
+          {live.length} {live.length === 1 ? "Person" : "Personen"} im Einsatz
         </span>
       </div>
 
       {live.length === 0 ? (
-        <p className="mt-3 text-[15px] text-faint">Gerade ist niemand eingestempelt.</p>
+        <EmptyState title="Gleich geht's los." sub="Sobald jemand die Schicht startet, siehst du es hier live." />
       ) : (
         <>
-          {embed && stampPoints.length > 0 && (
-            <div className="mt-4 overflow-hidden rounded-panel ring-1 ring-line">
-              <iframe
-                title="Karte der Stempel-Standorte (OpenStreetMap)"
-                src={embed}
-                className="block h-56 w-full border-0"
-                loading="lazy"
-              />
+          {mapMarkers.length > 0 && (
+            <div className="mt-4">
+              <LightMap markers={mapMarkers} height={264} />
             </div>
           )}
           <div className="mt-4 flex flex-col gap-3">
@@ -120,12 +151,11 @@ export default function LiveOverview() {
                   style={{ animationDelay: `${Math.min(i, 6) * 70}ms` }}
                 >
                   <div className="flex items-center gap-2.5">
-                    <span
-                      aria-hidden
-                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                        e.status === "paused" ? "bg-pause" : "animate-pulse bg-live"
-                      }`}
-                    />
+                    {e.status === "paused" ? (
+                      <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-pause" />
+                    ) : (
+                      <LiveDot />
+                    )}
                     <span className="min-w-0 flex-1 truncate text-[16px] font-bold tracking-tight">{e.name}</span>
                     <RoleBadge
                       label={roleBadgeLabel({
@@ -149,7 +179,7 @@ export default function LiveOverview() {
                     {e.startGeo ? (
                       <>
                         <span className={e.site && !e.site.within ? "font-semibold text-warn" : "text-faint"}>
-                          Stempel: {coordsText(e.startGeo)}
+                          Start: {coordsText(e.startGeo)}
                           {e.site
                             ? ` · ${distanceText(e.site.distanceM)} vom Objekt · ${e.site.within ? "im Bereich" : `außerhalb (Radius ${e.site.radiusM} m)`}`
                             : ""}
@@ -164,7 +194,7 @@ export default function LiveOverview() {
                         </a>
                       </>
                     ) : (
-                      <span className="text-faint">Stempel ohne Standort</span>
+                      <span className="text-faint">Start ohne Standort</span>
                     )}
                   </p>
                   {e.livePos && (

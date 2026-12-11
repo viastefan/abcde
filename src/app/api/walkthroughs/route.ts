@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
+import { awardCoins, COIN_RULES } from "@/lib/game";
 import { companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
@@ -115,11 +116,32 @@ export async function PATCH(req: Request) {
       if (!imageUrl) return NextResponse.json({ error: "Bitte zuerst auf dem Feld unterschreiben." }, { status: 400 });
       walk.signature = { name, imageUrl, signedAt: new Date().toISOString() };
     }
+    const wasDone = walk.status === "done";
     walk.status = "done";
     walk.endedAt = new Date().toISOString();
     const { summary, counts } = buildWalkSummary(walk);
     walk.report = { summary, counts, createdAt: new Date().toISOString() };
     await putJson(walkPath(user.email, walk.id), walk);
+    // Gamification: abgeschlossener (dokumentierter) Rundgang → Coins
+    // an die ausführende Person (serverseitig, idempotent — lib/game.ts).
+    if (!wasDone) {
+      try {
+        const me = await findUser(user.email);
+        const company = me ? await companyOfUser(me) : null;
+        if (company) {
+          await awardCoins({
+            companyId: company.id,
+            userEmail: user.email,
+            kind: "rundgang",
+            coins: COIN_RULES.rundgang,
+            reason: "Rundgang dokumentiert — danke fürs genaue Hinsehen!",
+            refId: walk.id,
+          });
+        }
+      } catch {
+        /* Spiel-Feedback darf den Rundgang nie blockieren. */
+      }
+    }
     // Neuer Bericht → der Admin erfährt es im Benachrichtigungs-Center.
     const me = await findUser(user.email);
     const company = me ? await companyOfUser(me) : null;

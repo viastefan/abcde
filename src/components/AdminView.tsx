@@ -64,7 +64,7 @@ type TimeRowInfo = {
   label?: string;
   netMinutes: number;
   breakMinutes: number;
-  /** Stempel-Standorte (Bündel 11) — wo ein-/ausgestempelt wurde. */
+  /** Start-Standorte (Bündel 11) — wo ein-/beendet wurde. */
   startGeo?: { lat: number; lng: number; accuracy?: number };
   endGeo?: { lat: number; lng: number; accuracy?: number };
   breaks?: { startAt: string; endAt?: string; startGeo?: { lat: number; lng: number } }[];
@@ -620,7 +620,7 @@ export default function AdminView() {
     <section>
       <h2 className="text-headline font-bold tracking-tight">Team</h2>
 
-      {/* ── Live-Übersicht (Bündel 11): wer ist gerade wo eingestempelt ── */}
+      {/* ── Live-Übersicht (Bündel 11): wer ist gerade wo im Einsatz ── */}
       <LiveOverview />
 
       {/* ── Betreiber-Start (geführte Einrichtung) ────────────────── */}
@@ -781,7 +781,7 @@ export default function AdminView() {
       {/* ── Mitarbeiter-Zugang (Anlegen + vorläufige Passwörter) ────── */}
       {company && <MemberAccess />}
 
-      {/* ── Einsatzorte mit Stempel-Radius ─────────────────────────── */}
+      {/* ── Einsatzorte mit Start-Radius ─────────────────────────── */}
       {company && (
         <div id="start-objekte" className="mt-6 scroll-mt-24 rounded-card p-5 ring-1 ring-line">
           <h3 className="text-base font-semibold tracking-tight">Einsatzorte</h3>
@@ -974,8 +974,8 @@ export default function AdminView() {
               </div>
               <p className="mt-1.5 text-sm text-soft">
                 {m.active
-                  ? `Eingestempelt seit ${timeLabel(m.active.startAt)} Uhr${m.active.label ? ` · ${m.active.label}` : ""}${m.active.status === "paused" ? " (Pause)" : ""}`
-                  : "Nicht eingestempelt"}
+                  ? `Schicht läuft seit ${timeLabel(m.active.startAt)} Uhr${m.active.label ? ` · ${m.active.label}` : ""}${m.active.status === "paused" ? " (Pause)" : ""}`
+                  : "Nicht im Einsatz"}
               </p>
               {m.todayPlan.length > 0 && (
                 <p className="mt-1 text-sm text-soft">
@@ -985,7 +985,7 @@ export default function AdminView() {
               )}
               {m.todayShifts.length > 0 && (
                 <p className="mt-1 text-sm text-soft">
-                  Gestempelt:{" "}
+                  Gestartet:{" "}
                   {m.todayShifts
                     .map((s) => `${timeLabel(s.startAt)}${s.endAt ? `–${timeLabel(s.endAt)}` : "–…"} Uhr`)
                     .join(" · ")}

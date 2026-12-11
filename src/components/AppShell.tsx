@@ -13,8 +13,7 @@ import AiComposer from "./AiComposer";
 import HomeView, { type HomeSection } from "./HomeView";
 import Clock from "./Clock";
 import WeekView from "./WeekView";
-import ScheduleView from "./ScheduleView";
-import TeamCalendarView from "./TeamCalendarView";
+import TeamCalendar from "./TeamCalendar";
 import ContractsView from "./ContractsView";
 import InvoicesView from "./InvoicesView";
 import WalkView from "./WalkView";
@@ -28,6 +27,11 @@ import FormsView from "./FormsView";
 import DevicesView from "./DevicesView";
 import DocumentsView from "./DocumentsView";
 import SettingsView from "./SettingsView";
+import GameView from "./GameView";
+import AssignView from "./AssignView";
+import Onboarding from "./Onboarding";
+import RoleBadge from "./RoleBadge";
+import { roleBadgeLabel } from "@/lib/rolebadge";
 import Sheet from "./Sheet";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
@@ -103,6 +107,21 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M13.5 3.5v5.5H19" />
     </>
   ),
+  fortschritt: (
+    <>
+      <path d="M8 21h8" />
+      <path d="M12 17v4" />
+      <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
+      <path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 4.5" />
+      <path d="M17 6h2.5a2.5 2.5 0 0 1-2.6 4.5" />
+    </>
+  ),
+  assign: (
+    <>
+      <path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z" />
+      <path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
+    </>
+  ),
   settings: (
     <>
       <circle cx="12" cy="12" r="3.2" />
@@ -134,6 +153,8 @@ const SECTION_TITLES: Record<Section, string> = {
   devices: "Geräte",
   documents: "Dokumente",
   settings: "Einstellungen",
+  fortschritt: "Fortschritt",
+  assign: "Auto-Einteilung",
   more: "Mehr",
 };
 
@@ -174,9 +195,6 @@ function HeaderMark({
 }) {
   return (
     <span className="relative flex shrink-0 items-center" aria-hidden>
-      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white ring-1 ring-line">
-        <Logo size={23} />
-      </span>
       <span className="animate-hdr-circle relative z-10 -ml-3 flex">
         <Avatar
           name={userName}
@@ -191,21 +209,52 @@ function HeaderMark({
 }
 
 /** Menü-Knopf oben rechts (drei Punkte, ruhiger Ring-Knopf wie die Glocke). */
-function MenuButton({ onClick }: { onClick: () => void }) {
+/**
+ * Einheitlicher Menü-Knopf (Stefan, 11.12.2026): KEINE 3-Punkte-Menüs
+ * mehr — überall in der App derselbe weiche Kreis-Button mit Chevron
+ * (ruhig, hochmodern). Er öffnet je nach Kontext das Pop-up (Desktop)
+ * oder das Sheet/die Seitenleiste (Mobil) — die Sprache bleibt gleich.
+ */
+export function ChevronMenuButton({
+  onClick,
+  open = false,
+  label = "Menü",
+  buttonRef,
+}: {
+  onClick: () => void;
+  open?: boolean;
+  label?: string;
+  buttonRef?: React.Ref<HTMLButtonElement>;
+}) {
   return (
     <button
+      ref={buttonRef}
       type="button"
       onClick={onClick}
-      aria-label="Menü"
-      className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-line transition hover:bg-fill"
+      aria-label={label}
+      aria-expanded={open}
+      className="grid h-10 w-10 place-items-center rounded-full bg-fill text-soft ring-1 ring-line transition hover:text-ink"
     >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-        <circle cx="5" cy="12" r="1.8" />
-        <circle cx="12" cy="12" r="1.8" />
-        <circle cx="19" cy="12" r="1.8" />
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+        className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+      >
+        <path d="m6 9 6 6 6-6" />
       </svg>
     </button>
   );
+}
+
+function MenuButton({ onClick }: { onClick: () => void }) {
+  return <ChevronMenuButton onClick={onClick} />;
 }
 
 const LOGOUT_ICON = (
@@ -394,6 +443,7 @@ function AccountSheet({
   userEmail: string;
   companyName?: string | null;
   settingsLabel?: string;
+  collapsed?: boolean;
   onSettings: () => void;
   onAdmin?: () => void;
   onLogout: () => void;
@@ -431,6 +481,208 @@ function AccountSheet({
   );
 }
 
+/**
+ * Sidebar-Kopf (Desktop, wie mobil — Stefan 11.12.2026): In EINER
+ * Reihe die Schifta-Wortmarke, daneben das runde Profilbild, daneben
+ * der Name mit dem Rollen-Badge (dieselbe Badge-Logik wie mobil).
+ * Darunter leise der Firmenname.
+ */
+function SidebarHead({
+  userName,
+  userEmail,
+  userAvatarUrl,
+  badgeLabel,
+  companyName,
+  collapsed = false,
+}: {
+  userName: string;
+  userEmail: string;
+  userAvatarUrl?: string;
+  badgeLabel: string;
+  companyName?: string | null;
+  collapsed?: boolean;
+}) {
+  if (collapsed) {
+    return (
+      <div className="flex justify-center" title={userName}>
+        <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={38} />
+      </div>
+    );
+  }
+  return (
+    <div className="px-2">
+      <div className="flex items-center gap-2.5">
+        <Logo size={30} />
+        <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} />
+        <div className="min-w-0">
+          <p className="truncate text-[15px] font-bold leading-tight tracking-tight">{userName}</p>
+          <div className="mt-1">
+            <RoleBadge label={badgeLabel} />
+          </div>
+        </div>
+      </div>
+      {companyName && <p className="mt-2.5 truncate text-[12.5px] text-faint">{companyName}</p>}
+    </div>
+  );
+}
+
+/**
+ * Konto-Pop-up der Desktop-Seitenleiste (Bedienmuster ChatGPT/Claude,
+ * Stefan 11.12.2026): Das „…"-Menü öffnet eine SCHWEBENDE Karte direkt
+ * über dem Auslöser — kein Sheet, kein Seitenwechsel. Schließen per
+ * Klick daneben oder Escape; Fokus startet im Menü und kehrt danach
+ * zum Knopf zurück. Mobil bleibt das Konto-Sheet (AccountSheet).
+ */
+function SidebarAccount({
+  userName,
+  userEmail,
+  userAvatarUrl,
+  badgeLabel,
+  isAdmin,
+  settingsLabel = "Einstellungen",
+  collapsed = false,
+  onSettings,
+  onAdmin,
+  onLogout,
+}: {
+  userName: string;
+  userEmail: string;
+  userAvatarUrl?: string;
+  badgeLabel: string;
+  isAdmin: boolean;
+  settingsLabel?: string;
+  collapsed?: boolean;
+  onSettings: () => void;
+  onAdmin?: () => void;
+  onLogout: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const firstRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    firstRef.current?.focus();
+    const onClick = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        btnRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open ]);
+
+  const rowCls =
+    "flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[15px] font-semibold tracking-tight transition hover:bg-fill";
+  const close = (fn: () => void) => () => {
+    setOpen(false);
+    fn();
+  };
+
+  if (collapsed) {
+    return (
+      <div ref={rootRef} className="relative mt-auto flex flex-col items-center gap-2">
+        <NotificationsBell placement="up" />
+        <ChevronMenuButton
+          buttonRef={btnRef}
+          onClick={() => setOpen((v) => !v)}
+          open={open}
+          label="Konto-Menü"
+        />
+        {open && (
+          <div
+            role="menu"
+            aria-label="Konto"
+            className="pop-in absolute bottom-[calc(100%+10px)] left-0 z-50 w-[290px] rounded-[20px] bg-white p-2 shadow-pop ring-1 ring-line"
+          >
+            <div className="flex items-center gap-3 px-3 pb-2 pt-2.5">
+              <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} />
+              <div className="min-w-0 flex-1">
+                <p className="flex items-center gap-2 truncate text-[15.5px] font-bold leading-tight tracking-tight">
+                  <span className="truncate">{userName}</span>
+                  <RoleBadge label={badgeLabel} />
+                </p>
+                <p className="mt-0.5 truncate text-[12.5px] text-faint">{userEmail}</p>
+              </div>
+            </div>
+            <div className="my-1 border-t border-divider" />
+            <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
+              <TabIcon icon={ICONS.settings} size={20} />
+              {settingsLabel}
+            </button>
+            {isAdmin && onAdmin && (
+              <button type="button" role="menuitem" className={rowCls} onClick={close(onAdmin)}>
+                <TabIcon icon={ICONS.admin} size={20} />
+                Admin &amp; System
+              </button>
+            )}
+            <div className="my-1 border-t border-divider" />
+            <button type="button" role="menuitem" className={`${rowCls} text-danger`} onClick={close(onLogout)}>
+              <TabIcon icon={LOGOUT_ICON} size={20} />
+              Abmelden
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className="relative mt-auto flex items-center gap-2 px-2">
+      <NotificationsBell placement="up" />
+      <ChevronMenuButton
+        buttonRef={btnRef}
+        onClick={() => setOpen((v) => !v)}
+        open={open}
+        label="Konto-Menü"
+      />
+      {open && (
+        <div
+          role="menu"
+          aria-label="Konto"
+          className="pop-in absolute bottom-[calc(100%+10px)] left-0 z-50 w-[290px] rounded-[20px] bg-white p-2 shadow-pop ring-1 ring-line"
+        >
+          <div className="flex items-center gap-3 px-3 pb-2 pt-2.5">
+            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} />
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-2 truncate text-[15.5px] font-bold leading-tight tracking-tight">
+                <span className="truncate">{userName}</span>
+                <RoleBadge label={badgeLabel} />
+              </p>
+              <p className="mt-0.5 truncate text-[12.5px] text-faint">{userEmail}</p>
+            </div>
+          </div>
+          <div className="my-1 border-t border-divider" />
+          <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
+            <TabIcon icon={ICONS.settings} size={20} />
+            {settingsLabel}
+          </button>
+          {isAdmin && onAdmin && (
+            <button type="button" role="menuitem" className={rowCls} onClick={close(onAdmin)}>
+              <TabIcon icon={ICONS.admin} size={20} />
+              Admin &amp; System
+            </button>
+          )}
+          <div className="my-1 border-t border-divider" />
+          <button type="button" role="menuitem" className={`${rowCls} text-danger`} onClick={close(onLogout)}>
+            <TabIcon icon={LOGOUT_ICON} size={20} />
+            Abmelden
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Badge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
@@ -445,7 +697,7 @@ function Badge({ count }: { count: number }) {
  * Schicht. Der Client fragt den Status alle 30 s ab; läuft das Teilen,
  * meldet er die Position gedrosselt (≥ 20 s oder > 25 m) an den Server.
  * Außerhalb der Schicht überträgt nichts. Die Pille (unten links, über
- * dem unteren Block) erscheint nur außerhalb der Stempel-Ansicht.
+ * dem unteren Block) erscheint nur außerhalb der Start-Ansicht.
  */
 function LivePill({ visible, onGo }: { visible: boolean; onGo: () => void }) {
   const [live, setLive] = useState<{ label?: string } | null>(null);
@@ -518,6 +770,74 @@ function LivePill({ visible, onGo }: { visible: boolean; onGo: () => void }) {
   );
 }
 
+
+/**
+ * Desktop-Seitenleiste als Rahmen (Stefan, 11.12.2026, 14:19 Uhr):
+ * EINKLAPPEN per Icon oben an der Kante (eingeklappt: schmale
+ * Icon-Leiste, 76 px) und MANUELL ZIEHBAR an der rechten Kante
+ * (232–440 px, Hauptinhalt folgt flüssig über das Flex-Layout).
+ * Breite + Zustand werden pro Gerät gespeichert; Doppelklick auf
+ * die Kante setzt auf die Standardbreite 288 zurück. Nur Desktop —
+ * mobil bleibt die Slide-over-Leiste (SidebarNav) unverändert.
+ */
+function DesktopSidebar({
+  collapsed,
+  width,
+  dragging,
+  onToggle,
+  onDragStart,
+  onResetWidth,
+  children,
+}: {
+  collapsed: boolean;
+  width: number;
+  dragging: boolean;
+  onToggle: () => void;
+  onDragStart: (e: React.PointerEvent) => void;
+  onResetWidth: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <aside
+      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line py-7 lg:flex ${
+        collapsed ? "px-2.5" : "px-5"
+      }`}
+      style={{
+        width: collapsed ? 76 : width,
+        transition: dragging ? "none" : "width 240ms cubic-bezier(0.32,0.72,0,1)",
+      }}
+    >
+      {children}
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={collapsed ? "Seitenleiste ausklappen" : "Seitenleiste einklappen"}
+        title={collapsed ? "Ausklappen" : "Einklappen"}
+        className="absolute -right-3 top-9 z-30 grid h-6 w-6 place-items-center rounded-full bg-white text-soft shadow-sm ring-1 ring-line transition hover:text-ink"
+      >
+        <svg
+          width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden
+          className={`transition-transform duration-300 ${collapsed ? "" : "rotate-180"}`}
+        >
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+      {!collapsed && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Breite der Seitenleiste ziehen (Doppelklick: Standard)"
+          title="Ziehen: Breite ändern · Doppelklick: Standard"
+          onPointerDown={onDragStart}
+          onDoubleClick={onResetWidth}
+          className="absolute inset-y-0 -right-1 z-20 w-2 cursor-col-resize touch-none transition-colors hover:bg-primary/25"
+        />
+      )}
+    </aside>
+  );
+}
+
 export default function AppShell({
   userName,
   userEmail,
@@ -539,10 +859,71 @@ export default function AppShell({
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
   const [clientView, setClientView] = useState<"inspections" | "documents">("inspections");
   const [shifts, setShifts] = useState<Shift[]>([]);
-  const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string } | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string; industry?: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Seitenleiste (mobil) + Konto-Sheet (Desktop) — Feinschliff 11.12.2026.
   const [navOpen, setNavOpen] = useState(false);
+
+  // Desktop-Seitenleiste: Breite + Einklapp-Zustand (gespeichert).
+  const [sbWidth, setSbWidth] = useState(288);
+  const [sbCollapsed, setSbCollapsed] = useState(false);
+  const [sbDragging, setSbDragging] = useState(false);
+  const sbWidthRef = useRef(288);
+  useEffect(() => {
+    try {
+      const w = Number(localStorage.getItem("schifta-sb-width"));
+      if (w >= 232 && w <= 440) {
+        setSbWidth(w);
+        sbWidthRef.current = w;
+      }
+      if (localStorage.getItem("schifta-sb-collapsed") === "1") setSbCollapsed(true);
+    } catch {
+      /* Standard bleibt */
+    }
+  }, []);
+  const toggleSidebar = useCallback(() => {
+    setSbCollapsed((c) => {
+      try {
+        localStorage.setItem("schifta-sb-collapsed", c ? "0" : "1");
+      } catch { /* egal */ }
+      return !c;
+    });
+  }, []);
+  const resetSidebarWidth = useCallback(() => {
+    setSbWidth(288);
+    sbWidthRef.current = 288;
+    try {
+      localStorage.setItem("schifta-sb-width", "288");
+    } catch { /* egal */ }
+  }, []);
+  const startSidebarDrag = useCallback(
+    (e: React.PointerEvent) => {
+      e.preventDefault();
+      setSbDragging(true);
+      const startX = e.clientX;
+      const startW = sbWidthRef.current;
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+      const move = (ev: PointerEvent) => {
+        const w = Math.min(440, Math.max(232, startW + ev.clientX - startX));
+        sbWidthRef.current = w;
+        setSbWidth(w);
+      };
+      const up = () => {
+        setSbDragging(false);
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        try {
+          localStorage.setItem("schifta-sb-width", String(sbWidthRef.current));
+        } catch { /* egal */ }
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    },
+    [],
+  );
   const [accountOpen, setAccountOpen] = useState(false);
   const [unread, setUnread] = useState({ inbox: 0, chat: 0 });
   const companyName = companyInfo?.name || null;
@@ -551,7 +932,7 @@ export default function AppShell({
     const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
     if (res?.ok) {
       const data = await res.json();
-      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl } : null);
+      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry } : null);
     }
   }, []);
 
@@ -646,6 +1027,10 @@ export default function AppShell({
     ...(isAdmin
       ? [{ id: "inspections" as Section, label: "Kontrolle", icon: ICONS.inspection, color: "text-primary", tile: "bg-primary-faint" }]
       : []),
+    { id: "fortschritt", label: "Fortschritt", icon: ICONS.fortschritt, color: "text-secondary", tile: "bg-secondary-soft" },
+    ...(isAdmin
+      ? [{ id: "assign" as Section, label: "Auto-Einteilung", icon: ICONS.assign, color: "text-primary", tile: "bg-primary-faint" }]
+      : []),
     { id: "devices", label: "Geräte", icon: ICONS.devices, color: "text-primary", tile: "bg-primary-faint" },
     { id: "documents", label: "Dokumente", icon: ICONS.documents, color: "text-secondary", tile: "bg-secondary-soft" },
     { id: "settings", label: "Einstellungen", icon: ICONS.settings, color: "text-primary", tile: "bg-primary-faint" },
@@ -672,7 +1057,7 @@ export default function AppShell({
   ];
 
   // Client-Shell (Auftraggeber): nur seine Objekte + Kontrollen — keine
-  // Stempel, keine Team-Daten, kein Composer. Strikte Rollen-Trennung.
+  // Start, keine Team-Daten, kein Composer. Strikte Rollen-Trennung.
   if (memberRole === "client") {
     const clientItems: NavItem[] = [
       { key: "inspections", label: "Kontrolle", icon: ICONS.inspection, active: clientView === "inspections", go: () => { setClientView("inspections"); setNavOpen(false); } },
@@ -681,11 +1066,23 @@ export default function AppShell({
     return (
       <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
         <WelcomeSplash />
-        <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-r border-line px-5 py-7 lg:flex">
-          <span className="flex items-center gap-2.5 px-2">
-            <Logo size={32} />
-            <span className="min-w-0 truncate text-[19px] font-bold tracking-tight">{companyName || BRAND.name}</span>
-          </span>
+        <Onboarding isAdmin={false} userEmail={userEmail} />
+        <DesktopSidebar
+          collapsed={sbCollapsed}
+          width={sbWidth}
+          dragging={sbDragging}
+          onToggle={toggleSidebar}
+          onDragStart={startSidebarDrag}
+          onResetWidth={resetSidebarWidth}
+        >
+          <SidebarHead
+            userName={userName}
+            userEmail={userEmail}
+            userAvatarUrl={userAvatarUrl}
+            badgeLabel={roleBadgeLabel({ isOwner: false, memberRole: "client" })}
+            companyName={companyName}
+            collapsed={sbCollapsed}
+          />
           <nav className="mt-9 flex flex-col gap-1" aria-label="Hauptnavigation">
             {(
               [
@@ -697,20 +1094,28 @@ export default function AppShell({
                 key={item.id}
                 onClick={() => setClientView(item.id)}
                 aria-current={clientView === item.id ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-left text-[15px] font-semibold transition ${
-                  clientView === item.id ? "bg-primary text-white" : "text-soft hover:bg-fill hover:text-ink"
-                }`}
+                title={item.label}
+                className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition ${
+                  sbCollapsed ? "justify-center px-2" : "px-4"
+                } ${clientView === item.id ? "bg-primary text-white" : "text-soft hover:bg-fill hover:text-ink"}`}
               >
                 <TabIcon icon={item.icon} size={19} />
-                {item.label}
+                {!sbCollapsed && item.label}
               </button>
             ))}
           </nav>
-          <div className="mt-auto flex items-center gap-2 px-2">
-            <NotificationsBell />
-            <MenuButton onClick={() => setAccountOpen(true)} />
-          </div>
-        </aside>
+          <SidebarAccount
+            userName={userName}
+            userEmail={userEmail}
+            userAvatarUrl={userAvatarUrl}
+            badgeLabel={roleBadgeLabel({ isOwner: false, memberRole: "client" })}
+            isAdmin={false}
+            settingsLabel="Dokumente"
+            collapsed={sbCollapsed}
+            onSettings={() => setClientView("documents")}
+            onLogout={logout}
+          />
+        </DesktopSidebar>
         <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-0">
           <div
             className="sb-page flex min-h-dvh flex-1 flex-col lg:min-h-0"
@@ -776,6 +1181,7 @@ export default function AppShell({
             userEmail={userEmail}
             companyName={companyName}
             settingsLabel="Dokumente"
+            collapsed={sbCollapsed}
             onSettings={() => setClientView("documents")}
             onLogout={logout}
           />
@@ -787,12 +1193,24 @@ export default function AppShell({
   return (
     <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
       <WelcomeSplash />
+      <Onboarding isAdmin={isAdmin} userEmail={userEmail} />
       {/* ── Seitenleiste (Desktop ≥ 1024 px) ─────────────────────────── */}
-      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-r border-line px-5 py-7 lg:flex">
-        <span className="flex items-center gap-2.5 px-2">
-          <Logo size={32} />
-          <span className="min-w-0 truncate text-[19px] font-bold tracking-tight">{companyName || BRAND.name}</span>
-        </span>
+      <DesktopSidebar
+        collapsed={sbCollapsed}
+        width={sbWidth}
+        dragging={sbDragging}
+        onToggle={toggleSidebar}
+        onDragStart={startSidebarDrag}
+        onResetWidth={resetSidebarWidth}
+      >
+        <SidebarHead
+          userName={userName}
+          userEmail={userEmail}
+          userAvatarUrl={userAvatarUrl}
+          badgeLabel={roleBadgeLabel({ isOwner: isAdmin, memberRole, industry: companyInfo?.industry })}
+          companyName={companyName}
+          collapsed={sbCollapsed}
+        />
 
         <nav className="mt-9 flex flex-col gap-1" aria-label="Hauptnavigation">
           {sideItems.map((item) => (
@@ -800,22 +1218,30 @@ export default function AppShell({
               key={item.key}
               onClick={item.go}
               aria-current={item.active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-left text-[15px] font-semibold transition-all duration-300 ${
-                item.active ? "bg-primary text-white shadow" : "text-soft hover:bg-fill hover:text-ink"
-              }`}
+              title={item.label}
+              className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-all duration-300 ${
+                sbCollapsed ? "justify-center px-2" : "px-4"
+              } ${item.active ? "bg-primary text-white shadow" : "text-soft hover:bg-fill hover:text-ink"}`}
             >
               <TabIcon icon={item.icon} size={19} />
-              <span className="flex-1">{item.label}</span>
-              {item.badge ? <Badge count={item.badge} /> : null}
+              {!sbCollapsed && <span className="flex-1">{item.label}</span>}
+              {!sbCollapsed && item.badge ? <Badge count={item.badge} /> : null}
             </button>
           ))}
         </nav>
 
-        <div className="mt-auto flex items-center gap-2 px-2">
-          <NotificationsBell />
-          <MenuButton onClick={() => setAccountOpen(true)} />
-        </div>
-      </aside>
+        <SidebarAccount
+          userName={userName}
+          userEmail={userEmail}
+          userAvatarUrl={userAvatarUrl}
+          badgeLabel={roleBadgeLabel({ isOwner: isAdmin, memberRole, industry: companyInfo?.industry })}
+          isAdmin={isAdmin}
+          collapsed={sbCollapsed}
+          onSettings={() => setSettingsOpen(true)}
+          onAdmin={isAdmin ? () => goTab("admin") : undefined}
+          onLogout={logout}
+        />
+      </DesktopSidebar>
 
       <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-0">
         <div
@@ -885,10 +1311,12 @@ export default function AppShell({
                 {section === "invoices" && <InvoicesView />}
                 {section === "walk" && <WalkView />}
                 {section === "inspections" && isAdmin && <InspectionsView hideTitle />}
+                {section === "fortschritt" && <GameView isAdmin={isAdmin} />}
+                {section === "assign" && <AssignView />}
                 {section === "devices" && <DevicesView />}
                 {section === "documents" && <DocumentsView />}
                 {section === "settings" && (
-                  <SettingsView userName={userName} userEmail={userEmail} onLogout={logout} />
+                  <SettingsView userName={userName} userEmail={userEmail} onLogout={logout} layout="page" />
                 )}
                 {section === "more" && (
                   <div>
@@ -936,7 +1364,7 @@ export default function AppShell({
                 />
               )}
               {tab === "inbox" && <InboxView />}
-              {tab === "schedule" && (isAdmin ? <TeamCalendarView /> : <ScheduleView shifts={shifts} />)}
+              {tab === "schedule" && (isAdmin ? <TeamCalendar mode="team" /> : <TeamCalendar mode="personal" />)}
               {tab === "timesheet" && (
                 <div className="flex flex-col gap-10">
                   <Clock shifts={shifts} onChanged={loadShifts} />

@@ -9,18 +9,35 @@ import { createTokenEdge, parseTokenEdge, SESSION_TTL_SECONDS } from "@/lib/toke
  * neue Laufzeit — ein abgegriffenes Token bleibt so nur kurz nutzbar.
  * Ungültige/abgelaufene Tokens lässt die Middleware unverändert durch;
  * die Routen/Seiten erzwingen die Anmeldung wie bisher.
+ *
+ * Framing-Schutz (interaktive Website, 11.12.2026): Standard ist DENY —
+ * keine Seite darf eingebettet werden. Einzige Ausnahme: die DEMO.
+ * Der Einstieg /demo-start (legt nur eine Demo-Sitzung an) und die App
+ * mit gültiger Demo-Sitzung (das signierte Token trägt user.demo) dürfen
+ * von der eigenen Website (frame-ancestors 'self') in den Geräte-Rahmen
+ * der Startseite eingebettet werden. Die authentifizierte App mit echten
+ * Konten bleibt strikt DENY — geprüft wird das signierte Token am Edge,
+ * kein URL-Parameter.
  */
 const ROTATE_AFTER_SECONDS = 24 * 60 * 60;
 const COOKIE = "tmax_session";
 
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next();
-  if (req.nextUrl.pathname.startsWith("/api/auth")) return res;
+  const path = req.nextUrl.pathname;
 
   const token = req.cookies.get(COOKIE)?.value;
-  if (!token) return res;
-  const data = await parseTokenEdge(token);
-  if (!data) return res;
+  const data = token ? await parseTokenEdge(token) : null;
+
+  // ── Framing: nur die Demo darf (same-origin) eingebettet werden ──
+  const isDemoEntry = path === "/demo-start";
+  const isApp = path === "/app" || path.startsWith("/app/");
+  const frameable = isDemoEntry || (isApp && Boolean(data?.user?.demo));
+  res.headers.set("X-Frame-Options", frameable ? "SAMEORIGIN" : "DENY");
+  res.headers.set("Content-Security-Policy", `frame-ancestors ${frameable ? "'self'" : "'none'"}`);
+
+  if (path.startsWith("/api/auth")) return res;
+  if (!token || !data) return res;
 
   const now = Math.floor(Date.now() / 1000);
   const age = data.iat === null ? Infinity : now - data.iat;
@@ -38,5 +55,24 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/app/:path*", "/api/:path*"],
+  matcher: [
+    "/app/:path*",
+    "/api/:path*",
+    "/demo-start",
+    "/",
+    "/funktionen",
+    "/reinigung",
+    "/vergleich",
+    "/preise",
+    "/ki",
+    "/sicherheit",
+    "/faq",
+    "/kontakt",
+    "/impressum",
+    "/datenschutz",
+    "/login",
+    "/register",
+    "/einladung/:path*",
+    "/passwort-setzen/:path*",
+  ],
 };

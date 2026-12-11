@@ -1,6 +1,6 @@
 # Schifta
 
-> Schifta ist eine Web-App zur Zeiterfassung für alle Berufe: Einstempeln mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Schicht- und Einsatzplanung im Kalender, Aufgaben, Rundgang-Dokumentation mit Fotos, Berichte, Verträge und Rechnungen aus den erfassten Zeiten.
+> Schifta ist eine Web-App zur Zeiterfassung für alle Berufe: Schichtstart mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Schicht- und Einsatzplanung im Kalender, Aufgaben, Rundgang-Dokumentation mit Fotos, Berichte, Verträge und Rechnungen aus den erfassten Zeiten.
 
 Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer — und lässt sich wie eine App auf den Startbildschirm legen. Die Versionen für App Store und Google Play folgen; aktuell ist die Web-App der Weg zu Schifta. Besonders stark ist Schifta auf Reinigung zugeschnitten — mit Putzplänen je Objekt, Rundgang-Dokumentation und Kontrollen je Objekt.
 
@@ -19,14 +19,14 @@ Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Table
 
 ## Funktionen
 
-- Stempeln mit Standort: Beginn und Ende der Arbeit werden mit Zeit und Standort direkt am Einsatzort erfasst.
+- Start mit Standort: Beginn und Ende der Arbeit werden mit Zeit und Standort direkt am Einsatzort erfasst.
 - Pausen: Pausen werden in der laufenden Session gestoppt und automatisch von der Arbeitszeit abgezogen.
 - Session-Story: Momente der Schicht (Foto, Notiz, Standort, Zeit) bleiben als Verlauf gespeichert und landen im Bericht.
 - Rundgang mit Foto-Bericht: Objekt ablaufen, Fotos und Notizen sammeln — Schifta fasst den Rundgang zu einem Bericht zusammen und meldet ihn an die andere Seite.
 - Putzpläne (Reinigung): Wiederkehrende Reinigungspläne je Objekt erzeugen automatisch die Einsätze und Aufgaben für das Team.
 - Kontrollen durch Auftraggeber: Auftraggeber werden je Objekt eingeladen und dokumentieren eigene Kontrollen und Abnahmen; sie sehen nur ihre eigenen Objekte und deren Kontrollen — keine Zeiten und keine Team-Daten.
 - Aufgaben mit Bereichen: Aufgaben zerfallen in Bereiche mit eigenem Icon; abhaken, Foto dazu, Fortschritt sehen.
-- Firmenbereich & Rollen: Firma anlegen, Team per Code oder E-Mail einladen; Admins planen und weisen zu, Mitarbeitende stempeln und erledigen.
+- Firmenbereich & Rollen: Firma anlegen, Team per Code oder E-Mail einladen; Admins planen und weisen zu, Mitarbeitende starten ihre Schicht und erledigen.
 - Kalender: Alle Einsätze und Schichten in einem Kalender — vom Admin gesetzt, für das ganze Team sichtbar.
 - Verträge & Rechnungen: Verträge liegen in der App bereit, und aus den erfassten Zeiten entsteht per Tipp die Rechnung.
 - KI-Eingabefeld: Einfach hinschreiben, was passieren soll — Schifta macht daraus Einsätze und Aufgaben und legt sie zur Bestätigung vor.

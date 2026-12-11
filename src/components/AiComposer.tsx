@@ -32,6 +32,7 @@ import {
   type TeamMemberLite,
 } from "@/lib/aiparse";
 import type { FestagDecision } from "@/lib/types";
+import { getChatTarget, looksLikeAiCommand, notifyChatSent, type ChatTarget } from "@/lib/chat-context";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import Sheet from "./Sheet";
 import KiFigur from "./KiFigur";
@@ -126,7 +127,6 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   const [success, setSuccess] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [showExamples, setShowExamples] = useState(false);
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
   // Sprach-Modus (Feinschliff 11.12.2026): Tipp auf die Figur öffnet
@@ -220,7 +220,24 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   const parsedTextRef = useRef("");
   const areaRef = useRef<HTMLTextAreaElement>(null);
 
-  const phrases = isAdmin ? ADMIN_PHRASES : USER_PHRASES;
+  // ── Chat-Kontext (Stefan, 11.12.2026): Es gibt nur DIESES eine
+  // Eingabefeld. Ist eine Team-Chat-Unterhaltung offen, geht
+  // Geschriebenes als Nachricht an diese Person — klare KI-Befehle
+  // (lib/chat-context.ts) laufen weiter über die KI.
+  const [chatTarget, setChatTargetState] = useState<ChatTarget | null>(null);
+  useEffect(() => {
+    setChatTargetState(getChatTarget());
+    const onTarget = (e: Event) =>
+      setChatTargetState((e as CustomEvent<ChatTarget | null>).detail ?? null);
+    window.addEventListener("schifta:chat-target", onTarget);
+    return () => window.removeEventListener("schifta:chat-target", onTarget);
+  }, []);
+
+  const phrases = chatTarget
+    ? [`Nachricht an ${chatTarget.name.split(" ")[0]} …`]
+    : isAdmin
+      ? ADMIN_PHRASES
+      : USER_PHRASES;
 
   useEffect(() => {
     setReduceMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -243,6 +260,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
 
   // Rotierender Beispiel-Satz — pausiert bei Fokus, Text oder offener Vorschau.
   const phraseActive =
+    !chatTarget &&
     !text &&
     !focused &&
     !preview &&
@@ -310,6 +328,24 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   async function submit(spoken?: string) {
     const value = (spoken ?? text).trim();
     if (!value || busy) return;
+    // Chat-Kontext: Nachricht an die offene Unterhaltung — außer bei
+    // einem klaren KI-Befehl, der normal weiter unten läuft.
+    if (chatTarget && !looksLikeAiCommand(value)) {
+      setBusy(true);
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ toEmail: chatTarget.email, body: value }),
+      }).catch(() => null);
+      setBusy(false);
+      if (res?.ok) {
+        setText("");
+        notifyChatSent();
+      } else {
+        setNote("Nachricht ging nicht raus — bitte gleich nochmal.");
+      }
+      return;
+    }
     pushThread("user", value);
     setSuccess("");
     setNote("");
@@ -1935,7 +1971,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-2.5 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
               />
             </div>
-            <p className="mt-2 text-[13px] text-faint">Standort für den Stempel-Bereich (Radius 200 m).</p>
+            <p className="mt-2 text-[13px] text-faint">Standort für den Start-Bereich (Radius 200 m).</p>
             <div className="mt-4 flex gap-2">
               <button onClick={confirmSite} disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50">
                 Anlegen
@@ -1993,44 +2029,23 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           </p>
         )}
 
-        {showExamples && (
-          <div className="mb-2 flex flex-col gap-2">
-            {(isAdmin
-              ? [
-                  "Anna arbeitet Mo bis Fr von 8 bis 16 Uhr im Fitnessstudio",
-                  "Erstelle eine Aufgabe für Anna: Bad putzen mit Klo, Waschbecken und Boden",
-                  "Ändere Annas Schicht am Freitag auf 9 bis 17 Uhr",
-                  "Genehmige Annas Urlaub",
-                  "Gib Annas Zeiten von letzter Woche frei",
-                  "Schalte die Freitags-Berichte aus",
-                  "Welche Entscheidungen sind offen?",
-                  "Lade max@firma.de ein",
-                  "Nachricht ans Team: Morgen bitte 10 Minuten früher da sein",
-                  "Bestelle 5 Rollen Müllbeutel",
-                  "Bericht für Praxis Dr. Sommer senden",
-                ]
-              : [
-                  "Beantrage Urlaub vom 12. bis 16. Januar",
-                  "Melde mich morgen krank",
-                  "Biete meine Schicht am Freitag zum Tausch an",
-                  "Ich kann samstags nicht",
-                  "Welche Entscheidungen sind offen?",
-                  "Bestelle 2 Besen",
-                ]
-            ).map((example) => (
+        {/* Chat-Kontext: Schnell-Antworten als Chips AN DIESEM Feld —
+            sie füllen das eine Eingabefeld, gesendet wird wie immer. */}
+        {chatTarget && !text && (
+          <div className="mb-2 flex flex-wrap gap-1.5">
+            {["Bin gleich da", "Alles erledigt ✓", "Foto folgt gleich"].map((chip) => (
               <button
-                key={example}
+                key={chip}
+                type="button"
                 onClick={() => {
-                  setText(example);
-                  setShowExamples(false);
+                  setText(chip);
                   areaRef.current?.focus();
                 }}
-                className="rounded-full bg-white px-4 py-2 text-left text-[13px] font-medium ring-1 ring-line transition hover:bg-fill"
+                className="rounded-full bg-white/85 px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-white/70 backdrop-blur transition hover:bg-white"
               >
-                „{example}"
+                {chip}
               </button>
             ))}
-            <p className="px-2 text-[11px] text-faint">{HONEST}</p>
           </div>
         )}
 
@@ -2135,19 +2150,10 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           <button
             onClick={openPlusMenu}
             aria-label="Hinzufügen (Datei, Foto, Kamera)"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink/70 transition hover:text-ink"
+            className="flex h-11 w-9 shrink-0 items-center justify-center rounded-full text-ink/70 transition hover:text-ink"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
               <path d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
-          <button
-            onClick={() => setShowExamples((v) => !v)}
-            aria-label="Beispiele anzeigen"
-            className="hidden h-11 w-8 shrink-0 items-center justify-center text-faint transition hover:text-ink min-[420px]:flex"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M4 7h16M4 12h10M4 17h13" />
             </svg>
           </button>
           <div className="relative min-w-0 flex-1">
@@ -2165,12 +2171,12 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
               }}
               rows={1}
               aria-label="Schicht, Plan, Aufgabe oder Frage eingeben"
-              className="max-h-[96px] min-w-0 w-full resize-none bg-transparent px-2 py-2 text-base leading-snug outline-none"
+              className="max-h-[96px] min-w-0 w-full resize-none bg-transparent px-1 py-2 text-base leading-snug outline-none"
             />
             {!text && (
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-0 flex items-center overflow-hidden px-2 text-base text-faint"
+                className="pointer-events-none absolute inset-0 flex items-center overflow-hidden px-1 text-base text-faint"
               >
                 {phraseActive ? (
                   <span key={phraseIdx} className="animate-phrase block truncate">

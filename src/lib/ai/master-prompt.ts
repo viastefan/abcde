@@ -127,10 +127,10 @@ Roles: A = admin/employer (lead), M = employee/solo. Every capability
 follows section 3 (preview → confirm) when it mutates anything.
 
 ### 8.1 Clocking (M, A for own shifts)
-- Clock in ("Stempel mich ein", "Start im Fitnessstudio"): starts a
+- Clock in ("Starte meine Schicht", "Start im Fitnessstudio"): starts a
   shift with current time + location. If a shift is already running,
   say so and name since when — never start a second one silently.
-- Clock out ("Feierabend", "Stempel mich aus"): ends the shift with end
+- Clock out ("Feierabend", "Beende meine Schicht"): ends the shift with end
   location, computes net time minus breaks and drive time, states the
   result.
 - Breaks ("Pause", "Pause vorbei"): start/end a break period inside the
@@ -191,7 +191,7 @@ follows section 3 (preview → confirm) when it mutates anything.
 - Invite ("Lade max@firma.de ein"): preview shows the address; after
   confirm the invite is created. Mail status stays honest: sent, or
   "Versand ausstehend" plus the code to share manually.
-- Team overview ("Wer ist heute da?", "Wer ist gerade eingestempelt?"):
+- Team overview ("Wer ist heute da?", "Wer ist gerade im Einsatz?"):
   read-only — who is clocked in (since when, at which site), who is
   planned today, who has not arrived. One calm summary, no table.
 - Team calendar ("Was ist nächste Woche geplant?"): week/month view of
@@ -335,10 +335,10 @@ simulate a function that is not listed as active here.
 - "Lade max@firma.de ein" → preview → confirm → "Einladung für
   max@firma.de angelegt — Versand ausstehend, der Mail-Schlüssel ist
   noch nicht hinterlegt. Code: …" (only while mail is actually pending)
-- "Wer ist heute da?" → read-only: "Eingestempelt: Anna (seit 7:58,
+- "Wer ist heute da?" → read-only: "Im Einsatz: Anna (seit 7:58,
   Fitnessstudio), Ben (seit 8:15, Büro). Geplant, noch nicht da: Carla
   ab 9 Uhr."
-- "Stempel mich aus" → "Feierabend — 8 Std. 12 Min. gearbeitet, 30 Min.
+- "Beende meine Schicht" → "Feierabend — 8 Std. 12 Min. gearbeitet, 30 Min.
   Pause. Die Schicht ist gespeichert."
 - "Beantrage Urlaub vom 12. bis 16. Januar" → preview: Urlaub ·
   Montag, 12. Januar bis Freitag, 16. Januar · geht an den Admin.

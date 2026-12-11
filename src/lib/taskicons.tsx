@@ -1,10 +1,17 @@
 import type { ReactNode } from "react";
 
 /**
- * Kuratierte Icons für Aufgaben-Bereiche. Jedes Bereichs-Label bekommt
- * automatisch ein passendes Icon (Stichwort-Heuristik unten); der Admin
- * kann es im Editor jederzeit ändern. Strich-Stil wie die übrige App
- * (24er-Raster, runde Enden).
+ * ZENTRALE ICON-BIBLIOTHEK von Schifta (Ausbau Stefan, 11.12.2026):
+ * Alle Bereichs-, Kategorie- und Objekt-Icons der App leben hier —
+ * ein Strich-Stil (24er-Raster, runde Enden), je Icon eine gedeckte
+ * Eigenfarbe + Tönung. Jedes Bereichs-Label bekommt automatisch ein
+ * passendes Icon (Stichwort-Heuristik unten); der Admin kann es im
+ * Editor jederzeit ändern. Darstellung in der App als dezente Tags
+ * mit Icon (components/AreaTag.tsx) — in Aufgaben, Rundgang und
+ * Objekten überall dieselbe Sprache, hell/dunkel sauber.
+ * (Eine ältere Sammlung im Myulo-/forma.si-Umfeld gab es nicht —
+ * Festag besitzt nur zwei Marken-Icons; diese Bibliothek ist die
+ * eine Quelle.)
  */
 export type TaskIconDef = { key: string; label: string; color: string; node: ReactNode };
 
@@ -35,7 +42,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "dusche",
     label: "Dusche / Bad",
-    color: "#2563eb",
+    color: "#2545d3",
     node: (
       <>
         <path d="M4 3.5h8a5 5 0 0 1 5 5v.5" />
@@ -193,6 +200,78 @@ export const TASK_ICONS: TaskIconDef[] = [
     ),
   },
   {
+    key: "wartezimmer",
+    label: "Wartezimmer",
+    color: "#7c6aa8",
+    node: (
+      <>
+        <path d="M6 11V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4" />
+        <path d="M4 13a2 2 0 0 1 4 0v1h8v-1a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+        <path d="M6 20v1.5M18 20v1.5" />
+      </>
+    ),
+  },
+  {
+    key: "empfang",
+    label: "Empfang",
+    color: "#b07d4f",
+    node: (
+      <>
+        <path d="M4 20h16" />
+        <path d="M5 20v-6a7 7 0 0 1 14 0v6" />
+        <path d="M12 7V5.5" />
+        <circle cx="12" cy="4" r="1.1" />
+        <path d="M2.5 20h19" />
+      </>
+    ),
+  },
+  {
+    key: "treppenhaus",
+    label: "Treppenhaus",
+    color: "#64748b",
+    node: (
+      <>
+        <path d="M3 20h4v-4h4v-4h4V8h6" />
+        <path d="M3 20h18" />
+      </>
+    ),
+  },
+  {
+    key: "praxis",
+    label: "Praxis",
+    color: "#0e9594",
+    node: (
+      <>
+        <rect x="4" y="4" width="16" height="16" rx="4" />
+        <path d="M12 8.5v7M8.5 12h7" />
+      </>
+    ),
+  },
+  {
+    key: "lager",
+    label: "Lager",
+    color: "#a16207",
+    node: (
+      <>
+        <path d="M4 8l8-4 8 4v8l-8 4-8-4z" />
+        <path d="M4 8l8 4 8-4M12 12v8" />
+      </>
+    ),
+  },
+  {
+    key: "flur",
+    label: "Flur",
+    color: "#8a7f72",
+    node: (
+      <>
+        <path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17" />
+        <path d="M3 21h18" />
+        <circle cx="12.2" cy="12" r="0.6" fill="currentColor" />
+        <path d="M15 21V8h3a1 1 0 0 1 1 1v12" />
+      </>
+    ),
+  },
+  {
     key: "standard",
     label: "Bereich",
     color: "#737373",
@@ -247,6 +326,12 @@ export function TaskIcon({ icon, size = 22 }: { icon: string; size?: number }) {
 
 /** Stichwort-Heuristik: Bereichs-Bezeichnung → passendes Icon. */
 const KEYWORDS: [RegExp, string][] = [
+  [/wartezimmer|wartebereich|wartezone/, "wartezimmer"],
+  [/empfang|rezeption|tresen|anmeldung/, "empfang"],
+  [/treppenhaus|stiegenhaus/, "treppenhaus"],
+  [/praxis|behandlung|therapie|arzt|sprechstunde/, "praxis"],
+  [/lager|magazin|abstell|vorrats/, "lager"],
+  [/flur|korridor|gang\b|diele/, "flur"],
   [/klo|wc|toilette/, "klo"],
   [/waschbecken|spülbecken|handwasch/, "waschbecken"],
   [/dusche|bad\b|badezimmer|wanne/, "dusche"],
@@ -254,11 +339,11 @@ const KEYWORDS: [RegExp, string][] = [
   [/fenster|glas|scheibe|schaufenster/, "fenster"],
   [/küche|kueche|herd|ofen|spüle|spuel/, "kueche"],
   [/bett/, "bett"],
-  [/treppe|flur|eingang|treppenhaus/, "treppe"],
+  [/treppe|eingang|aufgang/, "treppe"],
   [/boden|wisch|saug|fegen|kehr/, "boden"],
   [/müll|muell|abfall|eimer|entsorg/, "muell"],
   [/staub|abstauben|polier/, "staub"],
-  [/büro|buero|schreibtisch|empfang/, "buero"],
+  [/büro|buero|schreibtisch/, "buero"],
   [/auto|fahrzeug|garage|wagen/, "auto"],
   [/garten|rasen|hof|terrasse|pflanz|außen|aussen/, "garten"],
   [/repar|werkzeug|montage|schraub|defekt/, "werkzeug"],

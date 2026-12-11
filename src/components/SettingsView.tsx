@@ -3,7 +3,7 @@
 /**
  * Einstellungen (Bündel 10 — besser als Pland): Profil (Foto/Name),
  * Datenschutz (eigene Seite: was gespeichert wird, Standort nur beim
- * Stempeln, Daten-Export + Konto-Löschung), Lizenzen (aus den echten
+ * Starten, Daten-Export + Konto-Löschung), Lizenzen (aus den echten
  * Abhängigkeiten generiert), Sprache (Deutsch fest, Struktur steht),
  * Cache löschen (lokale Daten zurücksetzen, mit Bestätigung) und
  * Abmelden. Textarm, ruhig, eine Ebene pro Thema.
@@ -15,7 +15,7 @@ import Avatar from "./Avatar";
 import ConnectorsView from "./ConnectorsView";
 import { ErrorNote } from "./UiStates";
 
-type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren";
+type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
@@ -80,10 +80,17 @@ export default function SettingsView({
   userName,
   userEmail,
   onLogout,
+  layout = "sheet",
 }: {
   userName: string;
   userEmail: string;
   onLogout: () => void;
+  /**
+   * "page" (Desktop-Bereich): Karten-Grid in sinnvoller Maximalbreite,
+   * zentriert — Spalten nach Inhalt, Karten einer Reihe gleich hoch.
+   * "sheet" (Standard): gestapelte Liste wie bisher (Mobil/Sheet).
+   */
+  layout?: "page" | "sheet";
 }) {
   const [panel, setPanel] = useState<Panel>("main");
   const [liveOptIn, setLiveOptIn] = useState(false);
@@ -109,6 +116,9 @@ export default function SettingsView({
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [privacy, setPrivacy] = useState<PrivacyInfo>(null);
+  const [deviceSessions, setDeviceSessions] = useState<
+    { sid: string; device: string; createdAt: string; lastSeenAt: string; current: boolean }[] | null
+  >(null);
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [cacheState, setCacheState] = useState<"idle" | "confirm" | "done">("idle");
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -125,6 +135,33 @@ export default function SettingsView({
   useEffect(() => {
     void loadProfile();
   }, [loadProfile]);
+
+  const loadSessions = useCallback(async () => {
+    const res = await fetch("/api/auth/sessions", { cache: "no-store" }).catch(() => null);
+    if (res?.ok) setDeviceSessions((await res.json()).sessions || []);
+  }, []);
+
+  useEffect(() => {
+    if (panel === "geraete") void loadSessions();
+  }, [panel, loadSessions]);
+
+  async function revokeSession(sid: string) {
+    await fetch("/api/auth/sessions", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid }),
+    }).catch(() => null);
+    void loadSessions();
+  }
+
+  async function revokeOthers() {
+    await fetch("/api/auth/sessions", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ others: true }),
+    }).catch(() => null);
+    void loadSessions();
+  }
 
   useEffect(() => {
     if (panel !== "datenschutz") return;
@@ -269,8 +306,8 @@ export default function SettingsView({
         <BackButton onClick={() => setPanel("main")} title="Datenschutz" />
         <ul className="mt-6 flex flex-col gap-2.5 text-[15px] leading-[1.5] text-soft">
           <li>• Arbeitszeiten, Pausen und Fahrten — für deinen Stundenzettel.</li>
-          <li>• Standort nur im Moment des Stempelns, nie im Hintergrund.</li>
-          <li>• Live-Standort nur, wenn du ihn oben einschaltest — und nur, solange du eingestempelt bist. Beim Ausstempeln endet er von selbst.</li>
+          <li>• Standort nur im Moment des Schichtstarts, nie im Hintergrund.</li>
+          <li>• Live-Standort nur, wenn du ihn oben einschaltest — und nur, solange deine Schicht läuft. Beim Schicht beenden endet er von selbst.</li>
           <li>• Fotos nur in Rundgängen und der Session-Story.</li>
           <li>• Keine Werbung, kein Verkauf deiner Daten.</li>
           <li>• KI-Verbindung nur, wenn du sie selbst aktivierst: Deine verbundene KI (z. B. Claude) sieht dann Pläne, Aufgaben und Zeiten deiner Firma — Widerruf jederzeit in „Verbinde deine KI".</li>
@@ -356,6 +393,61 @@ export default function SettingsView({
     );
   }
 
+  if (panel === "geraete") {
+    return (
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+        <BackButton onClick={() => setPanel("main")} title="Geräte & Sitzungen" />
+        <p className="mt-4 text-[14.5px] leading-snug text-soft">
+          Du bleibst auf deinen Geräten angemeldet. Meldest du ein Gerät hier ab, ist es
+          beim nächsten Öffnen ausgeloggt.
+        </p>
+        <ul className="mt-5 flex flex-col gap-2.5">
+          {(deviceSessions || []).map((s2) => (
+            <li key={s2.sid} className="flex items-center gap-3 rounded-card p-4 ring-1 ring-line">
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2 text-[15.5px] font-bold tracking-tight">
+                  {s2.device}
+                  {s2.current && (
+                    <span className="rounded-full bg-primary-faint px-2 py-0.5 text-[11.5px] font-bold text-primary">
+                      Dieses Gerät
+                    </span>
+                  )}
+                </span>
+                <span className="mt-0.5 block text-[13px] font-medium text-soft">
+                  Zuletzt aktiv:{" "}
+                  {new Date(s2.lastSeenAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })},{" "}
+                  {new Date(s2.lastSeenAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr
+                </span>
+              </span>
+              {!s2.current && (
+                <button
+                  type="button"
+                  onClick={() => void revokeSession(s2.sid)}
+                  className="shrink-0 rounded-full bg-fill px-4 py-2 text-[13.5px] font-semibold text-danger transition hover:bg-danger/10"
+                >
+                  Abmelden
+                </button>
+              )}
+            </li>
+          ))}
+          {deviceSessions === null && <li className="text-sm text-soft">Einen Moment …</li>}
+          {deviceSessions !== null && deviceSessions.length === 0 && (
+            <li className="text-sm text-soft">Keine gespeicherten Sitzungen.</li>
+          )}
+        </ul>
+        {deviceSessions && deviceSessions.length > 1 && (
+          <button
+            type="button"
+            onClick={() => void revokeOthers()}
+            className="mt-5 w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-danger transition hover:bg-danger/10"
+          >
+            Alle anderen Geräte abmelden
+          </button>
+        )}
+      </div>
+    );
+  }
+
   if (panel === "sprache") {
     return (
       <div>
@@ -377,26 +469,30 @@ export default function SettingsView({
     );
   }
 
+  const page = layout === "page";
+  const cardLi = page ? "h-full rounded-card p-2 ring-1 ring-line" : "";
   return (
-    <div>
+    <div className={page ? "mx-auto w-full max-w-5xl" : undefined}>
       {/* Profil-Kopf: Foto/Initialen + Name + E-Mail */}
       <div className="flex items-center gap-3.5">
         <Avatar name={profile?.name || userName} email={userEmail} avatarUrl={profile?.avatarUrl} size={56} />
         <div className="min-w-0">
           <p className="truncate text-[17px] font-bold tracking-tight">{profile?.name || userName}</p>
-          <p className="truncate text-sm text-faint">{userEmail}</p>
+          <p className="truncate text-sm font-medium text-soft">{userEmail}</p>
         </div>
       </div>
 
-      <ul className="mt-6 flex flex-col divide-y divide-divider">
-        <li><Row title="Profil" value="Foto & Name" onClick={() => setPanel("profil")} /></li>
-        <li><Row title="Verbinde deine KI" value="Claude · ChatGPT · Muse" onClick={() => setPanel("konnektoren")} /></li>
-        <li><Row title="Datenschutz" onClick={() => setPanel("datenschutz")} /></li>
-        <li>
+      <ul className={page ? "mt-8 grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3" : "mt-6 flex flex-col divide-y divide-divider"}>
+        <li className={cardLi}><Row title="Profil" value="Foto & Name" onClick={() => setPanel("profil")} /></li>
+        <li className={cardLi}><Row title="Verbinde deine KI" value="Claude · ChatGPT · Muse" onClick={() => setPanel("konnektoren")} /></li>
+        <li className={cardLi}><Row title="Datenschutz" onClick={() => setPanel("datenschutz")} /></li>
+        <li className={cardLi}><Row title="Geräte & Sitzungen" value="Angemeldet bleiben" onClick={() => setPanel("geraete")} /></li>
+        <li className={cardLi}><Row title="Einführung ansehen" value="Die App-Tour" onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-onboarding"))} /></li>
+        <li className={cardLi}>
           <div className="flex items-center justify-between gap-3 py-3.5">
             <div className="min-w-0">
               <p className="text-[15px] font-semibold tracking-tight">Live-Standort während der Schicht</p>
-              <p className="text-[13px] text-faint">Nur eingestempelt, endet beim Ausstempeln.</p>
+              <p className="text-[13px] text-faint">Nur im Einsatz, endet beim Schicht beenden.</p>
             </div>
             <button
               role="switch"
@@ -409,8 +505,8 @@ export default function SettingsView({
             </button>
           </div>
         </li>
-        <li><Row title="Sprache" value="Deutsch" onClick={() => setPanel("sprache")} /></li>
-        <li><Row title="Lizenzen" onClick={() => setPanel("lizenzen")} /></li>
+        <li className={cardLi}><Row title="Sprache" value="Deutsch" onClick={() => setPanel("sprache")} /></li>
+        <li className={cardLi}><Row title="Lizenzen" onClick={() => setPanel("lizenzen")} /></li>
       </ul>
 
       <h4 className="mt-8 text-[13px] font-bold uppercase tracking-wide text-faint">App</h4>

@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Schifta Logo">
-  <!-- Klein-Fassung für Favicon/Tab-Größen (16–48 px): gleiche Silhouette,
-       aber stärkere Augen (26×44 statt 18×34), damit das Zeichen in klein
-       klar erkennbar bleibt. -->
-  <path fill="#171A17" d="M120 30C160 30 198 54 209 90C217 116 214 146 200 170C184 198 152 212 116 211C82 210 50 198 36 172C22 146 24 108 40 78C56 48 84 30 120 30Z"/>
-  <rect x="98" y="96" width="26" height="44" rx="13" fill="#FBFAF7"/>
-  <rect x="136" y="96" width="26" height="44" rx="13" fill="#FBFAF7"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#2545D3"/><text x="32" y="45" font-family="'Inter Tight',Arial,sans-serif" font-size="38" font-weight="700" fill="#ffffff" text-anchor="middle">S</text></svg>

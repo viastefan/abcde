@@ -77,6 +77,21 @@ export async function POST(req: Request) {
   }
   const body = await req.json().catch(() => ({}));
   const date = cleanDate(body.date);
+  // Monats-Lock (Integrationsplan Phase 5): In einem abgeschlossenen
+  // Monat wird nichts mehr verändert — Fehler laufen als Gegenbuchung
+  // (neuer Nachtrag) im offenen Folgemonat.
+  if (date) {
+    const { isMonthLocked } = await import("@/lib/terms");
+    if (await isMonthLocked(company.id, date.slice(0, 7))) {
+      return NextResponse.json(
+        {
+          error:
+            "Dieser Monat ist abgeschlossen (Monats-Lock). Korrekturen laufen als Gegenbuchung im Folgemonat — oder der Admin öffnet den Monat wieder.",
+        },
+        { status: 409 },
+      );
+    }
+  }
   const startTime = cleanTime(body.startTime);
   const endTime = cleanTime(body.endTime);
   const reason = cleanText(body.reason, 200);

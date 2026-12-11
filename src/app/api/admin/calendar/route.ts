@@ -36,7 +36,7 @@ async function ownCompany(): Promise<{ user: NonNullable<Awaited<ReturnType<type
 }
 
 /**
- * Team-Kalender: geplante Einsätze + gestempelte Schichten aller
+ * Team-Kalender: geplante Einsätze + erfasste Schichten aller
  * Firmenmitglieder in einem Zeitraum (max. 62 Tage) — die Datengrundlage
  * für die Arbeitgeber-Hauptansicht. Arbeitstage der Firma inklusive.
  */
@@ -77,6 +77,8 @@ export async function GET(req: Request) {
         label: e.label,
         assignedBy: e.assignedBy,
         planId: e.planId,
+        seriesId: e.seriesId,
+        demandId: e.demandId,
       }));
     const shifts = (await listJson<Shift>(shiftPrefix(u.email)))
       .filter((s) => {
@@ -123,4 +125,49 @@ export async function POST(req: Request) {
     summary: `Arbeitstage gesetzt: ${companyWorkdays(updated).map((d) => labels[d]).join(", ") || "keine"}`,
   });
   return NextResponse.json({ workdays: companyWorkdays(updated) });
+}
+
+
+/**
+ * Einsatz verschieben (Kalender Drag & Drop / Resize): Konflikt-Check
+ * über die harte Engine (Abwesenheit, Doppelbuchung, Ruhezeit,
+ * Tages-/Wochen-Cap). Bei Blockern 409 — der Kalender springt zurück.
+ */
+export async function PATCH(req: Request) {
+  const ctx = await ownCompany();
+  if ("error" in ctx) return ctx.error;
+  const { company } = ctx;
+  const body = await req.json().catch(() => ({}));
+  const email = String(body.email || "").toLowerCase();
+  const id = String(body.id || "");
+  const date = cleanDate(body.date);
+  const startTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(body.startTime || "")) ? String(body.startTime) : undefined;
+  const endTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(body.endTime || "")) ? String(body.endTime) : undefined;
+  if (!email || !id || !date || !startTime) {
+    return NextResponse.json({ error: "Eintrag, Datum und Startzeit werden gebraucht." }, { status: 400 });
+  }
+  const { getJson, putJson } = await import("@/lib/store");
+  const path = `${schedulePrefix(email)}${id}.json`;
+  const entry = await getJson<ScheduleEntry>(path);
+  if (!entry) return NextResponse.json({ error: "Eintrag nicht gefunden." }, { status: 404 });
+
+  const { entryConflicts, loadPeople, planningSettings } = await import("@/lib/assignment");
+  const people = await loadPeople(company);
+  const person = people.find((p) => p.user.email.toLowerCase() === email);
+  const moved: ScheduleEntry = { ...entry, date, startTime, endTime: endTime || entry.endTime };
+  if (person) {
+    const conflicts = entryConflicts(
+      { ...person, entries: person.entries.filter((e) => e.id !== id) },
+      moved,
+      planningSettings(company),
+    ).filter((c) => c.severity === "block");
+    if (conflicts.length) {
+      return NextResponse.json(
+        { error: conflicts.map((c) => c.message).join(" "), conflicts },
+        { status: 409 },
+      );
+    }
+  }
+  await putJson(path, moved);
+  return NextResponse.json({ entry: moved });
 }

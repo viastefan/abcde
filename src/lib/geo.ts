@@ -41,13 +41,13 @@ export function matchSite(sites: JobSite[] | undefined, label: string | undefine
   );
 }
 
-/** Objekt-Abgleich eines Stempels (Bündel 11): Welches Objekt gehört
-    zu diesem Stempel, wie weit ist es weg, liegt der Stempel im
+/** Objekt-Abgleich eines Starts (Bündel 11): Welches Objekt gehört
+    zu diesem Start, wie weit ist es weg, liegt der Start im
     erlaubten Bereich? Grundlage aller Standort-Anzeigen (Worker,
     Stundenzettel, Admin-Live). Ohne Standort/Label/Treffer: null. */
 export type SiteMatch = {
   site: JobSite;
-  /** Gemessene Entfernung Stempel ↔ Objekt in Metern (gerundet). */
+  /** Gemessene Entfernung Start ↔ Objekt in Metern (gerundet). */
   distanceM: number;
   /** true = innerhalb des Objekt-Radius. */
   within: boolean;
@@ -66,7 +66,7 @@ export function siteMatchFor(
 }
 
 /** OpenStreetMap-Punkt-Link (ohne Schlüssel): zeigt genau einen
-    Stempel-Punkt auf der Karte. */
+    Start-Punkt auf der Karte. */
 export function osmPointUrl(lat: number, lng: number): string {
   return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
 }
@@ -74,7 +74,7 @@ export function osmPointUrl(lat: number, lng: number): string {
 /**
  * OpenStreetMap-Einbettung (ohne Schlüssel): Karte um die übergebenen
  * Punkte, der erste Punkt trägt den Pin. Für die Admin-Live-Übersicht —
- * gezeigt werden Stempel-Punkte, keine Verläufe.
+ * gezeigt werden Start-Punkte, keine Verläufe.
  */
 export function osmEmbedUrl(points: { lat: number; lng: number }[]): string | null {
   if (!points.length) return null;
@@ -100,8 +100,8 @@ export function coordsText(geo: { lat: number; lng: number }): string {
 }
 
 /**
- * Prüft einen Stempel gegen den Radius des passenden Einsatzorts.
- * Gibt eine Markierung zurück, wenn der Stempel außerhalb liegt — sonst null.
+ * Prüft einen Start gegen den Radius des passenden Einsatzorts.
+ * Gibt eine Markierung zurück, wenn der Start außerhalb liegt — sonst null.
  * Ohne Standort, ohne Label oder ohne passenden Ort: keine Markierung.
  */
 export function evaluateGeoFlag(opts: {

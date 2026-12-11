@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationKind } from "@/lib/types";
+import EmptyState from "./EmptyState";
 
 function timeLabel(iso: string): string {
   const d = new Date(iso);
@@ -15,19 +16,19 @@ function timeLabel(iso: string): string {
 }
 
 const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
-  "chat.message": "#2563eb",
+  "chat.message": "#2545d3",
   "material.request": "#7763b4",
   "material.status": "#7763b4",
-  "cover.assigned": "#2563eb",
+  "cover.assigned": "#2545d3",
   "form.submitted": "#5b8c4e",
-  assignment: "#2563eb",
+  assignment: "#2545d3",
   "time.decision": "#7763b4",
   inspection: "#0f766e",
   "absence.request": "#7763b4",
   "absence.decision": "#7763b4",
-  "swap.request": "#2563eb",
-  "swap.decision": "#2563eb",
-  report: "#2563eb",
+  "swap.request": "#2545d3",
+  "swap.decision": "#2545d3",
+  report: "#2545d3",
   invite: "#5b8c4e",
   "geo.flag": "#7763b4",
   "correction.request": "#7763b4",
@@ -42,7 +43,15 @@ const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
  * + Zeit), Leerzustand „Nichts Neues." — keine technischen Status-
  * Texte (die stehen in der Admin-Systemansicht).
  */
-export default function NotificationsBell() {
+export default function NotificationsBell({
+  placement = "down",
+}: {
+  /** "up": Panel schwebt über der Glocke (Desktop-Seitenleiste unten);
+   *  "down" (Standard): darunter — Kopfzeilen. Mobil immer fest unter
+   *  dem Kopfbereich. Bedienmuster: schwebende Karte am Auslöser
+   *  (ChatGPT/Claude), nie ein Seitenwechsel. */
+  placement?: "down" | "up";
+} = {}) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -134,7 +143,15 @@ export default function NotificationsBell() {
       </button>
 
       {open && (
-        <div className="fixed inset-x-3 top-[76px] z-50 rounded-sheet bg-white p-2 shadow-pop ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[380px]">
+        <div
+          role="dialog"
+          aria-label="Hinweise"
+          className={`pop-in fixed inset-x-3 top-[76px] z-50 rounded-sheet bg-white p-2 shadow-pop ring-1 ring-line sm:absolute sm:inset-x-auto sm:w-[380px] ${
+            placement === "up"
+              ? "sm:bottom-12 sm:left-0 sm:right-auto sm:top-auto"
+              : "sm:right-0 sm:top-12"
+          }`}
+        >
           <div className="flex items-center justify-between px-3 pb-1 pt-2">
             <p className="text-[15px] font-semibold tracking-tight">Hinweise</p>
             {unread > 0 && (
@@ -146,7 +163,7 @@ export default function NotificationsBell() {
           {!loaded ? (
             <p className="px-3 py-4 text-sm text-faint">Einen Moment …</p>
           ) : items.length === 0 ? (
-            <p className="px-3 py-4 text-sm text-soft">Nichts Neues.</p>
+            <EmptyState compact title="Alles ruhig." sub="Neue Hinweise erscheinen hier — du bist auf dem neuesten Stand." />
           ) : (
             <ul className="max-h-[55vh] overflow-y-auto">
               {items.map((n) => (

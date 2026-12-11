@@ -1,0 +1,112 @@
+import { createHash, randomInt, randomUUID } from "crypto";
+import { getJson, putJson, deleteJson } from "./store";
+import { sendLoginCodeMail } from "./mail";
+
+/**
+ * Passwortloser Zugang (Stefan, 11.12.2026): Anmeldung nur per
+ * E-Mail + Einmal-Code. Sicherheits-Regeln (Ende-zu-Ende):
+ * - Code: 6 Ziffern, 10 Minuten gültig, nur EINMAL verwendbar.
+ * - Gespeichert wird nur der Hash (SHA-256 über Code + Datensatz-Salz) —
+ *   nie der Code selbst.
+ * - Max. 5 Versuche je Code; danach ist der Code tot (neuer nötig).
+ * - Versand-Limits: max. 5 Codes je Stunde und E-Mail (im Datensatz
+ *   gezählt) + IP-Limit in der Route (lib/ratelimit).
+ * - Nach 5 Fehlversuchen auf einen Code: 30 Min. Sperre für neue Codes.
+ * Dev-Echo NUR für lokale Tests: Wenn SCHIFTA_OTP_DEV_ECHO=1 gesetzt
+ * ist UND das Datei-Backend läuft, gibt die Request-Route den Code
+ * zusätzlich in der Antwort zurück (E2E). Im Blob-Betrieb (live)
+ * ist das hart deaktiviert.
+ */
+export type OtpRecord = {
+  email: string;
+  salt: string;
+  hash: string;
+  expiresAt: string;
+  attempts: number;
+  sentLog: string[]; // ISO-Zeitpunkte der Versände (letzte Stunde zählt)
+  lockedUntil?: string;
+  createdAt: string;
+};
+
+const path = (email: string) => `tmax/otp/${encodeURIComponent(email.toLowerCase())}.json`;
+export const OTP_TTL_MS = 10 * 60 * 1000;
+const MAX_ATTEMPTS = 5;
+const MAX_SENDS_PER_HOUR = 5;
+const LOCK_MS = 30 * 60 * 1000;
+
+function hashCode(code: string, salt: string): string {
+  return createHash("sha256").update(`${salt}:${code}`).digest("hex");
+}
+
+export function otpDevEcho(): boolean {
+  return (
+    process.env.SCHIFTA_OTP_DEV_ECHO === "1" &&
+    (process.env.SCHIFTA_DATA_BACKEND || "").toLowerCase() === "file"
+  );
+}
+
+export type RequestResult =
+  | { ok: true; devCode?: string }
+  | { ok: false; reason: "locked" | "rate" };
+
+export async function requestLoginCode(email: string): Promise<RequestResult> {
+  const clean = email.trim().toLowerCase();
+  const now = Date.now();
+  const existing = await getJson<OtpRecord>(path(clean));
+  if (existing?.lockedUntil && new Date(existing.lockedUntil).getTime() > now) {
+    return { ok: false, reason: "locked" };
+  }
+  const sentLog = (existing?.sentLog || []).filter(
+    (t) => now - new Date(t).getTime() < 60 * 60 * 1000,
+  );
+  if (sentLog.length >= MAX_SENDS_PER_HOUR) return { ok: false, reason: "rate" };
+
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  const salt = randomUUID();
+  const record: OtpRecord = {
+    email: clean,
+    salt,
+    hash: hashCode(code, salt),
+    expiresAt: new Date(now + OTP_TTL_MS).toISOString(),
+    attempts: 0,
+    sentLog: [...sentLog, new Date(now).toISOString()],
+    createdAt: new Date(now).toISOString(),
+  };
+  await putJson(path(clean), record);
+  await sendLoginCodeMail(clean, code);
+  return { ok: true, ...(otpDevEcho() ? { devCode: code } : {}) };
+}
+
+export type VerifyResult =
+  | { ok: true }
+  | { ok: false; reason: "none" | "expired" | "wrong" | "locked"; attemptsLeft?: number };
+
+export async function verifyLoginCode(email: string, code: string): Promise<VerifyResult> {
+  const clean = email.trim().toLowerCase();
+  const record = await getJson<OtpRecord>(path(clean));
+  if (!record) return { ok: false, reason: "none" };
+  const now = Date.now();
+  if (new Date(record.expiresAt).getTime() < now) {
+    await deleteJson(path(clean));
+    return { ok: false, reason: "expired" };
+  }
+  const given = hashCode(String(code).trim(), record.salt);
+  if (given !== record.hash) {
+    const attempts = record.attempts + 1;
+    if (attempts >= MAX_ATTEMPTS) {
+      // Code ist tot + Sperre gegen weiteres Raten/Versenden.
+      await putJson(path(clean), {
+        ...record,
+        attempts,
+        hash: "verbraucht",
+        lockedUntil: new Date(now + LOCK_MS).toISOString(),
+      });
+      return { ok: false, reason: "locked" };
+    }
+    await putJson(path(clean), { ...record, attempts });
+    return { ok: false, reason: "wrong", attemptsLeft: MAX_ATTEMPTS - attempts };
+  }
+  // Einmalig: Datensatz sofort löschen — derselbe Code geht nie wieder.
+  await deleteJson(path(clean));
+  return { ok: true };
+}

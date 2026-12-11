@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import EmptyState from "./EmptyState";
 import { ABSENCE_LABELS, formatDuration, netMs, type Absence, type ScheduleEntry, type Shift } from "@/lib/types";
 import AvailabilityView from "./AvailabilityView";
 import SwapBoard from "./SwapBoard";
@@ -160,7 +161,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
       if (e.date < today) continue;
       const start = new Date(`${e.date}T${e.startTime}:00`);
       if (e.date === today && !hasActive && !stampedToday && start.getTime() < now.getTime() - 30 * 60000) {
-        out.push(`Nicht eingestempelt — „${e.title}", ${e.startTime} Uhr.`);
+        out.push(`Nicht im Einsatz — „${e.title}", ${e.startTime} Uhr.`);
       } else if (start.getTime() >= now.getTime() && start.getTime() - now.getTime() < 24 * 3600000) {
         out.push(
           `„${e.title}" — ${e.date === today ? "heute" : "morgen"}, ${e.startTime} Uhr${e.label ? ` · ${e.label}` : ""}`,
@@ -180,7 +181,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
     <>
     <section className="lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-x-12">
       {/* Monatskalender auf Weiß — Tage farbig markiert (Bündel 3):
-          Primär = Putzplan, Schwarz = gestempelt, Amber = Abwesenheit */}
+          Primär = Putzplan, Schwarz = gestartet, Amber = Abwesenheit */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-headline font-bold tracking-tight">Kalender</h2>
@@ -269,7 +270,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
         </div>
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] font-medium text-soft">
           <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-primary" /> Putzplan</span>
-          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-ink" /> Gestempelt</span>
+          <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-ink" /> Gestartet</span>
           <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-pause" /> Abwesenheit</span>
         </p>
         </>
@@ -327,7 +328,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
         )}
 
         {dayPlan.length === 0 && dayShifts.length === 0 && (
-          <p className="mt-3 text-sm text-faint">Nichts geplant.</p>
+          <EmptyState compact title="Noch frei." sub="Für diesen Tag ist nichts geplant." />
         )}
 
         {dayPlan.length > 0 && (

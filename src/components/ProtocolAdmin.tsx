@@ -3,7 +3,7 @@
 /**
  * Admin-Protokoll (Bündel 13, Prüfsicherheit): Ketten-Status
  * (nachgerechnet), Firmen-Garantie, die letzten Protokoll-Einträge
- * und je Schicht die Nachweis-Fakten (Stempel-Zeiten und -Orte,
+ * und je Schicht die Nachweis-Fakten (Start-Zeiten und -Orte,
  * Datensatz-Version, Inhalts-Prüfsumme, Freigabe, Unterschriften).
  * Ehrlich: eine Prüfsummen-Kette — kein Siegel, keine Blockchain.
  */

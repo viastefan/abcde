@@ -199,6 +199,13 @@ export async function PATCH(req: Request) {
       await removeAbsenceOccurrences(company.id, absence.userEmail, absence.from, absence.to).catch(
         () => undefined,
       );
+      // Krank-Ersatz (Integrationsplan Phase 3): Re-Solve NUR für die
+      // betroffenen Einsätze — alles andere bleibt gepinnt. Der Lauf
+      // liegt danach in der Auto-Einteilung zur Bestätigung bereit.
+      if (updated.kind === "krank") {
+        const { createAbsenceRun } = await import("@/lib/assignment");
+        await createAbsenceRun(company, updated, me.email).catch(() => undefined);
+      }
     }
     await recordAudit({
       actorEmail: me.email,

@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import EmptyState from "./EmptyState";
 
 /**
  * Team-Kalender — die Arbeitgeber-Ansicht im Kalender-Tab:
- * geplante Einsätze und gestempelte Schichten aller Mitarbeiter.
+ * geplante Einsätze und erfasste Schichten aller Mitarbeiter.
  * Aufbau (Feinschliff 11.12.2026): ruhige Datums-Navigation, Woche =
  * Wochenstreifen + Tagesliste (mobil vollständig ohne Quer-Scroll;
  * die Personen×Tage-Tabelle bleibt nur am Desktop), Monat = Raster
@@ -23,7 +24,7 @@ type CalInspection = { site: string; byName: string; at: string };
 
 const DAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 /** Dezente Personen-Farben für die Markierungen (Bündel 3). */
-const MEMBER_COLORS = ["#2563eb", "#7763b4", "#5b8c4e", "#0f766e", "#b84a72", "#0284c7", "#64748b", "#9333ea"];
+const MEMBER_COLORS = ["#2545d3", "#7763b4", "#5b8c4e", "#0f766e", "#b84a72", "#0284c7", "#64748b", "#9333ea"];
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -218,7 +219,7 @@ export default function TeamCalendarView() {
           )}
         </h4>
         {!hasAny ? (
-          <p className="mt-2 text-sm text-faint">Keine Termine.</p>
+          <EmptyState compact title="Noch frei." sub="Keine Termine an diesem Tag." />
         ) : (
           <ul className="mt-1 flex flex-col">
             {data.members.map((m) => {
@@ -242,7 +243,7 @@ export default function TeamCalendarView() {
                   ))}
                   {cell.shifts.map((s) => (
                     <p key={s.id} className="mt-0.5 text-sm tabular-nums text-soft">
-                      Gestempelt: {timeLabel(s.startAt)}–{s.endAt ? timeLabel(s.endAt) : "…"} Uhr
+                      Gestartet: {timeLabel(s.startAt)}–{s.endAt ? timeLabel(s.endAt) : "…"} Uhr
                       {s.status === "paused" ? (
                         <span className="font-semibold text-pause"> (Pause)</span>
                       ) : s.status === "running" ? (

@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
-import { coordsText, osmEmbedUrl, osmPointUrl, siteMatchFor } from "@/lib/geo";
+import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
+import LightMap from "./LightMap";
 import { CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type Shift } from "@/lib/types";
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
@@ -170,7 +171,7 @@ function distanceText(m: number): string {
   return `${(m / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 })} km`;
 }
 
-/** Standort-Zeile eines Stempels (Bündel 11): Objekt + Entfernung +
+/** Standort-Zeile eines Starts (Bündel 11): Objekt + Entfernung +
     Bereich — oder ehrlich „ohne Standort". */
 function stampLocationText(shift: Shift, sites: JobSite[], geo: Shift["startGeo"]): string {
   if (!geo) return "Ohne Standort";
@@ -201,6 +202,8 @@ export default function Clock({
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("");
+  // Positive Spiel-Rückmeldung zum Schichtende (Gamification).
+  const [cheer, setCheer] = useState<string | null>(null);
   const [closeoutFor, setCloseoutFor] = useState<string | null>(null);
   const [closeoutCondition, setCloseoutCondition] = useState<ConditionLevel | null>(null);
   const [closeoutNote, setCloseoutNote] = useState("");
@@ -228,7 +231,7 @@ export default function Clock({
   }, []);
 
   /* Objekte der Firma — Grundlage der Objekt-/Entfernungs-Anzeige an
-     den Stempeln (Bündel 11). Ohne Firma bleibt die Liste leer. */
+     den Starten (Bündel 11). Ohne Firma bleibt die Liste leer. */
   const [sites, setSites] = useState<JobSite[]>([]);
   useEffect(() => {
     let alive = true;
@@ -241,7 +244,7 @@ export default function Clock({
     };
   }, []);
 
-  /* ── Offline-Stempel (Phase H): Warteschlange + optimistische Anzeige ── */
+  /* ── Offline-Start (Phase H): Warteschlange + optimistische Anzeige ── */
   const [queue, setQueue] = useState<QueuedStamp[]>([]);
   const onChangedRef = useRef(onChanged);
   onChangedRef.current = onChanged;
@@ -264,7 +267,7 @@ export default function Clock({
     };
   }, []);
 
-  /** Server-Schichten + offline erfasste Stempel zu einer Anzeige verschmelzen. */
+  /** Server-Schichten + offline erfasste Start zu einer Anzeige verschmelzen. */
   const allShifts = useMemo(() => {
     const byId = new Map<string, Shift>();
     for (const s of shifts) byId.set(s.id, { ...s, breaks: (s.breaks || []).map((b) => ({ ...b })) });
@@ -317,7 +320,7 @@ export default function Clock({
       .reduce((sum, s) => sum + netMs(s), 0);
   }, [allShifts]);
 
-  /** Stempel in die Offline-Schlange legen (Netzfehler) und ehrlich melden. */
+  /** Start in die Offline-Schlange legen (Netzfehler) und ehrlich melden. */
   function queueOffline(kind: "start" | "pause" | "resume" | "stop", geo: Geo | undefined) {
     const at = new Date().toISOString();
     if (kind === "start") {
@@ -333,7 +336,7 @@ export default function Clock({
       });
     }
     setQueue(loadQueue());
-    setHint("Offline — Stempel gespeichert, Sync folgt automatisch.");
+    setHint("Offline — Start gespeichert, Sync folgt automatisch.");
   }
 
   async function act(kind: "start" | "pause" | "resume" | "stop") {
@@ -374,6 +377,17 @@ export default function Clock({
     } else if (res?.ok) {
       if (kind === "start") setLabel("");
       if (kind === "stop" && active) {
+        // Spiel-Rückmeldung der Schicht (Coins/Level/Pokale) feiern.
+        const data = (await res.clone().json().catch(() => null)) as {
+          game?: { coinsAwarded: number; levelUp: boolean; level: { name: string }; newTrophies: { title: string }[] };
+        } | null;
+        if (data?.game && (data.game.coinsAwarded > 0 || data.game.newTrophies.length)) {
+          const parts = [`Feierabend — starke Arbeit! +${data.game.coinsAwarded} Coins`];
+          if (data.game.levelUp) parts.push(`Neues Level: ${data.game.level.name}!`);
+          for (const t of data.game.newTrophies) parts.push(`Neuer Pokal: ${t.title}`);
+          setCheer(parts.join(" · "));
+          window.setTimeout(() => setCheer(null), 9000);
+        }
         // Abschluss-Karte für genau diese Schicht anbieten.
         setCloseoutFor(active.id);
         setCloseoutCondition(null);
@@ -571,7 +585,7 @@ export default function Clock({
   const driveOpen = Boolean(active?.drives?.some((d) => !d.endAt));
 
   /* Objekt-Abgleich der laufenden Schicht (Bündel 11): Name, Adresse,
-     Entfernung und Bereich des Start-Stempels — auf einen Blick. */
+     Entfernung und Bereich des Start-Starts — auf einen Blick. */
   const activeMatch = active ? siteMatchFor(sites, active.label, active.startGeo) : null;
   const activeSite = activeMatch?.site;
   const activeObjectName = activeSite?.name || active?.label;
@@ -604,7 +618,7 @@ export default function Clock({
     };
   }, [active?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* Heutige Stempel als ruhige Liste (Bündel 11): Start, Pausen, Stopp —
+  /* Heutige Start als ruhige Liste (Bündel 11): Start, Pausen, Stopp —
      jeder Eintrag mit seiner Standort-Kurzinfo. */
   const todayEvents: { key: string; title: string; meta: string }[] = [];
   {
@@ -635,11 +649,35 @@ export default function Clock({
     }
   }
 
-  const mapPoints = [
-    ...(liveOptIn && livePos ? [livePos] : active?.startGeo ? [active.startGeo] : []),
-    ...(activeSite ? [{ lat: activeSite.lat, lng: activeSite.lng }] : []),
+  const ownPos = liveOptIn && livePos ? livePos : active?.startGeo;
+  const clockMarkers = [
+    ...(ownPos
+      ? [
+          {
+            id: "me",
+            lat: ownPos.lat,
+            lng: ownPos.lng,
+            label: "Du",
+            sub: liveOptIn && livePos ? "Live-Standort" : "Start-Standort",
+            live: Boolean(liveOptIn && livePos),
+            href: osmPointUrl(ownPos.lat, ownPos.lng),
+          },
+        ]
+      : []),
+    ...(activeSite
+      ? [
+          {
+            id: "site",
+            lat: activeSite.lat,
+            lng: activeSite.lng,
+            label: activeSite.name,
+            sub: activeSite.address || "Objekt",
+            color: "#2545d3",
+            href: osmPointUrl(activeSite.lat, activeSite.lng),
+          },
+        ]
+      : []),
   ];
-  const mapUrl = active ? osmEmbedUrl(mapPoints) : null;
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-x-14">
@@ -648,17 +686,12 @@ export default function Clock({
       <section>
         {queue.length > 0 && (
           <p className="mb-3 text-[13px] font-medium text-warn">
-            {queue.length} {queue.length === 1 ? "Stempel wartet" : "Stempel warten"} auf Sync.
+            {queue.length} {queue.length === 1 ? "Start wartet" : "Starts warten"} auf Sync.
           </p>
         )}
-        {active && mapUrl && (
+        {active && clockMarkers.length > 0 && (
           <div className="mb-4 overflow-hidden rounded-card ring-1 ring-line">
-            <iframe
-              title="Karte: eigener Standort und Objekt (OpenStreetMap)"
-              src={mapUrl}
-              className="h-44 w-full border-0"
-              loading="lazy"
-            />
+            <LightMap markers={clockMarkers} height={190} />
             <p className="flex items-center gap-1.5 px-4 py-2.5 text-[13px] font-medium text-soft">
               {liveOptIn && livePos ? (
                 <>
@@ -666,7 +699,7 @@ export default function Clock({
                   Live-Standort an{activeObjectName ? ` · ${activeObjectName}` : ""}
                 </>
               ) : (
-                <>Stempel-Standort{activeObjectName ? ` · ${activeObjectName}` : ""}</>
+                <>Start-Standort{activeObjectName ? ` · ${activeObjectName}` : ""}</>
               )}
             </p>
           </div>
@@ -689,7 +722,7 @@ export default function Clock({
                 />
                 {active.status === "paused"
                   ? `In Pause seit ${clockTime(openBreak?.startAt ?? active.startAt)} Uhr`
-                  : `Eingestempelt seit ${clockTime(active.startAt)} Uhr`}
+                  : `Schicht läuft seit ${clockTime(active.startAt)} Uhr`}
               </p>
               {activeObjectName && (
                 <p className="mt-3 text-headline font-bold leading-[1.12] tracking-tight">{activeObjectName}</p>
@@ -727,7 +760,7 @@ export default function Clock({
             <>
               <p className="flex items-center gap-2 text-[15px] font-semibold text-paper/60 dark:text-soft">
                 <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-paper/30 dark:bg-line" />
-                Nicht eingestempelt
+                Nicht im Einsatz
               </p>
               <p className="mt-4 text-hero font-bold leading-none tabular-nums tracking-tight">
                 {timerText(todayMs)}
@@ -789,7 +822,7 @@ export default function Clock({
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <rect x="6" y="6" width="12" height="12" rx="2" />
               </svg>
-              Ausstempeln
+              Schicht beenden
             </button>
             <button
               onClick={() => driveAct(driveOpen ? "driveStop" : "driveStart")}
@@ -822,9 +855,14 @@ export default function Clock({
             {busy ? "Einen Moment …" : "Start"}
           </button>
         )}
+        {cheer && (
+          <p className="mt-3 rounded-2xl bg-primary-faint px-4 py-3 text-[14px] font-semibold text-primary">
+            {cheer}
+          </p>
+        )}
         {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
 
-        {/* Heute-Liste (Bündel 11): die Stempel des Tages als ruhige
+        {/* Heute-Liste (Bündel 11): die Starts des Tages als ruhige
             Zeilen — Start, Pausen, Stopp, jeder mit Standort-Kurzinfo. */}
         {todayEvents.length > 0 && (
           <div className="mt-10">
@@ -844,7 +882,7 @@ export default function Clock({
         )}
       </section>
 
-      {/* Schicht-Abschluss: direkt nach dem Ausstempeln — Zustand + Kurztext */}
+      {/* Schicht-Abschluss: direkt nach dem Schichtende — Zustand + Kurztext */}
       {closeoutFor && (
         <section className="animate-rise mt-8 rounded-panel bg-white p-5 ring-1 ring-line lg:mt-0">
           <h2 className="text-section font-bold tracking-tight">Wie war es?</h2>
@@ -970,8 +1008,8 @@ export default function Clock({
                     </span>
                   )}
                 </p>
-                {/* Stempel-Standorte der Schicht (Bündel 11): wo ein- und
-                    ausgestempelt wurde — Koordinaten + Karten-Link. */}
+                {/* Start-Standorte der Schicht (Bündel 11): wo ein- und
+                    beendet wurde — Koordinaten + Karten-Link. */}
                 {(s.startGeo || s.endGeo) && (
                   <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-faint">
                     {s.startGeo && (

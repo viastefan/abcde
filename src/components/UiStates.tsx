@@ -8,34 +8,78 @@
  * die Logo-Entscheidung (alt/neu) bleibt davon unberührt.
  */
 
-/** Drei Punkte als ruhiges Marken-Motiv auf weicher Kachel. */
-function DotMotif() {
+/**
+ * Animiertes Punkte-Netz (Stefan, 11.12.2026): Leerzustände sind
+ * nicht mehr tot — ein ruhiges Netz aus Punkten in der Sprache der
+ * KI-Figur pulsiert sanft und kreist ganz langsam (CSS, Reduced
+ * Motion = still). Dasselbe Muster gilt app-weit.
+ */
+const NET_DOTS: { cx: number; cy: number; r: number; delay: number }[] = [
+  { cx: 60, cy: 60, r: 7, delay: 0 },
+  { cx: 34, cy: 44, r: 4.5, delay: 0.3 },
+  { cx: 86, cy: 44, r: 4.5, delay: 0.6 },
+  { cx: 28, cy: 74, r: 3.6, delay: 0.9 },
+  { cx: 92, cy: 74, r: 3.6, delay: 1.2 },
+  { cx: 48, cy: 26, r: 3.2, delay: 1.5 },
+  { cx: 72, cy: 26, r: 3.2, delay: 1.8 },
+  { cx: 48, cy: 94, r: 3.2, delay: 2.1 },
+  { cx: 72, cy: 94, r: 3.2, delay: 2.4 },
+  { cx: 60, cy: 40, r: 3, delay: 0.45 },
+  { cx: 42, cy: 62, r: 2.6, delay: 1.05 },
+  { cx: 78, cy: 62, r: 2.6, delay: 1.65 },
+];
+
+function DotMotif({ compact = false }: { compact?: boolean }) {
+  const size = compact ? 84 : 120;
   return (
-    <span
-      aria-hidden
-      className="flex h-14 w-14 items-center justify-center gap-[5px] rounded-sheet bg-primary-faint"
-    >
-      <span className="h-2 w-2 rounded-full bg-secondary" />
-      <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-      <span className="h-2 w-2 rounded-full bg-ink/25" />
-    </span>
+    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden className="empty-net text-primary">
+      <g className="empty-net__spin">
+        {NET_DOTS.map((d, i) => (
+          <circle
+            key={i}
+            cx={d.cx}
+            cy={d.cy}
+            r={d.r}
+            fill="currentColor"
+            className="empty-net__dot"
+            style={{ animationDelay: `${d.delay}s` }}
+            opacity={i === 0 ? 0.9 : 0.55}
+          />
+        ))}
+      </g>
+    </svg>
   );
 }
 
 export function EmptyState({
   title,
+  sub,
+  compact = false,
   actionLabel,
   onAction,
 }: {
-  /** Ein freundlicher Satz, was hier stehen wird. */
+  /** Kurzer, positiver Satz — was hier stehen wird / dass alles gut ist. */
   title: string;
+  /** Optionaler zweiter, leiser Satz. */
+  sub?: string;
+  compact?: boolean;
   actionLabel?: string;
   onAction?: () => void;
 }) {
   return (
-    <div className="flex flex-col items-center px-6 py-10 text-center">
-      <DotMotif />
-      <p className="mt-4 max-w-xs text-[15px] font-medium leading-[1.5] text-soft">{title}</p>
+    <div
+      className={`flex flex-col items-center text-center ${compact ? "px-4 py-5" : "px-6 py-10"}`}
+      role="status"
+    >
+      <DotMotif compact={compact} />
+      <p className={`font-bold tracking-tight ${compact ? "mt-2 text-[15px]" : "mt-3 text-[17px]"}`}>
+        {title}
+      </p>
+      {sub && (
+        <p className={`mt-1 max-w-[280px] leading-snug text-soft ${compact ? "text-[13px]" : "text-[13.5px]"}`}>
+          {sub}
+        </p>
+      )}
       {actionLabel && onAction && (
         <button
           onClick={onAction}

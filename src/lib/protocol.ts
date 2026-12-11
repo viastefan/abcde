@@ -66,7 +66,7 @@ export const GARANTIE_LINE =
 
 /** Prüfvermerk für Exporte (Lohn/Steuer/Berichte). */
 export const PRUEF_NOTICE =
-  "Alle Zeiten sind in Schifta mit Zeitstempel, Stempel-Ort und Änderungshistorie in einer Prüfsummen-Kette protokolliert; nachträgliche Änderungen bleiben nachweisbar.";
+  "Alle Zeiten sind in Schifta mit Zeitstempel, Start-Ort und Änderungshistorie in einer Prüfsummen-Kette protokolliert; nachträgliche Änderungen bleiben nachweisbar.";
 
 const enc = (value: string) => encodeURIComponent(value);
 const entryPath = (scopeId: string, seq: number) =>
@@ -217,7 +217,7 @@ export async function verifyProtocol(scopeId: string): Promise<ProtocolVerificat
 /**
  * Schicht-Ereignis in die Kette schreiben (Start, Stopp, Unterschrift,
  * Änderung, Löschung, Freigabe). Fehler werden bewusst geschluckt —
- * das Protokoll darf den Stempel-Vorgang nie blockieren.
+ * das Protokoll darf den Start-Vorgang nie blockieren.
  */
 export async function logShiftEvent(
   actor: { email: string; name: string },

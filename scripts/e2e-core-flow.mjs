@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Schifta Kernfluss-Test (E2E über die echte API, kein Mock):
- *   Registrieren → Login → Stempeln (Start) → Story-Moment (Foto + Notiz)
+ *   Registrieren → Login → Schicht starten → Story-Moment (Foto + Notiz)
  *   → Stopp → Planen → Bericht (Zeiten-PDF mit Session-Story) → Vertrag
  *   → Rechnung + Rechnungs-PDF → Firma anlegen → Beitritt per Code
  *   → Admin-Zuweisung → Aufgabe mit Bereichen → Bereiche abhaken
@@ -22,9 +22,9 @@
  *     Dokumente (Upload, Freigabe-Sichtbarkeit, Rechte, Typ-Schutz),
  *     Material-Kategorien (Speichern, Standard, Admin-Filter),
  *     Profil + Datenschutz (Name ändern, Übersicht, Export).
- *   → Bündel 11: Pausen-Stempel speichern Standorte, Objekt-Adresse,
+ *   → Bündel 11: Pausen-Starts speichern Standorte, Objekt-Adresse,
  *     Admin-Live-Übersicht (aktive Schichten mit Objekt-Abgleich),
- *     Admin-Zeiten + CSV/PDF-Exporte mit allen Stempel-Standorten.
+ *     Admin-Zeiten + CSV/PDF-Exporte mit allen Start-Standorten.
  *
  * Aufruf:  BASE=http://localhost:3109 node scripts/e2e-core-flow.mjs
  * Erwartet einen laufenden Server (npm run build && npm run start).
@@ -54,11 +54,31 @@ async function call(cookie, method, path, body) {
   });
   return res;
 }
+async function requestCode(email) {
+  const res = await fetch(`${BASE}/api/auth/code/request`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  const data = await res.json().catch(() => ({}));
+  return data.devCode || "";
+}
 async function register(user) {
+  const code = await requestCode(user.email);
   const res = await fetch(`${BASE}/api/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(user),
+    body: JSON.stringify({ name: user.name, email: user.email, code, source: user.source }),
+  });
+  return { status: res.status, cookie: (res.headers.get("set-cookie") || "").split(";")[0] };
+}
+/** Code-Login für bestehende Konten (passwortlos, Stefan 14:26 Uhr). */
+async function codeLogin(email) {
+  const code = await requestCode(email);
+  const res = await fetch(`${BASE}/api/auth/code/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, code }),
   });
   return { status: res.status, cookie: (res.headers.get("set-cookie") || "").split(";")[0] };
 }
@@ -83,7 +103,7 @@ step(
   `Scope vor Beitritt: ${preJoinTasks.scope}`,
 );
 
-/* 2) Stempeln: Schicht starten */
+/* 2) Schichtstart: Schicht starten */
 const startRes = await call(emp, "POST", "/api/shifts", { label: "Fitnessstudio", geo: { lat: 48.137, lng: 11.575, accuracy: 18 } });
 const startData = await startRes.json().catch(() => ({}));
 step("Schicht starten", startRes.status === 201 && startData.shift?.status === "running");
@@ -363,7 +383,7 @@ const sysData = await sysRes.json().catch(() => ({}));
 step(
   "System-Status ehrlich",
   sysRes.status === 200 &&
-    (sysData.dataBackend === "memory" || sysData.dataBackend === "blob") &&
+    ["memory", "blob", "file"].includes(sysData.dataBackend) &&
     typeof sysData.dataDurable === "boolean" &&
     typeof sysData.appUrlSet === "boolean" &&
     typeof sysData.festagConfigured === "boolean" &&
@@ -519,11 +539,11 @@ const availRes = await call(emp, "PUT", "/api/availability", {
 const availData = await availRes.json().catch(() => ({}));
 step(
   "Verfügbarkeit gespeichert",
-  availRes.status === 200 && availData.availability?.weekly?.[0]?.from === "07:00" && availData.availability?.weekly?.[6] === "off",
+  availRes.status === 200 && availData.availability?.weekly?.[0]?.[0]?.from === "07:00" && availData.availability?.weekly?.[6] === "off",
 );
 const availAdmRes = await call(adm, "GET", `/api/availability?email=${encodeURIComponent(EMP.email)}`);
 const availAdmData = await availAdmRes.json().catch(() => ({}));
-step("Admin liest Mitarbeiter-Verfügbarkeit", availAdmRes.status === 200 && availAdmData.availability?.weekly?.[0]?.to === "15:00");
+step("Admin liest Mitarbeiter-Verfügbarkeit", availAdmRes.status === 200 && availAdmData.availability?.weekly?.[0]?.[0]?.to === "15:00");
 const availDenied = await call(emp, "GET", `/api/availability?email=${encodeURIComponent(ADM.email)}`);
 step("Fremde Verfügbarkeit für Mitarbeiter gesperrt", availDenied.status === 403);
 
@@ -733,7 +753,7 @@ const notifEmp2Res = await call(emp, "GET", "/api/notifications");
 const notifEmp2 = await notifEmp2Res.json().catch(() => ({}));
 step("Alle gelesen → Zähler auf 0", readAllRes.status === 200 && notifEmp2.unread === 0);
 
-/* 27) Einsatzort mit Radius: Stempel weit außerhalb → Markierung + Admin-Hinweis */
+/* 27) Einsatzort mit Radius: Start weit außerhalb → Markierung + Admin-Hinweis */
 const siteRes = await call(adm, "POST", "/api/company", {
   action: "site.add",
   name: "Fitnessstudio",
@@ -752,7 +772,7 @@ const farRes = await call(emp, "POST", "/api/shifts", {
 });
 const farData = await farRes.json().catch(() => ({}));
 step(
-  "Stempel weit außerhalb → Schicht markiert (kein Blocken)",
+  "Start weit außerhalb → Schicht markiert (kein Blocken)",
   farRes.status === 201 &&
     farData.shift?.geoFlag?.siteName === "Fitnessstudio" &&
     farData.shift?.geoFlag?.at === "start" &&
@@ -762,7 +782,7 @@ step(
 const notifAdm2Res = await call(adm, "GET", "/api/notifications");
 const notifAdm2 = await notifAdm2Res.json().catch(() => ({}));
 step(
-  "Admin wird über den Standort-Stempel benachrichtigt",
+  "Admin wird über den Standort-Start benachrichtigt",
   (notifAdm2.notifications || []).some((n) => n.kind === "geo.flag"),
 );
 await call(emp, "PATCH", "/api/shifts", { id: farData.shift?.id, action: "stop", geo: { lat: 48.35, lng: 11.85, accuracy: 15 } });
@@ -771,7 +791,7 @@ const nearRes = await call(emp, "POST", "/api/shifts", {
   geo: { lat: 48.137, lng: 11.575, accuracy: 10 },
 });
 const nearData = await nearRes.json().catch(() => ({}));
-step("Stempel am Einsatzort → keine Markierung", nearRes.status === 201 && !nearData.shift?.geoFlag);
+step("Start am Einsatzort → keine Markierung", nearRes.status === 201 && !nearData.shift?.geoFlag);
 await call(emp, "PATCH", "/api/shifts", { id: nearData.shift?.id, action: "stop", geo: { lat: 48.137, lng: 11.575, accuracy: 10 } });
 const overviewGeoRes = await call(adm, "GET", "/api/admin/overview");
 const overviewGeo = await overviewGeoRes.json().catch(() => ({}));
@@ -877,7 +897,7 @@ const siteDelRes = await call(adm, "POST", "/api/company", {
 const siteDel = await siteDelRes.json().catch(() => ({}));
 step("Einsatzort entfernen", siteDelRes.status === 200 && !(siteDel.sites || []).some((s) => s.name === "Fitnessstudio"));
 
-/* 32) Stufe 3: Offline-Stempel (Phase H), Zeit-Freigaben (9.4), Automationen (9.5) */
+/* 32) Stufe 3: Offline-Start (Phase H), Zeit-Freigaben (9.4), Automationen (9.5) */
 // Sicherheitshalber: keine laufende Schicht der Mitarbeiterin offen lassen.
 const preShiftsRes = await call(emp, "GET", "/api/shifts");
 const preShifts = await preShiftsRes.json().catch(() => ({}));
@@ -992,7 +1012,7 @@ const autoOn = await autoOnRes.json().catch(() => ({}));
 step("Admin schaltet die Wochenberichte wieder ein", autoOnRes.status === 200 && autoOn.automations?.weeklyReport === true);
 
 /* 33) Feature-Paket: Schicht-Abschluss + Kontrolle + Client-Rolle */
-// Abschluss direkt beim Ausstempeln (Zustand + Kurztext).
+// Abschluss direkt beim Schichtende (Zustand + Kurztext).
 const coStartRes = await call(emp, "POST", "/api/shifts", { label: "Objekt E2E" });
 const coStart = await coStartRes.json().catch(() => ({}));
 const coStopRes = await call(emp, "PATCH", "/api/shifts", {
@@ -1002,7 +1022,7 @@ const coStopRes = await call(emp, "PATCH", "/api/shifts", {
 });
 const coStop = await coStopRes.json().catch(() => ({}));
 step(
-  "Schicht-Abschluss wird beim Ausstempeln gespeichert",
+  "Schicht-Abschluss wird beim Schichtende gespeichert",
   coStopRes.status === 200 && coStop.shift?.closeout?.condition === "stark" && coStop.shift?.closeout?.note === "Küche stark verschmutzt",
 );
 // Ungültiger Zustand wird ehrlich ignoriert; Abschluss lässt sich nachtragen.
@@ -1027,7 +1047,7 @@ const coLateRes = await call(emp, "PATCH", "/api/shifts", {
   closeout: { condition: "leicht" },
 });
 const coLate = await coLateRes.json().catch(() => ({}));
-step("Abschluss lässt sich nach dem Ausstempeln nachtragen", coLateRes.status === 200 && coLate.shift?.closeout?.condition === "leicht");
+step("Abschluss lässt sich nach dem Schichtende nachtragen", coLateRes.status === 200 && coLate.shift?.closeout?.condition === "leicht");
 
 // Client-Rolle: Admin lädt den Auftraggeber ein, er tritt per Code bei.
 const CLI = { name: "E2E Kundin", email: `e2e-kundin-${stamp}@test.local`, password: "testpass123" };
@@ -1542,69 +1562,59 @@ let pausePdfText = "";
 }
 step("Pause: PDF-Bericht weist die Pausenzeit getrennt aus", pausePdfText.includes("Pausenzeit"));
 
-/* 43) Mitarbeiter-Zugang per Mail-Muster (Bündel 3): Admin legt den
-   Mitarbeiter an → Identifikationsnummer + vorläufiges Passwort →
-   Login damit → Zwang zum eigenen Passwort → vorläufiges Passwort
-   danach ungültig → Zurücksetzen erzeugt einen neuen Einmal-Zugang. */
+/* 43) Mitarbeiter-Zugang PASSWORTLOS (Umbau 11.12.2026, Stefan
+   14:26 Uhr): Admin legt den Mitarbeiter an → der meldet sich mit
+   E-Mail + Einmal-Code an (kein Passwort-Feld mehr, /api/auth/login
+   ist abgeschaltet) → falscher Code wird abgelehnt → Geräte-Sitzung
+   ist sichtbar und einzeln abmeldbar. */
 const NEWBIE = { name: "E2E Neu Kollege", email: `e2e-neu-${stamp}@test.local` };
 const memberCreateRes = await call(adm, "POST", "/api/admin/members", NEWBIE);
 const memberCreate = await memberCreateRes.json().catch(() => ({}));
-const newbieAccess = memberCreate.member || {};
-const tempExpiryMs = newbieAccess.expiresAt ? new Date(newbieAccess.expiresAt).getTime() - Date.now() : 0;
 step(
-  "Zugang: Admin legt Mitarbeiter an (ID + vorläufiges Passwort, 7 Tage gültig)",
-  memberCreateRes.status === 201 &&
-    /^\d{6}$/.test(newbieAccess.loginId || "") &&
-    Boolean(newbieAccess.tempPassword) &&
-    tempExpiryMs > 6 * 24 * 3600 * 1000 &&
-    tempExpiryMs < 8 * 24 * 3600 * 1000,
-  `ID ${newbieAccess.loginId || "—"}`,
+  "Zugang: Admin legt Mitarbeiter an (Konto + Firma, ohne Passwort-Vergabe)",
+  memberCreateRes.status === 201 && Boolean(memberCreate.member?.email),
+  `Mail ${memberCreate.member?.email || "—"}`,
 );
-async function loginAttempt(identifier, password) {
-  const res = await fetch(`${BASE}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ identifier, password }),
-  });
-  const data = await res.json().catch(() => ({}));
-  return { status: res.status, data, cookie: (res.headers.get("set-cookie") || "").split(";")[0] };
-}
-const wrongTemp = await loginAttempt(newbieAccess.loginId, "falsch-1234");
-step("Zugang: Falsches vorläufiges Passwort wird abgelehnt", wrongTemp.status === 401);
-const tempLogin = await loginAttempt(newbieAccess.loginId, newbieAccess.tempPassword);
-step(
-  "Zugang: Login mit ID + vorläufigem Passwort verlangt das eigene Passwort",
-  tempLogin.status === 200 && tempLogin.data.mustSetPassword === true && tempLogin.cookie.includes("tmax_session"),
-);
-const setPwRes = await fetch(`${BASE}/api/auth/set-password`, {
+const pwLoginRes = await fetch(`${BASE}/api/auth/login`, {
   method: "POST",
-  headers: { "Content-Type": "application/json", Cookie: tempLogin.cookie },
-  body: JSON.stringify({ password: "eigenes-passwort-1" }),
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ identifier: NEWBIE.email, password: "irgendwas-123" }),
 });
-step("Zugang: Eigenes Passwort vergeben", setPwRes.status === 200);
-const tempAgain = await loginAttempt(newbieAccess.loginId, newbieAccess.tempPassword);
-step("Zugang: Vorläufiges Passwort ist nach der Vergabe ungültig", tempAgain.status === 401);
-const ownLogin = await loginAttempt(newbieAccess.loginId, "eigenes-passwort-1");
+step("Zugang: Passwort-Login ist abgeschaltet (410, Code-Login statt Passwort)", pwLoginRes.status === 410);
+const newbieCode = await requestCode(NEWBIE.email);
+step("Zugang: Anmelde-Code wird ausgestellt (Dev-Echo auf dem Testserver)", /^\d{6}$/.test(newbieCode));
+const wrongCodeRes = await fetch(`${BASE}/api/auth/code/verify`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email: NEWBIE.email, code: newbieCode === "000000" ? "111111" : "000000" }),
+});
+step("Zugang: Falscher Code wird abgelehnt (kein Cookie)", wrongCodeRes.status === 401 && !(wrongCodeRes.headers.get("set-cookie") || "").includes("tmax_session"));
+const newbieLogin = await codeLogin(NEWBIE.email);
+step("Zugang: Code-Login klappt und setzt die Session", newbieLogin.status === 200 && newbieLogin.cookie.includes("tmax_session"));
+const newbieTasks = await (await call(newbieLogin.cookie, "GET", "/api/tasks")).json().catch(() => ({}));
+step("Zugang: Neuer Mitarbeiter landet als Arbeitskraft in der Firma (Scope own)", newbieTasks.scope === "own");
+const sessionsRes = await call(newbieLogin.cookie, "GET", "/api/auth/sessions");
+const sessionsData = await sessionsRes.json().catch(() => ({}));
 step(
-  "Zugang: Login mit ID + eigenem Passwort klappt (kein Zwang mehr)",
-  ownLogin.status === 200 && ownLogin.data.mustSetPassword === false,
+  "Sitzungen: Geräte-Übersicht zeigt die aktuelle Sitzung",
+  sessionsRes.status === 200 && (sessionsData.sessions || []).some((x) => x.current),
+  `${(sessionsData.sessions || []).length} Sitzung(en)`,
 );
-const ownTasks = await (await call(ownLogin.cookie, "GET", "/api/tasks")).json().catch(() => ({}));
-step("Zugang: Neuer Mitarbeiter landet als Arbeitskraft in der Firma (Scope „own“)", ownTasks.scope === "own");
+const newbieSecond = await codeLogin(NEWBIE.email);
+const sessions2 = await (await call(newbieLogin.cookie, "GET", "/api/auth/sessions")).json().catch(() => ({}));
+const otherSession = (sessions2.sessions || []).find((x) => !x.current);
+const revokeOtherRes = otherSession
+  ? await call(newbieLogin.cookie, "DELETE", "/api/auth/sessions", { sid: otherSession.sid })
+  : null;
+const revokedCheck = otherSession ? await call(newbieSecond.cookie, "GET", "/api/tasks") : null;
+step(
+  "Sitzungen: Einzelnes Gerät abmelden wirkt (dessen Session ist tot)",
+  Boolean(revokeOtherRes && revokeOtherRes.status === 200 && revokedCheck && revokedCheck.status === 401),
+);
 const resetRes = await call(adm, "PATCH", "/api/admin/members", { action: "resetAccess", email: NEWBIE.email });
-const resetData = await resetRes.json().catch(() => ({}));
-const resetAccess = resetData.member || {};
-step(
-  "Zugang: Admin setzt den Zugang zurück (neue ID + neues vorläufiges Passwort)",
-  resetRes.status === 200 && Boolean(resetAccess.tempPassword) && Boolean(resetAccess.loginId),
-);
-const oldPwAfterReset = await loginAttempt(resetAccess.loginId, "eigenes-passwort-1");
-step("Zugang: Nach dem Zurücksetzen gilt das alte Passwort nicht mehr", oldPwAfterReset.status === 401);
-const newTempLogin = await loginAttempt(resetAccess.loginId, resetAccess.tempPassword);
-step(
-  "Zugang: Neues vorläufiges Passwort verlangt erneut die Passwort-Vergabe",
-  newTempLogin.status === 200 && newTempLogin.data.mustSetPassword === true,
-);
+step("Zugang: Admin kann den Zugang zurücksetzen (Willkommens-Mail neu)", resetRes.status === 200);
+const newbieRelogin = await codeLogin(NEWBIE.email);
+step("Zugang: Nach dem Zurücksetzen geht der Code-Login weiter", newbieRelogin.status === 200 && newbieRelogin.cookie.includes("tmax_session"));
 
 // Vercel Analytics hängt im Root-Layout: Die Komponente injiziert ihr
 // Script clientseitig — prüfbar ist deshalb das ausgelieferte Layout-
@@ -1664,24 +1674,35 @@ step(
   `pending=${sys7.mailQueue?.pending}`,
 );
 
-/* 48) Bündel 7 — Login-Limit zählt nur Fehlversuche: 12 falsche Logins
-   auf ein eigenes, sonst ungenutztes Konto → der 13. Versuch wird mit
-   429 gebremst; erfolgreiche Logins (oben laufend geschehen) zählen
-   nicht dagegen. */
-const ghostId = `e2e-ghost-${stamp}@test.local`;
-let ghostStatuses = [];
-for (let i = 0; i < 13; i += 1) {
-  const r = await fetch(`${BASE}/api/auth/login`, {
+/* 48) Passwortlos-Sicherheit: Falsche Codes zählen — nach 5
+   Fehlversuchen ist der Code verbrannt und das Konto kurz gesperrt;
+   ein Passwort-Login existiert nicht mehr (410). */
+const ghostMail = `e2e-ghost-${stamp}@test.local`;
+await requestCode(ghostMail);
+let wrongStatuses = [];
+for (let i = 0; i < 6; i += 1) {
+  const r = await fetch(`${BASE}/api/auth/code/verify`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ identifier: ghostId, password: "falsch-passwort" }),
+    body: JSON.stringify({ email: ghostMail, code: "999999" }),
   });
-  ghostStatuses.push(r.status);
+  wrongStatuses.push(r.status);
 }
 step(
-  "Backend: Login-Bremse greift erst nach 12 Fehlversuchen (13. = 429)",
-  ghostStatuses.slice(0, 12).every((s) => s === 401) && ghostStatuses[12] === 429,
-  ghostStatuses.join(","),
+  "Sicherheit: Falsche Codes werden abgelehnt (401), nie eine Session",
+  wrongStatuses.every((x) => x === 401),
+  wrongStatuses.join(","),
+);
+const ghostCode2 = await requestCode(ghostMail);
+const ghostVerify = await fetch(`${BASE}/api/auth/code/verify`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email: ghostMail, code: ghostCode2 || "123456" }),
+});
+step(
+  "Sicherheit: Nach 5 Fehlversuchen ist das Konto gesperrt (auch neuer Code hilft nicht sofort)",
+  ghostVerify.status === 401 && !(ghostVerify.headers.get("set-cookie") || "").includes("tmax_session"),
+  `Status ${ghostVerify.status}`,
 );
 
 /* 49) Bündel 8 — Lohn-Export mit Zuschlägen: eigene Testperson (PAY),
@@ -1863,12 +1884,12 @@ step(
 );
 const coverPostRes = await call(adm, "POST", "/api/admin/cover", { absenceId: coverAbs?.id, entryId: coverE1?.id, toEmail: NEWBIE.email });
 step("Vertretung: Admin bestätigt mit einem Tipp", coverPostRes.status === 200);
-const newbieSched = await (await call(ownLogin.cookie, "GET", "/api/schedule")).json().catch(() => ({}));
+const newbieSched = await (await call(newbieRelogin.cookie, "GET", "/api/schedule")).json().catch(() => ({}));
 step(
   "Vertretung: Einsatz hängt jetzt bei der Vertretung",
   (newbieSched.entries || []).some((e) => e.id === coverE1?.id),
 );
-const newbieNotifs = await (await call(ownLogin.cookie, "GET", "/api/notifications")).json().catch(() => ({}));
+const newbieNotifs = await (await call(newbieRelogin.cookie, "GET", "/api/notifications")).json().catch(() => ({}));
 step(
   "Vertretung: Vertretung wurde benachrichtigt",
   (newbieNotifs.notifications || []).some((n) => n.kind === "cover.assigned"),
@@ -1876,7 +1897,7 @@ step(
 const coverApproveRes = await call(adm, "PATCH", "/api/absences", { action: "decide", id: coverAbs?.id, decision: "genehmigt" });
 step("Vertretung: Abwesenheit genehmigt", coverApproveRes.status === 200);
 const empSchedAfter = await (await call(emp, "GET", "/api/schedule")).json().catch(() => ({}));
-const newbieSchedAfter = await (await call(ownLogin.cookie, "GET", "/api/schedule")).json().catch(() => ({}));
+const newbieSchedAfter = await (await call(newbieRelogin.cookie, "GET", "/api/schedule")).json().catch(() => ({}));
 step(
   "Vertretung: Übernommener Einsatz bleibt nach der Genehmigung bei der Vertretung",
   !(empSchedAfter.entries || []).some((e) => e.id === coverE1?.id) &&
@@ -1925,7 +1946,7 @@ const corrNoReason = await call(emp, "POST", "/api/corrections", {
 step("Nachtrag: Ohne Grund abgelehnt (400)", corrNoReason.status === 400);
 const corr1Res = await call(emp, "POST", "/api/corrections", {
   date: corrDate, label: "Nachtrag-Objekt", startTime: "07:00", endTime: "11:00",
-  breakMinutes: 15, reason: "Stempeln vergessen",
+  breakMinutes: 15, reason: "Schichtstart vergessen",
 });
 const corr1 = (await corr1Res.json().catch(() => ({}))).correction;
 step("Nachtrag: Antrag steht ausstehend", corr1Res.status === 201 && corr1?.status === "ausstehend");
@@ -2081,7 +2102,7 @@ step(
   expRes.status === 200 && expText.includes("E2E Anna") && !expText.includes("passwordHash"),
 );
 
-/* 59) Bündel 11 — Pausen-Stempel speichern ihren Standort; das Objekt
+/* 59) Bündel 11 — Pausen-Starts speichern ihren Standort; das Objekt
    trägt eine Adresse, die auch die Kraft über /api/company sieht. */
 const b11SiteRes = await call(adm, "POST", "/api/company", {
   action: "site.add",
@@ -2130,8 +2151,8 @@ step(
 );
 await call(emp, "PATCH", "/api/shifts", { id: b11Shift?.id, action: "stop", geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 } });
 
-/* 60) Bündel 11 — Admin-Live-Übersicht: Wer ist gerade eingestempelt,
-   an welchem Objekt, mit Stempel-Standort + Bereichs-Abgleich. */
+/* 60) Bündel 11 — Admin-Live-Übersicht: Wer ist gerade im Einsatz,
+   an welchem Objekt, mit Start-Standort + Bereichs-Abgleich. */
 const b11Live0 = await call(emp, "POST", "/api/shifts", {
   label: "B11 Praxis",
   geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 },
@@ -2165,7 +2186,7 @@ step(
 const b11CsvRes = await call(emp, "GET", "/api/export?format=csv");
 const b11Csv = await b11CsvRes.text();
 step(
-  "Bündel 11: CSV-Export mit Stempel-Standorten",
+  "Bündel 11: CSV-Export mit Start-Standorten",
   b11CsvRes.status === 200 &&
     b11Csv.includes("Standort Start") &&
     b11Csv.includes("Standort Stopp") &&
@@ -2181,7 +2202,7 @@ step(
    abmelden → mit denselben Daten anmelden → gleiches Konto/gleiche
    Daten. Erneut registrieren mit derselben Mail → KEIN Duplikat,
    ehrliche 409-Meldung. Falsches Passwort → 401. */
-const LIFE = { name: "Lena Leben", email: "lena.leben@demo.local", password: "lebenpass123" };
+const LIFE = { name: "Lena Leben", email: "lena.leben@demo.local" };
 const regLife = await register(LIFE);
 step("Login-Check: Konto angelegt", regLife.status === 200 && regLife.cookie.includes("tmax_session"));
 const lifeCompany = await (await call(regLife.cookie, "POST", "/api/company", { action: "create", name: "Lena Reinigung" })).json().catch(() => ({}));
@@ -2189,13 +2210,9 @@ step("Login-Check: Firma im ersten Konto", Boolean(lifeCompany.company?.id));
 await call(regLife.cookie, "POST", "/api/auth/logout");
 const lifeAnon = await call(regLife.cookie, "GET", "/api/company");
 step("Login-Check: Nach Abmelden keine Session mehr", lifeAnon.status === 401);
-const loginLifeRes = await fetch(`${BASE}/api/auth/login`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ identifier: LIFE.email, password: LIFE.password }),
-});
-const lifeCookie2 = (loginLifeRes.headers.get("set-cookie") || "").split(";")[0];
-step("Login-Check: Anmeldung mit denselben Daten klappt", loginLifeRes.status === 200 && lifeCookie2.includes("tmax_session"));
+const loginLife = await codeLogin(LIFE.email);
+const lifeCookie2 = loginLife.cookie;
+step("Login-Check: Erneute Anmeldung per Code klappt (passwortlos)", loginLife.status === 200 && lifeCookie2.includes("tmax_session"));
 const lifeCompany2 = await (await call(lifeCookie2, "GET", "/api/company")).json().catch(() => ({}));
 step(
   "Login-Check: Gleiches Konto, gleiche Daten (Firma identisch)",
@@ -2203,16 +2220,17 @@ step(
 );
 const regDup = await register(LIFE);
 step("Login-Check: Doppel-Registrierung wird abgelehnt (409)", regDup.status === 409);
-const loginWrong = await fetch(`${BASE}/api/auth/login`, {
+const lifeRealCode = await requestCode(LIFE.email);
+const loginWrong = await fetch(`${BASE}/api/auth/code/verify`, {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ identifier: LIFE.email, password: "falsch-passwort" }),
+  body: JSON.stringify({ email: LIFE.email, code: lifeRealCode === "000000" ? "111111" : "000000" }),
 });
-step("Login-Check: Falsches Passwort → 401", loginWrong.status === 401);
+step("Login-Check: Falscher Code → 401", loginWrong.status === 401);
 
 /* 63) Firma anlegen als Ablauf (Typeform-Daten): neues Konto ohne
    Firma → Anlegen mit Branche + Teamgröße → Profil (Logo) pflegbar. */
-const SETUP = { name: "Sara Setup", email: "sara.setup@demo.local", password: "setuppass123" };
+const SETUP = { name: "Sara Setup", email: "sara.setup@demo.local" };
 const regSetup = await register(SETUP);
 const setupBefore = await (await call(regSetup.cookie, "GET", "/api/company")).json().catch(() => ({}));
 step("Firma-Ablauf: Neues Konto hat keine Firma", setupBefore.company === null);
@@ -2330,7 +2348,7 @@ const admCompanyView = await (await call(adm, "GET", "/api/company")).json().cat
 step("Abmelden/Rollen: Inhaber ist Admin (isOwner)", admCompanyView.isOwner === true);
 
 /* 70) Live-Standort (Opt-in): ohne Opt-in keine Übertragung; mit Opt-in
-   nur während der Schicht; Admin sieht die Live-Position; Ausstempeln
+   nur während der Schicht; Admin sieht die Live-Position; Schichtende
    beendet die Übertragung nachweisbar. */
 const lpOff = await call(emp, "POST", "/api/shifts/livepos", { lat: 48.5443, lng: 12.1468 });
 step("Live-Standort: Ohne Opt-in abgelehnt (403)", lpOff.status === 403);
@@ -2350,9 +2368,9 @@ step(
 );
 await call(emp, "PATCH", "/api/shifts", { id: lpShift?.id, action: "stop", geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 } });
 const lpAfterStop = await call(emp, "POST", "/api/shifts/livepos", { lat: 48.5443, lng: 12.1468 });
-step("Live-Standort: Nach Ausstempeln keine Übertragung mehr (409)", lpAfterStop.status === 409);
+step("Live-Standort: Nach Schichtende keine Übertragung mehr (409)", lpAfterStop.status === 409);
 const lpState1 = await (await call(emp, "GET", "/api/shifts/livepos")).json().catch(() => ({}));
-step("Live-Standort: Position nach Ausstempeln gelöscht", lpState1.position === null && lpState1.active === null);
+step("Live-Standort: Position nach Schichtende gelöscht", lpState1.position === null && lpState1.active === null);
 await call(emp, "PATCH", "/api/profile", { liveLocationOptIn: false });
 
 /* 71) Demo-Vorschau: öffnen → Beispiel-Daten laden (Admin + laufende
@@ -2372,6 +2390,98 @@ const demoLogout = await call(demoWorkerCookie, "POST", "/api/auth/logout");
 step("Demo: Verlassen läuft (Cookie wird gelöscht)", demoLogout.status === 200);
 const demoAgain = await fetch(`${BASE}/api/auth/demo`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
 step("Demo: Erneutes Öffnen danach möglich (Login steht wieder)", demoAgain.status === 200);
+
+/* 72) Gamification (Stefan 13:54 Uhr): Schicht-Stopp gutschreibt
+   Coins serverseitig → Coin-Konto nachvollziehbar → Admin legt eine
+   Prämie an → Mitarbeiter löst ein → Admin bestätigt die Einlösung. */
+const gameShiftStart = await call(emp, "POST", "/api/shifts", { label: "Spiel-Test Objekt", geo: { lat: 48.137, lng: 11.575, accuracy: 12 } });
+const gameShift = (await gameShiftStart.json().catch(() => ({}))).shift;
+const gameStop = await call(emp, "PATCH", "/api/shifts", { id: gameShift?.id, action: "stop", geo: { lat: 48.137, lng: 11.575, accuracy: 12 } });
+const gameStopData = await gameStop.json().catch(() => ({}));
+step(
+  "Spiel: Schicht-Stopp schreibt Coins gut (Rückmeldung in der Antwort)",
+  gameStop.status === 200 && (gameStopData.game?.coinsAwarded || 0) >= 10,
+  `+${gameStopData.game?.coinsAwarded || 0} Coins`,
+);
+const gameMe = await (await call(emp, "GET", "/api/game/me")).json().catch(() => ({}));
+step(
+  "Spiel: Coin-Konto + Level + Pokale sind abrufbar",
+  typeof gameMe.balance === "number" && gameMe.balance >= 10 && Boolean(gameMe.level?.name) && Array.isArray(gameMe.trophies),
+  `Saldo ${gameMe.balance}, Level ${gameMe.level?.name}`,
+);
+const rewardCreate = await call(adm, "POST", "/api/game/admin", { action: "reward-create", title: "E2E Test-Prämie", cost: 5 });
+const rewardData = await rewardCreate.json().catch(() => ({}));
+step("Spiel: Admin legt eine Prämie an", rewardCreate.status === 200 && Boolean(rewardData.reward?.id));
+const redeemRes = await call(emp, "POST", "/api/game/redeem", { rewardId: rewardData.reward?.id });
+const redeemData = await redeemRes.json().catch(() => ({}));
+step("Spiel: Mitarbeiter löst die Prämie ein (Coins werden abgebucht)", redeemRes.status === 200 && Boolean(redeemData.redemption?.id));
+const adminGame = await (await call(adm, "GET", "/api/game/admin")).json().catch(() => ({}));
+const openRedemption = (adminGame.redemptions || []).find((r) => r.id === redeemData.redemption?.id);
+step("Spiel: Admin sieht die offene Einlösung", Boolean(openRedemption) && openRedemption.status === "angefragt");
+const decideGame = await call(adm, "POST", "/api/game/admin", { action: "decide", redemptionId: redeemData.redemption?.id, decision: "eingeloest" });
+step("Spiel: Admin bestätigt die Einlösung", decideGame.status === 200);
+const gameTeamOff = await (await call(emp, "GET", "/api/game/team")).json().catch(() => ({}));
+step("Spiel: Rangliste ist standardmäßig AUS (Firmen-Einstellung)", gameTeamOff.enabled === false);
+
+/* 73) Verfügbarkeit v2 + Auto-Einteilung (Integrationsplan):
+   Fenster setzen → Bedarf anlegen → Lauf → Vorschlag mit der
+   Mitarbeiterin → bestätigen → Einsatz steht im Team-Kalender. */
+const availPut = await call(emp, "PUT", "/api/availability", {
+  weekly: { 0: [{ from: "06:00", to: "22:00" }], 1: [{ from: "06:00", to: "22:00" }], 2: [{ from: "06:00", to: "22:00" }], 3: [{ from: "06:00", to: "22:00" }], 4: [{ from: "06:00", to: "22:00" }], 5: [{ from: "06:00", to: "22:00" }], 6: [{ from: "06:00", to: "22:00" }] },
+  undesiredWeekdays: [],
+});
+step("Einteilung: Verfügbarkeit v2 (Fenster je Tag) speichert", availPut.status === 200);
+const assignDay = new Date(Date.now() + 9 * 24 * 3600 * 1000);
+const assignDayStr = `${assignDay.getFullYear()}-${String(assignDay.getMonth() + 1).padStart(2, "0")}-${String(assignDay.getDate()).padStart(2, "0")}`;
+const assignWeekday = (assignDay.getDay() + 6) % 7;
+const demandRes = await call(adm, "POST", "/api/admin/demands", {
+  siteName: "E2E Einteilungs-Objekt",
+  weekdays: [assignWeekday],
+  validFrom: assignDayStr,
+  startTime: "09:00",
+  endTime: "11:00",
+  headcount: 1,
+});
+step("Einteilung: Bedarf angelegt", demandRes.status === 200 || demandRes.status === 201);
+const runRes = await call(adm, "POST", "/api/admin/assignment-runs", { from: assignDayStr, to: assignDayStr });
+const runData = await runRes.json().catch(() => ({}));
+const proposal = (runData.run?.proposals || []).find((p) => p.date === assignDayStr && p.siteName === "E2E Einteilungs-Objekt");
+step(
+  "Einteilung: Lauf erzeugt einen Vorschlag mit Kandidaten",
+  runRes.status === 200 && Boolean(proposal) && (proposal.candidates || []).length >= 1,
+  `${(runData.run?.proposals || []).length} Vorschlag/Vorschläge`,
+);
+const topCandidate = proposal?.candidates?.[0];
+const decideAssign = proposal && topCandidate
+  ? await call(adm, "POST", "/api/admin/assignment-runs", { action: "decide", runId: runData.run.id, proposalId: proposal.id, decision: "bestaetigt", chosenEmail: topCandidate.email })
+  : null;
+step("Einteilung: Admin bestätigt den Vorschlag", Boolean(decideAssign) && decideAssign.status === 200);
+const calCheck = await (await call(adm, "GET", `/api/admin/calendar?from=${assignDayStr}&to=${assignDayStr}`)).json().catch(() => ({}));
+const calHit = (calCheck.members || []).some((m) => (m.entries || []).some((e) => e.date === assignDayStr && (e.label === "E2E Einteilungs-Objekt" || e.title === "E2E Einteilungs-Objekt")));
+step("Einteilung: Bestätigter Einsatz steht im Team-Kalender", calHit);
+
+/* 74) Vertrags-Soll + Monats-Lock (Integrationsplan Phase 5):
+   Soll setzen → Monat abschließen → Nachtrag im Lock wird mit 409
+   abgelehnt → Monat wieder öffnen. */
+const lockMonth = assignDayStr.slice(0, 7);
+const termsRes = await call(adm, "PUT", "/api/admin/terms", {
+  email: EMP.email,
+  validFrom: `${lockMonth}-01`,
+  weeklyTarget: { 0: 480, 1: 480, 2: 480, 3: 480, 4: 480 },
+  vacationDays: 30,
+});
+step("Monatsabschluss: Vertrags-Soll gespeichert", termsRes.status === 200);
+const lockRes = await call(adm, "POST", "/api/admin/month-lock", { month: lockMonth });
+step("Monatsabschluss: Monat lässt sich abschließen", lockRes.status === 200 && Boolean(lockRes && (await lockRes.clone().json().catch(() => ({}))).lock));
+const corrLocked = await call(emp, "POST", "/api/corrections", {
+  date: `${lockMonth}-15`,
+  startTime: "08:00",
+  endTime: "10:00",
+  note: "E2E Nachtrag im gesperrten Monat",
+});
+step("Monatsabschluss: Nachtrag im abgeschlossenen Monat wird abgelehnt (409)", corrLocked.status === 409);
+const reopenRes = await call(adm, "POST", "/api/admin/month-lock", { action: "reopen", month: lockMonth, reason: "E2E" });
+step("Monatsabschluss: Monat lässt sich wieder öffnen", reopenRes.status === 200);
 
 console.log(failures === 0 ? "\nALLE SCHRITTE BESTANDEN" : `\n${failures} SCHRITT(E) FEHLGESCHLAGEN`);
 process.exit(failures === 0 ? 0 : 1);

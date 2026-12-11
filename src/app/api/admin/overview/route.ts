@@ -24,7 +24,7 @@ function sameDay(iso: string, dateStr: string): boolean {
 
 /**
  * Team-Übersicht für Admins — nur die eigene Firma: Wer ist
- * eingestempelt, wer arbeitet heute wann/wo, welche Aufgaben stehen.
+ * im Einsatz, wer arbeitet heute wann/wo, welche Aufgaben stehen.
  * Ohne Firma gibt es kein Team (members leer, company null).
  */
 export async function GET() {
@@ -43,11 +43,12 @@ export async function GET() {
   const memberUsers = await companyMembers(company.id);
   const people = [
     ...(me
-      ? [{ name: me.name, email: me.email, role: me.role, source: me.source, memberRole: "admin" as string }]
+      ? [{ name: me.name, email: me.email, avatarUrl: me.avatarUrl, role: me.role, source: me.source, memberRole: "admin" as string }]
       : []),
     ...memberUsers.map((m) => ({
       name: m.name,
       email: m.email,
+      avatarUrl: m.avatarUrl,
       role: m.role,
       source: m.source,
       memberRole: m.memberRole || "worker",
@@ -85,6 +86,7 @@ export async function GET() {
     members.push({
       name: u.name,
       email: u.email,
+      avatarUrl: u.avatarUrl,
       role: u.role,
       memberRole: u.memberRole,
       // Herkunft des Mitglieds (Lead-Messung) — der Admin sieht sie
@@ -95,8 +97,8 @@ export async function GET() {
             status: active.status,
             startAt: active.startAt,
             label: active.label,
-            // Stempel-Standort + Objekt-Abgleich (Bündel 11): Der Admin
-            // sieht in der Heute-Ansicht, WO eingestempelt wurde.
+            // Start-Standort + Objekt-Abgleich (Bündel 11): Der Admin
+            // sieht in der Heute-Ansicht, WO im Einsatz wurde.
             startGeo: active.startGeo,
             site: (() => {
               const m = siteMatchFor(company.sites, active.label, active.startGeo);

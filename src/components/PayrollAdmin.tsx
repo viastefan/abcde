@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import PayrollTermsLock from "./PayrollTermsLock";
 
 /**
  * Lohn-Einstellungen + Export (Bündel 8): Zuschlags-Regeln der Firma,
@@ -121,6 +122,8 @@ export default function PayrollAdmin({ month }: { month: string }) {
         </a>
         <span className="text-[12px] text-faint">Für das Lohnbüro · nur freigegebene Zeiten · Steuer-Datei: Vorbereitung für den Steuerberater, keine Steuererklärung</span>
       </div>
+
+      <PayrollTermsLock month={month} members={profiles.map((p) => ({ email: p.email, name: p.name }))} />
 
       <div className="mt-4 rounded-card bg-fill p-4">
         <p className="text-[14px] font-semibold">Zuschläge</p>

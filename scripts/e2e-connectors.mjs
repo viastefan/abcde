@@ -224,7 +224,7 @@ step(
   `Einträge: ${proto.chain?.count ?? "—"}`,
 );
 step(
-  "Protokoll: Schicht mit Version + Prüfsumme + Stempel-Orten",
+  "Protokoll: Schicht mit Version + Prüfsumme + Start-Orten",
   (proto.shifts || []).some((s) => s.version >= 1 && typeof s.digest === "string" && s.startGeo),
 );
 

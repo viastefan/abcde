@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 /**
  * Plan-Ist-Abgleich (Bündel 8): kompakte Abweichungs-Ansicht für den
- * Admin — je Einsatz Soll (Plan) gegen Ist (Stempel) mit Ampel-Punkt
+ * Admin — je Einsatz Soll (Plan) gegen Ist (Start) mit Ampel-Punkt
  * aus dem Farb-System (Grün ok/läuft, Amber Abweichung, Rot fehlt).
  * Textarm: Name, Einsatz, Zeit-Differenz als Chip.
  */

@@ -71,7 +71,7 @@ function timeDe(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
 
-/** Stempel-Standort als Berichts-Zeile (Bündel 11): Koordinaten,
+/** Start-Standort als Berichts-Zeile (Bündel 11): Koordinaten,
     Messgenauigkeit und ein Karten-Link (OpenStreetMap, ohne Schlüssel). */
 function stampGeoText(geo: { lat: number; lng: number; accuracy?: number }): string {
   const acc = geo.accuracy ? ` (± ${geo.accuracy} m)` : "";
@@ -154,8 +154,8 @@ export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string)
       GREY,
       4,
     );
-    // Stempel-Standorte je Schicht (Bündel 11): nachvollziehbar, WO
-    // ein- und ausgestempelt wurde — Koordinaten + Karten-Link.
+    // Start-Standorte je Schicht (Bündel 11): nachvollziehbar, WO
+    // ein- und beendet wurde — Koordinaten + Karten-Link.
     if (s.startGeo) {
       line(ctx, `Start-Standort: ${stampGeoText(s.startGeo)}`, 9.5, ctx.regular, GREY, 3);
     }

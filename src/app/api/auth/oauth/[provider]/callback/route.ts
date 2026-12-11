@@ -1,7 +1,8 @@
 import { randomUUID, timingSafeEqual } from "crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
-import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
+import { findUser, saveUser } from "@/lib/auth";
+import { createDeviceSession } from "@/lib/sessions";
 import { acceptInvite, isInviteToken } from "@/lib/invites";
 import {
   appBaseUrl,
@@ -119,9 +120,9 @@ async function signIn(origin: string, profile: OAuthProfile) {
     }
   }
 
-  const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0 });
+  const { cookie } = await createDeviceSession(user, (await headers()).get("user-agent"));
   const res = NextResponse.redirect(new URL(target, origin));
-  res.headers.append("Set-Cookie", sessionCookieHeader(token));
+  res.headers.append("Set-Cookie", cookie);
   res.headers.append("Set-Cookie", `${OAUTH_STATE_COOKIE}=; Path=/; HttpOnly; Max-Age=0`);
   return res;
 }

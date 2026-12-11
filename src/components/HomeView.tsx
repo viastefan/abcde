@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
+  breakMsTotal,
   formatDuration,
   netMs,
   taskProgress,
@@ -12,6 +13,8 @@ import {
   type UserRole,
 } from "@/lib/types";
 import { captureSource } from "@/lib/source";
+import AreaTag from "./AreaTag";
+import LiveDot from "./LiveDot";
 import { taskIconColor } from "@/lib/taskicons";
 import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
@@ -26,6 +29,8 @@ type ProjectPerson = {
   avatarUrl?: string;
   memberRole?: string;
   isOwner: boolean;
+  live?: boolean;
+  site?: string;
 };
 type ProjectRowData = {
   key: string;
@@ -53,6 +58,8 @@ export type HomeSection =
   | "invoices"
   | "walk"
   | "inspections"
+  | "fortschritt"
+  | "assign"
   | "more"
   | "settings";
 
@@ -110,8 +117,8 @@ function BigRing({ frac, pct }: { frac: number; pct: number | null }) {
           style={{ transition: "stroke-dashoffset .5s cubic-bezier(.22,1,.36,1)" }}
         />
       </svg>
-      <span className="absolute text-[21px] font-bold tabular-nums tracking-tight text-primary">
-        {pct !== null ? `${pct} %` : "—"}
+      <span className="absolute px-1 text-center text-[19px] font-bold leading-none tabular-nums tracking-tight text-primary">
+        {pct !== null ? `${pct} %` : "läuft"}
       </span>
     </span>
   );
@@ -206,6 +213,15 @@ export default function HomeView({
   // Dynamische Begrüßung aus dem Backend (echte Daten, /api/greeting)
   // und die Teilnehmer-Reihen (Projekte von heute, /api/projects/today).
   const [greetingText, setGreetingText] = useState<string | null>(null);
+  // Spiel-Karte (Gamification): Level + Coins kompakt auf der Home.
+  const [gameInfo, setGameInfo] = useState<{
+    balance: number;
+    level: number;
+    levelName: string;
+    progress: number;
+    toGo: number;
+    nextName: string | null;
+  } | null>(null);
   const [projectsData, setProjectsData] = useState<ProjectsData | null>(null);
 
   useEffect(() => {
@@ -229,6 +245,20 @@ export default function HomeView({
     void (async () => {
       const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
       if (res?.ok) setCompany((await res.json()).company || null);
+    })();
+    void (async () => {
+      const res = await fetch("/api/game/me", { cache: "no-store" }).catch(() => null);
+      if (res?.ok) {
+        const d = await res.json();
+        setGameInfo({
+          balance: d.balance || 0,
+          level: d.level?.level || 1,
+          levelName: d.level?.name || "Neuling",
+          progress: d.level?.progress ?? 0,
+          toGo: d.level?.toGo ?? 0,
+          nextName: d.level?.nextName || null,
+        });
+      }
     })();
     void (async () => {
       const res = await fetch("/api/greeting", { cache: "no-store" }).catch(() => null);
@@ -288,7 +318,7 @@ export default function HomeView({
   const monthPrefix = today.slice(0, 7);
   const isLead = userRole === "lead";
 
-  // Stundenzettel des Monats: Ist (netto gestempelt) gegen Soll (geplant).
+  // Stundenzettel des Monats: Ist (netto gestartet) gegen Soll (geplant).
   const monthIstMs = useMemo(
     () =>
       shifts
@@ -304,6 +334,14 @@ export default function HomeView({
     [plan, monthPrefix],
   );
   const ringPct = monthSollMs > 0 ? Math.round((monthIstMs / monthSollMs) * 100) : null;
+  const monthBreakMs = useMemo(
+    () =>
+      shifts
+        .filter((s) => todayStr(new Date(s.startAt)).startsWith(monthPrefix))
+        .reduce((sum, s) => sum + breakMsTotal(s), 0),
+    [shifts, monthPrefix],
+  );
+  const monthName = new Date().toLocaleDateString("de-DE", { month: "long" });
 
   const active = shifts.find((s) => s.status === "running" || s.status === "paused");
   const [setupMode, setSetupMode] = useState<"create" | "join" | null>(null);
@@ -499,22 +537,35 @@ export default function HomeView({
                 {row.name}
                 {row.startTime && <span className="font-medium text-faint">ab {row.startTime} Uhr</span>}
               </span>
-              <span className="mt-1.5 flex items-center">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-line">
-                  <Logo size={19} />
-                </span>
-                {row.members.slice(0, 6).map((m) => (
-                  <Avatar
+              <span className="mt-2 flex flex-wrap items-center gap-1.5">
+                {row.members
+                  .filter((m) => m.email.toLowerCase() !== (userEmail || "").toLowerCase())
+                  .slice(0, 6)
+                  .map((m) => (
+                  <span
                     key={m.email}
-                    name={m.name}
-                    email={m.email}
-                    avatarUrl={m.avatarUrl}
-                    size={36}
-                    className="-ml-2 ring-2 ring-paper"
-                  />
-                ))}
+                    className="flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 ring-1 ring-line"
+                  >
+                    <span className="relative shrink-0">
+                      <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={30} />
+                      {m.live && (
+                        <span className="absolute -bottom-1 -right-1 scale-[0.62]">
+                          <LiveDot />
+                        </span>
+                      )}
+                    </span>
+                    <span className="min-w-0 leading-tight">
+                      <span className="block max-w-[130px] truncate text-[13.5px] font-bold tracking-tight">
+                        {m.name.split(" ")[0]}
+                      </span>
+                      <span className="block max-w-[150px] truncate text-[12px] font-medium text-soft">
+                        {m.live ? `Im Einsatz${m.site ? ` · ${m.site}` : ""}` : m.site || "Heute dabei"}
+                      </span>
+                    </span>
+                  </span>
+                  ))}
                 {row.members.length > 6 && (
-                  <span className="-ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fill text-[12px] font-bold text-soft ring-2 ring-paper">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fill text-[12px] font-bold text-soft ring-1 ring-line">
                     +{row.members.length - 6}
                   </span>
                 )}
@@ -616,9 +667,17 @@ export default function HomeView({
                 {heroTask.siteName && heroTask.title !== heroTask.siteName ? ` · ${heroTask.title}` : ""}
               </p>
               {progress.total > 0 && (
-                <p className="mt-1 text-[14px] tabular-nums text-faint">
-                  {progress.done}/{progress.total} Bereiche
-                </p>
+                <>
+                  <p className="mt-1.5 text-[14px] font-semibold tabular-nums text-soft">
+                    {progress.done} von {progress.total}{" "}
+                    {progress.total === 1 ? "Bereich" : "Bereichen"} erledigt
+                  </p>
+                  <span className="mt-2.5 flex flex-wrap gap-1.5">
+                    {heroTask.areas.map((a) => (
+                      <AreaTag key={a.id} icon={a.icon} label={a.label} done={a.done} size="sm" />
+                    ))}
+                  </span>
+                </>
               )}
               <button
                 onClick={() => void startFor(heroTask.siteName || heroTask.title)}
@@ -652,29 +711,50 @@ export default function HomeView({
         </article>
       )}
 
+      {/* ── Bento-Grid (Desktop): die Container darunter in einem
+          ruhigen Raster statt gleichförmigem Stapel — Inhalte
+          bestimmen die Kachelgrößen (globals.css .bento). ─────────── */}
+      <div className="bento">
       {/* ── Admin: Betriebs-Übersicht (11.12.2026) ───────────────────── */}
-      {isLead && <EmployerToday onGoTeam={onGoTeam} />}
+      {isLead && (
+        <div className="bento-full">
+          <EmployerToday onGoTeam={onGoTeam} />
+        </div>
+      )}
 
       {/* ── Stundenzettel-Karte (getönt, Ring in Primär) — beim Admin nur,
-          wenn er selbst eingestempelt ist oder heute eine eigene
+          wenn er selbst im Einsatz ist oder heute eine eigene
           Schicht hat; als Bereich bleibt der Stundenzettel bestehen. ── */}
       {(!isLead || active || hasOwnShiftToday) && (
       <button
         onClick={onGoTimesheet}
-        className="mt-7 flex w-full items-center gap-4 rounded-card bg-primary-soft p-5 text-left shadow-chip transition hover:brightness-[0.99]"
+        className="bento-half mt-7 flex w-full items-center gap-4 rounded-card bg-primary-soft p-5 text-left shadow-chip transition hover:brightness-[0.99]"
         aria-label="Zum Stundenzettel"
       >
-        <BigRing frac={monthSollMs > 0 ? monthIstMs / monthSollMs : 0} pct={ringPct} />
+        <span className="flex shrink-0 flex-col items-center gap-1.5">
+          <BigRing frac={monthSollMs > 0 ? monthIstMs / monthSollMs : 0} pct={ringPct} />
+          <span className="text-[11.5px] font-bold tracking-tight text-primary">IST / SOLL</span>
+        </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-medium text-soft">Dein Stundenzettel</span>
+          <span className="block text-[15px] font-semibold text-soft">
+            Stundenzettel · {monthName}
+          </span>
           {/* Zahl skaliert mit der Breite (clamp) — der Pfeil-Button
               rechts überdeckt sie nie mehr (Ansage Stefan, 11.12.2026). */}
-          <span className="mt-1.5 block text-[clamp(30px,8.5vw,40px)] font-bold leading-none tabular-nums tracking-tight whitespace-nowrap">{fmtHM(monthIstMs)}</span>
-          <span className="mt-2 block text-[15px] tabular-nums text-soft">
-            {monthSollMs > 0
-              ? `von ${fmtHM(monthSollMs)} · ${new Date().toLocaleDateString("de-DE", { month: "long" })}`
-              : new Date().toLocaleDateString("de-DE", { month: "long" })}
+          <span className="mt-1.5 block whitespace-nowrap text-[clamp(30px,8.5vw,40px)] font-bold leading-none tabular-nums tracking-tight">
+            {fmtHM(monthIstMs)}
+            <span className="ml-1.5 align-middle text-[15px] font-semibold text-soft">gearbeitet</span>
           </span>
+          <span className="mt-2 block text-[14.5px] font-medium leading-snug tabular-nums text-soft">
+            {monthSollMs > 0
+              ? `Soll im ${monthName}: ${fmtHM(monthSollMs)} · noch ${fmtHM(Math.max(0, monthSollMs - monthIstMs))} offen`
+              : `Noch kein Soll geplant — deine Einsätze erscheinen hier, sobald sie geplant sind.`}
+          </span>
+          {monthBreakMs > 0 && (
+            <span className="mt-1 block text-[13.5px] font-medium tabular-nums text-soft">
+              Pausen im {monthName}: {fmtHM(monthBreakMs)} (schon abgezogen)
+            </span>
+          )}
         </span>
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-chip">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -686,7 +766,7 @@ export default function HomeView({
 
       {/* ── Heutige Aufgaben (Rest — die oberste steht als Hero oben) ── */}
       {(listTotal > 0 || tasksTotal === 0) && (
-      <>
+      <div className="bento-full bento-tasks">
       <div className="mt-10 flex items-baseline justify-between gap-3">
         <h3 className="text-section font-bold tracking-tight">Heutige Aufgaben</h3>
         {tasksTotal > 0 && (
@@ -716,10 +796,14 @@ export default function HomeView({
                 <span className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: categoryColor }}>
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: categoryColor }} aria-hidden />
                   {category}
-                  {progress.total > 0 && <span className="font-medium text-faint">· {progress.done}/{progress.total} Bereiche</span>}
+                  {progress.total > 0 && (
+                    <span className="font-semibold text-soft">
+                      · {progress.done} von {progress.total} {progress.total === 1 ? "Bereich" : "Bereichen"}
+                    </span>
+                  )}
                 </span>
                 <span className="mt-1 block truncate text-[19px] font-bold leading-[1.2] tracking-tight">{objectName}</span>
-                <span className="mt-0.5 block text-[13px] tabular-nums text-faint">
+                <span className="mt-0.5 block text-[13px] font-medium tabular-nums text-soft">
                   {entry ? windowLabel(entry) : t.dueTime ? `bis ${t.dueTime} Uhr` : "Heute"}
                   {t.siteName && t.title !== t.siteName ? ` · ${t.title}` : ""}
                 </span>
@@ -779,10 +863,41 @@ export default function HomeView({
 
         {tasksTotal === 0 && <EmptyState title="Heute nichts geplant." />}
       </div>
-      </>
+      </div>
+      )}
+
+      {/* ── Spiel-Karte (Gamification): Level + Coins, ein Tipp zum Fortschritt ── */}
+      {gameInfo && (
+        <button
+          type="button"
+          onClick={() => onNavigate("fortschritt")}
+          className="bento-half press mt-10 flex w-full items-center gap-4 rounded-card bg-secondary-soft px-5 py-4 text-left ring-1 ring-line transition hover:ring-secondary/40"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-semibold text-secondary">
+              Level {gameInfo.level} · {gameInfo.levelName}
+            </span>
+            <span className="mt-1 block truncate text-[17px] font-bold leading-[1.15] tracking-tight">
+              {gameInfo.balance} Coins gesammelt
+            </span>
+            <span className="mt-2 block h-2 overflow-hidden rounded-full bg-white">
+              <span
+                className="block h-full rounded-full bg-secondary transition-all duration-700"
+                style={{ width: `${Math.round(gameInfo.progress * 100)}%` }}
+              />
+            </span>
+            <span className="mt-1.5 block text-[12.5px] text-soft">
+              {gameInfo.nextName
+                ? `Noch ${gameInfo.toGo} Coins bis ${gameInfo.nextName} — du schaffst das!`
+                : "Höchstes Level — Legenden-Status!"}
+            </span>
+          </span>
+          <span aria-hidden className="shrink-0 text-[20px] text-secondary">›</span>
+        </button>
       )}
 
       {/* ── Schnellzugriffe ──────────────────────────────────────────── */}
+      <div className="bento-half">
       <h3 className="mt-10 text-section font-bold tracking-tight">Schnellzugriffe</h3>
       <ul className="mt-2 flex flex-col">
         {quickRows.map((row, i) => (
@@ -808,6 +923,9 @@ export default function HomeView({
           </li>
         ))}
       </ul>
+
+      </div>
+      </div>
 
       {/* ── Festag-Entscheidungen ────────────────────────────────────── */}
       {festag && festag.decisions.length > 0 && (

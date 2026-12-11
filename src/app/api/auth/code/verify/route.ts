@@ -1,0 +1,81 @@
+import { randomUUID } from "crypto";
+import { NextResponse } from "next/server";
+import { findUser, saveUser } from "@/lib/auth";
+import { acceptInvite } from "@/lib/invites";
+import { verifyLoginCode } from "@/lib/otp";
+import { createDeviceSession } from "@/lib/sessions";
+import { sendWelcomeMail } from "@/lib/mail";
+import { sanitizeSource } from "@/lib/source";
+import type { StoredUser } from "@/lib/types";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Code prüfen + anmelden (passwortlos): Bestehendes Konto → Sitzung.
+ * Neues Konto → mit Name anlegen (Rolle „lead" wie bisher bei der
+ * Direkt-Registrierung; Mitarbeiter-/Kunden-Rollen entstehen per
+ * Einladung). Mit inviteToken wird die Einladung im selben Schritt
+ * angenommen. Jede Anmeldung erzeugt eine Geräte-Sitzung (lib/sessions).
+ */
+export async function POST(req: Request) {
+  const body = await req.json().catch(() => ({}));
+  const email = String(body.email || "").trim().toLowerCase();
+  const code = String(body.code || "").trim();
+  const name = String(body.name || "").trim().slice(0, 80);
+  if (email.length > 254 || !EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) {
+    return NextResponse.json({ error: "Bitte E-Mail und den 6-stelligen Code angeben." }, { status: 400 });
+  }
+  const check = await verifyLoginCode(email, code);
+  if (!check.ok) {
+    const message =
+      check.reason === "expired"
+        ? "Der Code ist abgelaufen — fordere einfach einen neuen an."
+        : check.reason === "locked"
+          ? "Zu viele Fehlversuche — fordere in 30 Minuten einen neuen Code an."
+          : check.reason === "none"
+            ? "Für diese E-Mail liegt kein Code vor — fordere zuerst einen an."
+            : `Code stimmt nicht${check.attemptsLeft ? ` — noch ${check.attemptsLeft} ${check.attemptsLeft === 1 ? "Versuch" : "Versuche"}` : ""}.`;
+    return NextResponse.json({ error: message }, { status: 401 });
+  }
+
+  const existing = await findUser(email);
+  let user: StoredUser;
+  let created = false;
+  if (!existing) {
+    if (!name) {
+      return NextResponse.json(
+        { error: "Fast geschafft — wie heißt du? Name angeben, dann geht es weiter.", needName: true },
+        { status: 422 },
+      );
+    }
+    user = {
+      id: randomUUID(),
+      name,
+      email,
+      role: "lead",
+      source: sanitizeSource(body.source),
+      createdAt: new Date().toISOString(),
+    } satisfies StoredUser;
+    await saveUser(user);
+    created = true;
+    void sendWelcomeMail(user.name, user.email);
+  } else {
+    user = existing;
+  }
+
+  // Einladung im selben Schritt annehmen (Rolle/Mitgliedschaft setzt
+  // acceptInvite; danach den frischen Stand für die Sitzung lesen).
+  if (body.inviteToken) {
+    const result = await acceptInvite(user, String(body.inviteToken), body.source).catch(() => null);
+    if (result) {
+      const fresh = await findUser(email);
+      if (fresh) user = fresh;
+    }
+  }
+
+  const { cookie } = await createDeviceSession(user, req.headers.get("user-agent"));
+  return NextResponse.json(
+    { ok: true, created },
+    { headers: { "Set-Cookie": cookie } },
+  );
+}

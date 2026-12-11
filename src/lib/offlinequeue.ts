@@ -1,6 +1,6 @@
 /**
- * Offline-Stempel-Warteschlange (Phase H): Fällt beim Stempeln das Netz
- * aus, landet der Stempel mit seiner Geräte-Zeit in dieser lokalen
+ * Offline-Start-Warteschlange (Phase H): Fällt beim Schichtstart das Netz
+ * aus, landet der Start mit seiner Geräte-Zeit in dieser lokalen
  * Schlange (localStorage) — sichtbar gezählt, nie stillschweigend.
  * Sobald die Verbindung zurück ist, spielt `flushQueue` die Einträge
  * in Reihenfolge an die API; der Server übernimmt die Geräte-Zeit und
@@ -16,7 +16,7 @@ export type StampKind = "start" | "pause" | "resume" | "stop";
 export type QueuedStamp = {
   qid: string;
   kind: StampKind;
-  /** Geräte-Zeit des Stempels (ISO). */
+  /** Geräte-Zeit des Starts (ISO). */
   at: string;
   label?: string;
   geo?: { lat: number; lng: number; accuracy?: number };

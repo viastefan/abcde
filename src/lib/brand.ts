@@ -10,7 +10,7 @@ export const BRAND = {
   tagline: "Zeiterfassung ohne Zettelwirtschaft.",
   claim: "Zeit + Standort. Einfach erfasst.",
   description:
-    "Einstempeln mit einem Tipp: Zeit und Standort erfasst, Pausen inklusive. Für Reinigung, Handwerk und alle, die unterwegs arbeiten.",
+    "Schicht starten mit einem Tipp: Zeit und Standort erfasst, Pausen inklusive. Für Reinigung, Handwerk und alle, die unterwegs arbeiten.",
   /** Anzeigename + Adresse im Mail-Absender. Stefans Vorgabe (11.12.2026,
       05:17 Uhr): Der Versand läuft ERSTMAL über die Festag-Domain
       (Absender-Adresse auf festag.app, Anzeigename = Produktname), bis
@@ -18,7 +18,7 @@ export const BRAND = {
   mailFromName: "Schifta",
   mailAddress: "noreply@festag.app",
   /** Akzentfarbe = Primär-Blau des Farbsystems — nur für den primären Aktionszustand. */
-  accent: "#2563eb",
+  accent: "#2545d3",
 } as const;
 
 /**
@@ -26,7 +26,7 @@ export const BRAND = {
  * Verlauf-Linie von 16:18 Uhr vollständig): einfach Weiß, Fast-Schwarz
  * für Text, Grau nur als feine Struktur. Keine Verläufe. Primär-Knöpfe
  * Schwarz. Funktionale Zustände laufen über das Farbsystem aus
- * Bündel 3 (Primär #2563EB, Sekundär #7763B4) — das frühere
+ * Bündel 3 (Primär #2545D3, Sekundär #7763B4) — das frühere
  * System-Blau #0a84ff ist am 11. Dez. 2026 darauf vereinheitlicht.
  *
  * Logo (Entscheidung 11. Dez. 2026): das S-Band-Zeichen aus Stefans

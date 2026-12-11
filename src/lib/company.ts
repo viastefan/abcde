@@ -91,6 +91,14 @@ export async function saveCompanyWorkdays(company: Company, workdays: number[]):
   return updated || { ...company, workdays: clean };
 }
 
+/** Ranglisten-Einstellung der Gamification speichern (nur Admin). */
+export async function saveCompanyLeaderboard(company: Company, enabled: boolean): Promise<Company> {
+  const updated = await updateJson<Company>(companyPath(company.id), (current) =>
+    current ? { ...current, leaderboardEnabled: enabled } : { ...company, leaderboardEnabled: enabled },
+  );
+  return updated || { ...company, leaderboardEnabled: enabled };
+}
+
 /** Profil-Felder der Firma speichern (Anlege-Ablauf + Einstellungen, 11.12.2026). */
 export async function saveCompanyProfile(
   company: Company,

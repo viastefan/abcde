@@ -54,7 +54,7 @@ export default function AppShowcase() {
                 Dein Betrieb. Eine App.
               </strong>
               <span className="mt-0.5 block text-[12.5px] leading-[1.45] text-soft">
-                Planen, stempeln, nachweisen — alles an einem Ort.
+                Planen, starten, nachweisen — alles an einem Ort.
               </span>
               <span className="mt-2 inline-block rounded-full bg-ink px-3 py-[5px] text-[12px] font-medium text-white">
                 Kostenlos starten
@@ -92,7 +92,7 @@ export default function AppShowcase() {
             <strong className="block text-[12px] font-semibold tracking-tight text-ink">Heute</strong>
             <span className="block text-[11px] leading-[1.4] text-soft">3 Einsätze · 1 läuft</span>
             <span className="mt-2 inline-block rounded-full bg-ink px-2.5 py-1 text-[11px] font-medium text-white">
-              Stempeln
+              Starten
             </span>
           </div>
         </div>

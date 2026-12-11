@@ -63,7 +63,7 @@ const rows: { label: string; pland: string; schifta: string }[] = [
   {
     label: "Bedienung",
     pland: "Umfangreiche Branchensuite für Gebäudedienstleister",
-    schifta: "Fast ohne Text gebaut: ein Tipp zum Stempeln — in Minuten startklar, ohne Schulung.",
+    schifta: "Fast ohne Text gebaut: ein Tipp zum Schichtstart — in Minuten startklar, ohne Schulung.",
   },
   {
     label: "Branchen",

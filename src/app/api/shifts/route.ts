@@ -3,6 +3,9 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { evaluateGeoFlag } from "@/lib/geo";
+import { awardShiftDone, type AwardFeedback } from "@/lib/game";
+import { berlinDateStr } from "@/lib/planist";
+import { listEntries } from "@/lib/planning";
 import { notifyUser } from "@/lib/notify";
 import { logShiftEvent } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
@@ -15,6 +18,7 @@ import type {
   DrivePeriod,
   GeoFlag,
   GeoPoint,
+  SessionUser,
   Shift,
   ShiftCloseout,
   StoryMoment,
@@ -39,7 +43,7 @@ function cleanCloseout(
   };
 }
 
-/** Hinweis an den Admin, wenn ein Stempel außerhalb des Orts-Radius lag. */
+/** Hinweis an den Admin, wenn ein Start außerhalb des Orts-Radius lag. */
 async function flagAdmin(opts: {
   me: { email: string; name: string };
   company: Company | null;
@@ -47,13 +51,13 @@ async function flagAdmin(opts: {
 }) {
   if (!opts.company) return;
   const owner = opts.company.ownerEmail.toLowerCase();
-  if (owner === opts.me.email.toLowerCase()) return; // Admin stempelt selbst — kein Selbst-Hinweis
+  if (owner === opts.me.email.toLowerCase()) return; // Admin startet selbst — kein Selbst-Hinweis
   await notifyUser({
     userEmail: owner,
     companyId: opts.company.id,
     kind: "geo.flag",
-    title: "Stempel außerhalb des Einsatzorts",
-    body: `${opts.me.name} hat ${opts.flag.at === "start" ? "eingestempelt" : "ausgestempelt"} — ${opts.flag.distanceM} m von „${opts.flag.siteName}" entfernt (Radius ${opts.flag.radiusM} m). Die Schicht läuft normal weiter.`,
+    title: "Start außerhalb des Einsatzorts",
+    body: `${opts.me.name} hat ${opts.flag.at === "start" ? "im Einsatz" : "beendet"} — ${opts.flag.distanceM} m von „${opts.flag.siteName}" entfernt (Radius ${opts.flag.radiusM} m). Die Schicht läuft normal weiter.`,
   });
 }
 
@@ -76,11 +80,11 @@ function cleanGeo(input: unknown): GeoPoint | undefined {
 }
 
 /**
- * Geräte-Zeit eines offline erfassten Stempels (Phase H): Der Client
+ * Geräte-Zeit eines offline erfassten Starts (Phase H): Der Client
  * schickt seine lokale Zeit mit; übernommen wird sie nur, wenn sie
  * plausibel ist (nicht in der Zukunft, nicht älter als 48 Stunden).
  * Liefert die Geräte-Zeit + die Markierung, ob sie von der Server-Zeit
- * nennenswert abweicht (dann gilt der Stempel als offline erfasst).
+ * nennenswert abweicht (dann gilt der Start als offline erfasst).
  */
 function clientTime(body: Record<string, unknown>): { at: string; offline: boolean } {
   const serverNow = new Date();
@@ -111,6 +115,42 @@ export async function GET() {
 }
 
 /** Schicht starten. */
+
+/**
+ * Gamification zum Schichtende: Coins für die abgeschlossene Schicht,
+ * Pünktlichkeits-Bonus bei Plan-Start (≤ 5 Min. nach Plan, max. 45 Min.
+ * vorher) und Wochen-Bonus — serverseitig geprüft + idempotent
+ * (lib/game.ts). Fehler hier dürfen das Schichtende nie blockieren.
+ */
+async function gameFeedbackForStop(user: SessionUser, shift: Shift): Promise<AwardFeedback | null> {
+  try {
+    const me = await findUser(user.email);
+    const company = me ? await companyOfUser(me) : null;
+    if (!company) return null;
+    let onTime = false;
+    const entries = await listEntries(user.email).catch(() => []);
+    const date = berlinDateStr(new Date(shift.startAt));
+    const planned = entries.find((e) => e.date === date);
+    if (planned) {
+      const fmt = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false });
+      const [h, m] = fmt.format(new Date(shift.startAt)).split(":").map(Number);
+      const [ph, pm] = planned.startTime.split(":").map(Number);
+      const actual = h * 60 + m;
+      const plan = ph * 60 + pm;
+      onTime = actual <= plan + 5 && actual >= plan - 45;
+    }
+    return await awardShiftDone({
+      companyId: company.id,
+      userEmail: user.email,
+      shiftId: shift.id,
+      onTime,
+      at: shift.endAt || new Date().toISOString(),
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
@@ -134,7 +174,7 @@ export async function POST(req: Request) {
     offline: start.offline || undefined,
     createdAt: now,
   };
-  // Standort-Radius: passt ein Einsatzort zum Label, wird der Start-Stempel
+  // Standort-Radius: passt ein Einsatzort zum Label, wird der Start-Start
   // geprüft — außerhalb gibt es nur eine Markierung, kein Blocken.
   const me = await findUser(user.email);
   const company = me ? await companyOfUser(me) : null;
@@ -145,7 +185,7 @@ export async function POST(req: Request) {
     user,
     shift,
     "shift.start",
-    `Schicht gestartet · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}${shift.startGeo ? " · Stempel-Ort erfasst" : ""}${shift.offline ? " · offline erfasst" : ""}`,
+    `Schicht gestartet · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}${shift.startGeo ? " · Start-Ort erfasst" : ""}${shift.offline ? " · offline erfasst" : ""}`,
   );
   if (flag) await flagAdmin({ me: user, company, flag });
   return NextResponse.json({ shift }, { status: 201 });
@@ -262,7 +302,7 @@ export async function PATCH(req: Request) {
     // Schicht-Abschluss: Zustand + optionaler Kurztext, nur an beendeten
     // Schichten und nur durch die Arbeitskraft selbst (eigene Schicht).
     if (shift.status !== "done") {
-      return NextResponse.json({ error: "Der Abschluss geht erst nach dem Ausstempeln." }, { status: 400 });
+      return NextResponse.json({ error: "Der Abschluss geht erst nach dem Schichtende." }, { status: 400 });
     }
     const closeout = cleanCloseout(body, user);
     if (!closeout) {
@@ -275,7 +315,7 @@ export async function PATCH(req: Request) {
   if (action === "sign") {
     // Kundenunterschrift auf dem Session-Bericht: nur für beendete Schichten.
     if (shift.status !== "done") {
-      return NextResponse.json({ error: "Unterschreiben geht erst nach dem Ausstempeln." }, { status: 400 });
+      return NextResponse.json({ error: "Unterschreiben geht erst nach dem Schichtende." }, { status: 400 });
     }
     const name = cleanText(body.name, 80);
     if (!name) return NextResponse.json({ error: "Bitte den Namen des Unterzeichners angeben." }, { status: 400 });
@@ -291,7 +331,7 @@ export async function PATCH(req: Request) {
     // eigene beendete Schicht auf dem Gerät — steht mit Zeitstempel
     // im PDF-Bericht, der Admin sieht den Status „unterschrieben".
     if (shift.status !== "done") {
-      return NextResponse.json({ error: "Unterschreiben geht erst nach dem Ausstempeln." }, { status: 400 });
+      return NextResponse.json({ error: "Unterschreiben geht erst nach dem Schichtende." }, { status: 400 });
     }
     const name = cleanText(body.name, 80);
     if (!name) return NextResponse.json({ error: "Bitte den Namen des Unterzeichners angeben." }, { status: 400 });
@@ -303,15 +343,15 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ shift });
   }
 
-  // Offline nachsynchronisierte Stempel (Phase H) tragen ihre Geräte-Zeit.
+  // Offline nachsynchronisierte Start (Phase H) tragen ihre Geräte-Zeit.
   const stamp = clientTime(body);
   const stampAt = stamp.offline || body.clientAt ? stamp.at : now;
   if (stamp.offline) shift.offline = true;
 
   if (action === "pause" && shift.status === "running") {
     shift.status = "paused";
-    // Auch der Pausen-Stempel hält seinen Standort fest (Bündel 11) —
-    // Standort gibt es nur an Stempeln, nie als Verlauf.
+    // Auch der Pausen-Start hält seinen Standort fest (Bündel 11) —
+    // Standort gibt es nur an Starten, nie als Verlauf.
     shift.breaks.push({ id: randomUUID(), startAt: stampAt, startGeo: cleanGeo(body.geo) });
   } else if (action === "resume" && shift.status === "paused") {
     shift.status = "running";
@@ -331,13 +371,13 @@ export async function PATCH(req: Request) {
     shift.status = "done";
     shift.endAt = stampAt;
     shift.endGeo = cleanGeo(body.geo);
-    // Live-Standort endet automatisch mit dem Ausstempeln.
+    // Live-Standort endet automatisch mit dem Schichtende.
     await deleteJson(`tmax/livepos/${encodeURIComponent(user.email.toLowerCase())}.json`).catch(() => undefined);
     if (typeof body.note === "string" && body.note.trim()) shift.note = body.note.trim().slice(0, 500);
-    // Abschluss direkt beim Ausstempeln mitgeben (Zustand + Kurztext).
+    // Abschluss direkt beim Schicht beenden mitgeben (Zustand + Kurztext).
     const closeout = cleanCloseout(body, user);
     if (closeout) shift.closeout = closeout;
-    // Auch der Stopp-Stempel wird gegen den Orts-Radius geprüft.
+    // Auch der Stopp-Start wird gegen den Orts-Radius geprüft.
     const me = await findUser(user.email);
     const company = me ? await companyOfUser(me) : null;
     const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.endGeo, at: "stop" });
@@ -348,10 +388,11 @@ export async function PATCH(req: Request) {
         user,
         shift,
         "shift.stop",
-        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Stempel-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)`,
+        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)`,
       );
       await flagAdmin({ me: user, company, flag });
-      return NextResponse.json({ shift });
+      const game = await gameFeedbackForStop(user, shift);
+      return NextResponse.json({ shift, ...(game ? { game } : {}) });
     }
   } else {
     return NextResponse.json({ error: "Aktion passt nicht zum Schicht-Status." }, { status: 400 });
@@ -362,8 +403,10 @@ export async function PATCH(req: Request) {
       user,
       shift,
       "shift.stop",
-      `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Stempel-Ort erfasst" : ""}`,
+      `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""}`,
     );
+    const game = await gameFeedbackForStop(user, shift);
+    return NextResponse.json({ shift, ...(game ? { game } : {}) });
   }
   return NextResponse.json({ shift });
 }

@@ -118,11 +118,8 @@ export default function MemberAccess() {
             Zugang für {issued.name} · {issued.mailSent ? "Mail ist raus" : "Mail steht aus"}
           </p>
           <p className="mt-1.5 text-[15px] leading-[1.55] text-soft">
-            ID: <span className="font-bold tabular-nums text-ink">{issued.loginId}</span>
-            <br />
-            Passwort: <span className="font-bold tabular-nums text-ink">{issued.tempPassword}</span>
-            <br />
-            Gültig bis {expiryLabel(issued.expiresAt)} · nur hier sichtbar
+            {issued.name.split(" ")[0]} meldet sich einfach mit der E-Mail-Adresse an — der
+            Anmelde-Code kommt per Mail. Kein Passwort, nichts weiterzugeben.
           </p>
         </div>
       )}
@@ -133,11 +130,8 @@ export default function MemberAccess() {
             <li key={m.email} className="flex flex-wrap items-center justify-between gap-2 border-b border-divider py-3 last:border-0">
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-semibold tracking-tight">{m.name}</span>
-                <span className="block text-[13px] text-faint">
-                  ID {m.loginId} ·{" "}
-                  {m.accessState === "ausstehend"
-                    ? `Ausstehend${m.tempExpiresAt ? ` · bis ${expiryLabel(m.tempExpiresAt)}` : ""}`
-                    : "Aktiv"}
+                <span className="block text-[13px] font-medium text-soft">
+                  Anmeldung per E-Mail-Code — kein Passwort
                 </span>
               </span>
               <button

@@ -35,7 +35,8 @@ export type StoredUser = {
   liveLocationOptIn?: boolean;
   name: string;
   email: string;
-  passwordHash: string;
+  /** Optional seit dem passwortlosen Zugang (11.12.2026) — Altbestand behält seinen Hash, neue Konten haben keinen. */
+  passwordHash?: string;
   role: UserRole;
   /**
    * Profilbild aus dem Social-Login (Google liefert eine Bild-URL;
@@ -92,17 +93,17 @@ export type StoredUser = {
 
 /* ── Firmenbereich ─────────────────────────────────────────────────────── */
 
-/** Ein Einsatzort mit erlaubtem Stempel-Radius (vom Admin gesetzt). */
+/** Ein Einsatzort mit erlaubtem Start-Radius (vom Admin gesetzt). */
 export type JobSite = {
   id: string;
   /** Name des Orts — wird gegen das Schicht-Label (Ort/Kunde) abgeglichen. */
   name: string;
-  /** Adresse des Objekts (Bündel 11) — wird an Stempeln und in der
+  /** Adresse des Objekts (Bündel 11) — wird an Starten und in der
       Live-Übersicht mit angezeigt. Fehlt = nur Koordinaten. */
   address?: string;
   lat: number;
   lng: number;
-  /** Radius in Metern, innerhalb dessen ein Stempel als „am Einsatzort" gilt. */
+  /** Radius in Metern, innerhalb dessen ein Start als „am Einsatzort" gilt. */
   radiusM: number;
   /**
    * Auftraggeber (Client) dieses Objekts: Nur dieser Client (und der
@@ -126,8 +127,10 @@ export type Company = {
    * Fehlt das Feld, gelten Mo–Fr als Arbeitstage.
    */
   workdays?: number[];
-  /** Einsatzorte mit Stempel-Radius (Standort-Alarm), vom Admin gepflegt. */
+  /** Einsatzorte mit Start-Radius (Standort-Alarm), vom Admin gepflegt. */
   sites?: JobSite[];
+  /** Planungs-Einstellungen (Integrationsplan): Ruhezeit, Wochen-Cap, Fehlzeiten-Modus, Rundung. */
+  planning?: PlanningSettings;
   /** Branche aus dem Anlege-Ablauf (Typeform-Sheet, 11.12.2026) — optional. */
   demo?: boolean;
   industry?: string;
@@ -144,6 +147,12 @@ export type Company = {
    * dieser Adressen der Firma bei, bekommt sie die Client-Rolle.
    */
   clientEmails?: string[];
+  /**
+   * Rangliste der Gamification sichtbar? Firmen-Einstellung (Admin),
+   * Standard AUS — Fortschritt ist persönlich, kein Zwangs-Ranking
+   * (positiver Ton, Stefan 11.12.2026).
+   */
+  leaderboardEnabled?: boolean;
   createdAt: string;
 };
 
@@ -155,7 +164,7 @@ export type Company = {
  * an Kunden geht nie etwas ohne ausdrückliche Freigabe raus.
  */
 export type AutomationSettings = {
-  /** Hinweis, wenn ein geplanter Start >10 Min. vorbei ist und niemand eingestempelt hat. */
+  /** Hinweis, wenn ein geplanter Start >10 Min. vorbei ist und niemand im Einsatz hat. */
   shiftReminder: boolean;
   /** Wochenbericht (freitags) per Mail an Mitarbeiter + Admin. */
   weeklyReport: boolean;
@@ -329,17 +338,17 @@ export function taskProgress(task: Task): { done: number; total: number; complet
   return { done, total, complete: total > 0 && done === total };
 }
 
-export type SessionUser = { id: string; email: string; name: string; role: UserRole; /** Session-Epoche: Abmelden erhöht sie serverseitig — alte Tokens werden ungültig. */ epoch?: number; /** Demo-Sitzung (Beispiel-Daten, keine echten Aktionen). */ demo?: boolean };
+export type SessionUser = { id: string; email: string; name: string; role: UserRole; /** Session-Epoche: Abmelden erhöht sie serverseitig — alte Tokens werden ungültig. */ epoch?: number; /** Demo-Sitzung (Beispiel-Daten, keine echten Aktionen). */ demo?: boolean; /** Geräte-Sitzungs-ID (lib/sessions) — Widerruf je Gerät. */ sid?: string };
 
 export type BreakPeriod = {
   id: string;
   startAt: string;
   endAt?: string;
   /**
-   * Stempel-Standorte der Pause (Bündel 11): Auch der Pausen-Stempel
+   * Start-Standorte der Pause (Bündel 11): Auch der Pausen-Start
    * (Start + Ende) hält seinen Standort fest — wie Start/Stopp der
    * Schicht. Fehlt = ohne Standort erfasst (ältere Daten / keine
-   * Freigabe). Standort gibt es NUR an Stempeln, nie als Verlauf.
+   * Freigabe). Standort gibt es NUR an Starten, nie als Verlauf.
    */
   startGeo?: GeoPoint;
   endGeo?: GeoPoint;
@@ -353,7 +362,7 @@ export type DrivePeriod = {
 };
 
 /**
- * Standort-Markierung: Ein Stempel (Start oder Stopp) lag außerhalb des
+ * Standort-Markierung: Ein Start (Start oder Stopp) lag außerhalb des
  * Radius des zugeordneten Einsatzorts. Nur eine Kennzeichnung — die
  * Schicht läuft normal weiter, der Admin sieht den Hinweis.
  */
@@ -363,7 +372,7 @@ export type GeoFlag = {
   distanceM: number;
   /** Erlaubter Radius in Metern. */
   radiusM: number;
-  /** Welcher Stempel auffällig war. */
+  /** Welcher Start auffällig war. */
   at: "start" | "stop";
   flaggedAt: string;
 };
@@ -423,7 +432,7 @@ export type Shift = {
   /** Ort oder Kunde, optional */
   label?: string;
   note?: string;
-  /** Standort-Markierung, wenn ein Stempel außerhalb des Orts-Radius lag. */
+  /** Standort-Markierung, wenn ein Start außerhalb des Orts-Radius lag. */
   geoFlag?: GeoFlag;
   /** Session-Story: während der Session festgehaltene Momente, dauerhaft gespeichert. */
   story?: StoryMoment[];
@@ -454,7 +463,7 @@ export type Shift = {
   lateEntry?: boolean;
   correctionId?: string;
   /**
-   * Offline erfasst (Phase H): Der Stempel entstand ohne Verbindung auf
+   * Offline erfasst (Phase H): Der Start entstand ohne Verbindung auf
    * dem Gerät (Geräte-Zeit) und wurde später synchronisiert. Wird offen
    * angezeigt, nie versteckt.
    */
@@ -495,7 +504,7 @@ export type TimeCorrection = {
   endTime: string;
   /** Pausen-Dauer in Minuten (keine Von–Bis-Zeiten — ehrlich als Größe). */
   breakMinutes: number;
-  /** Kurzer Grund der Kraft, z. B. „Stempeln vergessen". */
+  /** Kurzer Grund der Kraft, z. B. „Schichtstart vergessen". */
   reason: string;
   status: CorrectionStatus;
   decidedBy?: string;
@@ -615,7 +624,7 @@ export const CONDITION_LABELS: Record<ConditionLevel, string> = {
   stark: "Stark verschmutzt",
 };
 
-/** Schicht-Abschluss: Die Arbeitskraft hält beim Ausstempeln fest, wie es war. */
+/** Schicht-Abschluss: Die Arbeitskraft hält beim Schicht beenden fest, wie es war. */
 export type ShiftCloseout = {
   condition: ConditionLevel;
   note?: string;
@@ -776,6 +785,13 @@ export type ScheduleEntry = {
   planId?: string;
   /** Gesetzt, solange der Einsatz in der Tausch-Börse angeboten wird. */
   swapOffer?: { offeredAt: string; note?: string };
+  /** Herkunft aus einem Bedarf (Auto-Einteilung, Integrationsplan). */
+  demandId?: string;
+  /** Serien-Semantik auf materialisierten Einträgen (Plan Baustein 2):
+      Einträge einer wiederkehrenden Serie teilen sich die seriesId;
+      originalDate ist das Soll-Datum der Instanz (für „ab hier"/„Serie"). */
+  seriesId?: string;
+  originalDate?: string;
   createdAt: string;
 };
 
@@ -858,6 +874,10 @@ export type ShiftTemplate = {
   endTime?: string;
   /** Wochentage im Firmen-Raster (0 = Mo … 6 = So), an denen die Vorlage läuft. */
   weekdays: number[];
+  /** Serien-ID: Alle aus dieser Vorlage erzeugten Einträge tragen sie. */
+  seriesId?: string;
+  /** Gültig bis (YYYY-MM-DD) — beim „Ab hier"-Schnitt wird die alte Serie hier geschlossen. */
+  validTo?: string;
   createdBy: string;
   createdAt: string;
 };
@@ -982,7 +1002,7 @@ export type NotificationKind =
   | "invite" // Einladung erhalten / neues Mitglied beigetreten
   | "time.decision" // Zeiten freigegeben / zurückgeschickt (an den Mitarbeiter)
   | "inspection" // neue Kontrolle/Rundgang zu einem Objekt
-  | "geo.flag" // Stempel außerhalb des Orts-Radius (an den Admin)
+  | "geo.flag" // Start außerhalb des Orts-Radius (an den Admin)
   | "chat.message" // neue Chat-Nachricht (an den Empfänger)
   | "material.request" // neue Materialbestellung (an den Admin)
   | "material.status" // Status einer Materialbestellung geändert (an den Besteller)
@@ -1128,5 +1148,148 @@ export type FormSubmission = {
   createdAt: string;
 };
 
-/** Live-Position eines eingestempelten Mitarbeiters (nur mit Opt-in). */
+/** Live-Position eines im Einsatzen Mitarbeiters (nur mit Opt-in). */
 export type LivePosition = { lat: number; lng: number; at: string; label?: string };
+
+/* ── Integrationsplan 11.12.2026: Verfügbarkeit v2, Bedarf,
+      Auto-Einteilung, Vertrags-Soll, Monats-Lock ─────────────────── */
+
+/** Verfügbarkeit v2 (Plan Phase 1): firmen-scoped, Mehrfenster je
+    Wochentag, weiche Wünsche. Ersetzt Availability (Migration lazy). */
+export type AvailabilityV2 = {
+  companyId: string;
+  userEmail: string;
+  weekly: Partial<Record<number, AvailabilityWindow[] | "off">>;
+  /** „Lieber nicht"-Wochentage — weiches Scoring, kein hartes Filter. */
+  undesiredWeekdays?: number[];
+  updatedAt: string;
+};
+
+/** Datums-Ausnahme zur Verfügbarkeit (einzelne Tage). */
+export type AvailabilityException = {
+  id: string;
+  companyId: string;
+  userEmail: string;
+  /** YYYY-MM-DD */
+  date: string;
+  kind: "off" | "window";
+  windows?: AvailabilityWindow[];
+  note?: string;
+  createdAt: string;
+};
+
+/** Bedarf (Plan Phase 2): Ein Objekt braucht an Wochentagen Kräfte. */
+export type StaffingDemand = {
+  id: string;
+  companyId: string;
+  siteName: string;
+  planId?: string;
+  qualification?: string;
+  /** 0 = Mo … 6 = So */
+  weekdays: number[];
+  validFrom: string;
+  validTo?: string;
+  startTime: string;
+  endTime: string;
+  headcount: number;
+  active: boolean;
+  createdBy: string;
+  createdAt: string;
+};
+
+/** Einteilungs-Lauf (Plan Phase 3): Vorschläge, keine Direkt-Buchung. */
+export type AssignmentProposal = {
+  id: string;
+  demandId?: string;
+  entryId?: string;
+  date: string;
+  startTime: string;
+  endTime?: string;
+  siteName?: string;
+  candidates: { email: string; name: string; score: number; reasons: string[] }[];
+  chosenEmail?: string;
+  status: "vorgeschlagen" | "bestaetigt" | "abgelehnt" | "offen-geblieben";
+  decidedBy?: string;
+  decidedAt?: string;
+};
+
+export type AssignmentRun = {
+  id: string;
+  companyId: string;
+  from: string;
+  to: string;
+  trigger: "manual" | "absence" | "demand-change";
+  absenceId?: string;
+  status: "offen" | "teilweise-bestaetigt" | "abgeschlossen" | "verworfen";
+  proposals: AssignmentProposal[];
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Planungs-Einstellungen der Firma (Plan: DE-Standards, einstellbar). */
+export type PlanningSettings = {
+  /** Ruhezeit zwischen Schichtende und nächstem Beginn (ArbZG §5). */
+  restHours: number;
+  /** Wochenstunden-Cap für harte Filter (Standard 48). */
+  weeklyCapHours: number;
+  /** Fehlzeiten-Anrechnung im Stundenzettel (Kimai-Modi, Clean-Room). */
+  absenceMode: "reduzieren" | "kompensieren";
+  /** Rundung der Dauer in Minuten (0 = aus). */
+  roundingDurationMinutes: number;
+};
+
+export const DEFAULT_PLANNING: PlanningSettings = {
+  restHours: 11,
+  weeklyCapHours: 48,
+  absenceMode: "reduzieren",
+  roundingDurationMinutes: 5,
+};
+
+/** Vertrags-Soll je Mitarbeiter (Plan Phase 5, Kimai-Modell). */
+export type EmployeeTerms = {
+  companyId: string;
+  userEmail: string;
+  /** YYYY-MM-01 — Änderungen nur zum Monatsanfang (effective-dated). */
+  validFrom: string;
+  /** Soll-Minuten je Wochentag (0 = Mo … 6 = So). */
+  weeklyTarget: Partial<Record<number, number>>;
+  vacationDays: number;
+};
+
+/** Bewerteter Arbeitstag (Plan Phase 5): ArbZG-Pausen-Engine. */
+export type WorkdayEval = {
+  date: string;
+  userEmail: string;
+  grossMinutes: number;
+  stampedBreakMinutes: number;
+  requiredBreakMinutes: number;
+  appliedBreakMinutes: number;
+  netMinutes: number;
+  targetMinutes: number;
+  balanceMinutes: number;
+  flags: ("break-too-short" | "over-10h" | "rest-under-11h" | "core-time")[];
+};
+
+/** Monatsabschluss (Plan Phase 5): eingefrorener Stand je Monat. */
+export type MonthLock = {
+  id: string;
+  companyId: string;
+  /** YYYY-MM */
+  month: string;
+  lockedBy: string;
+  lockedAt: string;
+  frozen: Record<
+    string,
+    {
+      targetMinutes: number;
+      netMinutes: number;
+      balanceMinutes: number;
+      absenceMinutes: Partial<Record<AbsenceKind, number>>;
+      supplementMinutes: { night: number; sunday: number; holiday: number };
+    }
+  >;
+  reopenedBy?: string;
+  reopenedAt?: string;
+  reopenReason?: string;
+};

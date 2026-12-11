@@ -11,7 +11,7 @@ const SITE_URL = (
 export const metadata: Metadata = {
   title: `Funktionen — ${BRAND.name}`,
   description:
-    "Alle Funktionen von Schifta in zehn Gruppen: Stempeln & Zeiten, Pläne & Putzpläne, Protokoll & Prüfsicherheit, Berichte, Team & Chat, Formulare & Material, Abwesenheiten, Lohn & Steuer, Ausgaben & Belegscan, KI-Steuerung.",
+    "Alle Funktionen von Schifta in zehn Gruppen: Start & Zeiten, Pläne & Putzpläne, Protokoll & Prüfsicherheit, Berichte, Team & Chat, Formulare & Material, Abwesenheiten, Lohn & Steuer, Ausgaben & Belegscan, KI-Steuerung.",
   alternates: { canonical: "/funktionen" },
   openGraph: {
     type: "website",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Funktionen — ${BRAND.name}`,
     description:
-      "Stempeln, planen, dokumentieren, abrechnen — alles in einer App. Zehn Gruppen, je Funktion ein Satz.",
+      "Starten, planen, dokumentieren, abrechnen — alles in einer App. Zehn Gruppen, je Funktion ein Satz.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
@@ -36,18 +36,18 @@ type Group = {
 
 const groups: Group[] = [
   {
-    title: "Stempeln & Zeiten",
+    title: "Start & Zeiten",
     intro: "Ein Tipp am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
     screen: {
       img: "/screens/pause.png",
-      alt: "Schifta Stempeluhr mit laufender Pause",
-      title: "Stempeluhr mit Pausen",
-      text: "Ein Tipp stempelt, ein Tipp pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
+      alt: "Schifta Arbeitsuhr mit laufender Pause",
+      title: "Arbeitsuhr mit Pausen",
+      text: "Ein Tipp startet, ein Tipp pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
     },
     features: [
       {
-        title: "Stempeln mit Standort",
-        text: "Zeit und Ort werden nur im Moment des Stempelns erfasst — als Nachweis, ohne Dauer-Tracking.",
+        title: "Start mit Standort",
+        text: "Zeit und Ort werden nur im Moment des Schichtstarts erfasst — als Nachweis, ohne Dauer-Tracking.",
       },
       {
         title: "Heute-Ansicht",
@@ -58,8 +58,8 @@ const groups: Group[] = [
         text: "Beides wird automatisch von der Arbeitszeit abgezogen und im Bericht getrennt gezeigt.",
       },
       {
-        title: "Offline stempeln",
-        text: "Ohne Netz wird der Stempel auf dem Gerät gespeichert, ehrlich markiert und später synchronisiert.",
+        title: "Offline starten",
+        text: "Ohne Netz wird der Start auf dem Gerät gespeichert, ehrlich markiert und später synchronisiert.",
       },
     ],
   },
@@ -272,7 +272,7 @@ export default function FunktionenPage() {
 
       <PageHero
         title="Alles in einer App."
-        text="Stempeln, planen, dokumentieren, abrechnen — ohne zweite App, ohne Zettel. Zehn Gruppen, je Funktion ein Satz."
+        text="Starten, planen, dokumentieren, abrechnen — ohne zweite App, ohne Zettel. Zehn Gruppen, je Funktion ein Satz."
       />
 
       {groups.map((g) => (

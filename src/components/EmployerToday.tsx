@@ -1,5 +1,7 @@
 "use client";
 
+import Avatar from "./Avatar";
+import LiveDot from "./LiveDot";
 import { useEffect, useState } from "react";
 import { roleBadgeLabel } from "@/lib/rolebadge";
 import { formatDuration } from "@/lib/types";
@@ -17,6 +19,7 @@ type OpenTask = { id: string; title: string; date: string; dueTime?: string; don
 type Member = {
   name: string;
   email: string;
+  avatarUrl?: string;
   role: string;
   memberRole?: string;
   active: {
@@ -25,7 +28,7 @@ type Member = {
     label?: string;
     breakMinutes?: number;
     breakStartedAt?: string;
-    /** Stempel-Standort + Objekt-Abgleich (Bündel 11). */
+    /** Start-Standort + Objekt-Abgleich (Bündel 11). */
     startGeo?: { lat: number; lng: number };
     site?: { name: string; address?: string; distanceM: number; radiusM: number; within: boolean };
   } | null;
@@ -79,8 +82,8 @@ function memberState(m: Member): { text: string; tone: "running" | "paused" | "d
     m.todayShifts.filter((s) => s.status === "done").reduce((sum, s) => sum + (s.breakMinutes || 0), 0);
   const breakSuffix = breakMin > 0 ? ` · Pause ${formatDuration(breakMin * 60000)}` : "";
   if (m.active) {
-    // Standort des Start-Stempels (Bündel 11): Objekt + Entfernung, wenn
-    // der Stempel einem Objekt zugeordnet ist — sonst „Standort ✓".
+    // Standort des Start-Starts (Bündel 11): Objekt + Entfernung, wenn
+    // der Start einem Objekt zugeordnet ist — sonst „Standort ✓".
     const geoSuffix = m.active.site
       ? ` · ${m.active.site.name} · ${m.active.site.distanceM} m${m.active.site.within ? "" : " (außerhalb)"}`
       : m.active.startGeo
@@ -90,7 +93,7 @@ function memberState(m: Member): { text: string; tone: "running" | "paused" | "d
       text:
         m.active.status === "paused"
           ? `In Pause seit ${m.active.breakStartedAt ? timeLabel(m.active.breakStartedAt) : timeLabel(m.active.startAt)} Uhr${breakSuffix}`
-          : `Eingestempelt seit ${timeLabel(m.active.startAt)} Uhr${m.active.label ? ` · ${m.active.label}` : ""}${geoSuffix}${breakSuffix}`,
+          : `Schicht läuft seit ${timeLabel(m.active.startAt)} Uhr${m.active.label ? ` · ${m.active.label}` : ""}${geoSuffix}${breakSuffix}`,
       tone: m.active.status === "paused" ? "paused" : "running",
     };
   }
@@ -98,7 +101,7 @@ function memberState(m: Member): { text: string; tone: "running" | "paused" | "d
   if (flagged?.geoFlag) {
     const running = m.todayShifts.find((s) => s.status === "running" || s.status === "paused");
     return {
-      text: `${running ? `Eingestempelt seit ${timeLabel(running.startAt)} Uhr` : "Heute gestempelt"} · ${flagged.geoFlag.distanceM} m von „${flagged.geoFlag.siteName}"`,
+      text: `${running ? `Schicht läuft seit ${timeLabel(running.startAt)} Uhr` : "Heute gestartet"} · ${flagged.geoFlag.distanceM} m von „${flagged.geoFlag.siteName}"`,
       tone: running ? "running" : "done",
     };
   }
@@ -119,7 +122,7 @@ function memberState(m: Member): { text: string; tone: "running" | "paused" | "d
 
 /**
  * Schicht-Erinnerung (Automation 9.5): Geplanter Start ist seit mehr
- * als 10 Minuten vorbei, aber es gibt keinen Stempel — ein ruhiger
+ * als 10 Minuten vorbei, aber es gibt keinen Start — ein ruhiger
  * Hinweis in der App, kein Push, keine Mail.
  */
 function lateHint(m: Member, reminderOn: boolean): string | null {
@@ -130,7 +133,7 @@ function lateHint(m: Member, reminderOn: boolean): string | null {
   start.setHours(h || 0, min || 0, 0, 0);
   const lateMin = Math.floor((Date.now() - start.getTime()) / 60000);
   if (lateMin < 10) return null;
-  return `Nicht eingestempelt · Plan ${p.startTime} Uhr`;
+  return `Nicht im Einsatz · Plan ${p.startTime} Uhr`;
 }
 
 const TONE_DOT: Record<string, string> = {
@@ -147,6 +150,13 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
   const [lastInspection, setLastInspection] = useState<{ site: string; byName: string; at: string } | null>(null);
   // Geräte-Wartung (Bündel 10): fällige/baldige Geräte als Hinweis.
   const [dueDevices, setDueDevices] = useState<{ name: string; due: string; siteName?: string }[]>([]);
+  // Verfügbarkeiten heute/morgen + Bedarfs-Deckung (Integrationsplan
+  // Phase 1, Dashboard-Karte).
+  const [avail, setAvail] = useState<{
+    days: string[];
+    people: { name: string; email: string; days: { date: string; status: string; absenceKind?: string }[] }[];
+    coverage: { date: string; siteName: string; startTime: string; endTime: string; needed: number; filled: number }[];
+  } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -170,6 +180,8 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         const first = (d.inspections || [])[0];
         if (first) setLastInspection({ site: first.site, byName: first.byName, at: first.at });
       }
+      const av = await fetch("/api/admin/availability-overview", { cache: "no-store" }).catch(() => null);
+      if (alive && av?.ok) setAvail(await av.json());
       const dev = await fetch("/api/devices", { cache: "no-store" }).catch(() => null);
       if (alive && dev?.ok) {
         const d = await dev.json();
@@ -195,6 +207,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
     };
   }, []);
 
+  const [openTasksOpen, setOpenTasksOpen] = useState(false);
   if (!data?.company || data.members.length === 0) return null;
   const { members, summary } = data;
   const today = todayStr();
@@ -224,11 +237,111 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
           <p className="text-hero font-bold leading-none tabular-nums tracking-tight">{summary.plannedToday}</p>
           <p className="mt-2 text-[15px] font-medium text-soft">heute geplant</p>
         </div>
-        <div>
+        <button
+          type="button"
+          onClick={() => setOpenTasksOpen((v) => !v)}
+          aria-expanded={openTasksOpen}
+          className="text-left"
+          title="Offene Aufgaben hier ansehen"
+        >
           <p className="text-hero font-bold leading-none tabular-nums tracking-tight">{summary.openTasks}</p>
-          <p className="mt-2 text-[15px] font-medium text-soft">Aufgaben offen</p>
-        </div>
+          <p className="mt-2 flex items-center gap-1 text-[15px] font-medium text-soft">
+            Aufgaben offen
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform ${openTasksOpen ? "rotate-180" : ""}`}>
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </p>
+        </button>
       </div>
+
+      {/* Offene Aufgaben DIREKT an der Kennzahl (Stefan, 14:21 Uhr):
+          aufklappbar genau dort, wo die Zahl steht — kein Suchen. */}
+      {openTasksOpen && (
+        <ul className="mt-3 flex flex-col gap-2">
+          {openList.length === 0 && (
+            <li className="rounded-card px-5 py-3.5 text-[14.5px] font-medium text-soft ring-1 ring-line">
+              Alles erledigt — keine offenen Aufgaben. Stark!
+            </li>
+          )}
+          {openList.map(({ member, task }) => (
+            <li key={task.id} className="flex items-center gap-3 rounded-card bg-white px-4 py-3 ring-1 ring-line">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-bold tracking-tight">{task.title}</span>
+                <span className="mt-0.5 block truncate text-[13px] font-medium text-soft">
+                  {member.name} · {task.date === today ? "Heute" : dateLabel(task.date)}
+                  {task.dueTime ? ` · bis ${task.dueTime} Uhr` : ""} · {task.done}/{task.total} Bereiche
+                </span>
+              </span>
+              <span className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-fill">
+                <span className="block h-full rounded-full bg-primary" style={{ width: `${task.total ? (task.done / task.total) * 100 : 0}%` }} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* Verfügbarkeiten + Bedarfs-Deckung (Integrationsplan Phase 1) */}
+      {avail && (
+        <div className="mt-5 rounded-card bg-white p-5 ring-1 ring-line">
+          <div className="flex items-baseline justify-between gap-3">
+            <h4 className="text-[16px] font-bold tracking-tight">Verfügbarkeit &amp; Bedarf</h4>
+            <span className="text-[13px] font-medium text-soft">
+              {avail.days.map((d) => dateLabel(d)).join(" · ")}
+            </span>
+          </div>
+          <ul className="mt-3.5 flex flex-col gap-2">
+            {avail.people.map((p) => (
+              <li key={p.email} className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <span className="min-w-[110px] text-[14.5px] font-bold">{p.name.split(" ")[0]}</span>
+                {p.days.map((d) => (
+                  <span
+                    key={d.date}
+                    className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${
+                      d.status === "verfuegbar"
+                        ? "bg-live/15 text-live"
+                        : d.status === "abwesend"
+                          ? "bg-danger/10 text-danger"
+                          : d.status === "off"
+                            ? "bg-fill text-faint"
+                            : "bg-paper text-soft ring-1 ring-line"
+                    }`}
+                  >
+                    {d.date === avail.days[0] ? "Heute" : "Morgen"}:{" "}
+                    {d.status === "verfuegbar"
+                      ? "verfügbar"
+                      : d.status === "abwesend"
+                        ? `abwesend${d.absenceKind ? ` (${d.absenceKind})` : ""}`
+                        : d.status === "off"
+                          ? "nicht verfügbar"
+                          : "offen"}
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ul>
+          {avail.coverage.length > 0 && (
+            <div className="mt-4 border-t border-divider pt-3.5">
+              {avail.coverage.map((c) => (
+                <div key={`${c.date}-${c.siteName}-${c.startTime}`} className="flex items-center gap-3 py-1">
+                  <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
+                    {c.siteName} <span className="font-medium text-soft">· {c.startTime}–{c.endTime} Uhr</span>
+                  </span>
+                  <span className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-fill">
+                    <span
+                      className={`block h-full rounded-full ${c.filled >= c.needed ? "bg-live" : "bg-primary"}`}
+                      style={{ width: `${c.needed ? Math.min(100, (c.filled / c.needed) * 100) : 0}%` }}
+                    />
+                  </span>
+                  <span className="shrink-0 text-[13px] font-bold tabular-nums">
+                    {c.filled}/{c.needed}
+                  </span>
+                </div>
+              ))}
+              <p className="mt-1.5 text-[12.5px] font-medium text-soft">Besetzung je Bedarf — Soll rechts, Ist als Balken.</p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Personen heute — jede Person in eigener Karte mit Rollen-Badge
           (Ansage Stefan, 11.12.2026). */}
@@ -243,7 +356,17 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
               style={{ animationDelay: `${Math.min(i, 6) * 70}ms` }}
             >
               <div className="flex items-center gap-2.5">
-                <span className={`h-3 w-3 shrink-0 rounded-full ${TONE_DOT[state.tone]}`} aria-hidden />
+                <span className="relative shrink-0">
+                  <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={38} />
+                  {state.tone === "running" && (
+                    <span className="absolute -bottom-0.5 -right-0.5">
+                      <LiveDot />
+                    </span>
+                  )}
+                </span>
+                {state.tone !== "running" && (
+                  <span className={`h-3 w-3 shrink-0 rounded-full ${TONE_DOT[state.tone]}`} aria-hidden />
+                )}
                 <span className="min-w-0 truncate text-[17px] font-bold tracking-tight">{m.name}</span>
                 <RoleBadge
                   label={roleBadgeLabel({

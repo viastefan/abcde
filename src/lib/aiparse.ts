@@ -652,7 +652,7 @@ export type ParsedAutomation = {
 
 const AUTOMATION_PATTERNS: { key: keyof AutomationSettings; label: string; re: RegExp }[] = [
   { key: "weeklyReport", label: "Freitags-Wochenberichte", re: /(freitags|wochenbericht)/i },
-  { key: "shiftReminder", label: "Schicht-Erinnerungen", re: /(schicht-erinnerung|stempel-erinnerung|erinnerung.*einstempel|nicht eingestempelt)/i },
+  { key: "shiftReminder", label: "Schicht-Erinnerungen", re: /(schicht-erinnerung|start-erinnerung|erinnerung.*start|nicht gestartet|nicht im einsatz)/i },
   { key: "invoiceReminder", label: "Rechnungs-Erinnerungen", re: /(rechnungs-erinnerung|rechnung.*erinnerung|erinnerung.*rechnung)/i },
 ];
 

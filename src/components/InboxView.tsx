@@ -14,16 +14,16 @@ import { EmptyState, SkeletonRows } from "./UiStates";
  */
 
 const KIND_DOT: Record<string, string> = {
-  "chat.message": "#2563eb",
+  "chat.message": "#2545d3",
   "material.request": "#a97b2f",
   "material.status": "#a97b2f",
   "form.submitted": "#7763b4",
   "absence.request": "#b84a72",
   "absence.decision": "#b84a72",
-  "correction.request": "#2563eb",
-  "correction.decision": "#2563eb",
+  "correction.request": "#2545d3",
+  "correction.decision": "#2545d3",
   "device.due": "#7763b4",
-  "time.decision": "#2563eb",
+  "time.decision": "#2545d3",
   inspection: "#0f766e",
   "geo.flag": "#dc2626",
 };
@@ -102,7 +102,7 @@ export default function InboxView() {
           <SkeletonRows rows={4} />
         </div>
       ) : items.length === 0 ? (
-        <EmptyState title="Keine Hinweise. Freigaben und Plan-Änderungen landen hier — Nachrichten ans Team stehen im Chat." />
+        <EmptyState title="Alles ruhig." sub="Freigaben und Plan-Änderungen landen hier — Nachrichten ans Team stehen im Chat." />
       ) : (
         <ul className="mt-6 flex flex-col">
           {items.map((n) => (

@@ -27,6 +27,10 @@ type PersonLite = {
   avatarUrl?: string;
   memberRole?: string;
   isOwner: boolean;
+  /** Läuft gerade eine Schicht? (Live-Punkt in den Projekt-Reihen.) */
+  live?: boolean;
+  /** Objekt der laufenden Schicht — sonst erstes Objekt von heute. */
+  site?: string;
 };
 type ProjectRow = {
   key: string;
@@ -108,12 +112,19 @@ export async function GET() {
     for (const e of entries) {
       const name = (e.planId && siteByPlanId.get(e.planId)) || e.label || e.title;
       addTo(name, p.email, e.startTime);
+      if (!p.site && name) p.site = name;
     }
     const shifts = await listJson<Shift>(shiftPrefix(p.email));
     for (const s of shifts) {
       const isActive = s.status === "running" || s.status === "paused";
       if (!isActive && !sameBerlinDay(s.startAt, today)) continue;
       if (s.label) addTo(s.label, p.email);
+      // Live-Stand: laufende Schicht gewinnt — ihr Objekt ist der
+      // aktuelle Arbeitsort der Person (Projekt-Reihen, Stefan 14:21).
+      if (isActive) {
+        p.live = true;
+        if (s.label) p.site = s.label;
+      }
     }
   }
 

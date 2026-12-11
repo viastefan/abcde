@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import EmptyState from "./EmptyState";
 import { taskProgress, type Task, type TaskArea } from "@/lib/types";
+import type { TaskExplain } from "@/lib/taskexplain";
+import AreaTag from "./AreaTag";
 import { TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 
 function todayStr(): string {
@@ -202,7 +205,21 @@ function AreaRow({
   );
 }
 
-function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task; onChanged: () => Promise<void> | void; defaultOpen?: boolean }) {
+/** Kleine KI-Marke am Erklär-Block (Punkte-Gesicht der App-KI). */
+function KiFigurMini() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+      <circle cx="7" cy="10" r="1.8" fill="currentColor" />
+      <circle cx="12" cy="7" r="1.8" fill="currentColor" />
+      <circle cx="17" cy="10" r="1.8" fill="currentColor" />
+      <circle cx="9.5" cy="15" r="1.8" fill="currentColor" />
+      <circle cx="14.5" cy="15" r="1.8" fill="currentColor" />
+      <circle cx="12" cy="19.5" r="1.8" fill="currentColor" />
+    </svg>
+  );
+}
+
+function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task & { explain?: TaskExplain }; onChanged: () => Promise<void> | void; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const progress = taskProgress(task);
   const hasSite = Boolean(task.siteName && task.siteName !== task.title);
@@ -221,11 +238,14 @@ function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task; onChan
           <span className="mt-0.5 line-clamp-2 text-[19px] font-bold leading-[1.15] tracking-tight">
             {task.title}
           </span>
-          <span className="mt-1 block text-[13px] tabular-nums text-faint">
+          <span className="mt-1 block text-[13px] font-medium tabular-nums text-soft">
             {task.date !== todayStr() ? `${new Date(`${task.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short" })} · ` : ""}
             {progress.total} {progress.total === 1 ? "Bereich" : "Bereiche"}
             {task.dueTime ? ` · bis ${task.dueTime} Uhr` : ""}
           </span>
+          {task.explain && (
+            <span className="mt-1.5 block text-[13.5px] leading-snug text-soft">{task.explain.short}</span>
+          )}
         </span>
         <svg
           width="18"
@@ -242,7 +262,36 @@ function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task; onChan
           <path d="M9 5l7 7-7 7" />
         </svg>
       </button>
-      {task.note && open && <p className="mt-2 text-sm text-soft">{task.note}</p>}
+      {open && task.explain && (
+        <div className="mt-3 rounded-[16px] bg-primary-faint p-4">
+          <p className="flex items-center gap-2 text-[13px] font-bold tracking-tight text-primary">
+            <KiFigurMini />
+            So läuft diese Aufgabe
+          </p>
+          <ol className="mt-2.5 flex flex-col gap-1.5">
+            {task.explain.steps.map((step, i) => {
+              const area = task.areas[i];
+              return (
+                <li key={i} className="flex items-center gap-2.5 text-[14px]">
+                  <span className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-white text-[12px] font-bold text-primary" style={{ width: 22, height: 22 }}>
+                    {i + 1}
+                  </span>
+                  {area ? <AreaTag icon={area.icon} label={step} done={area.done} size="sm" /> : <span>{step}</span>}
+                </li>
+              );
+            })}
+          </ol>
+          {task.explain.note && (
+            <p className="mt-3 text-[13.5px] leading-snug text-ink">
+              <span className="font-bold">Worauf achten: </span>
+              {task.explain.note}
+            </p>
+          )}
+          <p className="mt-2 text-[12.5px] font-medium text-soft">
+            Hake jeden Bereich ab, sobald er fertig ist — ein Foto dazu, wenn etwas auffällt.
+          </p>
+        </div>
+      )}
       {open && (
         <ul className="mt-2 flex flex-col">
           {task.areas.map((area) => (
@@ -298,7 +347,7 @@ export default function TasksView({
       <section className="mt-10">
         {heading && <h3 className="text-section font-bold tracking-tight">Aufgaben</h3>}
         {action}
-        <p className="mt-4 text-[15px] text-faint">Noch keine Aufgaben.</p>
+        <EmptyState title="Alles geschafft!" sub="Keine offenen Aufgaben — starke Arbeit." />
       </section>
     );
   }
