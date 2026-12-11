@@ -21,8 +21,6 @@ import CompanySetupSheet from "./CompanySetupSheet";
 import Avatar from "./Avatar";
 import { SiteCircle, SitePin, siteByName } from "./SiteMark";
 import type { SiteRecord } from "@/lib/sites";
-import KiFigur from "./KiFigur";
-import DailyReportButton from "./DailyReportButton";
 import Logo from "./Logo";
 import { EmptyState } from "./UiStates";
 
@@ -192,7 +190,6 @@ export default function HomeView({
   userEmail,
   userRole,
   shifts,
-  onStartShift,
   onGoTimesheet,
   onGoTeam,
   onNavigate,
@@ -202,7 +199,6 @@ export default function HomeView({
   userAvatarUrl?: string;
   userRole: UserRole;
   shifts: Shift[];
-  onStartShift: (label?: string) => Promise<void> | void;
   onGoTimesheet: () => void;
   onGoTeam?: () => void;
   onNavigate: (section: HomeSection) => void;
@@ -219,21 +215,6 @@ export default function HomeView({
   // Dynamische Begrüßung aus dem Backend (echte Daten, /api/greeting)
   // und die Teilnehmer-Reihen (Projekte von heute, /api/projects/today).
   const [greetingText, setGreetingText] = useState<string | null>(null);
-  // IRIS schreibt beim App-Start einmal „Los" an der Begrüßung
-  // (spell des Originals, Stefan 11.12.2026) — danach Ruhe-Zustand.
-  // Nur einmal je Browser-Sitzung, nicht bei jedem Screen-Wechsel.
-  const [greetSpell, setGreetSpell] = useState<string | null>(null);
-  useEffect(() => {
-    let t1 = 0;
-    let t2 = 0;
-    try {
-      if (sessionStorage.getItem("schifta:iris-greeted") === "1") return;
-      sessionStorage.setItem("schifta:iris-greeted", "1");
-    } catch { /* ohne Storage läuft es bei jedem Start — auch okay */ }
-    t1 = window.setTimeout(() => setGreetSpell("Los"), 500);
-    t2 = window.setTimeout(() => setGreetSpell(null), 2900);
-    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
-  }, []);
   // Spiel-Karte (Gamification): Level + Coins kompakt auf der Home.
   const [gameInfo, setGameInfo] = useState<{
     balance: number;
@@ -396,10 +377,11 @@ export default function HomeView({
     );
   }
 
-  async function startFor(label: string) {
-    setBusy(true);
-    await onStartShift(label);
-    setBusy(false);
+  // Aufgaben-Start startet KEINE Zeit mehr (Stefan, 22:13 Uhr):
+  // Tippen öffnet nur die Aufgabe — die Zeiterfassung startet einzig
+  // bewusst über den Schicht-Start in der Uhr-Ansicht.
+  function openTask() {
+    onNavigate("tasks");
   }
 
   // ── Hero-Aufgabe (Ansage Stefan, 11.12.2026): Die aktuelle Aufgabe
@@ -523,6 +505,26 @@ export default function HomeView({
       : []),
   ];
 
+  // Gruppen-Reihe: alle Personen aller Projekte (dedupliziert) +
+  // alle aktiven Konnektoren — jeder im Projekt erscheint genau einmal.
+  const groupMembers: ProjectPerson[] = (() => {
+    const byEmail = new Map<string, ProjectPerson>();
+    for (const row of teamRows) {
+      for (const m of row.members) {
+        if (!byEmail.has(m.email.toLowerCase())) byEmail.set(m.email.toLowerCase(), m);
+      }
+    }
+    return [...byEmail.values()];
+  })();
+  const groupConnectors: { id: string; label: string }[] = (() => {
+    const byId = new Map<string, { id: string; label: string }>();
+    for (const row of teamRows) {
+      for (const c of row.connectors) if (!byId.has(c.id)) byId.set(c.id, c);
+    }
+    for (const c of projectsData?.connectors || []) if (!byId.has(c.id)) byId.set(c.id, c);
+    return [...byId.values()];
+  })();
+
   return (
     <div>
       {/* ── Begrüßung (11.12.2026): Hallo-Figur (Blob, weiß, dezentes
@@ -536,101 +538,62 @@ export default function HomeView({
           „Guten Tag, <Situations-Satz>" (Komma-Form aus /api/greeting)
           und darunter ruhig der Name. Zeilenhöhe eng. */}
       <div className="flex flex-col items-start">
-        <div className="flex w-full items-start justify-between gap-3">
-          <span className="animate-hallo shrink-0" aria-hidden>
-            <KiFigur
-              variante="blau"
-              zustand="ruhig"
-              spell={greetSpell}
-              className="h-11 w-11 drop-shadow-[0_3px_8px_rgba(23,20,16,0.20)]"
-            />
-          </span>
-          {/* Gesprochener Tagesbericht (Feature-Paket 16:30 Uhr):
-              sitzt NEBEN der Iris — unter der Begrüßung steht
-              weiterhin nichts (Regel 16:38 Uhr). */}
-          <DailyReportButton />
-        </div>
-        <h2 className="mt-2.5 text-[24px] font-bold leading-[1.04] tracking-tight lg:text-[28px]">{greetingText || greeting()}</h2>
+        {/* Iris + Tagesbericht-Zeile sind RAUS (Stefan, 22:09/22:10
+            Uhr): Die Iris sitzt oben in der Kopfzeile neben dem
+            Profilbild, der Tagesbericht-Button ist geparkt. Direkt
+            unter der Gruppen-Reihe beginnt der Text — die Begrüßung
+            deutlich größer (Stefan, 22:07 Uhr). */}
+        <h2 className="text-[32px] font-bold leading-[1.02] tracking-tight lg:text-[40px]">{greetingText || greeting()}</h2>
         {/* FINAL (Stefan, 16:38 Uhr): Unter der Begrüßung steht NICHTS —
             kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}
       </div>
 
-      {/* ── Teilnehmer-Reihen (11.12.2026): je Projekt die Kreise der
-          dort heute arbeitenden Personen (Foto, sonst Initialen),
-          dazu die aktiven Connectoren als Kreise. Antipbar → Team-/
-          Projekt-Ansicht. Mitarbeiter sehen nur ihr eigenes Projekt
-          (Logik serverseitig in /api/projects/today). ─────────────── */}
-      {!isLead && teamRows.length > 0 && (
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {teamRows.map((row) => (
-            <button
-              key={row.key}
-              onClick={onGoTeam}
-              className="rounded-card bg-white p-4 text-left card-soft transition hover:ring-primary/40"
-              aria-label={`Team von ${row.name} ansehen`}
-            >
-              <span className="flex items-center gap-2.5">
-                <SiteCircle site={siteByName(sites, row.name)} name={row.name} size={34} />
-                <span className="min-w-0 flex-1 truncate text-[15.5px] font-bold tracking-tight">
-                  {row.name}
+      {/* ── Gruppen-Reihe (Stefan, 22:09/22:10 Uhr): OBEN eine
+          Reihe mit JEDEM aus dem Projekt — Personen und Konnektoren
+          als Avatare wie in einer Gruppe. Der Admin trägt einen
+          REINEN BLAUEN RING. Darunter beginnt direkt der Text. ── */}
+      {groupMembers.length > 0 && (
+        <button
+          type="button"
+          onClick={onGoTeam}
+          aria-label="Projekt-Gruppe ansehen"
+          className="mb-5 flex w-full items-center gap-2 overflow-x-auto pb-1 text-left"
+        >
+          {groupMembers.map((m) => (
+            <span key={m.email} className="relative shrink-0" title={m.name}>
+              <span
+                className={`block rounded-full ${
+                  m.isOwner || m.memberRole === "lead" ? "ring-[3px] ring-primary" : ""
+                }`}
+              >
+                <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={44} />
+              </span>
+              {m.live && (
+                <span className="absolute -bottom-0.5 -right-0.5">
+                  <LiveDot />
                 </span>
-                <SitePin site={siteByName(sites, row.name)} name={row.name} isAdmin={isLead} />
-                {row.startTime && <span className="shrink-0 text-[13px] font-semibold tabular-nums text-soft">ab {row.startTime} Uhr</span>}
-              </span>
-              <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                {row.members
-                  .filter((m) => m.email.toLowerCase() !== (userEmail || "").toLowerCase())
-                  .slice(0, 6)
-                  .map((m) => (
-                  <span
-                    key={m.email}
-                    className="flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 card-soft"
-                  >
-                    <span className="relative shrink-0">
-                      <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={30} />
-                      {m.live && (
-                        <span className="absolute -bottom-1 -right-1 scale-[0.62]">
-                          <LiveDot />
-                        </span>
-                      )}
-                    </span>
-                    <span className="min-w-0 leading-tight">
-                      <span className="block max-w-[130px] truncate text-[13.5px] font-bold tracking-tight">
-                        {m.name.split(" ")[0]}
-                      </span>
-                      <span className="block max-w-[150px] truncate text-[12px] font-medium text-soft">
-                        {m.live ? `Im Einsatz${m.site ? ` · ${m.site}` : ""}` : m.site || "Heute dabei"}
-                      </span>
-                    </span>
-                  </span>
-                  ))}
-                {row.members.length > 6 && (
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fill text-[12px] font-bold text-soft card-soft">
-                    +{row.members.length - 6}
-                  </span>
-                )}
-                {row.connectors.map((c) => (
-                  <span
-                    key={c.id}
-                    title={c.label}
-                    aria-label={c.label}
-                    className="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white card-soft"
-                  >
-                    {c.id === "claude" ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src="/connectors/claude-glyph.png" alt="" width={18} height={18} />
-                    ) : (
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-soft" aria-hidden>
-                        <circle cx="8" cy="15" r="4.5" />
-                        <path d="M11.2 11.8 20 3m-3.4 1.6 3 3M14.5 6.5l3 3" />
-                      </svg>
-                    )}
-                  </span>
-                ))}
-              </span>
-            </button>
+              )}
+            </span>
           ))}
-        </div>
+          {groupConnectors.map((c) => (
+            <span
+              key={c.id}
+              title={c.label}
+              aria-label={c.label}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white card-soft"
+            >
+              {c.id === "claude" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/connectors/claude-glyph.png" alt="" width={20} height={20} />
+              ) : (
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-soft" aria-hidden>
+                  <circle cx="8" cy="15" r="4.5" />
+                  <path d="M11.2 11.8 20 3m-3.4 1.6 3 3M14.5 6.5l3 3" />
+                </svg>
+              )}
+            </span>
+          ))}
+        </button>
       )}
 
       {/* ── „Los geht's"-Karte (11.12.2026): nur solange das Konto keine
@@ -720,11 +683,11 @@ export default function HomeView({
                 </>
               )}
               <button
-                onClick={() => void startFor(heroTask.siteName || heroTask.title)}
+                onClick={openTask}
                 disabled={busy}
                 className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
               >
-                Start
+                Öffnen
               </button>
             </article>
           );
@@ -742,7 +705,7 @@ export default function HomeView({
             {heroEntry.label && heroEntry.title !== heroEntry.label ? ` · ${heroEntry.title}` : ""}
           </p>
           <button
-            onClick={() => void startFor(heroEntry.label || heroEntry.title)}
+            onClick={openTask}
             disabled={busy}
             className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
           >
@@ -791,108 +754,6 @@ export default function HomeView({
           </svg>
         </span>
       </button>
-      )}
-
-      {/* ── Heutige Aufgaben (Rest — die oberste steht als Hero oben) ── */}
-      {tasksTotal > 0 && (
-      <div className="bento-full bento-tasks">
-      <div className="mt-10 flex items-baseline justify-between gap-3">
-        <h3 className="text-section font-bold tracking-tight">Heutige Aufgaben</h3>
-        {tasksTotal > 0 && (
-          <span className="flex items-center gap-2.5 text-sm tabular-nums text-soft">
-            {tasksDoneTotal}/{tasksTotal}
-            <span className="h-1.5 w-16 overflow-hidden rounded-full bg-fill">
-              <span
-                className="block h-full rounded-full bg-primary transition-all"
-                style={{ width: `${tasksTotal ? (tasksDoneTotal / tasksTotal) * 100 : 0}%` }}
-              />
-            </span>
-          </span>
-        )}
-      </div>
-
-      <div className="mt-4 flex flex-col gap-3">
-        {listTasks.map((t) => {
-          const progress = taskProgress(t);
-          const entry = entryFor(t);
-          const objectName = t.siteName || t.title;
-          const category = t.planId ? "Reinigung · Putzplan" : "Aufgabe";
-          const categoryColor = t.planId ? "#7763b4" : taskIconColor(t.areas[0]?.icon || "standard");
-          const isRunningHere = Boolean(active && active.label && (active.label === objectName || active.label === t.title));
-          return (
-            <article key={t.id} className="flex items-center gap-4 rounded-card bg-white px-5 py-4 card-soft">
-              <button onClick={() => onNavigate("tasks")} className="min-w-0 flex-1 text-left" aria-label={`Aufgabe ${objectName} öffnen`}>
-                <span className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: categoryColor }}>
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: categoryColor }} aria-hidden />
-                  {category}
-                  {progress.total > 0 && (
-                    <span className="font-semibold text-soft">
-                      · {progress.done} von {progress.total} {progress.total === 1 ? "Bereich" : "Bereichen"}
-                    </span>
-                  )}
-                </span>
-                <span className="mt-1 block truncate text-[19px] font-bold leading-[1.2] tracking-tight">{objectName}</span>
-                <span className="mt-0.5 block text-[13px] font-medium tabular-nums text-soft">
-                  {entry ? windowLabel(entry) : t.dueTime ? `bis ${t.dueTime} Uhr` : "Heute"}
-                  {t.siteName && t.title !== t.siteName ? ` · ${t.title}` : ""}
-                </span>
-              </button>
-              {progress.complete ? (
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-live/15 text-live" aria-label="Erledigt">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M4 12.5l5 5L20 6.5" />
-                  </svg>
-                </span>
-              ) : isRunningHere ? (
-                <button
-                  onClick={onGoTimesheet}
-                  aria-label="Zur laufenden Session"
-                  className="press flex h-11 shrink-0 items-center gap-2 rounded-full bg-live px-4 text-[14px] font-semibold text-white transition hover:bg-live/80"
-                >
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-white" aria-hidden />
-                  Läuft
-                </button>
-              ) : (
-                <button
-                  onClick={() => void startFor(t.siteName || t.title)}
-                  disabled={busy || Boolean(active)}
-                  aria-label={`Schicht für ${objectName} starten`}
-                  className="press flex h-11 shrink-0 items-center rounded-full bg-primary px-5 text-[15px] font-semibold text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
-                >
-                  Start
-                </button>
-              )}
-            </article>
-          );
-        })}
-
-        {listEntries.map((e) => (
-          <article key={e.id} className="flex items-center gap-4 rounded-card bg-white px-5 py-4 card-soft">
-            <div className="min-w-0 flex-1">
-              <span className="flex items-center gap-2 text-[13px] font-semibold text-primary">
-                <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
-                Einsatz
-              </span>
-              <span className="mt-1 block truncate text-[19px] font-bold leading-[1.2] tracking-tight">{e.label || e.title}</span>
-              <span className="mt-0.5 block text-[13px] tabular-nums text-faint">
-                {windowLabel(e)}
-                {e.label && e.title !== e.label ? ` · ${e.title}` : ""}
-              </span>
-            </div>
-            <button
-              onClick={() => void startFor(e.label || e.title)}
-              disabled={busy || Boolean(active)}
-              aria-label={`Schicht für ${e.label || e.title} starten`}
-              className="press flex h-11 shrink-0 items-center rounded-full bg-primary px-5 text-[15px] font-semibold text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
-            >
-              Start
-            </button>
-          </article>
-        ))}
-
-        {tasksTotal === 0 && <EmptyState title="Heute nichts geplant." />}
-      </div>
-      </div>
       )}
 
       {/* ── Spiel-Karte (Gamification): Level + Coins, ein Tipp zum Fortschritt ── */}

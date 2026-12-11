@@ -85,6 +85,20 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
     void loadCorrections();
   }, [loadCorrections]);
 
+  // Einstieg oben in der Zeiten-Ansicht (Stefan, 22:12 Uhr): Der
+  // „Nachtrag einreichen"-Knopf in der Uhr-Ansicht feuert dieses
+  // Ereignis — Formular klappt auf und scrollt in den Blick.
+  useEffect(() => {
+    const open = () => {
+      setShowCorrForm(true);
+      window.setTimeout(() => {
+        document.getElementById("nachtrag-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    };
+    window.addEventListener("schifta:open-nachtrag", open);
+    return () => window.removeEventListener("schifta:open-nachtrag", open);
+  }, []);
+
   async function submitCorrection() {
     if (corrBusy) return;
     setCorrBusy(true);
@@ -347,7 +361,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           )}
         </div>
 
-        {showCorrForm && (
+        <div id="nachtrag-form">{showCorrForm && (
           <div className="mt-4 rounded-card p-5 ring-1 ring-line">
             <div className="flex flex-col gap-3.5">
               <div className="grid grid-cols-2 gap-3">
@@ -398,7 +412,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
             </div>
             <p className="mt-3 text-[13px] text-faint">Dein Admin gibt den Nachtrag frei — dann steht er hier im Zettel.</p>
           </div>
-        )}
+        )}</div>
 
         {corrections.length > 0 && (
           <ul className="mt-4 flex flex-col gap-2.5">

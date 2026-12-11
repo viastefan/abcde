@@ -17,6 +17,7 @@ import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
 import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-nav";
 import Avatar from "./Avatar";
+import KiFigur from "./KiFigur";
 import Sheet from "./Sheet";
 
 const KIND_DOT: Record<string, string> = {
@@ -62,6 +63,30 @@ export default function AppTopBar({
   const [activeSite, setActiveSiteState] = useState("");
   const [autoSwitch, setAutoSwitchState] = useState(true);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  // Nativer Zustand (installierte App): Der Projekt-Wechsler öffnet
+  // als schwebendes iOS-Pop-up statt als Bottom-Sheet (Stefan,
+  // 22:06 Uhr) — im Web bleibt das Sheet wie bisher.
+  const [standalone] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      (window.matchMedia?.("(display-mode: standalone)").matches ||
+        (window.navigator as { standalone?: boolean }).standalone === true),
+  );
+  // IRIS sitzt jetzt HIER in der Kopfzeile (Stefan, 22:09 Uhr) —
+  // gleich gross neben dem Profilbild. Sie schreibt einmal je
+  // Sitzung „Los" (spell des Originals), danach Ruhe-Zustand.
+  const [irisSpell, setIrisSpell] = useState<string | null>(null);
+  useEffect(() => {
+    let t1 = 0;
+    let t2 = 0;
+    try {
+      if (sessionStorage.getItem("schifta:iris-greeted") === "1") return;
+      sessionStorage.setItem("schifta:iris-greeted", "1");
+    } catch { /* ohne Storage laeuft es bei jedem Start */ }
+    t1 = window.setTimeout(() => setIrisSpell("Los"), 500);
+    t2 = window.setTimeout(() => setIrisSpell(null), 2900);
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+  }, []);
   // Detail-Modus (Stefan, 20:42 Uhr): Ist eine Detail-Ansicht offen,
   // sitzt anstelle des Avatars der Zurück-Button in der Kopfzeile.
   const [detailBack, setDetailBackState] = useState(false);
@@ -170,6 +195,16 @@ export default function AppTopBar({
             )}
           </button>
         )}
+        {!detailBack && (
+          <span className="animate-hallo shrink-0 lg:hidden" aria-hidden>
+            <KiFigur
+              variante="blau"
+              zustand="ruhig"
+              spell={irisSpell}
+              className="h-11 w-11 drop-shadow-[0_3px_8px_rgba(23,20,16,0.20)]"
+            />
+          </span>
+        )}
         <button
           type="button"
           onClick={() => setSwitcherOpen(true)}
@@ -192,7 +227,7 @@ export default function AppTopBar({
       </div>
 
       {/* Unternehmens-/Projekt-Wechsler */}
-      <Sheet open={switcherOpen} onClose={() => setSwitcherOpen(false)} label="Unternehmen oder Projekt wechseln">
+      <Sheet open={switcherOpen && !standalone} onClose={() => setSwitcherOpen(false)} label="Unternehmen oder Projekt wechseln">
         <div className="px-1 pb-2">
           <p className="text-[19px] font-bold tracking-tight">{company?.name || userName}</p>
           <p className="mt-0.5 text-[13.5px] font-medium text-soft">
@@ -255,6 +290,59 @@ export default function AppTopBar({
           </button>
         </div>
       </Sheet>
+
+      {/* Nativer iOS-Wechsler (nur installierte App, Stefan 22:06):
+          Schwebendes Glas-Pop-up unter der Kopfzeile statt Sheet —
+          weich einblendend, Tipp daneben schliesst. */}
+      {standalone && switcherOpen && (
+        <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-label="Unternehmen oder Projekt wechseln">
+          <div aria-hidden className="absolute inset-0" onClick={() => setSwitcherOpen(false)} />
+          <div className="animate-rise absolute left-4 right-4 top-[calc(env(safe-area-inset-top,0px)+4.25rem)] rounded-[26px] bg-paper/90 p-4 shadow-pop backdrop-blur-2xl">
+            <p className="text-[17px] font-bold tracking-tight">{company?.name || userName}</p>
+            <div className="mt-3 flex flex-col gap-1.5">
+              <button
+                type="button"
+                onClick={() => chooseSite("")}
+                className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left text-[15px] font-semibold transition ${
+                  activeSite === "" ? "bg-primary-faint text-primary" : "bg-fill text-ink"
+                }`}
+              >
+                Alle Projekte
+                {activeSite === "" && <span aria-hidden className="font-bold">✓</span>}
+              </button>
+              {(company?.sites || []).map((site) => (
+                <button
+                  key={site}
+                  type="button"
+                  onClick={() => chooseSite(site)}
+                  className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left text-[15px] font-semibold transition ${
+                    activeSite === site ? "bg-primary-faint text-primary" : "bg-fill text-ink"
+                  }`}
+                >
+                  {site}
+                  {activeSite === site && <span aria-hidden className="font-bold">✓</span>}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={toggleAutoSwitch}
+              aria-pressed={autoSwitch}
+              className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-fill px-4 py-3 text-left transition"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold tracking-tight">Auto-Switch</span>
+                <span className="mt-0.5 block text-[13px] font-medium leading-snug text-soft">
+                  Wechselt automatisch ins Projekt, sobald dort ein Einsatz beginnt.
+                </span>
+              </span>
+              <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full transition ${autoSwitch ? "bg-primary" : "bg-line"}`}>
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${autoSwitch ? "left-[22px]" : "left-0.5"}`} />
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {fresh.length > 0 && (
         <div className="mt-3 flex flex-col gap-2">

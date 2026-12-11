@@ -142,6 +142,20 @@ export function SignaturePad({ onSave, busy }: { onSave: (dataUrl: string) => vo
 
   return (
     <div>
+      {/* Nachtrag-Einstieg OBEN (Stefan, 22:12 Uhr): Zeit vergessen?
+          Ein Tipp springt zum Nachtrag-Formular und klappt es auf. */}
+      <div className="mb-5 flex justify-end">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-nachtrag"))}
+          className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[14px] font-bold text-ink card-soft transition active:scale-95"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Nachtrag einreichen
+        </button>
+      </div>
       <div className="relative overflow-hidden rounded-2xl bg-white ring-1 ring-line">
         <canvas
           ref={canvasRef}
@@ -227,6 +241,9 @@ export default function Clock({
   const [editLabel, setEditLabel] = useState("");
   const [editNote, setEditNote] = useState("");
   const [storyOpenId, setStoryOpenId] = useState<string | null>(null);
+  // Schicht-Details gestaffelt (Stefan, 22:13 Uhr): Die Liste zeigt
+  // nur Dauer + Tag + Ort; alles Weitere klappt per Tipp auf.
+  const [detailOpenId, setDetailOpenId] = useState<string | null>(null);
   const [reportTo, setReportTo] = useState<Record<string, string>>({});
   const [reportNote, setReportNote] = useState<Record<string, string>>({});
   const [signOpenId, setSignOpenId] = useState<string | null>(null);
@@ -1085,17 +1102,37 @@ export default function Clock({
               unteren Rand weich aus (Maske), statt hart abzuschneiden.
               Zeilen sind auf eine Hauptzeile verdichtet — Dauer + Tag
               + Zeit, höchstens zwei Status-Chips. */}
-          <ul className="mt-2 flex max-h-[340px] flex-col overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-44px),transparent)]">
+          <ul className="mt-4 flex flex-col gap-3">
             {done.slice(0, 14).map((s) => (
-              <li key={s.id} className="py-2.5">
+              <li key={s.id} className="rounded-card bg-white p-4 card-soft">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[16px] font-bold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
-                  <span className="text-[13px] font-semibold text-soft">
+                  <span className="text-[21px] font-bold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
+                  <span className="text-[14px] font-semibold text-soft">
                     {dayLabel(s.startAt)} · {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
                   </span>
                 </div>
+                {/* Kopfzeile der Karte: Ort + Freigabe-Status + Details-Knopf.
+                    Alles Weitere steckt in den aufklappbaren Details. */}
+                <div className="mt-1 flex items-center gap-2.5">
+                  {s.label && <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{s.label}</span>}
+                  {s.approval?.status === "freigegeben" && (
+                    <span className="shrink-0 rounded-full bg-live/10 px-2.5 py-0.5 text-[12.5px] font-bold text-live">Freigegeben</span>
+                  )}
+                  {s.approval?.status === "zurueck" && (
+                    <span className="shrink-0 rounded-full bg-warn/10 px-2.5 py-0.5 text-[12.5px] font-bold text-warn">Zurückgeschickt</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setDetailOpenId(detailOpenId === s.id ? null : s.id)}
+                    aria-expanded={detailOpenId === s.id}
+                    className="ml-auto shrink-0 text-[14px] font-bold text-primary transition active:opacity-60"
+                  >
+                    Details {detailOpenId === s.id ? "▾" : "▸"}
+                  </button>
+                </div>
+                {detailOpenId === s.id && (
+                <div className="mt-3">
                 <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-soft">
-                  {s.label ? <span>{s.label}</span> : null}
                   {(s.breaks || []).length > 0 && (
                     <span className="rounded-full bg-pause/10 px-2.5 py-0.5 text-[12px] font-semibold text-pause">
                       ❚❚ Pause · {formatDuration(breakMs(s))}
@@ -1408,6 +1445,8 @@ export default function Clock({
                   >
                     Bearbeiten
                   </button>
+                )}
+                </div>
                 )}
               </li>
             ))}

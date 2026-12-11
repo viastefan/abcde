@@ -1174,17 +1174,6 @@ export default function AppShell({
     setSection(next);
   }
 
-  /** Schicht direkt von der Home-Ansicht starten (geplante Session übernehmen). */
-  async function startShiftFromHome(label?: string) {
-    await fetch("/api/shifts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ label }),
-    }).catch(() => undefined);
-    await loadShifts();
-    goTab("timesheet");
-  }
-
   const isAdmin = userRole === "lead";
   const visibleTabs: Tab[] = isAdmin
     ? ["home", "inbox", "schedule", "timesheet", "chat", "admin"]
@@ -1313,16 +1302,17 @@ export default function AppShell({
             className="sb-page flex min-h-dvh flex-1 flex-col lg:min-h-0"
             onClickCapture={navOpen ? (e) => { e.stopPropagation(); setNavOpen(false); } : undefined}
           >
-            {/* Kein Header mehr (Stefan, 19:35 Uhr) — TopBar wie in
-                der Haupt-Shell: Avatar öffnet die Seitenleiste, neue
-                Benachrichtigungen als wegklickbare Glas-Container. */}
-            <AppTopBar
-              userName={userName}
-              userEmail={userEmail}
-              userAvatarUrl={userAvatarUrl}
-              onOpenSidebar={() => setNavOpen(true)}
-              onOpenInbox={() => setClientView("inspections")}
-            />
+            {/* Fixierter Glas-Header wie in der Haupt-Shell
+                (Stefan, 22:11 Uhr). */}
+            <div className="sticky top-0 z-50 -mx-6 bg-paper/80 px-6 pb-2 backdrop-blur-xl lg:mx-0 lg:px-0">
+              <AppTopBar
+                userName={userName}
+                userEmail={userEmail}
+                userAvatarUrl={userAvatarUrl}
+                onOpenSidebar={() => setNavOpen(true)}
+                onOpenInbox={() => setClientView("inspections")}
+              />
+            </div>
             {/* Mobil: Umschalter Kontrolle / Dokumente (Bündel 10). */}
             <div className="mt-5 flex rounded-full bg-fill p-1 lg:hidden" role="tablist" aria-label="Bereiche">
               {(
@@ -1491,7 +1481,15 @@ export default function AppShell({
             ist jetzt die TopBar — Avatar (öffnet die Seitenleiste,
             mit Nachrichten-Zähler) + neue Benachrichtigungen als
             Glas-Container direkt darunter, einzeln wegklickbar. ── */}
-        <div className={demo ? "mt-12 lg:mt-0" : undefined}>
+        {/* Fixierter Glas-Header (Stefan, 22:11 Uhr, Festag-Muster):
+            Die Kopfzeile bleibt beim Scrollen oben stehen — Liquid
+            Glass, der Inhalt läuft darunter durch. Die Demo-Infoleiste
+            (fixierte Pille oben rechts) gehört mit in diese Zone. */}
+        <div
+          className={`sticky top-0 z-50 -mx-6 bg-paper/80 px-6 pb-2 backdrop-blur-xl lg:mx-0 lg:px-0 ${
+            demo ? "pt-12 lg:pt-0" : ""
+          }`}
+        >
           <AppTopBar
             userName={userName}
             userEmail={userEmail}
@@ -1574,7 +1572,6 @@ export default function AppShell({
                   userAvatarUrl={userAvatarUrl}
                   userRole={userRole}
                   shifts={shifts}
-                  onStartShift={startShiftFromHome}
                   onGoTimesheet={() => goTab("timesheet")}
                   onGoTeam={() => goTab(isAdmin ? "admin" : "schedule")}
                   onNavigate={openSection}
