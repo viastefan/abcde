@@ -65,6 +65,56 @@ const berlinDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Europ
 const DEMO_POINTER_PATH = "tmax/demo/pointer.json";
 const DEMO_SEED_TTL_MS = 2 * 3600 * 1000;
 
+/**
+ * Alt-Dopplungen der Demo-Schichten aufräumen (Nr. 152): gleiche
+ * Person, gleicher Berliner Tag, gleiches Label, gleicher Status,
+ * Starts < 15 Min. auseinander → alle bis auf die erste löschen.
+ * Bei Marco zusätzlich: nur DIE eine jüngste laufende Schicht bleibt
+ * offen, weitere laufende werden geschlossen. Legt nichts Neues an.
+ */
+async function cleanupDemoDuplicates(): Promise<void> {
+  const dedupe = async (email: string): Promise<Shift[]> => {
+    const list = await listJson<Shift>(`tmax/shifts/${encodeURIComponent(email)}/`);
+    const sorted = [...list].sort((a, b) => a.startAt.localeCompare(b.startAt));
+    const kept: Shift[] = [];
+    const deletes: Promise<unknown>[] = [];
+    for (const s of sorted) {
+      const dup = kept.some(
+        (k) =>
+          k.status === s.status &&
+          (k.label || "") === (s.label || "") &&
+          berlinDate(new Date(k.startAt)) === berlinDate(new Date(s.startAt)) &&
+          Math.abs(new Date(s.startAt).getTime() - new Date(k.startAt).getTime()) < 15 * 60 * 1000,
+      );
+      if (dup) deletes.push(deleteJson(`tmax/shifts/${encodeURIComponent(email)}/${s.id}.json`));
+      else kept.push(s);
+    }
+    await Promise.all(deletes);
+    return kept;
+  };
+  await dedupe(DEMO_WORKER_EMAIL);
+  const marcoKept = await dedupe(DEMO_MARCO_EMAIL);
+  const now = Date.now();
+  const running = marcoKept
+    .filter((s) => s.status === "running")
+    .sort((a, b) => b.startAt.localeCompare(a.startAt));
+  const closes: Promise<unknown>[] = [];
+  running.forEach((s, i) => {
+    const tooOld = now - new Date(s.startAt).getTime() > 6 * 3600 * 1000;
+    if (i === 0 && !tooOld) return;
+    const endMs = new Date(s.startAt).getTime() + 4 * 3600 * 1000;
+    closes.push(
+      putJson(`tmax/shifts/${encodeURIComponent(DEMO_MARCO_EMAIL)}/${s.id}.json`, {
+        ...s,
+        status: "done",
+        endAt: new Date(endMs).toISOString(),
+        endGeo: { lat: SITE_BUERO.lat + 0.0002, lng: SITE_BUERO.lng + 0.0001, at: new Date(endMs).toISOString() },
+      }),
+    );
+  });
+  await Promise.all(closes);
+}
+
 export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: StoredUser }> {
   // SCHNELLPFAD (Bug-Fix, Stefan, 11.12.2026, 16:06 Uhr — „Demo
   // starten ist ewig langsam"): Der volle Seed unten scannt bei JEDEM
@@ -84,7 +134,14 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
     const fresh = Date.now() - new Date(pointer.seededAt).getTime() < DEMO_SEED_TTL_MS;
     if (fresh) {
       const seededCompany = await companyById(pointer.companyId);
-      if (seededCompany?.demo) return { admin: adminProbe, worker: kerstinProbe };
+      if (seededCompany?.demo) {
+        // Auch im Schnellpfad: Alt-Dopplungen aus parallelen Seeds
+        // aufräumen (Nr. 152) — sonst blieben sie bis zum nächsten
+        // Voll-Seed (max. 2 h) sichtbar. Nur Löschen/Schließen,
+        // nichts Neues anlegen.
+        await cleanupDemoDuplicates().catch(() => undefined);
+        return { admin: adminProbe, worker: kerstinProbe };
+      }
     }
   }
 
