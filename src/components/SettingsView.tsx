@@ -15,9 +15,10 @@ import { TARIFE, tarifPreisLabel } from "@/lib/tarif";
 import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
 import Avatar from "./Avatar";
 import ConnectorsView from "./ConnectorsView";
+import LocationConsentPanel from "./LocationConsentPanel";
 import { ErrorNote } from "./UiStates";
 
-type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild";
+type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
@@ -315,7 +316,7 @@ export default function SettingsView({
         <ul className="mt-6 flex flex-col gap-2.5 text-[15px] leading-[1.5] text-soft">
           <li>• Arbeitszeiten, Pausen und Fahrten — für deinen Stundenzettel.</li>
           <li>• Standort nur im Moment des Schichtstarts, nie im Hintergrund.</li>
-          <li>• Live-Standort nur, wenn du ihn oben einschaltest — und nur, solange deine Schicht läuft. Beim Schicht beenden endet er von selbst.</li>
+          <li>• Live-Standort nur mit beidem: Freigabe deines Admins und deinem eigenen Opt-in — und nur, solange deine Schicht läuft. Beim Schicht beenden endet er von selbst.</li>
           <li>• Fotos nur in Rundgängen und der Session-Story.</li>
           <li>• Keine Werbung, kein Verkauf deiner Daten.</li>
           <li>• KI-Verbindung nur, wenn du sie selbst aktivierst: Deine verbundene KI (z. B. Claude) sieht dann Pläne, Aufgaben und Zeiten deiner Firma — Widerruf jederzeit in „Verbinde deine KI".</li>
@@ -365,6 +366,15 @@ export default function SettingsView({
             </>
           )}
         </section>
+      </div>
+    );
+  }
+
+  if (panel === "standort") {
+    return (
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+        <BackButton onClick={() => setPanel("main")} title="Standort-Freigabe" />
+        <LocationConsentPanel userEmail={userEmail} />
       </div>
     );
   }
@@ -547,6 +557,7 @@ export default function SettingsView({
         <li className={cardLi}><Row title="Tarif" value="Free / Team" onClick={() => setPanel("tarif")} /></li>
         <li className={cardLi}><Row title="Erscheinungsbild" value="Hell · Dunkel · System" onClick={() => setPanel("erscheinungsbild")} /></li>
         <li className={cardLi}><Row title="Verbinde deine KI" value="Claude · ChatGPT · Muse" onClick={() => setPanel("konnektoren")} /></li>
+        <li className={cardLi}><Row title="Standort-Freigabe" value="Admin-Genehmigung" onClick={() => setPanel("standort")} /></li>
         <li className={cardLi}><Row title="Datenschutz" onClick={() => setPanel("datenschutz")} /></li>
         <li className={cardLi}><Row title="Geräte & Sitzungen" value="Angemeldet bleiben" onClick={() => setPanel("geraete")} /></li>
         <li className={cardLi}><Row title="Einführung ansehen" value="Die App-Tour" onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-onboarding"))} /></li>
@@ -554,7 +565,7 @@ export default function SettingsView({
           <div className="flex items-center justify-between gap-3 py-3.5">
             <div className="min-w-0">
               <p className="text-[15px] font-semibold tracking-tight">Live-Standort während der Schicht</p>
-              <p className="text-[13px] text-faint">Nur im Einsatz, endet beim Schicht beenden.</p>
+              <p className="text-[13px] text-faint">Nur im Einsatz + mit Admin-Freigabe (siehe „Standort-Freigabe").</p>
             </div>
             <button
               role="switch"

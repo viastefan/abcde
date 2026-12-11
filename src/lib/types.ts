@@ -1022,7 +1022,11 @@ export type NotificationKind =
   | "form.submitted" // neues Formular eingereicht (an den Admin)
   | "correction.request" // Zeit-Nachtrag eingegangen (Bündel 10, an den Admin)
   | "correction.decision" // Zeit-Nachtrag entschieden (Bündel 10, an die Kraft)
-  | "device.due"; // Geräte-Wartung fällig (Bündel 10, an den Admin)
+  | "device.due" // Geräte-Wartung fällig (Bündel 10, an den Admin)
+  | "location.request" // Standort-Freigabe angefragt (an den Admin bzw. das Mitglied)
+  | "location.decision" // Standort-Freigabe entschieden (an den Mitarbeiter)
+  | "shift.reminder" // Schicht-Erinnerung (an den Mitarbeiter)
+  | "game.reward"; // Coins/Prämien-Ereignis (an den Mitarbeiter)
 
 export type AppNotification = {
   id: string;

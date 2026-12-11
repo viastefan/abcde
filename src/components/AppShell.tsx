@@ -834,7 +834,7 @@ function LivePill({ visible, onGo }: { visible: boolean; onGo: () => void }) {
         const r = await fetch("/api/shifts/livepos");
         const d = r.ok ? await r.json() : null;
         if (!alive) return;
-        if (d?.optIn && d?.active) {
+        if (d?.optIn && d?.approved && d?.active) {
           setLive({ label: d.active.label });
           startWatch();
         } else {

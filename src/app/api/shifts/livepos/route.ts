@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
+import { companyOfUser } from "@/lib/company";
+import { locationApproved } from "@/lib/location-consent";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
 import type { LivePosition, Shift } from "@/lib/types";
@@ -22,10 +24,13 @@ export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const me = await findUser(user.email);
+  const company = me ? await companyOfUser(me) : null;
+  const approved = await locationApproved(company?.id ?? null, user.email);
   const active = await activeShift(user.email);
-  const position = active ? await getJson<LivePosition>(posPath(user.email)) : null;
+  const position = active && approved ? await getJson<LivePosition>(posPath(user.email)) : null;
   return NextResponse.json({
     optIn: Boolean(me?.liveLocationOptIn),
+    approved,
     active: active ? { label: active.label, startAt: active.startAt, status: active.status } : null,
     position,
   });
@@ -37,6 +42,15 @@ export async function POST(req: Request) {
   const me = await findUser(user.email);
   if (!me?.liveLocationOptIn) {
     return NextResponse.json({ error: "Live-Standort ist nicht eingeschaltet." }, { status: 403 });
+  }
+  // Admin-Freigabe ist Pflicht: Ohne genehmigte Freigabe der Firma wird
+  // keine Position angenommen — das eigene Opt-in allein reicht nicht.
+  const company = await companyOfUser(me);
+  if (!(await locationApproved(company?.id ?? null, user.email))) {
+    return NextResponse.json(
+      { error: "Standort-Freigabe des Admins fehlt — Live-Standort bleibt aus." },
+      { status: 403 },
+    );
   }
   const active = await activeShift(user.email);
   if (!active) {
