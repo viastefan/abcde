@@ -9,6 +9,7 @@ import CleaningPlans from "./CleaningPlans";
 import LiveOverview from "./LiveOverview";
 import ClientReports from "./ClientReports";
 import MemberAccess from "./MemberAccess";
+import PlaceSearch from "./PlaceSearch";
 import OperatorStart from "./OperatorStart";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import TeamCalendarView from "./TeamCalendarView";
@@ -850,6 +851,16 @@ export default function AdminView() {
             placeholder="Adresse (optional)"
             className={`${inputCls} mt-2`}
             aria-label="Adresse des Einsatzorts"
+          />
+          <PlaceSearch
+            inputCls={inputCls}
+            onSelect={(p) => {
+              setSiteAddress(`${p.zip} ${p.place}`);
+              setSiteLat(String(p.lat));
+              setSiteLng(String(p.lng));
+              if (!siteName.trim()) setSiteName(p.place);
+              setSiteNote(`„${p.place}“ übernommen — Koordinaten aus der Ortsdatenbank. Hausnummer gern in der Adresse ergänzen.`);
+            }}
           />
           <div className="mt-2 grid grid-cols-3 gap-2">
             <input
