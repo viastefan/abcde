@@ -966,7 +966,7 @@ export default function Clock({
             Zustand — große laufende Dauer statt nur eines kleinen Toggles. */}
         {active?.status === "paused" && openBreak && (
           <div className="mt-4 rounded-card bg-secondary p-5 text-center text-white ring-1 ring-secondary">
-            <p className="text-[12px] font-bold uppercase tracking-widest text-white/70">❚❚ Pause läuft</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-white/70">❚❚ Pause läuft</p>
             <p className="mt-2 text-hero font-bold leading-none tabular-nums tracking-tight text-white">
               {timerText(Date.now() - new Date(openBreak.startAt).getTime())}
             </p>

@@ -325,7 +325,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             <div className="flex items-center gap-4 pb-4 pt-3">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-pop">
                 <span className="text-center leading-none">
-                  <span className="block text-[10.5px] font-bold uppercase tracking-wide">{selWeekday}</span>
+                  <span className="block text-[10.5px] font-bold uppercase tracking-[0.02em]">{selWeekday}</span>
                   <span className="mt-0.5 block text-[20px] font-bold tabular-nums">{selDayNum}</span>
                 </span>
               </span>
@@ -380,7 +380,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
                   aria-hidden
                 >
                   <span className="text-center leading-none">
-                    <span className="block text-[10px] font-bold uppercase tracking-wide opacity-85">{selWeekday}</span>
+                    <span className="block text-[10px] font-bold uppercase tracking-[0.02em] opacity-85">{selWeekday}</span>
                     <span className="mt-0.5 block text-[19px] font-bold tabular-nums">{selDayNum}</span>
                   </span>
                 </span>
@@ -400,7 +400,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             <li key={a.id} className="flex items-center gap-3.5 rounded-card bg-white p-3.5 card-soft">
               <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-2xl bg-secondary text-white" aria-hidden>
                 <span className="text-center leading-none">
-                  <span className="block text-[10px] font-bold uppercase tracking-wide opacity-85">{selWeekday}</span>
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.02em] opacity-85">{selWeekday}</span>
                   <span className="mt-0.5 block text-[19px] font-bold tabular-nums">{selDayNum}</span>
                 </span>
               </span>
@@ -418,7 +418,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             <li key={i.id} className="flex items-center gap-3.5 rounded-card bg-white p-3.5 card-soft">
               <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-2xl bg-ink text-white" aria-hidden>
                 <span className="text-center leading-none">
-                  <span className="block text-[10px] font-bold uppercase tracking-wide opacity-85">{selWeekday}</span>
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.02em] opacity-85">{selWeekday}</span>
                   <span className="mt-0.5 block text-[19px] font-bold tabular-nums">{selDayNum}</span>
                 </span>
               </span>

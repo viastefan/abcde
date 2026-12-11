@@ -225,7 +225,7 @@ export default function LiveOverview() {
           Stundenzettel/Lohn (heute / Woche / Monat, Berliner Tag). */}
       {data.hours && data.hours.length > 0 && (
         <div className="mt-6 pt-4">
-          <h4 className="text-[13px] font-semibold uppercase tracking-wide text-faint">Stunden · live</h4>
+          <h4 className="text-[13px] font-semibold uppercase tracking-[0.02em] text-faint">Stunden · live</h4>
           <div className="mt-3 flex flex-col gap-2.5">
             {data.hours.map((h, i) => {
               const isLive = live.some((e) => e.email === h.email);

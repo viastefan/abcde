@@ -1,7 +1,12 @@
 /* Schifta Service Worker — ruhiges Offline-Fundament.
    API-Aufrufe werden NIE gecacht (Zeiten müssen immer aktuell sein).
-   Statische Dateien: Cache-first. Navigationen: Netz zuerst, Cache als Fallback. */
-const CACHE = "schifta-v16";
+   Statische Dateien: Cache-first. Navigationen: Netz zuerst, Cache als Fallback.
+   v17 (12.12.2026): RSC-/Flight-Antworten des App-Routers werden NICHT
+   mehr Cache-first bedient — sie pinnen sonst den App-Stand des ersten
+   Abrufs fest (Geräte zeigten Alt-Stände trotz neuer Deployments).
+   Cache-first gilt nur noch fuer wirklich unveraenderliche Dateien
+   (Next-Static mit Hash, Icons, Manifest, Favicon). */
+const CACHE = "schifta-v17";
 const CORE = [
   "/",
   "/manifest.webmanifest",
@@ -69,6 +74,18 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
+  // Router-/Flight-Antworten (Client-Navigationen der App) NIE aus dem
+  // Cache: Sie tragen den App-Stand — Cache-first wuerde ein Deployment
+  // auf dem Geraet einfrieren. Einfach dem Netz ueberlassen.
+  if (
+    url.searchParams.has("_rsc") ||
+    event.request.headers.get("RSC") ||
+    event.request.headers.get("Next-Router-State-Tree") ||
+    event.request.headers.get("Next-Router-Prefetch")
+  ) {
+    return;
+  }
+
   if (event.request.mode === "navigate") {
     // Auth-Seiten (App, Anmelden) NIE cachen und nie aus dem Cache servieren:
     // sonst wirkt eine beendete Session wie „immer noch drin".
@@ -87,6 +104,17 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+
+  // Cache-first NUR fuer unveraenderliche Dateien (Hash im Dateinamen
+  // bzw. feste Icon-/Manifest-Pfade). Alles andere laeuft ueber das Netz.
+  const immutable =
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/icons3d/") ||
+    url.pathname === "/manifest.webmanifest" ||
+    url.pathname === "/favicon.svg" ||
+    url.pathname === "/favicon.ico";
+  if (!immutable) return;
 
   event.respondWith(
     caches.match(event.request).then(

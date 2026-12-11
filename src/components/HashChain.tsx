@@ -32,7 +32,7 @@ export default function HashChain() {
                 <span className="text-[15px] font-bold tracking-tight text-paperfix">{b.label}</span>
                 <span className="text-[12.5px] font-semibold text-paperfix/60">{b.time} Uhr</span>
               </p>
-              <p className="mt-2 font-mono text-[13px] font-semibold tracking-wide text-paperfix/85">
+              <p className="mt-2 font-mono text-[13px] font-semibold tracking-[0.02em] text-paperfix/85">
                 ✓ {b.hash}
               </p>
               {b.state === "changed" && (

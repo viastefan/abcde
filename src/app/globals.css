@@ -99,12 +99,21 @@ html {
   text-rendering: optimizeLegibility;
   /* Regel (Stefan, 16:26 Uhr): NIE horizontal scrollen in Ansichten —
      einzige Ausnahme sind bewusst gebaute Carousels (eigene Achse).
-     „clip" statt „hidden", damit position: sticky weiter funktioniert. */
+     „clip" statt „hidden", damit position: sticky weiter funktioniert.
+     „hidden" steht als Fallback davor: Safari < 16 kennt „clip" nicht
+     und wuerde die Zeile sonst komplett verwerfen (= gar kein Schutz,
+     Befund 12.12.2026: leichtes horizontales Scrollen auf dem Geraet).
+     overscroll-behavior-x stoppt das Weiterreichen horizontaler
+     Wischbewegungen an die Seite (Scroll-Chaining/Rubber-Band). */
+  overflow-x: hidden;
   overflow-x: clip;
+  overscroll-behavior-x: none;
 }
 
 body {
+  overflow-x: hidden;
   overflow-x: clip;
+  overscroll-behavior-x: none;
 }
 
 body {
@@ -125,7 +134,10 @@ body {
 }
 
 /* Display-Schrift (Inter Tight, Myulo-Website) für Überschriften und
-   die großen Zahlen — Fließtext bleibt in der ruhigen Sans. */
+   die großen Zahlen — Fließtext bleibt in der ruhigen Sans.
+   Laufweite an Ueberschriften verbindlich ENG (Stefan-Regel, global
+   angeordnet, 12.12.2026 gegengeprueft): -0,022em als Basis fuer alle
+   Ueberschriften + Display-Groessen, unabhaengig von Einzel-Klassen. */
 h1,
 h2,
 h3,
@@ -135,6 +147,7 @@ h4,
 .text-headline,
 .text-section {
   font-family: var(--font-display);
+  letter-spacing: -0.022em;
 }
 
 ::selection {
@@ -671,6 +684,21 @@ h4,
 .sb-page {
   transform-origin: 0% 50%;
   background: var(--color-paper);
+  /* Die Seite selbst schneidet horizontalen Ueberstand immer ab —
+     nicht nur im geoeffneten Sidebar-Zustand (Befund 12.12.2026). */
+  overflow-x: clip;
+}
+/* Geschlossene mobile Seitenleiste: nach der Ausfahr-Animation per
+   visibility aus dem Bild nehmen, damit iOS Safari das ausserhalb
+   liegende fixed-Element nicht mehr als horizontalen Ueberstand
+   zaehlt (leichtes Seitwaerts-Wischen, Befund 12.12.2026). Die
+   Sichtbarkeit schaltet erst NACH den 440 ms um — die Ausfahrt
+   bleibt voll sichtbar, beim Oeffnen ist die Leiste sofort da. */
+.sb-side.sb-closed {
+  visibility: hidden;
+  transition:
+    transform 440ms cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s linear 440ms;
 }
 @media (max-width: 1023.98px) {
   /* Geöffnete Seitenleiste (WIEDER WIE DAVOR — Stefan, 22:06 Uhr):

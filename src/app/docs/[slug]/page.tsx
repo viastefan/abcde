@@ -54,7 +54,7 @@ export default async function DocSlugPage({
             </Link>
             {DOC_GROUPS.map((group) => (
               <div key={group.id} className="mt-6">
-                <p className="text-[12px] font-bold uppercase tracking-[0.06em] text-faint">
+                <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-faint">
                   {group.title}
                 </p>
                 <ul className="mt-2 flex flex-col gap-1">

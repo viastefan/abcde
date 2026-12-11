@@ -67,7 +67,7 @@ export function GarantieParagraphen() {
     <div className="grid gap-4 sm:grid-cols-2">
       {GARANTIE_PARAGRAPHEN.map((p) => (
         <article key={p.nr} className="rounded-card p-7 ring-1 ring-line">
-          <p className="text-[13px] font-bold tracking-wide text-primary">
+          <p className="text-[13px] font-bold tracking-[0.02em] text-primary">
             {p.nr} · {p.title}
           </p>
           <p className="mt-2.5 text-[15px] font-medium leading-[1.6] text-soft">{p.text}</p>

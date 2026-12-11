@@ -204,7 +204,7 @@ export default function AssignView() {
     return (
       <section>
         <div className="rounded-card bg-primary p-6 text-white">
-          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/70">Schifta Ultra</p>
+          <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-white/70">Schifta Ultra</p>
           <h3 className="mt-1.5 text-[24px] font-bold leading-[1.08] tracking-tight">
             Der Plan entsteht von selbst.
           </h3>

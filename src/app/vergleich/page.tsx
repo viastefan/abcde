@@ -143,7 +143,7 @@ export default function VergleichPage() {
         <div className="flex flex-col gap-3.5">
           {rows.map((r) => (
             <article key={r.label} className="rounded-card bg-fill p-6 sm:p-7">
-              <h2 className="text-[13px] font-bold uppercase tracking-wide text-soft">{r.label}</h2>
+              <h2 className="text-[13px] font-bold uppercase tracking-[0.02em] text-soft">{r.label}</h2>
               <div className="mt-3 grid gap-5 md:grid-cols-2 md:gap-8">
                 <div>
                   <p className="text-[13px] font-bold text-soft">PlanD</p>

@@ -25,7 +25,7 @@ export default function AppPreview() {
         {/* Linke Spalte: Tag + Sessions */}
         <div>
           <p className="text-[24px] font-bold leading-tight tracking-tight">Guten Morgen, Anna!</p>
-          <p className="mt-6 text-[12px] font-semibold uppercase tracking-widest text-faint">Heute</p>
+          <p className="mt-6 text-[12px] font-semibold uppercase tracking-[0.02em] text-faint">Heute</p>
           <p className="mt-1 text-[44px] font-bold leading-none tabular-nums tracking-tight">3 h 24 min</p>
 
           <div className="mt-6 flex flex-col">

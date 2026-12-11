@@ -688,7 +688,7 @@ export default function SettingsView({
         <li className={cardLi}><Row title="Lizenzen" onClick={() => setPanel("lizenzen")} /></li>
       </ul>
 
-      <h4 className="mt-8 text-[13px] font-bold uppercase tracking-wide text-faint">App</h4>
+      <h4 className="mt-8 text-[13px] font-bold uppercase tracking-[0.02em] text-faint">App</h4>
       {cacheState === "confirm" ? (
         <div className="mt-2 rounded-card p-5 ring-1 ring-line">
           <p className="text-[15px] font-semibold tracking-tight">Lokale Daten löschen?</p>
@@ -789,7 +789,7 @@ function TarifPanel() {
     <div className="mt-5">
       {/* Aktueller Tarif — groß und deutlich */}
       <section className="rounded-card bg-primary-faint p-5 ring-1 ring-primary/20">
-        <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-primary">Aktueller Tarif</p>
+        <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-primary">Aktueller Tarif</p>
         <h3 className="mt-1 text-[26px] font-bold leading-[1.05] tracking-tight">Schifta {aktuell.name}</h3>
         <p className="mt-1 text-[14.5px] font-medium text-soft">
           {stand.tarif !== "free"
@@ -811,7 +811,7 @@ function TarifPanel() {
         const ziel = TARIFE[id];
         return (
           <section key={id} className="mt-4 rounded-card bg-primary p-5 text-white">
-            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/70">Upgrade</p>
+            <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-white/70">Upgrade</p>
             <h3 className="mt-1 text-[24px] font-bold leading-[1.08] tracking-tight">Schifta {ziel.name}</h3>
             <p className="mt-1 text-[15px] font-semibold text-white/90">{preisLabelFuer(id)}</p>
             <ul className="mt-3.5 flex flex-col gap-1.5">
@@ -948,7 +948,7 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
 
       {stand.isOwner && others.length > 0 && (
         <div className="mt-4">
-          <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-faint">Mitglieder entfernen</p>
+          <p className="text-[13px] font-bold uppercase tracking-[0.02em] text-faint">Mitglieder entfernen</p>
           <ul className="mt-2 flex flex-col gap-2">
             {others.map((m) => (
               <li key={m.email} className="rounded-2xl bg-fill px-4 py-3">
@@ -1013,7 +1013,7 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
 
       {stand.isOwner && (
         <div className="mt-4">
-          <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-faint">Abo kündigen</p>
+          <p className="text-[13px] font-bold uppercase tracking-[0.02em] text-faint">Abo kündigen</p>
           {stand.cancelledAt ? (
             <>
               <p className="mt-2 rounded-2xl bg-fill px-4 py-3 text-[13.5px] font-medium leading-snug">

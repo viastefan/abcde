@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, type TarifId } from "@/lib/tarif";
@@ -173,6 +173,14 @@ const SECTION_TITLES: Record<Section, string> = {
 };
 
 function TabIcon({ icon, size = 20 }: { icon: ReactNode; size?: number }) {
+  // Bild-Icons (3D-PNGs wie die Sanduhr am „Neu starten") duerfen NICHT
+  // in ein <svg> gewickelt werden: Ein <img> innerhalb eines <svg>
+  // rendert der Browser mit 0x0 — genau so blieb die Sanduhr in beiden
+  // Sidebar-Varianten unsichtbar (Befund + Fix 12.12.2026). Bild-Icons
+  // tragen ihre Groesse selbst (h-7 w-7) und laufen unveraendert durch.
+  if (isValidElement(icon) && icon.type === "img") {
+    return <span className="grid shrink-0 place-items-center">{icon}</span>;
+  }
   return (
     <svg
       width={size}
@@ -349,7 +357,7 @@ function SidebarNav({
     <aside
       aria-hidden={!open}
       className={`sb-side fixed inset-y-0 left-0 z-[70] flex w-[min(300px,84vw)] flex-col bg-fill transition-transform duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden ${
-        open ? "translate-x-0" : "pointer-events-none -translate-x-full"
+        open ? "translate-x-0" : "sb-closed pointer-events-none -translate-x-full"
       }`}
       onTouchStart={(e) => {
         touchX.current = e.touches[0].clientX;
@@ -685,7 +693,7 @@ function SidebarAccount({
                             aria-label="Preise ansehen"
                           >
                             <span className="flex items-baseline justify-between gap-2">
-                              <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-primary">Dein Plan</span>
+                              <span className="text-[11.5px] font-bold uppercase tracking-[0.02em] text-primary">Dein Plan</span>
                               <span className="text-[12px] font-semibold text-soft">{preisLabelFuer(tarif)}</span>
                             </span>
                             <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
@@ -764,7 +772,7 @@ function SidebarAccount({
                           aria-label="Preise ansehen"
                         >
                           <span className="flex items-baseline justify-between gap-2">
-                            <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-primary">Dein Plan</span>
+                            <span className="text-[11.5px] font-bold uppercase tracking-[0.02em] text-primary">Dein Plan</span>
                             <span className="text-[12px] font-semibold text-soft">{preisLabelFuer(tarif)}</span>
                           </span>
                           <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
@@ -1389,7 +1397,7 @@ export default function AppShell({
                     type="button"
                     onClick={() => toggleSbGroup(group.title)}
                     aria-expanded={groupOpen}
-                    className="flex w-full items-center justify-between px-4 pb-1.5 pt-1 text-[11.5px] font-bold uppercase tracking-[0.08em] text-faint transition-colors duration-75 hover:text-ink"
+                    className="flex w-full items-center justify-between px-4 pb-1.5 pt-1 text-[11.5px] font-bold uppercase tracking-[0.02em] text-faint transition-colors duration-75 hover:text-ink"
                   >
                     {group.title}
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-200 ${groupOpen ? "rotate-180" : ""}`}>

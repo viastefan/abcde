@@ -265,7 +265,7 @@ export default function PushPanel() {
         </div>
         {KIND_GROUPS.map((g) => (
           <div key={g.title} className="mt-2">
-            <p className="pt-3 text-[12.5px] font-bold uppercase tracking-[0.04em] text-faint">{g.title}</p>
+            <p className="pt-3 text-[12.5px] font-bold uppercase tracking-[0.02em] text-faint">{g.title}</p>
             {g.kinds.map(({ kind, label }) => {
               const on = prefs.enabled && prefs.kinds[kind] !== false;
               return (

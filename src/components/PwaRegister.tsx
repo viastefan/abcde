@@ -12,6 +12,18 @@ import { useEffect } from "react";
  * Gerät mit Altbestand.
  */
 const RELOAD_KEY = "schifta:chunk-reload-at";
+const SW_RELOAD_KEY = "schifta:sw-reload-at";
+
+function guardedReload(key: string) {
+  try {
+    const last = Number(sessionStorage.getItem(key) || 0);
+    if (Date.now() - last < 60_000) return; // Schleifen-Schutz
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {
+    return;
+  }
+  window.location.reload();
+}
 
 function isChunkError(message: string): boolean {
   return (
@@ -24,25 +36,51 @@ function isChunkError(message: string): boolean {
 
 export default function PwaRegister() {
   useEffect(() => {
+    let interval: number | undefined;
+    let reg: ServiceWorkerRegistration | undefined;
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && reg) {
+        reg.update().catch(() => {
+          /* Offline o. Ä. — der nächste Start prüft erneut. */
+        });
+      }
+    };
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
-        /* PWA ist ein Zusatz — ohne ihn läuft die App normal weiter. */
-      });
+      // Update-Weg wasserdicht (12.12.2026): Aktiv pruefen statt auf den
+      // Browser-Zyklus warten — beim Registrieren, bei jeder Rueckkehr
+      // in den Vordergrund und alle 30 Minuten. Uebernimmt ein neuer
+      // Worker (controllerchange) und es gab schon einen alten, laedt
+      // die App EINMAL frisch (Schleifen-Schutz wie beim Chunk-Fix).
+      // So landet jedes Deployment sicher auf dem Geraet, statt dass
+      // eine langlebige PWA den Alt-Stand festhaelt.
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      const onControllerChange = () => {
+        if (hadController) guardedReload(SW_RELOAD_KEY);
+      };
+      navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((r) => {
+          reg = r;
+          r.update().catch(() => {});
+          interval = window.setInterval(() => r.update().catch(() => {}), 30 * 60_000);
+          document.addEventListener("visibilitychange", onVisible);
+        })
+        .catch(() => {
+          /* PWA ist ein Zusatz — ohne ihn läuft die App normal weiter. */
+        });
     }
     const onError = (event: ErrorEvent) => {
       const message = event.message || (event.error instanceof Error ? event.error.message : "");
       if (!isChunkError(message)) return;
-      try {
-        const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
-        if (Date.now() - last < 60_000) return; // Schleifen-Schutz
-        sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
-      } catch {
-        return;
-      }
-      window.location.reload();
+      guardedReload(RELOAD_KEY);
     };
     window.addEventListener("error", onError);
-    return () => window.removeEventListener("error", onError);
+    return () => {
+      window.removeEventListener("error", onError);
+      document.removeEventListener("visibilitychange", onVisible);
+      if (interval) window.clearInterval(interval);
+    };
   }, []);
   return null;
 }

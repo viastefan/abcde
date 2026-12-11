@@ -192,7 +192,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
           Prämien & Rangliste entfalten sich mit Team für den ganzen Betrieb. */}
       {isAdmin && tarif === "free" && (
         <section className="mt-4 rounded-[24px] bg-primary p-5 text-white">
-          <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-white/70">Schifta Team</p>
+          <p className="text-[13px] font-bold uppercase tracking-[0.02em] text-white/70">Schifta Team</p>
           <h3 className="mt-1 text-[21px] font-bold leading-[1.1] tracking-tight">Mehr mit Team freischalten</h3>
           <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-white/85">
             Eigene Prämien für dein Team und Rangliste auf Wunsch —
