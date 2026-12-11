@@ -245,7 +245,7 @@ const groups: Group[] = [
         text: "Claude, ChatGPT oder Muse per MCP an deine Firmendaten — mit Token, jederzeit widerrufbar.",
       },
     ],
-    link: { href: "/ki", label: "Mehr zur KI in Schifta" },
+    link: { href: "/konnektoren", label: "Mehr zu Konnektoren & MCP" },
   },
 ];
 

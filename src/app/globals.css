@@ -974,3 +974,13 @@ h4,
     margin-top: 2.75rem;
   }
 }
+
+/* Hash-Kette (Vergleich): ruhiger Puls wandert über die Blöcke. */
+@keyframes chain-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+  50% { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14); }
+}
+.hash-chain__node { animation: chain-pulse 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hash-chain__node { animation: none; }
+}

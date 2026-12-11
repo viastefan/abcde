@@ -30,7 +30,7 @@ export const siteScopeClass = `site-scope bg-paper text-ink ${siteFont.variable}
 
 export const SITE_NAV = [
   { href: "/funktionen", label: "Funktionen" },
-  { href: "/ki", label: "KI" },
+  { href: "/konnektoren", label: "Konnektoren" },
   { href: "/reinigung", label: "Reinigung" },
   { href: "/preise", label: "Preise" },
   { href: "/vergleich", label: "Vergleich" },
@@ -43,7 +43,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     title: "Produkt",
     links: [
       { href: "/funktionen", label: "Funktionen" },
-      { href: "/ki", label: "KI & Konnektoren" },
+      { href: "/konnektoren", label: "KI & Konnektoren" },
       { href: "/preise", label: "Preise" },
       { href: "/vergleich", label: "Vergleich" },
       { href: "/sicherheit", label: "Sicherheit" },
@@ -76,11 +76,11 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 -mx-6 bg-paper/90 px-6 backdrop-blur-md lg:-mx-10 lg:px-10">
       <div className="relative flex items-center justify-between py-3">
         <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
-          <Logo size={29} animated={false} />
+          <Logo size={33} animated={false} className="tracking-[-0.03em]" />
         </Link>
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-[15px] font-medium text-soft lg:flex">
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[14.5px] font-medium tracking-[-0.01em] text-soft lg:flex">
           {SITE_NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="transition hover:text-ink">
+            <Link key={n.href} href={n.href} className="underline-offset-8 transition hover:text-ink hover:underline hover:decoration-primary/50 hover:decoration-2">
               {n.label}
             </Link>
           ))}
@@ -88,25 +88,19 @@ export function SiteHeader() {
         <span className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <Link
             href="/login"
-            className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-fill sm:px-4"
+            className="whitespace-nowrap rounded-full px-4 py-[7px] text-[13.5px] font-semibold text-ink ring-1 ring-line transition hover:bg-fill"
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <circle cx="12" cy="8" r="3.6" />
-              <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" />
-            </svg>
             Anmelden
           </Link>
           <Link
             href="/register"
-            className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/85 sm:px-5"
+            className="flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 py-[7px] text-[13.5px] font-semibold text-white shadow-[0_2px_14px_rgba(37,69,211,0.35)] transition hover:bg-primary/85"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z" />
-            </svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d="M12 2.5c.8 5.9 2.6 7.7 8.5 8.5-5.9.8-7.7 2.6-8.5 8.5-.8-5.9-2.6-7.7-8.5-8.5C9.4 10.2 11.2 8.4 12 2.5Z" />
+                <circle cx="19" cy="18.6" r="1.7" />
+              </svg>
             Kostenlos starten
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
           </Link>
         </span>
       </div>

@@ -18,15 +18,15 @@ export default function DemoPlay() {
     <section id="demo" className="scroll-mt-28 py-16 sm:py-24">
       <div className="grid items-center gap-10 md:grid-cols-2">
         <div>
-          <p className="text-[13px] font-bold uppercase tracking-wide text-primary">Live-Demo</p>
-          <h2 className="mt-3 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+          <p className="text-[13px] font-bold uppercase tracking-wide text-paper/60">Live-Demo</p>
+          <h2 className="mt-3 text-4xl font-bold leading-[1.05] tracking-tight text-paper sm:text-5xl">
             Nicht anschauen. Ausprobieren.
           </h2>
-          <p className="mt-4 max-w-md text-[16px] leading-[1.55] text-soft">
+          <p className="mt-4 max-w-md text-[16px] leading-[1.55] text-paper/70">
             Das ist die echte Schifta-App — Schicht starten, Aufgaben abhaken, Chat öffnen.
             Ohne Registrierung, ohne Download.
           </p>
-          <ul className="mt-6 flex flex-col gap-2.5 text-[15px] font-medium">
+          <ul className="mt-6 flex flex-col gap-2.5 text-[15px] font-medium text-paper/85">
             <li>· Als Inhaber (Admin) einsteigen — Team, Zeiten, Fortschritt</li>
             <li>· Aufgaben öffnen und Bereiche abhaken</li>
             <li>· Unten ins Feld schreiben — die KI antwortet</li>
@@ -44,12 +44,12 @@ export default function DemoPlay() {
             </button>
             <a
               href="/demo-start"
-              className="rounded-full bg-fill px-7 py-3.5 text-[15px] font-semibold transition hover:bg-line"
+              className="rounded-full bg-white/10 px-7 py-3.5 text-[15px] font-semibold text-paper transition hover:bg-white/20"
             >
               Demo im Vollbild öffnen
             </a>
           </div>
-          <p className="mt-4 text-[13px] font-medium text-faint">
+          <p className="mt-4 text-[13px] font-medium text-paper/50">
             Demo-Daten sind Beispiele und werden regelmäßig zurückgesetzt.
           </p>
         </div>

@@ -57,13 +57,13 @@ export default function CookieBanner() {
     <div
       role="dialog"
       aria-label="Cookie-Hinweis"
-      className={`fixed bottom-3 left-1/2 z-[80] w-[min(480px,calc(100vw-24px))] -translate-x-1/2 rounded-[14px] bg-white/85 p-3 shadow-[0_10px_32px_rgba(5,10,31,0.16)] ring-1 ring-black/5 backdrop-blur-[22px] transition-all duration-300 ease-out ${
+      className={`fixed bottom-3 left-1/2 z-[80] w-[min(480px,calc(100vw-24px))] -translate-x-1/2 rounded-[14px] bg-white/85 p-3 shadow-[0_10px_32px_rgba(5,10,31,0.16)] ring-1 ring-black/5 backdrop-blur-[22px] transition-all duration-300 ease-out sm:bottom-5 sm:left-6 sm:w-[min(540px,calc(100vw-48px))] sm:translate-x-0 sm:p-4 ${
         entered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
       }`}
       style={{ WebkitBackdropFilter: "blur(22px) saturate(1.4)", backdropFilter: "blur(22px) saturate(1.4)" }}
     >
-      <strong className="text-[13px] font-bold tracking-tight text-ink">Wir schätzen deine Privatsphäre</strong>
-      <p className="mt-[3px] text-[12px] leading-[1.4] text-soft">
+      <strong className="text-[13px] font-bold tracking-tight text-ink sm:text-[14px]">Wir schätzen deine Privatsphäre</strong>
+      <p className="mt-[3px] text-[12px] leading-[1.4] text-soft sm:text-[12.5px]">
         Schifta läuft ohne Werbe-Tracker. Nur mit deiner Zustimmung messen wir anonym und cookiefrei,
         wie diese Website genutzt wird — sonst läuft nur, was für den Betrieb nötig ist.{" "}
         <a href="/datenschutz" className="font-semibold text-primary underline-offset-2 hover:underline">

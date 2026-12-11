@@ -3,21 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import AppShowcase from "@/components/AppShowcase";
-import SiteHeroSpot from "@/components/SiteHeroSpot";
 import { PhoneShot } from "@/components/SiteChrome";
 
 /**
- * Hero als Bühne + Scroll-Story (Linear-Muster + Stefans Scroll-
- * Erweiterung, 11.12.2026): Die Seite außen ist hell, der Hero eine
- * große abgerundete Bühne mit Abstand zu den Rändern. Beim Scrollen
- * wächst die Bühne auf volle Breite (Ecken werden gerade) und die
- * Stufen wechseln synchron Hintergrund, Text und App-Screen:
- *   1 · Weiß        — Zeiterfassung ohne Zettelwirtschaft (Fenster)
- *   2 · Blau-Weich  — Jeder Einsatz. Klar geregelt. (Aufgaben)
- *   3 · Violett-Weich — Frag einfach. Die KI macht den Rest. (Chat)
- *   4 · Dunkel      — Alles im Blick. Überall. (Admin-Heute)
- * Nur transform/opacity/clip-path werden animiert. Reduced Motion
- * (und kein JS): Die Stufen stehen ruhig untereinander, kein Pinning.
+ * Hero-Bühne + Scroll-Story (Linear-Gerüst + Stefans Vorgaben):
+ * - Die Bühne wächst beim Scrollen auf volle Breite und endet im
+ *   Dunkel der letzten Stufe — der folgende Abschnitt (Demo) trägt
+ *   dasselbe Dunkel, der Übergang ist nahtlos.
+ * - Stufen wechseln HART (kein Geister-Überlagern): Eine Stufe ist
+ *   vollständig draußen, bevor die nächste erscheint.
+ * - Geräte abwechselnd RECHTS/LINKS, Text gegenüber; 3D-Raum über
+ *   Perspektive + Parallax (nur transform/opacity).
+ * - Letzte Stufe: Die App in einer echten Hand (Foto) — der Screen
+ *   fällt beim Scrollen in die Hand hinein.
+ * Reduced Motion / kein JS: Stufen ruhig untereinander, kein Pinning.
  */
 const STAGES = [
   { bg: "#ffffff", dark: false },
@@ -33,6 +32,7 @@ const STAGE_CONTENT = [
     text: "Bereiche als Tags, Fortschritt auf einen Blick — dein Team weiß, was zu tun ist.",
     img: "/screens/aufgaben.png",
     alt: "Schifta Aufgaben-Ansicht mit Bereichen und Fortschritt",
+    side: "right" as const,
   },
   {
     kicker: "KI-Chat",
@@ -40,15 +40,14 @@ const STAGE_CONTENT = [
     text: "Hinschreiben statt klicken: Die KI plant, trägt ein und legt dir alles zur Bestätigung vor.",
     img: "/screens/chat.png",
     alt: "Schifta KI-Chat als aufziehbares Blatt über der App",
-  },
-  {
-    kicker: "Überblick",
-    title: "Alles im Blick. Überall.",
-    text: "Wer arbeitet wo, was ist erledigt, was fehlt — live, für Inhaber und Teamleitung.",
-    img: "/screens/admin-heute.png",
-    alt: "Schifta Heute-Ansicht für Inhaber mit Team-Stand",
+    side: "left" as const,
   },
 ];
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+/** Harter Stufen-Switch: Gewicht fällt steil — in der Mitte des
+    Wechsels sind beide Stufen unsichtbar (nie Geister-Bilder). */
+const hardW = (sf: number, i: number) => clamp01(1 - Math.abs(sf - i) * 4);
 
 function StageText({ idx, dark }: { idx: number; dark: boolean }) {
   const c = STAGE_CONTENT[idx];
@@ -60,6 +59,62 @@ function StageText({ idx, dark }: { idx: number; dark: boolean }) {
       <h2 className="mt-3 text-4xl font-bold leading-[1.04] tracking-tight sm:text-6xl">{c.title}</h2>
       <p className={`mt-4 max-w-md text-[16.5px] leading-[1.55] ${dark ? "text-paper/70" : "text-soft"}`}>
         {c.text}
+      </p>
+    </div>
+  );
+}
+
+/** Die App in einer echten Hand: Foto (Unsplash, Nachweis in
+    /photos/HAND-CREDIT.md) + echter App-Screen als Overlay.
+    `w` steuert das Hineinfallen des Screens in die Hand. */
+function HandShot({ w }: { w: number }) {
+  const fall = 1 - w;
+  return (
+    <div className="relative mx-auto w-full max-w-[520px]">
+      <div className="relative aspect-[3/2] overflow-hidden rounded-[26px] shadow-2xl ring-1 ring-white/15">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/photos/hand-phone.jpg"
+          alt="Hand hält ein Smartphone, auf dem die Schifta-App läuft"
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+        <div
+          className="absolute overflow-hidden"
+          style={{
+            left: "38.3%",
+            top: "6.8%",
+            width: "39.2%",
+            height: "83.5%",
+            borderRadius: "14px",
+            transform: `translateY(${fall * -54}px) rotate(${-2.2 - fall * 6}deg) scale(${1 + fall * 0.05})`,
+            opacity: Math.min(1, w * 1.7),
+            boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.25)",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/screens/admin-heute.png" alt="" className="h-full w-full object-cover object-top" />
+        </div>
+      </div>
+      <p className="mt-3 text-center text-[12.5px] font-medium text-paper/55">
+        Echte Hand, echte App — Schifta auf dem Handy deines Teams.
+      </p>
+    </div>
+  );
+}
+
+function HandStageText({ dark }: { dark: boolean }) {
+  return (
+    <div className={`max-w-xl ${dark ? "text-paper" : "text-ink"}`}>
+      <p className={`text-[13px] font-bold uppercase tracking-wide ${dark ? "text-paper/60" : "text-primary"}`}>
+        Überblick
+      </p>
+      <h2 className="mt-3 text-4xl font-bold leading-[1.04] tracking-tight sm:text-6xl">
+        Alles im Blick. Überall.
+      </h2>
+      <p className={`mt-4 max-w-md text-[16.5px] leading-[1.55] ${dark ? "text-paper/70" : "text-soft"}`}>
+        Wer arbeitet wo, was ist erledigt, was fehlt — live in deiner Hand, für Inhaber und
+        Teamleitung.
       </p>
     </div>
   );
@@ -95,12 +150,10 @@ export default function HeroStory() {
     };
   }, []);
 
-  /* ── Statische Fassung (Reduced Motion / vor dem Mount): Stufen
-        stehen ruhig untereinander — der Hero eingerahmt, der Rest offen. */
   if (!fx) {
     return (
       <>
-        <section className="mt-4 overflow-hidden rounded-[28px] bg-paper px-5 pb-10 pt-12 ring-1 ring-line sm:px-8 sm:pt-16">
+        <section className="overflow-hidden rounded-[28px] bg-paper px-5 pb-10 pt-12 ring-1 ring-line sm:px-8 sm:pt-16">
           <HeroHeadline />
           <div className="mt-10">
             <AppShowcase />
@@ -112,74 +165,95 @@ export default function HeroStory() {
             className="mt-6 grid items-center gap-8 rounded-[28px] px-5 py-12 sm:px-8 md:grid-cols-2"
             style={{ backgroundColor: STAGES[i + 1].bg }}
           >
-            <StageText idx={i} dark={STAGES[i + 1].dark} />
-            <div className="mx-auto w-full max-w-[280px]">
+            <div className={c.side === "left" ? "md:order-2" : ""}>
+              <StageText idx={i} dark={STAGES[i + 1].dark} />
+            </div>
+            <div className={`mx-auto w-full max-w-[280px] ${c.side === "left" ? "md:order-1" : ""}`}>
               <PhoneShot src={c.img} alt={c.alt} />
             </div>
           </section>
         ))}
+        <section
+          className="mt-6 grid items-center gap-8 rounded-[28px] px-5 py-12 sm:px-8 md:grid-cols-2"
+          style={{ backgroundColor: STAGES[3].bg }}
+        >
+          <HandStageText dark />
+          <HandShot w={1} />
+        </section>
       </>
     );
   }
 
-  /* ── Scroll-Fassung: eingerahmte Bühne, die auf volle Breite wächst. */
-  const sf = p * (STAGES.length - 1); // 0..3 Stufen-Float
-  const expand = Math.min(1, p / 0.1); // erste 10 %: Rahmen läuft an den Rand
-  const side = Math.round((1 - expand) * 20);
+  const sf = p * (STAGES.length - 1);
+  const expand = Math.min(1, p / 0.08);
+  const side = Math.round((1 - expand) * 18);
   const radius = Math.round((1 - expand) * 28);
   const active = Math.round(sf);
 
   return (
-    <div ref={trackRef} className="relative" style={{ height: "360vh" }}>
+    <div ref={trackRef} className="relative" style={{ height: "380vh" }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{ clipPath: `inset(0px ${side}px round ${radius}px)` }}
-        >
+        <div className="absolute inset-0" style={{ clipPath: `inset(0px ${side}px round ${radius}px)` }}>
           {STAGES.map((s, i) => (
             <div
               key={i}
               aria-hidden
               className="absolute inset-0"
-              style={{ backgroundColor: s.bg, opacity: Math.max(0, 1 - Math.abs(sf - i)) }}
+              style={{ backgroundColor: s.bg, opacity: Math.max(0, 1 - Math.abs(sf - i) * 1.6) }}
             />
           ))}
-          <div className="relative z-10 mx-auto flex h-full w-full max-w-6xl flex-col px-5 pb-8 pt-24 sm:px-8 lg:px-10">
+          <div className="relative z-10 mx-auto h-full w-full max-w-6xl px-5 sm:px-8 lg:px-10 [perspective:1400px]">
             {/* Stufe 1: Hero */}
-            <div
-              className="flex min-h-0 flex-1 flex-col"
-              style={{
-                opacity: Math.max(0, 1 - Math.abs(sf)),
-                transform: `translateY(${Math.min(0, -sf) * 26}px)`,
-                pointerEvents: active === 0 ? "auto" : "none",
-                visibility: Math.abs(sf) > 1 ? "hidden" : "visible",
-              }}
-            >
-              <HeroHeadline />
-              <div className="mt-8 min-h-0 flex-1">
-                <AppShowcase />
-              </div>
-            </div>
-            {/* Stufen 2–4 */}
+            {(() => {
+              const w = hardW(sf, 0);
+              return (
+                <div
+                  className="flex h-full flex-col pb-8 pt-24"
+                  style={{
+                    opacity: w,
+                    transform: `translateY(${(sf - 0) * -26}px)`,
+                    pointerEvents: active === 0 ? "auto" : "none",
+                    visibility: w <= 0.01 ? "hidden" : "visible",
+                  }}
+                >
+                  <HeroHeadline />
+                  <div
+                    className="mt-8 min-h-0 flex-1"
+                    style={{ transform: `rotateX(${(1 - w) * 4}deg) scale(${0.96 + w * 0.04})` }}
+                  >
+                    <AppShowcase />
+                  </div>
+                </div>
+              );
+            })()}
+            {/* Stufen 2–3: Text/Gerät abwechselnd links/rechts */}
             {STAGE_CONTENT.map((c, i) => {
               const stageIdx = i + 1;
-              const w = Math.max(0, 1 - Math.abs(sf - stageIdx));
+              const w = hardW(sf, stageIdx);
+              const dir = c.side === "left" ? -1 : 1;
               return (
                 <div
                   key={c.kicker}
-                  className="absolute inset-0 flex items-center px-5 pt-20 sm:px-8 lg:px-10"
+                  className="absolute inset-0 flex items-center px-5 pt-16 sm:px-8 lg:px-10"
                   style={{
                     opacity: w,
-                    transform: `translateY(${(sf - stageIdx) * -22}px)`,
                     pointerEvents: active === stageIdx ? "auto" : "none",
                     visibility: w <= 0.01 ? "hidden" : "visible",
                   }}
                 >
-                  <div className="mx-auto grid w-full max-w-6xl items-center gap-8 md:grid-cols-2">
-                    <StageText idx={i} dark={STAGES[stageIdx].dark} />
+                  <div className="mx-auto grid w-full max-w-6xl items-center gap-10 md:grid-cols-2">
                     <div
-                      className="mx-auto w-full max-w-[270px] sm:max-w-[300px]"
-                      style={{ transform: `scale(${0.94 + w * 0.06})` }}
+                      className={c.side === "left" ? "md:order-2" : ""}
+                      style={{ transform: `translateY(${(sf - stageIdx) * 16}px)` }}
+                    >
+                      <StageText idx={i} dark={STAGES[stageIdx].dark} />
+                    </div>
+                    <div
+                      className={`mx-auto w-full max-w-[270px] sm:max-w-[300px] ${c.side === "left" ? "md:order-1" : ""}`}
+                      style={{
+                        transform: `rotateY(${dir * (1 - w) * 16}deg) rotateX(2.5deg) scale(${0.92 + w * 0.08}) translateY(${(1 - w) * 26}px)`,
+                        transformStyle: "preserve-3d",
+                      }}
                     >
                       <PhoneShot src={c.img} alt={c.alt} />
                     </div>
@@ -187,20 +261,35 @@ export default function HeroStory() {
                 </div>
               );
             })}
+            {/* Stufe 4: Hand */}
+            {(() => {
+              const w = hardW(sf, 3);
+              return (
+                <div
+                  className="absolute inset-0 flex items-center px-5 pt-16 sm:px-8 lg:px-10"
+                  style={{
+                    opacity: w,
+                    pointerEvents: active === 3 ? "auto" : "none",
+                    visibility: w <= 0.01 ? "hidden" : "visible",
+                  }}
+                >
+                  <div className="mx-auto grid w-full max-w-6xl items-center gap-10 md:grid-cols-2">
+                    <div style={{ transform: `translateY(${(sf - 3) * 16}px)` }}>
+                      <HandStageText dark />
+                    </div>
+                    <HandShot w={w} />
+                  </div>
+                </div>
+              );
+            })()}
             {/* Stufen-Punkte */}
             <div className="pointer-events-none absolute right-5 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2 sm:right-8" aria-hidden>
               {STAGES.map((_, i) => (
                 <span
                   key={i}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    active === i
-                      ? STAGES[active].dark
-                        ? "h-6 bg-paper"
-                        : "h-6 bg-ink"
-                      : STAGES[active].dark
-                        ? "bg-paper/35"
-                        : "bg-ink/20"
-                  } w-2`}
+                  className={`w-2 rounded-full transition-all duration-300 ${
+                    active === i ? "h-6" : "h-2"
+                  } ${STAGES[active].dark ? "bg-paper" : "bg-ink"} ${active === i ? "" : "opacity-30"}`}
                 />
               ))}
             </div>
@@ -214,15 +303,13 @@ export default function HeroStory() {
 function HeroHeadline() {
   return (
     <>
-      <SiteHeroSpot />
-      <h1 className="mt-7 max-w-4xl text-[40px] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
-        <span className="block">Zeiterfassung</span>
-        <span className="block">ohne</span>
-        <span className="block">Zettelwirtschaft.</span>
+      <h1 className="max-w-3xl text-[42px] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+        Zeiterfassung ohne
+        <br className="hidden md:block" /> Zettelwirtschaft.
       </h1>
-      <p className="mt-5 max-w-xl text-[16.5px] leading-[1.55] text-soft">
-        Schicht starten, Aufgaben abhaken, Zeiten im Blick — Schifta läuft im Browser, ganz ohne
-        Zettel und ohne Download.
+      <p className="mt-5 max-w-xl text-[17px] font-medium leading-[1.55] text-soft">
+        Dein Team startet Schichten per Tipp, hakt Aufgaben ab und hat alle Zeiten im Blick —
+        Rundgänge, Berichte und Stundenzettel entstehen von selbst.
       </p>
       <div className="mt-7 flex flex-wrap items-center gap-3">
         <Link

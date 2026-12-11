@@ -215,7 +215,7 @@ export default function Home() {
 
       {/* Ankündigungs-Leiste (Linear-Muster): ehrliche Neuigkeit,
           rechts der Sprung zur Spiel-Sektion. */}
-      <div className="bg-ink text-paper">
+      <div className="border-b border-white/10 bg-ink text-paper">
         <div className="flex items-center justify-between gap-4 px-5 py-2 text-[13px] font-semibold sm:px-8 lg:px-12">
           <span className="truncate">Neu bei Schifta: Meilenstein-Strecke mit Coins, Pokalen &amp; Prämien</span>
           <a href="#spiel" className="shrink-0 whitespace-nowrap text-paper/85 transition hover:text-paper">
@@ -226,40 +226,34 @@ export default function Home() {
 
       {/* Kopf — schlank, Inhalt an den Rändern, Menü zentriert
           (Stefan, 14:42 Uhr) */}
-      <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 bg-ink/95 text-paper backdrop-blur-md">
         <div className="relative flex items-center justify-between px-5 py-3 sm:px-8 lg:px-12">
           <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
-            <Logo size={29} animated={false} />
+            <Logo size={33} animated={false} tone="light" className="tracking-[-0.03em]" />
           </Link>
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-[15px] font-medium text-soft lg:flex">
-            <Link href="/funktionen" className="transition hover:text-ink">Funktionen</Link>
-            <Link href="#demo" className="transition hover:text-ink">Demo</Link>
-            <Link href="/reinigung" className="transition hover:text-ink">Reinigung</Link>
-            <Link href="/vergleich" className="transition hover:text-ink">Vergleich</Link>
-            <Link href="#fragen" className="transition hover:text-ink">Fragen</Link>
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[14.5px] font-medium tracking-[-0.01em] text-paper/65 lg:flex">
+            <Link href="/funktionen" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Funktionen</Link>
+            <Link href="#demo" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Demo</Link>
+            <Link href="/reinigung" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Reinigung</Link>
+            <Link href="/vergleich" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Vergleich</Link>
+            <Link href="#fragen" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Fragen</Link>
           </nav>
           <span className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link
               href="/login"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition hover:bg-fill sm:px-4"
+              className="whitespace-nowrap rounded-full px-4 py-[7px] text-[13.5px] font-semibold text-paper/85 ring-1 ring-white/25 transition hover:bg-white/10 hover:text-paper hover:ring-white/45"
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <circle cx="12" cy="8" r="3.6" />
-                <path d="M5 20c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" />
-              </svg>
               Anmelden
             </Link>
             <Link
               href="/register"
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/85 sm:px-5"
+              className="flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 py-[7px] text-[13.5px] font-semibold text-white shadow-[0_2px_14px_rgba(37,69,211,0.4)] transition hover:bg-primary/85"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z" />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d="M12 2.5c.8 5.9 2.6 7.7 8.5 8.5-5.9.8-7.7 2.6-8.5 8.5-.8-5.9-2.6-7.7-8.5-8.5C9.4 10.2 11.2 8.4 12 2.5Z" />
+                <circle cx="19" cy="18.6" r="1.7" />
               </svg>
               Kostenlos starten
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
             </Link>
           </span>
         </div>
@@ -267,8 +261,35 @@ export default function Home() {
 
       {/* Hero-Bühne + Scroll-Story (Linear-Gerüst): eingerahmte Bühne,
           die beim Scrollen auf volle Breite wächst. */}
-      <div className="px-2.5 sm:px-5">
+      <div className="bg-ink px-2.5 pb-2.5 sm:px-5 sm:pb-5">
         <HeroStory />
+      </div>
+
+      {/* Zweiter Abschnitt im selben Dunkel: Die Hero-Bühne endet in
+          Stufe 4 (dunkel) und geht nahtlos in die Demo über — keine
+          Kante, keine Ecke (Stefan, 14:56 Uhr). */}
+      <div className="bg-ink text-paper">
+        <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+      {/* Team-Kugel: Menschen statt Stock-Icons (Symbolbilder,
+          Unsplash — Nachweis in /kugel/CREDITS.md) */}
+      <section className="py-16 sm:py-24">
+        <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+          Gebaut für Teams, die draußen arbeiten.
+        </h2>
+        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
+          Reinigung, Handwerk, Pflege, Bau — Schifta läuft dort, wo die Arbeit passiert:
+          auf dem Handy, nicht am Schreibtisch.
+        </p>
+        <div className="mt-10">
+          <TeamKugel />
+        </div>
+        <p className="mt-4 text-center text-[12.5px] font-medium text-faint">
+          Symbolbilder (Unsplash) — die Menschen stehen für die Berufe, nicht für Kunden.
+        </p>
+      </section>
+
+          <DemoPlay />
+        </div>
       </div>
 
       <div className="mx-auto w-full max-w-6xl px-6 lg:px-10">
@@ -312,8 +333,6 @@ export default function Home() {
       </section>
 
       <VideoClips />
-
-      <DemoPlay />
 
       {/* KI — unser Gegenstück zur Assistentin des Vorbilds, ehrlich beschrieben */}
       <section className="rounded-card bg-secondary-soft p-8 sm:p-12">
@@ -385,24 +404,6 @@ export default function Home() {
           className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]"
         />
       </figure>
-
-      {/* Team-Kugel: Menschen statt Stock-Icons (Symbolbilder,
-          Unsplash — Nachweis in /kugel/CREDITS.md) */}
-      <section className="py-16 sm:py-24">
-        <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-          Gebaut für Teams, die draußen arbeiten.
-        </h2>
-        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
-          Reinigung, Handwerk, Pflege, Bau — Schifta läuft dort, wo die Arbeit passiert:
-          auf dem Handy, nicht am Schreibtisch.
-        </p>
-        <div className="mt-10">
-          <TeamKugel />
-        </div>
-        <p className="mt-4 text-center text-[12.5px] font-medium text-faint">
-          Symbolbilder (Unsplash) — die Menschen stehen für die Berufe, nicht für Kunden.
-        </p>
-      </section>
 
       {/* Branchen — Reinigung als Schwerpunkt-Karte, Rest als Chips */}
       <section id="berufe" className="scroll-mt-28 py-16 sm:py-24">

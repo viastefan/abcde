@@ -46,16 +46,19 @@ function Faces({ sizeClass }: { sizeClass: string }) {
   return (
     <span className="flex shrink-0 -space-x-2.5" aria-hidden>
       {FACES.map((f) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={f.name}
-          src={f.src}
-          alt=""
-          width={96}
-          height={96}
-          className={`${sizeClass} aspect-square shrink-0 rounded-full object-cover ring-2 ring-paper`}
-          style={{ objectPosition: f.pos }}
-        />
+        <span key={f.name} className="relative shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={f.src}
+            alt=""
+            width={96}
+            height={96}
+            className={`${sizeClass} aspect-square shrink-0 rounded-full object-cover ring-2 ring-paper`}
+            style={{ objectPosition: f.pos }}
+          />
+          {/* Online-Punkt (Stefan, 14:51 Uhr): dezentes „wir sind da" */}
+          <span className="absolute bottom-0 right-0 size-[9px] rounded-full bg-live ring-2 ring-paper" />
+        </span>
       ))}
     </span>
   );
@@ -117,6 +120,34 @@ function contactLooksValid(value: string): boolean {
 
 export default function SiteChat() {
   const [open, setOpen] = useState(false);
+  const [teaser, setTeaser] = useState(false);
+
+  // Teaser-Blase (Stefan, 14:51 Uhr): nach 5 Sekunden einmal je
+  // Sitzung über der Pille — wegklickbar, Klick öffnet den Chat.
+  useEffect(() => {
+    if (open) {
+      setTeaser(false);
+      return;
+    }
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("schifta-chat-teaser") === "1";
+    } catch {
+      seen = false;
+    }
+    if (seen) return;
+    const t = window.setTimeout(() => setTeaser(true), 5000);
+    return () => window.clearTimeout(t);
+  }, [open ]);
+
+  const dismissTeaser = () => {
+    setTeaser(false);
+    try {
+      sessionStorage.setItem("schifta-chat-teaser", "1");
+    } catch {
+      /* private mode */
+    }
+  };
   const [step, setStep] = useState<Step>("topic");
   const [topic, setTopic] = useState<TopicId | null>(null);
   const [name, setName] = useState("");
@@ -241,13 +272,41 @@ export default function SiteChat() {
 
   return (
     <>
+      {!open && teaser && (
+        <div className="pop-in fixed bottom-[4.75rem] right-4 z-[60] w-[min(17.5rem,calc(100vw-2rem))] sm:bottom-[5.75rem] sm:right-6">
+          <button
+            type="button"
+            onClick={() => {
+              dismissTeaser();
+              setOpen(true);
+            }}
+            className="block w-full rounded-[1.25rem] bg-paper p-4 pr-10 text-left shadow-pop ring-1 ring-line transition hover:-translate-y-0.5"
+          >
+            <span className="block text-[15px] font-bold leading-snug tracking-tight text-ink">
+              Hast du Fragen? Oder willst du einen Gratis-Account?
+            </span>
+            <span className="mt-1 block text-[13px] font-medium leading-snug text-soft">
+              Schreib uns kurz — Stefan &amp; Ramon antworten persönlich.
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={dismissTeaser}
+            aria-label="Hinweis schließen"
+            className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full bg-fill text-soft transition hover:text-ink"
+          >
+            <IconX />
+          </button>
+        </div>
+      )}
+
       {!open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={false}
           aria-label="Chat öffnen"
-          className="site-chat__pill fixed bottom-4 right-4 z-[60] flex items-center gap-2.5 rounded-full bg-paper p-1.5 pr-4 shadow-pop ring-1 ring-line transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] sm:bottom-6 sm:right-6"
+          className="site-chat__pill fixed bottom-4 right-4 z-[60] flex items-center gap-2.5 rounded-full bg-paper/90 p-1.5 pr-4 shadow-pop ring-1 ring-line backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] sm:bottom-6 sm:right-6"
         >
           <Faces sizeClass="size-8" />
           <span className="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight text-ink">
@@ -277,7 +336,10 @@ export default function SiteChat() {
               <Faces sizeClass="size-9" />
               <div className="min-w-0 flex-1 leading-tight">
                 <p className="text-[15px] font-semibold tracking-tight text-ink">Stefan &amp; Ramon</p>
-                <p className="mt-0.5 text-[12.5px] text-soft">Wir antworten persönlich.</p>
+                <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] font-medium text-soft">
+                  <span className="size-[7px] rounded-full bg-live" aria-hidden />
+                  Online — wir antworten persönlich.
+                </p>
               </div>
               <button
                 type="button"

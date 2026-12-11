@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
+import HashChain from "@/components/HashChain";
+import ProductLoop from "@/components/ProductLoop";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -133,36 +135,27 @@ export default function VergleichPage() {
         </div>
       </section>
 
-      {/* Vergleichstabelle Schifta / PlanD */}
+      {/* Vergleichstabelle Schifta / PlanD — Karten statt Linien,
+          alle Texte mit Gewicht + Kontrast (Lesbarkeits-Regel) */}
       <section className="mt-16 sm:mt-24">
-        <div className="hidden grid-cols-[180px_1fr_1fr] gap-x-8 border-b-2 border-ink pb-4 md:grid">
-          <span />
-          <span className="text-headline font-bold tracking-tight text-faint">PlanD</span>
-          <span className="text-headline font-bold tracking-tight text-primary">Schifta</span>
+        <div className="flex flex-col gap-3.5">
+          {rows.map((r) => (
+            <article key={r.label} className="rounded-card bg-white p-6 ring-1 ring-line sm:p-7">
+              <h2 className="text-[13px] font-bold uppercase tracking-wide text-soft">{r.label}</h2>
+              <div className="mt-3 grid gap-5 md:grid-cols-2 md:gap-8">
+                <div>
+                  <p className="text-[13px] font-bold text-soft">PlanD</p>
+                  <p className="mt-1 text-[15.5px] font-medium leading-[1.55] text-soft">{r.pland}</p>
+                </div>
+                <div className="rounded-2xl bg-primary-faint p-4">
+                  <p className="text-[13px] font-bold text-primary">Schifta</p>
+                  <p className="mt-1 text-[15.5px] font-semibold leading-[1.55] text-ink">{r.schifta}</p>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
-        {rows.map((r) => (
-          <div
-            key={r.label}
-            className="grid gap-3 border-b border-divider py-7 md:grid-cols-[180px_1fr_1fr] md:gap-x-8"
-          >
-            <h2 className="text-[15px] font-bold uppercase tracking-wide text-ink">{r.label}</h2>
-            <div>
-              <p className="text-[12px] font-bold uppercase tracking-wide text-faint md:hidden">
-                PlanD
-              </p>
-              <p className="mt-1 text-[15px] leading-[1.55] text-soft md:mt-0">{r.pland}</p>
-            </div>
-            <div>
-              <p className="text-[12px] font-bold uppercase tracking-wide text-primary md:hidden">
-                Schifta
-              </p>
-              <p className="mt-1 text-[15px] font-medium leading-[1.55] text-ink md:mt-0">
-                {r.schifta}
-              </p>
-            </div>
-          </div>
-        ))}
-        <p className="mt-8 max-w-3xl text-[13px] leading-[1.6] text-faint">
+        <p className="mt-8 max-w-3xl text-[13.5px] font-medium leading-[1.6] text-soft">
           Alle Angaben zu PlanD nach der öffentlichen Website pland.app (Funktionen, Branchen,
           Vertriebsweg und Preismodell „nur auf Anfrage") und zu Mendato nach dessen
           veröffentlichten Paketen — Stand Dezember 2026. Schifta, PlanD und Mendato sind
@@ -171,14 +164,33 @@ export default function VergleichPage() {
         </p>
       </section>
 
-      <section className="mt-14 border-t border-divider pt-10">
-        <p className="max-w-3xl text-headline font-bold tracking-tight">
-          Jede Schicht fälschungssicher verkettet — Änderungen bleiben für immer sichtbar.
-        </p>
-        <p className="mt-2 max-w-3xl text-[15px] leading-[1.55] text-soft">
-          Jede Schicht hängt in einer Prüfsummen-Kette: Wer später einen Eintrag verändert, bricht die
-          Kette — und genau das ist im Protokoll nachweisbar.
-        </p>
+      {/* FÄLSCHUNGSSICHER — der stärkste Abschnitt der Seite:
+          dunkle Bühne, Riesen-Headline, Hash-Kette als Grafik,
+          daneben der Produkt-Loop. */}
+      <section className="mt-16 overflow-hidden rounded-card bg-ink p-8 text-paper sm:mt-24 sm:p-12">
+        <p className="text-[13px] font-bold uppercase tracking-wide text-paper/60">Das Schifta-Protokoll</p>
+        <h2 className="mt-4 text-[44px] font-bold leading-[0.98] tracking-tight sm:text-7xl">
+          FÄLSCHUNGS-
+          <br />
+          SICHER.
+        </h2>
+        <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.5fr_1fr]">
+          <div>
+            <p className="max-w-xl text-[19px] font-semibold leading-[1.45] tracking-tight sm:text-[21px]">
+              Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher — jede nachträgliche
+              Änderung bleibt für immer sichtbar.
+            </p>
+            <p className="mt-4 max-w-xl text-[15.5px] font-medium leading-[1.6] text-paper/70">
+              Jeder Eintrag trägt eine Prüfsumme, die sich aus dem vorherigen Eintrag ableitet.
+              Wer später etwas verändert, bricht die Kette — und genau das steht dann im Protokoll,
+              auf jedem Bericht, für dich und deine Kunden prüfbar.
+            </p>
+            <div className="mt-8">
+              <HashChain />
+            </div>
+          </div>
+          <ProductLoop />
+        </div>
       </section>
 
       <CtaBand
