@@ -21,7 +21,7 @@
  * finale Marken-Paket vorliegt, Geometrie hier angleichen.
  */
 const BLOB_D =
-  "M120 38C168 36 214 74 216 122C218 168 188 208 142 214C112 218 66 216 44 190C24 166 20 128 34 94C48 60 80 40 120 38Z";
+  "M120 30C160 30 198 54 209 90C217 116 214 146 200 170C184 198 152 212 116 211C82 210 50 198 36 172C22 146 24 108 40 78C56 48 84 30 120 30Z";
 const INK = "#171A17";
 const EYE = "#FBFAF7";
 const NAME = "Schifta";
@@ -32,8 +32,8 @@ export default function SiteHeroSpot() {
       <svg className="hero-spot__blob" viewBox="0 0 240 240" aria-hidden focusable="false">
         <g className="hero-spot__body">
           <path d={BLOB_D} fill={INK} />
-          <rect className="hero-spot__eye hero-spot__eye--l" x="102" y="100" width="18" height="34" rx="9" fill={EYE} />
-          <rect className="hero-spot__eye hero-spot__eye--r" x="140" y="100" width="18" height="34" rx="9" fill={EYE} />
+          <rect className="hero-spot__eye hero-spot__eye--l" x="99" y="97" width="20" height="38" rx="10" fill={EYE} />
+          <rect className="hero-spot__eye hero-spot__eye--r" x="139" y="97" width="20" height="38" rx="10" fill={EYE} />
         </g>
       </svg>
       <p className="hero-spot__name" aria-hidden>

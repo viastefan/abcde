@@ -129,6 +129,22 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   const [showExamples, setShowExamples] = useState(false);
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
+  // Sprach-Modus (Feinschliff 11.12.2026): Tipp auf die Figur öffnet
+  // ihn — Figur wächst über das Feld, Live-Erkennung läuft, das Finale
+  // geht direkt in die Auswertung (submit mit dem gesprochenen Text).
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voiceHeard, setVoiceHeard] = useState("");
+  const [voiceNote, setVoiceNote] = useState("");
+  const [listening, setListening] = useState(false);
+  const recRef = useRef<{ stop: () => void } | null>(null);
+  useEffect(() => () => {
+    try {
+      recRef.current?.stop();
+    } catch {
+      /* bereits beendet */
+    }
+    recRef.current = null;
+  }, []);
   const membersRef = useRef<TeamMemberLite[] | null>(null);
   const parsedTextRef = useRef("");
   const areaRef = useRef<HTMLTextAreaElement>(null);
@@ -220,8 +236,8 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     setReportDraft(null);
   }
 
-  async function submit() {
-    const value = text.trim();
+  async function submit(spoken?: string) {
+    const value = (spoken ?? text).trim();
     if (!value || busy) return;
     setSuccess("");
     setNote("");
@@ -942,53 +958,119 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     reader.readAsDataURL(file);
   }
 
-  function startVoice() {
-    setNote("");
-    const w = window as unknown as {
-      SpeechRecognition?: new () => {
-        lang: string;
-        interimResults: boolean;
-        continuous: boolean;
-        start: () => void;
-        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-        onerror: ((e: { error?: string }) => void) | null;
-      };
-      webkitSpeechRecognition?: unknown;
+  /* ── Sprach-Modus ───────────────────────────────────────────────
+     Die Figur über dem Feld ist der Einstieg: Tipp öffnet den Modus
+     und startet die Erkennung sofort (durchgehend + Zwischenergebnis,
+     damit man der Figur beim Zuhören zusehen kann). Das finale
+     Transkript geht ohne weiteren Tipp in die Auswertung. Ehrliche
+     Fehlerzustände statt nackter Meldungen (Defekt 11.12.2026):
+     blockiertes Mikrofon ist der häufigste Fall. */
+  type SpeechRec = {
+    lang: string;
+    interimResults: boolean;
+    continuous: boolean;
+    start: () => void;
+    stop: () => void;
+    onresult: ((e: {
+      resultIndex: number;
+      results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+    }) => void) | null;
+    onerror: ((e: { error?: string }) => void) | null;
+    onend: (() => void) | null;
+  };
+
+  function stopListening() {
+    try {
+      recRef.current?.stop();
+    } catch {
+      /* bereits beendet */
+    }
+    recRef.current = null;
+    setListening(false);
+  }
+
+  function closeVoice() {
+    stopListening();
+    setVoiceOpen(false);
+  }
+
+  useEffect(() => {
+    if (!voiceOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeVoice();
     };
-    const Ctor = w.SpeechRecognition || (w.webkitSpeechRecognition as typeof w.SpeechRecognition);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voiceOpen]);
+
+  function openVoice() {
+    setVoiceNote("");
+    setVoiceHeard("");
+    setVoiceOpen(true);
+    startListening();
+  }
+
+  function startListening() {
+    setVoiceNote("");
+    const w = window as unknown as {
+      SpeechRecognition?: new () => SpeechRec;
+      webkitSpeechRecognition?: new () => SpeechRec;
+    };
+    const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Ctor) {
-      setNote("Spracheingabe geht in diesem Browser nicht — bitte tippen.");
+      setVoiceNote("Spracheingabe geht in diesem Browser nicht — bitte tippen.");
       return;
     }
-    // Ehrliche Fehlerzustände statt einer nackten Meldung (Defekt
-    // 11.12.2026): Der häufigste Fall ist eine blockierte Mikrofon-
-    // Berechtigung — dann sagt der Hinweis, was zu tun ist.
     try {
       const rec = new Ctor();
+      recRef.current = rec;
       rec.lang = "de-DE";
-      rec.interimResults = false;
-      rec.continuous = false;
+      rec.interimResults = true;
+      rec.continuous = true;
       rec.onresult = (e) => {
-        const transcript = e.results?.[0]?.[0]?.transcript || "";
-        if (transcript) setText((t) => (t ? `${t} ${transcript}` : transcript));
+        let interim = "";
+        let finalText = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const r = e.results[i];
+          if (r.isFinal) finalText += r[0]?.transcript || "";
+          else interim += r[0]?.transcript || "";
+        }
+        if (finalText.trim()) {
+          const value = finalText.trim();
+          setVoiceHeard(value);
+          stopListening();
+          setVoiceOpen(false);
+          void submit(value);
+        } else if (interim) {
+          setVoiceHeard(interim);
+        }
       };
       rec.onerror = (e) => {
         const code = e?.error || "";
         if (code === "not-allowed" || code === "service-not-allowed") {
-          setNote("Mikrofon ist blockiert — bitte im Browser erlauben und noch einmal tippen.");
+          setVoiceNote("Mikrofon ist blockiert — bitte im Browser erlauben und noch einmal tippen.");
         } else if (code === "no-speech") {
-          setNote("Nichts gehört — bitte noch einmal sprechen.");
+          setVoiceNote("Nichts gehört — bitte noch einmal sprechen.");
         } else if (code === "audio-capture") {
-          setNote("Kein Mikrofon gefunden.");
+          setVoiceNote("Kein Mikrofon gefunden.");
         } else if (code === "network") {
-          setNote("Spracheingabe braucht eine Internetverbindung.");
+          setVoiceNote("Spracheingabe braucht eine Internetverbindung.");
         } else if (code !== "aborted") {
-          setNote("Spracheingabe hat nicht geklappt — bitte tippen.");
+          setVoiceNote("Spracheingabe hat nicht geklappt — bitte tippen.");
         }
+        if (recRef.current === rec) recRef.current = null;
+        setListening(false);
+      };
+      rec.onend = () => {
+        if (recRef.current === rec) recRef.current = null;
+        setListening(false);
       };
       rec.start();
+      setListening(true);
     } catch {
-      setNote("Spracheingabe hat nicht geklappt — bitte tippen.");
+      setVoiceNote("Spracheingabe hat nicht geklappt — bitte tippen.");
+      setListening(false);
     }
   }
 
@@ -1052,7 +1134,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   const HONEST = "Regelbasiert — Speichern erst nach Bestätigung.";
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:left-72">
+    <div className="sb-composer pointer-events-none fixed inset-x-0 bottom-0 z-30 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:left-72">
       <div className="pointer-events-auto mx-auto w-full max-w-xl lg:max-w-3xl">
         {/* Vorschau-Karte: Schichtplan */}
         {preview && (
@@ -1821,12 +1903,65 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           </div>
         )}
 
-        {/* Maskottchen (11.12.2026): Die KI-Figur sitzt links über dem Feld —
-            das Gesicht der App-KI. Ruhig im Normalzustand; solange eine
-            Auswertung läuft (busy), wandern ihre Augen („denken"). */}
-        <div className="pointer-events-none mb-0.5 flex items-end pl-3" aria-hidden>
-          <KiFigur variante="blau" zustand={busy ? "denken" : "ruhig"} className="h-9 w-9" />
-        </div>
+        {/* Sprach-Modus (Feinschliff 11.12.2026): Die Figur ist groß
+            über dem Feld entfaltet — sie hört zu (Zustand „sprechen"),
+            zeigt das Gehörte live und schließt sich nach dem finalen
+            Satz von selbst (der Satz geht direkt in die Auswertung). */}
+        {voiceOpen && (
+          <div className="animate-voice-in mb-2 rounded-sheet bg-white/85 px-5 pb-5 pt-4 shadow-composer ring-1 ring-white/70 backdrop-blur-xl">
+            <div className="flex justify-center">
+              <span className="animate-voice-fig block">
+                <KiFigur variante="blau" zustand={listening ? "sprechen" : busy ? "denken" : "ruhig"} className="h-28 w-28" />
+              </span>
+            </div>
+            <p className="mt-1 min-h-6 text-center text-[15px] font-medium leading-snug text-soft">
+              {voiceNote || voiceHeard || (listening ? "Ich höre zu …" : "Tippe aufs Mikrofon und sprich.")}
+            </p>
+            <div className="mt-3 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => (listening ? stopListening() : startListening())}
+                aria-label={listening ? "Zuhören stoppen" : "Zuhören starten"}
+                className={`flex h-14 w-14 items-center justify-center rounded-full text-white transition ${
+                  listening ? "animate-pulse bg-ink" : "bg-primary hover:bg-primary/85"
+                }`}
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={closeVoice}
+                aria-label="Sprach-Modus schließen"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-soft ring-1 ring-line transition hover:text-ink"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Maskottchen: Die KI-Figur sitzt LINKS über dem Feld — fester
+            Begleiter des Felds und Einstieg in den Sprach-Modus (Tipp).
+            Ruhig im Normalzustand; solange eine Auswertung läuft (busy),
+            wandern ihre Augen („denken"). Im Sprach-Modus ersetzt sie
+            das große Panel oben. */}
+        {!voiceOpen && (
+          <div className="mb-0.5 flex items-end pl-2">
+            <button
+              type="button"
+              onClick={openVoice}
+              aria-label="Mit der KI sprechen"
+              className="grid h-11 w-11 place-items-center rounded-full transition active:scale-95"
+            >
+              <KiFigur variante="blau" zustand={busy ? "denken" : "ruhig"} className="h-9 w-9" />
+            </button>
+          </div>
+        )}
 
         {/* Eingabe-Feld — Liquid Glass (11.12.2026): transluzent + Blur,
             feine Glas-Kante, flach (56 px = Tab-Leisten-Höhe), schwebend
@@ -1899,7 +2034,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           )}
           {hasText ? (
             <button
-              onClick={submit}
+              onClick={() => void submit()}
               disabled={busy}
               aria-label="Senden"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white transition hover:brightness-110 disabled:opacity-50"
@@ -1910,7 +2045,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             </button>
           ) : (
             <button
-              onClick={startVoice}
+              onClick={openVoice}
               aria-label="Spracheingabe"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-soft transition hover:bg-white/60"
             >

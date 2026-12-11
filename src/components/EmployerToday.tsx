@@ -198,7 +198,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
   const openList = members.flatMap((m) => m.openTasks.map((t) => ({ member: m, task: t })));
 
   return (
-    <section className="mt-12">
+    <section className="mt-10">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-section font-bold tracking-tight">Team heute</h3>
         {onGoTeam && (
@@ -208,8 +208,8 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         )}
       </div>
 
-      {/* Kennzahlen — groß und ruhig */}
-      <div className="mt-5 grid grid-cols-3 gap-4">
+      {/* Kennzahlen — groß und ruhig, als eigene Karte (Heute-Dashboard) */}
+      <div className="mt-5 grid grid-cols-3 gap-4 rounded-card bg-white p-5 ring-1 ring-line">
         <div>
           <p className="text-hero font-bold leading-none tabular-nums tracking-tight">
             {summary.present}

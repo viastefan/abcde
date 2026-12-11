@@ -13,7 +13,6 @@ import {
 } from "@/lib/types";
 import { captureSource } from "@/lib/source";
 import { taskIconColor } from "@/lib/taskicons";
-import Avatar from "./Avatar";
 import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
 import { EmptyState } from "./UiStates";
@@ -65,8 +64,8 @@ function windowLabel(e: ScheduleEntry): string {
 
 /** Großer Fortschritts-Ring der Stundenzettel-Karte (Primärfarbe). */
 function BigRing({ frac, pct }: { frac: number; pct: number | null }) {
-  const size = 108;
-  const r = (size - 10) / 2;
+  const size = 120;
+  const r = (size - 11) / 2;
   const c = 2 * Math.PI * r;
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
@@ -78,7 +77,7 @@ function BigRing({ frac, pct }: { frac: number; pct: number | null }) {
           r={r}
           fill="none"
           stroke="currentColor"
-          strokeWidth="9"
+          strokeWidth="10"
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - Math.min(1, Math.max(0, frac)))}
@@ -86,7 +85,7 @@ function BigRing({ frac, pct }: { frac: number; pct: number | null }) {
           style={{ transition: "stroke-dashoffset .5s cubic-bezier(.22,1,.36,1)" }}
         />
       </svg>
-      <span className="absolute text-[19px] font-bold tabular-nums tracking-tight text-primary">
+      <span className="absolute text-[21px] font-bold tabular-nums tracking-tight text-primary">
         {pct !== null ? `${pct} %` : "—"}
       </span>
     </span>
@@ -144,7 +143,7 @@ function QuickIcon({ icon, size = 22 }: { icon: ReactNode; size?: number }) {
 
 /**
  * Home (Bündel 3, Pland-Aufbau in Schiftas Farb-System):
- * Begrüßung mit Avatar + Einstellungen, getönte Stundenzettel-Karte
+ * Begrüßung (groß, Name darunter — ohne Bild), getönte Stundenzettel-Karte
  * mit Fortschritts-Ring (Ist/Soll des Monats), „Heutige Aufgaben" mit
  * Kategorie + Objekt + Zeitfenster + großem Start-Knopf (Primär),
  * Schnellzugriffe als farbige Kachel-Zeilen mit offenen Zählern.
@@ -153,7 +152,6 @@ function QuickIcon({ icon, size = 22 }: { icon: ReactNode; size?: number }) {
 export default function HomeView({
   userName,
   userEmail,
-  userAvatarUrl,
   userRole,
   shifts,
   onStartShift,
@@ -246,7 +244,6 @@ export default function HomeView({
     }
   }
 
-  const firstName = userName.split(" ")[0] || userName;
   const today = todayStr();
   const monthPrefix = today.slice(0, 7);
   const isLead = userRole === "lead";
@@ -397,32 +394,13 @@ export default function HomeView({
 
   return (
     <div>
-      {/* ── Kopf: Avatar + Begrüßung + Einstellungen ─────────────────── */}
-      <div className="flex items-center gap-3.5">
-        {/* Profilbild prominent (Bündel 10): Foto oder Initialen-Avatar
-            in stabil zugeordneter Marken-Farbe — Tippen öffnet die
-            Einstellungen mit dem Profil. */}
-        <button
-          type="button"
-          onClick={() => onNavigate("settings")}
-          aria-label="Profil und Einstellungen öffnen"
-          className="shrink-0 rounded-full transition active:scale-95"
-        >
-          <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={52} />
-        </button>
-        <h2 className="min-w-0 flex-1 truncate text-title font-bold leading-[1.08] tracking-tight">
-          {greeting()}, {firstName} <span aria-hidden>👋</span>
-        </h2>
-        <button
-          onClick={() => onNavigate("more")}
-          aria-label="Einstellungen und mehr"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-soft transition hover:bg-fill hover:text-ink"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <circle cx="12" cy="12" r="3.2" />
-            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" />
-          </svg>
-        </button>
+      {/* ── Begrüßung (Feinschliff 11.12.2026): groß die Begrüßung,
+          darunter ruhig der Name. KEIN Bild daneben (das Profilbild
+          stand doppelt zum Header) und kein Zahnrad mehr —
+          Einstellungen liegen in der Seitenleiste. ─────────────────── */}
+      <div>
+        <h2 className="text-title font-bold leading-[1.02] tracking-tight">{greeting()}</h2>
+        <p className="mt-1.5 text-[17px] font-medium text-soft">{userName}</p>
       </div>
 
       {/* ── „Los geht's"-Karte (11.12.2026): nur solange das Konto keine
@@ -463,15 +441,17 @@ export default function HomeView({
       {(!isLead || active || hasOwnShiftToday) && (
       <button
         onClick={onGoTimesheet}
-        className="mt-6 flex w-full items-center gap-5 rounded-card bg-primary-soft p-5 text-left transition hover:brightness-[0.99]"
+        className="mt-7 flex w-full items-center gap-5 rounded-card bg-primary-soft p-6 text-left shadow-chip transition hover:brightness-[0.99]"
         aria-label="Zum Stundenzettel"
       >
         <BigRing frac={monthSollMs > 0 ? monthIstMs / monthSollMs : 0} pct={ringPct} />
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-medium text-soft">Dein Stundenzettel</span>
-          <span className="mt-1 block text-[34px] font-bold leading-none tabular-nums tracking-tight">{fmtHM(monthIstMs)}</span>
-          <span className="mt-1.5 block text-[15px] tabular-nums text-soft">
-            {monthSollMs > 0 ? `/ ${fmtHM(monthSollMs)}` : "diesen Monat"}
+          <span className="mt-1.5 block text-[40px] font-bold leading-none tabular-nums tracking-tight whitespace-nowrap">{fmtHM(monthIstMs)}</span>
+          <span className="mt-2 block text-[15px] tabular-nums text-soft">
+            {monthSollMs > 0
+              ? `von ${fmtHM(monthSollMs)} · ${new Date().toLocaleDateString("de-DE", { month: "long" })}`
+              : new Date().toLocaleDateString("de-DE", { month: "long" })}
           </span>
         </span>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-chip">

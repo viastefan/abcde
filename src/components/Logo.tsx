@@ -13,7 +13,7 @@ import { LOGO_TONES } from "@/lib/logomark";
  * (Figur poppt in ~0,5 s ein, kein Text, keine Schleife).
  */
 const BLOB_D =
-  "M120 38C168 36 214 74 216 122C218 168 188 208 142 214C112 218 66 216 44 190C24 166 20 128 34 94C48 60 80 40 120 38Z";
+  "M120 30C160 30 198 54 209 90C217 116 214 146 200 170C184 198 152 212 116 211C82 210 50 198 36 172C22 146 24 108 40 78C56 48 84 30 120 30Z";
 
 const ANIM_CSS = `
 @keyframes blob-figur-in { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
@@ -49,8 +49,8 @@ export default function Logo({
       {animated && <style>{ANIM_CSS}</style>}
       <g className={animated ? "blob-figur-in" : undefined}>
         <path d={BLOB_D} fill={fill} />
-        <rect x="102" y="100" width="18" height="34" rx="9" fill={eyes} />
-        <rect x="140" y="100" width="18" height="34" rx="9" fill={eyes} />
+        <rect x="99" y="97" width="20" height="38" rx="10" fill={eyes} />
+        <rect x="139" y="97" width="20" height="38" rx="10" fill={eyes} />
       </g>
     </svg>
   );

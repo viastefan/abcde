@@ -2,7 +2,7 @@
   <!-- Klein-Fassung für Favicon/Tab-Größen (16–48 px): gleiche Silhouette,
        aber stärkere Augen (26×44 statt 18×34), damit das Zeichen in klein
        klar erkennbar bleibt. -->
-  <path fill="#171A17" d="M120 38C168 36 214 74 216 122C218 168 188 208 142 214C112 218 66 216 44 190C24 166 20 128 34 94C48 60 80 40 120 38Z"/>
+  <path fill="#171A17" d="M120 30C160 30 198 54 209 90C217 116 214 146 200 170C184 198 152 212 116 211C82 210 50 198 36 172C22 146 24 108 40 78C56 48 84 30 120 30Z"/>
   <rect x="98" y="96" width="26" height="44" rx="13" fill="#FBFAF7"/>
   <rect x="136" y="96" width="26" height="44" rx="13" fill="#FBFAF7"/>
 </svg>

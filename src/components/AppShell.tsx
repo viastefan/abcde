@@ -156,47 +156,208 @@ function TabIcon({ icon, size = 20 }: { icon: ReactNode; size?: number }) {
 }
 
 /**
- * Kopf-Kreisgruppe (11.12.2026): hinten das Schifta-Zeichen, davor —
- * von links weich einfahrend — der gleich große Kreis mit Firmen-Logo
- * (Vorrang), sonst Profilbild, sonst Initialen. Überlappung ~30 %,
- * feine helle Kante. Nur im angemeldeten Zustand gerendert.
+ * Kopf-Zeichen (Feinschliff 11.12.2026): NUR das Markenzeichen (Blob)
+ * in einem ruhigen Kreis + daneben der Firmenname. Kein Profilbild im
+ * Header — das stand doppelt (Doppelkreis + großes Bild an der
+ * Begrüßung) und ist auf Stefans Ansage vereinfacht.
  */
-function HeaderCircles({
-  companyLogoUrl,
-  userName,
-  userEmail,
-  userAvatarUrl,
-}: {
-  companyLogoUrl?: string;
-  userName: string;
-  userEmail: string;
-  userAvatarUrl?: string;
-}) {
+function HeaderMark() {
   return (
-    <span className="relative flex shrink-0 items-center" aria-hidden>
-      {/* Vorderer Kreis: fährt von links ein und verdeckt den Logo-Kreis
-          zu ~30 % (10 px von 34 px), feine helle Kante (ring-2 ring-white). */}
-      <span className="animate-hdr-circle relative z-10 flex h-[34px] w-[34px] items-center justify-center overflow-hidden rounded-full bg-white ring-2 ring-white">
-        {companyLogoUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={companyLogoUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={34} />
-        )}
-      </span>
-      <span className="-ml-[10px] flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white ring-1 ring-line">
-        <Logo size={19} />
-      </span>
+    <span
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-line"
+      aria-hidden
+    >
+      <Logo size={23} />
     </span>
   );
 }
 
+/** Menü-Knopf oben rechts (drei Punkte, ruhiger Ring-Knopf wie die Glocke). */
+function MenuButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Menü"
+      className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-line transition hover:bg-fill"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <circle cx="5" cy="12" r="1.8" />
+        <circle cx="12" cy="12" r="1.8" />
+        <circle cx="19" cy="12" r="1.8" />
+      </svg>
+    </button>
+  );
+}
+
+const LOGOUT_ICON = (
+  <>
+    <path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3" />
+    <path d="M16 17l5-5-5-5M21 12H9" />
+  </>
+);
+
+export type NavItem = {
+  key: string;
+  label: string;
+  icon: ReactNode;
+  badge?: number;
+  active: boolean;
+  go: () => void;
+};
+
+const sbRowCls = (active: boolean) =>
+  `flex h-[52px] w-full items-center gap-3.5 rounded-2xl px-3 text-left text-[16px] font-semibold tracking-tight transition ${
+    active ? "bg-primary-soft text-primary" : "text-ink hover:bg-white"
+  }`;
+
 /**
- * Drei-Punkte-Menü (11.12.2026): bündelt alles außer der Glocke —
- * Einstellungen, Admin-/System-Bereich (inkl. Rollen-Anzeige) und
- * Abmelden (unten, klar getrennt). Der Header bleibt ruhig.
+ * Seitenleiste (Feinschliff 11.12.2026, exakt nach Stefans Referenz —
+ * Claude-App): fährt von LINKS ein, die App-Seite schiebt als
+ * gerundeter Container mit (siehe .sb-page in globals.css). Inhalt:
+ * Identität oben, Navigation + Bereiche mit großzügigen Zeilen und
+ * Icons links, unten abgesetzt Einstellungen / Admin / Abmelden.
+ * Helles System (Creme-Grund, Weiß-Zeilen, Primär-Blau aktiv).
+ * Schließen: Tipp auf die sichtbare Seite, Wisch nach links, Escape.
+ * Nur mobil — am Desktop steht die feste Seitenleiste der Shell.
  */
-function HeaderMenu({
+function SidebarNav({
+  open,
+  onClose,
+  companyName,
+  userName,
+  userEmail,
+  isAdmin,
+  items,
+  sections,
+  settingsLabel = "Einstellungen",
+  onSettings,
+  onAdmin,
+  onLogout,
+}: {
+  open: boolean;
+  onClose: () => void;
+  companyName?: string | null;
+  userName: string;
+  userEmail: string;
+  isAdmin: boolean;
+  items: NavItem[];
+  sections?: NavItem[];
+  settingsLabel?: string;
+  onSettings?: () => void;
+  onAdmin?: () => void;
+  onLogout: () => void;
+}) {
+  const touchX = useRef<number | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open, onClose]);
+
+  return (
+    <aside
+      aria-hidden={!open}
+      className={`sb-side fixed inset-y-0 left-0 z-[70] flex w-[min(300px,84vw)] flex-col bg-fill transition-transform duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden ${
+        open ? "translate-x-0" : "pointer-events-none -translate-x-full"
+      }`}
+      onTouchStart={(e) => {
+        touchX.current = e.touches[0].clientX;
+      }}
+      onTouchEnd={(e) => {
+        if (touchX.current !== null && e.changedTouches[0].clientX - touchX.current < -56) onClose();
+        touchX.current = null;
+      }}
+    >
+      {/* Identität: Zeichen + Firma, darunter Person + Rolle leise. */}
+      <div className="flex items-start gap-3 px-5 pb-2 pt-7">
+        <HeaderMark />
+        <div className="min-w-0 flex-1 pt-0.5">
+          <p className="truncate text-[17px] font-bold leading-tight tracking-tight">
+            {companyName || BRAND.name}
+          </p>
+          <p className="mt-0.5 truncate text-[13px] text-faint">
+            {userName} · {isAdmin ? "Admin" : "Mitarbeiter"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Menü schließen"
+          tabIndex={open ? 0 : -1}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-soft ring-1 ring-line transition hover:bg-white hover:text-ink"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 pb-3 pt-3" aria-label="Hauptnavigation">
+        <p className="px-3 pb-1.5 text-[12px] font-semibold text-faint">Navigation</p>
+        {items.map((item) => (
+          <button key={item.key} type="button" onClick={item.go} aria-current={item.active ? "page" : undefined} className={sbRowCls(item.active)}>
+            <TabIcon icon={item.icon} size={21} />
+            <span className="flex-1">{item.label}</span>
+            {item.badge ? <Badge count={item.badge} /> : null}
+          </button>
+        ))}
+        {sections && sections.length > 0 && (
+          <>
+            <p className="px-3 pb-1.5 pt-5 text-[12px] font-semibold text-faint">Bereiche</p>
+            {sections.map((item) => (
+              <button key={item.key} type="button" onClick={item.go} aria-current={item.active ? "page" : undefined} className={sbRowCls(item.active)}>
+                <TabIcon icon={item.icon} size={21} />
+                <span className="flex-1">{item.label}</span>
+              </button>
+            ))}
+          </>
+        )}
+      </nav>
+
+      {/* Unten abgesetzt: Konto-Aktionen. */}
+      <div className="border-t border-line/70 px-3 py-3">
+        {onSettings && (
+          <button
+            type="button"
+            onClick={onSettings}
+            className={sbRowCls(false)}
+          >
+            <TabIcon icon={ICONS.settings} size={21} />
+            <span className="flex-1">{settingsLabel}</span>
+          </button>
+        )}
+        {isAdmin && onAdmin && (
+          <button type="button" onClick={onAdmin} className={sbRowCls(false)}>
+            <TabIcon icon={ICONS.admin} size={21} />
+            <span className="flex-1">Admin &amp; System</span>
+          </button>
+        )}
+        <button type="button" onClick={onLogout} className={`${sbRowCls(false)} text-danger`}>
+          <TabIcon icon={LOGOUT_ICON} size={21} />
+          <span className="flex-1">Abmelden</span>
+        </button>
+        <p className="truncate px-3 pb-1 pt-2 text-[12px] text-faint">{userEmail}</p>
+      </div>
+    </aside>
+  );
+}
+
+/**
+ * Konto-Sheet (Desktop): Identität + Einstellungen / Admin & System /
+ * Abmelden als ruhiges Festag-Sheet — ersetzt das alte Dropdown-Menü
+ * an der festen Seitenleiste.
+ */
+function AccountSheet({
+  open,
+  onClose,
   isAdmin,
   userName,
   userEmail,
@@ -206,6 +367,8 @@ function HeaderMenu({
   onAdmin,
   onLogout,
 }: {
+  open: boolean;
+  onClose: () => void;
   isAdmin: boolean;
   userName: string;
   userEmail: string;
@@ -215,66 +378,36 @@ function HeaderMenu({
   onAdmin?: () => void;
   onLogout: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onClick = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open ]);
-  const itemCls =
-    "flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[15px] font-medium transition hover:bg-fill";
+  const rowCls =
+    "flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-[16px] font-semibold tracking-tight transition hover:bg-fill";
   return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label="Menü"
-        aria-expanded={open}
-        className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-line transition hover:bg-fill"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-          <circle cx="5" cy="12" r="1.8" />
-          <circle cx="12" cy="12" r="1.8" />
-          <circle cx="19" cy="12" r="1.8" />
-        </svg>
-      </button>
-      {open && (
-        <div className="absolute right-0 top-12 z-50 w-[min(78vw,264px)] rounded-sheet bg-white p-2 shadow-pop ring-1 ring-line">
-          <p className="px-3 pb-1 pt-2 text-[15px] font-semibold tracking-tight">{userName}</p>
-          <p className="px-3 pb-2 text-[12px] text-faint">
+    <Sheet open={open} onClose={onClose} label="Konto">
+      <div className="flex items-center gap-3.5 px-2 pb-2 pt-1">
+        <Avatar name={userName} email={userEmail} size={44} />
+        <div className="min-w-0">
+          <p className="truncate text-[17px] font-bold tracking-tight">{userName}</p>
+          <p className="truncate text-[13px] text-faint">
             {isAdmin ? "Admin" : "Mitarbeiter"} · {userEmail}
             {companyName ? ` · ${companyName}` : ""}
           </p>
-          <button type="button" className={itemCls} onClick={() => { setOpen(false); onSettings(); }}>
-            {settingsLabel}
-          </button>
-          {isAdmin && onAdmin && (
-            <button type="button" className={itemCls} onClick={() => { setOpen(false); onAdmin(); }}>
-              Admin &amp; System
-            </button>
-          )}
-          <div className="my-1.5 border-t border-divider" />
-          <button
-            type="button"
-            className={`${itemCls} text-danger`}
-            onClick={() => { setOpen(false); onLogout(); }}
-          >
-            Abmelden
-          </button>
         </div>
+      </div>
+      <button type="button" className={rowCls} onClick={() => { onClose(); onSettings(); }}>
+        <TabIcon icon={ICONS.settings} size={21} />
+        {settingsLabel}
+      </button>
+      {isAdmin && onAdmin && (
+        <button type="button" className={rowCls} onClick={() => { onClose(); onAdmin(); }}>
+          <TabIcon icon={ICONS.admin} size={21} />
+          Admin &amp; System
+        </button>
       )}
-    </div>
+      <div className="my-1.5 border-t border-divider" />
+      <button type="button" className={`${rowCls} text-danger`} onClick={() => { onClose(); onLogout(); }}>
+        <TabIcon icon={LOGOUT_ICON} size={21} />
+        Abmelden
+      </button>
+    </Sheet>
   );
 }
 
@@ -357,7 +490,7 @@ function LivePill({ visible, onGo }: { visible: boolean; onGo: () => void }) {
   return (
     <button
       onClick={onGo}
-      className="fixed bottom-[148px] left-4 z-40 inline-flex items-center gap-2 rounded-full bg-white/75 py-2 pl-3 pr-3.5 text-[13px] font-semibold shadow-composer ring-1 ring-white/70 backdrop-blur-xl transition hover:bg-white/90 lg:bottom-24"
+      className="sb-pill fixed bottom-[132px] left-4 z-40 inline-flex items-center gap-2 rounded-full bg-white/75 py-2 pl-3 pr-3.5 text-[13px] font-semibold shadow-composer ring-1 ring-white/70 backdrop-blur-xl transition hover:bg-white/90"
     >
       <span className="h-2 w-2 animate-pulse rounded-full bg-live" />
       Live{live.label ? ` · ${live.label}` : ""}
@@ -388,6 +521,9 @@ export default function AppShell({
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Seitenleiste (mobil) + Konto-Sheet (Desktop) — Feinschliff 11.12.2026.
+  const [navOpen, setNavOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [unread, setUnread] = useState({ inbox: 0, chat: 0 });
   const companyName = companyInfo?.name || null;
 
@@ -452,7 +588,10 @@ export default function AppShell({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ as }),
     }).catch(() => undefined);
-    router.refresh();
+    // Harter Reload statt router.refresh(): Der Router-Cache hielt sonst
+    // die alte Sitzung fest und die Demo-Ansicht wechselte nicht sichtbar
+    // (Feinschliff 11.12.2026, per Screenshot-Test nachgewiesen).
+    window.location.reload();
   }
 
   function goTab(next: Tab) {
@@ -515,13 +654,17 @@ export default function AppShell({
   // Client-Shell (Auftraggeber): nur seine Objekte + Kontrollen — keine
   // Stempel, keine Team-Daten, kein Composer. Strikte Rollen-Trennung.
   if (memberRole === "client") {
+    const clientItems: NavItem[] = [
+      { key: "inspections", label: "Kontrolle", icon: ICONS.inspection, active: clientView === "inspections", go: () => { setClientView("inspections"); setNavOpen(false); } },
+      { key: "documents", label: "Dokumente", icon: ICONS.documents, active: clientView === "documents", go: () => { setClientView("documents"); setNavOpen(false); } },
+    ];
     return (
-      <div className="lg:flex">
+      <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
         <WelcomeSplash />
         <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-r border-line px-5 py-7 lg:flex">
           <span className="flex items-center gap-2.5 px-2">
             <Logo size={32} />
-            <span className="text-[19px] font-bold tracking-tight">{BRAND.name}</span>
+            <span className="min-w-0 truncate text-[19px] font-bold tracking-tight">{companyName || BRAND.name}</span>
           </span>
           <nav className="mt-9 flex flex-col gap-1" aria-label="Hauptnavigation">
             {(
@@ -545,82 +688,87 @@ export default function AppShell({
           </nav>
           <div className="mt-auto flex items-center gap-2 px-2">
             <NotificationsBell />
-            <HeaderMenu
-              isAdmin={false}
-              userName={userName}
-              userEmail={userEmail}
-              companyName={companyName}
-              settingsLabel="Dokumente"
-              onSettings={() => setClientView("documents")}
-              onLogout={logout}
-            />
+            <MenuButton onClick={() => setAccountOpen(true)} />
           </div>
         </aside>
         <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-0">
-          <header className="pt-6 lg:hidden">
-            <div className="flex items-center justify-between gap-3">
-              <span className="flex min-w-0 items-center gap-2.5">
-                <HeaderCircles
-                  companyLogoUrl={companyInfo?.logoUrl}
-                  userName={userName}
-                  userEmail={userEmail}
-                  userAvatarUrl={userAvatarUrl}
-                />
-                <span className="animate-hdr-title min-w-0 truncate text-[19px] font-bold tracking-tight">
-                  {companyName || BRAND.name}
+          <div
+            className="sb-page flex min-h-dvh flex-1 flex-col lg:min-h-0"
+            onClickCapture={navOpen ? (e) => { e.stopPropagation(); setNavOpen(false); } : undefined}
+          >
+            <header className="pt-6 lg:hidden">
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex min-w-0 items-center gap-3">
+                  <HeaderMark />
+                  <span className="animate-hdr-title min-w-0 truncate text-[19px] font-bold tracking-tight">
+                    {companyName || BRAND.name}
+                  </span>
                 </span>
-              </span>
-              <span className="flex shrink-0 items-center gap-2">
-                <NotificationsBell />
-                <HeaderMenu
-                  isAdmin={false}
-                  userName={userName}
-                  userEmail={userEmail}
-                  companyName={companyName}
-                  settingsLabel="Dokumente"
-                  onSettings={() => setClientView("documents")}
-                  onLogout={logout}
-                />
-              </span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <NotificationsBell />
+                  <MenuButton onClick={() => setNavOpen(true)} />
+                </span>
+              </div>
+            </header>
+            {/* Mobil: Umschalter Kontrolle / Dokumente (Bündel 10). */}
+            <div className="mt-5 flex rounded-full bg-fill p-1 lg:hidden" role="tablist" aria-label="Bereiche">
+              {(
+                [
+                  { id: "inspections" as const, label: "Kontrolle" },
+                  { id: "documents" as const, label: "Dokumente" },
+                ]
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  role="tab"
+                  aria-selected={clientView === item.id}
+                  onClick={() => setClientView(item.id)}
+                  className={`flex-1 rounded-full py-2.5 text-[13px] font-semibold transition ${
+                    clientView === item.id ? "bg-primary text-white" : "text-soft"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
-          </header>
-          {/* Mobil: Umschalter Kontrolle / Dokumente (Bündel 10). */}
-          <div className="mt-5 flex rounded-full bg-fill p-1 lg:hidden" role="tablist" aria-label="Bereiche">
-            {(
-              [
-                { id: "inspections" as const, label: "Kontrolle" },
-                { id: "documents" as const, label: "Dokumente" },
-              ]
-            ).map((item) => (
-              <button
-                key={item.id}
-                role="tab"
-                aria-selected={clientView === item.id}
-                onClick={() => setClientView(item.id)}
-                className={`flex-1 rounded-full py-2.5 text-[13px] font-semibold transition ${
-                  clientView === item.id ? "bg-primary text-white" : "text-soft"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+            <div className="flex-1 pb-24 pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-32 lg:pt-10">
+              {clientView === "documents" ? <DocumentsView /> : <InspectionsView />}
+            </div>
           </div>
-          <div className="flex-1 pb-24 pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-32 lg:pt-10">
-            {clientView === "documents" ? <DocumentsView /> : <InspectionsView />}
-          </div>
+          <SidebarNav
+            open={navOpen}
+            onClose={() => setNavOpen(false)}
+            companyName={companyName}
+            userName={userName}
+            userEmail={userEmail}
+            isAdmin={false}
+            items={clientItems}
+            onLogout={logout}
+          />
+          <AccountSheet
+            open={accountOpen}
+            onClose={() => setAccountOpen(false)}
+            isAdmin={false}
+            userName={userName}
+            userEmail={userEmail}
+            companyName={companyName}
+            settingsLabel="Dokumente"
+            onSettings={() => setClientView("documents")}
+            onLogout={logout}
+          />
         </main>
       </div>
     );
   }
 
   return (
-    <div className="lg:flex">
+    <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
       <WelcomeSplash />
       {/* ── Seitenleiste (Desktop ≥ 1024 px) ─────────────────────────── */}
       <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col border-r border-line px-5 py-7 lg:flex">
         <span className="flex items-center gap-2.5 px-2">
           <Logo size={32} />
-          <span className="text-[19px] font-bold tracking-tight">{BRAND.name}</span>
+          <span className="min-w-0 truncate text-[19px] font-bold tracking-tight">{companyName || BRAND.name}</span>
         </span>
 
         <nav className="mt-9 flex flex-col gap-1" aria-label="Hauptnavigation">
@@ -642,19 +790,15 @@ export default function AppShell({
 
         <div className="mt-auto flex items-center gap-2 px-2">
           <NotificationsBell />
-          <HeaderMenu
-            isAdmin={isAdmin}
-            userName={userName}
-            userEmail={userEmail}
-            companyName={companyName}
-            onSettings={() => setSettingsOpen(true)}
-            onAdmin={isAdmin ? () => goTab("admin") : undefined}
-            onLogout={logout}
-          />
+          <MenuButton onClick={() => setAccountOpen(true)} />
         </div>
       </aside>
 
       <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-0">
+        <div
+          className="sb-page flex min-h-dvh flex-1 flex-col lg:min-h-0"
+          onClickCapture={navOpen ? (e) => { e.stopPropagation(); setNavOpen(false); } : undefined}
+        >
         {demo && (
           <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white">
             <span>Demo · Beispiel-Daten</span>
@@ -672,40 +816,28 @@ export default function AppShell({
             </button>
           </div>
         )}
-        {/* ── Kopfbereich (Mobil): nur Kreisgruppe + Firmenname links,
-            Glocke + Drei-Punkte-Menü rechts. Die Tab-Leiste sitzt seit
-            11.12.2026 UNTEN über dem KI-Feld (Liquid Glass). ─────────── */}
+        {/* ── Kopfbereich (Mobil): nur Zeichen + Firmenname links,
+            Glocke + Menü-Knopf rechts. Die Navigation sitzt seit dem
+            Feinschliff 11.12.2026 in der linken Seitenleiste (Knopf
+            öffnet sie), unten steht allein das KI-Feld. ────────────── */}
         <header className="pt-6 lg:hidden">
           <div className="flex items-center justify-between gap-3">
-            <span className="flex min-w-0 items-center gap-2.5">
-              <HeaderCircles
-                companyLogoUrl={companyInfo?.logoUrl}
-                userName={userName}
-                userEmail={userEmail}
-                userAvatarUrl={userAvatarUrl}
-              />
+            <span className="flex min-w-0 items-center gap-3">
+              <HeaderMark />
               <span className="animate-hdr-title min-w-0 truncate text-[19px] font-bold tracking-tight">
                 {companyName || BRAND.name}
               </span>
             </span>
             <span className="flex shrink-0 items-center gap-2">
               <NotificationsBell />
-              <HeaderMenu
-                isAdmin={isAdmin}
-                userName={userName}
-                userEmail={userEmail}
-                companyName={companyName}
-                onSettings={() => setSettingsOpen(true)}
-                onAdmin={isAdmin ? () => goTab("admin") : undefined}
-                onLogout={logout}
-              />
+              <MenuButton onClick={() => setNavOpen(true)} />
             </span>
           </div>
         </header>
 
         <div
           key={section ? `section-${section}` : `tab-${tab}`}
-          className="view-in flex-1 pb-[188px] pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-40 lg:pt-10"
+          className="view-in flex-1 pb-[136px] pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-36 lg:pt-10"
         >
           {section ? (
             <section>
@@ -793,41 +925,7 @@ export default function AppShell({
             </>
           )}
         </div>
-
-        {/* ── Tab-Leiste unten (Mobil): Liquid Glass, direkt über dem
-            KI-Feld, gleich hoch (56 px), ~12 px Abstand. ──────────── */}
-        <nav
-          data-tabbar
-          aria-label="Hauptnavigation"
-          className="fixed inset-x-4 bottom-[80px] z-30 mx-auto flex h-14 w-auto max-w-xl items-center gap-1 rounded-full bg-white/70 p-1.5 shadow-composer ring-1 ring-white/70 backdrop-blur-xl lg:hidden"
-        >
-          {visibleTabs.map((id) => {
-            const isActive = !section && tab === id;
-            const badge = id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : 0;
-            return (
-              <button
-                key={id}
-                data-tab={id}
-                role="tab"
-                aria-selected={isActive}
-                aria-label={TAB_LABELS[id]}
-                onClick={() => goTab(id)}
-                className={`flex h-full flex-1 items-center justify-center rounded-full transition ${
-                  isActive ? "bg-primary text-white shadow" : "text-soft hover:text-ink"
-                }`}
-              >
-                <span className="relative">
-                  <TabIcon icon={ICONS[id]} size={20} />
-                  {badge > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-danger px-0.5 text-[9px] font-bold tabular-nums text-white">
-                      {badge > 99 ? "99" : badge}
-                    </span>
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
+        </div>
 
         <LivePill
           visible={tab !== "timesheet" && section === null}
@@ -840,6 +938,59 @@ export default function AppShell({
         <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen">
           <SettingsView userName={userName} userEmail={userEmail} onLogout={logout} />
         </Sheet>
+
+        {/* Seitenleiste (mobil): alle Navigations-Punkte + Bereiche,
+            unten Einstellungen / Admin & System / Abmelden. */}
+        <SidebarNav
+          open={navOpen}
+          onClose={() => setNavOpen(false)}
+          companyName={companyName}
+          userName={userName}
+          userEmail={userEmail}
+          isAdmin={isAdmin}
+          items={visibleTabs.map((id) => ({
+            key: id,
+            label: TAB_LABELS[id],
+            icon: ICONS[id],
+            badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
+            active: !section && tab === id,
+            go: () => {
+              goTab(id);
+              setNavOpen(false);
+            },
+          }))}
+          sections={sectionItems
+            .filter((item) => item.id !== "settings")
+            .map((item) => ({
+              key: item.id,
+              label: item.label,
+              icon: item.icon,
+              active: section === item.id,
+              go: () => {
+                openSection(item.id);
+                setNavOpen(false);
+              },
+            }))}
+          onSettings={() => {
+            setNavOpen(false);
+            setTimeout(() => setSettingsOpen(true), 280);
+          }}
+          onAdmin={isAdmin ? () => { goTab("admin"); setNavOpen(false); } : undefined}
+          onLogout={logout}
+        />
+
+        {/* Konto-Sheet (Desktop-Menü an der festen Seitenleiste). */}
+        <AccountSheet
+          open={accountOpen}
+          onClose={() => setAccountOpen(false)}
+          isAdmin={isAdmin}
+          userName={userName}
+          userEmail={userEmail}
+          companyName={companyName}
+          onSettings={() => setSettingsOpen(true)}
+          onAdmin={isAdmin ? () => goTab("admin") : undefined}
+          onLogout={logout}
+        />
       </main>
     </div>
   );

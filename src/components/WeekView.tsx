@@ -173,18 +173,19 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
       </div>
       <p className="mt-2 text-sm text-faint">{rangeLabel}</p>
 
-      {/* Arbeitszeit und Pausenzeit getrennt nebeneinander — die Pause
-          geht in der Summe nicht mehr unter (Bündel 3). */}
+      {/* Arbeitszeit schwarz als Hauptzahl, Pausenzeit GRAU daneben
+          (Ansage 11.12.2026) — die Pause geht in der Summe nicht unter,
+          bleibt aber klar die zweite Größe. */}
       <div className="mt-8 flex flex-wrap gap-x-12 gap-y-4">
         <div>
           <p className="text-hero font-bold leading-none tabular-nums tracking-tight">{formatDuration(totalMs)}</p>
           <p className="mt-2 text-[15px] font-medium text-soft">Arbeitszeit</p>
         </div>
         <div>
-          <p className="text-hero font-bold leading-none tabular-nums tracking-tight text-pause">
+          <p className="text-hero font-bold leading-none tabular-nums tracking-tight text-soft">
             {formatDuration(totalBreakMs)}
           </p>
-          <p className="mt-2 text-[15px] font-medium text-soft">Pausenzeit</p>
+          <p className="mt-2 text-[15px] font-medium text-faint">Pausenzeit</p>
         </div>
       </div>
 
@@ -193,11 +194,11 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           const isToday = sameDay(date, today);
           const key = date.toISOString();
           const isOpen = openDay === key;
-          const hasStory = dayShifts.some((s) => s.story && s.story.length > 0);
-          // Tagesbalken in der Statusfarbe (wie PlanDs Tages-Statuspunkte):
-          // Pause = Amber, läuft = Blau, alles fertig = Grün, sonst Schwarz.
+          // Tagesbalken nur, wenn es etwas zu zeigen gibt (keine leeren
+          // Balken-Flächen an leeren Tagen). Farbe = Tages-Status:
+          // Pause hier GRAU (Ansage 11.12.2026), läuft = Blau, fertig = Grün.
           const barClass = dayShifts.some((s) => s.status === "paused")
-            ? "bg-pause"
+            ? "bg-soft"
             : dayShifts.some((s) => s.status === "running")
               ? "bg-primary"
               : dayShifts.length > 0
@@ -213,27 +214,35 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                 <div className="flex items-baseline justify-between gap-3">
                   <span className={`text-[17px] font-semibold tracking-tight ${isToday ? "" : "text-soft"}`}>
                     {date.toLocaleDateString("de-DE", { weekday: "long" })}
-                    {isToday ? " · heute" : ""}
+                    <span className="font-medium text-faint">
+                      {" · "}
+                      {date.toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
+                    </span>
+                    {isToday && (
+                      <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle text-[11px] font-bold text-white">
+                        Heute
+                      </span>
+                    )}
                   </span>
                   <span className="text-sm tabular-nums text-soft">
                     {/* Tages-Summe als stärkste Zahl der Zeile (Bündel 5:
-                        Zahlen-Hierarchie geschärft), Rest bleibt leise. */}
+                        Zahlen-Hierarchie geschärft), Rest bleibt leise.
+                        Pause in Grau (Ansage 11.12.2026). */}
                     <span className="text-[16px] font-bold tabular-nums text-ink">
                       {ms > 0 ? formatDuration(ms) : "—"}
                     </span>
-                    {breakMs > 0 && (
-                      <span className="font-semibold text-pause"> · Pause {formatDuration(breakMs)}</span>
-                    )}
+                    {breakMs > 0 && <span> · Pause {formatDuration(breakMs)}</span>}
                     {count > 1 ? ` · ${count} Schichten` : ""}
-                    {hasStory ? " · Story" : ""}
                   </span>
                 </div>
-                <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-fill">
-                  <div
-                    className={`h-full rounded-full transition-all ${barClass}`}
-                    style={{ width: `${Math.round((ms / maxMs) * 100)}%` }}
-                  />
-                </div>
+                {ms > 0 && (
+                  <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-fill">
+                    <div
+                      className={`h-full rounded-full transition-all ${barClass}`}
+                      style={{ width: `${Math.round((ms / maxMs) * 100)}%` }}
+                    />
+                  </div>
+                )}
               </button>
               {isOpen && dayShifts.length > 0 && (
                 <div className="mt-4 flex flex-col gap-5">
@@ -279,7 +288,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                       )}
                       {/* Jede Pause als eigene Zeile im Stundenzettel. */}
                       {(s.breaks || []).map((b) => (
-                        <p key={b.id} className="mt-0.5 text-[13px] font-semibold text-pause">
+                        <p key={b.id} className="mt-0.5 text-[13px] font-medium text-soft">
                           ❚❚ Pause {timeLabel(b.startAt)}–{b.endAt ? timeLabel(b.endAt) : "…"} Uhr
                           {b.endAt
                             ? ` · ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}`
@@ -289,7 +298,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                       ))}
                       {/* Feste Pausen-Dauer eines Nachtrags (Bündel 10). */}
                       {s.breakMinutesFixed ? (
-                        <p className="mt-0.5 text-[13px] font-semibold text-pause">
+                        <p className="mt-0.5 text-[13px] font-medium text-soft">
                           ❚❚ Pause · {formatDuration(s.breakMinutesFixed * 60000)} (Nachtrag)
                         </p>
                       ) : null}

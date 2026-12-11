@@ -563,3 +563,87 @@ h4,
     animation: none;
   }
 }
+
+/* ── Seitenleisten-Navigation (Feinschliff 11.12.2026, Claude-Muster):
+   Die Leiste fährt von links ein, die App-Seite schiebt als Container
+   mit (leicht verkleinert, linke Ecken gerundet, Schatten links) —
+   kein hartes Overlay. Nur mobil; am Desktop bleibt die feste
+   Seitenleiste der Shell. Composer + Live-Pille fahren synchron mit. */
+.sb-page,
+.sb-composer,
+.sb-pill {
+  transition:
+    transform 440ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-radius 440ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 440ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sb-page {
+  transform-origin: 0% 50%;
+  background: var(--color-paper);
+}
+@media (max-width: 1023.98px) {
+  .sb-open .sb-page {
+    transform: translateX(min(300px, 84vw)) scale(0.96);
+    border-radius: 28px;
+    box-shadow: -20px 0 48px rgba(23, 20, 16, 0.16);
+    overflow: clip;
+  }
+  .sb-open .sb-composer,
+  .sb-open .sb-pill {
+    transform: translateX(min(300px, 84vw));
+  }
+}
+
+/* ── Sprach-Modus der KI-Figur: Panel blendet ruhig ein, die Figur
+   wächst von klein unten nach groß über dem Feld (Ursprung unten). */
+@keyframes voice-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-voice-in {
+  animation: voice-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes voice-fig {
+  from {
+    opacity: 0.3;
+    transform: scale(0.35) translateY(34px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.animate-voice-fig {
+  animation: voice-fig 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-page,
+  .sb-composer,
+  .sb-pill,
+  .sb-side {
+    transition: none;
+  }
+  .animate-voice-in,
+  .animate-voice-fig {
+    animation: none;
+  }
+}
+
+/* ── Drag-Handles (Ansage 11.12.2026): immer REIN Schwarz oder Weiß
+   je nach Grund — keine Grau-Zwischenstufe, die irgendwo untergeht.
+   Auf hellem Grund: .drag-handle (Fast-Schwarz). Auf dunklem Grund:
+   .drag-handle-on-dark (Weiß). Eine gemeinsame Klasse für alle
+   Sheets/Karten mit Zieh-Griff. */
+.drag-handle {
+  background: var(--color-ink);
+}
+.drag-handle-on-dark {
+  background: #ffffff;
+}

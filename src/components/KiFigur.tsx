@@ -6,6 +6,12 @@
  * Eigene, bewusst minimalistische Figur im Geist von Stefans Vorlage:
  * ein weicher, praller Blob mit zwei Pill-Augen — sonst nichts.
  * Kein Mund: Ausdruck entsteht nur über Augen und leichte Skalierung.
+ * Geometrie (Feinschliff 11.12.2026): Sitzkuppel — ruhige Kuppel oben,
+ * leicht abgeflachte Basis, eine Spur Asymmetrie (rechte Flanke einen
+ * Hauch voller). Augen optisch kalibriert: 20×38, Mitten bei x=109/149,
+ * y-Mitte 116 (knapp über der Körpermitte = wach und freundlich).
+ * Bewusst FLACH: Schattierungs-Versuche (Lichtfleck/Sichel) wirkten im
+ * Kontaktbogen billig — die Vorlage ist ebenfalls flach.
  *
  * Zustände:
  *  - „ruhig"    — langsames Atmen (Skalierung ~1,02), Blinzeln alle ~4,8 s
@@ -63,11 +69,11 @@ export default function KiFigur({
       <g className="kf-body">
         <path
           fill={f.koerper}
-          d="M120 38C168 36 214 74 216 122C218 168 188 208 142 214C112 218 66 216 44 190C24 166 20 128 34 94C48 60 80 40 120 38Z"
+          d="M120 30C160 30 198 54 209 90C217 116 214 146 200 170C184 198 152 212 116 211C82 210 50 198 36 172C22 146 24 108 40 78C56 48 84 30 120 30Z"
         />
         <g className="kf-augen">
-          <rect className="kf-auge" x="102" y="100" width="18" height="34" rx="9" fill={f.augen} />
-          <rect className="kf-auge" x="140" y="100" width="18" height="34" rx="9" fill={f.augen} />
+          <rect className="kf-auge" x="99" y="97" width="20" height="38" rx="10" fill={f.augen} />
+          <rect className="kf-auge" x="139" y="97" width="20" height="38" rx="10" fill={f.augen} />
         </g>
       </g>
     </svg>

@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 /**
- * Team-Kalender — die Arbeitgeber-Hauptansicht im Team-Bereich:
- * geplante Einsätze und gestempelte Schichten aller Mitarbeiter,
- * als Woche (Personen × Tage) oder Monat (Tagesraster + Detail).
- * Die Arbeitstage setzt der Admin oben per Fingertipp; Tage ohne
- * Arbeit sind ruhig abgesetzt. Daten: /api/admin/calendar.
+ * Team-Kalender — die Arbeitgeber-Ansicht im Kalender-Tab:
+ * geplante Einsätze und gestempelte Schichten aller Mitarbeiter.
+ * Aufbau (Feinschliff 11.12.2026): ruhige Datums-Navigation, Woche =
+ * Wochenstreifen + Tagesliste (mobil vollständig ohne Quer-Scroll;
+ * die Personen×Tage-Tabelle bleibt nur am Desktop), Monat = Raster
+ * + Tagesliste. Die Arbeitstage sind eine EINSTELLUNG — sie liegen
+ * hinter dem kleinen Bearbeiten-Knopf, nicht mehr als Editor in der
+ * Ansicht. Daten: /api/admin/calendar.
  */
 
 type CalEntry = { id: string; date: string; startTime: string; endTime?: string; title: string; label?: string; planId?: string };
@@ -19,7 +22,7 @@ const ABSENCE_KIND_LABEL: Record<string, string> = { urlaub: "Urlaub", krank: "K
 type CalInspection = { site: string; byName: string; at: string };
 
 const DAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-/** Dezente Personen-Farben für die Monats-Markierungen (Bündel 3). */
+/** Dezente Personen-Farben für die Markierungen (Bündel 3). */
 const MEMBER_COLORS = ["#2563eb", "#7763b4", "#5b8c4e", "#0f766e", "#b84a72", "#0284c7", "#64748b", "#9333ea"];
 
 function pad(n: number): string {
@@ -46,6 +49,14 @@ function todayStr(): string {
   return dateStr(new Date());
 }
 
+function Chevron({ dir }: { dir: "left" | "right" }) {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={dir === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+    </svg>
+  );
+}
+
 export default function TeamCalendarView() {
   const [mode, setMode] = useState<"week" | "month">("week");
   const [anchor, setAnchor] = useState(() => new Date());
@@ -55,6 +66,7 @@ export default function TeamCalendarView() {
   const [inspections, setInspections] = useState<CalInspection[]>([]);
   const [noCompany, setNoCompany] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [editWorkdays, setEditWorkdays] = useState(false);
 
   const memberColor = (email: string) => {
     const idx = (data?.members || []).findIndex((m) => m.email === email);
@@ -74,6 +86,15 @@ export default function TeamCalendarView() {
     const days = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
     return { from: dateStr(days[0]), to: dateStr(days[41]), days };
   }, [mode, anchor]);
+
+  // Auswahl immer im sichtbaren Zeitraum halten (nach Navigation:
+  // Heute, wenn in der Spanne, sonst der erste Tag).
+  useEffect(() => {
+    const keys = range.days.map(dateStr);
+    if (!keys.includes(selected)) {
+      setSelected(keys.includes(todayStr()) ? todayStr() : keys[0]);
+    }
+  }, [range, selected]);
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/admin/calendar?from=${range.from}&to=${range.to}`, { cache: "no-store" }).catch(() => null);
@@ -128,6 +149,10 @@ export default function TeamCalendarView() {
     mode === "week"
       ? `${range.days[0].toLocaleDateString("de-DE", { day: "numeric", month: "short" })} – ${range.days[6].toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" })}`
       : anchor.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+  const inCurrentPeriod =
+    mode === "week"
+      ? range.from <= todayStr() && todayStr() <= range.to
+      : anchor.getFullYear() === new Date().getFullYear() && anchor.getMonth() === new Date().getMonth();
 
   const byMemberDate = useMemo(() => {
     const map = new Map<string, { entries: CalEntry[]; shifts: CalShift[] }>();
@@ -171,8 +196,94 @@ export default function TeamCalendarView() {
   const today = todayStr();
   const workdays = data?.workdays || [0, 1, 2, 3, 4];
 
+  /** Tagesliste: alle Einträge eines Tages (Person, Objekt, Zeit) —
+      für Wochen-Streifen und Monats-Raster gemeinsam genutzt. */
+  function dayDetail(key: string) {
+    if (!data) return null;
+    const dayAbsences = absencesOn(key);
+    const dayInspections = inspectionsOn(key);
+    const hasAny =
+      data.members.some((m) => {
+        const cell = byMemberDate.get(`${m.email}|${key}`);
+        return cell && (cell.entries.length > 0 || cell.shifts.length > 0);
+      }) ||
+      dayAbsences.length > 0 ||
+      dayInspections.length > 0;
+    return (
+      <div>
+        <h4 className="text-[17px] font-bold tracking-tight">
+          {new Date(`${key}T12:00:00`).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
+          {key === today && (
+            <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle text-[11px] font-bold text-white">Heute</span>
+          )}
+        </h4>
+        {!hasAny ? (
+          <p className="mt-2 text-sm text-faint">Keine Termine.</p>
+        ) : (
+          <ul className="mt-1 flex flex-col">
+            {data.members.map((m) => {
+              const cell = byMemberDate.get(`${m.email}|${key}`) || { entries: [], shifts: [] };
+              if (!cell.entries.length && !cell.shifts.length) return null;
+              return (
+                <li key={m.email} className="border-b border-divider py-3">
+                  <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: memberColor(m.email) }} aria-hidden />
+                    {m.name}
+                  </p>
+                  {cell.entries.map((e) => (
+                    <p key={e.id} className="mt-0.5 text-sm tabular-nums text-soft">
+                      {e.startTime}
+                      {e.endTime ? `–${e.endTime}` : ""} Uhr · {e.title}
+                      {e.label ? ` · ${e.label}` : ""}
+                      {e.planId && (
+                        <span className="ml-2 rounded-full bg-secondary-soft px-2 py-0.5 text-[11px] font-bold text-secondary">Putzplan</span>
+                      )}
+                    </p>
+                  ))}
+                  {cell.shifts.map((s) => (
+                    <p key={s.id} className="mt-0.5 text-sm tabular-nums text-soft">
+                      Gestempelt: {timeLabel(s.startAt)}–{s.endAt ? timeLabel(s.endAt) : "…"} Uhr
+                      {s.status === "paused" ? (
+                        <span className="font-semibold text-pause"> (Pause)</span>
+                      ) : s.status === "running" ? (
+                        <span className="font-semibold text-accent"> (läuft)</span>
+                      ) : (
+                        ""
+                      )}
+                      {s.label ? ` · ${s.label}` : ""}
+                    </p>
+                  ))}
+                </li>
+              );
+            })}
+            {dayAbsences.map((a) => (
+              <li key={`${a.userEmail}-${a.from}`} className="border-b border-divider py-3">
+                <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-pause" aria-hidden />
+                  {a.userName}
+                </p>
+                <p className="mt-0.5 text-sm text-soft">
+                  Abwesend · {ABSENCE_KIND_LABEL[a.kind] || a.kind} · {a.status === "genehmigt" ? "genehmigt" : a.status}
+                </p>
+              </li>
+            ))}
+            {dayInspections.map((i, idx) => (
+              <li key={idx} className="border-b border-divider py-3">
+                <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0f766e]" aria-hidden />
+                  Kontrolle · {i.site}
+                </p>
+                <p className="mt-0.5 text-sm tabular-nums text-soft">von {i.byName} · {timeLabel(i.at)} Uhr</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <div className="mt-10 rounded-card p-5 ring-1 ring-line">
+    <div className="mt-6 rounded-card p-5 ring-1 ring-line">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-section font-bold tracking-tight">Team-Kalender</h3>
         <div className="flex rounded-full bg-fill p-1" role="tablist" aria-label="Ansicht">
@@ -192,129 +303,194 @@ export default function TeamCalendarView() {
         </div>
       </div>
 
-      {/* Arbeitstage — vom Admin gesetzt */}
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-sm font-medium text-soft">Arbeitstage</span>
-        {DAY_LABELS.map((label, idx) => {
-          const on = workdays.includes(idx);
-          return (
-            <button
-              key={label}
-              onClick={() => toggleWorkday(idx)}
-              disabled={busy}
-              aria-pressed={on}
-              className={`h-10 w-10 rounded-full text-sm font-semibold transition ${
-                on ? "bg-primary text-white" : "bg-white text-faint ring-1 ring-line hover:text-ink"
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Zeitraum-Navigation */}
-      <div className="mt-5 flex items-center justify-between">
+      {/* Zeitraum-Navigation — ruhig: zwei Chevron-Knöpfe, Zeitraum
+          mittig, „Heute" nur, wenn man woanders ist. */}
+      <div className="mt-5 flex items-center gap-2">
         <button
           onClick={() => move(-1)}
           aria-label={mode === "week" ? "Vorige Woche" : "Voriger Monat"}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-line transition hover:bg-fill"
         >
-          ‹
+          <Chevron dir="left" />
         </button>
-        <span className="text-[15px] font-semibold">{periodLabel}</span>
+        <span className="flex-1 text-center text-[15px] font-semibold tracking-tight">{periodLabel}</span>
+        {!inCurrentPeriod && (
+          <button
+            onClick={() => setAnchor(new Date())}
+            className="shrink-0 text-sm font-semibold text-primary transition hover:text-ink"
+          >
+            Heute
+          </button>
+        )}
         <button
           onClick={() => move(1)}
           aria-label={mode === "week" ? "Nächste Woche" : "Nächster Monat"}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-line transition hover:bg-fill"
         >
-          ›
+          <Chevron dir="right" />
         </button>
       </div>
 
+      {/* Arbeitstage = Einstellung: nur ein kleiner Knopf in der
+          Ansicht; der Editor klappt dezent darunter auf. */}
+      <div className="mt-3">
+        <button
+          type="button"
+          onClick={() => setEditWorkdays((v) => !v)}
+          aria-expanded={editWorkdays}
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-faint transition hover:text-ink"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+          </svg>
+          Arbeitstage bearbeiten
+        </button>
+        {editWorkdays && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 rounded-panel bg-fill px-3 py-2.5">
+            {DAY_LABELS.map((label, idx) => {
+              const on = workdays.includes(idx);
+              return (
+                <button
+                  key={label}
+                  onClick={() => toggleWorkday(idx)}
+                  disabled={busy}
+                  aria-pressed={on}
+                  className={`h-9 w-9 rounded-full text-[13px] font-semibold transition ${
+                    on ? "bg-primary text-white" : "bg-white text-faint ring-1 ring-line hover:text-ink"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setEditWorkdays(false)}
+              className="ml-auto text-[13px] font-semibold text-primary transition hover:text-ink"
+            >
+              Fertig
+            </button>
+          </div>
+        )}
+      </div>
+
       {noCompany && <p className="mt-4 text-sm text-faint">Noch keine Firma angelegt.</p>}
-      {data && data.members.length === 0 && !noCompany && (
-        <p className="mt-5 text-sm text-faint">Keine Termine.</p>
-      )}
 
       {!data ? (
         <p className="mt-6 text-sm text-faint">Einen Moment …</p>
       ) : mode === "week" ? (
-        <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[760px] border-separate border-spacing-0">
-            <thead>
-              <tr>
-                <th className="w-36 pb-3 pr-3 text-left align-bottom text-[13px] font-semibold text-faint">Person</th>
-                {range.days.map((d) => {
-                  const key = dateStr(d);
-                  const isWork = workdays.includes((d.getDay() + 6) % 7);
-                  return (
-                    <th
-                      key={key}
-                      className={`pb-3 text-left align-bottom text-[13px] font-semibold ${isWork ? "" : "text-faint"} ${key === today ? "text-ink" : "text-soft"}`}
+        <>
+          {/* Mobil: Wochenstreifen (alle 7 Tage sichtbar, kein
+              Quer-Scroll) + Tagesliste darunter. */}
+          <div className="mt-5 lg:hidden">
+            <div className="grid grid-cols-7 gap-1">
+              {range.days.map((d) => {
+                const key = dateStr(d);
+                const isWork = workdays.includes((d.getDay() + 6) % 7);
+                const totals = dayTotals.get(key);
+                return (
+                  <button
+                    key={key}
+                    onClick={() => setSelected(key)}
+                    aria-pressed={key === selected}
+                    className={`flex flex-col items-center gap-1 rounded-2xl py-2 transition ${
+                      key === selected ? "bg-primary-faint" : "hover:bg-fill/60"
+                    } ${isWork ? "" : "text-faint"}`}
+                  >
+                    <span className="text-[12px] font-semibold">{DAY_LABELS[(d.getDay() + 6) % 7]}</span>
+                    <span
+                      className={`flex h-8 w-8 items-center justify-center rounded-full text-[15px] tabular-nums ${
+                        key === today ? "bg-primary font-bold text-white" : "font-medium"
+                      }`}
                     >
-                      {DAY_LABELS[(d.getDay() + 6) % 7]}{" "}
-                      <span className={`tabular-nums ${key === today ? "rounded-full bg-primary px-1.5 py-0.5 text-white" : ""}`}>
-                        {d.getDate()}
-                      </span>
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              {data.members.map((m) => (
-                <tr key={m.email}>
-                  <td className="border-t border-divider py-3 pr-3 align-top">
-                    <span className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: memberColor(m.email) }} aria-hidden />
-                      {m.name}
+                      {d.getDate()}
                     </span>
-                  </td>
+                    <span className={`h-1.5 w-1.5 rounded-full ${totals ? "bg-primary" : "bg-transparent"}`} aria-hidden />
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-5 border-t border-divider pt-4">{dayDetail(selected)}</div>
+          </div>
+
+          {/* Desktop: Personen × Tage als Tabelle (passt dort voll). */}
+          <div className="mt-5 hidden overflow-x-auto lg:block">
+            <table className="w-full min-w-[760px] border-separate border-spacing-0">
+              <thead>
+                <tr>
+                  <th className="w-36 pb-3 pr-3 text-left align-bottom text-[13px] font-semibold text-faint">Person</th>
                   {range.days.map((d) => {
                     const key = dateStr(d);
                     const isWork = workdays.includes((d.getDay() + 6) % 7);
-                    const cell = byMemberDate.get(`${m.email}|${key}`) || { entries: [], shifts: [] };
                     return (
-                      <td key={key} className={`border-t border-divider px-1.5 py-3 align-top ${isWork ? "" : "bg-fill/60"}`}>
-                        <div className="flex flex-col gap-1.5">
-                          {cell.entries.slice(0, 2).map((e) => (
-                            <span key={e.id} className="block rounded-lg bg-fill px-2 py-1 text-[12px] font-medium leading-tight">
-                              {e.startTime} {e.title}
-                            </span>
-                          ))}
-                          {cell.entries.length > 2 && (
-                            <span className="px-1 text-[12px] text-faint">+{cell.entries.length - 2} weitere</span>
-                          )}
-                          {cell.shifts.map((s) => (
-                            <span
-                              key={s.id}
-                              className={`block px-1 text-[12px] font-semibold leading-tight ${
-                                s.status === "done" ? "text-live" : s.status === "paused" ? "text-pause" : "text-accent"
-                              }`}
-                            >
-                              {s.status === "done"
-                                ? `✓ ${timeLabel(s.startAt)}–${s.endAt ? timeLabel(s.endAt) : "…"}`
-                                : s.status === "paused"
-                                  ? `❚❚ seit ${timeLabel(s.startAt)}`
-                                  : `● seit ${timeLabel(s.startAt)}`}
-                            </span>
-                          ))}
-                          {!cell.entries.length && !cell.shifts.length && (
-                            <span className="px-1 text-[12px] text-faint">—</span>
-                          )}
-                        </div>
-                      </td>
+                      <th
+                        key={key}
+                        className={`pb-3 text-left align-bottom text-[13px] font-semibold ${isWork ? "" : "text-faint"} ${key === today ? "text-ink" : "text-soft"}`}
+                      >
+                        {DAY_LABELS[(d.getDay() + 6) % 7]}{" "}
+                        <span className={`tabular-nums ${key === today ? "rounded-full bg-primary px-1.5 py-0.5 text-white" : ""}`}>
+                          {d.getDate()}
+                        </span>
+                      </th>
                     );
                   })}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {data.members.map((m) => (
+                  <tr key={m.email}>
+                    <td className="border-t border-divider py-3 pr-3 align-top">
+                      <span className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: memberColor(m.email) }} aria-hidden />
+                        {m.name}
+                      </span>
+                    </td>
+                    {range.days.map((d) => {
+                      const key = dateStr(d);
+                      const isWork = workdays.includes((d.getDay() + 6) % 7);
+                      const cell = byMemberDate.get(`${m.email}|${key}`) || { entries: [], shifts: [] };
+                      return (
+                        <td key={key} className={`border-t border-divider px-1.5 py-3 align-top ${isWork ? "" : "bg-fill/60"}`}>
+                          <div className="flex flex-col gap-1.5">
+                            {cell.entries.slice(0, 2).map((e) => (
+                              <span key={e.id} className="block rounded-lg bg-fill px-2 py-1 text-[12px] font-medium leading-tight">
+                                {e.startTime} {e.title}
+                              </span>
+                            ))}
+                            {cell.entries.length > 2 && (
+                              <span className="px-1 text-[12px] text-faint">+{cell.entries.length - 2} weitere</span>
+                            )}
+                            {cell.shifts.map((s) => (
+                              <span
+                                key={s.id}
+                                className={`block px-1 text-[12px] font-semibold leading-tight ${
+                                  s.status === "done" ? "text-live" : s.status === "paused" ? "text-pause" : "text-accent"
+                                }`}
+                              >
+                                {s.status === "done"
+                                  ? `✓ ${timeLabel(s.startAt)}–${s.endAt ? timeLabel(s.endAt) : "…"}`
+                                  : s.status === "paused"
+                                    ? `❚❚ seit ${timeLabel(s.startAt)}`
+                                    : `● seit ${timeLabel(s.startAt)}`}
+                              </span>
+                            ))}
+                            {!cell.entries.length && !cell.shifts.length && (
+                              <span className="px-1 text-[12px] text-faint">—</span>
+                            )}
+                          </div>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {data.members.length === 0 && <p className="py-3 text-sm text-faint">Keine Termine.</p>}
+          </div>
+        </>
       ) : (
         <>
-          <div className="mt-5 grid grid-cols-7 text-center text-[12px] font-semibold uppercase tracking-wider text-faint">
+          <div className="mt-5 grid grid-cols-7 text-center text-[12px] font-semibold text-faint">
             {DAY_LABELS.map((d) => (
               <span key={d} className="py-1">{d}</span>
             ))}
@@ -370,71 +546,7 @@ export default function TeamCalendarView() {
           </p>
 
           {/* Tages-Detail */}
-          <div className="mt-6 border-t border-divider pt-5">
-            <h4 className="text-base font-semibold tracking-tight">
-              {new Date(`${selected}T12:00:00`).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
-            </h4>
-            <ul className="mt-3 flex flex-col">
-              {data.members.map((m) => {
-                const cell = byMemberDate.get(`${m.email}|${selected}`) || { entries: [], shifts: [] };
-                if (!cell.entries.length && !cell.shifts.length) return null;
-                return (
-                  <li key={m.email} className="border-b border-divider py-3">
-                    <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: memberColor(m.email) }} aria-hidden />
-                      {m.name}
-                    </p>
-                    {cell.entries.map((e) => (
-                      <p key={e.id} className="mt-0.5 text-sm text-soft">
-                        Geplant: {e.startTime}
-                        {e.endTime ? `–${e.endTime}` : ""} Uhr · {e.title}
-                        {e.label ? ` · ${e.label}` : ""}
-                        {e.planId && <span className="ml-2 rounded-full bg-secondary-soft px-2 py-0.5 text-[11px] font-bold text-secondary">Putzplan</span>}
-                      </p>
-                    ))}
-                    {cell.shifts.map((s) => (
-                      <p key={s.id} className="mt-0.5 text-sm text-soft">
-                        Gestempelt: {timeLabel(s.startAt)}–{s.endAt ? timeLabel(s.endAt) : "…"} Uhr
-                        {s.status === "paused" ? (
-                          <span className="font-semibold text-pause"> (Pause)</span>
-                        ) : s.status === "running" ? (
-                          <span className="font-semibold text-accent"> (läuft)</span>
-                        ) : (
-                          ""
-                        )}
-                        {s.label ? ` · ${s.label}` : ""}
-                      </p>
-                    ))}
-                  </li>
-                );
-              })}
-              {absencesOn(selected).map((a) => (
-                <li key={`${a.userEmail}-${a.from}`} className="border-b border-divider py-3">
-                  <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-pause" aria-hidden />
-                    {a.userName}
-                  </p>
-                  <p className="mt-0.5 text-sm text-soft">
-                    Abwesend · {ABSENCE_KIND_LABEL[a.kind] || a.kind} · {a.status === "genehmigt" ? "genehmigt" : a.status}
-                  </p>
-                </li>
-              ))}
-              {inspectionsOn(selected).map((i, idx) => (
-                <li key={idx} className="border-b border-divider py-3">
-                  <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0f766e]" aria-hidden />
-                    Kontrolle · {i.site}
-                  </p>
-                  <p className="mt-0.5 text-sm text-soft">von {i.byName} · {timeLabel(i.at)} Uhr</p>
-                </li>
-              ))}
-              {[...byMemberDate.keys()].every((k) => !k.endsWith(`|${selected}`)) &&
-                absencesOn(selected).length === 0 &&
-                inspectionsOn(selected).length === 0 && (
-                  <li className="py-3 text-sm text-faint">Keine Termine.</li>
-                )}
-            </ul>
-          </div>
+          <div className="mt-6 border-t border-divider pt-5">{dayDetail(selected)}</div>
         </>
       )}
     </div>
