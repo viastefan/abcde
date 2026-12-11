@@ -189,9 +189,20 @@ async function fetchText(url: string): Promise<string | null> {
   }
 }
 
+/** URL-Zuordnung je Pfad im Prozess merken (Performance, 23:56 Uhr):
+    Die Blob-URL eines festen Pfads ändert sich nie (addRandomSuffix
+    ist aus) — das spart den list()-Roundtrip bei JEDEM Lesezugriff.
+    Der INHALT wird weiterhin frisch per Cache-Buster gelesen, es gibt
+    also keine veralteten Daten, nur eine bekannte Adresse. */
+const blobUrlCache = new Map<string, string>();
+
 async function blobHit(path: string): Promise<{ url: string } | null> {
+  const cached = blobUrlCache.get(path);
+  if (cached) return { url: cached };
   const { blobs } = await list({ prefix: path, limit: 1 });
-  return blobs.find((b) => b.pathname === path) || null;
+  const hit = blobs.find((b) => b.pathname === path) || null;
+  if (hit) blobUrlCache.set(path, hit.url);
+  return hit;
 }
 
 const blobRaw: RawAdapter = {
@@ -210,7 +221,7 @@ const blobRaw: RawAdapter = {
     return fetchText(`${hit.url}${sep}cb=${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   },
   async putRaw(path, raw) {
-    await put(path, raw, {
+    const blob = await put(path, raw, {
       access: "public",
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -224,13 +235,16 @@ const blobRaw: RawAdapter = {
       // vorgänge sehen immer den echten, aktuellen Stand.
       cacheControlMaxAge: 0,
     });
+    if (blob?.url) blobUrlCache.set(path, blob.url);
   },
   async deleteRaw(path) {
     const hit = await blobHit(path);
     if (hit) await del(hit.url);
+    blobUrlCache.delete(path);
   },
   async listPaths(prefix) {
     const { blobs } = await list({ prefix, limit: 1000 });
+    for (const b of blobs) blobUrlCache.set(b.pathname, b.url);
     return blobs.map((b) => b.pathname);
   },
   async putFile(path, data, contentType) {
@@ -240,6 +254,7 @@ const blobRaw: RawAdapter = {
       allowOverwrite: true,
       contentType,
     });
+    if (blob?.url) blobUrlCache.set(path, blob.url);
     return blob.url;
   },
 };
