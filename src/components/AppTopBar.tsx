@@ -19,6 +19,7 @@ import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-na
 import Avatar from "./Avatar";
 import KiFigur from "./KiFigur";
 import Sheet from "./Sheet";
+import { BRAND } from "@/lib/brand";
 
 const KIND_DOT: Record<string, string> = {
   "chat.message": "#2545d3",
@@ -251,8 +252,12 @@ export default function AppTopBar({
           <span className="min-w-0">
             {/* Header-Schrift KLEINER + Laufweite enger (Stefan,
                 22:54/22:56 Uhr — die Firmenname-Zeile war zu gross). */}
+            {/* Struktur-Regel (Stefan, 23:42 Uhr): Oben steht das
+                UNTERNEHMEN als Titel, darunter das aktive Projekt —
+                die PERSON ist nie die Überschrift (nur Avatar/Menü).
+                Ohne Firmennamen steht die Marke, nie der Personenname. */}
             <span className="block truncate text-[15px] font-bold leading-[1.15] tracking-[-0.03em]">
-              {company?.name || userName}
+              {company?.name || BRAND.name}
             </span>
             <span className="block truncate text-[12.5px] font-medium leading-tight tracking-[-0.01em] text-soft">
               {activeSite || "Alle Projekte"}
@@ -326,7 +331,7 @@ export default function AppTopBar({
       {/* Unternehmens-/Projekt-Wechsler */}
       <Sheet open={switcherOpen && !standalone} onClose={() => setSwitcherOpen(false)} label="Unternehmen oder Projekt wechseln">
         <div className="px-1 pb-2">
-          <p className="text-[19px] font-bold tracking-tight">{company?.name || userName}</p>
+          <p className="text-[19px] font-bold tracking-tight">{company?.name || BRAND.name}</p>
           <p className="mt-0.5 text-[13.5px] font-medium text-soft">
             Wähle das Projekt, mit dem du gerade arbeitest.
           </p>
@@ -395,7 +400,7 @@ export default function AppTopBar({
         <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-label="Unternehmen oder Projekt wechseln">
           <div aria-hidden className="absolute inset-0" onClick={() => setSwitcherOpen(false)} />
           <div className="animate-rise absolute left-4 right-4 top-[calc(env(safe-area-inset-top,0px)+4.25rem)] rounded-[26px] bg-paper/90 p-4 shadow-pop backdrop-blur-2xl">
-            <p className="text-[17px] font-bold tracking-tight">{company?.name || userName}</p>
+            <p className="text-[17px] font-bold tracking-tight">{company?.name || BRAND.name}</p>
             <div className="mt-3 flex flex-col gap-1.5">
               <button
                 type="button"

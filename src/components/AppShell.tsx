@@ -526,10 +526,11 @@ function AccountSheet({
       <div className="flex items-center gap-3.5 px-2 pb-2 pt-1">
         <Avatar name={userName} email={userEmail} size={44} />
         <div className="min-w-0">
-          <p className="truncate text-[17px] font-bold tracking-tight">{userName}</p>
+          {/* Struktur-Regel (Stefan, 23:42 Uhr): Unternehmen als
+              Titel, Person leise darunter — nie umgekehrt. */}
+          <p className="truncate text-[17px] font-bold tracking-tight">{companyName || BRAND.name}</p>
           <p className="truncate text-[13px] text-faint">
-            {isAdmin ? "Admin" : "Mitarbeiter"} · {userEmail}
-            {companyName ? ` · ${companyName}` : ""}
+            {userName} · {isAdmin ? "Admin" : "Mitarbeiter"} · {userEmail}
           </p>
         </div>
       </div>
@@ -586,13 +587,16 @@ function SidebarHead({
         <Logo size={30} />
         <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} />
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-bold leading-tight tracking-tight">{userName}</p>
-          <div className="mt-1">
+          {/* Struktur-Regel (Stefan, 23:42 Uhr): Auch in der Sidebar
+              steht das UNTERNEHMEN als Titel — die Person steht leise
+              darunter (mit Rollen-Badge), nie als Überschrift. */}
+          <p className="truncate text-[15px] font-bold leading-tight tracking-tight">{companyName || BRAND.name}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-faint">
+            <span className="truncate">{userName}</span>
             <RoleBadge label={badgeLabel} />
-          </div>
+          </p>
         </div>
       </div>
-      {companyName && <p className="mt-2.5 truncate text-[12.5px] text-faint">{companyName}</p>}
     </div>
   );
 }
