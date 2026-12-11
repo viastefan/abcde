@@ -62,14 +62,20 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
 
   let company = await companyOfOwner(admin.email);
   if (!company) company = await createCompany(admin, "Demo Reinigung GmbH");
-  if (!company.demo || !(company.sites || []).length) {
+  if (!company.demo || !(company.sites || []).length || !company.industry) {
     company = {
       ...company,
       demo: true,
-      sites: [
-        { id: randomUUID(), ...SITE_PRAXIS, radiusM: 200, clientEmail: "kunde@beispiel.de" },
-        { id: randomUUID(), ...SITE_BUERO, radiusM: 200 },
-      ],
+      // Die Demo-Firma ist ein Reinigungsbetrieb — die Branche gehört
+      // dazu (u. a. für die Rollen-Badges: „Putzfee" statt
+      // „Mitarbeiter", Ansage Stefan, 11.12.2026).
+      industry: "Reinigung",
+      sites: (company.sites || []).length
+        ? company.sites
+        : [
+            { id: randomUUID(), ...SITE_PRAXIS, radiusM: 200, clientEmail: "kunde@beispiel.de" },
+            { id: randomUUID(), ...SITE_BUERO, radiusM: 200 },
+          ],
     };
     await putJson(`tmax/companies/${company.id}.json`, company);
   }

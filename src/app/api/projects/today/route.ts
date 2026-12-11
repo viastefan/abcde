@@ -1,0 +1,156 @@
+import { NextResponse } from "next/server";
+import { findUser } from "@/lib/auth";
+import { companyMembers, companyOfOwner, companyOfUser } from "@/lib/company";
+import { byokStatus, listApiTokens } from "@/lib/connectors";
+import { berlinDateStr } from "@/lib/planist";
+import { currentUser } from "@/lib/session";
+import { listJson } from "@/lib/store";
+import type { ScheduleEntry, Shift, Task } from "@/lib/types";
+
+/**
+ * Teilnehmer-Reihen an der Begrüßung (Ansage Stefan, 11.12.2026):
+ * Projekte = die Objekte/Einsätze von HEUTE, aus den echten Daten
+ * (Dienstplan-Einträge + Schichten + Plan-Aufgaben für die
+ * Objekt-Namen). ADMIN sieht je Projekt die Kreise der dort heute
+ * arbeitenden Personen; MITARBEITER sehen nur ihr eigenes aktuelles
+ * Projekt mit den Kollegen dort + Inhaber. Dazu die aktiven
+ * Connectoren der Firma (nur wenn wirklich verbunden: aktiver
+ * MCP-Zugriff = Claude/externe KI, eigener KI-Schlüssel = BYOK).
+ */
+
+const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
+const schedulePrefix = (email: string) => `tmax/schedule/${encodeURIComponent(email.toLowerCase())}/`;
+
+type PersonLite = {
+  name: string;
+  email: string;
+  avatarUrl?: string;
+  memberRole?: string;
+  isOwner: boolean;
+};
+type ProjectRow = {
+  key: string;
+  name: string;
+  startTime?: string;
+  members: PersonLite[];
+  connectors: { id: string; label: string }[];
+};
+
+function sameBerlinDay(iso: string, dateStr: string): boolean {
+  return berlinDateStr(new Date(iso)) === dateStr;
+}
+
+export async function GET() {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const me = await findUser(user.email);
+  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  const company = await companyOfUser(me);
+  if (!company) return NextResponse.json({ projects: [], isAdmin: false, company: null });
+  if ((me.memberRole || "worker") === "client") {
+    return NextResponse.json({ projects: [], isAdmin: false, company: { name: company.name } });
+  }
+
+  const today = berlinDateStr(new Date());
+  const isOwner = company.ownerEmail === me.email.toLowerCase();
+  const ownedCompany = user.role === "lead" ? await companyOfOwner(me.email) : null;
+  const isAdmin = isOwner || (Boolean(ownedCompany) && ownedCompany?.id === company.id);
+
+  const memberUsers = await companyMembers(company.id);
+  const ownerUser = await findUser(company.ownerEmail);
+  const people: PersonLite[] = [
+    ...(ownerUser
+      ? [
+          {
+            name: ownerUser.name,
+            email: ownerUser.email,
+            avatarUrl: ownerUser.avatarUrl,
+            memberRole: "admin",
+            isOwner: true,
+          } as PersonLite,
+        ]
+      : []),
+    ...memberUsers
+      .filter((m) => m.email.toLowerCase() !== company.ownerEmail)
+      .map((m) => ({
+        name: m.name,
+        email: m.email,
+        avatarUrl: m.avatarUrl,
+        memberRole: m.memberRole || "worker",
+        isOwner: false,
+      })),
+  ];
+  const personByEmail = new Map(people.map((p) => [p.email.toLowerCase(), p]));
+
+  // Objekt-Namen der heutigen Plan-Aufgaben (Einträge tragen nur planId).
+  const allTasks = await listJson<Task>("tmax/tasks/");
+  const siteByPlanId = new Map<string, string>();
+  for (const t of allTasks) {
+    if (t.companyId === company.id && t.planId && t.date === today) {
+      siteByPlanId.set(t.planId, t.siteName || t.title);
+    }
+  }
+
+  const projects = new Map<string, { name: string; startTime?: string; emails: Set<string> }>();
+  const addTo = (name: string, email: string, startTime?: string) => {
+    const key = name.trim().toLowerCase();
+    if (!key) return;
+    const cur = projects.get(key) || { name: name.trim(), emails: new Set<string>() };
+    cur.emails.add(email.toLowerCase());
+    if (startTime && (!cur.startTime || startTime < cur.startTime)) cur.startTime = startTime;
+    projects.set(key, cur);
+  };
+
+  for (const p of people) {
+    const entries = (await listJson<ScheduleEntry>(schedulePrefix(p.email))).filter(
+      (e) => e.date === today,
+    );
+    for (const e of entries) {
+      const name = (e.planId && siteByPlanId.get(e.planId)) || e.label || e.title;
+      addTo(name, p.email, e.startTime);
+    }
+    const shifts = await listJson<Shift>(shiftPrefix(p.email));
+    for (const s of shifts) {
+      const isActive = s.status === "running" || s.status === "paused";
+      if (!isActive && !sameBerlinDay(s.startAt, today)) continue;
+      if (s.label) addTo(s.label, p.email);
+    }
+  }
+
+  // Connectoren der Firma — nur echte Verbindungen.
+  const tokens = await listApiTokens(company.id);
+  const byok = await byokStatus(me.email);
+  const connectors: { id: string; label: string }[] = [];
+  if (tokens.some((t) => !t.revokedAt)) connectors.push({ id: "claude", label: "Claude · externe KI" });
+  if (byok.set) connectors.push({ id: "key", label: "Eigener KI-Schlüssel" });
+
+  const myEmail = me.email.toLowerCase();
+  const rows: ProjectRow[] = [...projects.entries()]
+    .map(([key, p]) => {
+      const members = [...p.emails]
+        .map((e) => personByEmail.get(e))
+        .filter((x): x is PersonLite => Boolean(x))
+        .sort((a, b) => Number(b.isOwner) - Number(a.isOwner) || a.name.localeCompare(b.name));
+      return { key, name: p.name, startTime: p.startTime, members, connectors };
+    })
+    .filter((row) => isAdmin || row.members.some((m) => m.email.toLowerCase() === myEmail))
+    .sort((a, b) => (a.startTime || "99").localeCompare(b.startTime || "99") || a.name.localeCompare(b.name));
+
+  // Mitarbeiter: Der Inhaber gehört immer zu ihrem Projekt dazu.
+  if (!isAdmin && ownerUser) {
+    for (const row of rows) {
+      if (!row.members.some((m) => m.isOwner)) {
+        const ownerLite = personByEmail.get(company.ownerEmail);
+        if (ownerLite) row.members = [ownerLite, ...row.members];
+      }
+    }
+  }
+
+  return NextResponse.json({
+    projects: rows,
+    isAdmin,
+    connectors,
+    company: { name: company.name, industry: company.industry },
+    team: people,
+  });
+}

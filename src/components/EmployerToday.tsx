@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { roleBadgeLabel } from "@/lib/rolebadge";
 import { formatDuration } from "@/lib/types";
 import DeviationsToday from "./Deviations";
+import RoleBadge from "./RoleBadge";
 
 /**
  * Arbeitgeber-Start: der Blick des Admins auf heute — wer ist da,
@@ -16,6 +18,7 @@ type Member = {
   name: string;
   email: string;
   role: string;
+  memberRole?: string;
   active: {
     status: string;
     startAt: string;
@@ -51,7 +54,7 @@ type Overview = {
   members: Member[];
   summary: { total: number; present: number; plannedToday: number; openTasks: number };
   plansToday?: PlanToday[];
-  company: { id: string; name: string; inviteCode: string } | null;
+  company: { id: string; name: string; inviteCode: string; ownerEmail?: string; industry?: string } | null;
 };
 
 function timeLabel(iso: string): string {
@@ -227,28 +230,40 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         </div>
       </div>
 
-      {/* Personen heute */}
-      <ul className="mt-8 flex flex-col">
-        {members.map((m) => {
+      {/* Personen heute — jede Person in eigener Karte mit Rollen-Badge
+          (Ansage Stefan, 11.12.2026). */}
+      <div className="mt-8 flex flex-col gap-3">
+        {members.map((m, i) => {
           const state = memberState(m);
           const late = lateHint(m, reminderOn);
           return (
-            <li key={m.email} className="flex items-center gap-4 border-b border-fill py-4">
-              <span className={`h-3 w-3 shrink-0 rounded-full ${TONE_DOT[state.tone]}`} aria-hidden />
-              <div className="min-w-0">
-                <p className="truncate text-[19px] font-bold tracking-tight">{m.name}</p>
-                <p className="mt-0.5 truncate text-[15px] text-soft">{state.text}</p>
-                {late && <p className="mt-0.5 truncate text-[15px] font-medium text-warn">{late}</p>}
+            <article
+              key={m.email}
+              className="person-card rounded-card bg-white p-4 ring-1 ring-line"
+              style={{ animationDelay: `${Math.min(i, 6) * 70}ms` }}
+            >
+              <div className="flex items-center gap-2.5">
+                <span className={`h-3 w-3 shrink-0 rounded-full ${TONE_DOT[state.tone]}`} aria-hidden />
+                <span className="min-w-0 truncate text-[17px] font-bold tracking-tight">{m.name}</span>
+                <RoleBadge
+                  label={roleBadgeLabel({
+                    isOwner: Boolean(data.company?.ownerEmail && m.email.toLowerCase() === data.company.ownerEmail),
+                    memberRole: m.memberRole,
+                    industry: data.company?.industry,
+                  })}
+                />
+                {m.openTasks.length > 0 && (
+                  <span className="ml-auto shrink-0 rounded-full bg-fill px-3 py-1 text-[13px] font-semibold text-soft">
+                    {m.openTasks.length} offen
+                  </span>
+                )}
               </div>
-              {m.openTasks.length > 0 && (
-                <span className="ml-auto shrink-0 rounded-full bg-fill px-3 py-1 text-[13px] font-semibold text-soft">
-                  {m.openTasks.length} offen
-                </span>
-              )}
-            </li>
+              <p className="mt-1.5 truncate text-[15px] text-soft">{state.text}</p>
+              {late && <p className="mt-0.5 truncate text-[15px] font-medium text-warn">{late}</p>}
+            </article>
           );
         })}
-      </ul>
+      </div>
 
       {/* Modulare Kacheln (Heute-Dashboard): je Rolle eigene Inhalte */}
       <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { coordsText, osmEmbedUrl, osmPointUrl } from "@/lib/geo";
+import { roleBadgeLabel } from "@/lib/rolebadge";
 import { formatDuration } from "@/lib/types";
+import RoleBadge from "./RoleBadge";
 
 /**
  * Admin-Live-Übersicht (Bündel 11): Wer ist gerade eingestempelt — an
@@ -16,6 +18,8 @@ import { formatDuration } from "@/lib/types";
 type LiveEntry = {
   name: string;
   email: string;
+  memberRole?: string;
+  isOwner?: boolean;
   status: "running" | "paused";
   startAt: string;
   label?: string;
@@ -26,9 +30,17 @@ type LiveEntry = {
   livePos?: { lat: number; lng: number; at: string; label?: string };
 };
 type LiveSite = { id: string; name: string; address?: string; lat: number; lng: number; radiusM: number };
-type HourSum = { name: string; email: string; todayMinutes: number; weekMinutes: number; monthMinutes: number };
+type HourSum = {
+  name: string;
+  email: string;
+  memberRole?: string;
+  isOwner?: boolean;
+  todayMinutes: number;
+  weekMinutes: number;
+  monthMinutes: number;
+};
 type LiveData = {
-  company: { id: string; name: string } | null;
+  company: { id: string; name: string; industry?: string; ownerEmail?: string } | null;
   sites: LiveSite[];
   live: LiveEntry[];
   hours: HourSum[];
@@ -98,11 +110,15 @@ export default function LiveOverview() {
               />
             </div>
           )}
-          <ul className="mt-2 flex flex-col">
-            {live.map((e) => {
+          <div className="mt-4 flex flex-col gap-3">
+            {live.map((e, i) => {
               const runningMs = Date.now() - new Date(e.startAt).getTime();
               return (
-                <li key={e.email} className="border-b border-divider py-3.5 last:border-0">
+                <article
+                  key={e.email}
+                  className="person-card rounded-card bg-white p-4 ring-1 ring-line"
+                  style={{ animationDelay: `${Math.min(i, 6) * 70}ms` }}
+                >
                   <div className="flex items-center gap-2.5">
                     <span
                       aria-hidden
@@ -111,18 +127,25 @@ export default function LiveOverview() {
                       }`}
                     />
                     <span className="min-w-0 flex-1 truncate text-[16px] font-bold tracking-tight">{e.name}</span>
-                    <span className="shrink-0 text-[13px] tabular-nums text-faint">
-                      seit {timeLabel(e.startAt)} Uhr · {formatDuration(runningMs)}
+                    <RoleBadge
+                      label={roleBadgeLabel({
+                        isOwner: Boolean(e.isOwner),
+                        memberRole: e.memberRole,
+                        industry: data.company?.industry,
+                      })}
+                    />
+                    <span className="shrink-0 text-[13px] font-semibold tabular-nums text-soft">
+                      {formatDuration(runningMs)}
                     </span>
                   </div>
-                  <p className="mt-1 pl-5 text-sm text-soft">
+                  <p className="mt-1.5 text-sm text-soft">
                     {e.status === "paused"
                       ? `In Pause${e.breakStartedAt ? ` seit ${timeLabel(e.breakStartedAt)} Uhr` : ""}`
-                      : "Arbeitet"}
+                      : `Arbeitet seit ${timeLabel(e.startAt)} Uhr`}
                     {e.site ? ` · ${e.site.name}` : e.label ? ` · ${e.label}` : ""}
                     {e.site?.address ? ` · ${e.site.address}` : ""}
                   </p>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 pl-5 text-[13px]">
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
                     {e.startGeo ? (
                       <>
                         <span className={e.site && !e.site.within ? "font-semibold text-warn" : "text-faint"}>
@@ -145,7 +168,7 @@ export default function LiveOverview() {
                     )}
                   </p>
                   {e.livePos && (
-                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 pl-5 text-[13px]">
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
                       <span className="inline-flex items-center gap-1.5 font-semibold text-live">
                         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" />
                         Live-Standort {coordsText(e.livePos)} · {timeLabel(e.livePos.at)} Uhr
@@ -160,10 +183,10 @@ export default function LiveOverview() {
                       </a>
                     </p>
                   )}
-                </li>
+                </article>
               );
             })}
-          </ul>
+          </div>
         </>
       )}
 
@@ -172,22 +195,35 @@ export default function LiveOverview() {
       {data.hours && data.hours.length > 0 && (
         <div className="mt-6 border-t border-divider pt-4">
           <h4 className="text-[13px] font-semibold uppercase tracking-wide text-faint">Stunden · live</h4>
-          <ul className="mt-2 flex flex-col">
-            {data.hours.map((h) => {
+          <div className="mt-3 flex flex-col gap-2.5">
+            {data.hours.map((h, i) => {
               const isLive = live.some((e) => e.email === h.email);
               return (
-                <li key={h.email} className="flex items-baseline gap-3 border-b border-divider py-2.5 last:border-0">
-                  <span className={`h-2 w-2 shrink-0 translate-y-[-1px] rounded-full ${isLive ? "bg-live" : "bg-line"}`} aria-hidden />
-                  <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{h.name}</span>
-                  <span className="text-[13px] tabular-nums text-soft">
+                <article
+                  key={h.email}
+                  className="person-card rounded-card bg-white px-4 py-3 ring-1 ring-line"
+                  style={{ animationDelay: `${Math.min(i, 6) * 70}ms` }}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${isLive ? "bg-live" : "bg-line"}`} aria-hidden />
+                    <span className="min-w-0 truncate text-[15px] font-semibold tracking-tight">{h.name}</span>
+                    <RoleBadge
+                      label={roleBadgeLabel({
+                        isOwner: Boolean(h.isOwner),
+                        memberRole: h.memberRole,
+                        industry: data.company?.industry,
+                      })}
+                    />
+                  </div>
+                  <p className="mt-1 text-[13px] tabular-nums text-soft">
                     Heute <strong className="font-semibold text-ink">{hoursText(h.todayMinutes)}</strong>
                     {" · "}Woche <strong className="font-semibold text-ink">{hoursText(h.weekMinutes)}</strong>
                     {" · "}Monat <strong className="font-semibold text-ink">{hoursText(h.monthMinutes)}</strong>
-                  </span>
-                </li>
+                  </p>
+                </article>
               );
             })}
-          </ul>
+          </div>
         </div>
       )}
     </div>

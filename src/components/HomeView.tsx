@@ -15,7 +15,32 @@ import { captureSource } from "@/lib/source";
 import { taskIconColor } from "@/lib/taskicons";
 import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
+import Avatar from "./Avatar";
+import KiFigur from "./KiFigur";
+import Logo from "./Logo";
 import { EmptyState } from "./UiStates";
+
+type ProjectPerson = {
+  name: string;
+  email: string;
+  avatarUrl?: string;
+  memberRole?: string;
+  isOwner: boolean;
+};
+type ProjectRowData = {
+  key: string;
+  name: string;
+  startTime?: string;
+  members: ProjectPerson[];
+  connectors: { id: string; label: string }[];
+};
+type ProjectsData = {
+  projects: ProjectRowData[];
+  isAdmin: boolean;
+  connectors?: { id: string; label: string }[];
+  company: { name: string; industry?: string } | null;
+  team: ProjectPerson[];
+};
 
 export type HomeSection =
   | "tasks"
@@ -178,6 +203,10 @@ export default function HomeView({
   const [joinState, setJoinState] = useState<"idle" | "busy" | "error">("idle");
   const [busy, setBusy] = useState(false);
   const [, setTick] = useState(0);
+  // Dynamische Begrüßung aus dem Backend (echte Daten, /api/greeting)
+  // und die Teilnehmer-Reihen (Projekte von heute, /api/projects/today).
+  const [greetingText, setGreetingText] = useState<string | null>(null);
+  const [projectsData, setProjectsData] = useState<ProjectsData | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => setTick((x) => x + 1), 1000);
@@ -200,6 +229,17 @@ export default function HomeView({
     void (async () => {
       const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
       if (res?.ok) setCompany((await res.json()).company || null);
+    })();
+    void (async () => {
+      const res = await fetch("/api/greeting", { cache: "no-store" }).catch(() => null);
+      if (res?.ok) {
+        const d = await res.json();
+        if (d.text) setGreetingText(d.text as string);
+      }
+    })();
+    void (async () => {
+      const res = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
+      if (res?.ok) setProjectsData((await res.json()) as ProjectsData);
     })();
     // Offene Zähler für die Schnellzugriffe (je Rolle die passende Sicht:
     // die APIs liefern Admins alles, Mitgliedern nur ihre eigenen).
@@ -298,6 +338,33 @@ export default function HomeView({
     setBusy(false);
   }
 
+  // ── Hero-Aufgabe (Ansage Stefan, 11.12.2026): Die aktuelle Aufgabe
+  // groß und weit oben — die laufende Schicht zuerst, sonst die
+  // oberste offene Aufgabe / der oberste Einsatz von heute. Die
+  // Liste darunter zeigt den Rest (kein Eintrag doppelt). ───────────
+  const heroTask = !active ? todaysTasks.find((t) => !taskProgress(t).complete) : undefined;
+  const heroEntry = !active && !heroTask ? bareEntries[0] : undefined;
+  const listTasks = heroTask ? todaysTasks.filter((t) => t.id !== heroTask.id) : todaysTasks;
+  const listEntries = heroEntry ? bareEntries.filter((e) => e.id !== heroEntry.id) : bareEntries;
+  const listTotal = listTasks.length + listEntries.length;
+
+  // ── Teilnehmer-Reihen: Projekte von heute aus dem Backend; ohne
+  // Projekt-Kontext das Firmen-Team als eine Reihe. ──────────────────
+  const teamRows: ProjectRowData[] = projectsData
+    ? projectsData.projects.length > 0
+      ? projectsData.projects
+      : projectsData.team.length > 0 && projectsData.company
+        ? [
+            {
+              key: "team",
+              name: projectsData.company.name,
+              members: projectsData.team,
+              connectors: projectsData.connectors || [],
+            },
+          ]
+        : []
+    : [];
+
   const quickRows: {
     id: HomeSection;
     title: string;
@@ -394,14 +461,86 @@ export default function HomeView({
 
   return (
     <div>
-      {/* ── Begrüßung (Feinschliff 11.12.2026): groß die Begrüßung,
-          darunter ruhig der Name. KEIN Bild daneben (das Profilbild
-          stand doppelt zum Header) und kein Zahnrad mehr —
-          Einstellungen liegen in der Seitenleiste. ─────────────────── */}
-      <div>
-        <h2 className="text-title font-bold leading-[1.02] tracking-tight">{greeting()}</h2>
-        <p className="mt-1.5 text-[17px] font-medium text-soft">{userName}</p>
+      {/* ── Begrüßung (11.12.2026): Hallo-Figur (Blob, weiß, dezentes
+          Winken) direkt bei der Headline; der Satz kommt LIVE aus dem
+          Backend (/api/greeting — Probleme/Positives/Tageszeit aus
+          echten Daten), der Name bleibt die ruhige zweite Zeile.
+          Spacing bewusst ENGER als früher (ruhiger Rhythmus), die
+          Laufweite bleibt wie im Rest der App (tracking-tight). ──── */}
+      <div className="flex items-start gap-3">
+        <span className="animate-hallo mt-0.5 shrink-0" aria-hidden>
+          <KiFigur
+            variante="weiss"
+            zustand="ruhig"
+            className="h-11 w-11 drop-shadow-[0_3px_8px_rgba(23,20,16,0.20)]"
+          />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-title font-bold leading-[1.04] tracking-tight">{greetingText || greeting()}</h2>
+          <p className="mt-1 text-[17px] font-medium text-soft">{userName}</p>
+        </div>
       </div>
+
+      {/* ── Teilnehmer-Reihen (11.12.2026): je Projekt die Kreise der
+          dort heute arbeitenden Personen (Foto, sonst Initialen),
+          dazu die aktiven Connectoren als Kreise. Antipbar → Team-/
+          Projekt-Ansicht. Mitarbeiter sehen nur ihr eigenes Projekt
+          (Logik serverseitig in /api/projects/today). ─────────────── */}
+      {teamRows.length > 0 && (
+        <div className="mt-4 flex flex-col gap-3.5">
+          {teamRows.map((row) => (
+            <button
+              key={row.key}
+              onClick={onGoTeam}
+              className="text-left"
+              aria-label={`Team von ${row.name} ansehen`}
+            >
+              <span className="flex items-baseline gap-2 text-[13px] font-semibold tracking-tight text-soft">
+                {row.name}
+                {row.startTime && <span className="font-medium text-faint">ab {row.startTime} Uhr</span>}
+              </span>
+              <span className="mt-1.5 flex items-center">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-line">
+                  <Logo size={19} />
+                </span>
+                {row.members.slice(0, 6).map((m) => (
+                  <Avatar
+                    key={m.email}
+                    name={m.name}
+                    email={m.email}
+                    avatarUrl={m.avatarUrl}
+                    size={36}
+                    className="-ml-2 ring-2 ring-paper"
+                  />
+                ))}
+                {row.members.length > 6 && (
+                  <span className="-ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fill text-[12px] font-bold text-soft ring-2 ring-paper">
+                    +{row.members.length - 6}
+                  </span>
+                )}
+                {row.connectors.map((c) => (
+                  <span
+                    key={c.id}
+                    title={c.label}
+                    aria-label={c.label}
+                    className="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-line"
+                  >
+                    {c.id === "claude" ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src="/connectors/claude-glyph.png" alt="" width={18} height={18} />
+                    ) : (
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-soft" aria-hidden>
+                        <circle cx="8" cy="15" r="4.5" />
+                        <path d="M11.2 11.8 20 3m-3.4 1.6 3 3M14.5 6.5l3 3" />
+                      </svg>
+                    )}
+                  </span>
+                ))}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* ── „Los geht's"-Karte (11.12.2026): nur solange das Konto keine
           Firma hat — KEIN Auto-Popup; das Typeform-Sheet öffnet erst
@@ -432,7 +571,88 @@ export default function HomeView({
         onClose={() => setSetupMode(null)}
       />
 
-      {/* ── Admin: Betriebs-Übersicht führt (11.12.2026) ─────────────── */}
+      {/* ── Hero-Aufgabe (11.12.2026): aktuell/laufend bzw. oberste
+          heutige Aufgabe — deutlich größer und weiter oben, damit
+          sofort klar ist, was die Aufgabe ist: Objekt + Zeitfenster
+          + Kategorie groß lesbar, ruhiger Start-Button mit Schrift
+          (keine Play-Blase mehr). ─────────────────────────────────── */}
+      {active && (
+        <button
+          onClick={onGoTimesheet}
+          className="person-card mt-6 flex w-full items-center gap-4 rounded-card bg-white p-5 text-left ring-1 ring-line"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
+              <span className={`h-2.5 w-2.5 rounded-full ${active.status === "paused" ? "bg-pause" : "animate-pulse bg-live"}`} aria-hidden />
+              {active.status === "paused" ? "Pause läuft" : "Laufende Schicht"}
+            </span>
+            <span className="mt-1.5 block text-[26px] font-bold leading-[1.08] tracking-tight">
+              {active.label || "Schicht"}
+            </span>
+            <span className="mt-1.5 block text-[15px] tabular-nums text-soft">
+              seit {timeLabel(active.startAt)} Uhr · bisher {formatDuration(netMs(active))}
+            </span>
+          </span>
+          <span className="shrink-0 text-[15px] font-semibold text-primary">Öffnen</span>
+        </button>
+      )}
+      {heroTask &&
+        (() => {
+          const progress = taskProgress(heroTask);
+          const entry = entryFor(heroTask);
+          const objectName = heroTask.siteName || heroTask.title;
+          const category = heroTask.planId ? "Reinigung · Putzplan" : "Aufgabe";
+          const categoryColor = heroTask.planId ? "#7763b4" : taskIconColor(heroTask.areas[0]?.icon || "standard");
+          return (
+            <article className="person-card mt-6 rounded-card bg-white p-5 ring-1 ring-line">
+              <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight" style={{ color: categoryColor }}>
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: categoryColor }} aria-hidden />
+                {category}
+                <span className="font-medium text-faint">· Heute</span>
+              </span>
+              <h3 className="mt-1.5 text-[26px] font-bold leading-[1.08] tracking-tight">{objectName}</h3>
+              <p className="mt-1.5 text-[16px] font-medium tabular-nums text-soft">
+                {entry ? windowLabel(entry) : heroTask.dueTime ? `bis ${heroTask.dueTime} Uhr` : "Heute"}
+                {heroTask.siteName && heroTask.title !== heroTask.siteName ? ` · ${heroTask.title}` : ""}
+              </p>
+              {progress.total > 0 && (
+                <p className="mt-1 text-[14px] tabular-nums text-faint">
+                  {progress.done}/{progress.total} Bereiche
+                </p>
+              )}
+              <button
+                onClick={() => void startFor(heroTask.siteName || heroTask.title)}
+                disabled={busy}
+                className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
+              >
+                Start
+              </button>
+            </article>
+          );
+        })()}
+      {heroEntry && (
+        <article className="person-card mt-6 rounded-card bg-white p-5 ring-1 ring-line">
+          <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-primary">
+            <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
+            Einsatz
+            <span className="font-medium text-faint">· Heute</span>
+          </span>
+          <h3 className="mt-1.5 text-[26px] font-bold leading-[1.08] tracking-tight">{heroEntry.label || heroEntry.title}</h3>
+          <p className="mt-1.5 text-[16px] font-medium tabular-nums text-soft">
+            {windowLabel(heroEntry)}
+            {heroEntry.label && heroEntry.title !== heroEntry.label ? ` · ${heroEntry.title}` : ""}
+          </p>
+          <button
+            onClick={() => void startFor(heroEntry.label || heroEntry.title)}
+            disabled={busy}
+            className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
+          >
+            Start
+          </button>
+        </article>
+      )}
+
+      {/* ── Admin: Betriebs-Übersicht (11.12.2026) ───────────────────── */}
       {isLead && <EmployerToday onGoTeam={onGoTeam} />}
 
       {/* ── Stundenzettel-Karte (getönt, Ring in Primär) — beim Admin nur,
@@ -441,50 +661,32 @@ export default function HomeView({
       {(!isLead || active || hasOwnShiftToday) && (
       <button
         onClick={onGoTimesheet}
-        className="mt-7 flex w-full items-center gap-5 rounded-card bg-primary-soft p-6 text-left shadow-chip transition hover:brightness-[0.99]"
+        className="mt-7 flex w-full items-center gap-4 rounded-card bg-primary-soft p-5 text-left shadow-chip transition hover:brightness-[0.99]"
         aria-label="Zum Stundenzettel"
       >
         <BigRing frac={monthSollMs > 0 ? monthIstMs / monthSollMs : 0} pct={ringPct} />
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-medium text-soft">Dein Stundenzettel</span>
-          <span className="mt-1.5 block text-[40px] font-bold leading-none tabular-nums tracking-tight whitespace-nowrap">{fmtHM(monthIstMs)}</span>
+          {/* Zahl skaliert mit der Breite (clamp) — der Pfeil-Button
+              rechts überdeckt sie nie mehr (Ansage Stefan, 11.12.2026). */}
+          <span className="mt-1.5 block text-[clamp(30px,8.5vw,40px)] font-bold leading-none tabular-nums tracking-tight whitespace-nowrap">{fmtHM(monthIstMs)}</span>
           <span className="mt-2 block text-[15px] tabular-nums text-soft">
             {monthSollMs > 0
               ? `von ${fmtHM(monthSollMs)} · ${new Date().toLocaleDateString("de-DE", { month: "long" })}`
               : new Date().toLocaleDateString("de-DE", { month: "long" })}
           </span>
         </span>
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-chip">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-chip">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </span>
       </button>
       )}
 
-      {/* ── Laufende Session / Pause ─────────────────────────────────── */}
-      {active && (
-        <button
-          onClick={onGoTimesheet}
-          className={`mt-4 flex w-full items-center gap-3.5 rounded-card p-4 text-left ring-1 transition ${
-            active.status === "paused" ? "bg-pause/10 ring-pause/40" : "bg-white ring-line hover:ring-primary/40"
-          }`}
-        >
-          <span className={`h-3 w-3 shrink-0 rounded-full ${active.status === "paused" ? "bg-pause" : "animate-pulse bg-live"}`} aria-hidden />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[16px] font-semibold tracking-tight">
-              {active.status === "paused" ? "Pause läuft" : "Session läuft"}
-              {active.label ? ` · ${active.label}` : ""}
-            </span>
-            <span className="block text-[13px] text-soft">
-              seit {timeLabel(active.startAt)} Uhr · bisher {formatDuration(netMs(active))}
-            </span>
-          </span>
-          <span className="shrink-0 text-sm font-semibold text-primary">Öffnen</span>
-        </button>
-      )}
-
-      {/* ── Heutige Aufgaben ─────────────────────────────────────────── */}
+      {/* ── Heutige Aufgaben (Rest — die oberste steht als Hero oben) ── */}
+      {(listTotal > 0 || tasksTotal === 0) && (
+      <>
       <div className="mt-10 flex items-baseline justify-between gap-3">
         <h3 className="text-section font-bold tracking-tight">Heutige Aufgaben</h3>
         {tasksTotal > 0 && (
@@ -501,7 +703,7 @@ export default function HomeView({
       </div>
 
       <div className="mt-4 flex flex-col gap-3">
-        {todaysTasks.map((t) => {
+        {listTasks.map((t) => {
           const progress = taskProgress(t);
           const entry = entryFor(t);
           const objectName = t.siteName || t.title;
@@ -523,8 +725,8 @@ export default function HomeView({
                 </span>
               </button>
               {progress.complete ? (
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-live/15 text-live" aria-label="Erledigt">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-live/15 text-live" aria-label="Erledigt">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M4 12.5l5 5L20 6.5" />
                   </svg>
                 </span>
@@ -532,27 +734,26 @@ export default function HomeView({
                 <button
                   onClick={onGoTimesheet}
                   aria-label="Zur laufenden Session"
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-live text-white transition hover:bg-live/80"
+                  className="press flex h-11 shrink-0 items-center gap-2 rounded-full bg-live px-4 text-[14px] font-semibold text-white transition hover:bg-live/80"
                 >
-                  <span className="h-3 w-3 animate-pulse rounded-full bg-white" aria-hidden />
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-white" aria-hidden />
+                  Läuft
                 </button>
               ) : (
                 <button
                   onClick={() => void startFor(t.siteName || t.title)}
                   disabled={busy || Boolean(active)}
                   aria-label={`Schicht für ${objectName} starten`}
-                  className="press flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-pop hover:bg-primary/80 disabled:opacity-40"
+                  className="press flex h-11 shrink-0 items-center rounded-full bg-primary px-5 text-[15px] font-semibold text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
                 >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <path d="M8 5.5v13l11-6.5z" />
-                  </svg>
+                  Start
                 </button>
               )}
             </article>
           );
         })}
 
-        {bareEntries.map((e) => (
+        {listEntries.map((e) => (
           <article key={e.id} className="flex items-center gap-4 rounded-card bg-white px-5 py-4 ring-1 ring-line">
             <div className="min-w-0 flex-1">
               <span className="flex items-center gap-2 text-[13px] font-semibold text-primary">
@@ -569,17 +770,17 @@ export default function HomeView({
               onClick={() => void startFor(e.label || e.title)}
               disabled={busy || Boolean(active)}
               aria-label={`Schicht für ${e.label || e.title} starten`}
-              className="press flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-pop hover:bg-primary/80 disabled:opacity-40"
+              className="press flex h-11 shrink-0 items-center rounded-full bg-primary px-5 text-[15px] font-semibold text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M8 5.5v13l11-6.5z" />
-              </svg>
+              Start
             </button>
           </article>
         ))}
 
         {tasksTotal === 0 && <EmptyState title="Heute nichts geplant." />}
       </div>
+      </>
+      )}
 
       {/* ── Schnellzugriffe ──────────────────────────────────────────── */}
       <h3 className="mt-10 text-section font-bold tracking-tight">Schnellzugriffe</h3>

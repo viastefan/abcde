@@ -28,10 +28,24 @@ export async function GET() {
 
   const memberUsers = await companyMembers(company.id);
   const people = [
-    ...(me ? [{ name: me.name, email: me.email }] : []),
+    ...(me
+      ? [
+          {
+            name: me.name,
+            email: me.email,
+            memberRole: "admin" as string,
+            isOwner: company.ownerEmail === me.email.toLowerCase(),
+          },
+        ]
+      : []),
     ...memberUsers
       .filter((m) => m.email.toLowerCase() !== me?.email.toLowerCase())
-      .map((m) => ({ name: m.name, email: m.email })),
+      .map((m) => ({
+        name: m.name,
+        email: m.email,
+        memberRole: m.memberRole || "worker",
+        isOwner: company.ownerEmail === m.email.toLowerCase(),
+      })),
   ];
 
   // Stunden-Summen je Mitarbeiter (heute / Woche / Monat, Berliner Tag —
@@ -64,6 +78,8 @@ export async function GET() {
     hours.push({
       name: person.name,
       email: person.email,
+      memberRole: person.memberRole,
+      isOwner: person.isOwner,
       todayMinutes: Math.round(todayMs / 60000),
       weekMinutes: Math.round(weekMs / 60000),
       monthMinutes: Math.round(monthMs / 60000),
@@ -82,6 +98,8 @@ export async function GET() {
     live.push({
       name: person.name,
       email: person.email,
+      memberRole: person.memberRole,
+      isOwner: person.isOwner,
       status: active.status,
       startAt: active.startAt,
       label: active.label,
@@ -104,7 +122,7 @@ export async function GET() {
   live.sort((a, b) => a.startAt.localeCompare(b.startAt));
 
   return NextResponse.json({
-    company: { id: company.id, name: company.name },
+    company: { id: company.id, name: company.name, industry: company.industry, ownerEmail: company.ownerEmail },
     sites: (company.sites || []).map((s) => ({
       id: s.id,
       name: s.name,

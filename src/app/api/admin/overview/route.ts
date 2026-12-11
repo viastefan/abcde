@@ -42,8 +42,16 @@ export async function GET() {
   const today = todayStr();
   const memberUsers = await companyMembers(company.id);
   const people = [
-    ...(me ? [{ name: me.name, email: me.email, role: me.role, source: me.source }] : []),
-    ...memberUsers.map((m) => ({ name: m.name, email: m.email, role: m.role, source: m.source })),
+    ...(me
+      ? [{ name: me.name, email: me.email, role: me.role, source: me.source, memberRole: "admin" as string }]
+      : []),
+    ...memberUsers.map((m) => ({
+      name: m.name,
+      email: m.email,
+      role: m.role,
+      source: m.source,
+      memberRole: m.memberRole || "worker",
+    })),
   ];
   const allTasks = await listJson<Task>("tmax/tasks/");
   const members = [];
@@ -78,6 +86,7 @@ export async function GET() {
       name: u.name,
       email: u.email,
       role: u.role,
+      memberRole: u.memberRole,
       // Herkunft des Mitglieds (Lead-Messung) — der Admin sieht sie
       // dezent in der Team-Karte; fehlt sie, bleibt die Zeile weg.
       source: u.source,
@@ -171,6 +180,7 @@ export async function GET() {
       name: company.name,
       inviteCode: company.inviteCode,
       ownerEmail: company.ownerEmail,
+      industry: company.industry,
       sites: company.sites || [],
     },
   });
