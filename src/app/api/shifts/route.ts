@@ -400,13 +400,17 @@ export async function PATCH(req: Request) {
   }
   await putJson(shiftPath(user.email, shift.id), shift);
   if (action === "stop") {
-    await logShiftEvent(
-      user,
-      shift,
-      "shift.stop",
-      `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""}`,
-    );
-    const game = await gameFeedbackForStop(user, shift);
+    // Audit-Log und Spiel-Rückmeldung parallel — der Stopp soll schnell
+    // antworten (vorher seriell, spürbar langsam auf dem Gerät).
+    const [, game] = await Promise.all([
+      logShiftEvent(
+        user,
+        shift,
+        "shift.stop",
+        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""}`,
+      ),
+      gameFeedbackForStop(user, shift),
+    ]);
     return NextResponse.json({ shift, ...(game ? { game } : {}) });
   }
   return NextResponse.json({ shift });

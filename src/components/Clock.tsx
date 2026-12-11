@@ -356,39 +356,47 @@ export default function Clock({
   async function act(kind: "start" | "pause" | "resume" | "stop") {
     setBusy(true);
     setHint("");
-    const geo = await getGeoFast();
-    if (!geo) setHint("Ohne Standort erfasst.");
-    const clientAt = new Date().toISOString();
-    let res: Response | null = null;
-    let networkFail = false;
+    // Bug-Fix (Stefan, 22:12 Uhr: „Schicht beenden geht nicht"): Die
+    // Funktion lief OHNE try/finally — schlug der Refetch nach dem
+    // Stopp (oder ein Zwischenschritt) fehl, blieb `busy` für immer
+    // gesetzt: Button dauerhaft deaktiviert, Schicht sah ewig laufend
+    // aus, obwohl der Server längst „done" gespeichert hatte. Jetzt
+    // setzt das finally den Zustand in JEDEM Fall zurück, Serverfehler
+    // zeigen ihren echten Text, und der Refetch ist einzeln abgesichert.
     try {
-      if (kind === "start") {
-        res = await fetch("/api/shifts", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ geo, label, clientAt }),
-        });
-      } else if (active) {
-        if (active.id.startsWith("offline-")) {
-          // Schicht existiert nur auf dem Gerät — direkt in die Schlange.
-          queueOffline(kind, geo);
-          setBusy(false);
-          return;
+      const geo = await getGeoFast();
+      if (!geo) setHint("Ohne Standort erfasst.");
+      const clientAt = new Date().toISOString();
+      let res: Response | null = null;
+      let networkFail = false;
+      try {
+        if (kind === "start") {
+          res = await fetch("/api/shifts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ geo, label, clientAt }),
+          });
+        } else if (active) {
+          if (active.id.startsWith("offline-")) {
+            // Schicht existiert nur auf dem Gerät — direkt in die Schlange.
+            queueOffline(kind, geo);
+            return;
+          }
+          res = await fetch("/api/shifts", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: active.id, action: kind, geo, clientAt }),
+          });
         }
-        res = await fetch("/api/shifts", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: active.id, action: kind, geo, clientAt }),
-        });
+      } catch {
+        networkFail = true;
       }
-    } catch {
-      networkFail = true;
-    }
-    if (networkFail) {
-      queueOffline(kind, geo);
-    } else if (res && !res.ok) {
-      setHint("Fehlgeschlagen — bitte erneut versuchen.");
-    } else if (res?.ok) {
+      if (networkFail) {
+        queueOffline(kind, geo);
+      } else if (res && !res.ok) {
+        const errData = (await res.json().catch(() => null)) as { error?: string } | null;
+        setHint(errData?.error || "Fehlgeschlagen — bitte erneut versuchen.");
+      } else if (res?.ok) {
       if (kind === "start") {
         setLabel("");
         // IRIS schreibt „Los" (spell aus dem Original) — Overlay in der AppShell.
@@ -412,9 +420,13 @@ export default function Clock({
         setCloseoutNote("");
         setCloseoutSaved(false);
       }
-      await onChanged();
+        // Refetch einzeln abgesichert: Ein Fehler hier darf weder den
+        // Erfolg der Aktion rückgängig machen noch den Button sperren.
+        try { await onChanged(); } catch { /* Refetch-Fehler ignorieren */ }
+      }
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function saveCloseout() {
@@ -503,17 +515,20 @@ export default function Clock({
     }
     setBusy(true);
     setHint("");
-    const res = await fetch("/api/shifts", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: active.id, action: kind }),
-    }).catch(() => null);
-    if (!res?.ok) {
-      const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Fehlgeschlagen.");
+    try {
+      const res = await fetch("/api/shifts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: active.id, action: kind }),
+      }).catch(() => null);
+      if (!res?.ok) {
+        const data = res ? await res.json().catch(() => ({})) : {};
+        setHint(data.error || "Fehlgeschlagen.");
+      }
+      try { await onChanged(); } catch { /* Refetch-Fehler ignorieren */ }
+    } finally {
+      setBusy(false);
     }
-    await onChanged();
-    setBusy(false);
   }
 
   /** Fahrzeit nachträglich zu einer Schicht eintragen (Von/Bis am selben Tag). */
@@ -791,7 +806,11 @@ export default function Clock({
             (prefers-color-scheme) ein heller Container mit dunkler
             Schrift. Die laufende Zeit fällt sofort ins Auge; alle
             Elemente der Karte sind in beiden Themes sauber lesbar. */}
-        <div className="rounded-card bg-ink p-5 text-paper ring-1 ring-ink dark:bg-paper dark:text-ink dark:ring-line">
+        <div
+          className={`rounded-card bg-ink p-5 text-paper ring-1 ring-ink dark:bg-paper dark:text-ink dark:ring-line ${
+            active && active.status === "running" ? "shadow-[0_0_0_2px_var(--color-live)]" : ""
+          }`}
+        >
           {active ? (
             <>
               <p className="flex items-center gap-2 text-[15px] font-semibold">
@@ -804,6 +823,14 @@ export default function Clock({
                 {active.status === "paused"
                   ? `In Pause seit ${clockTime(openBreak?.startAt ?? active.startAt)} Uhr`
                   : `Schicht läuft seit ${clockTime(active.startAt)} Uhr`}
+                {/* Laufende Schicht deutlich kennzeichnen (Stefan, 22:15 Uhr). */}
+                <span
+                  className={`ml-auto shrink-0 rounded-full px-3 py-1 text-[13px] font-bold text-white ${
+                    active.status === "paused" ? "bg-pause" : "bg-live"
+                  }`}
+                >
+                  {active.status === "paused" ? "Pause" : "Läuft"}
+                </span>
               </p>
               {activeObjectName && (
                 <p className="mt-3 text-headline font-bold leading-[1.12] tracking-tight">{activeObjectName}</p>
@@ -906,7 +933,7 @@ export default function Clock({
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <rect x="6" y="6" width="12" height="12" rx="2" />
               </svg>
-              Schicht beenden
+              {busy ? "Wird beendet …" : "Schicht beenden"}
             </button>
             <button
               onClick={() => driveAct(driveOpen ? "driveStop" : "driveStart")}
