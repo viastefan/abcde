@@ -6,8 +6,9 @@
  *
  * Versand-Kanäle ehrlich: Das Center in der App ist der verlässliche
  * Kanal. Eine Mail geht nur zusätzlich raus, wenn ein RESEND_API_KEY
- * gesetzt ist (sendMail meldet das ehrlich zurück); Push ist nicht
- * eingerichtet und wird nirgends behauptet.
+ * gesetzt ist (sendMail meldet das ehrlich zurück). Web-Push läuft
+ * zusätzlich über lib/push.ts — nur mit VAPID-Schlüsseln und nur an
+ * Geräte, die der Nutzer in den Einstellungen aktiviert hat.
  */
 import { randomUUID } from "crypto";
 import { BRAND } from "./brand";
@@ -48,6 +49,14 @@ export async function notifyUser(opts: {
     createdAt: new Date().toISOString(),
   };
   await putJson(notificationPath(note.userEmail, note.id), note);
+  // Web-Push zusätzlich (Einstellungen des Nutzers entscheiden:
+  // Master-Schalter, Typ-Schalter, Ruhezeiten — lib/push.ts).
+  // Fire-and-forget; ohne VAPID-Schlüssel passiert ehrlich nichts.
+  void import("./push")
+    .then((m) =>
+      m.pushToUser({ userEmail: note.userEmail, kind: note.kind, title: note.title, body: note.body }),
+    )
+    .catch(() => undefined);
   if (opts.mail) {
     // Fire-and-forget: Ohne Schlüssel loggt sendMail nur und gibt false
     // zurück — die In-App-Benachrichtigung bleibt davon unberührt.

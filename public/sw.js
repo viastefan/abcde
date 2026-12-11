@@ -1,7 +1,7 @@
 /* Schifta Service Worker — ruhiges Offline-Fundament.
    API-Aufrufe werden NIE gecacht (Zeiten müssen immer aktuell sein).
    Statische Dateien: Cache-first. Navigationen: Netz zuerst, Cache als Fallback. */
-const CACHE = "schifta-v9";
+const CACHE = "schifta-v10";
 const CORE = [
   "/",
   "/manifest.webmanifest",
@@ -27,6 +27,40 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
+  );
+});
+
+/* Web-Push (Feature-Paket 16:30 Uhr): Nachricht anzeigen, Klick
+   öffnet die App an der passenden Stelle (Payload-URL), ein bereits
+   offenes Fenster wird fokussiert statt ein neues zu öffnen. */
+self.addEventListener("push", (event) => {
+  let data = { title: "Schifta", body: "", url: "/app" };
+  try {
+    if (event.data) data = { ...data, ...event.data.json() };
+  } catch {
+    /* Payload bleibt der Standard. */
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      data: { url: data.url || "/app" },
+      tag: data.kind ? `schifta-${data.kind}` : undefined,
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || "/app";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (client.url.includes("/app") && "focus" in client) return client.focus();
+      }
+      return self.clients.openWindow(target);
+    }),
   );
 });
 

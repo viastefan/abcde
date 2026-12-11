@@ -34,6 +34,8 @@ export type JobReport = {
   mailCleaned: number;
   /** Geräte mit neu gemeldeter fälliger Wartung (Bündel 10). */
   deviceDueNotified: number;
+  /** Schicht-Erinnerungen (Feature-Paket 16:30 Uhr, Web-Push). */
+  shiftRemindersSent: number;
   errors: string[];
 };
 
@@ -145,6 +147,52 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     return notified;
   }, 0);
 
+  // Schicht-Erinnerungen (Feature-Paket 16:30 Uhr): Läuft alle
+  // 15 Minuten über den Vercel-Cron. Wer in den nächsten 75 Minuten
+  // eine Schicht beginnt (Europe/Berlin), bekommt EINMAL eine
+  // Erinnerung (In-App + Push über notifyUser; Dedupe-Marker im
+  // Store, damit kein Spam entsteht).
+  const shiftRemindersSent = await guard("shift-reminders", async () => {
+    const { listEntries } = await import("./planning");
+    const { notifyUser } = await import("./notify");
+    const { getJson } = await import("./store");
+    const parts = new Intl.DateTimeFormat("de-DE", {
+      timeZone: "Europe/Berlin",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).formatToParts(new Date());
+    const get = (t: string) => parts.find((p) => p.type === t)?.value || "";
+    const today = `${get("year")}-${get("month")}-${get("day")}`;
+    const nowMin = Number(get("hour")) * 60 + Number(get("minute"));
+    const users = await listJson<StoredUser>(USER_PREFIX);
+    let sent = 0;
+    for (const user of users) {
+      const entries = await listEntries(user.email).catch(() => []);
+      for (const entry of entries) {
+        if (entry.date !== today || entry.swapOffer) continue;
+        const [eh, em] = entry.startTime.split(":").map(Number);
+        const diff = eh * 60 + em - nowMin;
+        if (diff <= 0 || diff > 75) continue;
+        const markerPath = `tmax/meta/reminded-${entry.id}.json`;
+        const seen = await getJson<{ at: string }>(markerPath).catch(() => null);
+        if (seen) continue;
+        await notifyUser({
+          userEmail: user.email,
+          kind: "shift.reminder",
+          title: `Schicht um ${entry.startTime} Uhr`,
+          body: `${entry.title}${entry.label ? ` — ${entry.label}` : ""}. Start in ${diff} Minuten.`,
+        });
+        await putJson(markerPath, { at: new Date().toISOString() });
+        sent += 1;
+      }
+    }
+    return sent;
+  }, 0);
+
   const report: JobReport = {
     at: new Date().toISOString(),
     durationMs: Date.now() - started,
@@ -156,6 +204,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
     expiredInvitesRemoved,
     mailCleaned,
     deviceDueNotified,
+    shiftRemindersSent,
     errors,
   };
   await putJson(LAST_JOB_PATH, report);

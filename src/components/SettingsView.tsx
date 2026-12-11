@@ -16,6 +16,7 @@ import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
 import Avatar from "./Avatar";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
+import PushPanel from "./PushPanel";
 import { ErrorNote } from "./UiStates";
 
 type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen";
@@ -379,6 +380,17 @@ export default function SettingsView({
     );
   }
 
+  if (panel === "benachrichtigungen") {
+    return (
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+        <BackButton onClick={() => setPanel("main")} title="Benachrichtigungen" />
+        <div className="mt-6">
+          <PushPanel />
+        </div>
+      </div>
+    );
+  }
+
   if (panel === "konnektoren") {
     return (
       <div>
@@ -558,6 +570,7 @@ export default function SettingsView({
         <li className={cardLi}><Row title="Erscheinungsbild" value="Hell · Dunkel · System" onClick={() => setPanel("erscheinungsbild")} /></li>
         <li className={cardLi}><Row title="Verbinde deine KI" value="Claude · ChatGPT · Muse" onClick={() => setPanel("konnektoren")} /></li>
         <li className={cardLi}><Row title="Standort-Freigabe" value="Admin-Genehmigung" onClick={() => setPanel("standort")} /></li>
+        <li className={cardLi}><Row title="Benachrichtigungen" value="Push · Ruhezeiten" onClick={() => setPanel("benachrichtigungen")} /></li>
         <li className={cardLi}><Row title="Datenschutz" onClick={() => setPanel("datenschutz")} /></li>
         <li className={cardLi}><Row title="Geräte & Sitzungen" value="Angemeldet bleiben" onClick={() => setPanel("geraete")} /></li>
         <li className={cardLi}><Row title="Einführung ansehen" value="Die App-Tour" onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-onboarding"))} /></li>
