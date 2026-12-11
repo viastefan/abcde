@@ -12,6 +12,7 @@
  * Regeln-Modus.
  */
 import { useRef, useState } from "react";
+import { useSpeechInput } from "@/lib/useSpeechInput";
 
 type PendingAction = { tool: string; input: Record<string, unknown> };
 
@@ -40,6 +41,33 @@ export default function SettingsAiInput() {
   const [pending, setPending] = useState<PendingAction[] | null>(null);
   const [note, setNote] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Spracheingabe Ende-zu-Ende (#128): Das Transkript läuft live ins
+  // Feld (Zwischenergebnisse) und bleibt als Text stehen — Senden
+  // läuft danach wie gehabt über den Pfeil oder Enter. Basis ist der
+  // Feldinhalt beim Start, damit Diktat an vorhandenen Text anhängt.
+  const speechBase = useRef("");
+  const joinSpeech = (base: string, add: string) =>
+    base.trim() ? `${base.replace(/\s+$/, "")} ${add}` : add;
+  const speech = useSpeechInput({
+    onInterim: (t) => setText(joinSpeech(speechBase.current, t)),
+    onFinal: (t) => {
+      const next = joinSpeech(speechBase.current, t);
+      speechBase.current = next;
+      setText(next);
+      inputRef.current?.focus();
+    },
+  });
+
+  function toggleSpeech() {
+    if (speech.listening) {
+      speech.stop();
+      return;
+    }
+    setNote("");
+    speechBase.current = text;
+    speech.start();
+  }
 
   async function ask() {
     const value = text.trim();
@@ -102,6 +130,23 @@ export default function SettingsAiInput() {
         />
         <button
           type="button"
+          onClick={toggleSpeech}
+          aria-label={speech.listening ? "Aufnahme stoppen" : "Spracheingabe"}
+          title={speech.listening ? "Aufnahme stoppen" : "Sprechen statt tippen"}
+          aria-pressed={speech.listening}
+          className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition ${
+            speech.listening
+              ? "animate-pulse bg-danger text-white"
+              : "bg-white/70 text-soft hover:bg-white hover:text-ink"
+          }`}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <rect x="9" y="3" width="6" height="11" rx="3" />
+            <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+          </svg>
+        </button>
+        <button
+          type="button"
           onClick={() => void ask()}
           disabled={busy || !text.trim()}
           aria-label="Senden"
@@ -145,6 +190,10 @@ export default function SettingsAiInput() {
           </div>
         </div>
       )}
+      {speech.listening && (
+        <p className="mt-2.5 text-[13.5px] font-semibold text-danger">Ich höre zu — sprich jetzt, tippe zum Stoppen noch einmal aufs Mikrofon.</p>
+      )}
+      {speech.error && <p className="mt-2.5 text-[13.5px] font-semibold text-warn">{speech.error}</p>}
       {note && <p className="mt-2.5 text-[13.5px] font-semibold text-warn">{note}</p>}
     </section>
   );
