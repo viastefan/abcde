@@ -41,7 +41,7 @@ const LOGIN_SLIDES = [
 
 /**
  * Hintergrund-Diashow des Anmelde-Schirms (Stefan, 11.12.2026):
- * Helle Arbeits-/Team-Videos (Coverr, Nachweis public/media/login/
+ * Helle Arbeits-/Team-Videos (Pexels, Nachweis public/media/login/
  * CREDITS.md) mit weichen Überblendungen, stumm + Loop. Poster als
  * Fallback; bei Reduced Motion steht nur das Poster. Lädt schlank:
  * immer nur ein Video-Element, die Quelle rotiert im Takt.
@@ -258,9 +258,9 @@ export default function AuthForm({
   }
 
   return (
-    <main className="relative min-h-dvh w-full overflow-hidden bg-ink">
+    <main className="auth-stage relative min-h-dvh w-full overflow-hidden bg-ink">
       {/* Hintergrund: Video-Diashow (helle Arbeits-/Team-Szenen,
-          Coverr) — gleichmäßig abgedunkelt, kein Text-Schatten. */}
+          Pexels) — gleichmäßig abgedunkelt, kein Text-Schatten. */}
       <LoginSlideshow />
       <div className="absolute inset-0 bg-ink/40" aria-hidden />
       {/* Wortmarke links oben am Bildschirmrand (nur der Schriftzug). */}
@@ -271,9 +271,12 @@ export default function AuthForm({
 
         {!formOpen ? (
           <div className="animate-rise">
-            <h1 className="text-[36px] font-bold leading-[1.05] tracking-tight text-white">
+            <h1 className="font-display text-[34px] font-bold leading-[1.08] tracking-tight text-white sm:text-[40px]">
               Zeiterfassung ohne Zettelwirtschaft.
             </h1>
+            <p className="mt-4 text-[15px] leading-relaxed text-white/75">
+              Alles für deine Schicht — an einem Ort.
+            </p>
             <div className="mt-9 flex flex-col gap-3">
               {mode === "login" ? (
                 <>
@@ -310,7 +313,7 @@ export default function AuthForm({
             <button
               onClick={() => void startDemo()}
               disabled={demoBusy}
-              className="mt-3 w-full rounded-full py-3 text-center text-[15px] font-semibold text-white/85 underline decoration-white/40 underline-offset-4 transition hover:text-white disabled:opacity-60"
+              className="mt-3 w-full rounded-full bg-white/10 py-3.5 text-center text-[15px] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/20 disabled:opacity-60"
             >
               {demoBusy ? "Demo wird geladen …" : "Demo ansehen"}
             </button>
@@ -324,12 +327,12 @@ export default function AuthForm({
             <div className="mt-3 empty:hidden">
               <InstallButton variant="login" />
             </div>
-            <p className="mt-6 text-[11px] text-white/50">Foto: Tima Miroshnichenko / Pexels</p>
+            <p className="mt-6 text-[11px] text-white/50">Videos: Tima Miroshnichenko / Pexels</p>
           </div>
         ) : (
           <>
         <div
-          className="animate-rise rounded-card bg-white p-6 shadow-card ring-1 ring-line"
+          className="auth-card animate-rise rounded-card p-7 shadow-pop sm:p-8"
         >
           <h1 className="text-headline font-bold tracking-tight">
             {mode === "register" ? "Konto erstellen" : "Willkommen zurück"}
@@ -492,7 +495,7 @@ export default function AuthForm({
             </>
           )}
         </p>
-        <p className="mt-4 text-center text-[11px] text-white/50">Foto: Tima Miroshnichenko / Pexels</p>
+        <p className="mt-4 text-center text-[11px] text-white/50">Videos: Tima Miroshnichenko / Pexels</p>
           </>
         )}
       </div>

@@ -1157,3 +1157,30 @@ h4,
 @media (prefers-reduced-motion: reduce) {
   .animate-floaty, .animate-floaty-slow { animation: none; }
 }
+
+/* ——— Anmelde-Schirm (Login-Fix, 11. Dez. 2026): Die Video-Bühne ist in
+   BEIDEN Modi eine dunkle Fläche mit weißer Schrift und weißer Karte.
+   Die .dark-Token-Umkehr (Block 16) drehte --color-ink auf Fast-Weiß —
+   dadurch wurde die Bühne (bg-ink) weiß und weiße Schrift unsichtbar.
+   .auth-stage friert die hellen Token-Werte für den Anmelde-Bereich ein,
+   unabhängig vom gewählten Modus. ——— */
+.auth-stage {
+  color: #171410;
+  --color-paper: #ffffff;
+  --color-ink: #171410;
+  --color-soft: #67635c;
+  --color-faint: #9b968a;
+  --color-line: #e9e5df;
+  --color-divider: #f9f6f2;
+  --color-fill: #f7f3ee;
+  --color-primary-soft: #e4e9fb;
+  --color-primary-faint: #eef1fd;
+  --color-secondary-soft: #ebe8f6;
+}
+.auth-stage .bg-white { background-color: #ffffff; }
+/* Anmelde-Karte als ruhiges Glas-Weiß über dem Video (beide Modi gleich). */
+.auth-stage .auth-card {
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
