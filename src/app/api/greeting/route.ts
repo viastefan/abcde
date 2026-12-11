@@ -100,7 +100,19 @@ export async function GET() {
       }
     }
     const unstaffed: { name: string; startTime: string }[] = [];
+    // Anwesenheit je ZEITPUNKT (Stefan, 20:32 Uhr) — exakt die
+    // verbindliche Logik der Team-heute-Kachel (Admin-Overview):
+    // „da" ist, wessen Schicht läuft; erwartet wird nur, wer aktiv
+    // ist oder dessen frühester Einsatz heute schon begonnen hat.
+    // Die Teamgröße ist NICHT mehr der Nenner des Begrüßungssatzes.
+    const nowHHMM = new Date().toLocaleTimeString("de-DE", {
+      timeZone: "Europe/Berlin",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
     let present = 0;
+    let expectedNow = 0;
     for (const p of people) {
       const entries = (await listJson<ScheduleEntry>(schedulePrefix(p.email))).filter(
         (e) => e.date === today,
@@ -114,7 +126,10 @@ export async function GET() {
         }
       }
       const shifts = await listJson<Shift>(shiftPrefix(p.email));
-      if (shifts.some((s) => s.status === "running" || s.status === "paused")) present += 1;
+      const active = shifts.some((s) => s.status === "running" || s.status === "paused");
+      if (active) present += 1;
+      const starts = entries.map((e) => e.startTime).filter(Boolean).sort();
+      if (active || (starts.length > 0 && starts[0] <= nowHHMM)) expectedNow += 1;
     }
     unstaffed.sort((a, b) => a.startTime.localeCompare(b.startTime));
 
@@ -154,11 +169,11 @@ export async function GET() {
         kind: "problem",
         template: 5,
       };
-    } else if (present > 0 && present === people.length && people.length > 1) {
+    } else if (present > 0 && present === expectedNow && people.length > 1) {
       greeting = { text: "Alle da, alles im Plan — guter Tag heute.", kind: "positiv", template: 10 };
     } else if (present > 0 && people.length > 1) {
       greeting = {
-        text: `${present} von ${people.length} sind schon im Einsatz.`,
+        text: `${present} von ${expectedNow} sind schon im Einsatz.`,
         kind: "positiv",
         template: 11,
       };
