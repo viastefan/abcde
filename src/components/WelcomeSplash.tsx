@@ -1,17 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Logo from "./Logo";
-import Iris from "./Iris";
+import { IrisMarkTon } from "./Logo";
 
 /**
- * Lade-Screen (Logo-Behandlung, Stefan 11. Dez. 2026): NUR das Zeichen,
- * sonst nichts — kein Name, kein Schriftzug, kein Text. Das Zeichen
- * baut sich schnell auf (die zwei Band-Teile fahren in ~0,65 s ein)
- * und steht dabei dezent/blass (dezente Toenung der Logo-Komponente),
- * nicht satt schwarz. Bildschirm minimal auf Papier-Weiss, kurze
- * Haltezeit (~1,15 s), Tipp ueberspringt. Laeuft einmal pro
- * Browser-Sitzung (sessionStorage).
+ * Lade-Screen (Stefan, 22:55 Uhr): NUR die Wortmarke „SCHIFTA" und
+ * die Iris-PUNKTE ganz klein — im Hintergrund eingebettet, je nach
+ * Theme-Modus dezent TON-IN-TON sichtbar, NICHT blau, nur
+ * unauffällig. Kurze Haltezeit (~1,15 s), Tipp überspringt. Läuft
+ * einmal pro Browser-Sitzung (sessionStorage).
  */
 const KEY = "schifta:welcomed";
 
@@ -66,12 +63,16 @@ export default function WelcomeSplash() {
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="flex flex-col items-center">
-        <Logo size={112} variant="subtle" animated />
-        {/* Ladezustand = IRIS (denkt nach) unter der Wortmarke. */}
-        <div className="mt-5">
-          <Iris state="thinking" tone="blau" size={52} />
-        </div>
+      <div className="relative flex flex-col items-center">
+        {/* Iris-Punkte: klein + ton-in-ton im Hintergrund (text-ink
+            mit sehr feiner Deckkraft-Staffelung — im Dark Mode
+            automatisch hell, nie blau). */}
+        <span className="text-ink opacity-60" aria-hidden>
+          <IrisMarkTon size={104} />
+        </span>
+        <p className="mt-4 font-display text-[26px] font-bold tracking-[-0.02em] text-ink">
+          SCHIFTA
+        </p>
       </div>
     </div>
   );

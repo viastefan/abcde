@@ -7,6 +7,7 @@ import {
   netMs,
   taskProgress,
   type FestagDecision,
+  type JobSite,
   type ScheduleEntry,
   type Shift,
   type Task,
@@ -18,35 +19,11 @@ import LiveDot from "./LiveDot";
 import { taskIconColor } from "@/lib/taskicons";
 import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
-import Avatar from "./Avatar";
-import { SiteCircle, SitePin, siteByName } from "./SiteMark";
-import type { SiteRecord } from "@/lib/sites";
-import Logo from "./Logo";
+import GoogleMap from "./GoogleMap";
+import TaskDetail from "./TaskDetail";
+import { getActiveSite, SITE_EVENT } from "@/lib/site-context";
+import { setDetailBack } from "@/lib/detail-nav";
 import { EmptyState } from "./UiStates";
-
-type ProjectPerson = {
-  name: string;
-  email: string;
-  avatarUrl?: string;
-  memberRole?: string;
-  isOwner: boolean;
-  live?: boolean;
-  site?: string;
-};
-type ProjectRowData = {
-  key: string;
-  name: string;
-  startTime?: string;
-  members: ProjectPerson[];
-  connectors: { id: string; label: string }[];
-};
-type ProjectsData = {
-  projects: ProjectRowData[];
-  isAdmin: boolean;
-  connectors?: { id: string; label: string }[];
-  company: { name: string; industry?: string } | null;
-  team: ProjectPerson[];
-};
 
 export type HomeSection =
   | "tasks"
@@ -224,15 +201,56 @@ export default function HomeView({
     toGo: number;
     nextName: string | null;
   } | null>(null);
-  const [projectsData, setProjectsData] = useState<ProjectsData | null>(null);
-  const [sites, setSites] = useState<SiteRecord[]>([]);
+  // Projekt-Filter der Kopfzeile (Stefan, 22:58 Uhr): Die Home folgt
+  // dem gewählten Projekt — Sommer-Inhalte erscheinen NUR bei Sommer
+  // oder „Alle Projekte", nicht in der Stadtpark-Ansicht.
+  const [siteFilter, setSiteFilter] = useState("");
+  // Firmen-Objekte (mit Koordinaten/Adresse) für Standort-Banner +
+  // Aufgaben-Detailseite.
+  const [companySites, setCompanySites] = useState<JobSite[]>([]);
+  // Aufgaben-Detailseite (Stefan, 22:59 Uhr): geöffnete Aufgabe —
+  // ersetzt die Dashboard-Ansicht, Zurück über die Kopfzeile.
+  const [detailTask, setDetailTask] = useState<Task | null>(null);
+  // Standort-Banner weggeklickt? (je Projekt gemerkt)
+  const [bannerHidden, setBannerHidden] = useState(false);
 
+  // PERFORMANCE (Stefan, 23:04 Uhr): Der Tick lief jede SEKUNDE und
+  // rendete die komplette Home neu — jetzt alle 30 s (die angezeigten
+  // Dauern haben Minuten-Genauigkeit, mehr braucht es nicht).
   useEffect(() => {
-    const t = setInterval(() => setTick((x) => x + 1), 1000);
+    const t = setInterval(() => setTick((x) => x + 1), 30_000);
     return () => clearInterval(t);
   }, []);
 
+  // Projekt-Filter aus der Kopfzeile live mitnehmen.
   useEffect(() => {
+    const apply = (name: string) => {
+      setSiteFilter(name);
+      try {
+        setBannerHidden(name ? window.localStorage.getItem(`schifta:site-banner:${name}`) === "hide" : false);
+      } catch {
+        setBannerHidden(false);
+      }
+    };
+    apply(getActiveSite());
+    const onChange = (e: Event) => apply((e as CustomEvent<string>).detail || "");
+    window.addEventListener(SITE_EVENT, onChange);
+    return () => window.removeEventListener(SITE_EVENT, onChange);
+  }, []);
+
+  // Detailseite: Zurück-Knopf in der Kopfzeile statt Profilbild.
+  useEffect(() => {
+    if (detailTask) setDetailBack(() => setDetailTask(null));
+    else setDetailBack(null);
+    return () => setDetailBack(null);
+  }, [detailTask]);
+
+  useEffect(() => {
+    // PERFORMANCE (Stefan, 23:04 Uhr): Zwei Stufen. SOFORT nur das,
+    // was die sichtbare Home trägt (Plan, Aufgaben, Firma). Alles
+    // andere (Begrüßungs-Satz, Spielstand, Festag, Zähler) kommt
+    // 450 ms später — es konkurriert nicht mehr mit dem ersten
+    // Bild und die Home steht spürbar früher.
     void (async () => {
       const res = await fetch("/api/schedule", { cache: "no-store" }).catch(() => null);
       if (res?.ok) setPlan((await res.json()).entries || []);
@@ -242,68 +260,68 @@ export default function HomeView({
       if (res?.ok) setTasks((await res.json()).tasks || []);
     })();
     void (async () => {
-      const res = await fetch("/api/festag/decisions", { cache: "no-store" }).catch(() => null);
-      if (res?.ok) setFestag(await res.json());
-    })();
-    void (async () => {
       const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
-      if (res?.ok) setCompany((await res.json()).company || null);
-    })();
-    void (async () => {
-      const res = await fetch("/api/game/me", { cache: "no-store" }).catch(() => null);
       if (res?.ok) {
         const d = await res.json();
-        setGameInfo({
-          balance: d.balance || 0,
-          level: d.level?.level || 1,
-          levelName: d.level?.name || "Neuling",
-          progress: d.level?.progress ?? 0,
-          toGo: d.level?.toGo ?? 0,
-          nextName: d.level?.nextName || null,
-        });
+        setCompany(d.company || null);
+        setCompanySites((d.company?.sites || []) as JobSite[]);
       }
     })();
-    void (async () => {
-      const res = await fetch("/api/greeting", { cache: "no-store" }).catch(() => null);
-      if (res?.ok) {
-        const d = await res.json();
-        if (d.text) setGreetingText(d.text as string);
-      }
-    })();
-    void (async () => {
-      const res = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
-      if (res?.ok) setProjectsData((await res.json()) as ProjectsData);
-    })();
-    void (async () => {
-      const res = await fetch("/api/sites", { cache: "no-store" }).catch(() => null);
-      if (res?.ok) setSites(((await res.json()).sites || []) as SiteRecord[]);
-    })();
-    // Offene Zähler für die Schnellzugriffe (je Rolle die passende Sicht:
-    // die APIs liefern Admins alles, Mitgliedern nur ihre eigenen).
-    void (async () => {
-      const [abs, mat, frm] = await Promise.all([
-        fetch("/api/absences", { cache: "no-store" }).catch(() => null),
-        fetch("/api/materials", { cache: "no-store" }).catch(() => null),
-        fetch("/api/forms", { cache: "no-store" }).catch(() => null),
-      ]);
-      const next = { absences: 0, materials: 0, forms: 0 };
-      if (abs?.ok) {
-        const d = await abs.json();
-        next.absences = (d.absences || []).filter((a: { status: string }) => a.status === "beantragt").length;
-      }
-      if (mat?.ok) {
-        const d = await mat.json();
-        next.materials = (d.orders || []).filter((o: { status: string }) => o.status === "offen").length;
-      }
-      if (frm?.ok) {
-        const d = await frm.json();
-        next.forms =
-          d.me?.role === "lead"
-            ? (d.submissions || []).length
-            : (d.templates || []).filter((t: { active: boolean }) => t.active).length;
-      }
-      setCounts(next);
-    })();
+    const deferred = window.setTimeout(() => {
+      void (async () => {
+        const res = await fetch("/api/festag/decisions", { cache: "no-store" }).catch(() => null);
+        if (res?.ok) setFestag(await res.json());
+      })();
+      void (async () => {
+        const res = await fetch("/api/game/me", { cache: "no-store" }).catch(() => null);
+        if (res?.ok) {
+          const d = await res.json();
+          setGameInfo({
+            balance: d.balance || 0,
+            level: d.level?.level || 1,
+            levelName: d.level?.name || "Neuling",
+            progress: d.level?.progress ?? 0,
+            toGo: d.level?.toGo ?? 0,
+            nextName: d.level?.nextName || null,
+          });
+        }
+      })();
+      void (async () => {
+        const res = await fetch("/api/greeting", { cache: "no-store" }).catch(() => null);
+        if (res?.ok) {
+          const d = await res.json();
+          if (d.text) setGreetingText(d.text as string);
+        }
+      })();
+      // Offene Zähler für die Schnellzugriffe (je Rolle die passende
+      // Sicht: die APIs liefern Admins alles, Mitgliedern nur ihre
+      // eigenen).
+      void (async () => {
+        const [abs, mat, frm] = await Promise.all([
+          fetch("/api/absences", { cache: "no-store" }).catch(() => null),
+          fetch("/api/materials", { cache: "no-store" }).catch(() => null),
+          fetch("/api/forms", { cache: "no-store" }).catch(() => null),
+        ]);
+        const next = { absences: 0, materials: 0, forms: 0 };
+        if (abs?.ok) {
+          const d = await abs.json();
+          next.absences = (d.absences || []).filter((a: { status: string }) => a.status === "beantragt").length;
+        }
+        if (mat?.ok) {
+          const d = await mat.json();
+          next.materials = (d.orders || []).filter((o: { status: string }) => o.status === "offen").length;
+        }
+        if (frm?.ok) {
+          const d = await frm.json();
+          next.forms =
+            d.me?.role === "lead"
+              ? (d.submissions || []).length
+              : (d.templates || []).filter((t: { active: boolean }) => t.active).length;
+        }
+        setCounts(next);
+      })();
+    }, 450);
+    return () => window.clearTimeout(deferred);
   }, []);
 
   async function joinCompany() {
@@ -355,9 +373,19 @@ export default function HomeView({
   // Eigene Schicht heute (für die Admin-Startseiten-Regel 11.12.2026).
   const todayLocal = new Date().toDateString();
   const hasOwnShiftToday = shifts.some((s) => new Date(s.startAt).toDateString() === todayLocal);
+  // Projekt-Filter (Stefan, 22:58 Uhr): Ist ein Projekt gewählt,
+  // zählen NUR dessen Aufgaben/Einsätze — Inhalte anderer Projekte
+  // (z. B. Praxis Dr. Sommer) erscheinen in der Stadtpark-Ansicht
+  // NICHT mehr. „Alle Projekte" (leer) zeigt alles.
+  const atSite = (siteName?: string, title?: string) =>
+    !siteFilter || siteName === siteFilter || title === siteFilter;
   const todaysTasks = useMemo(
-    () => tasks.filter((t) => t.date === today).sort((a, b) => Number(taskProgress(a).complete) - Number(taskProgress(b).complete)),
-    [tasks, today],
+    () =>
+      tasks
+        .filter((t) => t.date === today && atSite(t.siteName, t.title))
+        .sort((a, b) => Number(taskProgress(a).complete) - Number(taskProgress(b).complete)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tasks, today, siteFilter],
   );
   const todaysEntries = useMemo(
     () => plan.filter((e) => e.date === today).sort((a, b) => a.startTime.localeCompare(b.startTime)),
@@ -365,11 +393,8 @@ export default function HomeView({
   );
   // Einsätze ohne Aufgabe (und keine Plan-Einsätze — die haben ihre Aufgabe).
   const bareEntries = todaysEntries.filter(
-    (e) => !e.planId && !todaysTasks.some((t) => t.title === e.title),
+    (e) => !e.planId && !todaysTasks.some((t) => t.title === e.title) && atSite(e.label, e.title),
   );
-  const tasksDone = todaysTasks.filter((t) => taskProgress(t).complete).length;
-  const tasksTotal = todaysTasks.length + bareEntries.length;
-  const tasksDoneTotal = tasksDone;
 
   function entryFor(task: Task): ScheduleEntry | undefined {
     return todaysEntries.find(
@@ -377,39 +402,16 @@ export default function HomeView({
     );
   }
 
-  // Aufgaben-Start startet KEINE Zeit mehr (Stefan, 22:13 Uhr):
-  // Tippen öffnet nur die Aufgabe — die Zeiterfassung startet einzig
-  // bewusst über den Schicht-Start in der Uhr-Ansicht.
-  function openTask() {
-    onNavigate("tasks");
-  }
-
-  // ── Hero-Aufgabe (Ansage Stefan, 11.12.2026): Die aktuelle Aufgabe
-  // groß und weit oben — die laufende Schicht zuerst, sonst die
-  // oberste offene Aufgabe / der oberste Einsatz von heute. Die
-  // Liste darunter zeigt den Rest (kein Eintrag doppelt). ───────────
-  const heroTask = !active ? todaysTasks.find((t) => !taskProgress(t).complete) : undefined;
-  const heroEntry = !active && !heroTask ? bareEntries[0] : undefined;
-  const listTasks = heroTask ? todaysTasks.filter((t) => t.id !== heroTask.id) : todaysTasks;
-  const listEntries = heroEntry ? bareEntries.filter((e) => e.id !== heroEntry.id) : bareEntries;
-  const listTotal = listTasks.length + listEntries.length;
-
-  // ── Teilnehmer-Reihen: Projekte von heute aus dem Backend; ohne
-  // Projekt-Kontext das Firmen-Team als eine Reihe. ──────────────────
-  const teamRows: ProjectRowData[] = projectsData
-    ? projectsData.projects.length > 0
-      ? projectsData.projects
-      : projectsData.team.length > 0 && projectsData.company
-        ? [
-            {
-              key: "team",
-              name: projectsData.company.name,
-              members: projectsData.team,
-              connectors: projectsData.connectors || [],
-            },
-          ]
-        : []
-    : [];
+  // Aufgaben-Start startet KEINE Zeit (Stefan, 22:13 Uhr): „Öffnen"
+  // führt auf die eigene grosse Aufgaben-Seite (Stefan, 22:59 Uhr)
+  // — die Zeiterfassung startet einzig bewusst in der Uhr-Ansicht.
+  // ── Slide-Container (Stefan, 22:58 Uhr): Mehrere Aufgaben oben
+  // stehen in einem HORIZONTALEN Slide-Container (Repeater) — die
+  // Karten lassen sich seitlich sliden, je gewähltem Projekt. ──────
+  const sliderTasks = todaysTasks;
+  const sliderEntries = bareEntries;
+  const sliderCount = sliderTasks.length + sliderEntries.length;
+  const activeSiteRecord = siteFilter ? companySites.find((s) => s.name === siteFilter) : undefined;
 
   const quickRows: {
     id: HomeSection;
@@ -505,25 +507,34 @@ export default function HomeView({
       : []),
   ];
 
-  // Gruppen-Reihe: alle Personen aller Projekte (dedupliziert) +
-  // alle aktiven Konnektoren — jeder im Projekt erscheint genau einmal.
-  const groupMembers: ProjectPerson[] = (() => {
-    const byEmail = new Map<string, ProjectPerson>();
-    for (const row of teamRows) {
-      for (const m of row.members) {
-        if (!byEmail.has(m.email.toLowerCase())) byEmail.set(m.email.toLowerCase(), m);
-      }
-    }
-    return [...byEmail.values()];
-  })();
-  const groupConnectors: { id: string; label: string }[] = (() => {
-    const byId = new Map<string, { id: string; label: string }>();
-    for (const row of teamRows) {
-      for (const c of row.connectors) if (!byId.has(c.id)) byId.set(c.id, c);
-    }
-    for (const c of projectsData?.connectors || []) if (!byId.has(c.id)) byId.set(c.id, c);
-    return [...byId.values()];
-  })();
+  // Die Gruppen-Reihe sitzt jetzt oben in der KOPFZEILE (Stefan,
+  // 22:54 Uhr) — die grosse Avatar-Reihe unter der Begrüssung ist raus.
+
+  // Aufgaben-Detailseite (Stefan, 22:59 Uhr): eigene grosse Seite
+  // je Aufgabe mit allem zum Projekt inkl. Google-Standort.
+  if (detailTask) {
+    const site = companySites.find((s) => s.name === (detailTask.siteName || detailTask.title));
+    return (
+      <TaskDetail
+        task={detailTask}
+        site={site}
+        entry={entryFor(detailTask)}
+        onClose={() => setDetailTask(null)}
+        onChanged={() => {
+          void (async () => {
+            const res = await fetch("/api/tasks", { cache: "no-store" }).catch(() => null);
+            if (res?.ok) {
+              const d = await res.json();
+              const list = (d.tasks || []) as Task[];
+              setTasks(list);
+              const fresh = list.find((t) => t.id === detailTask.id);
+              if (fresh) setDetailTask(fresh);
+            }
+          })();
+        }}
+      />
+    );
+  }
 
   return (
     <div>
@@ -548,52 +559,43 @@ export default function HomeView({
             kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}
       </div>
 
-      {/* ── Gruppen-Reihe (Stefan, 22:09/22:10 Uhr): OBEN eine
-          Reihe mit JEDEM aus dem Projekt — Personen und Konnektoren
-          als Avatare wie in einer Gruppe. Der Admin trägt einen
-          REINEN BLAUEN RING. Darunter beginnt direkt der Text. ── */}
-      {groupMembers.length > 0 && (
-        <button
-          type="button"
-          onClick={onGoTeam}
-          aria-label="Projekt-Gruppe ansehen"
-          className="mb-5 flex w-full items-center gap-2 overflow-x-auto pb-1 text-left"
-        >
-          {groupMembers.map((m) => (
-            <span key={m.email} className="relative shrink-0" title={m.name}>
-              <span
-                className={`block rounded-full ${
-                  m.isOwner || m.memberRole === "lead" ? "ring-[3px] ring-primary" : ""
-                }`}
-              >
-                <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={44} />
-              </span>
-              {m.live && (
-                <span className="absolute -bottom-0.5 -right-0.5">
-                  <LiveDot />
-                </span>
-              )}
+      {/* ── Standort-Banner (Stefan, 22:59 Uhr): Ist ein PROJEKT
+          gewählt, steht ganz oben ein BREITER, FLACHER Container mit
+          dem Standort (Google-Karte) — für Mitarbeiter wie Admin
+          jederzeit sichtbar. Per X wegklickbar; weggeklickt wandert
+          er als schmale Zeile ans ENDE des Orchestrierungs-Panels. */}
+      {siteFilter && activeSiteRecord && !bannerHidden && (
+        <section className="relative mt-6 overflow-hidden rounded-card bg-white card-soft" aria-label={`Standort ${activeSiteRecord.name}`}>
+          <GoogleMap
+            markers={[{ id: activeSiteRecord.id, lat: activeSiteRecord.lat, lng: activeSiteRecord.lng, label: activeSiteRecord.name, sub: activeSiteRecord.address }]}
+            height={128}
+          />
+          <button
+            type="button"
+            aria-label="Standort-Karte ausblenden"
+            onClick={() => {
+              setBannerHidden(true);
+              try {
+                window.localStorage.setItem(`schifta:site-banner:${siteFilter}`, "hide");
+              } catch { /* ignore */ }
+            }}
+            className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-soft shadow-pop backdrop-blur transition hover:text-ink active:scale-95"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <p className="flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-semibold">
+            <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+              <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z" fill="#EA4335" />
+              <circle cx="12" cy="9" r="2.6" fill="#fff" />
+            </svg>
+            <span className="truncate">
+              {activeSiteRecord.name}
+              {activeSiteRecord.address ? <span className="font-medium text-soft"> · {activeSiteRecord.address}</span> : null}
             </span>
-          ))}
-          {groupConnectors.map((c) => (
-            <span
-              key={c.id}
-              title={c.label}
-              aria-label={c.label}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white card-soft"
-            >
-              {c.id === "claude" ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src="/connectors/claude-glyph.png" alt="" width={20} height={20} />
-              ) : (
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-soft" aria-hidden>
-                  <circle cx="8" cy="15" r="4.5" />
-                  <path d="M11.2 11.8 20 3m-3.4 1.6 3 3M14.5 6.5l3 3" />
-                </svg>
-              )}
-            </span>
-          ))}
-        </button>
+          </p>
+        </section>
       )}
 
       {/* ── „Los geht's"-Karte (11.12.2026): nur solange das Konto keine
@@ -650,68 +652,96 @@ export default function HomeView({
           <span className="shrink-0 text-[15px] font-semibold text-primary">Öffnen</span>
         </button>
       )}
-      {heroTask &&
-        (() => {
-          const progress = taskProgress(heroTask);
-          const entry = entryFor(heroTask);
-          const objectName = heroTask.siteName || heroTask.title;
-          const category = heroTask.planId ? "Reinigung · Putzplan" : "Aufgabe";
-          const categoryColor = heroTask.planId ? "#7763b4" : taskIconColor(heroTask.areas[0]?.icon || "standard");
-          return (
-            <article className="person-card mt-6 rounded-card bg-white p-5 card-soft">
-              <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight" style={{ color: categoryColor }}>
-                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: categoryColor }} aria-hidden />
-                {category}
-                <span className="font-medium text-faint">· Heute</span>
-              </span>
-              <h3 className="mt-1.5 text-[26px] font-bold leading-[1.08] tracking-tight">{objectName}</h3>
-              <p className="mt-1.5 text-[16px] font-medium tabular-nums text-soft">
-                {entry ? windowLabel(entry) : heroTask.dueTime ? `bis ${heroTask.dueTime} Uhr` : "Heute"}
-                {heroTask.siteName && heroTask.title !== heroTask.siteName ? ` · ${heroTask.title}` : ""}
-              </p>
-              {progress.total > 0 && (
-                <>
-                  <p className="mt-1.5 text-[14px] font-semibold tabular-nums text-soft">
-                    {progress.done} von {progress.total}{" "}
-                    {progress.total === 1 ? "Bereich" : "Bereichen"} erledigt
-                  </p>
-                  <span className="mt-2.5 flex flex-wrap gap-1.5">
-                    {(heroTask.areas || []).map((a) => (
-                      <AreaTag key={a.id} icon={a.icon} label={a.label} done={a.done} size="sm" />
-                    ))}
-                  </span>
-                </>
-              )}
-              <button
-                onClick={openTask}
-                disabled={busy}
-                className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
-              >
-                Öffnen
-              </button>
-            </article>
-          );
-        })()}
-      {heroEntry && (
-        <article className="person-card mt-6 rounded-card bg-white p-5 card-soft">
-          <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-primary">
-            <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
-            Einsatz
-            <span className="font-medium text-faint">· Heute</span>
-          </span>
-          <h3 className="mt-1.5 text-[26px] font-bold leading-[1.08] tracking-tight">{heroEntry.label || heroEntry.title}</h3>
-          <p className="mt-1.5 text-[16px] font-medium tabular-nums text-soft">
-            {windowLabel(heroEntry)}
-            {heroEntry.label && heroEntry.title !== heroEntry.label ? ` · ${heroEntry.title}` : ""}
-          </p>
+      {/* ── Aufgaben-Slider (Stefan, 22:58 Uhr): Die heutigen
+          Aufgaben stehen oben in einem HORIZONTALEN SLIDE-CONTAINER
+          — Karten lassen sich seitlich sliden (Snap), je gewähltem
+          Projekt gefiltert. Die Kopfzeile („Projekt · N Aufgaben")
+          führt per Tipp DIREKT zur Aufgabenliste (Stefan, 22:58). */}
+      {sliderCount > 0 && (
+        <section className="mt-6" aria-label="Heutige Aufgaben">
           <button
-            onClick={openTask}
-            disabled={busy}
-            className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
+            type="button"
+            onClick={() => onNavigate("tasks")}
+            className="flex w-full items-baseline justify-between gap-3 text-left"
+            aria-label="Zur Aufgabenliste"
           >
-            Start
+            <span className="text-section font-bold tracking-tight">
+              {siteFilter || "Alle Projekte"}
+            </span>
+            <span className="shrink-0 text-[14px] font-semibold text-primary">
+              {sliderCount} {sliderCount === 1 ? "Aufgabe" : "Aufgaben"} →
+            </span>
           </button>
-        </article>
+          <div className="-mx-6 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:px-0">
+            {sliderTasks.map((t) => {
+              const progress = taskProgress(t);
+              const entry = entryFor(t);
+              const objectName = t.siteName || t.title;
+              const category = t.planId ? "Reinigung · Putzplan" : "Aufgabe";
+              const categoryColor = t.planId ? "#7763b4" : taskIconColor(t.areas[0]?.icon || "standard");
+              return (
+                <article
+                  key={t.id}
+                  className="w-[86%] min-w-[86%] snap-start rounded-card bg-white p-5 card-soft sm:w-[420px] sm:min-w-[420px]"
+                >
+                  <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight" style={{ color: categoryColor }}>
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: categoryColor }} aria-hidden />
+                    {category}
+                    <span className="font-medium text-faint">· Heute</span>
+                    {progress.complete && <span className="ml-auto font-bold text-live">Erledigt</span>}
+                  </span>
+                  <h3 className="mt-1.5 text-[24px] font-bold leading-[1.08] tracking-tight">{objectName}</h3>
+                  <p className="mt-1.5 text-[15px] font-medium tabular-nums text-soft">
+                    {entry ? windowLabel(entry) : t.dueTime ? `bis ${t.dueTime} Uhr` : "Heute"}
+                    {t.siteName && t.title !== t.siteName ? ` · ${t.title}` : ""}
+                  </p>
+                  {progress.total > 0 && (
+                    <>
+                      <p className="mt-1.5 text-[14px] font-semibold tabular-nums text-soft">
+                        {progress.done} von {progress.total}{" "}
+                        {progress.total === 1 ? "Bereich" : "Bereichen"} erledigt
+                      </p>
+                      <span className="mt-2.5 flex flex-wrap gap-1.5">
+                        {(t.areas || []).map((a) => (
+                          <AreaTag key={a.id} icon={a.icon} label={a.label} done={a.done} size="sm" />
+                        ))}
+                      </span>
+                    </>
+                  )}
+                  <button
+                    onClick={() => setDetailTask(t)}
+                    className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80"
+                  >
+                    Öffnen
+                  </button>
+                </article>
+              );
+            })}
+            {sliderEntries.map((e) => (
+              <article
+                key={e.id}
+                className="w-[86%] min-w-[86%] snap-start rounded-card bg-white p-5 card-soft sm:w-[420px] sm:min-w-[420px]"
+              >
+                <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-primary">
+                  <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
+                  Einsatz
+                  <span className="font-medium text-faint">· Heute</span>
+                </span>
+                <h3 className="mt-1.5 text-[24px] font-bold leading-[1.08] tracking-tight">{e.label || e.title}</h3>
+                <p className="mt-1.5 text-[15px] font-medium tabular-nums text-soft">
+                  {windowLabel(e)}
+                  {e.label && e.title !== e.label ? ` · ${e.title}` : ""}
+                </p>
+                <button
+                  onClick={() => onNavigate("tasks")}
+                  className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80"
+                >
+                  Öffnen
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
       )}
 
       {/* ── Bento-Grid (Desktop): die Container darunter in einem
@@ -721,7 +751,7 @@ export default function HomeView({
       {/* ── Admin: Betriebs-Übersicht (11.12.2026) ───────────────────── */}
       {isLead && (
         <div className="bento-full">
-          <EmployerToday onGoTeam={onGoTeam} />
+          <EmployerToday onGoTeam={onGoTeam} onOpenTasks={() => onNavigate("tasks")} />
         </div>
       )}
 
@@ -816,6 +846,32 @@ export default function HomeView({
 
       </div>
       </div>
+
+      {/* ── Weggeklicktes Standort-Banner (Stefan, 22:59 Uhr): Es
+          wandert ans ENDE des Orchestrierungs-Panels — als schmale
+          Zeile, per Tipp wieder einblendbar. ─────────────────────── */}
+      {siteFilter && activeSiteRecord && bannerHidden && (
+        <button
+          type="button"
+          onClick={() => {
+            setBannerHidden(false);
+            try {
+              window.localStorage.removeItem(`schifta:site-banner:${siteFilter}`);
+            } catch { /* ignore */ }
+          }}
+          className="mt-6 flex w-full items-center gap-2.5 rounded-card bg-white px-4 py-3 text-left card-soft transition hover:bg-fill"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+            <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z" fill="#EA4335" />
+            <circle cx="12" cy="9" r="2.6" fill="#fff" />
+          </svg>
+          <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
+            Standort {activeSiteRecord.name}
+            {activeSiteRecord.address ? <span className="font-medium text-soft"> · {activeSiteRecord.address}</span> : null}
+          </span>
+          <span className="shrink-0 text-[13px] font-semibold text-primary">Einblenden</span>
+        </button>
+      )}
 
       {/* ── Festag-Entscheidungen ────────────────────────────────────── */}
       {festag && festag.decisions.length > 0 && (

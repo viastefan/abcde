@@ -115,7 +115,7 @@ function AreaRow({
   }
 
   return (
-    <li className=" py-3 last:border-b-0">
+    <li className="py-3">
       <div className="flex items-center gap-3">
         <span
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition"
@@ -211,12 +211,14 @@ function KiFigurMini() {
   return <Iris state="idle" tone="blau" size={22} />;
 }
 
-function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task & { explain?: TaskExplain }; onChanged: () => Promise<void> | void; defaultOpen?: boolean }) {
+export function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task & { explain?: TaskExplain }; onChanged: () => Promise<void> | void; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const progress = taskProgress(task);
   const hasSite = Boolean(task.siteName && task.siteName !== task.title);
   return (
-    <article className="rounded-card bg-white p-5 ring-1 ring-line">
+    // Sauber + klar (Stefan, 22:58 Uhr): weicher Schatten statt
+    // Ring-Linie (keine Linien in der App), ruhige Hierarchie.
+    <article className="rounded-card bg-white p-5 card-soft">
       <button onClick={() => setOpen((v) => !v)} className="flex w-full items-start gap-4 text-left" aria-expanded={open}>
         <ProgressRing done={progress.done} total={progress.total} />
         <span className="min-w-0 flex-1">
@@ -310,6 +312,9 @@ export default function TasksView({
 }) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loaded, setLoaded] = useState(false);
+  // Erledigte Aufgaben sind eingeklappt (sauberer Überblick) —
+  // per Tipp auf die Zeile klappen sie auf.
+  const [doneOpen, setDoneOpen] = useState(false);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/tasks", { cache: "no-store" }).catch(() => null);
@@ -373,12 +378,28 @@ export default function TasksView({
       )}
       {done.length > 0 && (
         <>
-          <h4 className="mt-7 text-base font-semibold tracking-tight text-soft">Erledigt</h4>
-          <div className="mt-3 flex flex-col gap-3 opacity-75">
-            {done.map((t) => (
-              <TaskCard key={t.id} task={t} onChanged={load} />
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={() => setDoneOpen((v) => !v)}
+            aria-expanded={doneOpen}
+            className="mt-7 flex w-full items-center gap-2 text-left text-base font-semibold tracking-tight text-soft transition hover:text-ink"
+          >
+            Erledigt
+            <span className="rounded-full bg-fill px-2 py-0.5 text-[12px] font-bold tabular-nums text-ink">{done.length}</span>
+            <svg
+              width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden
+              className={`ml-auto shrink-0 transition-transform ${doneOpen ? "rotate-90" : ""}`}
+            >
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          {doneOpen && (
+            <div className="mt-3 flex flex-col gap-3 opacity-75">
+              {done.map((t) => (
+                <TaskCard key={t.id} task={t} onChanged={load} />
+              ))}
+            </div>
+          )}
         </>
       )}
     </section>

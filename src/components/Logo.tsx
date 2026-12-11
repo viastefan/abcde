@@ -70,6 +70,47 @@ export function IrisMark({ size = 32, light = false }: { size?: number; light?: 
   );
 }
 
+/**
+ * Ton-in-Ton-Variante (Ladescreen, Stefan, 22:55 Uhr): dieselbe
+ * Iris-Geometrie, aber ALLE Punkte in currentColor mit feiner
+ * Tiefen-Staffelung über die Deckkraft — KEIN Blau, nur dezent im
+ * Hintergrund eingebettet (Farbe kommt vom Elternelement/Text).
+ */
+export function IrisMarkTon({ size = 32 }: { size?: number }) {
+  const N = 140;
+  const GA = Math.PI * (3 - Math.sqrt(5));
+  const yaw = 0.55;
+  const pitch = 0.42;
+  const out: React.ReactNode[] = [];
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = GA * i;
+    const x = Math.cos(th) * r;
+    const z = Math.sin(th) * r;
+    const x1 = x * Math.cos(yaw) + z * Math.sin(yaw);
+    const z1 = -x * Math.sin(yaw) + z * Math.cos(yaw);
+    const y2 = y * Math.cos(pitch) - z1 * Math.sin(pitch);
+    const z2 = y * Math.sin(pitch) + z1 * Math.cos(pitch);
+    const f = (z2 + 1) / 2;
+    out.push(
+      <circle
+        key={i}
+        cx={(50 + x1 * 40).toFixed(1)}
+        cy={(50 - y2 * 40).toFixed(1)}
+        r={(1.15 + f * 1.25).toFixed(2)}
+        fill="currentColor"
+        fillOpacity={(0.05 + f * 0.11).toFixed(2)}
+      />,
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden className="shrink-0">
+      {out}
+    </svg>
+  );
+}
+
 export default function Logo({
   size = 32,
   tone = "dark",

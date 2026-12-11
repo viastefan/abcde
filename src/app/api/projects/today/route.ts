@@ -60,8 +60,10 @@ export async function GET() {
   const ownedCompany = user.role === "lead" ? await companyOfOwner(me.email) : null;
   const isAdmin = isOwner || (Boolean(ownedCompany) && ownedCompany?.id === company.id);
 
-  const memberUsers = await companyMembers(company.id);
-  const ownerUser = await findUser(company.ownerEmail);
+  const [memberUsers, ownerUser] = await Promise.all([
+    companyMembers(company.id),
+    findUser(company.ownerEmail),
+  ]);
   const people: PersonLite[] = [
     ...(ownerUser
       ? [
@@ -105,32 +107,38 @@ export async function GET() {
     projects.set(key, cur);
   };
 
-  for (const p of people) {
-    const entries = (await listJson<ScheduleEntry>(schedulePrefix(p.email))).filter(
-      (e) => e.date === today,
-    );
-    for (const e of entries) {
-      const name = (e.planId && siteByPlanId.get(e.planId)) || e.label || e.title;
-      addTo(name, p.email, e.startTime);
-      if (!p.site && name) p.site = name;
-    }
-    const shifts = await listJson<Shift>(shiftPrefix(p.email));
-    for (const s of shifts) {
-      const isActive = s.status === "running" || s.status === "paused";
-      if (!isActive && !sameBerlinDay(s.startAt, today)) continue;
-      if (s.label) addTo(s.label, p.email);
-      // Live-Stand: laufende Schicht gewinnt — ihr Objekt ist der
-      // aktuelle Arbeitsort der Person (Projekt-Reihen, Stefan 14:21).
-      if (isActive) {
-        p.live = true;
-        if (s.label) p.site = s.label;
+  // PERFORMANCE (Stefan, 23:04 Uhr): Pro Person liefen zwei Blob-
+  // Listen SERIELL (2×N Roundtrips nacheinander) — jetzt laden alle
+  // Personen PARALLEL (addTo ist synchron/atomar, die Personen-
+  // Objekte sind je Person eigen).
+  await Promise.all(
+    people.map(async (p) => {
+      const [entriesAll, shifts] = await Promise.all([
+        listJson<ScheduleEntry>(schedulePrefix(p.email)),
+        listJson<Shift>(shiftPrefix(p.email)),
+      ]);
+      const entries = entriesAll.filter((e) => e.date === today);
+      for (const e of entries) {
+        const name = (e.planId && siteByPlanId.get(e.planId)) || e.label || e.title;
+        addTo(name, p.email, e.startTime);
+        if (!p.site && name) p.site = name;
       }
-    }
-  }
+      for (const s of shifts) {
+        const isActive = s.status === "running" || s.status === "paused";
+        if (!isActive && !sameBerlinDay(s.startAt, today)) continue;
+        if (s.label) addTo(s.label, p.email);
+        // Live-Stand: laufende Schicht gewinnt — ihr Objekt ist der
+        // aktuelle Arbeitsort der Person (Projekt-Reihen, Stefan 14:21).
+        if (isActive) {
+          p.live = true;
+          if (s.label) p.site = s.label;
+        }
+      }
+    }),
+  );
 
   // Connectoren der Firma — nur echte Verbindungen.
-  const tokens = await listApiTokens(company.id);
-  const byok = await byokStatus(me.email);
+  const [tokens, byok] = await Promise.all([listApiTokens(company.id), byokStatus(me.email)]);
   const connectors: { id: string; label: string }[] = [];
   if (tokens.some((t) => !t.revokedAt)) connectors.push({ id: "claude", label: "Claude · externe KI" });
   if (byok.set) connectors.push({ id: "key", label: "Eigener KI-Schlüssel" });

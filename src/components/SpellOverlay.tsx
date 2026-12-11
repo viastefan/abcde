@@ -4,42 +4,57 @@ import { useEffect, useState } from "react";
 import Iris from "./Iris";
 
 /**
- * Spell-Overlay: IRIS schreibt ein kurzes Wort mit ihren Punkten
- * (spell-Funktion des Originals, z. B. „Los" beim Schichtstart).
- * Ausgelöst per window-Event „schifta:spell" (detail = Wort).
- * Ablauf wie im Original getaktet: Punkte formen das Wort (~1,4 s),
- * kurze Haltezeit, dann lösen sie sich zurück zur Kugel (~0,9 s).
+ * Motivations-Overlay (Stefan, 23:00 Uhr): Beim SCHICHTSTART bekommt
+ * der Mitarbeiter einen motivierenden Satz WIE EINEN GLÜCKSKEKS —
+ * eingeblendet mit den Iris-Punkten. Ausgelöst per window-Event
+ * „schifta:motivation" (detail = Satz aus lib/motivation).
+ * Der HINTERGRUND passt sich ans Theme an (hell/dunkel, leicht
+ * geblurred), die Iris bleibt KLEIN, der Satz steht ruhig darunter.
+ * Nach ~3,4 s blendet alles weich aus.
  */
 export default function SpellOverlay() {
-  const [word, setWord] = useState<string | null>(null);
+  const [satz, setSatz] = useState<string | null>(null);
   const [gone, setGone] = useState(true);
+  const [fading, setFading] = useState(false);
 
   useEffect(() => {
     let t1 = 0;
     let t2 = 0;
     const on = (e: Event) => {
-      const w = (e as CustomEvent<string>).detail;
-      if (!w) return;
+      const s = (e as CustomEvent<string>).detail;
+      if (!s) return;
       window.clearTimeout(t1);
       window.clearTimeout(t2);
+      setFading(false);
       setGone(false);
-      setWord(w);
-      t1 = window.setTimeout(() => setWord(null), 2100);
-      t2 = window.setTimeout(() => setGone(true), 3100);
+      setSatz(s);
+      t1 = window.setTimeout(() => setFading(true), 2900);
+      t2 = window.setTimeout(() => {
+        setGone(true);
+        setSatz(null);
+      }, 3500);
     };
-    window.addEventListener("schifta:spell", on);
+    window.addEventListener("schifta:motivation", on);
     return () => {
-      window.removeEventListener("schifta:spell", on);
+      window.removeEventListener("schifta:motivation", on);
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
   }, []);
 
-  if (gone) return null;
+  if (gone || !satz) return null;
   return (
-    <div className="pointer-events-none fixed inset-0 z-[90] grid place-items-center" aria-hidden>
-      <div className="animate-rise">
-        <Iris state="generating" tone="blau" size={190} spell={word} />
+    <div
+      className={`pointer-events-none fixed inset-0 z-[90] grid place-items-center bg-paper/85 backdrop-blur-[6px] transition-opacity duration-500 ${
+        fading ? "opacity-0" : "opacity-100"
+      }`}
+      role="status"
+      aria-live="polite"
+    >
+      <div className="animate-rise flex max-w-xs flex-col items-center px-6 text-center">
+        <Iris state="generating" tone="blau" size={72} />
+        <p className="mt-5 text-[19px] font-bold leading-[1.25] tracking-tight text-ink">{satz}</p>
+        <p className="mt-2 text-[13px] font-semibold text-soft">Gute Schicht!</p>
       </div>
     </div>
   );

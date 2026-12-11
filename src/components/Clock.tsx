@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
 import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
 import { getActiveSite, getAutoSwitch, setActiveSite as setActiveSiteContext } from "@/lib/site-context";
+import { naechsteMotivation } from "@/lib/motivation";
 import GoogleMap from "./GoogleMap";
 import { CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type Shift } from "@/lib/types";
 
@@ -416,8 +417,11 @@ export default function Clock({
       } else if (res?.ok) {
       if (kind === "start") {
         setLabel("");
-        // IRIS schreibt „Los" (spell aus dem Original) — Overlay in der AppShell.
-        window.dispatchEvent(new CustomEvent("schifta:spell", { detail: "Los" }));
+        // Glückskeks-Moment (Stefan, 23:00 Uhr): Statt „Los" ein
+        // MOTIVIERENDER SATZ aus dem Pool (200+, ohne direkte
+        // Wiederholung), eingeblendet mit den Iris-Punkten —
+        // Overlay in der AppShell (SpellOverlay).
+        window.dispatchEvent(new CustomEvent("schifta:motivation", { detail: naechsteMotivation() }));
       }
       if (kind === "stop" && active) {
         // Spiel-Rückmeldung der Schicht (Coins/Level/Pokale) feiern.
@@ -786,7 +790,10 @@ export default function Clock({
             Verschwinden). Google-Karte mit Key, sonst die eingebaute
             helle Fallback-Karte (GoogleMap fällt selbst zurück). */}
         {(active || preSite) && (
-          <div className="mb-4 overflow-hidden rounded-card ring-1 ring-line">
+          // Randlos (Stefan, 23:00 Uhr): Die Karten-Karte läuft mobil
+          // an die Kanten — KEIN Rand unten/links/rechts, keine
+          // Rundung, keine Linie. Desktop bleibt die ruhige Karte.
+          <div className="-mx-6 mb-4 overflow-hidden lg:mx-0 lg:rounded-card">
             {mapMarkers.length > 0 ? (
               <GoogleMap markers={mapMarkers} height={190} />
             ) : (
@@ -801,7 +808,7 @@ export default function Clock({
                 </div>
               </div>
             )}
-            <p className="flex items-center gap-1.5 bg-white px-4 py-2.5 text-[13px] font-medium text-soft">
+            <p className="flex items-center gap-1.5 bg-white px-6 py-2.5 text-[13px] font-medium text-soft lg:px-4">
               {active ? (
                 liveOptIn && livePos ? (
                   <>
@@ -945,7 +952,7 @@ export default function Clock({
             <button
               onClick={() => act("stop")}
               disabled={busy}
-              className="btn-gradient flex h-14 flex-[2] items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-white shadow-pop transition hover:opacity-90 disabled:opacity-50"
+              className="flex h-14 flex-[2] items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-white shadow-pop transition hover:bg-primary/85 active:scale-[0.99] disabled:opacity-50"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <rect x="6" y="6" width="12" height="12" rx="2" />
@@ -975,7 +982,7 @@ export default function Clock({
           <button
             onClick={() => act("start")}
             disabled={busy}
-            className="btn-gradient mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-white shadow-pop transition hover:opacity-90 disabled:opacity-50"
+            className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-white shadow-pop transition hover:bg-primary/85 active:scale-[0.99] disabled:opacity-50"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
               <path d="M8 5.5v13l11-6.5z" />

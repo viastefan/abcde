@@ -363,12 +363,15 @@ function SidebarNav({
 
   return (
     <>
-    {/* Schiebe-Modell (wieder wie davor, Stefan 22:06 Uhr): Kein
-        Overlay, keine Abdunklung — die Seite schiebt mit runden
-        Ecken nach rechts und gibt die Leiste frei (globals.css). */}
+    {/* Schiebe-Modell (wieder wie davor, Stefan 22:06 + 22:54 Uhr):
+        Kein Overlay, keine Abdunklung, KEIN Schatten an der Leiste —
+        sie liegt flach im Schiebe-Modell wie im Stand vor der
+        Overlay-Änderung (d7b9895). Der shadow-2xl stammte noch aus
+        der Overlay-Fassung (983ad70) und liess die Leiste wie eine
+        schwebende Karte wirken — entfernt. */}
     <aside
       aria-hidden={!open}
-      className={`sb-side fixed inset-y-0 left-0 z-[70] flex w-[min(300px,84vw)] flex-col bg-fill shadow-2xl transition-transform duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden ${
+      className={`sb-side fixed inset-y-0 left-0 z-[70] flex w-[min(300px,84vw)] flex-col bg-fill transition-transform duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden ${
         open ? "translate-x-0" : "pointer-events-none -translate-x-full"
       }`}
       onTouchStart={(e) => {
@@ -1496,6 +1499,7 @@ export default function AppShell({
             userAvatarUrl={userAvatarUrl}
             onOpenSidebar={() => setNavOpen(true)}
             onOpenInbox={() => goTab("inbox")}
+            onOpenGroup={() => goTab(isAdmin ? "admin" : "schedule")}
           />
         </div>
 

@@ -62,9 +62,12 @@ export async function GET() {
   const ownedCompany = user.role === "lead" ? await companyOfOwner(me.email) : null;
   const isAdmin = Boolean(ownedCompany) && company?.id === ownedCompany?.id;
 
-  const myShifts = await listJson<Shift>(shiftPrefix(me.email));
+  const [myShifts, allTasksRaw] = await Promise.all([
+    listJson<Shift>(shiftPrefix(me.email)),
+    listJson<Task>("tmax/tasks/"),
+  ]);
   const myActive = myShifts.find((s) => s.status === "running" || s.status === "paused") || null;
-  const allTasks = (await listJson<Task>("tmax/tasks/")).map(normalizeTask);
+  const allTasks = allTasksRaw.map(normalizeTask);
   const myTasks = allTasks.filter(
     (t) => t.forEmail === me.email.toLowerCase() && (!company || t.companyId === company.id),
   );
@@ -113,10 +116,18 @@ export async function GET() {
     });
     let present = 0;
     let expectedNow = 0;
-    for (const p of people) {
-      const entries = (await listJson<ScheduleEntry>(schedulePrefix(p.email))).filter(
-        (e) => e.date === today,
-      );
+    // PERFORMANCE (Stefan, 23:04 Uhr): Personen-Schleife parallel —
+    // vorher 2 serielle Blob-Listen je Person (Begrüßung ~4,9 s).
+    const perPerson = await Promise.all(
+      people.map(async (p) => {
+        const [entriesAll, shifts] = await Promise.all([
+          listJson<ScheduleEntry>(schedulePrefix(p.email)),
+          listJson<Shift>(shiftPrefix(p.email)),
+        ]);
+        return { p, entries: entriesAll.filter((e) => e.date === today), shifts };
+      }),
+    );
+    for (const { p, entries, shifts } of perPerson) {
       if (absentEmails.has(p.email.toLowerCase())) {
         for (const e of entries) {
           unstaffed.push({
@@ -125,7 +136,6 @@ export async function GET() {
           });
         }
       }
-      const shifts = await listJson<Shift>(shiftPrefix(p.email));
       const active = shifts.some((s) => s.status === "running" || s.status === "paused");
       if (active) present += 1;
       const starts = entries.map((e) => e.startTime).filter(Boolean).sort();

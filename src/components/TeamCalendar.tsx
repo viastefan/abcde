@@ -1,16 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  DayGrid,
-  EventCalendar,
-  Interaction,
-  List,
-  ResourceTimeGrid,
-  ResourceTimeline,
-  TimeGrid,
-} from "@event-calendar/react";
-import "@event-calendar/react/index.css";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ABSENCE_LABELS, type Absence } from "@/lib/types";
 import { siteColor } from "./LightMap";
 import { EmptyState } from "./UiStates";
@@ -26,8 +16,7 @@ type CalEntry = {
 };
 type Member = { name: string; email: string; entries: CalEntry[] };
 type Inspection = { id: string; site: string; byName: string; at: string };
-
-const PLUGINS = [DayGrid, TimeGrid, List, ResourceTimeline, ResourceTimeGrid, Interaction];
+type ViewMode = "tag" | "woche" | "monat";
 
 function fmtDay(d: string) {
   return new Date(`${d}T12:00:00`).toLocaleDateString("de-DE", {
@@ -39,43 +28,55 @@ function fmtDay(d: string) {
 function addDaysStr(dateStr: string, n: number) {
   const d = new Date(`${dateStr}T12:00:00`);
   d.setDate(d.getDate() + n);
-  return d.toISOString().slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 function todayStr() {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 }
+function monthLabel(ym: string) {
+  return new Date(`${ym}-01T12:00:00`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+}
+function shiftMonth(ym: string, n: number) {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(y, m - 1 + n, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+/** Montag der Woche, in der `dateStr` liegt. */
+function mondayOf(dateStr: string) {
+  const d = new Date(`${dateStr}T12:00:00`);
+  const dow = (d.getDay() + 6) % 7;
+  return addDaysStr(dateStr, -dow);
+}
+
+const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 
 /**
- * Kalender NEU (Stefan, 14:23 Uhr + Integrationsplan Phase 4):
- * EventCalendar (MIT) mit echten Tages-Zellen, Objekt-Farben +
- * Legende in Worten, Heute markiert, Tages-Detail beim Antippen.
- * Team-Modus: Ressourcen = Personen (Zeitachse zeigt, wer wann wo
- * arbeitet), Abwesenheiten als Tages-Bänder, Kontrollen als Marker.
- * Ziehen/Verlängern speichert serverseitig mit Konflikt-Check.
+ * Kalender nach der Referenz (Stefan, 11.12.2026, 23:03 Uhr):
+ * Monats-Raster auf heller Karte, darunter im selben Karten-Fuss ein
+ * DUNKLES BAND mit dem Ansicht-Umschalter Tag/Woche/Monat. Der
+ * gewählte Tag ist ein GEFÜLLTER Kreis, unter Tagen mit Einträgen
+ * stehen farbige Punkte. Darunter die Einträge des Tages als Karten
+ * mit farbigen DATUMS-BLÖCKEN. Farben/Typo in Schiftas Welt
+ * (Primär-Blau/Violett statt Orange/Rot der Vorlage). Ersetzt die
+ * frühere Bibliotheks-Darstellung (EventCalendar) vollständig.
  */
 export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   const [members, setMembers] = useState<Member[]>([]);
   const [absences, setAbsences] = useState<Absence[]>([]);
   const [inspections, setInspections] = useState<Inspection[]>([]);
-  const [range, setRange] = useState<{ from: string; to: string } | null>(null);
   const [selectedDay, setSelectedDay] = useState<string>(todayStr());
-  const [note, setNote] = useState("");
+  const [cursorMonth, setCursorMonth] = useState<string>(todayStr().slice(0, 7));
+  const [view, setView] = useState<ViewMode>("monat");
   const [loaded, setLoaded] = useState(false);
-  const entryOwner = useRef(new Map<string, string>());
 
   const load = useCallback(async () => {
     if (mode === "team") {
-      const from = range?.from || addDaysStr(todayStr(), -35);
-      const to = range?.to || addDaysStr(todayStr(), 35);
+      const from = addDaysStr(todayStr(), -70);
+      const to = addDaysStr(todayStr(), 70);
       const res = await fetch(`/api/admin/calendar?from=${from}&to=${to}`, { cache: "no-store" }).catch(() => null);
       if (res?.ok) {
         const data = await res.json();
         setMembers(data.members || []);
-      }
-      const abs = await fetch("/api/absences", { cache: "no-store" }).catch(() => null);
-      if (abs?.ok) {
-        const d = await abs.json();
-        setAbsences((d.absences || []).filter((a: Absence) => a.status !== "abgelehnt"));
       }
       const insp = await fetch("/api/inspections", { cache: "no-store" }).catch(() => null);
       if (insp?.ok) {
@@ -88,192 +89,262 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         const data = await res.json();
         setMembers([{ name: "Du", email: "me", entries: data.entries || [] }]);
       }
-      const abs = await fetch("/api/absences", { cache: "no-store" }).catch(() => null);
-      if (abs?.ok) {
-        const d = await abs.json();
-        setAbsences((d.absences || []).filter((a: Absence) => a.status !== "abgelehnt"));
-      }
+    }
+    const abs = await fetch("/api/absences", { cache: "no-store" }).catch(() => null);
+    if (abs?.ok) {
+      const d = await abs.json();
+      setAbsences((d.absences || []).filter((a: Absence) => a.status !== "abgelehnt"));
     }
     setLoaded(true);
-  }, [mode, range]);
+  }, [mode]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const { events, resources, sites } = useMemo(() => {
-    const evts: Record<string, unknown>[] = [];
-    const ownerMap = new Map<string, string>();
-    const siteSet = new Set<string>();
+  // Einträge je Datum (für Punkte + Tagesliste), Abwesenheiten, Kontrollen.
+  const entriesByDate = useMemo(() => {
+    const map = new Map<string, { member: Member; entry: CalEntry }[]>();
     for (const m of members) {
       for (const e of m.entries) {
-        const site = e.label || e.title;
-        siteSet.add(site);
-        ownerMap.set(e.id, m.email);
-        evts.push({
-          id: e.id,
-          resourceId: m.email,
-          start: `${e.date}T${e.startTime}`,
-          end: e.endTime ? `${e.date}T${e.endTime}` : `${e.date}T${e.startTime}`,
-          title: mode === "team" ? `${site} · ${m.name.split(" ")[0]}` : site,
-          backgroundColor: siteColor(site),
-          borderColor: siteColor(site),
-          extendedProps: { kind: "entry", email: m.email, site },
-        });
+        const list = map.get(e.date) || [];
+        list.push({ member: m, entry: e });
+        map.set(e.date, list);
       }
     }
-    entryOwner.current = ownerMap;
+    return map;
+  }, [members]);
+  const absenceDays = useMemo(() => {
+    const set = new Set<string>();
     for (const a of absences) {
-      if (mode === "personal" || true) {
-        evts.push({
-          id: `abs-${a.id}`,
-          start: a.from,
-          end: addDaysStr(a.to, 1),
-          allDay: true,
-          display: "background",
-          backgroundColor: a.kind === "krank" ? "#e5484d" : "#7763b4",
-          extendedProps: { kind: "absence" },
-        });
+      let d = a.from;
+      let guard = 0;
+      while (d <= a.to && guard++ < 62) {
+        set.add(d);
+        d = addDaysStr(d, 1);
       }
     }
-    for (const i of inspections) {
-      const day = i.at.slice(0, 10);
-      evts.push({
-        id: `insp-${i.id}`,
-        start: day,
-        allDay: true,
-        title: `Kontrolle: ${i.site}`,
-        backgroundColor: "#171410",
-        borderColor: "#171410",
-        textColor: "#ffffff",
-        extendedProps: { kind: "inspection" },
-      });
-    }
-    const res = members.map((m) => ({ id: m.email, title: m.name }));
-    return { events: evts, resources: res, sites: [...siteSet].sort() };
-  }, [members, absences, inspections, mode]);
+    return set;
+  }, [absences]);
 
-  const dayEntries = useMemo(() => {
-    const list: { member: Member; entry: CalEntry }[] = [];
-    for (const m of members) for (const e of m.entries) if (e.date === selectedDay) list.push({ member: m, entry: e });
-    return list.sort((a, b) => a.entry.startTime.localeCompare(b.entry.startTime));
-  }, [members, selectedDay]);
+  const dayEntries = (entriesByDate.get(selectedDay) || [])
+    .slice()
+    .sort((a, b) => a.entry.startTime.localeCompare(b.entry.startTime));
   const dayAbsences = absences.filter((a) => selectedDay >= a.from && selectedDay <= a.to);
   const dayInspections = inspections.filter((i) => i.at.slice(0, 10) === selectedDay);
 
-  async function handleDropResize(raw: unknown) {
-    const info = raw as { event: { id: string; start: Date; end: Date }; revert: () => void };
-    const ev = info.event;
-    const fmt = (d: Date) =>
-      `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    const date = ev.start.toLocaleDateString("sv-SE");
-    const payload = { date, startTime: fmt(ev.start), endTime: fmt(ev.end) };
-    let res: Response | null = null;
-    if (mode === "team") {
-      const email = entryOwner.current.get(ev.id);
-      if (!email) return info.revert();
-      res = await fetch("/api/admin/calendar", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, id: ev.id, ...payload }),
-      }).catch(() => null);
-    } else {
-      res = await fetch("/api/schedule", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "move", id: ev.id, ...payload }),
-      }).catch(() => null);
+  function dotsFor(date: string): string[] {
+    const colors: string[] = [];
+    for (const { entry } of entriesByDate.get(date) || []) {
+      const c = siteColor(entry.label || entry.title);
+      if (!colors.includes(c)) colors.push(c);
+      if (colors.length >= 3) break;
     }
-    if (!res?.ok) {
-      info.revert();
-      const data = res ? await res.json().catch(() => ({})) : {};
-      setNote(data.error || "Verschieben ging nicht — der Termin bleibt, wie er war.");
-    } else {
-      setNote("Termin verschoben.");
-      void load();
-    }
+    if (colors.length < 3 && absenceDays.has(date)) colors.push("#7763b4");
+    return colors;
   }
+
+  function pickDay(date: string) {
+    setSelectedDay(date);
+    setCursorMonth(date.slice(0, 7));
+  }
+
+  // Zellen des Monats-Rasters (Montag zuerst, inkl. Randtage).
+  const monthCells = useMemo(() => {
+    const first = `${cursorMonth}-01`;
+    const start = mondayOf(first);
+    const [y, m] = cursorMonth.split("-").map(Number);
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const offset = Math.round((new Date(`${first}T12:00:00`).getTime() - new Date(`${start}T12:00:00`).getTime()) / 86400000);
+    const weeks = Math.ceil((offset + daysInMonth) / 7);
+    return Array.from({ length: weeks * 7 }, (_, i) => addDaysStr(start, i));
+  }, [cursorMonth]);
+  const weekCells = useMemo(() => {
+    const start = mondayOf(selectedDay);
+    return Array.from({ length: 7 }, (_, i) => addDaysStr(start, i));
+  }, [selectedDay]);
+
+  function dayCell(date: string, inMonth: boolean, tall = false) {
+    const isSel = date === selectedDay;
+    const isToday = date === todayStr();
+    const dots = dotsFor(date);
+    const dayNum = Number(date.slice(8, 10));
+    return (
+      <button
+        key={date}
+        type="button"
+        onClick={() => pickDay(date)}
+        aria-label={fmtDay(date)}
+        aria-pressed={isSel}
+        className={`flex flex-col items-center justify-start ${tall ? "py-2.5" : "py-1.5"} rounded-2xl transition active:scale-95 ${
+          inMonth ? "" : "opacity-35"
+        }`}
+      >
+        <span
+          className={`grid place-items-center rounded-full font-bold tabular-nums ${
+            tall ? "h-11 w-11 text-[16px]" : "h-9 w-9 text-[14.5px]"
+          } ${
+            isSel
+              ? "bg-primary text-white shadow-pop"
+              : isToday
+                ? "text-primary ring-2 ring-primary/50"
+                : "text-ink"
+          }`}
+        >
+          {dayNum}
+        </span>
+        <span className="mt-1 flex h-[5px] items-center gap-[3px]" aria-hidden>
+          {dots.map((c, i) => (
+            <span key={i} className="h-[5px] w-[5px] rounded-full" style={{ background: c }} />
+          ))}
+        </span>
+      </button>
+    );
+  }
+
+  const selDate = new Date(`${selectedDay}T12:00:00`);
+  const selWeekday = selDate.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
+  const selDayNum = Number(selectedDay.slice(8, 10));
 
   if (!loaded) return <p className="text-sm font-medium text-soft">Kalender lädt …</p>;
 
   return (
-    <section className="schifta-calendar">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-headline font-bold tracking-tight">{mode === "team" ? "Team-Kalender" : "Mein Kalender"}</h2>
-      </div>
+    <section>
+      <h2 className="text-headline font-bold tracking-tight">{mode === "team" ? "Team-Kalender" : "Mein Kalender"}</h2>
 
-      {/* Legende in Worten statt Rätsel-Symbolen */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-white px-4 py-3 ring-1 ring-line">
-        <span className="text-[13px] font-bold">Legende:</span>
-        {sites.slice(0, 6).map((s) => (
-          <span key={s} className="flex items-center gap-1.5 text-[13px] font-semibold text-soft">
-            <span className="h-3 w-3 rounded-[4px]" style={{ background: siteColor(s) }} aria-hidden />
-            {s}
-          </span>
-        ))}
-        <span className="flex items-center gap-1.5 text-[13px] font-semibold text-soft">
-          <span className="h-3 w-3 rounded-[4px] bg-[#e5484d]" aria-hidden /> Abwesenheit: Krank
-        </span>
-        <span className="flex items-center gap-1.5 text-[13px] font-semibold text-soft">
-          <span className="h-3 w-3 rounded-[4px] bg-[#7763b4]" aria-hidden /> Abwesenheit: Urlaub/Sonstiges
-        </span>
-        <span className="flex items-center gap-1.5 text-[13px] font-semibold text-soft">
-          <span className="h-3 w-3 rounded-[4px] bg-[#171410]" aria-hidden /> Kontrolle
-        </span>
-      </div>
-
-      <div className="mt-4 rounded-card bg-white p-3 ring-1 ring-line sm:p-4">
-        <EventCalendar
-          plugins={PLUGINS}
-          options={{
-            view: mode === "team" ? "dayGridMonth" : "dayGridMonth",
-            buttonText: {
-              today: "Heute",
-              dayGridMonth: "Monat",
-              timeGridWeek: "Woche",
-              resourceTimelineWeek: "Team-Zeitachse",
-              listWeek: "Liste",
-            },
-            headerToolbar:
-              mode === "team"
-                ? { start: "prev,next today", center: "title", end: "dayGridMonth,timeGridWeek,resourceTimelineWeek,listWeek" }
-                : { start: "prev,next today", center: "title", end: "dayGridMonth,timeGridWeek,listWeek" },
-            resources,
-            events: events as never,
-            firstDay: 1,
-            locale: "de",
-            editable: true,
-            eventStartEditable: true,
-            eventDurationEditable: true,
-            nowIndicator: true,
-            height: "auto",
-            dateClick: (info: { dateStr: string }) => setSelectedDay(info.dateStr.slice(0, 10)),
-            eventClick: (info: { event: { start: Date } }) =>
-              setSelectedDay(info.event.start.toLocaleDateString("sv-SE")),
-            datesSet: (info: { startStr: string; endStr: string }) =>
-              setRange({ from: info.startStr.slice(0, 10), to: addDaysStr(info.endStr.slice(0, 10), -1) }),
-            eventDrop: handleDropResize as never,
-            eventResize: handleDropResize as never,
-          }}
-        />
-      </div>
-      {note && <p className="mt-2.5 text-[13.5px] font-semibold text-soft">{note}</p>}
-
-      {/* Tages-Detail */}
-      <div className="mt-5 rounded-card bg-white p-5 ring-1 ring-line">
-        <h3 className="text-[16.5px] font-bold tracking-tight">{fmtDay(selectedDay)}</h3>
-        {dayEntries.length === 0 && dayAbsences.length === 0 && dayInspections.length === 0 ? (
-          <div className="mt-3">
-            <EmptyState title="An dem Tag ist nichts geplant." sub="Neue Einsätze entstehen über Pläne, Bedarf oder die Auto-Einteilung." compact />
+      {/* Karte: Raster oben, dunkles Band mit Umschalter unten. */}
+      <div className="mt-5 overflow-hidden rounded-card bg-white card-soft">
+        <div className="px-4 pt-4 sm:px-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[17px] font-bold tracking-tight">
+              {view === "monat" ? monthLabel(cursorMonth) : fmtDay(selectedDay)}
+            </p>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (view === "monat") setCursorMonth((m) => shiftMonth(m, -1));
+                  else pickDay(addDaysStr(selectedDay, view === "woche" ? -7 : -1));
+                }}
+                aria-label="Zurück"
+                className="grid h-9 w-9 place-items-center rounded-full bg-fill text-soft transition hover:text-ink active:scale-95"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M15 5l-7 7 7 7" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => pickDay(todayStr())}
+                className="rounded-full bg-fill px-3.5 py-2 text-[13px] font-bold text-soft transition hover:text-ink active:scale-95"
+              >
+                Heute
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (view === "monat") setCursorMonth((m) => shiftMonth(m, 1));
+                  else pickDay(addDaysStr(selectedDay, view === "woche" ? 7 : 1));
+                }}
+                aria-label="Weiter"
+                className="grid h-9 w-9 place-items-center rounded-full bg-fill text-soft transition hover:text-ink active:scale-95"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
           </div>
-        ) : (
-          <ul className="mt-3 flex flex-col gap-2">
-            {dayEntries.map(({ member, entry }) => (
-              <li key={entry.id} className="flex items-center gap-3 rounded-2xl bg-paper px-4 py-3">
-                <span className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: siteColor(entry.label || entry.title) }} aria-hidden />
+
+          {view === "monat" && (
+            <>
+              <div className="mt-3 grid grid-cols-7">
+                {WEEKDAYS.map((d) => (
+                  <p key={d} className="py-1 text-center text-[12px] font-bold uppercase tracking-wide text-faint">
+                    {d}
+                  </p>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 pb-2">
+                {monthCells.map((date) => dayCell(date, date.slice(0, 7) === cursorMonth))}
+              </div>
+            </>
+          )}
+          {view === "woche" && (
+            <div className="grid grid-cols-7 pb-2 pt-3">
+              {weekCells.map((date, i) => (
+                <div key={date}>
+                  <p className="pb-0.5 text-center text-[12px] font-bold uppercase tracking-wide text-faint">{WEEKDAYS[i]}</p>
+                  {dayCell(date, true, true)}
+                </div>
+              ))}
+            </div>
+          )}
+          {view === "tag" && (
+            <div className="flex items-center gap-4 pb-4 pt-3">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-pop">
+                <span className="text-center leading-none">
+                  <span className="block text-[10.5px] font-bold uppercase tracking-wide">{selWeekday}</span>
+                  <span className="mt-0.5 block text-[20px] font-bold tabular-nums">{selDayNum}</span>
+                </span>
+              </span>
+              <p className="text-[16px] font-bold leading-snug tracking-tight">{fmtDay(selectedDay)}</p>
+            </div>
+          )}
+        </div>
+
+        {/* Dunkles Band: Ansicht-Umschalter Tag / Woche / Monat. */}
+        <div className="bg-ink px-4 py-3">
+          <div className="flex rounded-full bg-white/10 p-1" role="tablist" aria-label="Kalender-Ansicht">
+            {(
+              [
+                { id: "tag" as ViewMode, label: "Tag" },
+                { id: "woche" as ViewMode, label: "Woche" },
+                { id: "monat" as ViewMode, label: "Monat" },
+              ]
+            ).map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                aria-selected={view === v.id}
+                onClick={() => setView(v.id)}
+                className={`flex-1 rounded-full py-2 text-[13.5px] font-bold transition active:scale-[0.98] ${
+                  view === v.id ? "bg-white text-ink shadow" : "text-white/65 hover:text-white"
+                }`}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Einträge des Tages: Karten mit farbigen Datums-Blöcken. */}
+      <h3 className="mt-7 text-section font-bold tracking-tight">{fmtDay(selectedDay)}</h3>
+      {dayEntries.length === 0 && dayAbsences.length === 0 && dayInspections.length === 0 ? (
+        <div className="mt-3">
+          <EmptyState title="An dem Tag ist nichts geplant." sub="Neue Einsätze entstehen über Pläne, Bedarf oder die Auto-Einteilung." compact />
+        </div>
+      ) : (
+        <ul className="mt-3 flex flex-col gap-2.5">
+          {dayEntries.map(({ member, entry }) => {
+            const color = siteColor(entry.label || entry.title);
+            return (
+              <li key={entry.id} className="flex items-center gap-3.5 rounded-card bg-white p-3.5 card-soft">
+                <span
+                  className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-2xl text-white"
+                  style={{ background: color }}
+                  aria-hidden
+                >
+                  <span className="text-center leading-none">
+                    <span className="block text-[10px] font-bold uppercase tracking-wide opacity-85">{selWeekday}</span>
+                    <span className="mt-0.5 block text-[19px] font-bold tabular-nums">{selDayNum}</span>
+                  </span>
+                </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-bold tracking-tight">{entry.label || entry.title}</span>
-                  <span className="mt-0.5 block text-[13px] font-medium text-soft">
+                  <span className="block truncate text-[15.5px] font-bold tracking-tight">{entry.label || entry.title}</span>
+                  <span className="mt-0.5 block truncate text-[13px] font-medium text-soft">
                     {mode === "team" ? `${member.name} · ` : ""}
                     {entry.startTime}
                     {entry.endTime ? `–${entry.endTime}` : ""} Uhr
@@ -281,28 +352,42 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
                   </span>
                 </span>
               </li>
-            ))}
-            {dayAbsences.map((a) => (
-              <li key={a.id} className="flex items-center gap-3 rounded-2xl bg-paper px-4 py-3">
-                <span className={`h-9 w-1.5 shrink-0 rounded-full ${a.kind === "krank" ? "bg-[#e5484d]" : "bg-[#7763b4]"}`} aria-hidden />
-                <span className="text-[15px] font-bold tracking-tight">
+            );
+          })}
+          {dayAbsences.map((a) => (
+            <li key={a.id} className="flex items-center gap-3.5 rounded-card bg-white p-3.5 card-soft">
+              <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-2xl bg-secondary text-white" aria-hidden>
+                <span className="text-center leading-none">
+                  <span className="block text-[10px] font-bold uppercase tracking-wide opacity-85">{selWeekday}</span>
+                  <span className="mt-0.5 block text-[19px] font-bold tabular-nums">{selDayNum}</span>
+                </span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15.5px] font-bold tracking-tight">
                   Abwesenheit: {ABSENCE_LABELS[a.kind]}
-                  {mode === "team" ? ` · ${a.userName}` : ""}{" "}
-                  <span className="text-[13px] font-medium text-soft">({a.status})</span>
                 </span>
-              </li>
-            ))}
-            {dayInspections.map((i) => (
-              <li key={i.id} className="flex items-center gap-3 rounded-2xl bg-paper px-4 py-3">
-                <span className="h-9 w-1.5 shrink-0 rounded-full bg-[#171410]" aria-hidden />
-                <span className="text-[15px] font-bold tracking-tight">
-                  Kontrolle: {i.site} <span className="text-[13px] font-medium text-soft">von {i.byName}</span>
+                <span className="mt-0.5 block truncate text-[13px] font-medium text-soft">
+                  {mode === "team" ? `${a.userName} · ` : ""}({a.status})
                 </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+              </span>
+            </li>
+          ))}
+          {dayInspections.map((i) => (
+            <li key={i.id} className="flex items-center gap-3.5 rounded-card bg-white p-3.5 card-soft">
+              <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-2xl bg-ink text-white" aria-hidden>
+                <span className="text-center leading-none">
+                  <span className="block text-[10px] font-bold uppercase tracking-wide opacity-85">{selWeekday}</span>
+                  <span className="mt-0.5 block text-[19px] font-bold tabular-nums">{selDayNum}</span>
+                </span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15.5px] font-bold tracking-tight">Kontrolle: {i.site}</span>
+                <span className="mt-0.5 block truncate text-[13px] font-medium text-soft">von {i.byName}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

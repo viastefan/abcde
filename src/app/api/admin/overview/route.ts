@@ -56,10 +56,16 @@ export async function GET() {
     })),
   ];
   const allTasks = (await listJson<Task>("tmax/tasks/")).map(normalizeTask);
-  const members = [];
-  for (const u of people) {
-    const shifts = await listJson<Shift>(shiftPrefix(u.email));
-    const plan = (await listJson<ScheduleEntry>(schedulePrefix(u.email))).filter((e) => e.date === today);
+  // PERFORMANCE (Stefan, 23:04 Uhr): Die Personen-Schleife lud
+  // Schichten + Plan je Person SERIELL — jetzt PARALLEL je Person
+  // und über alle Personen (Reihenfolge bleibt über map erhalten).
+  const members = await Promise.all(
+    people.map(async (u) => {
+      const [shifts, planAll] = await Promise.all([
+        listJson<Shift>(shiftPrefix(u.email)),
+        listJson<ScheduleEntry>(schedulePrefix(u.email)),
+      ]);
+      const plan = planAll.filter((e) => e.date === today);
     const active = shifts.find((s) => s.status === "running" || s.status === "paused") || null;
     const todayShifts = shifts
       .filter((s) => sameDay(s.startAt, today))
@@ -85,7 +91,7 @@ export async function GET() {
         done: t.areas.filter((a) => a.done).length,
         total: t.areas.length,
       }));
-    members.push({
+    return {
       name: u.name,
       email: u.email,
       avatarUrl: u.avatarUrl,
@@ -136,8 +142,9 @@ export async function GET() {
         total: t.areas.length,
       })),
       openTasks,
-    });
-  }
+    };
+    }),
+  );
   // Heutige Putzplan-Einsätze je Objekt (aus den erzeugten Aufgaben) —
   // der Betreiber sieht auf einen Blick, was heute wo ansteht.
   const nameOf = new Map(people.map((p) => [p.email.toLowerCase(), p.name]));

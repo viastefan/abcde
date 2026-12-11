@@ -7,6 +7,7 @@ import { BRAND } from "@/lib/brand";
 import { captureSource, sourceQueryString } from "@/lib/source";
 
 import InstallButton from "./InstallButton";
+import { useInstall } from "@/lib/install";
 import { ErrorNote } from "./UiStates";
 
 /** Offizielles Google-„G" (Mehrfarb-Logo nach Googles Button-Vorlage). */
@@ -128,6 +129,10 @@ export default function AuthForm({
   initialIdentifier?: string;
 }) {
   const router = useRouter();
+  // Drag-Griff nur in der installierten App (Stefan, 22:55 Uhr) —
+  // in der mobilen Web-Version gibt es keine Drag-Handler mehr.
+  const { ready: installReady, standalone } = useInstall();
+  const sheetGrip = installReady && standalone;
   const [name, setName] = useState("");
   const [email, setEmail] = useState(initialIdentifier || "");
   // Passwortlos (Stefan, 11.12.2026): Schritt 1 E-Mail, Schritt 2 Code.
@@ -424,9 +429,11 @@ export default function AuthForm({
           }`}
           style={{ transform: sheetY ? `translateY(${sheetY}px)` : undefined }}
         >
-          {/* Drag-Griff — nur mobil (Desktop: zentrierte Karte ohne
-              Griff, Regel vom 11.12.). Ziehen bewegt das Sheet,
-              Tippen wechselt zwischen offen und Ruhe-Position. */}
+          {/* Drag-Griff — NUR in der installierten App (Stefan,
+              22:55 Uhr): In der mobilen Web-Version gibt es keine
+              Drag-Handler mehr. Ziehen bewegt das Sheet, Tippen
+              wechselt zwischen offen und Ruhe-Position. */}
+          {sheetGrip && (
           <div
             className="mb-4 flex cursor-grab touch-none justify-center pb-1 pt-1 active:cursor-grabbing sm:hidden"
             role="button"
@@ -442,6 +449,7 @@ export default function AuthForm({
           >
             <span className="h-[5px] w-11 rounded-full bg-ink/25" aria-hidden />
           </div>
+          )}
           <h1 className="text-headline font-bold tracking-tight">
             {mode === "register" ? "Konto erstellen" : "Willkommen zurück"}
           </h1>

@@ -144,7 +144,7 @@ const TONE_DOT: Record<string, string> = {
   idle: "bg-line",
 };
 
-export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
+export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: () => void; onOpenTasks?: () => void }) {
   const [data, setData] = useState<Overview | null>(null);
   const [reminderOn, setReminderOn] = useState(true);
   const [openApprovals, setOpenApprovals] = useState(0);
@@ -162,29 +162,37 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
   useEffect(() => {
     let alive = true;
     const load = async () => {
-      const res = await fetch("/api/admin/overview", { cache: "no-store" }).catch(() => null);
-      if (alive && res?.ok) setData(await res.json());
-      const auto = await fetch("/api/automations", { cache: "no-store" }).catch(() => null);
-      if (alive && auto?.ok) {
+      // PERFORMANCE (Stefan, 23:04 Uhr): Die sechs Requests liefen
+      // SERIELL hintereinander (Wasserfall = Summe aller Latenzen).
+      // Jetzt PARALLEL — die Ansicht wartet nur noch auf den
+      // langsamsten einzelnen Request statt auf alle nacheinander.
+      const get = (url: string) => fetch(url, { cache: "no-store" }).catch(() => null);
+      const [res, auto, times, insp, av, dev] = await Promise.all([
+        get("/api/admin/overview"),
+        get("/api/automations"),
+        get("/api/admin/times"),
+        get("/api/inspections"),
+        get("/api/admin/availability-overview"),
+        get("/api/devices"),
+      ]);
+      if (!alive) return;
+      if (res?.ok) setData(await res.json());
+      if (auto?.ok) {
         const d = await auto.json();
         setReminderOn(d.automations?.shiftReminder !== false);
       }
       // Module des Heute-Dashboards: offene Freigaben + letzte Kontrolle.
-      const times = await fetch("/api/admin/times", { cache: "no-store" }).catch(() => null);
-      if (alive && times?.ok) {
+      if (times?.ok) {
         const d = await times.json();
         setOpenApprovals((d.times || []).filter((t: { approval?: unknown }) => !t.approval).length);
       }
-      const insp = await fetch("/api/inspections", { cache: "no-store" }).catch(() => null);
-      if (alive && insp?.ok) {
+      if (insp?.ok) {
         const d = await insp.json();
         const first = (d.inspections || [])[0];
         if (first) setLastInspection({ site: first.site, byName: first.byName, at: first.at });
       }
-      const av = await fetch("/api/admin/availability-overview", { cache: "no-store" }).catch(() => null);
-      if (alive && av?.ok) setAvail(await av.json());
-      const dev = await fetch("/api/devices", { cache: "no-store" }).catch(() => null);
-      if (alive && dev?.ok) {
+      if (av?.ok) setAvail(await av.json());
+      if (dev?.ok) {
         const d = await dev.json();
         setDueDevices(
           (d.devices || [])
@@ -329,7 +337,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
           heutigen Aufgaben DIREKT DARUNTER auf — weich aufziehend
           (Höhen-Animation), kein Sprung, keine neue Ansicht. */}
       <div
-        className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${openTasksOpen ? "[grid-template-rows:1fr]" : "[grid-template-rows:0fr]"}`}
+        className={`grid transition-[grid-template-rows] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${openTasksOpen ? "[grid-template-rows:1fr]" : "[grid-template-rows:0fr]"}`}
         aria-hidden={!openTasksOpen}
       >
         <ul className="flex min-h-0 flex-col gap-2 overflow-hidden pt-3">
@@ -408,7 +416,15 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
             const liveCount = group.members.filter((m) => m.active).length;
             return (
               <section key={group.name} className="rounded-[26px] bg-white p-4 card-soft">
-                <div className="flex items-center gap-2 px-1 pb-1">
+                {/* Orchestrierungs-Zeile (Stefan, 22:58 Uhr): Tipp auf
+                    „Projekt · N Aufgaben" führt DIREKT zur Aufgaben-
+                    liste — aufgeklappt und schnell. */}
+                <button
+                  type="button"
+                  onClick={onOpenTasks}
+                  className="flex w-full items-center gap-2 px-1 pb-1 text-left"
+                  aria-label={`Aufgaben von ${group.name} ansehen`}
+                >
                   <span className="min-w-0 flex-1 truncate text-[15.5px] font-bold tracking-tight">{group.name}</span>
                   {liveCount > 0 && (
                     <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-live/10 px-2.5 py-1 text-[12px] font-bold text-live">
@@ -416,7 +432,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
                       {liveCount} im Einsatz
                     </span>
                   )}
-                </div>
+                </button>
                 {group.members.map((m, i) => {
           const state = memberState(m);
           const late = lateHint(m, reminderOn);
@@ -447,9 +463,14 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
                   })}
                 />
                 {m.openTasks.length > 0 && (
-                  <span className="ml-auto shrink-0 rounded-full bg-fill px-3 py-1 text-[13px] font-semibold text-soft">
+                  <button
+                    type="button"
+                    onClick={onOpenTasks}
+                    className="ml-auto shrink-0 rounded-full bg-fill px-3 py-1 text-[13px] font-semibold text-soft transition hover:bg-line hover:text-ink"
+                    aria-label={`${m.openTasks.length} offene Aufgaben von ${m.name} ansehen`}
+                  >
                     {m.openTasks.length} offen
-                  </span>
+                  </button>
                 )}
               </div>
               <p className="mt-1.5 flex items-center gap-1.5 text-[15px] text-soft">

@@ -5,7 +5,9 @@ import LiveDot from "./LiveDot";
 
 /**
  * Helle Karte im Apple-Maps-Stil (Stefan, 11.12.2026): ruhige,
- * helle Basiskarte (CARTO Light über OpenStreetMap-Daten), minimale
+ * helle Basiskarte (OpenStreetMap-Kacheln, per CSS-Filter hell und
+ * ruhig gehalten — KEIN CARTO mehr: dessen Kacheln zeigten ein
+ * „API KEY REQUIRED"-Wasserzeichen, Stefan, 23:00 Uhr), minimale
  * Bedienelemente (keine Zoom-Knöpfe, kein Chrom), einfache klare
  * Marker. Das einzige starke Signal ist der dicke grüne Live-Puls
  * (LiveDot) bei Personen im Einsatz. Marker antippen → kleine,
@@ -138,12 +140,12 @@ export default function LightMap({
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={`${t.x}-${t.y}`}
-          src={`https://basemaps.cartocdn.com/light_all/${zoom}/${t.x}/${t.y}@2x.png`}
+          src={`https://tile.openstreetmap.org/${zoom}/${t.x}/${t.y}.png`}
           alt=""
           aria-hidden
           draggable={false}
           className="absolute select-none"
-          style={{ left: t.left, top: t.top, width: TILE, height: TILE }}
+          style={{ left: t.left, top: t.top, width: TILE, height: TILE, filter: "grayscale(1) brightness(1.06) contrast(0.92)" }}
           loading="lazy"
         />
       ))}
@@ -219,7 +221,7 @@ export default function LightMap({
       )}
 
       <span className="absolute bottom-1.5 right-2 z-10 text-[10px] font-medium text-ink/45">
-        © OpenStreetMap · © CARTO
+        © OpenStreetMap
       </span>
     </div>
   );

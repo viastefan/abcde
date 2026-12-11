@@ -41,18 +41,30 @@ const KIND_DOT: Record<string, string> = {
   "game.reward": "#7763b4",
 };
 
+type GroupPerson = {
+  name: string;
+  email: string;
+  avatarUrl?: string;
+  memberRole?: string;
+  isOwner: boolean;
+  live?: boolean;
+};
+
 export default function AppTopBar({
   userName,
   userEmail,
   userAvatarUrl,
   onOpenSidebar,
   onOpenInbox,
+  onOpenGroup,
 }: {
   userName: string;
   userEmail: string;
   userAvatarUrl?: string;
   onOpenSidebar: () => void;
   onOpenInbox: () => void;
+  /** Tipp auf die Mitglieder-Reihe oben (Gruppen-Ansicht öffnen). */
+  onOpenGroup?: () => void;
 }) {
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -72,20 +84,39 @@ export default function AppTopBar({
       (window.matchMedia?.("(display-mode: standalone)").matches ||
         (window.navigator as { standalone?: boolean }).standalone === true),
   );
-  // IRIS sitzt jetzt HIER in der Kopfzeile (Stefan, 22:09 Uhr) —
-  // gleich gross neben dem Profilbild. Sie schreibt einmal je
-  // Sitzung „Los" (spell des Originals), danach Ruhe-Zustand.
-  const [irisSpell, setIrisSpell] = useState<string | null>(null);
+  // Mitglieder-Reihe (Stefan, 22:54 Uhr): Alle Mitwirkenden des
+  // Projekts stehen als KLEINE Profilbilder oben in der Kopfzeile —
+  // die IRIS sitzt in derselben Reihe, gleiche Grösse (30 px), alles
+  // exakt vertikal mittig. Maximal 7 Personen sichtbar, der Rest als
+  // „+N"-Kreis. Daten: /api/projects/today (wie bisher die Home).
+  const [groupMembers, setGroupMembers] = useState<GroupPerson[]>([]);
+  const [groupConnectors, setGroupConnectors] = useState<{ id: string; label: string }[]>([]);
   useEffect(() => {
-    let t1 = 0;
-    let t2 = 0;
-    try {
-      if (sessionStorage.getItem("schifta:iris-greeted") === "1") return;
-      sessionStorage.setItem("schifta:iris-greeted", "1");
-    } catch { /* ohne Storage laeuft es bei jedem Start */ }
-    t1 = window.setTimeout(() => setIrisSpell("Los"), 500);
-    t2 = window.setTimeout(() => setIrisSpell(null), 2900);
-    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+    void (async () => {
+      const res = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
+      if (!res?.ok) return;
+      const data = await res.json().catch(() => null);
+      if (!data) return;
+      const rows: { members?: GroupPerson[]; connectors?: { id: string; label: string }[] }[] =
+        Array.isArray(data.projects) && data.projects.length > 0
+          ? data.projects
+          : Array.isArray(data.team) && data.team.length > 0
+            ? [{ members: data.team as GroupPerson[], connectors: (data.connectors || []) as { id: string; label: string }[] }]
+            : [];
+      const byEmail = new Map<string, GroupPerson>();
+      const byId = new Map<string, { id: string; label: string }>();
+      for (const row of rows) {
+        for (const m of row.members || []) {
+          if (!byEmail.has(m.email.toLowerCase())) byEmail.set(m.email.toLowerCase(), m);
+        }
+        for (const c of row.connectors || []) if (!byId.has(c.id)) byId.set(c.id, c);
+      }
+      for (const c of (data.connectors || []) as { id: string; label: string }[]) {
+        if (!byId.has(c.id)) byId.set(c.id, c);
+      }
+      setGroupMembers([...byEmail.values()]);
+      setGroupConnectors([...byId.values()]);
+    })();
   }, []);
   // Detail-Modus (Stefan, 20:42 Uhr): Ist eine Detail-Ansicht offen,
   // sitzt anstelle des Avatars der Zurück-Button in der Kopfzeile.
@@ -188,22 +219,23 @@ export default function AppTopBar({
             className="relative shrink-0 rounded-full transition active:scale-95 lg:hidden"
           >
             <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={44} />
+            {/* Dezenter Menü-Hinweis (Stefan, 22:54 Uhr): ein kleines
+                Linien-Zeichen unten rechts am Profilbild — unauffällig,
+                aber verständlich: Hier tippen öffnet die Sidebar. */}
+            <span
+              aria-hidden
+              className="absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-ink text-paper ring-2 ring-paper"
+            >
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
+                <path d="M4 7h16M4 12h16M4 17h10" />
+              </svg>
+            </span>
             {unread > 0 && (
               <span className="absolute -right-1.5 -top-1.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-primary px-1 text-[11.5px] font-bold text-white ring-2 ring-paper">
                 {unread > 9 ? "9+" : unread}
               </span>
             )}
           </button>
-        )}
-        {!detailBack && (
-          <span className="animate-hallo shrink-0 lg:hidden" aria-hidden>
-            <KiFigur
-              variante="blau"
-              zustand="ruhig"
-              spell={irisSpell}
-              className="h-11 w-11 drop-shadow-[0_3px_8px_rgba(23,20,16,0.20)]"
-            />
-          </span>
         )}
         <button
           type="button"
@@ -212,10 +244,12 @@ export default function AppTopBar({
           className="flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:pointer-events-none"
         >
           <span className="min-w-0">
-            <span className="block truncate text-[17px] font-bold leading-[1.15] tracking-tight">
+            {/* Header-Schrift KLEINER + Laufweite enger (Stefan,
+                22:54/22:56 Uhr — die Firmenname-Zeile war zu gross). */}
+            <span className="block truncate text-[15px] font-bold leading-[1.15] tracking-[-0.03em]">
               {company?.name || userName}
             </span>
-            <span className="block truncate text-[13px] font-medium leading-tight text-soft">
+            <span className="block truncate text-[12.5px] font-medium leading-tight tracking-[-0.01em] text-soft">
               {activeSite || "Alle Projekte"}
               {unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
             </span>
@@ -225,6 +259,64 @@ export default function AppTopBar({
           </svg>
         </button>
       </div>
+
+      {/* Mitglieder-Reihe (Stefan, 22:54 Uhr): Iris + alle
+          Mitwirkenden + Konnektoren KLEIN (30 px) in EINER Reihe,
+          gleiche Grösse, exakt vertikal mittig. Bis 7 Personen,
+          danach ein „+N"-Kreis. Nur mobil (Desktop hat seine
+          feste Leiste). */}
+      {!detailBack && groupMembers.length > 0 && (
+        <button
+          type="button"
+          onClick={onOpenGroup}
+          aria-label="Projekt-Gruppe ansehen"
+          className="mt-2.5 flex w-full items-center gap-1.5 overflow-x-auto pb-0.5 text-left [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
+        >
+          <span className="grid h-[30px] w-[30px] shrink-0 place-items-center" aria-hidden>
+            <KiFigur variante="blau" zustand="ruhig" className="h-[30px] w-[30px]" />
+          </span>
+          {groupMembers.slice(0, 7).map((m) => (
+            <span key={m.email} className="relative shrink-0" title={m.name}>
+              <span
+                className={`block rounded-full ${
+                  m.isOwner || m.memberRole === "lead" ? "ring-2 ring-primary" : ""
+                }`}
+              >
+                <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={30} />
+              </span>
+              {m.live && (
+                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-live ring-2 ring-paper" aria-hidden />
+              )}
+            </span>
+          ))}
+          {groupMembers.length > 7 && (
+            <span
+              className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-fill text-[11px] font-bold text-soft"
+              aria-label={`${groupMembers.length - 7} weitere Personen`}
+            >
+              +{groupMembers.length - 7}
+            </span>
+          )}
+          {groupConnectors.map((c) => (
+            <span
+              key={c.id}
+              title={c.label}
+              aria-label={c.label}
+              className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-white card-soft"
+            >
+              {c.id === "claude" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/connectors/claude-glyph.png" alt="" width={15} height={15} />
+              ) : (
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-soft" aria-hidden>
+                  <circle cx="8" cy="15" r="4.5" />
+                  <path d="M11.2 11.8 20 3m-3.4 1.6 3 3M14.5 6.5l3 3" />
+                </svg>
+              )}
+            </span>
+          ))}
+        </button>
+      )}
 
       {/* Unternehmens-/Projekt-Wechsler */}
       <Sheet open={switcherOpen && !standalone} onClose={() => setSwitcherOpen(false)} label="Unternehmen oder Projekt wechseln">
