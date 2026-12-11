@@ -54,11 +54,27 @@ export type RequestResult =
   | { ok: true; devCode?: string }
   | { ok: false; reason: "locked" | "rate" };
 
+/**
+ * Wirksames Sperr-Ende: Die Sperre wurde als Burn-Zeitpunkt + 30 Min.
+ * gespeichert; wirksam sind höchstens 10 Minuten ab dem Burn
+ * (lockedUntil − 20 Min.). NOTFALL-FIX 11.12.2026: Durch den CDN-Lese-
+ * fehler (siehe store.ts) verbrannten ehrliche Nutzer ihre Versuche
+ * und sperrten sich selbst aus — die lange Sperre darf sie jetzt
+ * nicht länger aussperren; für neue Sperren gilt LOCK_MS weiter,
+ * wirksam gedeckelt auf 10 Minuten.
+ */
+function effectiveLockEnd(record: OtpRecord): number {
+  if (!record.lockedUntil) return 0;
+  const end = new Date(record.lockedUntil).getTime();
+  // lockedUntil = Burn + 30 Min. → wirksam bis Burn + 10 Min. = Ende − 20 Min.
+  return end - 20 * 60 * 1000;
+}
+
 export async function requestLoginCode(email: string): Promise<RequestResult> {
   const clean = email.trim().toLowerCase();
   const now = Date.now();
   const existing = await getJson<OtpRecord>(path(clean));
-  if (existing?.lockedUntil && new Date(existing.lockedUntil).getTime() > now) {
+  if (existing && effectiveLockEnd(existing) > now) {
     return { ok: false, reason: "locked" };
   }
   const sentLog = (existing?.sentLog || []).filter(
@@ -94,6 +110,9 @@ export async function verifyLoginCode(email: string, code: string): Promise<Veri
   const record = await getJson<OtpRecord>(path(clean));
   if (!record) return { ok: false, reason: "none" };
   const now = Date.now();
+  // Aktive Sperre: NICHT anfassen — früher verlängerte jeder weitere
+  // Versuch die Sperre um volle 30 Minuten (Selbst-Aussperr-Falle).
+  if (effectiveLockEnd(record) > now) return { ok: false, reason: "locked" };
   if (new Date(record.expiresAt).getTime() < now) {
     await deleteJson(path(clean));
     return { ok: false, reason: "expired" };

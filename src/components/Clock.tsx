@@ -22,9 +22,23 @@ function getGeo(): Promise<Geo | undefined> {
           accuracy: Math.round(pos.coords.accuracy),
         }),
       () => resolve(undefined),
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 },
+      { enableHighAccuracy: true, timeout: 4500, maximumAge: 30000 },
     );
   });
+}
+
+/**
+ * Standort für eine Aktion holen — aber NIE die Aktion blockieren
+ * (Bug-Fix 11.12.2026, Stefan: „Pause beenden geht nicht"): Bisher
+ * wartete jeder Tipp bis zu 8 s auf GPS, der Knopf wirkte tot.
+ * Jetzt: maximal 2,2 s warten, danach läuft die Aktion ohne Standort
+ * weiter (ehrlich als „Ohne Standort erfasst" vermerkt).
+ */
+async function getGeoFast(): Promise<Geo | undefined> {
+  return Promise.race([
+    getGeo(),
+    new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 2200)),
+  ]);
 }
 
 function clockTime(iso: string): string {
@@ -341,7 +355,7 @@ export default function Clock({
   async function act(kind: "start" | "pause" | "resume" | "stop") {
     setBusy(true);
     setHint("");
-    const geo = await getGeo();
+    const geo = await getGeoFast();
     if (!geo) setHint("Ohne Standort erfasst.");
     const clientAt = new Date().toISOString();
     let res: Response | null = null;
