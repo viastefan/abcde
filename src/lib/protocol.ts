@@ -66,7 +66,7 @@ export const GARANTIE_LINE =
 
 /** Prüfvermerk für Exporte (Lohn/Steuer/Berichte). */
 export const PRUEF_NOTICE =
-  "Alle Zeiten sind in Schifta mit Zeitstempel, Start-Ort und Änderungshistorie in einer Prüfsummen-Kette protokolliert; nachträgliche Änderungen bleiben nachweisbar.";
+  "Alle Zeiten sind in Schifta mit genauer Uhrzeit, Start-Ort und Änderungshistorie in einer Prüfsummen-Kette protokolliert; nachträgliche Änderungen bleiben nachweisbar.";
 
 const enc = (value: string) => encodeURIComponent(value);
 const entryPath = (scopeId: string, seq: number) =>
