@@ -567,7 +567,7 @@ export default function SettingsView({
 
       <ul className={page ? "mt-8 grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3" : "mt-6 flex flex-col divide-y divide-divider"}>
         <li className={cardLi}><Row title="Profil" value="Foto & Name" onClick={() => setPanel("profil")} /></li>
-        <li className={cardLi}><Row title="Tarif" value="Free / Team / Ultra" onClick={() => setPanel("tarif")} /></li>
+        <li className={cardLi}><Row title="Preise" value="Free / Team / Ultra" onClick={() => setPanel("tarif")} /></li>
         <li className={cardLi}><Row title="Erscheinungsbild" value="Hell · Dunkel · System" onClick={() => setPanel("erscheinungsbild")} /></li>
         <li className={cardLi}><Row title="Verbinde deine KI" value="Claude · ChatGPT · Muse" onClick={() => setPanel("konnektoren")} /></li>
         <li className={cardLi}><Row title="Standort-Freigabe" value="Admin-Genehmigung" onClick={() => setPanel("standort")} /></li>

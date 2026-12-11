@@ -88,7 +88,7 @@ export default function Sheet({
           role="button"
           aria-label="Nach unten ziehen zum Schließen"
         >
-          <span className="drag-handle h-1 w-9 rounded-full" aria-hidden />
+          <span className="drag-handle h-[5px] w-10 rounded-full" aria-hidden />
         </div>
         <button
           type="button"

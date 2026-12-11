@@ -226,7 +226,7 @@ export default function AssignView() {
             ))}
           </ul>
           <p className="mt-4 text-[13.5px] font-medium text-white/75">
-            Ultra aktivierst du in den Einstellungen unter „Tarif".
+            Ultra aktivierst du über das Preise-Symbol in der Seitenleiste.
           </p>
         </div>
       </section>

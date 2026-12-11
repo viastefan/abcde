@@ -788,16 +788,28 @@ h4,
   }
 }
 
-/* ── Drag-Handles (Ansage 11.12.2026): immer REIN Schwarz oder Weiß
-   je nach Grund — keine Grau-Zwischenstufe, die irgendwo untergeht.
-   Auf hellem Grund: .drag-handle (Fast-Schwarz). Auf dunklem Grund:
-   .drag-handle-on-dark (Weiß). Eine gemeinsame Klasse für alle
-   Sheets/Karten mit Zieh-Griff. */
+/* ── Drag-Handles (Ansage Stefan, 11.12.2026, 20:38 Uhr): ALLE
+   Drag-Handler sind LIQUID GLASS wie bei Festag — transluzentes Glas
+   mit Blur und weichem Lichtrand statt Vollfarbe. Eine gemeinsame
+   Klasse für alle Sheets/Karten mit Zieh-Griff; auf dunklem Grund
+   die hellere Glas-Variante. */
 .drag-handle {
-  background: var(--color-ink);
+  background: rgb(19 23 34 / 0.22);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -1px 0 rgb(19 23 34 / 0.08),
+    0 1px 4px rgb(19 23 34 / 0.10);
 }
 .drag-handle-on-dark {
-  background: #ffffff;
+  background: rgb(255 255 255 / 0.38);
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  backdrop-filter: blur(8px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 4px rgb(0 0 0 / 0.18);
 }
 
 /* ── Portrait-Kugel der Website (Muster: forma-si.de-Community-Kugel,

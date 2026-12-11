@@ -3,6 +3,7 @@
 import Avatar from "./Avatar";
 import LiveDot from "./LiveDot";
 import { useEffect, useState } from "react";
+import { getActiveSite, SITE_EVENT } from "@/lib/site-context";
 import { roleBadgeLabel } from "@/lib/rolebadge";
 import { formatDuration } from "@/lib/types";
 import DeviationsToday from "./Deviations";
@@ -15,7 +16,7 @@ import RoleBadge from "./RoleBadge";
  * offenen Aufgaben des Teams. Daten: /api/admin/overview.
  */
 
-type OpenTask = { id: string; title: string; date: string; dueTime?: string; done: number; total: number };
+type OpenTask = { id: string; title: string; date: string; dueTime?: string; siteName?: string; done: number; total: number };
 type Member = {
   name: string;
   email: string;
@@ -55,7 +56,7 @@ type PlanToday = {
 };
 type Overview = {
   members: Member[];
-  summary: { total: number; present: number; plannedToday: number; openTasks: number };
+  summary: { total: number; present: number; expectedNow?: number; plannedToday: number; openTasks: number };
   plansToday?: PlanToday[];
   company: { id: string; name: string; inviteCode: string; ownerEmail?: string; industry?: string } | null;
 };
@@ -208,10 +209,48 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
   }, []);
 
   const [openTasksOpen, setOpenTasksOpen] = useState(false);
+  // Projekt-Filter aus der Kopfzeile (Stefan, 20:35 Uhr): Ist ein
+  // Projekt gewählt, gelten ALLE Kacheln, Listen und Zahlen nur für
+  // dieses Projekt — wie bei festag.app der Projektwechsel.
+  const [siteFilter, setSiteFilter] = useState("");
+  useEffect(() => {
+    setSiteFilter(getActiveSite());
+    const onChange = (e: Event) => setSiteFilter((e as CustomEvent<string>).detail || "");
+    window.addEventListener(SITE_EVENT, onChange);
+    return () => window.removeEventListener(SITE_EVENT, onChange);
+  }, []);
   if (!data?.company || data.members.length === 0) return null;
   const { members, summary } = data;
   const today = todayStr();
-  const openList = members.flatMap((m) => m.openTasks.map((t) => ({ member: m, task: t })));
+  const atSite = (m: Member) =>
+    !siteFilter ||
+    m.active?.site?.name === siteFilter ||
+    m.active?.label === siteFilter ||
+    m.todayPlan.some((p) => (p.label || p.title) === siteFilter) ||
+    m.openTasks.some((t) => t.siteName === siteFilter);
+  const fMembers = members.filter(atSite);
+  const fTasksOf = (m: Member) =>
+    siteFilter ? m.openTasks.filter((t) => t.siteName === siteFilter) : m.openTasks;
+  const openList = fMembers.flatMap((m) => fTasksOf(m).map((t) => ({ member: m, task: t })));
+  // Anwesenheit je Zeitpunkt (Stefan, 20:32 Uhr): „da" = Schicht läuft
+  // jetzt; erwartet = frühester Einsatz heute hat schon begonnen.
+  const nowHHMM = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", hour12: false });
+  const presentNow = fMembers.filter((m) => m.active).length;
+  const expectedNow = siteFilter
+    ? fMembers.filter((m) => {
+        if (m.active) return true;
+        const starts = m.todayPlan
+          .filter((p) => !siteFilter || (p.label || p.title) === siteFilter)
+          .map((p) => p.startTime)
+          .filter(Boolean)
+          .sort();
+        return starts.length > 0 && starts[0] <= nowHHMM;
+      }).length
+    : (summary.expectedNow ?? summary.total);
+  const plannedNow = siteFilter
+    ? fMembers.filter((m) => m.todayPlan.some((p) => (p.label || p.title) === siteFilter)).length
+    : summary.plannedToday;
+  const openTasksNow = openList.length;
 
   return (
     <section className="mt-10">
@@ -224,39 +263,57 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         )}
       </div>
 
-      {/* Kennzahlen als 2×2-BENTO (Stefan, 11.12.2026, 16:08 Uhr):
-          vier einzelne Container im Grid statt eines Bands — zwei
-          davon gefärbt, deutlich moderner. */}
+      {/* Kennzahlen als 2×2-BENTO (Stefan, 11.12.2026; Präzisierung
+          20:31 Uhr): ECHTE farbige 3D-Icons RECHTS OBEN, Zahl +
+          Beschriftung KLEINER und EINHEITLICH LINKS UNTEN. Anwesenheit
+          je Zeitpunkt: „x von y da" zählt nur, wer jetzt schon da
+          sein muss (gestaffelte Starts). */}
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <div className="rounded-card bg-primary p-5 text-white">
-          <p className="text-[32px] font-bold leading-none tabular-nums tracking-tight">
-            {summary.present}
-            <span className="text-white/60">/{summary.total}</span>
-          </p>
-          <p className="mt-2 text-[15px] font-semibold text-white/85">sind da</p>
+        <div className="relative min-h-[118px] overflow-hidden rounded-card bg-primary p-4 text-white">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/team.png" alt="" aria-hidden className="absolute right-3 top-3 h-12 w-12 rounded-2xl object-cover shadow-sm" />
+          <div className="absolute bottom-4 left-4">
+            <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">
+              {presentNow}
+              <span className="text-white/60">/{expectedNow}</span>
+            </p>
+            <p className="mt-1.5 text-[13.5px] font-semibold text-white/85">sind da</p>
+          </div>
         </div>
-        <div className="rounded-card bg-white p-5 card-soft">
-          <p className="text-[32px] font-bold leading-none tabular-nums tracking-tight">{summary.plannedToday}</p>
-          <p className="mt-2 text-[15px] font-medium text-soft">heute geplant</p>
+        <div className="relative min-h-[118px] overflow-hidden rounded-card bg-white p-4 card-soft">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/kalender.png" alt="" aria-hidden className="absolute right-3 top-3 h-12 w-12 rounded-2xl object-cover shadow-sm" />
+          <div className="absolute bottom-4 left-4">
+            <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{plannedNow}</p>
+            <p className="mt-1.5 text-[13.5px] font-semibold text-soft">heute geplant</p>
+          </div>
         </div>
         <button
           type="button"
           onClick={() => setOpenTasksOpen((v) => !v)}
           aria-expanded={openTasksOpen}
-          className="rounded-card bg-secondary-soft p-5 text-left"
+          className="relative min-h-[118px] overflow-hidden rounded-card bg-secondary-soft p-4 text-left"
           title="Offene Aufgaben hier ansehen"
         >
-          <p className="text-[32px] font-bold leading-none tabular-nums tracking-tight">{summary.openTasks}</p>
-          <p className="mt-2 flex items-center gap-1 text-[15px] font-semibold text-secondary">
-            Aufgaben offen
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform ${openTasksOpen ? "rotate-180" : ""}`}>
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/aufgaben.png" alt="" aria-hidden className="absolute right-3 top-3 h-12 w-12 rounded-2xl object-cover shadow-sm" />
+          <div className="absolute bottom-4 left-4">
+            <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{openTasksNow}</p>
+            <p className="mt-1.5 flex items-center gap-1 text-[13.5px] font-semibold text-secondary">
+              Aufgaben offen
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform ${openTasksOpen ? "rotate-180" : ""}`}>
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </p>
+          </div>
         </button>
-        <button type="button" onClick={onGoTeam} className="rounded-card bg-white p-5 text-left card-soft">
-          <p className="text-[32px] font-bold leading-none tabular-nums tracking-tight">{openApprovals}</p>
-          <p className="mt-2 text-[15px] font-medium text-soft">Zeiten zur Freigabe</p>
+        <button type="button" onClick={onGoTeam} className="relative min-h-[118px] overflow-hidden rounded-card bg-white p-4 text-left card-soft">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/uhr.png" alt="" aria-hidden className="absolute right-3 top-3 h-12 w-12 rounded-2xl object-cover shadow-sm" />
+          <div className="absolute bottom-4 left-4">
+            <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{openApprovals}</p>
+            <p className="mt-1.5 text-[13.5px] font-semibold text-soft">Zeiten zur Freigabe</p>
+          </div>
         </button>
       </div>
       {lastInspection && (
@@ -304,7 +361,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         <div className="card-soft mt-5 rounded-card bg-white p-5">
           <div>
             <div>
-              {avail.coverage.map((c) => (
+              {avail.coverage.filter((c) => !siteFilter || c.siteName === siteFilter).map((c) => (
                 <div key={`${c.date}-${c.siteName}-${c.startTime}`} className="flex items-center gap-3 py-1">
                   <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
                     {c.siteName} <span className="font-medium text-soft">· {c.startTime}–{c.endTime} Uhr</span>
@@ -347,7 +404,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
             if (g) g.members.push(m);
             else groups.push({ name: key, members: [m] });
           }
-          return groups.map((group) => {
+          return groups.filter((g) => !siteFilter || g.name === siteFilter).map((group) => {
             const liveCount = group.members.filter((m) => m.active).length;
             return (
               <section key={group.name} className="rounded-[26px] bg-white p-4 card-soft">
@@ -481,7 +538,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         <>
           <h4 className="mt-10 text-section font-bold tracking-tight">Putzpläne heute</h4>
           <ul className="mt-3 flex flex-col gap-3">
-            {(data.plansToday || []).map((p) => (
+            {(data.plansToday || []).filter((p) => !siteFilter || p.siteName === siteFilter).map((p) => (
               <li key={p.planId} className="rounded-card px-5 py-4 card-soft">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold tracking-tight">{p.siteName}</span>

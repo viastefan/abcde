@@ -104,7 +104,7 @@ export function SiteFooter() {
             Zeiterfassung für Reinigungsteams: Schicht starten, Rundgang dokumentieren — Rest läuft von selbst.
           </p>
           <p className="mt-3 max-w-[420px] leading-[1.55] text-paperfix/50">
-            Verarbeitung in Deutschland, keine US-Tracker. Fotos: Symbolbilder.
+            Verarbeitung in Deutschland, keine US-Tracker.
           </p>
         </div>
         <div>

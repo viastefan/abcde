@@ -81,6 +81,7 @@ export async function GET() {
         title: t.title,
         date: t.date,
         dueTime: t.dueTime,
+        siteName: t.siteName,
         done: t.areas.filter((a) => a.done).length,
         total: t.areas.length,
       }));
@@ -158,9 +159,26 @@ export async function GET() {
         a.siteName.localeCompare(b.siteName) || (a.startTime || "").localeCompare(b.startTime || ""),
     );
   members.sort((a, b) => a.name.localeCompare(b.name));
+  // Anwesenheit je ZEITPUNKT (Stefan, 20:32 Uhr): Nicht alle starten
+  // gleichzeitig — „da" ist nur, wessen Schicht JETZT läuft; erwartet
+  // werden nur die, deren frühester Einsatz heute bereits begonnen
+  // hat (oder die schon laufen). So stimmt „x von y da" auch bei
+  // gestaffelten Starts und Teil-Anwesenheit.
+  const nowHHMM = new Date().toLocaleTimeString("de-DE", {
+    timeZone: "Europe/Berlin",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  const expectedNow = members.filter((m) => {
+    if (m.active) return true;
+    const starts = m.todayPlan.map((e) => e.startTime).filter(Boolean).sort();
+    return starts.length > 0 && starts[0] <= nowHHMM;
+  }).length;
   const summary = {
     total: members.length,
     present: members.filter((m) => m.active).length,
+    expectedNow,
     plannedToday: members.filter((m) => m.todayPlan.length > 0).length,
     openTasks: members.reduce((sum, m) => sum + m.openTasks.length, 0),
   };

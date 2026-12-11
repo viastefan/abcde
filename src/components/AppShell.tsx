@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
-import { TARIFE, tarifPreisLabel, type TarifId } from "@/lib/tarif";
+import { TARIFE, preisLabelFuer, type TarifId } from "@/lib/tarif";
+import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Logo from "./Logo";
 import Avatar from "./Avatar";
@@ -347,6 +348,7 @@ function SidebarNav({
   onLogout: () => void;
 }) {
   const touchX = useRef<number | null>(null);
+  const [preiseOpen, setPreiseOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -444,6 +446,20 @@ function SidebarNav({
         className="flex items-center gap-2.5 px-5 pt-4"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }}
       >
+        {/* Preise-Icon (Stefan, 20:37 Uhr — Muster festag.app): Öffnet
+            das Preise-Pop-up, keine eigene Seite. */}
+        <button
+          type="button"
+          onClick={() => setPreiseOpen(true)}
+          aria-label="Preise"
+          title="Preise"
+          className="grid h-11 w-11 place-items-center rounded-full bg-white/65 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
+        >
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12.6 3.5H20a.5.5 0 0 1 .5.5v7.4a2 2 0 0 1-.6 1.4l-8.5 8.5a2 2 0 0 1-2.8 0l-5.1-5.1a2 2 0 0 1 0-2.8l8.5-8.5a2 2 0 0 1 1.4-.6Z" />
+            <circle cx="16.5" cy="7.5" r="1.3" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
         {onSettings && (
           <button
             type="button"
@@ -477,6 +493,7 @@ function SidebarNav({
         </button>
       </div>
     </aside>
+    <PreiseSheet open={preiseOpen} onClose={() => setPreiseOpen(false)} />
     </>
   );
 }
@@ -627,6 +644,7 @@ function SidebarAccount({
   onLogout: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [preiseOpen, setPreiseOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const firstRef = useRef<HTMLButtonElement>(null);
@@ -692,13 +710,13 @@ function SidebarAccount({
             </div>
               <button
                             type="button"
-                            onClick={close(onSettings)}
+                            onClick={close(() => setPreiseOpen(true))}
                             className="mx-1 mb-1 block w-[calc(100%-8px)] rounded-2xl bg-primary-faint p-3.5 text-left ring-1 ring-primary/15 transition hover:bg-primary-soft"
-                            aria-label="Tarif ansehen und verwalten"
+                            aria-label="Preise ansehen"
                           >
                             <span className="flex items-baseline justify-between gap-2">
-                              <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-primary">Dein Tarif</span>
-                              <span className="text-[12px] font-semibold text-soft">{tarif === "team" ? tarifPreisLabel() : "Kostenlos"}</span>
+                              <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-primary">Dein Plan</span>
+                              <span className="text-[12px] font-semibold text-soft">{preisLabelFuer(tarif)}</span>
                             </span>
                             <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
                               Schifta {TARIFE[tarif].name}
@@ -706,11 +724,11 @@ function SidebarAccount({
                             <span className="mt-0.5 block text-[13px] font-medium leading-snug text-soft">
                               {tarif === "team"
                                 ? `Aktiv${tarifSeit ? ` seit ${new Date(tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" })}` : ""} — alles freigeschaltet.`
-                                : "Mehr drin mit Team: Auto-Einteilung, Konnektoren, Kunden-Rolle."}
+                                : "Mehr drin mit Ultra: Die Auto-Einteilung plant von selbst."}
                             </span>
                             {tarif === "free" && (
                               <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[12px] font-bold text-white">
-                                Mehr mit Team freischalten
+                                Preise ansehen
                               </span>
                             )}
                           </button>
@@ -732,6 +750,7 @@ function SidebarAccount({
             </button>
           </div>
         )}
+        <PreiseSheet open={preiseOpen} onClose={() => setPreiseOpen(false)} />
       </div>
     );
   }
@@ -770,25 +789,25 @@ function SidebarAccount({
           </div>
             <button
                           type="button"
-                          onClick={close(onSettings)}
+                          onClick={close(() => setPreiseOpen(true))}
                           className="mx-1 mb-1 block w-[calc(100%-8px)] rounded-2xl bg-primary-faint p-3.5 text-left ring-1 ring-primary/15 transition hover:bg-primary-soft"
-                          aria-label="Tarif ansehen und verwalten"
+                          aria-label="Preise ansehen"
                         >
                           <span className="flex items-baseline justify-between gap-2">
-                            <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-primary">Dein Tarif</span>
-                            <span className="text-[12px] font-semibold text-soft">{tarif === "team" ? tarifPreisLabel() : "Kostenlos"}</span>
+                            <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-primary">Dein Plan</span>
+                            <span className="text-[12px] font-semibold text-soft">{preisLabelFuer(tarif)}</span>
                           </span>
                           <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
                             Schifta {TARIFE[tarif].name}
                           </span>
                           <span className="mt-0.5 block text-[13px] font-medium leading-snug text-soft">
-                            {tarif === "team"
+                            {tarif !== "free"
                               ? `Aktiv${tarifSeit ? ` seit ${new Date(tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" })}` : ""} — alles freigeschaltet.`
-                              : "Mehr drin mit Team: Auto-Einteilung, Konnektoren, Kunden-Rolle."}
+                              : "Mehr drin mit Ultra: Die Auto-Einteilung plant von selbst."}
                           </span>
                           {tarif === "free" && (
                             <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[12px] font-bold text-white">
-                              Mehr mit Team freischalten
+                              Preise ansehen
                             </span>
                           )}
                         </button>
@@ -810,6 +829,7 @@ function SidebarAccount({
           </button>
         </div>
       )}
+      <PreiseSheet open={preiseOpen} onClose={() => setPreiseOpen(false)} />
     </div>
   );
 }
