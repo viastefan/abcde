@@ -156,18 +156,36 @@ function TabIcon({ icon, size = 20 }: { icon: ReactNode; size?: number }) {
 }
 
 /**
- * Kopf-Zeichen (Feinschliff 11.12.2026): NUR das Markenzeichen (Blob)
- * in einem ruhigen Kreis + daneben der Firmenname. Kein Profilbild im
- * Header — das stand doppelt (Doppelkreis + großes Bild an der
- * Begrüßung) und ist auf Stefans Ansage vereinfacht.
+ * Kopf-Kreisgruppe (Korrektur Stefan 11.12.2026, 12:24 Uhr): hinten
+ * das Markenzeichen (Blob) in einem ruhigen Kreis, davor rechts —
+ * eingerückt mit ~30 % Überlappung — der eigene Profil-Kreis
+ * (Profilfoto, sonst Initialen). Der Firmenname bleibt der Titel
+ * daneben. NICHT hierher gehört das große Profilbild an der
+ * Begrüßung — das bleibt entfernt.
  */
-function HeaderMark() {
+function HeaderMark({
+  userName,
+  userEmail,
+  userAvatarUrl,
+}: {
+  userName: string;
+  userEmail: string;
+  userAvatarUrl?: string;
+}) {
   return (
-    <span
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-line"
-      aria-hidden
-    >
-      <Logo size={23} />
+    <span className="relative flex shrink-0 items-center" aria-hidden>
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white ring-1 ring-line">
+        <Logo size={23} />
+      </span>
+      <span className="animate-hdr-circle relative z-10 -ml-3 flex">
+        <Avatar
+          name={userName}
+          email={userEmail}
+          avatarUrl={userAvatarUrl}
+          size={40}
+          className="ring-2 ring-white"
+        />
+      </span>
     </span>
   );
 }
@@ -227,6 +245,7 @@ function SidebarNav({
   companyName,
   userName,
   userEmail,
+  userAvatarUrl,
   isAdmin,
   items,
   sections,
@@ -240,6 +259,7 @@ function SidebarNav({
   companyName?: string | null;
   userName: string;
   userEmail: string;
+  userAvatarUrl?: string;
   isAdmin: boolean;
   items: NavItem[];
   sections?: NavItem[];
@@ -278,7 +298,7 @@ function SidebarNav({
     >
       {/* Identität: Zeichen + Firma, darunter Person + Rolle leise. */}
       <div className="flex items-start gap-3 px-5 pb-2 pt-7">
-        <HeaderMark />
+        <HeaderMark userName={userName} userEmail={userEmail} userAvatarUrl={userAvatarUrl} />
         <div className="min-w-0 flex-1 pt-0.5">
           <p className="truncate text-[17px] font-bold leading-tight tracking-tight">
             {companyName || BRAND.name}
@@ -699,7 +719,7 @@ export default function AppShell({
             <header className="pt-6 lg:hidden">
               <div className="flex items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-3">
-                  <HeaderMark />
+                  <HeaderMark userName={userName} userEmail={userEmail} userAvatarUrl={userAvatarUrl} />
                   <span className="animate-hdr-title min-w-0 truncate text-[19px] font-bold tracking-tight">
                     {companyName || BRAND.name}
                   </span>
@@ -741,6 +761,7 @@ export default function AppShell({
             companyName={companyName}
             userName={userName}
             userEmail={userEmail}
+            userAvatarUrl={userAvatarUrl}
             isAdmin={false}
             items={clientItems}
             onLogout={logout}
@@ -816,14 +837,14 @@ export default function AppShell({
             </button>
           </div>
         )}
-        {/* ── Kopfbereich (Mobil): nur Zeichen + Firmenname links,
-            Glocke + Menü-Knopf rechts. Die Navigation sitzt seit dem
+        {/* ── Kopfbereich (Mobil): Zeichen + Profil-Kreis links,
+            daneben der Firmenname, Glocke + Menü-Knopf rechts. Die Navigation sitzt seit dem
             Feinschliff 11.12.2026 in der linken Seitenleiste (Knopf
             öffnet sie), unten steht allein das KI-Feld. ────────────── */}
         <header className="pt-6 lg:hidden">
           <div className="flex items-center justify-between gap-3">
             <span className="flex min-w-0 items-center gap-3">
-              <HeaderMark />
+              <HeaderMark userName={userName} userEmail={userEmail} userAvatarUrl={userAvatarUrl} />
               <span className="animate-hdr-title min-w-0 truncate text-[19px] font-bold tracking-tight">
                 {companyName || BRAND.name}
               </span>
@@ -947,6 +968,7 @@ export default function AppShell({
           companyName={companyName}
           userName={userName}
           userEmail={userEmail}
+          userAvatarUrl={userAvatarUrl}
           isAdmin={isAdmin}
           items={visibleTabs.map((id) => ({
             key: id,
