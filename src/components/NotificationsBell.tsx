@@ -129,7 +129,7 @@ export default function NotificationsBell({
           if (!open) void load();
         }}
         aria-label={unread > 0 ? `Benachrichtigungen, ${unread} ungelesen` : "Benachrichtigungen"}
-        className="relative grid h-10 w-10 place-items-center rounded-full ring-1 ring-line transition hover:bg-fill"
+        className="relative grid h-10 w-10 place-items-center rounded-full bg-white/60 shadow-sm backdrop-blur-md transition hover:bg-white/85"
       >
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M6 8.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5" />

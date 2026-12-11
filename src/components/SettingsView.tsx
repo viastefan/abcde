@@ -17,6 +17,7 @@ import Avatar from "./Avatar";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
 import PushPanel from "./PushPanel";
+import SettingsAiInput from "./SettingsAiInput";
 import { ErrorNote } from "./UiStates";
 
 type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen";
@@ -626,6 +627,10 @@ export default function SettingsView({
       >
         Abmelden
       </button>
+
+      {/* KI-Eingabe sitzt in den Einstellungen (Stefan, 19:26 Uhr):
+          ganz flach, eine Zeile, unten. */}
+      <SettingsAiInput />
     </div>
   );
 }

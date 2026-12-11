@@ -9,6 +9,7 @@ import Logo from "./Logo";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import SpellOverlay from "./SpellOverlay";
+import AppTopBar from "./AppTopBar";
 import NotificationsBell from "./NotificationsBell";
 import InspectionsView from "./InspectionsView";
 // AiComposer-Import geparkt (Eingabefeld ausgeblendet, Stefan 19:24 Uhr):
@@ -137,7 +138,7 @@ const TAB_LABELS: Record<Tab, string> = {
   home: "Home",
   // „Hinweise" statt „Inbox" (Bündel 10): System-Meldungen hier,
   // Team-Nachrichten im Chat — der Name sagt den Unterschied.
-  inbox: "Hinweise",
+  inbox: "Inbox",
   schedule: "Kalender",
   timesheet: "Stundenzettel",
   chat: "Chat",
@@ -276,7 +277,7 @@ function MenuButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Menü öffnen"
-      className="grid h-10 w-10 place-items-center rounded-full text-ink transition hover:bg-fill active:scale-95"
+      className="grid h-10 w-10 place-items-center rounded-full bg-white/60 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/85 active:scale-95"
     >
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
         <path d="M4 9h16M4 15h16" />
@@ -389,7 +390,7 @@ function SidebarNav({
           onClick={onClose}
           aria-label="Menü schließen"
           tabIndex={open ? 0 : -1}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-soft ring-1 ring-line transition hover:bg-white hover:text-ink"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/65 text-soft shadow-sm backdrop-blur-md transition hover:bg-white/90 hover:text-ink"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" />
@@ -419,29 +420,41 @@ function SidebarNav({
         )}
       </nav>
 
-      {/* Unten abgesetzt: Konto-Aktionen. */}
-      <div className="border-t border-line/70 px-3 py-3">
+      {/* Unten: Konto-Aktionen NUR als Icons (Stefan, 19:26 Uhr —
+          wie am Desktop; die Text-Einträge „Einstellungen"/
+          „Abmelden" sind raus). Runde Glas-Knöpfe ohne Rand. */}
+      <div className="flex items-center gap-2.5 px-5 py-4">
         {onSettings && (
           <button
             type="button"
             onClick={onSettings}
-            className={sbRowCls(false)}
+            aria-label={settingsLabel}
+            title={settingsLabel}
+            className="grid h-11 w-11 place-items-center rounded-full bg-white/65 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
           >
             <TabIcon icon={ICONS.settings} size={21} />
-            <span className="flex-1">{settingsLabel}</span>
           </button>
         )}
         {isAdmin && onAdmin && (
-          <button type="button" onClick={onAdmin} className={sbRowCls(false)}>
+          <button
+            type="button"
+            onClick={onAdmin}
+            aria-label="Admin & System"
+            title="Admin & System"
+            className="grid h-11 w-11 place-items-center rounded-full bg-white/65 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
+          >
             <TabIcon icon={ICONS.admin} size={21} />
-            <span className="flex-1">Admin &amp; System</span>
           </button>
         )}
-        <button type="button" onClick={onLogout} className={`${sbRowCls(false)} text-danger`}>
+        <button
+          type="button"
+          onClick={onLogout}
+          aria-label="Abmelden"
+          title="Abmelden"
+          className="grid h-11 w-11 place-items-center rounded-full bg-white/65 text-danger shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
+        >
           <TabIcon icon={LOGOUT_ICON} size={21} />
-          <span className="flex-1">Abmelden</span>
         </button>
-        <p className="truncate px-3 pb-1 pt-2 text-[12px] text-faint">{userEmail}</p>
       </div>
     </aside>
   );
@@ -910,7 +923,7 @@ function DesktopSidebar({
         onClick={onToggle}
         aria-label={collapsed ? "Seitenleiste ausklappen" : "Seitenleiste einklappen"}
         title={collapsed ? "Ausklappen" : "Einklappen"}
-        className="absolute -right-3 top-9 z-30 grid h-6 w-6 place-items-center rounded-full bg-white text-soft shadow-sm ring-1 ring-line transition hover:text-ink"
+        className="absolute -right-3 top-9 z-30 grid h-6 w-6 place-items-center rounded-full bg-white/70 text-soft shadow-sm backdrop-blur-md transition hover:text-ink"
       >
         <svg
           width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"
@@ -1264,23 +1277,16 @@ export default function AppShell({
             className="sb-page flex min-h-dvh flex-1 flex-col lg:min-h-0"
             onClickCapture={navOpen ? (e) => { e.stopPropagation(); setNavOpen(false); } : undefined}
           >
-            <header className="pt-6 lg:hidden">
-              {/* Kopfzeile (11.12.2026): Firmenname MITTIG, Glocke +
-                  Menü-Knopf rechts wie gehabt. Die Kreisgruppe
-                  (Zeichen + Profil) steht jetzt in der Teilnehmer-
-                  Reihe an der Begrüßung. */}
-              <div className="flex items-center gap-2">
-                <span className="flex w-[88px] shrink-0 items-center justify-start">
-                  <MenuButton onClick={() => setNavOpen(true)} />
-                </span>
-                <span className="animate-hdr-title min-w-0 flex-1 truncate text-center text-[19px] font-bold tracking-tight">
-                  {companyName || BRAND.name}
-                </span>
-                <span className="flex w-[88px] shrink-0 items-center justify-end gap-2">
-                  <NotificationsBell />
-                </span>
-              </div>
-            </header>
+            {/* Kein Header mehr (Stefan, 19:35 Uhr) — TopBar wie in
+                der Haupt-Shell: Avatar öffnet die Seitenleiste, neue
+                Benachrichtigungen als wegklickbare Glas-Container. */}
+            <AppTopBar
+              userName={userName}
+              userEmail={userEmail}
+              userAvatarUrl={userAvatarUrl}
+              onOpenSidebar={() => setNavOpen(true)}
+              onOpenInbox={() => setClientView("inspections")}
+            />
             {/* Mobil: Umschalter Kontrolle / Dokumente (Bündel 10). */}
             <div className="mt-5 flex rounded-full bg-fill p-1 lg:hidden" role="tablist" aria-label="Bereiche">
               {(
@@ -1446,25 +1452,19 @@ export default function AppShell({
             </button>
           </div>
         )}
-        {/* ── Kopfbereich (Mobil, 11.12.2026): Firmenname MITTIG,
-            Glocke + Menü-Knopf („…") rechts — unverändert an ihrer
-            Position. Die Kreisgruppe (Zeichen + Profil-Kreis) ist in
-            die Teilnehmer-Reihe an der Begrüßung gewandert. Die
-            Navigation sitzt in der linken Seitenleiste (Menü-Knopf
-            öffnet sie), unten steht allein das KI-Feld. ────────────── */}
-        <header className="pt-6 lg:hidden">
-          <div className="flex items-center gap-2">
-            <span className="flex w-[88px] shrink-0 items-center justify-start">
-              <MenuButton onClick={() => setNavOpen(true)} />
-            </span>
-            <span className="animate-hdr-title min-w-0 flex-1 truncate text-center text-[19px] font-bold tracking-tight">
-              {companyName || BRAND.name}
-            </span>
-            <span className="flex w-[88px] shrink-0 items-center justify-end gap-2">
-              <NotificationsBell />
-            </span>
-          </div>
-        </header>
+        {/* ── KEIN Header mehr (Stefan, 19:35 Uhr): Die App-Spitze
+            ist jetzt die TopBar — Avatar (öffnet die Seitenleiste,
+            mit Nachrichten-Zähler) + neue Benachrichtigungen als
+            Glas-Container direkt darunter, einzeln wegklickbar. ── */}
+        <div className={demo ? "mt-12 lg:mt-0" : undefined}>
+          <AppTopBar
+            userName={userName}
+            userEmail={userEmail}
+            userAvatarUrl={userAvatarUrl}
+            onOpenSidebar={() => setNavOpen(true)}
+            onOpenInbox={() => goTab("inbox")}
+          />
+        </div>
 
         <div
           key={section ? `section-${section}` : `tab-${tab}`}

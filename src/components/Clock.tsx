@@ -834,7 +834,7 @@ export default function Clock({
             <button
               onClick={() => act("stop")}
               disabled={busy}
-              className="flex h-14 flex-[2] items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-white shadow-pop transition hover:bg-primary/85 disabled:opacity-50"
+              className="btn-gradient flex h-14 flex-[2] items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-white shadow-pop transition hover:opacity-90 disabled:opacity-50"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <rect x="6" y="6" width="12" height="12" rx="2" />
@@ -864,7 +864,7 @@ export default function Clock({
           <button
             onClick={() => act("start")}
             disabled={busy}
-            className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-white shadow-pop transition hover:bg-primary/85 disabled:opacity-50"
+            className="btn-gradient mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-white shadow-pop transition hover:opacity-90 disabled:opacity-50"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
               <path d="M8 5.5v13l11-6.5z" />
@@ -969,18 +969,22 @@ export default function Clock({
       {done.length > 0 && (
       <section className="mt-12">
         <h2 className="text-section font-bold tracking-tight">Deine Schichten</h2>
-          <ul className="mt-2 flex flex-col">
+          {/* Kompakt + Liquid-Glass-Verblassen unten (Auftrag Punkt 3):
+              Die Liste läuft in einer begrenzten Höhe und blendet am
+              unteren Rand weich aus (Maske), statt hart abzuschneiden.
+              Zeilen sind auf eine Hauptzeile verdichtet — Dauer + Tag
+              + Zeit, höchstens zwei Status-Chips. */}
+          <ul className="mt-2 flex max-h-[340px] flex-col overflow-y-auto pb-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-44px),transparent)]">
             {done.slice(0, 14).map((s) => (
-              <li key={s.id} className="border-b border-fill py-4">
+              <li key={s.id} className="py-2.5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[17px] font-bold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
-                  <span className="text-[13px] text-faint">{dayLabel(s.startAt)}</span>
-                </div>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-soft">
-                  <span>
-                    {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
-                    {s.label ? ` · ${s.label}` : ""}
+                  <span className="text-[16px] font-bold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
+                  <span className="text-[13px] font-semibold text-soft">
+                    {dayLabel(s.startAt)} · {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
                   </span>
+                </div>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-soft">
+                  {s.label ? <span>{s.label}</span> : null}
                   {(s.breaks || []).length > 0 && (
                     <span className="rounded-full bg-pause/10 px-2.5 py-0.5 text-[12px] font-semibold text-pause">
                       ❚❚ Pause · {formatDuration(breakMs(s))}

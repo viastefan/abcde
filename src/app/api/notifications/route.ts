@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { listNotifications, notificationPath } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
-import { putJson } from "@/lib/store";
+import { deleteJson, putJson } from "@/lib/store";
 
 /**
  * In-App-Benachrichtigungen des eingeloggten Nutzers: Liste (neueste
@@ -17,7 +17,7 @@ export async function GET() {
     notifications,
     unread: notifications.filter((n) => !n.readAt).length,
     mailConfigured: Boolean(process.env.RESEND_API_KEY),
-    pushConfigured: false,
+    pushConfigured: Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY),
   });
 }
 
@@ -35,6 +35,16 @@ export async function PATCH(req: Request) {
       if (!n.readAt) await putJson(notificationPath(user.email, n.id), { ...n, readAt: now });
     }
     return NextResponse.json({ ok: true, unread: 0 });
+  }
+  if (action === "dismiss") {
+    // Wegklicken (Stefan, 19:35 Uhr): Die Benachrichtigung wird
+    // endgültig entfernt — oben am Bildschirm wie in der Inbox.
+    const id = String(body.id || "");
+    const note = all.find((n) => n.id === id);
+    if (!note) return NextResponse.json({ error: "Benachrichtigung nicht gefunden." }, { status: 404 });
+    await deleteJson(notificationPath(user.email, note.id));
+    const unread = all.filter((n) => !n.readAt && n.id !== id).length;
+    return NextResponse.json({ ok: true, unread });
   }
   if (action === "read") {
     const id = String(body.id || "");

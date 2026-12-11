@@ -20,6 +20,20 @@ import { currentUser } from "@/lib/session";
 
 type AnthropicMessage = { role: "user" | "assistant"; content: unknown };
 
+/** Nur-Lesen-Werkzeuge laufen sofort; alles Verändernde braucht die
+ *  ausdrückliche Bestätigung des Nutzers (Festag-Muster, Feature-
+ *  Paket Teil e): Die Route liefert solche Aufrufe als
+ *  pendingActions zurück, statt sie auszuführen. Erst ein zweiter
+ *  Aufruf mit confirm:true + denselben pendingActions führt aus. */
+const READ_ONLY_TOOLS = new Set([
+  "schifta_team_list",
+  "schifta_schedule_list",
+  "schifta_tasks_list",
+  "schifta_times_list",
+]);
+
+type PendingAction = { tool: string; input: Record<string, unknown> };
+
 export async function POST(req: Request) {
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
@@ -27,6 +41,45 @@ export async function POST(req: Request) {
   if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
   const body = await req.json().catch(() => ({}));
   const text = typeof body.text === "string" ? body.text.trim().slice(0, 2000) : "";
+
+  // Bestätigungs-Runde: Der Nutzer hat die vorgeschlagenen Aktionen
+  // geprüft und freigegeben — jetzt (und nur jetzt) werden sie
+  // ausgeführt, mit Audit + Protokoll wie bei jedem Werkzeug-Lauf.
+  if (body.confirm === true && Array.isArray(body.pendingActions) && body.pendingActions.length) {
+    const company = await companyOfUser(me);
+    if (!company) {
+      return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 });
+    }
+    const ctx = await contextFromUser(me, company);
+    const done: string[] = [];
+    for (const pending of body.pendingActions.slice(0, 6) as PendingAction[]) {
+      if (!pending?.tool || READ_ONLY_TOOLS.has(pending.tool)) continue;
+      const result = await runTool(ctx, pending.tool, pending.input || {});
+      done.push(result.summary);
+    }
+    if (done.length) {
+      await recordAudit({
+        actorEmail: me.email,
+        actorName: `${me.name} (App-KI, bestätigt)`,
+        targetEmail: me.email,
+        action: "mcp.call",
+        summary: done.join(" · "),
+      }).catch(() => undefined);
+      await recordProtocol(company.id, {
+        kind: "mcp.call",
+        actorEmail: me.email,
+        actorName: `${me.name} (App-KI, bestätigt)`,
+        summary: done.join(" · "),
+        refType: "tool",
+      }).catch(() => undefined);
+    }
+    return NextResponse.json({
+      mode: "ki",
+      reply: done.length ? `Ausgeführt: ${done.join(" · ")}` : "Es gab nichts auszuführen.",
+      actions: done,
+    });
+  }
+
   if (!text) return NextResponse.json({ error: "Bitte etwas eingeben." }, { status: 400 });
 
   const resolved = await resolveAiKey(me.email);
@@ -113,6 +166,24 @@ export async function POST(req: Request) {
           source: resolved.source,
           reply: reply || "Erledigt.",
           actions,
+        });
+      }
+      // Bestätigungs-Gate: Verändernde Werkzeuge werden NICHT
+      // ausgeführt, sondern als Vorschlag zurückgegeben. Nur-Lesen-
+      // Werkzeuge laufen weiter direkt.
+      const mutating = toolUses.filter((u) => !READ_ONLY_TOOLS.has(u.name || ""));
+      if (mutating.length) {
+        const reply = data.content
+          .filter((c) => c.type === "text")
+          .map((c) => c.text || "")
+          .join("\n")
+          .trim();
+        return NextResponse.json({
+          mode: "ki",
+          source: resolved.source,
+          reply: reply || "Das würde ich für dich tun — bitte kurz bestätigen:",
+          actions,
+          pendingActions: mutating.map((u) => ({ tool: u.name || "", input: u.input || {} })),
         });
       }
       const results: unknown[] = [];

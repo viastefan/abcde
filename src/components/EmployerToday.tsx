@@ -267,10 +267,15 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         </p>
       )}
 
-      {/* Offene Aufgaben DIREKT an der Kennzahl (Stefan, 14:21 Uhr):
-          aufklappbar genau dort, wo die Zahl steht — kein Suchen. */}
-      {openTasksOpen && (
-        <ul className="mt-3 flex flex-col gap-2">
+      {/* Offene Aufgaben DIREKT an der Kennzahl (Stefan, 14:21 Uhr;
+          Präzisierung 19:37 Uhr): Tippen auf „Aufgaben" zieht die
+          heutigen Aufgaben DIREKT DARUNTER auf — weich aufziehend
+          (Höhen-Animation), kein Sprung, keine neue Ansicht. */}
+      <div
+        className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${openTasksOpen ? "[grid-template-rows:1fr]" : "[grid-template-rows:0fr]"}`}
+        aria-hidden={!openTasksOpen}
+      >
+        <ul className="flex min-h-0 flex-col gap-2 overflow-hidden pt-3">
           {openList.length === 0 && (
             <li className="rounded-card px-5 py-3.5 text-[14.5px] font-medium text-soft card-soft">
               Alles erledigt — keine offenen Aufgaben. Stark!
@@ -291,7 +296,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
             </li>
           ))}
         </ul>
-      )}
+      </div>
 
       {/* Bedarfs-Deckung (Objekte, keine Personen) — die Verfügbarkeit
           selbst steht jetzt IN den Personen-Karten darunter. */}
@@ -321,18 +326,47 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         </div>
       )}
 
-      {/* Personen heute — jede Person in eigener Karte mit Rollen-Badge
-          (Ansage Stefan, 11.12.2026). */}
+      {/* Personen heute — GEBÜNDELT JE PROJEKT (Stefan, 19:37 Uhr):
+          Live-Status und die laufenden Schichten (z. B. Marco) stehen
+          nicht mehr lose in der Liste, sondern zusammen in EINEM
+          Projekt-Container je Objekt/Projekt. */}
       <div className="mt-8 flex flex-col gap-3">
-        {members
-          .filter((m) => !(data.company?.ownerEmail && m.email.toLowerCase() === data.company.ownerEmail.toLowerCase()))
-          .map((m, i) => {
+        {(() => {
+          const visible = members.filter(
+            (m) => !(data.company?.ownerEmail && m.email.toLowerCase() === data.company.ownerEmail.toLowerCase()),
+          );
+          const projectOf = (m: Member): string =>
+            m.active?.site?.name ||
+            (data.plansToday || []).find((p) => p.assigneeName === m.name)?.siteName ||
+            data.company?.name ||
+            "Team";
+          const groups: { name: string; members: Member[] }[] = [];
+          for (const m of visible) {
+            const key = projectOf(m);
+            const g = groups.find((x) => x.name === key);
+            if (g) g.members.push(m);
+            else groups.push({ name: key, members: [m] });
+          }
+          return groups.map((group) => {
+            const liveCount = group.members.filter((m) => m.active).length;
+            return (
+              <section key={group.name} className="rounded-[26px] bg-white p-4 card-soft">
+                <div className="flex items-center gap-2 px-1 pb-1">
+                  <span className="min-w-0 flex-1 truncate text-[15.5px] font-bold tracking-tight">{group.name}</span>
+                  {liveCount > 0 && (
+                    <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-live/10 px-2.5 py-1 text-[12px] font-bold text-live">
+                      <LiveDot />
+                      {liveCount} im Einsatz
+                    </span>
+                  )}
+                </div>
+                {group.members.map((m, i) => {
           const state = memberState(m);
           const late = lateHint(m, reminderOn);
           return (
             <article
               key={m.email}
-              className="person-card rounded-[26px] bg-white p-4 card-soft"
+              className="person-card px-1 py-3"
               style={{ animationDelay: `${Math.min(i, 6) * 70}ms` }}
             >
               <div className="flex items-center gap-2.5">
@@ -418,7 +452,11 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
               })()}
             </article>
           );
-        })}
+                })}
+              </section>
+            );
+          });
+        })()}
       </div>
       {/* Der Inhaber selbst steht NICHT als Karte hier — sein Name
           steht einmal an der Begrüßung (Stefan, 15:27 Uhr). */}
