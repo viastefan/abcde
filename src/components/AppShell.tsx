@@ -76,6 +76,12 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5M16 5.8a3.2 3.2 0 1 1 0 5.9M17.5 15.3c1.7.6 2.7 1.9 3 4.2" />
     </>
   ),
+  tasks: (
+    <>
+      <rect x="5" y="4" width="14" height="17" rx="2.5" />
+      <path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h4" />
+    </>
+  ),
   inspection: (
     <>
       <rect x="5" y="4" width="14" height="17" rx="2.5" />
@@ -141,7 +147,10 @@ const TAB_LABELS: Record<Tab, string> = {
   // Team-Nachrichten im Chat — der Name sagt den Unterschied.
   inbox: "Inbox",
   schedule: "Kalender",
-  timesheet: "Stundenzettel",
+  // Sidebar-Eintrag heisst ab jetzt „Neu starten" (Stefan, 23:47 Uhr):
+  // Der oberste Platz mit der Sanduhr ist der START — die Bezeichnung
+  // folgt der Handlung. (Die Ansicht selbst bleibt der Zeiten-Bereich.)
+  timesheet: "Neu starten",
   chat: "Chat",
   admin: "Team",
 };
@@ -1155,6 +1164,9 @@ export default function AppShell({
     : ["home", "inbox", "schedule", "timesheet", "chat"];
 
   const sectionItems: { id: Section; label: string; icon: ReactNode; color: string; tile: string }[] = [
+    // Aufgaben als eigener, gut sichtbarer Sidebar-Eintrag ganz oben
+    // in den Bereichen (Stefan, 23:46 Uhr — er hat ihn nicht gefunden).
+    { id: "tasks", label: "Aufgaben", icon: ICONS.tasks, color: "text-primary", tile: "bg-primary-faint" },
     { id: "contracts", label: "Verträge", icon: ICONS.contracts, color: "text-secondary", tile: "bg-secondary-soft" },
     { id: "invoices", label: "Rechnungen", icon: ICONS.invoices, color: "text-primary", tile: "bg-primary-faint" },
     { id: "walk", label: "Rundgang", icon: ICONS.walk, color: "text-secondary", tile: "bg-secondary-soft" },
@@ -1205,7 +1217,7 @@ export default function AppShell({
       }));
   const sideGroups: { title: string; items: SideItem[] }[] = [
     { title: "", items: sideMain },
-    { title: "Betrieb", items: sideGroup(["walk", "inspections", "assign", "fortschritt"]) },
+    { title: "Betrieb", items: sideGroup(["tasks", "walk", "inspections", "assign", "fortschritt"]) },
     { title: "Verwaltung", items: sideGroup(["contracts", "invoices", "devices", "documents"]) },
   ].filter((g) => g.items.length > 0);
 

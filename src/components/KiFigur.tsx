@@ -26,9 +26,11 @@ const STATE: Record<KiFigurZustand, IrisState> = {
 };
 
 const TONE: Record<KiFigurVariante, IrisTone> = {
-  tinte: "blau",
-  blau: "blau",
-  weiss: "weiss",
+  // GRAU-Regel (Stefan, 23:45 Uhr): Die Iris-Animation läuft NIE in
+  // Blau — jede Variante rendert im dezenten Grau-Ton der Iris.
+  tinte: "grau",
+  blau: "grau",
+  weiss: "grau",
 };
 
 export default function KiFigur({

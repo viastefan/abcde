@@ -3,9 +3,14 @@
 /**
  * Preise-Pop-up (Stefan, 11.12.2026, 20:37 Uhr — Muster festag.app):
  * Klick aufs Preise-Icon in der Sidebar öffnet DIESES Pop-up mit allen
- * Plänen — keine eigene Seite. Alle Wege, die früher zu „Tarifen"
- * führten, landen hier. Preise kommen aus lib/tarif.ts (eine Stelle);
- * solange ein Preis offen ist, steht ehrlich „Preis folgt".
+ * Plänen — keine eigene Seite. Preise kommen aus lib/tarif.ts (eine
+ * Stelle); solange ein Preis offen ist, steht ehrlich „Preis folgt".
+ *
+ * CLEANER + SOFORT (Stefan, 23:49 Uhr): Wenig Text, ruhige Karten,
+ * KEIN Verlauf-Knopf (solides Primär-Blau). Der Inhalt rendert SOFORT
+ * aus den lokalen Tarif-Daten — der Firmen-Stand (aktueller Plan,
+ * Inhaber) lädt asynchron nach und blockiert nichts; bis er da ist,
+ * gilt Free als Ausgangspunkt und die Aktivieren-Knöpfe sind da.
  */
 import { useCallback, useEffect, useState } from "react";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
@@ -59,19 +64,20 @@ export default function PreiseSheet({
   }
 
   const stufe: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };
+  // Bis der Stand da ist: Free annehmen (häufigster Fall) — Knöpfe und
+  // Markierung korrigieren sich, sobald die Daten eintreffen.
+  const aktuell: TarifId = stand?.tarif ?? "free";
+  const darfWechseln = stand === null || stand.isOwner;
 
   return (
     <Sheet open={open} onClose={onClose} label="Preise">
       <div className="px-1 pb-2">
-        <p className="text-[21px] font-bold tracking-tight">Preise</p>
-        <p className="mt-1 text-[14px] font-medium leading-snug text-soft">
-          Drei Pläne, keine versteckten Kosten. Die Auto-Einteilung ist Teil von Ultra.
-        </p>
+        <p className="text-[21px] font-bold tracking-[-0.02em]">Preise</p>
         <div className="mt-4 flex flex-col gap-2.5">
           {(Object.keys(TARIFE) as TarifId[]).map((id) => {
             const plan = TARIFE[id];
-            const aktiv = stand?.tarif === id;
-            const upgrade = stand !== null && stufe[id] > stufe[stand.tarif];
+            const aktiv = aktuell === id;
+            const upgrade = stufe[id] > stufe[aktuell];
             return (
               <section
                 key={id}
@@ -80,14 +86,13 @@ export default function PreiseSheet({
                 }`}
               >
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-[18px] font-bold tracking-tight">Schifta {plan.name}</h3>
-                  <span className="shrink-0 text-[13.5px] font-bold text-primary">
+                  <h3 className="text-[17px] font-bold tracking-[-0.01em]">Schifta {plan.name}</h3>
+                  <span className="shrink-0 text-[13px] font-bold text-primary">
                     {preisLabelFuer(id)}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[13.5px] font-medium text-soft">{plan.claim}</p>
                 <ul className="mt-2.5 flex flex-col gap-1">
-                  {plan.features.slice(0, 4).map((f) => (
+                  {plan.features.slice(0, 3).map((f) => (
                     <li key={f} className="flex items-start gap-2 text-[13.5px] font-medium leading-snug">
                       <span aria-hidden className="mt-0.5 font-bold text-primary">✓</span>
                       <span className="min-w-0">{f}</span>
@@ -98,12 +103,12 @@ export default function PreiseSheet({
                   <p className="mt-3 inline-block rounded-full bg-primary px-3 py-1 text-[12px] font-bold text-white">
                     Dein Plan
                   </p>
-                ) : upgrade && stand?.isOwner ? (
+                ) : upgrade && darfWechseln ? (
                   <button
                     type="button"
                     onClick={() => void wechseln(id)}
                     disabled={busy}
-                    className="btn-gradient mt-3 w-full rounded-full py-2.5 text-[14px] font-bold text-white transition disabled:opacity-50"
+                    className="mt-3 w-full rounded-full bg-primary py-2.5 text-[14px] font-bold text-white transition hover:bg-primary/85 disabled:opacity-50"
                   >
                     {busy ? "Einen Moment …" : `${plan.name} aktivieren`}
                   </button>
@@ -126,9 +131,6 @@ export default function PreiseSheet({
             Zu Free wechseln
           </button>
         )}
-        <p className="mt-3 text-[12.5px] font-medium leading-snug text-soft">
-          Ehrlich: Solange ein Preis noch nicht feststeht, wird nichts abgebucht.
-        </p>
         {note && (
           <p className="mt-3 rounded-2xl bg-secondary-soft px-4 py-3 text-[13.5px] font-medium">{note}</p>
         )}

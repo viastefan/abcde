@@ -294,7 +294,7 @@ function HeroPrompt() {
             "noopener,noreferrer",
           );
         }}
-        className="btn-gradient shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-bold text-white transition hover:opacity-90"
+        className="shrink-0 rounded-full bg-primary px-3.5 py-1.5 text-[12.5px] font-bold text-white transition hover:opacity-90"
       >
         In Claude öffnen
       </button>
@@ -375,7 +375,7 @@ function HeroHeadline() {
       <div className="mt-6 flex flex-wrap items-center gap-2.5">
         <Link
           href="/register"
-          className="btn-gradient rounded-full px-5 py-2.5 text-[15px] font-semibold text-white transition hover:opacity-90"
+          className="rounded-full bg-primary px-5 py-2.5 text-[15px] font-semibold text-white transition hover:opacity-90"
         >
           Kostenlos starten
         </Link>

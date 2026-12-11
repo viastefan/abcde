@@ -15,7 +15,7 @@ import Iris from "./Iris";
  * Reduced Motion = Standbild (in der Komponente selbst geregelt).
  */
 function DotMotif({ compact = false }: { compact?: boolean }) {
-  return <Iris state="idle" tone="blau" size={compact ? 64 : 96} />;
+  return <Iris state="idle" tone="grau" size={compact ? 64 : 96} />;
 }
 
 export function EmptyState({

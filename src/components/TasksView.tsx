@@ -208,7 +208,7 @@ function AreaRow({
 
 /** Kleine KI-Marke am Erklär-Block: IRIS im Kleinformat. */
 function KiFigurMini() {
-  return <Iris state="idle" tone="blau" size={22} />;
+  return <Iris state="idle" tone="grau" size={22} />;
 }
 
 export function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task & { explain?: TaskExplain }; onChanged: () => Promise<void> | void; defaultOpen?: boolean }) {

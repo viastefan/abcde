@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ABSENCE_LABELS, type Absence } from "@/lib/types";
 import { siteColor } from "./LightMap";
 import { EmptyState } from "./UiStates";
@@ -68,6 +68,11 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   const [cursorMonth, setCursorMonth] = useState<string>(todayStr().slice(0, 7));
   const [view, setView] = useState<ViewMode>("monat");
   const [loaded, setLoaded] = useState(false);
+  // Wisch-Navigation (Stefan, 23:45 Uhr): Links/rechts wischen
+  // wechselt Monat/Woche/Tag — mit weichem Übergang in Wisch-Richtung.
+  const [slideDir, setSlideDir] = useState(0);
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
 
   const load = useCallback(async () => {
     if (mode === "team") {
@@ -149,6 +154,30 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     setCursorMonth(date.slice(0, 7));
   }
 
+  /** Ein Schritt vor/zurück — für Pfeile UND Wisch-Geste dieselbe Logik. */
+  function step(dir: 1 | -1) {
+    setSlideDir(dir);
+    if (view === "monat") setCursorMonth((m) => shiftMonth(m, dir));
+    else pickDay(addDaysStr(selectedDay, dir * (view === "woche" ? 7 : 1)));
+  }
+
+  function onSwipeDown(e: React.PointerEvent) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    swipeRef.current = { x: e.clientX, y: e.clientY };
+  }
+  function onSwipeUp(e: React.PointerEvent) {
+    const s = swipeRef.current;
+    swipeRef.current = null;
+    if (!s) return;
+    const dx = e.clientX - s.x;
+    const dy = e.clientY - s.y;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => (suppressClickRef.current = false), 350);
+      step(dx < 0 ? 1 : -1);
+    }
+  }
+
   // Zellen des Monats-Rasters (Montag zuerst, inkl. Randtage).
   const monthCells = useMemo(() => {
     const first = `${cursorMonth}-01`;
@@ -212,8 +241,19 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     <section>
       <h2 className="text-headline font-bold tracking-tight">{mode === "team" ? "Team-Kalender" : "Mein Kalender"}</h2>
 
-      {/* Karte: Raster oben, dunkles Band mit Umschalter unten. */}
-      <div className="mt-5 overflow-hidden rounded-card bg-white card-soft">
+      {/* Karte: Raster oben, dunkles Band mit Umschalter unten.
+          Wisch-Gesten auf der ganzen Karte (Stefan, 23:45 Uhr). */}
+      <div
+        className="mt-5 touch-pan-y overflow-hidden rounded-card bg-white card-soft"
+        onPointerDown={onSwipeDown}
+        onPointerUp={onSwipeUp}
+        onClickCapture={(e) => {
+          if (suppressClickRef.current) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
+      >
         <div className="px-4 pt-4 sm:px-5">
           <div className="flex items-center justify-between gap-2">
             <p className="text-[17px] font-bold tracking-tight">
@@ -222,10 +262,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => {
-                  if (view === "monat") setCursorMonth((m) => shiftMonth(m, -1));
-                  else pickDay(addDaysStr(selectedDay, view === "woche" ? -7 : -1));
-                }}
+                onClick={() => step(-1)}
                 aria-label="Zurück"
                 className="grid h-9 w-9 place-items-center rounded-full bg-fill text-soft transition hover:text-ink active:scale-95"
               >
@@ -242,10 +279,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  if (view === "monat") setCursorMonth((m) => shiftMonth(m, 1));
-                  else pickDay(addDaysStr(selectedDay, view === "woche" ? 7 : 1));
-                }}
+                onClick={() => step(1)}
                 aria-label="Weiter"
                 className="grid h-9 w-9 place-items-center rounded-full bg-fill text-soft transition hover:text-ink active:scale-95"
               >
@@ -256,11 +290,18 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             </div>
           </div>
 
+          {/* Wechsel-Übergang: Der Raster-Bereich gleitet weich in
+              Wisch-/Pfeil-Richtung ein (Key erzwingt den Neustart). */}
+          <div
+            key={`${view}|${view === "monat" ? cursorMonth : selectedDay}`}
+            className="cal-in"
+            style={{ "--cal-x": `${slideDir * 16}px` } as React.CSSProperties}
+          >
           {view === "monat" && (
             <>
               <div className="mt-3 grid grid-cols-7">
                 {WEEKDAYS.map((d) => (
-                  <p key={d} className="py-1 text-center text-[12px] font-bold uppercase tracking-wide text-faint">
+                  <p key={d} className="py-1 text-center text-[12px] font-bold uppercase tracking-[0.02em] text-faint">
                     {d}
                   </p>
                 ))}
@@ -274,7 +315,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             <div className="grid grid-cols-7 pb-2 pt-3">
               {weekCells.map((date, i) => (
                 <div key={date}>
-                  <p className="pb-0.5 text-center text-[12px] font-bold uppercase tracking-wide text-faint">{WEEKDAYS[i]}</p>
+                  <p className="pb-0.5 text-center text-[12px] font-bold uppercase tracking-[0.02em] text-faint">{WEEKDAYS[i]}</p>
                   {dayCell(date, true, true)}
                 </div>
               ))}
@@ -291,6 +332,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
               <p className="text-[16px] font-bold leading-snug tracking-tight">{fmtDay(selectedDay)}</p>
             </div>
           )}
+          </div>
         </div>
 
         {/* Dunkles Band: Ansicht-Umschalter Tag / Woche / Monat. */}

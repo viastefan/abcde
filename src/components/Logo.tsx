@@ -148,7 +148,7 @@ export default function Logo({
       {animated && <style>{ANIM_CSS}</style>}
       {live ? (
         <span className="grid shrink-0 place-items-center" style={{ width: Math.round(fontSize * 1.5), height: Math.round(fontSize * 1.5) }}>
-          <Iris state="idle" tone={tone === "light" ? "weiss" : "blau"} size={Math.round(fontSize * 1.5)} />
+          <Iris state="idle" tone="grau" size={Math.round(fontSize * 1.5)} />
         </span>
       ) : (
         <IrisMark size={Math.round(fontSize * 1.5)} light={tone === "light"} />

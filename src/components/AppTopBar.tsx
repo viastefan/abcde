@@ -22,23 +22,23 @@ import Sheet from "./Sheet";
 import { BRAND } from "@/lib/brand";
 
 const KIND_DOT: Record<string, string> = {
-  "chat.message": "#2545d3",
+  "chat.message": "#8a8f98",
   "material.request": "#7763b4",
   "material.status": "#7763b4",
-  "cover.assigned": "#2545d3",
-  assignment: "#2545d3",
+  "cover.assigned": "#8a8f98",
+  assignment: "#8a8f98",
   "absence.request": "#7763b4",
   "absence.decision": "#7763b4",
-  "swap.request": "#2545d3",
-  "swap.decision": "#2545d3",
+  "swap.request": "#8a8f98",
+  "swap.decision": "#8a8f98",
   "time.decision": "#7763b4",
   "correction.request": "#7763b4",
   "correction.decision": "#7763b4",
   inspection: "#0f766e",
-  report: "#2545d3",
+  report: "#8a8f98",
   invite: "#5b8c4e",
   "geo.flag": "#b84a72",
-  "shift.reminder": "#2545d3",
+  "shift.reminder": "#8a8f98",
   "game.reward": "#7763b4",
 };
 
@@ -76,21 +76,15 @@ export default function AppTopBar({
   const [activeSite, setActiveSiteState] = useState("");
   const [autoSwitch, setAutoSwitchState] = useState(true);
   const [switcherOpen, setSwitcherOpen] = useState(false);
-  // Nativer Zustand (installierte App): Der Projekt-Wechsler öffnet
-  // als schwebendes iOS-Pop-up statt als Bottom-Sheet (Stefan,
-  // 22:06 Uhr) — im Web bleibt das Sheet wie bisher.
-  const [standalone] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      (window.matchMedia?.("(display-mode: standalone)").matches ||
-        (window.navigator as { standalone?: boolean }).standalone === true),
-  );
-  // Mitglieder-Reihe (Stefan, 22:54 Uhr): Alle Mitwirkenden des
-  // Projekts stehen als KLEINE Profilbilder oben in der Kopfzeile —
-  // die IRIS sitzt in derselben Reihe, gleiche Grösse (30 px), alles
-  // exakt vertikal mittig. Maximal 7 Personen sichtbar, der Rest als
-  // „+N"-Kreis. Daten: /api/projects/today (wie bisher die Home).
-  const [groupMembers, setGroupMembers] = useState<GroupPerson[]>([]);
+  // Umschalter-Regel (Stefan, 23:50 Uhr): Der Projekt-Wechsel ist
+  // ÜBERALL dieselbe Komponente mit demselben Verhalten — das Sheet.
+  // Das frühere Sonder-Pop-up der installierten App ist entfallen.
+  // Mitglieder-Stapel IN der Kopfzeile (Stefan, 23:53 Uhr): Neben
+  // seinem Profilbild sitzt die IRIS, daneben reihen sich die
+  // WEITEREN Mitglieder des AKTIVEN Projekts als halb überlappender
+  // Avatar-Stapel ein. Beim Projekt-Wechsel folgt die Reihe dem
+  // Projekt (Daten: /api/projects/today, Zeilen je Projekt).
+  const [groupRows, setGroupRows] = useState<{ name: string; members: GroupPerson[] }[]>([]);
   const [groupConnectors, setGroupConnectors] = useState<{ id: string; label: string }[]>([]);
   useEffect(() => {
     void (async () => {
@@ -98,24 +92,20 @@ export default function AppTopBar({
       if (!res?.ok) return;
       const data = await res.json().catch(() => null);
       if (!data) return;
-      const rows: { members?: GroupPerson[]; connectors?: { id: string; label: string }[] }[] =
+      const rows: { name?: string; members?: GroupPerson[]; connectors?: { id: string; label: string }[] }[] =
         Array.isArray(data.projects) && data.projects.length > 0
           ? data.projects
           : Array.isArray(data.team) && data.team.length > 0
-            ? [{ members: data.team as GroupPerson[], connectors: (data.connectors || []) as { id: string; label: string }[] }]
+            ? [{ name: "", members: data.team as GroupPerson[], connectors: (data.connectors || []) as { id: string; label: string }[] }]
             : [];
-      const byEmail = new Map<string, GroupPerson>();
+      setGroupRows(rows.map((r) => ({ name: r.name || "", members: r.members || [] })));
       const byId = new Map<string, { id: string; label: string }>();
       for (const row of rows) {
-        for (const m of row.members || []) {
-          if (!byEmail.has(m.email.toLowerCase())) byEmail.set(m.email.toLowerCase(), m);
-        }
         for (const c of row.connectors || []) if (!byId.has(c.id)) byId.set(c.id, c);
       }
       for (const c of (data.connectors || []) as { id: string; label: string }[]) {
         if (!byId.has(c.id)) byId.set(c.id, c);
       }
-      setGroupMembers([...byEmail.values()]);
       setGroupConnectors([...byId.values()]);
     })();
   }, []);
@@ -194,6 +184,28 @@ export default function AppTopBar({
 
   const fresh = items.filter((n) => !n.readAt).slice(0, 2);
 
+  // Stapel-Mitglieder des AKTIVEN Projekts (Stefan, 23:53 Uhr):
+  // „Alle Projekte" = alle Projekte zusammen; sonst nur die Zeile
+  // des gewählten Projekts. Er selbst steht NICHT im Stapel — sein
+  // Bild ist der Menü-Knopf daneben.
+  const stackMembers = (() => {
+    const row = activeSite ? groupRows.find((r) => r.name === activeSite) : undefined;
+    let pool: GroupPerson[];
+    if (row) {
+      pool = row.members;
+    } else {
+      const byEmail = new Map<string, GroupPerson>();
+      for (const r of groupRows) {
+        for (const m of r.members) {
+          if (!byEmail.has(m.email.toLowerCase())) byEmail.set(m.email.toLowerCase(), m);
+        }
+      }
+      pool = [...byEmail.values()];
+    }
+    return pool.filter((m) => m.email.toLowerCase() !== userEmail.toLowerCase());
+  })();
+  const STACK_MAX = 5;
+
   return (
     // Abstand zur Infoleiste (Stefan, 23:41 Uhr): Die Kopfzeile sass
     // zu nah an der Statusleiste — 20 px mehr Luft oben (28 px Basis
@@ -243,6 +255,70 @@ export default function AppTopBar({
             )}
           </button>
         )}
+        {/* Iris + Mitglieder-Stapel IN der Kopfzeile (Stefan,
+            23:53 Uhr): Direkt neben seinem Profilbild sitzt die Iris,
+            daneben der halb ÜBERLAPPENDE Stapel der weiteren
+            Projekt-Mitglieder (wie früher / wie im Website-Chat).
+            Die frühere zweite Reihe darunter ist entfallen. */}
+        {!detailBack && (
+          <button
+            type="button"
+            onClick={onOpenGroup}
+            aria-label="Projekt-Gruppe ansehen"
+            className="flex shrink-0 items-center lg:hidden"
+          >
+            <span className="grid h-[30px] w-[30px] shrink-0 place-items-center" aria-hidden>
+              <KiFigur variante="blau" zustand="ruhig" className="h-[30px] w-[30px]" />
+            </span>
+            {stackMembers.length > 0 && (
+              <span className="ml-1.5 flex items-center" aria-hidden>
+                {stackMembers.slice(0, STACK_MAX).map((m, i) => (
+                  <span
+                    key={m.email}
+                    title={m.name}
+                    className={`relative block rounded-full ring-2 ring-paper ${i > 0 ? "-ml-[15px]" : ""}`}
+                    style={{ zIndex: STACK_MAX - i }}
+                  >
+                    <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={30} />
+                    {(m.isOwner || m.memberRole === "lead") && (
+                      <span className="absolute inset-0 rounded-full ring-2 ring-primary" aria-hidden />
+                    )}
+                    {m.live && (
+                      <span className="absolute -bottom-0.5 -right-0.5 z-10 h-2.5 w-2.5 rounded-full bg-live ring-2 ring-paper" aria-hidden />
+                    )}
+                  </span>
+                ))}
+                {stackMembers.length > STACK_MAX && (
+                  <span
+                    className="relative z-0 -ml-[15px] grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-fill text-[11px] font-bold text-soft ring-2 ring-paper"
+                    aria-label={`${stackMembers.length - STACK_MAX} weitere Personen`}
+                  >
+                    +{stackMembers.length - STACK_MAX}
+                  </span>
+                )}
+                {groupConnectors.map((c, ci) => (
+                  <span
+                    key={c.id}
+                    title={c.label}
+                    aria-label={c.label}
+                    className="relative -ml-[15px] grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-white card-soft ring-2 ring-paper"
+                    style={{ zIndex: -1 - ci }}
+                  >
+                    {c.id === "claude" ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src="/connectors/claude-glyph.png" alt="" width={15} height={15} />
+                    ) : (
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-soft" aria-hidden>
+                        <circle cx="8" cy="15" r="4.5" />
+                        <path d="M11.2 11.8 20 3m-3.4 1.6 3 3M14.5 6.5l3 3" />
+                      </svg>
+                    )}
+                  </span>
+                ))}
+              </span>
+            )}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setSwitcherOpen(true)}
@@ -270,66 +346,8 @@ export default function AppTopBar({
         </button>
       </div>
 
-      {/* Mitglieder-Reihe (Stefan, 22:54 Uhr): Iris + alle
-          Mitwirkenden + Konnektoren KLEIN (30 px) in EINER Reihe,
-          gleiche Grösse, exakt vertikal mittig. Bis 7 Personen,
-          danach ein „+N"-Kreis. Nur mobil (Desktop hat seine
-          feste Leiste). */}
-      {!detailBack && groupMembers.length > 0 && (
-        <button
-          type="button"
-          onClick={onOpenGroup}
-          aria-label="Projekt-Gruppe ansehen"
-          className="mt-2.5 flex w-full items-center gap-1.5 overflow-x-auto pb-0.5 text-left [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden"
-        >
-          <span className="grid h-[30px] w-[30px] shrink-0 place-items-center" aria-hidden>
-            <KiFigur variante="blau" zustand="ruhig" className="h-[30px] w-[30px]" />
-          </span>
-          {groupMembers.slice(0, 7).map((m) => (
-            <span key={m.email} className="relative shrink-0" title={m.name}>
-              <span
-                className={`block rounded-full ${
-                  m.isOwner || m.memberRole === "lead" ? "ring-2 ring-primary" : ""
-                }`}
-              >
-                <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={30} />
-              </span>
-              {m.live && (
-                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-live ring-2 ring-paper" aria-hidden />
-              )}
-            </span>
-          ))}
-          {groupMembers.length > 7 && (
-            <span
-              className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-fill text-[11px] font-bold text-soft"
-              aria-label={`${groupMembers.length - 7} weitere Personen`}
-            >
-              +{groupMembers.length - 7}
-            </span>
-          )}
-          {groupConnectors.map((c) => (
-            <span
-              key={c.id}
-              title={c.label}
-              aria-label={c.label}
-              className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-white card-soft"
-            >
-              {c.id === "claude" ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src="/connectors/claude-glyph.png" alt="" width={15} height={15} />
-              ) : (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-soft" aria-hidden>
-                  <circle cx="8" cy="15" r="4.5" />
-                  <path d="M11.2 11.8 20 3m-3.4 1.6 3 3M14.5 6.5l3 3" />
-                </svg>
-              )}
-            </span>
-          ))}
-        </button>
-      )}
-
       {/* Unternehmens-/Projekt-Wechsler */}
-      <Sheet open={switcherOpen && !standalone} onClose={() => setSwitcherOpen(false)} label="Unternehmen oder Projekt wechseln">
+      <Sheet open={switcherOpen} onClose={() => setSwitcherOpen(false)} label="Unternehmen oder Projekt wechseln">
         <div className="px-1 pb-2">
           <p className="text-[19px] font-bold tracking-tight">{company?.name || BRAND.name}</p>
           <p className="mt-0.5 text-[13.5px] font-medium text-soft">
@@ -393,59 +411,6 @@ export default function AppTopBar({
         </div>
       </Sheet>
 
-      {/* Nativer iOS-Wechsler (nur installierte App, Stefan 22:06):
-          Schwebendes Glas-Pop-up unter der Kopfzeile statt Sheet —
-          weich einblendend, Tipp daneben schliesst. */}
-      {standalone && switcherOpen && (
-        <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-label="Unternehmen oder Projekt wechseln">
-          <div aria-hidden className="absolute inset-0" onClick={() => setSwitcherOpen(false)} />
-          <div className="animate-rise absolute left-4 right-4 top-[calc(env(safe-area-inset-top,0px)+4.25rem)] rounded-[26px] bg-paper/90 p-4 shadow-pop backdrop-blur-2xl">
-            <p className="text-[17px] font-bold tracking-tight">{company?.name || BRAND.name}</p>
-            <div className="mt-3 flex flex-col gap-1.5">
-              <button
-                type="button"
-                onClick={() => chooseSite("")}
-                className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left text-[15px] font-semibold transition ${
-                  activeSite === "" ? "bg-primary-faint text-primary" : "bg-fill text-ink"
-                }`}
-              >
-                Alle Projekte
-                {activeSite === "" && <span aria-hidden className="font-bold">✓</span>}
-              </button>
-              {(company?.sites || []).map((site) => (
-                <button
-                  key={site}
-                  type="button"
-                  onClick={() => chooseSite(site)}
-                  className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left text-[15px] font-semibold transition ${
-                    activeSite === site ? "bg-primary-faint text-primary" : "bg-fill text-ink"
-                  }`}
-                >
-                  {site}
-                  {activeSite === site && <span aria-hidden className="font-bold">✓</span>}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={toggleAutoSwitch}
-              aria-pressed={autoSwitch}
-              className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-fill px-4 py-3 text-left transition"
-            >
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold tracking-tight">Auto-Switch</span>
-                <span className="mt-0.5 block text-[13px] font-medium leading-snug text-soft">
-                  Wechselt automatisch ins Projekt, sobald dort ein Einsatz beginnt.
-                </span>
-              </span>
-              <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full transition ${autoSwitch ? "bg-primary" : "bg-line"}`}>
-                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${autoSwitch ? "left-[22px]" : "left-0.5"}`} />
-              </span>
-            </button>
-          </div>
-        </div>
-      )}
-
       {fresh.length > 0 && (
         <div className="mt-3 flex flex-col gap-2">
           {fresh.map((n) => (
@@ -455,7 +420,7 @@ export default function AppTopBar({
             >
               <span
                 className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ background: KIND_DOT[n.kind] || "#2545d3" }}
+                style={{ background: KIND_DOT[n.kind] || "#8a8f98" }}
                 aria-hidden
               />
               <button type="button" onClick={onOpenInbox} className="min-w-0 flex-1 text-left">

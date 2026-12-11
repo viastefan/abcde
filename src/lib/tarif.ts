@@ -30,6 +30,7 @@ export const TARIFE: Record<TarifId, TarifDef> = {
       "Aufgaben, Rundgänge & Berichte",
       "Stundenzettel & Team-Chat",
       "Coins, Pokale & Meilensteine",
+      "Laufende Updates inklusive",
     ],
   },
   team: {
@@ -38,6 +39,7 @@ export const TARIFE: Record<TarifId, TarifDef> = {
     claim: "Alles für wachsende Betriebe.",
     features: [
       "Alles aus Free — ohne Begrenzung",
+      "Laufende Updates & Fortentwicklung inklusive",
       "Verfügbarkeiten & Einsatz-Planung",
       "Konnektoren & MCP für deine KI",
       "Prämien verwalten & Rangliste (auf Wunsch)",
@@ -50,6 +52,7 @@ export const TARIFE: Record<TarifId, TarifDef> = {
     claim: "Der Betrieb plant sich selbst.",
     features: [
       "Alles aus Team",
+      "Laufende Updates & Fortentwicklung inklusive",
       "Auto-Einteilung — der Plan entsteht automatisch aus den Verfügbarkeiten",
       "Ausfall-Ersatz automatisch — der Nächste, der kann, wird nachgeschoben",
       "Auto-Switch — die App wechselt automatisch ins passende Projekt",

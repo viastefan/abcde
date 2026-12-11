@@ -371,7 +371,7 @@ export default function AuthForm({
                 <>
                   <button
                     onClick={() => setFormOpen(true)}
-                    className="btn-gradient w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:opacity-90"
+                    className="w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:opacity-90"
                   >
                     Anmelden
                   </button>
@@ -386,7 +386,7 @@ export default function AuthForm({
                 <>
                   <button
                     onClick={() => setFormOpen(true)}
-                    className="btn-gradient w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:opacity-90"
+                    className="w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:opacity-90"
                   >
                     Konto erstellen
                   </button>

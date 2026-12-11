@@ -373,9 +373,7 @@ h4,
    PRAXIO ist die Referenz — 135°, helles Blau (#3b82f6) über das
    Marken-Blau (#2563eb) ins tiefe Navy (#0a1128). Sparsam nur für
    Primär-Knöpfe und Hero-Akzente, beide Modi. */
-.btn-gradient {
-  background-image: linear-gradient(135deg, #3b82f6 0%, #2563eb 48%, #0a1128 130%);
-}
+/* .btn-gradient entfernt (Stefan: KEINE Verläufe an Knöpfen, 23:49 Uhr) — Knöpfe sind solides Primär-Blau. */
 .dark .card-soft {
   background-color: var(--color-fill);
   box-shadow:
@@ -1217,14 +1215,36 @@ h4,
    Punkte starten weit gestreut (eigene --sx/--sy-Position), fließen
    mit weicher Kurve in ihre Iris-Endposition (--fx/--fy) und bleiben
    dort stehen (fill-mode both). Danach ein ruhiger Glow-Puls. */
+/* Kalender-Wechsel (Stefan, 23:45 Uhr): weiches Einfahren in
+   Wisch-Richtung — Startpunkt über --cal-x gesteuert. */
+.cal-in {
+  animation: cal-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes cal-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--cal-x, 0px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .fusion-dot {
   position: absolute;
   left: 50%;
   top: 50%;
   border-radius: 9999px;
-  background: var(--color-primary, #2451e6);
+  /* GRAU-Regel (Stefan, 23:45 Uhr): Auch die Fusions-Punkte laufen
+     in dezentem Grau statt Blau — hell im Lightmode, angepasst im
+     Darkmode. */
+  background: #a8adb5;
   transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.6);
   animation: fusion-in 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.dark .fusion-dot {
+  background: #7e848e;
 }
 @keyframes fusion-in {
   0% {
@@ -1241,7 +1261,7 @@ h4,
   position: absolute;
   inset: 18px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(37, 69, 211, 0.16) 0%, rgba(37, 69, 211, 0) 68%);
+  background: radial-gradient(circle, rgba(130, 135, 143, 0.16) 0%, rgba(130, 135, 143, 0) 68%);
   opacity: 0;
   animation: fusion-glow-in 0.9s ease-out 1.05s both;
 }

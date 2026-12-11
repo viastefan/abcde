@@ -15,16 +15,16 @@ import { EmptyState, SkeletonRows } from "./UiStates";
  */
 
 const KIND_DOT: Record<string, string> = {
-  "chat.message": "#2545d3",
+  "chat.message": "#8a8f98",
   "material.request": "#a97b2f",
   "material.status": "#a97b2f",
   "form.submitted": "#7763b4",
   "absence.request": "#b84a72",
   "absence.decision": "#b84a72",
-  "correction.request": "#2545d3",
-  "correction.decision": "#2545d3",
+  "correction.request": "#8a8f98",
+  "correction.decision": "#8a8f98",
   "device.due": "#7763b4",
-  "time.decision": "#2545d3",
+  "time.decision": "#8a8f98",
   inspection: "#0f766e",
   "geo.flag": "#dc2626",
 };
@@ -195,7 +195,7 @@ export default function InboxView() {
                 <div className="flex items-center gap-2">
                   <h3 className="text-[15px] font-bold tracking-tight">{module.title}</h3>
                   {moduleUnread > 0 && (
-                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold text-white">
+                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-bold text-white">
                       {moduleUnread}
                     </span>
                   )}
@@ -243,7 +243,7 @@ export default function InboxView() {
                           <span className="mt-0.5 block text-sm leading-snug text-soft">{n.body}</span>
                           <span className="mt-1 block text-[12px] text-faint">{whenLabel(n.createdAt)}</span>
                         </span>
-                        {!n.readAt && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-label="Ungelesen" />}
+                        {!n.readAt && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-ink" aria-label="Ungelesen" />}
                       </button>
                       <button
                         type="button"

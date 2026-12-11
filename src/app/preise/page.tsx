@@ -126,6 +126,19 @@ export default function PreisePage() {
         </article>
       </section>
 
+      {/* Updates & Fortentwicklung — eigenes grosses Verkaufs-Thema
+          im Tarif-Bereich (Stefan, 23:47 Uhr): In JEDEM Tarif
+          enthalten, Apple-Stil, wenig Text. */}
+      <section className="mt-4 rounded-card bg-inkfix p-8 text-paperfix sm:p-12">
+        <h2 className="text-3xl font-bold leading-[1.08] tracking-[-0.02em] sm:text-5xl">
+          Wird jeden Monat besser.
+        </h2>
+        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-paperfix/75 sm:text-[17px]">
+          Laufende Updates und die Fortentwicklung sind in jedem Tarif enthalten.
+          Kein Aufpreis, kein Neukauf — Schifta wächst einfach mit.
+        </p>
+      </section>
+
       {/* Ehrlicher Preis-Kontext */}
       <section className="mt-20 border-t border-divider pt-14 sm:mt-24">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Der Preis-Kontext, ehrlich.</h2>

@@ -82,7 +82,10 @@ class IrisSim {
     this.p.scale += (to.scale - this.p.scale) * k;
     this.p.sharp += (to.sharp - this.p.sharp) * k;
     this.p.pulse += (to.pulse - this.p.pulse) * k;
-    this.phase += dt * this.p.speed;
+    // RUHE-Regel (Stefan, 23:45 Uhr): Die Kugel läuft IMMER ruhig in
+    // einer Dauerschleife — die Phasen-Drehung ist global auf gut die
+    // Hälfte gedrosselt, alle Zustände gleiten sanft.
+    this.phase += dt * this.p.speed * 0.55;
   }
 }
 
@@ -202,9 +205,9 @@ function targets(word: string, count: number, size: number): Goal[] {
   return out;
 }
 
-export type IrisTone = "blau" | "violett" | "weiss";
+export type IrisTone = "blau" | "violett" | "weiss" | "grau";
 /** [vorne, hinten] als RGB — Schifta-Blau/Violett statt Festag-Tinte. */
-const TONES: Record<IrisTone, [[number, number, number], [number, number, number]]> = {
+const TONES: Record<Exclude<IrisTone, "grau">, [[number, number, number], [number, number, number]]> = {
   blau: [
     [37, 69, 211],
     [119, 99, 180],
@@ -219,14 +222,30 @@ const TONES: Record<IrisTone, [[number, number, number], [number, number, number
   ],
 };
 
+/**
+ * GRAU-Regel (Stefan, 23:45 Uhr): Die Iris-Animation läuft NIE in
+ * Blau — immer in dezentem Grau, im Lightmode hell und zurückhaltend,
+ * im Darkmode entsprechend angepasst. [vorne, hinten] je Modus.
+ */
+const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number, number]]> = {
+  hell: [
+    [146, 150, 158],
+    [198, 202, 208],
+  ],
+  dunkel: [
+    [172, 176, 184],
+    [104, 109, 118],
+  ],
+};
+
 const colorCache = new Map<string, string>();
-function dotColor(tone: IrisTone, front: number, alpha: number): string {
+function dotColor(tone: IrisTone, front: number, alpha: number, dark = false): string {
   const fq = Math.round(front * 24);
   const aq = Math.round(Math.min(1, alpha) * 24);
-  const key = `${tone}|${fq}|${aq}`;
+  const key = `${tone}|${dark ? "d" : "l"}|${fq}|${aq}`;
   const hit = colorCache.get(key);
   if (hit) return hit;
-  const [f, b] = TONES[tone];
+  const [f, b] = tone === "grau" ? GRAU[dark ? "dunkel" : "hell"] : TONES[tone];
   const t = fq / 24;
   const r = Math.round(b[0] + (f[0] - b[0]) * t);
   const g = Math.round(b[1] + (f[1] - b[1]) * t);
@@ -241,7 +260,7 @@ export default function Iris({
   size = 34,
   level = 0,
   spell = null,
-  tone = "blau",
+  tone = "grau",
   className = "",
 }: {
   state?: IrisState;
@@ -290,8 +309,8 @@ export default function Iris({
       sim.step(target, now);
       const thinks =
         st === "thinking" || st === "analyzing" || st === "reasoning" || st === "generating";
-      sim.flat += ((st === "listening" ? 1 : 0) - sim.flat) * 0.035;
-      sim.twist += ((thinks ? 1 : 0) - sim.twist) * 0.03;
+      sim.flat += ((st === "listening" ? 1 : 0) - sim.flat) * 0.02;
+      sim.twist += ((thinks ? 1 : 0) - sim.twist) * 0.018;
       if (sp !== sim.word) {
         if (sp) {
           sim.shown = sp;
@@ -301,7 +320,7 @@ export default function Iris({
         }
         sim.word = sp;
       }
-      drawDots(ctx, cw / 2, ch / 2, now, lv, tn);
+      drawDots(ctx, cw / 2, ch / 2, now, lv, tn, document.documentElement.classList.contains("dark"));
     };
 
     /** drawDots — 1:1 aus dem Original übernommen. */
@@ -312,6 +331,7 @@ export default function Iris({
       t: number,
       levelIn: number,
       tn: IrisTone,
+      dark: boolean,
     ) => {
       const sz = propsRef.current.size;
       const count = Math.trunc(Math.min(900, Math.max(150, sz * sz * 0.085 + 130)));
@@ -326,7 +346,7 @@ export default function Iris({
       const syaw = Math.sin(yaw);
       const cp = Math.cos(pitch);
       const sp2 = Math.sin(pitch);
-      const breath = (0.025 + sim.p.pulse) * Math.sin(t * 1.7) + levelIn * 0.07;
+      const breath = (0.025 + sim.p.pulse) * Math.sin(t * 1.0) + levelIn * 0.07;
       const swell = 0.7 + sim.p.spread * 2.2;
       const focal = radius * 5.6;
       const near = radius * 0.75;
@@ -337,13 +357,15 @@ export default function Iris({
       gc.clearRect(0, 0, cw, ch);
       for (let i = 0; i < pts.length; i++) {
         const p = pts[i];
+        // Ruhigere Wellen (Stefan, 23:45 Uhr): alle Zeit-Faktoren
+        // der Umgebungs-Bewegung deutlich verlangsamt.
         const wave =
           0.1 *
-          Math.sin(p[0] * 2.3 + t * 0.9) *
-          Math.sin(p[1] * 2.9 - t * 0.7 + 1.3) *
-          Math.sin(p[2] * 2.1 + t * 1.1 + 0.5);
-        const ripple = 0.018 * Math.sin(p[0] * 5.1 - t * 1.3 + p[1] * 3.7);
-        const voice = levelIn * 0.16 * Math.sin(p[1] * 6.0 - t * 7.0);
+          Math.sin(p[0] * 2.3 + t * 0.55) *
+          Math.sin(p[1] * 2.9 - t * 0.45 + 1.3) *
+          Math.sin(p[2] * 2.1 + t * 0.65 + 0.5);
+        const ripple = 0.018 * Math.sin(p[0] * 5.1 - t * 0.8 + p[1] * 3.7);
+        const voice = levelIn * 0.16 * Math.sin(p[1] * 6.0 - t * 4.2);
         const r = radius * (1 + (wave + ripple) * swell + breath + voice) * (1 + 0.14 * sim.flat);
         const tw = sim.twist * p[1] * 1.1 * Math.sin(t * 0.7);
         const px0 = p[0] * Math.cos(tw) - p[2] * Math.sin(tw);
@@ -418,9 +440,16 @@ export default function Iris({
         // der Begrüßung praktisch unsichtbar — Punkte jetzt deutlich
         // größer und Alpha mit hohem Sockel, damit auch die Rückseite
         // auf hellem Grund satt Blau/Violett trägt.
-        al = Math.min(1, al * 1.55 + 0.16);
-        dia = dia * 1.5 + 0.4;
-        gc.fillStyle = dotColor(tn, front, al);
+        // GRAU-Ausnahme (23:45 Uhr): dezentes Grau bleibt dezent —
+        // nur eine leichte Anhebung statt der satten Farb-Stufe.
+        if (tn === "grau") {
+          al = Math.min(1, al * 1.15 + 0.05);
+          dia = dia * 1.3 + 0.3;
+        } else {
+          al = Math.min(1, al * 1.55 + 0.16);
+          dia = dia * 1.5 + 0.4;
+        }
+        gc.fillStyle = dotColor(tn, front, al, dark);
         gc.beginPath();
         gc.arc(px, py, dia / 2, 0, Math.PI * 2);
         gc.fill();

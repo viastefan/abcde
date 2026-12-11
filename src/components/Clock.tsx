@@ -43,6 +43,41 @@ async function getGeoFast(): Promise<Geo | undefined> {
   ]);
 }
 
+/**
+ * Standort für den SCHICHTSTART (Stefan, 23:55 Uhr): Beim ersten
+ * Start zeigt iOS das Freigabe-Pop-up — der 2,2-s-Abbruch von
+ * getGeoFast lief dem Dialog davon, die Schicht startete OHNE
+ * Standort und oben wurde keiner angezeigt. Jetzt gilt: Ist die
+ * Freigabe schon erteilt → Schnellweg wie bisher. Steht sie noch
+ * aus → wird die Entscheidung des Nutzers abgewartet (bis 12 s,
+ * kein vorzeitiger Abbruch), die Position kommt mit dem Start an
+ * und steht danach oben in der Uhr-Ansicht (Karte + Start-Standort).
+ * Verweigert → ehrlich ohne Standort weiter.
+ */
+async function getGeoForStart(): Promise<Geo | undefined> {
+  if (!("geolocation" in navigator)) return undefined;
+  let state: string | undefined;
+  try {
+    state = (await navigator.permissions?.query({ name: "geolocation" as PermissionName }))?.state;
+  } catch {
+    state = undefined;
+  }
+  if (state === "denied") return undefined;
+  if (state === "granted") return getGeoFast();
+  return new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        resolve({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: Math.round(pos.coords.accuracy),
+        }),
+      () => resolve(undefined),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
+    );
+  });
+}
+
 function clockTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
@@ -382,7 +417,9 @@ export default function Clock({
     // setzt das finally den Zustand in JEDEM Fall zurück, Serverfehler
     // zeigen ihren echten Text, und der Refetch ist einzeln abgesichert.
     try {
-      const geo = await getGeoFast();
+      // Start wartet die Standort-Freigabe ab (23:55 Uhr), alle
+      // anderen Aktionen bleiben schnell (nie blockieren, 22:12 Uhr).
+      const geo = kind === "start" ? await getGeoForStart() : await getGeoFast();
       if (!geo) setHint("Ohne Standort erfasst.");
       const clientAt = new Date().toISOString();
       let res: Response | null = null;
@@ -894,17 +931,34 @@ export default function Clock({
                 <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-paper/30 dark:bg-line" />
                 Nicht im Einsatz
               </p>
-              <p className="mt-4 text-hero font-bold leading-none tabular-nums tracking-tight">
-                {timerText(todayMs)}
-              </p>
-              <p className="mt-2 text-sm text-paper/60 dark:text-soft">heute gearbeitet</p>
-              <input
-                value={label}
-                onChange={(e) => setLabel(e.target.value)}
-                placeholder="Ort oder Kunde"
-                aria-label="Ort oder Kunde"
-                className="mt-4 w-full rounded-full bg-white/10 px-5 py-3.5 text-base text-paper outline-none placeholder:text-paper/40 focus:ring-2 focus:ring-primary/60 dark:bg-fill dark:text-ink dark:placeholder:text-faint"
-              />
+              {/* Start-Ablauf NEU (Stefan, 23:47 Uhr — „Neu starten",
+                  cleaner): Kein Freitext-Feld mehr, wenn die Firma
+                  Objekte hat — das Objekt wird per Chip gewählt (s. u.),
+                  sein Name steht gross in der Karte wie bei laufender
+                  Schicht. Nur ohne hinterlegte Objekte bleibt das
+                  Eingabefeld als einzige Möglichkeit. */}
+              {preSite ? (
+                <>
+                  <p className="mt-3 text-headline font-bold leading-[1.12] tracking-tight">{preSite.name}</p>
+                  {preSite.address && <p className="mt-1 text-sm text-paper/60 dark:text-soft">{preSite.address}</p>}
+                </>
+              ) : todayMs > 0 ? (
+                <>
+                  <p className="mt-4 text-hero font-bold leading-none tabular-nums tracking-tight">
+                    {timerText(todayMs)}
+                  </p>
+                  <p className="mt-2 text-sm text-paper/60 dark:text-soft">heute gearbeitet</p>
+                </>
+              ) : null}
+              {sites.length === 0 && (
+                <input
+                  value={label}
+                  onChange={(e) => setLabel(e.target.value)}
+                  placeholder="Ort oder Kunde"
+                  aria-label="Ort oder Kunde"
+                  className="mt-4 w-full rounded-full bg-white/10 px-5 py-3.5 text-base text-paper outline-none placeholder:text-paper/40 focus:ring-2 focus:ring-primary/60 dark:bg-fill dark:text-ink dark:placeholder:text-faint"
+                />
+              )}
             </>
           )}
         </div>
@@ -926,6 +980,30 @@ export default function Clock({
             >
               Pause beenden
             </button>
+          </div>
+        )}
+        {/* Objekt-Wahl vor dem Start (Stefan, 23:47 Uhr): ruhige
+            Chips statt Eingabefeld — ein Tipp wählt das Objekt, ein
+            zweiter nimmt die Wahl zurück. Ohne Wahl startet die
+            Schicht einfach ohne Objekt. */}
+        {!active && sites.length > 0 && (
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Objekt wählen">
+            {sites.map((s) => {
+              const sel = label.trim().toLowerCase() === s.name.toLowerCase();
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setLabel(sel ? "" : s.name)}
+                  aria-pressed={sel}
+                  className={`shrink-0 rounded-full px-4 py-2.5 text-[14px] font-semibold transition active:scale-[0.98] ${
+                    sel ? "bg-primary text-white shadow-pop" : "bg-white text-soft ring-1 ring-line hover:text-ink"
+                  }`}
+                >
+                  {s.name}
+                </button>
+              );
+            })}
           </div>
         )}
         {/* Aktionen (Bündel 11): EIN großer Stopp-Knopf, Pause daneben —
@@ -987,7 +1065,7 @@ export default function Clock({
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
               <path d="M8 5.5v13l11-6.5z" />
             </svg>
-            {busy ? "Einen Moment …" : "Start"}
+            {busy ? "Einen Moment …" : "Schicht starten"}
           </button>
         )}
         {cheer && (

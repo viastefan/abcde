@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useInstall } from "@/lib/install";
 
 /**
@@ -19,17 +20,29 @@ import { useInstall } from "@/lib/install";
  * Transform des Ziehens — der Drag lief ins Leere. Jetzt endet die
  * Animation in einen Ruhezustand ohne Klasse, und die Zieh-Events
  * laufen robust über Fenster-Listener statt Capture auf dem Griff.
+ *
+ * BUG-FIX (23:44 Uhr — „Einladungs-Pop-up geht nicht"): Das Sheet
+ * wird per PORTAL an den Body gehängt. Vorher sass das einzige in
+ * einer Ansicht gerenderte Sheet (Firma anlegen / Einladung nutzen,
+ * in der HomeView) unter dem .view-in-Container — dessen Eintritts-
+ * Animation (rise, fill-mode both) lässt dauerhaft ein transform
+ * stehen und macht den Container zum Bezugspunkt für fixed-Elemente:
+ * Das Pop-up öffnete versetzt/verzerrt statt über dem ganzen Screen.
+ * Das Portal löst die Wurzel für ALLE Sheets.
  */
 export default function Sheet({
   open,
   onClose,
   label,
   children,
+  size,
 }: {
   open: boolean;
   onClose: () => void;
   label: string;
   children: ReactNode;
+  /** „lg" = grosses Sheet (z. B. Projekt anlegen, Stefan 23:48 Uhr). */
+  size?: "lg";
 }) {
   const { ready, standalone } = useInstall();
   const [dragY, setDragY] = useState(0);
@@ -55,6 +68,7 @@ export default function Sheet({
   }, [open, onClose]);
 
   if (!open) return null;
+  if (typeof document === "undefined") return null;
 
   const canDrag = ready && standalone;
 
@@ -88,7 +102,7 @@ export default function Sheet({
     window.addEventListener("pointercancel", up);
   }
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[80] flex flex-col justify-end sm:items-center sm:justify-center" role="dialog" aria-modal="true" aria-label={label}>
       <button
         type="button"
@@ -98,7 +112,7 @@ export default function Sheet({
       />
       <div
         onAnimationEnd={() => setEntered(true)}
-        className={`relative max-h-[88dvh] w-full overflow-hidden bg-white/90 shadow-pop backdrop-blur-xl max-sm:rounded-t-[36px] sm:mx-auto sm:mb-0 sm:w-full sm:max-w-xl sm:rounded-[28px] ${
+        className={`relative ${size === "lg" ? "max-h-[94dvh]" : "max-h-[88dvh]"} w-full overflow-hidden bg-white/90 shadow-pop backdrop-blur-xl max-sm:rounded-t-[36px] sm:mx-auto sm:mb-0 sm:w-full ${size === "lg" ? "sm:max-w-2xl" : "sm:max-w-xl"} sm:rounded-[28px] ${
           entered ? "" : "animate-sheet"
         }`}
         style={{
@@ -131,8 +145,9 @@ export default function Sheet({
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>
         </button>
-        <div className={`max-h-[calc(86dvh-28px)] overflow-y-auto px-5 pb-6 ${canDrag ? "sm:pt-4" : "pt-4"}`}>{children}</div>
+        <div className={`${size === "lg" ? "max-h-[calc(92dvh-28px)]" : "max-h-[calc(86dvh-28px)]"} overflow-y-auto px-5 pb-6 ${canDrag ? "sm:pt-4" : "pt-4"}`}>{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

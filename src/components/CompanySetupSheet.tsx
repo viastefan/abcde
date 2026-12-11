@@ -172,12 +172,15 @@ export default function CompanySetupSheet({
                   disabled={!reachable && !active}
                   onClick={() => reachable && setStep(i)}
                   className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-[13.5px] font-bold tracking-[-0.01em] transition ${
-                    active ? "bg-white text-ink shadow-sm" : reachable ? "text-soft hover:text-ink" : "text-faint"
+                    // Aktiver Tab UNMISSVERSTÄNDLICH (Stefan, 23:50 Uhr):
+                    // gefülltes Primär-Blau mit weisser Schrift statt
+                    // weiss-auf-hellgrau, das kaum zu erkennen war.
+                    active ? "bg-primary text-white shadow-pop" : reachable ? "text-soft hover:text-ink" : "text-faint"
                   }`}
                 >
                   <img src={s.icon} alt="" aria-hidden className="h-5 w-5 object-contain" />
                   {s.label}
-                  {i < step && <span aria-hidden className="text-primary">✓</span>}
+                  {i < step && <span aria-hidden className={active ? "text-white" : "text-primary"}>✓</span>}
                 </button>
               );
             })}

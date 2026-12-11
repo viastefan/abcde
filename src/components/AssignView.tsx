@@ -250,7 +250,7 @@ export default function AssignView() {
           Woche ab
           <input type="date" value={weekStart} onChange={(e) => setWeekStart(mondayOf(e.target.value || todayStr()))} className={inputCls} />
         </label>
-        <button type="button" onClick={() => void autoPlan()} disabled={busy} className="btn-gradient rounded-full px-6 py-2.5 text-[14.5px] font-semibold text-white transition disabled:opacity-50">
+        <button type="button" onClick={() => void autoPlan()} disabled={busy} className="rounded-full bg-primary px-6 py-2.5 text-[14.5px] font-semibold text-white transition disabled:opacity-50">
           {busy ? "Plant …" : "Plan automatisch erstellen"}
         </button>
         <button type="button" onClick={() => void createRun()} disabled={busy} className="rounded-full bg-fill px-5 py-2.5 text-[14.5px] font-semibold text-ink transition hover:bg-line disabled:opacity-50">
