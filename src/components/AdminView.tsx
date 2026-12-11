@@ -5,6 +5,7 @@ import { taskProgress, type Source, type Task, type TimeCorrection } from "@/lib
 import { coordsText, osmPointUrl } from "@/lib/geo";
 import { sourceLabel } from "@/lib/source";
 import AdminPlanning from "./AdminPlanning";
+import ComplianceHints from "./ComplianceHints";
 import CleaningPlans from "./CleaningPlans";
 import LiveOverview from "./LiveOverview";
 import ClientReports from "./ClientReports";
@@ -623,6 +624,9 @@ export default function AdminView() {
 
       {/* ── Live-Übersicht (Bündel 11): wer ist gerade wo im Einsatz ── */}
       <LiveOverview />
+
+      {/* ── ArbZG-Hinweise (Pausen/Ruhezeit, laufender Monat) ── */}
+      <ComplianceHints />
 
       {/* ── Betreiber-Start (geführte Einrichtung) ────────────────── */}
       <OperatorStart
