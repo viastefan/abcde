@@ -13,7 +13,9 @@ import MemberAccess from "./MemberAccess";
 import PlaceSearch from "./PlaceSearch";
 import OperatorStart from "./OperatorStart";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
-import TeamCalendarView from "./TeamCalendarView";
+import TeamCalendar from "./TeamCalendar";
+import Sheet from "./Sheet";
+import ImageEditor from "./ImageEditor";
 import { EmptyState } from "./UiStates";
 
 const inputCls =
@@ -128,6 +130,10 @@ export default function AdminView() {
   const [siteLng, setSiteLng] = useState("");
   const [siteRadius, setSiteRadius] = useState("200");
   const [siteNote, setSiteNote] = useState("");
+  const [projectSheetOpen, setProjectSheetOpen] = useState(false);
+  const [logoEditFile, setLogoEditFile] = useState<File | null>(null);
+  const [entryOpen, setEntryOpen] = useState(false);
+  const [entryDays, setEntryDays] = useState<number[]>([]);
   const [clientEmail, setClientEmail] = useState("");
   const [clientNote, setClientNote] = useState("");
 
@@ -241,8 +247,8 @@ export default function AdminView() {
     );
   }
 
-  async function addSite() {
-    if (!siteName.trim() || !siteLat.trim() || !siteLng.trim()) return;
+  async function addSite(): Promise<boolean> {
+    if (!siteName.trim() || !siteLat.trim() || !siteLng.trim()) return false;
     setBusy(true);
     setSiteNote("");
     const res = await fetch("/api/company", {
@@ -257,11 +263,13 @@ export default function AdminView() {
       setSiteAddress("");
       setSiteLat("");
       setSiteLng("");
-      setSiteNote("Einsatzort gespeichert.");
-    } else {
-      setSiteNote(data.error || "Speichern fehlgeschlagen.");
+      setSiteNote("Projekt gespeichert.");
+      setBusy(false);
+      return true;
     }
+    setSiteNote(data.error || "Speichern fehlgeschlagen.");
     setBusy(false);
+    return false;
   }
 
   async function removeSite(siteId: string) {
@@ -287,27 +295,11 @@ export default function AdminView() {
     }
   }
 
-  /** Firmen-Logo hochladen (11.12.2026): klein rechnen (256 px, JPEG)
-      und über die Firmen-Einstellungen speichern — erscheint danach im
-      Header-Kreis und kann in Berichten genutzt werden. */
-  async function uploadCompanyLogo(file: File) {
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, 256 / Math.max(img.width, img.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return reject(new Error("canvas"));
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
-        resolve(canvas.toDataURL("image/jpeg", 0.85));
-      };
-      img.onerror = reject;
-      img.src = url;
-    }).catch(() => "");
+  /** Firmen-Logo speichern (11.12.2026; Bild-Editor 23:50 Uhr): Das
+      Bild kommt fertig zugeschnitten aus dem ImageEditor (512×512)
+      und wird über die Firmen-Einstellungen gespeichert — erscheint
+      danach im Header-Kreis und kann in Berichten genutzt werden. */
+  async function uploadCompanyLogo(dataUrl: string) {
     if (!dataUrl) return;
     const res = await fetch("/api/company", {
       method: "POST",
@@ -574,15 +566,40 @@ export default function AdminView() {
     setBusy(false);
   }
 
+  /** Alle Daten der Woche (Mo–So) des gewählten Datums, deren
+      Wochentag gewählt ist — das gewählte Datum selbst ist immer dabei. */
+  function entryDates(): string[] {
+    const base = new Date(`${date}T12:00:00`);
+    if (Number.isNaN(base.getTime())) return [date];
+    const dow = (base.getDay() + 6) % 7; // Mo = 0
+    const monday = new Date(base);
+    monday.setDate(base.getDate() - dow);
+    const wanted = new Set([dow, ...entryDays]);
+    return [...wanted]
+      .sort((a, b) => a - b)
+      .map((d) => {
+        const dt = new Date(monday);
+        dt.setDate(monday.getDate() + d);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      });
+  }
+
+  /** Schicht eintragen (Stefan, 23:56 Uhr): schreibt über denselben
+      Endpunkt + dasselbe Datenmodell wie die Auto-Einteilung
+      (/api/admin/assign, kind "schedule") — die KI setzt später auf
+      exakt diesem Ablauf auf. */
   async function createSingle() {
     if (!memberEmail || !title.trim()) return;
     setBusy(true);
     setHint("");
-    const ok = await assignSchedule([date], { startTime, endTime: endTime || undefined, title, label }, memberEmail);
-    setHint(ok ? "Einsatz geplant." : "Fehlgeschlagen.");
+    const dates = entryDates();
+    const ok = await assignSchedule(dates, { startTime, endTime: endTime || undefined, title, label }, memberEmail);
+    setHint(ok ? (dates.length > 1 ? `${dates.length} Schichten geplant.` : "Schicht geplant.") : "Fehlgeschlagen.");
     if (ok) {
       setTitle("");
       setLabel("");
+      setEntryDays([]);
+      setEntryOpen(false);
       await load();
     }
     setBusy(false);
@@ -621,6 +638,26 @@ export default function AdminView() {
   return (
     <section>
       <h2 className="text-headline font-bold tracking-tight">Team</h2>
+
+      {/* Sprungmarken: die Team-Ansicht ist lang — oben direkt zu
+          jedem Bereich (Stefan, 23:48 Uhr: viel übersichtlicher). */}
+      <nav aria-label="Team-Bereiche" className="mt-4 flex flex-wrap gap-2">
+        {[
+          ["Firma", "#start-firma"],
+          ["Projekte", "#start-objekte"],
+          ["Pläne", "#start-plaene"],
+          ["Kalender", "#team-kalender"],
+          ["Mitglieder", "#team-liste"],
+        ].map(([label, href]) => (
+          <a
+            key={href}
+            href={href}
+            className="rounded-full bg-fill px-4 py-2 text-sm font-semibold text-soft transition hover:bg-line hover:text-ink"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
 
       {/* ── Live-Übersicht (Bündel 11): wer ist gerade wo im Einsatz ── */}
       <LiveOverview />
@@ -680,12 +717,22 @@ export default function AdminView() {
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
-                    if (f) void uploadCompanyLogo(f);
+                    if (f) setLogoEditFile(f);
                     e.target.value = "";
                   }}
                 />
               </label>
             </div>
+            <ImageEditor
+              open={logoEditFile !== null}
+              file={logoEditFile}
+              title="Logo zuschneiden"
+              onClose={() => setLogoEditFile(null)}
+              onDone={(dataUrl) => {
+                setLogoEditFile(null);
+                void uploadCompanyLogo(dataUrl);
+              }}
+            />
             <div className="mt-4 flex items-center gap-2">
               <span className="flex-1 rounded-2xl bg-fill px-4 py-3 text-center text-xl font-bold tabular-nums tracking-[0.3em]">
                 {company.inviteCode}
@@ -789,7 +836,15 @@ export default function AdminView() {
       {/* ── Einsatzorte mit Start-Radius ─────────────────────────── */}
       {company && (
         <div id="start-objekte" className="mt-6 scroll-mt-24 rounded-card p-5 ring-1 ring-line">
-          <h3 className="text-base font-semibold tracking-tight">Einsatzorte</h3>
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-base font-semibold tracking-tight">Projekte</h3>
+            <button
+              onClick={() => setProjectSheetOpen(true)}
+              className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/85"
+            >
+              Projekt anlegen
+            </button>
+          </div>
           {(company.sites || []).length > 0 && (
             <ul className="mt-4 flex flex-col gap-2">
               {(company.sites || []).map((s) => (
@@ -834,72 +889,87 @@ export default function AdminView() {
               ))}
             </ul>
           )}
-          <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
-            <input
-              value={siteName}
-              onChange={(e) => setSiteName(e.target.value)}
-              placeholder="Name des Orts"
-              className={inputCls}
-              aria-label="Name des Einsatzorts"
-            />
-            <button
-              onClick={useMyLocation}
-              className="rounded-full bg-white px-5 py-3 text-sm font-semibold ring-1 ring-line transition hover:bg-fill"
-            >
-              Mein Standort
-            </button>
-          </div>
-          <input
-            value={siteAddress}
-            onChange={(e) => setSiteAddress(e.target.value)}
-            placeholder="Adresse (optional)"
-            className={`${inputCls} mt-2`}
-            aria-label="Adresse des Einsatzorts"
-          />
-          <PlaceSearch
-            inputCls={inputCls}
-            onSelect={(p) => {
-              setSiteAddress(`${p.zip} ${p.place}`);
-              setSiteLat(String(p.lat));
-              setSiteLng(String(p.lng));
-              if (!siteName.trim()) setSiteName(p.place);
-              setSiteNote(`„${p.place}“ übernommen — Koordinaten aus der Ortsdatenbank. Hausnummer gern in der Adresse ergänzen.`);
-            }}
-          />
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            <input
-              value={siteLat}
-              onChange={(e) => setSiteLat(e.target.value)}
-              placeholder="Breitengrad"
-              inputMode="decimal"
-              className={inputCls}
-              aria-label="Breitengrad"
-            />
-            <input
-              value={siteLng}
-              onChange={(e) => setSiteLng(e.target.value)}
-              placeholder="Längengrad"
-              inputMode="decimal"
-              className={inputCls}
-              aria-label="Längengrad"
-            />
-            <input
-              value={siteRadius}
-              onChange={(e) => setSiteRadius(e.target.value)}
-              placeholder="Radius (m)"
-              inputMode="numeric"
-              className={inputCls}
-              aria-label="Radius in Metern"
-            />
-          </div>
-          <button
-            onClick={addSite}
-            disabled={busy || !siteName.trim() || !siteLat.trim() || !siteLng.trim()}
-            className="mt-3 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-          >
-            Speichern
-          </button>
-          {siteNote && <p className="mt-2 text-[13px] text-soft">{siteNote}</p>}
+          {(company.sites || []).length === 0 && (
+            <p className="mt-3 text-[15px] text-soft">Noch kein Projekt — lege das erste an.</p>
+          )}
+          {/* Projekt + Objekt in EINEM Ablauf (Stefan, 23:48 Uhr):
+              grosses Drag-Sheet; Speichern legt das Projekt samt
+              Objekt an und es taucht sofort in Liste, Wechsler und
+              Kopfzeile auf (company.sites aus der API-Antwort). */}
+          <Sheet open={projectSheetOpen} onClose={() => setProjectSheetOpen(false)} label="Projekt anlegen" size="lg">
+            <div className="px-1 pb-2 pt-1">
+              <h3 className="text-headline font-bold tracking-tight">Projekt anlegen</h3>
+              <p className="mt-1.5 text-[15px] text-soft">Projekt und Objekt entstehen in einem Schritt.</p>
+              <div className="mt-5 grid gap-2 sm:grid-cols-[1fr_auto]">
+                <input
+                  value={siteName}
+                  onChange={(e) => setSiteName(e.target.value)}
+                  placeholder="Name des Projekts / Objekts"
+                  className={inputCls}
+                  aria-label="Name des Projekts"
+                />
+                <button
+                  onClick={useMyLocation}
+                  className="rounded-full bg-white px-5 py-3 text-sm font-semibold ring-1 ring-line transition hover:bg-fill"
+                >
+                  Mein Standort
+                </button>
+              </div>
+              <input
+                value={siteAddress}
+                onChange={(e) => setSiteAddress(e.target.value)}
+                placeholder="Adresse (optional)"
+                className={`${inputCls} mt-2`}
+                aria-label="Adresse des Einsatzorts"
+              />
+              <PlaceSearch
+                inputCls={inputCls}
+                onSelect={(p) => {
+                  setSiteAddress(`${p.zip} ${p.place}`);
+                  setSiteLat(String(p.lat));
+                  setSiteLng(String(p.lng));
+                  if (!siteName.trim()) setSiteName(p.place);
+                  setSiteNote(`„${p.place}“ übernommen — Koordinaten aus der Ortsdatenbank. Hausnummer gern in der Adresse ergänzen.`);
+                }}
+              />
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                <input
+                  value={siteLat}
+                  onChange={(e) => setSiteLat(e.target.value)}
+                  placeholder="Breitengrad"
+                  inputMode="decimal"
+                  className={inputCls}
+                  aria-label="Breitengrad"
+                />
+                <input
+                  value={siteLng}
+                  onChange={(e) => setSiteLng(e.target.value)}
+                  placeholder="Längengrad"
+                  inputMode="decimal"
+                  className={inputCls}
+                  aria-label="Längengrad"
+                />
+                <input
+                  value={siteRadius}
+                  onChange={(e) => setSiteRadius(e.target.value)}
+                  placeholder="Radius (m)"
+                  inputMode="numeric"
+                  className={inputCls}
+                  aria-label="Radius in Metern"
+                />
+              </div>
+              <button
+                onClick={async () => {
+                  if (await addSite()) setProjectSheetOpen(false);
+                }}
+                disabled={busy || !siteName.trim() || !siteLat.trim() || !siteLng.trim()}
+                className="mt-5 w-full rounded-full bg-primary py-3.5 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
+              >
+                {busy ? "Speichert …" : "Projekt speichern"}
+              </button>
+              {siteNote && <p className="mt-3 text-[13px] text-soft">{siteNote}</p>}
+            </div>
+          </Sheet>
         </div>
       )}
 
@@ -964,14 +1034,19 @@ export default function AdminView() {
         </div>
       )}
 
-      {/* ── Team-Kalender (Arbeitgeber-Hauptansicht) ──────────────── */}
-      {company && <TeamCalendarView />}
+      {/* ── Team-Kalender: DIESELBE Komponente wie im Plan-Tab
+          (Stefan, 23:50 Uhr: ein Umschalter/Kalender überall). ── */}
+      {company && (
+        <div id="team-kalender" className="mt-6 scroll-mt-24">
+          <TeamCalendar mode="team" />
+        </div>
+      )}
 
       {/* ── Team ──────────────────────────────────────────────────── */}
       {company && members.length <= 1 ? (
         <EmptyState title="Noch keine Teammitglieder." />
       ) : company ? (
-        <ul className="mt-6 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
+        <ul id="team-liste" className="mt-6 flex scroll-mt-24 flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
           {members.map((m) => (
             <li key={m.email} className="rounded-card px-5 py-4 ring-1 ring-line">
               <div className="flex items-center justify-between gap-3">
@@ -1086,9 +1161,117 @@ export default function AdminView() {
             </>
           )}
 
-          {/* ── Manuelle Zuweisung ────────────────────────────────── */}
-          <div className="mt-10 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line">
-            <h3 className="text-base font-semibold tracking-tight">Für Mitarbeiter einstellen</h3>
+          {/* ── Schichten eintragen (Stefan, 23:56 Uhr): moderner,
+              schneller Ablauf im grossen Sheet — derselbe Endpunkt
+              und dasselbe Datenmodell wie die Auto-Einteilung. ── */}
+          <div className="mt-10 rounded-card p-5 ring-1 ring-line">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-base font-semibold tracking-tight">Schichten</h3>
+              <button
+                onClick={() => setEntryOpen(true)}
+                className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/85"
+              >
+                Schicht eintragen
+              </button>
+            </div>
+            {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
+          </div>
+          <Sheet open={entryOpen} onClose={() => setEntryOpen(false)} label="Schicht eintragen" size="lg">
+            <div className="px-1 pb-2 pt-1">
+              <h3 className="text-headline font-bold tracking-tight">Schicht eintragen</h3>
+              <p className="mt-4 text-[13px] font-semibold uppercase tracking-[0.02em] text-faint">Für wen?</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {members.map((m) => (
+                  <button
+                    key={m.email}
+                    onClick={() => setMemberEmail(m.email)}
+                    className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${
+                      memberEmail === m.email ? "bg-primary text-white shadow-pop" : "bg-fill text-soft hover:bg-line"
+                    }`}
+                  >
+                    {m.name}
+                  </button>
+                ))}
+              </div>
+              {(company?.sites || []).length > 0 && (
+                <>
+                  <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.02em] text-faint">Wo?</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {(company?.sites || []).map((s) => (
+                      <button
+                        key={s.id}
+                        onClick={() => {
+                          setLabel(s.name);
+                          if (!title.trim()) setTitle(s.name);
+                        }}
+                        className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${
+                          label === s.name ? "bg-primary text-white shadow-pop" : "bg-fill text-soft hover:bg-line"
+                        }`}
+                      >
+                        {s.name}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Einsatz, z. B. Fitnessstudio putzen" className={`${inputCls} mt-5`} aria-label="Einsatz" />
+              <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.02em] text-faint">Wann?</p>
+              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${inputCls} mt-2`} aria-label="Datum" />
+              <div className="mt-2 flex flex-wrap gap-2">
+                {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d, i) => {
+                  const baseDow = (new Date(`${date}T12:00:00`).getDay() + 6) % 7;
+                  const active = i === baseDow || entryDays.includes(i);
+                  return (
+                    <button
+                      key={d}
+                      onClick={() => i !== baseDow && setEntryDays((ds) => (ds.includes(i) ? ds.filter((x) => x !== i) : [...ds, i]))}
+                      className={`h-11 w-11 rounded-full text-sm font-semibold transition ${
+                        active ? "bg-primary text-white shadow-pop" : "bg-fill text-soft hover:bg-line"
+                      }`}
+                      aria-pressed={active}
+                    >
+                      {d}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {[
+                  ["06:00", "14:00"],
+                  ["08:00", "16:00"],
+                  ["14:00", "22:00"],
+                ].map(([a, b]) => (
+                  <button
+                    key={a}
+                    onClick={() => {
+                      setStartTime(a);
+                      setEndTime(b);
+                    }}
+                    className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${
+                      startTime === a && endTime === b ? "bg-primary text-white shadow-pop" : "bg-fill text-soft hover:bg-line"
+                    }`}
+                  >
+                    {a}–{b}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls} aria-label="Start" />
+                <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls} aria-label="Ende" />
+              </div>
+              <button
+                onClick={createSingle}
+                disabled={busy || !memberEmail || !title.trim()}
+                className="mt-6 w-full rounded-full bg-primary py-3.5 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
+              >
+                {busy ? "Trägt ein …" : entryDates().length > 1 ? `${entryDates().length} Schichten eintragen` : "Schicht eintragen"}
+              </button>
+            </div>
+          </Sheet>
+
+          {/* ── Vertrag anlegen ───────────────────────────────────── */}
+          <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line">
+            <h3 className="text-base font-semibold tracking-tight">Vertrag anlegen</h3>
             <select value={memberEmail} onChange={(e) => setMemberEmail(e.target.value)} className={inputCls} aria-label="Mitarbeiter">
               {members.map((m) => (
                 <option key={m.email} value={m.email}>
@@ -1096,22 +1279,8 @@ export default function AdminView() {
                 </option>
               ))}
             </select>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Einsatz, z. B. Fitnessstudio putzen" className={inputCls} />
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} aria-label="Datum" />
             <div className="grid grid-cols-2 gap-2">
-              <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls} aria-label="Start" />
-              <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls} aria-label="Ende" />
-            </div>
-            <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Einsatzort (optional)" className={inputCls} />
-            <button
-              onClick={createSingle}
-              disabled={busy || !memberEmail || !title.trim()}
-              className="mt-1 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-            >
-              Planen
-            </button>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <input value={client} onChange={(e) => setClient(e.target.value)} placeholder="Vertrag: Kunde" className={inputCls} />
+              <input value={client} onChange={(e) => setClient(e.target.value)} placeholder="Kunde" className={inputCls} />
               <input value={rate} onChange={(e) => setRate(e.target.value)} inputMode="decimal" placeholder="Satz €/Std." className={inputCls} aria-label="Stundensatz" />
             </div>
             <button
@@ -1121,7 +1290,6 @@ export default function AdminView() {
             >
               Vertrag anlegen
             </button>
-            {hint && <p className="text-[13px] text-soft">{hint}</p>}
           </div>
         </>
       )}

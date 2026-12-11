@@ -185,21 +185,22 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           </button>
         </div>
       </div>
-      <p className="mt-2 text-sm text-faint">{rangeLabel}</p>
+      <p className="mt-2 text-[16px] font-semibold tracking-tight text-soft">{rangeLabel}</p>
 
-      {/* Arbeitszeit schwarz als Hauptzahl, Pausenzeit GRAU daneben
-          (Ansage 11.12.2026) — die Pause geht in der Summe nicht unter,
-          bleibt aber klar die zweite Größe. */}
-      <div className="mt-8 flex flex-wrap gap-x-12 gap-y-4">
-        <div>
-          <p className="text-hero font-bold leading-none tabular-nums tracking-tight">{formatDuration(totalMs)}</p>
-          <p className="mt-2 text-[15px] font-medium text-soft">Arbeitszeit</p>
+      {/* Arbeitszeit + Pausenzeit: beide GROSS und leicht farbig in
+          eigenem Container (Ansage Stefan, 23:56 Uhr). */}
+      <div className="mt-8 grid grid-cols-2 gap-3">
+        <div className="rounded-card bg-primary/10 px-5 py-4">
+          <p className="text-[40px] font-bold leading-none tabular-nums tracking-tight text-primary">
+            {formatDuration(totalMs)}
+          </p>
+          <p className="mt-2 text-[15px] font-semibold text-primary">Arbeitszeit</p>
         </div>
-        <div>
-          <p className="text-hero font-bold leading-none tabular-nums tracking-tight text-soft">
+        <div className="rounded-card bg-pause/15 px-5 py-4">
+          <p className="text-[40px] font-bold leading-none tabular-nums tracking-tight text-warn">
             {formatDuration(totalBreakMs)}
           </p>
-          <p className="mt-2 text-[15px] font-medium text-faint">Pausenzeit</p>
+          <p className="mt-2 text-[15px] font-semibold text-warn">Pausenzeit</p>
         </div>
       </div>
 
@@ -228,8 +229,8 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                 <div className="flex items-baseline justify-between gap-3">
                   <span className={`text-[17px] font-semibold tracking-tight ${isToday ? "" : "text-soft"}`}>
                     {date.toLocaleDateString("de-DE", { weekday: "long" })}
-                    <span className="font-medium text-faint">
-                      {" · "}
+                    {/* Datum deutlich hervorgehoben (Stefan, 23:56 Uhr). */}
+                    <span className="ml-2 text-[19px] font-bold text-ink">
                       {date.toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
                     </span>
                     {isToday && (
@@ -410,7 +411,6 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                 {corrBusy ? "Sendet …" : "Einreichen"}
               </button>
             </div>
-            <p className="mt-3 text-[13px] text-faint">Dein Admin gibt den Nachtrag frei — dann steht er hier im Zettel.</p>
           </div>
         )}</div>
 

@@ -15,6 +15,7 @@ import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
 import { setDetailBack } from "@/lib/detail-nav";
 import Avatar from "./Avatar";
+import ImageEditor from "./ImageEditor";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
 import PushPanel from "./PushPanel";
@@ -209,9 +210,11 @@ export default function SettingsView({
     setTimeout(() => window.location.reload(), 600);
   }
 
-  /* Profilfoto wie bei Festag (Stefan, 20:39 Uhr): Vorschau +
-     Hochladen/Ersetzen + Entfernen, OPTIMISTISCH (sofort sichtbar),
-     bei Fehler Rückbau + ehrliche Meldung — kein Reload. */
+  /* Profilfoto (Stefan, 20:39 Uhr + Bild-Editor 23:50 Uhr): Datei
+     wird zuerst im Editor zugeschnitten (Zoom + Position), dann
+     OPTIMISTISCH hochgeladen — bei Fehler Rückbau + Meldung. */
+  const [avatarEditFile, setAvatarEditFile] = useState<File | null>(null);
+
   function pickAvatar(file: File | undefined) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
@@ -222,29 +225,29 @@ export default function SettingsView({
       setError("Das Bild ist zu groß (max. 2 MB).");
       return;
     }
+    setError(null);
+    setAvatarEditFile(file);
+  }
+
+  async function uploadAvatar(dataUrl: string) {
     const previous = profile;
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = String(reader.result || "");
-      setProfile((p) => (p ? { ...p, avatarUrl: dataUrl } : p));
-      setBusy(true);
-      setError(null);
-      const res = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ avatar: dataUrl }),
-      }).catch(() => null);
-      setBusy(false);
-      if (!res?.ok) {
-        setProfile(previous);
-        setError((res && (await res.json().catch(() => null))?.error) || "Foto ging nicht.");
-        return;
-      }
-      const d = await res.json().catch(() => null);
-      if (d?.me?.avatarUrl) setProfile((p) => (p ? { ...p, avatarUrl: d.me.avatarUrl } : p));
-      window.dispatchEvent(new CustomEvent("schifta:profile-changed"));
-    };
-    reader.readAsDataURL(file);
+    setProfile((p) => (p ? { ...p, avatarUrl: dataUrl } : p));
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ avatar: dataUrl }),
+    }).catch(() => null);
+    setBusy(false);
+    if (!res?.ok) {
+      setProfile(previous);
+      setError((res && (await res.json().catch(() => null))?.error) || "Foto ging nicht.");
+      return;
+    }
+    const d = await res.json().catch(() => null);
+    if (d?.me?.avatarUrl) setProfile((p) => (p ? { ...p, avatarUrl: d.me.avatarUrl } : p));
+    window.dispatchEvent(new CustomEvent("schifta:profile-changed"));
   }
 
   async function removeAvatar() {
@@ -360,6 +363,16 @@ export default function SettingsView({
             </div>
           </div>
         </div>
+        <ImageEditor
+          open={avatarEditFile !== null}
+          file={avatarEditFile}
+          title="Profilbild zuschneiden"
+          onClose={() => setAvatarEditFile(null)}
+          onDone={(dataUrl) => {
+            setAvatarEditFile(null);
+            void uploadAvatar(dataUrl);
+          }}
+        />
         <div className="mt-6">
           <label className={labelCls} htmlFor="st-name">Name</label>
           <input id="st-name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />

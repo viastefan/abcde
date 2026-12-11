@@ -145,6 +145,32 @@ export async function sendInviteMail(opts: {
 }
 
 /**
+ * Einladung per Mail mit echtem Einladungs-LINK (Stefan, 23:52 Uhr):
+ * Der Button führt auf /einladung/<token> — die App ERKENNT die
+ * Einladung dort automatisch (Firma + Rolle stehen schon fest), das
+ * Konto entsteht im selben Ablauf per Code-Anmeldung; existiert die
+ * E-Mail schon, läuft es als normale Anmeldung + Beitritt weiter,
+ * ganz ohne Code-Eintippen von Hand.
+ */
+export async function sendInviteLinkMail(opts: {
+  to: string;
+  companyName: string;
+  inviterName: string;
+  url: string;
+}): Promise<boolean> {
+  return sendMail({
+    to: opts.to,
+    subject: `Einladung: ${opts.companyName} auf ${BRAND.name}`,
+    html: mailLayout({
+      headline: `${opts.inviterName} lädt dich zu ${opts.companyName} ein.`,
+      lead: `Tippe auf den Button — deine Einladung wird in der App automatisch erkannt. Du meldest dich nur kurz mit deiner E-Mail an (Code per Mail, kein Passwort), und dein Konto ist dabei.`,
+      ctaLabel: "Einladung annehmen",
+      ctaHref: opts.url,
+    }),
+  });
+}
+
+/**
  * Mitarbeiter-Einladung per Mail (passwortlos): Die Firma hat das
  * Konto angelegt; die Anmeldung läuft über die E-Mail selbst —
  * Code anfordern, Code eingeben, drin. Keine Zugangsdaten in der

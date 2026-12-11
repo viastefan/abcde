@@ -4,7 +4,7 @@ import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile } from "@/lib/company";
 import { createInvite, inviteByToken, listCompanyInvites, revokeInvite } from "@/lib/invites";
-import { sendInviteMail } from "@/lib/mail";
+import { sendInviteLinkMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
@@ -339,7 +339,16 @@ export async function POST(req: Request) {
         summary: `${to} als Client (Auftraggeber) zu „${company.name}" eingeladen.`,
       });
     }
-    const sent = await sendInviteMail({ to, companyName: company.name, inviterName: user.name, code: company.inviteCode });
+    // Einladungs-LINK erzeugen + per Mail schicken (Stefan, 23:52 Uhr):
+    // Die App erkennt den Link auf /einladung/<token> automatisch.
+    const linkInvite = await createInvite(company, asClient ? "client" : "worker", { email: user.email, name: user.name });
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+    const sent = await sendInviteLinkMail({
+      to,
+      companyName: company.name,
+      inviterName: user.name,
+      url: `${appUrl}/einladung/${linkInvite.token}`,
+    });
     // Hat die eingeladene Person schon ein Konto, erfährt sie es auch in der App.
     const invited = await findUser(to);
     if (invited && invited.email.toLowerCase() !== user.email.toLowerCase()) {
@@ -354,11 +363,11 @@ export async function POST(req: Request) {
         kind: "invite",
         title: `Einladung zu „${company.name}"`,
         body: asClient
-          ? `${user.name} lädt dich als Auftraggeber ein — du siehst deine Objekte und kannst Kontrollen eintragen. Tritt mit dem Code ${company.inviteCode} bei (unter „Heute" eingeben).`
-          : `${user.name} lädt dich ein — tritt mit dem Code ${company.inviteCode} bei (unter „Heute" eingeben).`,
+          ? `${user.name} lädt dich als Auftraggeber ein — du siehst deine Objekte und kannst Kontrollen eintragen. Öffne einfach den Einladungs-Link in deiner E-Mail.`
+          : `${user.name} lädt dich ein — öffne einfach den Einladungs-Link in deiner E-Mail.`,
       });
     }
-    return NextResponse.json({ mailSent: sent, inviteCode: company.inviteCode, client: asClient });
+    return NextResponse.json({ mailSent: sent, inviteCode: company.inviteCode, client: asClient, invitePath: `/einladung/${linkInvite.token}` });
   }
 
   if (action === "invite.link") {
