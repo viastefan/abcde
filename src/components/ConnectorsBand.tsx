@@ -70,7 +70,7 @@ export default function ConnectorsBand() {
       </p>
       <Link
         href="/register"
-        className="mt-7 inline-block rounded-full bg-primary px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
+        className="mt-7 inline-block rounded-full bg-primary px-4 py-2 text-[15px] font-semibold text-white transition hover:bg-primary/85"
       >
         Kostenlos starten &amp; verbinden
       </Link>

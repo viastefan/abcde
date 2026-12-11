@@ -201,22 +201,6 @@ function FloatingCards() {
           </figure>
         </div>
       ))}
-      <div className="absolute bottom-4 right-8">
-        <figure className="animate-floaty-slow pointer-events-auto w-[168px] overflow-hidden rounded-2xl bg-inkfix shadow-card">
-          <video
-            src="/media/loop/loop.mp4"
-            poster="/media/loop/poster.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="aspect-video w-full object-cover"
-          />
-          <figcaption className="px-3 py-2 text-[12px] font-bold leading-tight text-paperfix">
-            Schifta in 16 Sekunden
-          </figcaption>
-        </figure>
-      </div>
     </div>
   );
 }
@@ -273,7 +257,7 @@ function HeroPrompt() {
   }, [line, chars]);
 
   return (
-    <div className="mt-8 flex w-full max-w-xl flex-wrap items-center gap-x-3 gap-y-2 rounded-[26px] bg-ink py-2 pl-4 pr-2 text-left text-paper shadow-card sm:flex-nowrap sm:rounded-full">
+    <div className="mt-7 flex w-full max-w-xl flex-wrap items-center gap-x-3 gap-y-2 text-left text-ink sm:flex-nowrap">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/connectors/claude-glyph.png" alt="Claude" width={20} height={20} className="h-5 w-5 shrink-0" />
       <p className="min-w-0 flex-1 truncate text-[13.5px] font-semibold" aria-label="Deine KI richtet Schifta ein">
@@ -291,7 +275,7 @@ function HeroPrompt() {
             setCopied(false);
           }
         }}
-        className="shrink-0 rounded-full bg-paper/15 px-4 py-2 text-[12.5px] font-bold transition hover:bg-paper/25"
+        className="shrink-0 rounded-full bg-fill px-3.5 py-1.5 text-[12.5px] font-bold text-ink transition hover:bg-line"
       >
         {copied ? "Kopiert ✓" : "Prompt kopieren"}
       </button>
@@ -310,7 +294,7 @@ function HeroPrompt() {
             "noopener,noreferrer",
           );
         }}
-        className="btn-gradient shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold text-white transition hover:opacity-90"
+        className="btn-gradient shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-bold text-white transition hover:opacity-90"
       >
         In Claude öffnen
       </button>
@@ -328,7 +312,7 @@ function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   return (
-    <div className="relative mt-8 aspect-video w-full max-w-xl overflow-hidden rounded-[20px] bg-ink">
+    <div className="relative mt-8 aspect-video w-full max-w-md overflow-hidden rounded-[20px] bg-ink">
       <video
         ref={ref}
         src="/media/loop/loop.mp4"
@@ -391,13 +375,13 @@ function HeroHeadline() {
       <div className="mt-6 flex flex-wrap items-center gap-2.5">
         <Link
           href="/register"
-          className="btn-gradient rounded-full px-7 py-3.5 text-[15.5px] font-semibold text-white transition hover:opacity-90"
+          className="btn-gradient rounded-full px-5 py-2.5 text-[15px] font-semibold text-white transition hover:opacity-90"
         >
           Kostenlos starten
         </Link>
         <Link
           href="#demo"
-          className="rounded-full bg-fill px-7 py-3.5 text-[15.5px] font-semibold text-ink transition hover:bg-line"
+          className="rounded-full bg-fill px-5 py-2.5 text-[15px] font-semibold text-ink transition hover:bg-line"
         >
           Demo ausprobieren
         </Link>

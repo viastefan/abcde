@@ -37,13 +37,13 @@ export default function DemoPlay() {
                 setStarted(true);
                 setRound((r) => r + 1);
               }}
-              className="rounded-full bg-primary px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
+              className="rounded-full bg-primary px-4 py-2 text-[15px] font-semibold text-white transition hover:bg-primary/85"
             >
               {started ? "Demo neu starten" : "Demo starten"}
             </button>
             <a
               href="/demo-start"
-              className="rounded-full bg-white/10 px-7 py-3.5 text-[15px] font-semibold text-paperfix transition hover:bg-white/20"
+              className="rounded-full bg-white/10 px-4 py-2 text-[15px] font-semibold text-paperfix transition hover:bg-white/20"
             >
               Demo im Vollbild öffnen
             </a>

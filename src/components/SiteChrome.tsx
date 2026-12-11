@@ -115,13 +115,13 @@ export function SiteFooter() {
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/kontakt"
-              className="rounded-full bg-paper px-6 py-3 text-[14px] font-semibold text-ink transition hover:bg-paper/85"
+              className="rounded-full bg-paper px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-paper/85"
             >
               Kontakt aufnehmen
             </Link>
             <Link
               href="/#demo"
-              className="rounded-full bg-white/10 px-6 py-3 text-[14px] font-semibold text-paperfix transition hover:bg-white/20"
+              className="rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-paperfix transition hover:bg-white/20"
             >
               Demo ausprobieren
             </Link>

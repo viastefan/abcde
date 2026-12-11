@@ -5,7 +5,6 @@ import KiFigur from "@/components/KiFigur";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
 import SiteNav from "@/components/SiteNav";
 import DemoPlay from "@/components/DemoPlay";
-import VideoClips from "@/components/VideoClips";
 import ZoomShot from "@/components/ZoomShot";
 import TeamKugel from "@/components/TeamKugel";
 import ConnectorsBand from "@/components/ConnectorsBand";
@@ -18,7 +17,6 @@ import PriceBand from "@/components/PriceBand";
 import InstallButton from "@/components/InstallButton";
 import SiteChat from "@/components/SiteChat";
 import { PhoneShot, SiteFooter, siteScopeClass } from "@/components/SiteChrome";
-import { IconGlobe, IconPhone } from "@/components/WebIcons";
 
 const professions = [
   "Reinigung",
@@ -109,35 +107,35 @@ const steps = [
 const faqs = [
   {
     q: "Was ist Schifta?",
-    a: "Zeiterfassung für jeden Beruf: Schicht per Tipp am Einsatzort starten — Zeit, Standort und Pausen sind erfasst. Dazu Kalender, Aufgaben, Rundgänge mit Foto-Bericht, Verträge und Rechnungen. Läuft als Web-App im Browser, ohne Download.",
+    a: "Zeiterfassung für jeden Beruf: Schicht per Tipp starten — Zeit, Standort und Pausen sind erfasst. Dazu Kalender, Aufgaben, Rundgänge, Verträge und Rechnungen. Läuft im Browser, ohne Download.",
   },
   {
     q: "Für wen ist Schifta?",
-    a: "Für alle, die an wechselnden Orten arbeiten — Reinigung, Handwerk, Pflege, Bau, Gastronomie. Schwerpunkt Reinigung: Putzpläne je Objekt, Rundgänge mit Fotos, Kontrollen auch für Auftraggeber.",
+    a: "Für alle, die an wechselnden Orten arbeiten — Reinigung, Handwerk, Pflege, Bau, Gastronomie. Schwerpunkt Reinigung.",
   },
   {
     q: "Wird mein Standort dauerhaft überwacht?",
-    a: "Nein. Der Standort wird nur in dem Moment erfasst, in dem du deine Schicht startest oder beendest — als Nachweis, dass du am Einsatzort warst. Es gibt kein laufendes Tracking.",
+    a: "Nein. Der Standort wird nur beim Starten und Beenden erfasst — kein laufendes Tracking.",
   },
   {
     q: "Wie werden Pausen gezählt?",
-    a: "Du stoppst die Pause in der laufenden Session per Tipp. Pausenzeiten werden automatisch von der Arbeitszeit abgezogen und im Bericht getrennt ausgewiesen — genauso wie Fahrzeiten.",
+    a: "Per Tipp in der laufenden Schicht. Pausen und Fahrzeiten werden automatisch abgezogen und getrennt ausgewiesen.",
   },
   {
     q: "Kann ich meine Zeiten exportieren?",
-    a: "Ja — PDF oder CSV, inklusive Fotos und Notizen. Aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
+    a: "Ja — PDF oder CSV. Aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
   },
   {
     q: "Wer sieht meine Zeiten?",
-    a: "Nur du und der Admin deiner Firma. Auftraggeber (Clients) sehen ausschließlich ihre eigenen Objekte und deren Kontrollen — keine Zeiten und keine Team-Daten.",
+    a: "Nur du und der Admin deiner Firma. Auftraggeber sehen nur ihre eigenen Objekte.",
   },
   {
     q: "Funktioniert Schifta auch ohne Internet?",
-    a: "Ja. Start ohne Verbindung werden auf deinem Gerät gespeichert, offen als „offline erfasst“ markiert und automatisch synchronisiert, sobald du wieder Netz hast.",
+    a: "Ja. Starts ohne Netz werden auf dem Gerät gespeichert und automatisch synchronisiert.",
   },
   {
     q: "Was kostet Schifta?",
-    a: "Der Start ist kostenlos — direkt im Browser, ohne Kreditkarte und ohne Download. Preise für Team-Funktionen sind noch nicht festgelegt; wir zeigen keine Preise, die nicht gelten.",
+    a: "Der Start ist kostenlos — im Browser, ohne Kreditkarte. Team-Preise folgen; wir zeigen keine Preise, die nicht gelten.",
   },
 ];
 
@@ -198,7 +196,7 @@ const faqJsonLd = {
 
 function CheckPoint({ children }: { children: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-3 text-[15px] font-medium">
+    <li className="flex items-center gap-3 text-[17px] font-medium">
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-white">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M4 12.5l5 5L20 6.5" />
@@ -280,7 +278,7 @@ export default function Home() {
                   <h3 className="text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
                     {b.title}
                   </h3>
-                  <p className="mt-3 max-w-md text-[16px] leading-[1.55] text-soft">{b.text}</p>
+                  <p className="mt-3 max-w-md text-[17px] leading-[1.5] text-soft">{b.text}</p>
                   <ul className="mt-6 flex flex-col gap-3">
                     {b.points.map((p) => (
                       <CheckPoint key={p}>{p}</CheckPoint>
@@ -289,13 +287,13 @@ export default function Home() {
                   <div className="mt-8 flex flex-wrap items-center gap-3">
                     <Link
                       href="/funktionen"
-                      className="rounded-full bg-inkfix px-6 py-3 text-[14.5px] font-semibold text-paperfix transition hover:bg-inkfix/85"
+                      className="rounded-full bg-inkfix px-4 py-2 text-[14.5px] font-semibold text-paperfix transition hover:bg-inkfix/85"
                     >
                       Mehr dazu
                     </Link>
                     <Link
                       href="/register"
-                      className="rounded-full px-6 py-3 text-[14.5px] font-semibold text-primary ring-1 ring-primary/35 transition hover:bg-primary-faint"
+                      className="rounded-full px-4 py-2 text-[14.5px] font-semibold text-primary ring-1 ring-primary/35 transition hover:bg-primary-faint"
                     >
                       Kostenlos starten
                     </Link>
@@ -307,14 +305,9 @@ export default function Home() {
         </div>
       </section>
 
-      <VideoClips />
-
       {/* KI — unser Gegenstück zur Assistentin des Vorbilds, ehrlich beschrieben */}
       <section className="rounded-card bg-secondary-soft p-8 sm:p-12">
         <div className="flex items-start justify-between gap-6">
-          <p className="inline-flex rounded-full bg-paper px-3 py-1 text-[12px] font-bold text-secondary">
-            KI-Eingabefeld
-          </p>
           {/* Maskottchen (11.12.2026): Die KI-Figur stellt sich im KI-Band vor —
               das Gesicht der App-KI (Bündel 12) und der Konnektoren (Bündel 13). */}
           <KiFigur variante="blau" zustand="ruhig" className="-mt-2 h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
@@ -322,13 +315,12 @@ export default function Home() {
         <h2 className="mt-5 max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
           Einfach hinschreiben.
         </h2>
-        <p className="mt-3 max-w-xl text-[15px] leading-[1.55] text-soft">
-          „Anna arbeitet morgen von 8 bis 16 Uhr." — Schifta macht daraus Einsätze und Aufgaben
-          und legt sie dir zur Bestätigung vor. Kein Menü, kein Formular.
+        <p className="mt-3 max-w-xl text-[17px] leading-[1.5] text-soft">
+          „Anna arbeitet morgen von 8 bis 16 Uhr." — Schifta macht daraus Einsätze und Aufgaben. Kein Menü, kein Formular.
         </p>
         <Link
           href="/funktionen"
-          className="mt-7 inline-block rounded-full bg-secondary px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-secondary/85"
+          className="mt-7 inline-block rounded-full bg-secondary px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-secondary/85"
         >
           So arbeitet die KI →
         </Link>
@@ -343,7 +335,7 @@ export default function Home() {
         <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
           Motivation, die man sieht.
         </h2>
-        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
+        <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-soft">
           Coins für gute Arbeit — dazu Pokale, Level und echte Prämien.
         </p>
         <div className="mt-12 grid items-start gap-10 md:grid-cols-2">
@@ -352,14 +344,14 @@ export default function Home() {
           </div>
           <div className="flex flex-col gap-4">
             {[
-              { t: "Coins für echte Leistung", d: "Jede Buchung im Coin-Konto — serverseitig geprüft." },
-              { t: "Pokale & Level", d: "Meilensteine auf einer sichtbaren Strecke." },
-              { t: "Prämien von der Firma", d: "Gutschein, Extra-Pause, Bonus — vom Admin bestätigt." },
-              { t: "Rangliste nur auf Wunsch", d: "Standardmäßig aus. Positiv statt bloßstellend." },
+              { t: "Coins für echte Leistung", d: "Für jede Schicht, automatisch gezählt." },
+              { t: "Pokale & Level", d: "Meilensteine, die man sieht." },
+              { t: "Prämien von der Firma", d: "Gutschein, Extra-Pause oder Bonus." },
+              { t: "Rangliste nur auf Wunsch", d: "Standardmäßig aus." },
             ].map((c) => (
               <article key={c.t} className="rounded-card bg-fill p-6">
                 <h3 className="text-section font-bold tracking-tight">{c.t}</h3>
-                <p className="mt-1.5 text-[15px] leading-[1.55] text-soft">{c.d}</p>
+                <p className="mt-1.5 text-[17px] leading-[1.5] text-soft">{c.d}</p>
               </article>
             ))}
           </div>
@@ -397,7 +389,7 @@ export default function Home() {
             <span className="block text-headline font-bold tracking-tight">
               Reinigung — unser Schwerpunkt
             </span>
-            <span className="mt-1 block max-w-lg text-[15px] leading-[1.55] text-soft">
+            <span className="mt-1 block max-w-lg text-[17px] leading-[1.5] text-soft">
               Putzpläne je Objekt, Rundgänge mit Foto-Bericht.
             </span>
             </span>
@@ -431,7 +423,7 @@ export default function Home() {
             <div key={s.nr}>
               <p className="text-[15px] font-bold tabular-nums text-faint">{s.nr}</p>
               <h3 className="mt-3 text-headline font-bold tracking-tight">{s.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-soft">{s.text}</p>
+              <p className="mt-2 text-[17px] leading-[1.5] text-soft">{s.text}</p>
             </div>
           ))}
         </div>
@@ -449,67 +441,33 @@ export default function Home() {
           Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher — jede nachträgliche
           Änderung bleibt für immer sichtbar.
         </p>
-        <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-paperfix/70">
-          Jeder Eintrag im Protokoll trägt eine Prüfsumme, die sich aus dem vorherigen Eintrag
-          ableitet — die Kette ist lückenlos prüfbar. Das Schild „Fälschungssicher protokolliert"
-          steht im Protokoll deiner App und auf jedem Bericht, den deine Kunden bekommen.
+        <p className="mt-5 max-w-2xl text-[17px] leading-[1.5] text-paperfix/70">
+          Jeder Eintrag trägt eine Prüfsumme — die Kette ist lückenlos prüfbar, auf jedem Bericht sichtbar.
         </p>
         <Link
           href="/sicherheit"
-          className="mt-7 inline-block rounded-full bg-paper px-7 py-3.5 text-[15px] font-semibold text-ink transition hover:bg-paper/85"
+          className="mt-7 inline-block rounded-full bg-paper px-5 py-2.5 text-[15px] font-semibold text-ink transition hover:bg-paper/85"
         >
           So sichern wir das →
         </Link>
       </section>
 
-      {/* Start-Logik — unser Gegenstück zur Demo-/Preis-Logik des Vorbilds */}
+      {/* Start: eine Zeile, ein Knopf (Apple-Massstab, 22:17 Uhr) */}
       <section className="py-12 sm:py-24">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
           Loslegen statt Demo buchen.
         </h2>
-        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
+        <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-soft">
           Kein Verkaufsgespräch, keine Wartezeit: Schifta startet kostenlos im Browser.
         </p>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          <article className="rounded-card bg-fill p-7">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-paper text-ink">
-              <IconGlobe />
-            </span>
-            <h3 className="mt-6 text-section font-bold tracking-tight">Im Browser starten</h3>
-            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Sofort, ohne Download.
-            </p>
-          </article>
-          <article className="rounded-card bg-fill p-7">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-faint text-primary">
-              <IconPhone />
-            </span>
-            <h3 className="mt-6 text-section font-bold tracking-tight">Als App installieren</h3>
-            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Auf den Startbildschirm — wie eine eigene App.
-            </p>
-            <InstallButton variant="card" className="mt-6" />
-          </article>
-          <article className="rounded-card bg-fill p-7">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary-soft px-3 text-center text-[13px] font-bold leading-tight text-secondary">
-              Bald
-            </span>
-            <h3 className="mt-6 text-section font-bold tracking-tight">App Store & Google Play</h3>
-            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              In Vorbereitung — bis dahin ist die Web-App der schnellste Weg.
-            </p>
-          </article>
-        </div>
-        <div className="mt-12 flex flex-col items-center text-center">
+        <div className="mt-8 flex flex-wrap items-center gap-2.5">
           <Link
             href="/register"
-            className="rounded-full bg-primary px-9 py-4 text-base font-semibold text-white transition hover:bg-primary/85"
+            className="rounded-full bg-primary px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
           >
             Kostenlos starten
           </Link>
-          <p className="mt-5 text-[13px] font-medium text-faint">
-            Kostenlos · Keine Kreditkarte · Direkt im Browser — ohne Download
-          </p>
+          <InstallButton variant="card" />
         </div>
       </section>
 
@@ -537,7 +495,7 @@ export default function Home() {
           {faqs.map((f) => (
             <article key={f.q}>
               <h3 className="text-section font-bold tracking-tight">{f.q}</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-soft">{f.a}</p>
+              <p className="mt-2 text-[17px] leading-[1.5] text-soft">{f.a}</p>
             </article>
           ))}
         </div>

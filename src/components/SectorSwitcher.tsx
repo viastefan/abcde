@@ -70,7 +70,7 @@ export default function SectorSwitcher() {
               role="tab"
               aria-selected={i === active}
               onClick={() => setActive(i)}
-              className={`rounded-full px-5 py-2.5 text-[14.5px] font-semibold transition ${
+              className={`rounded-full px-4 py-2 text-[14.5px] font-semibold transition ${
                 i === active ? "bg-inkfix text-paperfix" : "bg-fill text-ink hover:bg-line"
               }`}
             >

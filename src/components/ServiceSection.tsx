@@ -55,13 +55,13 @@ export default function ServiceSection() {
                 type="button"
                 onClick={openChat}
                 data-open-chat
-                className="rounded-full bg-primary px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
+                className="rounded-full bg-primary px-4 py-2 text-[15px] font-semibold text-white transition hover:bg-primary/85"
               >
                 Im Chat fragen
               </button>
               <a
                 href={`mailto:${SERVICE_MAIL}`}
-                className="rounded-full bg-paper px-7 py-3.5 text-[15px] font-semibold text-ink transition hover:bg-paper/85"
+                className="rounded-full bg-paper px-4 py-2 text-[15px] font-semibold text-ink transition hover:bg-paper/85"
               >
                 E-Mail schreiben
               </a>
@@ -115,19 +115,19 @@ export default function ServiceSection() {
               type="button"
               onClick={openChat}
               data-open-chat
-              className="rounded-full bg-primary px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-primary/85"
+              className="rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/85"
             >
               Chat starten
             </button>
             <a
               href={`mailto:${SERVICE_MAIL}`}
-              className="rounded-full bg-fill px-5 py-2.5 text-[14px] font-semibold transition hover:bg-line"
+              className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:bg-line"
             >
               E-Mail
             </a>
             <Link
               href="/kontakt"
-              className="rounded-full bg-fill px-5 py-2.5 text-[14px] font-semibold transition hover:bg-line"
+              className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:bg-line"
             >
               Rückruf anfragen
             </Link>

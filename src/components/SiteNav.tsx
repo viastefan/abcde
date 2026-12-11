@@ -22,8 +22,20 @@ import { SITE_NAV } from "@/components/SiteChrome";
  * immer voll kontrastiert. Keine Linien: Gliederung nur über Fläche
  * und Abstand.
  */
+/** Such-Index des Menüs: Hauptnavigation + die wichtigsten Ziele. */
+const MENU_SEARCH = [
+  ...SITE_NAV,
+  { href: "/blog", label: "Blog & Anleitungen" },
+  { href: "/sicherheit", label: "Sicherheit & Garantie" },
+  { href: "/docs", label: "Docs & Hilfe" },
+  { href: "/kontakt", label: "Kontakt" },
+  { href: "/login", label: "Anmelden" },
+  { href: "/register", label: "Kostenlos starten" },
+];
+
 export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const pathname = usePathname();
 
   useEffect(() => {
@@ -34,8 +46,16 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
   }, [open ]);
+
+  const results = query.trim()
+    ? MENU_SEARCH.filter((n) => n.label.toLowerCase().includes(query.trim().toLowerCase()))
+    : null;
 
   return (
     <>
@@ -93,37 +113,89 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
             </button>
           </div>
         </div>
-        {open && (
-          <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-56px)] overflow-y-auto bg-paper px-4 pb-6 pt-2 shadow-2xl sm:px-6 lg:px-10">
-            <nav className="flex flex-col" aria-label="Menü">
+        {/* Menü (Stefan, 22:19 Uhr): Hintergrund VERDUNKELT,
+            smoothes Auf-/Zu-Verhalten, SUCHE im Menü, ruhige
+            Typografie, KEINE Linien. Bleibt montiert, damit das
+            Schließen weich ausblenden kann. */}
+        <div
+          className={`absolute inset-x-0 top-full max-h-[calc(100dvh-56px)] overflow-y-auto rounded-b-[28px] bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
+            open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
+          }`}
+        >
+          {/* Suche im Menü */}
+          <div className="flex items-center gap-2.5 rounded-full bg-fill px-4 py-3">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden className="shrink-0 text-faint">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.8-3.8" />
+            </svg>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Suchen …"
+              aria-label="Im Menü suchen"
+              className="min-w-0 flex-1 bg-transparent text-[16px] font-medium text-ink outline-none placeholder:text-faint"
+            />
+            {query && (
+              <button type="button" onClick={() => setQuery("")} aria-label="Suche leeren" className="shrink-0 text-[13px] font-bold text-soft transition hover:text-ink">
+                ✕
+              </button>
+            )}
+          </div>
+
+          {results ? (
+            <nav className="mt-3 flex flex-col" aria-label="Suchergebnisse">
+              {results.length === 0 && (
+                <p className="px-2 py-4 text-[16px] font-medium text-soft">Nichts gefunden für „{query}".</p>
+              )}
+              {results.map((n) => (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className="rounded-2xl px-2 py-3 text-[19px] font-bold tracking-tight transition hover:bg-fill hover:text-primary"
+                >
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+          ) : (
+            <nav className="mt-2 flex flex-col" aria-label="Menü">
               {SITE_NAV.map((n, i) => (
                 <Link
                   key={n.href}
                   href={n.href}
-                  className="flex items-baseline gap-3 py-3 text-[26px] font-bold leading-[1.05] tracking-tight transition hover:text-primary"
+                  className="flex items-baseline gap-3 rounded-2xl px-2 py-3 text-[24px] font-bold leading-[1.1] tracking-tight transition hover:bg-fill hover:text-primary"
                 >
                   <span className="text-[13px] font-bold text-faint">{String(i + 1).padStart(2, "0")}</span>
                   {n.label}
                 </Link>
               ))}
             </nav>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link
-                href="/register"
-                className="rounded-full bg-primary px-6 py-3 text-[14.5px] font-semibold text-white transition hover:bg-primary/85"
-              >
-                Kostenlos starten
-              </Link>
-              <Link
-                href="/login"
-                className="rounded-full bg-fill px-6 py-3 text-[14.5px] font-semibold text-ink transition hover:bg-line"
-              >
-                Anmelden
-              </Link>
-            </div>
+          )}
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <Link
+              href="/register"
+              className="rounded-full bg-primary px-5 py-2.5 text-[14.5px] font-semibold text-white transition hover:bg-primary/85"
+            >
+              Kostenlos starten
+            </Link>
+            <Link
+              href="/login"
+              className="rounded-full bg-fill px-5 py-2.5 text-[14.5px] font-semibold text-ink transition hover:bg-line"
+            >
+              Anmelden
+            </Link>
           </div>
-        )}
+        </div>
       </header>
+      {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des
+          Headers (sein backdrop-blur würde fixed sonst verbiegen). */}
+      <div
+        aria-hidden={!open}
+        className={`fixed inset-0 z-40 bg-ink/45 backdrop-blur-[2px] transition-opacity duration-300 ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        onClick={() => setOpen(false)}
+      />
     </>
   );
 }
