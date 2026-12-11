@@ -1,0 +1,50 @@
+import { NextResponse } from "next/server";
+import { findUser } from "@/lib/auth";
+import { companyOfOwner, companyOfUser } from "@/lib/company";
+import { storePhoto } from "@/lib/photos";
+import { listSites, upsertSite } from "@/lib/sites";
+import { currentUser } from "@/lib/session";
+
+/**
+ * Objekte (Sites): Firmenmitglieder lesen die Objekt-Daten (Bild +
+ * Adresse für die Orts-Schilder), Admins pflegen sie — Bild-Upload
+ * als Data-URL über denselben Foto-Speicher wie Profilbilder.
+ */
+export async function GET() {
+  const session = await currentUser();
+  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  const me = await findUser(session.email);
+  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  const company = await companyOfUser(me);
+  if (!company) return NextResponse.json({ sites: [] });
+  const sites = await listSites(company.id);
+  return NextResponse.json({ sites });
+}
+
+export async function POST(req: Request) {
+  const session = await currentUser();
+  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  const me = await findUser(session.email);
+  if (!me || me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  const company = await companyOfOwner(me.email);
+  if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 404 });
+  const body = (await req.json().catch(() => null)) as {
+    name?: string;
+    address?: string;
+    note?: string;
+    imageDataUrl?: string;
+  } | null;
+  const name = String(body?.name || "").trim();
+  if (!name) return NextResponse.json({ error: "Objekt-Name fehlt." }, { status: 400 });
+  let imageUrl: string | undefined;
+  if (body?.imageDataUrl) {
+    imageUrl = await storePhoto(`tmax/sites/${company.id}`, body.imageDataUrl);
+  }
+  const site = await upsertSite(company.id, {
+    name,
+    address: body?.address,
+    note: body?.note,
+    ...(imageUrl ? { imageUrl } : {}),
+  });
+  return NextResponse.json({ site });
+}

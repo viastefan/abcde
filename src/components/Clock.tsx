@@ -8,7 +8,6 @@ import { CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLe
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
 import { StoryCapture, StoryTimeline } from "./SessionStory";
-import { EmptyState } from "./UiStates";
 
 type Geo = { lat: number; lng: number; accuracy?: number };
 
@@ -936,7 +935,10 @@ export default function Clock({
       {/* Session-Story der laufenden Session */}
       {active && (
         <section className="mt-12 lg:mt-0">
-          <h2 className="text-section font-bold tracking-tight">Session-Story</h2>
+          <h2 className="text-section font-bold tracking-tight">Momente dieser Schicht</h2>
+          <p className="mt-1 text-[14px] font-medium text-soft">
+            Halte fest, was auffällt — Foto oder Notiz, Zeit und Ort kommen automatisch dazu.
+          </p>
           <div className="mt-4">
             <StoryCapture shift={active} onChanged={onChanged} />
           </div>
@@ -948,12 +950,11 @@ export default function Clock({
         </section>
       )}
 
-      {/* Historie */}
+      {/* Historie — nur anzeigen, wenn es Schichten gibt (Stefan,
+          15:27 Uhr: keine leeren Abschnitte). */}
+      {done.length > 0 && (
       <section className="mt-12">
         <h2 className="text-section font-bold tracking-tight">Deine Schichten</h2>
-        {done.length === 0 ? (
-          <EmptyState title="Noch keine Schichten." />
-        ) : (
           <ul className="mt-2 flex flex-col">
             {done.slice(0, 14).map((s) => (
               <li key={s.id} className="border-b border-fill py-4">
@@ -1282,8 +1283,8 @@ export default function Clock({
               </li>
             ))}
           </ul>
-        )}
       </section>
+      )}
       </div>
     </div>
   );

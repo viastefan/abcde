@@ -19,6 +19,8 @@ import { taskIconColor } from "@/lib/taskicons";
 import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
 import Avatar from "./Avatar";
+import { SiteCircle, SitePin, siteByName } from "./SiteMark";
+import type { SiteRecord } from "@/lib/sites";
 import KiFigur from "./KiFigur";
 import Logo from "./Logo";
 import { EmptyState } from "./UiStates";
@@ -95,8 +97,8 @@ function windowLabel(e: ScheduleEntry): string {
 }
 
 /** Großer Fortschritts-Ring der Stundenzettel-Karte (Primärfarbe). */
-function BigRing({ frac, pct }: { frac: number; pct: number | null }) {
-  const size = 120;
+function BigRing({ frac, pct, small = false }: { frac: number; pct: number | null; small?: boolean }) {
+  const size = small ? 52 : 120;
   const r = (size - 11) / 2;
   const c = 2 * Math.PI * r;
   return (
@@ -117,7 +119,10 @@ function BigRing({ frac, pct }: { frac: number; pct: number | null }) {
           style={{ transition: "stroke-dashoffset .5s cubic-bezier(.22,1,.36,1)" }}
         />
       </svg>
-      <span className="absolute px-1 text-center text-[19px] font-bold leading-none tabular-nums tracking-tight text-primary">
+      <span
+        className="absolute px-1 text-center font-bold leading-none tabular-nums tracking-tight text-primary"
+        style={{ fontSize: small ? 11 : 19 }}
+      >
         {pct !== null ? `${pct} %` : "läuft"}
       </span>
     </span>
@@ -223,6 +228,7 @@ export default function HomeView({
     nextName: string | null;
   } | null>(null);
   const [projectsData, setProjectsData] = useState<ProjectsData | null>(null);
+  const [sites, setSites] = useState<SiteRecord[]>([]);
 
   useEffect(() => {
     const t = setInterval(() => setTick((x) => x + 1), 1000);
@@ -270,6 +276,10 @@ export default function HomeView({
     void (async () => {
       const res = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
       if (res?.ok) setProjectsData((await res.json()) as ProjectsData);
+    })();
+    void (async () => {
+      const res = await fetch("/api/sites", { cache: "no-store" }).catch(() => null);
+      if (res?.ok) setSites(((await res.json()).sites || []) as SiteRecord[]);
     })();
     // Offene Zähler für die Schnellzugriffe (je Rolle die passende Sicht:
     // die APIs liefern Admins alles, Mitgliedern nur ihre eigenen).
@@ -525,17 +535,21 @@ export default function HomeView({
           Projekt-Ansicht. Mitarbeiter sehen nur ihr eigenes Projekt
           (Logik serverseitig in /api/projects/today). ─────────────── */}
       {teamRows.length > 0 && (
-        <div className="mt-4 flex flex-col gap-3.5">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {teamRows.map((row) => (
             <button
               key={row.key}
               onClick={onGoTeam}
-              className="text-left"
+              className="rounded-card bg-white p-4 text-left ring-1 ring-line transition hover:ring-primary/40"
               aria-label={`Team von ${row.name} ansehen`}
             >
-              <span className="flex items-baseline gap-2 text-[13px] font-semibold tracking-tight text-soft">
-                {row.name}
-                {row.startTime && <span className="font-medium text-faint">ab {row.startTime} Uhr</span>}
+              <span className="flex items-center gap-2.5">
+                <SiteCircle site={siteByName(sites, row.name)} name={row.name} size={34} />
+                <span className="min-w-0 flex-1 truncate text-[15.5px] font-bold tracking-tight">
+                  {row.name}
+                </span>
+                <SitePin site={siteByName(sites, row.name)} name={row.name} isAdmin={isLead} />
+                {row.startTime && <span className="shrink-0 text-[13px] font-semibold tabular-nums text-soft">ab {row.startTime} Uhr</span>}
               </span>
               <span className="mt-2 flex flex-wrap items-center gap-1.5">
                 {row.members
@@ -728,36 +742,25 @@ export default function HomeView({
       {(!isLead || active || hasOwnShiftToday) && (
       <button
         onClick={onGoTimesheet}
-        className="bento-half mt-7 flex w-full items-center gap-4 rounded-card bg-primary-soft p-5 text-left shadow-chip transition hover:brightness-[0.99]"
+        className="bento-half mt-6 flex w-full items-center gap-3.5 rounded-card bg-primary-soft px-4 py-3.5 text-left shadow-chip transition hover:brightness-[0.99]"
         aria-label="Zum Stundenzettel"
       >
-        <span className="flex shrink-0 flex-col items-center gap-1.5">
-          <BigRing frac={monthSollMs > 0 ? monthIstMs / monthSollMs : 0} pct={ringPct} />
-          <span className="text-[11.5px] font-bold tracking-tight text-primary">IST / SOLL</span>
+        <span className="flex shrink-0 flex-col items-center gap-1">
+          <BigRing frac={monthSollMs > 0 ? monthIstMs / monthSollMs : 0} pct={ringPct} small />
+          <span className="text-[10.5px] font-bold tracking-tight text-primary">IST / SOLL</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-soft">
-            Stundenzettel · {monthName}
+          <span className="block truncate text-[15.5px] font-bold tabular-nums tracking-tight">
+            {fmtHM(monthIstMs)} <span className="text-[13.5px] font-semibold text-soft">gearbeitet · {monthName}</span>
           </span>
-          {/* Zahl skaliert mit der Breite (clamp) — der Pfeil-Button
-              rechts überdeckt sie nie mehr (Ansage Stefan, 11.12.2026). */}
-          <span className="mt-1.5 block whitespace-nowrap text-[clamp(30px,8.5vw,40px)] font-bold leading-none tabular-nums tracking-tight">
-            {fmtHM(monthIstMs)}
-            <span className="ml-1.5 align-middle text-[15px] font-semibold text-soft">gearbeitet</span>
-          </span>
-          <span className="mt-2 block text-[14.5px] font-medium leading-snug tabular-nums text-soft">
+          <span className="mt-0.5 block truncate text-[13.5px] font-medium tabular-nums text-soft">
             {monthSollMs > 0
-              ? `Soll im ${monthName}: ${fmtHM(monthSollMs)} · noch ${fmtHM(Math.max(0, monthSollMs - monthIstMs))} offen`
-              : `Noch kein Soll geplant — deine Einsätze erscheinen hier, sobald sie geplant sind.`}
+              ? `Soll ${fmtHM(monthSollMs)} · noch ${fmtHM(Math.max(0, monthSollMs - monthIstMs))} offen${monthBreakMs > 0 ? ` · Pausen ${fmtHM(monthBreakMs)}` : ""}`
+              : "Noch kein Soll geplant — Einsätze erscheinen hier automatisch."}
           </span>
-          {monthBreakMs > 0 && (
-            <span className="mt-1 block text-[13.5px] font-medium tabular-nums text-soft">
-              Pausen im {monthName}: {fmtHM(monthBreakMs)} (schon abgezogen)
-            </span>
-          )}
         </span>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-chip">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-chip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </span>
@@ -765,7 +768,7 @@ export default function HomeView({
       )}
 
       {/* ── Heutige Aufgaben (Rest — die oberste steht als Hero oben) ── */}
-      {(listTotal > 0 || tasksTotal === 0) && (
+      {tasksTotal > 0 && (
       <div className="bento-full bento-tasks">
       <div className="mt-10 flex items-baseline justify-between gap-3">
         <h3 className="text-section font-bold tracking-tight">Heutige Aufgaben</h3>

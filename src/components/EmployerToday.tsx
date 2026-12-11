@@ -227,14 +227,14 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
       {/* Kennzahlen — groß und ruhig, als eigene Karte (Heute-Dashboard) */}
       <div className="mt-5 grid grid-cols-3 gap-4 rounded-card bg-white p-5 ring-1 ring-line">
         <div>
-          <p className="text-hero font-bold leading-none tabular-nums tracking-tight">
+          <p className="text-[34px] font-bold leading-none tabular-nums tracking-tight">
             {summary.present}
             <span className="text-faint">/{summary.total}</span>
           </p>
           <p className="mt-2 text-[15px] font-medium text-soft">sind da</p>
         </div>
         <div>
-          <p className="text-hero font-bold leading-none tabular-nums tracking-tight">{summary.plannedToday}</p>
+          <p className="text-[34px] font-bold leading-none tabular-nums tracking-tight">{summary.plannedToday}</p>
           <p className="mt-2 text-[15px] font-medium text-soft">heute geplant</p>
         </div>
         <button
@@ -244,7 +244,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
           className="text-left"
           title="Offene Aufgaben hier ansehen"
         >
-          <p className="text-hero font-bold leading-none tabular-nums tracking-tight">{summary.openTasks}</p>
+          <p className="text-[34px] font-bold leading-none tabular-nums tracking-tight">{summary.openTasks}</p>
           <p className="mt-2 flex items-center gap-1 text-[15px] font-medium text-soft">
             Aufgaben offen
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform ${openTasksOpen ? "rotate-180" : ""}`}>
@@ -346,7 +346,9 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
       {/* Personen heute — jede Person in eigener Karte mit Rollen-Badge
           (Ansage Stefan, 11.12.2026). */}
       <div className="mt-8 flex flex-col gap-3">
-        {members.map((m, i) => {
+        {members
+          .filter((m) => !(data.company?.ownerEmail && m.email.toLowerCase() === data.company.ownerEmail.toLowerCase()))
+          .map((m, i) => {
           const state = memberState(m);
           const late = lateHint(m, reminderOn);
           return (
@@ -387,6 +389,8 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
           );
         })}
       </div>
+      {/* Der Inhaber selbst steht NICHT als Karte hier — sein Name
+          steht einmal an der Begrüßung (Stefan, 15:27 Uhr). */}
 
       {/* Modulare Kacheln (Heute-Dashboard): je Rolle eigene Inhalte */}
       <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
