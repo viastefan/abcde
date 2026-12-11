@@ -65,13 +65,29 @@ export default function AuthForm({
     setSrcQs(sourceQueryString());
   }, []);
 
-  /** Demo-Vorschau: Beispiel-Konto öffnen (kein echtes Konto nötig). */
+  /** Demo-Vorschau: Beispiel-Konto öffnen (kein echtes Konto nötig).
+   *  Mit Lade-Zustand und ehrlicher Fehlermeldung — ein stiller,
+   *  feedbackloser Knopf wirkte sonst wie „geht nicht" (Stefan,
+   *  11.12.2026), weil das erste Anlegen der Beispiel-Daten auf dem
+   *  Blob-Speicher spürbar dauert. */
+  const [demoBusy, setDemoBusy] = useState(false);
+  const [demoError, setDemoError] = useState("");
   async function startDemo() {
-    const res = await fetch("/api/auth/demo", { method: "POST" }).catch(() => null);
+    if (demoBusy) return;
+    setDemoBusy(true);
+    setDemoError("");
+    const res = await fetch("/api/auth/demo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    }).catch(() => null);
     if (res?.ok) {
       router.push("/app");
       router.refresh();
+      return;
     }
+    setDemoBusy(false);
+    setDemoError("Die Demo ließ sich gerade nicht öffnen — bitte in einem Moment erneut versuchen.");
   }
 
   async function submit(e: React.FormEvent) {
@@ -231,10 +247,14 @@ export default function AuthForm({
             </div>
             <button
               onClick={() => void startDemo()}
-              className="mt-3 w-full rounded-full py-3 text-center text-[15px] font-semibold text-white/85 underline decoration-white/40 underline-offset-4 transition hover:text-white"
+              disabled={demoBusy}
+              className="mt-3 w-full rounded-full py-3 text-center text-[15px] font-semibold text-white/85 underline decoration-white/40 underline-offset-4 transition hover:text-white disabled:opacity-60"
             >
-              Demo ansehen
+              {demoBusy ? "Demo wird geladen …" : "Demo ansehen"}
             </button>
+            {demoError && (
+              <p className="mt-2 text-center text-sm text-white/85">{demoError}</p>
+            )}
             {/* Installation direkt vom ersten Screen: nativer Dialog
                 (Chromium) oder Anleitung im Sheet (iOS/Android/macOS);
                 in der installierten App und am Desktop ohne Dialog

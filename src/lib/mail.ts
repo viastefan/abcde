@@ -77,6 +77,9 @@ export async function sendMail(opts: {
   html: string;
   attachments?: MailAttachment[];
 }): Promise<boolean> {
+  // Demo-Schutz (serverseitig): An Beispiel-Adressen (beispiel.de) wird
+  // NIE eine echte Mail verschickt — der Demo-Zugang bleibt folgenlos.
+  if (/@beispiel\.de$/i.test(String(opts.to || "").trim())) return false;
   return enqueueMail(opts);
 }
 
