@@ -194,7 +194,10 @@ export default function AppTopBar({
   const fresh = items.filter((n) => !n.readAt).slice(0, 2);
 
   return (
-    <div className="pt-[max(0.5rem,env(safe-area-inset-top))]">
+    // Abstand zur Infoleiste (Stefan, 23:41 Uhr): Die Kopfzeile sass
+    // zu nah an der Statusleiste — 20 px mehr Luft oben (28 px Basis
+    // bzw. Safe-Area + 20 px), damit die Reihe frei darunter steht.
+    <div className="pt-[max(1.75rem,calc(env(safe-area-inset-top)+1.25rem))]">
       {/* Kopfzeile (Stefan, 20:26 + 20:34 + 20:35 Uhr): Rundes
           Profilfoto eingereiht, daneben der Name — Unternehmen bzw.
           Profilname. Tipp auf den Namen öffnet den Wechsler. Alles
@@ -218,7 +221,9 @@ export default function AppTopBar({
             aria-label={unread > 0 ? `Menü öffnen — ${unread} neue Nachrichten` : "Menü öffnen"}
             className="relative shrink-0 rounded-full transition active:scale-95 lg:hidden"
           >
-            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={44} />
+            {/* Profilbild minimal kleiner (Stefan, 23:41 Uhr):
+                40 statt 44 px — nur dezent. */}
+            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} />
             {/* Dezenter Menü-Hinweis (Stefan, 22:54 Uhr): ein kleines
                 Linien-Zeichen unten rechts am Profilbild — unauffällig,
                 aber verständlich: Hier tippen öffnet die Sidebar. */}
