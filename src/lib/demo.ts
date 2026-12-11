@@ -126,43 +126,83 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
   const todayStr = berlinDate(new Date(now));
   const writes: Promise<unknown>[] = [];
 
+  // Schicht-Dopplungen aufräumen (Bug-Fix, Stefan, 11.12.2026, Nr. 152:
+  // „Dieselbe Zeile 3× in Plan · Ist"): Parallele Demo-Starts legten
+  // früher je eine Schicht mit Zufalls-ID an — bei verzögerter
+  // Sichtbarkeit im Speicher entstanden so identische Schichten mehrfach.
+  // Jetzt: feste IDs je Tag (Überschreiben statt Anhäufen) + hier das
+  // Aufräumen bereits entstandener Doppel: gleiche Person, gleicher Tag,
+  // gleiches Objekt, Start max. 15 Min. auseinander → nur die erste bleibt.
+  const dedupeShifts = (list: Shift[], email: string): Shift[] => {
+    const sorted = [...list].sort((a, b) => a.startAt.localeCompare(b.startAt));
+    const kept: Shift[] = [];
+    for (const s of sorted) {
+      const dup = kept.some(
+        (k) =>
+          k.status === s.status &&
+          (k.label || "") === (s.label || "") &&
+          berlinDate(new Date(k.startAt)) === berlinDate(new Date(s.startAt)) &&
+          Math.abs(new Date(s.startAt).getTime() - new Date(k.startAt).getTime()) < 15 * 60 * 1000,
+      );
+      if (dup) writes.push(deleteJson(`tmax/shifts/${encodeURIComponent(email)}/${s.id}.json`));
+      else kept.push(s);
+    }
+    return kept;
+  };
+
   // Kerstin: erledigte Schicht — neu anlegen, wenn keine frische existiert
-  // (keine Schicht in den letzten 20 Stunden begonnen).
-  const kerstinShifts = await listJson<Shift>(`tmax/shifts/${encodeURIComponent(DEMO_WORKER_EMAIL)}/`);
+  // (keine Schicht in den letzten 20 Stunden begonnen). Feste ID je Tag:
+  // parallele Seeds schreiben denselben Datensatz statt Duplikate.
+  const kerstinShifts = dedupeShifts(
+    await listJson<Shift>(`tmax/shifts/${encodeURIComponent(DEMO_WORKER_EMAIL)}/`),
+    DEMO_WORKER_EMAIL,
+  );
   const kerstinFresh = kerstinShifts.some((s) => now - new Date(s.startAt).getTime() < 20 * 3600 * 1000);
   if (!kerstinFresh) {
     const shift: Shift = {
-      id: randomUUID(),
+      id: `demo-shift-kerstin-${todayStr}`,
       userEmail: DEMO_WORKER_EMAIL,
       status: "done",
       startAt: at(5 * 3600 * 1000),
       endAt: at(1 * 3600 * 1000),
       startGeo: geo(SITE_PRAXIS.lat + 0.0002, SITE_PRAXIS.lng + 0.0001, 5 * 3600 * 1000),
       endGeo: geo(SITE_PRAXIS.lat + 0.0002, SITE_PRAXIS.lng + 0.0002, 1 * 3600 * 1000),
-      breaks: [{ id: randomUUID(), startAt: at(3 * 3600 * 1000), endAt: at(2.5 * 3600 * 1000) }],
+      breaks: [{ id: `demo-break-kerstin-${todayStr}`, startAt: at(3 * 3600 * 1000), endAt: at(2.5 * 3600 * 1000) }],
       label: SITE_PRAXIS.name,
       createdAt: at(5 * 3600 * 1000),
     };
     writes.push(putJson(`tmax/shifts/${encodeURIComponent(DEMO_WORKER_EMAIL)}/${shift.id}.json`, shift));
   }
 
-  // Marco: genau eine laufende Schicht — eine alte (älter als 6 Stunden)
-  // wird geschlossen, fehlt sie, startet eine frische vor 35 Minuten.
-  const marcoShifts = await listJson<Shift>(`tmax/shifts/${encodeURIComponent(DEMO_MARCO_EMAIL)}/`);
-  const running = marcoShifts.find((s) => s.status === "running");
-  if (running && now - new Date(running.startAt).getTime() > 6 * 3600 * 1000) {
-    const endMs = new Date(running.startAt).getTime() + 4 * 3600 * 1000;
-    const closed: Shift = {
-      ...running,
+  // Marco: genau eine laufende Schicht — alte (älter als 6 Stunden)
+  // werden geschlossen, überzählige laufende ebenfalls; fehlt sie,
+  // startet eine frische vor 35 Minuten (feste ID je Tag, s. oben).
+  const marcoShifts = dedupeShifts(
+    await listJson<Shift>(`tmax/shifts/${encodeURIComponent(DEMO_MARCO_EMAIL)}/`),
+    DEMO_MARCO_EMAIL,
+  );
+  const marcoPath = (id: string) => `tmax/shifts/${encodeURIComponent(DEMO_MARCO_EMAIL)}/${id}.json`;
+  const closeShift = (s: Shift): Shift => {
+    const endMs = new Date(s.startAt).getTime() + 4 * 3600 * 1000;
+    return {
+      ...s,
       status: "done",
       endAt: new Date(endMs).toISOString(),
       endGeo: { lat: SITE_BUERO.lat + 0.0002, lng: SITE_BUERO.lng + 0.0001, at: new Date(endMs).toISOString() },
     };
-    writes.push(putJson(`tmax/shifts/${encodeURIComponent(DEMO_MARCO_EMAIL)}/${closed.id}.json`, closed));
+  };
+  const runningList = marcoShifts
+    .filter((s) => s.status === "running")
+    .sort((a, b) => b.startAt.localeCompare(a.startAt));
+  let running: Shift | undefined;
+  for (const s of runningList) {
+    const tooOld = now - new Date(s.startAt).getTime() > 6 * 3600 * 1000;
+    if (!running && !tooOld) running = s;
+    else writes.push(putJson(marcoPath(s.id), closeShift(s)));
   }
-  if (!running || now - new Date(running.startAt).getTime() > 6 * 3600 * 1000) {
+  if (!running) {
     const shift: Shift = {
-      id: randomUUID(),
+      id: `demo-shift-marco-${todayStr}`,
       userEmail: DEMO_MARCO_EMAIL,
       status: "running",
       startAt: at(35 * 60 * 1000),
@@ -171,7 +211,7 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
       label: SITE_BUERO.name,
       createdAt: at(35 * 60 * 1000),
     };
-    writes.push(putJson(`tmax/shifts/${encodeURIComponent(DEMO_MARCO_EMAIL)}/${shift.id}.json`, shift));
+    writes.push(putJson(marcoPath(shift.id), shift));
   }
 
   // Aufgaben für heute — sprechende, UNTERSCHIEDLICHE Titel je Objekt und
