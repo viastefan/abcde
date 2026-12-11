@@ -1,0 +1,539 @@
+/**
+ * MCP-Werkzeuge (Bündel 13): Dieselben Fach-Funktionen, die auch die
+ * App selbst nutzt — Dienstplan, Aufgaben, Team-Chat, Zeiten, Berichte.
+ * Aufgerufen werden sie über /api/mcp (fremde KI mit Token) und über
+ * /api/ai/ask (App-KI mit eigenem Schlüssel). In beiden Fällen gilt:
+ * Es gelten die Rollen-Rechte der handelnden Person — Admins dürfen
+ * für ihr Team anlegen, Arbeitskräfte nur für sich selbst, Clients
+ * (Auftraggeber) haben keinen MCP-Zugriff.
+ */
+import { randomUUID } from "crypto";
+import { findUser } from "../auth";
+import { chatPath, convoKey } from "../chat";
+import { companyById, companyMembers } from "../company";
+import type { ApiToken } from "../connectors";
+import { documentPath, storeDocument } from "../documents";
+import { notifyUser } from "../notify";
+import { conflictWarnings, getAvailability, listAbsences, listEntries, schedulePath } from "../planning";
+import { recordProtocol, shortChecksum } from "../protocol";
+import { shiftsPdf } from "../pdf";
+import { getJson, listJson, putJson } from "../store";
+import { suggestTaskIcon, TASK_ICON_KEYS } from "../taskicons";
+import { teamMonthStats, validMonth } from "../teamstats";
+import {
+  taskProgress,
+  type Company,
+  type CompanyDocument,
+  type ScheduleEntry,
+  type Shift,
+  type StoredUser,
+  type Task,
+  type TaskArea,
+} from "../types";
+
+export type McpContext = {
+  user: StoredUser;
+  company: Company;
+  owner: StoredUser | null;
+  isAdmin: boolean;
+  /** Anzeige-Suffix für Audit/Protokoll, z. B. „ (KI-Verbindung)". */
+  viaLabel: string;
+};
+
+export type ToolResult = {
+  ok: boolean;
+  /** Strukturierte Antwort — wird der KI als Text (JSON) übergeben. */
+  data: unknown;
+  /** Kurze deutsche Zusammenfassung für Audit-Log + Protokoll-Kette. */
+  summary: string;
+  targetEmail?: string;
+};
+
+const enc = (email: string) => encodeURIComponent(email.toLowerCase());
+const taskPrefix = "tmax/tasks/";
+const taskPath = (id: string) => `${taskPrefix}${id}.json`;
+
+const berlinDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(iso));
+
+function cleanText(value: unknown, max: number): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, max) : undefined;
+}
+function cleanDate(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined;
+}
+function cleanTime(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : undefined;
+}
+function todayStr(): string {
+  return berlinDate(new Date().toISOString());
+}
+
+/** Kontext aus einem Zugriffs-Token (MCP) aufbauen. */
+export async function contextFromToken(token: ApiToken): Promise<McpContext | null> {
+  const user = await findUser(token.userEmail);
+  if (!user) return null;
+  const company = await companyById(token.companyId);
+  if (!company) return null;
+  const isAdmin =
+    user.role === "lead" && company.ownerEmail === user.email.toLowerCase();
+  if (!isAdmin) {
+    // Mitglied dieser Firma? Clients (Auftraggeber) sind ausgenommen.
+    if (user.companyId !== company.id || (user.memberRole || "worker") === "client") return null;
+  }
+  const owner = await findUser(company.ownerEmail);
+  return { user, company, owner, isAdmin, viaLabel: " (KI-Verbindung)" };
+}
+
+/** Kontext aus der eingeloggten Session (App-KI) aufbauen. */
+export async function contextFromUser(
+  user: StoredUser,
+  company: Company,
+): Promise<McpContext> {
+  const owner = await findUser(company.ownerEmail);
+  const isAdmin = user.role === "lead" && company.ownerEmail === user.email.toLowerCase();
+  return { user, company, owner, isAdmin, viaLabel: " (App-KI)" };
+}
+
+type Person = { name: string; email: string; role: string };
+
+async function team(ctx: McpContext): Promise<Person[]> {
+  const members = await companyMembers(ctx.company.id);
+  const people: Person[] = [
+    ...(ctx.owner
+      ? [{ name: ctx.owner.name, email: ctx.owner.email.toLowerCase(), role: "admin" }]
+      : []),
+    ...members
+      .filter((m) => (m.memberRole || "worker") !== "client")
+      .map((m) => ({ name: m.name, email: m.email.toLowerCase(), role: "member" })),
+  ];
+  return people;
+}
+
+/** Zielperson bestimmen: ohne Angabe = die handelnde Person selbst. */
+async function resolveTarget(
+  ctx: McpContext,
+  forEmail: unknown,
+): Promise<{ person: Person } | { error: string }> {
+  const people = await team(ctx);
+  const wanted =
+    typeof forEmail === "string" && forEmail.trim()
+      ? forEmail.trim().toLowerCase()
+      : ctx.user.email.toLowerCase();
+  if (wanted !== ctx.user.email.toLowerCase() && !ctx.isAdmin) {
+    return { error: "Für andere Personen darf nur ein Admin arbeiten." };
+  }
+  const person = people.find((p) => p.email === wanted);
+  if (!person) return { error: "Die Person gehört nicht zu dieser Firma." };
+  return { person };
+}
+
+/* ── Werkzeug-Definitionen (JSON-Schema) ─────────────────────────────── */
+
+export type ToolDef = {
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  run: (ctx: McpContext, args: Record<string, unknown>) => Promise<ToolResult>;
+};
+
+const personProp = {
+  forEmail: {
+    type: "string",
+    description: "E-Mail der Person (leer = die handelnde Person selbst; andere nur als Admin).",
+  },
+};
+
+export const MCP_TOOLS: ToolDef[] = [
+  {
+    name: "schifta_team_list",
+    description: "Team der Firma ansehen: Name, E-Mail und Rolle aller internen Mitglieder.",
+    inputSchema: { type: "object", properties: {} },
+    async run(ctx) {
+      const people = await team(ctx);
+      return {
+        ok: true,
+        data: { team: people },
+        summary: `Team angesehen (${people.length} Personen)`,
+      };
+    },
+  },
+  {
+    name: "schifta_schedule_list",
+    description: "Dienstplan-Einsätze einer Person in einem Zeitraum lesen (Standard: ab heute, 14 Tage).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...personProp,
+        from: { type: "string", description: "Startdatum YYYY-MM-DD" },
+        to: { type: "string", description: "Enddatum YYYY-MM-DD" },
+      },
+    },
+    async run(ctx, args) {
+      const target = await resolveTarget(ctx, args.forEmail);
+      if ("error" in target) return { ok: false, data: { error: target.error }, summary: target.error };
+      const from = cleanDate(args.from) || todayStr();
+      const to = cleanDate(args.to) || berlinDate(new Date(Date.now() + 14 * 86400_000).toISOString());
+      const entries = (await listEntries(target.person.email)).filter(
+        (e) => e.date >= from && e.date <= to,
+      );
+      return {
+        ok: true,
+        data: { for: target.person, from, to, entries },
+        summary: `Dienstplan von ${target.person.name} gelesen (${entries.length} Einsätze, ${from} bis ${to})`,
+        targetEmail: target.person.email,
+      };
+    },
+  },
+  {
+    name: "schifta_schedule_create",
+    description: "Einen Einsatz im Dienstplan anlegen. Konflikt-Warnungen (Abwesenheit/Verfügbarkeit) werden zurückgegeben.",
+    inputSchema: {
+      type: "object",
+      required: ["date", "startTime", "title"],
+      properties: {
+        ...personProp,
+        date: { type: "string", description: "Datum YYYY-MM-DD" },
+        startTime: { type: "string", description: "Start HH:MM" },
+        endTime: { type: "string", description: "Ende HH:MM (optional)" },
+        title: { type: "string", description: "Was/wo — z. B. Fitnessstudio putzen" },
+        label: { type: "string", description: "Objekt/Kunde (optional)" },
+      },
+    },
+    async run(ctx, args) {
+      const target = await resolveTarget(ctx, args.forEmail);
+      if ("error" in target) return { ok: false, data: { error: target.error }, summary: target.error };
+      const date = cleanDate(args.date);
+      const startTime = cleanTime(args.startTime);
+      const title = cleanText(args.title, 120);
+      if (!date || !startTime || !title) {
+        const error = "Datum, Startzeit und Titel werden gebraucht.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const entry: ScheduleEntry = {
+        id: randomUUID(),
+        userEmail: target.person.email,
+        date,
+        startTime,
+        endTime: cleanTime(args.endTime),
+        title,
+        label: cleanText(args.label, 80),
+        assignedBy:
+          target.person.email !== ctx.user.email.toLowerCase()
+            ? ctx.user.email.toLowerCase()
+            : undefined,
+        createdAt: new Date().toISOString(),
+      };
+      await putJson(schedulePath(target.person.email, entry.id), entry);
+      const warnings = conflictWarnings({
+        absences: await listAbsences(ctx.company.id),
+        availability: await getAvailability(target.person.email),
+        email: target.person.email,
+        name: target.person.name,
+        date,
+        startTime,
+        endTime: entry.endTime,
+      });
+      return {
+        ok: true,
+        data: { entry, warnings },
+        summary: `Einsatz angelegt: ${target.person.name} · ${date} ${startTime} Uhr · „${title}"${warnings.length ? ` (Warnung: ${warnings.join(" ")})` : ""}`,
+        targetEmail: target.person.email,
+      };
+    },
+  },
+  {
+    name: "schifta_tasks_list",
+    description: "Aufgaben lesen — Admins sehen alle Aufgaben der Firma, Arbeitskräfte ihre eigenen.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ...personProp,
+        date: { type: "string", description: "Nur Aufgaben an diesem Tag YYYY-MM-DD (optional)" },
+      },
+    },
+    async run(ctx, args) {
+      const all = await listJson<Task>(taskPrefix);
+      let tasks = all.filter((t) => t.companyId === ctx.company.id);
+      if (!ctx.isAdmin) {
+        tasks = tasks.filter((t) => t.forEmail === ctx.user.email.toLowerCase());
+      } else if (typeof args.forEmail === "string" && args.forEmail.trim()) {
+        tasks = tasks.filter((t) => t.forEmail === (args.forEmail as string).trim().toLowerCase());
+      }
+      const date = cleanDate(args.date);
+      if (date) tasks = tasks.filter((t) => t.date === date);
+      tasks.sort((a, b) => `${a.date}T${a.dueTime || ""}`.localeCompare(`${b.date}T${b.dueTime || ""}`));
+      const slim = tasks.slice(0, 100).map((t) => ({
+        id: t.id,
+        title: t.title,
+        forEmail: t.forEmail,
+        date: t.date,
+        dueTime: t.dueTime,
+        note: t.note,
+        areas: t.areas.map((a) => ({ label: a.label, done: a.done })),
+        progress: taskProgress(t),
+      }));
+      return {
+        ok: true,
+        data: { tasks: slim },
+        summary: `Aufgaben gelesen (${slim.length})`,
+      };
+    },
+  },
+  {
+    name: "schifta_task_create",
+    description: "Aufgabe mit Checkliste (Bereiche) anlegen. Admins für Team-Mitglieder, Arbeitskräfte für sich selbst.",
+    inputSchema: {
+      type: "object",
+      required: ["title"],
+      properties: {
+        ...personProp,
+        title: { type: "string", description: "Titel der Aufgabe" },
+        date: { type: "string", description: "Tag YYYY-MM-DD (Standard: heute)" },
+        dueTime: { type: "string", description: "Fälligkeits-Uhrzeit HH:MM (optional)" },
+        note: { type: "string", description: "Kurze Notiz (optional)" },
+        areas: {
+          type: "array",
+          items: { type: "string" },
+          description: "Bereiche als Checkliste, z. B. [\"Bad\", \"Küche\", \"Boden\"] (Standard: ein Bereich „Aufgabe\")",
+        },
+      },
+    },
+    async run(ctx, args) {
+      const target = await resolveTarget(ctx, args.forEmail);
+      if ("error" in target) return { ok: false, data: { error: target.error }, summary: target.error };
+      const title = cleanText(args.title, 120);
+      if (!title) {
+        const error = "Ein Titel wird gebraucht.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const labels = Array.isArray(args.areas)
+        ? (args.areas as unknown[])
+            .map((a) => cleanText(a, 60))
+            .filter((a): a is string => Boolean(a))
+            .slice(0, 24)
+        : [];
+      const areas: TaskArea[] = (labels.length ? labels : ["Aufgabe"]).map((label) => ({
+        id: randomUUID(),
+        label,
+        icon: TASK_ICON_KEYS.includes("check") ? "check" : suggestTaskIcon(label),
+        done: false,
+      }));
+      const task: Task = {
+        id: randomUUID(),
+        companyId: ctx.company.id,
+        title,
+        forEmail: target.person.email,
+        createdBy: ctx.user.email.toLowerCase(),
+        date: cleanDate(args.date) || todayStr(),
+        dueTime: cleanTime(args.dueTime),
+        note: cleanText(args.note, 300),
+        areas,
+        createdAt: new Date().toISOString(),
+      };
+      await putJson(taskPath(task.id), task);
+      return {
+        ok: true,
+        data: { task: { id: task.id, title: task.title, forEmail: task.forEmail, date: task.date, areas: areas.map((a) => a.label) } },
+        summary: `Aufgabe erstellt: „${title}" für ${target.person.name} · ${areas.length} ${areas.length === 1 ? "Bereich" : "Bereiche"} (${areas.map((a) => a.label).join(", ")})`,
+        targetEmail: target.person.email,
+      };
+    },
+  },
+  {
+    name: "schifta_chat_send",
+    description: "Eine Nachricht an eine Person aus dem Team schicken (Team-Chat).",
+    inputSchema: {
+      type: "object",
+      required: ["toEmail", "body"],
+      properties: {
+        toEmail: { type: "string", description: "E-Mail der Person aus dem Team" },
+        body: { type: "string", description: "Nachrichtentext" },
+      },
+    },
+    async run(ctx, args) {
+      const people = await team(ctx);
+      const to = typeof args.toEmail === "string" ? args.toEmail.trim().toLowerCase() : "";
+      const person = people.find((p) => p.email === to);
+      if (!person || to === ctx.user.email.toLowerCase()) {
+        const error = "Person nicht im Team gefunden.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const text = typeof args.body === "string" ? args.body.trim().slice(0, 2000) : "";
+      if (!text) {
+        const error = "Nachricht ist leer.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const myEmail = ctx.user.email.toLowerCase();
+      const message = {
+        id: randomUUID(),
+        companyId: ctx.company.id,
+        convoKey: convoKey(myEmail, person.email),
+        fromEmail: myEmail,
+        fromName: ctx.user.name,
+        toEmail: person.email,
+        body: text,
+        createdAt: new Date().toISOString(),
+      };
+      await putJson(chatPath(ctx.company.id, message.convoKey, message.id), message);
+      await notifyUser({
+        userEmail: person.email,
+        companyId: ctx.company.id,
+        kind: "chat.message",
+        title: `Nachricht von ${ctx.user.name}`,
+        body: text.length > 140 ? `${text.slice(0, 140)}…` : text,
+      });
+      return {
+        ok: true,
+        data: { message: { id: message.id, toEmail: person.email, body: text } },
+        summary: `Nachricht an ${person.name} geschickt: „${text.slice(0, 80)}${text.length > 80 ? "…" : ""}"`,
+        targetEmail: person.email,
+      };
+    },
+  },
+  {
+    name: "schifta_times_list",
+    description: "Stundenzettel-Summen eines Monats je Person: geplante/geararbeitete Minuten, Abwesenheiten. Nur Admins sehen alle; Arbeitskräfte nur ihre eigene Zeile.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        month: { type: "string", description: "Monat YYYY-MM (Standard: aktueller Monat)" },
+        ...personProp,
+      },
+    },
+    async run(ctx, args) {
+      const month =
+        validMonth(typeof args.month === "string" ? args.month : null) ||
+        berlinDate(new Date().toISOString()).slice(0, 7);
+      if (!ctx.owner) {
+        const error = "Firmen-Inhaber nicht gefunden.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const stats = await teamMonthStats(ctx.company, ctx.owner, month);
+      let rows = stats.rows as unknown as Record<string, unknown>[];
+      if (!ctx.isAdmin) {
+        rows = rows.filter((r) => r.email === ctx.user.email.toLowerCase());
+      } else if (typeof args.forEmail === "string" && args.forEmail.trim()) {
+        rows = rows.filter((r) => r.email === (args.forEmail as string).trim().toLowerCase());
+      }
+      return {
+        ok: true,
+        data: { month, rows },
+        summary: `Stundenzettel ${month} gelesen (${rows.length} ${rows.length === 1 ? "Person" : "Personen"})`,
+      };
+    },
+  },
+  {
+    name: "schifta_report_create",
+    description: "Kunden-Bericht (PDF) für einen Monat erzeugen — optional nur für ein Objekt (label). Der Bericht wird als Dokument der Firma abgelegt und trägt eine Prüf-ID aus der Protokoll-Kette.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        month: { type: "string", description: "Monat YYYY-MM (Standard: aktueller Monat)" },
+        label: { type: "string", description: "Objekt-Name (Schicht-Label), leer = alle Objekte" },
+      },
+    },
+    async run(ctx, args) {
+      const month =
+        validMonth(typeof args.month === "string" ? args.month : null) ||
+        berlinDate(new Date().toISOString()).slice(0, 7);
+      const label = cleanText(args.label, 80);
+      const people = await team(ctx);
+      const shifts: Shift[] = [];
+      for (const person of people) {
+        const own = await listJson<Shift>(`tmax/shifts/${enc(person.email)}/`);
+        for (const s of own) {
+          if (s.status !== "done") continue;
+          if (berlinDate(s.startAt).slice(0, 7) !== month) continue;
+          if (label && (s.label || "") !== label) continue;
+          shifts.push(s);
+        }
+      }
+      shifts.sort((a, b) => a.startAt.localeCompare(b.startAt));
+      if (!shifts.length) {
+        const error = `Keine abgeschlossenen Schichten${label ? ` für „${label}"` : ""} im Monat ${month} gefunden.`;
+        return { ok: false, data: { error }, summary: error };
+      }
+      const [y, mo] = month.split("-").map(Number);
+      const fromIso = new Date(Date.UTC(y, mo - 1, 1)).toISOString();
+      const toIso = new Date(Date.UTC(y, mo, 1)).toISOString();
+      const pdf = await shiftsPdf(shifts, fromIso, toIso);
+      const stored = await storeDocument(
+        ctx.company.id,
+        `data:application/pdf;base64,${pdf.toString("base64")}`,
+      );
+      if (!stored) {
+        const error = "Der Bericht konnte nicht abgelegt werden.";
+        return { ok: false, data: { error }, summary: error };
+      }
+      const title = `Kunden-Bericht ${label || "Alle Objekte"} · ${month}`;
+      // Prüf-ID aus der Kette: Der Erzeugungs-Eintrag macht den Bericht
+      // gegen das Protokoll prüfbar (Prüfsumme = ID des Eintrags).
+      const entry = await recordProtocol(ctx.company.id, {
+        kind: "report.create",
+        actorEmail: ctx.user.email,
+        actorName: `${ctx.user.name}${ctx.viaLabel}`,
+        summary: `${title} · ${shifts.length} Schichten`,
+        refType: "report",
+        refId: undefined,
+      }).catch(() => null);
+      const pruefId = entry ? shortChecksum(entry.checksum) : null;
+      const doc: CompanyDocument = {
+        id: randomUUID(),
+        companyId: ctx.company.id,
+        title: pruefId ? `${title} · Prüf-ID ${pruefId}` : title,
+        fileName: `kunden-bericht-${month}.pdf`,
+        fileUrl: stored.fileUrl,
+        contentType: stored.contentType,
+        sizeBytes: stored.sizeBytes,
+        siteName: label,
+        visibility: "clients",
+        uploadedBy: ctx.user.email.toLowerCase(),
+        uploadedByName: `${ctx.user.name}${ctx.viaLabel}`,
+        createdAt: new Date().toISOString(),
+      };
+      await putJson(documentPath(ctx.company.id, doc.id), doc);
+      return {
+        ok: true,
+        data: { documentId: doc.id, title: doc.title, shifts: shifts.length, pruefId },
+        summary: `Kunden-Bericht erzeugt: ${title} · ${shifts.length} Schichten${pruefId ? ` · Prüf-ID ${pruefId}` : ""}`,
+      };
+    },
+  },
+];
+
+export const toolByName = (name: string) => MCP_TOOLS.find((t) => t.name === name);
+
+/** Werkzeug ausführen — wirft nie; Fehler kommen als ToolResult zurück. */
+export async function runTool(
+  ctx: McpContext,
+  name: string,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
+  const tool = toolByName(name);
+  if (!tool) {
+    return { ok: false, data: { error: `Unbekanntes Werkzeug: ${name}` }, summary: `Unbekanntes Werkzeug: ${name}` };
+  }
+  try {
+    return await tool.run(ctx, args || {});
+  } catch (err) {
+    const error = err instanceof Error ? err.message : "Unbekannter Fehler.";
+    return { ok: false, data: { error }, summary: `Fehler bei ${name}: ${error}` };
+  }
+}
+
+/** Für die Protokoll-Kette: Firma eines Tokens/Session-Kontexts. */
+export async function companyOfContext(ctx: McpContext): Promise<Company> {
+  return ctx.company;
+}
+
+export { getJson };

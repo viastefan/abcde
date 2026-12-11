@@ -33,6 +33,8 @@ import {
 } from "@/lib/aiparse";
 import type { FestagDecision } from "@/lib/types";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
+import Sheet from "./Sheet";
+import KiFigur from "./KiFigur";
 
 const ABSENCE_KIND_LABEL: Record<string, string> = {
   urlaub: "Urlaub",
@@ -108,6 +110,19 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   } | null>(null);
   const [automation, setAutomation] = useState<{ parsed: ParsedAutomation; current: boolean | null } | null>(null);
   const [decisions, setDecisions] = useState<{ mode: "demo" | "live"; decisions: FestagDecision[] } | null>(null);
+  // Bündel 12 (11.12.2026): Aktions-Schicht — Team-Nachricht, Material-
+  // Bestellung, Objekt anlegen, Kunden-Bericht. Alles Entwürfe mit
+  // sichtbarer Bestätigung, Ausführung über die vorhandenen APIs.
+  const [teamMsg, setTeamMsg] = useState<{ text: string; toEmail?: string; toName?: string } | null>(null);
+  const [materialDraft, setMaterialDraft] = useState<{ label: string; qty: string } | null>(null);
+  const [siteDraft, setSiteDraft] = useState<{ name: string; lat: string; lng: string } | null>(null);
+  const [reportDraft, setReportDraft] = useState<{ siteId: string; siteName: string; clientEmail: string } | null>(null);
+  // Plus-Menü + Anhang (Datei/Foto/Kamera) — Pipeline wie Dokumente.
+  const [plusOpen, setPlusOpen] = useState(false);
+  const [attachment, setAttachment] = useState<{ name: string; dataUrl: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const photoRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const [success, setSuccess] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -153,6 +168,10 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     !timeApproval &&
     !automation &&
     !decisions &&
+    !teamMsg &&
+    !materialDraft &&
+    !siteDraft &&
+    !reportDraft &&
     !reduceMotion;
   useEffect(() => {
     if (!phraseActive) return;
@@ -195,6 +214,10 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     setTimeApproval(null);
     setAutomation(null);
     setDecisions(null);
+    setTeamMsg(null);
+    setMaterialDraft(null);
+    setSiteDraft(null);
+    setReportDraft(null);
   }
 
   async function submit() {
@@ -299,6 +322,100 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       } else {
         setNote("Laden fehlgeschlagen.");
       }
+      setBusy(false);
+      return;
+    }
+
+    // ── Bündel 12: Team-Nachricht (Rundnachricht = nur Admins) ──
+    const teamMatch = /^(?:nachricht ans team|team-nachricht|nachricht an alle)[:\s]+(.+)/i.exec(value);
+    if (teamMatch) {
+      clearPreviews();
+      if (!isAdmin) {
+        setNote("Rundnachrichten schreibt dein Admin.");
+        setBusy(false);
+        return;
+      }
+      setTeamMsg({ text: teamMatch[1].trim() });
+      setBusy(false);
+      return;
+    }
+    // ── Bündel 12: Nachricht an eine Person (Chat-DM) ──
+    const dmMatch = /^nachricht an ([a-zäöüß][a-zäöüß .'-]*?)[:\s]+(.+)/i.exec(value);
+    if (dmMatch && !/^(alle|team)$/i.test(dmMatch[1].trim())) {
+      clearPreviews();
+      const first = dmMatch[1].trim().toLowerCase().split(/\s+/)[0];
+      const target = members.find((m) => m.name.toLowerCase().split(/\s+/)[0] === first);
+      if (!target) {
+        setNote(`„${dmMatch[1].trim()}" nicht im Team gefunden.`);
+        setBusy(false);
+        return;
+      }
+      setTeamMsg({ text: dmMatch[2].trim(), toEmail: target.email, toName: target.name });
+      setBusy(false);
+      return;
+    }
+
+    // ── Bündel 12: Material bestellen ──
+    const matMatch = /^(?:bestelle?|material bestellen)[:\s]+(.+)/i.exec(value);
+    if (matMatch) {
+      clearPreviews();
+      const rest = matMatch[1].trim();
+      const qtyMatch = /^(\d+)\s*(x|stk\.?|stück|rollen?|packungen?)?\s+(.+)$/i.exec(rest);
+      setMaterialDraft(
+        qtyMatch
+          ? { qty: qtyMatch[1], label: qtyMatch[3].trim() }
+          : { qty: "1", label: rest },
+      );
+      setBusy(false);
+      return;
+    }
+
+    // ── Bündel 12 (Admin): Objekt anlegen ──
+    const siteMatch = /^neues objekt[:\s]+(.+)/i.exec(value);
+    if (siteMatch) {
+      clearPreviews();
+      if (!isAdmin) {
+        setNote("Objekte legt dein Admin an.");
+        setBusy(false);
+        return;
+      }
+      const raw = siteMatch[1].trim();
+      const coordMatch = /@\s*(-?\d{1,2}(?:[.,]\d+)?)\s*,\s*(-?\d{1,3}(?:[.,]\d+)?)\s*$/.exec(raw);
+      setSiteDraft({
+        name: coordMatch ? raw.slice(0, coordMatch.index).trim() : raw,
+        lat: coordMatch ? coordMatch[1].replace(",", ".") : "",
+        lng: coordMatch ? coordMatch[2].replace(",", ".") : "",
+      });
+      setBusy(false);
+      return;
+    }
+
+    // ── Bündel 12 (Admin): Kunden-Bericht senden (Bestätigung nötig) ──
+    const reportMatch = /^(?:kunden-?)?bericht (?:für |an )?(.+?) (?:senden|schicken|erstellen)$/i.exec(value.trim());
+    if (reportMatch) {
+      clearPreviews();
+      if (!isAdmin) {
+        setNote("Berichte sendet dein Admin.");
+        setBusy(false);
+        return;
+      }
+      const wanted = reportMatch[1].trim().toLowerCase();
+      const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+      const sites: { id: string; name: string; clientEmail?: string }[] = res?.ok
+        ? (await res.json()).company?.sites || []
+        : [];
+      const site = sites.find((s) => s.name.toLowerCase().includes(wanted) || wanted.includes(s.name.toLowerCase()));
+      if (!site) {
+        setNote(`Objekt „${reportMatch[1].trim()}" nicht gefunden.`);
+        setBusy(false);
+        return;
+      }
+      if (!site.clientEmail) {
+        setNote(`Am Objekt „${site.name}" fehlt die Kunden-Mail.`);
+        setBusy(false);
+        return;
+      }
+      setReportDraft({ siteId: site.id, siteName: site.name, clientEmail: site.clientEmail });
       setBusy(false);
       return;
     }
@@ -712,43 +829,230 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     setBusy(false);
   }
 
+  // ── Bündel 12: Bestätigungen der Aktions-Schicht ──────────────────
+  async function confirmTeamMsg() {
+    if (!teamMsg) return;
+    setBusy(true);
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(
+        teamMsg.toEmail ? { toEmail: teamMsg.toEmail, body: teamMsg.text } : { broadcast: true, body: teamMsg.text },
+      ),
+    }).catch(() => null);
+    if (res?.ok) {
+      setSuccess(teamMsg.toName ? `Nachricht an ${teamMsg.toName} gesendet.` : "Nachricht ans Team gesendet.");
+      setTeamMsg(null);
+      setText("");
+    } else {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setNote(data.error || "Senden fehlgeschlagen.");
+    }
+    setBusy(false);
+  }
+
+  async function confirmMaterial() {
+    if (!materialDraft) return;
+    setBusy(true);
+    const res = await fetch("/api/materials", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: [{ label: materialDraft.label, qty: materialDraft.qty }], category: "material" }),
+    }).catch(() => null);
+    if (res?.ok) {
+      setSuccess(`Bestellt: ${materialDraft.qty} × ${materialDraft.label}.`);
+      setMaterialDraft(null);
+      setText("");
+    } else {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setNote(data.error || "Bestellung fehlgeschlagen.");
+    }
+    setBusy(false);
+  }
+
+  async function confirmSite() {
+    if (!siteDraft) return;
+    const lat = parseFloat(siteDraft.lat);
+    const lng = parseFloat(siteDraft.lng);
+    if (!siteDraft.name.trim() || Number.isNaN(lat) || Number.isNaN(lng)) {
+      setNote("Für das Objekt brauche ich Name und Standort (Breite, Länge).");
+      return;
+    }
+    setBusy(true);
+    const res = await fetch("/api/company", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "site.add", name: siteDraft.name.trim(), lat, lng, radiusM: 200 }),
+    }).catch(() => null);
+    if (res?.ok) {
+      setSuccess(`Objekt „${siteDraft.name.trim()}" angelegt.`);
+      setSiteDraft(null);
+      setText("");
+      window.dispatchEvent(new Event("schifta:company-changed"));
+    } else {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setNote(data.error || "Anlegen fehlgeschlagen.");
+    }
+    setBusy(false);
+  }
+
+  async function confirmReport() {
+    if (!reportDraft) return;
+    setBusy(true);
+    const now = new Date();
+    const from = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+    const to = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const res = await fetch("/api/admin/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ siteId: reportDraft.siteId, from, to }),
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    if (res?.ok) {
+      setSuccess(
+        data.report?.mailStatus === "sent"
+          ? `Bericht für „${reportDraft.siteName}" gesendet.`
+          : `Bericht für „${reportDraft.siteName}" erstellt — Versand vorgemerkt (Mail-Schlüssel fehlt), liegt im Kunden-Login bereit.`,
+      );
+      setReportDraft(null);
+      setText("");
+    } else {
+      setNote(data.error || "Bericht fehlgeschlagen.");
+    }
+    setBusy(false);
+  }
+
+  /** Anhang aus dem Plus-Menü (Datei/Foto/Kamera): gleiche Pipeline
+      wie Dokumente (Typ + max. ~4 MB), als Data-URL ans Feld gehängt. */
+  function onAttachFile(file: File | undefined) {
+    setPlusOpen(false);
+    if (!file) return;
+    const okType = /^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type);
+    if (!okType) {
+      setNote("Nur Bilder (JPG, PNG, WebP) oder PDF.");
+      return;
+    }
+    if (file.size > 4_200_000) {
+      setNote("Datei zu groß (max. 4 MB).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setAttachment({ name: file.name, dataUrl: String(reader.result || "") });
+    reader.onerror = () => setNote("Datei konnte nicht gelesen werden.");
+    reader.readAsDataURL(file);
+  }
+
   function startVoice() {
     setNote("");
     const w = window as unknown as {
       SpeechRecognition?: new () => {
         lang: string;
         interimResults: boolean;
+        continuous: boolean;
         start: () => void;
         onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-        onerror: (() => void) | null;
+        onerror: ((e: { error?: string }) => void) | null;
       };
       webkitSpeechRecognition?: unknown;
     };
     const Ctor = w.SpeechRecognition || (w.webkitSpeechRecognition as typeof w.SpeechRecognition);
     if (!Ctor) {
-      setNote("Spracheingabe wird von diesem Browser nicht unterstützt.");
+      setNote("Spracheingabe geht in diesem Browser nicht — bitte tippen.");
       return;
     }
+    // Ehrliche Fehlerzustände statt einer nackten Meldung (Defekt
+    // 11.12.2026): Der häufigste Fall ist eine blockierte Mikrofon-
+    // Berechtigung — dann sagt der Hinweis, was zu tun ist.
     try {
       const rec = new Ctor();
       rec.lang = "de-DE";
       rec.interimResults = false;
+      rec.continuous = false;
       rec.onresult = (e) => {
         const transcript = e.results?.[0]?.[0]?.transcript || "";
         if (transcript) setText((t) => (t ? `${t} ${transcript}` : transcript));
       };
-      rec.onerror = () => setNote("Spracheingabe fehlgeschlagen.");
+      rec.onerror = (e) => {
+        const code = e?.error || "";
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          setNote("Mikrofon ist blockiert — bitte im Browser erlauben und noch einmal tippen.");
+        } else if (code === "no-speech") {
+          setNote("Nichts gehört — bitte noch einmal sprechen.");
+        } else if (code === "audio-capture") {
+          setNote("Kein Mikrofon gefunden.");
+        } else if (code === "network") {
+          setNote("Spracheingabe braucht eine Internetverbindung.");
+        } else if (code !== "aborted") {
+          setNote("Spracheingabe hat nicht geklappt — bitte tippen.");
+        }
+      };
       rec.start();
     } catch {
-      setNote("Spracheingabe fehlgeschlagen.");
+      setNote("Spracheingabe hat nicht geklappt — bitte tippen.");
     }
+  }
+
+  /** Anhang (Plus-Menü) als Moment an die laufende Schicht hängen —
+      der vorhandene Scan-/Doku-Ablauf (Session-Story). */
+  async function attachToShift() {
+    if (!attachment) return;
+    setBusy(true);
+    const res = await fetch("/api/shifts", { cache: "no-store" }).catch(() => null);
+    const shifts: { id: string; status: string }[] = res?.ok ? (await res.json()).shifts || [] : [];
+    const active = shifts.find((s) => s.status === "running" || s.status === "paused");
+    if (!active) {
+      setNote("Keine laufende Schicht — die Datei bleibt angehängt.");
+      setBusy(false);
+      return;
+    }
+    const patch = await fetch("/api/shifts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: active.id, action: "addStory", note: text.trim() || undefined, photo: attachment.dataUrl }),
+    }).catch(() => null);
+    if (patch?.ok) {
+      setSuccess("Datei an die Schicht gehängt.");
+      setAttachment(null);
+      setText("");
+      window.dispatchEvent(new Event("schifta:assignments-changed"));
+    } else {
+      setNote("Anhängen hat nicht geklappt.");
+    }
+    setBusy(false);
+  }
+
+  /** Plus-Menü öffnen — in der nativen Hülle (Capacitor) das echte
+      Aktionsblatt, im Web das ruhige Sheet im selben Muster. */
+  function openPlusMenu() {
+    const cap = (window as unknown as { Capacitor?: { Plugins?: { ActionSheet?: { showActions: (o: unknown) => Promise<{ index: number }> } } } }).Capacitor;
+    const sheet = cap?.Plugins?.ActionSheet;
+    if (sheet) {
+      void sheet
+        .showActions({
+          title: "Hinzufügen",
+          options: [
+            { title: "Datei" },
+            { title: "Foto" },
+            { title: "Foto aufnehmen" },
+            { title: "Abbrechen", style: "cancel" },
+          ],
+        })
+        .then((r) => {
+          if (r.index === 0) fileRef.current?.click();
+          else if (r.index === 1) photoRef.current?.click();
+          else if (r.index === 2) cameraRef.current?.click();
+        })
+        .catch(() => setPlusOpen(true));
+      return;
+    }
+    setPlusOpen(true);
   }
 
   const hasText = text.trim().length > 0;
   const HONEST = "Regelbasiert — Speichern erst nach Bestätigung.";
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white/95 to-transparent px-4 pb-[max(0.7rem,env(safe-area-inset-bottom))] pt-3 lg:left-72">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:left-72">
       <div className="pointer-events-auto mx-auto w-full max-w-xl lg:max-w-3xl">
         {/* Vorschau-Karte: Schichtplan */}
         {preview && (
@@ -1310,7 +1614,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             <h3 className="text-base font-semibold tracking-tight">Offene Entscheidungen</h3>
             {decisions.mode === "demo" && (
               <p className="mt-1 text-[13px] font-medium text-warn">
-                Beispiel-Daten — Festag ist noch nicht live verbunden.
+                Beispiel-Daten — noch nicht live verbunden.
               </p>
             )}
             {decisions.decisions.length === 0 ? (
@@ -1346,6 +1650,90 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           </div>
         )}
 
+        {/* ── Bündel 12: Bestätigungs-Karten der Aktions-Schicht ── */}
+        {teamMsg && (
+          <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
+            <h3 className="text-base font-semibold tracking-tight">
+              {teamMsg.toName ? `Nachricht an ${teamMsg.toName}` : "Nachricht ans Team"}
+            </h3>
+            <p className="mt-2 text-[15px] leading-[1.5]">„{teamMsg.text}"</p>
+            <div className="mt-4 flex gap-2">
+              <button onClick={confirmTeamMsg} disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50">
+                Senden
+              </button>
+              <button onClick={() => setTeamMsg(null)} className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition hover:bg-fill">
+                Abbrechen
+              </button>
+            </div>
+          </div>
+        )}
+        {materialDraft && (
+          <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
+            <h3 className="text-base font-semibold tracking-tight">Material bestellen</h3>
+            <p className="mt-2 text-[15px] leading-[1.5]">
+              {materialDraft.qty} × {materialDraft.label}
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button onClick={confirmMaterial} disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50">
+                Bestellen
+              </button>
+              <button onClick={() => setMaterialDraft(null)} className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition hover:bg-fill">
+                Abbrechen
+              </button>
+            </div>
+          </div>
+        )}
+        {siteDraft && (
+          <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
+            <h3 className="text-base font-semibold tracking-tight">Objekt anlegen</h3>
+            <p className="mt-2 text-[15px] font-medium">{siteDraft.name}</p>
+            <div className="mt-3 flex gap-2">
+              <input
+                value={siteDraft.lat}
+                onChange={(e) => setSiteDraft({ ...siteDraft, lat: e.target.value })}
+                placeholder="Breite, z. B. 48.5442"
+                inputMode="decimal"
+                aria-label="Breitengrad"
+                className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-2.5 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
+              />
+              <input
+                value={siteDraft.lng}
+                onChange={(e) => setSiteDraft({ ...siteDraft, lng: e.target.value })}
+                placeholder="Länge, z. B. 12.1467"
+                inputMode="decimal"
+                aria-label="Längengrad"
+                className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-2.5 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
+              />
+            </div>
+            <p className="mt-2 text-[13px] text-faint">Standort für den Stempel-Bereich (Radius 200 m).</p>
+            <div className="mt-4 flex gap-2">
+              <button onClick={confirmSite} disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50">
+                Anlegen
+              </button>
+              <button onClick={() => setSiteDraft(null)} className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition hover:bg-fill">
+                Abbrechen
+              </button>
+            </div>
+          </div>
+        )}
+        {reportDraft && (
+          <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
+            <h3 className="text-base font-semibold tracking-tight">Kunden-Bericht senden</h3>
+            <p className="mt-2 text-[15px] leading-[1.5]">
+              Bericht für <strong>{reportDraft.siteName}</strong> (laufender Monat) an {reportDraft.clientEmail} — Zeiten,
+              Rundgang-Doku und Abnahmen als PDF.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button onClick={confirmReport} disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50">
+                Senden
+              </button>
+              <button onClick={() => setReportDraft(null)} className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition hover:bg-fill">
+                Abbrechen
+              </button>
+            </div>
+          </div>
+        )}
+
         {success && (
           <p className="mb-2 flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-white">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -1364,7 +1752,11 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           !availability &&
           !timeApproval &&
           !automation &&
-          !decisions && (
+          !decisions &&
+          !teamMsg &&
+          !materialDraft &&
+          !siteDraft &&
+          !reportDraft && (
           <p className="mb-2 rounded-full bg-white px-5 py-3 text-sm text-soft shadow-pop ring-1 ring-line">
             {note}
           </p>
@@ -1382,6 +1774,9 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                   "Schalte die Freitags-Berichte aus",
                   "Welche Entscheidungen sind offen?",
                   "Lade max@firma.de ein",
+                  "Nachricht ans Team: Morgen bitte 10 Minuten früher da sein",
+                  "Bestelle 5 Rollen Müllbeutel",
+                  "Bericht für Praxis Dr. Sommer senden",
                 ]
               : [
                   "Beantrage Urlaub vom 12. bis 16. Januar",
@@ -1389,6 +1784,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                   "Biete meine Schicht am Freitag zum Tausch an",
                   "Ich kann samstags nicht",
                   "Welche Entscheidungen sind offen?",
+                  "Bestelle 2 Besen",
                 ]
             ).map((example) => (
               <button
@@ -1407,15 +1803,54 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           </div>
         )}
 
-        {/* Eingabe-Pille — schlank, eine Zeile im Grundzustand */}
-        <div className="flex items-end gap-1.5 rounded-composer bg-white p-1.5 shadow-composer ring-1 ring-line/80">
+        {/* Anhang-Chip (Plus-Menü): Datei hängt am Feld, mit Ablage an
+            die laufende Schicht (Session-Story) als echtem Ablauf. */}
+        {attachment && (
+          <div className="mb-2 flex items-center gap-3 rounded-sheet bg-white/80 px-4 py-2.5 shadow-pop ring-1 ring-white/70 backdrop-blur-xl">
+            <span className="min-w-0 flex-1 truncate text-sm font-medium">{attachment.name}</span>
+            <button onClick={attachToShift} disabled={busy} className="shrink-0 text-sm font-semibold text-accent disabled:opacity-50">
+              An Schicht hängen
+            </button>
+            <button
+              onClick={() => setAttachment(null)}
+              aria-label="Anhang entfernen"
+              className="shrink-0 text-lg leading-none text-soft transition hover:text-ink"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
+        {/* Maskottchen (11.12.2026): Die KI-Figur sitzt links über dem Feld —
+            das Gesicht der App-KI. Ruhig im Normalzustand; solange eine
+            Auswertung läuft (busy), wandern ihre Augen („denken"). */}
+        <div className="pointer-events-none mb-0.5 flex items-end pl-3" aria-hidden>
+          <KiFigur variante="blau" zustand={busy ? "denken" : "ruhig"} className="h-9 w-9" />
+        </div>
+
+        {/* Eingabe-Feld — Liquid Glass (11.12.2026): transluzent + Blur,
+            feine Glas-Kante, flach (56 px = Tab-Leisten-Höhe), schwebend
+            mit Seitenabstand. Plus ohne Container (nur Glyphe). */}
+        <div
+          data-ai-field
+          className="flex h-14 items-center gap-1 rounded-full bg-white/70 px-1.5 shadow-composer ring-1 ring-white/70 backdrop-blur-xl"
+        >
+          <button
+            onClick={openPlusMenu}
+            aria-label="Hinzufügen (Datei, Foto, Kamera)"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink/70 transition hover:text-ink"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
           <button
             onClick={() => setShowExamples((v) => !v)}
             aria-label="Beispiele anzeigen"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-fill text-ink/70 transition hover:bg-line"
+            className="hidden h-11 w-8 shrink-0 items-center justify-center text-faint transition hover:text-ink min-[420px]:flex"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <path d="M12 5v14M5 12h14" />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 7h16M4 12h10M4 17h13" />
             </svg>
           </button>
           <div className="relative min-w-0 flex-1">
@@ -1450,12 +1885,24 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
               </span>
             )}
           </div>
+          {hasText && (
+            <button
+              onClick={() => setText("")}
+              aria-label="Eingabe löschen"
+              className="flex h-11 w-8 shrink-0 items-center justify-center text-soft transition hover:text-ink"
+            >
+              {/* X ohne Container — nur die Glyphe (Vorgabe 11.12.2026). */}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          )}
           {hasText ? (
             <button
               onClick={submit}
               disabled={busy}
               aria-label="Senden"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-white transition hover:brightness-110 disabled:opacity-50"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white transition hover:brightness-110 disabled:opacity-50"
             >
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />
@@ -1465,9 +1912,10 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             <button
               onClick={startVoice}
               aria-label="Spracheingabe"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-soft transition hover:bg-fill"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-soft transition hover:bg-white/60"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              {/* Mikrofon mit kräftigerem Strich, exakt mittig (items-center). */}
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <rect x="9" y="3" width="6" height="11" rx="3" />
                 <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
               </svg>
@@ -1475,6 +1923,62 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           )}
         </div>
       </div>
+
+      {/* Plus-Menü (Web): ruhiges Sheet im Festag-Muster — Datei / Foto /
+          Foto aufnehmen. In der nativen Hülle übernimmt Capacitor. */}
+      <Sheet open={plusOpen} onClose={() => setPlusOpen(false)} label="Hinzufügen">
+        <ul className="flex flex-col">
+          {[
+            { label: "Datei", run: () => fileRef.current?.click() },
+            { label: "Foto", run: () => photoRef.current?.click() },
+            { label: "Foto aufnehmen", run: () => cameraRef.current?.click() },
+          ].map((item, i) => (
+            <li key={item.label} className={i > 0 ? "border-t border-divider" : ""}>
+              <button
+                type="button"
+                onClick={() => {
+                  setPlusOpen(false);
+                  item.run();
+                }}
+                className="flex w-full items-center py-4 text-left text-[17px] font-medium transition hover:opacity-70"
+              >
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Sheet>
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        className="hidden"
+        onChange={(e) => {
+          onAttachFile(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      <input
+        ref={photoRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          onAttachFile(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      <input
+        ref={cameraRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={(e) => {
+          onAttachFile(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
     </div>
   );
 }

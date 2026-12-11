@@ -63,8 +63,7 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
 
   return (
     <section>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-headline font-bold tracking-tight">Aufgaben</h2>
+      <div className="flex items-baseline justify-end gap-3">
         <button
           onClick={() => setFormOpen((v) => !v)}
           className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80"

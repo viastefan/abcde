@@ -31,15 +31,24 @@ Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Table
 - Verträge & Rechnungen: Verträge liegen in der App bereit, und aus den erfassten Zeiten entsteht per Tipp die Rechnung.
 - KI-Eingabefeld: Einfach hinschreiben, was passieren soll — Schifta macht daraus Einsätze und Aufgaben und legt sie zur Bestätigung vor.
 - Anmeldung: E-Mail/Passwort sowie Social Login mit Google und Apple.
-- Mit dem nächsten Update (fertig gebaut): Lohn-Export mit Zuschlägen fürs Lohnbüro, Arbeitsschein mit Kunden-Unterschrift im PDF, automatischer Plan-Ist-Abgleich, Vertretungs-Vorschläge bei Ausfall.
+- Lohn-Export mit Zuschlägen fürs Lohnbüro, Arbeitsschein mit Kunden-Unterschrift im PDF, automatischer Plan-Ist-Abgleich, Vertretungs-Vorschläge bei Ausfall.
+- Prüfsicherheit: Jeder Protokoll-Eintrag trägt eine Prüfsumme, die die des Vorgängers enthält (Hash-Kette) — nachträgliche Änderungen bleiben sichtbar; jeder Kunden-Bericht trägt eine Prüf-ID.
+- Ausgaben & Belegscan: Ausgaben je Kategorie erfassen, Belege per Foto einlesen (Betrag/Datum/Händler werden vorgeschlagen, der Admin bestätigt).
+- KI-Konnektoren & MCP: Eigene KI (Claude, ChatGPT, Muse) per MCP mit den Firmendaten verbinden — Token-gesichert, widerrufbar, mit Master-Prompt; eigener Anthropic-Schlüssel (BYOK) möglich.
 
 ## Links
 
 - Website und Web-App: https://abcde-festag.vercel.app/
 - Funktionen im Überblick: https://abcde-festag.vercel.app/funktionen
+- KI, Konnektoren & MCP: https://abcde-festag.vercel.app/ki
 - Für Reinigungsbetriebe: https://abcde-festag.vercel.app/reinigung
+- Preise (kostenlos starten): https://abcde-festag.vercel.app/preise
 - Vergleich Schifta statt PlanD: https://abcde-festag.vercel.app/vergleich
-- Fragen & Antworten: https://abcde-festag.vercel.app/#fragen
+- Sicherheit & Prüfsicherheit: https://abcde-festag.vercel.app/sicherheit
+- Fragen & Antworten: https://abcde-festag.vercel.app/faq
+- Kontakt: https://abcde-festag.vercel.app/kontakt
+- Impressum: https://abcde-festag.vercel.app/impressum
+- Datenschutz: https://abcde-festag.vercel.app/datenschutz
 - Anmelden: https://abcde-festag.vercel.app/login
 - Registrieren: https://abcde-festag.vercel.app/register
 - Sitemap: https://abcde-festag.vercel.app/sitemap.xml
@@ -47,7 +56,7 @@ Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Table
 ## Kontakt
 
 - Anbieter: Stefan Dirnberger (forma.si)
-- Einstieg und Kontaktaufnahme laufen über die Website: https://abcde-festag.vercel.app/ (Registrierung ist kostenlos, ohne Kreditkarte). Eine öffentliche Kontakt-E-Mail ist auf der Website derzeit nicht hinterlegt.
+- Kontaktaufnahme läuft über den Chat auf der Website (https://abcde-festag.vercel.app/kontakt): Stefan und Ramon antworten persönlich. Registrierung ist kostenlos, ohne Kreditkarte. Eine öffentliche Kontakt-E-Mail ist auf der Website derzeit nicht hinterlegt.
 
 ## Fakten
 

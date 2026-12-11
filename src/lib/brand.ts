@@ -11,26 +11,33 @@ export const BRAND = {
   claim: "Zeit + Standort. Einfach erfasst.",
   description:
     "Einstempeln mit einem Tipp: Zeit und Standort erfasst, Pausen inklusive. Für Reinigung, Handwerk und alle, die unterwegs arbeiten.",
-  /** Anzeigename im Mail-Absender (Adresse bleibt noreply@festag.app). */
+  /** Anzeigename + Adresse im Mail-Absender. Stefans Vorgabe (11.12.2026,
+      05:17 Uhr): Der Versand läuft ERSTMAL über die Festag-Domain
+      (Absender-Adresse auf festag.app, Anzeigename = Produktname), bis
+      schifta.app bei Resend verifiziert ist — dann hier zurückstellen. */
   mailFromName: "Schifta",
   mailAddress: "noreply@festag.app",
-  /** Akzentfarbe (System-Blau) — nur für den primären Aktionszustand. */
-  accent: "#0a84ff",
+  /** Akzentfarbe = Primär-Blau des Farbsystems — nur für den primären Aktionszustand. */
+  accent: "#2563eb",
 } as const;
 
 /**
  * Farbwelt (Nutzer-Vorgabe 9. Dez. 2026, 17:30 Uhr — ersetzt die
  * Verlauf-Linie von 16:18 Uhr vollständig): einfach Weiß, Fast-Schwarz
- * für Text, Grau nur als feine Struktur. Keine Verläufe, keine
- * Farbflächen. Primär-Knöpfe Schwarz. Der einzige Akzent ist das
- * System-Blau (#0a84ff) — sparsam, nur wo eine Funktion ihn braucht
- * (laufende Session, Senden-Knopf).
+ * für Text, Grau nur als feine Struktur. Keine Verläufe. Primär-Knöpfe
+ * Schwarz. Funktionale Zustände laufen über das Farbsystem aus
+ * Bündel 3 (Primär #2563EB, Sekundär #7763B4) — das frühere
+ * System-Blau #0a84ff ist am 11. Dez. 2026 darauf vereinheitlicht.
  *
- * Logo (9. Dez. 2026, 18:28 Uhr): ein runder Kreis voller kleiner
- * Punkte, die sanft wackeln und nie aus dem Kreis laufen
- * (src/lib/logodots.ts + src/components/Logo.tsx; statische Fassung
- * in public/favicon.svg + public/icons/, erzeugt von
- * scripts/gen-logo.mjs). Die frühere „S"-Glyphe ist ersetzt.
+ * Logo (Entscheidung 11. Dez. 2026): das S-Band-Zeichen aus Stefans
+ * Vorlage — zwei schwarze Band-Teile mit weissem Schlitz über dem
+ * breiten Schriftzug „schifta", einfarbig Fast-Schwarz auf Creme/Weiß.
+ * Kanonische Vektor-Daten: src/lib/logomark.ts; Komponente:
+ * src/components/Logo.tsx; statische Dateien (public/brand/,
+ * public/favicon.svg, public/icons/, OG-Bild) erzeugen
+ * scripts/gen-logo.mjs + scripts/gen-logo-png.mjs. Das Punkte-Uhr-Logo
+ * aus dem Marken-Paket ist verworfen (liegt nur noch dort als
+ * verworfene Variante, nicht mehr im Produkt).
  */
 
 export const mailFrom = () => `${BRAND.mailFromName} <${BRAND.mailAddress}>`;

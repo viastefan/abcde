@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Inter_Tight } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import OfflineBar from "@/components/OfflineBar";
@@ -42,9 +43,13 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   appleWebApp: { capable: true, statusBarStyle: "default", title: BRAND.name },
+  // Next schreibt für appleWebApp.capable nur das Standard-Meta
+  // „mobile-web-app-capable" — iOS-Safari wertet für den
+  // Home-Bildschirm-Start das Apple-Meta aus, also explizit mitliefern.
+  other: { "apple-mobile-web-app-capable": "yes" },
   icons: {
-    icon: "/favicon.svg",
-    apple: "/icons/icon-512.png",
+    icon: "/icons/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
   },
 };
 
@@ -55,9 +60,19 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/* Display-Schrift der Myulo-Website (Hybrid-Entscheidung 11. Dez. 2026):
+   Inter Tight — sitzt per Basis-Regel in globals.css auf Überschriften
+   und großen Zahlen der App; Fließtext bleibt unverändert lesbar. */
+const interTight = Inter_Tight({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter-tight",
+  display: "swap",
+});
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de">
+    <html lang="de" className={interTight.variable}>
       <body>
         {children}
         <OfflineBar />

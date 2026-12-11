@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     if (!(await verifyPassword(cleanPassword, user.tempPasswordHash))) {
       return fail("Zugangsdaten stimmen nicht.");
     }
-    const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role });
+    const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0 });
     return NextResponse.json(
       { ok: true, mustSetPassword: true },
       { headers: { "Set-Cookie": sessionCookieHeader(token) } },
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   if (!user.passwordHash || !(await verifyPassword(cleanPassword, user.passwordHash))) {
     return fail("Zugangsdaten stimmen nicht.");
   }
-  const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role });
+  const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0 });
   return NextResponse.json(
     { ok: true, mustSetPassword: false },
     { headers: { "Set-Cookie": sessionCookieHeader(token) } },

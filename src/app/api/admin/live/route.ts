@@ -1,0 +1,119 @@
+import { NextResponse } from "next/server";
+import { findUser } from "@/lib/auth";
+import { companyMembers, companyOfUser } from "@/lib/company";
+import { siteMatchFor } from "@/lib/geo";
+import { currentUser } from "@/lib/session";
+import { getJson, listJson } from "@/lib/store";
+import { berlinDateStr } from "@/lib/planist";
+import { breakMsTotal, netMs, type LivePosition, type Shift } from "@/lib/types";
+
+const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
+
+/**
+ * Admin-Live-Übersicht (Bündel 11): Wer ist GERADE eingestempelt — an
+ * welchem Objekt, seit wann, mit welchem Stempel-Standort (Entfernung
+ * zum Objekt + Bereichs-Status). Gezeigt werden Stempel-Punkte
+ * (Start/Pause), kein Bewegungsverlauf — Standort gibt es in Schifta
+ * nur im Moment des Stempelns.
+ */
+export async function GET() {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  if (user.role !== "lead") {
+    return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  }
+  const me = await findUser(user.email);
+  const company = me ? await companyOfUser(me) : null;
+  if (!company) return NextResponse.json({ company: null, sites: [], live: [], hours: [] });
+
+  const memberUsers = await companyMembers(company.id);
+  const people = [
+    ...(me ? [{ name: me.name, email: me.email }] : []),
+    ...memberUsers
+      .filter((m) => m.email.toLowerCase() !== me?.email.toLowerCase())
+      .map((m) => ({ name: m.name, email: m.email })),
+  ];
+
+  // Stunden-Summen je Mitarbeiter (heute / Woche / Monat, Berliner Tag —
+  // dieselbe Zählweise wie Stundenzettel/Lohn, Bündel 8). Laufende
+  // Schichten zählen bis jetzt mit.
+  const now = new Date();
+  const todayKey = berlinDateStr(now);
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const weekFrom = berlinDateStr(monday);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  const weekTo = berlinDateStr(sunday);
+  const monthKey = todayKey.slice(0, 7);
+
+  const live = [];
+  const hours = [];
+  for (const person of people) {
+    const shifts = await listJson<Shift>(shiftPrefix(person.email));
+    let todayMs = 0;
+    let weekMs = 0;
+    let monthMs = 0;
+    for (const s of shifts) {
+      const day = berlinDateStr(s.startAt);
+      const ms = netMs(s, now.getTime());
+      if (day === todayKey) todayMs += ms;
+      if (day >= weekFrom && day <= weekTo) weekMs += ms;
+      if (day.startsWith(monthKey)) monthMs += ms;
+    }
+    hours.push({
+      name: person.name,
+      email: person.email,
+      todayMinutes: Math.round(todayMs / 60000),
+      weekMinutes: Math.round(weekMs / 60000),
+      monthMinutes: Math.round(monthMs / 60000),
+    });
+    const active = shifts.find((s) => s.status === "running" || s.status === "paused");
+    if (!active) continue;
+    // Live-Position nur bei Opt-in + frischer Übertragung (≤ 5 Min).
+    const storedUser = person.email === me?.email ? me : memberUsers.find((m) => m.email === person.email);
+    let livePos = undefined;
+    if (storedUser?.liveLocationOptIn) {
+      const pos = await getJson<LivePosition>(`tmax/livepos/${encodeURIComponent(person.email.toLowerCase())}.json`);
+      if (pos && now.getTime() - new Date(pos.at).getTime() <= 5 * 60 * 1000) livePos = pos;
+    }
+    const match = siteMatchFor(company.sites, active.label, active.startGeo);
+    const openBreak = active.breaks?.find((b) => !b.endAt);
+    live.push({
+      name: person.name,
+      email: person.email,
+      status: active.status,
+      startAt: active.startAt,
+      label: active.label,
+      startGeo: active.startGeo,
+      site: match
+        ? {
+            name: match.site.name,
+            address: match.site.address,
+            distanceM: match.distanceM,
+            radiusM: match.site.radiusM,
+            within: match.within,
+          }
+        : undefined,
+      breakStartedAt: openBreak?.startAt,
+      breakGeo: openBreak?.startGeo,
+      breakMinutes: Math.round(breakMsTotal(active) / 60000),
+      livePos,
+    });
+  }
+  live.sort((a, b) => a.startAt.localeCompare(b.startAt));
+
+  return NextResponse.json({
+    company: { id: company.id, name: company.name },
+    sites: (company.sites || []).map((s) => ({
+      id: s.id,
+      name: s.name,
+      address: s.address,
+      lat: s.lat,
+      lng: s.lng,
+      radiusM: s.radiusM,
+    })),
+    live,
+    hours,
+  });
+}

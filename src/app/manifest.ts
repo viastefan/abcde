@@ -2,12 +2,15 @@ import type { MetadataRoute } from "next";
 import { BRAND } from "@/lib/brand";
 
 /**
- * PWA-Manifest — Name kommt aus der zentralen Marken-Stelle.
- * Icons als SVG (Textdateien, über den Snapshot-Push übertragbar);
- * PNG-Icons für ältere iOS-Versionen können später per Git-Push ergänzt werden.
+ * PWA-Manifest — Name aus der zentralen Marken-Stelle, Icons aus dem
+ * Blob-Logo-Set (scripts/gen-pwa-icons.mjs): vollflächige PNGs —
+ * 192/512 „any" (Tinte auf Creme) und 512 „maskable" (Weiß auf
+ * Primär-Blau, Figur in der Safe-Zone). Start ist die App-Ansicht;
+ * der Splash läuft über background_color + WelcomeSplash in der App.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/app",
     name: `${BRAND.name} — ${BRAND.tagline}`,
     short_name: BRAND.name,
     description: BRAND.description,
@@ -18,8 +21,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#ffffff",
     lang: "de",
     icons: [
-      { src: "/icons/icon-any.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-      { src: "/icons/icon-maskable.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

@@ -9,7 +9,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: `${base}/funktionen`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/ki`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/reinigung`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/preise`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/vergleich`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/sicherheit`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/faq`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/kontakt`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/impressum`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${base}/datenschutz`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

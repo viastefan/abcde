@@ -113,7 +113,9 @@ let jwksCache: { keys: Jwk[]; at: number } | null = null;
 
 async function appleJwks(): Promise<Jwk[]> {
   if (jwksCache && Date.now() - jwksCache.at < 60 * 60 * 1000) return jwksCache.keys;
-  const res = await fetch("https://appleid.apple.com/auth/keys");
+  const res = await fetch("https://appleid.apple.com/auth/keys", {
+    signal: AbortSignal.timeout(10_000),
+  });
   if (!res.ok) throw new Error("Apple JWKS nicht erreichbar");
   const data = (await res.json()) as { keys: Jwk[] };
   jwksCache = { keys: data.keys, at: Date.now() };

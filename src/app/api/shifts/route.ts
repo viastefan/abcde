@@ -4,6 +4,7 @@ import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { evaluateGeoFlag } from "@/lib/geo";
 import { notifyUser } from "@/lib/notify";
+import { logShiftEvent } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { storePhoto } from "@/lib/photos";
 import { deleteJson, listJson, putJson } from "@/lib/store";
@@ -140,6 +141,12 @@ export async function POST(req: Request) {
   const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });
   if (flag) shift.geoFlag = flag;
   await putJson(shiftPath(user.email, shift.id), shift);
+  await logShiftEvent(
+    user,
+    shift,
+    "shift.start",
+    `Schicht gestartet · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}${shift.startGeo ? " · Stempel-Ort erfasst" : ""}${shift.offline ? " · offline erfasst" : ""}`,
+  );
   if (flag) await flagAdmin({ me: user, company, flag });
   return NextResponse.json({ shift }, { status: 201 });
 }
@@ -157,6 +164,14 @@ export async function PATCH(req: Request) {
   const now = new Date().toISOString();
 
   if (action === "delete") {
+    // Die Löschung selbst bleibt in der Kette sichtbar — der Eintrag
+    // (mit Prüfsumme des letzten Stands) überlebt den Datensatz.
+    await logShiftEvent(
+      user,
+      shift,
+      "shift.delete",
+      `Schicht gelöscht · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}`,
+    );
     await deleteJson(shiftPath(user.email, shift.id));
     return NextResponse.json({ ok: true });
   }
@@ -191,8 +206,15 @@ export async function PATCH(req: Request) {
     if (typeof body.note === "string" && !body.note.trim()) shift.note = undefined;
     // Änderung an einer entschiedenen Schicht (9.4): Die Freigabe gilt
     // nicht mehr — der Admin muss erneut entscheiden.
+    const hadApproval = Boolean(shift.approval);
     if (shift.approval) delete shift.approval;
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(
+      user,
+      shift,
+      "shift.edit",
+      `Schichtdaten geändert (Ort/Notiz)${hadApproval ? " · Freigabe zurückgesetzt" : ""}`,
+    );
     return NextResponse.json({ shift });
   }
   if (action === "driveStart") {
@@ -261,6 +283,7 @@ export async function PATCH(req: Request) {
     if (!imageUrl) return NextResponse.json({ error: "Bitte zuerst auf dem Feld unterschreiben." }, { status: 400 });
     shift.signature = { name, imageUrl, signedAt: now };
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.sign", `Session-Bericht vom Kunden unterschrieben · ${name} · ${now}`);
     return NextResponse.json({ shift });
   }
   if (action === "signEmployee") {
@@ -276,6 +299,7 @@ export async function PATCH(req: Request) {
     if (!imageUrl) return NextResponse.json({ error: "Bitte zuerst auf dem Feld unterschreiben." }, { status: 400 });
     shift.employeeSignature = { name, imageUrl, signedAt: now };
     await putJson(shiftPath(user.email, shift.id), shift);
+    await logShiftEvent(user, shift, "shift.signEmployee", `Arbeitsschein unterschrieben · ${name} · ${now}`);
     return NextResponse.json({ shift });
   }
 
@@ -286,19 +310,29 @@ export async function PATCH(req: Request) {
 
   if (action === "pause" && shift.status === "running") {
     shift.status = "paused";
-    shift.breaks.push({ id: randomUUID(), startAt: stampAt });
+    // Auch der Pausen-Stempel hält seinen Standort fest (Bündel 11) —
+    // Standort gibt es nur an Stempeln, nie als Verlauf.
+    shift.breaks.push({ id: randomUUID(), startAt: stampAt, startGeo: cleanGeo(body.geo) });
   } else if (action === "resume" && shift.status === "paused") {
     shift.status = "running";
     const open = shift.breaks.find((b) => !b.endAt);
-    if (open) open.endAt = stampAt;
+    if (open) {
+      open.endAt = stampAt;
+      open.endGeo = cleanGeo(body.geo);
+    }
   } else if (action === "stop" && (shift.status === "running" || shift.status === "paused")) {
     const open = shift.breaks.find((b) => !b.endAt);
-    if (open) open.endAt = stampAt;
+    if (open) {
+      open.endAt = stampAt;
+      open.endGeo = cleanGeo(body.geo);
+    }
     const openDrive = (shift.drives || []).find((d) => !d.endAt);
     if (openDrive) openDrive.endAt = stampAt;
     shift.status = "done";
     shift.endAt = stampAt;
     shift.endGeo = cleanGeo(body.geo);
+    // Live-Standort endet automatisch mit dem Ausstempeln.
+    await deleteJson(`tmax/livepos/${encodeURIComponent(user.email.toLowerCase())}.json`).catch(() => undefined);
     if (typeof body.note === "string" && body.note.trim()) shift.note = body.note.trim().slice(0, 500);
     // Abschluss direkt beim Ausstempeln mitgeben (Zustand + Kurztext).
     const closeout = cleanCloseout(body, user);
@@ -310,6 +344,12 @@ export async function PATCH(req: Request) {
     if (flag && !shift.geoFlag) {
       shift.geoFlag = flag;
       await putJson(shiftPath(user.email, shift.id), shift);
+      await logShiftEvent(
+        user,
+        shift,
+        "shift.stop",
+        `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Stempel-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)`,
+      );
       await flagAdmin({ me: user, company, flag });
       return NextResponse.json({ shift });
     }
@@ -317,5 +357,13 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Aktion passt nicht zum Schicht-Status." }, { status: 400 });
   }
   await putJson(shiftPath(user.email, shift.id), shift);
+  if (action === "stop") {
+    await logShiftEvent(
+      user,
+      shift,
+      "shift.stop",
+      `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Stempel-Ort erfasst" : ""}`,
+    );
+  }
   return NextResponse.json({ shift });
 }

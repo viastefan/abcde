@@ -91,6 +91,17 @@ export async function saveCompanyWorkdays(company: Company, workdays: number[]):
   return updated || { ...company, workdays: clean };
 }
 
+/** Profil-Felder der Firma speichern (Anlege-Ablauf + Einstellungen, 11.12.2026). */
+export async function saveCompanyProfile(
+  company: Company,
+  patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string },
+): Promise<Company> {
+  const updated = await updateJson<Company>(companyPath(company.id), (current) =>
+    current ? { ...current, ...patch } : { ...company, ...patch },
+  );
+  return updated || { ...company, ...patch };
+}
+
 /** Automationen der Firma speichern (nur Admin-Aktionen rufen das auf). */
 export async function saveCompanyAutomations(
   company: Company,

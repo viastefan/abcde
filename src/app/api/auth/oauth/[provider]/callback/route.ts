@@ -1,4 +1,4 @@
-import { randomUUID } from "crypto";
+import { randomUUID, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
@@ -38,7 +38,15 @@ async function stateOk(
   const invite = isInviteToken(inviteRaw) ? inviteRaw : "";
   // Herkunft aus dem State-Cookie (vom Start-Link übernommen, bereinigt).
   const source = decodeSource(sourceRaw);
-  return { ok: Boolean(expected) && Boolean(stateParam) && expected === stateParam, from, invite, source };
+  // State zeitkonstant vergleichen (wie die Session-Signatur in auth.ts) —
+  // kein Timing-Leck auf den CSRF-State.
+  const expectedBuf = Buffer.from(expected || "");
+  const givenBuf = Buffer.from(stateParam || "");
+  const ok =
+    expectedBuf.length > 0 &&
+    expectedBuf.length === givenBuf.length &&
+    timingSafeEqual(expectedBuf, givenBuf);
+  return { ok, from, invite, source };
 }
 
 type OAuthProfile = {
@@ -111,7 +119,7 @@ async function signIn(origin: string, profile: OAuthProfile) {
     }
   }
 
-  const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role });
+  const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0 });
   const res = NextResponse.redirect(new URL(target, origin));
   res.headers.append("Set-Cookie", sessionCookieHeader(token));
   res.headers.append("Set-Cookie", `${OAUTH_STATE_COOKIE}=; Path=/; HttpOnly; Max-Age=0`);
@@ -129,6 +137,10 @@ async function handleGoogle(req: Request, url: URL): Promise<NextResponse> {
   const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    // Zeitlimit (Logik-Härtung 11.12.2026): Ohne Abbruch-Signal hängt ein
+    // nicht antwortender Anbieter-Endpunkt den Login unbegrenzt auf —
+    // jetzt ehrlicher Fehler nach 10 s statt endlosem Warten.
+    signal: AbortSignal.timeout(10_000),
     body: new URLSearchParams({
       code,
       client_id: cfg.clientId,
@@ -143,6 +155,7 @@ async function handleGoogle(req: Request, url: URL): Promise<NextResponse> {
 
   const infoRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
     headers: { Authorization: `Bearer ${tokens.access_token}` },
+    signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
   if (!infoRes?.ok) return fail(url.origin, from);
   const info = (await infoRes.json()) as {
@@ -175,6 +188,7 @@ async function handleApple(req: Request, url: URL): Promise<NextResponse> {
   const tokenRes = await fetch("https://appleid.apple.com/auth/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    signal: AbortSignal.timeout(10_000),
     body: new URLSearchParams({
       client_id: cfg.clientId,
       client_secret: appleClientSecret(cfg),

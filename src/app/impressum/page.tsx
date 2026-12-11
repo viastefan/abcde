@@ -1,0 +1,92 @@
+import type { Metadata } from "next";
+import { BRAND } from "@/lib/brand";
+import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import SiteChat from "@/components/SiteChat";
+
+export const metadata: Metadata = {
+  title: `Impressum — ${BRAND.name}`,
+  description: "Impressum und Anbieterangaben zu Schifta.",
+  alternates: { canonical: "/impressum" },
+  robots: { index: true, follow: true },
+};
+
+/**
+ * Anbieter-Daten — STAND: Nur der Anbietername ist im Produkt
+ * hinterlegt (llms.txt / Organisations-Daten: „Stefan Dirnberger
+ * (forma.si)"). Anschrift, Kontakt-Mail und Telefon fehlen noch und
+ * werden NICHT erfunden: Sobald Stefan sie liefert, hier an EINER
+ * Stelle eintragen — die Seite zeigt sie dann vollständig.
+ */
+const PROVIDER = {
+  name: "Stefan Dirnberger",
+  brand: "forma.si",
+  street: "",
+  zipCity: "",
+  email: "",
+  phone: "",
+} as const;
+
+const incomplete = !PROVIDER.street || !PROVIDER.email;
+
+export default function ImpressumPage() {
+  return (
+    <div className={siteScopeClass}>
+    <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
+      <SiteHeader />
+
+      <PageHero title="Impressum." text="Angaben gemäß § 5 DDG." />
+
+      <section className="mt-14 max-w-2xl sm:mt-16">
+        <h2 className="text-2xl font-bold tracking-tight">Anbieter</h2>
+        <p className="mt-4 text-[16px] leading-[1.65] text-soft">
+          {PROVIDER.name} ({PROVIDER.brand})
+          {PROVIDER.street ? (
+            <>
+              <br />
+              {PROVIDER.street}
+              <br />
+              {PROVIDER.zipCity}
+            </>
+          ) : null}
+        </p>
+
+        <h2 className="mt-12 text-2xl font-bold tracking-tight">Kontakt</h2>
+        <p className="mt-4 text-[16px] leading-[1.65] text-soft">
+          {PROVIDER.email ? (
+            <>
+              E-Mail: {PROVIDER.email}
+              <br />
+            </>
+          ) : null}
+          {PROVIDER.phone ? <>Telefon: {PROVIDER.phone}</> : null}
+          {!PROVIDER.email && !PROVIDER.phone ? (
+            <>
+              Der schnellste Weg zu uns ist der Chat auf dieser Website — Stefan und Ramon
+              antworten persönlich.
+            </>
+          ) : null}
+        </p>
+
+        <h2 className="mt-12 text-2xl font-bold tracking-tight">
+          Verantwortlich für den Inhalt
+        </h2>
+        <p className="mt-4 text-[16px] leading-[1.65] text-soft">
+          {PROVIDER.name} (Anschrift wie oben), gemäß § 18 Abs. 2 MStV.
+        </p>
+
+        {incomplete ? (
+          <p className="mt-12 rounded-card bg-fill p-6 text-[14px] font-medium leading-[1.55] text-soft">
+            Hinweis: Die vollständigen Anbieterangaben (Anschrift und Kontakt) werden gerade
+            ergänzt und stehen dann an dieser Stelle.
+          </p>
+        ) : null}
+      </section>
+
+      <div className="mt-20">
+        <SiteFooter />
+      </div>
+    </main>
+    <SiteChat />
+    </div>
+  );
+}

@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { taskProgress, type Source, type Task, type TimeCorrection } from "@/lib/types";
+import { coordsText, osmPointUrl } from "@/lib/geo";
 import { sourceLabel } from "@/lib/source";
 import AdminPlanning from "./AdminPlanning";
 import CleaningPlans from "./CleaningPlans";
+import LiveOverview from "./LiveOverview";
+import ClientReports from "./ClientReports";
 import MemberAccess from "./MemberAccess";
 import OperatorStart from "./OperatorStart";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
@@ -29,7 +32,7 @@ type Member = {
 };
 
 type SiteInfo = { id: string; name: string; address?: string; lat: number; lng: number; radiusM: number; clientEmail?: string };
-type CompanyInfo = { id: string; name: string; inviteCode: string; ownerEmail?: string; sites?: SiteInfo[] };
+type CompanyInfo = { id: string; name: string; inviteCode: string; ownerEmail?: string; sites?: SiteInfo[]; logoUrl?: string };
 type InviteInfo = {
   token: string;
   role: "worker" | "client";
@@ -61,7 +64,10 @@ type TimeRowInfo = {
   label?: string;
   netMinutes: number;
   breakMinutes: number;
-  breaks?: { startAt: string; endAt?: string }[];
+  /** Stempel-Standorte (Bündel 11) — wo ein-/ausgestempelt wurde. */
+  startGeo?: { lat: number; lng: number; accuracy?: number };
+  endGeo?: { lat: number; lng: number; accuracy?: number };
+  breaks?: { startAt: string; endAt?: string; startGeo?: { lat: number; lng: number } }[];
   offline?: boolean;
   /** Nachtrag (Bündel 10): Schicht aus freigegebenem Zeit-Nachtrag. */
   lateEntry?: boolean;
@@ -276,6 +282,40 @@ export default function AdminView() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
+    }
+  }
+
+  /** Firmen-Logo hochladen (11.12.2026): klein rechnen (256 px, JPEG)
+      und über die Firmen-Einstellungen speichern — erscheint danach im
+      Header-Kreis und kann in Berichten genutzt werden. */
+  async function uploadCompanyLogo(file: File) {
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 256 / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("canvas"));
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = reject;
+      img.src = url;
+    }).catch(() => "");
+    if (!dataUrl) return;
+    const res = await fetch("/api/company", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "update", logoUrl: dataUrl }),
+    }).catch(() => null);
+    if (res?.ok) {
+      const data = await res.json();
+      setCompany((c) => (c ? { ...c, logoUrl: data.company?.logoUrl } : c));
+      window.dispatchEvent(new Event("schifta:company-changed"));
     }
   }
 
@@ -580,6 +620,9 @@ export default function AdminView() {
     <section>
       <h2 className="text-headline font-bold tracking-tight">Team</h2>
 
+      {/* ── Live-Übersicht (Bündel 11): wer ist gerade wo eingestempelt ── */}
+      <LiveOverview />
+
       {/* ── Betreiber-Start (geführte Einrichtung) ────────────────── */}
       <OperatorStart
         companyLoaded={companyLoaded}
@@ -615,6 +658,29 @@ export default function AdminView() {
         ) : (
           <>
             <p className="mt-1.5 text-[15px] text-soft">{company.name}</p>
+            <div className="mt-4 flex items-center gap-3">
+              {company.logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={company.logoUrl} alt="Firmen-Logo" className="h-11 w-11 rounded-full object-cover ring-1 ring-line" />
+              ) : (
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-[13px] font-bold text-soft">
+                  {company.name.slice(0, 1).toUpperCase()}
+                </span>
+              )}
+              <label className="cursor-pointer rounded-full bg-white px-4 py-2 text-sm font-semibold ring-1 ring-line transition hover:bg-fill">
+                Logo {company.logoUrl ? "ändern" : "hochladen"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void uploadCompanyLogo(f);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
             <div className="mt-4 flex items-center gap-2">
               <span className="flex-1 rounded-2xl bg-fill px-4 py-3 text-center text-xl font-bold tabular-nums tracking-[0.3em]">
                 {company.inviteCode}
@@ -831,6 +897,9 @@ export default function AdminView() {
           />
         </div>
       )}
+
+      {/* ── Kunden-Berichte (11.12.2026) ──────────────────────────── */}
+      {company && <ClientReports sites={company.sites || []} />}
 
       {/* ── Clients (Auftraggeber) ────────────────────────────────── */}
       {company && (
@@ -1154,6 +1223,10 @@ export default function AdminView() {
                               {(row.breakMinutes || 0) > 0 && (
                                 <span className="font-bold text-pause"> · Pause {fmtMin(row.breakMinutes)}</span>
                               )}
+                              {row.offline && <span className="text-faint"> · offline</span>}
+                              {row.lateEntry && (
+                                <span className="font-semibold text-secondary"> · Nachtrag</span>
+                              )}
                               {row.signedEmployee && (
                                 <span className="font-semibold text-live"> · unterschrieben</span>
                               )}
@@ -1163,9 +1236,40 @@ export default function AdminView() {
                                   {(row.breaks || [])
                                     .map(
                                       (b) =>
-                                        `❚❚ Pause ${timeLabel(b.startAt)}–${b.endAt ? timeLabel(b.endAt) : "…"} Uhr`,
+                                        `❚❚ Pause ${timeLabel(b.startAt)}–${b.endAt ? timeLabel(b.endAt) : "…"} Uhr${b.startGeo ? " · Standort ✓" : ""}`,
                                     )
                                     .join("  ·  ")}
+                                </span>
+                              )}
+                              {(row.startGeo || row.endGeo) && (
+                                <span className="block text-[13px] text-faint">
+                                  {row.startGeo && (
+                                    <>
+                                      Start: {coordsText(row.startGeo)}{" "}
+                                      <a
+                                        href={osmPointUrl(row.startGeo.lat, row.startGeo.lng)}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                                      >
+                                        Karte
+                                      </a>
+                                    </>
+                                  )}
+                                  {row.startGeo && row.endGeo ? " · " : ""}
+                                  {row.endGeo && (
+                                    <>
+                                      Stopp: {coordsText(row.endGeo)}{" "}
+                                      <a
+                                        href={osmPointUrl(row.endGeo.lat, row.endGeo.lng)}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                                      >
+                                        Karte
+                                      </a>
+                                    </>
+                                  )}
                                 </span>
                               )}
                             </span>
@@ -1369,7 +1473,7 @@ export default function AdminView() {
             <span className="text-[15px] font-semibold">{system.appUrlSet ? "Gesetzt" : "Nicht gesetzt"}</span>
           </li>
           <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
-            <span className="text-[15px]">Festag-Anbindung</span>
+            <span className="text-[15px]">Entscheidungen</span>
             <span className="text-[15px] font-semibold">{system.festagConfigured ? "Live" : "Demo-Daten"}</span>
           </li>
         </ul>

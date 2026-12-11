@@ -47,7 +47,12 @@ export async function GET(req: Request) {
   }
 
   const rows: string[] = [
-    ["Datum", "Start", "Ende", "Netto", "Pausen", "Fahrzeit", "Ort/Kunde", "Standort", "Standort-Hinweis", "Notiz"].map(csvCell).join(";"),
+    [
+      "Datum", "Start", "Ende", "Netto", "Pausen", "Fahrzeit", "Ort/Kunde",
+      // Stempel-Standorte je Schicht (Bündel 11): Start, Stopp und jede
+      // Pause mit ihren Koordinaten — nachvollziehbar, wo gestempelt wurde.
+      "Standort Start", "Standort Stopp", "Standorte Pausen", "Standort-Hinweis", "Notiz",
+    ].map(csvCell).join(";"),
   ];
   for (const s of shifts) {
     // breakMsTotal zählt Perioden UND die feste Nachtrag-Dauer (Bündel 10).
@@ -63,6 +68,11 @@ export async function GET(req: Request) {
         driveMs ? formatDuration(driveMs) : "",
         `${s.label || ""}${s.lateEntry ? " (Nachtrag)" : ""}`,
         s.startGeo ? `${s.startGeo.lat},${s.startGeo.lng}` : "",
+        s.endGeo ? `${s.endGeo.lat},${s.endGeo.lng}` : "",
+        (s.breaks || [])
+          .filter((b) => b.startGeo)
+          .map((b) => `${b.startGeo!.lat},${b.startGeo!.lng}`)
+          .join(" · "),
         s.geoFlag ? `${s.geoFlag.distanceM} m von ${s.geoFlag.siteName} (Radius ${s.geoFlag.radiusM} m)` : "",
         s.note || "",
       ]

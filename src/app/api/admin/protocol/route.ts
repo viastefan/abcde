@@ -1,0 +1,84 @@
+/**
+ * Admin-Protokoll (Bündel 13, Prüfsicherheit): Die fälschungssichere
+ * Sicht auf einen Monat — Ketten-Status (nachgerechnet), die letzten
+ * Protokoll-Einträge und je Schicht die Fakten, die einen Arbeits-
+ * nachweis belastbar machen: Stempel-Zeiten, Stempel-Orte, Datensatz-
+ * Version, Inhalts-Prüfsumme, Freigabe und Unterschriften. Änderungen
+ * an einer Schicht erhöhen ihre Version und verändern ihre Prüfsumme —
+ * und die Schicht-Ereignisse selbst stehen in der Kette.
+ */
+import { NextResponse } from "next/server";
+import { listAudit } from "@/lib/audit";
+import { findUser } from "@/lib/auth";
+import { companyMembers, companyOfUser } from "@/lib/company";
+import { listProtocol, recordDigest, verifyProtocol } from "@/lib/protocol";
+import { currentUser } from "@/lib/session";
+import { getVersionedJson, listPaths } from "@/lib/store";
+import { validMonth } from "@/lib/teamstats";
+import type { Shift } from "@/lib/types";
+
+const enc = (email: string) => encodeURIComponent(email.toLowerCase());
+
+const berlinDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(iso));
+
+export async function GET(req: Request) {
+  const session = await currentUser();
+  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const me = await findUser(session.email);
+  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  const company = await companyOfUser(me);
+  if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+  const month =
+    validMonth(new URL(req.url).searchParams.get("month")) ||
+    berlinDate(new Date().toISOString()).slice(0, 7);
+
+  const members = await companyMembers(company.id);
+  const people = [me, ...members.filter((m) => m.email.toLowerCase() !== me.email.toLowerCase())];
+
+  const shifts: unknown[] = [];
+  for (const person of people) {
+    const paths = await listPaths(`tmax/shifts/${enc(person.email)}/`);
+    for (const path of paths) {
+      if (!path.endsWith(".json") || path.includes("/story/")) continue;
+      const versioned = await getVersionedJson<Shift>(path);
+      if (!versioned) continue;
+      const s = versioned.data;
+      if (berlinDate(s.startAt).slice(0, 7) !== month) continue;
+      shifts.push({
+        id: s.id,
+        userEmail: person.email.toLowerCase(),
+        userName: person.name,
+        label: s.label,
+        status: s.status,
+        startAt: s.startAt,
+        endAt: s.endAt,
+        startGeo: s.startGeo,
+        endGeo: s.endGeo,
+        geoFlag: s.geoFlag,
+        lateEntry: s.lateEntry || false,
+        offline: s.offline || false,
+        version: versioned.version,
+        digest: recordDigest(s).slice(0, 12),
+        approval: s.approval
+          ? { status: s.approval.status, byName: s.approval.byName || s.approval.by, at: s.approval.at }
+          : null,
+        employeeSignedAt: s.employeeSignature?.signedAt || null,
+        customerSignedAt: s.signature?.signedAt || null,
+      });
+    }
+  }
+  (shifts as { startAt: string }[]).sort((a, b) => b.startAt.localeCompare(a.startAt));
+
+  const chain = await verifyProtocol(company.id);
+  const entries = await listProtocol(company.id, 60);
+  const audit = (await listAudit(200)).filter((a) => a.at.slice(0, 7) === month).slice(0, 60);
+
+  return NextResponse.json({ month, company: { id: company.id, name: company.name }, chain, entries, shifts, audit });
+}

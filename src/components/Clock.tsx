@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
-import { CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type Shift } from "@/lib/types";
+import { coordsText, osmEmbedUrl, osmPointUrl, siteMatchFor } from "@/lib/geo";
+import { CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type Shift } from "@/lib/types";
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
 import { StoryCapture, StoryTimeline } from "./SessionStory";
@@ -163,84 +164,30 @@ export function SignaturePad({ onSave, busy }: { onSave: (dataUrl: string) => vo
   );
 }
 
-/** Runder Session-Timer auf Weiß: graue Skala, Minuten-Fortschritt in der
-    Statusfarbe — Akzent-Blau (läuft), Amber (Pause), Schwarz (bereit). */
-function TimerRing({ ms, paused, running }: { ms: number; paused: boolean; running: boolean }) {
-  const size = 288;
-  const c = size / 2;
-  const r = 128;
-  const circumference = 2 * Math.PI * r;
-  const fraction = (ms / 60000) % 60 / 60; // Minuten-Fortschritt der laufenden Stunde
+/** Entfernung lesbar: „170 m" / „1,2 km". */
+function distanceText(m: number): string {
+  if (m < 1000) return `${m} m`;
+  return `${(m / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 })} km`;
+}
 
-  const ticks = [];
-  for (let i = 0; i < 60; i++) {
-    const angle = (i * 6 * Math.PI) / 180;
-    const isHour = i % 5 === 0;
-    const r1 = isHour ? 100 : 106;
-    const r2 = 112;
-    ticks.push(
-      <line
-        key={i}
-        x1={c + r1 * Math.sin(angle)}
-        y1={c - r1 * Math.cos(angle)}
-        x2={c + r2 * Math.sin(angle)}
-        y2={c - r2 * Math.cos(angle)}
-        stroke={isHour ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0.16)"}
-        strokeWidth={isHour ? 2.4 : 1.2}
-        strokeLinecap="round"
-      />,
-    );
+/** Standort-Zeile eines Stempels (Bündel 11): Objekt + Entfernung +
+    Bereich — oder ehrlich „ohne Standort". */
+function stampLocationText(shift: Shift, sites: JobSite[], geo: Shift["startGeo"]): string {
+  if (!geo) return "Ohne Standort";
+  const match = siteMatchFor(sites, shift.label, geo);
+  if (match) {
+    return `${distanceText(match.distanceM)} von „${match.site.name}" · ${match.within ? "im Bereich" : `außerhalb (Radius ${match.site.radiusM} m)`}`;
   }
-  const numbers = [];
-  for (let n = 1; n <= 12; n++) {
-    const angle = (n * 30 * Math.PI) / 180;
-    const rn = 84;
-    numbers.push(
-      <text
-        key={n}
-        x={c + rn * Math.sin(angle)}
-        y={c - rn * Math.cos(angle)}
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontSize="14"
-        fontWeight="600"
-        fill="rgba(0,0,0,0.42)"
-      >
-        {n}
-      </text>,
-    );
-  }
+  return `Standort erfasst (± ${geo.accuracy ?? "?"} m)`;
+}
 
+/** Kleiner Karten-Pin (Standort-Markierung in Zeilen). */
+function PinIcon() {
   return (
-    <div className="relative mx-auto" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-        <circle cx={c} cy={c} r={r} fill="none" stroke="#e7e7e7" strokeWidth="11" />
-        <circle
-          cx={c}
-          cy={c}
-          r={r}
-          fill="none"
-          stroke={paused ? "#d97706" : running ? "#0a84ff" : "#111111"}
-          strokeWidth="11"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - fraction)}
-          transform={`rotate(-90 ${c} ${c})`}
-        />
-        {ticks}
-        {numbers}
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[40px] font-bold tabular-nums leading-none tracking-tight">
-          {timerText(ms)}
-        </span>
-        <span
-          className={`mt-2 text-[13px] font-semibold uppercase tracking-widest ${paused ? "text-pause" : "text-faint"}`}
-        >
-          {paused ? "Pause" : "Session"}
-        </span>
-      </div>
-    </div>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
+      <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z" />
+      <circle cx="12" cy="10" r="2.6" />
+    </svg>
   );
 }
 
@@ -278,6 +225,20 @@ export default function Clock({
   useEffect(() => {
     const t = setInterval(() => setTick((x) => x + 1), 1000);
     return () => clearInterval(t);
+  }, []);
+
+  /* Objekte der Firma — Grundlage der Objekt-/Entfernungs-Anzeige an
+     den Stempeln (Bündel 11). Ohne Firma bleibt die Liste leer. */
+  const [sites, setSites] = useState<JobSite[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+      if (alive && res?.ok) setSites((await res.json()).company?.sites || []);
+    })();
+    return () => {
+      alive = false;
+    };
   }, []);
 
   /* ── Offline-Stempel (Phase H): Warteschlange + optimistische Anzeige ── */
@@ -576,13 +537,7 @@ export default function Clock({
     setBusy(false);
   }
 
-  const inputCls =
-    "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
-
-  const grossActive = active ? Date.now() - new Date(active.startAt).getTime() : 0;
-  const pauseActive = active ? breakMs(active) : 0;
-  const openBreak = active?.breaks?.find((b) => !b.endAt);
-/** Eigene Unterschrift der Arbeitskraft (Bündel 8, Arbeitsschein). */
+  /** Eigene Unterschrift der Arbeitskraft (Bündel 8, Arbeitsschein). */
   async function saveEmployeeSignature(s: Shift, dataUrl: string) {
     const name = (empSignName[s.id] || "").trim();
     if (!name) {
@@ -606,33 +561,186 @@ export default function Clock({
     setBusy(false);
   }
 
-  const doneBreaks = (active?.breaks || []).filter((b) => b.endAt);
+  const inputCls =
+    "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
+
+  const grossActive = active ? Date.now() - new Date(active.startAt).getTime() : 0;
+  const pauseActive = active ? breakMs(active) : 0;
+  const openBreak = active?.breaks?.find((b) => !b.endAt);
   const driveActive = active ? driveMsTotal(active) : 0;
   const driveOpen = Boolean(active?.drives?.some((d) => !d.endAt));
 
+  /* Objekt-Abgleich der laufenden Schicht (Bündel 11): Name, Adresse,
+     Entfernung und Bereich des Start-Stempels — auf einen Blick. */
+  const activeMatch = active ? siteMatchFor(sites, active.label, active.startGeo) : null;
+  const activeSite = activeMatch?.site;
+  const activeObjectName = activeSite?.name || active?.label;
+
+  // Live-Position (nur bei Opt-in): für die Karten-Karte oben.
+  const [livePos, setLivePos] = useState<{ lat: number; lng: number; at: string } | null>(null);
+  const [liveOptIn, setLiveOptIn] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      setLivePos(null);
+      return;
+    }
+    let alive = true;
+    const poll = async () => {
+      try {
+        const r = await fetch("/api/shifts/livepos");
+        const d = r.ok ? await r.json() : null;
+        if (!alive) return;
+        setLiveOptIn(Boolean(d?.optIn));
+        setLivePos(d?.position || null);
+      } catch {
+        /* offline */
+      }
+    };
+    void poll();
+    const iv = setInterval(() => void poll(), 20000);
+    return () => {
+      alive = false;
+      clearInterval(iv);
+    };
+  }, [active?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* Heutige Stempel als ruhige Liste (Bündel 11): Start, Pausen, Stopp —
+     jeder Eintrag mit seiner Standort-Kurzinfo. */
+  const todayEvents: { key: string; title: string; meta: string }[] = [];
+  {
+    const today = new Date().toDateString();
+    const todays = allShifts
+      .filter((s) => new Date(s.startAt).toDateString() === today)
+      .sort((a, b) => a.startAt.localeCompare(b.startAt));
+    for (const s of todays) {
+      todayEvents.push({
+        key: `${s.id}-start`,
+        title: `Start ${clockTime(s.startAt)} Uhr${s.label ? ` · ${s.label}` : ""}`,
+        meta: stampLocationText(s, sites, s.startGeo),
+      });
+      for (const b of s.breaks || []) {
+        todayEvents.push({
+          key: `${s.id}-break-${b.id}`,
+          title: `❚❚ Pause ${clockTime(b.startAt)}–${b.endAt ? clockTime(b.endAt) : "…"} Uhr`,
+          meta: b.startGeo ? "Standort ✓" : "ohne Standort",
+        });
+      }
+      if (s.status === "done" && s.endAt) {
+        todayEvents.push({
+          key: `${s.id}-stop`,
+          title: `Stopp ${clockTime(s.endAt)} Uhr`,
+          meta: stampLocationText(s, sites, s.endGeo),
+        });
+      }
+    }
+  }
+
+  const mapPoints = [
+    ...(liveOptIn && livePos ? [livePos] : active?.startGeo ? [active.startGeo] : []),
+    ...(activeSite ? [{ lat: activeSite.lat, lng: activeSite.lng }] : []),
+  ];
+  const mapUrl = active ? osmEmbedUrl(mapPoints) : null;
+
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-x-14">
-      {/* Session-Timer auf Weiß */}
+      {/* Status-Karte (Bündel 11): Status, Objekt, Standort, Arbeitszeit —
+          alles auf einen Blick, ohne Dekor und ohne Erklärtext. */}
       <section>
-        <p className="flex items-center justify-center gap-2 text-center text-sm font-semibold uppercase tracking-widest text-faint">
-          <span
-            aria-hidden
-            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-              active ? (active.status === "paused" ? "bg-pause" : "animate-pulse bg-accent") : "bg-line"
-            }`}
-          />
-          {active ? (active.status === "paused" ? "Pause läuft" : "Session läuft") : "Bereit"}
-          {active?.label ? ` · ${active.label}` : ""}
-        </p>
         {queue.length > 0 && (
-          <p className="mt-2 text-center text-[13px] font-medium text-warn">
+          <p className="mb-3 text-[13px] font-medium text-warn">
             {queue.length} {queue.length === 1 ? "Stempel wartet" : "Stempel warten"} auf Sync.
           </p>
         )}
+        {active && mapUrl && (
+          <div className="mb-4 overflow-hidden rounded-card ring-1 ring-line">
+            <iframe
+              title="Karte: eigener Standort und Objekt (OpenStreetMap)"
+              src={mapUrl}
+              className="h-44 w-full border-0"
+              loading="lazy"
+            />
+            <p className="flex items-center gap-1.5 px-4 py-2.5 text-[13px] font-medium text-soft">
+              {liveOptIn && livePos ? (
+                <>
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" />
+                  Live-Standort an{activeObjectName ? ` · ${activeObjectName}` : ""}
+                </>
+              ) : (
+                <>Stempel-Standort{activeObjectName ? ` · ${activeObjectName}` : ""}</>
+              )}
+            </p>
+          </div>
+        )}
+        <div className="rounded-card p-5 ring-1 ring-line">
+          {active ? (
+            <>
+              <p className="flex items-center gap-2 text-[15px] font-semibold">
+                <span
+                  aria-hidden
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                    active.status === "paused" ? "bg-pause" : "animate-pulse bg-live"
+                  }`}
+                />
+                {active.status === "paused"
+                  ? `In Pause seit ${clockTime(openBreak?.startAt ?? active.startAt)} Uhr`
+                  : `Eingestempelt seit ${clockTime(active.startAt)} Uhr`}
+              </p>
+              {activeObjectName && (
+                <p className="mt-3 text-headline font-bold leading-[1.12] tracking-tight">{activeObjectName}</p>
+              )}
+              {activeSite?.address && <p className="mt-1 text-sm text-soft">{activeSite.address}</p>}
+              <p
+                className={`mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium ${
+                  !active.startGeo ? "text-faint" : activeMatch && !activeMatch.within ? "text-warn" : "text-live"
+                }`}
+              >
+                <PinIcon />
+                {stampLocationText(active, sites, active.startGeo)}
+                {active.startGeo && (
+                  <a
+                    href={osmPointUrl(active.startGeo.lat, active.startGeo.lng)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-ink underline decoration-line underline-offset-2 transition hover:decoration-ink"
+                  >
+                    Karte
+                  </a>
+                )}
+              </p>
+              <p className="mt-5 text-hero font-bold leading-none tabular-nums tracking-tight">
+                {timerText(netMs(active))}
+              </p>
+              <p className="mt-2 text-sm text-soft">
+                Arbeitszeit
+                {pauseActive > 0 ? ` · Pause ${timerText(pauseActive)}` : ""}
+                {" · "}Gesamt {timerText(grossActive)}
+                {driveActive > 0 || driveOpen ? ` · Fahrt ${timerText(driveActive)}` : ""}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="flex items-center gap-2 text-[15px] font-semibold text-soft">
+                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-line" />
+                Nicht eingestempelt
+              </p>
+              <p className="mt-4 text-hero font-bold leading-none tabular-nums tracking-tight">
+                {timerText(todayMs)}
+              </p>
+              <p className="mt-2 text-sm text-soft">heute gearbeitet</p>
+              <input
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                placeholder="Ort oder Kunde"
+                aria-label="Ort oder Kunde"
+                className="mt-4 w-full rounded-full bg-fill px-5 py-3.5 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60"
+              />
+            </>
+          )}
+        </div>
         {/* Pausen-Karte: Läuft eine Pause, ist sie ein eigener, unübersehbarer
             Zustand — große laufende Dauer statt nur eines kleinen Toggles. */}
         {active?.status === "paused" && openBreak && (
-          <div className="mx-auto mt-6 max-w-md rounded-card bg-pause/10 p-5 text-center ring-1 ring-pause/40">
+          <div className="mt-4 rounded-card bg-pause/10 p-5 text-center ring-1 ring-pause/40">
             <p className="text-[12px] font-bold uppercase tracking-widest text-pause">❚❚ Pause läuft</p>
             <p className="mt-2 text-hero font-bold leading-none tabular-nums tracking-tight text-pause">
               {timerText(Date.now() - new Date(openBreak.startAt).getTime())}
@@ -649,140 +757,85 @@ export default function Clock({
             </button>
           </div>
         )}
-        <div className="mt-5">
-          <TimerRing
-            ms={active ? netMs(active) : todayMs}
-            paused={active?.status === "paused"}
-            running={active?.status === "running"}
-          />
-        </div>
-
+        {/* Aktionen (Bündel 11): EIN großer Stopp-Knopf, Pause daneben —
+            keine Knopf-Galerie mehr. Fahrzeit bleibt als runder
+            Icon-Knopf am Rand erreichbar. */}
         {active ? (
-          <>
-            <div className={`mx-auto mt-6 grid max-w-xs gap-4 text-center ${driveActive > 0 || driveOpen ? "grid-cols-3" : "grid-cols-2"}`}>
-              <div>
-                <p className="text-[12px] font-medium uppercase tracking-wider text-faint">Pausenzeit</p>
-                <p className="mt-1 text-xl font-bold tabular-nums">{timerText(pauseActive)}</p>
-              </div>
-              {(driveActive > 0 || driveOpen) && (
-                <div>
-                  <p className={`text-[12px] font-medium uppercase tracking-wider ${driveOpen ? "text-accent" : "text-faint"}`}>Fahrzeit</p>
-                  <p className="mt-1 text-xl font-bold tabular-nums">{timerText(driveActive)}</p>
-                </div>
-              )}
-              <div>
-                <p className="text-[12px] font-medium uppercase tracking-wider text-faint">Gesamtzeit</p>
-                <p className="mt-1 text-xl font-bold tabular-nums">{timerText(grossActive)}</p>
-              </div>
-            </div>
-            <p className="mt-3 text-center text-[13px] text-faint">
-              Start {clockTime(active.startAt)} Uhr
-              {active.startGeo ? ` · Standort erfasst (± ${active.startGeo.accuracy ?? "?"} m)` : " · ohne Standort"}
-            </p>
-            {/* Beendete Pausen dieser Session als feste Einträge — sie
-                verschwinden nicht, sondern stehen mit Von–Bis + Dauer da. */}
-            {doneBreaks.length > 0 && (
-              <ul className="mx-auto mt-3 flex max-w-xs flex-col gap-1">
-                {doneBreaks.map((b) => (
-                  <li
-                    key={b.id}
-                    className="rounded-full bg-pause/10 px-4 py-1.5 text-center text-[13px] font-semibold text-pause"
-                  >
-                    ❚❚ Pause {clockTime(b.startAt)}–{b.endAt ? clockTime(b.endAt) : "…"} Uhr ·{" "}
-                    {formatDuration(new Date(b.endAt!).getTime() - new Date(b.startAt).getTime())}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {active.geoFlag && (
-              <p className="mx-auto mt-3 max-w-xs rounded-2xl bg-warn/10 px-4 py-2.5 text-center text-[13px] font-medium text-warn">
-                Standort-Hinweis: Start {active.geoFlag.distanceM} m von „{active.geoFlag.siteName}“ entfernt
-                (Radius {active.geoFlag.radiusM} m) — dein Admin sieht die Markierung.
-              </p>
-            )}
-            <div className="mt-7 flex items-center justify-center gap-5">
-              {active.status === "running" ? (
-                <button
-                  onClick={() => act("pause")}
-                  disabled={busy}
-                  aria-label="Pause"
-                  className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-ink ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
-                >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <rect x="6" y="5" width="4" height="14" rx="1.4" />
-                    <rect x="14" y="5" width="4" height="14" rx="1.4" />
-                  </svg>
-                </button>
-              ) : (
-                <button
-                  onClick={() => act("resume")}
-                  disabled={busy}
-                  aria-label="Weiter"
-                  className="flex h-16 w-16 items-center justify-center rounded-full bg-ink text-white shadow-pop transition hover:bg-ink/70 disabled:opacity-50"
-                >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <path d="M8 5.5v13l11-6.5z" />
-                  </svg>
-                </button>
-              )}
+          <div className="mt-4 flex items-center gap-2">
+            {active.status === "running" && (
               <button
-                onClick={() => act("stop")}
+                onClick={() => act("pause")}
                 disabled={busy}
-                aria-label="Stopp"
-                className="flex h-16 w-16 items-center justify-center rounded-full bg-ink text-white shadow-pop transition hover:bg-ink/70 disabled:opacity-50"
+                className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-white text-base font-semibold text-ink ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                  <rect x="6" y="6" width="12" height="12" rx="2" />
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                  <rect x="6" y="5" width="4" height="14" rx="1.4" />
+                  <rect x="14" y="5" width="4" height="14" rx="1.4" />
                 </svg>
+                Pause
               </button>
-              <button
-                onClick={() => driveAct(driveOpen ? "driveStop" : "driveStart")}
-                disabled={busy || active.status !== "running"}
-                aria-label={driveOpen ? "Fahrzeit stoppen" : "Fahrzeit starten"}
-                title={active.status !== "running" ? "Fahrzeit geht nur ohne laufende Pause" : driveOpen ? "Fahrzeit läuft — tippen zum Stoppen" : "Fahrzeit starten"}
-                className={`flex h-16 w-16 items-center justify-center rounded-full transition disabled:opacity-40 ${
-                  driveOpen
-                    ? "bg-accent text-white shadow-pop"
-                    : "bg-white text-ink ring-1 ring-line hover:bg-fill"
-                }`}
-              >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M4 16.5 5.6 10a2 2 0 0 1 1.9-1.5h9a2 2 0 0 1 1.9 1.5L20 16.5" />
-                  <path d="M3 16.5h18V19a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-.5h-11V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5Z" />
-                  <circle cx="7.5" cy="14" r="0.6" fill="currentColor" />
-                  <circle cx="16.5" cy="14" r="0.6" fill="currentColor" />
-                </svg>
-              </button>
-            </div>
-            <p className="mt-3 text-center text-[13px] text-faint">
-              {driveOpen ? "Fahrzeit läuft — sie zählt getrennt von der Arbeitszeit." : "Auto-Knopf: Fahrzeit getrennt erfassen."}
-            </p>
-          </>
+            )}
+            <button
+              onClick={() => act("stop")}
+              disabled={busy}
+              className="flex h-14 flex-[2] items-center justify-center gap-2 rounded-full bg-ink text-base font-bold text-white shadow-pop transition hover:bg-ink/80 disabled:opacity-50"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <rect x="6" y="6" width="12" height="12" rx="2" />
+              </svg>
+              Ausstempeln
+            </button>
+            <button
+              onClick={() => driveAct(driveOpen ? "driveStop" : "driveStart")}
+              disabled={busy || active.status !== "running"}
+              aria-label={driveOpen ? "Fahrzeit stoppen" : "Fahrzeit starten"}
+              title={active.status !== "running" ? "Fahrzeit nur ohne Pause" : driveOpen ? "Fahrzeit stoppen" : "Fahrzeit starten"}
+              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition disabled:opacity-40 ${
+                driveOpen
+                  ? "bg-primary text-white shadow-pop"
+                  : "bg-white text-ink ring-1 ring-line hover:bg-fill"
+              }`}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M4 16.5 5.6 10a2 2 0 0 1 1.9-1.5h9a2 2 0 0 1 1.9 1.5L20 16.5" />
+                <path d="M3 16.5h18V19a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-.5h-11V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5Z" />
+                <circle cx="7.5" cy="14" r="0.6" fill="currentColor" />
+                <circle cx="16.5" cy="14" r="0.6" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
         ) : (
-          <>
-            <p className="mt-2 text-center text-sm text-faint">heute gearbeitet</p>
-            <input
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder="Ort oder Kunde (optional)"
-              className="mx-auto mt-6 block w-full max-w-xs rounded-full bg-fill px-5 py-3.5 text-center text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/60"
-            />
-            <div className="mt-6 flex items-center justify-center gap-4">
-              <button
-                onClick={() => act("start")}
-                disabled={busy}
-                aria-label="Start"
-                className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-ink text-white shadow-pop transition hover:bg-ink/70 disabled:opacity-50"
-              >
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                  <path d="M8 5.5v13l11-6.5z" />
-                </svg>
-              </button>
-              <span className="text-lg font-semibold">{busy ? "Einen Moment …" : "Start"}</span>
-            </div>
-          </>
+          <button
+            onClick={() => act("start")}
+            disabled={busy}
+            className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-white shadow-pop transition hover:bg-primary/85 disabled:opacity-50"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <path d="M8 5.5v13l11-6.5z" />
+            </svg>
+            {busy ? "Einen Moment …" : "Start"}
+          </button>
         )}
-        {hint && <p className="mt-4 text-center text-[13px] text-soft">{hint}</p>}
+        {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
+
+        {/* Heute-Liste (Bündel 11): die Stempel des Tages als ruhige
+            Zeilen — Start, Pausen, Stopp, jeder mit Standort-Kurzinfo. */}
+        {todayEvents.length > 0 && (
+          <div className="mt-10">
+            <h2 className="text-section font-bold tracking-tight">Heute</h2>
+            <ul className="mt-1 flex flex-col">
+              {todayEvents.map((ev) => (
+                <li
+                  key={ev.key}
+                  className="flex items-baseline justify-between gap-3 border-b border-divider py-2.5 last:border-0"
+                >
+                  <span className="min-w-0 truncate text-[15px] font-medium">{ev.title}</span>
+                  <span className="shrink-0 text-[13px] text-faint">{ev.meta}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       {/* Schicht-Abschluss: direkt nach dem Ausstempeln — Zustand + Kurztext */}
@@ -868,16 +921,15 @@ export default function Clock({
                   <span>
                     {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
                     {s.label ? ` · ${s.label}` : ""}
-                    {s.startGeo ? " · Standort ✓" : ""}
                   </span>
                   {s.breaks.length > 0 && (
                     <span className="rounded-full bg-pause/10 px-2.5 py-0.5 text-[12px] font-semibold text-pause">
                       ❚❚ Pause · {formatDuration(breakMs(s))}
+                    </span>
+                  )}
                   {s.employeeSignature && (
                     <span className="rounded-full bg-live/10 px-2.5 py-0.5 text-[12px] font-semibold text-live">
                       Unterschrieben
-                    </span>
-                  )}
                     </span>
                   )}
                   {driveMsTotal(s) > 0 && (
@@ -912,6 +964,38 @@ export default function Clock({
                     </span>
                   )}
                 </p>
+                {/* Stempel-Standorte der Schicht (Bündel 11): wo ein- und
+                    ausgestempelt wurde — Koordinaten + Karten-Link. */}
+                {(s.startGeo || s.endGeo) && (
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-faint">
+                    {s.startGeo && (
+                      <span className="inline-flex items-center gap-1">
+                        <PinIcon /> Start {coordsText(s.startGeo)}{" "}
+                        <a
+                          href={osmPointUrl(s.startGeo.lat, s.startGeo.lng)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                        >
+                          Karte
+                        </a>
+                      </span>
+                    )}
+                    {s.endGeo && (
+                      <span className="inline-flex items-center gap-1">
+                        <PinIcon /> Stopp {coordsText(s.endGeo)}{" "}
+                        <a
+                          href={osmPointUrl(s.endGeo.lat, s.endGeo.lng)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                        >
+                          Karte
+                        </a>
+                      </span>
+                    )}
+                  </p>
+                )}
                 {/* Jede Pause als eigene, feste Zeile — Von–Bis + Dauer,
                     getrennt von der Arbeitszeit ausgewiesen. */}
                 {s.breaks.length > 0 && (
@@ -922,6 +1006,7 @@ export default function Clock({
                         {b.endAt
                           ? ` · ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}`
                           : ""}
+                        {b.startGeo ? " · Standort ✓" : ""}
                       </li>
                     ))}
                   </ul>
@@ -983,7 +1068,7 @@ export default function Clock({
                   </div>
                   {reportNote[s.id] && <p className="mt-2 text-[13px] text-soft">{reportNote[s.id]}</p>}
 
-{/* Eigene Unterschrift (Arbeitsschein, Bündel 8) */}
+                  {/* Eigene Unterschrift (Arbeitsschein, Bündel 8) */}
                   <div className="mt-4 border-t border-line/70 pt-3.5">
                     {s.employeeSignature ? (
                       <div className="flex flex-wrap items-center gap-3">

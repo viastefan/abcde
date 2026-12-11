@@ -56,6 +56,9 @@ async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      // Zeitlimit wie bei den OAuth-Aufrufen: Ein hängender Resend-Endpunkt
+      // darf einen Queue-Versuch (und damit den Job-Lauf) nicht blockieren.
+      signal: AbortSignal.timeout(15_000),
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: mailFrom(),
@@ -73,6 +76,26 @@ async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }
 }
 
 async function attemptDelivery(job: MailJob): Promise<boolean> {
+  // Logik-Fix (11.12.2026): Fehlender Schlüssel ist KEIN Zustellversuch.
+  // Vorher zählte jeder Job-Lauf ohne RESEND_API_KEY als Fehlversuch —
+  // nach 5 Läufen stand die Mail auf „failed", obwohl sie nur auf die
+  // Einrichtung wartete. Das widersprach dem Versprechen dieser Datei
+  // („sobald der Schlüssel gesetzt wird, gehen wartende Mails raus").
+  // Jetzt: ohne Schlüssel keine Versuchs-Zählung, nur neu terminieren —
+  // die Mail wartet unbegrenzt und geht mit dem ersten Lauf nach dem
+  // Setzen des Schlüssels raus.
+  if (!mailConfigured()) {
+    await updateJson<MailJob>(jobPath(job.id), (current) => {
+      if (!current || current.status === "sent") return current ?? undefined;
+      return {
+        ...current,
+        lastError: "RESEND_API_KEY fehlt",
+        nextAttemptAt: new Date(Date.now() + BACKOFF_MS[BACKOFF_MS.length - 1]).toISOString(),
+      };
+    });
+    console.log(`[mail] RESEND_API_KEY fehlt — Mail an ${job.to} wartet in der Warteschlange: ${job.subject}`);
+    return false;
+  }
   const result = await deliverNow(job);
   const now = Date.now();
   await updateJson<MailJob>(jobPath(job.id), (current) => {
@@ -93,9 +116,6 @@ async function attemptDelivery(job: MailJob): Promise<boolean> {
       nextAttemptAt: new Date(now + backoff).toISOString(),
     };
   });
-  if (!result.ok && !mailConfigured()) {
-    console.log(`[mail] RESEND_API_KEY fehlt — Mail an ${job.to} wartet in der Warteschlange: ${job.subject}`);
-  }
   return result.ok;
 }
 
@@ -132,8 +152,19 @@ export async function processMailQueue(
 ): Promise<{ processed: number; sent: number; failed: number }> {
   const all = await listJson<MailJob>(QUEUE_PREFIX);
   const now = Date.now();
+  // Vertiefung zum Logik-Fix oben: Wartet eine Mail nur auf den Schlüssel
+  // (Fehler-Marke „RESEND_API_KEY fehlt") und der Schlüssel ist inzwischen
+  // gesetzt, ist sie SOFORT fällig — nicht erst zum Backoff-Zeitpunkt
+  // (bis zu 6 Std. später). So geht sie mit dem ersten Job-Lauf nach der
+  // Einrichtung raus, wie im Datei-Kopf versprochen.
+  const keyReady = mailConfigured();
   const due = all
-    .filter((j) => j.status === "pending" && new Date(j.nextAttemptAt).getTime() <= now)
+    .filter(
+      (j) =>
+        j.status === "pending" &&
+        (new Date(j.nextAttemptAt).getTime() <= now ||
+          (keyReady && j.lastError === "RESEND_API_KEY fehlt")),
+    )
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .slice(0, limit);
   let sent = 0;

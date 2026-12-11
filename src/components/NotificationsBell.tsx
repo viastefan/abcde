@@ -3,27 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationKind } from "@/lib/types";
 
-const KIND_LABEL: Record<NotificationKind, string> = {
-  "chat.message": "Nachricht",
-  "material.request": "Material",
-  "material.status": "Material",
-  "cover.assigned": "Vertretung",
-  "form.submitted": "Formular",
-  assignment: "Einsatz",
-  "time.decision": "Zeiten",
-  inspection: "Kontrolle",
-  "absence.request": "Abwesenheit",
-  "absence.decision": "Abwesenheit",
-  "swap.request": "Tausch",
-  "swap.decision": "Tausch",
-  report: "Bericht",
-  invite: "Einladung",
-  "geo.flag": "Standort",
-  "correction.request": "Zeit-Nachtrag",
-  "correction.decision": "Zeit-Nachtrag",
-  "device.due": "Geräte-Wartung",
-};
-
 function timeLabel(iso: string): string {
   const d = new Date(iso);
   const today = new Date().toDateString() === d.toDateString();
@@ -35,16 +14,38 @@ function timeLabel(iso: string): string {
         " Uhr";
 }
 
+const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
+  "chat.message": "#2563eb",
+  "material.request": "#7763b4",
+  "material.status": "#7763b4",
+  "cover.assigned": "#2563eb",
+  "form.submitted": "#5b8c4e",
+  assignment: "#2563eb",
+  "time.decision": "#7763b4",
+  inspection: "#0f766e",
+  "absence.request": "#7763b4",
+  "absence.decision": "#7763b4",
+  "swap.request": "#2563eb",
+  "swap.decision": "#2563eb",
+  report: "#2563eb",
+  invite: "#5b8c4e",
+  "geo.flag": "#7763b4",
+  "correction.request": "#7763b4",
+  "correction.decision": "#7763b4",
+  "device.due": "#7763b4",
+};
+
 /**
- * Benachrichtigungs-Center: Glocke mit Zähler + Liste mit Gelesen-Status.
- * Der Kanal ist ehrlich die App selbst — eine Mail geht nur zusätzlich
- * raus, wenn serverseitig ein Schlüssel hinterlegt ist (Statuszeile).
+ * Hinweise-Center: Glocke mit Zähler + ruhiges Panel — komplett im
+ * Viewport verankert (Mobil: feste Karte unter dem Kopfbereich mit
+ * Rand; Desktop: an der Glocke). Nur Einträge (Icon-Punkt + Kurztext
+ * + Zeit), Leerzustand „Nichts Neues." — keine technischen Status-
+ * Texte (die stehen in der Admin-Systemansicht).
  */
 export default function NotificationsBell() {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
-  const [mailConfigured, setMailConfigured] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -55,7 +56,6 @@ export default function NotificationsBell() {
     if (!data) return;
     setItems(Array.isArray(data.notifications) ? data.notifications : []);
     setUnread(typeof data.unread === "number" ? data.unread : 0);
-    setMailConfigured(Boolean(data.mailConfigured));
     setLoaded(true);
   }, []);
 
@@ -134,9 +134,9 @@ export default function NotificationsBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-[min(92vw,380px)] rounded-sheet bg-white p-2 shadow-pop ring-1 ring-line">
+        <div className="fixed inset-x-3 top-[76px] z-50 rounded-sheet bg-white p-2 shadow-pop ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[380px]">
           <div className="flex items-center justify-between px-3 pb-1 pt-2">
-            <p className="text-[15px] font-semibold tracking-tight">Benachrichtigungen</p>
+            <p className="text-[15px] font-semibold tracking-tight">Hinweise</p>
             {unread > 0 && (
               <button type="button" onClick={markAllRead} className="text-[13px] font-medium text-accent hover:underline">
                 Alle gelesen
@@ -146,7 +146,7 @@ export default function NotificationsBell() {
           {!loaded ? (
             <p className="px-3 py-4 text-sm text-faint">Einen Moment …</p>
           ) : items.length === 0 ? (
-            <p className="px-3 py-4 text-sm text-soft">Noch nichts Neues.</p>
+            <p className="px-3 py-4 text-sm text-soft">Nichts Neues.</p>
           ) : (
             <ul className="max-h-[55vh] overflow-y-auto">
               {items.map((n) => (
@@ -154,27 +154,23 @@ export default function NotificationsBell() {
                   <button
                     type="button"
                     onClick={() => !n.readAt && void markRead(n.id)}
-                    className={`block w-full rounded-2xl px-3 py-2.5 text-left transition hover:bg-fill ${n.readAt ? "opacity-70" : ""}`}
+                    className={`flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-fill ${n.readAt ? "opacity-70" : ""}`}
                   >
-                    <span className="flex items-baseline justify-between gap-3">
-                      <span className="flex items-center gap-2 text-[14px] font-semibold tracking-tight">
-                        {!n.readAt && <span className="h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />}
-                        {n.title}
-                      </span>
-                      <span className="shrink-0 text-[11px] font-medium text-faint">{KIND_LABEL[n.kind]}</span>
+                    <span
+                      className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#7763b4" }}
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-semibold tracking-tight">{n.title}</span>
+                      <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-soft">{n.body}</span>
                     </span>
-                    <span className="mt-0.5 block text-[13px] leading-snug text-soft">{n.body}</span>
-                    <span className="mt-1 block text-[11px] text-faint">{timeLabel(n.createdAt)}</span>
+                    <span className="shrink-0 text-[11px] font-medium text-faint">{timeLabel(n.createdAt)}</span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          <p className="border-t border-divider px-3 pb-2 pt-2.5 text-[11px] leading-snug text-faint">
-            {mailConfigured
-              ? "Wichtiges kommt auch per E-Mail."
-              : "Nur hier in der App — E-Mail/Push nicht aktiv."}
-          </p>
         </div>
       )}
     </div>

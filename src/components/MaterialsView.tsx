@@ -105,9 +105,7 @@ export default function MaterialsView() {
 
   return (
     <section>
-      <h2 className="text-headline font-bold tracking-tight">Materialbestellung</h2>
-
-      <div className="mt-5 rounded-card bg-white p-5 ring-1 ring-line">
+      <div className="rounded-card bg-white p-5 ring-1 ring-line">
         <h3 className="text-base font-semibold tracking-tight">Was fehlt?</h3>
         {/* Kategorie wählen (Bündel 10) */}
         <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Kategorie">

@@ -1,0 +1,120 @@
+/**
+ * MCP-Endpunkt (Bündel 13): Eine fremde KI (Claude, ChatGPT, Muse
+ * u. a.) steuert Schifta über das Model Context Protocol — JSON-RPC 2.0
+ * über HTTP-POST, zustandslos. Authentifizierung: persönliches
+ * Zugriffs-Token als Bearer (Einstellungen → „Verbinde deine KI").
+ * Es gelten die Rollen-Rechte der Token-Person; JEDE Werkzeug-Aktion
+ * wird im Audit-Log (action „mcp.call") und in der Protokoll-Kette
+ * festgehalten.
+ */
+import { NextResponse } from "next/server";
+import { recordAudit } from "@/lib/audit";
+import { resolveApiToken } from "@/lib/connectors";
+import { contextFromToken, MCP_TOOLS, runTool } from "@/lib/mcp/tools";
+import { recordProtocol } from "@/lib/protocol";
+
+type RpcRequest = {
+  jsonrpc?: string;
+  id?: string | number | null;
+  method?: string;
+  params?: Record<string, unknown>;
+};
+
+const rpcError = (id: RpcRequest["id"], code: number, message: string) =>
+  NextResponse.json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
+
+const rpcResult = (id: RpcRequest["id"], result: unknown) =>
+  NextResponse.json({ jsonrpc: "2.0", id: id ?? null, result });
+
+export async function GET() {
+  return NextResponse.json({
+    name: "schifta-mcp",
+    status: "bereit",
+    auth: "Bearer-Token aus den Schifta-Einstellungen (Verbinde deine KI)",
+    methods: ["initialize", "tools/list", "tools/call", "ping"],
+  });
+}
+
+export async function POST(req: Request) {
+  const auth = req.headers.get("authorization") || "";
+  const token = await resolveApiToken(auth.replace(/^Bearer\s+/i, ""));
+  if (!token) {
+    return NextResponse.json(
+      { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Zugriffs-Token fehlt oder ist ungültig." } },
+      { status: 401 },
+    );
+  }
+  const ctx = await contextFromToken(token);
+  if (!ctx) {
+    return NextResponse.json(
+      { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Token gehört zu keiner aktiven Firma." } },
+      { status: 403 },
+    );
+  }
+
+  const body = (await req.json().catch(() => null)) as RpcRequest | RpcRequest[] | null;
+  if (!body || typeof body !== "object") return rpcError(null, -32700, "Ungültige Anfrage.");
+  if (Array.isArray(body)) {
+    // Batch wird nicht unterstützt — ehrlich ablehnen statt halb ausführen.
+    return rpcError(null, -32600, "Batch-Anfragen werden nicht unterstützt.");
+  }
+
+  const { id, method, params } = body;
+  const isNotification = id === undefined || id === null;
+
+  switch (method) {
+    case "initialize": {
+      const requested = typeof params?.protocolVersion === "string" ? params.protocolVersion : "2025-03-26";
+      return rpcResult(id, {
+        protocolVersion: requested,
+        capabilities: { tools: {} },
+        serverInfo: { name: "schifta", version: "1.0.0" },
+        instructions:
+          "Schifta: Dienstpläne, Aufgaben, Team-Chat, Zeiten und Kunden-Berichte. Antworte dem Nutzer auf Deutsch, kurz und ohne Erfindungen. Vor Nachrichten und Berichten Rückfrage halten.",
+      });
+    }
+    case "ping":
+      return rpcResult(id, {});
+    case "tools/list":
+      return rpcResult(id, {
+        tools: MCP_TOOLS.map((t) => ({
+          name: t.name,
+          description: t.description,
+          inputSchema: t.inputSchema,
+        })),
+      });
+    case "tools/call": {
+      const name = typeof params?.name === "string" ? params.name : "";
+      const args =
+        params?.arguments && typeof params.arguments === "object"
+          ? (params.arguments as Record<string, unknown>)
+          : {};
+      const result = await runTool(ctx, name, args);
+      // Jede Aktion sichtbar machen: Audit-Log + Protokoll-Kette.
+      await recordAudit({
+        actorEmail: token.userEmail,
+        actorName: `${token.userName} (KI-Verbindung)`,
+        targetEmail: result.targetEmail || token.userEmail,
+        action: "mcp.call",
+        summary: result.summary,
+      }).catch(() => undefined);
+      await recordProtocol(ctx.company.id, {
+        kind: "mcp.call",
+        actorEmail: token.userEmail,
+        actorName: `${token.userName} (KI-Verbindung)`,
+        summary: result.summary,
+        refType: "tool",
+        refId: name,
+      }).catch(() => undefined);
+      return rpcResult(id, {
+        content: [{ type: "text", text: JSON.stringify(result.data) }],
+        isError: !result.ok,
+      });
+    }
+    default:
+      if (isNotification || (typeof method === "string" && method.startsWith("notifications/"))) {
+        return new NextResponse(null, { status: 202 });
+      }
+      return rpcError(id, -32601, `Methode nicht unterstützt: ${method || "?"}`);
+  }
+}

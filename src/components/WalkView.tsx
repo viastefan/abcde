@@ -183,7 +183,7 @@ export default function WalkView() {
 
   return (
     <section>
-      <h2 className="text-headline font-bold tracking-tight">Rundgang</h2>
+      
 
       {!active && (
         <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line lg:max-w-2xl">

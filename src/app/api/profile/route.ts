@@ -32,6 +32,7 @@ export async function GET() {
       memberRole: me.memberRole || "worker",
       avatarUrl: me.avatarUrl,
       loginId: me.loginId,
+      liveLocationOptIn: Boolean(me.liveLocationOptIn),
     },
     company: company ? { id: company.id, name: company.name } : null,
   });
@@ -50,6 +51,10 @@ export async function PATCH(req: Request) {
   if (name && name !== me.name) {
     me.name = name;
     changed.push("Name");
+  }
+  if (typeof body.liveLocationOptIn === "boolean" && body.liveLocationOptIn !== Boolean(me.liveLocationOptIn)) {
+    me.liveLocationOptIn = body.liveLocationOptIn;
+    changed.push("Live-Standort");
   }
   if (body.avatar !== undefined) {
     const url = await storePhoto(
@@ -72,7 +77,7 @@ export async function PATCH(req: Request) {
     summary: `Profil geändert: ${changed.join(" + ")}`,
   });
   // Session mit frischem Namen neu ausstellen (Cookie im Response).
-  const token = createSessionToken({ id: me.id, email: me.email, name: me.name, role: me.role });
+  const token = createSessionToken({ id: me.id, email: me.email, name: me.name, role: me.role, epoch: me.sessionEpoch || 0 });
   return NextResponse.json(
     { me: { name: me.name, email: me.email, avatarUrl: me.avatarUrl } },
     { headers: { "Set-Cookie": sessionCookieHeader(token) } },

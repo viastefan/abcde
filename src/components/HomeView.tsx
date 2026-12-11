@@ -15,9 +15,22 @@ import { captureSource } from "@/lib/source";
 import { taskIconColor } from "@/lib/taskicons";
 import Avatar from "./Avatar";
 import EmployerToday from "./EmployerToday";
+import CompanySetupSheet from "./CompanySetupSheet";
 import { EmptyState } from "./UiStates";
 
-export type HomeSection = "tasks" | "absences" | "materials" | "forms" | "more" | "settings";
+export type HomeSection =
+  | "tasks"
+  | "absences"
+  | "materials"
+  | "forms"
+  | "documents"
+  | "devices"
+  | "contracts"
+  | "invoices"
+  | "walk"
+  | "inspections"
+  | "more"
+  | "settings";
 
 function todayStr(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -100,6 +113,24 @@ const QUICK_ICONS: Record<string, ReactNode> = {
   ),
   forms: (
     <path d="M13.5 3H7A2.5 2.5 0 0 0 4.5 5.5v13A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V9.5L13.5 3Zm4.2 8H14a1 1 0 0 1-1-1V6.3L17.7 11ZM9 13.2h6a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2Zm0 3.6h4a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2Z" />
+  ),
+  documents: (
+    <path d="M13.5 3H7A2.5 2.5 0 0 0 4.5 5.5v13A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V9.5L13.5 3Zm4.2 8H14a1 1 0 0 1-1-1V6.3L17.7 11Z" />
+  ),
+  devices: (
+    <path d="M7 2.5h10A1.5 1.5 0 0 1 18.5 4v16A1.5 1.5 0 0 1 17 21.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5Zm5 16.7a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z" />
+  ),
+  contracts: (
+    <path d="M6.5 3h7L19 8.5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4.5A1.5 1.5 0 0 1 6.5 3Zm5.5 1.8V10h5.2L12 4.8ZM8.5 13.2h7a1 1 0 1 1 0 2h-7a1 1 0 1 1 0-2Zm0 3.6h4.5a1 1 0 1 1 0 2H8.5a1 1 0 1 1 0-2Z" />
+  ),
+  invoices: (
+    <path d="M6 2.8h12a.7.7 0 0 1 .7.7v17.2a.5.5 0 0 1-.8.4L15.5 19.4l-2.3 1.7a.6.6 0 0 1-.7 0l-2.4-1.7-2.3 1.7a.5.5 0 0 1-.8-.4V3.5a.7.7 0 0 1 .7-.7H6Zm2.8 4.4h6.4a1 1 0 1 1 0 2H8.8a1 1 0 1 1 0-2Zm0 3.6h6.4a1 1 0 1 1 0 2H8.8a1 1 0 1 1 0-2Z" />
+  ),
+  walk: (
+    <path d="M12 21.7S5.3 15.9 5.3 10.6a6.7 6.7 0 1 1 13.4 0c0 5.3-6.7 11.1-6.7 11.1Zm0-9a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z" />
+  ),
+  inspections: (
+    <path d="M9 3.5h6a1 1 0 0 1 1 1V5h1.5A2.5 2.5 0 0 1 20 7.5v11A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8v-.5a1 1 0 0 1 1-1Zm6.4 7a1 1 0 0 0-1.4-1.4l-3.5 3.5-1.4-1.4a1 1 0 1 0-1.4 1.4l2.1 2.1a1 1 0 0 0 1.4 0l4.2-4.2Z" />
   ),
 };
 
@@ -238,6 +269,10 @@ export default function HomeView({
   const ringPct = monthSollMs > 0 ? Math.round((monthIstMs / monthSollMs) * 100) : null;
 
   const active = shifts.find((s) => s.status === "running" || s.status === "paused");
+  const [setupMode, setSetupMode] = useState<"create" | "join" | null>(null);
+  // Eigene Schicht heute (für die Admin-Startseiten-Regel 11.12.2026).
+  const todayLocal = new Date().toDateString();
+  const hasOwnShiftToday = shifts.some((s) => new Date(s.startAt).toDateString() === todayLocal);
   const todaysTasks = useMemo(
     () => tasks.filter((t) => t.date === today).sort((a, b) => Number(taskProgress(a).complete) - Number(taskProgress(b).complete)),
     [tasks, today],
@@ -306,6 +341,58 @@ export default function HomeView({
       color: "text-secondary",
       count: counts.forms,
     },
+    {
+      id: "documents",
+      title: "Dokumente",
+      icon: QUICK_ICONS.documents,
+      tile: "bg-primary-faint",
+      color: "text-primary",
+      count: 0,
+    },
+    {
+      id: "devices",
+      title: "Geräte",
+      icon: QUICK_ICONS.devices,
+      tile: "bg-secondary-soft",
+      color: "text-secondary",
+      count: 0,
+    },
+    {
+      id: "walk",
+      title: "Rundgang",
+      icon: QUICK_ICONS.walk,
+      tile: "bg-primary-faint",
+      color: "text-primary",
+      count: 0,
+    },
+    ...(isLead
+      ? [
+          {
+            id: "inspections" as HomeSection,
+            title: "Kontrolle",
+            icon: QUICK_ICONS.inspections,
+            tile: "bg-secondary-soft",
+            color: "text-secondary",
+            count: 0,
+          },
+          {
+            id: "contracts" as HomeSection,
+            title: "Verträge",
+            icon: QUICK_ICONS.contracts,
+            tile: "bg-primary-faint",
+            color: "text-primary",
+            count: 0,
+          },
+          {
+            id: "invoices" as HomeSection,
+            title: "Rechnungen",
+            icon: QUICK_ICONS.invoices,
+            tile: "bg-secondary-soft",
+            color: "text-secondary",
+            count: 0,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -338,7 +425,42 @@ export default function HomeView({
         </button>
       </div>
 
-      {/* ── Stundenzettel-Karte (getönt, Ring in Primär) ─────────────── */}
+      {/* ── „Los geht's"-Karte (11.12.2026): nur solange das Konto keine
+          Firma hat — KEIN Auto-Popup; das Typeform-Sheet öffnet erst
+          per Tipp. ─────────────────────────────────────────────────── */}
+      {company === null && (
+        <section className="mt-6 rounded-card p-5 ring-1 ring-line">
+          <h3 className="text-section font-bold tracking-tight">Los geht&apos;s</h3>
+          <div className="mt-4 flex flex-col gap-2">
+            <button
+              onClick={() => setSetupMode("create")}
+              className="w-full rounded-full bg-primary px-5 py-3 text-base font-semibold text-white transition hover:bg-primary/85"
+            >
+              Firma anlegen
+            </button>
+            <button
+              onClick={() => setSetupMode("join")}
+              className="w-full rounded-full bg-white px-5 py-3 text-base font-semibold ring-1 ring-line transition hover:bg-fill"
+            >
+              Einladung nutzen
+            </button>
+          </div>
+        </section>
+      )}
+      <CompanySetupSheet
+        open={setupMode !== null}
+        mode={setupMode || "create"}
+        isLead={isLead}
+        onClose={() => setSetupMode(null)}
+      />
+
+      {/* ── Admin: Betriebs-Übersicht führt (11.12.2026) ─────────────── */}
+      {isLead && <EmployerToday onGoTeam={onGoTeam} />}
+
+      {/* ── Stundenzettel-Karte (getönt, Ring in Primär) — beim Admin nur,
+          wenn er selbst eingestempelt ist oder heute eine eigene
+          Schicht hat; als Bereich bleibt der Stundenzettel bestehen. ── */}
+      {(!isLead || active || hasOwnShiftToday) && (
       <button
         onClick={onGoTimesheet}
         className="mt-6 flex w-full items-center gap-5 rounded-card bg-primary-soft p-5 text-left transition hover:brightness-[0.99]"
@@ -358,6 +480,7 @@ export default function HomeView({
           </svg>
         </span>
       </button>
+      )}
 
       {/* ── Laufende Session / Pause ─────────────────────────────────── */}
       {active && (
@@ -505,50 +628,11 @@ export default function HomeView({
         ))}
       </ul>
 
-      {/* ── Firmen-Beitritt, solange keine Firma zugeordnet ist ─────── */}
-      {company === null && (
-        <section className="mt-10 rounded-card p-5 ring-1 ring-line">
-          <h3 className="text-section font-bold tracking-tight">
-            {isLead ? "Deine Firma" : "Einer Firma beitreten"}
-          </h3>
-          {isLead ? (
-            <p className="mt-2 text-[15px] leading-[1.5] text-soft">Lege deine Firma im Team-Bereich an.</p>
-          ) : (
-            <>
-              <p className="mt-2 text-[15px] leading-[1.5] text-soft">Code von deinem Admin eingeben.</p>
-              <div className="mt-4 flex gap-2">
-                <input
-                  value={joinCode}
-                  onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                  placeholder="Code, z. B. K7P2QX"
-                  autoCapitalize="characters"
-                  className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-3 text-base uppercase outline-none placeholder:normal-case placeholder:text-faint focus:ring-2 focus:ring-primary/60"
-                  aria-label="Einladungs-Code"
-                />
-                <button
-                  onClick={joinCompany}
-                  disabled={joinState === "busy" || !joinCode.trim()}
-                  className="shrink-0 rounded-full bg-primary px-5 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
-                >
-                  Beitreten
-                </button>
-              </div>
-              {joinState === "error" && (
-                <p className="mt-2 text-[13px] text-danger">Dieser Code gehört zu keiner Firma.</p>
-              )}
-            </>
-          )}
-        </section>
-      )}
-
-      {/* ── Admin: Betreiber-Heute im selben Aufbau ──────────────────── */}
-      {isLead && <EmployerToday onGoTeam={onGoTeam} />}
-
       {/* ── Festag-Entscheidungen ────────────────────────────────────── */}
       {festag && festag.decisions.length > 0 && (
         <section className="mt-10">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="text-section font-bold tracking-tight">Entscheidungen aus Festag</h3>
+            <h3 className="text-section font-bold tracking-tight">Offene Entscheidungen</h3>
             {festag.mode === "demo" && (
               <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">
                 Demo

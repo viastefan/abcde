@@ -213,14 +213,23 @@ export default function FormsView() {
   const activeTemplates = templates.filter((t) => t.active);
   return (
     <section>
-      <h2 className="text-headline font-bold tracking-tight">Formulare</h2>
-      {hint && <p className="mt-2 text-[13px] font-medium text-live">{hint}</p>}
+      {hint && <p className="text-[13px] font-medium text-live">{hint}</p>}
 
       <h3 className="mt-6 text-section font-bold tracking-tight">Ausfüllen</h3>
       {activeTemplates.length === 0 ? (
-        <p className="mt-3 text-[15px] text-faint">
-          {isLead ? "Noch keine Vorlage aktiv." : "Noch keine Formulare."}
-        </p>
+        <div className="mt-3">
+          <p className="text-[15px] text-faint">
+            {isLead ? "Noch keine Formulare." : "Noch keine Formulare."}
+          </p>
+          {isLead && (
+            <a
+              href="#formular-erstellen"
+              className="mt-3 inline-block rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/85"
+            >
+              Formular erstellen
+            </a>
+          )}
+        </div>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
           {activeTemplates.map((t) => (
@@ -274,7 +283,7 @@ export default function FormsView() {
             ))}
           </ul>
 
-          <h3 className="mt-10 text-section font-bold tracking-tight">Eigene Vorlage</h3>
+          <h3 id="formular-erstellen" className="mt-10 scroll-mt-24 text-section font-bold tracking-tight">Eigene Vorlage</h3>
           <div className="mt-3 rounded-card bg-white p-5 ring-1 ring-line">
             <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Name, z. B. Schlüssel-Übergabe" className={inputCls} />
             <div className="mt-3 flex flex-col gap-2">

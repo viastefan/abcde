@@ -1,9 +1,12 @@
 /**
- * Mail-Versand über Resend mit der Festag-Template-Logik:
- * ruhige Seite, Wortmarke als Text, eine Aktion, leiser Footer.
- * In der hellen, fast farblosen Variante der App.
- * Absender: noreply@festag.app, Anzeigename aus der zentralen Marken-Stelle.
- * Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
+ * Mail-Versand über Resend im Schifta-Look (Stefans Ansage 11.12.2026,
+ * 05:38 Uhr: „Mails gleich branden auf Schifta"): Kopf mit Blob-Zeichen
+ * + Produktname, Akzent Schifta-Blau (#2563EB), ruhiges einspaltiges
+ * Layout, eine Aktion, Fußzeile mit Produktname. Absender steht in der
+ * zentralen Marken-Stelle (lib/brand): „Schifta <noreply@festag.app>" —
+ * die Festag-Domain ist nur der Übergang im Hintergrund (eigene Domain
+ * noch nicht verifiziert) und taucht in Betreff, Text und Gestaltung
+ * nicht auf. Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
  * Anhänge (Rechnungs-/Berichts-PDF) werden als Base64 übergeben.
  *
  * Bündel 7: Der Versand läuft über die Mail-Warteschlange
@@ -26,18 +29,38 @@ export function esc(s: string): string {
   return String(s ?? "").replace(/[&<>\"']/g, (c) => (({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string));
 }
 
-export function mailLayout(opts: { headline: string; lead: string; ctaLabel?: string; ctaHref?: string }): string {
+export function mailLayout(opts: {
+  headline: string;
+  lead: string;
+  /** Weitere Absätze unter dem Lead (werden escaped). */
+  more?: string[];
+  ctaLabel?: string;
+  ctaHref?: string;
+}): string {
   const cta =
     opts.ctaLabel && opts.ctaHref
-      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin-top:28px;"><tr><td align="center" style="border-radius:999px;background:#111111;"><a href="${esc(opts.ctaHref)}" style="display:inline-block;padding:12px 26px;color:#ffffff;text-decoration:none;border-radius:999px;font-family:${FONT};font-weight:600;font-size:15px;">${esc(opts.ctaLabel)}</a></td></tr></table>`
+      ? `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;margin-top:28px;"><tr><td align="center" style="border-radius:999px;background:${BRAND.accent};"><a href="${esc(opts.ctaHref)}" style="display:inline-block;padding:12px 26px;color:#ffffff;text-decoration:none;border-radius:999px;font-family:${FONT};font-weight:600;font-size:15px;">${esc(opts.ctaLabel)}</a></td></tr></table>`
       : "";
+  const more = (opts.more || [])
+    .map(
+      (p) =>
+        `<p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:14px 0 0;">${esc(p)}</p>`,
+    )
+    .join("");
+  // Kopf: Blob-Zeichen (PNG aus public/brand, absolut über die App-URL)
+  // + Produktname. Ohne gesetzte App-URL bleibt es bei der Text-Wortmarke.
+  const mark = APP_URL
+    ? `<td style="padding-right:10px;"><img src="${esc(APP_URL)}/brand/mail-zeichen-blau.png" width="34" height="34" alt="" style="display:block;border:0;"></td>`
+    : "";
   return `<!doctype html><html><body style="margin:0;padding:0;background:#f5f5f4;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px;">
     <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:24px;">
       <tr><td style="padding:36px 40px;">
-        <div style="font-family:${FONT};font-size:16px;font-weight:700;color:#111111;">${esc(BRAND.name)}</div>
-        <h1 style="font-family:${FONT};font-size:28px;line-height:1.15;font-weight:700;color:#111111;margin:28px 0 12px;">${esc(opts.headline)}</h1>
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr>${mark}<td style="font-family:${FONT};font-size:17px;font-weight:700;color:#111111;">${esc(BRAND.name)}</td></tr></table>
+        <div style="width:34px;height:3px;border-radius:2px;background:${BRAND.accent};margin-top:18px;"></div>
+        <h1 style="font-family:${FONT};font-size:28px;line-height:1.15;font-weight:700;color:#111111;margin:22px 0 12px;">${esc(opts.headline)}</h1>
         <p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0;">${esc(opts.lead)}</p>
+        ${more}
         ${cta}
         <p style="font-family:${FONT};font-size:12.5px;color:#999999;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
       </td></tr>

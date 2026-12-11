@@ -52,12 +52,14 @@ export async function parseTokenEdge(token: string | undefined): Promise<TokenDa
       email: string;
       name: string;
       role?: SessionUser["role"];
+      epoch?: number;
+      demo?: boolean;
       iat?: number;
       exp: number;
     };
     if (!data.exp || data.exp < Math.floor(Date.now() / 1000)) return null;
     return {
-      user: { id: data.id, email: data.email, name: data.name, role: data.role || "solo" },
+      user: { id: data.id, email: data.email, name: data.name, role: data.role || "solo", epoch: data.epoch || 0, demo: data.demo || undefined },
       iat: typeof data.iat === "number" ? data.iat : null,
       exp: data.exp,
     };

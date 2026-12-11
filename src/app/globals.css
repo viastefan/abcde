@@ -19,25 +19,32 @@
  */
 @theme {
   --font-sans: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* Display-Schrift (Hybrid-Entscheidung 11. Dez. 2026): Inter Tight —
+     dieselbe Schrift wie die Myulo-Website (dort per next/font geladen).
+     Sitzt auf Überschriften + großen Zahlen (Basis-Regel unten); der
+     Fließtext behält die ruhige Sans-Lesbarkeit. Geladen wird sie in
+     src/app/layout.tsx (Variable --font-inter-tight). */
+  --font-display: var(--font-inter-tight), "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Farben */
+  /* Farben — Neutral-Töne seit 11. Dez. 2026 einen Schritt wärmer
+     (Hybrid: Myulo-Wärme, ohne die Apple-Klarheit zu stören). */
   --color-paper: #ffffff; /* Grund überall */
-  --color-ink: #111111; /* Text + Primär-Knöpfe */
-  --color-soft: #737373; /* Sekundärtext */
-  --color-faint: #a3a3a3; /* leiseste Textstufe, Platzhalter */
-  --color-line: #e5e5e5; /* Karten-Ringe, Eingabe-Ränder */
-  --color-divider: #f5f5f5; /* feine Trennlinien zwischen Zeilen */
-  --color-fill: #f5f5f5; /* Sekundärflächen, Eingabefelder, Segment-Leiste */
-  --color-accent: #0a84ff; /* EIN Akzent — nur funktional (laufende Session, Senden, Logo-Punkt) */
+  --color-ink: #171410; /* Text + Primär-Knöpfe (warm) */
+  --color-soft: #74706b; /* Sekundärtext (warm) */
+  --color-faint: #a9a49b; /* leiseste Textstufe, Platzhalter (warm) */
+  --color-line: #e9e5df; /* Karten-Ringe, Eingabe-Ränder (warm) */
+  --color-divider: #f9f6f2; /* feine Trennlinien zwischen Zeilen (warm) */
+  --color-fill: #f7f3ee; /* Sekundärflächen, Eingabefelder, Segment-Leiste (warm) */
+  --color-accent: #2563eb; /* EIN Akzent — nur funktional (laufende Session, Senden); seit 11. Dez. 2026 = Primär, ersetzt das alte System-Blau #0a84ff */
   --color-primary: #2563eb; /* PRIMÄR (Farb-Ausbau): Start-Knopf, Fortschritts-Ring, aktive Zustände, Senden */
   --color-primary-soft: #e3eafc; /* weiche Tönung der Primärfarbe — getönte Karten (Stundenzettel-Karte) */
   --color-primary-faint: #eef2fd; /* leiseste Primär-Tönung — Kachel-/Chip-Gründe */
   --color-secondary: #7763b4; /* SEKUNDÄR: zweite Akzentfamilie (Kacheln, Chips, Plan-Markierung) */
   --color-secondary-soft: #ebe8f6; /* weiche Tönung der Sekundärfarbe */
   --color-live: #1e9e5a; /* Status: eingestempelt / anwesend / erledigt (gedecktes Grün) */
-  --color-pause: #d97706; /* Status: Pause (gedecktes Amber) */
+  --color-pause: #7763b4; /* Status: Pause — ORANGE-VERBOT (11.12.2026): Sekundär-Violett statt Amber */
   --color-danger: #dc2626; /* funktionale Statusfarbe (dringend, Fehler, Löschen) */
-  --color-warn: #b45309; /* funktionale Statusfarbe (Rundgang: zu verbessern) */
+  --color-warn: #7763b4; /* funktionale Statusfarbe — ORANGE-VERBOT (11.12.2026): Violett statt Amber */
 
   /* Radien */
   --radius-card: 28px; /* Karten + Formular-Blöcke */
@@ -78,6 +85,19 @@ body {
   line-height: 1.5; /* modern-eng statt Browser-Standard (~1.5–1.6 je nach Schrift) */
 }
 
+/* Display-Schrift (Inter Tight, Myulo-Website) für Überschriften und
+   die großen Zahlen — Fließtext bleibt in der ruhigen Sans. */
+h1,
+h2,
+h3,
+h4,
+.text-hero,
+.text-title,
+.text-headline,
+.text-section {
+  font-family: var(--font-display);
+}
+
 ::selection {
   background: var(--color-ink);
   color: var(--color-paper);
@@ -96,6 +116,60 @@ body {
 }
 .animate-rise {
   animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Header-Kreisgruppe (11.12.2026): der vordere Kreis fährt weich von
+   links in die Überlappung ein, der Firmen-Titel blendet ruhig dazu.
+   Einmalig beim Laden/Wechsel — kein Dauer-Loop. */
+@keyframes hdr-circle-in {
+  from {
+    opacity: 0;
+    transform: translateX(-16px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@keyframes hdr-title-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.animate-hdr-circle {
+  animation: hdr-circle-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-hdr-title {
+  animation: hdr-title-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+/* Bottom-Sheet (Firma anlegen, 11.12.2026): ruhiges Hochfahren. */
+@keyframes sheet-in {
+  from {
+    transform: translateY(48px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-sheet {
+  animation: sheet-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hdr-circle,
+  .animate-hdr-title,
+  .animate-sheet,
+  .animate-rise {
+    animation: none;
+  }
 }
 
 /* Logo-Punkte: organisches Schweben auf gekrümmter Bahn — vom Ursprung
@@ -299,4 +373,193 @@ body {
 .site-scope h1,
 .site-scope h2 {
   letter-spacing: -0.032em;
+}
+
+/* ————————————————————————————————————————————————————————————————
+   Hero-Werbespot (Stefan, 11.12.2026, Vorbild: forma-si-Hero;
+   Marke ab 05:09 Uhr: CLEUM — die Blob-Figur statt des S-Bands):
+   Der Blob-Körper landet beim Laden mit weichem Squash, die zwei
+   Pill-Augen poppen nacheinander auf, ein einziges Blinzeln
+   schließt den Aufbau ab; darunter läuft der Schriftzug „Cleum"
+   Buchstabe für Buchstabe aus Masken ein. Ein Durchlauf
+   (~2,3 s), danach Ruhe — keine Schleife. Nur .site-scope;
+   Basistil = Endzustand, Keyframes tragen den Anfang
+   (fill-mode: backwards) — ohne Animation steht die Figur. */
+.site-scope .hero-spot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.site-scope .hero-spot__blob {
+  width: 6.75rem;
+  height: auto;
+  overflow: visible;
+}
+@media (min-width: 640px) {
+  .site-scope .hero-spot__blob {
+    width: 8rem;
+  }
+}
+.site-scope .hero-spot__body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cleum-hero-land 1.05s cubic-bezier(0.3, 1.2, 0.4, 1) 0.08s backwards;
+}
+.site-scope .hero-spot__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.site-scope .hero-spot__eye--l {
+  animation: cleum-hero-eye 2.2s ease-out 0.62s backwards;
+}
+.site-scope .hero-spot__eye--r {
+  animation: cleum-hero-eye 2.2s ease-out 0.76s backwards;
+}
+.site-scope .hero-spot__name {
+  margin-top: 0.4rem;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #171410;
+}
+@media (min-width: 640px) {
+  .site-scope .hero-spot__name {
+    font-size: 3.1rem;
+  }
+}
+.site-scope .hero-spot__mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  vertical-align: bottom;
+}
+.site-scope .hero-spot__ch {
+  display: inline-block;
+  animation: cleum-hero-letter 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes cleum-hero-land {
+  0% {
+    opacity: 0;
+    transform: translateY(26%) scale(0.72, 0.55);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08, 0.9);
+  }
+  65% {
+    transform: scale(0.96, 1.05);
+  }
+  82% {
+    transform: scale(1.02, 0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
+  }
+}
+@keyframes cleum-hero-eye {
+  0% {
+    transform: scale(0);
+  }
+  9% {
+    transform: scale(1.25);
+  }
+  14%,
+  68% {
+    transform: scale(1);
+  }
+  74% {
+    transform: scaleY(0.08);
+  }
+  80%,
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes cleum-hero-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.62em);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-scope .hero-spot__body,
+  .site-scope .hero-spot__eye,
+  .site-scope .hero-spot__ch {
+    animation: none;
+  }
+}
+/* ————————————————————————————————————————————————————————————————
+   Website-Chat (Stefan, 11.12.2026, Vorbild forma-si-Chat):
+   Pille + Panel (src/components/SiteChat.tsx) öffnen sich ruhig —
+   die Pille steigt kurz ein, das Panel wächst aus ihrer Ecke
+   (unten rechts), Nachrichten blenden weich hoch, der Handy-
+   Hintergrund dimmt sanft. Nur .site-scope; Basistil = Endzustand,
+   Keyframes tragen den Anfang (fill-mode: backwards). */
+.site-scope .site-chat__pill {
+  animation: site-chat-pill-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.2s backwards;
+}
+.site-scope .site-chat__panel {
+  transform-origin: calc(100% - 2.5rem) calc(100% - 1rem);
+  animation: site-chat-panel-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.site-scope .site-chat__backdrop {
+  animation: site-chat-fade-in 0.25s ease-out backwards;
+}
+.site-scope .site-chat__msg {
+  animation: site-chat-msg-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes site-chat-pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes site-chat-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes site-chat-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes site-chat-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-scope .site-chat__pill,
+  .site-scope .site-chat__panel,
+  .site-scope .site-chat__backdrop,
+  .site-scope .site-chat__msg {
+    animation: none;
+  }
 }

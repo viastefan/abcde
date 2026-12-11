@@ -1,9 +1,27 @@
 import { cookies } from "next/headers";
-import { readSessionToken, SESSION_COOKIE } from "./auth";
+import { findUser, readSessionToken, SESSION_COOKIE } from "./auth";
 import type { SessionUser } from "./types";
 
-/** Aktuell eingeloggter Nutzer aus dem Session-Cookie (Server-Seite). */
+/**
+ * Aktuell eingeloggter Nutzer aus dem Session-Cookie (Server-Seite).
+ * Zusätzlich Epochen-Abgleich: Das Abmelden erhöht die Session-Epoche des
+ * Kontos serverseitig — jedes vorher ausgestellte Token wird damit
+ * ungültig (echter Widerruf statt nur Cookie-Löschen im Browser).
+ */
 export async function currentUser(): Promise<SessionUser | null> {
   const jar = await cookies();
-  return readSessionToken(jar.get(SESSION_COOKIE)?.value);
+  const session = readSessionToken(jar.get(SESSION_COOKIE)?.value);
+  if (!session) return null;
+  const stored = await findUser(session.email);
+  if (!stored) return null;
+  if ((stored.sessionEpoch || 0) !== (session.epoch || 0)) return null;
+  // Logik-Fix (Final-Push 11.12.2026): Die ROLLE kommt aus dem
+  // gespeicherten Konto, nicht aus dem Token. Das Token wird bei der
+  // Registrierung mit Rolle „lead" ausgestellt; tritt das Konto danach
+  // einer fremden Firma bei, setzt der Beitritt die gespeicherte Rolle
+  // auf „solo" und stellt ein neues Cookie aus — ein Client mit dem
+  // alten Cookie (oder ein vergessenes Zweitgerät) behielt sonst die
+  // Owner-Rolle und sah z. B. seine Aufgaben nicht (Firmen-Zweig ohne
+  // eigene Firma = leere Liste). Der Datensatz ist die Wahrheit.
+  return { ...session, role: stored.role, name: stored.name };
 }

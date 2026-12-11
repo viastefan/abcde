@@ -133,7 +133,7 @@ export default function InvoicesView() {
 
   return (
     <section>
-      <h2 className="text-headline font-bold tracking-tight">Rechnungen</h2>
+      
 
       {openInvoices.length > 0 && (
         <p className="mt-6 rounded-card px-5 py-4 text-sm font-semibold ring-1 ring-ink">

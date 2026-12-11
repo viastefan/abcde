@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Logo from "./Logo";
+import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import NotificationsBell from "./NotificationsBell";
 import InspectionsView from "./InspectionsView";
@@ -27,6 +28,7 @@ import FormsView from "./FormsView";
 import DevicesView from "./DevicesView";
 import DocumentsView from "./DocumentsView";
 import SettingsView from "./SettingsView";
+import Sheet from "./Sheet";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
 type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents";
@@ -153,6 +155,129 @@ function TabIcon({ icon, size = 20 }: { icon: ReactNode; size?: number }) {
   );
 }
 
+/**
+ * Kopf-Kreisgruppe (11.12.2026): hinten das Schifta-Zeichen, davor —
+ * von links weich einfahrend — der gleich große Kreis mit Firmen-Logo
+ * (Vorrang), sonst Profilbild, sonst Initialen. Überlappung ~30 %,
+ * feine helle Kante. Nur im angemeldeten Zustand gerendert.
+ */
+function HeaderCircles({
+  companyLogoUrl,
+  userName,
+  userEmail,
+  userAvatarUrl,
+}: {
+  companyLogoUrl?: string;
+  userName: string;
+  userEmail: string;
+  userAvatarUrl?: string;
+}) {
+  return (
+    <span className="relative flex shrink-0 items-center" aria-hidden>
+      {/* Vorderer Kreis: fährt von links ein und verdeckt den Logo-Kreis
+          zu ~30 % (10 px von 34 px), feine helle Kante (ring-2 ring-white). */}
+      <span className="animate-hdr-circle relative z-10 flex h-[34px] w-[34px] items-center justify-center overflow-hidden rounded-full bg-white ring-2 ring-white">
+        {companyLogoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={companyLogoUrl} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={34} />
+        )}
+      </span>
+      <span className="-ml-[10px] flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white ring-1 ring-line">
+        <Logo size={19} />
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Drei-Punkte-Menü (11.12.2026): bündelt alles außer der Glocke —
+ * Einstellungen, Admin-/System-Bereich (inkl. Rollen-Anzeige) und
+ * Abmelden (unten, klar getrennt). Der Header bleibt ruhig.
+ */
+function HeaderMenu({
+  isAdmin,
+  userName,
+  userEmail,
+  companyName,
+  settingsLabel = "Einstellungen",
+  onSettings,
+  onAdmin,
+  onLogout,
+}: {
+  isAdmin: boolean;
+  userName: string;
+  userEmail: string;
+  companyName?: string | null;
+  settingsLabel?: string;
+  onSettings: () => void;
+  onAdmin?: () => void;
+  onLogout: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open ]);
+  const itemCls =
+    "flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-[15px] font-medium transition hover:bg-fill";
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Menü"
+        aria-expanded={open}
+        className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-line transition hover:bg-fill"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+          <circle cx="5" cy="12" r="1.8" />
+          <circle cx="12" cy="12" r="1.8" />
+          <circle cx="19" cy="12" r="1.8" />
+        </svg>
+      </button>
+      {open && (
+        <div className="absolute right-0 top-12 z-50 w-[min(78vw,264px)] rounded-sheet bg-white p-2 shadow-pop ring-1 ring-line">
+          <p className="px-3 pb-1 pt-2 text-[15px] font-semibold tracking-tight">{userName}</p>
+          <p className="px-3 pb-2 text-[12px] text-faint">
+            {isAdmin ? "Admin" : "Mitarbeiter"} · {userEmail}
+            {companyName ? ` · ${companyName}` : ""}
+          </p>
+          <button type="button" className={itemCls} onClick={() => { setOpen(false); onSettings(); }}>
+            {settingsLabel}
+          </button>
+          {isAdmin && onAdmin && (
+            <button type="button" className={itemCls} onClick={() => { setOpen(false); onAdmin(); }}>
+              Admin &amp; System
+            </button>
+          )}
+          <div className="my-1.5 border-t border-divider" />
+          <button
+            type="button"
+            className={`${itemCls} text-danger`}
+            onClick={() => { setOpen(false); onLogout(); }}
+          >
+            Abmelden
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Badge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
@@ -162,18 +287,98 @@ function Badge({ count }: { count: number }) {
   );
 }
 
+/**
+ * Live-Standort-Steuerung + Pille: Läuft NUR bei Opt-in und aktiver
+ * Schicht. Der Client fragt den Status alle 30 s ab; läuft das Teilen,
+ * meldet er die Position gedrosselt (≥ 20 s oder > 25 m) an den Server.
+ * Außerhalb der Schicht überträgt nichts. Die Pille (unten links, über
+ * dem unteren Block) erscheint nur außerhalb der Stempel-Ansicht.
+ */
+function LivePill({ visible, onGo }: { visible: boolean; onGo: () => void }) {
+  const [live, setLive] = useState<{ label?: string } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    let watchId: number | null = null;
+    let lastSent = 0;
+    let lastPos: { lat: number; lng: number } | null = null;
+
+    const stopWatch = () => {
+      if (watchId !== null && "geolocation" in navigator) navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    };
+    const startWatch = () => {
+      if (watchId !== null || !("geolocation" in navigator)) return;
+      watchId = navigator.geolocation.watchPosition(
+        (p) => {
+          const nowMs = Date.now();
+          const moved = lastPos
+            ? Math.hypot(p.coords.latitude - lastPos.lat, p.coords.longitude - lastPos.lng) * 111000
+            : Infinity;
+          if (nowMs - lastSent < 20000 && moved < 25) return;
+          lastSent = nowMs;
+          lastPos = { lat: p.coords.latitude, lng: p.coords.longitude };
+          void fetch("/api/shifts/livepos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lat: p.coords.latitude, lng: p.coords.longitude }),
+          }).catch(() => undefined);
+        },
+        () => undefined,
+        { enableHighAccuracy: true, maximumAge: 15000 },
+      );
+    };
+    const poll = async () => {
+      try {
+        const r = await fetch("/api/shifts/livepos");
+        const d = r.ok ? await r.json() : null;
+        if (!alive) return;
+        if (d?.optIn && d?.active) {
+          setLive({ label: d.active.label });
+          startWatch();
+        } else {
+          setLive(null);
+          stopWatch();
+        }
+      } catch {
+        /* offline — nächster Poll versucht es wieder */
+      }
+    };
+    void poll();
+    const iv = setInterval(() => void poll(), 30000);
+    return () => {
+      alive = false;
+      clearInterval(iv);
+      stopWatch();
+    };
+  }, []);
+
+  if (!live || !visible) return null;
+  return (
+    <button
+      onClick={onGo}
+      className="fixed bottom-[148px] left-4 z-40 inline-flex items-center gap-2 rounded-full bg-white/75 py-2 pl-3 pr-3.5 text-[13px] font-semibold shadow-composer ring-1 ring-white/70 backdrop-blur-xl transition hover:bg-white/90 lg:bottom-24"
+    >
+      <span className="h-2 w-2 animate-pulse rounded-full bg-live" />
+      Live{live.label ? ` · ${live.label}` : ""}
+    </button>
+  );
+}
+
 export default function AppShell({
   userName,
   userEmail,
   userRole,
   userAvatarUrl,
   memberRole = "worker",
+  demo = false,
 }: {
   userName: string;
   userEmail: string;
   userRole: UserRole;
   userAvatarUrl?: string;
   memberRole?: MemberRole;
+  demo?: boolean;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("home");
@@ -181,8 +386,18 @@ export default function AppShell({
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
   const [clientView, setClientView] = useState<"inspections" | "documents">("inspections");
   const [shifts, setShifts] = useState<Shift[]>([]);
-  const [companyName, setCompanyName] = useState<string | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string } | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [unread, setUnread] = useState({ inbox: 0, chat: 0 });
+  const companyName = companyInfo?.name || null;
+
+  const loadCompany = useCallback(async () => {
+    const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+    if (res?.ok) {
+      const data = await res.json();
+      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl } : null);
+    }
+  }, []);
 
   const loadShifts = useCallback(async () => {
     const res = await fetch("/api/shifts", { cache: "no-store" }).catch(() => null);
@@ -206,13 +421,15 @@ export default function AppShell({
   useEffect(() => {
     void loadShifts();
     void loadUnread();
+    void loadCompany();
     const t = setInterval(() => void loadUnread(), 45000);
-    void (async () => {
-      const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
-      if (res?.ok) setCompanyName((await res.json()).company?.name || null);
-    })();
-    return () => clearInterval(t);
-  }, [loadShifts, loadUnread]);
+    const onCompany = () => void loadCompany();
+    window.addEventListener("schifta:company-changed", onCompany);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("schifta:company-changed", onCompany);
+    };
+  }, [loadShifts, loadUnread, loadCompany]);
 
   // Badges sofort aktualisieren, sobald Inbox/Chat geöffnet wurden.
   useEffect(() => {
@@ -224,7 +441,17 @@ export default function AppShell({
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
-    router.push("/");
+    router.push("/login");
+    router.refresh();
+  }
+
+  /** Demo: zwischen Admin- und Mitarbeiter-Sicht wechseln. */
+  async function switchDemo(as: "admin" | "worker") {
+    await fetch("/api/auth/demo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ as }),
+    }).catch(() => undefined);
     router.refresh();
   }
 
@@ -253,25 +480,6 @@ export default function AppShell({
     ? ["home", "inbox", "schedule", "timesheet", "chat", "admin"]
     : ["home", "inbox", "schedule", "timesheet", "chat"];
 
-  // Gleitende Aktiv-Pille der mobilen Segment-Leiste: wird an der echten
-  // Button-Geometrie gemessen (Labels sind unterschiedlich breit), damit sie
-  // immer exakt auf dem aktiven Tab sitzt — wie bei nativen Tab-Leisten.
-  const navRef = useRef<HTMLElement | null>(null);
-  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    if (!nav || section) return;
-    const measure = () => {
-      const btn = nav.querySelector<HTMLElement>(`[data-tab="${tab}"]`);
-      if (btn) setPill({ left: btn.offsetLeft, width: btn.offsetWidth });
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(nav);
-    document.fonts?.ready.then(measure).catch(() => undefined);
-    return () => ro.disconnect();
-  }, [tab, section, visibleTabs.length]);
-
   const sectionItems: { id: Section; label: string; icon: ReactNode; color: string; tile: string }[] = [
     { id: "contracts", label: "Verträge", icon: ICONS.contracts, color: "text-secondary", tile: "bg-secondary-soft" },
     { id: "invoices", label: "Rechnungen", icon: ICONS.invoices, color: "text-primary", tile: "bg-primary-faint" },
@@ -283,13 +491,6 @@ export default function AppShell({
     { id: "documents", label: "Dokumente", icon: ICONS.documents, color: "text-secondary", tile: "bg-secondary-soft" },
     { id: "settings", label: "Einstellungen", icon: ICONS.settings, color: "text-primary", tile: "bg-primary-faint" },
   ];
-
-  const roleChip = (
-    <span className="max-w-[168px] truncate whitespace-nowrap rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">
-      {isAdmin ? "Admin" : "Mitarbeiter"}
-      {companyName ? ` · ${companyName}` : ""}
-    </span>
-  );
 
   /** Desktop-Navigation: Haupt-Tabs + die weiteren Bereiche direkt. */
   const sideItems: { key: string; label: string; icon: ReactNode; badge?: number; active: boolean; go: () => void }[] = [
@@ -342,36 +543,44 @@ export default function AppShell({
               </button>
             ))}
           </nav>
-          <div className="mt-auto flex flex-col gap-3 px-2">
-            <span className="flex items-center gap-2">
-              <NotificationsBell />
-              <span className="max-w-[168px] truncate whitespace-nowrap rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">
-                Auftraggeber{companyName ? ` · ${companyName}` : ""}
-              </span>
-            </span>
-            <p className="truncate text-sm text-faint">
-              {userName} · {userEmail}
-            </p>
-            <button onClick={logout} className="self-start text-sm font-medium text-faint transition hover:text-ink">
-              Abmelden
-            </button>
+          <div className="mt-auto flex items-center gap-2 px-2">
+            <NotificationsBell />
+            <HeaderMenu
+              isAdmin={false}
+              userName={userName}
+              userEmail={userEmail}
+              companyName={companyName}
+              settingsLabel="Dokumente"
+              onSettings={() => setClientView("documents")}
+              onLogout={logout}
+            />
           </div>
         </aside>
         <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-0">
           <header className="pt-6 lg:hidden">
             <div className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2.5">
-                <Logo size={30} />
-                <span className="text-[19px] font-bold tracking-tight">{BRAND.name}</span>
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="max-w-[168px] truncate whitespace-nowrap rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">
-                  Auftraggeber
+              <span className="flex min-w-0 items-center gap-2.5">
+                <HeaderCircles
+                  companyLogoUrl={companyInfo?.logoUrl}
+                  userName={userName}
+                  userEmail={userEmail}
+                  userAvatarUrl={userAvatarUrl}
+                />
+                <span className="animate-hdr-title min-w-0 truncate text-[19px] font-bold tracking-tight">
+                  {companyName || BRAND.name}
                 </span>
+              </span>
+              <span className="flex shrink-0 items-center gap-2">
                 <NotificationsBell />
-                <button onClick={logout} className="text-sm font-medium text-faint transition hover:text-ink">
-                  Abmelden
-                </button>
+                <HeaderMenu
+                  isAdmin={false}
+                  userName={userName}
+                  userEmail={userEmail}
+                  companyName={companyName}
+                  settingsLabel="Dokumente"
+                  onSettings={() => setClientView("documents")}
+                  onLogout={logout}
+                />
               </span>
             </div>
           </header>
@@ -431,91 +640,72 @@ export default function AppShell({
           ))}
         </nav>
 
-        <div className="mt-auto flex flex-col gap-3 px-2">
-          <span className="flex items-center gap-2">
-            <NotificationsBell />
-            {roleChip}
-          </span>
-          <p className="truncate text-sm text-faint">
-            {userName} · {userEmail}
-          </p>
-          <button
-            onClick={logout}
-            className="self-start text-sm font-medium text-faint transition hover:text-ink"
-          >
-            Abmelden
-          </button>
+        <div className="mt-auto flex items-center gap-2 px-2">
+          <NotificationsBell />
+          <HeaderMenu
+            isAdmin={isAdmin}
+            userName={userName}
+            userEmail={userEmail}
+            companyName={companyName}
+            onSettings={() => setSettingsOpen(true)}
+            onAdmin={isAdmin ? () => goTab("admin") : undefined}
+            onLogout={logout}
+          />
         </div>
       </aside>
 
       <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-0">
-        {/* ── Kopfbereich (Mobil) ────────────────────────────────────── */}
+        {demo && (
+          <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white">
+            <span>Demo · Beispiel-Daten</span>
+            {isAdmin ? (
+              <button onClick={() => void switchDemo("worker")} className="underline underline-offset-2">
+                Als Mitarbeiter ansehen
+              </button>
+            ) : (
+              <button onClick={() => void switchDemo("admin")} className="underline underline-offset-2">
+                Als Admin ansehen
+              </button>
+            )}
+            <button onClick={() => void logout()} className="ml-auto underline underline-offset-2">
+              Demo verlassen
+            </button>
+          </div>
+        )}
+        {/* ── Kopfbereich (Mobil): nur Kreisgruppe + Firmenname links,
+            Glocke + Drei-Punkte-Menü rechts. Die Tab-Leiste sitzt seit
+            11.12.2026 UNTEN über dem KI-Feld (Liquid Glass). ─────────── */}
         <header className="pt-6 lg:hidden">
           <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2.5">
-              <Logo size={30} />
-              <span className="text-[19px] font-bold tracking-tight">{BRAND.name}</span>
+            <span className="flex min-w-0 items-center gap-2.5">
+              <HeaderCircles
+                companyLogoUrl={companyInfo?.logoUrl}
+                userName={userName}
+                userEmail={userEmail}
+                userAvatarUrl={userAvatarUrl}
+              />
+              <span className="animate-hdr-title min-w-0 truncate text-[19px] font-bold tracking-tight">
+                {companyName || BRAND.name}
+              </span>
             </span>
-            <span className="flex items-center gap-2">
-              {/* Rollen-Kennzeichnung — überall sichtbar: Admin oder Mitarbeiter (+ Firma) */}
-              {roleChip}
+            <span className="flex shrink-0 items-center gap-2">
               <NotificationsBell />
-              <button
-                onClick={logout}
-                className="text-sm font-medium text-faint transition hover:text-ink"
-              >
-                Abmelden
-              </button>
+              <HeaderMenu
+                isAdmin={isAdmin}
+                userName={userName}
+                userEmail={userEmail}
+                companyName={companyName}
+                onSettings={() => setSettingsOpen(true)}
+                onAdmin={isAdmin ? () => goTab("admin") : undefined}
+                onLogout={logout}
+              />
             </span>
           </div>
-
-          {/* Hauptnavigation als Segment-Leiste im Kopfbereich (keine Bottom-Bar).
-              Gleitende Aktiv-Pille (Primär) wie bei nativen Tab-Leisten. */}
-          <nav
-            ref={navRef}
-            className="relative mt-5 flex rounded-full bg-fill p-1"
-            role="tablist"
-            aria-label="Hauptnavigation"
-          >
-            {pill && !section && (
-              <span
-                aria-hidden
-                className="absolute inset-y-1 rounded-full bg-primary shadow transition-all duration-300 [transition-timing-function:cubic-bezier(.22,1,.36,1)]"
-                style={{ left: pill.left, width: pill.width }}
-              />
-            )}
-            {visibleTabs.map((id) => {
-              const isActive = !section && tab === id;
-              const badge = id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : 0;
-              return (
-                <button
-                  key={id}
-                  data-tab={id}
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => goTab(id)}
-                  className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-full py-3 text-[13px] font-semibold transition-colors duration-300 ${
-                    isActive ? "text-white" : "text-soft hover:text-ink"
-                  }`}
-                >
-                  <span className={`relative transition-transform duration-300 ${isActive ? "scale-110" : ""}`}>
-                    <TabIcon icon={ICONS[id]} size={17} />
-                    {badge > 0 && (
-                      <span className="absolute -right-2.5 -top-1.5 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-danger px-0.5 text-[9px] font-bold tabular-nums text-white">
-                        {badge > 99 ? "99" : badge}
-                      </span>
-                    )}
-                  </span>
-                  <span className="hidden min-[420px]:inline">{TAB_LABELS[id]}</span>
-                </button>
-              );
-            })}
-          </nav>
         </header>
 
         <div
           key={section ? `section-${section}` : `tab-${tab}`}
-          className="view-in flex-1 pb-32 pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-40 lg:pt-10"
+          className="view-in flex-1 pb-[188px] pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-40 lg:pt-10"
         >
           {section ? (
             <section>
@@ -539,7 +729,7 @@ export default function AppShell({
                 {section === "contracts" && <ContractsView />}
                 {section === "invoices" && <InvoicesView />}
                 {section === "walk" && <WalkView />}
-                {section === "inspections" && isAdmin && <InspectionsView />}
+                {section === "inspections" && isAdmin && <InspectionsView hideTitle />}
                 {section === "devices" && <DevicesView />}
                 {section === "documents" && <DocumentsView />}
                 {section === "settings" && (
@@ -604,7 +794,52 @@ export default function AppShell({
           )}
         </div>
 
+        {/* ── Tab-Leiste unten (Mobil): Liquid Glass, direkt über dem
+            KI-Feld, gleich hoch (56 px), ~12 px Abstand. ──────────── */}
+        <nav
+          data-tabbar
+          aria-label="Hauptnavigation"
+          className="fixed inset-x-4 bottom-[80px] z-30 mx-auto flex h-14 w-auto max-w-xl items-center gap-1 rounded-full bg-white/70 p-1.5 shadow-composer ring-1 ring-white/70 backdrop-blur-xl lg:hidden"
+        >
+          {visibleTabs.map((id) => {
+            const isActive = !section && tab === id;
+            const badge = id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : 0;
+            return (
+              <button
+                key={id}
+                data-tab={id}
+                role="tab"
+                aria-selected={isActive}
+                aria-label={TAB_LABELS[id]}
+                onClick={() => goTab(id)}
+                className={`flex h-full flex-1 items-center justify-center rounded-full transition ${
+                  isActive ? "bg-primary text-white shadow" : "text-soft hover:text-ink"
+                }`}
+              >
+                <span className="relative">
+                  <TabIcon icon={ICONS[id]} size={20} />
+                  {badge > 0 && (
+                    <span className="absolute -right-2.5 -top-1.5 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-danger px-0.5 text-[9px] font-bold tabular-nums text-white">
+                      {badge > 99 ? "99" : badge}
+                    </span>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <LivePill
+          visible={tab !== "timesheet" && section === null}
+          onGo={() => goTab("timesheet")}
+        />
+
         <AiComposer isAdmin={isAdmin} />
+
+        {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
+        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen">
+          <SettingsView userName={userName} userEmail={userEmail} onLogout={logout} />
+        </Sheet>
       </main>
     </div>
   );

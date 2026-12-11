@@ -70,7 +70,7 @@ export function readSessionToken(token: string | undefined): SessionUser | null 
   try {
     const data = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
     if (!data.exp || data.exp < Math.floor(Date.now() / 1000)) return null;
-    return { id: data.id, email: data.email, name: data.name, role: data.role || "solo" };
+    return { id: data.id, email: data.email, name: data.name, role: data.role || "solo", epoch: data.epoch || 0, demo: data.demo || undefined };
   } catch {
     return null;
   }

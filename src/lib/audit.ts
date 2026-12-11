@@ -63,7 +63,16 @@ export type AuditEntry = {
     | "document.upload"
     | "document.delete"
     | "profile.update"
-    | "account.delete";
+    | "account.delete"
+    | "mcp.call"
+    | "connector.token.create"
+    | "connector.token.revoke"
+    | "connector.byok.set"
+    | "connector.byok.delete"
+    | "export.tax"
+    | "expense.create"
+    | "expense.update"
+    | "expense.delete";
   summary: string;
 };
 

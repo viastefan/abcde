@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, PhoneShot, SiteFooter, SiteHeader, UpdateChip, siteScopeClass } from "@/components/SiteChrome";
+import { CtaBand, PhoneShot, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import SiteChat from "@/components/SiteChat";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -155,15 +156,12 @@ export default function ReinigungPage() {
         </div>
 
         <article className="mt-4 rounded-card bg-primary-faint p-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <h3 className="text-headline font-bold tracking-tight">
-              Stundenzettel & Lohn-Export
-            </h3>
-            <UpdateChip />
-          </div>
+          <h3 className="text-headline font-bold tracking-tight">
+            Stundenzettel & Lohn-Export
+          </h3>
           <p className="mt-2 max-w-2xl text-[15px] leading-[1.55] text-soft">
-            Zeiten stehen automatisch im Stundenzettel. Der Lohn-Export mit Zuschlägen fürs
-            Lohnbüro ist fertig gebaut und kommt mit dem nächsten Update.
+            Zeiten stehen automatisch im Stundenzettel. Der Lohn-Export mit Zuschlägen bereitet
+            alles fürs Lohnbüro vor — aufgeschlüsselt und versandfertig.
           </p>
         </article>
       </section>
@@ -191,6 +189,7 @@ export default function ReinigungPage() {
       />
       <SiteFooter />
     </main>
+    <SiteChat />
     </div>
   );
 }

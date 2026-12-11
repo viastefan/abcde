@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     action: "member.passwordSet",
     summary: `${me.name} hat nach dem vorläufigen Zugang ein eigenes Passwort vergeben.`,
   });
-  const token = createSessionToken({ id: me.id, email: me.email, name: me.name, role: me.role });
+  const token = createSessionToken({ id: me.id, email: me.email, name: me.name, role: me.role, epoch: me.sessionEpoch || 0 });
   return NextResponse.json(
     { ok: true },
     { headers: { "Set-Cookie": sessionCookieHeader(token) } },

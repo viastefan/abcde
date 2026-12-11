@@ -3,6 +3,7 @@ import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { payrollPdf } from "@/lib/pdf";
 import { payrollMonth } from "@/lib/payroll";
+import { PRUEF_NOTICE, recordDigest, recordProtocol, shortChecksum } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { validMonth } from "@/lib/teamstats";
 
@@ -32,8 +33,25 @@ export async function GET(req: Request) {
 
   const { rows, settings } = await payrollMonth(company, me, month);
 
+  // Bündel 13 (Prüfsicherheit): Jeder Lohn-Export wird in der
+  // Protokoll-Kette eingetragen; seine Prüf-ID + der Prüfvermerk
+  // stehen auf dem Dokument.
+  const entry = await recordProtocol(company.id, {
+    kind: "export.payroll",
+    actorEmail: me.email,
+    actorName: me.name,
+    summary: `Lohn-Export ${month} (${format.toUpperCase()}) für das Lohnbüro erstellt`,
+    refType: "export",
+    refId: month,
+    digest: recordDigest(
+      rows.map((r) => ({ email: r.email, totalMinutes: r.totalMinutes, totalAmount: r.totalAmount })),
+    ),
+  }).catch(() => null);
+  const pruefId = entry ? shortChecksum(entry.checksum) : null;
+  const vermerk = `${PRUEF_NOTICE}${pruefId ? ` Prüf-ID: ${pruefId}` : ""}`;
+
   if (format === "pdf") {
-    const pdf = await payrollPdf(rows, { companyName: company.name, month, settings });
+    const pdf = await payrollPdf(rows, { companyName: company.name, month, settings, vermerk });
     return new NextResponse(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",
@@ -96,7 +114,8 @@ export async function GET(req: Request) {
   );
   const note =
     "# Lohn-Export für das Lohnbüro — keine DATEV-zertifizierte Abrechnung. Grundlage: freigegebene Zeiten, Pausen/Fahrzeit abgezogen; Feiertage Bayern (berechnet).";
-  const csv = "﻿" + [note, header, ...lines].join("\r\n") + "\r\n";
+  const pruefLine = `# Prüfvermerk: ${vermerk}`;
+  const csv = "﻿" + [note, pruefLine, header, ...lines].join("\r\n") + "\r\n";
   return new NextResponse(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

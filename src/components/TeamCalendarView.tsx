@@ -20,7 +20,7 @@ type CalInspection = { site: string; byName: string; at: string };
 
 const DAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 /** Dezente Personen-Farben für die Monats-Markierungen (Bündel 3). */
-const MEMBER_COLORS = ["#2563eb", "#7763b4", "#5b8c4e", "#a97b2f", "#0f766e", "#b84a72", "#0284c7", "#96684c"];
+const MEMBER_COLORS = ["#2563eb", "#7763b4", "#5b8c4e", "#0f766e", "#b84a72", "#0284c7", "#64748b", "#9333ea"];
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -78,10 +78,15 @@ export default function TeamCalendarView() {
   const load = useCallback(async () => {
     const res = await fetch(`/api/admin/calendar?from=${range.from}&to=${range.to}`, { cache: "no-store" }).catch(() => null);
     if (res?.status === 400) {
+      // Keine Firma (oder Fehler): NIE mehr die ganze Ansicht ausblenden
+      // (Defekt 11.12.2026 — Kalender war komplett leer). Leere Daten
+      // setzen, damit Raster + Leerzustand rendern.
       setNoCompany(true);
+      setData({ from: range.from, to: range.to, workdays: [0, 1, 2, 3, 4], members: [] });
       return;
     }
     if (res?.ok) setData(await res.json());
+    else setData((d) => d ?? { from: range.from, to: range.to, workdays: [0, 1, 2, 3, 4], members: [] });
     // Markierungen zusätzlich: Abwesenheiten (Team) + Kontrollen.
     const abs = await fetch("/api/absences", { cache: "no-store" }).catch(() => null);
     if (abs?.ok) setAbsences((await abs.json()).absences || []);
@@ -163,8 +168,6 @@ export default function TeamCalendarView() {
     return map;
   }, [data]);
 
-  if (noCompany) return null;
-
   const today = todayStr();
   const workdays = data?.workdays || [0, 1, 2, 3, 4];
 
@@ -228,6 +231,11 @@ export default function TeamCalendarView() {
           ›
         </button>
       </div>
+
+      {noCompany && <p className="mt-4 text-sm text-faint">Noch keine Firma angelegt.</p>}
+      {data && data.members.length === 0 && !noCompany && (
+        <p className="mt-5 text-sm text-faint">Keine Termine.</p>
+      )}
 
       {!data ? (
         <p className="mt-6 text-sm text-faint">Einen Moment …</p>
@@ -423,7 +431,7 @@ export default function TeamCalendarView() {
               {[...byMemberDate.keys()].every((k) => !k.endsWith(`|${selected}`)) &&
                 absencesOn(selected).length === 0 &&
                 inspectionsOn(selected).length === 0 && (
-                  <li className="py-3 text-sm text-faint">Nichts an diesem Tag.</li>
+                  <li className="py-3 text-sm text-faint">Keine Termine.</li>
                 )}
             </ul>
           </div>

@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
 import {
   breakMsTotal,
   CONDITION_LABELS,
   CORRECTION_STATUS_LABELS,
   formatDuration,
   netMs,
+  type JobSite,
   type Shift,
   type TimeCorrection,
 } from "@/lib/types";
@@ -38,6 +40,14 @@ function timeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
 
+/** Stempel-Standort im Stundenzettel (Bündel 11): Objekt + Adresse +
+    Entfernung, wenn das Objekt zugeordnet ist — sonst Koordinaten. */
+function stampText(s: Shift, geo: NonNullable<Shift["startGeo"]>, sites: JobSite[]): string {
+  const m = siteMatchFor(sites, s.label, geo);
+  if (m) return `${m.site.name}${m.site.address ? `, ${m.site.address}` : ""} · ${m.distanceM} m`;
+  return coordsText(geo);
+}
+
 export default function WeekView({ shifts }: { shifts: Shift[] }) {
   const [offset, setOffset] = useState(0); // Wochen relativ zu heute
   const [reportState, setReportState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
@@ -56,6 +66,19 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
   const loadCorrections = useCallback(async () => {
     const res = await fetch("/api/corrections", { cache: "no-store" }).catch(() => null);
     if (res?.ok) setCorrections((await res.json()).corrections || []);
+  }, []);
+
+  /* Objekte der Firma für die Standort-Zeilen (Bündel 11). */
+  const [sites, setSites] = useState<JobSite[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+      if (alive && res?.ok) setSites((await res.json()).company?.sites || []);
+    })();
+    return () => {
+      alive = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -225,6 +248,35 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                           </span>
                         )}
                       </p>
+                      {/* Stempel-Standorte der Schicht (Bündel 11): je
+                          Stempel eine Zeile — Objekt/Adresse oder
+                          Koordinaten, dazu der Karten-Link. */}
+                      {s.startGeo && (
+                        <p className="mt-0.5 text-[13px] text-faint">
+                          Start · {stampText(s, s.startGeo, sites)}{" "}
+                          <a
+                            href={osmPointUrl(s.startGeo.lat, s.startGeo.lng)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                          >
+                            Karte
+                          </a>
+                        </p>
+                      )}
+                      {s.endGeo && (
+                        <p className="mt-0.5 text-[13px] text-faint">
+                          Stopp · {stampText(s, s.endGeo, sites)}{" "}
+                          <a
+                            href={osmPointUrl(s.endGeo.lat, s.endGeo.lng)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                          >
+                            Karte
+                          </a>
+                        </p>
+                      )}
                       {/* Jede Pause als eigene Zeile im Stundenzettel. */}
                       {(s.breaks || []).map((b) => (
                         <p key={b.id} className="mt-0.5 text-[13px] font-semibold text-pause">
@@ -232,7 +284,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                           {b.endAt
                             ? ` · ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}`
                             : ""}
-                          
+                          {b.startGeo ? " · Standort ✓" : ""}
                         </p>
                       ))}
                       {/* Feste Pausen-Dauer eines Nachtrags (Bündel 10). */}

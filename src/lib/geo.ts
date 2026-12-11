@@ -41,6 +41,64 @@ export function matchSite(sites: JobSite[] | undefined, label: string | undefine
   );
 }
 
+/** Objekt-Abgleich eines Stempels (Bündel 11): Welches Objekt gehört
+    zu diesem Stempel, wie weit ist es weg, liegt der Stempel im
+    erlaubten Bereich? Grundlage aller Standort-Anzeigen (Worker,
+    Stundenzettel, Admin-Live). Ohne Standort/Label/Treffer: null. */
+export type SiteMatch = {
+  site: JobSite;
+  /** Gemessene Entfernung Stempel ↔ Objekt in Metern (gerundet). */
+  distanceM: number;
+  /** true = innerhalb des Objekt-Radius. */
+  within: boolean;
+};
+
+export function siteMatchFor(
+  sites: JobSite[] | undefined,
+  label: string | undefined,
+  geo: GeoPoint | undefined,
+): SiteMatch | null {
+  if (!geo) return null;
+  const site = matchSite(sites, label);
+  if (!site) return null;
+  const distanceM = Math.round(distanceMeters(geo, site));
+  return { site, distanceM, within: distanceM <= site.radiusM };
+}
+
+/** OpenStreetMap-Punkt-Link (ohne Schlüssel): zeigt genau einen
+    Stempel-Punkt auf der Karte. */
+export function osmPointUrl(lat: number, lng: number): string {
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`;
+}
+
+/**
+ * OpenStreetMap-Einbettung (ohne Schlüssel): Karte um die übergebenen
+ * Punkte, der erste Punkt trägt den Pin. Für die Admin-Live-Übersicht —
+ * gezeigt werden Stempel-Punkte, keine Verläufe.
+ */
+export function osmEmbedUrl(points: { lat: number; lng: number }[]): string | null {
+  if (!points.length) return null;
+  const lats = points.map((p) => p.lat);
+  const lngs = points.map((p) => p.lng);
+  const padLat = Math.max((Math.max(...lats) - Math.min(...lats)) * 0.6, 0.004);
+  const padLng = Math.max((Math.max(...lngs) - Math.min(...lngs)) * 0.6, 0.004);
+  const bbox = [
+    Math.min(...lngs) - padLng,
+    Math.min(...lats) - padLat,
+    Math.max(...lngs) + padLng,
+    Math.max(...lats) + padLat,
+  ]
+    .map((n) => n.toFixed(6))
+    .join(",");
+  const first = points[0];
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${first.lat},${first.lng}`;
+}
+
+/** Kurze Koordinaten-Anzeige: „48.54432, 12.14685“. */
+export function coordsText(geo: { lat: number; lng: number }): string {
+  return `${geo.lat.toFixed(5)}, ${geo.lng.toFixed(5)}`;
+}
+
 /**
  * Prüft einen Stempel gegen den Radius des passenden Einsatzorts.
  * Gibt eine Markierung zurück, wenn der Stempel außerhalb liegt — sonst null.

@@ -5,6 +5,7 @@
  */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { BRAND } from "./brand";
+import { coordsText } from "./geo";
 import type { PayrollRow } from "./payroll";
 import { breakMsTotal, driveMsTotal, formatDuration, formatEuro, netMs, type Invoice, type PayrollSettings, type Shift } from "./types";
 
@@ -70,6 +71,12 @@ function timeDe(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
 
+/** Stempel-Standort als Berichts-Zeile (Bündel 11): Koordinaten,
+    Messgenauigkeit und ein Karten-Link (OpenStreetMap, ohne Schlüssel). */
+function stampGeoText(geo: { lat: number; lng: number; accuracy?: number }): string {
+  const acc = geo.accuracy ? ` (± ${geo.accuracy} m)` : "";
+  return `${coordsText(geo)}${acc} · Karte: openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lng}`;
+}
 
 /** Rechnungs-PDF. */
 export async function invoicePdf(invoice: Invoice, issuerName: string): Promise<Buffer> {
@@ -141,19 +148,28 @@ export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string)
     const driveText = drive > 0 ? ` · Fahrzeit ${formatDuration(drive)}` : "";
     line(
       ctx,
-      `${timeDe(s.startAt)}–${s.endAt ? timeDe(s.endAt) : "…"} Uhr${driveText}${s.startGeo ? " · Standort erfasst" : ""}`,
+      `${timeDe(s.startAt)}–${s.endAt ? timeDe(s.endAt) : "…"} Uhr${driveText}`,
       10,
       ctx.regular,
       GREY,
       4,
     );
+    // Stempel-Standorte je Schicht (Bündel 11): nachvollziehbar, WO
+    // ein- und ausgestempelt wurde — Koordinaten + Karten-Link.
+    if (s.startGeo) {
+      line(ctx, `Start-Standort: ${stampGeoText(s.startGeo)}`, 9.5, ctx.regular, GREY, 3);
+    }
+    if (s.endGeo) {
+      line(ctx, `Stopp-Standort: ${stampGeoText(s.endGeo)}`, 9.5, ctx.regular, GREY, 3);
+    }
+    if (s.startGeo || s.endGeo) ctx.y -= 5;
     // Jede Pause als eigene Zeile — Von–Bis + Dauer, damit sie im
     // Bericht nicht als Nebensatz in der Schicht-Zeile untergeht.
     for (const b of s.breaks || []) {
       const dur = b.endAt ? formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime()) : "…";
       line(
         ctx,
-        `Pause ${timeDe(b.startAt)}–${b.endAt ? timeDe(b.endAt) : "…"} Uhr · ${dur}`,
+        `Pause ${timeDe(b.startAt)}–${b.endAt ? timeDe(b.endAt) : "…"} Uhr · ${dur}${b.startGeo ? ` · ${coordsText(b.startGeo)}` : ""}`,
         10,
         ctx.regular,
         GREY,
@@ -171,7 +187,7 @@ export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string)
     if (s.story && s.story.length > 0) {
       line(ctx, "Session-Story:", 10, ctx.bold, GREY, 4);
       for (const m of s.story) {
-        const text = `${timeDe(m.at)} Uhr — ${m.note || "Foto festgehalten"}${m.photoUrl ? " (Foto liegt bei)" : ""}${m.geo ? " · Standort erfasst" : ""}`;
+        const text = `${timeDe(m.at)} Uhr — ${m.note || "Foto festgehalten"}${m.photoUrl ? " (Foto liegt bei)" : ""}${m.geo ? ` · ${coordsText(m.geo)}` : ""}`;
         for (const part of wrapText(text, 92)) {
           line(ctx, part, 10, ctx.regular, GREY, 3);
         }
@@ -228,7 +244,15 @@ export async function storyReportPdf(shift: Shift, userName: string): Promise<Bu
   }
   line(
     ctx,
-    `Standort beim Start ${shift.startGeo ? "erfasst" : "nicht erfasst"} · beim Stopp ${shift.endGeo ? "erfasst" : "nicht erfasst"}`,
+    `Start-Standort: ${shift.startGeo ? stampGeoText(shift.startGeo) : "nicht erfasst"}`,
+    11.5,
+    ctx.regular,
+    INK,
+    5,
+  );
+  line(
+    ctx,
+    `Stopp-Standort: ${shift.endGeo ? stampGeoText(shift.endGeo) : "nicht erfasst"}`,
     11.5,
     ctx.regular,
     INK,
@@ -255,7 +279,7 @@ export async function storyReportPdf(shift: Shift, userName: string): Promise<Bu
     line(ctx, "Keine Momente festgehalten.", 11.5, ctx.regular, GREY, 10);
   }
   for (const m of moments) {
-    const head = `${timeDe(m.at)} Uhr${m.photoUrl ? " · Foto" : ""}${m.geo ? " · Standort erfasst" : ""}`;
+    const head = `${timeDe(m.at)} Uhr${m.photoUrl ? " · Foto" : ""}${m.geo ? ` · ${coordsText(m.geo)}` : ""}`;
     line(ctx, head, 11.5, ctx.bold, INK, 4);
     if (m.note) {
       for (const part of wrapText(m.note, 88)) line(ctx, part, 11.5, ctx.regular, INK, 3);
@@ -334,7 +358,7 @@ async function signatureImage(doc: PDFDocument, imageUrl: string) {
  */
 export async function payrollPdf(
   rows: PayrollRow[],
-  meta: { companyName: string; month: string; settings: PayrollSettings },
+  meta: { companyName: string; month: string; settings: PayrollSettings; vermerk?: string },
 ): Promise<Buffer> {
   const ctx = await newDoc();
   header(ctx);
@@ -348,6 +372,9 @@ export async function payrollPdf(
     GREY,
     6,
   );
+  if (meta.vermerk) {
+    line(ctx, `Prüfvermerk: ${meta.vermerk}`, 10.5, ctx.regular, GREY, 6);
+  }
   line(
     ctx,
     `Zuschläge der Firma: Nacht ${meta.settings.nightPct} % (${meta.settings.nightFrom}–${meta.settings.nightTo} Uhr) · Sonntag ${meta.settings.sundayPct} % · Feiertag ${meta.settings.holidayPct} % (Feiertage Bayern, berechnet)`,
@@ -394,5 +421,117 @@ export async function payrollPdf(
   }
 
   line(ctx, `Erstellt mit ${BRAND.name}.`, 10, ctx.regular, GREY);
+  return finish(ctx);
+}
+
+/** Eine Zeile des Kunden-Berichts: eine Schicht eines Mitglieds am Objekt. */
+export type ClientReportRow = {
+  memberName: string;
+  shift: Shift;
+};
+
+/** Ein Kontroll-Eintrag des Kunden-Berichts (Abnahme/Kontrolle am Objekt). */
+export type ClientReportInspection = {
+  at: string;
+  byName: string;
+  byRole: "admin" | "client";
+  note?: string;
+  areas: { label: string; level: string }[];
+};
+
+/**
+ * Kunden-Bericht als PDF (11.12.2026): Zeiten je Schicht am Objekt,
+ * Rundgang-Doku (Story-Momente mit Fotos) und Abnahmen/Kontrollen des
+ * Zeitraums — aus den vorhandenen Daten, ohne erfundene Inhalte.
+ * Leere Abschnitte werden ehrlich als „Keine Einträge" geführt.
+ */
+export async function clientReportPdf(input: {
+  companyName: string;
+  siteName: string;
+  siteAddress?: string;
+  fromLabel: string;
+  toLabel: string;
+  rows: ClientReportRow[];
+  inspections: ClientReportInspection[];
+}): Promise<Buffer> {
+  const ctx = await newDoc();
+  header(ctx);
+  line(ctx, "Bericht für Auftraggeber", 24, ctx.bold, INK, 10);
+  line(ctx, `${input.companyName} · Objekt: ${input.siteName}`, 12, ctx.regular, INK, 4);
+  if (input.siteAddress) line(ctx, input.siteAddress, 11, ctx.regular, GREY, 4);
+  line(ctx, `Zeitraum: ${input.fromLabel} – ${input.toLabel}`, 12, ctx.regular, INK, 22);
+
+  line(ctx, "Einsatzzeiten", 14, ctx.bold, INK, 8);
+  if (input.rows.length === 0) {
+    line(ctx, "Keine Einträge im Zeitraum.", 11.5, ctx.regular, GREY, 14);
+  }
+  let totalMs = 0;
+  for (const row of input.rows) {
+    const s = row.shift;
+    totalMs += netMs(s);
+    columns(
+      ctx,
+      `${dateDe(s.startAt)} · ${row.memberName}`,
+      `${timeDe(s.startAt)}–${s.endAt ? timeDe(s.endAt) : "…"} Uhr · ${formatDuration(netMs(s))}`,
+      11.5,
+      ctx.regular,
+      INK,
+      3,
+    );
+    if (s.startGeo) line(ctx, `Start-Standort: ${stampGeoText(s.startGeo)}`, 9.5, ctx.regular, GREY, 2);
+    if (s.endGeo) line(ctx, `Stopp-Standort: ${stampGeoText(s.endGeo)}`, 9.5, ctx.regular, GREY, 6);
+  }
+  if (input.rows.length > 0) {
+    columns(ctx, "Gesamt", formatDuration(totalMs), 12, ctx.bold, INK, 20);
+  }
+
+  // Rundgang-Doku: Story-Momente der Schichten (Foto + Notiz + Zeit).
+  const moments = input.rows.flatMap((r) =>
+    (r.shift.story || []).map((m) => ({ ...m, memberName: r.memberName })),
+  );
+  line(ctx, "Rundgang-Dokumentation", 14, ctx.bold, INK, 8);
+  if (moments.length === 0) {
+    line(ctx, "Keine Einträge im Zeitraum.", 11.5, ctx.regular, GREY, 14);
+  }
+  let photos = 0;
+  for (const m of moments) {
+    line(ctx, `${dateDe(m.at)} · ${timeDe(m.at)} Uhr · ${m.memberName}`, 11, ctx.regular, INK, 3);
+    if (m.note) {
+      for (const l of wrapText(m.note, 88)) line(ctx, l, 11, ctx.regular, GREY, 2);
+    }
+    if (m.photoUrl && photos < 8) {
+      const img = await signatureImage(ctx.doc, m.photoUrl);
+      if (img) {
+        const scale = Math.min(260 / img.width, 170 / img.height, 1);
+        ctx.page.drawImage(img, { x: MARGIN, y: ctx.y - img.height * scale, width: img.width * scale, height: img.height * scale });
+        ctx.y -= img.height * scale + 8;
+        photos += 1;
+      }
+    }
+    ctx.y -= 4;
+  }
+
+  line(ctx, "Kontrollen & Abnahmen", 14, ctx.bold, INK, 8);
+  if (input.inspections.length === 0) {
+    line(ctx, "Keine Einträge im Zeitraum.", 11.5, ctx.regular, GREY, 14);
+  }
+  for (const insp of input.inspections) {
+    line(
+      ctx,
+      `${dateDe(insp.at)} · ${timeDe(insp.at)} Uhr · ${insp.byName}${insp.byRole === "client" ? " (Auftraggeber)" : ""}`,
+      11.5,
+      ctx.regular,
+      INK,
+      3,
+    );
+    for (const a of insp.areas) line(ctx, `${a.label}: ${a.level}`, 11, ctx.regular, GREY, 2);
+    if (insp.note) {
+      for (const l of wrapText(insp.note, 88)) line(ctx, l, 11, ctx.regular, GREY, 2);
+    }
+    ctx.y -= 4;
+  }
+
+  ctx.y -= 10;
+  line(ctx, `Erstellt mit ${BRAND.name} von ${input.companyName}.`, 10, ctx.regular, GREY);
   return finish(ctx);
 }

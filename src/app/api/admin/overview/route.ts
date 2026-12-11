@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { companyMembers, companyOfOwner } from "@/lib/company";
 import { findUser } from "@/lib/auth";
+import { siteMatchFor } from "@/lib/geo";
 import { listCompanyInvites } from "@/lib/invites";
 import { materializeCompanyPlans } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
@@ -85,6 +86,15 @@ export async function GET() {
             status: active.status,
             startAt: active.startAt,
             label: active.label,
+            // Stempel-Standort + Objekt-Abgleich (Bündel 11): Der Admin
+            // sieht in der Heute-Ansicht, WO eingestempelt wurde.
+            startGeo: active.startGeo,
+            site: (() => {
+              const m = siteMatchFor(company.sites, active.label, active.startGeo);
+              return m
+                ? { name: m.site.name, address: m.site.address, distanceM: m.distanceM, radiusM: m.site.radiusM, within: m.within }
+                : undefined;
+            })(),
             // Pausenzeit heute (inkl. laufender Pause) — eigene Größe,
             // damit sie in der Übersicht nicht in der Arbeitszeit untergeht.
             breakMinutes: Math.round(breakMsTotal(active) / 60000),
@@ -97,6 +107,8 @@ export async function GET() {
         status: s.status,
         label: s.label,
         geoFlag: s.geoFlag,
+        startGeo: s.startGeo,
+        endGeo: s.endGeo,
         breakMinutes: Math.round(breakMsTotal(s) / 60000),
       })),
       todayPlan: plan.map((e) => ({

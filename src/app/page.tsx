@@ -2,6 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
+import KiFigur from "@/components/KiFigur";
+import SiteHeroSpot from "@/components/SiteHeroSpot";
+import AppShowcase from "@/components/AppShowcase";
+import ConnectorsBand from "@/components/ConnectorsBand";
+import ServiceSection from "@/components/ServiceSection";
+import PriceBand from "@/components/PriceBand";
+import InstallButton from "@/components/InstallButton";
+import SiteChat from "@/components/SiteChat";
 import { PhoneShot, SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { IconGlobe, IconPhone } from "@/components/WebIcons";
 
@@ -234,7 +242,7 @@ export default function Home() {
 
       {/* Hero — ein Satz, eine Aktion, echte Screens (statt Demo-Logik des Vorbilds) */}
       <section className="flex flex-col items-start pt-14 text-left sm:pt-20">
-        <Logo size={84} animated={false} />
+        <SiteHeroSpot />
         <h1 className="mt-8 max-w-4xl text-[42px] font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl">
           <span className="block">Zeiterfassung</span>
           <span className="block">ohne</span>
@@ -256,31 +264,23 @@ export default function Home() {
           >
             Funktionen ansehen
           </Link>
+          {/* Installation wie bei Festag: nativer Dialog (Chromium),
+              Anleitung im Sheet (iOS/Android/macOS) oder Web-App —
+              die Weiche sitzt in lib/install.ts. */}
+          <InstallButton variant="website" />
         </div>
         <p className="mt-5 text-[13px] font-medium text-faint">
           Kostenlos · Keine Kreditkarte · Keine Demo — direkt loslegen
         </p>
 
-        {/* Bühne: Primär-Weich-Fläche, zwei echte Screens — Heute + Kalender */}
-        <div className="mt-12 w-full rounded-card bg-primary-soft px-6 pb-0 pt-10 sm:mt-16 sm:px-10">
-          <div className="mx-auto grid max-w-3xl items-end gap-6 sm:grid-cols-2">
-            <PhoneShot
-              src="/screens/heute.png"
-              alt="Schifta Heute-Ansicht mit Stundenzettel-Karte"
-              eager
-              className="translate-y-8"
-            />
-            <PhoneShot
-              src="/screens/kalender.png"
-              alt="Schifta Monats-Kalender mit Team-Planung"
-              eager
-              className="hidden translate-y-16 sm:block"
-            />
-          </div>
+        {/* App-Präsentation im Praxio-Muster (Stefan, 11.12.2026):
+            Browser-Mock + Portal-Karte + Handy-Mock als ein
+            geschichtetes Produkt-Bild (Komponente AppShowcase) —
+            ersetzt die frühere Zwei-Handy-Bühne. Die finalen
+            Bündel-11-Screens werden in public/screens/ ausgetauscht. */}
+        <div className="mt-12 w-full sm:mt-16">
+          <AppShowcase />
         </div>
-        <p className="mt-24 w-full text-center text-[13px] font-medium text-faint sm:mt-28">
-          Echte Screens aus der App — Heute-Ansicht und Monats-Kalender.
-        </p>
       </section>
 
       {/* Funktions-Blöcke im Wechsel — das Struktur-Prinzip des Vorbilds */}
@@ -324,9 +324,14 @@ export default function Home() {
 
       {/* KI — unser Gegenstück zur Assistentin des Vorbilds, ehrlich beschrieben */}
       <section className="rounded-card bg-secondary-soft p-8 sm:p-12">
-        <p className="inline-flex rounded-full bg-paper px-3 py-1 text-[12px] font-bold text-secondary">
-          KI-Eingabefeld
-        </p>
+        <div className="flex items-start justify-between gap-6">
+          <p className="inline-flex rounded-full bg-paper px-3 py-1 text-[12px] font-bold text-secondary">
+            KI-Eingabefeld
+          </p>
+          {/* Maskottchen (11.12.2026): Die KI-Figur stellt sich im KI-Band vor —
+              das Gesicht der App-KI (Bündel 12) und der Konnektoren (Bündel 13). */}
+          <KiFigur variante="blau" zustand="ruhig" className="-mt-2 h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
+        </div>
         <h2 className="mt-5 max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
           Einfach hinschreiben.
         </h2>
@@ -341,6 +346,9 @@ export default function Home() {
           So arbeitet die KI →
         </Link>
       </section>
+
+      {/* KI-Konnektoren — eigene KI verbinden (Bündel 13, 11.12.2026) */}
+      <ConnectorsBand />
 
       {/* Foto-Band — echte Fotografie, großzügig wie im Myulo-Auftritt
           (Pexels, Tima Miroshnichenko — Nachweis in BUENDEL-9-WEBSITE.md) */}
@@ -402,6 +410,31 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Service & Vertrauen — KI-Gesicht + Deutschland (11.12.2026).
+          Die Prüfsicherheits-Karte verlinkt auf #vertrauen: das
+          Garantie-Band direkt darunter trägt die Anker-ID. */}
+      <ServiceSection />
+
+      {/* Vertrauen — Garantie-Wortlaut von Bündel 13, wörtlich. Das
+          Band ist das Ziel der ServiceSection-Karte „Prüfsicherheit". */}
+      <section id="vertrauen" className="scroll-mt-28 rounded-card bg-ink p-8 text-paper sm:p-12">
+        <p className="max-w-3xl text-2xl font-bold leading-[1.2] tracking-tight sm:text-4xl">
+          Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher — jede nachträgliche
+          Änderung bleibt für immer sichtbar.
+        </p>
+        <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-paper/70">
+          Jeder Eintrag im Protokoll trägt eine Prüfsumme, die sich aus dem vorherigen Eintrag
+          ableitet — die Kette ist lückenlos prüfbar. Das Schild „Fälschungssicher protokolliert"
+          steht im Protokoll deiner App und auf jedem Bericht, den deine Kunden bekommen.
+        </p>
+        <Link
+          href="/sicherheit"
+          className="mt-7 inline-block rounded-full bg-paper px-7 py-3.5 text-[15px] font-semibold text-ink transition hover:bg-paper/85"
+        >
+          So sichern wir das →
+        </Link>
+      </section>
+
       {/* Start-Logik — unser Gegenstück zur Demo-/Preis-Logik des Vorbilds */}
       <section className="border-t border-divider py-16 sm:py-24">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
@@ -428,6 +461,7 @@ export default function Home() {
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
               Vom Browser auf den Startbildschirm — öffnet sich wie eine eigene App.
             </p>
+            <InstallButton variant="card" className="mt-6" />
           </article>
           <article className="rounded-card p-7 ring-1 ring-line">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary-soft px-3 text-center text-[13px] font-bold leading-tight text-secondary">
@@ -453,6 +487,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Preis & Vergleich — nur belegte Fakten (11.12.2026) */}
+      <PriceBand />
+
       {/* Fragen */}
       <section id="fragen" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Fragen, kurz beantwortet.</h2>
@@ -468,7 +505,7 @@ export default function Home() {
 
       {/* Abschluss-CTA */}
       <section className="flex flex-col items-center border-t border-divider py-16 text-center sm:py-24">
-        <Logo size={84} animated={false} />
+        <Logo size={84} animated={false} variant="strong" />
         <h2 className="mt-10 max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
           Deine Zeiten. Dein Nachweis.
         </h2>
@@ -486,6 +523,7 @@ export default function Home() {
       {/* Fuß */}
       <SiteFooter />
     </main>
+    <SiteChat />
     </div>
   );
 }

@@ -29,10 +29,46 @@ export const siteScopeClass = `site-scope bg-paper text-ink ${siteFont.variable}
 
 export const SITE_NAV = [
   { href: "/funktionen", label: "Funktionen" },
+  { href: "/ki", label: "KI" },
   { href: "/reinigung", label: "Reinigung" },
+  { href: "/preise", label: "Preise" },
   { href: "/vergleich", label: "Vergleich" },
-  { href: "/#fragen", label: "Fragen" },
+  { href: "/faq", label: "Fragen" },
 ] as const;
+
+/** Fußzeile mit dem vollen Seitenbaum — jede öffentliche Seite von überall erreichbar. */
+export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: string }[] }[] = [
+  {
+    title: "Produkt",
+    links: [
+      { href: "/funktionen", label: "Funktionen" },
+      { href: "/ki", label: "KI & Konnektoren" },
+      { href: "/preise", label: "Preise" },
+      { href: "/vergleich", label: "Vergleich" },
+      { href: "/sicherheit", label: "Sicherheit" },
+    ],
+  },
+  {
+    title: "Branchen",
+    links: [{ href: "/reinigung", label: "Reinigung" }],
+  },
+  {
+    title: "Hilfe",
+    links: [
+      { href: "/faq", label: "Fragen & Antworten" },
+      { href: "/kontakt", label: "Kontakt" },
+      { href: "/login", label: "Anmelden" },
+      { href: "/register", label: "Registrieren" },
+    ],
+  },
+  {
+    title: "Rechtliches",
+    links: [
+      { href: "/impressum", label: "Impressum" },
+      { href: "/datenschutz", label: "Datenschutz" },
+    ],
+  },
+];
 
 export function SiteHeader() {
   return (
@@ -70,31 +106,64 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="flex flex-col items-center justify-between gap-3 border-t border-divider py-8 text-[13px] text-faint sm:flex-row">
-      <span className="flex items-center gap-2">
-        <Logo size={18} animated={false} />
-        <span className="font-semibold text-soft">{BRAND.name}</span>
-      </span>
-      <span className="flex flex-wrap justify-center gap-5">
-        <Link href="/funktionen" className="transition hover:text-ink">
-          Funktionen
-        </Link>
-        <Link href="/reinigung" className="transition hover:text-ink">
-          Reinigung
-        </Link>
-        <Link href="/vergleich" className="transition hover:text-ink">
-          Vergleich
-        </Link>
-      </span>
-      <span className="flex gap-5">
-        <Link href="/login" className="transition hover:text-ink">
-          Anmelden
-        </Link>
-        <Link href="/register" className="transition hover:text-ink">
-          Registrieren
-        </Link>
-      </span>
+    <footer className="border-t border-divider py-12 text-[14px]">
+      <div className="grid gap-10 sm:grid-cols-[1.2fr_repeat(4,1fr)]">
+        <div>
+          <span className="flex items-center gap-2">
+            <Logo size={22} animated={false} />
+            <span className="text-[16px] font-bold tracking-tight">{BRAND.name}</span>
+          </span>
+          <p className="mt-3 max-w-[220px] text-[13px] leading-[1.55] text-faint">
+            {BRAND.tagline}
+          </p>
+        </div>
+        {SITE_FOOTER_COLS.map((col) => (
+          <nav key={col.title} aria-label={col.title}>
+            <p className="text-[12px] font-bold uppercase tracking-wide text-faint">{col.title}</p>
+            <ul className="mt-4 flex flex-col gap-2.5">
+              {col.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="text-soft transition hover:text-ink">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <p className="mt-12 text-[13px] text-faint">
+        © {new Date().getFullYear()} {BRAND.name} — Zeiterfassung ohne Zettelwirtschaft.
+      </p>
     </footer>
+  );
+}
+
+/**
+ * Kopf jeder Unterseite: großzügiger Abstand unter der Kopfzeile,
+ * eine Headline, ein Kernsatz, optional Aktionen darunter.
+ */
+export function PageHero({
+  title,
+  text,
+  media,
+  children,
+}: {
+  title: React.ReactNode;
+  text: string;
+  /** Optionales Element über der Headline (Figur, Gesichter) — außerhalb der H1. */
+  media?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  return (
+    <section className="pt-16 sm:pt-24">
+      {media}
+      <h1 className="max-w-4xl text-[40px] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+        {title}
+      </h1>
+      <p className="mt-6 max-w-xl text-[17px] leading-[1.55] text-soft">{text}</p>
+      {children}
+    </section>
   );
 }
 
@@ -137,7 +206,7 @@ export function CtaBand({
 }) {
   return (
     <section className="flex flex-col items-center border-t border-divider py-16 text-center sm:py-24">
-      <Logo size={72} animated={false} />
+      <Logo size={72} animated={false} variant="strong" />
       <h2 className="mt-8 max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
         {title}
       </h2>

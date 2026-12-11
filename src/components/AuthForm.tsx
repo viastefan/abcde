@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { captureSource, sourceQueryString } from "@/lib/source";
 import Logo from "./Logo";
+import InstallButton from "./InstallButton";
 import { ErrorNote } from "./UiStates";
 
 /** Offizielles Google-„G" (Mehrfarb-Logo nach Googles Button-Vorlage). */
@@ -51,14 +52,27 @@ export default function AuthForm({
   const [email, setEmail] = useState(initialIdentifier || "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [dupAccount, setDupAccount] = useState(false);
   const [socialHint, setSocialHint] = useState("");
   const [busy, setBusy] = useState(false);
+  // Neuer erster Screen (11.12.2026): Vollbild-Foto + Logo + eine
+  // Headline + zwei Buttons — die Formulare öffnen sich dahinter.
+  const [formOpen, setFormOpen] = useState(Boolean(oauthNotice || inviteToken));
   // Herkunft des Besuchs (Lead-Messung) als Query-String für die
   // Social-Login-Links — erst nach dem Mount bekannt (Browser-Werte).
   const [srcQs, setSrcQs] = useState("");
   useEffect(() => {
     setSrcQs(sourceQueryString());
   }, []);
+
+  /** Demo-Vorschau: Beispiel-Konto öffnen (kein echtes Konto nötig). */
+  async function startDemo() {
+    const res = await fetch("/api/auth/demo", { method: "POST" }).catch(() => null);
+    if (res?.ok) {
+      router.push("/app");
+      router.refresh();
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -76,6 +90,9 @@ export default function AuthForm({
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
+      // Konto existiert schon (409): klare Meldung + direkter Weg zum
+      // Anmelden — es wird KEIN Doppel-Konto angelegt (Server-Regel).
+      setDupAccount(mode === "register" && res.status === 409);
       setError(data.error || "Fehlgeschlagen.");
       return;
     }
@@ -156,21 +173,86 @@ export default function AuthForm({
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pb-16">
-      <div className="flex flex-1 flex-col justify-center py-12">
-        <div className="animate-rise flex flex-col items-center text-center">
-          <Logo size={88} />
-          <p className="mt-4 text-[30px] font-bold tracking-tight">{BRAND.name}</p>
-          <h1 className="mt-8 text-headline font-bold tracking-tight">
-            {mode === "register" ? "Konto erstellen" : "Willkommen zurück"}
-          </h1>
+    <main className="relative min-h-dvh w-full overflow-hidden bg-ink">
+      {/* Echtes Foto als Vollbild (Pexels, Quelle: BUENDEL-9-WEBSITE.md) —
+          gleichmäßig abgedunkelt, kein Text-Schatten. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/photos/reinigung-einsatz.jpg"
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <div className="absolute inset-0 bg-ink/40" aria-hidden />
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pb-8 pt-10">
+        <div className="flex items-center gap-2.5">
+          <Logo size={30} tone="light" />
+          <span className="text-[22px] font-bold tracking-tight text-white">{BRAND.name.toLowerCase()}</span>
         </div>
 
+        <div className="flex-1" />
+
+        {!formOpen ? (
+          <div className="animate-rise">
+            <h1 className="text-[36px] font-bold leading-[1.05] tracking-tight text-white">
+              Zeiterfassung ohne Zettelwirtschaft.
+            </h1>
+            <div className="mt-9 flex flex-col gap-3">
+              {mode === "login" ? (
+                <>
+                  <button
+                    onClick={() => setFormOpen(true)}
+                    className="w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:bg-primary/85"
+                  >
+                    Anmelden
+                  </button>
+                  <Link
+                    href={inviteToken ? `/register?invite=${inviteToken}` : "/register"}
+                    className="w-full rounded-full bg-white/15 py-4 text-center text-base font-semibold text-white ring-1 ring-white/50 backdrop-blur transition hover:bg-white/25"
+                  >
+                    Konto erstellen
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => setFormOpen(true)}
+                    className="w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:bg-primary/85"
+                  >
+                    Konto erstellen
+                  </button>
+                  <Link
+                    href={inviteToken ? `/login?invite=${inviteToken}` : "/login"}
+                    className="w-full rounded-full bg-white/15 py-4 text-center text-base font-semibold text-white ring-1 ring-white/50 backdrop-blur transition hover:bg-white/25"
+                  >
+                    Anmelden
+                  </Link>
+                </>
+              )}
+            </div>
+            <button
+              onClick={() => void startDemo()}
+              className="mt-3 w-full rounded-full py-3 text-center text-[15px] font-semibold text-white/85 underline decoration-white/40 underline-offset-4 transition hover:text-white"
+            >
+              Demo ansehen
+            </button>
+            {/* Installation direkt vom ersten Screen: nativer Dialog
+                (Chromium) oder Anleitung im Sheet (iOS/Android/macOS);
+                in der installierten App und am Desktop ohne Dialog
+                rendert der Knopf nichts. */}
+            <div className="mt-3 empty:hidden">
+              <InstallButton variant="login" />
+            </div>
+            <p className="mt-6 text-[11px] text-white/50">Foto: Tima Miroshnichenko / Pexels</p>
+          </div>
+        ) : (
+          <>
         <div
-          className="animate-rise mt-8 rounded-card p-6 shadow-card ring-1 ring-line"
-          style={{ animationDelay: "90ms" }}
+          className="animate-rise rounded-card bg-white p-6 shadow-card ring-1 ring-line"
         >
-          <div className="flex flex-col gap-3">
+          <h1 className="text-headline font-bold tracking-tight">
+            {mode === "register" ? "Konto erstellen" : "Willkommen zurück"}
+          </h1>
+          <div className="mt-5 flex flex-col gap-3">
             {socialButton("google")}
             {socialButton("apple")}
           </div>
@@ -221,6 +303,15 @@ export default function AuthForm({
               required
             />
             {error && <ErrorNote>{error}</ErrorNote>}
+            {dupAccount && (
+              <p className="text-sm text-soft">
+                Konto existiert bereits —{" "}
+                <Link href="/login" className="font-semibold text-ink underline underline-offset-4">
+                  direkt anmelden
+                </Link>
+                .
+              </p>
+            )}
             <button
               type="submit"
               disabled={busy}
@@ -231,13 +322,13 @@ export default function AuthForm({
           </form>
         </div>
 
-        <p className="animate-rise mt-8 text-center text-sm text-soft" style={{ animationDelay: "180ms" }}>
+        <p className="animate-rise mt-6 text-center text-sm text-white/80">
           {mode === "register" ? (
             <>
               Schon ein Konto?{" "}
               <Link
                 href={inviteToken ? `/login?invite=${inviteToken}` : "/login"}
-                className="font-medium text-ink underline underline-offset-4"
+                className="font-medium text-white underline underline-offset-4"
               >
                 Anmelden
               </Link>
@@ -247,13 +338,16 @@ export default function AuthForm({
               Neu bei {BRAND.name}?{" "}
               <Link
                 href={inviteToken ? `/register?invite=${inviteToken}` : "/register"}
-                className="font-medium text-ink underline underline-offset-4"
+                className="font-medium text-white underline underline-offset-4"
               >
                 Konto erstellen
               </Link>
             </>
           )}
         </p>
+        <p className="mt-4 text-center text-[11px] text-white/50">Foto: Tima Miroshnichenko / Pexels</p>
+          </>
+        )}
       </div>
     </main>
   );

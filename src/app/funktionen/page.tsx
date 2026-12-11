@@ -1,18 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, PhoneShot, SiteFooter, SiteHeader, UpdateChip, siteScopeClass } from "@/components/SiteChrome";
-import {
-  IconCalendar,
-  IconCompany,
-  IconComposer,
-  IconInvoice,
-  IconPause,
-  IconPin,
-  IconStory,
-  IconTasks,
-  IconWalk,
-} from "@/components/WebIcons";
+import { CtaBand, PageHero, PhoneShot, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import SiteChat from "@/components/SiteChat";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -21,7 +11,7 @@ const SITE_URL = (
 export const metadata: Metadata = {
   title: `Funktionen — ${BRAND.name}`,
   description:
-    "Alle Funktionen von Schifta: Stempeln mit Standort, Putzpläne, Monats-Kalender, Rundgänge mit Foto-Bericht, Team-Chat, Formulare, Rechnungen — je Funktion ein Satz.",
+    "Alle Funktionen von Schifta in zehn Gruppen: Stempeln & Zeiten, Pläne & Putzpläne, Protokoll & Prüfsicherheit, Berichte, Team & Chat, Formulare & Material, Abwesenheiten, Lohn & Steuer, Ausgaben & Belegscan, KI-Steuerung.",
   alternates: { canonical: "/funktionen" },
   openGraph: {
     type: "website",
@@ -30,111 +20,232 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Funktionen — ${BRAND.name}`,
     description:
-      "Stempeln, Planen, Dokumentieren, Abrechnen — alles in einer App. Je Funktion ein Satz.",
+      "Stempeln, planen, dokumentieren, abrechnen — alles in einer App. Zehn Gruppen, je Funktion ein Satz.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
-/** Funktionen mit echtem Screen — Bild rechts/links, ein Satz dazu. */
-const screenFeatures = [
-  {
-    img: "/screens/heute.png",
-    alt: "Schifta Heute-Ansicht mit Stundenzettel-Karte",
-    title: "Heute-Ansicht",
-    text: "Stundenzettel-Karte, laufende Session und offene Aufgaben — jede Schicht beginnt hier.",
-  },
-  {
-    img: "/screens/kalender.png",
-    alt: "Schifta Monats-Kalender mit Team-Planung",
-    title: "Putzpläne & Monats-Kalender",
-    text: "Wiederkehrende Pläne je Objekt erzeugen die Einsätze von selbst — der Monat auf einen Blick.",
-  },
-  {
-    img: "/screens/pause.png",
-    alt: "Schifta Stempeluhr mit laufender Pause",
-    title: "Stempeluhr mit Pausen",
-    text: "Ein Tipp stempelt, ein Tipp pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
-  },
-  {
-    img: "/screens/admin-heute.png",
-    alt: "Schifta Betreiber-Heute-Ansicht",
-    title: "Betreiber-Heute",
-    text: "Wer ist da, was läuft, wer pausiert — der Chef sieht den Tag, ohne nachzufragen.",
-  },
-  {
-    img: "/screens/chat.png",
-    alt: "Schifta Team-Chat",
-    title: "Team-Chat",
-    text: "Kurze Wege im Team — Nachrichten dort, wo auch die Einsätze stehen.",
-  },
-];
+type Feature = { title: string; text: string };
+type Group = {
+  title: string;
+  intro: string;
+  screen?: { img: string; alt: string; title: string; text: string };
+  features: Feature[];
+  link?: { href: string; label: string };
+};
 
-/** Funktionen ohne eigenen Screen — Icon, Titel, ein Satz. */
-const moreFeatures = [
+const groups: Group[] = [
   {
-    icon: <IconPin />,
-    title: "Stempeln mit Standort",
-    text: "Zeit und Ort werden nur im Moment des Stempelns erfasst — als Nachweis, ohne Dauer-Tracking.",
+    title: "Stempeln & Zeiten",
+    intro: "Ein Tipp am Einsatzort — Zeit und Standort sind erfasst, der Rest läuft von selbst.",
+    screen: {
+      img: "/screens/pause.png",
+      alt: "Schifta Stempeluhr mit laufender Pause",
+      title: "Stempeluhr mit Pausen",
+      text: "Ein Tipp stempelt, ein Tipp pausiert — die Pause steht als eigene Zeile im Stundenzettel.",
+    },
+    features: [
+      {
+        title: "Stempeln mit Standort",
+        text: "Zeit und Ort werden nur im Moment des Stempelns erfasst — als Nachweis, ohne Dauer-Tracking.",
+      },
+      {
+        title: "Heute-Ansicht",
+        text: "Stundenzettel-Karte, laufende Session und offene Aufgaben — jede Schicht beginnt hier.",
+      },
+      {
+        title: "Pausen & Fahrzeiten",
+        text: "Beides wird automatisch von der Arbeitszeit abgezogen und im Bericht getrennt gezeigt.",
+      },
+      {
+        title: "Offline stempeln",
+        text: "Ohne Netz wird der Stempel auf dem Gerät gespeichert, ehrlich markiert und später synchronisiert.",
+      },
+    ],
   },
   {
-    icon: <IconPause />,
-    title: "Pausen & Fahrzeiten",
-    text: "Beides wird automatisch von der Arbeitszeit abgezogen und im Bericht getrennt gezeigt.",
+    title: "Pläne & Putzpläne",
+    intro: "Einmal anlegen, was wann wo zu tun ist — die Einsätze entstehen von selbst.",
+    screen: {
+      img: "/screens/kalender.png",
+      alt: "Schifta Monats-Kalender mit Team-Planung",
+      title: "Putzpläne & Monats-Kalender",
+      text: "Wiederkehrende Pläne je Objekt erzeugen die Einsätze von selbst — der Monat auf einen Blick.",
+    },
+    features: [
+      {
+        title: "Betreiber-Heute",
+        text: "Wer ist da, was läuft, wer pausiert — der Chef sieht den Tag, ohne nachzufragen.",
+      },
+      {
+        title: "Live-Stunden je Mitarbeiter",
+        text: "Heute, Woche, Monat — die Stunden deines Teams aktualisieren sich von selbst.",
+      },
+      {
+        title: "Plan-Ist-Abgleich",
+        text: "Plan gegen Wirklichkeit, automatisch: zu spät, früher gegangen, Einsatz fehlt — auf einen Blick.",
+      },
+      {
+        title: "Vertretung auf Knopfdruck",
+        text: "Jemand fällt aus? Schifta schlägt die Vertretung vor, der Admin bestätigt mit einem Tipp.",
+      },
+    ],
   },
   {
-    icon: <IconStory />,
-    title: "Session-Story",
-    text: "Foto, Notiz, Standort, Zeit — jeder Moment der Schicht bleibt als Verlauf im Bericht.",
+    title: "Protokoll & Prüfsicherheit",
+    intro: "Jeder Eintrag ist verkettet und prüfbar — Änderungen bleiben für immer sichtbar.",
+    features: [
+      {
+        title: "Session-Story",
+        text: "Foto, Notiz, Standort, Zeit — jeder Moment der Schicht bleibt als Verlauf im Bericht.",
+      },
+      {
+        title: "Rundgang mit Foto-Bericht",
+        text: "Objekt ablaufen, Fotos sammeln — Schifta fasst alles zu einem Bericht zusammen.",
+      },
+      {
+        title: "Fälschungssicheres Protokoll",
+        text: "Jede Prüfsumme enthält die des Vorgängers — eine Lücke in der Kette fällt sofort auf.",
+      },
+      {
+        title: "Arbeitsschein mit Unterschrift",
+        text: "Der Kunde unterschreibt den Bericht direkt auf dem Handy — beide Unterschriften landen im PDF.",
+      },
+    ],
+    link: { href: "/sicherheit", label: "So funktioniert die Prüfsicherheit" },
   },
   {
-    icon: <IconWalk />,
-    title: "Rundgang mit Foto-Bericht",
-    text: "Objekt ablaufen, Fotos sammeln — Schifta fasst alles zu einem Bericht zusammen.",
+    title: "Berichte",
+    intro: "Aus Zeiten und Rundgängen werden Nachweise, die du verschickst — nicht zusammensuchst.",
+    features: [
+      {
+        title: "Kunden-Berichte als PDF",
+        text: "Bericht je Objekt und Zeitraum zusammenstellen und direkt an den Kunden senden.",
+      },
+      {
+        title: "Gleiche Sicht für den Kunden",
+        text: "Deine Auftraggeber sehen dieselben Berichte in ihrem eigenen Zugang — nur ihre Objekte.",
+      },
+      {
+        title: "Verträge & Rechnungen",
+        text: "Verträge liegen bereit, und aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
+      },
+      {
+        title: "Versand-Protokoll",
+        text: "Der Admin sieht, welcher Bericht wann an welchen Kunden ging — nichts geht verloren.",
+      },
+    ],
   },
   {
-    icon: <IconTasks />,
-    title: "Aufgaben mit Bereichen",
-    text: "Jede Aufgabe zerfällt in Bereiche: abhaken, Foto dazu, Fortschritt sehen.",
+    title: "Team & Chat",
+    intro: "Firma anlegen, Team einladen, kurze Wege — alles in derselben App.",
+    screen: {
+      img: "/screens/chat.png",
+      alt: "Schifta Team-Chat",
+      title: "Team-Chat",
+      text: "Kurze Wege im Team — Nachrichten dort, wo auch die Einsätze stehen.",
+    },
+    features: [
+      {
+        title: "Team & Rollen",
+        text: "Firma anlegen, Team per Link, Code oder Mail einladen — die Rolle kommt automatisch mit.",
+      },
+      {
+        title: "Einladung per Mail",
+        text: "Jede Einladung bringt Zugangs-ID und Start-Passwort mit — einsteigen ohne Rückfragen.",
+      },
+      {
+        title: "Aufgaben mit Bereichen",
+        text: "Jede Aufgabe zerfällt in Bereiche: abhaken, Foto dazu, Fortschritt sehen.",
+      },
+      {
+        title: "Demo ansehen",
+        text: "Erst unverbindlich reinschauen: Die Demo zeigt die App mit Beispiel-Daten, ohne Konto.",
+      },
+    ],
   },
   {
-    icon: <IconCompany />,
-    title: "Team & Rollen",
-    text: "Firma anlegen, Team per Link, Code oder Mail einladen — die Rolle kommt automatisch mit.",
+    title: "Formulare & Material",
+    intro: "Checklisten und Bestellungen ohne Zettel — ausgefüllt, fotografiert, abgelegt.",
+    features: [
+      {
+        title: "Formulare & Checklisten",
+        text: "Bereichs-Checklisten je Objekt — abhaken statt Formulare wälzen.",
+      },
+      {
+        title: "Material-Bestellungen",
+        text: "Fehlt etwas am Objekt, bestellt die Kraft es direkt aus der App — der Admin sieht es sofort.",
+      },
+      {
+        title: "Schicht-Kommentare",
+        text: "Am Schichtende kurz festhalten, wie es war — zum Beispiel der Verschmutzungsgrad.",
+      },
+    ],
   },
   {
-    icon: <IconCalendar />,
     title: "Abwesenheiten",
-    text: "Urlaub und Krankmeldungen laufen über die App — genehmigt ist genehmigt, für alle sichtbar.",
+    intro: "Urlaub und Krankmeldungen laufen über die App — genehmigt ist genehmigt, für alle sichtbar.",
+    features: [
+      {
+        title: "Urlaub & Krank",
+        text: "Antrag stellen, Admin entscheidet — der Kalender und die Planung wissen sofort Bescheid.",
+      },
+      {
+        title: "Verfügbarkeiten",
+        text: "Jede Kraft hinterlegt, wann sie kann — die Planung greift darauf zu, statt zu raten.",
+      },
+    ],
   },
   {
-    icon: <IconInvoice />,
-    title: "Verträge & Rechnungen",
-    text: "Verträge liegen bereit, und aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
+    title: "Lohn- & Steuer-Vorbereitung",
+    intro: "Schifta bereitet alles für Lohnbüro und Steuerberater vor — ehrlich benannt, nicht zertifiziert versprochen.",
+    features: [
+      {
+        title: "Lohn-Export mit Zuschlägen",
+        text: "Freigegebene Zeiten als Export fürs Lohnbüro — Nacht-, Sonntags- und Feiertags-Zuschläge aufgeschlüsselt.",
+      },
+      {
+        title: "Export für den Steuerberater",
+        text: "Zeiten und Ausgaben als PDF oder CSV im Paket — dein Steuerberater bekommt alles in einem Rutsch.",
+      },
+      {
+        title: "Geld-Überblick",
+        text: "Einnahmen, Ausgaben und offene Posten der Firma auf einen Blick.",
+      },
+    ],
   },
   {
-    icon: <IconComposer />,
-    title: "KI-Eingabefeld",
-    text: "Hinschreiben, was passieren soll — Schifta macht daraus Einsätze und Aufgaben zur Bestätigung.",
-  },
-];
-
-/** Gebaut (Bündel 8), geht mit dem nächsten Update live — ehrlich markiert. */
-const nextUpdate = [
-  {
-    title: "Lohn-Export mit Zuschlägen",
-    text: "Freigegebene Zeiten als Export fürs Lohnbüro — Nacht-, Sonntags- und Feiertags-Zuschläge aufgeschlüsselt.",
-  },
-  {
-    title: "Arbeitsschein mit Unterschrift",
-    text: "Der Kunde unterschreibt den Bericht direkt auf dem Handy — Mitarbeiter- und Kunden-Unterschrift im PDF.",
-  },
-  {
-    title: "Plan-Ist-Abgleich",
-    text: "Plan gegen Wirklichkeit, automatisch: zu spät, früher gegangen, Einsatz fehlt — auf einen Blick.",
+    title: "Ausgaben & Belegscan",
+    intro: "Beleg fotografieren, Betrag steht schon da — der Admin prüft nur noch.",
+    features: [
+      {
+        title: "Ausgaben erfassen",
+        text: "Putzmittel, Geräte, Fahrtkosten, Material — Betrag, Kategorie, Datum, fertig.",
+      },
+      {
+        title: "Belegscan per Foto",
+        text: "Die Kamera liest Betrag, Datum und Händler vom Beleg — was nicht erkannt wird, bleibt leer statt erfunden.",
+      },
+      {
+        title: "Monats-Überblick",
+        text: "Ausgaben je Monat und Kategorie — und sie fließen in den Steuer-Export mit ein.",
+      },
+    ],
   },
   {
-    title: "Vertretung auf Knopfdruck",
-    text: "Jemand fällt aus? Schifta schlägt die Vertretung vor, der Admin bestätigt mit einem Tipp.",
+    title: "KI-Steuerung",
+    intro: "Hinschreiben oder sagen, was passieren soll — die KI legt es zur Bestätigung vor.",
+    features: [
+      {
+        title: "KI-Eingabefeld",
+        text: "Ein Satz genügt: Schifta macht daraus Einsätze, Aufgaben und Pläne — du bestätigst nur noch.",
+      },
+      {
+        title: "Eigene KI verbinden",
+        text: "Claude, ChatGPT oder Muse per MCP an deine Firmendaten — mit Token, jederzeit widerrufbar.",
+      },
+    ],
+    link: { href: "/ki", label: "Mehr zur KI in Schifta" },
   },
 ];
 
@@ -159,76 +270,56 @@ export default function FunktionenPage() {
       />
       <SiteHeader />
 
-      <section className="pt-14 sm:pt-20">
-        <h1 className="max-w-4xl text-[40px] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
-          Alles in einer App.
-        </h1>
-        <p className="mt-6 max-w-xl text-[17px] leading-[1.55] text-soft">
-          Stempeln, planen, dokumentieren, abrechnen — ohne zweite App, ohne Zettel.
-        </p>
-      </section>
+      <PageHero
+        title="Alles in einer App."
+        text="Stempeln, planen, dokumentieren, abrechnen — ohne zweite App, ohne Zettel. Zehn Gruppen, je Funktion ein Satz."
+      />
 
-      {/* Funktionen mit echtem Screen */}
-      <section className="mt-16 flex flex-col gap-16 sm:mt-24 sm:gap-24">
-        {screenFeatures.map((f, i) => (
-          <article
-            key={f.title}
-            className={`grid items-center gap-8 md:grid-cols-2 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}
-          >
-            <div className="mx-auto w-full max-w-[300px]">
-              <PhoneShot src={f.img} alt={f.alt} />
-            </div>
-            <div>
-              <h2 className="text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
-                {f.title}
-              </h2>
-              <p className="mt-3 max-w-md text-[16px] leading-[1.55] text-soft">{f.text}</p>
-            </div>
-          </article>
-        ))}
-      </section>
+      {groups.map((g) => (
+        <section key={g.title} className="mt-20 border-t border-divider pt-14 sm:mt-24">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{g.title}</h2>
+          <p className="mt-3 max-w-xl text-[16px] leading-[1.55] text-soft">{g.intro}</p>
 
-      {/* Weitere Funktionen als knappe Karten */}
-      <section className="mt-20 border-t border-divider pt-16 sm:mt-28">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Und alles dazwischen.</h2>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {moreFeatures.map((f) => (
-            <article key={f.title} className="rounded-card p-7 ring-1 ring-line">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-faint text-primary">
-                {f.icon}
-              </span>
-              <h3 className="mt-6 text-section font-bold tracking-tight">{f.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-soft">{f.text}</p>
+          {g.screen ? (
+            <article className="mt-12 grid items-center gap-8 md:grid-cols-2">
+              <div className="mx-auto w-full max-w-[300px]">
+                <PhoneShot src={g.screen.img} alt={g.screen.alt} />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold leading-[1.08] tracking-tight sm:text-3xl">
+                  {g.screen.title}
+                </h3>
+                <p className="mt-3 max-w-md text-[16px] leading-[1.55] text-soft">{g.screen.text}</p>
+              </div>
             </article>
-          ))}
-        </div>
-      </section>
+          ) : null}
 
-      {/* Nächstes Update — gebaut, ehrlich markiert */}
-      <section className="mt-20 rounded-card bg-secondary-soft p-8 sm:mt-28 sm:p-12">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Schon gebaut.</h2>
-          <UpdateChip />
-        </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
-          {nextUpdate.map((f) => (
-            <article key={f.title} className="rounded-card bg-paper p-7">
-              <h3 className="text-section font-bold tracking-tight">{f.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-soft">{f.text}</p>
-            </article>
-          ))}
-        </div>
-        <p className="mt-8 text-[14px] font-medium text-soft">
-          Diese vier Stücke sind fertig entwickelt und gehen mit dem nächsten Update live —{" "}
-          <Link href="/register" className="font-semibold text-primary hover:text-primary/75">
-            wer schon startet, bekommt sie automatisch dazu.
-          </Link>
-        </p>
-      </section>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {g.features.map((f) => (
+              <article key={f.title} className="rounded-card p-7 ring-1 ring-line">
+                <h3 className="text-section font-bold tracking-tight">{f.title}</h3>
+                <p className="mt-2 text-[15px] leading-[1.55] text-soft">{f.text}</p>
+              </article>
+            ))}
+          </div>
+
+          {g.link ? (
+            <p className="mt-8">
+              <Link
+                href={g.link.href}
+                className="text-[15px] font-semibold text-primary transition hover:text-primary/75"
+              >
+                {g.link.label} →
+              </Link>
+            </p>
+          ) : null}
+        </section>
+      ))}
 
       <CtaBand />
       <SiteFooter />
     </main>
+    <SiteChat />
     </div>
   );
 }

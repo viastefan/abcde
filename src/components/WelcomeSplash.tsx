@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BRAND } from "@/lib/brand";
 import Logo from "./Logo";
 
 /**
- * Minimaler Welcome-Screen (Design-Masterplan, @uiadrian „6 UI screens
- * every mobile app should have", Screen 02): NUR Logo + Name + Slogan,
- * zentriert auf Weiß, 1–3 Sekunden — dann Übergang in die App. Läuft
- * einmal pro Browser-Sitzung (sessionStorage), Tipp überspringt ihn.
- * Kein Inhalt, keine Buttons, keine Ablenkung: ein Gedanke pro Screen.
+ * Lade-Screen (Logo-Behandlung, Stefan 11. Dez. 2026): NUR das Zeichen,
+ * sonst nichts — kein Name, kein Schriftzug, kein Text. Das Zeichen
+ * baut sich schnell auf (die zwei Band-Teile fahren in ~0,65 s ein)
+ * und steht dabei dezent/blass (dezente Toenung der Logo-Komponente),
+ * nicht satt schwarz. Bildschirm minimal auf Papier-Weiss, kurze
+ * Haltezeit (~1,15 s), Tipp ueberspringt. Laeuft einmal pro
+ * Browser-Sitzung (sessionStorage).
  */
 const KEY = "schifta:welcomed";
 
@@ -26,7 +27,7 @@ export default function WelcomeSplash() {
     if (seen) return;
     setPhase("show");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduced ? 900 : 1800;
+    const hold = reduced ? 500 : 1150;
     const t1 = window.setTimeout(() => setPhase("leave"), hold);
     const t2 = window.setTimeout(() => {
       setPhase("hidden");
@@ -35,7 +36,7 @@ export default function WelcomeSplash() {
       } catch {
         /* ohne Storage läuft der Splash einfach bei jedem Start */
       }
-    }, hold + 450);
+    }, hold + 400);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -60,15 +61,11 @@ export default function WelcomeSplash() {
     <div
       role="presentation"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-paper px-8 transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-paper transition-opacity duration-300 ${
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="splash-in flex flex-col items-center">
-        <Logo size={104} />
-        <p className="mt-7 text-[34px] font-bold leading-[1.05] tracking-tight">{BRAND.name}</p>
-        <p className="mt-3 text-center text-[15px] leading-[1.4] text-soft">{BRAND.tagline}</p>
-      </div>
+      <Logo size={112} variant="subtle" animated />
     </div>
   );
 }

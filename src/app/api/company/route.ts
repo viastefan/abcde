@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
-import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany } from "@/lib/company";
+import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile } from "@/lib/company";
 import { createInvite, inviteByToken, listCompanyInvites, revokeInvite } from "@/lib/invites";
 import { sendInviteMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
@@ -65,6 +65,9 @@ export async function GET() {
       inviteCode: company.inviteCode,
       ownerEmail: company.ownerEmail,
       sites: company.sites || [],
+      industry: company.industry,
+      teamSize: company.teamSize,
+      logoUrl: company.logoUrl,
     },
     invites,
     isOwner,
@@ -115,7 +118,16 @@ export async function POST(req: Request) {
     const name = cleanText(body.name, 80);
     if (!name) return NextResponse.json({ error: "Bitte einen Firmennamen angeben." }, { status: 400 });
     const existed = await companyOfOwner(me.email);
-    const company = await createCompany(me, name);
+    let company = await createCompany(me, name);
+    // Anlege-Ablauf (Typeform-Sheet): Branche + Teamgröße gleich mit ablegen.
+    const industry = cleanText(body.industry, 40);
+    const teamSize = cleanText(body.teamSize, 20);
+    if (industry || teamSize) {
+      company = await saveCompanyProfile(company, {
+        ...(industry ? { industry } : {}),
+        ...(teamSize ? { teamSize } : {}),
+      });
+    }
     if (!existed) {
       await recordAudit({
         actorEmail: user.email,
@@ -126,6 +138,30 @@ export async function POST(req: Request) {
       });
     }
     return NextResponse.json({ company: { id: company.id, name: company.name, inviteCode: company.inviteCode } }, { status: 201 });
+  }
+
+  if (action === "update") {
+    // Firmen-Profil pflegen (Einstellungen): Name, Branche, Teamgröße, Logo.
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur Admins ändern die Firma." }, { status: 403 });
+    }
+    const own = await companyOfUser(me);
+    if (!own) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 404 });
+    const patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string } = {};
+    const name = cleanText(body.name, 80);
+    if (name) patch.name = name;
+    const industry = cleanText(body.industry, 40);
+    if (industry) patch.industry = industry;
+    const teamSize = cleanText(body.teamSize, 20);
+    if (teamSize) patch.teamSize = teamSize;
+    if (typeof body.logoUrl === "string" && (body.logoUrl.startsWith("data:image/") || body.logoUrl === "")) {
+      if (body.logoUrl.length > 400_000) {
+        return NextResponse.json({ error: "Logo zu groß." }, { status: 400 });
+      }
+      patch.logoUrl = body.logoUrl;
+    }
+    const company = await saveCompanyProfile(own, patch);
+    return NextResponse.json({ company: { id: company.id, name: company.name, industry: company.industry, teamSize: company.teamSize, logoUrl: company.logoUrl } });
   }
 
   if (action === "join") {
@@ -159,7 +195,7 @@ export async function POST(req: Request) {
     // Session mit der frischen Rolle neu ausstellen, damit sie sofort gilt.
     const fresh = await findUser(user.email);
     if (fresh && fresh.role !== user.role) {
-      const token = createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role });
+      const token = createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role, epoch: fresh.sessionEpoch || 0 });
       res.headers.set("Set-Cookie", sessionCookieHeader(token));
     }
     return res;
@@ -338,7 +374,17 @@ export async function POST(req: Request) {
       if (sites.some((s) => s.name.trim().toLowerCase() === name.toLowerCase())) {
         return NextResponse.json({ error: "Diesen Einsatzort gibt es schon." }, { status: 400 });
       }
-      const site: JobSite = { id: randomUUID(), name, lat, lng, radiusM: cleanRadius(body.radiusM) };
+      const address = cleanText(body.address, 120);
+      const clientMail = cleanText(body.clientEmail, 120);
+      const site: JobSite = {
+        id: randomUUID(),
+        name,
+        ...(address ? { address } : {}),
+        ...(clientMail ? { clientEmail: clientMail.toLowerCase() } : {}),
+        lat,
+        lng,
+        radiusM: cleanRadius(body.radiusM),
+      };
       sites.push(site);
       const updated: Company = { ...company, sites };
       await putJson(companyPath(company.id), updated);

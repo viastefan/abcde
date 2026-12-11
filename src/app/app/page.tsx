@@ -17,6 +17,7 @@ export default async function AppPage() {
       userRole={user.role}
       userAvatarUrl={me?.avatarUrl}
       memberRole={me?.memberRole || "worker"}
+      demo={Boolean(user.demo)}
     />
   );
 }

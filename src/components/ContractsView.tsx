@@ -71,7 +71,7 @@ export default function ContractsView() {
 
   return (
     <section>
-      <h2 className="text-headline font-bold tracking-tight">Verträge</h2>
+      
 
       <div className="lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-x-10">
       <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line lg:mt-6">

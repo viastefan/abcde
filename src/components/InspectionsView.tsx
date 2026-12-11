@@ -52,7 +52,7 @@ function timeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
 
-export default function InspectionsView() {
+export default function InspectionsView({ hideTitle = false }: { hideTitle?: boolean } = {}) {
   const [inspections, setInspections] = useState<Inspection[]>([]);
   const [sites, setSites] = useState<SiteInfo[]>([]);
   const [isOwner, setIsOwner] = useState(false);
@@ -146,8 +146,7 @@ export default function InspectionsView() {
   if (denied) {
     return (
       <div className="rounded-panel bg-white p-6 ring-1 ring-line">
-        <h2 className="text-headline font-bold tracking-tight">Kontrolle</h2>
-        <p className="mt-2 text-[15px] leading-[1.5] text-soft">
+        <p className="text-[15px] leading-[1.5] text-soft">
           Kontrollen tragen Admin und Auftraggeber ein.
         </p>
       </div>
@@ -156,17 +155,18 @@ export default function InspectionsView() {
   if (noCompany) {
     return (
       <div className="rounded-panel bg-white p-6 ring-1 ring-line">
-        <h2 className="text-headline font-bold tracking-tight">Kontrolle</h2>
-        <p className="mt-2 text-[15px] leading-[1.5] text-soft">Noch keine Firma zugeordnet.</p>
+        <p className="text-[15px] leading-[1.5] text-soft">Noch keine Firma zugeordnet.</p>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h2 className="text-headline font-bold tracking-tight">{isClient ? "Meine Objekte" : "Kontrolle"}</h2>
-      </div>
+      {!hideTitle && (
+        <div>
+          <h2 className="text-headline font-bold tracking-tight">{isClient ? "Meine Objekte" : "Kontrolle"}</h2>
+        </div>
+      )}
 
       {/* Objekte als ruhige Kacheln (Heute-Dashboard-Prinzip: Stand auf einen Blick) */}
       {sites.length > 0 && (

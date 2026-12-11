@@ -92,7 +92,7 @@ export default function AbsencesView() {
   const mine = absences;
   return (
     <div className="mt-14">
-      <h2 className="text-section font-bold tracking-tight">Abwesenheiten</h2>
+      
 
       {vacation && (
         <div className="mt-4 grid grid-cols-4 gap-2">

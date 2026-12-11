@@ -100,10 +100,28 @@ export async function POST(req: Request) {
     );
   }
   const body = await req.json().catch(() => ({}));
-  const person = partner(ctx, String(body.toEmail || ""));
-  if (!person) return NextResponse.json({ error: "Person nicht im Team gefunden." }, { status: 404 });
   const text = typeof body.body === "string" ? body.body.trim().slice(0, 2000) : "";
   if (!text) return NextResponse.json({ error: "Nachricht ist leer." }, { status: 400 });
+  // Team-Rundnachricht (Bündel 12, nur Admins): geht als Hinweis an alle
+  // Mitglieder — sichtbar in Hinweise + Chat-Badges der Empfänger.
+  if (body.broadcast === true) {
+    if (me.role !== "lead") {
+      return NextResponse.json({ error: "Rundnachrichten schreiben nur Admins." }, { status: 403 });
+    }
+    const targets = ctx.people.filter((p) => p.email !== me.email.toLowerCase());
+    for (const p of targets) {
+      await notifyUser({
+        userEmail: p.email,
+        companyId: company.id,
+        kind: "chat.message",
+        title: `Team-Nachricht von ${me.name}`,
+        body: text.length > 140 ? `${text.slice(0, 140)}…` : text,
+      });
+    }
+    return NextResponse.json({ ok: true, recipients: targets.length }, { status: 201 });
+  }
+  const person = partner(ctx, String(body.toEmail || ""));
+  if (!person) return NextResponse.json({ error: "Person nicht im Team gefunden." }, { status: 404 });
   const myEmail = me.email.toLowerCase();
   const message: ChatMessage = {
     id: randomUUID(),

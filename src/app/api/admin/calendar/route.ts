@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner, saveCompanyWorkdays } from "@/lib/company";
+import { companyMembers, companyOfUser, saveCompanyWorkdays } from "@/lib/company";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
 import { companyWorkdays, type Company, type ScheduleEntry, type Shift } from "@/lib/types";
@@ -25,7 +25,10 @@ async function ownCompany(): Promise<{ user: NonNullable<Awaited<ReturnType<type
     return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
   }
   const me = await findUser(user.email);
-  const company = me ? await companyOfOwner(me.email) : null;
+  // companyOfUser statt nur companyOfOwner: hängt die Firma nur an der
+  // companyId des Kontos (ältere Bestände), fand die alte Prüfung nichts
+  // und der Kalender blieb komplett leer (Defekt 11.12.2026).
+  const company = me ? await companyOfUser(me) : null;
   if (!company) {
     return { error: NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 }) };
   }

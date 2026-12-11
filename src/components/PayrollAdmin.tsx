@@ -107,7 +107,19 @@ export default function PayrollAdmin({ month }: { month: string }) {
         >
           Lohn-Export PDF
         </a>
-        <span className="text-[12px] text-faint">Für das Lohnbüro · nur freigegebene Zeiten</span>
+        <a
+          href={`/api/admin/tax-export?month=${month}&format=csv`}
+          className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+        >
+          Steuer-Vorbereitung CSV
+        </a>
+        <a
+          href={`/api/admin/tax-export?month=${month}&format=pdf`}
+          className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+        >
+          Steuer-Vorbereitung PDF
+        </a>
+        <span className="text-[12px] text-faint">Für das Lohnbüro · nur freigegebene Zeiten · Steuer-Datei: Vorbereitung für den Steuerberater, keine Steuererklärung</span>
       </div>
 
       <div className="mt-4 rounded-card bg-fill p-4">

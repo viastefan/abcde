@@ -22,6 +22,9 @@
  *     Dokumente (Upload, Freigabe-Sichtbarkeit, Rechte, Typ-Schutz),
  *     Material-Kategorien (Speichern, Standard, Admin-Filter),
  *     Profil + Datenschutz (Name ändern, Übersicht, Export).
+ *   → Bündel 11: Pausen-Stempel speichern Standorte, Objekt-Adresse,
+ *     Admin-Live-Übersicht (aktive Schichten mit Objekt-Abgleich),
+ *     Admin-Zeiten + CSV/PDF-Exporte mit allen Stempel-Standorten.
  *
  * Aufruf:  BASE=http://localhost:3109 node scripts/e2e-core-flow.mjs
  * Erwartet einen laufenden Server (npm run build && npm run start).
@@ -2077,6 +2080,298 @@ step(
   "Datenschutz: Export ohne Passwort-Hash",
   expRes.status === 200 && expText.includes("E2E Anna") && !expText.includes("passwordHash"),
 );
+
+/* 59) Bündel 11 — Pausen-Stempel speichern ihren Standort; das Objekt
+   trägt eine Adresse, die auch die Kraft über /api/company sieht. */
+const b11SiteRes = await call(adm, "POST", "/api/company", {
+  action: "site.add",
+  name: "B11 Praxis",
+  address: "Musterstraße 3, 84028 Landshut",
+  lat: 48.5442,
+  lng: 12.1467,
+  radiusM: 250,
+});
+const b11SiteData = await b11SiteRes.json().catch(() => ({}));
+step(
+  "Bündel 11: Objekt mit Adresse angelegt",
+  b11SiteRes.status === 201 &&
+    (b11SiteData.sites || []).some((s) => s.name === "B11 Praxis" && s.address === "Musterstraße 3, 84028 Landshut"),
+);
+const b11CompEmp = await (await call(emp, "GET", "/api/company")).json().catch(() => ({}));
+step(
+  "Bündel 11: Kraft sieht Objekt-Adresse",
+  (b11CompEmp.company?.sites || []).some((s) => s.name === "B11 Praxis" && Boolean(s.address)),
+);
+// Etwaige offene Schicht aus früheren Abschnitten sauber beenden.
+const b11Open = await (await call(emp, "GET", "/api/shifts")).json().catch(() => ({}));
+const b11Active = (b11Open.shifts || []).find((s) => s.status === "running" || s.status === "paused");
+if (b11Active) {
+  await call(emp, "PATCH", "/api/shifts", { id: b11Active.id, action: "stop", geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 } });
+}
+const b11Start = await call(emp, "POST", "/api/shifts", {
+  label: "B11 Praxis",
+  geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 },
+});
+const b11Shift = (await b11Start.json().catch(() => ({}))).shift;
+step("Bündel 11: Schicht am Objekt gestartet", b11Start.status === 201 && Boolean(b11Shift?.id));
+await call(emp, "PATCH", "/api/shifts", { id: b11Shift?.id, action: "pause", geo: { lat: 48.54435, lng: 12.1469, accuracy: 9 } });
+const b11Paused = await (await call(emp, "GET", "/api/shifts")).json().catch(() => ({}));
+const b11PausedShift = (b11Paused.shifts || []).find((s) => s.id === b11Shift?.id);
+step(
+  "Bündel 11: Pausen-Start speichert Standort",
+  Math.abs((b11PausedShift?.breaks?.[0]?.startGeo?.lat ?? 0) - 48.54435) < 0.000001,
+);
+await call(emp, "PATCH", "/api/shifts", { id: b11Shift?.id, action: "resume", geo: { lat: 48.5444, lng: 12.147, accuracy: 9 } });
+const b11Resumed = await (await call(emp, "GET", "/api/shifts")).json().catch(() => ({}));
+const b11ResumedShift = (b11Resumed.shifts || []).find((s) => s.id === b11Shift?.id);
+step(
+  "Bündel 11: Pausen-Ende speichert Standort",
+  Math.abs((b11ResumedShift?.breaks?.[0]?.endGeo?.lat ?? 0) - 48.5444) < 0.000001,
+);
+await call(emp, "PATCH", "/api/shifts", { id: b11Shift?.id, action: "stop", geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 } });
+
+/* 60) Bündel 11 — Admin-Live-Übersicht: Wer ist gerade eingestempelt,
+   an welchem Objekt, mit Stempel-Standort + Bereichs-Abgleich. */
+const b11Live0 = await call(emp, "POST", "/api/shifts", {
+  label: "B11 Praxis",
+  geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 },
+});
+const b11LiveShift = (await b11Live0.json().catch(() => ({}))).shift;
+const b11LiveRes = await call(adm, "GET", "/api/admin/live");
+const b11Live = await b11LiveRes.json().catch(() => ({}));
+const b11Entry = (b11Live.live || []).find((e) => e.email === EMP.email);
+step(
+  "Bündel 11: Live-Übersicht zeigt aktive Schicht mit Objekt-Abgleich",
+  b11LiveRes.status === 200 &&
+    Boolean(b11Entry) &&
+    b11Entry.site?.name === "B11 Praxis" &&
+    b11Entry.site?.within === true &&
+    b11Entry.site?.distanceM < 250 &&
+    Boolean(b11Entry.startGeo),
+  b11Entry?.site ? `${b11Entry.site.distanceM} m vom Objekt` : "kein Eintrag",
+);
+const b11LiveDenied = await call(emp, "GET", "/api/admin/live");
+step("Bündel 11: Live-Übersicht nur für Admins (403)", b11LiveDenied.status === 403);
+await call(emp, "PATCH", "/api/shifts", { id: b11LiveShift?.id, action: "stop", geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 } });
+const b11Times = await (await call(adm, "GET", "/api/admin/times")).json().catch(() => ({}));
+const b11Row = (b11Times.times || []).find((t) => t.id === b11LiveShift?.id);
+step(
+  "Bündel 11: Admin-Zeiten führen Start- + Stopp-Standort",
+  Boolean(b11Row?.startGeo) && Boolean(b11Row?.endGeo),
+);
+
+/* 61) Bündel 11 — Exporte: CSV mit Start-/Stopp-/Pausen-Standorten,
+   PDF-Export läuft mit den Standort-Zeilen. */
+const b11CsvRes = await call(emp, "GET", "/api/export?format=csv");
+const b11Csv = await b11CsvRes.text();
+step(
+  "Bündel 11: CSV-Export mit Stempel-Standorten",
+  b11CsvRes.status === 200 &&
+    b11Csv.includes("Standort Start") &&
+    b11Csv.includes("Standort Stopp") &&
+    b11Csv.includes("48.5443"),
+);
+const b11PdfRes = await call(emp, "GET", "/api/export?format=pdf");
+step(
+  "Bündel 11: PDF-Export läuft (200)",
+  b11PdfRes.status === 200 && (b11PdfRes.headers.get("content-type") || "").includes("application/pdf"),
+);
+
+/* 62) Login-Lebenszyklus (Anforderung 11.12.2026): Konto anlegen →
+   abmelden → mit denselben Daten anmelden → gleiches Konto/gleiche
+   Daten. Erneut registrieren mit derselben Mail → KEIN Duplikat,
+   ehrliche 409-Meldung. Falsches Passwort → 401. */
+const LIFE = { name: "Lena Leben", email: "lena.leben@demo.local", password: "lebenpass123" };
+const regLife = await register(LIFE);
+step("Login-Check: Konto angelegt", regLife.status === 200 && regLife.cookie.includes("tmax_session"));
+const lifeCompany = await (await call(regLife.cookie, "POST", "/api/company", { action: "create", name: "Lena Reinigung" })).json().catch(() => ({}));
+step("Login-Check: Firma im ersten Konto", Boolean(lifeCompany.company?.id));
+await call(regLife.cookie, "POST", "/api/auth/logout");
+const lifeAnon = await call(regLife.cookie, "GET", "/api/company");
+step("Login-Check: Nach Abmelden keine Session mehr", lifeAnon.status === 401);
+const loginLifeRes = await fetch(`${BASE}/api/auth/login`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ identifier: LIFE.email, password: LIFE.password }),
+});
+const lifeCookie2 = (loginLifeRes.headers.get("set-cookie") || "").split(";")[0];
+step("Login-Check: Anmeldung mit denselben Daten klappt", loginLifeRes.status === 200 && lifeCookie2.includes("tmax_session"));
+const lifeCompany2 = await (await call(lifeCookie2, "GET", "/api/company")).json().catch(() => ({}));
+step(
+  "Login-Check: Gleiches Konto, gleiche Daten (Firma identisch)",
+  lifeCompany2.company?.id === lifeCompany.company?.id && lifeCompany2.company?.name === "Lena Reinigung",
+);
+const regDup = await register(LIFE);
+step("Login-Check: Doppel-Registrierung wird abgelehnt (409)", regDup.status === 409);
+const loginWrong = await fetch(`${BASE}/api/auth/login`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ identifier: LIFE.email, password: "falsch-passwort" }),
+});
+step("Login-Check: Falsches Passwort → 401", loginWrong.status === 401);
+
+/* 63) Firma anlegen als Ablauf (Typeform-Daten): neues Konto ohne
+   Firma → Anlegen mit Branche + Teamgröße → Profil (Logo) pflegbar. */
+const SETUP = { name: "Sara Setup", email: "sara.setup@demo.local", password: "setuppass123" };
+const regSetup = await register(SETUP);
+const setupBefore = await (await call(regSetup.cookie, "GET", "/api/company")).json().catch(() => ({}));
+step("Firma-Ablauf: Neues Konto hat keine Firma", setupBefore.company === null);
+const setupCreate = await call(regSetup.cookie, "POST", "/api/company", {
+  action: "create",
+  name: "Sara Reinigung",
+  industry: "Reinigung",
+  teamSize: "2–5",
+});
+step("Firma-Ablauf: Anlegen mit Branche + Teamgröße", setupCreate.status === 201);
+const setupAfter = await (await call(regSetup.cookie, "GET", "/api/company")).json().catch(() => ({}));
+step(
+  "Firma-Ablauf: Branche + Teamgröße gespeichert",
+  setupAfter.company?.industry === "Reinigung" && setupAfter.company?.teamSize === "2–5",
+);
+const logoUpdate = await call(regSetup.cookie, "POST", "/api/company", {
+  action: "update",
+  logoUrl: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
+});
+step("Firma-Ablauf: Firmen-Logo speichern", logoUpdate.status === 200);
+const setupLogo = await (await call(regSetup.cookie, "GET", "/api/company")).json().catch(() => ({}));
+step("Firma-Ablauf: Logo wird ausgeliefert", String(setupLogo.company?.logoUrl || "").startsWith("data:image/png"));
+
+/* 64) Admin-Live-Stunden: Summen heute/Woche/Monat je Mitarbeiter. */
+const liveRes = await call(adm, "GET", "/api/admin/live");
+const liveData = await liveRes.json().catch(() => ({}));
+step(
+  "Live-Stunden: Summen je Mitarbeiter vorhanden",
+  liveRes.status === 200 &&
+    Array.isArray(liveData.hours) &&
+    liveData.hours.some(
+      (h) => h.email === EMP.email && typeof h.todayMinutes === "number" && typeof h.weekMinutes === "number" && typeof h.monthMinutes === "number",
+    ),
+);
+
+/* 65) Kunden-Bericht: erzeugen → Versand-Protokoll → Kunden-Ablage.
+   Ohne RESEND_API_KEY bleibt der Versand ehrlich „queued". */
+const reportSiteRes = await call(adm, "POST", "/api/company", {
+  action: "site.add",
+  name: "B11 Berichtspraxis",
+  lat: 48.5442,
+  lng: 12.1467,
+  radiusM: 200,
+  clientEmail: "kunde@berichtspraxis.example",
+});
+const reportSites = (await reportSiteRes.json().catch(() => ({}))).sites || [];
+const reportSite = reportSites.find((s) => s.name === "B11 Berichtspraxis");
+step("Kunden-Bericht: Objekt mit Kunden-Mail angelegt", Boolean(reportSite?.id) && reportSite.clientEmail === "kunde@berichtspraxis.example");
+const monthStart = `${day(today).slice(0, 7)}-01`;
+const reportCreate = await call(adm, "POST", "/api/admin/reports", { siteId: reportSite?.id, from: monthStart, to: day(today) });
+const reportData = await reportCreate.json().catch(() => ({}));
+step(
+  "Kunden-Bericht: Erzeugt, Versand ehrlich vorgemerkt (kein Schlüssel)",
+  reportCreate.status === 201 && reportData.report?.mailStatus === "queued" && Boolean(reportData.report?.documentId),
+);
+const reportList = await (await call(adm, "GET", "/api/admin/reports")).json().catch(() => ({}));
+step(
+  "Kunden-Bericht: Versand-Protokoll führt den Bericht",
+  (reportList.reports || []).some((r) => r.id === reportData.report?.id && r.clientEmail === "kunde@berichtspraxis.example"),
+);
+const docsList = await (await call(adm, "GET", "/api/documents")).json().catch(() => ({}));
+step(
+  "Kunden-Bericht: Liegt als Kunden-Dokument bereit (Login-Ablage)",
+  (docsList.documents || []).some((d) => d.id === reportData.report?.documentId && d.visibility === "clients"),
+);
+
+/* 66) Bündel 12 — KI-Aktions-Schicht (Endpunkte): Team-Rundnachricht
+   nur für Admins, Direktnachricht + Materialbestellung für alle. */
+const broadcast = await call(adm, "POST", "/api/chat", { broadcast: true, body: "E2E-Rundnachricht" });
+step("KI-Aktion: Team-Nachricht (Admin) gesendet", broadcast.status === 201);
+const broadcastWorker = await call(emp, "POST", "/api/chat", { broadcast: true, body: "E2E-Rundnachricht" });
+step("KI-Aktion: Team-Nachricht (Mitarbeiter) verboten (403)", broadcastWorker.status === 403);
+const dmRes = await call(emp, "POST", "/api/chat", { toEmail: ADM.email, body: "E2E-Direktnachricht" });
+step("KI-Aktion: Direktnachricht (Mitarbeiter) gesendet", dmRes.status === 201);
+const matRes = await call(emp, "POST", "/api/materials", { items: [{ label: "Besen", qty: "2" }], category: "material" });
+step("KI-Aktion: Materialbestellung angelegt", matRes.status === 201);
+
+/* 67) Kalender-API (Defekt 11.12.2026): Admin-Kalender liefert 200
+   statt 400 — die Ansicht rendert immer (Monats-Raster 42 Tage). */
+const b11CalFrom = day(new Date(today.getFullYear(), today.getMonth(), 1));
+const b11CalToDate = new Date(today.getFullYear(), today.getMonth(), 1);
+b11CalToDate.setDate(b11CalToDate.getDate() + 41);
+const b11CalRes = await call(adm, "GET", `/api/admin/calendar?from=${b11CalFrom}&to=${day(b11CalToDate)}`);
+step("Kalender: Admin-Kalender 200 (Monatszeitraum)", b11CalRes.status === 200);
+
+/* 68) Google-Login (OAuth-Gerüst): ohne Env ehrliche Rückleitung,
+   Callback mit falschem State → Fehlerzustand, kein Fake-Login. */
+const b11OauthStart = await fetch(`${BASE}/api/auth/oauth/google`, { redirect: "manual" });
+const b11OauthLoc = b11OauthStart.headers.get("location") || "";
+step(
+  "Google-Login: Ohne Konfiguration ehrliche Rückleitung zur Anmeldung",
+  b11OauthStart.status >= 300 && b11OauthStart.status < 400 && b11OauthLoc.includes("/login") && b11OauthLoc.includes("oauth="),
+);
+const b11OauthCallback = await fetch(`${BASE}/api/auth/oauth/google/callback?code=test&state=falsch`, { redirect: "manual" });
+const b11OauthCbLoc = b11OauthCallback.headers.get("location") || "";
+step(
+  "Google-Login: Callback mit falschem State → Fehlerzustand",
+  b11OauthCallback.status >= 300 && b11OauthCallback.status < 400 && b11OauthCbLoc.includes("oauth=fehler"),
+);
+
+
+/* 69) Abmelden + Rollen (Check 11.12.2026, 04:46): Abmelden widerruft
+   das Token serverseitig (altes Cookie danach wertlos); Inhaber ist
+   Admin, eingeladener Mitarbeiter ist Worker (kein Admin-Zugriff). */
+const revokeBefore = await call(lifeCookie2, "GET", "/api/company");
+step("Abmelden/Rollen: Session vor Abmelden gültig", revokeBefore.status === 200);
+await call(lifeCookie2, "POST", "/api/auth/logout");
+const revokeAfter = await call(lifeCookie2, "GET", "/api/company");
+step("Abmelden/Rollen: Altes Token nach Abmelden ungültig (Widerruf)", revokeAfter.status === 401);
+const empCompanyView = await (await call(emp, "GET", "/api/company")).json().catch(() => ({}));
+step("Abmelden/Rollen: Mitarbeiter hat memberRole worker", empCompanyView.myMemberRole === "worker");
+const empAdminDenied = await call(emp, "GET", "/api/admin/overview");
+step("Abmelden/Rollen: Mitarbeiter ohne Admin-Zugriff (403)", empAdminDenied.status === 403);
+const admCompanyView = await (await call(adm, "GET", "/api/company")).json().catch(() => ({}));
+step("Abmelden/Rollen: Inhaber ist Admin (isOwner)", admCompanyView.isOwner === true);
+
+/* 70) Live-Standort (Opt-in): ohne Opt-in keine Übertragung; mit Opt-in
+   nur während der Schicht; Admin sieht die Live-Position; Ausstempeln
+   beendet die Übertragung nachweisbar. */
+const lpOff = await call(emp, "POST", "/api/shifts/livepos", { lat: 48.5443, lng: 12.1468 });
+step("Live-Standort: Ohne Opt-in abgelehnt (403)", lpOff.status === 403);
+await call(emp, "PATCH", "/api/profile", { liveLocationOptIn: true });
+const lpState0 = await (await call(emp, "GET", "/api/shifts/livepos")).json().catch(() => ({}));
+step("Live-Standort: Opt-in gespeichert", lpState0.optIn === true);
+const lpStart = await call(emp, "POST", "/api/shifts", { label: "B11 Praxis", geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 } });
+const lpShift = (await lpStart.json().catch(() => ({}))).shift;
+step("Live-Standort: Schicht gestartet", lpStart.status === 201 && Boolean(lpShift?.id));
+const lpPost = await call(emp, "POST", "/api/shifts/livepos", { lat: 48.54431, lng: 12.14681 });
+step("Live-Standort: Position während der Schicht angenommen", lpPost.status === 200);
+const lpAdmin = await (await call(adm, "GET", "/api/admin/live")).json().catch(() => ({}));
+const lpEntry = (lpAdmin.live || []).find((e) => e.email === EMP.email);
+step(
+  "Live-Standort: Admin sieht Live-Position",
+  Boolean(lpEntry?.livePos) && Math.abs((lpEntry.livePos.lat ?? 0) - 48.54431) < 0.000001,
+);
+await call(emp, "PATCH", "/api/shifts", { id: lpShift?.id, action: "stop", geo: { lat: 48.5443, lng: 12.1468, accuracy: 10 } });
+const lpAfterStop = await call(emp, "POST", "/api/shifts/livepos", { lat: 48.5443, lng: 12.1468 });
+step("Live-Standort: Nach Ausstempeln keine Übertragung mehr (409)", lpAfterStop.status === 409);
+const lpState1 = await (await call(emp, "GET", "/api/shifts/livepos")).json().catch(() => ({}));
+step("Live-Standort: Position nach Ausstempeln gelöscht", lpState1.position === null && lpState1.active === null);
+await call(emp, "PATCH", "/api/profile", { liveLocationOptIn: false });
+
+/* 71) Demo-Vorschau: öffnen → Beispiel-Daten laden (Admin + laufende
+   Schicht sichtbar) → Mitarbeiter-Sicht → verlassen → Login steht. */
+const demoRes = await fetch(`${BASE}/api/auth/demo`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+const demoCookie = (demoRes.headers.get("set-cookie") || "").split(";")[0];
+step("Demo: Zugang öffnet ohne Konto", demoRes.status === 200 && demoCookie.includes("tmax_session"));
+const demoCompany = await (await call(demoCookie, "GET", "/api/company")).json().catch(() => ({}));
+step("Demo: Beispiel-Firma geladen", demoCompany.company?.name === "Demo Reinigung GmbH");
+const demoLive = await (await call(demoCookie, "GET", "/api/admin/live")).json().catch(() => ({}));
+step("Demo: Laufende Beispiel-Schicht in der Live-Übersicht", (demoLive.live || []).length >= 1);
+const demoWorkerRes = await fetch(`${BASE}/api/auth/demo`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ as: "worker" }) });
+const demoWorkerCookie = (demoWorkerRes.headers.get("set-cookie") || "").split(";")[0];
+const demoShifts = await (await call(demoWorkerCookie, "GET", "/api/shifts")).json().catch(() => ({}));
+step("Demo: Mitarbeiter-Sicht mit gefülltem Stundenzettel", (demoShifts.shifts || []).length >= 1);
+const demoLogout = await call(demoWorkerCookie, "POST", "/api/auth/logout");
+step("Demo: Verlassen läuft (Cookie wird gelöscht)", demoLogout.status === 200);
+const demoAgain = await fetch(`${BASE}/api/auth/demo`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+step("Demo: Erneutes Öffnen danach möglich (Login steht wieder)", demoAgain.status === 200);
 
 console.log(failures === 0 ? "\nALLE SCHRITTE BESTANDEN" : `\n${failures} SCHRITT(E) FEHLGESCHLAGEN`);
 process.exit(failures === 0 ? 0 : 1);

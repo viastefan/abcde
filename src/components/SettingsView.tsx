@@ -12,9 +12,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { LOCALES } from "@/lib/i18n";
 import { LICENSES } from "@/lib/licenses-data";
 import Avatar from "./Avatar";
+import ConnectorsView from "./ConnectorsView";
 import { ErrorNote } from "./UiStates";
 
-type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache";
+type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
@@ -85,6 +86,23 @@ export default function SettingsView({
   onLogout: () => void;
 }) {
   const [panel, setPanel] = useState<Panel>("main");
+  const [liveOptIn, setLiveOptIn] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/profile")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (alive && d?.me) setLiveOptIn(Boolean(d.me.liveLocationOptIn)); })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+  const toggleLive = (next: boolean) => {
+    setLiveOptIn(next);
+    void fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ liveLocationOptIn: next }),
+    }).catch(() => undefined);
+  };
   const [profile, setProfile] = useState<{ name: string; avatarUrl?: string } | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -252,8 +270,11 @@ export default function SettingsView({
         <ul className="mt-6 flex flex-col gap-2.5 text-[15px] leading-[1.5] text-soft">
           <li>• Arbeitszeiten, Pausen und Fahrten — für deinen Stundenzettel.</li>
           <li>• Standort nur im Moment des Stempelns, nie im Hintergrund.</li>
+          <li>• Live-Standort nur, wenn du ihn oben einschaltest — und nur, solange du eingestempelt bist. Beim Ausstempeln endet er von selbst.</li>
           <li>• Fotos nur in Rundgängen und der Session-Story.</li>
           <li>• Keine Werbung, kein Verkauf deiner Daten.</li>
+          <li>• KI-Verbindung nur, wenn du sie selbst aktivierst: Deine verbundene KI (z. B. Claude) sieht dann Pläne, Aufgaben und Zeiten deiner Firma — Widerruf jederzeit in „Verbinde deine KI".</li>
+          <li>• Fälschungssicher protokolliert: Jede Schicht und Änderung steht in einer Prüfsummen-Kette — nachträgliche Änderungen bleiben sichtbar.</li>
         </ul>
         {privacy && (
           <section className="mt-6 rounded-card p-5 ring-1 ring-line">
@@ -299,6 +320,17 @@ export default function SettingsView({
             </>
           )}
         </section>
+      </div>
+    );
+  }
+
+  if (panel === "konnektoren") {
+    return (
+      <div>
+        <BackButton onClick={() => setPanel("main")} title="Verbinde deine KI" />
+        <div className="mt-6">
+          <ConnectorsView />
+        </div>
       </div>
     );
   }
@@ -358,7 +390,25 @@ export default function SettingsView({
 
       <ul className="mt-6 flex flex-col divide-y divide-divider">
         <li><Row title="Profil" value="Foto & Name" onClick={() => setPanel("profil")} /></li>
+        <li><Row title="Verbinde deine KI" value="Claude · ChatGPT · Muse" onClick={() => setPanel("konnektoren")} /></li>
         <li><Row title="Datenschutz" onClick={() => setPanel("datenschutz")} /></li>
+        <li>
+          <div className="flex items-center justify-between gap-3 py-3.5">
+            <div className="min-w-0">
+              <p className="text-[15px] font-semibold tracking-tight">Live-Standort während der Schicht</p>
+              <p className="text-[13px] text-faint">Nur eingestempelt, endet beim Ausstempeln.</p>
+            </div>
+            <button
+              role="switch"
+              aria-checked={liveOptIn}
+              aria-label="Live-Standort während der Schicht teilen"
+              onClick={() => toggleLive(!liveOptIn)}
+              className={`relative h-8 w-[52px] shrink-0 rounded-full transition ${liveOptIn ? "bg-live" : "bg-line"}`}
+            >
+              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${liveOptIn ? "left-6" : "left-1"}`} />
+            </button>
+          </div>
+        </li>
         <li><Row title="Sprache" value="Deutsch" onClick={() => setPanel("sprache")} /></li>
         <li><Row title="Lizenzen" onClick={() => setPanel("lizenzen")} /></li>
       </ul>

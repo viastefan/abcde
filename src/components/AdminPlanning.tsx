@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { ABSENCE_LABELS, type Absence, type ShiftTemplate, type SwapRequest } from "@/lib/types";
 import { EmptyState } from "./UiStates";
+import ExpensesAdmin from "./ExpensesAdmin";
 import MoneyOverview from "./MoneyOverview";
 import PayrollAdmin from "./PayrollAdmin";
+import ProtocolAdmin from "./ProtocolAdmin";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
@@ -579,6 +581,8 @@ export default function AdminPlanning() {
       )}
       <PayrollAdmin month={month} />
       <MoneyOverview />
+      <ExpensesAdmin month={month} />
+      <ProtocolAdmin month={month} />
     </div>
   );
 }

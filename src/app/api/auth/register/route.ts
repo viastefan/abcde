@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   };
   await saveUser(user);
   void sendWelcomeMail(user.name, user.email);
-  const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role });
+  const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0 });
   return NextResponse.json(
     { ok: true },
     { headers: { "Set-Cookie": sessionCookieHeader(token) } },

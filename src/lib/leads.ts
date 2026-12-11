@@ -1,0 +1,102 @@
+/**
+ * Website-Leads (Chat auf der öffentlichen Website — Stefan, 11.12.2026,
+ * Vorbild: der forma-si-Chat). Wer lieber schreibt statt sich direkt zu
+ * registrieren, lässt im geführten Chat Anliegen, Name und Kontakt da.
+ * Gespeichert wird der Lead als Datensatz in der Speicher-Schicht
+ * (tmax/leads/<id>.json) — demselben Weg, über den auch Konten und
+ * Beitritte laufen. Als Quelle trägt jeder Lead fest den Vermerk
+ * „website-chat" (channel) plus die bereinigte Besucher-Herkunft
+ * (lib/source.ts, sanitizeSource) und die Seite, auf der er abgegeben
+ * wurde. Ehrlich: Es gibt keine Live-KI und keine Sofort-Antwort — der
+ * Abschluss sagt nur zu, dass wir uns melden.
+ */
+import { randomUUID } from "crypto";
+import { listJson, putJson } from "./store";
+import { sanitizeSource } from "./source";
+import type { Source } from "./types";
+
+/** Die drei Anliegen des geführten Chats (IDs fest, Anzeige im Client). */
+export const WEBSITE_CHAT_TOPICS = {
+  "app-testen": "App testen",
+  frage: "Frage zur App",
+  "team-firma": "Team & Firma",
+} as const;
+
+export type WebsiteChatTopic = keyof typeof WEBSITE_CHAT_TOPICS;
+
+export function isWebsiteChatTopic(value: unknown): value is WebsiteChatTopic {
+  return typeof value === "string" && value in WEBSITE_CHAT_TOPICS;
+}
+
+export type WebsiteLead = {
+  id: string;
+  /** Quellen-Vermerk: Jeder Lead aus dem Website-Chat trägt ihn fest. */
+  channel: "website-chat";
+  topic: WebsiteChatTopic;
+  topicLabel: string;
+  name: string;
+  contact: string;
+  contactKind: "email" | "phone";
+  /** Seite der Website, auf der der Lead abgegeben wurde (Pfad). */
+  page: string;
+  /** Bereinigte Besucher-Herkunft (Lead-Messung, darf fehlen). */
+  source?: Source;
+  createdAt: string;
+};
+
+const leadPath = (id: string) => `tmax/leads/${id}.json`;
+export const LEADS_PREFIX = "tmax/leads/";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Kontakt-Angabe einordnen: gültige E-Mail ODER eine Rufnummer mit
+ * mindestens 6 Ziffern. Sonst null — der Chat bittet dann ehrlich um
+ * eine gültige Angabe, statt einen unbrauchbaren Lead zu speichern.
+ */
+export function classifyContact(raw: unknown): { contact: string; kind: "email" | "phone" } | null {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim();
+  if (value.length <= 254 && EMAIL_RE.test(value)) {
+    return { contact: value.toLowerCase(), kind: "email" };
+  }
+  const digits = value.replace(/\D/g, "");
+  if (/^\+?[0-9][0-9\s/-]{4,}$/.test(value) && digits.length >= 6 && digits.length <= 15) {
+    return { contact: value, kind: "phone" };
+  }
+  return null;
+}
+
+/** Lead speichern. Eingaben sind hier bereits bereinigt/validiert. */
+export async function saveWebsiteLead(input: {
+  topic: WebsiteChatTopic;
+  name: string;
+  contact: string;
+  contactKind: "email" | "phone";
+  page: unknown;
+  source: unknown;
+}): Promise<WebsiteLead> {
+  const lead: WebsiteLead = {
+    id: randomUUID(),
+    channel: "website-chat",
+    topic: input.topic,
+    topicLabel: WEBSITE_CHAT_TOPICS[input.topic],
+    name: input.name,
+    contact: input.contact,
+    contactKind: input.contactKind,
+    page:
+      typeof input.page === "string"
+        ? input.page.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 200)
+        : "",
+    source: sanitizeSource(input.source),
+    createdAt: new Date().toISOString(),
+  };
+  await putJson(leadPath(lead.id), lead);
+  return lead;
+}
+
+/** Alle Website-Leads, neueste zuerst (Admin-/Auswertungs-Grundlage). */
+export async function listWebsiteLeads(limit = 200): Promise<WebsiteLead[]> {
+  const all = await listJson<WebsiteLead>(LEADS_PREFIX);
+  return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+}

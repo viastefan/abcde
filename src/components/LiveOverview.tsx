@@ -1,0 +1,195 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { coordsText, osmEmbedUrl, osmPointUrl } from "@/lib/geo";
+import { formatDuration } from "@/lib/types";
+
+/**
+ * Admin-Live-Übersicht (Bündel 11): Wer ist gerade eingestempelt — an
+ * welchem Objekt, seit wann, mit welchem Stempel-Standort. Karte
+ * (OpenStreetMap-Einbettung, ohne Schlüssel) + Liste mit Entfernung
+ * und Bereich je Person. Gezeigt werden Stempel-Punkte — Standort
+ * gibt es in Schifta nur im Moment des Stempelns, nie als Verlauf.
+ * Daten: /api/admin/live, Aktualisierung alle 30 Sekunden.
+ */
+
+type LiveEntry = {
+  name: string;
+  email: string;
+  status: "running" | "paused";
+  startAt: string;
+  label?: string;
+  startGeo?: { lat: number; lng: number; accuracy?: number; at: string };
+  site?: { name: string; address?: string; distanceM: number; radiusM: number; within: boolean };
+  breakStartedAt?: string;
+  breakMinutes?: number;
+  livePos?: { lat: number; lng: number; at: string; label?: string };
+};
+type LiveSite = { id: string; name: string; address?: string; lat: number; lng: number; radiusM: number };
+type HourSum = { name: string; email: string; todayMinutes: number; weekMinutes: number; monthMinutes: number };
+type LiveData = {
+  company: { id: string; name: string } | null;
+  sites: LiveSite[];
+  live: LiveEntry[];
+  hours: HourSum[];
+};
+
+function hoursText(min: number): string {
+  if (min <= 0) return "0 h";
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h} h ${String(m).padStart(2, "0")} min` : `${h} h`;
+}
+
+function timeLabel(iso: string): string {
+  return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+}
+function distanceText(m: number): string {
+  if (m < 1000) return `${m} m`;
+  return `${(m / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 })} km`;
+}
+
+export default function LiveOverview() {
+  const [data, setData] = useState<LiveData | null>(null);
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      const res = await fetch("/api/admin/live", { cache: "no-store" }).catch(() => null);
+      if (alive && res?.ok) setData(await res.json());
+    };
+    void load();
+    const t = setInterval(() => {
+      void load();
+      setTick((x) => x + 1);
+    }, 30000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, []);
+
+  if (!data?.company) return null;
+  const { live, sites } = data;
+  const stampPoints = live.filter((e) => e.startGeo).map((e) => e.startGeo!);
+  const embed = osmEmbedUrl([...stampPoints, ...sites.map((s) => ({ lat: s.lat, lng: s.lng }))]);
+
+  return (
+    <div className="mt-6 rounded-card p-5 ring-1 ring-line">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="text-base font-semibold tracking-tight">Live — wer ist da</h3>
+        <span className="shrink-0 text-[13px] font-semibold text-soft">
+          {live.length} {live.length === 1 ? "Person" : "Personen"} eingestempelt
+        </span>
+      </div>
+
+      {live.length === 0 ? (
+        <p className="mt-3 text-[15px] text-faint">Gerade ist niemand eingestempelt.</p>
+      ) : (
+        <>
+          {embed && stampPoints.length > 0 && (
+            <div className="mt-4 overflow-hidden rounded-panel ring-1 ring-line">
+              <iframe
+                title="Karte der Stempel-Standorte (OpenStreetMap)"
+                src={embed}
+                className="block h-56 w-full border-0"
+                loading="lazy"
+              />
+            </div>
+          )}
+          <ul className="mt-2 flex flex-col">
+            {live.map((e) => {
+              const runningMs = Date.now() - new Date(e.startAt).getTime();
+              return (
+                <li key={e.email} className="border-b border-divider py-3.5 last:border-0">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      aria-hidden
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                        e.status === "paused" ? "bg-pause" : "animate-pulse bg-live"
+                      }`}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-[16px] font-bold tracking-tight">{e.name}</span>
+                    <span className="shrink-0 text-[13px] tabular-nums text-faint">
+                      seit {timeLabel(e.startAt)} Uhr · {formatDuration(runningMs)}
+                    </span>
+                  </div>
+                  <p className="mt-1 pl-5 text-sm text-soft">
+                    {e.status === "paused"
+                      ? `In Pause${e.breakStartedAt ? ` seit ${timeLabel(e.breakStartedAt)} Uhr` : ""}`
+                      : "Arbeitet"}
+                    {e.site ? ` · ${e.site.name}` : e.label ? ` · ${e.label}` : ""}
+                    {e.site?.address ? ` · ${e.site.address}` : ""}
+                  </p>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 pl-5 text-[13px]">
+                    {e.startGeo ? (
+                      <>
+                        <span className={e.site && !e.site.within ? "font-semibold text-warn" : "text-faint"}>
+                          Stempel: {coordsText(e.startGeo)}
+                          {e.site
+                            ? ` · ${distanceText(e.site.distanceM)} vom Objekt · ${e.site.within ? "im Bereich" : `außerhalb (Radius ${e.site.radiusM} m)`}`
+                            : ""}
+                        </span>
+                        <a
+                          href={osmPointUrl(e.startGeo.lat, e.startGeo.lng)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                        >
+                          Karte
+                        </a>
+                      </>
+                    ) : (
+                      <span className="text-faint">Stempel ohne Standort</span>
+                    )}
+                  </p>
+                  {e.livePos && (
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 pl-5 text-[13px]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-live">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" />
+                        Live-Standort {coordsText(e.livePos)} · {timeLabel(e.livePos.at)} Uhr
+                      </span>
+                      <a
+                        href={osmPointUrl(e.livePos.lat, e.livePos.lng)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
+                      >
+                        Karte
+                      </a>
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {/* Stunden-Summen je Mitarbeiter — live aus denselben Daten wie
+          Stundenzettel/Lohn (heute / Woche / Monat, Berliner Tag). */}
+      {data.hours && data.hours.length > 0 && (
+        <div className="mt-6 border-t border-divider pt-4">
+          <h4 className="text-[13px] font-semibold uppercase tracking-wide text-faint">Stunden · live</h4>
+          <ul className="mt-2 flex flex-col">
+            {data.hours.map((h) => {
+              const isLive = live.some((e) => e.email === h.email);
+              return (
+                <li key={h.email} className="flex items-baseline gap-3 border-b border-divider py-2.5 last:border-0">
+                  <span className={`h-2 w-2 shrink-0 translate-y-[-1px] rounded-full ${isLive ? "bg-live" : "bg-line"}`} aria-hidden />
+                  <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{h.name}</span>
+                  <span className="text-[13px] tabular-nums text-soft">
+                    Heute <strong className="font-semibold text-ink">{hoursText(h.todayMinutes)}</strong>
+                    {" · "}Woche <strong className="font-semibold text-ink">{hoursText(h.weekMinutes)}</strong>
+                    {" · "}Monat <strong className="font-semibold text-ink">{hoursText(h.monthMinutes)}</strong>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

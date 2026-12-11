@@ -22,6 +22,9 @@ type Member = {
     label?: string;
     breakMinutes?: number;
     breakStartedAt?: string;
+    /** Stempel-Standort + Objekt-Abgleich (Bündel 11). */
+    startGeo?: { lat: number; lng: number };
+    site?: { name: string; address?: string; distanceM: number; radiusM: number; within: boolean };
   } | null;
   todayShifts: {
     startAt: string;
@@ -73,11 +76,18 @@ function memberState(m: Member): { text: string; tone: "running" | "paused" | "d
     m.todayShifts.filter((s) => s.status === "done").reduce((sum, s) => sum + (s.breakMinutes || 0), 0);
   const breakSuffix = breakMin > 0 ? ` · Pause ${formatDuration(breakMin * 60000)}` : "";
   if (m.active) {
+    // Standort des Start-Stempels (Bündel 11): Objekt + Entfernung, wenn
+    // der Stempel einem Objekt zugeordnet ist — sonst „Standort ✓".
+    const geoSuffix = m.active.site
+      ? ` · ${m.active.site.name} · ${m.active.site.distanceM} m${m.active.site.within ? "" : " (außerhalb)"}`
+      : m.active.startGeo
+        ? " · Standort ✓"
+        : "";
     return {
       text:
         m.active.status === "paused"
           ? `In Pause seit ${m.active.breakStartedAt ? timeLabel(m.active.breakStartedAt) : timeLabel(m.active.startAt)} Uhr${breakSuffix}`
-          : `Eingestempelt seit ${timeLabel(m.active.startAt)} Uhr${m.active.label ? ` · ${m.active.label}` : ""}${breakSuffix}`,
+          : `Eingestempelt seit ${timeLabel(m.active.startAt)} Uhr${m.active.label ? ` · ${m.active.label}` : ""}${geoSuffix}${breakSuffix}`,
       tone: m.active.status === "paused" ? "paused" : "running",
     };
   }

@@ -29,6 +29,10 @@ export type Source = {
 
 export type StoredUser = {
   id: string;
+  /** Session-Epoche (Abmelde-Widerruf): wird beim Abmelden erhöht. */
+  sessionEpoch?: number;
+  /** Live-Standort während der Schicht teilen (Opt-in, Standard AUS). */
+  liveLocationOptIn?: boolean;
   name: string;
   email: string;
   passwordHash: string;
@@ -93,6 +97,9 @@ export type JobSite = {
   id: string;
   /** Name des Orts — wird gegen das Schicht-Label (Ort/Kunde) abgeglichen. */
   name: string;
+  /** Adresse des Objekts (Bündel 11) — wird an Stempeln und in der
+      Live-Übersicht mit angezeigt. Fehlt = nur Koordinaten. */
+  address?: string;
   lat: number;
   lng: number;
   /** Radius in Metern, innerhalb dessen ein Stempel als „am Einsatzort" gilt. */
@@ -121,6 +128,13 @@ export type Company = {
   workdays?: number[];
   /** Einsatzorte mit Stempel-Radius (Standort-Alarm), vom Admin gepflegt. */
   sites?: JobSite[];
+  /** Branche aus dem Anlege-Ablauf (Typeform-Sheet, 11.12.2026) — optional. */
+  demo?: boolean;
+  industry?: string;
+  /** Teamgröße aus dem Anlege-Ablauf — optional. */
+  teamSize?: string;
+  /** Firmen-Logo (Data-URL, kleingerechnet) — Header-Kreis + Berichte. */
+  logoUrl?: string;
   /** Automationen der Firma (Masterplan Phase E) — Fehlen = Standardwerte. */
   automations?: AutomationSettings;
   /** Zuschlags-Regeln für den Lohn-Export (Bündel 8) — Fehlen = Standardwerte. */
@@ -315,12 +329,20 @@ export function taskProgress(task: Task): { done: number; total: number; complet
   return { done, total, complete: total > 0 && done === total };
 }
 
-export type SessionUser = { id: string; email: string; name: string; role: UserRole };
+export type SessionUser = { id: string; email: string; name: string; role: UserRole; /** Session-Epoche: Abmelden erhöht sie serverseitig — alte Tokens werden ungültig. */ epoch?: number; /** Demo-Sitzung (Beispiel-Daten, keine echten Aktionen). */ demo?: boolean };
 
 export type BreakPeriod = {
   id: string;
   startAt: string;
   endAt?: string;
+  /**
+   * Stempel-Standorte der Pause (Bündel 11): Auch der Pausen-Stempel
+   * (Start + Ende) hält seinen Standort fest — wie Start/Stopp der
+   * Schicht. Fehlt = ohne Standort erfasst (ältere Daten / keine
+   * Freigabe). Standort gibt es NUR an Stempeln, nie als Verlauf.
+   */
+  startGeo?: GeoPoint;
+  endGeo?: GeoPoint;
 };
 
 /** Fahrzeit-Abschnitt innerhalb einer Schicht — eigene Kategorie neben Arbeitszeit und Pause. */
@@ -559,6 +581,29 @@ export type CompanyDocument = {
   uploadedBy: string;
   uploadedByName: string;
   createdAt: string;
+};
+
+/**
+ * Kunden-Bericht (11.12.2026): pro Objekt + Zeitraum erzeugter Bericht
+ * (Zeiten, Rundgang-Doku, Abnahmen) mit Versand-Protokoll. mailStatus
+ * ist ehrlich: „queued" heißt vorgemerkt in der Mail-Queue (ohne
+ * RESEND_API_KEY bleibt der Versand dort stehen — kein Fake-Versand).
+ */
+export type ClientReport = {
+  id: string;
+  companyId: string;
+  siteId: string;
+  siteName: string;
+  clientEmail: string;
+  /** Zeitraum als Datums-Strings (YYYY-MM-DD, Berliner Tag). */
+  from: string;
+  to: string;
+  createdAt: string;
+  createdByName: string;
+  mailStatus: "queued" | "sent";
+  shiftCount: number;
+  /** Dokument-Ablage für den Kunden-Login (Dokumente-Bereich). */
+  documentId?: string;
 };
 
 /** Zustands-Skala (Reinigung): wie wurde der Bereich/die Schicht vorgefunden bzw. hinterlassen? */
@@ -1082,3 +1127,6 @@ export type FormSubmission = {
   values: Record<string, string>;
   createdAt: string;
 };
+
+/** Live-Position eines eingestempelten Mitarbeiters (nur mit Opt-in). */
+export type LivePosition = { lat: number; lng: number; at: string; label?: string };

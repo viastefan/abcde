@@ -1,0 +1,177 @@
+/**
+ * Konnektoren (Bündel 13): Schifta lässt sich von außen mit der eigenen
+ * KI des Nutzers steuern (Claude, ChatGPT, Muse) — über zwei
+ * Bausteine, die beide vollständig in der Hand des Nutzers liegen:
+ *
+ *  1. Persönliche Zugriffs-Tokens für den MCP-Endpunkt (/api/mcp):
+ *     pro Firma erzeugt/widerrufen, im Speicher liegt nur der
+ *     SHA-256-Hash des Geheimteils. Es gelten die Rollen-Rechte der
+ *     Person, die das Token ausgestellt hat.
+ *  2. Eigener Anthropic-Schlüssel (BYOK): Wer will, hinterlegt seinen
+ *     eigenen API-Schlüssel, mit dem dann die App-KI arbeitet. Der
+ *     Schlüssel liegt AES-256-GCM-verschlüsselt auf dem Server, wird
+ *     nur maskiert angezeigt (letzte 4 Zeichen), nie geloggt und nie
+ *     an den Browser zurückgegeben. Ohne eigenen Schlüssel gilt der
+ *     Projekt-Schlüssel (ANTHROPIC_API_KEY), ohne beides läuft die
+ *     App-KI regelbasiert wie bisher — ehrlich gekennzeichnet.
+ */
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  randomBytes,
+  scryptSync,
+  timingSafeEqual,
+} from "crypto";
+import { deleteJson, getJson, listJson, putJson } from "./store";
+import type { StoredUser, UserRole } from "./types";
+
+/* ── Persönliche Zugriffs-Tokens (MCP) ───────────────────────────────── */
+
+export type ApiToken = {
+  id: string;
+  companyId: string;
+  userEmail: string;
+  userName: string;
+  /** Rollen-Stand bei Ausstellung — die Rechte des Tokens. */
+  role: UserRole;
+  label: string;
+  /** SHA-256 des Geheimteils — der Klartext existiert nur einmalig bei der Erzeugung. */
+  hash: string;
+  createdAt: string;
+  lastUsedAt?: string;
+  revokedAt?: string;
+};
+
+const tokenPath = (id: string) => `tmax/apitokens/${id}.json`;
+const tokenPrefix = "tmax/apitokens/";
+
+const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+
+/** Token erzeugen — der Rückgabewert `token` wird nur dieses eine Mal gezeigt. */
+export async function createApiToken(
+  user: StoredUser,
+  companyId: string,
+  label: string,
+): Promise<{ token: string; record: ApiToken }> {
+  const id = randomBytes(8).toString("hex");
+  const secret = randomBytes(32).toString("hex");
+  const record: ApiToken = {
+    id,
+    companyId,
+    userEmail: user.email.toLowerCase(),
+    userName: user.name,
+    role: user.role,
+    label: (label || "").trim().slice(0, 60) || "KI-Verbindung",
+    hash: sha256(secret),
+    createdAt: new Date().toISOString(),
+  };
+  await putJson(tokenPath(id), record);
+  return { token: `schifta_${id}_${secret}`, record };
+}
+
+/** Token aus dem Authorization-Header auflösen (zeitkonstanter Vergleich). */
+export async function resolveApiToken(full: unknown): Promise<ApiToken | null> {
+  if (typeof full !== "string") return null;
+  const parts = full.split("_");
+  if (parts.length !== 3 || parts[0] !== "schifta") return null;
+  const record = await getJson<ApiToken>(tokenPath(parts[1]));
+  if (!record || record.revokedAt) return null;
+  const given = Buffer.from(sha256(parts[2]), "hex");
+  const expected = Buffer.from(record.hash, "hex");
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+  record.lastUsedAt = new Date().toISOString();
+  void putJson(tokenPath(record.id), record).catch(() => undefined);
+  return record;
+}
+
+/** Alle Tokens einer Firma (ohne Hash in der Ausgabe zu nutzen — nur Metadaten anzeigen). */
+export async function listApiTokens(companyId: string): Promise<ApiToken[]> {
+  const all = await listJson<ApiToken>(tokenPrefix);
+  return all
+    .filter((t) => t.companyId === companyId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function revokeApiToken(companyId: string, id: string): Promise<boolean> {
+  const record = await getJson<ApiToken>(tokenPath(id));
+  if (!record || record.companyId !== companyId || record.revokedAt) return false;
+  record.revokedAt = new Date().toISOString();
+  await putJson(tokenPath(id), record);
+  return true;
+}
+
+/* ── Eigener Anthropic-Schlüssel (BYOK), AES-256-GCM-verschlüsselt ───── */
+
+type ByokRecord = {
+  v: 1;
+  /** base64: IV (12) + Auth-Tag (16) + Chiffretext. */
+  data: string;
+  /** Letzte 4 Zeichen — nur zur Wiedererkennung in der Anzeige. */
+  hint: string;
+  updatedAt: string;
+};
+
+const byokPath = (email: string) => `tmax/byok/${encodeURIComponent(email.toLowerCase())}.json`;
+
+// Gleicher Entwicklungs-Fallback wie in auth.ts — produktiv trägt
+// AUTH_SECRET die Verschlüsselung; ohne ihn ist der Schutz ehrlich
+// nur so stark wie der öffentliche Standard (Admin-Systemstatus warnt).
+const BYOK_SECRET = process.env.AUTH_SECRET || "tmax-dev-secret-bitte-in-vercel-ersetzen";
+
+function byokCipherKey(): Buffer {
+  return scryptSync(BYOK_SECRET, "schifta-byok-v1", 32);
+}
+
+export async function setByokKey(email: string, key: string): Promise<{ hint: string }> {
+  const clean = key.trim();
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", byokCipherKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(clean, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  const record: ByokRecord = {
+    v: 1,
+    data: Buffer.concat([iv, tag, encrypted]).toString("base64"),
+    hint: clean.slice(-4),
+    updatedAt: new Date().toISOString(),
+  };
+  await putJson(byokPath(email), record);
+  return { hint: record.hint };
+}
+
+/** Schlüssel entschlüsseln — NUR serverseitig, nie an Clients geben. */
+export async function getByokKey(email: string): Promise<string | null> {
+  const record = await getJson<ByokRecord>(byokPath(email));
+  if (!record) return null;
+  try {
+    const raw = Buffer.from(record.data, "base64");
+    const decipher = createDecipheriv("aes-256-gcm", byokCipherKey(), raw.subarray(0, 12));
+    decipher.setAuthTag(raw.subarray(12, 28));
+    return Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString("utf8");
+  } catch {
+    return null; // z. B. AUTH_SECRET gewechselt — Schlüssel gilt als nicht gesetzt
+  }
+}
+
+export async function byokStatus(email: string): Promise<{ set: boolean; hint?: string }> {
+  const record = await getJson<ByokRecord>(byokPath(email));
+  return record ? { set: true, hint: record.hint } : { set: false };
+}
+
+export async function deleteByokKey(email: string): Promise<void> {
+  await deleteJson(byokPath(email));
+}
+
+/**
+ * Welcher Schlüssel gilt für diese Person? Eigener (BYOK) vor
+ * Projekt-Schlüssel. null = kein Schlüssel → regelbasierter Modus.
+ */
+export async function resolveAiKey(
+  email: string,
+): Promise<{ key: string; source: "eigen" | "projekt" } | null> {
+  const own = await getByokKey(email);
+  if (own) return { key: own, source: "eigen" };
+  const env = process.env.ANTHROPIC_API_KEY;
+  if (env) return { key: env, source: "projekt" };
+  return null;
+}

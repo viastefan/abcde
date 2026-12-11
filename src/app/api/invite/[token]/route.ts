@@ -105,7 +105,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
   // Session mit der frischen Rolle neu ausstellen.
   const fresh = await findUser(session.email);
   if (fresh && fresh.role !== session.role) {
-    const token = createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role });
+    const token = createSessionToken({ id: fresh.id, email: fresh.email, name: fresh.name, role: fresh.role, epoch: fresh.sessionEpoch || 0 });
     res.headers.set("Set-Cookie", sessionCookieHeader(token));
   }
   return res;
