@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
+import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-nav";
 import Avatar from "./Avatar";
 import Sheet from "./Sheet";
 
@@ -61,6 +62,15 @@ export default function AppTopBar({
   const [activeSite, setActiveSiteState] = useState("");
   const [autoSwitch, setAutoSwitchState] = useState(true);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  // Detail-Modus (Stefan, 20:42 Uhr): Ist eine Detail-Ansicht offen,
+  // sitzt anstelle des Avatars der Zurück-Button in der Kopfzeile.
+  const [detailBack, setDetailBackState] = useState(false);
+  useEffect(() => {
+    setDetailBackState(hasDetailBack());
+    const onDetail = (e: Event) => setDetailBackState(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener(DETAIL_BACK_EVENT, onDetail);
+    return () => window.removeEventListener(DETAIL_BACK_EVENT, onDetail);
+  }, []);
 
   useEffect(() => {
     setActiveSiteState(getActiveSite());
@@ -134,19 +144,32 @@ export default function AppTopBar({
           Profilname. Tipp auf den Namen öffnet den Wechsler. Alles
           sitzt weit oben, der Inhalt beginnt direkt darunter. */}
       <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={onOpenSidebar}
-          aria-label={unread > 0 ? `Menü öffnen — ${unread} neue Nachrichten` : "Menü öffnen"}
-          className="relative shrink-0 rounded-full transition active:scale-95 lg:hidden"
-        >
-          <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={44} />
-          {unread > 0 && (
-            <span className="absolute -right-1.5 -top-1.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-primary px-1 text-[11.5px] font-bold text-white ring-2 ring-paper">
-              {unread > 9 ? "9+" : unread}
-            </span>
-          )}
-        </button>
+        {detailBack ? (
+          <button
+            type="button"
+            onClick={() => getDetailBack()?.()}
+            aria-label="Zurück"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-line transition active:scale-95 lg:hidden"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpenSidebar}
+            aria-label={unread > 0 ? `Menü öffnen — ${unread} neue Nachrichten` : "Menü öffnen"}
+            className="relative shrink-0 rounded-full transition active:scale-95 lg:hidden"
+          >
+            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={44} />
+            {unread > 0 && (
+              <span className="absolute -right-1.5 -top-1.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-primary px-1 text-[11.5px] font-bold text-white ring-2 ring-paper">
+                {unread > 9 ? "9+" : unread}
+              </span>
+            )}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setSwitcherOpen(true)}

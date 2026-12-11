@@ -5,6 +5,7 @@ import type { ChatMessage } from "@/lib/types";
 import Avatar from "./Avatar";
 import { EmptyState } from "./UiStates";
 import { setChatTarget } from "@/lib/chat-context";
+import { setDetailBack } from "@/lib/detail-nav";
 
 /**
  * Team-Chat (Bündel 3): Konversationsliste mit Ungelesen-Markierung,
@@ -30,6 +31,14 @@ export default function ChatView({ myName }: { myName: string }) {
   const [conversations, setConversations] = useState<Convo[]>([]);
   const [myEmail, setMyEmail] = useState("");
   const [openEmail, setOpenEmail] = useState<string | null>(null);
+
+  // Detail-Navigation (Stefan, 20:42 Uhr): Offener Verlauf → Zurück-
+  // Button in der Kopfzeile anstelle des Profilbilds.
+  useEffect(() => {
+    if (openEmail) setDetailBack(() => setOpenEmail(null));
+    else setDetailBack(null);
+    return () => setDetailBack(null);
+  }, [openEmail]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -112,7 +121,7 @@ export default function ChatView({ myName }: { myName: string }) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => setOpenEmail(null)}
-            className="text-sm font-medium text-faint transition hover:text-ink"
+            className="hidden text-sm font-medium text-faint transition hover:text-ink lg:block"
             aria-label="Zurück zur Übersicht"
           >
             ← Chats

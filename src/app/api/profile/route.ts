@@ -57,15 +57,21 @@ export async function PATCH(req: Request) {
     changed.push("Live-Standort");
   }
   if (body.avatar !== undefined) {
-    const url = await storePhoto(
-      `tmax/users/${encodeURIComponent(me.email.toLowerCase())}/avatar`,
-      body.avatar,
-    );
-    if (!url) {
-      return NextResponse.json({ error: "Dieses Bild geht nicht (JPG/PNG/WebP, max. 2 MB)." }, { status: 400 });
+    // Festag-Muster: avatar: null entfernt das Bild (Initialen-Avatar).
+    if (body.avatar === null) {
+      me.avatarUrl = undefined;
+      changed.push("Foto entfernt");
+    } else {
+      const url = await storePhoto(
+        `tmax/users/${encodeURIComponent(me.email.toLowerCase())}/avatar`,
+        body.avatar,
+      );
+      if (!url) {
+        return NextResponse.json({ error: "Dieses Bild geht nicht (JPG/PNG/WebP, max. 2 MB)." }, { status: 400 });
+      }
+      me.avatarUrl = url;
+      changed.push("Foto");
     }
-    me.avatarUrl = url;
-    changed.push("Foto");
   }
   if (!changed.length) return NextResponse.json({ me: { name: me.name, avatarUrl: me.avatarUrl } });
   await saveUser(me);

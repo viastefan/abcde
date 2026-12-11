@@ -13,6 +13,7 @@ import { LOCALES } from "@/lib/i18n";
 import { LICENSES } from "@/lib/licenses-data";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
+import { setDetailBack } from "@/lib/detail-nav";
 import Avatar from "./Avatar";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
@@ -69,7 +70,7 @@ function BackButton({ onClick, title }: { onClick: () => void; title: string }) 
     <div className="flex items-center gap-3">
       <button
         onClick={onClick}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full ring-1 ring-line transition hover:bg-fill"
+        className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full ring-1 ring-line transition hover:bg-fill lg:flex"
         aria-label="Zurück zu den Einstellungen"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -98,6 +99,14 @@ export default function SettingsView({
   layout?: "page" | "sheet";
 }) {
   const [panel, setPanel] = useState<Panel>("main");
+
+  // Detail-Navigation (Stefan, 20:42 Uhr): In einem Panel sitzt der
+  // Zurück-Button oben in der Kopfzeile anstelle des Profilbilds.
+  useEffect(() => {
+    if (panel !== "main") setDetailBack(() => setPanel("main"));
+    else setDetailBack(null);
+    return () => setDetailBack(null);
+  }, [panel]);
   // Erscheinungsbild (Hell/Dunkel/System) — gespeichert pro Gerät,
   // gilt sofort appweit (lib/theme.ts).
   const [themeMode, setThemeModeState] = useState<ThemeMode>("system");
@@ -200,29 +209,62 @@ export default function SettingsView({
     setTimeout(() => window.location.reload(), 600);
   }
 
+  /* Profilfoto wie bei Festag (Stefan, 20:39 Uhr): Vorschau +
+     Hochladen/Ersetzen + Entfernen, OPTIMISTISCH (sofort sichtbar),
+     bei Fehler Rückbau + ehrliche Meldung — kein Reload. */
   function pickAvatar(file: File | undefined) {
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Bitte ein Bild auswählen.");
+      return;
+    }
     if (file.size > 2_100_000) {
       setError("Das Bild ist zu groß (max. 2 MB).");
       return;
     }
+    const previous = profile;
     const reader = new FileReader();
     reader.onload = async () => {
+      const dataUrl = String(reader.result || "");
+      setProfile((p) => (p ? { ...p, avatarUrl: dataUrl } : p));
       setBusy(true);
       setError(null);
       const res = await fetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ avatar: String(reader.result || "") }),
+        body: JSON.stringify({ avatar: dataUrl }),
       }).catch(() => null);
       setBusy(false);
       if (!res?.ok) {
+        setProfile(previous);
         setError((res && (await res.json().catch(() => null))?.error) || "Foto ging nicht.");
         return;
       }
-      window.location.reload();
+      const d = await res.json().catch(() => null);
+      if (d?.me?.avatarUrl) setProfile((p) => (p ? { ...p, avatarUrl: d.me.avatarUrl } : p));
+      window.dispatchEvent(new CustomEvent("schifta:profile-changed"));
     };
     reader.readAsDataURL(file);
+  }
+
+  async function removeAvatar() {
+    if (!profile?.avatarUrl || busy) return;
+    const previous = profile;
+    setProfile((p) => (p ? { ...p, avatarUrl: undefined } : p));
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ avatar: null }),
+    }).catch(() => null);
+    setBusy(false);
+    if (!res?.ok) {
+      setProfile(previous);
+      setError("Entfernen ging nicht — bitte erneut versuchen.");
+      return;
+    }
+    window.dispatchEvent(new CustomEvent("schifta:profile-changed"));
   }
 
   async function exportData() {
@@ -277,22 +319,46 @@ export default function SettingsView({
     return (
       <div>
         <BackButton onClick={() => setPanel("main")} title="Profil" />
-        <div className="mt-6 flex flex-col items-center gap-3">
-          <Avatar name={profile?.name || userName} email={userEmail} avatarUrl={profile?.avatarUrl} size={88} />
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="hidden"
-            onChange={(e) => pickAvatar(e.target.files?.[0])}
-          />
-          <button
-            onClick={() => fileRef.current?.click()}
-            disabled={busy}
-            className="rounded-full bg-fill px-4 py-2 text-sm font-semibold transition hover:bg-line disabled:opacity-50"
-          >
-            Foto ändern
-          </button>
+        {/* Profilbild-Karte nach Festag-Vorbild: Vorschau links,
+            Aktionen daneben (Hochladen/Ersetzen + Entfernen),
+            darunter die ehrliche Format-Zeile. */}
+        <div className="mt-6 rounded-card bg-white p-5 card-soft">
+          <div className="flex items-center gap-4">
+            <Avatar name={profile?.name || userName} email={userEmail} avatarUrl={profile?.avatarUrl} size={88} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    pickAvatar(e.target.files?.[0]);
+                    e.currentTarget.value = "";
+                  }}
+                />
+                <button
+                  onClick={() => fileRef.current?.click()}
+                  disabled={busy}
+                  className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
+                >
+                  {busy ? "Lädt …" : profile?.avatarUrl ? "Bild ersetzen" : "Bild hochladen"}
+                </button>
+                {profile?.avatarUrl && (
+                  <button
+                    onClick={() => void removeAvatar()}
+                    disabled={busy}
+                    className="rounded-full bg-fill px-4 py-2 text-sm font-semibold text-danger transition hover:bg-danger/10 disabled:opacity-50"
+                  >
+                    Entfernen
+                  </button>
+                )}
+              </div>
+              <p className="mt-2.5 text-[13px] font-medium leading-snug text-soft">
+                PNG, JPG oder WebP, bis 2 MB. Ohne Bild zeigen wir ruhig deine Initialen.
+              </p>
+            </div>
+          </div>
         </div>
         <div className="mt-6">
           <label className={labelCls} htmlFor="st-name">Name</label>
@@ -567,7 +633,19 @@ export default function SettingsView({
 
       <ul className={page ? "mt-8 grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3" : "mt-6 flex flex-col divide-y divide-divider"}>
         <li className={cardLi}><Row title="Profil" value="Foto & Name" onClick={() => setPanel("profil")} /></li>
-        <li className={cardLi}><Row title="Preise" value="Free / Team / Ultra" onClick={() => setPanel("tarif")} /></li>
+        <li className={cardLi}><Row title="Preise" value="Free / Team / Ultra" onClick={() => setPanel("tarif")} />
+        {/* Docs-Zugang (Stefan, 20:30 Uhr): Die Schifta-Docs auf der
+            Website — aufgebaut wie die Festag-Docs. */}
+        <a
+          href="/docs"
+          className="flex w-full items-center gap-3 py-4 text-left transition hover:opacity-70"
+        >
+          <span className="min-w-0 flex-1 text-[16px] font-semibold tracking-tight">Docs & Hilfe</span>
+          <span className="shrink-0 truncate text-sm text-faint">Anleitungen</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-faint">
+            <path d="M7 17L17 7M9 7h8v8" />
+          </svg>
+        </a></li>
         <li className={cardLi}><Row title="Erscheinungsbild" value="Hell · Dunkel · System" onClick={() => setPanel("erscheinungsbild")} /></li>
         <li className={cardLi}><Row title="Verbinde deine KI" value="Claude · ChatGPT · Muse" onClick={() => setPanel("konnektoren")} /></li>
         <li className={cardLi}><Row title="Standort-Freigabe" value="Admin-Genehmigung" onClick={() => setPanel("standort")} /></li>
