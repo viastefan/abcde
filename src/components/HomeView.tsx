@@ -518,7 +518,7 @@ export default function HomeView({
       <div className="flex items-start gap-3">
         <span className="animate-hallo mt-0.5 shrink-0" aria-hidden>
           <KiFigur
-            variante="weiss"
+            variante="blau"
             zustand="ruhig"
             className="h-11 w-11 drop-shadow-[0_3px_8px_rgba(23,20,16,0.20)]"
           />

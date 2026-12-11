@@ -374,7 +374,11 @@ export default function Clock({
     } else if (res && !res.ok) {
       setHint("Fehlgeschlagen — bitte erneut versuchen.");
     } else if (res?.ok) {
-      if (kind === "start") setLabel("");
+      if (kind === "start") {
+        setLabel("");
+        // IRIS schreibt „Los" (spell aus dem Original) — Overlay in der AppShell.
+        window.dispatchEvent(new CustomEvent("schifta:spell", { detail: "Los" }));
+      }
       if (kind === "stop" && active) {
         // Spiel-Rückmeldung der Schicht (Coins/Level/Pokale) feiern.
         const data = (await res.clone().json().catch(() => null)) as {

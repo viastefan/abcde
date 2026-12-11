@@ -7,6 +7,7 @@ import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Logo from "./Logo";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
+import SpellOverlay from "./SpellOverlay";
 import NotificationsBell from "./NotificationsBell";
 import InspectionsView from "./InspectionsView";
 import AiComposer from "./AiComposer";
@@ -1076,6 +1077,7 @@ export default function AppShell({
     return (
       <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
         <WelcomeSplash />
+        <SpellOverlay />
         <Onboarding isAdmin={false} userEmail={userEmail} />
         <DesktopSidebar
           collapsed={sbCollapsed}
@@ -1203,6 +1205,7 @@ export default function AppShell({
   return (
     <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
       <WelcomeSplash />
+      <SpellOverlay />
       <Onboarding isAdmin={isAdmin} userEmail={userEmail} />
       {/* ── Seitenleiste (Desktop ≥ 1024 px) ─────────────────────────── */}
       <DesktopSidebar

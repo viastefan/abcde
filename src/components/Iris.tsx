@@ -1,0 +1,461 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+/**
+ * IRIS — die Netz-Kugel aus Festag (AvenOrb.swift, NetIrisOrb).
+ *
+ * 1:1-Übersetzung des Original-Codes nach TypeScript/Canvas:
+ * Mathematik, Parameter, Zustände und die spell-Funktion sind exakt
+ * übernommen (Fibonacci-Gitter, Tiefenschärfe über Fokus/Blur,
+ * Wellen/Atem, Drall beim Denken, Scheibe beim Zuhören, Stimmbänder
+ * beim Sprechen, Bézier-Flug der Punkte beim Schreiben eines Wortes
+ * inkl. LCG-verstreuter Zuordnung und Overshoot-Easing).
+ * Einzige Abweichungen: die Sprache (Swift → TS) und die Farben —
+ * Schiftas neues Blau #2545D3 (vorne) und Violett #7763B4 (hinten)
+ * statt der Festag-Tinte. Auf dunklem Grund helle Tönungen.
+ */
+
+export type IrisState =
+  | "idle"
+  | "thinking"
+  | "analyzing"
+  | "reasoning"
+  | "generating"
+  | "speaking"
+  | "listening"
+  | "complete";
+
+interface IrisParams {
+  spread: number;
+  speed: number;
+  bright: number;
+  scale: number;
+  sharp: number;
+  pulse: number;
+}
+
+/** IrisState.target — Originalwerte aus AvenOrb.swift. */
+const TARGETS: Record<IrisState, IrisParams> = {
+  idle: { spread: 0.12, speed: 0.16, bright: 0.78, scale: 0.94, sharp: 0.3, pulse: 0.0 },
+  thinking: { spread: 0.2, speed: 0.34, bright: 0.92, scale: 1.0, sharp: 0.3, pulse: 0.04 },
+  analyzing: { spread: 0.19, speed: 0.8, bright: 0.82, scale: 0.94, sharp: 0.55, pulse: 0.03 },
+  reasoning: { spread: 0.27, speed: 1.1, bright: 1.0, scale: 0.98, sharp: 0.9, pulse: 0.09 },
+  generating: { spread: 0.15, speed: 0.5, bright: 0.9, scale: 1.0, sharp: 0.6, pulse: 0.03 },
+  speaking: { spread: 0.16, speed: 0.6, bright: 0.8, scale: 1.0, sharp: 0.5, pulse: 0.0 },
+  listening: { spread: 0.18, speed: 0.45, bright: 0.72, scale: 0.98, sharp: 0.45, pulse: 0.05 },
+  complete: { spread: 0.12, speed: 0.18, bright: 0.74, scale: 0.94, sharp: 0.3, pulse: 0.0 },
+};
+
+/** IrisSim — laufende Werte, gleiten weich zum Ziel (Original-Logik). */
+class IrisSim {
+  word: string | null = null;
+  shown: string | null = null;
+  spellStart = -100;
+  flat = 0;
+  twist = 0;
+  spellEnd = -100;
+  p: IrisParams = { ...TARGETS.idle };
+  phase = 0;
+  last = 0;
+  level = 0;
+
+  smooth(raw: number, now: number): number {
+    const dt = this.last === 0 ? 0.016 : Math.min(0.1, now - this.last);
+    this.level += (raw - this.level) * (1 - Math.exp(-dt * (raw > this.level ? 14 : 4.5)));
+    return this.level;
+  }
+
+  step(to: IrisParams, now: number): void {
+    const dt = this.last === 0 ? 0.016 : Math.min(0.1, now - this.last);
+    this.last = now;
+    const k = 1 - Math.exp(-dt * 2.0);
+    this.p.spread += (to.spread - this.p.spread) * k;
+    this.p.speed += (to.speed - this.p.speed) * k;
+    this.p.bright += (to.bright - this.p.bright) * k;
+    this.p.scale += (to.scale - this.p.scale) * k;
+    this.p.sharp += (to.sharp - this.p.sharp) * k;
+    this.p.pulse += (to.pulse - this.p.pulse) * k;
+    this.phase += dt * this.p.speed;
+  }
+}
+
+/** Fibonacci-Gitter, je Anzahl einmal gerechnet (Original: lattice). */
+const lattices = new Map<number, [number, number, number][]>();
+function lattice(n: number): [number, number, number][] {
+  const hit = lattices.get(n);
+  if (hit) return hit;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const out: [number, number, number][] = [];
+  for (let k = 0; k < n; k++) {
+    const y = 1 - (k / Math.max(1, n - 1)) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const th = golden * k;
+    out.push([Math.cos(th) * r, y, Math.sin(th) * r]);
+  }
+  lattices.set(n, out);
+  return out;
+}
+
+type Goal = { x: number; y: number; z: number };
+const spellings = new Map<string, Goal[]>();
+
+/**
+ * Wort-Ziele (Original: targets) — das Wort wird gerastert und im
+ * dichtesten Raster abgetastet, das mit `count` Punkten auskommt;
+ * Zuordnung per LCG (UInt64-Arithmetik via BigInt) verstreut.
+ * Web-Abweichung nur in der Raster-Quelle: Offscreen-Canvas statt
+ * CGContext; Schrift = die App-Schrift (600) statt FG Semibold.
+ */
+function targets(word: string, count: number, size: number): Goal[] {
+  const key = `${word}|${count}|${Math.trunc(size)}`;
+  const hit = spellings.get(key);
+  if (hit) return hit;
+  const fs = size * 0.86;
+  let out: Goal[] = [];
+  try {
+    const off = document.createElement("canvas");
+    const mctx = off.getContext("2d");
+    if (!mctx) {
+      spellings.set(key, out);
+      return out;
+    }
+    const font = `600 ${fs * 2}px "Inter Tight", "Inter", system-ui, sans-serif`;
+    mctx.font = font;
+    try {
+      (mctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${-fs * 0.03 * 2}px`;
+    } catch {
+      /* letterSpacing nicht überall verfügbar — Kern bleibt unverändert */
+    }
+    const metrics = mctx.measureText(word);
+    const widthPts = metrics.width / 2;
+    const heightPts =
+      (metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent) / 2 || fs * 1.2;
+    const w = Math.max(4, Math.ceil(widthPts) * 2 + 8);
+    const h = Math.max(4, Math.ceil(heightPts) * 2 + 8);
+    off.width = w;
+    off.height = h;
+    const ctx = off.getContext("2d");
+    if (!ctx) {
+      spellings.set(key, out);
+      return out;
+    }
+    ctx.font = font;
+    try {
+      (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${-fs * 0.03 * 2}px`;
+    } catch {
+      /* s. o. */
+    }
+    ctx.fillStyle = "#fff";
+    ctx.textBaseline = "top";
+    ctx.fillText(word, 4, 4);
+    const img = ctx.getImageData(0, 0, w, h).data;
+    let list: [number, number][] = [];
+    let g = 1.6;
+    while (g < 14) {
+      list = [];
+      for (let y = 0; y < h; y += g) {
+        for (let x = 0; x < w; x += g) {
+          if (img[(Math.trunc(y) * w + Math.trunc(x)) * 4 + 3] > 140) list.push([x, y]);
+        }
+      }
+      if (list.length <= count) break;
+      g += 0.12;
+    }
+    if (list.length > 0) {
+      const MASK = (1n << 64n) - 1n;
+      let seed = 0x9e3779b97f4a7c15n;
+      const order = Array.from({ length: list.length }, (_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        seed = (seed * 6364136223846793005n + 1442695040888963407n) & MASK;
+        const j = Number((seed >> 33n) % BigInt(i + 1));
+        const tmp = order[i];
+        order[i] = order[j];
+        order[j] = tmp;
+      }
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (const q of list) {
+        if (q[0] < lo) lo = q[0];
+        if (q[0] > hi) hi = q[0];
+      }
+      out = [];
+      for (let i = 0; i < count; i++) {
+        const q = list[order[i % list.length]];
+        out.push({
+          x: (q[0] - w / 2) / 2,
+          y: (q[1] - h / 2) / 2,
+          z: (q[0] - lo) / Math.max(1, hi - lo),
+        });
+      }
+    }
+  } catch {
+    out = [];
+  }
+  spellings.set(key, out);
+  return out;
+}
+
+export type IrisTone = "blau" | "violett" | "weiss";
+/** [vorne, hinten] als RGB — Schifta-Blau/Violett statt Festag-Tinte. */
+const TONES: Record<IrisTone, [[number, number, number], [number, number, number]]> = {
+  blau: [
+    [37, 69, 211],
+    [119, 99, 180],
+  ],
+  violett: [
+    [119, 99, 180],
+    [37, 69, 211],
+  ],
+  weiss: [
+    [255, 255, 255],
+    [196, 181, 240],
+  ],
+};
+
+const colorCache = new Map<string, string>();
+function dotColor(tone: IrisTone, front: number, alpha: number): string {
+  const fq = Math.round(front * 24);
+  const aq = Math.round(Math.min(1, alpha) * 24);
+  const key = `${tone}|${fq}|${aq}`;
+  const hit = colorCache.get(key);
+  if (hit) return hit;
+  const [f, b] = TONES[tone];
+  const t = fq / 24;
+  const r = Math.round(b[0] + (f[0] - b[0]) * t);
+  const g = Math.round(b[1] + (f[1] - b[1]) * t);
+  const bl = Math.round(b[2] + (f[2] - b[2]) * t);
+  const s = `rgba(${r},${g},${bl},${(aq / 24).toFixed(3)})`;
+  colorCache.set(key, s);
+  return s;
+}
+
+export default function Iris({
+  state = "idle",
+  size = 34,
+  level = 0,
+  spell = null,
+  tone = "blau",
+  className = "",
+}: {
+  state?: IrisState;
+  size?: number;
+  /** Stimmpegel 0..1 (nur bei speaking/listening wirksam). */
+  level?: number;
+  /** Wort, das die Punkte schreiben (z. B. „Los"); null holt sie zurück. */
+  spell?: string | null;
+  tone?: IrisTone;
+  className?: string;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLSpanElement>(null);
+  const simRef = useRef<IrisSim | null>(null);
+  if (!simRef.current) simRef.current = new IrisSim();
+  const propsRef = useRef({ state, level, spell, tone, size });
+  propsRef.current = { state, level, spell, tone, size };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const wrap = wrapRef.current;
+    if (!canvas || !wrap) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const sim = simRef.current!;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = size * 3.4;
+    const ch = size * 1.5;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+
+    let raf = 0;
+    let visible = true;
+    let pageVisible = !document.hidden;
+
+    const draw = (now: number) => {
+      const { state: st, level: lv0, spell: sp, tone: tn } = propsRef.current;
+      let target: IrisParams = { ...TARGETS[st] };
+      const voiced = st === "speaking" || st === "listening";
+      const lv = sim.smooth(voiced ? lv0 : 0, now);
+      if (voiced) {
+        target.scale += 0.1 * lv;
+        target.pulse += 0.05 * lv;
+      }
+      sim.step(target, now);
+      const thinks =
+        st === "thinking" || st === "analyzing" || st === "reasoning" || st === "generating";
+      sim.flat += ((st === "listening" ? 1 : 0) - sim.flat) * 0.035;
+      sim.twist += ((thinks ? 1 : 0) - sim.twist) * 0.03;
+      if (sp !== sim.word) {
+        if (sp) {
+          sim.shown = sp;
+          sim.spellStart = now;
+        } else {
+          sim.spellEnd = now;
+        }
+        sim.word = sp;
+      }
+      drawDots(ctx, cw / 2, ch / 2, now, lv, tn);
+    };
+
+    /** drawDots — 1:1 aus dem Original übernommen. */
+    const drawDots = (
+      gc: CanvasRenderingContext2D,
+      cx: number,
+      cy: number,
+      t: number,
+      levelIn: number,
+      tn: IrisTone,
+    ) => {
+      const sz = propsRef.current.size;
+      const count = Math.trunc(Math.min(900, Math.max(150, sz * sz * 0.085 + 130)));
+      const pts = lattice(count);
+      const radius = sz * 0.46 * sim.p.scale;
+      const yaw = sim.phase * 1.5;
+      const pitch = 0.32 + 0.62 * sim.flat;
+      const cyaw = Math.cos(yaw);
+      const syaw = Math.sin(yaw);
+      const cp = Math.cos(pitch);
+      const sp2 = Math.sin(pitch);
+      const breath = (0.025 + sim.p.pulse) * Math.sin(t * 1.7) + levelIn * 0.07;
+      const swell = 0.7 + sim.p.spread * 2.2;
+      const focal = radius * 5.6;
+      const near = radius * 0.75;
+      const unit = Math.max(0.62, radius / 44);
+      const goals: Goal[] = sim.shown ? targets(sim.shown, count, sz) : [];
+      const forming = sim.word !== null;
+      gc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gc.clearRect(0, 0, cw, ch);
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const wave =
+          0.1 *
+          Math.sin(p[0] * 2.3 + t * 0.9) *
+          Math.sin(p[1] * 2.9 - t * 0.7 + 1.3) *
+          Math.sin(p[2] * 2.1 + t * 1.1 + 0.5);
+        const ripple = 0.018 * Math.sin(p[0] * 5.1 - t * 1.3 + p[1] * 3.7);
+        const voice = levelIn * 0.16 * Math.sin(p[1] * 6.0 - t * 7.0);
+        const r = radius * (1 + (wave + ripple) * swell + breath + voice) * (1 + 0.14 * sim.flat);
+        const tw = sim.twist * p[1] * 1.1 * Math.sin(t * 0.7);
+        const px0 = p[0] * Math.cos(tw) - p[2] * Math.sin(tw);
+        const pz0 = p[0] * Math.sin(tw) + p[2] * Math.cos(tw);
+        const x = (px0 * cyaw - pz0 * syaw) * r;
+        const zr = (px0 * syaw + pz0 * cyaw) * r;
+        const yr = p[1] * r * (1 - 0.8 * sim.flat);
+        const y = yr * cp - zr * sp2;
+        const z = yr * sp2 + zr * cp;
+        const scale = focal / (focal - z);
+        const front = Math.min(1, Math.max(0, (z / radius + 1) / 2));
+        const blur = Math.min(1, Math.max(0, Math.abs(z - near) / (radius * 1.5)));
+        const d = unit * (0.92 + 0.62 * front) * scale + blur * blur * unit * 0.9;
+        const alpha =
+          ((0.14 + 0.86 * front * front) * (1 - blur * 0.3)) / (1 + blur * blur * 0.9) *
+          sim.p.bright;
+        let px = cx + x * scale;
+        let py = cy + y * scale;
+        let dia = d;
+        let al = alpha;
+        if (i < goals.length) {
+          const goal = goals[i];
+          const rnd = ((i * 2654435761) % 1000) / 1000;
+          let u: number;
+          if (forming) {
+            const k = Math.min(
+              1,
+              Math.max(0, (t - sim.spellStart - 0.1 - goal.z * 0.55 - rnd * 0.14) / 0.62),
+            );
+            const e = k - 1;
+            u = 1 + 2.2 * e * e * e + 1.2 * e * e;
+          } else {
+            const k = Math.min(1, Math.max(0, (t - sim.spellEnd - rnd * 0.32) / 0.6));
+            u = 1 - k * k * (3 - 2 * k);
+          }
+          if (u > 0.001) {
+            const tx = cx + goal.x;
+            const ty = cy + goal.y;
+            const ox = px - cx;
+            const oy = py - cy;
+            const ol = Math.sqrt(ox * ox + oy * oy) + 0.001;
+            const swirl = radius * (0.6 + 0.5 * rnd);
+            const p1x = px - (oy / ol) * swirl;
+            const p1y = py + (ox / ol) * swirl - radius * 0.2;
+            const p2x = tx + (rnd - 0.5) * radius * 0.7;
+            const p2y = ty - radius * (0.4 + 0.6 * rnd);
+            const v = Math.min(1, u);
+            const wgt = 1 - v;
+            px =
+              wgt * wgt * wgt * px +
+              3 * wgt * wgt * v * p1x +
+              3 * wgt * v * v * p2x +
+              v * v * v * tx;
+            py =
+              wgt * wgt * wgt * py +
+              3 * wgt * wgt * v * p1y +
+              3 * wgt * v * v * p2y +
+              v * v * v * ty;
+            if (u > 1) {
+              px += (tx - p2x) * (u - 1) * 1.2;
+              py += (ty - p2y) * (u - 1) * 1.2;
+            }
+            dia = d + (unit * 1.55 - d) * v + Math.sin(v * Math.PI) * unit * 0.4;
+            al = al + (1 - al) * v;
+          }
+        }
+        gc.fillStyle = dotColor(tn, front, al);
+        gc.beginPath();
+        gc.arc(px, py, dia / 2, 0, Math.PI * 2);
+        gc.fill();
+      }
+    };
+
+    if (reduced) {
+      // Original: TimelineView pausiert, now = 0 — ein Standbild.
+      draw(0);
+      return;
+    }
+
+    const loop = () => {
+      if (visible && pageVisible) draw(performance.now() / 1000);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.02 },
+    );
+    io.observe(wrap);
+    const onVis = () => {
+      pageVisible = !document.hidden;
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [size]);
+
+  return (
+    <span
+      ref={wrapRef}
+      className={`relative inline-block shrink-0 overflow-hidden ${className}`}
+      style={{ width: size, height: size }}
+      aria-hidden
+    >
+      <canvas
+        ref={canvasRef}
+        style={{
+          width: size * 3.4,
+          height: size * 1.5,
+          position: "absolute",
+          left: "50%",
+          top: "50%",
+          transform: "translate(-50%, -50%)",
+        }}
+      />
+    </span>
+  );
+}

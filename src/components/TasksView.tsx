@@ -5,6 +5,7 @@ import EmptyState from "./EmptyState";
 import { taskProgress, type Task, type TaskArea } from "@/lib/types";
 import type { TaskExplain } from "@/lib/taskexplain";
 import AreaTag from "./AreaTag";
+import Iris from "./Iris";
 import { TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 
 function todayStr(): string {
@@ -205,18 +206,9 @@ function AreaRow({
   );
 }
 
-/** Kleine KI-Marke am Erklär-Block (Punkte-Gesicht der App-KI). */
+/** Kleine KI-Marke am Erklär-Block: IRIS im Kleinformat. */
 function KiFigurMini() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className="shrink-0">
-      <circle cx="7" cy="10" r="1.8" fill="currentColor" />
-      <circle cx="12" cy="7" r="1.8" fill="currentColor" />
-      <circle cx="17" cy="10" r="1.8" fill="currentColor" />
-      <circle cx="9.5" cy="15" r="1.8" fill="currentColor" />
-      <circle cx="14.5" cy="15" r="1.8" fill="currentColor" />
-      <circle cx="12" cy="19.5" r="1.8" fill="currentColor" />
-    </svg>
-  );
+  return <Iris state="idle" tone="blau" size={22} />;
 }
 
 function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task & { explain?: TaskExplain }; onChanged: () => Promise<void> | void; defaultOpen?: boolean }) {

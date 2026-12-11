@@ -1,54 +1,21 @@
 "use client";
 
+import Iris from "./Iris";
+
 /**
  * Gemeinsame Zustände der ganzen App (Bündel 5 · UI-Ausbau):
  * Leerzustand, Lade-Gerüst und Fehler-Hinweis in einer Sprache —
- * Punkt als Leitmotiv der Marke, ein Satz, eine Aktion.
- * Bewusst NICHT das Logo-Zeichen: das Punkte-Motiv steht allein,
- * die Logo-Entscheidung (alt/neu) bleibt davon unberührt.
+ * IRIS als Leitmotiv, ein Satz, eine Aktion.
  */
 
 /**
- * Animiertes Punkte-Netz (Stefan, 11.12.2026): Leerzustände sind
- * nicht mehr tot — ein ruhiges Netz aus Punkten in der Sprache der
- * KI-Figur pulsiert sanft und kreist ganz langsam (CSS, Reduced
- * Motion = still). Dasselbe Muster gilt app-weit.
+ * Leerzustände sind nicht mehr tot (Stefan, 11.12.2026): IRIS, die
+ * Netz-Kugel der App-KI, schwebt ruhig über dem Hinweis — dieselbe
+ * Figur wie überall in der App (Iris.tsx, 1:1-Port aus Festag).
+ * Reduced Motion = Standbild (in der Komponente selbst geregelt).
  */
-const NET_DOTS: { cx: number; cy: number; r: number; delay: number }[] = [
-  { cx: 60, cy: 60, r: 7, delay: 0 },
-  { cx: 34, cy: 44, r: 4.5, delay: 0.3 },
-  { cx: 86, cy: 44, r: 4.5, delay: 0.6 },
-  { cx: 28, cy: 74, r: 3.6, delay: 0.9 },
-  { cx: 92, cy: 74, r: 3.6, delay: 1.2 },
-  { cx: 48, cy: 26, r: 3.2, delay: 1.5 },
-  { cx: 72, cy: 26, r: 3.2, delay: 1.8 },
-  { cx: 48, cy: 94, r: 3.2, delay: 2.1 },
-  { cx: 72, cy: 94, r: 3.2, delay: 2.4 },
-  { cx: 60, cy: 40, r: 3, delay: 0.45 },
-  { cx: 42, cy: 62, r: 2.6, delay: 1.05 },
-  { cx: 78, cy: 62, r: 2.6, delay: 1.65 },
-];
-
 function DotMotif({ compact = false }: { compact?: boolean }) {
-  const size = compact ? 84 : 120;
-  return (
-    <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden className="empty-net text-primary">
-      <g className="empty-net__spin">
-        {NET_DOTS.map((d, i) => (
-          <circle
-            key={i}
-            cx={d.cx}
-            cy={d.cy}
-            r={d.r}
-            fill="currentColor"
-            className="empty-net__dot"
-            style={{ animationDelay: `${d.delay}s` }}
-            opacity={i === 0 ? 0.9 : 0.55}
-          />
-        ))}
-      </g>
-    </svg>
-  );
+  return <Iris state="idle" tone="blau" size={compact ? 64 : 96} />;
 }
 
 export function EmptyState({

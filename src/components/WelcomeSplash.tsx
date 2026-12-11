@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
+import Iris from "./Iris";
 
 /**
  * Lade-Screen (Logo-Behandlung, Stefan 11. Dez. 2026): NUR das Zeichen,
@@ -65,7 +66,13 @@ export default function WelcomeSplash() {
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <Logo size={112} variant="subtle" animated />
+      <div className="flex flex-col items-center">
+        <Logo size={112} variant="subtle" animated />
+        {/* Ladezustand = IRIS (denkt nach) unter der Wortmarke. */}
+        <div className="mt-5">
+          <Iris state="thinking" tone="blau" size={52} />
+        </div>
+      </div>
     </div>
   );
 }

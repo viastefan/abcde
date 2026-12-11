@@ -1309,7 +1309,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                   ) : (
                     <div key={m.id} className="animate-rise flex max-w-[92%] items-start gap-2 self-start">
                       <KiFigur
-                        variante="weiss"
+                        variante="blau"
                         zustand="ruhig"
                         className="mt-0.5 h-6 w-6 shrink-0 drop-shadow-[0_2px_5px_rgba(23,20,16,0.18)]"
                       />
@@ -2076,8 +2076,8 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             <div className="flex justify-center">
               <span className="animate-voice-fig block">
                 <KiFigur
-                  variante="weiss"
-                  zustand={listening ? "sprechen" : busy ? "denken" : "ruhig"}
+                  variante="blau"
+                  zustand={listening ? "hoeren" : busy ? "denken" : "ruhig"}
                   className="h-28 w-28 drop-shadow-[0_6px_16px_rgba(23,20,16,0.20)]"
                 />
               </span>
@@ -2132,7 +2132,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
               className="grid h-10 w-10 place-items-center rounded-full transition active:scale-95"
             >
               <KiFigur
-                variante="weiss"
+                variante="blau"
                 zustand={busy ? "denken" : "ruhig"}
                 className="h-8 w-8 drop-shadow-[0_3px_7px_rgba(23,20,16,0.22)]"
               />
