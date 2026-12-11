@@ -361,9 +361,20 @@ function SidebarNav({
   }, [open, onClose]);
 
   return (
+    <>
+      {/* Abdunklung hinter der Leiste — der Hauptinhalt bleibt an
+          seiner Position (Stefan, 20:34 Uhr), die Leiste liegt als
+          Overlay darüber. Tipp auf den Grund schließt. */}
+      <div
+        aria-hidden
+        onClick={onClose}
+        className={`fixed inset-0 z-[65] bg-ink/35 backdrop-blur-[2px] transition-opacity duration-[440ms] lg:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
     <aside
       aria-hidden={!open}
-      className={`sb-side fixed inset-y-0 left-0 z-[70] flex w-[min(300px,84vw)] flex-col bg-fill transition-transform duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden ${
+      className={`sb-side fixed inset-y-0 left-0 z-[70] flex w-[min(300px,84vw)] flex-col bg-fill shadow-2xl transition-transform duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden ${
         open ? "translate-x-0" : "pointer-events-none -translate-x-full"
       }`}
       onTouchStart={(e) => {
@@ -374,11 +385,17 @@ function SidebarNav({
         touchX.current = null;
       }}
     >
-      {/* Identität: Zeichen + Firma, darunter Person + Rolle leise. */}
-      <div className="flex items-start gap-3 px-5 pb-2 pt-7">
+      {/* Identität: Zeichen + Firma, darunter Person + Rolle leise.
+          Safe-Area oben (Stefan, 20:34 Uhr): Der Kopf darf nie in die
+          Statusleiste laufen; der Firmenname bricht um statt vom
+          Schließen-Knopf abgeschnitten zu werden. */}
+      <div
+        className="flex items-start gap-3 px-5 pb-2"
+        style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 1.25rem)" }}
+      >
         <HeaderMark userName={userName} userEmail={userEmail} userAvatarUrl={userAvatarUrl} />
         <div className="min-w-0 flex-1 pt-0.5">
-          <p className="truncate text-[17px] font-bold leading-tight tracking-tight">
+          <p className="text-[17px] font-bold leading-[1.15] tracking-tight [overflow-wrap:anywhere]">
             {companyName || BRAND.name}
           </p>
           <p className="mt-0.5 truncate text-[13px] text-faint">
@@ -423,7 +440,10 @@ function SidebarNav({
       {/* Unten: Konto-Aktionen NUR als Icons (Stefan, 19:26 Uhr —
           wie am Desktop; die Text-Einträge „Einstellungen"/
           „Abmelden" sind raus). Runde Glas-Knöpfe ohne Rand. */}
-      <div className="flex items-center gap-2.5 px-5 py-4">
+      <div
+        className="flex items-center gap-2.5 px-5 pt-4"
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }}
+      >
         {onSettings && (
           <button
             type="button"
@@ -457,6 +477,7 @@ function SidebarNav({
         </button>
       </div>
     </aside>
+    </>
   );
 }
 

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
 import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
+import { getActiveSite, getAutoSwitch, setActiveSite as setActiveSiteContext } from "@/lib/site-context";
 import GoogleMap from "./GoogleMap";
 import { CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type Shift } from "@/lib/types";
 
@@ -702,6 +703,41 @@ export default function Clock({
       : []),
   ];
 
+  /* Vor dem Start: Zeigt das Eingabe-Label auf ein bekanntes Objekt,
+     steht dessen Karte schon oben (Orientierung vor dem Start). */
+  const preSite =
+    !active && label.trim()
+      ? sites.find((s) => s.name.toLowerCase() === label.trim().toLowerCase()) || null
+      : null;
+  const mapMarkers =
+    clockMarkers.length > 0
+      ? clockMarkers
+      : preSite
+        ? [
+            {
+              id: "site",
+              lat: preSite.lat,
+              lng: preSite.lng,
+              label: preSite.name,
+              sub: preSite.address || "Objekt",
+              color: "#2545d3",
+              href: osmPointUrl(preSite.lat, preSite.lng),
+            },
+          ]
+        : [];
+
+  /* Auto-Switch (Stefan, 20:27 Uhr): Läuft eine Schicht in einem
+     anderen Projekt als dem angezeigten, wechselt die Kopfzeile
+     automatisch dorthin — wenn der Schalter an ist. Manuelles
+     Wechseln bleibt jederzeit möglich und gilt bis zum nächsten
+     Einsatz in einem anderen Projekt. */
+  const activeId = active?.id;
+  useEffect(() => {
+    if (!activeId || !activeObjectName) return;
+    if (!getAutoSwitch()) return;
+    if (getActiveSite() !== activeObjectName) setActiveSiteContext(activeObjectName);
+  }, [activeId, activeObjectName]);
+
   return (
     <div className="mx-auto w-full max-w-[680px]">
       {/* Status-Karte (Bündel 11): Status, Objekt, Standort, Arbeitszeit —
@@ -712,17 +748,39 @@ export default function Clock({
             {queue.length} {queue.length === 1 ? "Start wartet" : "Starts warten"} auf Sync.
           </p>
         )}
-        {active && clockMarkers.length > 0 && (
+        {/* Standort-Container (Stefan, 20:33 Uhr): Die Karten-Karte
+            gehört IMMER oben in die Schicht-Ansicht — auch ohne
+            erfassten Standort (dann ehrlicher Platzhalter statt
+            Verschwinden). Google-Karte mit Key, sonst die eingebaute
+            helle Fallback-Karte (GoogleMap fällt selbst zurück). */}
+        {(active || preSite) && (
           <div className="mb-4 overflow-hidden rounded-card ring-1 ring-line">
-            <GoogleMap markers={clockMarkers} height={190} />
-            <p className="flex items-center gap-1.5 px-4 py-2.5 text-[13px] font-medium text-soft">
-              {liveOptIn && livePos ? (
-                <>
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" />
-                  Live-Standort an{activeObjectName ? ` · ${activeObjectName}` : ""}
-                </>
+            {mapMarkers.length > 0 ? (
+              <GoogleMap markers={mapMarkers} height={190} />
+            ) : (
+              <div className="grid h-[190px] place-items-center bg-fill px-6 text-center">
+                <div>
+                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-primary shadow-sm">
+                    <PinIcon />
+                  </span>
+                  <p className="mt-2.5 text-[14px] font-semibold text-soft">
+                    Kein Standort an dieser Schicht
+                  </p>
+                </div>
+              </div>
+            )}
+            <p className="flex items-center gap-1.5 bg-white px-4 py-2.5 text-[13px] font-medium text-soft">
+              {active ? (
+                liveOptIn && livePos ? (
+                  <>
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" />
+                    Live-Standort an{activeObjectName ? ` · ${activeObjectName}` : ""}
+                  </>
+                ) : (
+                  <>Start-Standort{activeObjectName ? ` · ${activeObjectName}` : ""}</>
+                )
               ) : (
-                <>Start-Standort{activeObjectName ? ` · ${activeObjectName}` : ""}</>
+                <>Einsatzort{preSite ? ` · ${preSite.name}` : ""}</>
               )}
             </p>
           </div>
@@ -823,18 +881,21 @@ export default function Clock({
             keine Knopf-Galerie mehr. Fahrzeit bleibt als runder
             Icon-Knopf am Rand erreichbar. */}
         {active ? (
-          <div className="mt-4 flex items-center gap-2 rounded-card bg-primary-faint p-3 ring-1 ring-primary/20">
+          /* Aktionen OHNE gemeinsame Leiste dahinter (Stefan, 20:33 Uhr):
+             Die drei Knöpfe stehen frei; Pause ist nur noch das Icon. */
+          <div className="mt-4 flex items-center gap-2">
             {active.status === "running" && (
               <button
                 onClick={() => act("pause")}
                 disabled={busy}
-                className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-white text-base font-semibold text-ink ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                aria-label="Pause"
+                title="Pause"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white text-ink ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                   <rect x="6" y="5" width="4" height="14" rx="1.4" />
                   <rect x="14" y="5" width="4" height="14" rx="1.4" />
                 </svg>
-                Pause
               </button>
             )}
             <button

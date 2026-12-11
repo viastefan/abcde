@@ -675,23 +675,14 @@ h4,
   background: var(--color-paper);
 }
 @media (max-width: 1023.98px) {
-  /* Geöffnete Seitenleiste (Ansage Stefan, 11.12.2026): Der Grund
-     hinter der weggeschobenen Seite ist EXAKT der Creme-Ton der
-     Leiste selbst (bg-fill) — kein Weiß/Grau daneben — und die Seite
-     trägt KEINEN Schatten mehr, nur die gerundeten Ecken (28 px). */
-  .sb-open {
-    background: var(--color-fill);
-  }
-  .sb-open .sb-page {
-    /* KEIN Verkleinern, KEIN Container-Effekt (Stefan, 16:24 Uhr +
-       Korrektur 19:25 Uhr): Die Seite schiebt nur 1:1 zur Seite —
-       keine runden Ecken, kein Schatten, kein Clip. Der frühere
-       Radius gab dem Inhalt einen „zusammengezogenen" Karten-Look. */
-    transform: translateX(min(300px, 84vw));
-  }
+  /* Geöffnete Seitenleiste (Korrektur Stefan, 11.12.2026, 20:34 Uhr):
+     Der Hauptinhalt BLEIBT an seiner Position — kein Schieben, kein
+     Skalieren. Die Leiste legt sich als Overlay sauber darüber
+     (mit Abdunklung dahinter, siehe SidebarNav). */
+  .sb-open .sb-page,
   .sb-open .sb-composer,
   .sb-open .sb-pill {
-    transform: translateX(min(300px, 84vw));
+    transform: none;
   }
 }
 

@@ -14,7 +14,9 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import type { AppNotification } from "@/lib/types";
+import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
 import Avatar from "./Avatar";
+import Sheet from "./Sheet";
 
 const KIND_DOT: Record<string, string> = {
   "chat.message": "#2545d3",
@@ -52,6 +54,45 @@ export default function AppTopBar({
 }) {
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
+  // Kopfzeile (Stefan, 20:26/20:34 Uhr): Avatar + Name in EINER Reihe —
+  // Unternehmensname, darunter das aktive Projekt. Tipp öffnet den
+  // Unternehmens-/Projekt-Wechsler (inkl. Auto-Switch-Schalter).
+  const [company, setCompany] = useState<{ name: string; sites: string[] } | null>(null);
+  const [activeSite, setActiveSiteState] = useState("");
+  const [autoSwitch, setAutoSwitchState] = useState(true);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  useEffect(() => {
+    setActiveSiteState(getActiveSite());
+    setAutoSwitchState(getAutoSwitch());
+    const onChange = (e: Event) => setActiveSiteState((e as CustomEvent<string>).detail || "");
+    window.addEventListener(SITE_EVENT, onChange);
+    return () => window.removeEventListener(SITE_EVENT, onChange);
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/company", { cache: "no-store" })
+      .then((x) => (x.ok ? x.json() : null))
+      .then((data) => {
+        if (!data?.company) return;
+        const sites = Array.isArray(data.company.sites)
+          ? (data.company.sites as { name?: string }[]).map((s) => s.name).filter(Boolean) as string[]
+          : [];
+        setCompany({ name: String(data.company.name || ""), sites });
+      })
+      .catch(() => undefined);
+  }, []);
+
+  function chooseSite(name: string) {
+    setActiveSite(name);
+    setSwitcherOpen(false);
+  }
+
+  function toggleAutoSwitch() {
+    const next = !autoSwitch;
+    setAutoSwitch(next);
+    setAutoSwitchState(next);
+  }
 
   const load = useCallback(async () => {
     const res = await fetch("/api/notifications", { cache: "no-store" }).catch(() => null);
@@ -87,7 +128,11 @@ export default function AppTopBar({
   const fresh = items.filter((n) => !n.readAt).slice(0, 2);
 
   return (
-    <div className="pt-[max(1rem,env(safe-area-inset-top))]">
+    <div className="pt-[max(0.5rem,env(safe-area-inset-top))]">
+      {/* Kopfzeile (Stefan, 20:26 + 20:34 + 20:35 Uhr): Rundes
+          Profilfoto eingereiht, daneben der Name — Unternehmen bzw.
+          Profilname. Tipp auf den Namen öffnet den Wechsler. Alles
+          sitzt weit oben, der Inhalt beginnt direkt darunter. */}
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -102,12 +147,91 @@ export default function AppTopBar({
             </span>
           )}
         </button>
-        {unread > 0 && (
-          <p className="text-[13.5px] font-semibold text-soft lg:hidden">
-            {unread} neue {unread === 1 ? "Nachricht" : "Nachrichten"}
-          </p>
-        )}
+        <button
+          type="button"
+          onClick={() => setSwitcherOpen(true)}
+          aria-label="Unternehmen oder Projekt wechseln"
+          className="flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:pointer-events-none"
+        >
+          <span className="min-w-0">
+            <span className="block truncate text-[17px] font-bold leading-[1.15] tracking-tight">
+              {company?.name || userName}
+            </span>
+            <span className="block truncate text-[13px] font-medium leading-tight text-soft">
+              {activeSite || "Alle Projekte"}
+              {unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
+            </span>
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-faint lg:hidden">
+            <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
+          </svg>
+        </button>
       </div>
+
+      {/* Unternehmens-/Projekt-Wechsler */}
+      <Sheet open={switcherOpen} onClose={() => setSwitcherOpen(false)} label="Unternehmen oder Projekt wechseln">
+        <div className="px-1 pb-2">
+          <p className="text-[19px] font-bold tracking-tight">{company?.name || userName}</p>
+          <p className="mt-0.5 text-[13.5px] font-medium text-soft">
+            Wähle das Projekt, mit dem du gerade arbeitest.
+          </p>
+          <div className="mt-4 flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={() => chooseSite("")}
+              className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left text-[15px] font-semibold transition ${
+                activeSite === "" ? "bg-primary-faint text-primary" : "bg-fill text-ink hover:bg-line"
+              }`}
+            >
+              Alle Projekte
+              {activeSite === "" && <span aria-hidden className="font-bold">✓</span>}
+            </button>
+            {(company?.sites || []).map((site) => (
+              <button
+                key={site}
+                type="button"
+                onClick={() => chooseSite(site)}
+                className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left text-[15px] font-semibold transition ${
+                  activeSite === site ? "bg-primary-faint text-primary" : "bg-fill text-ink hover:bg-line"
+                }`}
+              >
+                {site}
+                {activeSite === site && <span aria-hidden className="font-bold">✓</span>}
+              </button>
+            ))}
+            {(company?.sites || []).length === 0 && (
+              <p className="rounded-2xl bg-fill px-4 py-3 text-[13.5px] font-medium text-soft">
+                Noch keine Projekte angelegt — sie erscheinen hier, sobald dein Admin Objekte anlegt.
+              </p>
+            )}
+          </div>
+
+          {/* Auto-Switch (Stefan, 20:27 Uhr): einstellbar, manuell
+              wechseln bleibt jederzeit möglich. */}
+          <button
+            type="button"
+            onClick={toggleAutoSwitch}
+            aria-pressed={autoSwitch}
+            className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-fill px-4 py-3.5 text-left transition hover:bg-line"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-bold tracking-tight">Auto-Switch</span>
+              <span className="mt-0.5 block text-[13px] font-medium leading-snug text-soft">
+                Wechselt automatisch ins Projekt, sobald dort ein Einsatz für dich beginnt.
+                Von Hand wechseln geht jederzeit.
+              </span>
+            </span>
+            <span
+              aria-hidden
+              className={`relative h-7 w-12 shrink-0 rounded-full transition ${autoSwitch ? "bg-primary" : "bg-line"}`}
+            >
+              <span
+                className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${autoSwitch ? "left-[22px]" : "left-0.5"}`}
+              />
+            </span>
+          </button>
+        </div>
+      </Sheet>
 
       {fresh.length > 0 && (
         <div className="mt-3 flex flex-col gap-2">
