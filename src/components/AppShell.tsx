@@ -11,7 +11,8 @@ import WelcomeSplash from "./WelcomeSplash";
 import SpellOverlay from "./SpellOverlay";
 import NotificationsBell from "./NotificationsBell";
 import InspectionsView from "./InspectionsView";
-import AiComposer from "./AiComposer";
+// AiComposer-Import geparkt (Eingabefeld ausgeblendet, Stefan 19:24 Uhr):
+// import AiComposer from "./AiComposer";
 import HomeView, { type HomeSection } from "./HomeView";
 import Clock from "./Clock";
 import WeekView from "./WeekView";
@@ -858,7 +859,7 @@ function LivePill({ visible, onGo }: { visible: boolean; onGo: () => void }) {
   return (
     <button
       onClick={onGo}
-      className="sb-pill fixed bottom-[132px] left-4 z-40 inline-flex items-center gap-2 rounded-full bg-white/75 py-2 pl-3 pr-3.5 text-[13px] font-semibold shadow-composer ring-1 ring-white/70 backdrop-blur-xl transition hover:bg-white/90"
+      className="sb-pill fixed bottom-[92px] left-4 z-40 inline-flex items-center gap-2 rounded-full bg-white/75 py-2 pl-3 pr-3.5 text-[13px] font-semibold shadow-composer ring-1 ring-white/70 backdrop-blur-xl transition hover:bg-white/90"
     >
       <span className="h-2 w-2 animate-pulse rounded-full bg-live" />
       Live{live.label ? ` · ${live.label}` : ""}
@@ -1564,7 +1565,12 @@ export default function AppShell({
           onGo={() => goTab("timesheet")}
         />
 
-        <AiComposer isAdmin={isAdmin} />
+        {/* KI-Eingabefeld unten ERSTMAL RAUS (Stefan, 11.12.2026,
+            19:24 Uhr): Aus der Oberfläche entfernt — Komponente,
+            APIs und Logik bleiben geparkt im Code (AiComposer.tsx,
+            /api/ai/ask, MCP), nur nichts wird mehr angezeigt. Zum
+            Reaktivieren diese Zeile wieder einkommentieren:
+            <AiComposer isAdmin={isAdmin} /> */}
 
         {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
         <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen">

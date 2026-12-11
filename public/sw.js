@@ -1,7 +1,7 @@
 /* Schifta Service Worker — ruhiges Offline-Fundament.
    API-Aufrufe werden NIE gecacht (Zeiten müssen immer aktuell sein).
    Statische Dateien: Cache-first. Navigationen: Netz zuerst, Cache als Fallback. */
-const CACHE = "schifta-v10";
+const CACHE = "schifta-v11";
 const CORE = [
   "/",
   "/manifest.webmanifest",

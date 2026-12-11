@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { captureSource, sourceQueryString } from "@/lib/source";
-import Logo from "./Logo";
+
 import InstallButton from "./InstallButton";
 import { ErrorNote } from "./UiStates";
 
@@ -157,6 +157,28 @@ export default function AuthForm({
     setSrcQs(sourceQueryString());
   }, []);
 
+  // Login = eigenständiger Bildschirm (Stefan, 11.12.2026, 19:22 Uhr):
+  // KEIN Weiter-Scrollen in Website-Sektionen (bei ihm tauchten unten
+  // die Preise auf — Altbestand/Seitenreste unter der Bühne). Solange
+  // der Anmelde-Schirm montiert ist, ist das Seiten-Scrollen gesperrt;
+  // das Formular-Sheet scrollt bei Bedarf intern. Beim Verlassen wird
+  // der alte Zustand exakt wiederhergestellt.
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtml = html.style.overflow;
+    const prevBody = body.style.overflow;
+    const prevOverscroll = html.style.overscrollBehavior;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    html.style.overscrollBehavior = "none";
+    return () => {
+      html.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+      html.style.overscrollBehavior = prevOverscroll;
+    };
+  }, []);
+
   useEffect(() => {
     if (resendIn <= 0) return;
     const t = setTimeout(() => setResendIn((v) => v - 1), 1000);
@@ -286,14 +308,23 @@ export default function AuthForm({
   }
 
   return (
-    <main className="auth-stage relative min-h-dvh w-full overflow-hidden bg-ink">
+    <main className="auth-stage relative h-dvh w-full overflow-hidden bg-ink">
       {/* Hintergrund: Video-Diashow (helle Arbeits-/Team-Szenen,
           Pexels) — gleichmäßig abgedunkelt, kein Text-Schatten. */}
       <LoginSlideshow />
       <div className="absolute inset-0 bg-ink/40" aria-hidden />
-      {/* Wortmarke links oben am Bildschirmrand (nur der Schriftzug). */}
+      {/* Wortmarke links oben am Bildschirmrand — EXAKT die Fassung
+          von vor dem Login-Fix (Stefan, 11.12.2026, 19:22 Uhr):
+          nur der Schriftzug „Schifta" in Weiß, kein Zeichen davor. */}
       <div className="absolute left-6 top-6 z-20 sm:left-10 sm:top-8">
-        <Logo size={34} tone="light" />
+        <span
+          role="img"
+          aria-label={BRAND.name}
+          className="inline-block select-none font-bold leading-none tracking-tight text-white"
+          style={{ fontSize: 21 }}
+        >
+          {BRAND.name}
+        </span>
       </div>
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-6 py-24">
 
