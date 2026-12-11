@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { taskProgress, type Task, type TaskArea } from "@/lib/types";
 import { TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 
@@ -30,21 +30,29 @@ function downscale(file: File): Promise<string> {
   });
 }
 
-/** Kleiner Fortschritts-Ring (SVG) — Anteil erledigter Bereiche. */
-function ProgressRing({ done, total, size = 46 }: { done: number; total: number; size?: number }) {
+/**
+ * Fortschritts-Ring (SVG) — zeigt den Stand EINMAL: Prozent im Ring
+ * (Haken bei 100 %). Der Zähler „x/y Bereiche" steht NICHT zusätzlich
+ * darunter (Doppelung entfernt, Ansage Stefan, 11.12.2026).
+ */
+function ProgressRing({ done, total, size = 48 }: { done: number; total: number; size?: number }) {
   const r = (size - 6) / 2;
   const c = 2 * Math.PI * r;
   const frac = total > 0 ? done / total : 0;
+  const complete = total > 0 && done >= total;
   return (
-    <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
+    <span
+      className={`relative inline-flex shrink-0 items-center justify-center ${complete ? "text-live" : "text-primary"}`}
+      style={{ width: size, height: size }}
+    >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e5e5" strokeWidth="4" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e9e5df" strokeWidth="4" />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#2563eb"
+          stroke="currentColor"
           strokeWidth="4"
           strokeLinecap="round"
           strokeDasharray={c}
@@ -53,9 +61,15 @@ function ProgressRing({ done, total, size = 46 }: { done: number; total: number;
           style={{ transition: "stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)" }}
         />
       </svg>
-      <span className="absolute text-[11px] font-bold tabular-nums">
-        {done}/{total}
-      </span>
+      {complete ? (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="absolute" aria-hidden>
+          <path d="M4 12.5l5 5L20 6.5" />
+        </svg>
+      ) : (
+        <span className="absolute text-[11px] font-bold tabular-nums text-ink">
+          {Math.round(frac * 100)}%
+        </span>
+      )}
     </span>
   );
 }
@@ -191,15 +205,25 @@ function AreaRow({
 function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task; onChanged: () => Promise<void> | void; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const progress = taskProgress(task);
+  const hasSite = Boolean(task.siteName && task.siteName !== task.title);
   return (
-    <article className="rounded-card px-5 py-4 ring-1 ring-line">
-      <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-3 text-left" aria-expanded={open}>
+    <article className="rounded-card bg-white p-5 ring-1 ring-line">
+      <button onClick={() => setOpen((v) => !v)} className="flex w-full items-start gap-4 text-left" aria-expanded={open}>
         <ProgressRing done={progress.done} total={progress.total} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[17px] font-semibold tracking-tight">{task.title}</span>
-          <span className="mt-0.5 block text-[13px] text-faint">
+          {/* Klare Hierarchie (11.12.2026): Objekt ruhig darüber,
+              Aufgabe groß und VOLL lesbar (bis 2 Zeilen, kein „…"
+              mitten im Wort), darunter ruhig Meta + Fortschritt
+              steht nur im Ring. */}
+          {hasSite && (
+            <span className="block truncate text-[13px] font-semibold tracking-tight text-soft">{task.siteName}</span>
+          )}
+          <span className="mt-0.5 line-clamp-2 text-[19px] font-bold leading-[1.15] tracking-tight">
+            {task.title}
+          </span>
+          <span className="mt-1 block text-[13px] tabular-nums text-faint">
             {task.date !== todayStr() ? `${new Date(`${task.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short" })} · ` : ""}
-            {progress.done}/{progress.total}
+            {progress.total} {progress.total === 1 ? "Bereich" : "Bereiche"}
             {task.dueTime ? ` · bis ${task.dueTime} Uhr` : ""}
           </span>
         </span>
@@ -213,7 +237,7 @@ function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task; onChan
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden
-          className={`shrink-0 text-line transition-transform ${open ? "rotate-90" : ""}`}
+          className={`mt-1.5 shrink-0 text-line transition-transform ${open ? "rotate-90" : ""}`}
         >
           <path d="M9 5l7 7-7 7" />
         </svg>
@@ -235,7 +259,14 @@ function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task; onChan
  * Karten mit Bereichs-Checkliste, erledigte darunter in „Erledigt" —
  * mit Tages-Fortschritt oben.
  */
-export default function TasksView({ heading = true }: { heading?: boolean }) {
+export default function TasksView({
+  heading = true,
+  action,
+}: {
+  heading?: boolean;
+  /** Ruhige Aktionszeile unter dem Gesamt-Fortschritt (z. B. „+ Neu"). */
+  action?: ReactNode;
+}) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loaded, setLoaded] = useState(false);
 
@@ -259,7 +290,18 @@ export default function TasksView({ heading = true }: { heading?: boolean }) {
   const totalAreas = relevant.filter((t) => t.date === today).reduce((s, t) => s + t.areas.length, 0);
   const doneAreas = relevant.filter((t) => t.date === today).reduce((s, t) => s + t.areas.filter((a) => a.done).length, 0);
 
-  if (!loaded || relevant.length === 0) return null;
+  if (!loaded) return null;
+  if (relevant.length === 0) {
+    // Ohne Aufgaben bleibt die Aktionszeile erreichbar (Anlegen).
+    if (!action && !heading) return null;
+    return (
+      <section className="mt-10">
+        {heading && <h3 className="text-section font-bold tracking-tight">Aufgaben</h3>}
+        {action}
+        <p className="mt-4 text-[15px] text-faint">Noch keine Aufgaben.</p>
+      </section>
+    );
+  }
 
   return (
     <section className="mt-10">
@@ -280,6 +322,7 @@ export default function TasksView({ heading = true }: { heading?: boolean }) {
           </div>
         </div>
       )}
+      {action}
       {open.length > 0 && (
         <div className="mt-4 flex flex-col gap-3">
           {open.map((t, i) => (

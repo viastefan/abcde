@@ -717,14 +717,16 @@ export default function AppShell({
             onClickCapture={navOpen ? (e) => { e.stopPropagation(); setNavOpen(false); } : undefined}
           >
             <header className="pt-6 lg:hidden">
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex min-w-0 items-center gap-3">
-                  <HeaderMark userName={userName} userEmail={userEmail} userAvatarUrl={userAvatarUrl} />
-                  <span className="animate-hdr-title min-w-0 truncate text-[19px] font-bold tracking-tight">
-                    {companyName || BRAND.name}
-                  </span>
+              {/* Kopfzeile (11.12.2026): Firmenname MITTIG, Glocke +
+                  Menü-Knopf rechts wie gehabt. Die Kreisgruppe
+                  (Zeichen + Profil) steht jetzt in der Teilnehmer-
+                  Reihe an der Begrüßung. */}
+              <div className="flex items-center gap-2">
+                <span className="w-[88px] shrink-0" aria-hidden />
+                <span className="animate-hdr-title min-w-0 flex-1 truncate text-center text-[19px] font-bold tracking-tight">
+                  {companyName || BRAND.name}
                 </span>
-                <span className="flex shrink-0 items-center gap-2">
+                <span className="flex w-[88px] shrink-0 items-center justify-end gap-2">
                   <NotificationsBell />
                   <MenuButton onClick={() => setNavOpen(true)} />
                 </span>
@@ -837,19 +839,19 @@ export default function AppShell({
             </button>
           </div>
         )}
-        {/* ── Kopfbereich (Mobil): Zeichen + Profil-Kreis links,
-            daneben der Firmenname, Glocke + Menü-Knopf rechts. Die Navigation sitzt seit dem
-            Feinschliff 11.12.2026 in der linken Seitenleiste (Knopf
+        {/* ── Kopfbereich (Mobil, 11.12.2026): Firmenname MITTIG,
+            Glocke + Menü-Knopf („…") rechts — unverändert an ihrer
+            Position. Die Kreisgruppe (Zeichen + Profil-Kreis) ist in
+            die Teilnehmer-Reihe an der Begrüßung gewandert. Die
+            Navigation sitzt in der linken Seitenleiste (Menü-Knopf
             öffnet sie), unten steht allein das KI-Feld. ────────────── */}
         <header className="pt-6 lg:hidden">
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex min-w-0 items-center gap-3">
-              <HeaderMark userName={userName} userEmail={userEmail} userAvatarUrl={userAvatarUrl} />
-              <span className="animate-hdr-title min-w-0 truncate text-[19px] font-bold tracking-tight">
-                {companyName || BRAND.name}
-              </span>
+          <div className="flex items-center gap-2">
+            <span className="w-[88px] shrink-0" aria-hidden />
+            <span className="animate-hdr-title min-w-0 flex-1 truncate text-center text-[19px] font-bold tracking-tight">
+              {companyName || BRAND.name}
             </span>
-            <span className="flex shrink-0 items-center gap-2">
+            <span className="flex w-[88px] shrink-0 items-center justify-end gap-2">
               <NotificationsBell />
               <MenuButton onClick={() => setNavOpen(true)} />
             </span>
@@ -929,7 +931,7 @@ export default function AppShell({
                   shifts={shifts}
                   onStartShift={startShiftFromHome}
                   onGoTimesheet={() => goTab("timesheet")}
-                  onGoTeam={isAdmin ? () => goTab("admin") : undefined}
+                  onGoTeam={() => goTab(isAdmin ? "admin" : "schedule")}
                   onNavigate={openSection}
                 />
               )}

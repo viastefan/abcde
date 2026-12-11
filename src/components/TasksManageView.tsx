@@ -63,30 +63,39 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
 
   return (
     <section>
-      <div className="flex items-baseline justify-end gap-3">
-        <button
-          onClick={() => setFormOpen((v) => !v)}
-          className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80"
-        >
-          {formOpen ? "Schließen" : "+ Neu"}
-        </button>
-      </div>
-
-      {formOpen && (
-        <div className="mt-5 rounded-card bg-white p-5 ring-1 ring-line">
-          <TaskEditor draft={draft} onChange={setDraft} members={isLead ? members : [{ name: myName, email: myEmail }]} />
-          <button
-            onClick={create}
-            disabled={busy || !draft.title.trim() || !draft.areas.some((a) => a.label.trim())}
-            className="mt-4 rounded-full bg-primary px-6 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
-          >
-            Anlegen
-          </button>
-          {hint && <p className="mt-3 text-[13px] text-danger">{hint}</p>}
-        </div>
-      )}
-
-      <TasksView heading={false} />
+      {/* „+ Neu" hängt nicht mehr allein in einer Leerfläche
+          (Ansage Stefan, 11.12.2026): ruhige Aktionszeile direkt
+          unter dem Gesamt-Fortschritt der Liste; das Formular
+          klappt in derselben Zeile auf. */}
+      <TasksView
+        heading={false}
+        action={
+          <div className="mt-5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[15px] font-semibold tracking-tight">Aufgabe anlegen</span>
+              <button
+                onClick={() => setFormOpen((v) => !v)}
+                className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80"
+              >
+                {formOpen ? "Schließen" : "+ Neu"}
+              </button>
+            </div>
+            {formOpen && (
+              <div className="mt-4 rounded-card bg-white p-5 ring-1 ring-line">
+                <TaskEditor draft={draft} onChange={setDraft} members={isLead ? members : [{ name: myName, email: myEmail }]} />
+                <button
+                  onClick={create}
+                  disabled={busy || !draft.title.trim() || !draft.areas.some((a) => a.label.trim())}
+                  className="mt-4 rounded-full bg-primary px-6 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+                >
+                  Anlegen
+                </button>
+                {hint && <p className="mt-3 text-[13px] text-danger">{hint}</p>}
+              </div>
+            )}
+          </div>
+        }
+      />
     </section>
   );
 }

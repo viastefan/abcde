@@ -671,7 +671,13 @@ export default function Clock({
             </p>
           </div>
         )}
-        <div className="rounded-card p-5 ring-1 ring-line">
+        {/* Zeiterfassungs-Container (Ansage Stefan, 11.12.2026):
+            THEME-ABHÄNGIG hervorgehoben — im Lightmode ein dunkler
+            Container (Fast-Schwarz, helle Schrift), im Darkmode
+            (prefers-color-scheme) ein heller Container mit dunkler
+            Schrift. Die laufende Zeit fällt sofort ins Auge; alle
+            Elemente der Karte sind in beiden Themes sauber lesbar. */}
+        <div className="rounded-card bg-ink p-5 text-paper ring-1 ring-ink dark:bg-paper dark:text-ink dark:ring-line">
           {active ? (
             <>
               <p className="flex items-center gap-2 text-[15px] font-semibold">
@@ -688,10 +694,10 @@ export default function Clock({
               {activeObjectName && (
                 <p className="mt-3 text-headline font-bold leading-[1.12] tracking-tight">{activeObjectName}</p>
               )}
-              {activeSite?.address && <p className="mt-1 text-sm text-soft">{activeSite.address}</p>}
+              {activeSite?.address && <p className="mt-1 text-sm text-paper/60 dark:text-soft">{activeSite.address}</p>}
               <p
                 className={`mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium ${
-                  !active.startGeo ? "text-faint" : activeMatch && !activeMatch.within ? "text-warn" : "text-live"
+                  !active.startGeo ? "text-paper/50 dark:text-faint" : activeMatch && !activeMatch.within ? "text-warn" : "text-live"
                 }`}
               >
                 <PinIcon />
@@ -701,7 +707,7 @@ export default function Clock({
                     href={osmPointUrl(active.startGeo.lat, active.startGeo.lng)}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-ink underline decoration-line underline-offset-2 transition hover:decoration-ink"
+                    className="font-semibold text-paper underline decoration-paper/40 underline-offset-2 transition hover:decoration-paper dark:text-ink dark:decoration-line dark:hover:decoration-ink"
                   >
                     Karte
                   </a>
@@ -710,7 +716,7 @@ export default function Clock({
               <p className="mt-5 text-hero font-bold leading-none tabular-nums tracking-tight">
                 {timerText(netMs(active))}
               </p>
-              <p className="mt-2 text-sm text-soft">
+              <p className="mt-2 text-sm text-paper/60 dark:text-soft">
                 Arbeitszeit
                 {pauseActive > 0 ? ` · Pause ${timerText(pauseActive)}` : ""}
                 {" · "}Gesamt {timerText(grossActive)}
@@ -719,20 +725,20 @@ export default function Clock({
             </>
           ) : (
             <>
-              <p className="flex items-center gap-2 text-[15px] font-semibold text-soft">
-                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-line" />
+              <p className="flex items-center gap-2 text-[15px] font-semibold text-paper/60 dark:text-soft">
+                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-paper/30 dark:bg-line" />
                 Nicht eingestempelt
               </p>
               <p className="mt-4 text-hero font-bold leading-none tabular-nums tracking-tight">
                 {timerText(todayMs)}
               </p>
-              <p className="mt-2 text-sm text-soft">heute gearbeitet</p>
+              <p className="mt-2 text-sm text-paper/60 dark:text-soft">heute gearbeitet</p>
               <input
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
                 placeholder="Ort oder Kunde"
                 aria-label="Ort oder Kunde"
-                className="mt-4 w-full rounded-full bg-fill px-5 py-3.5 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60"
+                className="mt-4 w-full rounded-full bg-white/10 px-5 py-3.5 text-base text-paper outline-none placeholder:text-paper/40 focus:ring-2 focus:ring-primary/60 dark:bg-fill dark:text-ink dark:placeholder:text-faint"
               />
             </>
           )}
@@ -740,18 +746,18 @@ export default function Clock({
         {/* Pausen-Karte: Läuft eine Pause, ist sie ein eigener, unübersehbarer
             Zustand — große laufende Dauer statt nur eines kleinen Toggles. */}
         {active?.status === "paused" && openBreak && (
-          <div className="mt-4 rounded-card bg-pause/10 p-5 text-center ring-1 ring-pause/40">
-            <p className="text-[12px] font-bold uppercase tracking-widest text-pause">❚❚ Pause läuft</p>
-            <p className="mt-2 text-hero font-bold leading-none tabular-nums tracking-tight text-pause">
+          <div className="mt-4 rounded-card bg-ink p-5 text-center text-paper ring-1 ring-ink dark:bg-pause/10 dark:text-ink dark:ring-pause/40">
+            <p className="text-[12px] font-bold uppercase tracking-widest text-secondary-soft dark:text-pause">❚❚ Pause läuft</p>
+            <p className="mt-2 text-hero font-bold leading-none tabular-nums tracking-tight text-paper dark:text-pause">
               {timerText(Date.now() - new Date(openBreak.startAt).getTime())}
             </p>
-            <p className="mt-2 text-sm font-medium text-soft">
+            <p className="mt-2 text-sm font-medium text-paper/60 dark:text-soft">
               seit {clockTime(openBreak.startAt)} Uhr
             </p>
             <button
               onClick={() => act("resume")}
               disabled={busy}
-              className="mt-4 w-full rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+              className="mt-4 w-full rounded-full bg-paper px-6 py-3 text-base font-semibold text-ink transition hover:bg-paper/85 disabled:opacity-50 dark:bg-ink dark:text-white dark:hover:bg-ink/70"
             >
               Pause beenden
             </button>
@@ -766,7 +772,7 @@ export default function Clock({
               <button
                 onClick={() => act("pause")}
                 disabled={busy}
-                className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-white text-base font-semibold text-ink ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-base font-semibold text-white transition hover:bg-ink/80 disabled:opacity-50 dark:bg-white dark:text-ink dark:ring-1 dark:ring-line dark:hover:bg-fill"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                   <rect x="6" y="5" width="4" height="14" rx="1.4" />
@@ -778,7 +784,7 @@ export default function Clock({
             <button
               onClick={() => act("stop")}
               disabled={busy}
-              className="flex h-14 flex-[2] items-center justify-center gap-2 rounded-full bg-ink text-base font-bold text-white shadow-pop transition hover:bg-ink/80 disabled:opacity-50"
+              className="flex h-14 flex-[2] items-center justify-center gap-2 rounded-full bg-paper text-base font-bold text-ink shadow-pop ring-1 ring-line transition hover:bg-paper/85 disabled:opacity-50 dark:bg-ink dark:text-white dark:ring-0 dark:hover:bg-ink/80"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <rect x="6" y="6" width="12" height="12" rx="2" />
@@ -793,7 +799,7 @@ export default function Clock({
               className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition disabled:opacity-40 ${
                 driveOpen
                   ? "bg-primary text-white shadow-pop"
-                  : "bg-white text-ink ring-1 ring-line hover:bg-fill"
+                  : "bg-ink text-white hover:bg-ink/80 dark:bg-white dark:text-ink dark:ring-1 dark:ring-line dark:hover:bg-fill"
               }`}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

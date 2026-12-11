@@ -137,6 +137,77 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   const [voiceNote, setVoiceNote] = useState("");
   const [listening, setListening] = useState(false);
   const recRef = useRef<{ stop: () => void } | null>(null);
+  // ── Chat-Sheet (Ansage Stefan, 11.12.2026): Der KI-Chat ist ein
+  // ziehbares Bottom-Sheet — kompakt (Griff + Eingabezeile) oder per
+  // Ziehen/Tippen am Griff auf volle Seitenhöhe geöffnet, mit
+  // Chat-Verlauf. Vorher gab es keine öffnende Fläche (der Chat
+  // „öffnete sich gar nicht") — Verlauf + Sheet sind neu. ──────────
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [dragY, setDragY] = useState<number | null>(null);
+  const dragStartY = useRef<number | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [thread, setThread] = useState<{ id: number; role: "user" | "ai"; text: string }[]>([]);
+  const threadId = useRef(0);
+  const pushThread = (role: "user" | "ai", textValue: string) => {
+    const t = textValue.trim();
+    if (!t) return;
+    threadId.current += 1;
+    const id = threadId.current;
+    setThread((prev) => [...prev.slice(-60), { id, role, text: t }]);
+  };
+  // Ergebnisse (Erfolg/Hinweis) landen als KI-Nachricht im Verlauf.
+  useEffect(() => {
+    if (success) pushThread("ai", success);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [success]);
+  useEffect(() => {
+    if (note) pushThread("ai", note);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [note]);
+  // Verlauf ans Ende scrollen, wenn er offen ist und Neues kommt.
+  useEffect(() => {
+    if (sheetOpen && scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [thread, sheetOpen]);
+  // Geöffnetes Sheet: Hintergrund-Scroll sperren + Escape schließt.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSheetOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [sheetOpen]);
+  const onHandlePointerDown = (e: React.PointerEvent) => {
+    dragStartY.current = e.clientY;
+    setDragY(0);
+    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const onHandlePointerMove = (e: React.PointerEvent) => {
+    if (dragStartY.current === null) return;
+    const dy = e.clientY - dragStartY.current;
+    setDragY(Math.max(-150, Math.min(150, dy)));
+  };
+  const onHandlePointerUp = () => {
+    if (dragStartY.current === null) return;
+    const dy = dragY ?? 0;
+    dragStartY.current = null;
+    setDragY(null);
+    if (Math.abs(dy) < 6) {
+      // Tipp: umschalten.
+      setSheetOpen((v) => !v);
+      if (!sheetOpen) setTimeout(() => areaRef.current?.focus(), 60);
+    } else if (dy < -60) {
+      setSheetOpen(true);
+    } else if (dy > 60) {
+      setSheetOpen(false);
+    }
+  };
   useEffect(() => () => {
     try {
       recRef.current?.stop();
@@ -239,6 +310,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   async function submit(spoken?: string) {
     const value = (spoken ?? text).trim();
     if (!value || busy) return;
+    pushThread("user", value);
     setSuccess("");
     setNote("");
     setBusy(true);
@@ -1134,8 +1206,84 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   const HONEST = "Regelbasiert — Speichern erst nach Bestätigung.";
 
   return (
-    <div className="sb-composer pointer-events-none fixed inset-x-0 bottom-0 z-30 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:left-72">
-      <div className="pointer-events-auto mx-auto w-full max-w-xl lg:max-w-3xl">
+    <div
+      className={`sb-composer fixed inset-x-0 lg:left-72 ${
+        sheetOpen ? "inset-y-0 z-40 bg-ink/25 pointer-events-auto" : "pointer-events-none bottom-0 z-30"
+      }`}
+      onClick={sheetOpen ? (e) => { if (e.target === e.currentTarget) setSheetOpen(false); } : undefined}
+    >
+      <div
+        className={`pointer-events-auto mx-auto flex w-full max-w-xl flex-col lg:max-w-3xl ${
+          sheetOpen
+            ? "animate-sheet-in h-full bg-paper px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-composer ring-1 ring-line lg:my-4 lg:h-[calc(100%-2rem)] lg:rounded-sheet"
+            : "px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1"
+        }`}
+        style={
+          dragY !== null
+            ? { transform: `translateY(${dragY}px)`, transition: "none" }
+            : { transition: "transform 300ms cubic-bezier(0.22,1,0.36,1)" }
+        }
+      >
+        {/* Drag-Griff (11.12.2026): sichtbarer Griff oben am
+            Chat-Bereich — ziehen öffnet das Sheet auf volle Höhe
+            bzw. stellt die kompakte Leiste wieder her; Tippen
+            schaltet um. */}
+        <div
+          role="button"
+          aria-label={sheetOpen ? "Chat schließen" : "Chat öffnen"}
+          aria-expanded={sheetOpen}
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setSheetOpen((v) => !v);
+            }
+          }}
+          onPointerDown={onHandlePointerDown}
+          onPointerMove={onHandlePointerMove}
+          onPointerUp={onHandlePointerUp}
+          onPointerCancel={() => {
+            dragStartY.current = null;
+            setDragY(null);
+          }}
+          className="flex h-7 w-full shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+        >
+          <span className="h-[5px] w-10 rounded-full bg-line" aria-hidden />
+        </div>
+
+        {/* Scroll-Bereich: im offenen Sheet der Chat-Verlauf über den
+            Karten; kompakt bleiben die Karten über dem Feld sichtbar
+            (höhenbegrenzt + scrollbar statt die Seite zu überdecken). */}
+        <div ref={scrollRef} className={sheetOpen ? "min-h-0 flex-1 overflow-y-auto" : "max-h-[46dvh] overflow-y-auto"}>
+          {sheetOpen && (
+            <div className="flex flex-col gap-3 pb-2 pt-1">
+              {thread.length === 0 ? (
+                <p className="px-2 py-6 text-center text-[15px] leading-relaxed text-faint">
+                  Schreib unten eine Nachricht — ich plane, trage ein und antworte hier.
+                </p>
+              ) : (
+                thread.map((m) =>
+                  m.role === "user" ? (
+                    <div
+                      key={m.id}
+                      className="animate-rise max-w-[85%] self-end rounded-3xl rounded-br-lg bg-primary px-4 py-2.5 text-[15px] leading-snug text-white"
+                    >
+                      {m.text}
+                    </div>
+                  ) : (
+                    <div key={m.id} className="animate-rise flex max-w-[92%] items-start gap-2 self-start">
+                      <KiFigur
+                        variante="weiss"
+                        zustand="ruhig"
+                        className="mt-0.5 h-6 w-6 shrink-0 drop-shadow-[0_2px_5px_rgba(23,20,16,0.18)]"
+                      />
+                      <p className="rounded-3xl rounded-bl-lg bg-fill px-4 py-2.5 text-[15px] leading-snug">{m.text}</p>
+                    </div>
+                  ),
+                )
+              )}
+            </div>
+          )}
         {/* Vorschau-Karte: Schichtplan */}
         {preview && (
           <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
@@ -1816,7 +1964,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           </div>
         )}
 
-        {success && (
+        {success && !sheetOpen && (
           <p className="mb-2 flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-white">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M4 12.5l5 5L20 6.5" />
@@ -1825,6 +1973,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           </p>
         )}
         {note &&
+          !sheetOpen &&
           !preview &&
           !taskDraft &&
           !inviteEmail &&
@@ -1911,7 +2060,11 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           <div className="animate-voice-in mb-2 rounded-sheet bg-white/85 px-5 pb-5 pt-4 shadow-composer ring-1 ring-white/70 backdrop-blur-xl">
             <div className="flex justify-center">
               <span className="animate-voice-fig block">
-                <KiFigur variante="blau" zustand={listening ? "sprechen" : busy ? "denken" : "ruhig"} className="h-28 w-28" />
+                <KiFigur
+                  variante="weiss"
+                  zustand={listening ? "sprechen" : busy ? "denken" : "ruhig"}
+                  className="h-28 w-28 drop-shadow-[0_6px_16px_rgba(23,20,16,0.20)]"
+                />
               </span>
             </div>
             <p className="mt-1 min-h-6 text-center text-[15px] font-medium leading-snug text-soft">
@@ -1945,20 +2098,29 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           </div>
         )}
 
+        </div>
+
         {/* Maskottchen: Die KI-Figur sitzt LINKS über dem Feld — fester
             Begleiter des Felds und Einstieg in den Sprach-Modus (Tipp).
             Ruhig im Normalzustand; solange eine Auswertung läuft (busy),
             wandern ihre Augen („denken"). Im Sprach-Modus ersetzt sie
-            das große Panel oben. */}
+            das große Panel oben. Die Figur ist die WEISSE Blob-Figur
+            wie überall im System (Ansage Stefan, 11.12.2026 — keine
+            blaue Scheibe mehr); ein feiner Schatten lässt sie auf dem
+            hellen Grund sauber stehen. */}
         {!voiceOpen && (
-          <div className="mb-0.5 flex items-end pl-2">
+          <div className="mb-0.5 flex shrink-0 items-end pl-2">
             <button
               type="button"
               onClick={openVoice}
               aria-label="Mit der KI sprechen"
-              className="grid h-11 w-11 place-items-center rounded-full transition active:scale-95"
+              className="grid h-10 w-10 place-items-center rounded-full transition active:scale-95"
             >
-              <KiFigur variante="blau" zustand={busy ? "denken" : "ruhig"} className="h-9 w-9" />
+              <KiFigur
+                variante="weiss"
+                zustand={busy ? "denken" : "ruhig"}
+                className="h-8 w-8 drop-shadow-[0_3px_7px_rgba(23,20,16,0.22)]"
+              />
             </button>
           </div>
         )}
@@ -1968,7 +2130,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             mit Seitenabstand. Plus ohne Container (nur Glyphe). */}
         <div
           data-ai-field
-          className="flex h-14 items-center gap-1 rounded-full bg-white/70 px-1.5 shadow-composer ring-1 ring-white/70 backdrop-blur-xl"
+          className="flex h-14 shrink-0 items-center gap-1 rounded-full bg-white/70 px-1.5 shadow-composer ring-1 ring-white/70 backdrop-blur-xl"
         >
           <button
             onClick={openPlusMenu}
