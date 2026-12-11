@@ -255,7 +255,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
   return (
     <section className="mt-10">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-section font-bold tracking-tight">Team heute</h3>
+        <h3 className="text-section font-bold tracking-tight">Schnellzugriffe</h3>
         {onGoTeam && (
           <button onClick={onGoTeam} className="shrink-0 text-sm font-semibold text-soft transition hover:text-ink">
             Zum Team →
@@ -271,7 +271,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div className="relative min-h-[118px] overflow-hidden rounded-card bg-primary p-4 text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons3d/team.png" alt="" aria-hidden className="absolute right-3 top-3 h-12 w-12 rounded-2xl object-cover shadow-sm" />
+          <img src="/icons3d/team.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
           <div className="absolute bottom-4 left-4">
             <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">
               {presentNow}
@@ -282,7 +282,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         </div>
         <div className="relative min-h-[118px] overflow-hidden rounded-card bg-white p-4 card-soft">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons3d/kalender.png" alt="" aria-hidden className="absolute right-3 top-3 h-12 w-12 rounded-2xl object-cover shadow-sm" />
+          <img src="/icons3d/kalender.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
           <div className="absolute bottom-4 left-4">
             <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{plannedNow}</p>
             <p className="mt-1.5 text-[13.5px] font-semibold text-soft">heute geplant</p>
@@ -296,7 +296,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
           title="Offene Aufgaben hier ansehen"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons3d/aufgaben.png" alt="" aria-hidden className="absolute right-3 top-3 h-12 w-12 rounded-2xl object-cover shadow-sm" />
+          <img src="/icons3d/aufgaben.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
           <div className="absolute bottom-4 left-4">
             <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{openTasksNow}</p>
             <p className="mt-1.5 flex items-center gap-1 text-[13.5px] font-semibold text-secondary">
@@ -309,7 +309,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         </button>
         <button type="button" onClick={onGoTeam} className="relative min-h-[118px] overflow-hidden rounded-card bg-white p-4 text-left card-soft">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons3d/uhr.png" alt="" aria-hidden className="absolute right-3 top-3 h-12 w-12 rounded-2xl object-cover shadow-sm" />
+          <img src="/icons3d/freigabe.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
           <div className="absolute bottom-4 left-4">
             <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{openApprovals}</p>
             <p className="mt-1.5 text-[13.5px] font-semibold text-soft">Zeiten zur Freigabe</p>

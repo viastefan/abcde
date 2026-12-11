@@ -363,16 +363,9 @@ function SidebarNav({
 
   return (
     <>
-      {/* Abdunklung hinter der Leiste — der Hauptinhalt bleibt an
-          seiner Position (Stefan, 20:34 Uhr), die Leiste liegt als
-          Overlay darüber. Tipp auf den Grund schließt. */}
-      <div
-        aria-hidden
-        onClick={onClose}
-        className={`fixed inset-0 z-[65] bg-ink/35 backdrop-blur-[2px] transition-opacity duration-[440ms] lg:hidden ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-      />
+    {/* Schiebe-Modell (wieder wie davor, Stefan 22:06 Uhr): Kein
+        Overlay, keine Abdunklung — die Seite schiebt mit runden
+        Ecken nach rechts und gibt die Leiste frei (globals.css). */}
     <aside
       aria-hidden={!open}
       className={`sb-side fixed inset-y-0 left-0 z-[70] flex w-[min(300px,84vw)] flex-col bg-fill shadow-2xl transition-transform duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden ${
@@ -1218,10 +1211,19 @@ export default function AppShell({
    *  Liste — drei ruhige Gruppen: Haupt (jeden Tag), Betrieb,
    *  Verwaltung. Jeder Punkt steht nur EINMAL in der Leiste. */
   type SideItem = { key: string; label: string; icon: ReactNode; badge?: number; active: boolean; go: () => void };
-  const sideMain: SideItem[] = visibleTabs.map((id) => ({
+  // Stundenzettel steht in der Sidebar GANZ OBEN (Stefan, 22:15 Uhr)
+  // und trägt die Sanduhr als 3D-Icon statt der SVG-Uhr.
+  const sideOrder: Tab[] = ["timesheet", ...visibleTabs.filter((id) => id !== "timesheet")];
+  const sideMain: SideItem[] = sideOrder.map((id) => ({
     key: id,
     label: TAB_LABELS[id],
-    icon: ICONS[id],
+    icon:
+      id === "timesheet" ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/icons3d/sanduhr.png" alt="" aria-hidden className="h-7 w-7 object-contain" />
+      ) : (
+        ICONS[id]
+      ),
     badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
     active: !section && tab === id,
     go: () => goTab(id),
@@ -1620,10 +1622,16 @@ export default function AppShell({
           userEmail={userEmail}
           userAvatarUrl={userAvatarUrl}
           isAdmin={isAdmin}
-          items={visibleTabs.map((id) => ({
+          items={sideOrder.map((id) => ({
             key: id,
             label: TAB_LABELS[id],
-            icon: ICONS[id],
+            icon:
+              id === "timesheet" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/icons3d/sanduhr.png" alt="" aria-hidden className="h-7 w-7 object-contain" />
+              ) : (
+                ICONS[id]
+              ),
             badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
             active: !section && tab === id,
             go: () => {

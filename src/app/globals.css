@@ -675,14 +675,22 @@ h4,
   background: var(--color-paper);
 }
 @media (max-width: 1023.98px) {
-  /* Geöffnete Seitenleiste (Korrektur Stefan, 11.12.2026, 20:34 Uhr):
-     Der Hauptinhalt BLEIBT an seiner Position — kein Schieben, kein
-     Skalieren. Die Leiste legt sich als Overlay sauber darüber
-     (mit Abdunklung dahinter, siehe SidebarNav). */
-  .sb-open .sb-page,
+  /* Geöffnete Seitenleiste (WIEDER WIE DAVOR — Stefan, 22:06 Uhr):
+     Die Seite schiebt als Container mit runden Ecken nach rechts,
+     der Grund dahinter ist exakt der Ton der Leiste (bg-fill).
+     Die Overlay-Fassung von 20:34 Uhr ist damit zurückgenommen. */
+  .sb-open {
+    background: var(--color-fill);
+  }
+  .sb-open .sb-page {
+    transform: translateX(min(300px, 84vw));
+    border-radius: 28px;
+    box-shadow: none;
+    overflow: clip;
+  }
   .sb-open .sb-composer,
   .sb-open .sb-pill {
-    transform: none;
+    transform: translateX(min(300px, 84vw));
   }
 }
 
