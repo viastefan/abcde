@@ -682,7 +682,7 @@ function SidebarAccount({
           <div
             role="menu"
             aria-label="Konto"
-            className="pop-in absolute bottom-[calc(100%+10px)] left-0 z-50 w-[290px] rounded-[20px] bg-white p-2 shadow-pop ring-1 ring-line"
+            className="pop-in absolute bottom-[calc(100%+10px)] left-0 z-50 w-[290px] rounded-[20px] bg-white/90 p-2 shadow-pop backdrop-blur-xl"
           >
             <div className="flex items-center gap-3 px-3 pb-2 pt-2.5">
               <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} />
@@ -761,7 +761,7 @@ function SidebarAccount({
         <div
           role="menu"
           aria-label="Konto"
-          className="pop-in absolute bottom-[calc(100%+10px)] left-0 z-50 w-[290px] rounded-[20px] bg-white p-2 shadow-pop ring-1 ring-line"
+          className="pop-in absolute bottom-[calc(100%+10px)] left-0 z-50 w-[290px] rounded-[20px] bg-white/90 p-2 shadow-pop backdrop-blur-xl"
         >
           <div className="flex items-center gap-3 px-3 pb-2 pt-2.5">
             <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} />

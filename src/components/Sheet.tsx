@@ -71,7 +71,7 @@ export default function Sheet({
         className="absolute inset-0 bg-[#0f1218]/40"
       />
       <div
-        className="animate-sheet relative mx-3 mb-3 max-h-[86dvh] overflow-hidden rounded-[28px] bg-white shadow-pop ring-1 ring-line sm:mx-auto sm:mb-0 sm:w-full sm:max-w-xl"
+        className="animate-sheet relative mx-3 mb-3 max-h-[86dvh] overflow-hidden rounded-[28px] bg-white/90 shadow-pop backdrop-blur-xl sm:mx-auto sm:mb-0 sm:w-full sm:max-w-xl"
         style={{
           transform: dragY ? `translateY(${dragY}px)` : undefined,
           transition: dragging ? "none" : "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)",
