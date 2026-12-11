@@ -1,0 +1,163 @@
+/**
+ * Hintergrund-Jobs (Bündel 7 — Backend-Ausbau).
+ *
+ * Vorher entstanden Putzplan-Einsätze nur, wenn ein Admin die Übersicht
+ * öffnete, und fehlgeschlagene Mails blieben liegen. Dieser Lauf macht
+ * alles fällig Werdende ohne Nutzer-Aktion, idempotent und in einem
+ * Rutsch — aufrufbar über den geschützten Endpunkt /api/jobs/run
+ * (Vercel Cron) oder manuell vom Admin-Systemstatus aus.
+ *
+ * Schritte: Speicher-Selbsttest → Versions-Migration des Bestands →
+ * Plan-Materialisierung für ALLE Firmen → Mail-Warteschlange →
+ * abgelaufene vorläufige Zugänge schließen → abgelaufene Einladungen
+ * aufräumen → gesendete Mails nach 30 Tagen löschen. Der Bericht wird
+ * als Datensatz abgelegt (tmax/meta/lastjob.json) und im
+ * Admin-Systemstatus angezeigt — ohne Geheimnisse, nur Zähler.
+ */
+import { tempAccessExpired } from "./access";
+import { saveUser } from "./auth";
+import { listCompanies } from "./company";
+import { cleanupMailQueue, processMailQueue } from "./mailqueue";
+import { materializeCompanyPlans } from "./plans";
+import { getJson, listJson, putJson, deleteJson, migrateRecordVersions, storeSelfTest } from "./store";
+import type { CompanyInvite, StoredUser } from "./types";
+
+export type JobReport = {
+  at: string;
+  durationMs: number;
+  selfTest: { ok: boolean; detail: string };
+  migratedRecords: number;
+  companiesScanned: number;
+  mail: { processed: number; sent: number; failed: number };
+  expiredAccessCleared: number;
+  expiredInvitesRemoved: number;
+  mailCleaned: number;
+  /** Geräte mit neu gemeldeter fälliger Wartung (Bündel 10). */
+  deviceDueNotified: number;
+  errors: string[];
+};
+
+const LAST_JOB_PATH = "tmax/meta/lastjob.json";
+const USER_PREFIX = "tmax/users/";
+const INVITE_PREFIX = "tmax/invites/";
+
+export async function lastJobReport(): Promise<JobReport | null> {
+  return getJson<JobReport>(LAST_JOB_PATH);
+}
+
+export async function runBackgroundJobs(): Promise<JobReport> {
+  const started = Date.now();
+  const errors: string[] = [];
+  const guard = async <T>(label: string, fn: () => Promise<T>, fallback: T): Promise<T> => {
+    try {
+      return await fn();
+    } catch (err) {
+      errors.push(`${label}: ${err instanceof Error ? err.message : "Fehler"}`);
+      console.error(`[jobs] ${label} fehlgeschlagen`, err);
+      return fallback;
+    }
+  };
+
+  const selfTest = await guard("selftest", () => storeSelfTest(), {
+    ok: false,
+    detail: "Selbsttest nicht ausführbar.",
+  });
+
+  const migratedRecords = await guard(
+    "migration",
+    () => migrateRecordVersions(["tmax/companies/", USER_PREFIX]),
+    0,
+  );
+
+  // Plan-Materialisierung für alle Firmen — idempotent (planId-Sets in
+  // plans.ts verhindern Duplikate; genehmigte Abwesenheiten blocken).
+  const companies = await guard("companies", () => listCompanies(), []);
+  for (const company of companies) {
+    await guard(`materialize:${company.id}`, () => materializeCompanyPlans(company.id), undefined);
+  }
+
+  const mail = await guard("mailqueue", () => processMailQueue(20), { processed: 0, sent: 0, failed: 0 });
+
+  // Abgelaufene vorläufige Zugänge schließen: Das vorläufige Passwort
+  // wird entfernt, damit der Datensatz nicht ewig einen (abgelaufenen)
+  // Zugang trägt. Der Admin kann jederzeit einen neuen Zugang ausstellen.
+  const expiredAccessCleared = await guard("access-cleanup", async () => {
+    const users = await listJson<StoredUser>(USER_PREFIX);
+    let cleared = 0;
+    for (const user of users) {
+      if (user.mustSetPassword && user.tempPasswordHash && tempAccessExpired(user)) {
+        await saveUser({ ...user, tempPasswordHash: undefined, tempPasswordExpiresAt: undefined });
+        cleared += 1;
+      }
+    }
+    return cleared;
+  }, 0);
+
+  // Abgelaufene Einladungs-Links entfernen (Token gilt 14 Tage).
+  const expiredInvitesRemoved = await guard("invite-cleanup", async () => {
+    const invites = await listJson<CompanyInvite>(INVITE_PREFIX);
+    let removed = 0;
+    for (const invite of invites) {
+      if (invite.expiresAt && new Date(invite.expiresAt).getTime() < Date.now() && !invite.revokedAt) {
+        await deleteJson(`tmax/invites/${invite.token}.json`);
+        removed += 1;
+      }
+    }
+    return removed;
+  }, 0);
+
+  const mailCleaned = await guard("mail-cleanup", () => cleanupMailQueue(), 0);
+
+  // Fällige Geräte-Wartungen (Bündel 10): Hinweis an den Firmen-Inhaber,
+  // wenn eine Wartung überfällig ist oder in ≤ 3 Tagen ansteht. Dedupe
+  // über lastDueNotifiedAt (7 Tage Ruhe pro Gerät).
+  const deviceDueNotified = await guard("device-due", async () => {
+    const { devicePath, listDevices } = await import("./devices");
+    const { notifyUser } = await import("./notify");
+    const { deviceDueState } = await import("./types");
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const soon = new Date(`${todayStr}T12:00:00`);
+    soon.setDate(soon.getDate() + 3);
+    const soonStr = `${soon.getFullYear()}-${String(soon.getMonth() + 1).padStart(2, "0")}-${String(soon.getDate()).padStart(2, "0")}`;
+    let notified = 0;
+    for (const company of companies) {
+      for (const device of await listDevices(company.id)) {
+        if (!device.maintenanceDate) continue;
+        const due = deviceDueState(device, todayStr);
+        if (!(due === "faellig" || device.maintenanceDate <= soonStr)) continue;
+        const last = device.lastDueNotifiedAt ? new Date(device.lastDueNotifiedAt).getTime() : 0;
+        if (Date.now() - last < 7 * 24 * 60 * 60 * 1000) continue;
+        await notifyUser({
+          userEmail: company.ownerEmail,
+          companyId: company.id,
+          kind: "device.due",
+          title: due === "faellig" ? "Wartung überfällig" : "Wartung steht an",
+          body: `${device.name}${device.siteName ? ` (${device.siteName})` : ""} — Wartung am ${device.maintenanceDate.split("-").reverse().join(".")}.`,
+        });
+        await putJson(devicePath(company.id, device.id), {
+          ...device,
+          lastDueNotifiedAt: new Date().toISOString(),
+        });
+        notified += 1;
+      }
+    }
+    return notified;
+  }, 0);
+
+  const report: JobReport = {
+    at: new Date().toISOString(),
+    durationMs: Date.now() - started,
+    selfTest,
+    migratedRecords,
+    companiesScanned: companies.length,
+    mail,
+    expiredAccessCleared,
+    expiredInvitesRemoved,
+    mailCleaned,
+    deviceDueNotified,
+    errors,
+  };
+  await putJson(LAST_JOB_PATH, report);
+  return report;
+}

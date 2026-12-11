@@ -43,25 +43,21 @@ export default function OperatorStart({
   const steps = [
     {
       label: "Firma anlegen",
-      hint: "Dein Betrieb, deine Leute, deine Objekte.",
       done: hasCompany,
       target: "start-firma",
     },
     {
-      label: "Erstes Objekt anlegen",
-      hint: "Das erste Gebäude, das ihr reinigt — mit Standort und Radius.",
+      label: "Objekt anlegen",
       done: sitesCount >= 1,
       target: "start-objekte",
     },
     {
-      label: "Ersten Putzplan erstellen",
-      hint: "Wochentage, Zeitfenster, Checkliste, wer putzt — die Einsätze entstehen von selbst.",
+      label: "Putzplan erstellen",
       done: (planCount ?? 0) >= 1,
       target: "start-plaene",
     },
     {
       label: "Team einladen",
-      hint: "Per Code oder Link — deine Leute sehen ihre Einsätze sofort unter „Heute“.",
       done: memberCount >= 2,
       target: "start-firma",
     },
@@ -75,7 +71,7 @@ export default function OperatorStart({
   return (
     <div className="mt-6 rounded-card p-5 ring-1 ring-line">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-base font-semibold tracking-tight">Dein Betreiber-Start</h3>
+        <h3 className="text-base font-semibold tracking-tight">Start</h3>
         <span className="shrink-0 text-[13px] font-semibold tabular-nums text-faint">
           {doneCount} von {steps.length}
         </span>
@@ -112,10 +108,9 @@ export default function OperatorStart({
                 <span className={`block text-[15px] font-semibold tracking-tight ${s.done ? "text-faint line-through" : ""}`}>
                   {s.label}
                 </span>
-                {!s.done && <span className="mt-0.5 block text-[13px] leading-[1.45] text-soft">{s.hint}</span>}
               </span>
               {!s.done && (
-                <span className="ml-auto shrink-0 text-[13px] font-semibold text-soft">Los →</span>
+                <span className="ml-auto shrink-0 text-[13px] font-semibold text-soft">›</span>
               )}
             </button>
           </li>

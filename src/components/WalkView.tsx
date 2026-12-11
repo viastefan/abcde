@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CATEGORY_LABEL, suggestCategory } from "@/lib/summary";
 import type { WalkCategory, Walkthrough } from "@/lib/types";
+import { SignaturePad } from "./Clock";
 
 const inputCls =
   "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
@@ -61,6 +62,9 @@ export default function WalkView() {
   const [category, setCategory] = useState<WalkCategory>("ok");
   const [photo, setPhoto] = useState<string | undefined>(undefined);
   const [sendTo, setSendTo] = useState<Record<string, string>>({});
+  const [signOpen, setSignOpen] = useState(false);
+  const [signName, setSignName] = useState("");
+  const [signImage, setSignImage] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -108,8 +112,32 @@ export default function WalkView() {
       if (fileRef.current) fileRef.current.value = "";
       await load();
     } else {
-      setHint("Eintrag konnte nicht gespeichert werden.");
+      setHint("Speichern fehlgeschlagen.");
     }
+    setBusy(false);
+  }
+
+  /** Abschluss — optional mit eigener Unterschrift (Arbeitsschein, Bündel 8). */
+  async function finishWalk() {
+    if (!active) return;
+    if (signImage && !signName.trim()) {
+      setHint("Bitte Namen eintragen.");
+      return;
+    }
+    setBusy(true);
+    await fetch("/api/walkthroughs", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: active.id,
+        action: "finish",
+        ...(signImage ? { signature: { name: signName.trim(), image: signImage } } : {}),
+      }),
+    }).catch(() => undefined);
+    setSignOpen(false);
+    setSignImage(undefined);
+    setSignName("");
+    await load();
     setBusy(false);
   }
 
@@ -138,7 +166,7 @@ export default function WalkView() {
       await load();
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Versand hat nicht geklappt.");
+      setHint(data.error || "Versand fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -149,7 +177,7 @@ export default function WalkView() {
     try {
       setPhoto(await downscale(file));
     } catch {
-      setHint("Foto konnte nicht gelesen werden.");
+      setHint("Foto nicht lesbar.");
     }
   }
 
@@ -159,13 +187,13 @@ export default function WalkView() {
 
       {!active && (
         <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line lg:max-w-2xl">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Objekt, z. B. Fitnessstudio Landshut" className={inputCls} />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Objekt" className={inputCls} />
           <button
             onClick={start}
             disabled={busy || !title.trim()}
             className="rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
           >
-            Rundgang starten
+            Starten
           </button>
         </div>
       )}
@@ -184,7 +212,7 @@ export default function WalkView() {
                 setNote(e.target.value);
                 setCategory(suggestCategory(e.target.value));
               }}
-              placeholder="Was fällt auf? z. B. 'Umkleide dreckig' oder 'Alles sauber'"
+              placeholder="Was fällt auf?"
               className={inputCls}
             />
             <div className="flex gap-2">
@@ -214,7 +242,7 @@ export default function WalkView() {
                 disabled={busy || !note.trim()}
                 className="flex-1 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
               >
-                Eintrag speichern
+                Speichern
               </button>
             </div>
             {hint && <p className="text-[13px] text-soft">{hint}</p>}
@@ -244,19 +272,52 @@ export default function WalkView() {
             </ul>
           )}
 
+          {/* Eigene Unterschrift am Rundgang-Ende (optional, Bündel 8) */}
+          <div className="mt-5 border-t border-divider pt-4">
+            {signImage ? (
+              <p className="flex items-center gap-3 text-[13px] text-soft">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={signImage} alt="Eigene Unterschrift" className="h-10 rounded-lg bg-white px-2 py-1 ring-1 ring-line" />
+                Unterschrift übernommen
+                <button onClick={() => setSignImage(undefined)} className="font-medium text-faint transition hover:text-ink">
+                  Entfernen
+                </button>
+              </p>
+            ) : (
+              <button
+                onClick={() => setSignOpen((v) => !v)}
+                className="text-[13px] font-semibold text-ink transition hover:opacity-70"
+              >
+                Selbst unterschreiben {signOpen ? "▾" : "▸"}
+              </button>
+            )}
+            {signOpen && !signImage && (
+              <div className="mt-3">
+                <input
+                  value={signName}
+                  onChange={(e) => setSignName(e.target.value)}
+                  placeholder="Dein Name"
+                  className="mb-2.5 w-full rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
+                  aria-label="Dein Name"
+                />
+                <SignaturePad onSave={(dataUrl) => setSignImage(dataUrl)} busy={busy} />
+              </div>
+            )}
+          </div>
+
           <button
-            onClick={() => patch(active.id, "finish")}
+            onClick={() => void finishWalk()}
             disabled={busy || active.entries.length === 0}
-            className="mt-5 w-full rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+            className="mt-4 w-full rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
           >
-            Rundgang abschließen & Bericht erstellen
+            Abschließen
           </button>
         </div>
       )}
 
       {finished.length > 0 && (
         <>
-          <h3 className="mt-8 text-base font-semibold tracking-tight">Abgeschlossene Rundgänge</h3>
+          <h3 className="mt-8 text-base font-semibold tracking-tight">Fertig</h3>
           <ul className="mt-3 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
             {finished.map((w) => (
               <li key={w.id} className="rounded-card px-5 py-4 ring-1 ring-line">
@@ -268,7 +329,8 @@ export default function WalkView() {
                   <>
                     <p className="mt-1 text-sm text-soft">
                       {w.report.counts.dringend}× dringend · {w.report.counts.mangel}× zu verbessern · {w.report.counts.ok}× in Ordnung
-                      {w.report.sentTo ? ` · Bericht an ${w.report.sentTo} gesendet` : ""}
+                      {w.report.sentTo ? ` · an ${w.report.sentTo} gesendet` : ""}
+                      {w.signature ? ` · Unterschrieben · ${w.signature.name}` : ""}
                     </p>
                     <pre className="mt-3 whitespace-pre-wrap rounded-2xl bg-white p-4 font-sans text-[13px] leading-[1.5] text-soft ring-1 ring-fill">
                       {w.report.summary}
@@ -277,7 +339,7 @@ export default function WalkView() {
                       <input
                         value={sendTo[w.id] || ""}
                         onChange={(e) => setSendTo((prev) => ({ ...prev, [w.id]: e.target.value }))}
-                        placeholder="Bericht an E-Mail senden …"
+                        placeholder="E-Mail"
                         inputMode="email"
                         className="min-w-0 flex-1 rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
                       />

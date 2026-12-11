@@ -71,7 +71,7 @@ export default function SwapBoard() {
     setBusy(false);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Das hat nicht geklappt.");
+      setHint(data.error || "Fehlgeschlagen.");
       return;
     }
     setHint(okText);
@@ -103,16 +103,16 @@ export default function SwapBoard() {
                     onClick={() => act({ action: "withdraw", entryId: e.id }, "Angebot zurückgenommen.")}
                     className="shrink-0 rounded-full bg-fill px-4 py-2 text-[13px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
                   >
-                    Angeboten — zurücknehmen
+                    Zurücknehmen
                   </button>
                 ) : (
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => act({ action: "offer", entryId: e.id }, "Einsatz ist in der Börse.")}
+                    onClick={() => act({ action: "offer", entryId: e.id }, "Angeboten.")}
                     className="shrink-0 rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                   >
-                    Zum Tausch anbieten
+                    Anbieten
                   </button>
                 )}
               </li>
@@ -140,7 +140,7 @@ export default function SwapBoard() {
                   {!own &&
                     (requested ? (
                       <span className="shrink-0 rounded-full bg-fill px-4 py-2 text-[13px] font-semibold text-soft">
-                        Angefragt — Admin entscheidet
+                        Angefragt
                       </span>
                     ) : (
                       <button
@@ -149,7 +149,7 @@ export default function SwapBoard() {
                         onClick={() =>
                           act(
                             { action: "accept", entryId: o.id, ownerEmail: o.userEmail },
-                            "Übernahme angefragt — dein Admin gibt sie frei.",
+                            "Übernahme angefragt.",
                           )
                         }
                         className="shrink-0 rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"

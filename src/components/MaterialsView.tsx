@@ -1,13 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MATERIAL_STATUS_LABELS, type MaterialOrder, type MaterialStatus } from "@/lib/types";
+import {
+  MATERIAL_CATEGORIES,
+  MATERIAL_CATEGORY_LABELS,
+  MATERIAL_STATUS_LABELS,
+  type MaterialCategory,
+  type MaterialOrder,
+  type MaterialStatus,
+} from "@/lib/types";
+import { EmptyState } from "./UiStates";
 
 /**
  * Materialbestellung (Bündel 3): Arbeitskraft reicht ein, was fehlt
  * (Artikel + Menge als Freitext-Positionen) und sieht ihre
  * Bestellungen; der Admin sieht alle und setzt den Status
- * offen → bestellt → erledigt.
+ * offen → bestellt → erledigt. Kategorie je Bestellung (Bündel 10:
+ * Material / Geräte / Dokumente / Sonstiges), Admin-Liste danach
+ * filterbar.
  */
 
 const inputCls =
@@ -28,6 +38,8 @@ export default function MaterialsView() {
   const [isLead, setIsLead] = useState(false);
   const [orders, setOrders] = useState<MaterialOrder[]>([]);
   const [items, setItems] = useState<{ label: string; qty: string }[]>([{ label: "", qty: "" }]);
+  const [category, setCategory] = useState<MaterialCategory>("material");
+  const [filter, setFilter] = useState<MaterialCategory | "alle">("alle");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("");
@@ -55,17 +67,17 @@ export default function MaterialsView() {
     const res = await fetch("/api/materials", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: clean, note: note.trim() || undefined }),
+      body: JSON.stringify({ items: clean, category, note: note.trim() || undefined }),
     }).catch(() => null);
     setBusy(false);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Das hat nicht geklappt.");
+      setHint(data.error || "Fehlgeschlagen.");
       return;
     }
     setItems([{ label: "", qty: "" }]);
     setNote("");
-    setHint("Bestellung ist raus — dein Admin sieht sie jetzt.");
+    setHint("Bestellung eingereicht.");
     void load();
   }
 
@@ -97,6 +109,22 @@ export default function MaterialsView() {
 
       <div className="mt-5 rounded-card bg-white p-5 ring-1 ring-line">
         <h3 className="text-base font-semibold tracking-tight">Was fehlt?</h3>
+        {/* Kategorie wählen (Bündel 10) */}
+        <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Kategorie">
+          {MATERIAL_CATEGORIES.map((c) => (
+            <button
+              key={c}
+              role="radio"
+              aria-checked={category === c}
+              onClick={() => setCategory(c)}
+              className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
+                category === c ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+              }`}
+            >
+              {MATERIAL_CATEGORY_LABELS[c]}
+            </button>
+          ))}
+        </div>
         <div className="mt-3 flex flex-col gap-2">
           {items.map((item, i) => (
             <div key={i} className="flex gap-2">
@@ -132,23 +160,43 @@ export default function MaterialsView() {
         >
           + Weitere Position
         </button>
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Notiz (optional), z. B. für Objekt INJOY" className={`${inputCls} mt-3`} />
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Notiz (optional)" className={`${inputCls} mt-3`} />
         <button
           onClick={submit}
           disabled={busy || !items.some((i) => i.label.trim())}
           className="mt-4 rounded-full bg-primary px-6 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
         >
-          Bestellung einreichen
+          Einreichen
         </button>
         {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
       </div>
 
       <h3 className="mt-10 text-section font-bold tracking-tight">{isLead ? "Alle Bestellungen" : "Meine Bestellungen"}</h3>
+      {/* Kategorie-Filter (Bündel 10) */}
+      {orders.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Nach Kategorie filtern">
+          {(["alle", ...MATERIAL_CATEGORIES] as const).map((c) => (
+            <button
+              key={c}
+              role="tab"
+              aria-selected={filter === c}
+              onClick={() => setFilter(c)}
+              className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
+                filter === c ? "bg-primary text-white" : "bg-fill text-soft hover:text-ink"
+              }`}
+            >
+              {c === "alle" ? "Alle" : MATERIAL_CATEGORY_LABELS[c]}
+            </button>
+          ))}
+        </div>
+      )}
       {orders.length === 0 ? (
-        <p className="mt-3 text-[15px] text-faint">Noch keine Bestellungen.</p>
+        <EmptyState title="Noch keine Bestellungen." />
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
-          {orders.map((o) => (
+          {orders
+            .filter((o) => filter === "alle" || (o.category || "material") === filter)
+            .map((o) => (
             <li key={o.id} className="rounded-card bg-white px-5 py-4 ring-1 ring-line">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -160,6 +208,9 @@ export default function MaterialsView() {
                     {dateLabel(o.createdAt)}
                     {o.note ? ` · „${o.note}"` : ""}
                   </p>
+                  <span className="mt-2 inline-block rounded-full bg-fill px-2.5 py-0.5 text-[11px] font-semibold text-soft">
+                    {MATERIAL_CATEGORY_LABELS[o.category || "material"]}
+                  </span>
                 </div>
                 <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold ${STATUS_CHIP[o.status]}`}>
                   {MATERIAL_STATUS_LABELS[o.status]}

@@ -57,6 +57,18 @@ export type StoredUser = {
   /** Urlaubsanspruch in Tagen pro Jahr (vom Admin setzbar; Standard 30). */
   vacationDays?: number;
   /**
+   * Qualifikationen / Bereiche (Bündel 8): Freitext-Schlagworte des
+   * Admins (z. B. „Fenster", „Büro", Objekt-Namen) — Grundlage für die
+   * Vertretungs-Vorschläge bei Abwesenheit. Fehlt = keine hinterlegt.
+   */
+  qualifications?: string[];
+  /**
+   * Lohn-Stammdaten (Bündel 8): reine Datenfelder für den Lohn-Export
+   * (Stundenlohn, Beschäftigungsart) — keine Steuer-/Rechtsaussage,
+   * die Auswertung macht das Lohnbüro.
+   */
+  payroll?: PayrollProfile;
+  /**
    * Mitarbeiter-Zugang (Bündel 3, Pland-Muster): kurze, menschenlesbare
    * Identifikationsnummer, mit der sich der Mitarbeiter statt der
    * E-Mail einloggen kann. Wird beim Anlegen durch den Admin vergeben.
@@ -111,6 +123,8 @@ export type Company = {
   sites?: JobSite[];
   /** Automationen der Firma (Masterplan Phase E) — Fehlen = Standardwerte. */
   automations?: AutomationSettings;
+  /** Zuschlags-Regeln für den Lohn-Export (Bündel 8) — Fehlen = Standardwerte. */
+  payroll?: PayrollSettings;
   /**
    * E-Mails, die als Client (Auftraggeber) eingeladen wurden: Tritt eine
    * dieser Adressen der Firma bei, bekommt sie die Client-Rolle.
@@ -157,6 +171,62 @@ export function companyAutomations(
 
 /** Rolle, die ein Einladungslink verleiht: Mitarbeiter oder Client (Auftraggeber). */
 export type InviteRole = "worker" | "client";
+
+/* ── Bündel 8: Lohn-Export mit Zuschlägen ─────────────────────────────── */
+
+/**
+ * Lohn-Stammdaten je Mitarbeiter — nur Datenfelder für den Export ans
+ * Lohnbüro (Stundenlohn in €, Beschäftigungsart als Freitext wie
+ * „geringfügig" / „sozialversicherungspflichtig"). Keine Berechnung
+ * von Steuern/Abgaben in der App.
+ */
+export type PayrollProfile = {
+  hourlyRate?: number;
+  employmentKind?: string;
+  note?: string;
+};
+
+/**
+ * Zuschlags-Regeln je Firma (Bündel 8): Prozentsätze für Nacht-,
+ * Sonntags- und Feiertagsarbeit + das Nacht-Zeitfenster. Die Regeln
+ * sind reine Firmen-Einstellung; ob ein Zuschlag rechtlich geschuldet
+ * ist, prüft das Lohnbüro — die App schlüsselt nur die Zeiten auf.
+ */
+export type PayrollSettings = {
+  nightPct: number;
+  sundayPct: number;
+  holidayPct: number;
+  /** Nacht-Fenster als „HH:MM" (lokale Zeit), darf über Mitternacht laufen. */
+  nightFrom: string;
+  nightTo: string;
+};
+
+/** Standard-Zuschläge, solange die Firma nichts anderes eingestellt hat. */
+export const DEFAULT_PAYROLL: PayrollSettings = {
+  nightPct: 25,
+  sundayPct: 50,
+  holidayPct: 100,
+  nightFrom: "20:00",
+  nightTo: "06:00",
+};
+
+/** Wirksame Zuschlags-Regeln einer Firma (mit Standards aufgefüllt). */
+export function companyPayroll(
+  company: { payroll?: PayrollSettings } | null | undefined,
+): PayrollSettings {
+  const p = company?.payroll;
+  const pct = (v: unknown, fallback: number) =>
+    typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1000 ? v : fallback;
+  const time = (v: unknown, fallback: string) =>
+    typeof v === "string" && /^\d{2}:\d{2}$/.test(v) ? v : fallback;
+  return {
+    nightPct: pct(p?.nightPct, DEFAULT_PAYROLL.nightPct),
+    sundayPct: pct(p?.sundayPct, DEFAULT_PAYROLL.sundayPct),
+    holidayPct: pct(p?.holidayPct, DEFAULT_PAYROLL.holidayPct),
+    nightFrom: time(p?.nightFrom, DEFAULT_PAYROLL.nightFrom),
+    nightTo: time(p?.nightTo, DEFAULT_PAYROLL.nightTo),
+  };
+}
 
 /**
  * Teilbarer Einladungslink (Token in der URL): Der Admin erstellt ihn,
@@ -339,8 +409,28 @@ export type Shift = {
   storyReport?: { sentTo: string; sentAt: string };
   /** Kundenunterschrift auf dem Session-Bericht (Canvas in der App). */
   signature?: ReportSignature;
+  /**
+   * Unterschrift der Arbeitskraft selbst (Bündel 8, Arbeitsschein):
+   * am Schichtende auf dem Gerät geleistet, steht mit Zeitstempel im
+   * PDF-Bericht; der Admin sieht den Status „unterschrieben".
+   */
+  employeeSignature?: ReportSignature;
   /** Zeit-Freigabe des Admins (9.4) — fehlt = offen. */
   approval?: ShiftApproval;
+  /**
+   * Pausen-Minuten als feste Größe (Bündel 10, Zeit-Nachtrag): Beim
+   * Nachtragen kennt die Kraft nur die Pausen-Dauer, keine ehrlichen
+   * Von–Bis-Zeiten — statt Zeiten zu erfinden, steht die Dauer als
+   * eigene Größe im Datensatz und zählt in breakMsTotal mit.
+   */
+  breakMinutesFixed?: number;
+  /**
+   * Nachtrag-Markierung (Bündel 10): Diese Schicht entstand aus einem
+   * freigegebenen Zeit-Nachtrag — im Stundenzettel und im Bericht als
+   * „nachgetragen" erkennbar. correctionId verweist auf den Antrag.
+   */
+  lateEntry?: boolean;
+  correctionId?: string;
   /**
    * Offline erfasst (Phase H): Der Stempel entstand ohne Verbindung auf
    * dem Gerät (Geräte-Zeit) und wurde später synchronisiert. Wird offen
@@ -349,6 +439,125 @@ export type Shift = {
   offline?: boolean;
   /** Schicht-Abschluss der Arbeitskraft (Zustand + optionaler Kurztext). */
   closeout?: ShiftCloseout;
+  createdAt: string;
+};
+
+/* ── Bündel 10: Zeit-Nachtrag ─────────────────────────────────────────── */
+
+export type CorrectionStatus = "ausstehend" | "freigegeben" | "abgelehnt";
+
+export const CORRECTION_STATUS_LABELS: Record<CorrectionStatus, string> = {
+  ausstehend: "Ausstehend",
+  freigegeben: "Freigegeben",
+  abgelehnt: "Abgelehnt",
+};
+
+/**
+ * Zeit-Nachtrag (Bündel 10, Pland-Durchgang): Eine Arbeitskraft reicht
+ * eine vergessene Zeit nachträglich ein. Der Antrag steht als
+ * „Nachtrag" ausstehend in der Admin-Freigabe; erst die Freigabe
+ * erzeugt die Schicht (Shift.lateEntry) im Stundenzettel. Ablehnung
+ * trägt einen kurzen Hinweis an die Kraft (decisionNote).
+ */
+export type TimeCorrection = {
+  id: string;
+  companyId: string;
+  userEmail: string;
+  userName: string;
+  /** YYYY-MM-DD — der Tag, an dem die Zeit gearbeitet wurde. */
+  date: string;
+  /** Objekt / Einsatz (Freitext, wie das Schicht-Label). */
+  label?: string;
+  /** "HH:MM" lokale Zeit. */
+  startTime: string;
+  endTime: string;
+  /** Pausen-Dauer in Minuten (keine Von–Bis-Zeiten — ehrlich als Größe). */
+  breakMinutes: number;
+  /** Kurzer Grund der Kraft, z. B. „Stempeln vergessen". */
+  reason: string;
+  status: CorrectionStatus;
+  decidedBy?: string;
+  decidedByName?: string;
+  decidedAt?: string;
+  /** Hinweis des Admins — Pflicht bei Ablehnung, sonst optional. */
+  decisionNote?: string;
+  /** Bei Freigabe: die erzeugte Schicht. */
+  shiftId?: string;
+  createdAt: string;
+};
+
+/* ── Bündel 10: Geräte ────────────────────────────────────────────────── */
+
+/**
+ * Gerät der Firma (Bündel 10): vom Admin gepflegt (Name, Art, Objekt,
+ * Wartungs-/Prüf-Termin). Kräfte sehen die Geräte ihrer Objekte.
+ * Fällige Wartung erzeugt einen Hinweis an den Admin (Job + Heute).
+ */
+export type Device = {
+  id: string;
+  companyId: string;
+  name: string;
+  /** Art als Freitext-Auswahl, z. B. „Reinigungsmaschine". */
+  kind: string;
+  /** Objekt-Zuordnung (JobSite.id) — fehlt = nicht zugeordnet. */
+  siteId?: string;
+  /** Objekt-Name als Momentaufnahme. */
+  siteName?: string;
+  /** Nächste Wartung/Prüfung (YYYY-MM-DD). */
+  maintenanceDate?: string;
+  note?: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  /** Letzter Wartungs-Hinweis an den Admin (Job-Dedupe, ISO). */
+  lastDueNotifiedAt?: string;
+};
+
+/** Wartungs-Zustand eines Geräts: ok | bald (≤ 14 Tage) | faellig (überfällig/heute). */
+export type DeviceDueState = "ok" | "bald" | "faellig";
+
+export function deviceDueState(device: { maintenanceDate?: string }, todayStr: string): DeviceDueState {
+  if (!device.maintenanceDate) return "ok";
+  if (device.maintenanceDate <= todayStr) return "faellig";
+  const soon = new Date(`${todayStr}T12:00:00`);
+  soon.setDate(soon.getDate() + 14);
+  const soonStr = `${soon.getFullYear()}-${String(soon.getMonth() + 1).padStart(2, "0")}-${String(soon.getDate()).padStart(2, "0")}`;
+  return device.maintenanceDate <= soonStr ? "bald" : "ok";
+}
+
+/* ── Bündel 10: Dokumente ─────────────────────────────────────────────── */
+
+/** Wer ein Dokument sehen darf: nur Team, nur Auftraggeber oder alle. */
+export type DocumentVisibility = "team" | "clients" | "all";
+
+export const DOCUMENT_VISIBILITY_LABELS: Record<DocumentVisibility, string> = {
+  team: "Team",
+  clients: "Auftraggeber",
+  all: "Alle",
+};
+
+/**
+ * Dokument der Firma (Bündel 10): vom Admin hochgeladen (Verträge,
+ * Nachweise, Anleitungen) und je Objekt abgelegt. Die Datei liegt über
+ * die Speicher-Schicht (Bündel 7) — fileUrl ist die Blob-/Datei-URL
+ * oder im Vorschau-Modus die Data-URL. Verträge als Stammdaten
+ * (Contract, Sätze für Rechnungen) bleiben ein eigener Bereich;
+ * Dokumente sind der Datei-Bereich daneben.
+ */
+export type CompanyDocument = {
+  id: string;
+  companyId: string;
+  title: string;
+  fileName: string;
+  /** Blob-/Datei-URL (produktiv) oder Data-URL (Vorschau-Modus). */
+  fileUrl: string;
+  contentType: string;
+  sizeBytes: number;
+  siteId?: string;
+  siteName?: string;
+  visibility: DocumentVisibility;
+  uploadedBy: string;
+  uploadedByName: string;
   createdAt: string;
 };
 
@@ -405,9 +614,12 @@ function periodsMs(periods: { startAt: string; endAt?: string }[] | undefined, n
   }, 0);
 }
 
-/** Pausenzeit einer Schicht in Millisekunden. */
+/** Pausenzeit einer Schicht in Millisekunden (Perioden + feste Nachtrag-Minuten). */
 export function breakMsTotal(shift: Shift, now = Date.now()): number {
-  return periodsMs(shift.breaks, now);
+  const fixed = typeof shift.breakMinutesFixed === "number" && shift.breakMinutesFixed > 0
+    ? shift.breakMinutesFixed * 60000
+    : 0;
+  return periodsMs(shift.breaks, now) + fixed;
 }
 
 /** Fahrzeit einer Schicht in Millisekunden — eigene Kategorie, getrennt von der Arbeitszeit. */
@@ -684,6 +896,8 @@ export type Invoice = {
   totalGross: number;
   status: InvoiceStatus;
   createdAt: string;
+  /** Zahlungsziel (YYYY-MM-DD, Bündel 8) — Grundlage für „überfällig" in der Geld-Übersicht. Fehlt = kein Ziel gesetzt. */
+  dueDate?: string;
   sentAt?: string;
   sentTo?: string;
 };
@@ -727,7 +941,11 @@ export type NotificationKind =
   | "chat.message" // neue Chat-Nachricht (an den Empfänger)
   | "material.request" // neue Materialbestellung (an den Admin)
   | "material.status" // Status einer Materialbestellung geändert (an den Besteller)
-  | "form.submitted"; // neues Formular eingereicht (an den Admin)
+  | "cover.assigned" // Vertretung übernommen (Bündel 8, an die Vertretung)
+  | "form.submitted" // neues Formular eingereicht (an den Admin)
+  | "correction.request" // Zeit-Nachtrag eingegangen (Bündel 10, an den Admin)
+  | "correction.decision" // Zeit-Nachtrag entschieden (Bündel 10, an die Kraft)
+  | "device.due"; // Geräte-Wartung fällig (Bündel 10, an den Admin)
 
 export type AppNotification = {
   id: string;
@@ -753,6 +971,8 @@ export type Walkthrough = {
   endedAt?: string;
   entries: WalkEntry[];
   report?: WalkReport;
+  /** Unterschrift der Arbeitskraft am Rundgang-Ende (Bündel 8, Arbeitsschein). */
+  signature?: ReportSignature;
   createdAt: string;
 };
 
@@ -783,6 +1003,18 @@ export type MaterialItem = {
   qty: string;
 };
 
+/** Bestell-Kategorie (Bündel 10, Pland-Durchgang): Material, Geräte, Dokumente oder Sonstiges. */
+export type MaterialCategory = "material" | "geraete" | "dokumente" | "sonstiges";
+
+export const MATERIAL_CATEGORY_LABELS: Record<MaterialCategory, string> = {
+  material: "Material",
+  geraete: "Geräte",
+  dokumente: "Dokumente",
+  sonstiges: "Sonstiges",
+};
+
+export const MATERIAL_CATEGORIES = Object.keys(MATERIAL_CATEGORY_LABELS) as MaterialCategory[];
+
 export type MaterialStatus = "offen" | "bestellt" | "erledigt";
 
 export const MATERIAL_STATUS_LABELS: Record<MaterialStatus, string> = {
@@ -796,6 +1028,8 @@ export type MaterialOrder = {
   companyId: string;
   userEmail: string;
   userName: string;
+  /** Kategorie der Bestellung (Bündel 10) — fehlt bei Alt-Bestellungen = „Material". */
+  category?: MaterialCategory;
   items: MaterialItem[];
   note?: string;
   status: MaterialStatus;

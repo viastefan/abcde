@@ -1,20 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
-import AppPreview from "@/components/AppPreview";
-import {
-  IconCalendar,
-  IconCompany,
-  IconComposer,
-  IconGlobe,
-  IconInvoice,
-  IconPause,
-  IconPhone,
-  IconPin,
-  IconStory,
-  IconTasks,
-  IconWalk,
-} from "@/components/WebIcons";
+import { PhoneShot, SiteFooter, siteScopeClass } from "@/components/SiteChrome";
+import { IconGlobe, IconPhone } from "@/components/WebIcons";
 
 const professions = [
   "Reinigung",
@@ -29,51 +18,45 @@ const professions = [
   "Praxen & Büros",
 ];
 
-const features = [
+/**
+ * Funktions-Blöcke im Pland-Rhythmus (Bündel 9, Erweiterung): je Block
+ * ein echter App-Screen, EIN Satz, drei kurze Häkchen-Punkte, ein
+ * „Mehr dazu"-Link. Aber besser als das Vorbild: echte Screens statt
+ * gestellter Fotos, ein Bruchteil des Texts, unser Farb-System.
+ * Nur Live-Funktionen (Bündel 2/3) — nichts aus 7/8 hier.
+ */
+const blocks = [
   {
-    icon: <IconPin />,
-    title: "Stempeln mit Standort",
-    text: "Ein Tipp genügt: Beginn und Ende der Arbeit werden mit Zeit und Standort erfasst — direkt am Einsatzort.",
+    img: "/screens/kalender.png",
+    alt: "Schifta Monats-Kalender mit Team-Planung",
+    kicker: "Planen",
+    title: "Pläne, die sich selbst schreiben.",
+    text: "Putzpläne je Objekt, Einsätze fürs ganze Team — Änderungen sind sofort auf jedem Handy.",
+    points: ["Putzpläne je Objekt", "Monats-Kalender fürs Team", "Abwesenheiten in der App"],
   },
   {
-    icon: <IconPause />,
-    title: "Pausen inklusive",
-    text: "Pausen werden in der laufenden Session gestoppt und automatisch von der Arbeitszeit abgezogen.",
+    img: "/screens/pause.png",
+    alt: "Schifta Stempeluhr mit laufender Pause",
+    kicker: "Erfassen",
+    title: "Ein Tipp. Zeit läuft.",
+    text: "Zeiten, Pausen und Fahrten per Tipp vor Ort — der Stundenzettel schreibt sich selbst.",
+    points: ["Stempeln mit Standort", "Pausen als eigene Zeile", "Stundenzettel automatisch"],
   },
   {
-    icon: <IconStory />,
-    title: "Session-Story",
-    text: "Jeder Moment der Schicht — Foto, Notiz, Standort, Zeit — bleibt als Verlauf gespeichert und landet im Bericht.",
+    img: "/screens/chat.png",
+    alt: "Schifta Team-Chat",
+    kicker: "Zusammenarbeiten",
+    title: "Alles im Team. Eine App.",
+    text: "Nachrichten, Formulare und Material laufen dort, wo auch die Einsätze stehen.",
+    points: ["Team-Chat in der App", "Formulare ausfüllen & ansehen", "Material bestellen"],
   },
   {
-    icon: <IconWalk />,
-    title: "Rundgang mit Foto-Bericht",
-    text: "Objekt ablaufen, Fotos und Notizen sammeln: Schifta fasst den Rundgang zu einem Bericht zusammen und meldet ihn an die andere Seite.",
-  },
-  {
-    icon: <IconTasks />,
-    title: "Aufgaben mit Bereichen",
-    text: "Jede Aufgabe zerfällt in Bereiche mit eigenem Icon. Abhaken, Foto dazu, Fortschritt sehen — erledigt.",
-  },
-  {
-    icon: <IconCompany />,
-    title: "Firmenbereich & Rollen",
-    text: "Firma anlegen, Team per Link, Code oder Mail einladen — die Rolle kommt automatisch mit: Admins planen und weisen zu, Mitarbeitende stempeln und erledigen.",
-  },
-  {
-    icon: <IconCalendar />,
-    title: "Kalender",
-    text: "Alle Einsätze und Schichten in einem Kalender — vom Admin gesetzt, für das ganze Team sichtbar.",
-  },
-  {
-    icon: <IconInvoice />,
-    title: "Verträge & Rechnungen",
-    text: "Verträge liegen in der App bereit, und aus den erfassten Zeiten entsteht per Tipp die Rechnung.",
-  },
-  {
-    icon: <IconComposer />,
-    title: "KI-Eingabefeld",
-    text: "Einfach hinschreiben, was passieren soll — Schifta macht daraus Einsätze und Aufgaben, zur Bestätigung vorgelegt.",
+    img: "/screens/admin-heute.png",
+    alt: "Schifta Betreiber-Heute-Ansicht",
+    kicker: "Nachweisen & abrechnen",
+    title: "Qualität, die der Kunde sieht.",
+    text: "Foto-Berichte aus jedem Rundgang, Kontrollen durch deine Auftraggeber, Rechnung per Tipp.",
+    points: ["Rundgang mit Foto-Bericht", "Auftraggeber kontrollieren mit", "Rechnung aus den Zeiten"],
   },
 ];
 
@@ -96,6 +79,14 @@ const steps = [
 ];
 
 const faqs = [
+  {
+    q: "Was ist Schifta?",
+    a: "Schifta ist eine Zeiterfassungs-App für jeden Beruf: Einstempeln mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
+  },
+  {
+    q: "Für wen ist Schifta?",
+    a: "Für alle, die unterwegs oder an wechselnden Einsatzorten arbeiten — zum Beispiel Reinigung, Handwerk, Pflege, Bau und Gastronomie. Besonders stark ist Schifta auf Reinigung zugeschnitten: mit Putzplänen je Objekt, Rundgang-Dokumentation mit Fotos und Kontrollen, die auch Auftraggeber je Objekt einsehen können.",
+  },
   {
     q: "Wird mein Standort dauerhaft überwacht?",
     a: "Nein. Der Standort wird nur in dem Moment erfasst, in dem du ein- oder ausstempelst — als Nachweis, dass du am Einsatzort warst. Es gibt kein laufendes Tracking.",
@@ -122,15 +113,49 @@ const faqs = [
   },
 ];
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
+).replace(/\/$/, "");
+
+/**
+ * Sichtbarkeits-Prinzip (Bündel 4): Organization + WebSite +
+ * SoftwareApplication als ein verknüpfter Graph. Nur Fakten, die die
+ * Seite selbst hergibt — keine Preise (Team-Preise sind laut FAQ noch
+ * nicht festgelegt), keine Bewertungen, keine Kundenzahlen.
+ */
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: BRAND.name,
-  url: "https://abcde-festag.vercel.app/",
-  description: BRAND.description,
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Web",
-  inLanguage: "de",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: BRAND.name,
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/icons/icon-512.png`,
+      description: BRAND.description,
+      founder: { "@type": "Person", name: "Stefan Dirnberger" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: BRAND.name,
+      url: `${SITE_URL}/`,
+      inLanguage: "de",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#app`,
+      name: BRAND.name,
+      url: `${SITE_URL}/`,
+      description: BRAND.description,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      inLanguage: "de",
+      isPartOf: { "@id": `${SITE_URL}/#website` },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
 };
 
 const faqJsonLd = {
@@ -143,8 +168,22 @@ const faqJsonLd = {
   })),
 };
 
+function CheckPoint({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-3 text-[15px] font-medium">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M4 12.5l5 5L20 6.5" />
+        </svg>
+      </span>
+      {children}
+    </li>
+  );
+}
+
 export default function Home() {
   return (
+    <div className={siteScopeClass}>
     <main className="mx-auto w-full max-w-6xl px-6 lg:px-10">
       <script
         type="application/ld+json"
@@ -163,14 +202,14 @@ export default function Home() {
             <span className="text-[19px] font-bold tracking-tight">{BRAND.name}</span>
           </span>
           <nav className="hidden items-center gap-8 text-[15px] font-medium text-soft md:flex">
-            <Link href="#funktionen" className="transition hover:text-ink">
+            <Link href="/funktionen" className="transition hover:text-ink">
               Funktionen
             </Link>
-            <Link href="#ablauf" className="transition hover:text-ink">
-              So funktioniert es
+            <Link href="/reinigung" className="transition hover:text-ink">
+              Reinigung
             </Link>
-            <Link href="#berufe" className="transition hover:text-ink">
-              Für jeden Beruf
+            <Link href="/vergleich" className="transition hover:text-ink">
+              Vergleich
             </Link>
             <Link href="#fragen" className="transition hover:text-ink">
               Fragen
@@ -185,7 +224,7 @@ export default function Home() {
             </Link>
             <Link
               href="/register"
-              className="whitespace-nowrap rounded-full bg-ink px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 sm:px-5"
+              className="whitespace-nowrap rounded-full bg-primary px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/85 sm:px-5"
             >
               Kostenlos starten
             </Link>
@@ -193,10 +232,10 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Hero */}
+      {/* Hero — ein Satz, eine Aktion, echte Screens (statt Demo-Logik des Vorbilds) */}
       <section className="flex flex-col items-start pt-14 text-left sm:pt-20">
         <Logo size={84} animated={false} />
-        <h1 className="mt-8 max-w-3xl text-[38px] font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+        <h1 className="mt-8 max-w-4xl text-[42px] font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-8xl">
           <span className="block">Zeiterfassung</span>
           <span className="block">ohne</span>
           <span className="block">Zettelwirtschaft.</span>
@@ -207,60 +246,150 @@ export default function Home() {
         <div className="mt-9 flex flex-wrap items-center justify-start gap-3">
           <Link
             href="/register"
-            className="rounded-full bg-ink px-9 py-4 text-base font-semibold text-white transition hover:bg-ink/70"
+            className="rounded-full bg-primary px-9 py-4 text-base font-semibold text-white transition hover:bg-primary/85"
           >
             Kostenlos starten
           </Link>
           <Link
-            href="#funktionen"
+            href="/funktionen"
             className="rounded-full bg-fill px-9 py-4 text-base font-semibold transition hover:bg-line"
           >
             Funktionen ansehen
           </Link>
         </div>
         <p className="mt-5 text-[13px] font-medium text-faint">
-          Kostenlos · Keine Kreditkarte · Direkt im Browser — ohne Download
+          Kostenlos · Keine Kreditkarte · Keine Demo — direkt loslegen
         </p>
-        <div className="mt-12 w-full max-w-5xl sm:mt-16">
-          <AppPreview />
+
+        {/* Bühne: Primär-Weich-Fläche, zwei echte Screens — Heute + Kalender */}
+        <div className="mt-12 w-full rounded-card bg-primary-soft px-6 pb-0 pt-10 sm:mt-16 sm:px-10">
+          <div className="mx-auto grid max-w-3xl items-end gap-6 sm:grid-cols-2">
+            <PhoneShot
+              src="/screens/heute.png"
+              alt="Schifta Heute-Ansicht mit Stundenzettel-Karte"
+              eager
+              className="translate-y-8"
+            />
+            <PhoneShot
+              src="/screens/kalender.png"
+              alt="Schifta Monats-Kalender mit Team-Planung"
+              eager
+              className="hidden translate-y-16 sm:block"
+            />
+          </div>
         </div>
+        <p className="mt-24 w-full text-center text-[13px] font-medium text-faint sm:mt-28">
+          Echte Screens aus der App — Heute-Ansicht und Monats-Kalender.
+        </p>
       </section>
 
-      {/* Berufe */}
-      <section id="berufe" className="scroll-mt-28 py-16 sm:py-32">
-        <h2 className="text-center text-4xl font-bold tracking-tight sm:text-5xl">
-          Für jeden Beruf.
+      {/* Funktions-Blöcke im Wechsel — das Struktur-Prinzip des Vorbilds */}
+      <section id="funktionen" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">
+        <h2 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+          Alles, was dein Betrieb braucht. In einer App.
         </h2>
-        <div className="mx-auto mt-12 flex max-w-3xl flex-wrap items-center justify-center gap-2.5">
-          {professions.map((p) => (
-            <span
-              key={p}
-              className="rounded-full bg-fill px-5 py-2.5 text-[15px] font-semibold text-ink"
+        <div className="mt-16 flex flex-col gap-20 sm:gap-28">
+          {blocks.map((b, i) => (
+            <article
+              key={b.kicker}
+              className={`grid items-center gap-10 md:grid-cols-2 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}
             >
-              {p}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      {/* Funktionen */}
-      <section id="funktionen" className="scroll-mt-28 border-t border-divider py-16 sm:py-32">
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Alles in einer App.</h2>
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f) => (
-            <article key={f.title} className="rounded-card p-7 ring-1 ring-line">
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-ink">
-                {f.icon}
-              </span>
-              <h3 className="mt-6 text-section font-bold tracking-tight">{f.title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-soft">{f.text}</p>
+              <div className="mx-auto w-full max-w-[300px]">
+                <PhoneShot src={b.img} alt={b.alt} />
+              </div>
+              <div>
+                <p className="text-[13px] font-bold uppercase tracking-wide text-primary">
+                  {b.kicker}
+                </p>
+                <h3 className="mt-3 text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
+                  {b.title}
+                </h3>
+                <p className="mt-3 max-w-md text-[16px] leading-[1.55] text-soft">{b.text}</p>
+                <ul className="mt-6 flex flex-col gap-3">
+                  {b.points.map((p) => (
+                    <CheckPoint key={p}>{p}</CheckPoint>
+                  ))}
+                </ul>
+                <Link
+                  href="/funktionen"
+                  className="mt-7 inline-block text-[15px] font-semibold text-primary transition hover:text-primary/75"
+                >
+                  Mehr dazu →
+                </Link>
+              </div>
             </article>
           ))}
         </div>
       </section>
 
+      {/* KI — unser Gegenstück zur Assistentin des Vorbilds, ehrlich beschrieben */}
+      <section className="rounded-card bg-secondary-soft p-8 sm:p-12">
+        <p className="inline-flex rounded-full bg-paper px-3 py-1 text-[12px] font-bold text-secondary">
+          KI-Eingabefeld
+        </p>
+        <h2 className="mt-5 max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
+          Einfach hinschreiben.
+        </h2>
+        <p className="mt-3 max-w-xl text-[15px] leading-[1.55] text-soft">
+          „Anna arbeitet morgen von 8 bis 16 Uhr." — Schifta macht daraus Einsätze und Aufgaben
+          und legt sie dir zur Bestätigung vor. Kein Menü, kein Formular.
+        </p>
+        <Link
+          href="/funktionen"
+          className="mt-7 inline-block rounded-full bg-secondary px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-secondary/85"
+        >
+          So arbeitet die KI →
+        </Link>
+      </section>
+
+      {/* Foto-Band — echte Fotografie, großzügig wie im Myulo-Auftritt
+          (Pexels, Tima Miroshnichenko — Nachweis in BUENDEL-9-WEBSITE.md) */}
+      <figure className="overflow-hidden rounded-card">
+        <Image
+          src="/photos/reinigung-einsatz.jpg"
+          alt="Reinigungskraft bei der Glasreinigung in einem hellen Gebäude"
+          width={1600}
+          height={900}
+          className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]"
+        />
+      </figure>
+
+      {/* Branchen — Reinigung als Schwerpunkt-Karte, Rest als Chips */}
+      <section id="berufe" className="scroll-mt-28 py-16 sm:py-24">
+        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Für jeden Beruf gemacht.</h2>
+        <Link
+          href="/reinigung"
+          className="mt-12 flex flex-col gap-3 rounded-card bg-primary-faint p-8 transition hover:bg-primary-soft sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>
+            <span className="block text-headline font-bold tracking-tight">
+              Reinigung — unser Schwerpunkt
+            </span>
+            <span className="mt-1 block max-w-lg text-[15px] leading-[1.55] text-soft">
+              Putzpläne je Objekt, Rundgänge mit Foto-Bericht, Kontrollen durch deine
+              Auftraggeber.
+            </span>
+          </span>
+          <span className="shrink-0 text-[15px] font-semibold text-primary">
+            Schifta für Reinigung →
+          </span>
+        </Link>
+        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+          {professions
+            .filter((p) => p !== "Reinigung")
+            .map((p) => (
+              <span
+                key={p}
+                className="rounded-full bg-fill px-5 py-2.5 text-[15px] font-semibold text-ink"
+              >
+                {p}
+              </span>
+            ))}
+        </div>
+      </section>
+
       {/* Ablauf */}
-      <section id="ablauf" className="scroll-mt-28 border-t border-divider py-16 sm:py-32">
+      <section id="ablauf" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">So funktioniert es.</h2>
         <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
           {steps.map((s) => (
@@ -271,10 +400,50 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <div className="mt-16 flex flex-col items-center text-center">
+      </section>
+
+      {/* Start-Logik — unser Gegenstück zur Demo-/Preis-Logik des Vorbilds */}
+      <section className="border-t border-divider py-16 sm:py-24">
+        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
+          Loslegen statt Demo buchen.
+        </h2>
+        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
+          Kein Verkaufsgespräch, keine Wartezeit: Schifta startet kostenlos im Browser.
+        </p>
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <article className="rounded-card p-7 ring-1 ring-line">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-ink">
+              <IconGlobe />
+            </span>
+            <h3 className="mt-6 text-section font-bold tracking-tight">Im Browser starten</h3>
+            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
+              Sofort, ohne Download — auf Handy, Tablet und Computer.
+            </p>
+          </article>
+          <article className="rounded-card p-7 ring-1 ring-line">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-faint text-primary">
+              <IconPhone />
+            </span>
+            <h3 className="mt-6 text-section font-bold tracking-tight">Als App installieren</h3>
+            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
+              Vom Browser auf den Startbildschirm — öffnet sich wie eine eigene App.
+            </p>
+          </article>
+          <article className="rounded-card p-7 ring-1 ring-line">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary-soft px-3 text-center text-[13px] font-bold leading-tight text-secondary">
+              Bald
+            </span>
+            <h3 className="mt-6 text-section font-bold tracking-tight">App Store & Google Play</h3>
+            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
+              Die nativen Apps für iOS und Android sind in Vorbereitung. Bis dahin ist die Web-App
+              der schnellste Weg.
+            </p>
+          </article>
+        </div>
+        <div className="mt-12 flex flex-col items-center text-center">
           <Link
             href="/register"
-            className="rounded-full bg-ink px-9 py-4 text-base font-semibold text-white transition hover:bg-ink/70"
+            className="rounded-full bg-primary px-9 py-4 text-base font-semibold text-white transition hover:bg-primary/85"
           >
             Kostenlos starten
           </Link>
@@ -284,42 +453,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Geräte & Status */}
-      <section className="border-t border-divider py-16 sm:py-32">
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Läuft auf jedem Gerät.</h2>
-        <div className="mt-14 grid gap-4 md:grid-cols-3">
-          <article className="rounded-card p-7 ring-1 ring-line">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-ink">
-              <IconGlobe />
-            </span>
-            <h3 className="mt-6 text-section font-bold tracking-tight">Im Browser starten</h3>
-            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Schifta läuft als Web-App — sofort, ohne Download, auf Handy, Tablet und Computer.
-            </p>
-          </article>
-          <article className="rounded-card p-7 ring-1 ring-line">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-ink">
-              <IconPhone />
-            </span>
-            <h3 className="mt-6 text-section font-bold tracking-tight">Als App installieren</h3>
-            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Vom Browser auf den Startbildschirm legen — Schifta öffnet sich dann wie eine eigene App.
-            </p>
-          </article>
-          <article className="rounded-card p-7 ring-1 ring-line">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-fill px-3 text-center text-[13px] font-bold leading-tight text-soft">
-              Bald
-            </span>
-            <h3 className="mt-6 text-section font-bold tracking-tight">App Store & Google Play</h3>
-            <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Die Store-Versionen folgen. Bis dahin ist die Web-App der schnellste Weg zu Schifta.
-            </p>
-          </article>
-        </div>
-      </section>
-
       {/* Fragen */}
-      <section id="fragen" className="scroll-mt-28 border-t border-divider py-16 sm:py-32">
+      <section id="fragen" className="scroll-mt-28 border-t border-divider py-16 sm:py-24">
         <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Fragen, kurz beantwortet.</h2>
         <div className="mt-14 grid gap-x-10 md:grid-cols-2">
           {faqs.map((f) => (
@@ -332,14 +467,14 @@ export default function Home() {
       </section>
 
       {/* Abschluss-CTA */}
-      <section className="flex flex-col items-center border-t border-divider py-16 text-center sm:py-32">
+      <section className="flex flex-col items-center border-t border-divider py-16 text-center sm:py-24">
         <Logo size={84} animated={false} />
         <h2 className="mt-10 max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
           Deine Zeiten. Dein Nachweis.
         </h2>
         <Link
           href="/register"
-          className="mt-12 rounded-full bg-ink px-9 py-4 text-base font-semibold text-white transition hover:bg-ink/70"
+          className="mt-12 rounded-full bg-primary px-9 py-4 text-base font-semibold text-white transition hover:bg-primary/85"
         >
           Kostenlos starten
         </Link>
@@ -349,21 +484,8 @@ export default function Home() {
       </section>
 
       {/* Fuß */}
-      <footer className="flex flex-col items-center justify-between gap-3 border-t border-divider py-8 text-[13px] text-faint sm:flex-row">
-        <span className="flex items-center gap-2">
-          <Logo size={18} animated={false} />
-          <span className="font-semibold text-soft">{BRAND.name}</span>
-        </span>
-        <span>{BRAND.claim}</span>
-        <span className="flex gap-5">
-          <Link href="/login" className="transition hover:text-ink">
-            Anmelden
-          </Link>
-          <Link href="/register" className="transition hover:text-ink">
-            Registrieren
-          </Link>
-        </span>
-      </footer>
+      <SiteFooter />
     </main>
+    </div>
   );
 }

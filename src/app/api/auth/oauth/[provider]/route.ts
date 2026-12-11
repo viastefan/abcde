@@ -9,7 +9,7 @@ import {
   isOAuthProvider,
   OAUTH_STATE_COOKIE,
 } from "@/lib/oauth";
-import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { encodeSource, sourceFromQuery } from "@/lib/source";
 
 /**
@@ -42,7 +42,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
         ...(source.utm_campaign ? { utm_campaign: source.utm_campaign } : {}),
       }).toString()}`
     : "";
-  if (!rateLimit(`oauth-start:${clientIp(req)}`, 30, 10 * 60 * 1000)) {
+  if (!(await rateLimitOk(`oauth-start:${clientIp(req)}`, 30, 10 * 60 * 1000))) {
     return NextResponse.redirect(new URL(`${backTo}?oauth=fehler${inviteQs}`, url.origin));
   }
 

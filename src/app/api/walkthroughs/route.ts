@@ -4,7 +4,8 @@ import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
-import { deleteJson, listJson, putFile, putJson } from "@/lib/store";
+import { storePhoto } from "@/lib/photos";
+import { deleteJson, listJson, putJson } from "@/lib/store";
 import { buildWalkSummary, suggestCategory } from "@/lib/summary";
 import type { GeoPoint, WalkCategory, WalkEntry, Walkthrough } from "@/lib/types";
 
@@ -36,20 +37,9 @@ function cleanCategory(value: unknown, note: string): WalkCategory {
   return suggestCategory(note);
 }
 
-/** Foto entgegennehmen: Data-URL → Blob-Datei (produktiv) oder Data-URL behalten (Vorschau). */
-async function storePhoto(email: string, walkId: string, dataUrl: unknown): Promise<string | undefined> {
-  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return undefined;
-  if (dataUrl.length > 2_800_000) return undefined; // ~2 MB Bildobergrenze
-  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl);
-  if (!match) return undefined;
-  const buffer = Buffer.from(match[2], "base64");
-  const ext = match[1].includes("png") ? "png" : "jpg";
-  const url = await putFile(
-    `tmax/walks/${encodeURIComponent(email.toLowerCase())}/${walkId}/${randomUUID()}.${ext}`,
-    buffer,
-    match[1],
-  );
-  return url ?? dataUrl;
+/** Foto entgegennehmen: zentrale Prüfung/Ablage über lib/photos (Bündel 7). */
+async function storeWalkPhoto(email: string, walkId: string, dataUrl: unknown): Promise<string | undefined> {
+  return storePhoto(`tmax/walks/${encodeURIComponent(email.toLowerCase())}/${walkId}`, dataUrl);
 }
 
 export async function GET() {
@@ -106,7 +96,7 @@ export async function PATCH(req: Request) {
       id: randomUUID(),
       note,
       category: cleanCategory(body.category, note),
-      photoUrl: await storePhoto(user.email, walk.id, body.photo),
+      photoUrl: await storeWalkPhoto(user.email, walk.id, body.photo),
       geo: cleanGeo(body.geo),
       at: new Date().toISOString(),
     };
@@ -115,6 +105,16 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ walk });
   }
   if (action === "finish") {
+    // Arbeitsschein (Bündel 8): Die Arbeitskraft kann den Rundgang am
+    // Ende selbst unterschreiben (Name + Unterschrifts-Bild vom Gerät).
+    if (body.signature && typeof body.signature === "object") {
+      const sig = body.signature as { name?: unknown; image?: unknown };
+      const name = cleanText(sig.name, 80);
+      if (!name) return NextResponse.json({ error: "Bitte den Namen des Unterzeichners angeben." }, { status: 400 });
+      const imageUrl = await storeWalkPhoto(user.email, walk.id, sig.image);
+      if (!imageUrl) return NextResponse.json({ error: "Bitte zuerst auf dem Feld unterschreiben." }, { status: 400 });
+      walk.signature = { name, imageUrl, signedAt: new Date().toISOString() };
+    }
     walk.status = "done";
     walk.endedAt = new Date().toISOString();
     const { summary, counts } = buildWalkSummary(walk);

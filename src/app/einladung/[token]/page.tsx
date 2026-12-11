@@ -75,7 +75,7 @@ export default function InviteLandingPage() {
     const data = (await res?.json().catch(() => ({}))) as { error?: string };
     setBusy(false);
     if (!res?.ok) {
-      setError(data?.error || "Der Beitritt hat nicht geklappt.");
+      setError(data?.error || "Beitritt fehlgeschlagen.");
       return;
     }
     router.push("/app");

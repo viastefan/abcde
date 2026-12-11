@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ABSENCE_LABELS, type Absence, type ShiftTemplate, type SwapRequest } from "@/lib/types";
+import { EmptyState } from "./UiStates";
+import MoneyOverview from "./MoneyOverview";
+import PayrollAdmin from "./PayrollAdmin";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
@@ -23,7 +26,14 @@ type ReportRow = {
   sickDays: number;
   otherDays: number;
 };
-type CalMember = { name: string; email: string; entries: { id: string; date: string; startTime: string; endTime?: string; title: string }[] };
+type CoverSuggestion = { email: string; name: string; score: number; reasons: string[] };
+type CoverOccurrence = {
+  entry: { id: string; date: string; startTime: string; endTime?: string; title: string };
+  taskId: string | null;
+  planTitle: string | null;
+  siteName: string | null;
+  suggestions: CoverSuggestion[];
+};
 
 function dateLabel(iso: string): string {
   return new Date(`${iso}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
@@ -68,8 +78,8 @@ export default function AdminPlanning() {
   const [applyFrom, setApplyFrom] = useState(todayStr());
   const [applyTo, setApplyTo] = useState(todayStr());
   const [applyResult, setApplyResult] = useState("");
-  // Vertretungen
-  const [calByAbsence, setCalByAbsence] = useState<Record<string, CalMember[]>>({});
+  // Vertretungen (Bündel 8: Vorschläge der Cover-API)
+  const [coverByAbsence, setCoverByAbsence] = useState<Record<string, CoverOccurrence[]>>({});
   const [coverPick, setCoverPick] = useState<Record<string, string>>({});
   // Auswertung
   const [month, setMonth] = useState(monthStr());
@@ -159,7 +169,7 @@ export default function AdminPlanning() {
     setBusy(false);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Das hat nicht geklappt.");
+      setHint(data.error || "Fehlgeschlagen.");
       return;
     }
     void load();
@@ -194,7 +204,7 @@ export default function AdminPlanning() {
     setBusy(false);
     const data = res ? await res.json().catch(() => ({})) : {};
     if (!res?.ok) {
-      setApplyResult(data.error || "Das hat nicht geklappt.");
+      setApplyResult(data.error || "Fehlgeschlagen.");
       return;
     }
     setApplyResult(
@@ -214,51 +224,96 @@ export default function AdminPlanning() {
     void load();
   }
 
+  /** Vertretungs-Vorschläge der Cover-API zu einer Abwesenheit laden. */
   async function loadCover(absence: Absence) {
-    const from = absence.from;
-    const end = new Date(`${absence.to}T12:00:00`);
-    const start = new Date(`${absence.from}T12:00:00`);
-    const clipped = new Date(start);
-    clipped.setDate(clipped.getDate() + 61);
-    const to = (end < clipped ? absence.to : `${clipped.getFullYear()}-${String(clipped.getMonth() + 1).padStart(2, "0")}-${String(clipped.getDate()).padStart(2, "0")}`);
-    const res = await fetch(`/api/admin/calendar?from=${from}&to=${to}`, { cache: "no-store" }).catch(() => null);
+    const res = await fetch(`/api/admin/cover?absenceId=${absence.id}`, { cache: "no-store" }).catch(() => null);
     if (res?.ok) {
       const data = await res.json();
-      setCalByAbsence((prev) => ({ ...prev, [absence.id]: data.members || [] }));
+      setCoverByAbsence((prev) => ({ ...prev, [absence.id]: data.occurrences || [] }));
     }
   }
 
-  function freeColleagues(absence: Absence, date: string): CalMember[] {
-    const cal = calByAbsence[absence.id] || [];
-    return cal.filter((m) => {
-      if (m.email.toLowerCase() === absence.userEmail.toLowerCase()) return false;
-      if (m.entries.some((e) => e.date === date)) return false;
-      const absent = absences.some(
-        (a) => a.userEmail.toLowerCase() === m.email.toLowerCase() && a.status === "genehmigt" && a.from <= date && date <= a.to,
-      );
-      return !absent;
-    });
-  }
-
-  async function reassign(entryId: string, fromEmail: string, toEmail: string) {
+  /** Übergabe mit einem Tipp bestätigen (Einsatz + Aufgabe wandern). */
+  async function confirmCover(absence: Absence, occ: CoverOccurrence, toEmail: string) {
     if (!toEmail) return;
     setBusy(true);
     setHint("");
-    const res = await fetch("/api/admin/reassign", {
+    const res = await fetch("/api/admin/cover", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ entryId, fromEmail, toEmail }),
+      body: JSON.stringify({ absenceId: absence.id, entryId: occ.entry.id, taskId: occ.taskId || undefined, toEmail }),
     }).catch(() => null);
     setBusy(false);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Übertragen hat nicht geklappt.");
+      setHint(data.error || "Übertragen fehlgeschlagen.");
       return;
     }
-    setHint("Einsatz übertragen.");
-    // Betroffene Abwesenheits-Kalender neu laden
-    setCalByAbsence({});
+    setHint("Vertretung übertragen.");
+    void loadCover(absence);
     void load();
+  }
+
+  /** Vertretungs-Block zu einer Abwesenheit (Vorschläge + 1-Tipp-Übergabe). */
+  function coverBlock(absence: Absence) {
+    const occurrences = coverByAbsence[absence.id];
+    if (!occurrences) {
+      return (
+        <button
+          type="button"
+          onClick={() => void loadCover(absence)}
+          className="mt-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+        >
+          Vertretung ansehen
+        </button>
+      );
+    }
+    if (occurrences.length === 0) {
+      return <p className="mt-1 text-[13px] text-soft">Keine Einsätze im Zeitraum.</p>;
+    }
+    return (
+      <ul className="mt-2 flex flex-col gap-2">
+        {occurrences.map((occ) => {
+          const pickKey = `${absence.id}:${occ.entry.id}`;
+          const pick = coverPick[pickKey] || occ.suggestions[0]?.email || "";
+          return (
+            <li key={occ.entry.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-line">
+              <span className="min-w-0 flex-1 text-[14px]">
+                <strong>{occ.entry.title}</strong> · {dateLabel(occ.entry.date)} · {occ.entry.startTime}
+                {occ.entry.endTime ? `–${occ.entry.endTime}` : ""} Uhr
+                {occ.siteName ? ` · ${occ.siteName}` : ""}
+              </span>
+              {occ.suggestions.length === 0 ? (
+                <span className="text-[13px] text-faint">Niemand frei</span>
+              ) : (
+                <>
+                  <select
+                    value={pick}
+                    onChange={(ev) => setCoverPick((prev) => ({ ...prev, [pickKey]: ev.target.value }))}
+                    className={smallInputCls}
+                    aria-label="Vertretung wählen"
+                  >
+                    {occ.suggestions.map((s) => (
+                      <option key={s.email} value={s.email}>
+                        {s.name} — {s.reasons.join(", ")}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void confirmCover(absence, occ, pick)}
+                    className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                  >
+                    Übernehmen
+                  </button>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    );
   }
 
   const openAbsences = absences.filter((a) => a.status === "beantragt");
@@ -269,115 +324,62 @@ export default function AdminPlanning() {
       <h3 className="mt-12 text-section font-bold tracking-tight">Planung & Team</h3>
       {hint && <p className="mt-2 text-[13px] text-soft">{hint}</p>}
 
-      {/* Offene Anträge */}
+      {/* Offene Anträge — Vertretung VOR der Genehmigung regeln (Bündel 8) */}
       <p className="mt-6 text-[15px] font-semibold">Offene Anträge</p>
       {openAbsences.length === 0 ? (
-        <p className="mt-2 text-[15px] text-faint">Keine offenen Anträge.</p>
+        <EmptyState title="Keine offenen Anträge." />
       ) : (
         <ul className="mt-2 flex flex-col">
           {openAbsences.map((a) => (
-            <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-divider py-3.5">
-              <div className="min-w-0">
-                <p className="text-[15px] font-semibold">
-                  {ABSENCE_LABELS[a.kind]} · {a.userName}
-                </p>
-                <p className="text-[13px] text-faint">
-                  {dateLabel(a.from)} – {dateLabel(a.to)}
-                  {a.note ? ` · ${a.note}` : ""}
-                </p>
+            <li key={a.id} className="border-b border-divider py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold">
+                    {ABSENCE_LABELS[a.kind]} · {a.userName}
+                  </p>
+                  <p className="text-[13px] text-faint">
+                    {dateLabel(a.from)} – {dateLabel(a.to)}
+                    {a.note ? ` · ${a.note}` : ""}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => decideAbsence(a.id, "genehmigt")}
+                    className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                  >
+                    Genehmigen
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => decideAbsence(a.id, "abgelehnt")}
+                    className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                  >
+                    Ablehnen
+                  </button>
+                </div>
               </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => decideAbsence(a.id, "genehmigt")}
-                  className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-                >
-                  Genehmigen
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => decideAbsence(a.id, "abgelehnt")}
-                  className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
-                >
-                  Ablehnen
-                </button>
-              </div>
+              {coverBlock(a)}
             </li>
           ))}
         </ul>
       )}
 
-      {/* Vertretungen */}
+      {/* Vertretungen für genehmigte Abwesenheiten (Rest-Einsätze) */}
       {approvedUpcoming.length > 0 && (
         <>
-          <p className="mt-8 text-[15px] font-semibold">Vertretungen für genehmigte Abwesenheiten</p>
+          <p className="mt-8 text-[15px] font-semibold">Vertretungen</p>
           <div className="mt-2 flex flex-col gap-3">
-            {approvedUpcoming.map((a) => {
-              const cal = calByAbsence[a.id];
-              const absentMember = cal?.find((m) => m.email.toLowerCase() === a.userEmail.toLowerCase());
-              const affected = (absentMember?.entries || []).filter((e) => e.date >= a.from && e.date <= a.to);
-              return (
-                <div key={a.id} className="rounded-card bg-fill p-4">
-                  <p className="text-[15px] font-semibold">
-                    {a.userName} · {ABSENCE_LABELS[a.kind]} · {dateLabel(a.from)} – {dateLabel(a.to)}
-                  </p>
-                  {!cal ? (
-                    <button
-                      type="button"
-                      onClick={() => loadCover(a)}
-                      className="mt-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
-                    >
-                      Betroffene Einsätze + freie Kollegen anzeigen
-                    </button>
-                  ) : affected.length === 0 ? (
-                    <p className="mt-1 text-[13px] text-soft">Keine Einsätze in diesem Zeitraum — keine Vertretung nötig.</p>
-                  ) : (
-                    <ul className="mt-2 flex flex-col gap-2">
-                      {affected.map((e) => {
-                        const free = freeColleagues(a, e.date);
-                        const pickKey = `${a.id}:${e.id}`;
-                        return (
-                          <li key={e.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-line">
-                            <span className="min-w-0 flex-1 text-[14px]">
-                              <strong>{e.title}</strong> · {dateLabel(e.date)} · {e.startTime}
-                              {e.endTime ? `–${e.endTime}` : ""} Uhr
-                            </span>
-                            {free.length === 0 ? (
-                              <span className="text-[13px] text-faint">Niemand frei an dem Tag</span>
-                            ) : (
-                              <>
-                                <select
-                                  value={coverPick[pickKey] || free[0].email}
-                                  onChange={(ev) => setCoverPick((prev) => ({ ...prev, [pickKey]: ev.target.value }))}
-                                  className={smallInputCls}
-                                  aria-label="Vertretung wählen"
-                                >
-                                  {free.map((m) => (
-                                    <option key={m.email} value={m.email}>
-                                      {m.name}
-                                    </option>
-                                  ))}
-                                </select>
-                                <button
-                                  type="button"
-                                  disabled={busy}
-                                  onClick={() => reassign(e.id, a.userEmail, coverPick[pickKey] || free[0].email)}
-                                  className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-                                >
-                                  Übertragen
-                                </button>
-                              </>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
-              );
-            })}
+            {approvedUpcoming.map((a) => (
+              <div key={a.id} className="rounded-card bg-fill p-4">
+                <p className="text-[15px] font-semibold">
+                  {a.userName} · {ABSENCE_LABELS[a.kind]} · {dateLabel(a.from)} – {dateLabel(a.to)}
+                </p>
+                {coverBlock(a)}
+              </div>
+            ))}
           </div>
         </>
       )}
@@ -461,7 +463,7 @@ export default function AdminPlanning() {
       {/* Schicht-Vorlagen */}
       <p className="mt-8 text-[15px] font-semibold">Schicht-Vorlagen</p>
       <div className="mt-2 rounded-card bg-fill p-4">
-        <input value={tplTitle} onChange={(e) => setTplTitle(e.target.value)} placeholder="Titel — z. B. Unterhaltsreinigung Büro Nord" className={inputCls} />
+        <input value={tplTitle} onChange={(e) => setTplTitle(e.target.value)} placeholder="Titel, z. B. Unterhaltsreinigung" className={inputCls} />
         <input value={tplLabel} onChange={(e) => setTplLabel(e.target.value)} placeholder="Objekt / Ort (optional)" className={`${inputCls} mt-2`} />
         <div className="mt-2 grid grid-cols-2 gap-2">
           <input type="time" value={tplStart} onChange={(e) => setTplStart(e.target.value)} className={inputCls} aria-label="Start" />
@@ -487,7 +489,7 @@ export default function AdminPlanning() {
           onClick={createTemplate}
           className="mt-3 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
         >
-          Vorlage anlegen
+          Anlegen
         </button>
       </div>
 
@@ -543,8 +545,8 @@ export default function AdminPlanning() {
       )}
       {applyResult && <p className="mt-2 text-[13px] text-soft">{applyResult}</p>}
 
-      {/* Auswertung + Lohn */}
-      <p className="mt-8 text-[15px] font-semibold">Auswertung & Lohn-Vorbereitung</p>
+      {/* Auswertung + Lohn (Bündel 8: Export mit Zuschlägen + Geld) */}
+      <p className="mt-8 text-[15px] font-semibold">Auswertung & Lohn</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <input
           type="month"
@@ -558,29 +560,25 @@ export default function AdminPlanning() {
         />
         <a
           href={`/api/admin/payroll?month=${month}`}
-          className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70"
+          className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
         >
-          Lohn-CSV herunterladen
+          Lohn-CSV (einfach)
         </a>
       </div>
       {report && (
-        <>
-          <ul className="mt-2 flex flex-col">
-            {report.rows.map((r) => (
-              <li key={r.email} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-divider py-3">
-                <span className="text-[15px] font-semibold">{r.name}</span>
-                <span className="text-[13px] text-soft">
-                  Ist {hours(r.workedMinutes)} · Soll {hours(r.plannedMinutes)} · Fahrzeit {hours(r.driveMinutes)} · {r.workDays} Tage · Urlaub {r.vacationDays} · Krank {r.sickDays}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[13px] text-faint">
-            Rechnungen: {report.invoices.openCount} offen ({report.invoices.openSum.toFixed(2).replace(".", ",")} €) ·{" "}
-            {report.invoices.paidCount} bezahlt ({report.invoices.paidSum.toFixed(2).replace(".", ",")} €)
-          </p>
-        </>
+        <ul className="mt-2 flex flex-col">
+          {report.rows.map((r) => (
+            <li key={r.email} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-divider py-3">
+              <span className="text-[15px] font-semibold">{r.name}</span>
+              <span className="text-[13px] text-soft">
+                Ist {hours(r.workedMinutes)} · Soll {hours(r.plannedMinutes)} · Fahrzeit {hours(r.driveMinutes)} · {r.workDays} Tage · Urlaub {r.vacationDays} · Krank {r.sickDays}
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
+      <PayrollAdmin month={month} />
+      <MoneyOverview />
     </div>
   );
 }

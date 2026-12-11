@@ -16,6 +16,12 @@
  *     Pausen als eigene Einträge + getrennte Summen (Worker/Admin/PDF),
  *     Mitarbeiter-Zugang per Identifikationsnummer + vorläufigem
  *     Passwort (Login → Zwang zum eigenen Passwort → Reset).
+ *   → Bündel 10: Zeit-Nachtrag (Einreichen → Ablehnung mit Hinweis →
+ *     Freigabe → Schicht „nachgetragen" in Stundenzettel + PDF),
+ *     Geräte (Anlegen/Zustand/Wartung, Sichtbarkeit, Rechte),
+ *     Dokumente (Upload, Freigabe-Sichtbarkeit, Rechte, Typ-Schutz),
+ *     Material-Kategorien (Speichern, Standard, Admin-Filter),
+ *     Profil + Datenschutz (Name ändern, Übersicht, Export).
  *
  * Aufruf:  BASE=http://localhost:3109 node scripts/e2e-core-flow.mjs
  * Erwartet einen laufenden Server (npm run build && npm run start).
@@ -1612,6 +1618,465 @@ for (const chunkUrl of chunkUrls) {
   }
 }
 step("Vercel-Analytics-Loader steckt im Layout-Bundle", analyticsWired);
+
+/* 44) Bündel 7 — Gesundheits-Endpunkt (öffentlich, ohne Geheimnisse) */
+const healthRes = await fetch(`${BASE}/api/health`);
+const health = await healthRes.json().catch(() => ({}));
+step("Backend: Gesundheits-Endpunkt antwortet", healthRes.status === 200 && health.ok === true && health.app === "schifta");
+step(
+  "Backend: Gesundheit zeigt Modi statt Geheimnisse",
+  ["memory", "blob", "file"].includes(health.data?.backend) &&
+    typeof health.data?.durable === "boolean" &&
+    typeof health.mail?.configured === "boolean" &&
+    !JSON.stringify(health).includes("RESEND_API_KEY") &&
+    !JSON.stringify(health).includes("AUTH_SECRET"),
+);
+
+/* 45) Bündel 7 — Job-Endpunkt ist ohne Geheimnis geschlossen */
+const jobsAnonRes = await fetch(`${BASE}/api/jobs/run`, { method: "POST" });
+step(
+  "Backend: Job-Endpunkt ohne Secret geschlossen (401/503, nie 200)",
+  jobsAnonRes.status === 401 || jobsAnonRes.status === 503,
+  `Status ${jobsAnonRes.status}`,
+);
+
+/* 46) Bündel 7 — Admin-Systemstatus zeigt den Backend-Zustand */
+const sys7Res = await call(adm, "GET", "/api/admin/system");
+const sys7 = await sys7Res.json().catch(() => ({}));
+step(
+  "Backend: Systemstatus mit Warteschlange + Secret-Stärke + Cron",
+  sys7Res.status === 200 &&
+    typeof sys7.mailQueue?.pending === "number" &&
+    typeof sys7.authSecretStrong === "boolean" &&
+    typeof sys7.cronConfigured === "boolean" &&
+    ["memory", "blob", "file"].includes(sys7.dataBackend),
+);
+
+/* 47) Bündel 7 — Mail-Warteschlange: Willkommens-Mail des neuen Zugangs
+   liegt (ohne RESEND_API_KEY auf dem Testserver) als wartender Eintrag
+   in der Warteschlange, statt verloren zu gehen. */
+step(
+  "Backend: Mindestens eine Mail wartet in der Warteschlange (kein Schlüssel auf dem Testserver)",
+  typeof sys7.mailQueue?.pending === "number" && (sys7.mailConfigured || sys7.mailQueue.pending >= 1),
+  `pending=${sys7.mailQueue?.pending}`,
+);
+
+/* 48) Bündel 7 — Login-Limit zählt nur Fehlversuche: 12 falsche Logins
+   auf ein eigenes, sonst ungenutztes Konto → der 13. Versuch wird mit
+   429 gebremst; erfolgreiche Logins (oben laufend geschehen) zählen
+   nicht dagegen. */
+const ghostId = `e2e-ghost-${stamp}@test.local`;
+let ghostStatuses = [];
+for (let i = 0; i < 13; i += 1) {
+  const r = await fetch(`${BASE}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier: ghostId, password: "falsch-passwort" }),
+  });
+  ghostStatuses.push(r.status);
+}
+step(
+  "Backend: Login-Bremse greift erst nach 12 Fehlversuchen (13. = 429)",
+  ghostStatuses.slice(0, 12).every((s) => s === 401) && ghostStatuses[12] === 429,
+  ghostStatuses.join(","),
+);
+
+/* 49) Bündel 8 — Lohn-Export mit Zuschlägen: eigene Testperson (PAY),
+   genau EINE Schicht gestern 21:00–23:00 Uhr (Europe/Berlin, per
+   Geräte-Zeit gesetzt) → Nacht-Zuschlag exakt prüfbar; Sonn-/Feiertag
+   rechnet der Test selbst nach (Wochentag per Intl, Feiertage Bayern
+   mit Oster-Formel). */
+function berlinParts(instant) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Berlin", hour12: false,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", weekday: "short",
+  }).formatToParts(instant);
+  const p = {};
+  for (const part of parts) p[part.type] = part.value;
+  return p;
+}
+function berlinDateStr(instant) {
+  const p = berlinParts(instant);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+function berlinToUtc(dateStr, hhmm) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const [hh, mm] = hhmm.split(":").map(Number);
+  let guess = Date.UTC(y, m - 1, d, hh, mm);
+  for (let i = 0; i < 3; i += 1) {
+    const p = berlinParts(new Date(guess));
+    const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute);
+    guess += Date.UTC(y, m - 1, d, hh, mm) - asUtc;
+  }
+  return new Date(guess).toISOString();
+}
+function isBavarianHoliday(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const fixed = new Set(["01-01", "01-06", "05-01", "08-15", "10-03", "11-01", "12-25", "12-26"]);
+  if (fixed.has(`${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`)) return true;
+  // Oster-Formel (Gauß) → bewegliche Feiertage Bayerns.
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - dd - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, mm = Math.floor((a + 11 * h + 22 * l) / 451);
+  const easter = new Date(Date.UTC(y, Math.floor((h + l - 7 * mm + 114) / 31) - 1, ((h + l - 7 * mm + 114) % 31) + 1));
+  const movable = [-2, 1, 39, 50, 60].map((off) => {
+    const t = new Date(easter.getTime() + off * 86400_000);
+    return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+  });
+  return movable.includes(dateStr);
+}
+const PAY = { name: "E2E Lohn", email: `e2e-lohn-${stamp}@test.local`, password: "testpass123" };
+const regPay = await register(PAY);
+step("Lohn: Testperson registriert", regPay.status === 200 && regPay.cookie.includes("tmax_session"));
+const joinPayRes = await call(regPay.cookie, "POST", "/api/company", { action: "join", code: companyData.company?.inviteCode });
+const pay = (joinPayRes.headers.get("set-cookie") || "").split(";")[0] || regPay.cookie;
+step("Lohn: Testperson tritt der Firma bei", joinPayRes.status === 200);
+const payDay = berlinDateStr(new Date(Date.now() - 24 * 3600_000));
+const payStartRes = await call(pay, "POST", "/api/shifts", { label: "Lohn-Test", clientAt: berlinToUtc(payDay, "21:00") });
+const payShift = (await payStartRes.json().catch(() => ({}))).shift;
+step("Lohn: Schicht mit Geräte-Zeit (21:00 Berlin) gestartet", payStartRes.status === 201 && Boolean(payShift?.id));
+const payStopRes = await call(pay, "PATCH", "/api/shifts", { id: payShift?.id, action: "stop", clientAt: berlinToUtc(payDay, "23:00") });
+step("Lohn: Schicht um 23:00 Berlin gestoppt", payStopRes.status === 200 && (await payStopRes.json().catch(() => ({}))).shift?.status === "done");
+const payApproveRes = await call(adm, "PATCH", "/api/admin/times", { decision: "freigegeben", ids: [payShift?.id] });
+step("Lohn: Admin gibt die Schicht frei", payApproveRes.status === 200);
+const paySettingsPut = await call(adm, "PUT", "/api/admin/payroll/settings", {
+  settings: { nightPct: 25, sundayPct: 50, holidayPct: 100, nightFrom: "20:00", nightTo: "06:00" },
+  profiles: [{ email: PAY.email, payroll: { hourlyRate: 20, employmentKind: "Minijob" }, qualifications: ["Büroreinigung"] }],
+});
+step("Lohn: Zuschlags-Regeln + Stammdaten gespeichert", paySettingsPut.status === 200);
+const paySettingsGet = await (await call(adm, "GET", "/api/admin/payroll/settings")).json().catch(() => ({}));
+const payProfile = (paySettingsGet.profiles || []).find((p) => p.email === PAY.email);
+step(
+  "Lohn: Einstellungen + Profil lesbar (Satz, Art, Qualifikation)",
+  paySettingsGet.settings?.nightPct === 25 &&
+    payProfile?.payroll?.hourlyRate === 20 &&
+    payProfile?.payroll?.employmentKind === "Minijob" &&
+    (payProfile?.qualifications || []).includes("Büroreinigung"),
+);
+const paySettingsDenied = await call(emp, "PUT", "/api/admin/payroll/settings", { settings: { nightPct: 1 } });
+step("Lohn: Mitarbeiter darf keine Lohn-Regeln ändern", paySettingsDenied.status === 403);
+const payMonth = payDay.slice(0, 7);
+const payCsvRes = await fetch(`${BASE}/api/admin/payroll/export?month=${payMonth}&format=csv`, { headers: { Cookie: adm } });
+const payCsv = await payCsvRes.text();
+const payRow = payCsv.split("\n").find((l) => l.includes(PAY.email))?.split(";");
+const paySunday = berlinParts(new Date(berlinToUtc(payDay, "12:00"))).weekday === "Sun";
+const payHoliday = isBavarianHoliday(payDay);
+const dec2 = (v) => v.toFixed(2).replace(".", ",");
+const payExpectedSum = 40 + 10 + (paySunday ? 20 : 0) + (payHoliday ? 40 : 0);
+step(
+  "Lohn: CSV ist als Lohnbüro-Export gekennzeichnet (keine DATEV-Behauptung)",
+  payCsvRes.status === 200 && payCsv.startsWith("# Lohn-Export für das Lohnbüro"),
+);
+step(
+  "Lohn: CSV-Zeile mit Nacht-/Sonntags-/Feiertags-Aufschlüsselung + Beträgen",
+  Boolean(payRow) &&
+    payRow[2] === "Minijob" &&
+    payRow[3] === "20,00" &&
+    payRow[6] === "2,00" &&
+    payRow[7] === "2,00" &&
+    payRow[8] === (paySunday ? "2,00" : "0,00") &&
+    payRow[9] === (payHoliday ? "2,00" : "0,00") &&
+    payRow[15] === "40,00" &&
+    payRow[16] === "10,00" &&
+    payRow[17] === (paySunday ? "20,00" : "0,00") &&
+    payRow[18] === (payHoliday ? "40,00" : "0,00") &&
+    payRow[19] === dec2(payExpectedSum),
+  payRow ? payRow.join(" | ") : "Zeile fehlt",
+);
+const payPdfRes = await fetch(`${BASE}/api/admin/payroll/export?month=${payMonth}&format=pdf`, { headers: { Cookie: adm } });
+const payPdfHead = Buffer.from(await payPdfRes.arrayBuffer()).subarray(0, 4).toString("latin1");
+step("Lohn: PDF-Übersicht wird erzeugt", payPdfRes.status === 200 && payPdfHead === "%PDF");
+
+/* 50) Bündel 8 — Unterschriebener Arbeitsschein: Mitarbeiter-Unterschrift
+   auf der Schicht (Name Pflicht) + Rundgang-Abschluss mit Unterschrift;
+   der Admin sieht den Status in der Zeiten-Liste. */
+const empSignBad = await call(emp, "PATCH", "/api/shifts", { id: shiftId, action: "signEmployee", image: PHOTO });
+step("Arbeitsschein: Mitarbeiter-Unterschrift ohne Namen wird abgelehnt", empSignBad.status === 400);
+const empSignRes = await call(emp, "PATCH", "/api/shifts", { id: shiftId, action: "signEmployee", name: "E2E Anna", image: PHOTO });
+const empSignData = await empSignRes.json().catch(() => ({}));
+step(
+  "Arbeitsschein: Mitarbeiter unterschreibt digital",
+  empSignRes.status === 200 && empSignData.shift?.employeeSignature?.name === "E2E Anna" && Boolean(empSignData.shift?.employeeSignature?.imageUrl),
+);
+const timesSignRes = await call(adm, "GET", "/api/admin/times");
+const timesSign = await timesSignRes.json().catch(() => ({}));
+const signRow = (timesSign.times || []).find((t) => t.id === shiftId);
+step("Arbeitsschein: Admin sieht „unterschrieben“ in der Zeiten-Liste", Boolean(signRow?.signedEmployee));
+const walkSignRes = await call(emp, "POST", "/api/walkthroughs", { title: "Signatur-Test" });
+const walkSign = (await walkSignRes.json().catch(() => ({}))).walk;
+const walkSignBad = await call(emp, "PATCH", "/api/walkthroughs", { id: walkSign?.id, action: "finish", signature: { image: PHOTO } });
+step("Arbeitsschein: Rundgang-Unterschrift ohne Namen wird abgelehnt", walkSignBad.status === 400);
+const walkSignFin = await call(emp, "PATCH", "/api/walkthroughs", { id: walkSign?.id, action: "finish", signature: { name: "E2E Anna", image: PHOTO } });
+step("Arbeitsschein: Rundgang mit Unterschrift abgeschlossen", walkSignFin.status === 200);
+const walksRes = await call(emp, "GET", "/api/walkthroughs");
+const walks = await walksRes.json().catch(() => ({}));
+step(
+  "Arbeitsschein: Unterschrift steht am Rundgang (mit Zeitstempel)",
+  (walks.walks || []).some((w) => w.id === walkSign?.id && w.signature?.name === "E2E Anna" && Boolean(w.signature?.signedAt)),
+);
+
+/* 51) Bündel 8 — Plan-Ist-Abgleich: PAY hat am Lohn-Tag (D) eine Schicht
+   21:00–23:00, aber Pläne um 08:00 und 10:00 → ein Einsatz fehlt, einer
+   beginnt viel zu spät. */
+await call(pay, "POST", "/api/schedule", { date: payDay, startTime: "08:00", endTime: "16:00", title: "Abgleich Eins" });
+await call(pay, "POST", "/api/schedule", { date: payDay, startTime: "10:00", endTime: "12:00", title: "Abgleich Zwei" });
+const devRes = await call(adm, "GET", `/api/admin/deviations?date=${payDay}`);
+const dev = await devRes.json().catch(() => ({}));
+const payFlags = new Set((dev.rows || []).filter((r) => r.email === PAY.email).flatMap((r) => r.flags || []));
+step(
+  "Plan-Ist: Abweichungen erkannt (zu spät + fehlender Einsatz)",
+  devRes.status === 200 && payFlags.has("late") && payFlags.has("missing") && dev.counts?.danger >= 1,
+  `Flags: ${[...payFlags].join(", ")}`,
+);
+const devDenied = await call(emp, "GET", `/api/admin/deviations?date=${payDay}`);
+step("Plan-Ist: Für Mitarbeiter gesperrt", devDenied.status === 403);
+
+/* 52) Bündel 8 — Vertretung bei Abwesenheit: Anna hat morgen zwei
+   Einsätze; der qualifizierte Kollege (NEWBIE, Qualifikation
+   „Fitnessstudio“) wird für den Fitnessstudio-Einsatz zuerst
+   vorgeschlagen, übernimmt per Admin-Tipp; nach der Genehmigung bleibt
+   der übernommene Einsatz bei ihm. (Das Entfernen nicht übernommener
+   Plan-Einsätze bei Genehmigung prüft Abschnitt 40.) */
+const tomorrow = day(new Date(Date.now() + 86400_000));
+const coverE1Res = await call(emp, "POST", "/api/schedule", { date: tomorrow, startTime: "08:00", endTime: "12:00", title: "Vertretung Ziel", label: "Fitnessstudio" });
+const coverE1 = (await coverE1Res.json().catch(() => ({}))).entry;
+const coverE2Res = await call(emp, "POST", "/api/schedule", { date: tomorrow, startTime: "14:00", endTime: "16:00", title: "Vertretung Opfer" });
+const coverE2 = (await coverE2Res.json().catch(() => ({}))).entry;
+step("Vertretung: Zwei Einsätze für morgen angelegt", coverE1Res.status === 201 && coverE2Res.status === 201 && Boolean(coverE1?.id) && Boolean(coverE2?.id));
+await call(adm, "PUT", "/api/admin/payroll/settings", { profiles: [{ email: NEWBIE.email, qualifications: ["Fitnessstudio"] }] });
+const coverAbsRes = await call(emp, "POST", "/api/absences", { kind: "urlaub", from: tomorrow, to: tomorrow });
+const coverAbs = (await coverAbsRes.json().catch(() => ({}))).absence;
+step("Vertretung: Abwesenheit beantragt", coverAbsRes.status === 201 && Boolean(coverAbs?.id));
+const coverGetRes = await call(adm, "GET", `/api/admin/cover?absenceId=${coverAbs?.id}`);
+const coverGet = await coverGetRes.json().catch(() => ({}));
+const occ1 = (coverGet.occurrences || []).find((o) => o.entry?.id === coverE1?.id);
+const occ2 = (coverGet.occurrences || []).find((o) => o.entry?.id === coverE2?.id);
+step(
+  "Vertretung: Vorschläge mit Qualifikations-Treffer zuerst",
+  coverGetRes.status === 200 && Boolean(occ2) && occ1?.suggestions?.[0]?.email === NEWBIE.email,
+  occ1 ? `Top: ${occ1.suggestions?.[0]?.email} (${(occ1.suggestions?.[0]?.reasons || []).join(", ")})` : "Einsatz fehlt",
+);
+const coverPostRes = await call(adm, "POST", "/api/admin/cover", { absenceId: coverAbs?.id, entryId: coverE1?.id, toEmail: NEWBIE.email });
+step("Vertretung: Admin bestätigt mit einem Tipp", coverPostRes.status === 200);
+const newbieSched = await (await call(ownLogin.cookie, "GET", "/api/schedule")).json().catch(() => ({}));
+step(
+  "Vertretung: Einsatz hängt jetzt bei der Vertretung",
+  (newbieSched.entries || []).some((e) => e.id === coverE1?.id),
+);
+const newbieNotifs = await (await call(ownLogin.cookie, "GET", "/api/notifications")).json().catch(() => ({}));
+step(
+  "Vertretung: Vertretung wurde benachrichtigt",
+  (newbieNotifs.notifications || []).some((n) => n.kind === "cover.assigned"),
+);
+const coverApproveRes = await call(adm, "PATCH", "/api/absences", { action: "decide", id: coverAbs?.id, decision: "genehmigt" });
+step("Vertretung: Abwesenheit genehmigt", coverApproveRes.status === 200);
+const empSchedAfter = await (await call(emp, "GET", "/api/schedule")).json().catch(() => ({}));
+const newbieSchedAfter = await (await call(ownLogin.cookie, "GET", "/api/schedule")).json().catch(() => ({}));
+step(
+  "Vertretung: Übernommener Einsatz bleibt nach der Genehmigung bei der Vertretung",
+  !(empSchedAfter.entries || []).some((e) => e.id === coverE1?.id) &&
+    (newbieSchedAfter.entries || []).some((e) => e.id === coverE1?.id),
+);
+
+/* 53) Bündel 8 — Geld-Übersicht: Annas Rechnung wird offen + gestern
+   fällig gesetzt → die Admin-Übersicht zählt sie als überfällig, je
+   Kunde aufgeschlüsselt; je Objekt ehrlich nicht verfügbar. */
+const invList = await (await call(emp, "GET", "/api/invoices")).json().catch(() => ({}));
+const moneyInv = (invList.invoices || [])[0];
+step("Geld: Ausgangs-Rechnung vorhanden", Boolean(moneyInv?.id));
+if (moneyInv && moneyInv.status !== "open") {
+  await call(emp, "PATCH", "/api/invoices", { id: moneyInv.id, action: "status", status: "open" });
+}
+const yesterday = day(new Date(Date.now() - 86400_000));
+const dueRes = await call(emp, "PATCH", "/api/invoices", { id: moneyInv?.id, action: "dueDate", dueDate: yesterday });
+const dueData = await dueRes.json().catch(() => ({}));
+step("Geld: Fälligkeitsdatum gesetzt", dueRes.status === 200 && dueData.invoice?.dueDate === yesterday);
+const moneyRes = await call(adm, "GET", "/api/admin/money");
+const money = await moneyRes.json().catch(() => ({}));
+const moneyRow = (money.openInvoices || []).find((i) => i.id === moneyInv?.id);
+const moneyClient = (money.byClient || []).find((c) => c.client === moneyInv?.client);
+step(
+  "Geld: Übersicht zählt die Rechnung als überfällig (gesamt + je Kunde)",
+  moneyRes.status === 200 &&
+    money.totals?.overdueCount >= 1 &&
+    moneyRow?.overdue === true &&
+    typeof moneyClient?.overdue === "number" &&
+    moneyClient.overdue >= (moneyInv?.totalGross || 0),
+  `Überfällig: ${money.totals?.overdueCount} / ${money.totals?.overdueSum}`,
+);
+step("Geld: Objekt-Aufschlüsselung ehrlich als nicht verfügbar markiert", money.byObjectAvailable === false);
+const moneyDenied = await call(emp, "GET", "/api/admin/money");
+step("Geld: Für Mitarbeiter gesperrt", moneyDenied.status === 403);
+
+/* 54) Bündel 10 — Zeit-Nachtrag: Anna reicht eine vergessene Zeit ein
+   → steht ausstehend beim Admin → Ablehnung braucht einen Hinweis und
+   erzeugt KEINE Schicht → zweiter Antrag wird freigegeben und steht
+   als „nachgetragen" im Stundenzettel (Netto = Brutto − Pause) und
+   im PDF; die Admin-Zeiten tragen die Markierung mit. */
+const corrDate = day(new Date(Date.now() - 2 * 86400_000));
+const corrNoReason = await call(emp, "POST", "/api/corrections", {
+  date: corrDate, startTime: "07:00", endTime: "11:00", breakMinutes: 15,
+});
+step("Nachtrag: Ohne Grund abgelehnt (400)", corrNoReason.status === 400);
+const corr1Res = await call(emp, "POST", "/api/corrections", {
+  date: corrDate, label: "Nachtrag-Objekt", startTime: "07:00", endTime: "11:00",
+  breakMinutes: 15, reason: "Stempeln vergessen",
+});
+const corr1 = (await corr1Res.json().catch(() => ({}))).correction;
+step("Nachtrag: Antrag steht ausstehend", corr1Res.status === 201 && corr1?.status === "ausstehend");
+const admCorr = await (await call(adm, "GET", "/api/admin/corrections")).json().catch(() => ({}));
+step(
+  "Nachtrag: Beim Admin ausstehend sichtbar",
+  (admCorr.corrections || []).some((c) => c.id === corr1?.id && c.status === "ausstehend"),
+);
+const shiftsBefore = await (await call(emp, "GET", "/api/shifts")).json().catch(() => ({}));
+step(
+  "Nachtrag: Vor Freigabe keine Schicht im Stundenzettel",
+  !(shiftsBefore.shifts || []).some((s) => s.correctionId === corr1?.id),
+);
+const rejNoNote = await call(adm, "PATCH", "/api/admin/corrections", { id: corr1?.id, decision: "abgelehnt" });
+step("Nachtrag: Ablehnung ohne Hinweis scheitert (400)", rejNoNote.status === 400);
+const rejRes = await call(adm, "PATCH", "/api/admin/corrections", {
+  id: corr1?.id, decision: "abgelehnt", note: "Bitte Einsatz bestätigen lassen",
+});
+const rejData = await rejRes.json().catch(() => ({}));
+step(
+  "Nachtrag: Ablehnung mit Hinweis entschieden (keine Schicht)",
+  rejRes.status === 200 && rejData.correction?.status === "abgelehnt" && !rejData.shiftId,
+);
+const empCorrAfter = await (await call(emp, "GET", "/api/corrections")).json().catch(() => ({}));
+const corr1After = (empCorrAfter.corrections || []).find((c) => c.id === corr1?.id);
+step(
+  "Nachtrag: Kraft sieht Ablehnung + Hinweis",
+  corr1After?.status === "abgelehnt" && corr1After?.decisionNote === "Bitte Einsatz bestätigen lassen",
+);
+const notifAfter = await (await call(emp, "GET", "/api/notifications")).json().catch(() => ({}));
+step(
+  "Nachtrag: Entscheidungs-Hinweis angekommen",
+  (notifAfter.notifications || []).some((n) => n.kind === "correction.decision"),
+);
+const corr2Res = await call(emp, "POST", "/api/corrections", {
+  date: corrDate, label: "Nachtrag-Objekt", startTime: "12:00", endTime: "15:30",
+  breakMinutes: 30, reason: "App war leer",
+});
+const corr2 = (await corr2Res.json().catch(() => ({}))).correction;
+const okRes = await call(adm, "PATCH", "/api/admin/corrections", { id: corr2?.id, decision: "freigegeben" });
+const okData = await okRes.json().catch(() => ({}));
+step("Nachtrag: Freigabe erzeugt Schicht", okRes.status === 200 && Boolean(okData.shiftId));
+const shiftsAfter = await (await call(emp, "GET", "/api/shifts")).json().catch(() => ({}));
+const lateShift = (shiftsAfter.shifts || []).find((s) => s.id === okData.shiftId);
+step(
+  "Nachtrag: Schicht nachgetragen, Netto 3 Std. (3,5 − 0,5 Pause)",
+  lateShift?.lateEntry === true &&
+    lateShift?.breakMinutesFixed === 30 &&
+    (new Date(lateShift.endAt).getTime() - new Date(lateShift.startAt).getTime()) / 60000 - lateShift.breakMinutesFixed === 180,
+);
+const admTimesCorr = await (await call(adm, "GET", "/api/admin/times")).json().catch(() => ({}));
+step(
+  "Nachtrag: Admin-Zeiten tragen die Markierung",
+  (admTimesCorr.times || []).some((t) => t.id === okData.shiftId && t.lateEntry === true),
+);
+const corrPdfRes = await fetch(`${BASE}/api/export?format=pdf`, { headers: { Cookie: emp } });
+const corrPdfText = corrPdfRes.status === 200 ? await pdfTextOf(Buffer.from(await corrPdfRes.arrayBuffer())) : "";
+step("Nachtrag: Im PDF als Nachtrag erkennbar", corrPdfText.includes("Nachtrag"));
+const againRes = await call(adm, "PATCH", "/api/admin/corrections", { id: corr2?.id, decision: "freigegeben" });
+step("Nachtrag: Erneute Entscheidung blockiert (409)", againRes.status === 409);
+
+/* 55) Bündel 10 — Geräte: Admin legt ein Gerät mit überfälliger
+   Wartung an (Zustand „faellig"); die Kraft sieht Geräte ohne
+   Objekt-Zuordnung, darf aber keins anlegen (403); Wartungs-Termin
+   in die Zukunft setzen → Zustand „ok"; Entfernen. */
+const dvCreateRes = await call(adm, "POST", "/api/devices", {
+  name: "E2E Scheuersauger", kind: "Reinigungsmaschine", maintenanceDate: "2020-01-15",
+});
+const dv1 = (await dvCreateRes.json().catch(() => ({}))).device;
+step("Geräte: Admin legt Gerät an (Wartung fällig)", dvCreateRes.status === 201 && dv1?.due === "faellig", `due=${dv1?.due}`);
+const dvListAdm = await (await call(adm, "GET", "/api/devices")).json().catch(() => ({}));
+step("Geräte: In der Admin-Liste", (dvListAdm.devices || []).some((d) => d.id === dv1?.id));
+const dvListEmp = await (await call(emp, "GET", "/api/devices")).json().catch(() => ({}));
+step("Geräte: Kraft sieht unzugeordnetes Gerät", (dvListEmp.devices || []).some((d) => d.id === dv1?.id));
+const dvDenied = await call(emp, "POST", "/api/devices", { name: "Verboten", kind: "Sonstiges" });
+step("Geräte: Kraft darf keins anlegen (403)", dvDenied.status === 403);
+const dvUpd = await call(adm, "PATCH", "/api/devices", {
+  action: "update", id: dv1?.id, name: "E2E Scheuersauger", kind: "Reinigungsmaschine", maintenanceDate: "2999-01-01",
+});
+const dvUpdData = await dvUpd.json().catch(() => ({}));
+step("Geräte: Wartung in Zukunft → Zustand ok", dvUpd.status === 200 && dvUpdData.device?.due === "ok");
+const dvDel = await call(adm, "PATCH", "/api/devices", { action: "delete", id: dv1?.id });
+step("Geräte: Entfernen klappt", dvDel.status === 200);
+
+/* 56) Bündel 10 — Dokumente: Admin lädt ein Team-Dokument hoch → die
+   Kraft sieht es; ein Clients-Dokument sieht sie NICHT; Hochladen
+   durch die Kraft verboten (403); HTML-Datei abgelehnt (400);
+   Löschen räumt ab. */
+const DOC_FILE = `data:application/pdf;base64,${Buffer.from("%PDF-1.4 E2E").toString("base64")}`;
+const docRes = await call(adm, "POST", "/api/documents", {
+  title: "E2E Anleitung", fileName: "anleitung.pdf", file: DOC_FILE, visibility: "team",
+});
+const doc1 = (await docRes.json().catch(() => ({}))).document;
+step("Dokumente: Admin lädt Team-Dokument hoch", docRes.status === 201 && Boolean(doc1?.fileUrl));
+const docListEmp = await (await call(emp, "GET", "/api/documents")).json().catch(() => ({}));
+step("Dokumente: Kraft sieht Team-Dokument", (docListEmp.documents || []).some((d) => d.id === doc1?.id));
+const docClientRes = await call(adm, "POST", "/api/documents", {
+  title: "E2E Nur-Kunden", fileName: "kunden.pdf", file: DOC_FILE, visibility: "clients",
+});
+step("Dokumente: Clients-Dokument angelegt", docClientRes.status === 201);
+const docListEmp2 = await (await call(emp, "GET", "/api/documents")).json().catch(() => ({}));
+step(
+  "Dokumente: Kraft sieht Clients-Dokument NICHT",
+  !(docListEmp2.documents || []).some((d) => d.title === "E2E Nur-Kunden"),
+);
+const docDenied = await call(emp, "POST", "/api/documents", {
+  title: "X", fileName: "x.pdf", file: DOC_FILE, visibility: "team",
+});
+step("Dokumente: Kraft darf nicht hochladen (403)", docDenied.status === 403);
+const docBad = await call(adm, "POST", "/api/documents", {
+  title: "X", fileName: "x.html", file: "data:text/html;base64,PGI+", visibility: "team",
+});
+step("Dokumente: HTML-Datei abgelehnt (400)", docBad.status === 400);
+const docDel = await call(adm, "PATCH", "/api/documents", { action: "delete", id: doc1?.id });
+step("Dokumente: Löschen klappt", docDel.status === 200);
+
+/* 57) Bündel 10 — Material-Kategorien: Bestellung mit Kategorie
+   „geraete" wird gespeichert; ohne Angabe greift „material"; der
+   Admin-Filter (?category=) liefert nur diese Kategorie. */
+const matCatRes = await call(emp, "POST", "/api/materials", {
+  items: [{ label: "E2E Ersatzbürste", qty: "2" }], category: "geraete",
+});
+const matCat = (await matCatRes.json().catch(() => ({}))).order;
+step("Material: Kategorie wird gespeichert", matCatRes.status === 201 && matCat?.category === "geraete");
+const matDefaultRes = await call(emp, "POST", "/api/materials", { items: [{ label: "E2E Reiniger", qty: "1" }] });
+const matDefault = (await matDefaultRes.json().catch(() => ({}))).order;
+step("Material: Ohne Angabe = Material", matDefaultRes.status === 201 && matDefault?.category === "material");
+const matFilter = await (await call(adm, "GET", "/api/materials?category=geraete")).json().catch(() => ({}));
+step(
+  "Material: Admin-Filter nach Kategorie",
+  (matFilter.orders || []).length >= 1 &&
+    (matFilter.orders || []).every((o) => (o.category || "material") === "geraete"),
+);
+
+/* 58) Bündel 10 — Profil + Datenschutz: Anna ändert ihren Namen per
+   /api/profile (frische Session), liest ihre Datenschutz-Übersicht
+   und exportiert ihre Daten als JSON — ohne Passwort-Hash. */
+const profRes = await call(emp, "PATCH", "/api/profile", { name: "E2E Anna Nachtrag" });
+const profData = await profRes.json().catch(() => ({}));
+step("Profil: Name geändert", profRes.status === 200 && profData.me?.name === "E2E Anna Nachtrag");
+const profCookie = (profRes.headers.get("set-cookie") || "").split(";")[0];
+if (profCookie.includes("tmax_session")) emp = profCookie;
+const privRes = await call(emp, "GET", "/api/privacy");
+const priv = await privRes.json().catch(() => ({}));
+step(
+  "Datenschutz: Übersicht mit Zählern",
+  privRes.status === 200 && typeof priv.counts?.shifts === "number" && priv.counts.shifts >= 1,
+);
+const expRes = await call(emp, "POST", "/api/privacy", { action: "export" });
+const expText = await expRes.text();
+step(
+  "Datenschutz: Export ohne Passwort-Hash",
+  expRes.status === 200 && expText.includes("E2E Anna") && !expText.includes("passwordHash"),
+);
 
 console.log(failures === 0 ? "\nALLE SCHRITTE BESTANDEN" : `\n${failures} SCHRITT(E) FEHLGESCHLAGEN`);
 process.exit(failures === 0 ? 0 : 1);

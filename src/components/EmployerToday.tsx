@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatDuration } from "@/lib/types";
+import DeviationsToday from "./Deviations";
 
 /**
  * Arbeitgeber-Start: der Blick des Admins auf heute — wer ist da,
@@ -15,7 +16,13 @@ type Member = {
   name: string;
   email: string;
   role: string;
-  active: { status: string; startAt: string; label?: string; breakMinutes?: number; breakStartedAt?: string } | null;
+  active: {
+    status: string;
+    startAt: string;
+    label?: string;
+    breakMinutes?: number;
+    breakStartedAt?: string;
+  } | null;
   todayShifts: {
     startAt: string;
     endAt?: string;
@@ -64,7 +71,7 @@ function memberState(m: Member): { text: string; tone: "running" | "paused" | "d
   const breakMin =
     (m.active?.breakMinutes || 0) +
     m.todayShifts.filter((s) => s.status === "done").reduce((sum, s) => sum + (s.breakMinutes || 0), 0);
-  const breakSuffix = breakMin > 0 ? ` · Pause heute ${formatDuration(breakMin * 60000)}` : "";
+  const breakSuffix = breakMin > 0 ? ` · Pause ${formatDuration(breakMin * 60000)}` : "";
   if (m.active) {
     return {
       text:
@@ -78,19 +85,19 @@ function memberState(m: Member): { text: string; tone: "running" | "paused" | "d
   if (flagged?.geoFlag) {
     const running = m.todayShifts.find((s) => s.status === "running" || s.status === "paused");
     return {
-      text: `${running ? `Eingestempelt seit ${timeLabel(running.startAt)} Uhr` : "Heute gestempelt"} · Standort-Hinweis: ${flagged.geoFlag.distanceM} m von „${flagged.geoFlag.siteName}" entfernt`,
+      text: `${running ? `Eingestempelt seit ${timeLabel(running.startAt)} Uhr` : "Heute gestempelt"} · ${flagged.geoFlag.distanceM} m von „${flagged.geoFlag.siteName}"`,
       tone: running ? "running" : "done",
     };
   }
   const done = m.todayShifts.filter((s) => s.status === "done");
   if (done.length) {
     const last = done[done.length - 1];
-    return { text: `Fertig für heute · ${timeLabel(last.startAt)}–${last.endAt ? timeLabel(last.endAt) : "…"} Uhr${breakSuffix}`, tone: "done" };
+    return { text: `Fertig · ${timeLabel(last.startAt)}–${last.endAt ? timeLabel(last.endAt) : "…"} Uhr${breakSuffix}`, tone: "done" };
   }
   if (m.todayPlan.length) {
     const p = m.todayPlan[0];
     return {
-      text: `Geplant ${p.startTime}${p.endTime ? `–${p.endTime}` : ""} Uhr · ${p.title} — noch nicht da`,
+      text: `Geplant ${p.startTime}${p.endTime ? `–${p.endTime}` : ""} Uhr · ${p.title}`,
       tone: "idle",
     };
   }
@@ -110,7 +117,7 @@ function lateHint(m: Member, reminderOn: boolean): string | null {
   start.setHours(h || 0, min || 0, 0, 0);
   const lateMin = Math.floor((Date.now() - start.getTime()) / 60000);
   if (lateMin < 10) return null;
-  return `Nicht eingestempelt — geplant war ${p.startTime} Uhr (vor ${lateMin} Min.)`;
+  return `Nicht eingestempelt · Plan ${p.startTime} Uhr`;
 }
 
 const TONE_DOT: Record<string, string> = {
@@ -125,6 +132,8 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
   const [reminderOn, setReminderOn] = useState(true);
   const [openApprovals, setOpenApprovals] = useState(0);
   const [lastInspection, setLastInspection] = useState<{ site: string; byName: string; at: string } | null>(null);
+  // Geräte-Wartung (Bündel 10): fällige/baldige Geräte als Hinweis.
+  const [dueDevices, setDueDevices] = useState<{ name: string; due: string; siteName?: string }[]>([]);
 
   useEffect(() => {
     let alive = true;
@@ -147,6 +156,19 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         const d = await insp.json();
         const first = (d.inspections || [])[0];
         if (first) setLastInspection({ site: first.site, byName: first.byName, at: first.at });
+      }
+      const dev = await fetch("/api/devices", { cache: "no-store" }).catch(() => null);
+      if (alive && dev?.ok) {
+        const d = await dev.json();
+        setDueDevices(
+          (d.devices || [])
+            .filter((x: { due: string }) => x.due === "faellig" || x.due === "bald")
+            .map((x: { name: string; due: string; siteName?: string }) => ({
+              name: x.name,
+              due: x.due,
+              siteName: x.siteName,
+            })),
+        );
       }
     };
     void load();
@@ -171,7 +193,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         <h3 className="text-section font-bold tracking-tight">Team heute</h3>
         {onGoTeam && (
           <button onClick={onGoTeam} className="shrink-0 text-sm font-semibold text-soft transition hover:text-ink">
-            Kalender & Verwaltung →
+            Zum Team →
           </button>
         )}
       </div>
@@ -225,17 +247,14 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
           className="animate-rise rounded-card px-5 py-4 text-left ring-1 ring-line transition hover:ring-ink/40"
         >
           <p className="text-[26px] font-bold leading-[1.1] tabular-nums tracking-tight">{openApprovals}</p>
-          <p className="mt-1 text-[13px] leading-[1.45] text-soft">
-            {openApprovals === 1 ? "Zeit wartet auf Freigabe" : "Zeiten warten auf Freigabe"} — im Team-Bereich
-            entscheiden.
-          </p>
+          <p className="mt-1 text-[13px] leading-[1.45] text-soft">Zeiten zur Freigabe</p>
         </button>
         <div className="animate-rise rounded-card px-5 py-4 ring-1 ring-line" style={{ animationDelay: "70ms" }}>
           {lastInspection ? (
             <>
               <p className="truncate text-[17px] font-bold leading-[1.25] tracking-tight">{lastInspection.site}</p>
               <p className="mt-1 text-[13px] leading-[1.45] text-soft">
-                Letzte Kontrolle:{" "}
+                Kontrolle ·{" "}
                 {new Date(lastInspection.at).toLocaleDateString("de-DE", {
                   weekday: "short",
                   day: "numeric",
@@ -247,13 +266,23 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
           ) : (
             <>
               <p className="text-[17px] font-bold leading-[1.25] tracking-tight">Kontrollen</p>
-              <p className="mt-1 text-[13px] leading-[1.45] text-soft">
-                Noch keine Kontrolle eingetragen — unter „Mehr → Kontrolle" den ersten Rundgang dokumentieren.
-              </p>
+              <p className="mt-1 text-[13px] leading-[1.45] text-soft">Noch keine Kontrolle.</p>
             </>
           )}
         </div>
       </div>
+
+      {/* Geräte-Wartung fällig (Bündel 10): ein ruhiger Hinweis. */}
+      {dueDevices.length > 0 && (
+        <p className="mt-4 rounded-panel bg-pause/10 px-4 py-3 text-[14px] font-semibold text-warn">
+          Wartung {dueDevices[0].due === "faellig" ? "überfällig" : "steht an"}: {dueDevices[0].name}
+          {dueDevices[0].siteName ? ` · ${dueDevices[0].siteName}` : ""}
+          {dueDevices.length > 1 ? ` · +${dueDevices.length - 1} weitere` : ""}
+        </p>
+      )}
+
+      {/* Plan-Ist-Abgleich (Bündel 8): Soll gegen Ist, kompakt mit Ampel */}
+      <DeviationsToday />
 
       {/* Putzpläne heute — je Objekt, was ansteht und wie weit es ist */}
       {(data.plansToday || []).length > 0 && (

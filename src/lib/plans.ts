@@ -65,10 +65,13 @@ export function planDates(plan: CleaningPlan, from: string, to: string): string[
   return eachDate(start, end).filter((d) => plan.weekdays.includes(weekdayOf(d)));
 }
 
-async function companyTasks(companyId: string): Promise<Task[]> {
+export async function companyTasks(companyId: string): Promise<Task[]> {
   const all = await listJson<Task>(taskPrefix);
   return all.filter((t) => t.companyId === companyId);
 }
+
+/** Speicherpfad einer Aufgabe (für die Vertretungs-Übergabe, Bündel 8). */
+export const planTaskPath = taskPath;
 
 /**
  * Vorkommen eines Plans bis zum Horizont erzeugen (fehlende ergänzen).
@@ -207,6 +210,10 @@ export async function removeAbsenceOccurrences(
   const tasks = await companyTasks(companyId);
   for (const task of tasks) {
     if (!task.planId || !planIds.has(task.planId)) continue;
+    // Bündel 8: Eine Aufgabe, die schon als Vertretung an eine andere
+    // Person umgehängt wurde, gehört nicht mehr der abwesenden Person —
+    // sie bleibt stehen (der Einsatz findet ja statt, nur vertreten).
+    if (task.forEmail.toLowerCase() !== lower) continue;
     if (task.date < start || task.date > to) continue;
     const touched = Boolean(task.completedAt) || task.areas.some((a) => a.done);
     if (touched) continue;

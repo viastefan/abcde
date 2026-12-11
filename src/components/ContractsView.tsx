@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatEuro, type Contract } from "@/lib/types";
+import { EmptyState } from "./UiStates";
 
 const inputCls =
   "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
@@ -52,7 +53,7 @@ export default function ContractsView() {
       setNote("");
       await load();
     } else {
-      setHint("Bitte Kunde und gültigen Stundensatz angeben.");
+      setHint("Kunde und Stundensatz fehlen.");
     }
     setBusy(false);
   }
@@ -74,7 +75,7 @@ export default function ContractsView() {
 
       <div className="lg:grid lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start lg:gap-x-10">
       <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line lg:mt-6">
-        <input value={client} onChange={(e) => setClient(e.target.value)} placeholder="Kunde, z. B. Fitnessstudio Landshut" className={inputCls} />
+        <input value={client} onChange={(e) => setClient(e.target.value)} placeholder="Kunde" className={inputCls} />
         <div className="grid grid-cols-2 gap-2">
           <input value={rate} onChange={(e) => setRate(e.target.value)} inputMode="decimal" placeholder="Satz €/Std." className={inputCls} aria-label="Stundensatz in Euro" />
           <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={inputCls} aria-label="Laufzeit von" />
@@ -86,13 +87,13 @@ export default function ContractsView() {
           disabled={busy || !client.trim() || !rate.trim()}
           className="mt-1 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
         >
-          Vertrag anlegen
+          Anlegen
         </button>
         {hint && <p className="text-[13px] text-faint">{hint}</p>}
       </div>
 
       {contracts.length === 0 ? (
-        <p className="mt-6 text-sm text-faint">Noch keine Verträge. Lege oben deinen ersten Kunden an.</p>
+        <EmptyState title="Noch keine Verträge." />
       ) : (
         <ul className="mt-6 flex flex-col gap-3 xl:grid xl:grid-cols-2 xl:items-start">
           {contracts.map((c) => (

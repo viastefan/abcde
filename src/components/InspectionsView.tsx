@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CONDITION_LABELS, type ConditionLevel, type Inspection } from "@/lib/types";
+import { EmptyState, SkeletonCard, SkeletonRows } from "./UiStates";
 
 /**
  * Kontrolle (Rundgang des Admins / Abnahme des Clients):
@@ -108,14 +109,14 @@ export default function InspectionsView() {
     try {
       setPhoto(await downscale(file));
     } catch {
-      setHint("Das Foto konnte nicht gelesen werden.");
+      setHint("Foto nicht lesbar.");
     }
   };
 
   const submit = async () => {
     const cleanAreas = areas.filter((a) => a.label.trim());
     if (!site) return setHint("Bitte ein Objekt wählen.");
-    if (cleanAreas.length === 0) return setHint("Mindestens ein Bereich wird gebraucht.");
+    if (cleanAreas.length === 0) return setHint("Mindestens einen Bereich eintragen.");
     setBusy(true);
     setHint(null);
     setOk(null);
@@ -126,8 +127,8 @@ export default function InspectionsView() {
     });
     const data = await res.json().catch(() => ({}));
     setBusy(false);
-    if (!res.ok) return setHint(data.error || "Speichern hat nicht geklappt.");
-    setOk(isOwner ? "Rundgang gespeichert." : "Kontrolle gespeichert — der Betreiber sieht sie in der App.");
+    if (!res.ok) return setHint(data.error || "Speichern fehlgeschlagen.");
+    setOk("Kontrolle gespeichert.");
     setAreas(CLEANING_AREAS.map((label) => ({ label, done: false })));
     setNote("");
     setPhoto(undefined);
@@ -135,15 +136,19 @@ export default function InspectionsView() {
   };
 
   if (!loaded) {
-    return <p className="py-10 text-center text-[15px] text-faint">Lädt …</p>;
+    return (
+      <div className="flex flex-col gap-4 py-2" aria-label="Lädt">
+        <SkeletonCard />
+        <SkeletonRows rows={2} />
+      </div>
+    );
   }
   if (denied) {
     return (
       <div className="rounded-panel bg-white p-6 ring-1 ring-line">
         <h2 className="text-headline font-bold tracking-tight">Kontrolle</h2>
         <p className="mt-2 text-[15px] leading-[1.5] text-soft">
-          Kontrollen tragen Admin und Auftraggeber ein. Deine eigene Bewertung am Schichtende findest du beim
-          Ausstempeln und in deiner Woche.
+          Kontrollen tragen Admin und Auftraggeber ein.
         </p>
       </div>
     );
@@ -152,9 +157,7 @@ export default function InspectionsView() {
     return (
       <div className="rounded-panel bg-white p-6 ring-1 ring-line">
         <h2 className="text-headline font-bold tracking-tight">Kontrolle</h2>
-        <p className="mt-2 text-[15px] leading-[1.5] text-soft">
-          Sobald du einer Firma angehörst, erscheinen hier deine Objekte und ihre Kontrollen.
-        </p>
+        <p className="mt-2 text-[15px] leading-[1.5] text-soft">Noch keine Firma zugeordnet.</p>
       </div>
     );
   }
@@ -163,11 +166,6 @@ export default function InspectionsView() {
     <div className="flex flex-col gap-5">
       <div>
         <h2 className="text-headline font-bold tracking-tight">{isClient ? "Meine Objekte" : "Kontrolle"}</h2>
-        <p className="mt-1 text-[15px] leading-[1.5] text-soft">
-          {isClient
-            ? "Deine Objekte und ihre Kontrollen — deine eigene Abnahme trägst du unten ein."
-            : "Rundgänge und Abnahmen je Objekt — der Auftraggeber sieht die Historie seiner Objekte."}
-        </p>
       </div>
 
       {/* Objekte als ruhige Kacheln (Heute-Dashboard-Prinzip: Stand auf einen Blick) */}
@@ -192,7 +190,7 @@ export default function InspectionsView() {
                     {last.byRole === "client" ? " (Auftraggeber)" : " (Rundgang)"}
                   </p>
                 ) : (
-                  <p className="mt-2 text-[13px] leading-[1.45] text-soft">Noch keine Kontrolle eingetragen.</p>
+                  <p className="mt-2 text-[13px] leading-[1.45] text-soft">Noch keine Kontrolle.</p>
                 )}
                 {due && <p className="mt-2 text-[13px] font-semibold text-warn">Kontrolle fällig</p>}
               </button>
@@ -204,8 +202,8 @@ export default function InspectionsView() {
         <div className="rounded-panel bg-white p-5 ring-1 ring-line">
           <p className="text-[15px] leading-[1.5] text-soft">
             {isClient
-              ? "Dir ist noch kein Objekt zugeordnet. Dein Betreiber ordnet dir deine Objekte im Team-Bereich zu."
-              : "Noch keine Einsatzorte angelegt. Lege Objekte im Team-Bereich unter „Einsatzorte“ an und ordne sie bei Bedarf einem Client zu."}
+              ? "Noch kein Objekt zugeordnet."
+              : "Noch keine Einsatzorte — im Team-Bereich anlegen."}
           </p>
         </div>
       )}
@@ -316,7 +314,7 @@ export default function InspectionsView() {
               className={`${inputCls} min-h-20 resize-y`}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Wie war es? Was ist aufgefallen?"
+              placeholder="Optional"
               maxLength={500}
             />
           </label>
@@ -358,9 +356,9 @@ export default function InspectionsView() {
       <section className="flex flex-col gap-3">
         <h3 className="text-section font-bold tracking-tight">Historie</h3>
         {inspections.length === 0 && (
-          <p className="rounded-panel bg-white p-5 text-[15px] leading-[1.5] text-soft ring-1 ring-line">
-            Noch keine Kontrollen. Die erste trägst du oben ein.
-          </p>
+          <div className="rounded-panel bg-white ring-1 ring-line">
+            <EmptyState title="Noch keine Kontrollen." />
+          </div>
         )}
         {inspections.map((insp, idx) => {
           const doneCount = insp.areas.filter((a) => a.done).length;
@@ -378,7 +376,7 @@ export default function InspectionsView() {
               </div>
               <p className="mt-1 text-[13px] text-soft">
                 {insp.byName} · {insp.byRole === "client" ? "Auftraggeber" : "Betreiber"} · {doneCount}/{insp.areas.length}{" "}
-                Bereiche erledigt
+                Bereiche
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {insp.areas.map((a, i) => (

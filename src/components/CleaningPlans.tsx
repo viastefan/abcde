@@ -137,7 +137,7 @@ export default function CleaningPlans({
   async function save() {
     const areas = draft.areas.filter((a) => a.label.trim());
     if (!draft.siteId || draft.weekdays.length === 0 || !draft.startTime || !draft.assigneeEmail || areas.length === 0) {
-      setNote("Objekt, Wochentage, Startzeit, Person und mindestens ein Bereich werden gebraucht.");
+      setNote("Bitte alles ausfüllen — inkl. ein Bereich.");
       return;
     }
     setBusy(true);
@@ -169,15 +169,15 @@ export default function CleaningPlans({
     if (res?.ok) {
       setNote(
         editingId
-          ? "Putzplan gespeichert — die kommenden Einsätze wurden neu erzeugt."
-          : `Putzplan angelegt — ${data.created ?? 0} Einsätze stehen jetzt bei ${members.find((m) => m.email === draft.assigneeEmail)?.name || "der Person"} unter „Heute".`,
+          ? "Putzplan gespeichert."
+          : `Putzplan angelegt · ${data.created ?? 0} Einsätze.`,
       );
       setEditingId(null);
       setDraft(emptyDraft(sites, members));
       await load();
       changed();
     } else {
-      setNote(data.error || "Speichern hat nicht geklappt.");
+      setNote(data.error || "Speichern fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -216,14 +216,10 @@ export default function CleaningPlans({
   return (
     <div className="mt-6 rounded-card p-5 ring-1 ring-line">
       <h3 className="text-base font-semibold tracking-tight">Putzpläne</h3>
-      <p className="mt-1.5 text-[15px] leading-[1.5] text-soft">
-        Ein Plan je Objekt: Wochentage, Zeitfenster, Checkliste und wer putzt. Die Einsätze erscheinen
-        automatisch bei der Person unter „Heute" — du steuerst alles von hier.
-      </p>
 
       {sites.length === 0 ? (
         <p className="mt-4 rounded-2xl bg-fill px-4 py-3 text-[15px] text-soft">
-          Lege zuerst oben unter „Einsatzorte" ein Objekt an — darauf baut der Putzplan auf.
+          Erst ein Objekt anlegen.
         </p>
       ) : (
         <>
@@ -347,7 +343,7 @@ export default function CleaningPlans({
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-[13px] font-medium text-soft">Bis (optional)</span>
+                  <span className="mb-1 block text-[13px] font-medium text-soft">Bis</span>
                   <input
                     type="time"
                     value={draft.endTime}
@@ -367,7 +363,7 @@ export default function CleaningPlans({
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-[13px] font-medium text-soft">Bis Tag (optional)</span>
+                  <span className="mb-1 block text-[13px] font-medium text-soft">Bis Tag</span>
                   <input
                     type="date"
                     value={draft.endsOn}
@@ -439,14 +435,14 @@ export default function CleaningPlans({
                   onClick={() => addArea("")}
                   className="rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
                 >
-                  + Eigener Bereich
+                  + Bereich
                 </button>
               </div>
 
               <input
                 value={draft.note}
                 onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
-                placeholder="Hinweis zum Plan (optional), z. B. Schlüssel im Tresor"
+                placeholder="Hinweis (optional)"
                 className={inputCls}
                 aria-label="Hinweis zum Plan"
               />
@@ -457,7 +453,7 @@ export default function CleaningPlans({
                   disabled={busy}
                   className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                 >
-                  {editingId ? "Änderungen speichern" : "Putzplan anlegen"}
+                  {editingId ? "Speichern" : "Anlegen"}
                 </button>
                 {editingId && (
                   <button

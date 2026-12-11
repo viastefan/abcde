@@ -3,6 +3,7 @@ import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfOwner } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
+import { berlinDateStr } from "@/lib/planist";
 import { currentUser } from "@/lib/session";
 import { listJson, putJson } from "@/lib/store";
 import { breakMsTotal, netMs, type Company, type Shift } from "@/lib/types";
@@ -41,7 +42,12 @@ export type TimeRow = {
   /** Die einzelnen Pausen als feste Einträge (von–bis). */
   breaks: { startAt: string; endAt?: string }[];
   offline?: boolean;
+  /** Nachtrag-Markierung (Bündel 10): Schicht aus freigegebenem Zeit-Nachtrag. */
+  lateEntry?: boolean;
   approval?: Shift["approval"];
+  /** Arbeitsschein-Status (Bündel 8): Mitarbeiter- und Kunden-Unterschrift. */
+  signedEmployee?: string;
+  signedCustomer?: string;
 };
 
 /** Alle abgeschlossenen Schichten der Firma (inkl. Admin selbst) mit Freigabe-Stand. */
@@ -80,7 +86,7 @@ export async function GET(req: Request) {
   for (const group of groups) {
     if (emailFilter && group.email.toLowerCase() !== emailFilter) continue;
     for (const s of group.shifts) {
-      const day = s.startAt.slice(0, 10);
+      const day = berlinDateStr(s.startAt);
       if (from && day < from) continue;
       if (to && day > to) continue;
       rows.push({
@@ -94,7 +100,10 @@ export async function GET(req: Request) {
         breakMinutes: Math.round(breakMsTotal(s) / 60000),
         breaks: (s.breaks || []).map((b) => ({ startAt: b.startAt, endAt: b.endAt })),
         offline: s.offline || undefined,
+        lateEntry: s.lateEntry || undefined,
         approval: s.approval,
+        signedEmployee: s.employeeSignature?.signedAt,
+        signedCustomer: s.signature?.signedAt,
       });
     }
   }

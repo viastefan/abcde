@@ -2,14 +2,14 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { createSessionToken, findUser, hashPassword, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { sendWelcomeMail } from "@/lib/mail";
-import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { sanitizeSource } from "@/lib/source";
 import type { StoredUser } from "@/lib/types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(req: Request) {
-  if (!rateLimit(`register:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
+  if (!(await rateLimitOk(`register:${clientIp(req)}`, 10, 10 * 60 * 1000))) {
     return NextResponse.json(
       { error: "Zu viele Versuche. Bitte in ein paar Minuten noch einmal versuchen." },
       { status: 429 },

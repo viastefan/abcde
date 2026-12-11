@@ -86,7 +86,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
       setSelected(date);
       await load();
     } else {
-      setHint("Das hat gerade nicht geklappt.");
+      setHint("Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -160,10 +160,10 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
       if (e.date < today) continue;
       const start = new Date(`${e.date}T${e.startTime}:00`);
       if (e.date === today && !hasActive && !stampedToday && start.getTime() < now.getTime() - 30 * 60000) {
-        out.push(`Nicht eingestempelt? „${e.title}" war für heute ${e.startTime} Uhr geplant.`);
+        out.push(`Nicht eingestempelt — „${e.title}", ${e.startTime} Uhr.`);
       } else if (start.getTime() >= now.getTime() && start.getTime() - now.getTime() < 24 * 3600000) {
         out.push(
-          `Nächster Einsatz: „${e.title}" — ${e.date === today ? "heute" : "morgen"} um ${e.startTime} Uhr${e.label ? ` · ${e.label}` : ""}.`,
+          `„${e.title}" — ${e.date === today ? "heute" : "morgen"}, ${e.startTime} Uhr${e.label ? ` · ${e.label}` : ""}`,
         );
         break;
       }
@@ -208,14 +208,14 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
             <button
               onClick={() => moveMonth(-1)}
               aria-label="Voriger Monat"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
             >
               ‹
             </button>
             <button
               onClick={() => moveMonth(1)}
               aria-label="Nächster Monat"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
             >
               ›
             </button>
@@ -254,7 +254,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
                       : hasPlan
                         ? "font-semibold ring-1 ring-primary/50"
                         : ""
-                  } ${isSelected && !isToday ? "bg-primary-faint" : ""} ${inMonth ? "" : "opacity-35"}`}
+                  } ${isSelected && !isToday ? "bg-primary-faint font-bold text-primary ring-1 ring-primary/40" : ""} ${inMonth ? "" : "opacity-35"}`}
                 >
                   {d.getDate()}
                 </span>
@@ -279,7 +279,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
             <button
               onClick={() => shiftDay(-1)}
               aria-label="Voriger Tag"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
             >
               ‹
             </button>
@@ -287,7 +287,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
             <button
               onClick={() => shiftDay(1)}
               aria-label="Nächster Tag"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-lg ring-1 ring-line transition hover:bg-fill"
             >
               ›
             </button>
@@ -327,7 +327,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
         )}
 
         {dayPlan.length === 0 && dayShifts.length === 0 && (
-          <p className="mt-3 text-sm text-faint">Für diesen Tag ist nichts geplant oder gestempelt.</p>
+          <p className="mt-3 text-sm text-faint">Nichts geplant.</p>
         )}
 
         {dayPlan.length > 0 && (
@@ -342,9 +342,8 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-soft">
-                  Geplant{e.label ? ` · ${e.label}` : ""}
-                  {plannedMinutes(e) ? ` · Soll ${formatDuration(plannedMinutes(e)! * 60000)}` : ""}
-                  {e.assignedBy ? " · vom Admin geplant" : ""}
+                  {e.label ? `${e.label}` : ""}
+                  {plannedMinutes(e) ? `${e.label ? " · " : ""}Soll ${formatDuration(plannedMinutes(e)! * 60000)}` : ""}
                   {e.planId && <span className="ml-2 rounded-full bg-secondary-soft px-2 py-0.5 text-[11px] font-bold text-secondary">Putzplan</span>}
                 </p>
                 <button
@@ -370,7 +369,7 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-soft">
-                  Start {timeLabel(s.startAt)} Uhr · Finish {s.endAt ? `${timeLabel(s.endAt)} Uhr` : "—"}
+                  {timeLabel(s.startAt)}–{s.endAt ? `${timeLabel(s.endAt)} Uhr` : "…"}
                   {s.startGeo ? " · Standort ✓" : ""}
                 </p>
               </li>
@@ -382,19 +381,19 @@ export default function ScheduleView({ shifts }: { shifts: Shift[] }) {
       {/* Einsatz planen */}
       <div className="mt-10 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line">
         <h3 className="text-base font-semibold tracking-tight">Einsatz planen</h3>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Was ist geplant? z. B. Fitnessstudio putzen" className={inputCls} />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Titel, z. B. Fitnessstudio putzen" className={inputCls} />
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} aria-label="Datum" />
         <div className="grid grid-cols-2 gap-2">
           <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls} aria-label="Start" />
           <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls} aria-label="Ende (optional)" />
         </div>
-        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Ort oder Kunde (optional)" className={inputCls} />
+        <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Ort oder Kunde" className={inputCls} />
         <button
           onClick={create}
           disabled={busy || !title.trim()}
           className="mt-1 rounded-full bg-primary px-6 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
         >
-          Einsatz planen
+          Planen
         </button>
         {hint && <p className="text-[13px] text-faint">{hint}</p>}
       </div>

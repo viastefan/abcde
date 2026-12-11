@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import Logo from "./Logo";
+import { ErrorNote } from "./UiStates";
 
 /**
  * Pflicht-Schritt nach dem ersten Login mit vorläufigem Passwort:
@@ -19,7 +20,7 @@ export default function SetPasswordForm({ next }: { next?: string }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (password !== repeat) {
-      setError("Die beiden Passwörter stimmen nicht überein.");
+      setError("Passwörter ungleich.");
       return;
     }
     setBusy(true);
@@ -32,7 +33,7 @@ export default function SetPasswordForm({ next }: { next?: string }) {
     const data = res ? await res.json().catch(() => ({})) : {};
     if (!res?.ok) {
       setBusy(false);
-      setError(data.error || "Etwas ist schiefgegangen.");
+      setError(data.error || "Fehlgeschlagen.");
       return;
     }
     router.push(next && next.startsWith("/") ? next : "/app");
@@ -48,11 +49,7 @@ export default function SetPasswordForm({ next }: { next?: string }) {
         <div className="animate-rise flex flex-col items-center text-center">
           <Logo size={88} />
           <p className="mt-4 text-[30px] font-bold tracking-tight">{BRAND.name}</p>
-          <h1 className="mt-8 text-headline font-bold tracking-tight">Eigenes Passwort vergeben</h1>
-          <p className="mt-3 max-w-xs text-[15px] leading-[1.5] text-soft">
-            Du bist mit einem vorläufigen Passwort eingeloggt. Vergib jetzt dein eigenes — danach ist der
-            vorläufige Zugang ungültig.
-          </p>
+          <h1 className="mt-8 text-headline font-bold tracking-tight">Passwort vergeben</h1>
         </div>
         <form
           onSubmit={submit}
@@ -77,13 +74,13 @@ export default function SetPasswordForm({ next }: { next?: string }) {
             autoComplete="new-password"
             required
           />
-          {error && <p className="text-sm text-danger">{error}</p>}
+          {error && <ErrorNote>{error}</ErrorNote>}
           <button
             type="submit"
             disabled={busy || password.length < 8}
             className="mt-2 rounded-full bg-primary py-3.5 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
           >
-            {busy ? "Einen Moment …" : "Passwort speichern und los"}
+            {busy ? "Einen Moment …" : "Speichern"}
           </button>
         </form>
       </div>

@@ -4,6 +4,7 @@
  * Ehrlich eine *Vorbereitung* — kein DATEV-Originalformat, keine Lohnabrechnung.
  */
 import { companyMembers } from "./company";
+import { berlinDateStr } from "./planist";
 import { listAbsences, listEntries } from "./planning";
 import { listJson } from "./store";
 import {
@@ -85,7 +86,7 @@ export async function teamMonthStats(
       .filter((e) => e.date >= start && e.date <= end)
       .reduce((sum, e) => sum + plannedMinutes(e), 0);
     const monthShifts = shifts.filter((s) => {
-      const day = s.startAt.slice(0, 10);
+      const day = berlinDateStr(s.startAt);
       return day >= start && day <= end && s.status === "done";
     });
     const worked = monthShifts.reduce((sum, s) => sum + netMs(s), 0) / 60000;
@@ -105,7 +106,7 @@ export async function teamMonthStats(
         0,
       ) / 60000;
     const drives = monthShifts.reduce((sum, s) => sum + driveMsTotal(s), 0) / 60000;
-    const workDays = new Set(monthShifts.map((s) => s.startAt.slice(0, 10))).size;
+    const workDays = new Set(monthShifts.map((s) => berlinDateStr(s.startAt))).size;
 
     let vacationDays = 0;
     let sickDays = 0;

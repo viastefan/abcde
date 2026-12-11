@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormFieldType, FormSubmission, FormTemplate } from "@/lib/types";
+import { EmptyState } from "./UiStates";
 
 /**
  * Formulare (Bündel 3): Admin legt Vorlagen an oder übernimmt die
@@ -17,8 +18,8 @@ type Builtin = { key: string; name: string; description: string; adopted: boolea
 type DraftField = { label: string; type: FormFieldType; options: string; required: boolean };
 
 const FIELD_TYPE_LABELS: Record<FormFieldType, string> = {
-  text: "Text (kurz)",
-  textarea: "Text (lang)",
+  text: "Kurztext",
+  textarea: "Langtext",
   number: "Zahl",
   checkbox: "Ja/Nein",
   select: "Auswahl",
@@ -94,7 +95,7 @@ export default function FormsView() {
     setBusy(false);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Vorlage konnte nicht angelegt werden.");
+      setHint(data.error || "Anlegen fehlgeschlagen.");
       return;
     }
     setNewName("");
@@ -125,13 +126,13 @@ export default function FormsView() {
     setBusy(false);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Das hat nicht geklappt.");
+      setHint(data.error || "Fehlgeschlagen.");
       return;
     }
     setFillTemplate(null);
     setValues({});
     setSite("");
-    setHint("Formular ist eingereicht — dein Admin sieht es jetzt.");
+    setHint("Formular eingereicht.");
     void load();
   }
 
@@ -202,7 +203,7 @@ export default function FormsView() {
           disabled={busy}
           className="mt-6 w-full rounded-full bg-primary px-6 py-3.5 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
         >
-          Formular einreichen
+          Einreichen
         </button>
       </section>
     );
@@ -218,9 +219,7 @@ export default function FormsView() {
       <h3 className="mt-6 text-section font-bold tracking-tight">Ausfüllen</h3>
       {activeTemplates.length === 0 ? (
         <p className="mt-3 text-[15px] text-faint">
-          {isLead
-            ? "Noch keine Vorlage aktiv — unten eine Start-Vorlage übernehmen oder eine eigene anlegen."
-            : "Dein Admin hat noch keine Formulare freigegeben."}
+          {isLead ? "Noch keine Vorlage aktiv." : "Noch keine Formulare."}
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-3">
@@ -277,7 +276,7 @@ export default function FormsView() {
 
           <h3 className="mt-10 text-section font-bold tracking-tight">Eigene Vorlage</h3>
           <div className="mt-3 rounded-card bg-white p-5 ring-1 ring-line">
-            <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Name der Vorlage, z. B. Schlüssel-Übergabe" className={inputCls} />
+            <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Name, z. B. Schlüssel-Übergabe" className={inputCls} />
             <div className="mt-3 flex flex-col gap-2">
               {newFields.map((f, i) => (
                 <div key={i} className="flex flex-wrap items-center gap-2">
@@ -302,7 +301,7 @@ export default function FormsView() {
                     <input
                       value={f.options}
                       onChange={(e) => setNewFields((prev) => prev.map((p, idx) => (idx === i ? { ...p, options: e.target.value } : p)))}
-                      placeholder="Auswahl-Werte, mit Komma getrennt"
+                      placeholder="Werte mit Komma"
                       className="min-w-40 flex-1 rounded-2xl bg-white px-4 py-2.5 text-[15px] outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-primary/60"
                       aria-label={`Auswahl-Werte ${i + 1}`}
                     />
@@ -325,7 +324,7 @@ export default function FormsView() {
               onClick={() => setNewFields((prev) => [...prev, { label: "", type: "text", options: "", required: false }])}
               className="mt-2 text-sm font-semibold text-primary transition hover:opacity-70"
             >
-              + Weiteres Feld
+              + Feld
             </button>
             <div className="mt-4">
               <button
@@ -384,7 +383,7 @@ export default function FormsView() {
         </div>
       )}
       {visibleSubmissions.length === 0 ? (
-        <p className="mt-3 text-[15px] text-faint">Noch keine Einreichungen.</p>
+        <EmptyState title="Noch keine Einreichungen." />
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           {visibleSubmissions.map((s) => {
@@ -396,7 +395,7 @@ export default function FormsView() {
                   <span className="shrink-0 text-[13px] text-faint">{dateLabel(s.createdAt)} · {timeLabel(s.createdAt)} Uhr</span>
                 </div>
                 <p className="mt-1 text-[13px] text-faint">
-                  {isLead ? `${s.byName} · ` : ""}{s.site ? `Objekt: ${s.site}` : "Ohne Objekt-Angabe"}
+                  {isLead ? `${s.byName} · ` : ""}{s.site ? s.site : ""}
                 </p>
                 <dl className="mt-3 flex flex-col gap-1.5">
                   {(tpl?.fields || []).map((f) => (

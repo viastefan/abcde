@@ -65,7 +65,7 @@ export default function MemberAccess() {
     const data = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
     if (!res?.ok) {
-      setNote(data.error || "Das hat nicht geklappt.");
+      setNote(data.error || "Fehlgeschlagen.");
       return;
     }
     setIssued({ ...data.member, mailSent: Boolean(data.mailSent) });
@@ -86,7 +86,7 @@ export default function MemberAccess() {
     const data = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
     if (!res?.ok) {
-      setNote(data.error || "Das hat nicht geklappt.");
+      setNote(data.error || "Fehlgeschlagen.");
       return;
     }
     setIssued({ ...data.member, mailSent: Boolean(data.mailSent) });
@@ -98,21 +98,16 @@ export default function MemberAccess() {
   return (
     <div className="mt-6 rounded-card p-5 ring-1 ring-line">
       <h3 className="text-base font-semibold tracking-tight">Mitarbeiter-Zugang</h3>
-      <p className="mt-1.5 text-[15px] leading-[1.5] text-soft">
-        Mitarbeiter hier anlegen — das Konto entsteht sofort. Die Person bekommt eine Mail mit
-        Identifikationsnummer und vorläufigem Passwort und vergibt beim ersten Login ihr eigenes Passwort.
-        Kein Registrieren, kein Code.
-      </p>
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name, z. B. Anna Berger" className={inputCls} aria-label="Name des Mitarbeiters" />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className={inputCls} aria-label="Name des Mitarbeiters" />
         <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-Mail" inputMode="email" className={inputCls} aria-label="E-Mail des Mitarbeiters" />
         <button
           onClick={create}
           disabled={busy || !name.trim() || !email.trim()}
           className="shrink-0 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
         >
-          Mitarbeiter anlegen
+          Anlegen
         </button>
       </div>
       {note && <p className="mt-2 text-[13px] text-soft">{note}</p>}
@@ -120,15 +115,14 @@ export default function MemberAccess() {
       {issued && (
         <div className="mt-4 rounded-2xl bg-primary-faint p-4 ring-1 ring-primary/25">
           <p className="text-[15px] font-semibold tracking-tight">
-            Zugang für {issued.name} — {issued.mailSent ? "Mail ist raus." : "Mail-Versand steht noch aus (kein Mail-Schlüssel im Projekt)."}
+            Zugang für {issued.name} · {issued.mailSent ? "Mail ist raus" : "Mail steht aus"}
           </p>
           <p className="mt-1.5 text-[15px] leading-[1.55] text-soft">
-            Identifikationsnummer: <span className="font-bold tabular-nums text-ink">{issued.loginId}</span>
+            ID: <span className="font-bold tabular-nums text-ink">{issued.loginId}</span>
             <br />
-            Vorläufiges Passwort: <span className="font-bold tabular-nums text-ink">{issued.tempPassword}</span>
+            Passwort: <span className="font-bold tabular-nums text-ink">{issued.tempPassword}</span>
             <br />
-            Gültig bis {expiryLabel(issued.expiresAt)} · wird nur hier einmal gezeigt
-            {!issued.mailSent ? " — gib die Daten der Person bitte persönlich weiter." : "."}
+            Gültig bis {expiryLabel(issued.expiresAt)} · nur hier sichtbar
           </p>
         </div>
       )}
@@ -142,8 +136,8 @@ export default function MemberAccess() {
                 <span className="block text-[13px] text-faint">
                   ID {m.loginId} ·{" "}
                   {m.accessState === "ausstehend"
-                    ? `Zugang ausstehend${m.tempExpiresAt ? ` · vorläufiges Passwort bis ${expiryLabel(m.tempExpiresAt)}` : ""}`
-                    : "Aktiv — eigenes Passwort vergeben"}
+                    ? `Ausstehend${m.tempExpiresAt ? ` · bis ${expiryLabel(m.tempExpiresAt)}` : ""}`
+                    : "Aktiv"}
                 </span>
               </span>
               <button
@@ -151,7 +145,7 @@ export default function MemberAccess() {
                 disabled={busy}
                 className="shrink-0 rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
               >
-                Zugang erneut senden
+                Neu senden
               </button>
             </li>
           ))}

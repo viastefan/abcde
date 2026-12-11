@@ -52,8 +52,18 @@ export type AuditEntry = {
     | "member.passwordSet"
     | "material.create"
     | "material.status"
+    | "cover.assign"
     | "form.template"
-    | "form.submit";
+    | "form.submit"
+    | "correction.create"
+    | "correction.decide"
+    | "device.create"
+    | "device.update"
+    | "device.delete"
+    | "document.upload"
+    | "document.delete"
+    | "profile.update"
+    | "account.delete";
   summary: string;
 };
 

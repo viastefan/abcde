@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { captureSource, sourceQueryString } from "@/lib/source";
 import Logo from "./Logo";
+import { ErrorNote } from "./UiStates";
 
 /** Offizielles Google-„G" (Mehrfarb-Logo nach Googles Button-Vorlage). */
 function GoogleIcon() {
@@ -75,7 +76,7 @@ export default function AuthForm({
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
-      setError(data.error || "Etwas ist schiefgegangen.");
+      setError(data.error || "Fehlgeschlagen.");
       return;
     }
     // Vorläufiger Zugang: Erst das eigene Passwort vergeben, dann weiter.
@@ -119,7 +120,7 @@ export default function AuthForm({
 
   function socialButton(provider: "google" | "apple") {
     const enabled = oauth[provider];
-    const label = provider === "google" ? "Mit Google fortfahren" : "Mit Apple fortfahren";
+    const label = provider === "google" ? "Mit Google" : "Mit Apple";
     const cls =
       provider === "google"
         ? `${socialBtn} bg-white text-ink ring-1 ring-line hover:bg-fill`
@@ -143,7 +144,7 @@ export default function AuthForm({
         type="button"
         onClick={() =>
           setSocialHint(
-            `${provider === "google" ? "Google" : "Apple"}-Anmeldung wird gerade eingerichtet — bitte noch per E-Mail ${mode === "register" ? "registrieren" : "anmelden"}.`,
+            `${provider === "google" ? "Google" : "Apple"}-Anmeldung folgt — bitte per E-Mail ${mode === "register" ? "registrieren" : "anmelden"}.`,
           )
         }
         className={cls}
@@ -180,14 +181,13 @@ export default function AuthForm({
           )}
           {inviteToken && (
             <p className="mt-4 rounded-2xl bg-fill px-4 py-3 text-sm text-soft">
-              Du wurdest eingeladen — nach der {mode === "register" ? "Registrierung" : "Anmeldung"} trittst du
-              automatisch der Firma bei.
+              Einladung aktiv — Beitritt automatisch.
             </p>
           )}
 
           <div className="my-6 flex items-center gap-4" aria-hidden>
             <span className="h-px flex-1 bg-line" />
-            <span className="text-[13px] font-medium text-faint">oder per E-Mail</span>
+            <span className="text-[13px] font-medium text-faint">oder</span>
             <span className="h-px flex-1 bg-line" />
           </div>
 
@@ -195,7 +195,7 @@ export default function AuthForm({
             {mode === "register" && (
               <input
                 className={inputCls}
-                placeholder="Dein Name"
+                placeholder="Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoComplete="name"
@@ -220,7 +220,7 @@ export default function AuthForm({
               autoComplete={mode === "register" ? "new-password" : "current-password"}
               required
             />
-            {error && <p className="text-sm text-danger">{error}</p>}
+            {error && <ErrorNote>{error}</ErrorNote>}
             <button
               type="submit"
               disabled={busy}

@@ -210,7 +210,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     if (looksLikeAbsenceDecision(value)) {
       clearPreviews();
       if (!isAdmin) {
-        setNote("Über Abwesenheiten entscheidet dein Admin — du kannst hier deinen eigenen Antrag stellen, z. B. „Beantrage Urlaub vom 12. bis 16. Januar“.");
+        setNote("Entscheidet dein Admin.");
         setBusy(false);
         return;
       }
@@ -246,7 +246,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     if (looksLikeTimeApproval(value)) {
       clearPreviews();
       if (!isAdmin) {
-        setNote("Zeiten gibt dein Admin frei — deine entschiedenen Zeiten siehst du in deiner Woche-Ansicht.");
+        setNote("Gibt dein Admin frei.");
         setBusy(false);
         return;
       }
@@ -271,7 +271,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     if (looksLikeAutomationToggle(value)) {
       clearPreviews();
       if (!isAdmin) {
-        setNote("Automationen stellt dein Admin ein — du siehst sie oben im Admin-Bereich.");
+        setNote("Stellt dein Admin ein.");
         setBusy(false);
         return;
       }
@@ -297,7 +297,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         const data = await res.json();
         setDecisions({ mode: data.mode === "live" ? "live" : "demo", decisions: data.decisions || [] });
       } else {
-        setNote("Die Entscheidungen konnte ich gerade nicht laden.");
+        setNote("Laden fehlgeschlagen.");
       }
       setBusy(false);
       return;
@@ -377,7 +377,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     if (!isAdmin) {
       // Ehrlich: Einsätze und Aufgaben fürs Team stellt der Admin ein — kein Fake-Parsing.
       clearPreviews();
-      setNote("Einsätze und Aufgaben fürs Team plant dein Admin über dieses Feld. Für dich gehen hier: Urlaub/Krank melden, Schicht tauschen, Verfügbarkeit eintragen, offene Entscheidungen ansehen.");
+      setNote("Für dich: Urlaub/Krank, Tausch, Verfügbarkeit, Entscheidungen.");
       setBusy(false);
       return;
     }
@@ -448,7 +448,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       setText((t) => (t === parsedTextRef.current ? "" : t));
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setNote(data.error || "Einladung hat nicht geklappt.");
+      setNote(data.error || "Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -485,7 +485,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       window.dispatchEvent(new Event("schifta:assignments-changed"));
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setNote(data.error || "Änderung hat nicht geklappt.");
+      setNote(data.error || "Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -512,7 +512,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       setText((t) => (t === parsedTextRef.current ? "" : t));
       window.dispatchEvent(new Event("schifta:assignments-changed"));
     } else {
-      setNote("Übernahme hat nicht geklappt — gehört die Person zu deiner Firma?");
+      setNote("Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -547,7 +547,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       window.dispatchEvent(new Event("schifta:assignments-changed"));
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setNote(data.error || "Aufgabe konnte nicht erstellt werden.");
+      setNote(data.error || "Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -574,7 +574,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         window.dispatchEvent(new Event("schifta:absences-changed"));
       } else {
         const data = res ? await res.json().catch(() => ({})) : {};
-        setNote(data.error || "Entscheidung hat nicht geklappt.");
+        setNote(data.error || "Fehlgeschlagen.");
       }
     } else {
       if (!parsed.kind || !parsed.from || !parsed.to) return setBusy(false);
@@ -585,14 +585,14 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       }).catch(() => null);
       if (res?.ok) {
         setSuccess(
-          `${ABSENCE_KIND_LABEL[parsed.kind]} beantragt: ${dateLong(parsed.from)}${parsed.to !== parsed.from ? ` bis ${dateLong(parsed.to)}` : ""}. Dein Admin entscheidet — du wirst hier benachrichtigt.`,
+          `${ABSENCE_KIND_LABEL[parsed.kind]} beantragt: ${dateLong(parsed.from)}${parsed.to !== parsed.from ? ` bis ${dateLong(parsed.to)}` : ""}.`,
         );
         setAbsence(null);
         setText((t) => (t === parsedTextRef.current ? "" : t));
         window.dispatchEvent(new Event("schifta:absences-changed"));
       } else {
         const data = res ? await res.json().catch(() => ({})) : {};
-        setNote(data.error || "Antrag hat nicht geklappt — gehörst du zu einer Firma?");
+        setNote(data.error || "Fehlgeschlagen.");
       }
     }
     setBusy(false);
@@ -614,15 +614,15 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     if (res?.ok) {
       setSuccess(
         parsed.mode === "offer"
-          ? `„${entry.title}" am ${dateLong(entry.date)} steht jetzt zum Tausch — dein Team sieht das Angebot.`
-          : `Übernahme angefragt: „${entry.title}" am ${dateLong(entry.date)} — die Freigabe macht dein Admin.`,
+          ? `„${entry.title}" am ${dateLong(entry.date)} angeboten.`
+          : `Übernahme angefragt: „${entry.title}", ${dateLong(entry.date)}.`,
       );
       setSwap(null);
       setText((t) => (t === parsedTextRef.current ? "" : t));
       window.dispatchEvent(new Event("schifta:assignments-changed"));
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setNote(data.error || "Das hat nicht geklappt.");
+      setNote(data.error || "Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -657,7 +657,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       window.dispatchEvent(new Event("schifta:assignments-changed"));
     } else {
       const data = put ? await put.json().catch(() => ({})) : {};
-      setNote(data.error || "Speichern hat nicht geklappt.");
+      setNote(data.error || "Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -686,7 +686,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       window.dispatchEvent(new Event("schifta:assignments-changed"));
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setNote(data.error || "Freigabe hat nicht geklappt.");
+      setNote(data.error || "Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -707,7 +707,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       window.dispatchEvent(new Event("schifta:assignments-changed"));
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setNote(data.error || "Das hat nicht geklappt.");
+      setNote(data.error || "Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -737,15 +737,15 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         const transcript = e.results?.[0]?.[0]?.transcript || "";
         if (transcript) setText((t) => (t ? `${t} ${transcript}` : transcript));
       };
-      rec.onerror = () => setNote("Spracheingabe hat nicht geklappt.");
+      rec.onerror = () => setNote("Spracheingabe fehlgeschlagen.");
       rec.start();
     } catch {
-      setNote("Spracheingabe hat nicht geklappt.");
+      setNote("Spracheingabe fehlgeschlagen.");
     }
   }
 
   const hasText = text.trim().length > 0;
-  const HONEST = "Regelbasierte Auswertung — gespeichert wird erst nach deiner Bestätigung.";
+  const HONEST = "Regelbasiert — Speichern erst nach Bestätigung.";
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-white via-white/95 to-transparent px-4 pb-[max(0.7rem,env(safe-area-inset-bottom))] pt-3 lg:left-72">
@@ -753,7 +753,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         {/* Vorschau-Karte: Schichtplan */}
         {preview && (
           <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
-            <h3 className="text-base font-semibold tracking-tight">Vorschau — bitte prüfen</h3>
+            <h3 className="text-base font-semibold tracking-tight">Vorschau</h3>
             {preview.problems.length > 0 ? (
               <>
                 <ul className="mt-2 flex flex-col gap-1 text-sm text-soft">
@@ -776,7 +776,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                   {preview.location ? ` · ${preview.location}` : ""}
                 </p>
                 <p className="mt-1 text-sm text-soft">
-                  {preview.dates.length} Einsätze in den nächsten 4 Wochen.
+                  {preview.dates.length} Einsätze · 4 Wochen.
                 </p>
                 <div className="mt-4 flex gap-2">
                   <button
@@ -802,10 +802,9 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         {/* Vorschau-Karte: Einladung */}
         {inviteEmail && (
           <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
-            <h3 className="text-base font-semibold tracking-tight">Einladung — bitte prüfen</h3>
+            <h3 className="text-base font-semibold tracking-tight">Einladung</h3>
             <p className="mt-2 text-[15px] leading-[1.5]">
-              <strong>{inviteEmail}</strong> zu deiner Firma einladen. Die Person erhält den
-              Einladungs-Code per E-Mail — oder du teilst ihn direkt.
+              <strong>{inviteEmail}</strong> einladen — Code per E-Mail oder direkt teilen.
             </p>
             <div className="mt-4 flex gap-2">
               <button
@@ -830,7 +829,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         {change && (
           <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
             <h3 className="text-base font-semibold tracking-tight">
-              {change.parsed.mode === "delete" ? "Einsatz streichen — bitte prüfen" : "Einsatz ändern — bitte prüfen"}
+              {change.parsed.mode === "delete" ? "Einsatz streichen" : "Einsatz ändern"}
             </h3>
             {change.parsed.problems.length > 0 ? (
               <>
@@ -886,7 +885,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 </p>
                 {change.existingCount > 1 && (
                   <p className="mt-1 text-sm text-soft">
-                    An dem Tag sind {change.existingCount} Einsätze eingetragen — geändert wird der erste.
+                    {change.existingCount} Einsätze an dem Tag — geändert wird der erste.
                   </p>
                 )}
                 <div className="mt-4 flex gap-2">
@@ -913,7 +912,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         {/* Vorschau-Karte: Aufgabe mit Bereichen (noch änderbar) */}
         {taskDraft && (
           <div className="mb-2 max-h-[62dvh] overflow-y-auto rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
-            <h3 className="text-base font-semibold tracking-tight">Aufgabe — bitte prüfen</h3>
+            <h3 className="text-base font-semibold tracking-tight">Aufgabe</h3>
             {taskProblems.length > 0 && (
               <ul className="mt-2 flex flex-col gap-1 text-sm text-soft">
                 {taskProblems.map((p) => (
@@ -949,9 +948,9 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             <h3 className="text-base font-semibold tracking-tight">
               {absence.parsed.mode === "decide"
                 ? absence.parsed.decision === "genehmigt"
-                  ? "Antrag genehmigen — bitte prüfen"
-                  : "Antrag ablehnen — bitte prüfen"
-                : "Abwesenheit — bitte prüfen"}
+                  ? "Antrag genehmigen"
+                  : "Antrag ablehnen"
+                : "Abwesenheit"}
             </h3>
             {absence.parsed.problems.length > 0 ? (
               <>
@@ -1012,13 +1011,9 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                   <strong>{ABSENCE_KIND_LABEL[absence.parsed.kind || "sonstiges"]}</strong> · {dateLong(absence.parsed.from)}
                   {absence.parsed.to !== absence.parsed.from ? ` bis ${dateLong(absence.parsed.to)}` : ""}
                 </p>
-                <p className="mt-1 text-sm text-soft">
-                  Der Antrag geht an deinen Admin — entschieden wird dort, du wirst hier benachrichtigt.
-                </p>
                 {absence.parsed.member && (
                   <p className="mt-1 text-sm text-warn">
-                    Du hast {absence.parsed.member.name} genannt — Abwesenheiten beantragt aber jede Person für sich
-                    selbst. Dieser Antrag würde für DICH angelegt.
+                    Hinweis: Der Antrag würde für DICH angelegt.
                   </p>
                 )}
                 <div className="mt-4 flex gap-2">
@@ -1046,7 +1041,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         {swap && (
           <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
             <h3 className="text-base font-semibold tracking-tight">
-              {swap.parsed.mode === "offer" ? "Schicht zum Tausch anbieten — bitte prüfen" : "Schicht übernehmen — bitte prüfen"}
+              {swap.parsed.mode === "offer" ? "Tausch anbieten" : "Schicht übernehmen"}
             </h3>
             {swap.parsed.problems.length > 0 ? (
               <>
@@ -1083,14 +1078,9 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                   {swap.entry.endTime ? `–${swap.entry.endTime}` : ""} Uhr
                   {swap.parsed.mode === "accept" && swap.parsed.member ? ` · von ${swap.parsed.member.name}` : ""}
                 </p>
-                <p className="mt-1 text-sm text-soft">
-                  {swap.parsed.mode === "offer"
-                    ? "Dein Team sieht das Angebot in der Tausch-Börse. Wer übernehmen will, fragt an — die Freigabe macht der Admin."
-                    : "Deine Anfrage geht an den Admin — erst mit seiner Freigabe gehört der Einsatz dir."}
-                </p>
                 {swap.entryCount > 1 && (
                   <p className="mt-1 text-sm text-soft">
-                    An dem Tag gibt es {swap.entryCount} passende Einsätze — genommen wird der erste.
+                    {swap.entryCount} passende Einsätze — genommen wird der erste.
                   </p>
                 )}
                 <div className="mt-4 flex gap-2">
@@ -1117,7 +1107,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         {/* Vorschau-Karte: Verfügbarkeit (Stufe 2) */}
         {availability && (
           <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
-            <h3 className="text-base font-semibold tracking-tight">Verfügbarkeit — bitte prüfen</h3>
+            <h3 className="text-base font-semibold tracking-tight">Verfügbarkeit</h3>
             {availability.problems.length > 0 ? (
               <>
                 <ul className="mt-2 flex flex-col gap-1 text-sm text-soft">
@@ -1148,13 +1138,9 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                     </>
                   )}
                 </p>
-                <p className="mt-1 text-sm text-soft">
-                  Gilt wöchentlich für deine Planung — dein Admin sieht Konflikte damit sofort.
-                </p>
                 {availability.member && (
                   <p className="mt-1 text-sm text-warn">
-                    Du hast {availability.member.name} genannt — Verfügbarkeiten trägt aber jede Person für sich
-                    selbst ein. Gespeichert wird für DICH.
+                    Hinweis: Gespeichert wird für DICH.
                   </p>
                 )}
                 <div className="mt-4 flex gap-2">
@@ -1183,8 +1169,8 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
             <h3 className="text-base font-semibold tracking-tight">
               {timeApproval.parsed.decision === "freigegeben"
-                ? "Zeiten freigeben — bitte prüfen"
-                : "Zeiten zurückschicken — bitte prüfen"}
+                ? "Zeiten freigeben"
+                : "Zeiten zurückschicken"}
             </h3>
             {timeApproval.parsed.problems.length > 0 ? (
               <>
@@ -1236,11 +1222,6 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                     Kommentar: „{timeApproval.parsed.comment}"
                   </p>
                 )}
-                <p className="mt-1 text-sm text-soft">
-                  {timeApproval.parsed.decision === "freigegeben"
-                    ? "Freigegebene Zeiten sind die Grundlage für Rechnungen und die Lohn-Vorbereitung."
-                    : "Die Schichten gehen an die Person zurück — sie sieht deinen Kommentar und kann korrigieren."}
-                </p>
                 <div className="mt-4 flex gap-2">
                   <button
                     onClick={confirmTimeApproval}
@@ -1265,7 +1246,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         {/* Vorschau-Karte: Automation (Stufe 3 — 9.5) */}
         {automation && (
           <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
-            <h3 className="text-base font-semibold tracking-tight">Automation — bitte prüfen</h3>
+            <h3 className="text-base font-semibold tracking-tight">Automation</h3>
             {automation.parsed.problems.length > 0 || !automation.parsed.key ? (
               <>
                 <ul className="mt-2 flex flex-col gap-1 text-sm text-soft">
@@ -1301,13 +1282,6 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 <p className="mt-2 text-[15px] leading-[1.5]">
                   <strong>{automation.parsed.label}</strong> werden{" "}
                   {automation.parsed.enabled ? "eingeschaltet" : "ausgeschaltet"}.
-                </p>
-                <p className="mt-1 text-sm text-soft">
-                  {automation.parsed.key === "invoiceReminder"
-                    ? "Erinnerungen an Kunden gehen nie automatisch raus — du bekommst nur hier in der App einen Hinweis."
-                    : automation.parsed.key === "weeklyReport"
-                      ? "Der Bericht geht freitags an die eigene Adresse — Versand nur mit hinterlegtem Mail-Schlüssel."
-                      : "Der Hinweis erscheint hier in der App, wenn ein geplanter Start ohne Stempel verstreicht."}
                 </p>
                 <div className="mt-4 flex gap-2">
                   <button
@@ -1357,15 +1331,12 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                       rel="noreferrer"
                       className="mt-1.5 inline-block text-sm font-semibold text-accent"
                     >
-                      In Festag entscheiden →
+                      Entscheiden →
                     </a>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="mt-3 text-sm text-soft">
-              Entschieden wird in Festag — Schifta zeigt die Karten nur an und speichert keine Stände.
-            </p>
             <button
               onClick={() => setDecisions(null)}
               className="mt-4 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70"
@@ -1429,7 +1400,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 }}
                 className="rounded-full bg-white px-4 py-2 text-left text-[13px] font-medium ring-1 ring-line transition hover:bg-fill"
               >
-                Beispiel: „{example}"
+                „{example}"
               </button>
             ))}
             <p className="px-2 text-[11px] text-faint">{HONEST}</p>

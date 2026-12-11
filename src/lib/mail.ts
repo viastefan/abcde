@@ -3,10 +3,17 @@
  * ruhige Seite, Wortmarke als Text, eine Aktion, leiser Footer.
  * In der hellen, fast farblosen Variante der App.
  * Absender: noreply@festag.app, Anzeigename aus der zentralen Marken-Stelle.
- * Ohne RESEND_API_KEY wird nicht gesendet (nur geloggt) — Key nie erfinden.
+ * Ohne RESEND_API_KEY wird nicht gesendet — Key nie erfinden.
  * Anhänge (Rechnungs-/Berichts-PDF) werden als Base64 übergeben.
+ *
+ * Bündel 7: Der Versand läuft über die Mail-Warteschlange
+ * (lib/mailqueue) — sendMail() reiht die Mail ein und versucht sie
+ * sofort; schlägt das fehl (oder fehlt der Schlüssel), bleibt sie
+ * „pending" und der Hintergrund-Job versucht es erneut. Die Rückgabe
+ * bleibt ehrlich: true heißt wirklich versendet.
  */
 import { BRAND, mailFrom } from "./brand";
+import { enqueueMail } from "./mailqueue";
 
 export const MAIL_FROM = mailFrom();
 
@@ -47,27 +54,7 @@ export async function sendMail(opts: {
   html: string;
   attachments?: MailAttachment[];
 }): Promise<boolean> {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.log(`[mail] RESEND_API_KEY fehlt — Mail an ${opts.to} nicht gesendet: ${opts.subject}`);
-    return false;
-  }
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: MAIL_FROM,
-        to: [opts.to],
-        subject: opts.subject,
-        html: opts.html,
-        attachments: opts.attachments?.map((a) => ({ filename: a.filename, content: a.contentBase64 })),
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
+  return enqueueMail(opts);
 }
 
 export async function sendWelcomeMail(name: string, email: string): Promise<void> {

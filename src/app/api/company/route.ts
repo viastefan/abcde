@@ -6,7 +6,7 @@ import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, cre
 import { createInvite, inviteByToken, listCompanyInvites, revokeInvite } from "@/lib/invites";
 import { sendInviteMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
-import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
 import { putJson } from "@/lib/store";
 import { inviteStatus, DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "@/lib/types";
@@ -129,7 +129,7 @@ export async function POST(req: Request) {
   }
 
   if (action === "join") {
-    if (!rateLimit(`join:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
+    if (!(await rateLimitOk(`join:${clientIp(req)}`, 20, 10 * 60 * 1000))) {
       return NextResponse.json({ error: "Zu viele Versuche. Bitte kurz warten." }, { status: 429 });
     }
     const code = String(body.code || "");

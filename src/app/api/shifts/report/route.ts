@@ -5,6 +5,7 @@ import { companyOfUser } from "@/lib/company";
 import { esc, mailLayout, sendMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { storyReportPdf } from "@/lib/pdf";
+import { berlinDateStr } from "@/lib/planist";
 import { currentUser } from "@/lib/session";
 import { listJson, putJson } from "@/lib/store";
 import { formatDuration, netMs, type Shift } from "@/lib/types";
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Der Bericht entsteht nach dem Stopp der Session." }, { status: 400 });
   }
   const pdf = await storyReportPdf(shift, user.name);
-  const day = shift.startAt.slice(0, 10);
+  const day = berlinDateStr(shift.startAt);
   return new NextResponse(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
@@ -63,7 +64,7 @@ export async function POST(req: Request) {
   }
 
   const pdf = await storyReportPdf(shift, user.name);
-  const day = shift.startAt.slice(0, 10);
+  const day = berlinDateStr(shift.startAt);
   const moments = shift.story?.length || 0;
   const sent = await sendMail({
     to,

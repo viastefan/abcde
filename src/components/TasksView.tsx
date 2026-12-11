@@ -38,7 +38,7 @@ function ProgressRing({ done, total, size = 46 }: { done: number; total: number;
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e7e7e7" strokeWidth="4" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e5e5e5" strokeWidth="4" />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -167,7 +167,7 @@ function AreaRow({
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Notiz zum Bereich (optional)"
+              placeholder="Notiz (optional)"
               className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-2.5 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
             />
             <button
@@ -199,7 +199,7 @@ function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task; onChan
           <span className="block truncate text-[17px] font-semibold tracking-tight">{task.title}</span>
           <span className="mt-0.5 block text-[13px] text-faint">
             {task.date !== todayStr() ? `${new Date(`${task.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short" })} · ` : ""}
-            {progress.done} von {progress.total} Bereichen
+            {progress.done}/{progress.total}
             {task.dueTime ? ` · bis ${task.dueTime} Uhr` : ""}
           </span>
         </span>
@@ -268,7 +268,7 @@ export default function TasksView({ heading = true }: { heading?: boolean }) {
         <div className="mt-3">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-medium text-soft">
-              Heute {doneAreas} von {totalAreas} Bereichen erledigt
+              {doneAreas}/{totalAreas} Bereiche
             </p>
             <p className="text-sm font-bold tabular-nums">{totalAreas ? Math.round((doneAreas / totalAreas) * 100) : 0} %</p>
           </div>

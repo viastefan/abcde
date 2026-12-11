@@ -2,20 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
+import Avatar from "./Avatar";
+import { EmptyState } from "./UiStates";
 
 /**
- * Team-Chat (Bündel 3): Konversationsliste (= Inbox des Chats) mit
- * Ungelesen-Markierung, Verlauf je Person, Nachrichten schicken.
- * Schlankes Polling (5 s im offenen Verlauf), keine Push-Behauptung —
- * zusätzlich landet jede Nachricht als Benachrichtigung in der Inbox.
+ * Team-Chat (Bündel 3): Konversationsliste mit Ungelesen-Markierung,
+ * Verlauf je Person, Nachrichten schicken. Schlankes Polling (5 s im
+ * offenen Verlauf), keine Push-Behauptung — zusätzlich landet jede
+ * Nachricht als Hinweis in den „Hinweisen" (System-Ansicht, Bündel
+ * 10). Hier stehen nur Nachrichten ans Team.
  */
 
-type Person = { name: string; email: string; role: string };
+type Person = { name: string; email: string; role: string; avatarUrl?: string };
 type Convo = { person: Person; lastMessage?: { body: string; createdAt: string; fromEmail: string }; unread: number };
-
-function initials(name: string): string {
-  return name.split(" ").map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
-}
 function timeLabel(iso: string): string {
   const d = new Date(iso);
   const today = new Date();
@@ -94,8 +93,7 @@ export default function ChatView({ myName }: { myName: string }) {
       <section>
         <h2 className="text-headline font-bold tracking-tight">Chat</h2>
         <p className="mt-3 max-w-md text-[15px] leading-[1.55] text-soft">
-          Der Team-Chat läuft über deine Firma — tritt einer Firma bei oder lege eine an, dann schreibst du hier
-          mit deinem Team.
+          Tritt einer Firma bei, um zu chatten.
         </p>
       </section>
     );
@@ -114,15 +112,13 @@ export default function ChatView({ myName }: { myName: string }) {
           >
             ← Chats
           </button>
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-faint text-[13px] font-bold text-primary">
-            {initials(partner.name)}
-          </span>
+          <Avatar name={partner.name} email={partner.email} avatarUrl={partner.avatarUrl} size={40} />
           <h2 className="text-section font-bold tracking-tight">{partner.name}</h2>
         </div>
 
         <div className="mt-5 flex flex-1 flex-col gap-2 overflow-y-auto pb-2">
           {messages.length === 0 && (
-            <p className="py-6 text-center text-sm text-faint">Noch keine Nachrichten — schreib die erste.</p>
+            <EmptyState title="Noch keine Nachrichten — schreib die erste." />
           )}
           {messages.map((m) => {
             const mine = m.fromEmail === myEmail;
@@ -174,14 +170,12 @@ export default function ChatView({ myName }: { myName: string }) {
   return (
     <section>
       <h2 className="text-headline font-bold tracking-tight">Chat</h2>
-      <p className="mt-1 text-sm text-soft">Nachrichten an dein Team — tippe eine Person an.</p>
+      <p className="mt-1 text-sm text-soft">Nachrichten ans Team.</p>
       <ul className="mt-5 flex flex-col">
         {conversations.map((c) => (
           <li key={c.person.email} className="border-b border-divider">
             <button onClick={() => setOpenEmail(c.person.email)} className="flex w-full items-center gap-3.5 py-3.5 text-left transition hover:opacity-75">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-faint text-sm font-bold text-primary">
-                {initials(c.person.name)}
-              </span>
+              <Avatar name={c.person.name} email={c.person.email} avatarUrl={c.person.avatarUrl} size={48} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-[16px] font-semibold tracking-tight">{c.person.name}</span>
@@ -202,10 +196,11 @@ export default function ChatView({ myName }: { myName: string }) {
           </li>
         ))}
         {conversations.length === 0 && (
-          <li className="py-6 text-[15px] text-faint">Noch keine Team-Mitglieder — lade dein Team ein, dann könnt ihr hier schreiben.</li>
+          <li>
+            <EmptyState title="Noch keine Team-Mitglieder." />
+          </li>
         )}
       </ul>
-      <p className="mt-4 text-[13px] text-faint">Du schreibst als {myName}.</p>
     </section>
   );
 }

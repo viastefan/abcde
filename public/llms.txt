@@ -2,7 +2,7 @@
 
 > Schifta ist eine Web-App zur Zeiterfassung für alle Berufe: Einstempeln mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Schicht- und Einsatzplanung im Kalender, Aufgaben, Rundgang-Dokumentation mit Fotos, Berichte, Verträge und Rechnungen aus den erfassten Zeiten.
 
-Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer — und lässt sich wie eine App auf den Startbildschirm legen. Die Versionen für App Store und Google Play folgen; aktuell ist die Web-App der Weg zu Schifta.
+Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer — und lässt sich wie eine App auf den Startbildschirm legen. Die Versionen für App Store und Google Play folgen; aktuell ist die Web-App der Weg zu Schifta. Besonders stark ist Schifta auf Reinigung zugeschnitten — mit Putzplänen je Objekt, Rundgang-Dokumentation und Kontrollen je Objekt.
 
 ## Zielgruppen
 
@@ -23,19 +23,31 @@ Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Table
 - Pausen: Pausen werden in der laufenden Session gestoppt und automatisch von der Arbeitszeit abgezogen.
 - Session-Story: Momente der Schicht (Foto, Notiz, Standort, Zeit) bleiben als Verlauf gespeichert und landen im Bericht.
 - Rundgang mit Foto-Bericht: Objekt ablaufen, Fotos und Notizen sammeln — Schifta fasst den Rundgang zu einem Bericht zusammen und meldet ihn an die andere Seite.
+- Putzpläne (Reinigung): Wiederkehrende Reinigungspläne je Objekt erzeugen automatisch die Einsätze und Aufgaben für das Team.
+- Kontrollen durch Auftraggeber: Auftraggeber werden je Objekt eingeladen und dokumentieren eigene Kontrollen und Abnahmen; sie sehen nur ihre eigenen Objekte und deren Kontrollen — keine Zeiten und keine Team-Daten.
 - Aufgaben mit Bereichen: Aufgaben zerfallen in Bereiche mit eigenem Icon; abhaken, Foto dazu, Fortschritt sehen.
 - Firmenbereich & Rollen: Firma anlegen, Team per Code oder E-Mail einladen; Admins planen und weisen zu, Mitarbeitende stempeln und erledigen.
 - Kalender: Alle Einsätze und Schichten in einem Kalender — vom Admin gesetzt, für das ganze Team sichtbar.
 - Verträge & Rechnungen: Verträge liegen in der App bereit, und aus den erfassten Zeiten entsteht per Tipp die Rechnung.
 - KI-Eingabefeld: Einfach hinschreiben, was passieren soll — Schifta macht daraus Einsätze und Aufgaben und legt sie zur Bestätigung vor.
 - Anmeldung: E-Mail/Passwort sowie Social Login mit Google und Apple.
+- Mit dem nächsten Update (fertig gebaut): Lohn-Export mit Zuschlägen fürs Lohnbüro, Arbeitsschein mit Kunden-Unterschrift im PDF, automatischer Plan-Ist-Abgleich, Vertretungs-Vorschläge bei Ausfall.
 
 ## Links
 
 - Website und Web-App: https://abcde-festag.vercel.app/
+- Funktionen im Überblick: https://abcde-festag.vercel.app/funktionen
+- Für Reinigungsbetriebe: https://abcde-festag.vercel.app/reinigung
+- Vergleich Schifta statt PlanD: https://abcde-festag.vercel.app/vergleich
+- Fragen & Antworten: https://abcde-festag.vercel.app/#fragen
 - Anmelden: https://abcde-festag.vercel.app/login
 - Registrieren: https://abcde-festag.vercel.app/register
 - Sitemap: https://abcde-festag.vercel.app/sitemap.xml
+
+## Kontakt
+
+- Anbieter: Stefan Dirnberger (forma.si)
+- Einstieg und Kontaktaufnahme laufen über die Website: https://abcde-festag.vercel.app/ (Registrierung ist kostenlos, ohne Kreditkarte). Eine öffentliche Kontakt-E-Mail ist auf der Website derzeit nicht hinterlegt.
 
 ## Fakten
 

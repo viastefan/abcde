@@ -2,10 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { AppNotification } from "@/lib/types";
+import { EmptyState, SkeletonRows } from "./UiStates";
 
 /**
- * Inbox (Bündel 3): das Benachrichtigungs-Center als eigene Ansicht —
- * dieselbe Datenquelle wie die Glocke, aber als ruhige Liste mit
+ * Hinweise (Bündel 3, umbenannt in Bündel 10): das System-Center —
+ * Freigaben, Plan-Änderungen und Entscheidungen landen hier.
+ * Abgrenzung zum Chat (Team-Nachrichten): Name „Hinweise", Glocken-
+ * Icon im Tab und ein Leer-Text, der den Unterschied in einem Satz
+ * sagt. Dieselbe Datenquelle wie die Glocke, als ruhige Liste mit
  * Ungelesen-Zustand und „Alle als gelesen markieren".
  */
 
@@ -16,6 +20,10 @@ const KIND_DOT: Record<string, string> = {
   "form.submitted": "#7763b4",
   "absence.request": "#b84a72",
   "absence.decision": "#b84a72",
+  "correction.request": "#2563eb",
+  "correction.decision": "#2563eb",
+  "device.due": "#7763b4",
+  "time.decision": "#2563eb",
   inspection: "#0f766e",
   "geo.flag": "#dc2626",
 };
@@ -72,29 +80,29 @@ export default function InboxView() {
   return (
     <section>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-headline font-bold tracking-tight">Inbox</h2>
+        <h2 className="text-headline font-bold tracking-tight">Hinweise</h2>
         {unread > 0 && (
           <button
             onClick={markAllRead}
             disabled={busy}
             className="shrink-0 text-sm font-semibold text-soft transition hover:text-ink disabled:opacity-50"
           >
-            Alle als gelesen markieren
+            Alle gelesen
           </button>
         )}
       </div>
       {unread > 0 && (
         <p className="mt-1 text-sm text-soft">
-          {unread} {unread === 1 ? "ungelesene Nachricht" : "ungelesene Nachrichten"}
+          {unread} {unread === 1 ? "neuer Hinweis" : "neue Hinweise"}
         </p>
       )}
 
       {!loaded ? (
-        <p className="mt-8 text-sm text-faint">Einen Moment …</p>
+        <div className="mt-8">
+          <SkeletonRows rows={4} />
+        </div>
       ) : items.length === 0 ? (
-        <p className="mt-8 text-[15px] text-faint">
-          Noch nichts in deiner Inbox. Neue Einsätze, Entscheidungen und Nachrichten landen hier.
-        </p>
+        <EmptyState title="Keine Hinweise. Freigaben und Plan-Änderungen landen hier — Nachrichten ans Team stehen im Chat." />
       ) : (
         <ul className="mt-6 flex flex-col">
           {items.map((n) => (

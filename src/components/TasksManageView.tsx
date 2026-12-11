@@ -53,7 +53,7 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
     setBusy(false);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Aufgabe konnte nicht angelegt werden.");
+      setHint(data.error || "Anlegen fehlgeschlagen.");
       return;
     }
     setDraft({ title: "", forEmail: isLead ? draft.forEmail : myEmail, date: todayStr(), areas: [] });
@@ -69,7 +69,7 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
           onClick={() => setFormOpen((v) => !v)}
           className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80"
         >
-          {formOpen ? "Schließen" : "+ Neue Aufgabe"}
+          {formOpen ? "Schließen" : "+ Neu"}
         </button>
       </div>
 
@@ -81,7 +81,7 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
             disabled={busy || !draft.title.trim() || !draft.areas.some((a) => a.label.trim())}
             className="mt-4 rounded-full bg-primary px-6 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
           >
-            Aufgabe anlegen
+            Anlegen
           </button>
           {hint && <p className="mt-3 text-[13px] text-danger">{hint}</p>}
         </div>

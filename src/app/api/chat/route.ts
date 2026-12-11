@@ -8,7 +8,7 @@ import { currentUser } from "@/lib/session";
 import { putJson } from "@/lib/store";
 import type { ChatMessage } from "@/lib/types";
 
-type Person = { name: string; email: string; role: string };
+type Person = { name: string; email: string; role: string; avatarUrl?: string };
 
 async function context() {
   const session = await currentUser();
@@ -21,10 +21,12 @@ async function context() {
   const owner = await findUser(company.ownerEmail);
   const members = await companyMembers(company.id);
   const people: Person[] = [
-    ...(owner ? [{ name: owner.name, email: owner.email.toLowerCase(), role: owner.role }] : []),
+    ...(owner
+      ? [{ name: owner.name, email: owner.email.toLowerCase(), role: owner.role, avatarUrl: owner.avatarUrl }]
+      : []),
     ...members
       .filter((m) => (m.memberRole || "worker") !== "client")
-      .map((m) => ({ name: m.name, email: m.email.toLowerCase(), role: m.role })),
+      .map((m) => ({ name: m.name, email: m.email.toLowerCase(), role: m.role, avatarUrl: m.avatarUrl })),
   ];
   return { company, me, people };
 }

@@ -132,7 +132,7 @@ export default function TaskEditor({
           onClick={() => addArea("")}
           className="rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
         >
-          + Eigener Bereich
+          + Bereich
         </button>
       </div>
     </div>

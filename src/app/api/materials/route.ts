@@ -8,7 +8,9 @@ import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, putJson } from "@/lib/store";
 import {
+  MATERIAL_CATEGORIES,
   MATERIAL_STATUS_LABELS,
+  type MaterialCategory,
   type MaterialItem,
   type MaterialOrder,
   type MaterialStatus,
@@ -41,15 +43,19 @@ async function context() {
   return { session, me, company };
 }
 
-/** Eigene Bestellungen; Admins sehen alle der Firma. */
-export async function GET() {
+/** Eigene Bestellungen; Admins sehen alle der Firma. Filter: ?category= (Bündel 10). */
+export async function GET(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
   if (!company) return NextResponse.json({ company: null, orders: [] });
   const all = await listMaterialOrders(company.id);
-  const orders =
+  let orders =
     me.role === "lead" ? all : all.filter((o) => o.userEmail.toLowerCase() === me.email.toLowerCase());
+  const category = new URL(req.url).searchParams.get("category");
+  if (category && (MATERIAL_CATEGORIES as string[]).includes(category)) {
+    orders = orders.filter((o) => (o.category || "material") === category);
+  }
   return NextResponse.json({
     company: { id: company.id, name: company.name },
     me: { email: me.email, name: me.name, role: me.role },
@@ -73,11 +79,15 @@ export async function POST(req: Request) {
   if (!items) {
     return NextResponse.json({ error: "Mindestens eine Position (Artikel) wird gebraucht." }, { status: 400 });
   }
+  const category: MaterialCategory = (MATERIAL_CATEGORIES as string[]).includes(body.category)
+    ? (body.category as MaterialCategory)
+    : "material";
   const order: MaterialOrder = {
     id: randomUUID(),
     companyId: company.id,
     userEmail: me.email.toLowerCase(),
     userName: me.name,
+    category,
     items,
     note: cleanText(body.note, 300),
     status: "offen",

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { formatEuro, type Contract, type Invoice, type InvoiceStatus } from "@/lib/types";
+import { EmptyState } from "./UiStates";
 
 const inputCls =
   "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
@@ -92,7 +93,7 @@ export default function InvoicesView() {
       await load();
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Das hat gerade nicht geklappt.");
+      setHint(data.error || "Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -122,7 +123,7 @@ export default function InvoicesView() {
       await load();
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Versand hat nicht geklappt.");
+      setHint(data.error || "Versand fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -136,14 +137,13 @@ export default function InvoicesView() {
 
       {openInvoices.length > 0 && (
         <p className="mt-6 rounded-card px-5 py-4 text-sm font-semibold ring-1 ring-ink">
-          {openInvoices.length} offene Rechnung{openInvoices.length > 1 ? "en" : ""} über insgesamt {formatEuro(openTotal)} — noch nicht bezahlt.
+          {openInvoices.length} offen · {formatEuro(openTotal)}
         </p>
       )}
 
       {overdueInvoices.length > 0 && (
         <p className="mt-3 rounded-card px-5 py-4 text-sm leading-[1.5] text-soft ring-1 ring-line">
-          Erinnerung: {overdueInvoices.map((i) => i.number).join(", ")} seit über 14 Tagen offen. Eine Zahlungserinnerung
-          an den Kunden sendest du selbst — automatisch geht nichts raus.
+          Erinnerung: {overdueInvoices.map((i) => i.number).join(", ")} seit über 14 Tagen offen — Versand nur manuell.
         </p>
       )}
 
@@ -151,7 +151,7 @@ export default function InvoicesView() {
       <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line">
         <h3 className="text-base font-semibold tracking-tight">Rechnung erstellen</h3>
         {contracts.length === 0 ? (
-          <p className="text-sm text-soft">Lege zuerst unter „Verträge" einen Kunden mit Stundensatz an.</p>
+          <p className="text-sm text-soft">Erst Vertrag anlegen.</p>
         ) : (
           <>
             <select value={contractId} onChange={(e) => setContractId(e.target.value)} className={inputCls} aria-label="Vertrag">
@@ -170,7 +170,7 @@ export default function InvoicesView() {
               disabled={busy || !contractId}
               className="mt-1 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
             >
-              Rechnung aus Zeiten erstellen
+              Erstellen
             </button>
           </>
         )}
@@ -185,17 +185,17 @@ export default function InvoicesView() {
         </div>
         <div className="flex gap-2">
           <a href={exportHref("csv")} className="flex-1 whitespace-nowrap rounded-full bg-white px-4 py-2.5 text-center text-sm font-semibold ring-1 ring-line transition hover:bg-fill">
-            CSV herunterladen
+            CSV
           </a>
           <a href={exportHref("pdf")} className="flex-1 whitespace-nowrap rounded-full bg-white px-4 py-2.5 text-center text-sm font-semibold ring-1 ring-line transition hover:bg-fill">
-            PDF herunterladen
+            PDF
           </a>
         </div>
       </div>
       </div>
 
       {invoices.length === 0 ? (
-        <p className="mt-6 text-sm text-faint">Noch keine Rechnungen.</p>
+        <EmptyState title="Noch keine Rechnungen." />
       ) : (
         <ul className="mt-6 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
           {invoices.map((inv) => (
@@ -225,7 +225,7 @@ export default function InvoicesView() {
                       disabled={busy}
                       className="rounded-full bg-white px-4 py-2 text-[13px] font-medium ring-1 ring-line transition hover:bg-fill"
                     >
-                      Als „{STATUS_LABEL[s]}" markieren
+                      {STATUS_LABEL[s]}
                     </button>
                   ))}
                 <button
@@ -240,7 +240,7 @@ export default function InvoicesView() {
                 <input
                   value={sendTo[inv.id] || ""}
                   onChange={(e) => setSendTo((prev) => ({ ...prev, [inv.id]: e.target.value }))}
-                  placeholder="Rechnung an E-Mail senden …"
+                  placeholder="E-Mail"
                   inputMode="email"
                   className="min-w-0 flex-1 rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
                 />

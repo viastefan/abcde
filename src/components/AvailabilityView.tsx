@@ -51,7 +51,7 @@ export default function AvailabilityView() {
       body: JSON.stringify({ weekly }),
     }).catch(() => null);
     setBusy(false);
-    setHint(res?.ok ? "Gespeichert — dein Admin sieht deine Zeiten bei der Planung." : "Das hat nicht geklappt.");
+    setHint(res?.ok ? "Gespeichert." : "Fehlgeschlagen.");
   }
 
   if (!loaded) return null;
@@ -112,7 +112,7 @@ export default function AvailabilityView() {
           disabled={busy}
           className="mt-4 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
         >
-          Verfügbarkeit speichern
+          Speichern
         </button>
         {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
       </div>

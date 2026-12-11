@@ -1,0 +1,176 @@
+/**
+ * Mail-Warteschlange (Bündel 7 — Backend-Ausbau).
+ *
+ * Vorher wurde jede Mail genau einmal direkt versucht: schlug der
+ * Versand fehl (oder fehlte der RESEND_API_KEY), war sie verloren —
+ * nur ein Log-Eintrag blieb. Jetzt läuft jede Mail über einen
+ * Warteschlangen-Datensatz in der Speicher-Schicht:
+ *
+ *   enqueueMail()  — Datensatz anlegen + sofortiger erster Versuch.
+ *                    Rückgabe ehrlich: true nur, wenn die Mail wirklich
+ *                    raus ist (Aufrufer zeigen sonst weiter
+ *                    „Versand ausstehend" / die Einmal-Anzeige).
+ *   processMailQueue() — der Hintergrund-Job versucht fällige Einträge
+ *                    erneut (Backoff 1 Min → 15 Min → 1 Std → 6 Std,
+ *                    nach 5 Versuchen „failed"). Sobald der Schlüssel
+ *                    gesetzt wird, gehen auch alle bis dahin wartenden
+ *                    Mails automatisch raus.
+ *
+ * Gesendete Einträge werden nach 30 Tagen aufgeräumt (Job-Lauf).
+ */
+import { randomUUID } from "crypto";
+import { mailFrom } from "./brand";
+import { deleteJson, listJson, putJson, updateJson } from "./store";
+import type { MailAttachment } from "./mail";
+
+export type MailJobStatus = "pending" | "sent" | "failed";
+
+export type MailJob = {
+  id: string;
+  to: string;
+  subject: string;
+  html: string;
+  attachments?: MailAttachment[];
+  status: MailJobStatus;
+  attempts: number;
+  lastError?: string;
+  nextAttemptAt: string;
+  createdAt: string;
+  sentAt?: string;
+};
+
+const jobPath = (id: string) => `tmax/mailqueue/${id}.json`;
+const QUEUE_PREFIX = "tmax/mailqueue/";
+const MAX_ATTEMPTS = 5;
+const BACKOFF_MS = [60_000, 15 * 60_000, 60 * 60_000, 6 * 60 * 60_000];
+const SENT_RETENTION_MS = 30 * 24 * 60 * 60_000;
+
+export function mailConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY);
+}
+
+/** Der eigentliche Transport (Resend). Ohne Schlüssel ehrlich false. */
+async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return { ok: false, error: "RESEND_API_KEY fehlt" };
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: mailFrom(),
+        to: [job.to],
+        subject: job.subject,
+        html: job.html,
+        attachments: job.attachments?.map((a) => ({ filename: a.filename, content: a.contentBase64 })),
+      }),
+    });
+    if (!res.ok) return { ok: false, error: `Resend HTTP ${res.status}` };
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Netzwerkfehler" };
+  }
+}
+
+async function attemptDelivery(job: MailJob): Promise<boolean> {
+  const result = await deliverNow(job);
+  const now = Date.now();
+  await updateJson<MailJob>(jobPath(job.id), (current) => {
+    if (!current || current.status === "sent") return current ?? undefined;
+    const attempts = current.attempts + 1;
+    if (result.ok) {
+      return { ...current, status: "sent", attempts, sentAt: new Date(now).toISOString(), lastError: undefined };
+    }
+    if (attempts >= MAX_ATTEMPTS) {
+      return { ...current, status: "failed", attempts, lastError: result.error };
+    }
+    const backoff = BACKOFF_MS[Math.min(attempts - 1, BACKOFF_MS.length - 1)];
+    return {
+      ...current,
+      status: "pending",
+      attempts,
+      lastError: result.error,
+      nextAttemptAt: new Date(now + backoff).toISOString(),
+    };
+  });
+  if (!result.ok && !mailConfigured()) {
+    console.log(`[mail] RESEND_API_KEY fehlt — Mail an ${job.to} wartet in der Warteschlange: ${job.subject}`);
+  }
+  return result.ok;
+}
+
+/**
+ * Mail einreihen und sofort einmal versuchen. Gibt true zurück, wenn
+ * die Mail wirklich versendet wurde — sonst bleibt sie „pending" und
+ * der Hintergrund-Job versucht es erneut.
+ */
+export async function enqueueMail(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  attachments?: MailAttachment[];
+}): Promise<boolean> {
+  const now = new Date().toISOString();
+  const job: MailJob = {
+    id: randomUUID(),
+    to: opts.to,
+    subject: opts.subject,
+    html: opts.html,
+    attachments: opts.attachments,
+    status: "pending",
+    attempts: 0,
+    nextAttemptAt: now,
+    createdAt: now,
+  };
+  await putJson(jobPath(job.id), job);
+  return attemptDelivery(job);
+}
+
+/** Fällige Einträge erneut versuchen (Hintergrund-Job). */
+export async function processMailQueue(
+  limit = 20,
+): Promise<{ processed: number; sent: number; failed: number }> {
+  const all = await listJson<MailJob>(QUEUE_PREFIX);
+  const now = Date.now();
+  const due = all
+    .filter((j) => j.status === "pending" && new Date(j.nextAttemptAt).getTime() <= now)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .slice(0, limit);
+  let sent = 0;
+  let failed = 0;
+  for (const job of due) {
+    const ok = await attemptDelivery(job);
+    if (ok) sent += 1;
+    else {
+      const after = await listJson<MailJob>(QUEUE_PREFIX).then((jobs) =>
+        jobs.find((j) => j.id === job.id),
+      );
+      if (after?.status === "failed") failed += 1;
+    }
+  }
+  return { processed: due.length, sent, failed };
+}
+
+/** Zähler für Admin-Status/Gesundheit — ohne Inhalte, nur Anzahlen. */
+export async function mailQueueStats(): Promise<{ pending: number; sent: number; failed: number }> {
+  const all = await listJson<MailJob>(QUEUE_PREFIX);
+  return {
+    pending: all.filter((j) => j.status === "pending").length,
+    sent: all.filter((j) => j.status === "sent").length,
+    failed: all.filter((j) => j.status === "failed").length,
+  };
+}
+
+/** Gesendete Einträge nach 30 Tagen löschen (Job-Lauf). */
+export async function cleanupMailQueue(): Promise<number> {
+  const all = await listJson<MailJob>(QUEUE_PREFIX);
+  const cutoff = Date.now() - SENT_RETENTION_MS;
+  let removed = 0;
+  for (const job of all) {
+    if (job.status === "sent" && job.sentAt && new Date(job.sentAt).getTime() < cutoff) {
+      await deleteJson(jobPath(job.id));
+      removed += 1;
+    }
+  }
+  return removed;
+}

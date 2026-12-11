@@ -24,16 +24,21 @@ import TasksManageView from "./TasksManageView";
 import AbsencesView from "./AbsencesView";
 import MaterialsView from "./MaterialsView";
 import FormsView from "./FormsView";
+import DevicesView from "./DevicesView";
+import DocumentsView from "./DocumentsView";
+import SettingsView from "./SettingsView";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
-type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections";
+type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents";
 
 const ICONS: Record<string, ReactNode> = {
   home: <path d="M4 11.5L12 4l8 7.5M6 10v9.5h12V10" />,
+  // Hinweise (Bündel 10): Glocke = System-Meldungen — klar getrennt
+  // vom Chat (Sprechblase = Nachrichten ans Team).
   inbox: (
     <>
-      <path d="M4 5.5h16v9h-5l-1.8 2.5h-2.4L9 14.5H4z" />
-      <path d="M4 14.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4.5" />
+      <path d="M18 16.2H6c.8-1.3 1.4-2.5 1.4-4.7a4.6 4.6 0 0 1 9.2 0c0 2.2.6 3.4 1.4 4.7Z" />
+      <path d="M10.2 19.5a1.9 1.9 0 0 0 3.6 0" />
     </>
   ),
   schedule: (
@@ -84,11 +89,31 @@ const ICONS: Record<string, ReactNode> = {
       <circle cx="12" cy="10.8" r="2.4" />
     </>
   ),
+  devices: (
+    <>
+      <rect x="4" y="7" width="16" height="11" rx="2.5" />
+      <path d="M8.5 18.5 10 21h4l1.5-2.5M8 11.5h8" />
+    </>
+  ),
+  documents: (
+    <>
+      <path d="M6 3.5h8L19 8.5v12H6z" />
+      <path d="M13.5 3.5v5.5H19" />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" />
+    </>
+  ),
 };
 
 const TAB_LABELS: Record<Tab, string> = {
   home: "Home",
-  inbox: "Inbox",
+  // „Hinweise" statt „Inbox" (Bündel 10): System-Meldungen hier,
+  // Team-Nachrichten im Chat — der Name sagt den Unterschied.
+  inbox: "Hinweise",
   schedule: "Kalender",
   timesheet: "Stundenzettel",
   chat: "Chat",
@@ -104,6 +129,9 @@ const SECTION_TITLES: Record<Section, string> = {
   invoices: "Rechnungen",
   walk: "Rundgang",
   inspections: "Kontrolle",
+  devices: "Geräte",
+  documents: "Dokumente",
+  settings: "Einstellungen",
   more: "Mehr",
 };
 
@@ -150,6 +178,8 @@ export default function AppShell({
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("home");
   const [section, setSection] = useState<Section | null>(null);
+  // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
+  const [clientView, setClientView] = useState<"inspections" | "documents">("inspections");
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [companyName, setCompanyName] = useState<string | null>(null);
   const [unread, setUnread] = useState({ inbox: 0, chat: 0 });
@@ -249,6 +279,9 @@ export default function AppShell({
     ...(isAdmin
       ? [{ id: "inspections" as Section, label: "Kontrolle", icon: ICONS.inspection, color: "text-primary", tile: "bg-primary-faint" }]
       : []),
+    { id: "devices", label: "Geräte", icon: ICONS.devices, color: "text-primary", tile: "bg-primary-faint" },
+    { id: "documents", label: "Dokumente", icon: ICONS.documents, color: "text-secondary", tile: "bg-secondary-soft" },
+    { id: "settings", label: "Einstellungen", icon: ICONS.settings, color: "text-primary", tile: "bg-primary-faint" },
   ];
 
   const roleChip = (
@@ -290,10 +323,24 @@ export default function AppShell({
             <span className="text-[19px] font-bold tracking-tight">{BRAND.name}</span>
           </span>
           <nav className="mt-9 flex flex-col gap-1" aria-label="Hauptnavigation">
-            <span className="flex items-center gap-3 rounded-full bg-primary px-4 py-2.5 text-[15px] font-semibold text-white">
-              <TabIcon icon={ICONS.inspection} size={19} />
-              Kontrolle
-            </span>
+            {(
+              [
+                { id: "inspections" as const, label: "Kontrolle", icon: ICONS.inspection },
+                { id: "documents" as const, label: "Dokumente", icon: ICONS.documents },
+              ]
+            ).map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setClientView(item.id)}
+                aria-current={clientView === item.id ? "page" : undefined}
+                className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-left text-[15px] font-semibold transition ${
+                  clientView === item.id ? "bg-primary text-white" : "text-soft hover:bg-fill hover:text-ink"
+                }`}
+              >
+                <TabIcon icon={item.icon} size={19} />
+                {item.label}
+              </button>
+            ))}
           </nav>
           <div className="mt-auto flex flex-col gap-3 px-2">
             <span className="flex items-center gap-2">
@@ -328,8 +375,29 @@ export default function AppShell({
               </span>
             </div>
           </header>
+          {/* Mobil: Umschalter Kontrolle / Dokumente (Bündel 10). */}
+          <div className="mt-5 flex rounded-full bg-fill p-1 lg:hidden" role="tablist" aria-label="Bereiche">
+            {(
+              [
+                { id: "inspections" as const, label: "Kontrolle" },
+                { id: "documents" as const, label: "Dokumente" },
+              ]
+            ).map((item) => (
+              <button
+                key={item.id}
+                role="tab"
+                aria-selected={clientView === item.id}
+                onClick={() => setClientView(item.id)}
+                className={`flex-1 rounded-full py-2.5 text-[13px] font-semibold transition ${
+                  clientView === item.id ? "bg-primary text-white" : "text-soft"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
           <div className="flex-1 pb-24 pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-32 lg:pt-10">
-            <InspectionsView />
+            {clientView === "documents" ? <DocumentsView /> : <InspectionsView />}
           </div>
         </main>
       </div>
@@ -426,7 +494,7 @@ export default function AppShell({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => goTab(id)}
-                  className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-[13px] font-semibold transition-colors duration-300 ${
+                  className={`relative z-10 flex flex-1 items-center justify-center gap-1.5 rounded-full py-3 text-[13px] font-semibold transition-colors duration-300 ${
                     isActive ? "text-white" : "text-soft hover:text-ink"
                   }`}
                 >
@@ -445,7 +513,10 @@ export default function AppShell({
           </nav>
         </header>
 
-        <div className="flex-1 pb-32 pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-40 lg:pt-10">
+        <div
+          key={section ? `section-${section}` : `tab-${tab}`}
+          className="view-in flex-1 pb-32 pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-40 lg:pt-10"
+        >
           {section ? (
             <section>
               <div className="flex items-center gap-3">
@@ -469,6 +540,11 @@ export default function AppShell({
                 {section === "invoices" && <InvoicesView />}
                 {section === "walk" && <WalkView />}
                 {section === "inspections" && isAdmin && <InspectionsView />}
+                {section === "devices" && <DevicesView />}
+                {section === "documents" && <DocumentsView />}
+                {section === "settings" && (
+                  <SettingsView userName={userName} userEmail={userEmail} onLogout={logout} />
+                )}
                 {section === "more" && (
                   <div>
                     <ul className="flex flex-col">
@@ -495,10 +571,6 @@ export default function AppShell({
                       {userName} · {userEmail} · {isAdmin ? "Admin" : "Mitarbeiter"}
                       {companyName ? ` · ${companyName}` : ""}
                     </p>
-                    <p className="mt-2 text-sm leading-[1.5] text-faint">
-                      Wer sich direkt registriert, ist Firmen-Inhaber (Admin). Mitarbeiter und Auftraggeber
-                      kommen nur per Einladung dazu — ihre Rolle wird dabei automatisch gesetzt.
-                    </p>
                   </div>
                 )}
               </div>
@@ -508,6 +580,7 @@ export default function AppShell({
               {tab === "home" && (
                 <HomeView
                   userName={userName}
+                  userEmail={userEmail}
                   userAvatarUrl={userAvatarUrl}
                   userRole={userRole}
                   shifts={shifts}

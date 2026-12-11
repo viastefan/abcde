@@ -6,6 +6,7 @@ import { CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLe
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
 import { StoryCapture, StoryTimeline } from "./SessionStory";
+import { EmptyState } from "./UiStates";
 
 type Geo = { lat: number; lng: number; accuracy?: number };
 
@@ -55,7 +56,7 @@ function timeInputValue(iso: string): string {
 }
 
 /** Unterschrifts-Feld: Auf dem Handy/Tablet mit Finger oder Stift zeichnen (Canvas). */
-function SignaturePad({ onSave, busy }: { onSave: (dataUrl: string) => void; busy: boolean }) {
+export function SignaturePad({ onSave, busy }: { onSave: (dataUrl: string) => void; busy: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawingRef = useRef(false);
   const hasInkRef = useRef(false);
@@ -148,7 +149,7 @@ function SignaturePad({ onSave, busy }: { onSave: (dataUrl: string) => void; bus
           disabled={busy || !hasInk}
           className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
         >
-          Unterschrift übernehmen
+          Übernehmen
         </button>
         <button
           onClick={clear}
@@ -265,6 +266,8 @@ export default function Clock({
   const [reportTo, setReportTo] = useState<Record<string, string>>({});
   const [reportNote, setReportNote] = useState<Record<string, string>>({});
   const [signOpenId, setSignOpenId] = useState<string | null>(null);
+  const [empSignOpenId, setEmpSignOpenId] = useState<string | null>(null);
+  const [empSignName, setEmpSignName] = useState<Record<string, string>>({});
   const [signName, setSignName] = useState<Record<string, string>>({});
   const [signNote, setSignNote] = useState<Record<string, string>>({});
   const [driveOpenId, setDriveOpenId] = useState<string | null>(null);
@@ -369,14 +372,14 @@ export default function Clock({
       });
     }
     setQueue(loadQueue());
-    setHint("Keine Verbindung — der Stempel ist auf diesem Gerät gespeichert und wird synchronisiert, sobald du wieder Netz hast.");
+    setHint("Offline — Stempel gespeichert, Sync folgt automatisch.");
   }
 
   async function act(kind: "start" | "pause" | "resume" | "stop") {
     setBusy(true);
     setHint("");
     const geo = await getGeo();
-    if (!geo) setHint("Standort wurde nicht freigegeben — Zeit ist trotzdem erfasst.");
+    if (!geo) setHint("Ohne Standort erfasst.");
     const clientAt = new Date().toISOString();
     let res: Response | null = null;
     let networkFail = false;
@@ -406,7 +409,7 @@ export default function Clock({
     if (networkFail) {
       queueOffline(kind, geo);
     } else if (res && !res.ok) {
-      setHint("Das hat gerade nicht geklappt. Bitte noch einmal versuchen.");
+      setHint("Fehlgeschlagen — bitte erneut versuchen.");
     } else if (res?.ok) {
       if (kind === "start") setLabel("");
       if (kind === "stop" && active) {
@@ -439,7 +442,7 @@ export default function Clock({
       setCloseoutSaved(true);
       await onChanged();
     } else {
-      setHint("Der Abschluss konnte nicht gespeichert werden.");
+      setHint("Speichern fehlgeschlagen.");
     }
   }
 
@@ -480,7 +483,7 @@ export default function Clock({
       const data = res ? await res.json().catch(() => ({})) : {};
       setReportNote((prev) => ({
         ...prev,
-        [s.id]: data.error || "Versand hat nicht geklappt.",
+        [s.id]: data.error || "Versand fehlgeschlagen.",
       }));
     }
     setBusy(false);
@@ -502,7 +505,7 @@ export default function Clock({
   async function driveAct(kind: "driveStart" | "driveStop") {
     if (!active) return;
     if (active.id.startsWith("offline-")) {
-      setHint("Fahrzeit geht wieder, sobald die Session synchronisiert ist.");
+      setHint("Fahrzeit erst nach Sync möglich.");
       return;
     }
     setBusy(true);
@@ -514,7 +517,7 @@ export default function Clock({
     }).catch(() => null);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Das hat gerade nicht geklappt.");
+      setHint(data.error || "Fehlgeschlagen.");
     }
     await onChanged();
     setBusy(false);
@@ -544,7 +547,7 @@ export default function Clock({
       await onChanged();
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setDriveNote((prev) => ({ ...prev, [s.id]: data.error || "Das hat nicht geklappt." }));
+      setDriveNote((prev) => ({ ...prev, [s.id]: data.error || "Fehlgeschlagen." }));
     }
     setBusy(false);
   }
@@ -553,7 +556,7 @@ export default function Clock({
   async function saveSignature(s: Shift, dataUrl: string) {
     const name = (signName[s.id] || "").trim();
     if (!name) {
-      setSignNote((prev) => ({ ...prev, [s.id]: "Bitte zuerst den Namen des Unterzeichners eintragen." }));
+      setSignNote((prev) => ({ ...prev, [s.id]: "Bitte Namen eintragen." }));
       return;
     }
     setBusy(true);
@@ -563,12 +566,12 @@ export default function Clock({
       body: JSON.stringify({ id: s.id, action: "sign", name, image: dataUrl }),
     }).catch(() => null);
     if (res?.ok) {
-      setSignNote((prev) => ({ ...prev, [s.id]: "Unterschrift gespeichert — sie steht jetzt im PDF-Bericht." }));
+      setSignNote((prev) => ({ ...prev, [s.id]: "Unterschrift gespeichert." }));
       setSignOpenId(null);
       await onChanged();
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setSignNote((prev) => ({ ...prev, [s.id]: data.error || "Speichern hat nicht geklappt." }));
+      setSignNote((prev) => ({ ...prev, [s.id]: data.error || "Speichern fehlgeschlagen." }));
     }
     setBusy(false);
   }
@@ -579,6 +582,30 @@ export default function Clock({
   const grossActive = active ? Date.now() - new Date(active.startAt).getTime() : 0;
   const pauseActive = active ? breakMs(active) : 0;
   const openBreak = active?.breaks?.find((b) => !b.endAt);
+/** Eigene Unterschrift der Arbeitskraft (Bündel 8, Arbeitsschein). */
+  async function saveEmployeeSignature(s: Shift, dataUrl: string) {
+    const name = (empSignName[s.id] || "").trim();
+    if (!name) {
+      setSignNote((prev) => ({ ...prev, [s.id]: "Bitte Namen eintragen." }));
+      return;
+    }
+    setBusy(true);
+    const res = await fetch("/api/shifts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: s.id, action: "signEmployee", name, image: dataUrl }),
+    }).catch(() => null);
+    if (res?.ok) {
+      setSignNote((prev) => ({ ...prev, [s.id]: "Unterschrift gespeichert." }));
+      setEmpSignOpenId(null);
+      await onChanged();
+    } else {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setSignNote((prev) => ({ ...prev, [s.id]: data.error || "Speichern fehlgeschlagen." }));
+    }
+    setBusy(false);
+  }
+
   const doneBreaks = (active?.breaks || []).filter((b) => b.endAt);
   const driveActive = active ? driveMsTotal(active) : 0;
   const driveOpen = Boolean(active?.drives?.some((d) => !d.endAt));
@@ -599,8 +626,7 @@ export default function Clock({
         </p>
         {queue.length > 0 && (
           <p className="mt-2 text-center text-[13px] font-medium text-warn">
-            {queue.length} {queue.length === 1 ? "Stempel wartet" : "Stempel warten"} auf die Synchronisierung — gespeichert
-            auf diesem Gerät.
+            {queue.length} {queue.length === 1 ? "Stempel wartet" : "Stempel warten"} auf Sync.
           </p>
         )}
         {/* Pausen-Karte: Läuft eine Pause, ist sie ein eigener, unübersehbarer
@@ -612,7 +638,7 @@ export default function Clock({
               {timerText(Date.now() - new Date(openBreak.startAt).getTime())}
             </p>
             <p className="mt-2 text-sm font-medium text-soft">
-              seit {clockTime(openBreak.startAt)} Uhr · wird automatisch von deiner Arbeitszeit abgezogen
+              seit {clockTime(openBreak.startAt)} Uhr
             </p>
             <button
               onClick={() => act("resume")}
@@ -762,11 +788,7 @@ export default function Clock({
       {/* Schicht-Abschluss: direkt nach dem Ausstempeln — Zustand + Kurztext */}
       {closeoutFor && (
         <section className="animate-rise mt-8 rounded-panel bg-white p-5 ring-1 ring-line lg:mt-0">
-          <h2 className="text-section font-bold tracking-tight">Schicht beendet — wie war es?</h2>
-          <p className="mt-1.5 text-[14px] leading-[1.5] text-soft">
-            Halte kurz fest, wie du den Einsatz vorgefunden bzw. hinterlassen hast. Landet in der Session-Story und im
-            Bericht.
-          </p>
+          <h2 className="text-section font-bold tracking-tight">Wie war es?</h2>
           <div className="mt-4 flex gap-1.5">
             {CONDITIONS.map((c) => (
               <button
@@ -784,7 +806,7 @@ export default function Clock({
           <input
             value={closeoutNote}
             onChange={(e) => setCloseoutNote(e.target.value)}
-            placeholder="Kurztext (optional) — z. B. „Baustelle im Treppenhaus“"
+            placeholder="Kurztext (optional)"
             maxLength={300}
             className="mt-3 w-full rounded-2xl bg-paper px-4 py-3 text-[15px] outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
           />
@@ -795,7 +817,7 @@ export default function Clock({
               onClick={saveCloseout}
               className="flex-1 rounded-full bg-ink py-3 text-[15px] font-bold text-white transition disabled:opacity-50"
             >
-              Abschluss speichern
+              Speichern
             </button>
             <button
               type="button"
@@ -809,7 +831,7 @@ export default function Clock({
       )}
       {closeoutSaved && (
         <p className="animate-rise mt-6 rounded-panel bg-live/10 px-5 py-4 text-[14px] font-medium leading-[1.5] text-live lg:mt-0">
-          Abschluss gespeichert — steht in der Story und im Bericht dieser Schicht.
+          Abschluss gespeichert.
         </p>
       )}
 
@@ -833,7 +855,7 @@ export default function Clock({
       <section className="mt-12">
         <h2 className="text-section font-bold tracking-tight">Deine Schichten</h2>
         {done.length === 0 ? (
-          <p className="mt-3 text-[15px] text-faint">Noch keine abgeschlossene Schicht.</p>
+          <EmptyState title="Noch keine Schichten." />
         ) : (
           <ul className="mt-2 flex flex-col">
             {done.slice(0, 14).map((s) => (
@@ -850,7 +872,12 @@ export default function Clock({
                   </span>
                   {s.breaks.length > 0 && (
                     <span className="rounded-full bg-pause/10 px-2.5 py-0.5 text-[12px] font-semibold text-pause">
-                      ❚❚ Pause gesamt · {formatDuration(breakMs(s))}
+                      ❚❚ Pause · {formatDuration(breakMs(s))}
+                  {s.employeeSignature && (
+                    <span className="rounded-full bg-live/10 px-2.5 py-0.5 text-[12px] font-semibold text-live">
+                      Unterschrieben
+                    </span>
+                  )}
                     </span>
                   )}
                   {driveMsTotal(s) > 0 && (
@@ -865,7 +892,7 @@ export default function Clock({
                   )}
                   {s.offline && (
                     <span className="rounded-full bg-fill px-2.5 py-0.5 text-[12px] font-semibold text-soft">
-                      Offline erfasst{s.id.startsWith("offline-") ? " · wartet auf Sync" : ""}
+                      Offline{s.id.startsWith("offline-") ? " · Sync offen" : ""}
                     </span>
                   )}
                   {s.approval?.status === "freigegeben" && (
@@ -926,7 +953,7 @@ export default function Clock({
                       rel="noreferrer"
                       className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70"
                     >
-                      Bericht als PDF
+                      PDF
                     </a>
                     {s.storyReport ? (
                       <span className="text-[13px] text-soft">
@@ -941,7 +968,7 @@ export default function Clock({
                     <input
                       value={reportTo[s.id] || ""}
                       onChange={(e) => setReportTo((prev) => ({ ...prev, [s.id]: e.target.value }))}
-                      placeholder="Bericht an E-Mail senden …"
+                      placeholder="E-Mail"
                       inputMode="email"
                       className="min-w-0 flex-1 rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
                       aria-label="Empfänger für den Session-Bericht"
@@ -956,8 +983,51 @@ export default function Clock({
                   </div>
                   {reportNote[s.id] && <p className="mt-2 text-[13px] text-soft">{reportNote[s.id]}</p>}
 
-                  {/* Kundenunterschrift auf dem Bericht */}
+{/* Eigene Unterschrift (Arbeitsschein, Bündel 8) */}
                   <div className="mt-4 border-t border-line/70 pt-3.5">
+                    {s.employeeSignature ? (
+                      <div className="flex flex-wrap items-center gap-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={s.employeeSignature.imageUrl}
+                          alt={`Unterschrift von ${s.employeeSignature.name}`}
+                          className="h-12 rounded-lg bg-white px-2 py-1 ring-1 ring-line"
+                        />
+                        <p className="text-[13px] text-soft">
+                          Unterschrieben · <span className="font-semibold text-ink">{s.employeeSignature.name}</span> ·{" "}
+                          {new Date(s.employeeSignature.signedAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
+                        </p>
+                        <button
+                          onClick={() => setEmpSignOpenId(empSignOpenId === s.id ? null : s.id)}
+                          className="text-[13px] font-medium text-faint transition hover:text-ink"
+                        >
+                          Erneut
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setEmpSignOpenId(empSignOpenId === s.id ? null : s.id)}
+                        className="text-[13px] font-semibold text-ink transition hover:opacity-70"
+                      >
+                        Selbst unterschreiben {empSignOpenId === s.id ? "▾" : "▸"}
+                      </button>
+                    )}
+                    {empSignOpenId === s.id && (
+                      <div className="mt-3">
+                        <input
+                          value={empSignName[s.id] || ""}
+                          onChange={(e) => setEmpSignName((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                          placeholder="Dein Name"
+                          className="mb-2.5 w-full rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
+                          aria-label="Dein Name"
+                        />
+                        <SignaturePad onSave={(dataUrl) => saveEmployeeSignature(s, dataUrl)} busy={busy} />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Kundenunterschrift auf dem Bericht */}
+                  <div className="mt-3 border-t border-line/70 pt-3.5">
                     {s.signature ? (
                       <div className="flex flex-wrap items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -967,14 +1037,14 @@ export default function Clock({
                           className="h-12 rounded-lg bg-white px-2 py-1 ring-1 ring-line"
                         />
                         <p className="text-[13px] text-soft">
-                          Unterschrieben von <span className="font-semibold text-ink">{s.signature.name}</span> ·{" "}
-                          {new Date(s.signature.signedAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })} — steht im PDF-Bericht.
+                          Kunde · <span className="font-semibold text-ink">{s.signature.name}</span> ·{" "}
+                          {new Date(s.signature.signedAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
                         </p>
                         <button
                           onClick={() => setSignOpenId(signOpenId === s.id ? null : s.id)}
                           className="text-[13px] font-medium text-faint transition hover:text-ink"
                         >
-                          Erneut unterschreiben
+                          Erneut
                         </button>
                       </div>
                     ) : (
@@ -982,7 +1052,7 @@ export default function Clock({
                         onClick={() => setSignOpenId(signOpenId === s.id ? null : s.id)}
                         className="text-[13px] font-semibold text-ink transition hover:opacity-70"
                       >
-                        Vom Kunden unterschreiben lassen {signOpenId === s.id ? "▾" : "▸"}
+                        Kunde unterschreiben {signOpenId === s.id ? "▾" : "▸"}
                       </button>
                     )}
                     {signOpenId === s.id && (
@@ -990,7 +1060,7 @@ export default function Clock({
                         <input
                           value={signName[s.id] || ""}
                           onChange={(e) => setSignName((prev) => ({ ...prev, [s.id]: e.target.value }))}
-                          placeholder="Name des Unterzeichners (Klarschrift)"
+                          placeholder="Name des Unterzeichners"
                           className="mb-2.5 w-full rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
                           aria-label="Name des Unterzeichners"
                         />

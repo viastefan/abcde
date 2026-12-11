@@ -8,7 +8,26 @@ const scryptAsync = promisify(scrypt);
 export const SESSION_COOKIE = "tmax_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 Tage
 
-const SECRET = process.env.AUTH_SECRET || "tmax-dev-secret-bitte-in-vercel-ersetzen";
+const DEV_SECRET = "tmax-dev-secret-bitte-in-vercel-ersetzen";
+const SECRET = process.env.AUTH_SECRET || DEV_SECRET;
+
+/**
+ * Ehrlicher Zustand des Session-Schlüssels (Bündel 7): „strong" heißt —
+ * eigenes AUTH_SECRET gesetzt, mindestens 32 Zeichen, nicht der
+ * Entwicklungs-Standard. Der Admin-Systemstatus zeigt das an; im
+ * Produktivbetrieb wird einmal laut gewarnt, statt still mit dem
+ * öffentlichen Standard zu signieren.
+ */
+export function authSecretStatus(): { set: boolean; strong: boolean } {
+  const value = process.env.AUTH_SECRET || "";
+  return { set: Boolean(value), strong: value.length >= 32 && value !== DEV_SECRET };
+}
+
+if (process.env.NODE_ENV === "production" && !authSecretStatus().strong) {
+  console.error(
+    "[auth] WARNUNG: AUTH_SECRET fehlt oder ist zu schwach — Sessions werden mit dem Entwicklungs-Standard signiert. In Vercel ein eigenes AUTH_SECRET (mind. 32 Zeichen) setzen.",
+  );
+}
 
 /* ---------- Passwort-Hashing (scrypt, Salz pro Nutzer) ---------- */
 

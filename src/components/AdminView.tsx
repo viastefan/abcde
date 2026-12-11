@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { taskProgress, type Source, type Task } from "@/lib/types";
+import { taskProgress, type Source, type Task, type TimeCorrection } from "@/lib/types";
 import { sourceLabel } from "@/lib/source";
 import AdminPlanning from "./AdminPlanning";
 import CleaningPlans from "./CleaningPlans";
@@ -9,6 +9,7 @@ import MemberAccess from "./MemberAccess";
 import OperatorStart from "./OperatorStart";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import TeamCalendarView from "./TeamCalendarView";
+import { EmptyState } from "./UiStates";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
@@ -27,7 +28,7 @@ type Member = {
   tasksToday: { title: string; done: number; total: number }[];
 };
 
-type SiteInfo = { id: string; name: string; lat: number; lng: number; radiusM: number; clientEmail?: string };
+type SiteInfo = { id: string; name: string; address?: string; lat: number; lng: number; radiusM: number; clientEmail?: string };
 type CompanyInfo = { id: string; name: string; inviteCode: string; ownerEmail?: string; sites?: SiteInfo[] };
 type InviteInfo = {
   token: string;
@@ -62,7 +63,12 @@ type TimeRowInfo = {
   breakMinutes: number;
   breaks?: { startAt: string; endAt?: string }[];
   offline?: boolean;
+  /** Nachtrag (Bündel 10): Schicht aus freigegebenem Zeit-Nachtrag. */
+  lateEntry?: boolean;
   approval?: { status: "freigegeben" | "zurueck"; byName?: string; at: string; comment?: string };
+  /** Arbeitsschein (Bündel 8): Zeitstempel der Unterschriften, falls vorhanden. */
+  signedEmployee?: string;
+  signedCustomer?: string;
 };
 
 type AutomationInfo = { shiftReminder: boolean; weeklyReport: boolean; invoiceReminder: boolean };
@@ -77,10 +83,15 @@ type AuditItem = {
 };
 
 type SystemStatus = {
-  dataBackend: "memory" | "blob";
+  appVersion?: string;
+  dataBackend: "memory" | "blob" | "file";
   dataDurable: boolean;
   authSecretSet: boolean;
+  authSecretStrong?: boolean;
   mailConfigured: boolean;
+  mailQueue?: { pending: number; sent: number; failed: number } | null;
+  cronConfigured?: boolean;
+  lastJobRun?: { at: string; ok: boolean; errors: number } | null;
   oauth: { google: boolean; apple: boolean };
   appUrlSet: boolean;
   festagConfigured: boolean;
@@ -104,6 +115,7 @@ export default function AdminView() {
 
   // Einsatzorte (Standort-Radius)
   const [siteName, setSiteName] = useState("");
+  const [siteAddress, setSiteAddress] = useState("");
   const [siteLat, setSiteLat] = useState("");
   const [siteLng, setSiteLng] = useState("");
   const [siteRadius, setSiteRadius] = useState("200");
@@ -134,6 +146,11 @@ export default function AdminView() {
   const [timesNote, setTimesNote] = useState("");
   const [automations, setAutomations] = useState<AutomationInfo | null>(null);
 
+  // Zeit-Nachträge (Bündel 10): ausstehende Anträge über den Zeiten.
+  const [corrections, setCorrections] = useState<TimeCorrection[]>([]);
+  const [correctionNotes, setCorrectionNotes] = useState<Record<string, string>>({});
+  const [correctionNote, setCorrectionNote] = useState("");
+
   async function load() {
     const res = await fetch("/api/admin/overview", { cache: "no-store" }).catch(() => null);
     if (res?.status === 403) {
@@ -153,6 +170,8 @@ export default function AdminView() {
     if (taskRes?.ok) setTasks((await taskRes.json()).tasks || []);
     const timesRes = await fetch("/api/admin/times", { cache: "no-store" }).catch(() => null);
     if (timesRes?.ok) setTimes((await timesRes.json()).times || []);
+    const corrRes = await fetch("/api/admin/corrections", { cache: "no-store" }).catch(() => null);
+    if (corrRes?.ok) setCorrections((await corrRes.json()).corrections || []);
     const autoRes = await fetch("/api/automations", { cache: "no-store" }).catch(() => null);
     if (autoRes?.ok) setAutomations((await autoRes.json()).automations || null);
     const auditRes = await fetch("/api/admin/audit", { cache: "no-store" }).catch(() => null);
@@ -191,7 +210,7 @@ export default function AdminView() {
       await load();
       window.location.reload();
     } else {
-      setHint("Firma konnte nicht angelegt werden.");
+      setHint("Anlegen fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -200,16 +219,16 @@ export default function AdminView() {
 
   function useMyLocation() {
     if (!("geolocation" in navigator)) {
-      setSiteNote("Dieses Gerät gibt keinen Standort frei.");
+      setSiteNote("Kein Standort verfügbar.");
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setSiteLat(pos.coords.latitude.toFixed(6));
         setSiteLng(pos.coords.longitude.toFixed(6));
-        setSiteNote("Aktueller Standort übernommen — Name eintragen und speichern.");
+        setSiteNote("Standort übernommen.");
       },
-      () => setSiteNote("Standort wurde nicht freigegeben."),
+      () => setSiteNote("Standort nicht freigegeben."),
       { enableHighAccuracy: true, timeout: 8000 },
     );
   }
@@ -221,17 +240,18 @@ export default function AdminView() {
     const res = await fetch("/api/company", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "site.add", name: siteName, lat: siteLat, lng: siteLng, radiusM: Number(siteRadius) || 200 }),
+      body: JSON.stringify({ action: "site.add", name: siteName, address: siteAddress.trim() || undefined, lat: siteLat, lng: siteLng, radiusM: Number(siteRadius) || 200 }),
     }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
     if (res?.ok) {
       setCompany((c) => (c ? { ...c, sites: data.sites || [] } : c));
       setSiteName("");
+      setSiteAddress("");
       setSiteLat("");
       setSiteLng("");
-      setSiteNote("Einsatzort gespeichert. Stempel mit diesem Ort im Feld Ort/Kunde werden ab jetzt geprüft.");
+      setSiteNote("Einsatzort gespeichert.");
     } else {
-      setSiteNote(data.error || "Speichern hat nicht geklappt.");
+      setSiteNote(data.error || "Speichern fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -271,14 +291,12 @@ export default function AdminView() {
     if (res?.ok) {
       const data = await res.json();
       setInviteNote(
-        data.mailSent
-          ? `Einladung an ${inviteEmail} ist raus.`
-          : "Versand ausstehend — der Mail-Schlüssel ist im Projekt noch nicht hinterlegt. Teile den Code einfach direkt.",
+        data.mailSent ? `Einladung an ${inviteEmail} ist raus.` : "Kein Mail-Schlüssel — Code direkt teilen.",
       );
       setInviteEmail("");
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setInviteNote(data.error || "Einladung hat nicht geklappt.");
+      setInviteNote(data.error || "Einladung fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -310,13 +328,9 @@ export default function AdminView() {
           /* Zwischenablage nicht verfügbar — Link steht in der Liste. */
         }
       }
-      setInviteNote(
-        role === "client"
-          ? "Auftraggeber-Link erstellt und kopiert — einfach weiterleiten. Wer ihn öffnet, wird Client deiner Firma."
-          : "Mitarbeiter-Link erstellt und kopiert — einfach weiterleiten. Wer ihn öffnet, gehört zu deiner Firma.",
-      );
+      setInviteNote("Link kopiert.");
     } else {
-      setInviteNote(data.error || "Link konnte nicht erstellt werden.");
+      setInviteNote(data.error || "Link fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -358,15 +372,13 @@ export default function AdminView() {
     if (res?.ok) {
       const data = await res.json();
       setClientNote(
-        data.mailSent
-          ? `Client-Einladung an ${clientEmail} ist raus. Sobald die Person beitritt, sieht sie nur ihre Objekte + Kontrollen.`
-          : "Client vorgemerkt — der Mail-Versand ist noch ausstehend (kein Mail-Schlüssel im Projekt). Teile den Einladungs-Code direkt; beim Beitritt gilt automatisch die Client-Rolle.",
+        data.mailSent ? `Einladung an ${clientEmail} ist raus.` : "Kein Mail-Schlüssel — Code direkt teilen.",
       );
       setClientEmail("");
       await load();
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setClientNote(data.error || "Client-Einladung hat nicht geklappt.");
+      setClientNote(data.error || "Einladung fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -420,12 +432,12 @@ export default function AdminView() {
     }).catch(() => null);
     if (res?.ok) {
       setTaskDraft({ title: "", forEmail: taskDraft.forEmail, date: todayStr(), areas: [] });
-      setTaskHint("Aufgabe ist erstellt und steht beim Mitarbeiter unter „Heute“.");
+      setTaskHint("Aufgabe erstellt.");
       await load();
       window.dispatchEvent(new Event("schifta:tasks-changed"));
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setTaskHint(data.error || "Aufgabe konnte nicht erstellt werden.");
+      setTaskHint(data.error || "Erstellen fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -472,7 +484,36 @@ export default function AdminView() {
       await load();
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setTimesNote(data.error || "Das hat nicht geklappt.");
+      setTimesNote(data.error || "Fehlgeschlagen.");
+    }
+    setBusy(false);
+  }
+
+  /* ── Zeit-Nachträge entscheiden (Bündel 10) ─────────────────────── */
+
+  async function decideCorrection(c: TimeCorrection, decision: "freigegeben" | "abgelehnt") {
+    const note = (correctionNotes[c.id] || "").trim();
+    if (decision === "abgelehnt" && !note) {
+      setCorrectionNote("Bei Ablehnung bitte einen Hinweis angeben.");
+      return;
+    }
+    setBusy(true);
+    setCorrectionNote("");
+    const res = await fetch("/api/admin/corrections", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: c.id, decision, note: note || undefined }),
+    }).catch(() => null);
+    if (res?.ok) {
+      setCorrectionNote(
+        decision === "freigegeben"
+          ? `Nachtrag von ${c.userName} freigegeben — steht jetzt im Stundenzettel.`
+          : `Nachtrag von ${c.userName} abgelehnt.`,
+      );
+      await load();
+    } else {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setCorrectionNote(data.error || "Fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -496,7 +537,7 @@ export default function AdminView() {
     setBusy(true);
     setHint("");
     const ok = await assignSchedule([date], { startTime, endTime: endTime || undefined, title, label }, memberEmail);
-    setHint(ok ? "Einsatz wurde geplant." : "Das hat nicht geklappt.");
+    setHint(ok ? "Einsatz geplant." : "Fehlgeschlagen.");
     if (ok) {
       setTitle("");
       setLabel("");
@@ -514,7 +555,7 @@ export default function AdminView() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ kind: "contract", forEmail: memberEmail, client, hourlyRate: rate }),
     }).catch(() => null);
-    setHint(res?.ok ? `Vertrag für den Mitarbeiter angelegt.` : "Das hat nicht geklappt.");
+    setHint(res?.ok ? "Vertrag angelegt." : "Fehlgeschlagen.");
     if (res?.ok) {
       setClient("");
       setRate("");
@@ -526,10 +567,7 @@ export default function AdminView() {
     return (
       <section>
         <h2 className="text-headline font-bold tracking-tight">Team</h2>
-        <p className="mt-3 text-[15px] text-soft">
-          Dieser Bereich ist für Admins. Wer sich direkt registriert, ist Firmen-Inhaber (Admin) — Mitarbeiter
-          und Auftraggeber kommen nur per Einladung dazu.
-        </p>
+        <p className="mt-3 text-[15px] text-soft">Nur für Admins.</p>
       </section>
     );
   }
@@ -540,10 +578,7 @@ export default function AdminView() {
 
   return (
     <section>
-      <div className="flex items-center gap-2.5">
-        <h2 className="text-headline font-bold tracking-tight">Team</h2>
-        <span className="rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold text-white">Admin-Bereich</span>
-      </div>
+      <h2 className="text-headline font-bold tracking-tight">Team</h2>
 
       {/* ── Betreiber-Start (geführte Einrichtung) ────────────────── */}
       <OperatorStart
@@ -560,14 +595,11 @@ export default function AdminView() {
           <p className="mt-2 text-sm text-faint">Einen Moment …</p>
         ) : !company ? (
           <>
-            <p className="mt-2 text-[15px] leading-[1.5] text-soft">
-              Lege deine Firma an — danach lädst du deine Leute per Code ein und gibst ihnen Einsätze und Aufgaben.
-            </p>
             <div className="mt-4 flex gap-2">
               <input
                 value={companyNameInput}
                 onChange={(e) => setCompanyNameInput(e.target.value)}
-                placeholder="Firmenname, z. B. Reinigung Berger"
+                placeholder="Firmenname"
                 className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
                 aria-label="Firmenname"
               />
@@ -594,14 +626,12 @@ export default function AdminView() {
                 {copied ? "Kopiert ✓" : "Code kopieren"}
               </button>
             </div>
-            <p className="mt-2 text-[13px] text-faint">
-              Diesen Code teilst du mit deinen Leuten — wer ihn nach der Anmeldung eingibt, gehört zu deiner Firma.
-            </p>
+            <p className="mt-2 text-[13px] text-faint">Beitritts-Code</p>
             <div className="mt-4 flex gap-2">
               <input
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
-                placeholder="Oder per E-Mail einladen …"
+                placeholder="E-Mail"
                 inputMode="email"
                 className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
                 aria-label="E-Mail für die Einladung"
@@ -619,24 +649,20 @@ export default function AdminView() {
             {/* Einladungslinks: teilen statt Code eintippen lassen */}
             <div className="mt-5 border-t border-divider pt-5">
               <h4 className="text-[15px] font-semibold tracking-tight">Einladungslink</h4>
-              <p className="mt-1.5 text-[15px] leading-[1.5] text-soft">
-                Ein Link für alles: Wer ihn öffnet, landet direkt bei deiner Firma — als Mitarbeiter oder als
-                Auftraggeber. Gültig 14 Tage, jederzeit widerrufbar.
-              </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   onClick={() => createInviteLink("worker")}
                   disabled={busy}
                   className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                 >
-                  Link für Mitarbeiter erstellen
+                  Mitarbeiter-Link
                 </button>
                 <button
                   onClick={() => createInviteLink("client")}
                   disabled={busy}
                   className="rounded-full bg-white px-5 py-3 text-sm font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
                 >
-                  Link für Auftraggeber erstellen
+                  Auftraggeber-Link
                 </button>
               </div>
               {invites.length > 0 && (
@@ -693,10 +719,6 @@ export default function AdminView() {
       {company && (
         <div id="start-objekte" className="mt-6 scroll-mt-24 rounded-card p-5 ring-1 ring-line">
           <h3 className="text-base font-semibold tracking-tight">Einsatzorte</h3>
-          <p className="mt-1.5 text-[15px] leading-[1.5] text-soft">
-            Je Ort ein Radius: Stempelt jemand mit diesem Ort im Feld „Ort oder Kunde" außerhalb, bekommt die
-            Schicht eine Markierung und du einen Hinweis — blockiert wird nichts.
-          </p>
           {(company.sites || []).length > 0 && (
             <ul className="mt-4 flex flex-col gap-2">
               {(company.sites || []).map((s) => (
@@ -704,6 +726,7 @@ export default function AdminView() {
                   <div className="flex items-center justify-between gap-3">
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-semibold">{s.name}</span>
+                      {s.address && <span className="block truncate text-[13px] text-soft">{s.address}</span>}
                       <span className="block text-[12px] text-faint">
                         {s.lat.toFixed(5)}, {s.lng.toFixed(5)} · Radius {s.radiusM} m
                       </span>
@@ -734,9 +757,7 @@ export default function AdminView() {
                     </select>
                   </label>
                   {clientMembers.length === 0 && (
-                    <p className="mt-1.5 text-[12px] text-faint">
-                      Noch keine Clients — unten einen Auftraggeber einladen, dann hier zuordnen.
-                    </p>
+                    <p className="mt-1.5 text-[12px] text-faint">Noch keine Clients.</p>
                   )}
                 </li>
               ))}
@@ -746,7 +767,7 @@ export default function AdminView() {
             <input
               value={siteName}
               onChange={(e) => setSiteName(e.target.value)}
-              placeholder="Name des Orts, z. B. Fitnessstudio Landshut"
+              placeholder="Name des Orts"
               className={inputCls}
               aria-label="Name des Einsatzorts"
             />
@@ -754,9 +775,16 @@ export default function AdminView() {
               onClick={useMyLocation}
               className="rounded-full bg-white px-5 py-3 text-sm font-semibold ring-1 ring-line transition hover:bg-fill"
             >
-              Meinen Standort übernehmen
+              Mein Standort
             </button>
           </div>
+          <input
+            value={siteAddress}
+            onChange={(e) => setSiteAddress(e.target.value)}
+            placeholder="Adresse (optional)"
+            className={`${inputCls} mt-2`}
+            aria-label="Adresse des Einsatzorts"
+          />
           <div className="mt-2 grid grid-cols-3 gap-2">
             <input
               value={siteLat}
@@ -788,7 +816,7 @@ export default function AdminView() {
             disabled={busy || !siteName.trim() || !siteLat.trim() || !siteLng.trim()}
             className="mt-3 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
           >
-            Einsatzort speichern
+            Speichern
           </button>
           {siteNote && <p className="mt-2 text-[13px] text-soft">{siteNote}</p>}
         </div>
@@ -808,11 +836,6 @@ export default function AdminView() {
       {company && (
         <div className="mt-6 rounded-card p-5 ring-1 ring-line">
           <h3 className="text-base font-semibold tracking-tight">Clients — Auftraggeber</h3>
-          <p className="mt-1.5 text-[15px] leading-[1.5] text-soft">
-            Lade deinen Auftraggeber als Client ein: Er sieht nur seine Objekte und deren Kontroll-Historie — und
-            trägt seine eigenen Abnahmen selbst ein, z. B. die wöchentliche Kontrolle der Reinigung. Deine
-            Team-Daten sieht er nicht.
-          </p>
           <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
             <input
               value={clientEmail}
@@ -827,7 +850,7 @@ export default function AdminView() {
               disabled={busy || !clientEmail.trim()}
               className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
             >
-              Als Client einladen
+              Einladen
             </button>
           </div>
           {clientNote && <p className="mt-2 text-[13px] leading-[1.5] text-soft">{clientNote}</p>}
@@ -848,7 +871,7 @@ export default function AdminView() {
                       disabled={busy}
                       className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-paper disabled:opacity-50"
                     >
-                      {m.memberRole === "client" ? "Zum Mitarbeiter machen" : "Zum Client machen"}
+                      {m.memberRole === "client" ? "Als Mitarbeiter" : "Als Client"}
                     </button>
                   </li>
                 ))}
@@ -862,9 +885,7 @@ export default function AdminView() {
 
       {/* ── Team ──────────────────────────────────────────────────── */}
       {company && members.length <= 1 ? (
-        <p className="mt-6 text-[15px] text-faint">
-          Noch keine Teammitglieder — teile den Einladungs-Code oben, damit deine Leute beitreten.
-        </p>
+        <EmptyState title="Noch keine Teammitglieder." />
       ) : company ? (
         <ul className="mt-6 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
           {members.map((m) => (
@@ -889,13 +910,13 @@ export default function AdminView() {
               </p>
               {m.todayPlan.length > 0 && (
                 <p className="mt-1 text-sm text-soft">
-                  Heute geplant:{" "}
+                  Plan:{" "}
                   {m.todayPlan.map((p) => `${p.startTime}${p.endTime ? `–${p.endTime}` : ""} Uhr ${p.title}`).join(" · ")}
                 </p>
               )}
               {m.todayShifts.length > 0 && (
                 <p className="mt-1 text-sm text-soft">
-                  Heute gestempelt:{" "}
+                  Gestempelt:{" "}
                   {m.todayShifts
                     .map((s) => `${timeLabel(s.startAt)}${s.endAt ? `–${timeLabel(s.endAt)}` : "–…"} Uhr`)
                     .join(" · ")}
@@ -914,7 +935,7 @@ export default function AdminView() {
               )}
               {m.tasksToday.length > 0 && (
                 <p className="mt-1 text-sm text-soft">
-                  Aufgaben heute:{" "}
+                  Aufgaben:{" "}
                   {m.tasksToday.map((t) => `„${t.title}“ ${t.done}/${t.total}`).join(" · ")}
                 </p>
               )}
@@ -939,7 +960,7 @@ export default function AdminView() {
               disabled={busy || !taskValid}
               className="mt-4 w-full rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
             >
-              Aufgabe erstellen
+              Erstellen
             </button>
             {taskHint && <p className="mt-2 text-[13px] text-soft">{taskHint}</p>}
           </div>
@@ -1003,7 +1024,7 @@ export default function AdminView() {
               disabled={busy || !memberEmail || !title.trim()}
               className="mt-1 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
             >
-              Einsatz für Mitarbeiter planen
+              Planen
             </button>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <input value={client} onChange={(e) => setClient(e.target.value)} placeholder="Vertrag: Kunde" className={inputCls} />
@@ -1014,11 +1035,70 @@ export default function AdminView() {
               disabled={busy || !memberEmail || !client.trim() || !rate.trim()}
               className="rounded-full bg-white px-6 py-3 text-base font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
             >
-              Vertrag für Mitarbeiter anlegen
+              Vertrag anlegen
             </button>
             {hint && <p className="text-[13px] text-soft">{hint}</p>}
           </div>
         </>
+      )}
+
+      {/* ── Zeit-Nachträge (Bündel 10) ───────────────────────────────── */}
+      {corrections.some((c) => c.status === "ausstehend") && (
+        <>
+          <h3 className="mt-12 text-section font-bold tracking-tight">Nachträge</h3>
+          <div className="mt-3 flex flex-col gap-4">
+            {corrections
+              .filter((c) => c.status === "ausstehend")
+              .map((c) => (
+                <div key={c.id} className="rounded-card p-5 ring-1 ring-secondary/40">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-base font-semibold tracking-tight">{c.userName}</p>
+                    <span className="rounded-full bg-secondary-soft px-2.5 py-1 text-[11px] font-bold text-secondary">
+                      Nachtrag
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[15px] leading-[1.45]">
+                    {new Date(`${c.date}T12:00:00`).toLocaleDateString("de-DE", {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                    })}{" "}
+                    · {c.label || "Schicht"} · {c.startTime}–{c.endTime} Uhr
+                    {c.breakMinutes > 0 && (
+                      <span className="font-bold text-pause"> · Pause {c.breakMinutes} Min.</span>
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-sm text-soft">Grund: „{c.reason}"</p>
+                  <input
+                    value={correctionNotes[c.id] || ""}
+                    onChange={(e) => setCorrectionNotes((prev) => ({ ...prev, [c.id]: e.target.value }))}
+                    placeholder="Hinweis (Pflicht bei Ablehnung)"
+                    className="mt-3 w-full rounded-2xl bg-fill px-4 py-2.5 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
+                  />
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      onClick={() => void decideCorrection(c, "freigegeben")}
+                      disabled={busy}
+                      className="flex-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+                    >
+                      Freigeben
+                    </button>
+                    <button
+                      onClick={() => void decideCorrection(c, "abgelehnt")}
+                      disabled={busy}
+                      className="flex-1 rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                    >
+                      Ablehnen
+                    </button>
+                  </div>
+                </div>
+              ))}
+          </div>
+          {correctionNote && <p className="mt-3 text-[13px] text-soft">{correctionNote}</p>}
+        </>
+      )}
+      {corrections.every((c) => c.status !== "ausstehend") && correctionNote && (
+        <p className="mt-12 text-[13px] text-soft">{correctionNote}</p>
       )}
 
       {/* ── Zeit-Freigaben (9.4) ─────────────────────────────────────── */}
@@ -1036,7 +1116,7 @@ export default function AdminView() {
         return (
           <>
             {open.length === 0 ? (
-              <p className="mt-3 text-[15px] text-faint">Keine offenen Zeiten — alles entschieden.</p>
+              <p className="mt-3 text-[15px] text-faint">Keine offenen Zeiten.</p>
             ) : (
               <div className="mt-3 flex flex-col gap-4">
                 {[...groups.entries()].map(([email, group]) => {
@@ -1074,7 +1154,10 @@ export default function AdminView() {
                               {(row.breakMinutes || 0) > 0 && (
                                 <span className="font-bold text-pause"> · Pause {fmtMin(row.breakMinutes)}</span>
                               )}
-                              {row.offline && <span className="text-faint"> · offline erfasst</span>}
+                              {row.signedEmployee && (
+                                <span className="font-semibold text-live"> · unterschrieben</span>
+                              )}
+                              {row.signedCustomer && <span className="text-soft"> · Kunde ✓</span>}
                               {(row.breaks || []).length > 0 && (
                                 <span className="block text-[13px] font-medium text-pause">
                                   {(row.breaks || [])
@@ -1098,7 +1181,7 @@ export default function AdminView() {
                                 onClick={() =>
                                   comment
                                     ? void decideTimes([row.id], "zurueck", comment)
-                                    : setTimesNote("Zum Zurückschicken bitte unten einen Kommentar eintragen.")
+                                    : setTimesNote("Kommentar fehlt.")
                                 }
                                 disabled={busy}
                                 className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
@@ -1115,7 +1198,7 @@ export default function AdminView() {
                       <input
                         value={backComments[email] || ""}
                         onChange={(e) => setBackComments((prev) => ({ ...prev, [email]: e.target.value }))}
-                        placeholder="Kommentar zum Zurückschicken (Pflicht dafür)"
+                        placeholder="Kommentar (Pflicht)"
                         className="mt-3 w-full rounded-2xl bg-fill px-4 py-2.5 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
                       />
                       <div className="mt-3 flex gap-2">
@@ -1124,13 +1207,13 @@ export default function AdminView() {
                           disabled={busy}
                           className="flex-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
                         >
-                          Alle von {group.name.split(" ")[0]} freigeben
+                          Alle freigeben
                         </button>
                         <button
                           onClick={() =>
                             comment
                               ? void decideTimes(group.rows.map((r) => r.id), "zurueck", comment)
-                              : setTimesNote("Zum Zurückschicken bitte einen Kommentar eintragen.")
+                              : setTimesNote("Kommentar fehlt.")
                           }
                           disabled={busy}
                           className="flex-1 rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
@@ -1179,27 +1262,14 @@ export default function AdminView() {
         <ul className="mt-2 flex flex-col">
           {(
             [
-              {
-                key: "shiftReminder" as const,
-                title: "Schicht-Erinnerungen",
-                text: "Hinweis in der App, wenn ein geplanter Start seit 10 Minuten ohne Stempel verstrichen ist.",
-              },
-              {
-                key: "weeklyReport" as const,
-                title: "Freitags-Wochenberichte",
-                text: "Wochenbericht per Mail an die eigene Adresse — Versand nur mit hinterlegtem Mail-Schlüssel.",
-              },
-              {
-                key: "invoiceReminder" as const,
-                title: "Rechnungs-Erinnerungen",
-                text: "Hinweis an dich bei lange offenen Rechnungen. An Kunden geht nie etwas ohne deine Freigabe.",
-              },
+              { key: "shiftReminder" as const, title: "Schicht-Erinnerungen" },
+              { key: "weeklyReport" as const, title: "Wochenberichte" },
+              { key: "invoiceReminder" as const, title: "Rechnungs-Erinnerungen" },
             ]
           ).map((row) => (
             <li key={row.key} className="flex items-center justify-between gap-4 border-b border-divider py-4">
               <span>
                 <span className="block text-[15px] font-semibold leading-[1.35]">{row.title}</span>
-                <span className="mt-0.5 block text-sm leading-[1.45] text-soft">{row.text}</span>
               </span>
               <button
                 role="switch"
@@ -1227,7 +1297,7 @@ export default function AdminView() {
       {/* Verlauf (Audit-Log) */}
       <h3 className="mt-12 text-section font-bold tracking-tight">Verlauf</h3>
       {audit.length === 0 ? (
-        <p className="mt-3 text-[15px] text-faint">Noch keine Einträge.</p>
+        <EmptyState title="Noch keine Einträge." />
       ) : (
         <ul className="mt-2 flex flex-col">
           {audit.map((e) => (
@@ -1251,7 +1321,11 @@ export default function AdminView() {
           <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
             <span className="text-[15px]">Daten</span>
             <span className="text-right text-[15px] font-semibold">
-              {system.dataDurable ? "Vercel Blob — dauerhaft" : "Server-Speicher — Vorschau"}
+              {system.dataDurable
+                ? system.dataBackend === "file"
+                  ? "Dateien — dauerhaft"
+                  : "Vercel Blob — dauerhaft"
+                : "Server-Speicher — flüchtig"}
             </span>
           </li>
           <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
@@ -1264,14 +1338,34 @@ export default function AdminView() {
           </li>
           <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
             <span className="text-[15px]">Mail-Versand</span>
-            <span className="text-[15px] font-semibold">{system.mailConfigured ? "Eingerichtet" : "Nicht eingerichtet"}</span>
+            <span className="text-[15px] font-semibold">{system.mailConfigured ? "Aktiv" : "Nicht eingerichtet"}</span>
+          </li>
+          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+            <span className="text-[15px]">Mail-Warteschlange</span>
+            <span className="text-[15px] font-semibold">
+              {system.mailQueue
+                ? `${system.mailQueue.pending} wartend · ${system.mailQueue.failed} fehlgeschlagen`
+                : "—"}
+            </span>
+          </li>
+          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+            <span className="text-[15px]">Hintergrund-Jobs</span>
+            <span className="text-[15px] font-semibold">
+              {!system.cronConfigured
+                ? "Nicht eingerichtet"
+                : system.lastJobRun
+                  ? `Zuletzt ${new Date(system.lastJobRun.at).toLocaleString("de-DE")} — ${system.lastJobRun.ok ? "ok" : "mit Fehlern"}`
+                  : "Eingerichtet — noch kein Lauf"}
+            </span>
           </li>
           <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
             <span className="text-[15px]">Session-Schlüssel</span>
-            <span className="text-[15px] font-semibold">{system.authSecretSet ? "Gesetzt" : "Standard (unsicher)"}</span>
+            <span className="text-[15px] font-semibold">
+              {system.authSecretStrong ? "Gesetzt (stark)" : system.authSecretSet ? "Gesetzt (schwach)" : "Standard (unsicher)"}
+            </span>
           </li>
           <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
-            <span className="text-[15px]">App-URL (Links in Mails, Social Login)</span>
+            <span className="text-[15px]">App-URL</span>
             <span className="text-[15px] font-semibold">{system.appUrlSet ? "Gesetzt" : "Nicht gesetzt"}</span>
           </li>
           <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">

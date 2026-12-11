@@ -5,7 +5,8 @@
  */
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { BRAND } from "./brand";
-import { breakMsTotal, driveMsTotal, formatDuration, formatEuro, netMs, type Invoice, type Shift } from "./types";
+import type { PayrollRow } from "./payroll";
+import { breakMsTotal, driveMsTotal, formatDuration, formatEuro, netMs, type Invoice, type PayrollSettings, type Shift } from "./types";
 
 const PAGE_W = 595.28; // A4
 const PAGE_H = 841.89;
@@ -68,6 +69,7 @@ function dateDe(iso: string): string {
 function timeDe(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
+
 
 /** Rechnungs-PDF. */
 export async function invoicePdf(invoice: Invoice, issuerName: string): Promise<Buffer> {
@@ -133,7 +135,9 @@ export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string)
     totalDrive += drive;
     totalBreak += breakMsTotal(s);
     const label = s.label ? ` · ${s.label}` : "";
-    columns(ctx, `${dateDe(s.startAt)}${label}`, formatDuration(ms), 11.5, ctx.regular);
+    // Nachtrag-Markierung (Bündel 10): im Bericht als „Nachtrag" lesbar.
+    const lateText = s.lateEntry ? " · Nachtrag" : "";
+    columns(ctx, `${dateDe(s.startAt)}${label}${lateText}`, formatDuration(ms), 11.5, ctx.regular);
     const driveText = drive > 0 ? ` · Fahrzeit ${formatDuration(drive)}` : "";
     line(
       ctx,
@@ -141,13 +145,25 @@ export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string)
       10,
       ctx.regular,
       GREY,
-      12,
+      4,
     );
     // Jede Pause als eigene Zeile — Von–Bis + Dauer, damit sie im
     // Bericht nicht als Nebensatz in der Schicht-Zeile untergeht.
     for (const b of s.breaks || []) {
       const dur = b.endAt ? formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime()) : "…";
-      line(ctx, `Pause ${timeDe(b.startAt)}–${b.endAt ? timeDe(b.endAt) : "…"} Uhr · ${dur}`, 10, ctx.regular, GREY, 3);
+      line(
+        ctx,
+        `Pause ${timeDe(b.startAt)}–${b.endAt ? timeDe(b.endAt) : "…"} Uhr · ${dur}`,
+        10,
+        ctx.regular,
+        GREY,
+        3,
+      );
+    }
+    // Feste Pausen-Dauer aus einem Nachtrag (Bündel 10): als Dauer
+    // ausgewiesen — ohne erfundene Von–Bis-Zeiten.
+    if (s.breakMinutesFixed && s.breakMinutesFixed > 0) {
+      line(ctx, `Pause · ${formatDuration(s.breakMinutesFixed * 60000)} (Nachtrag)`, 10, ctx.regular, GREY, 3);
     }
     if ((s.breaks || []).length > 0) ctx.y -= 6;
     // Session-Story: die während der Session festgehaltenen Momente gehören
@@ -213,7 +229,7 @@ export async function storyReportPdf(shift: Shift, userName: string): Promise<Bu
   line(
     ctx,
     `Standort beim Start ${shift.startGeo ? "erfasst" : "nicht erfasst"} · beim Stopp ${shift.endGeo ? "erfasst" : "nicht erfasst"}`,
-    12,
+    11.5,
     ctx.regular,
     INK,
     24,
@@ -247,31 +263,45 @@ export async function storyReportPdf(shift: Shift, userName: string): Promise<Bu
     ctx.y -= 8;
   }
 
-  // Kundenunterschrift (falls vorhanden): Bild + Klarschrift-Name + Datum.
+  // Unterschriften (falls vorhanden): Bild + Klarschrift-Name + Zeitstempel.
+  // Mitarbeiter-Unterschrift = der Arbeitsschein der Arbeitskraft (Bündel 8),
+  // Kundenunterschrift = die Gegenseite vor Ort.
+  if (shift.employeeSignature) {
+    await signatureBlock(ctx, "Unterschrift Mitarbeiter", shift.employeeSignature);
+  }
   if (shift.signature) {
-    ctx.y -= 18;
-    line(ctx, "Unterschrift Kunde", 12, ctx.bold, INK, 6);
-    const img = await signatureImage(ctx.doc, shift.signature.imageUrl);
-    if (img) {
-      const maxW = 220;
-      const maxH = 70;
-      const scale = Math.min(maxW / img.width, maxH / img.height, 1);
-      ctx.page.drawImage(img, { x: MARGIN, y: ctx.y - img.height * scale, width: img.width * scale, height: img.height * scale });
-      ctx.y -= img.height * scale + 4;
-    }
-    line(
-      ctx,
-      `Unterschrieben von ${shift.signature.name} am ${dateDe(shift.signature.signedAt)}`,
-      11.5,
-      ctx.regular,
-      INK,
-      4,
-    );
+    await signatureBlock(ctx, "Unterschrift Kunde", shift.signature);
   }
 
   ctx.y -= 14;
   line(ctx, `Erstellt mit ${BRAND.name} von ${userName}.`, 10, ctx.regular, GREY);
   return finish(ctx);
+}
+
+/** Ein Unterschrifts-Block im Bericht: Überschrift, Bild, Name + Zeitstempel. */
+async function signatureBlock(
+  ctx: Ctx,
+  title: string,
+  sig: { name: string; imageUrl: string; signedAt: string },
+): Promise<void> {
+  ctx.y -= 18;
+  line(ctx, title, 12, ctx.bold, INK, 6);
+  const img = await signatureImage(ctx.doc, sig.imageUrl);
+  if (img) {
+    const maxW = 220;
+    const maxH = 70;
+    const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+    ctx.page.drawImage(img, { x: MARGIN, y: ctx.y - img.height * scale, width: img.width * scale, height: img.height * scale });
+    ctx.y -= img.height * scale + 4;
+  }
+  line(
+    ctx,
+    `Unterschrieben von ${sig.name} am ${dateDe(sig.signedAt)} um ${timeDe(sig.signedAt)} Uhr`,
+    11.5,
+    ctx.regular,
+    INK,
+    4,
+  );
 }
 
 /** Unterschrifts-Bild (PNG/JPG als Data-URL oder http-URL) ins PDF einbetten — Fehler bleiben still. */
@@ -295,4 +325,74 @@ async function signatureImage(doc: PDFDocument, imageUrl: string) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Lohn-Export als lesbare PDF-Übersicht (Bündel 8): je Mitarbeiter die
+ * freigegebenen Zeiten des Monats mit Zuschlags-Aufschlüsselung.
+ * Ehrlich gekennzeichnet: Export für das Lohnbüro, keine Abrechnung.
+ */
+export async function payrollPdf(
+  rows: PayrollRow[],
+  meta: { companyName: string; month: string; settings: PayrollSettings },
+): Promise<Buffer> {
+  const ctx = await newDoc();
+  header(ctx);
+  line(ctx, "Lohn-Export für das Lohnbüro", 24, ctx.bold, INK, 10);
+  line(ctx, `${meta.companyName} · Monat ${meta.month}`, 12, ctx.regular, INK, 6);
+  line(
+    ctx,
+    "Grundlage: freigegebene Zeiten, Pausen und Fahrzeit abgezogen. Keine DATEV-zertifizierte Abrechnung.",
+    10.5,
+    ctx.regular,
+    GREY,
+    6,
+  );
+  line(
+    ctx,
+    `Zuschläge der Firma: Nacht ${meta.settings.nightPct} % (${meta.settings.nightFrom}–${meta.settings.nightTo} Uhr) · Sonntag ${meta.settings.sundayPct} % · Feiertag ${meta.settings.holidayPct} % (Feiertage Bayern, berechnet)`,
+    10.5,
+    ctx.regular,
+    GREY,
+    22,
+  );
+
+  const hours = (min: number) => `${(min / 60).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Std.`;
+  for (const r of rows) {
+    line(ctx, r.name, 14, ctx.bold, INK, 4);
+    const sub = [
+      r.employmentKind || null,
+      r.hourlyRate !== undefined ? `${formatEuro(r.hourlyRate)} / Std.` : "kein Stundenlohn hinterlegt",
+      `${r.shiftsApproved} freigegebene Schichten`,
+      r.shiftsOpen > 0 ? `${r.shiftsOpen} ohne Freigabe (nicht enthalten)` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    line(ctx, sub, 10.5, ctx.regular, GREY, 8);
+    columns(ctx, "Arbeitszeit (netto)", hours(r.totalMinutes), 11.5, ctx.regular, INK, 5);
+    columns(ctx, "davon Nacht", hours(r.nightMinutes), 11.5, ctx.regular, INK, 5);
+    columns(ctx, "davon Sonntag", hours(r.sundayMinutes), 11.5, ctx.regular, INK, 5);
+    columns(ctx, "davon Feiertag", hours(r.holidayMinutes), 11.5, ctx.regular, INK, 5);
+    columns(ctx, "Pausen (abgezogen)", hours(r.breakMinutes), 11.5, ctx.regular, INK, 5);
+    columns(ctx, "Fahrzeit (getrennt)", hours(r.driveMinutes), 11.5, ctx.regular, INK, 5);
+    line(
+      ctx,
+      `Urlaub ${r.vacationDays} Tage · Krank ${r.sickDays} Tage · Sonstige ${r.otherDays} Tage (jeweils genehmigt)`,
+      11.5,
+      ctx.regular,
+      INK,
+      5,
+    );
+    if (r.totalAmount !== undefined) {
+      columns(ctx, "Grundlohn (aus hinterlegtem Stundenlohn)", formatEuro(r.baseAmount || 0), 11.5, ctx.regular, INK, 5);
+      columns(ctx, "Zuschlag Nacht", formatEuro(r.nightAmount || 0), 11.5, ctx.regular, INK, 5);
+      columns(ctx, "Zuschlag Sonntag", formatEuro(r.sundayAmount || 0), 11.5, ctx.regular, INK, 5);
+      columns(ctx, "Zuschlag Feiertag", formatEuro(r.holidayAmount || 0), 11.5, ctx.regular, INK, 5);
+      columns(ctx, "Summe (vor Lohnbüro-Prüfung)", formatEuro(r.totalAmount), 12.5, ctx.bold, INK, 5);
+    }
+    ctx.y -= 16;
+  }
+
+  line(ctx, `Erstellt mit ${BRAND.name}.`, 10, ctx.regular, GREY);
+  return finish(ctx);
 }

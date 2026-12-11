@@ -7,6 +7,7 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   "chat.message": "Nachricht",
   "material.request": "Material",
   "material.status": "Material",
+  "cover.assigned": "Vertretung",
   "form.submitted": "Formular",
   assignment: "Einsatz",
   "time.decision": "Zeiten",
@@ -18,6 +19,9 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   report: "Bericht",
   invite: "Einladung",
   "geo.flag": "Standort",
+  "correction.request": "Zeit-Nachtrag",
+  "correction.decision": "Zeit-Nachtrag",
+  "device.due": "Geräte-Wartung",
 };
 
 function timeLabel(iso: string): string {
@@ -130,7 +134,7 @@ export default function NotificationsBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-[min(92vw,380px)] rounded-sheet bg-white p-2 shadow-2xl ring-1 ring-line">
+        <div className="absolute right-0 top-12 z-50 w-[min(92vw,380px)] rounded-sheet bg-white p-2 shadow-pop ring-1 ring-line">
           <div className="flex items-center justify-between px-3 pb-1 pt-2">
             <p className="text-[15px] font-semibold tracking-tight">Benachrichtigungen</p>
             {unread > 0 && (
@@ -142,9 +146,7 @@ export default function NotificationsBell() {
           {!loaded ? (
             <p className="px-3 py-4 text-sm text-faint">Einen Moment …</p>
           ) : items.length === 0 ? (
-            <p className="px-3 py-4 text-sm text-soft">
-              Noch nichts Neues. Neue Einsätze, Entscheidungen und Berichte landen hier.
-            </p>
+            <p className="px-3 py-4 text-sm text-soft">Noch nichts Neues.</p>
           ) : (
             <ul className="max-h-[55vh] overflow-y-auto">
               {items.map((n) => (
@@ -170,8 +172,8 @@ export default function NotificationsBell() {
           )}
           <p className="border-t border-divider px-3 pb-2 pt-2.5 text-[11px] leading-snug text-faint">
             {mailConfigured
-              ? "Benachrichtigungen kommen hier in der App an — wichtige zusätzlich per E-Mail."
-              : "Benachrichtigungen kommen nur hier in der App an. E-Mail-Versand ist serverseitig noch nicht eingerichtet, Push ist nicht aktiv."}
+              ? "Wichtiges kommt auch per E-Mail."
+              : "Nur hier in der App — E-Mail/Push nicht aktiv."}
           </p>
         </div>
       )}

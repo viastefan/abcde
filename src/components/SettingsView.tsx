@@ -1,0 +1,399 @@
+"use client";
+
+/**
+ * Einstellungen (Bündel 10 — besser als Pland): Profil (Foto/Name),
+ * Datenschutz (eigene Seite: was gespeichert wird, Standort nur beim
+ * Stempeln, Daten-Export + Konto-Löschung), Lizenzen (aus den echten
+ * Abhängigkeiten generiert), Sprache (Deutsch fest, Struktur steht),
+ * Cache löschen (lokale Daten zurücksetzen, mit Bestätigung) und
+ * Abmelden. Textarm, ruhig, eine Ebene pro Thema.
+ */
+import { useCallback, useEffect, useRef, useState } from "react";
+import { LOCALES } from "@/lib/i18n";
+import { LICENSES } from "@/lib/licenses-data";
+import Avatar from "./Avatar";
+import { ErrorNote } from "./UiStates";
+
+type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache";
+
+const inputCls =
+  "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
+const labelCls = "mb-1.5 block text-[13px] font-semibold text-soft";
+
+type PrivacyInfo = {
+  account: { name: string; email: string; createdAt: string };
+  counts: { shifts: number; tasks: number; notifications: number };
+  isCompanyOwner: boolean;
+  storage: string;
+} | null;
+
+function Row({
+  title,
+  value,
+  onClick,
+  danger,
+}: {
+  title: string;
+  value?: string;
+  onClick?: () => void;
+  danger?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="flex w-full items-center gap-3 py-4 text-left transition hover:opacity-70"
+    >
+      <span className={`min-w-0 flex-1 text-[16px] font-semibold tracking-tight ${danger ? "text-danger" : ""}`}>
+        {title}
+      </span>
+      {value && <span className="shrink-0 truncate text-sm text-faint">{value}</span>}
+      {onClick && (
+        <span className="shrink-0 text-line" aria-hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      )}
+    </button>
+  );
+}
+
+function BackButton({ onClick, title }: { onClick: () => void; title: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        onClick={onClick}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full ring-1 ring-line transition hover:bg-fill"
+        aria-label="Zurück zu den Einstellungen"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <h3 className="text-section font-bold tracking-tight">{title}</h3>
+    </div>
+  );
+}
+
+export default function SettingsView({
+  userName,
+  userEmail,
+  onLogout,
+}: {
+  userName: string;
+  userEmail: string;
+  onLogout: () => void;
+}) {
+  const [panel, setPanel] = useState<Panel>("main");
+  const [profile, setProfile] = useState<{ name: string; avatarUrl?: string } | null>(null);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [privacy, setPrivacy] = useState<PrivacyInfo>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [cacheState, setCacheState] = useState<"idle" | "confirm" | "done">("idle");
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  const loadProfile = useCallback(async () => {
+    const res = await fetch("/api/profile", { cache: "no-store" }).catch(() => null);
+    if (res?.ok) {
+      const data = await res.json();
+      setProfile({ name: data.me.name, avatarUrl: data.me.avatarUrl });
+      setName(data.me.name);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
+
+  useEffect(() => {
+    if (panel !== "datenschutz") return;
+    void (async () => {
+      const res = await fetch("/api/privacy", { cache: "no-store" }).catch(() => null);
+      if (res?.ok) setPrivacy(await res.json());
+    })();
+  }, [panel]);
+
+  async function saveName() {
+    if (!name.trim() || busy) return;
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: name.trim() }),
+    }).catch(() => null);
+    setBusy(false);
+    if (!res?.ok) {
+      setError("Speichern ging nicht.");
+      return;
+    }
+    setSaved(true);
+    setTimeout(() => window.location.reload(), 600);
+  }
+
+  function pickAvatar(file: File | undefined) {
+    if (!file) return;
+    if (file.size > 2_100_000) {
+      setError("Das Bild ist zu groß (max. 2 MB).");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      setBusy(true);
+      setError(null);
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ avatar: String(reader.result || "") }),
+      }).catch(() => null);
+      setBusy(false);
+      if (!res?.ok) {
+        setError((res && (await res.json().catch(() => null))?.error) || "Foto ging nicht.");
+        return;
+      }
+      window.location.reload();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function exportData() {
+    const res = await fetch("/api/privacy", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "export" }),
+    }).catch(() => null);
+    if (!res?.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "schifta-meine-daten.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function deleteAccount() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/privacy", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "deleteAccount", confirm: deleteConfirm }),
+    }).catch(() => null);
+    setBusy(false);
+    if (!res?.ok) {
+      setError((res && (await res.json().catch(() => null))?.error) || "Löschen ging nicht.");
+      return;
+    }
+    window.location.href = "/";
+  }
+
+  /** Cache löschen: lokale App-Daten (Browser-Speicher + Caches) zurücksetzen. */
+  async function clearCache() {
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch {
+      /* Speicher nicht verfügbar — trotzdem als erledigt zeigen. */
+    }
+    setCacheState("done");
+  }
+
+  if (panel === "profil") {
+    return (
+      <div>
+        <BackButton onClick={() => setPanel("main")} title="Profil" />
+        <div className="mt-6 flex flex-col items-center gap-3">
+          <Avatar name={profile?.name || userName} email={userEmail} avatarUrl={profile?.avatarUrl} size={88} />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="hidden"
+            onChange={(e) => pickAvatar(e.target.files?.[0])}
+          />
+          <button
+            onClick={() => fileRef.current?.click()}
+            disabled={busy}
+            className="rounded-full bg-fill px-4 py-2 text-sm font-semibold transition hover:bg-line disabled:opacity-50"
+          >
+            Foto ändern
+          </button>
+        </div>
+        <div className="mt-6">
+          <label className={labelCls} htmlFor="st-name">Name</label>
+          <input id="st-name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
+        </div>
+        <p className="mt-3 text-sm text-faint">{userEmail}</p>
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <button
+          onClick={() => void saveName()}
+          disabled={busy || !name.trim() || name.trim() === profile?.name}
+          className="mt-5 w-full rounded-full bg-primary py-3.5 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+        >
+          {saved ? "Gespeichert ✓" : busy ? "Speichert …" : "Speichern"}
+        </button>
+      </div>
+    );
+  }
+
+  if (panel === "datenschutz") {
+    return (
+      <div>
+        <BackButton onClick={() => setPanel("main")} title="Datenschutz" />
+        <ul className="mt-6 flex flex-col gap-2.5 text-[15px] leading-[1.5] text-soft">
+          <li>• Arbeitszeiten, Pausen und Fahrten — für deinen Stundenzettel.</li>
+          <li>• Standort nur im Moment des Stempelns, nie im Hintergrund.</li>
+          <li>• Fotos nur in Rundgängen und der Session-Story.</li>
+          <li>• Keine Werbung, kein Verkauf deiner Daten.</li>
+        </ul>
+        {privacy && (
+          <section className="mt-6 rounded-card p-5 ring-1 ring-line">
+            <h4 className="text-[15px] font-bold tracking-tight">Über dich gespeichert</h4>
+            <dl className="mt-3 flex flex-col gap-1.5 text-[15px] tabular-nums">
+              <div className="flex justify-between"><dt className="text-soft">Schichten</dt><dd className="font-semibold">{privacy.counts.shifts}</dd></div>
+              <div className="flex justify-between"><dt className="text-soft">Aufgaben</dt><dd className="font-semibold">{privacy.counts.tasks}</dd></div>
+              <div className="flex justify-between"><dt className="text-soft">Hinweise</dt><dd className="font-semibold">{privacy.counts.notifications}</dd></div>
+            </dl>
+          </section>
+        )}
+        <button
+          onClick={() => void exportData()}
+          className="mt-6 w-full rounded-full bg-fill py-3.5 text-base font-semibold transition hover:bg-line"
+        >
+          Meine Daten herunterladen
+        </button>
+        <section className="mt-8 rounded-card p-5 ring-1 ring-danger/30">
+          <h4 className="text-[15px] font-bold tracking-tight text-danger">Konto löschen</h4>
+          {privacy?.isCompanyOwner ? (
+            <p className="mt-2 text-sm leading-[1.5] text-soft">
+              Dein Konto trägt deine Firma — Löschen geht erst nach der Firmen-Auflösung.
+            </p>
+          ) : (
+            <>
+              <p className="mt-2 text-sm text-soft">E-Mail zur Bestätigung eingeben:</p>
+              <input
+                value={deleteConfirm}
+                onChange={(e) => setDeleteConfirm(e.target.value)}
+                placeholder={userEmail}
+                autoCapitalize="none"
+                className={`${inputCls} mt-3`}
+                aria-label="E-Mail zur Bestätigung"
+              />
+              {error && <ErrorNote>{error}</ErrorNote>}
+              <button
+                onClick={() => void deleteAccount()}
+                disabled={busy || deleteConfirm.trim().toLowerCase() !== userEmail.toLowerCase()}
+                className="mt-4 w-full rounded-full bg-danger py-3 text-base font-semibold text-white transition disabled:opacity-40"
+              >
+                Endgültig löschen
+              </button>
+            </>
+          )}
+        </section>
+      </div>
+    );
+  }
+
+  if (panel === "lizenzen") {
+    return (
+      <div>
+        <BackButton onClick={() => setPanel("main")} title="Lizenzen" />
+        <ul className="mt-4 flex flex-col">
+          {LICENSES.map((l, i) => (
+            <li key={l.name} className={`flex items-baseline gap-3 py-3.5 ${i > 0 ? "border-t border-divider" : ""}`}>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-semibold tracking-tight">{l.name}</span>
+                {l.author && <span className="block truncate text-[13px] text-faint">{l.author}</span>}
+              </span>
+              <span className="shrink-0 text-[13px] tabular-nums text-faint">{l.version}</span>
+              <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">{l.license}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-[13px] text-faint">React und Next.js laufen als Framework mit (MIT).</p>
+      </div>
+    );
+  }
+
+  if (panel === "sprache") {
+    return (
+      <div>
+        <BackButton onClick={() => setPanel("main")} title="Sprache" />
+        <ul className="mt-4 flex flex-col">
+          {LOCALES.map((l) => (
+            <li key={l.id} className="flex items-center gap-3 py-4">
+              <span className="flex-1 text-[16px] font-semibold tracking-tight">{l.label}</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label="Aktiv">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M4 12.5l5 5L20 6.5" />
+                </svg>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-sm text-faint">Weitere Sprachen folgen.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {/* Profil-Kopf: Foto/Initialen + Name + E-Mail */}
+      <div className="flex items-center gap-3.5">
+        <Avatar name={profile?.name || userName} email={userEmail} avatarUrl={profile?.avatarUrl} size={56} />
+        <div className="min-w-0">
+          <p className="truncate text-[17px] font-bold tracking-tight">{profile?.name || userName}</p>
+          <p className="truncate text-sm text-faint">{userEmail}</p>
+        </div>
+      </div>
+
+      <ul className="mt-6 flex flex-col divide-y divide-divider">
+        <li><Row title="Profil" value="Foto & Name" onClick={() => setPanel("profil")} /></li>
+        <li><Row title="Datenschutz" onClick={() => setPanel("datenschutz")} /></li>
+        <li><Row title="Sprache" value="Deutsch" onClick={() => setPanel("sprache")} /></li>
+        <li><Row title="Lizenzen" onClick={() => setPanel("lizenzen")} /></li>
+      </ul>
+
+      <h4 className="mt-8 text-[13px] font-bold uppercase tracking-wide text-faint">App</h4>
+      {cacheState === "confirm" ? (
+        <div className="mt-2 rounded-card p-5 ring-1 ring-line">
+          <p className="text-[15px] font-semibold tracking-tight">Lokale Daten löschen?</p>
+          <p className="mt-1 text-sm text-soft">Nur dieses Gerät — deine Zeiten bleiben gespeichert.</p>
+          <div className="mt-4 flex gap-2">
+            <button onClick={() => setCacheState("idle")} className="flex-1 rounded-full bg-fill py-2.5 text-sm font-semibold transition hover:bg-line">
+              Abbrechen
+            </button>
+            <button onClick={() => void clearCache()} className="flex-1 rounded-full bg-danger py-2.5 text-sm font-semibold text-white">
+              Löschen
+            </button>
+          </div>
+        </div>
+      ) : (
+        <ul className="mt-1 flex flex-col">
+          <li>
+            <Row
+              title={cacheState === "done" ? "Cache gelöscht ✓" : "Cache löschen"}
+              onClick={cacheState === "done" ? undefined : () => setCacheState("confirm")}
+            />
+          </li>
+        </ul>
+      )}
+
+      <button
+        onClick={onLogout}
+        className="mt-8 w-full rounded-full bg-fill py-3.5 text-base font-semibold text-danger transition hover:bg-danger/10"
+      >
+        Abmelden
+      </button>
+    </div>
+  );
+}

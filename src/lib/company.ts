@@ -8,8 +8,8 @@
 import { randomBytes, randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";
 import { sanitizeSource } from "./source";
-import { getJson, listJson, putJson } from "./store";
-import type { AutomationSettings, Company, StoredUser } from "./types";
+import { getJson, listJson, putJson, updateJson } from "./store";
+import type { AutomationSettings, Company, PayrollSettings, StoredUser } from "./types";
 
 const companyPath = (id: string) => `tmax/companies/${id}.json`;
 const companyPrefix = "tmax/companies/";
@@ -78,14 +78,17 @@ export async function companyMembers(companyId: string): Promise<StoredUser[]> {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Arbeitstage der Firma speichern (vom Admin gesetzt, 0 = Mo … 6 = So). */
+/** Arbeitstage der Firma speichern (vom Admin gesetzt, 0 = Mo … 6 = So).
+ *  Transaktional über updateJson (Bündel 7): parallele Änderungen am
+ *  selben Firmen-Datensatz überschreiben sich nicht mehr gegenseitig. */
 export async function saveCompanyWorkdays(company: Company, workdays: number[]): Promise<Company> {
   const clean = [...new Set(workdays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort(
     (a, b) => a - b,
   );
-  const updated: Company = { ...company, workdays: clean };
-  await putJson(companyPath(company.id), updated);
-  return updated;
+  const updated = await updateJson<Company>(companyPath(company.id), (current) =>
+    current ? { ...current, workdays: clean } : { ...company, workdays: clean },
+  );
+  return updated || { ...company, workdays: clean };
 }
 
 /** Automationen der Firma speichern (nur Admin-Aktionen rufen das auf). */
@@ -93,9 +96,21 @@ export async function saveCompanyAutomations(
   company: Company,
   automations: AutomationSettings,
 ): Promise<Company> {
-  const updated: Company = { ...company, automations };
-  await putJson(companyPath(company.id), updated);
-  return updated;
+  const updated = await updateJson<Company>(companyPath(company.id), (current) =>
+    current ? { ...current, automations } : { ...company, automations },
+  );
+  return updated || { ...company, automations };
+}
+
+/** Zuschlags-Regeln der Firma speichern (Bündel 8, nur Admin-Aktionen). */
+export async function saveCompanyPayroll(
+  company: Company,
+  payroll: PayrollSettings,
+): Promise<Company> {
+  const updated = await updateJson<Company>(companyPath(company.id), (current) =>
+    current ? { ...current, payroll } : { ...company, payroll },
+  );
+  return updated || { ...company, payroll };
 }
 
 /**

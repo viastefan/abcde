@@ -14,7 +14,7 @@ import {
   verifyAppleIdToken,
   type OAuthProvider,
 } from "@/lib/oauth";
-import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { decodeSource } from "@/lib/source";
 import type { Source, StoredUser } from "@/lib/types";
 
@@ -214,7 +214,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   const { provider } = await ctx.params;
   const url = new URL(req.url);
   if (!isOAuthProvider(provider) || provider !== "google") return fail(url.origin, "login");
-  if (!rateLimit(`oauth:${clientIp(req)}`, 30, 10 * 60 * 1000)) return fail(url.origin, "login");
+  if (!(await rateLimitOk(`oauth:${clientIp(req)}`, 30, 10 * 60 * 1000))) return fail(url.origin, "login");
   return handleGoogle(req, url);
 }
 
@@ -222,6 +222,6 @@ export async function POST(req: Request, ctx: { params: Promise<{ provider: stri
   const { provider } = await ctx.params;
   const url = new URL(req.url);
   if (!isOAuthProvider(provider) || (provider as OAuthProvider) !== "apple") return fail(url.origin, "login");
-  if (!rateLimit(`oauth:${clientIp(req)}`, 30, 10 * 60 * 1000)) return fail(url.origin, "login");
+  if (!(await rateLimitOk(`oauth:${clientIp(req)}`, 30, 10 * 60 * 1000))) return fail(url.origin, "login");
   return handleApple(req, url);
 }

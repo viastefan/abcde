@@ -5,7 +5,8 @@ import { companyOfUser } from "@/lib/company";
 import { evaluateGeoFlag } from "@/lib/geo";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
-import { deleteJson, listJson, putFile, putJson } from "@/lib/store";
+import { storePhoto } from "@/lib/photos";
+import { deleteJson, listJson, putJson } from "@/lib/store";
 import type {
   BreakPeriod,
   Company,
@@ -95,20 +96,9 @@ function cleanText(value: unknown, max: number): string | undefined {
   return trimmed ? trimmed.slice(0, max) : undefined;
 }
 
-/** Story-Foto entgegennehmen: Data-URL → Blob-Datei (produktiv) oder Data-URL behalten (Vorschau). */
+/** Story-Foto entgegennehmen: zentrale Prüfung/Ablage über lib/photos (Bündel 7). */
 async function storeStoryPhoto(email: string, shiftId: string, dataUrl: unknown): Promise<string | undefined> {
-  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) return undefined;
-  if (dataUrl.length > 2_800_000) return undefined; // ~2 MB Bildobergrenze
-  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl);
-  if (!match) return undefined;
-  const buffer = Buffer.from(match[2], "base64");
-  const ext = match[1].includes("png") ? "png" : "jpg";
-  const url = await putFile(
-    `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${shiftId}/story/${randomUUID()}.${ext}`,
-    buffer,
-    match[1],
-  );
-  return url ?? dataUrl;
+  return storePhoto(`tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${shiftId}/story`, dataUrl);
 }
 
 export async function GET() {
@@ -270,6 +260,21 @@ export async function PATCH(req: Request) {
     const imageUrl = await storeStoryPhoto(user.email, shift.id, body.image);
     if (!imageUrl) return NextResponse.json({ error: "Bitte zuerst auf dem Feld unterschreiben." }, { status: 400 });
     shift.signature = { name, imageUrl, signedAt: now };
+    await putJson(shiftPath(user.email, shift.id), shift);
+    return NextResponse.json({ shift });
+  }
+  if (action === "signEmployee") {
+    // Arbeitsschein (Bündel 8): Die Arbeitskraft unterschreibt ihre
+    // eigene beendete Schicht auf dem Gerät — steht mit Zeitstempel
+    // im PDF-Bericht, der Admin sieht den Status „unterschrieben".
+    if (shift.status !== "done") {
+      return NextResponse.json({ error: "Unterschreiben geht erst nach dem Ausstempeln." }, { status: 400 });
+    }
+    const name = cleanText(body.name, 80);
+    if (!name) return NextResponse.json({ error: "Bitte den Namen des Unterzeichners angeben." }, { status: 400 });
+    const imageUrl = await storeStoryPhoto(user.email, shift.id, body.image);
+    if (!imageUrl) return NextResponse.json({ error: "Bitte zuerst auf dem Feld unterschreiben." }, { status: 400 });
+    shift.employeeSignature = { name, imageUrl, signedAt: now };
     await putJson(shiftPath(user.email, shift.id), shift);
     return NextResponse.json({ shift });
   }

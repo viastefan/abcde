@@ -43,11 +43,14 @@
   --radius-card: 28px; /* Karten + Formular-Blöcke */
   --radius-sheet: 24px; /* Vorschau-/Hinweis-Karten */
   --radius-composer: 26px; /* AI-Eingabe-Pille */
+  --radius-panel: 20px; /* kompakte Panels/Hinweis-Karten (Bündel 5: Token existierte in Komponenten, fehlte aber hier) */
+  --radius-field: 16px; /* Eingabefelder + Zeilen-Kacheln (bisher als rounded-2xl geführt) */
 
   /* Schatten (nur Elevation von Karten/Pille — niemals an Schrift) */
   --shadow-card: 0 18px 50px rgba(0, 0, 0, 0.07);
   --shadow-pop: 0 16px 44px rgba(0, 0, 0, 0.14);
   --shadow-composer: 0 14px 40px rgba(0, 0, 0, 0.13);
+  --shadow-chip: 0 4px 14px rgba(0, 0, 0, 0.08); /* kleine Rund-Knöpfe auf getönten Karten */
 
   /* Schriftgrößen (Aussagen als Überschrift — keine Sublines).
      Zeilenhöhen verbindlich MODERN = ENG (Stefan-Regel): Überschriften
@@ -222,4 +225,78 @@ body {
   .animate-rise {
     animation: none !important;
   }
+}
+
+/* ── Bündel 5 · UI-Ausbau ──────────────────────────────────────────────
+   Gemeinsame Zustands- und Bewegungs-Sprache für die ganze App. */
+
+/* Lade-Zustand: ruhiges Pulsieren der Füll-Fläche (Skeleton) —
+   bewusst ohne Verlauf/Schimmer, die Design-Linie bleibt verlauffrei. */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.skeleton {
+  background-color: var(--color-fill);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+/* Druck-Rückmeldung für tappbare Karten und große Knöpfe:
+   kaum merkliches Einsinken beim Tippen, sonst nichts. */
+.press {
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+/* Screen-Wechsel: Inhalt steigt sanft ein (wie animate-rise, aber als
+   wiederverwendbarer Wrapper für ganze Ansichten). */
+.view-in {
+  animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+  .press {
+    transition: none;
+  }
+  .press:active {
+    transform: none;
+  }
+  .view-in {
+    animation: none;
+  }
+}
+
+/* ————————————————————————————————————————————————————————————————
+   Bündel 9 · Hybrid-Design (Stefan, 11.12.2026): Die ÖFFENTLICHE
+   Website spricht die Design-Sprache von Myulo — Inter Tight (dort
+   per next/font geladen, hier als --font-site im Site-Scope),
+   Creme-Wärme statt Reinweiß, große enge Headlines. Schiftas
+   Marken-Farben (Primär #2563EB, Sekundär #7763B4) bleiben.
+   Wirkt NUR in .site-scope (Landing + Unterseiten); die App-Ober-
+   flächen bleiben unverändert Apple-klar auf Weiß. */
+.site-scope {
+  --color-paper: #f7f3ec;
+  --color-fill: #efe9dc;
+  --color-line: #e2d9c4;
+  --color-divider: #ede6d6;
+  font-family:
+    var(--font-site), "Inter Tight", "Inter", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.site-scope h1,
+.site-scope h2 {
+  letter-spacing: -0.032em;
 }

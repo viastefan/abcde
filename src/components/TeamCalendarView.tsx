@@ -356,7 +356,7 @@ export default function TeamCalendarView() {
             })}
           </div>
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[12px] font-medium text-soft">
-            <span>Punkte = Personen mit Einsätzen (Farbe je Person)</span>
+            <span>Punkte: Einsätze je Person</span>
             <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-pause" /> Abwesenheit</span>
             <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#0f766e]" /> Kontrolle</span>
           </p>
@@ -423,7 +423,7 @@ export default function TeamCalendarView() {
               {[...byMemberDate.keys()].every((k) => !k.endsWith(`|${selected}`)) &&
                 absencesOn(selected).length === 0 &&
                 inspectionsOn(selected).length === 0 && (
-                  <li className="py-3 text-sm text-faint">An diesem Tag ist nichts geplant oder gestempelt.</li>
+                  <li className="py-3 text-sm text-faint">Nichts an diesem Tag.</li>
                 )}
             </ul>
           </div>

@@ -5,7 +5,7 @@ import { companyById } from "@/lib/company";
 import { acceptInvite, inviteByToken } from "@/lib/invites";
 import { notifyUser } from "@/lib/notify";
 import { oauthEnabled } from "@/lib/oauth";
-import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
 import { inviteStatus } from "@/lib/types";
 
@@ -59,7 +59,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
   const { token } = await ctx.params;
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
-  if (!rateLimit(`invite-accept:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
+  if (!(await rateLimitOk(`invite-accept:${clientIp(req)}`, 20, 10 * 60 * 1000))) {
     return NextResponse.json({ error: "Zu viele Versuche. Bitte kurz warten." }, { status: 429 });
   }
   const me = await findUser(session.email);

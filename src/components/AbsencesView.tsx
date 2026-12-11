@@ -68,13 +68,13 @@ export default function AbsencesView() {
     setBusy(false);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Das hat nicht geklappt.");
+      setHint(data.error || "Fehlgeschlagen.");
       return;
     }
     setFrom("");
     setTo("");
     setNote("");
-    setHint("Antrag ist raus — dein Admin entscheidet darüber.");
+    setHint("Antrag gesendet.");
     void load();
   }
 
@@ -141,7 +141,7 @@ export default function AbsencesView() {
           disabled={busy || !from}
           className="mt-3 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
         >
-          Antrag senden
+          Senden
         </button>
         {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
       </div>

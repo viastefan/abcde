@@ -105,7 +105,7 @@ export async function POST(req: Request) {
   return NextResponse.json({ invoice }, { status: 201 });
 }
 
-/** status | delete */
+/** status | delete | dueDate */
 export async function PATCH(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
@@ -126,6 +126,20 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Unbekannter Status." }, { status: 400 });
     }
     invoice.status = status;
+    await putJson(invoicePath(user.email, invoice.id), invoice);
+    return NextResponse.json({ invoice });
+  }
+  if (action === "dueDate") {
+    // Zahlungsziel (Bündel 8): Grundlage für „überfällig" in der
+    // Geld-Übersicht. null/leer entfernt das Ziel wieder.
+    const raw = body.dueDate;
+    if (raw === null || raw === "") {
+      delete invoice.dueDate;
+    } else if (typeof raw === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      invoice.dueDate = raw;
+    } else {
+      return NextResponse.json({ error: "Zahlungsziel als YYYY-MM-DD angeben." }, { status: 400 });
+    }
     await putJson(invoicePath(user.email, invoice.id), invoice);
     return NextResponse.json({ invoice });
   }

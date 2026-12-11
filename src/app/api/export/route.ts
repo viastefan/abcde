@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { shiftsPdf } from "@/lib/pdf";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
-import { driveMsTotal, formatDuration, netMs, type Shift } from "@/lib/types";
+import { breakMsTotal, driveMsTotal, formatDuration, netMs, type Shift } from "@/lib/types";
 
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
 
@@ -50,10 +50,8 @@ export async function GET(req: Request) {
     ["Datum", "Start", "Ende", "Netto", "Pausen", "Fahrzeit", "Ort/Kunde", "Standort", "Standort-Hinweis", "Notiz"].map(csvCell).join(";"),
   ];
   for (const s of shifts) {
-    const breakMs = s.breaks.reduce(
-      (sum, b) => sum + (new Date(b.endAt || b.startAt).getTime() - new Date(b.startAt).getTime()),
-      0,
-    );
+    // breakMsTotal zählt Perioden UND die feste Nachtrag-Dauer (Bündel 10).
+    const breakMs = breakMsTotal(s);
     const driveMs = driveMsTotal(s);
     rows.push(
       [
@@ -61,9 +59,9 @@ export async function GET(req: Request) {
         new Date(s.startAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }),
         s.endAt ? new Date(s.endAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "",
         formatDuration(netMs(s)),
-        s.breaks.length ? formatDuration(breakMs) : "",
+        s.breaks.length || s.breakMinutesFixed ? formatDuration(breakMs) : "",
         driveMs ? formatDuration(driveMs) : "",
-        s.label || "",
+        `${s.label || ""}${s.lateEntry ? " (Nachtrag)" : ""}`,
         s.startGeo ? `${s.startGeo.lat},${s.startGeo.lng}` : "",
         s.geoFlag ? `${s.geoFlag.distanceM} m von ${s.geoFlag.siteName} (Radius ${s.geoFlag.radiusM} m)` : "",
         s.note || "",

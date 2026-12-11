@@ -13,9 +13,11 @@ import {
 } from "@/lib/types";
 import { captureSource } from "@/lib/source";
 import { taskIconColor } from "@/lib/taskicons";
+import Avatar from "./Avatar";
 import EmployerToday from "./EmployerToday";
+import { EmptyState } from "./UiStates";
 
-export type HomeSection = "tasks" | "absences" | "materials" | "forms" | "more";
+export type HomeSection = "tasks" | "absences" | "materials" | "forms" | "more" | "settings";
 
 function todayStr(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -46,9 +48,6 @@ function windowLabel(e: ScheduleEntry): string {
   const mins = plannedMinutes(e);
   const dur = mins ? ` · ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")} h` : "";
   return `${e.startTime} → ${e.endTime || "…"} Uhr${dur}`;
-}
-function initials(name: string): string {
-  return name.split(" ").map((p) => p[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 }
 
 /** Großer Fortschritts-Ring der Stundenzettel-Karte (Primärfarbe). */
@@ -81,36 +80,32 @@ function BigRing({ frac, pct }: { frac: number; pct: number | null }) {
   );
 }
 
+/**
+ * Schnellzugriff-Icons (Bündel 10): einheitlicher Marken-Icon-Stil —
+ * gefüllte Formen (currentColor) statt dünner Strich-Icons, eine
+ * Silhouetten-Sprache (rund, voll, 24er-Raster) auf den Weich-Kacheln.
+ */
 const QUICK_ICONS: Record<string, ReactNode> = {
   absences: (
-    <>
-      <path d="M12 21c-4-3.2-7.5-6.6-7.5-10.4C4.5 7 6.9 5 9.3 5c1.1 0 2.1.4 2.7 1.1C12.6 5.4 13.6 5 14.7 5c2.4 0 4.8 2 4.8 5.6 0 1.5-.5 3-1.4 4.4" />
-      <path d="M12 21c.6-2.9.6-6.5-.5-10M12 13c1.8-.6 3.4-1.9 4.2-3.7M12 10.5C10.4 9.9 9.2 8.7 8.6 7" />
-    </>
+    <path d="M20.9 3.1c-.1-.6-.6-1-1.2-1C14.3 2.4 9.4 5.6 6.3 10.4 4.6 13 3.5 16 3.1 19.1c-.1.6.4 1.1 1 1.1 3.1-.3 6.1-1.4 8.7-3.1 4.8-3.2 8-8 8.3-13.4 0-.2-.1-.4-.2-.6ZM7 17.5c.7-3.4 2.6-6.6 5.3-9 .3-.3.8-.3 1.1 0 .3.3.3.8 0 1.1-2.4 2.1-4.1 5-4.8 8-.1.4-.5.7-.9.6-.4-.1-.7-.4-.7-.7Z" />
   ),
   materials: (
     <>
-      <path d="M4 8.5L12 4l8 4.5v7L12 20l-8-4.5z" />
-      <path d="M4 8.5L12 13l8-4.5M12 13v7" />
+      <path d="M12 2.7 3.6 7.1v9.8L12 21.3l8.4-4.4V7.1L12 2.7Zm0 2.3 5.9 3.1L12 11.2 6.1 8.1 12 5Z" />
+      <path d="M5.3 9.4 11 12.4v6.5l-5.7-3V9.4Zm13.4 0v6.5l-5.7 3v-6.5l5.7-3Z" opacity=".55" />
     </>
   ),
   tasks: (
-    <>
-      <rect x="5" y="4" width="14" height="17" rx="2.5" />
-      <path d="M9 4.5V3h6v1.5M9 13l2.2 2.2L15.5 11M9 18h6" />
-    </>
+    <path d="M9 3.5h6a1 1 0 0 1 1 1V5h2A2.5 2.5 0 0 1 20.5 7.5v11A2.5 2.5 0 0 1 18 21H6a2.5 2.5 0 0 1-2.5-2.5v-11A2.5 2.5 0 0 1 6 5h2v-.5a1 1 0 0 1 1-1Zm6.9 7.2a1 1 0 0 0-1.4-1.4l-3.7 3.7-1.3-1.3a1 1 0 1 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4.4-4.4Z" />
   ),
   forms: (
-    <>
-      <path d="M6 3.5h8L19 8.5v12H6z" />
-      <path d="M13.5 3.5v5.5H19M9.5 12.5l1.8 1.8 3.4-3.8" />
-    </>
+    <path d="M13.5 3H7A2.5 2.5 0 0 0 4.5 5.5v13A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V9.5L13.5 3Zm4.2 8H14a1 1 0 0 1-1-1V6.3L17.7 11ZM9 13.2h6a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2Zm0 3.6h4a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2Z" />
   ),
 };
 
 function QuickIcon({ icon, size = 22 }: { icon: ReactNode; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
       {icon}
     </svg>
   );
@@ -126,6 +121,7 @@ function QuickIcon({ icon, size = 22 }: { icon: ReactNode; size?: number }) {
  */
 export default function HomeView({
   userName,
+  userEmail,
   userAvatarUrl,
   userRole,
   shifts,
@@ -135,6 +131,7 @@ export default function HomeView({
   onNavigate,
 }: {
   userName: string;
+  userEmail?: string;
   userAvatarUrl?: string;
   userRole: UserRole;
   shifts: Shift[];
@@ -272,52 +269,42 @@ export default function HomeView({
   const quickRows: {
     id: HomeSection;
     title: string;
-    sub: string;
     icon: ReactNode;
     tile: string;
     color: string;
     count: number;
-    countLabel: string;
   }[] = [
     {
       id: "absences",
       title: "Abwesenheit",
-      sub: "Abwesenheiten einreichen und einsehen",
       icon: QUICK_ICONS.absences,
       tile: "bg-secondary-soft",
       color: "text-secondary",
       count: counts.absences,
-      countLabel: isLead ? "offene Anträge" : "offene Anträge von dir",
     },
     {
       id: "materials",
       title: "Materialbestellung",
-      sub: "Bestellungen einreichen und einsehen",
       icon: QUICK_ICONS.materials,
       tile: "bg-primary-faint",
       color: "text-primary",
       count: counts.materials,
-      countLabel: "offen",
     },
     {
       id: "tasks",
       title: "Aufgaben",
-      sub: "Aufgaben erstellen und verwalten",
       icon: QUICK_ICONS.tasks,
       tile: "bg-primary-faint",
       color: "text-primary",
       count: todaysTasks.filter((t) => !taskProgress(t).complete).length,
-      countLabel: "heute offen",
     },
     {
       id: "forms",
       title: "Formulare",
-      sub: "Formulare ausfüllen und ansehen",
       icon: QUICK_ICONS.forms,
       tile: "bg-secondary-soft",
       color: "text-secondary",
       count: counts.forms,
-      countLabel: isLead ? "Einreichungen" : "verfügbar",
     },
   ];
 
@@ -325,14 +312,17 @@ export default function HomeView({
     <div>
       {/* ── Kopf: Avatar + Begrüßung + Einstellungen ─────────────────── */}
       <div className="flex items-center gap-3.5">
-        {userAvatarUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={userAvatarUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-line" />
-        ) : (
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary-faint text-[15px] font-bold text-primary">
-            {initials(userName)}
-          </span>
-        )}
+        {/* Profilbild prominent (Bündel 10): Foto oder Initialen-Avatar
+            in stabil zugeordneter Marken-Farbe — Tippen öffnet die
+            Einstellungen mit dem Profil. */}
+        <button
+          type="button"
+          onClick={() => onNavigate("settings")}
+          aria-label="Profil und Einstellungen öffnen"
+          className="shrink-0 rounded-full transition active:scale-95"
+        >
+          <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={52} />
+        </button>
         <h2 className="min-w-0 flex-1 truncate text-title font-bold leading-[1.08] tracking-tight">
           {greeting()}, {firstName} <span aria-hidden>👋</span>
         </h2>
@@ -362,7 +352,7 @@ export default function HomeView({
             {monthSollMs > 0 ? `/ ${fmtHM(monthSollMs)}` : "diesen Monat"}
           </span>
         </span>
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-sm">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-chip">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
@@ -387,7 +377,7 @@ export default function HomeView({
               seit {timeLabel(active.startAt)} Uhr · bisher {formatDuration(netMs(active))}
             </span>
           </span>
-          <span className="shrink-0 text-sm font-semibold text-primary">Öffnen →</span>
+          <span className="shrink-0 text-sm font-semibold text-primary">Öffnen</span>
         </button>
       )}
 
@@ -448,7 +438,7 @@ export default function HomeView({
                   onClick={() => void startFor(t.siteName || t.title)}
                   disabled={busy || Boolean(active)}
                   aria-label={`Schicht für ${objectName} starten`}
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
+                  className="press flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-pop hover:bg-primary/80 disabled:opacity-40"
                 >
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     <path d="M8 5.5v13l11-6.5z" />
@@ -464,7 +454,7 @@ export default function HomeView({
             <div className="min-w-0 flex-1">
               <span className="flex items-center gap-2 text-[13px] font-semibold text-primary">
                 <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
-                Einsatz{e.assignedBy ? " · vom Admin geplant" : ""}
+                Einsatz
               </span>
               <span className="mt-1 block truncate text-[19px] font-bold leading-[1.2] tracking-tight">{e.label || e.title}</span>
               <span className="mt-0.5 block text-[13px] tabular-nums text-faint">
@@ -476,7 +466,7 @@ export default function HomeView({
               onClick={() => void startFor(e.label || e.title)}
               disabled={busy || Boolean(active)}
               aria-label={`Schicht für ${e.label || e.title} starten`}
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-pop transition hover:bg-primary/80 disabled:opacity-40"
+              className="press flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-pop hover:bg-primary/80 disabled:opacity-40"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <path d="M8 5.5v13l11-6.5z" />
@@ -485,12 +475,7 @@ export default function HomeView({
           </article>
         ))}
 
-        {tasksTotal === 0 && (
-          <p className="py-2 text-[15px] text-faint">
-            Für heute ist nichts geplant. Neue Einsätze legt dein Admin an — oder du erstellst dir unter
-            „Aufgaben" selbst eine.
-          </p>
-        )}
+        {tasksTotal === 0 && <EmptyState title="Heute nichts geplant." />}
       </div>
 
       {/* ── Schnellzugriffe ──────────────────────────────────────────── */}
@@ -504,7 +489,6 @@ export default function HomeView({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[16px] font-semibold tracking-tight">{row.title}</span>
-                <span className="block truncate text-[13px] text-faint">{row.sub}</span>
               </span>
               {row.count > 0 && (
                 <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-[12px] font-bold tabular-nums text-white">
@@ -528,15 +512,10 @@ export default function HomeView({
             {isLead ? "Deine Firma" : "Einer Firma beitreten"}
           </h3>
           {isLead ? (
-            <p className="mt-2 text-[15px] leading-[1.5] text-soft">
-              Lege im Team-Bereich deine Firma an — danach kannst du deine Leute per Code einladen und ihnen
-              Einsätze und Aufgaben geben.
-            </p>
+            <p className="mt-2 text-[15px] leading-[1.5] text-soft">Lege deine Firma im Team-Bereich an.</p>
           ) : (
             <>
-              <p className="mt-2 text-[15px] leading-[1.5] text-soft">
-                Dein Admin hat einen Einladungs-Code für dich. Damit siehst du deine Einsätze und Aufgaben.
-              </p>
+              <p className="mt-2 text-[15px] leading-[1.5] text-soft">Code von deinem Admin eingeben.</p>
               <div className="mt-4 flex gap-2">
                 <input
                   value={joinCode}
@@ -572,7 +551,7 @@ export default function HomeView({
             <h3 className="text-section font-bold tracking-tight">Entscheidungen aus Festag</h3>
             {festag.mode === "demo" && (
               <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">
-                Demo — Live-Anbindung folgt
+                Demo
               </span>
             )}
           </div>
@@ -597,7 +576,7 @@ export default function HomeView({
                   rel="noreferrer"
                   className="mt-3 inline-flex rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-primary/80"
                 >
-                  In Festag entscheiden
+                  Entscheiden
                 </a>
               </article>
             ))}

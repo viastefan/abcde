@@ -91,7 +91,7 @@ export function StoryCapture({
     try {
       setPhoto(await downscale(file));
     } catch {
-      setHint("Das Foto konnte nicht gelesen werden.");
+      setHint("Foto nicht lesbar.");
     }
   }
 
@@ -111,7 +111,7 @@ export function StoryCapture({
       if (fileRef.current) fileRef.current.value = "";
       await onChanged();
     } else {
-      setHint("Der Moment konnte nicht gespeichert werden.");
+      setHint("Speichern fehlgeschlagen.");
     }
     setBusy(false);
   }
@@ -162,7 +162,7 @@ export function StoryCapture({
             }}
             className="text-[13px] font-medium text-faint transition hover:text-danger"
           >
-            Foto entfernen
+            Entfernen
           </button>
         </div>
       )}

@@ -1,31 +1,49 @@
 /**
- * Daten-Schicht als ADAPTER: zwei gleichwertige Implementierungen hinter
- * derselben Schnittstelle (putJson/getJson/listJson/deleteJson/putFile).
+ * Daten-Schicht (Bündel 7 — Backend-Ausbau): drei gleichwertige Adapter
+ * hinter derselben Schnittstelle (putJson/getJson/listJson/deleteJson/
+ * putFile) plus einer transaktionalen Schreib-Funktion (updateJson).
  *
- *   memory — Server-Speicher (flüchtig, für lokale Entwicklung/Vorschau)
- *   blob   — Vercel Blob (dauerhaft, produktiv)
+ *   memory — Server-Speicher (flüchtig, lokale Entwicklung/Vorschau)
+ *   blob   — Vercel Blob (dauerhaft, produktiv auf Vercel)
+ *   file   — lokale JSON-Dateien (dauerhaft, Selbst-Hosting + Tests;
+ *            Verzeichnis über SCHIFTA_DATA_DIR, Standard: ./.data)
  *
- * Der Wechsel ist EINE Env-Variable: SCHIFTA_DATA_BACKEND=memory|blob.
+ * Der Wechsel ist EINE Env-Variable: SCHIFTA_DATA_BACKEND=memory|blob|file.
  * Ohne Angabe gilt automatisch: blob, sobald ein BLOB_READ_WRITE_TOKEN
  * gesetzt ist, sonst memory. Erzwingt man blob ohne Token, startet die App
  * nicht mit falschen Versprechen, sondern fällt sichtbar auf memory zurück
  * (storeStatus() zeigt den ehrlichen Ist-Zustand für den Admin-Bereich).
+ *
+ * Versionierung/Konkurrenz: Jeder Datensatz (Objekt) trägt intern die
+ * Felder `_v` (Zähler) und `_updatedAt`; sie werden beim Lesen entfernt
+ * und sind für Aufrufer unsichtbar. updateJson() führt ein
+ * Lesen→Ändern→Schreiben unter einer pfadweisen Sperre (pro Instanz)
+ * aus und prüft vor dem Schreiben die Version erneut — hat eine andere
+ * Instanz dazwischen geschrieben, wird die Änderung auf dem frischen
+ * Stand erneut angewendet (bis zu 6 Versuche). So gehen bei parallelen
+ * Zugriffen keine Updates verloren, soweit die Plattform es hergibt
+ * (Vercel Blob kennt keine echten Transaktionen — Restrisiko bei
+ * exakt gleichzeitigem Schreiben mehrerer Instanzen auf denselben
+ * Datensatz bleibt bestehen und ist hier ehrlich benannt).
+ * Bestands-Datensätze ohne `_v` erhalten ihre Version lazy beim ersten
+ * Schreibzugriff bzw. gesammelt über migrateRecordVersions() (Job-Lauf).
  */
 import { del, list, put } from "@vercel/blob";
 
-export type DataBackend = "memory" | "blob";
+export type DataBackend = "memory" | "blob" | "file";
 
 const blobConfigured = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 
 function forcedBackend(): DataBackend | null {
   const v = (process.env.SCHIFTA_DATA_BACKEND || "").toLowerCase();
-  return v === "memory" || v === "blob" ? v : null;
+  return v === "memory" || v === "blob" || v === "file" ? v : null;
 }
 
 /** Welcher Adapter läuft wirklich (nach Fallback-Regeln)? */
 export function activeBackend(): DataBackend {
   const forced = forcedBackend();
   if (forced === "memory") return "memory";
+  if (forced === "file") return "file";
   if (forced === "blob" && blobConfigured()) return "blob";
   return blobConfigured() ? "blob" : "memory";
 }
@@ -42,72 +60,162 @@ export function storeStatus(): {
     backend,
     forced: forcedBackend(),
     blobConfigured: blobConfigured(),
-    durable: backend === "blob",
+    durable: backend !== "memory",
   };
 }
 
 const useBlob = () => activeBackend() === "blob";
 
+/* ── Roh-Schicht (Strings) je Adapter ──────────────────────────────────── */
+
+type RawAdapter = {
+  getRaw(path: string): Promise<string | null>;
+  putRaw(path: string, raw: string): Promise<void>;
+  deleteRaw(path: string): Promise<void>;
+  listPaths(prefix: string): Promise<string[]>;
+  putFile(path: string, data: Buffer, contentType: string): Promise<string | null>;
+};
+
 /* ── Adapter: Server-Speicher ──────────────────────────────────────────── */
 
-const memory = new Map<string, string>();
+const memoryMap = new Map<string, string>();
 
-const memoryStore = {
-  async putJson(path: string, value: unknown): Promise<void> {
-    memory.set(path, JSON.stringify(value));
+const memoryRaw: RawAdapter = {
+  async getRaw(path) {
+    return memoryMap.get(path) ?? null;
   },
-  async getJson<T>(path: string): Promise<T | null> {
-    const raw = memory.get(path);
-    return raw ? (JSON.parse(raw) as T) : null;
+  async putRaw(path, raw) {
+    memoryMap.set(path, raw);
   },
-  async deleteJson(path: string): Promise<void> {
-    memory.delete(path);
+  async deleteRaw(path) {
+    memoryMap.delete(path);
   },
-  async putFile(_path: string, _data: Buffer, _contentType: string): Promise<string | null> {
+  async listPaths(prefix) {
+    return [...memoryMap.keys()].filter((k) => k.startsWith(prefix));
+  },
+  async putFile() {
     return null; // Aufrufer fällt auf eine Data-URL im Datensatz zurück
   },
-  async listJson<T>(prefix: string): Promise<T[]> {
-    const out: T[] = [];
-    for (const [key, raw] of memory) {
-      if (key.startsWith(prefix)) out.push(JSON.parse(raw) as T);
+};
+
+/* ── Adapter: lokale Dateien (atomar über tmp + rename) ────────────────── */
+
+function fileDir(): string {
+  return process.env.SCHIFTA_DATA_DIR || `${process.cwd()}/.data`;
+}
+
+function safeFilePath(path: string): string | null {
+  const clean = path.replace(/\\/g, "/");
+  if (clean.split("/").some((seg) => seg === ".." || seg === "")) return null;
+  return `${fileDir()}/${clean}`;
+}
+
+const fileRaw: RawAdapter = {
+  async getRaw(path) {
+    const full = safeFilePath(path);
+    if (!full) return null;
+    try {
+      const fs = await import(/* webpackIgnore: true */ "fs/promises");
+      return await fs.readFile(full, "utf8");
+    } catch {
+      return null;
     }
-    return out;
+  },
+  async putRaw(path, raw) {
+    const full = safeFilePath(path);
+    if (!full) throw new Error(`Ungültiger Datenpfad: ${path}`);
+    const fs = await import(/* webpackIgnore: true */ "fs/promises");
+    const nodePath = await import(/* webpackIgnore: true */ "path");
+    await fs.mkdir(nodePath.dirname(full), { recursive: true });
+    const tmp = `${full}.tmp-${process.pid}-${Math.random().toString(36).slice(2, 9)}`;
+    await fs.writeFile(tmp, raw, "utf8");
+    await fs.rename(tmp, full);
+  },
+  async deleteRaw(path) {
+    const full = safeFilePath(path);
+    if (!full) return;
+    try {
+      const fs = await import(/* webpackIgnore: true */ "fs/promises");
+      await fs.unlink(full);
+    } catch {
+      /* nicht vorhanden — ok */
+    }
+  },
+  async listPaths(prefix) {
+    const fs = await import(/* webpackIgnore: true */ "fs/promises");
+    const base = fileDir();
+    const out: string[] = [];
+    async function walk(dir: string): Promise<void> {
+      let entries: import("fs").Dirent[];
+      try {
+        entries = await fs.readdir(dir, { withFileTypes: true });
+      } catch {
+        return;
+      }
+      for (const e of entries) {
+        const full = `${dir}/${e.name}`;
+        if (e.isDirectory()) await walk(full);
+        else if (e.isFile() && !e.name.includes(".tmp-")) {
+          const rel = full.slice(base.length + 1);
+          if (rel.startsWith(prefix)) out.push(rel);
+        }
+      }
+    }
+    await walk(base);
+    return out.sort();
+  },
+  async putFile(path, data) {
+    const full = safeFilePath(path);
+    if (!full) return null;
+    const fs = await import(/* webpackIgnore: true */ "fs/promises");
+    const nodePath = await import(/* webpackIgnore: true */ "path");
+    await fs.mkdir(nodePath.dirname(full), { recursive: true });
+    const tmp = `${full}.tmp-${process.pid}-${Math.random().toString(36).slice(2, 9)}`;
+    await fs.writeFile(tmp, data);
+    await fs.rename(tmp, full);
+    return `file://${full}`;
   },
 };
 
 /* ── Adapter: Vercel Blob (ein JSON-Objekt pro Datensatz) ──────────────── */
 
-async function fetchJson<T>(url: string): Promise<T | null> {
+async function fetchText(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) return null;
-    return (await res.json()) as T;
+    return await res.text();
   } catch {
     return null;
   }
 }
 
-const blobStore = {
-  async putJson(path: string, value: unknown): Promise<void> {
-    await put(path, JSON.stringify(value), {
+async function blobHit(path: string): Promise<{ url: string } | null> {
+  const { blobs } = await list({ prefix: path, limit: 1 });
+  return blobs.find((b) => b.pathname === path) || null;
+}
+
+const blobRaw: RawAdapter = {
+  async getRaw(path) {
+    const hit = await blobHit(path);
+    return hit ? fetchText(hit.url) : null;
+  },
+  async putRaw(path, raw) {
+    await put(path, raw, {
       access: "public",
       addRandomSuffix: false,
       allowOverwrite: true,
       contentType: "application/json",
     });
   },
-  async getJson<T>(path: string): Promise<T | null> {
-    const { blobs } = await list({ prefix: path, limit: 1 });
-    const hit = blobs.find((b) => b.pathname === path);
-    if (!hit) return null;
-    return fetchJson<T>(hit.url);
-  },
-  async deleteJson(path: string): Promise<void> {
-    const { blobs } = await list({ prefix: path, limit: 1 });
-    const hit = blobs.find((b) => b.pathname === path);
+  async deleteRaw(path) {
+    const hit = await blobHit(path);
     if (hit) await del(hit.url);
   },
-  async putFile(path: string, data: Buffer, contentType: string): Promise<string | null> {
+  async listPaths(prefix) {
+    const { blobs } = await list({ prefix, limit: 1000 });
+    return blobs.map((b) => b.pathname);
+  },
+  async putFile(path, data, contentType) {
     const blob = await put(path, data, {
       access: "public",
       addRandomSuffix: false,
@@ -116,25 +224,192 @@ const blobStore = {
     });
     return blob.url;
   },
-  async listJson<T>(prefix: string): Promise<T[]> {
-    const { blobs } = await list({ prefix, limit: 1000 });
-    const out: T[] = [];
-    for (const b of blobs) {
-      const value = await fetchJson<T>(b.url);
-      if (value) out.push(value);
-    }
-    return out;
-  },
 };
+
+function rawAdapter(): RawAdapter {
+  const backend = activeBackend();
+  return backend === "blob" ? blobRaw : backend === "file" ? fileRaw : memoryRaw;
+}
+
+/* ── Versionierung (intern: `_v` + `_updatedAt`, lesend entfernt) ──────── */
+
+type Versioned = Record<string, unknown> & { _v?: number; _updatedAt?: string };
+
+function isPlainRecord(value: unknown): value is Versioned {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function stripMeta<T>(value: T): T {
+  if (!isPlainRecord(value)) return value;
+  const { _v: _ignoredV, _updatedAt: _ignoredAt, ...rest } = value;
+  return rest as T;
+}
+
+function parseRaw<T>(raw: string | null): { data: T | null; version: number } {
+  if (!raw) return { data: null, version: 0 };
+  try {
+    const parsed = JSON.parse(raw) as Versioned;
+    const version = isPlainRecord(parsed) && typeof parsed._v === "number" ? parsed._v : 0;
+    return { data: stripMeta(parsed) as T, version };
+  } catch {
+    return { data: null, version: 0 };
+  }
+}
+
+function withMeta(value: unknown, version: number): string {
+  if (isPlainRecord(value)) {
+    return JSON.stringify({ ...value, _v: version, _updatedAt: new Date().toISOString() });
+  }
+  return JSON.stringify(value);
+}
 
 /* ── Öffentliche Schnittstelle (unverändert für alle Aufrufer) ─────────── */
 
-const store = () => (useBlob() ? blobStore : memoryStore);
+export async function putJson(path: string, value: unknown): Promise<void> {
+  const adapter = rawAdapter();
+  if (isPlainRecord(value)) {
+    const { version } = parseRaw(await adapter.getRaw(path));
+    await adapter.putRaw(path, withMeta(value, version + 1));
+    return;
+  }
+  await adapter.putRaw(path, JSON.stringify(value));
+}
 
-export const putJson = (path: string, value: unknown) => store().putJson(path, value);
-export const getJson = <T>(path: string) => store().getJson<T>(path);
-export const deleteJson = (path: string) => store().deleteJson(path);
-export const listJson = <T>(prefix: string) => store().listJson<T>(prefix);
+export async function getJson<T>(path: string): Promise<T | null> {
+  const { data } = parseRaw<T>(await rawAdapter().getRaw(path));
+  return data;
+}
+
+/** Wie getJson, aber inklusive Versions-Metadaten (Migration/Diagnose). */
+export async function getVersionedJson<T>(
+  path: string,
+): Promise<{ data: T; version: number } | null> {
+  const { data, version } = parseRaw<T>(await rawAdapter().getRaw(path));
+  return data === null ? null : { data, version };
+}
+
+export async function deleteJson(path: string): Promise<void> {
+  await rawAdapter().deleteRaw(path);
+}
+
+export async function listJson<T>(prefix: string): Promise<T[]> {
+  const adapter = rawAdapter();
+  const paths = await adapter.listPaths(prefix);
+  const out: T[] = [];
+  for (const p of paths) {
+    const { data } = parseRaw<T>(await adapter.getRaw(p));
+    if (data !== null && data !== undefined) out.push(data);
+  }
+  return out;
+}
+
+/** Alle Datensatz-Pfade unter einem Präfix (Migration/Diagnose). */
+export const listPaths = (prefix: string) => rawAdapter().listPaths(prefix);
+
 /** Binärdatei ablegen; im Memory-Modus null → Aufrufer nutzt eine Data-URL. */
 export const putFile = (path: string, data: Buffer, contentType: string) =>
-  store().putFile(path, data, contentType);
+  rawAdapter().putFile(path, data, contentType);
+
+/* ── Transaktionales Lesen→Ändern→Schreiben ────────────────────────────── */
+
+const pathLocks = new Map<string, Promise<unknown>>();
+
+function withPathLock<T>(path: string, fn: () => Promise<T>): Promise<T> {
+  const prev = pathLocks.get(path) || Promise.resolve();
+  const run = prev.then(fn, fn);
+  pathLocks.set(
+    path,
+    run.then(
+      () => undefined,
+      () => undefined,
+    ),
+  );
+  return run;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Datensatz atomar verändern: `fn` bekommt den aktuellen Stand (oder
+ * null) und gibt den neuen Stand zurück (undefined = nichts schreiben).
+ * Innerhalb der Instanz serialisiert eine pfadweise Sperre die Zugriffe;
+ * instanzübergreifend erkennt der Versions-Vergleich vor dem Schreiben
+ * Zwischen-Schreibvorgänge und wendet `fn` auf dem frischen Stand erneut
+ * an. `fn` muss deshalb seiteneffektfrei gegenüber dem Datensatz sein.
+ */
+export async function updateJson<T>(
+  path: string,
+  fn: (current: T | null) => Promise<T | undefined> | T | undefined,
+): Promise<T | null> {
+  return withPathLock(path, async () => {
+    const adapter = rawAdapter();
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      const { data, version } = parseRaw<T>(await adapter.getRaw(path));
+      const next = await fn(data);
+      if (next === undefined) return data;
+      // Vor dem Schreiben erneut lesen: Hat jemand anderes (andere
+      // Instanz) dazwischen geschrieben, nicht überschreiben, sondern
+      // auf dem frischen Stand erneut anwenden.
+      const check = parseRaw<T>(await adapter.getRaw(path));
+      if (check.version !== version) {
+        await sleep(15 * (attempt + 1));
+        continue;
+      }
+      await adapter.putRaw(path, withMeta(next, version + 1));
+      return next;
+    }
+    throw new Error(`updateJson: Versionskonflikt für ${path} nach 6 Versuchen.`);
+  });
+}
+
+/**
+ * Bestands-Migration: Datensätze ohne Versionsfeld erhalten `_v: 1`,
+ * ohne ihre Inhalte zu verändern. Läuft im Hintergrund-Job; Rückgabe =
+ * Anzahl migrierter Datensätze. Reine Lese-Datensätze bleiben gültig —
+ * die Migration ist eine Vereinheitlichung, keine Voraussetzung.
+ */
+export async function migrateRecordVersions(prefixes: string[]): Promise<number> {
+  const adapter = rawAdapter();
+  let migrated = 0;
+  for (const prefix of prefixes) {
+    const paths = await adapter.listPaths(prefix);
+    for (const p of paths) {
+      const raw = await adapter.getRaw(p);
+      if (!raw) continue;
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        continue;
+      }
+      if (isPlainRecord(parsed) && typeof parsed._v !== "number") {
+        await adapter.putRaw(p, withMeta(parsed, 1));
+        migrated += 1;
+      }
+    }
+  }
+  return migrated;
+}
+
+/**
+ * Selbsttest der Speicher-Schicht: schreibt, liest und verändert einen
+ * Test-Datensatz (inkl. Versionsprüfung) und räumt wieder auf. Wird vom
+ * Gesundheits-Endpunkt NICHT bei jedem Aufruf ausgeführt (zu teuer),
+ * sondern vom Hintergrund-Job; das Ergebnis steht im Job-Bericht.
+ */
+export async function storeSelfTest(): Promise<{ ok: boolean; detail: string }> {
+  const probe = `tmax/meta/selftest-${process.pid}.json`;
+  try {
+    await putJson(probe, { probe: true, n: 1 });
+    const first = await getJson<{ n: number }>(probe);
+    if (!first || first.n !== 1) return { ok: false, detail: "Lesen nach Schreiben fehlgeschlagen." };
+    const updated = await updateJson<{ n: number }>(probe, (cur) => ({ n: (cur?.n || 0) + 1 }));
+    if (!updated || updated.n !== 2) return { ok: false, detail: "updateJson ohne Wirkung." };
+    const versioned = await getVersionedJson(probe);
+    if (!versioned || versioned.version < 2) return { ok: false, detail: "Versionszähler fehlt." };
+    await deleteJson(probe);
+    return { ok: true, detail: `Schreiben/Lesen/updateJson ok (Backend: ${activeBackend()}).` };
+  } catch (err) {
+    return { ok: false, detail: err instanceof Error ? err.message : "Unbekannter Fehler." };
+  }
+}

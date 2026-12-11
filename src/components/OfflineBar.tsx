@@ -37,8 +37,8 @@ export default function OfflineBar() {
       <p className="flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-white shadow-pop">
         <span className={`h-2 w-2 shrink-0 rounded-full ${online ? "bg-live" : "bg-pause"}`} aria-hidden />
         {online
-          ? `${pending} ${pending === 1 ? "Stempel wartet" : "Stempel warten"} auf die Synchronisierung.`
-          : `Du bist offline — Stempel werden auf diesem Gerät gespeichert${pending ? ` (${pending} wartet)` : ""}.`}
+          ? `${pending} warten auf Sync.`
+          : `Offline — Stempel werden gespeichert${pending ? ` · ${pending} offen` : ""}.`}
       </p>
     </div>
   );
