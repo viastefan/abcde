@@ -181,38 +181,6 @@ function TabIcon({ icon, size = 20 }: { icon: ReactNode; size?: number }) {
   );
 }
 
-/**
- * Kopf-Kreisgruppe (Korrektur Stefan 11.12.2026, 12:24 Uhr): hinten
- * das Markenzeichen (Blob) in einem ruhigen Kreis, davor rechts —
- * eingerückt mit ~30 % Überlappung — der eigene Profil-Kreis
- * (Profilfoto, sonst Initialen). Der Firmenname bleibt der Titel
- * daneben. NICHT hierher gehört das große Profilbild an der
- * Begrüßung — das bleibt entfernt.
- */
-function HeaderMark({
-  userName,
-  userEmail,
-  userAvatarUrl,
-}: {
-  userName: string;
-  userEmail: string;
-  userAvatarUrl?: string;
-}) {
-  return (
-    <span className="relative flex shrink-0 items-center" aria-hidden>
-      <span className="animate-hdr-circle relative z-10 -ml-3 flex">
-        <Avatar
-          name={userName}
-          email={userEmail}
-          avatarUrl={userAvatarUrl}
-          size={40}
-          className="ring-2 ring-white"
-        />
-      </span>
-    </span>
-  );
-}
-
 /** Menü-Knopf oben rechts (drei Punkte, ruhiger Ring-Knopf wie die Glocke). */
 /**
  * Einheitlicher Menü-Knopf (Stefan, 11.12.2026): KEINE 3-Punkte-Menüs
@@ -382,7 +350,9 @@ function SidebarNav({
         touchX.current = null;
       }}
     >
-      {/* Identität: Zeichen + Firma, darunter Person + Rolle leise.
+      {/* Identität (Stefan, 23:43 Uhr): KEIN Profilbild in der
+          Sidebar — das Bild oben im Header reicht. Oben steht nur
+          der Firmenname, darunter leise Person + Rolle.
           Safe-Area oben (Stefan, 20:34 Uhr): Der Kopf darf nie in die
           Statusleiste laufen; der Firmenname bricht um statt vom
           Schließen-Knopf abgeschnitten zu werden. */}
@@ -390,7 +360,6 @@ function SidebarNav({
         className="flex items-start gap-3 px-5 pb-2"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 1.25rem)" }}
       >
-        <HeaderMark userName={userName} userEmail={userEmail} userAvatarUrl={userAvatarUrl} />
         <div className="min-w-0 flex-1 pt-0.5">
           <p className="text-[17px] font-bold leading-[1.15] tracking-tight [overflow-wrap:anywhere]">
             {companyName || BRAND.name}
@@ -576,8 +545,8 @@ function SidebarHead({
 }) {
   if (collapsed) {
     return (
-      <div className="flex justify-center" title={userName}>
-        <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={38} />
+      <div className="flex justify-center" title={companyName || BRAND.name}>
+        <Logo size={30} />
       </div>
     );
   }
@@ -585,7 +554,6 @@ function SidebarHead({
     <div className="px-2">
       <div className="flex items-center gap-2.5">
         <Logo size={30} />
-        <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} />
         <div className="min-w-0">
           {/* Struktur-Regel (Stefan, 23:42 Uhr): Auch in der Sidebar
               steht das UNTERNEHMEN als Titel — die Person steht leise
