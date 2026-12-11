@@ -50,6 +50,8 @@ function LoginSlideshow() {
   const [idx, setIdx] = useState(0);
   const [visible, setVisible] = useState(true);
   const [reduced, setReduced] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -66,7 +68,23 @@ function LoginSlideshow() {
     return () => window.clearInterval(t);
   }, []);
 
-  if (reduced) {
+  /* PWA-/Safari-Fix (Stefan, 19:33 Uhr — in der installierten
+     Web-App war das Video komplett weg, nur schwarzer Grund): Das
+     muted-Attribut allein setzt die muted-EIGENSCHAFT in WebKit
+     nicht zuverlässig; ohne sie blockt WebKit das Autoplay und das
+     Video bleibt schwarz. Darum: Eigenschaft ausdrücklich setzen,
+     play() aktiv anstoßen — und bei einem Fehler steht das Poster
+     als Bild, nie ein schwarzes Loch. */
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    const p = v.play();
+    if (p) p.catch(() => undefined);
+  }, [idx, reduced, failed]);
+
+  if (reduced || failed) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
@@ -78,6 +96,7 @@ function LoginSlideshow() {
   }
   return (
     <video
+      ref={videoRef}
       key={idx}
       src={LOGIN_SLIDES[idx]}
       poster="/media/login/poster.jpg"
@@ -87,6 +106,7 @@ function LoginSlideshow() {
       playsInline
       preload="auto"
       aria-hidden
+      onError={() => setFailed(true)}
       className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[650ms] ${visible ? "opacity-100" : "opacity-0"}`}
     />
   );
@@ -316,7 +336,16 @@ export default function AuthForm({
       {/* Wortmarke links oben am Bildschirmrand — EXAKT die Fassung
           von vor dem Login-Fix (Stefan, 11.12.2026, 19:22 Uhr):
           nur der Schriftzug „Schifta" in Weiß, kein Zeichen davor. */}
-      <div className="absolute left-6 top-6 z-20 sm:left-10 sm:top-8">
+      {/* Safe-Area (Stefan, 19:33 Uhr): In der installierten Web-App
+          (viewport-fit: cover, transluzente Statusleiste) lag die
+          Wortmarke ÜBER der Uhrzeit in der Statusleiste. Das Video
+          läuft weiter bis an die Oberkante (Glas-Regel), aber KEINE
+          Inhalte unter der Uhr: Der Abstand oben ist mindestens die
+          Safe-Area-Höhe + 10 px. */}
+      <div
+        className="absolute left-6 z-20 sm:left-10"
+        style={{ top: "max(1.5rem, calc(env(safe-area-inset-top, 0px) + 0.625rem))" }}
+      >
         <span
           role="img"
           aria-label={BRAND.name}
@@ -341,7 +370,7 @@ export default function AuthForm({
                 <>
                   <button
                     onClick={() => setFormOpen(true)}
-                    className="w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:bg-primary/85"
+                    className="btn-gradient w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:opacity-90"
                   >
                     Anmelden
                   </button>
@@ -356,7 +385,7 @@ export default function AuthForm({
                 <>
                   <button
                     onClick={() => setFormOpen(true)}
-                    className="w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:bg-primary/85"
+                    className="btn-gradient w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:opacity-90"
                   >
                     Konto erstellen
                   </button>
@@ -386,7 +415,6 @@ export default function AuthForm({
             <div className="mt-3 empty:hidden">
               <InstallButton variant="login" />
             </div>
-            <p className="mt-6 text-[11px] text-white/50">Videos: Tima Miroshnichenko / Pexels</p>
           </div>
         ) : (
           <>
@@ -600,7 +628,6 @@ export default function AuthForm({
             </>
           )}
         </p>
-        <p className="mt-4 text-center text-[11px] text-white/50 max-sm:hidden">Videos: Tima Miroshnichenko / Pexels</p>
           </>
         )}
       </div>
