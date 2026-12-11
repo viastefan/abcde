@@ -54,11 +54,30 @@ export default function KiFigur({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const measure = () => setSize(Math.round(el.clientWidth || el.clientHeight || 0));
+    // Größenmessung über rAF gedrosselt + nur bei echter Änderung in den
+    // State: Ein ungedrosselter setState im ResizeObserver löst in
+    // Safari/WebKit „ResizeObserver loop"-Fehler aus, die ohne
+    // Fehler-Grenze die ganze Ansicht ersetzen (Absturz beim Laden).
+    let raf = 0;
+    let last = -1;
+    const measure = () => {
+      raf = 0;
+      const next = Math.round(el.clientWidth || el.clientHeight || 0);
+      if (next !== last) {
+        last = next;
+        setSize(next);
+      }
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
     measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(schedule);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   }, []);
 
   return (
