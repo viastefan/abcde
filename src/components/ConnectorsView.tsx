@@ -210,7 +210,7 @@ export default function ConnectorsView() {
                 </div>
               </div>
             )}
-            <ul className="mt-4 flex flex-col divide-y divide-divider">
+            <ul className="mt-4 flex flex-col">
               {data.tokens.map((t) => (
                 <li key={t.id} className="flex items-center gap-3 py-3">
                   <span className="min-w-0 flex-1">

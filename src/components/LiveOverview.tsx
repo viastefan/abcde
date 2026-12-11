@@ -224,7 +224,7 @@ export default function LiveOverview() {
       {/* Stunden-Summen je Mitarbeiter — live aus denselben Daten wie
           Stundenzettel/Lohn (heute / Woche / Monat, Berliner Tag). */}
       {data.hours && data.hours.length > 0 && (
-        <div className="mt-6 border-t border-divider pt-4">
+        <div className="mt-6 pt-4">
           <h4 className="text-[13px] font-semibold uppercase tracking-wide text-faint">Stunden · live</h4>
           <div className="mt-3 flex flex-col gap-2.5">
             {data.hours.map((h, i) => {

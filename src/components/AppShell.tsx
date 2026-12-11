@@ -540,7 +540,7 @@ function AccountSheet({
           Admin &amp; System
         </button>
       )}
-      <div className="my-1.5 border-t border-divider" />
+      <div className="my-1.5" />
       <button type="button" className={`${rowCls} text-danger`} onClick={() => { onClose(); onLogout(); }}>
         <TabIcon icon={LOGOUT_ICON} size={21} />
         Abmelden
@@ -718,7 +718,7 @@ function SidebarAccount({
                               </span>
                             )}
                           </button>
-            <div className="my-1 border-t border-divider" />
+            <div className="my-1" />
             <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
               <TabIcon icon={ICONS.settings} size={20} />
               {settingsLabel}
@@ -729,7 +729,7 @@ function SidebarAccount({
                 Admin &amp; System
               </button>
             )}
-            <div className="my-1 border-t border-divider" />
+            <div className="my-1" />
             <button type="button" role="menuitem" className={`${rowCls} text-danger`} onClick={close(onLogout)}>
               <TabIcon icon={LOGOUT_ICON} size={20} />
               Abmelden
@@ -797,7 +797,7 @@ function SidebarAccount({
                             </span>
                           )}
                         </button>
-          <div className="my-1 border-t border-divider" />
+          <div className="my-1" />
           <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
             <TabIcon icon={ICONS.settings} size={20} />
             {settingsLabel}
@@ -808,7 +808,7 @@ function SidebarAccount({
               Admin &amp; System
             </button>
           )}
-          <div className="my-1 border-t border-divider" />
+          <div className="my-1" />
           <button type="button" role="menuitem" className={`${rowCls} text-danger`} onClick={close(onLogout)}>
             <TabIcon icon={LOGOUT_ICON} size={20} />
             Abmelden
@@ -1396,7 +1396,7 @@ export default function AppShell({
             <div key={group.title || "haupt"} className={gi > 0 ? "mt-4" : ""}>
               {gi > 0 &&
                 (sbCollapsed ? (
-                  <div className="mx-3 mb-3 border-t border-line" aria-hidden />
+                  <div className="mx-3 mb-3" aria-hidden />
                 ) : (
                   <button
                     type="button"
@@ -1537,7 +1537,7 @@ export default function AppShell({
                   <div>
                     <ul className="flex flex-col">
                       {sectionItems.map((item, i) => (
-                        <li key={item.id} className={i > 0 ? "border-t border-fill" : ""}>
+                        <li key={item.id} className={i > 0 ? "" : ""}>
                           <button
                             onClick={() => openSection(item.id)}
                             className="flex w-full items-center gap-4 py-4 text-left transition hover:opacity-70"

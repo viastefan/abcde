@@ -1280,7 +1280,7 @@ export default function Clock({
                   {reportNote[s.id] && <p className="mt-2 text-[13px] text-soft">{reportNote[s.id]}</p>}
 
                   {/* Eigene Unterschrift (Arbeitsschein, Bündel 8) */}
-                  <div className="mt-4 border-t border-line/70 pt-3.5">
+                  <div className="mt-4 pt-3.5">
                     {s.employeeSignature ? (
                       <div className="flex flex-wrap items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1323,7 +1323,7 @@ export default function Clock({
                   </div>
 
                   {/* Kundenunterschrift auf dem Bericht */}
-                  <div className="mt-3 border-t border-line/70 pt-3.5">
+                  <div className="mt-3 pt-3.5">
                     {s.signature ? (
                       <div className="flex flex-wrap items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1367,7 +1367,7 @@ export default function Clock({
                   </div>
 
                   {/* Fahrzeit nachträglich eintragen */}
-                  <div className="mt-3 border-t border-line/70 pt-3">
+                  <div className="mt-3 pt-3">
                     <button
                       onClick={() => {
                         setDriveOpenId(driveOpenId === s.id ? null : s.id);

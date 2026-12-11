@@ -273,7 +273,7 @@ export default function WalkView() {
           )}
 
           {/* Eigene Unterschrift am Rundgang-Ende (optional, Bündel 8) */}
-          <div className="mt-5 border-t border-divider pt-4">
+          <div className="mt-5 pt-4">
             {signImage ? (
               <p className="flex items-center gap-3 text-[13px] text-soft">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

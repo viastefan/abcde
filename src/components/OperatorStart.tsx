@@ -84,7 +84,7 @@ export default function OperatorStart({
       </div>
       <ul className="mt-4 flex flex-col">
         {steps.map((s, i) => (
-          <li key={s.label} className="border-b border-divider py-3 last:border-b-0">
+          <li key={s.label} className=" py-3 last:border-b-0">
             <button
               onClick={() => scrollTo(s.target)}
               disabled={s.done}

@@ -115,7 +115,7 @@ function AreaRow({
   }
 
   return (
-    <li className="border-b border-divider py-3 last:border-b-0">
+    <li className=" py-3 last:border-b-0">
       <div className="flex items-center gap-3">
         <span
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition"

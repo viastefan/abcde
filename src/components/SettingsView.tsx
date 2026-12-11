@@ -475,7 +475,7 @@ export default function SettingsView({
         <BackButton onClick={() => setPanel("main")} title="Lizenzen" />
         <ul className="mt-4 flex flex-col">
           {LICENSES.map((l, i) => (
-            <li key={l.name} className={`flex items-baseline gap-3 py-3.5 ${i > 0 ? "border-t border-divider" : ""}`}>
+            <li key={l.name} className={`flex items-baseline gap-3 py-3.5 ${i > 0 ? "" : ""}`}>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold tracking-tight">{l.name}</span>
                 {l.author && <span className="block truncate text-[13px] text-faint">{l.author}</span>}
@@ -631,7 +631,7 @@ export default function SettingsView({
         </div>
       </div>
 
-      <ul className={page ? "mt-8 grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3" : "mt-6 flex flex-col divide-y divide-divider"}>
+      <ul className={page ? "mt-8 grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3" : "mt-6 flex flex-col"}>
         <li className={cardLi}><Row title="Profil" value="Foto & Name" onClick={() => setPanel("profil")} /></li>
         <li className={cardLi}><Row title="Preise" value="Free / Team / Ultra" onClick={() => setPanel("tarif")} />
         {/* Docs-Zugang (Stefan, 20:30 Uhr): Die Schifta-Docs auf der

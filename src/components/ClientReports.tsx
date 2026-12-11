@@ -124,7 +124,7 @@ export default function ClientReports({ sites }: { sites: SiteLite[] }) {
           {reports.length > 0 && (
             <ul className="mt-5 flex flex-col">
               {reports.map((r) => (
-                <li key={r.id} className="border-t border-divider py-3 first:border-0">
+                <li key={r.id} className=" py-3 first:border-0">
                   <p className="text-[15px] font-medium">
                     {r.siteName} · {dateLabel(r.from)} – {dateLabel(r.to)}
                   </p>

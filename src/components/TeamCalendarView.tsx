@@ -226,7 +226,7 @@ export default function TeamCalendarView() {
               const cell = byMemberDate.get(`${m.email}|${key}`) || { entries: [], shifts: [] };
               if (!cell.entries.length && !cell.shifts.length) return null;
               return (
-                <li key={m.email} className="border-b border-divider py-3">
+                <li key={m.email} className=" py-3">
                   <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: memberColor(m.email) }} aria-hidden />
                     {m.name}
@@ -258,7 +258,7 @@ export default function TeamCalendarView() {
               );
             })}
             {dayAbsences.map((a) => (
-              <li key={`${a.userEmail}-${a.from}`} className="border-b border-divider py-3">
+              <li key={`${a.userEmail}-${a.from}`} className=" py-3">
                 <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-pause" aria-hidden />
                   {a.userName}
@@ -269,7 +269,7 @@ export default function TeamCalendarView() {
               </li>
             ))}
             {dayInspections.map((i, idx) => (
-              <li key={idx} className="border-b border-divider py-3">
+              <li key={idx} className=" py-3">
                 <p className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#0f766e]" aria-hidden />
                   Kontrolle · {i.site}
@@ -411,7 +411,7 @@ export default function TeamCalendarView() {
                 );
               })}
             </div>
-            <div className="mt-5 border-t border-divider pt-4">{dayDetail(selected)}</div>
+            <div className="mt-5 pt-4">{dayDetail(selected)}</div>
           </div>
 
           {/* Desktop: Personen × Tage als Tabelle (passt dort voll). */}
@@ -440,7 +440,7 @@ export default function TeamCalendarView() {
               <tbody>
                 {data.members.map((m) => (
                   <tr key={m.email}>
-                    <td className="border-t border-divider py-3 pr-3 align-top">
+                    <td className=" py-3 pr-3 align-top">
                       <span className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
                         <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: memberColor(m.email) }} aria-hidden />
                         {m.name}
@@ -451,7 +451,7 @@ export default function TeamCalendarView() {
                       const isWork = workdays.includes((d.getDay() + 6) % 7);
                       const cell = byMemberDate.get(`${m.email}|${key}`) || { entries: [], shifts: [] };
                       return (
-                        <td key={key} className={`border-t border-divider px-1.5 py-3 align-top ${isWork ? "" : "bg-fill/60"}`}>
+                        <td key={key} className={` px-1.5 py-3 align-top ${isWork ? "" : "bg-fill/60"}`}>
                           <div className="flex flex-col gap-1.5">
                             {cell.entries.slice(0, 2).map((e) => (
                               <span key={e.id} className="block rounded-lg bg-fill px-2 py-1 text-[12px] font-medium leading-tight">
@@ -547,7 +547,7 @@ export default function TeamCalendarView() {
           </p>
 
           {/* Tages-Detail */}
-          <div className="mt-6 border-t border-divider pt-5">{dayDetail(selected)}</div>
+          <div className="mt-6 pt-5">{dayDetail(selected)}</div>
         </>
       )}
     </div>

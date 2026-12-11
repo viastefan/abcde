@@ -32,7 +32,7 @@ export default function AppShowcase() {
       <div className="relative">
         {/* 1 · Browser-Mock (Hauptfläche) */}
         <div className="overflow-hidden rounded-xl bg-white shadow-[0_8px_30px_rgba(0,0,0,0.08)] ring-1 ring-line">
-          <div className="flex items-center gap-2 border-b border-line bg-[#FAFAF7] px-3 py-2.5">
+          <div className="flex items-center gap-2 bg-[#FAFAF7] px-3 py-2.5">
             <span className="h-[9px] w-[9px] rounded-full bg-line" />
             <span className="h-[9px] w-[9px] rounded-full bg-line" />
             <span className="h-[9px] w-[9px] rounded-full bg-line" />

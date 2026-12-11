@@ -349,7 +349,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
           Noch leer — deine erste abgeschlossene Schicht bringt die ersten Coins. Los geht&apos;s!
         </p>
       ) : (
-        <div className="mt-3 flex flex-col divide-y divide-divider rounded-[18px] bg-white ring-1 ring-line">
+        <div className="mt-3 flex flex-col rounded-[18px] bg-white ring-1 ring-line">
           {me.ledger.map((e) => (
             <p key={e.id} className="flex items-center gap-3 px-4 py-3 text-[14px]">
               <span
@@ -371,7 +371,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
       {/* Admin-Bereich */}
       {isAdmin && admin && (
         <>
-          <h3 className="mt-10 border-t border-divider pt-8 text-[17px] font-bold tracking-tight">
+          <h3 className="mt-10 pt-8 text-[17px] font-bold tracking-tight">
             Team-Fortschritt
           </h3>
           {admin.team.length === 0 ? (

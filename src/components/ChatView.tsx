@@ -168,7 +168,7 @@ export default function ChatView({ myName }: { myName: string }) {
       <p className="mt-1 text-sm text-soft">Nachrichten ans Team.</p>
       <ul className="mt-5 flex flex-col">
         {conversations.map((c) => (
-          <li key={c.person.email} className="border-b border-divider">
+          <li key={c.person.email} className="">
             <button onClick={() => setOpenEmail(c.person.email)} className="flex w-full items-center gap-3.5 py-3.5 text-left transition hover:opacity-75">
               <Avatar name={c.person.name} email={c.person.email} avatarUrl={c.person.avatarUrl} size={48} />
               <span className="min-w-0 flex-1">

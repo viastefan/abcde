@@ -107,7 +107,7 @@ export default function Deviations() {
       ) : (
         <ul className="mt-2 flex flex-col">
           {visible.map((r, i) => (
-            <li key={`${r.email}-${r.title}-${i}`} className="flex items-center gap-3 border-b border-fill py-3">
+            <li key={`${r.email}-${r.title}-${i}`} className="flex items-center gap-3 py-3">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[r.tone]}`} aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-semibold tracking-tight">

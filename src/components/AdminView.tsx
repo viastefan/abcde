@@ -714,7 +714,7 @@ export default function AdminView() {
             {inviteNote && <p className="mt-2 text-[13px] text-soft">{inviteNote}</p>}
 
             {/* Einladungslinks: teilen statt Code eintippen lassen */}
-            <div className="mt-5 border-t border-divider pt-5">
+            <div className="mt-5 pt-5">
               <h4 className="text-[15px] font-semibold tracking-tight">Einladungslink</h4>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -1221,7 +1221,7 @@ export default function AdminView() {
                         {group.rows.slice(0, 10).map((row) => (
                           <li
                             key={row.id}
-                            className="flex flex-wrap items-center justify-between gap-2 border-b border-divider py-2.5 last:border-0"
+                            className="flex flex-wrap items-center justify-between gap-2 py-2.5 last:border-0"
                           >
                             <span className="text-[15px] leading-[1.4]">
                               {new Date(`${row.startAt.slice(0, 10)}T12:00:00`).toLocaleDateString("de-DE", {
@@ -1345,7 +1345,7 @@ export default function AdminView() {
             {decided.length > 0 && (
               <ul className="mt-4 flex flex-col">
                 {decided.map((row) => (
-                  <li key={row.id} className="border-b border-divider py-2.5 text-sm text-soft">
+                  <li key={row.id} className=" py-2.5 text-sm text-soft">
                     {row.userName} ·{" "}
                     {new Date(`${row.startAt.slice(0, 10)}T12:00:00`).toLocaleDateString("de-DE", {
                       day: "numeric",
@@ -1382,7 +1382,7 @@ export default function AdminView() {
               { key: "invoiceReminder" as const, title: "Rechnungs-Erinnerungen" },
             ]
           ).map((row) => (
-            <li key={row.key} className="flex items-center justify-between gap-4 border-b border-divider py-4">
+            <li key={row.key} className="flex items-center justify-between gap-4 py-4">
               <span>
                 <span className="block text-[15px] font-semibold leading-[1.35]">{row.title}</span>
               </span>
@@ -1416,7 +1416,7 @@ export default function AdminView() {
       ) : (
         <ul className="mt-2 flex flex-col">
           {audit.map((e) => (
-            <li key={e.id} className="border-b border-divider py-3.5">
+            <li key={e.id} className=" py-3.5">
               <p className="text-[15px] leading-snug">{e.summary}</p>
               <p className="mt-0.5 text-[13px] text-faint">
                 {e.actorName} → {e.targetEmail} · {dateTimeLabel(e.at)}
@@ -1433,7 +1433,7 @@ export default function AdminView() {
       <h3 className="mt-12 text-section font-bold tracking-tight">System</h3>
       {system && (
         <ul className="mt-2 flex flex-col">
-          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+          <li className="flex items-baseline justify-between gap-3 py-3.5">
             <span className="text-[15px]">Daten</span>
             <span className="text-right text-[15px] font-semibold">
               {system.dataDurable
@@ -1443,19 +1443,19 @@ export default function AdminView() {
                 : "Server-Speicher — flüchtig"}
             </span>
           </li>
-          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+          <li className="flex items-baseline justify-between gap-3 py-3.5">
             <span className="text-[15px]">Google-Anmeldung</span>
             <span className="text-[15px] font-semibold">{system.oauth.google ? "Eingerichtet" : "Nicht eingerichtet"}</span>
           </li>
-          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+          <li className="flex items-baseline justify-between gap-3 py-3.5">
             <span className="text-[15px]">Apple-Anmeldung</span>
             <span className="text-[15px] font-semibold">{system.oauth.apple ? "Eingerichtet" : "Nicht eingerichtet"}</span>
           </li>
-          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+          <li className="flex items-baseline justify-between gap-3 py-3.5">
             <span className="text-[15px]">Mail-Versand</span>
             <span className="text-[15px] font-semibold">{system.mailConfigured ? "Aktiv" : "Nicht eingerichtet"}</span>
           </li>
-          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+          <li className="flex items-baseline justify-between gap-3 py-3.5">
             <span className="text-[15px]">Mail-Warteschlange</span>
             <span className="text-[15px] font-semibold">
               {system.mailQueue
@@ -1463,7 +1463,7 @@ export default function AdminView() {
                 : "—"}
             </span>
           </li>
-          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+          <li className="flex items-baseline justify-between gap-3 py-3.5">
             <span className="text-[15px]">Hintergrund-Jobs</span>
             <span className="text-[15px] font-semibold">
               {!system.cronConfigured
@@ -1473,17 +1473,17 @@ export default function AdminView() {
                   : "Eingerichtet — noch kein Lauf"}
             </span>
           </li>
-          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+          <li className="flex items-baseline justify-between gap-3 py-3.5">
             <span className="text-[15px]">Session-Schlüssel</span>
             <span className="text-[15px] font-semibold">
               {system.authSecretStrong ? "Gesetzt (stark)" : system.authSecretSet ? "Gesetzt (schwach)" : "Standard (unsicher)"}
             </span>
           </li>
-          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+          <li className="flex items-baseline justify-between gap-3 py-3.5">
             <span className="text-[15px]">App-URL</span>
             <span className="text-[15px] font-semibold">{system.appUrlSet ? "Gesetzt" : "Nicht gesetzt"}</span>
           </li>
-          <li className="flex items-baseline justify-between gap-3 border-b border-divider py-3.5">
+          <li className="flex items-baseline justify-between gap-3 py-3.5">
             <span className="text-[15px]">Entscheidungen</span>
             <span className="text-[15px] font-semibold">{system.festagConfigured ? "Live" : "Demo-Daten"}</span>
           </li>

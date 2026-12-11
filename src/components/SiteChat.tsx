@@ -329,7 +329,7 @@ export default function SiteChat() {
             className="site-chat__panel fixed inset-x-3 bottom-3 z-[70] flex h-[min(600px,calc(100dvh-5rem))] flex-col overflow-hidden rounded-[1.75rem] bg-paper shadow-pop ring-1 ring-line sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[min(620px,calc(100dvh-7rem))] sm:w-[24.5rem]"
           >
             {/* Kopf */}
-            <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-3.5">
+            <div className="flex shrink-0 items-center gap-3 px-4 py-3.5">
               <Faces sizeClass="size-9" />
               <div className="min-w-0 flex-1 leading-tight">
                 <p className="text-[15px] font-semibold tracking-tight text-ink">Stefan &amp; Ramon</p>
@@ -391,7 +391,7 @@ export default function SiteChat() {
             </div>
 
             {/* Eingabe-Bereich je Schritt */}
-            <div className="shrink-0 border-t border-line px-3.5 py-3">
+            <div className="shrink-0 px-3.5 py-3">
               {step === "topic" && (
                 <div className="flex flex-col gap-2">
                   {TOPICS.map((t) => (

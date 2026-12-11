@@ -149,7 +149,7 @@ export default function AbsencesView() {
       {mine.length > 0 && (
         <ul className="mt-4 flex flex-col">
           {mine.map((a) => (
-            <li key={a.id} className="flex items-center justify-between gap-3 border-b border-divider py-3.5">
+            <li key={a.id} className="flex items-center justify-between gap-3 py-3.5">
               <div className="min-w-0">
                 <p className="truncate text-[15px] font-semibold">
                   {ABSENCE_LABELS[a.kind]} · {dateLabel(a.from)} – {dateLabel(a.to)}

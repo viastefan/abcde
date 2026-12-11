@@ -11,7 +11,7 @@ export default function AppPreview() {
   return (
     <div className="overflow-hidden rounded-card bg-paper text-left shadow-card ring-1 ring-line">
       {/* Kopf wie in der App */}
-      <div className="flex items-center justify-between gap-3 border-b border-divider px-5 py-4 sm:px-7">
+      <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-7">
         <span className="flex items-center gap-2.5">
           <Logo size={26} animated={false} />
           <span className="text-[17px] font-bold tracking-tight">Schifta</span>
@@ -29,7 +29,7 @@ export default function AppPreview() {
           <p className="mt-1 text-[44px] font-bold leading-none tabular-nums tracking-tight">3 h 24 min</p>
 
           <div className="mt-6 flex flex-col">
-            <div className="flex items-center justify-between gap-3 border-b border-divider py-3.5">
+            <div className="flex items-center justify-between gap-3 py-3.5">
               <div className="min-w-0">
                 <p className="flex items-center gap-2 truncate text-[14px] font-medium text-soft">
                   <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-accent" />

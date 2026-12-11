@@ -101,7 +101,7 @@ export default function MoneyOverview() {
       {money.openInvoices.length > 0 && (
         <ul className="mt-3 flex flex-col">
           {money.openInvoices.map((inv) => (
-            <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-divider py-2.5">
+            <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <span className="min-w-0 text-[14px]">
                 <strong>{inv.number}</strong> · {inv.client} · {formatEuro(inv.totalGross)}
                 {inv.overdue && <span className="ml-2 font-semibold text-danger">Überfällig</span>}
@@ -125,7 +125,7 @@ export default function MoneyOverview() {
       {money.byMonth.length > 0 && (
         <ul className="mt-3 flex flex-col">
           {money.byMonth.slice(0, 6).map((m) => (
-            <li key={m.month} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-divider py-2.5">
+            <li key={m.month} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
               <span className="text-[14px] font-semibold">{monthLabel(m.month)}</span>
               <span className="text-[13px] text-soft">
                 Offen {formatEuro(m.open)} · Bezahlt {formatEuro(m.paid)}
@@ -139,7 +139,7 @@ export default function MoneyOverview() {
       {money.byClient.length > 0 && (
         <ul className="mt-1 flex flex-col">
           {money.byClient.slice(0, 8).map((c) => (
-            <li key={c.client} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-divider py-2.5">
+            <li key={c.client} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
               <span className="text-[14px]">{c.client}</span>
               <span className="text-[13px] text-soft">
                 Offen {formatEuro(c.open)} · Bezahlt {formatEuro(c.paid)}

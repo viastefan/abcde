@@ -255,7 +255,7 @@ export default function ExpensesAdmin({ month }: { month: string }) {
 
       <ul className="mt-2 flex flex-col">
         {expenses.map((e) => (
-          <li key={e.id} className="flex items-center gap-3 border-b border-divider py-3">
+          <li key={e.id} className="flex items-center gap-3 py-3">
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px] font-semibold tracking-tight">
                 {eur(e.amount)} · {CATEGORIES.find((c) => c.id === e.category)?.label || e.category}

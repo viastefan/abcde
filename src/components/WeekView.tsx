@@ -219,7 +219,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                 ? "bg-live"
                 : "bg-ink";
           return (
-            <li key={key} className="border-b border-fill py-4">
+            <li key={key} className=" py-4">
               <button
                 onClick={() => setOpenDay(isOpen ? null : key)}
                 className="w-full text-left"
@@ -362,7 +362,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
         </div>
 
         <div id="nachtrag-form">{showCorrForm && (
-          <div className="mt-4 rounded-card p-5 ring-1 ring-line">
+          <div className="mt-4 rounded-card bg-white p-5 card-soft">
             <div className="flex flex-col gap-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <div>

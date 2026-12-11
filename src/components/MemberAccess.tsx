@@ -120,7 +120,7 @@ export default function MemberAccess() {
       {workers.length > 0 && (
         <ul className="mt-4 flex flex-col">
           {workers.map((m) => (
-            <li key={m.email} className="flex flex-wrap items-center justify-between gap-2 border-b border-divider py-3 last:border-0">
+            <li key={m.email} className="flex flex-wrap items-center justify-between gap-2 py-3 last:border-0">
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-semibold tracking-tight">{m.name}</span>
                 <span className="block text-[13px] font-medium text-soft">

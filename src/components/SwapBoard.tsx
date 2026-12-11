@@ -88,7 +88,7 @@ export default function SwapBoard() {
           <p className="text-[15px] font-semibold">Meine kommenden Einsätze</p>
           <ul className="mt-2 flex flex-col">
             {ownEntries.map((e) => (
-              <li key={e.id} className="flex items-center justify-between gap-3 border-b border-divider py-3 last:border-0">
+              <li key={e.id} className="flex items-center justify-between gap-3 py-3 last:border-0">
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-semibold">{e.title}</p>
                   <p className="text-[13px] text-faint">
@@ -129,7 +129,7 @@ export default function SwapBoard() {
               const requested = myRequests.some((r) => r.entryId === o.id && r.status === "offen");
               const own = o.userEmail.toLowerCase() === myEmail;
               return (
-                <li key={o.id} className="flex items-center justify-between gap-3 border-b border-divider py-3 last:border-0">
+                <li key={o.id} className="flex items-center justify-between gap-3 py-3 last:border-0">
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-semibold">{o.title}</p>
                     <p className="text-[13px] text-faint">
@@ -167,7 +167,7 @@ export default function SwapBoard() {
       {myRequests.length > 0 && (
         <ul className="mt-4 flex flex-col">
           {myRequests.map((r) => (
-            <li key={r.id} className="flex items-center justify-between gap-3 border-b border-divider py-3">
+            <li key={r.id} className="flex items-center justify-between gap-3 py-3">
               <p className="min-w-0 truncate text-[15px]">
                 „{r.entryTitle}" · {dateLabel(r.entryDate)} — {r.fromName} → {r.toName}
               </p>

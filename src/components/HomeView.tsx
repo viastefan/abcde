@@ -736,7 +736,7 @@ export default function HomeView({
       >
         <span className="flex shrink-0 flex-col items-center gap-1">
           <BigRing frac={monthSollMs > 0 ? monthIstMs / monthSollMs : 0} pct={ringPct} small />
-          <span className="text-[10.5px] font-bold tracking-tight text-primary">IST / SOLL</span>
+          <span className="text-[12px] font-bold tracking-tight text-primary">IST / SOLL</span>
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15.5px] font-bold tabular-nums tracking-tight">
@@ -791,7 +791,7 @@ export default function HomeView({
       <h3 className="mt-10 text-section font-bold tracking-tight">Schnellzugriffe</h3>
       <ul className="mt-2 flex flex-col">
         {quickRows.map((row, i) => (
-          <li key={row.id} className={i > 0 ? "border-t border-divider" : ""}>
+          <li key={row.id} className={i > 0 ? "" : ""}>
             <button onClick={() => onNavigate(row.id)} className="flex w-full items-center gap-4 py-3.5 text-left transition hover:opacity-75">
               <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${row.tile} ${row.color}`}>
                 <QuickIcon icon={row.icon} />

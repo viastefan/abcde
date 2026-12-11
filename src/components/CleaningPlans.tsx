@@ -273,7 +273,7 @@ export default function CleaningPlans({
           )}
 
           {/* Formular: anlegen / bearbeiten */}
-          <div id="putzplan-form" className="mt-5 border-t border-divider pt-5">
+          <div id="putzplan-form" className="mt-5 pt-5">
             <h4 className="text-[15px] font-semibold tracking-tight">
               {editingId ? "Putzplan bearbeiten" : "Neuer Putzplan"}
             </h4>

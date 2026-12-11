@@ -351,7 +351,7 @@ export default function FormsView() {
               <h3 className="mt-10 text-section font-bold tracking-tight">Vorlagen der Firma</h3>
               <ul className="mt-3 flex flex-col">
                 {templates.map((t) => (
-                  <li key={t.id} className="flex items-center justify-between gap-3 border-b border-divider py-3">
+                  <li key={t.id} className="flex items-center justify-between gap-3 py-3">
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-semibold tracking-tight">{t.name}</span>
                       <span className="block text-[13px] text-faint">{t.fields.length} Felder · {t.active ? "aktiv" : "deaktiviert"}</span>

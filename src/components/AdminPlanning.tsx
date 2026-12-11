@@ -333,7 +333,7 @@ export default function AdminPlanning() {
       ) : (
         <ul className="mt-2 flex flex-col">
           {openAbsences.map((a) => (
-            <li key={a.id} className="border-b border-divider py-3.5">
+            <li key={a.id} className=" py-3.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold">
@@ -392,7 +392,7 @@ export default function AdminPlanning() {
           <p className="mt-8 text-[15px] font-semibold">Tausch-Anfragen</p>
           <ul className="mt-2 flex flex-col">
             {openSwaps.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-divider py-3.5">
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold">„{s.entryTitle}"</p>
                   <p className="text-[13px] text-faint">
@@ -429,7 +429,7 @@ export default function AdminPlanning() {
           <p className="mt-8 text-[15px] font-semibold">Urlaubskonten</p>
           <ul className="mt-2 flex flex-col">
             {balances.map((b) => (
-              <li key={b.email} className="flex flex-wrap items-center justify-between gap-3 border-b border-divider py-3.5">
+              <li key={b.email} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold">{b.name}</p>
                   <p className="text-[13px] text-faint">
@@ -570,7 +570,7 @@ export default function AdminPlanning() {
       {report && (
         <ul className="mt-2 flex flex-col">
           {report.rows.map((r) => (
-            <li key={r.email} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-divider py-3">
+            <li key={r.email} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
               <span className="text-[15px] font-semibold">{r.name}</span>
               <span className="text-[13px] text-soft">
                 Ist {hours(r.workedMinutes)} · Soll {hours(r.plannedMinutes)} · Fahrzeit {hours(r.driveMinutes)} · {r.workDays} Tage · Urlaub {r.vacationDays} · Krank {r.sickDays}

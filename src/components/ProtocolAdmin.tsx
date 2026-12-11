@@ -121,7 +121,7 @@ export default function ProtocolAdmin({ month }: { month: string }) {
 
       <ul className="mt-3 flex flex-col">
         {shifts.map((s) => (
-          <li key={s.id} className="border-b border-divider py-3">
+          <li key={s.id} className=" py-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-[15px] font-semibold tracking-tight">
                 {s.userName} · {s.label || "Ohne Objekt"}
@@ -145,7 +145,7 @@ export default function ProtocolAdmin({ month }: { month: string }) {
       <h4 className="mt-5 text-[14px] font-bold tracking-tight">Letzte Protokoll-Einträge</h4>
       <ul className="mt-1 flex flex-col">
         {entries.map((e) => (
-          <li key={e.seq} className="flex items-baseline gap-3 border-b border-divider py-2.5">
+          <li key={e.seq} className="flex items-baseline gap-3 py-2.5">
             <span className="shrink-0 text-[12px] tabular-nums text-faint">#{e.seq}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-semibold tracking-tight">
