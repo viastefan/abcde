@@ -495,6 +495,7 @@ export default function SettingsView({
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton onClick={() => setPanel("main")} title="Preise" />
         <TarifPanel />
+        <LifecyclePanel userEmail={userEmail} onLogout={onLogout} />
       </div>
     );
   }
@@ -842,5 +843,199 @@ function TarifPanel() {
       )}
       {note && <p className="mt-3 rounded-2xl bg-secondary-soft px-4 py-3 text-[14px] font-medium">{note}</p>}
     </div>
+  );
+}
+
+/**
+ * Verwaltung & Recht (Stefan, 23:24 Uhr): Austritt, Entfernen durch
+ * den Admin, Abo-Kündigung — jeder Schritt mit Sicherheitsabfrage und
+ * Eintrag im fälschungssicheren Protokoll (Hash-Kette). Zeiten und
+ * Protokolle werden NIE gelöscht, nur Zugänge beendet bzw. Projekte
+ * archiviert — so bleibt die Aufbewahrung gewahrt.
+ */
+function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: () => void }) {
+  type Member = { name: string; email: string; memberRole: string };
+  const [stand, setStand] = useState<{
+    companyName: string;
+    isOwner: boolean;
+    members: Member[];
+    cancelledAt?: string;
+    cancelEffectiveAt?: string;
+  } | null>(null);
+  const [confirm, setConfirm] = useState<"" | "leave" | "cancel" | `remove:${string}`>("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+
+  const load = useCallback(async () => {
+    const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+    if (!res?.ok) return;
+    const d = await res.json().catch(() => null);
+    if (d?.company) {
+      setStand({
+        companyName: d.company.name,
+        isOwner: Boolean(d.isOwner),
+        members: (d.members || []) as Member[],
+        cancelledAt: d.company.cancelledAt,
+        cancelEffectiveAt: d.company.cancelEffectiveAt,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function act(action: string, extra?: Record<string, unknown>) {
+    setBusy(true);
+    setNote("");
+    const res = await fetch("/api/company", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, ...extra }),
+    }).catch(() => null);
+    const d = res ? await res.json().catch(() => null) : null;
+    setBusy(false);
+    setConfirm("");
+    if (res?.ok) {
+      if (action === "leave") {
+        setNote("Du bist ausgetreten. Deine Zeiten bleiben bei der Firma dokumentiert.");
+        window.dispatchEvent(new Event("schifta:company-changed"));
+        setTimeout(onLogout, 1200);
+        return;
+      }
+      setNote(
+        action === "cancel"
+          ? `Gekündigt — wirksam zum ${d?.effectiveAt ? new Date(d.effectiveAt).toLocaleDateString("de-DE") : "Monatsende"}. Alle Daten bleiben erhalten.`
+          : action === "cancel.undo"
+            ? "Kündigung zurückgenommen."
+            : "Erledigt — im Protokoll festgehalten.",
+      );
+      void load();
+    } else {
+      setNote(d?.error || "Das hat nicht geklappt — bitte erneut versuchen.");
+    }
+  }
+
+  if (!stand) return null;
+  const others = stand.members.filter((m) => m.email.toLowerCase() !== userEmail.toLowerCase());
+  const dangerBtn =
+    "w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-danger transition hover:bg-line disabled:opacity-50";
+  const confirmBox = "mt-3 rounded-2xl bg-danger/10 px-4 py-3.5";
+  const confirmBtn =
+    "rounded-full bg-danger px-4 py-2 text-[13.5px] font-bold text-white transition disabled:opacity-50";
+  const cancelBtn = "rounded-full bg-white/70 px-4 py-2 text-[13.5px] font-semibold text-soft";
+
+  return (
+    <section className="mt-6 rounded-card bg-white p-5 card-soft">
+      <h3 className="text-[17px] font-bold tracking-[-0.01em]">Verwaltung &amp; Recht</h3>
+      <p className="mt-1 text-[13.5px] font-medium leading-snug text-soft">
+        Jeder Schritt wird im fälschungssicheren Protokoll festgehalten (wer, wann, was).
+        Zeiten und Protokolle werden nie gelöscht — nur Zugänge beendet.
+      </p>
+
+      {stand.isOwner && others.length > 0 && (
+        <div className="mt-4">
+          <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-faint">Mitglieder entfernen</p>
+          <ul className="mt-2 flex flex-col gap-2">
+            {others.map((m) => (
+              <li key={m.email} className="rounded-2xl bg-fill px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14.5px] font-semibold">{m.name}</span>
+                    <span className="block truncate text-[12.5px] text-faint">{m.email}</span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setConfirm(confirm === `remove:${m.email}` ? "" : `remove:${m.email}`)}
+                    className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-bold text-danger shadow-sm transition disabled:opacity-50"
+                  >
+                    Entfernen
+                  </button>
+                </div>
+                {confirm === `remove:${m.email}` && (
+                  <div className={confirmBox}>
+                    <p className="text-[13.5px] font-medium leading-snug">
+                      Zugang von {m.name} sofort beenden? Die Zeiten der Person bleiben dokumentiert und im Protokoll vermerkt.
+                    </p>
+                    <div className="mt-2.5 flex gap-2">
+                      <button type="button" disabled={busy} onClick={() => void act("member.remove", { email: m.email })} className={confirmBtn}>
+                        Ja, entfernen
+                      </button>
+                      <button type="button" onClick={() => setConfirm("")} className={cancelBtn}>
+                        Abbrechen
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {!stand.isOwner && (
+        <div className="mt-4">
+          {confirm === "leave" ? (
+            <div className={confirmBox}>
+              <p className="text-[13.5px] font-medium leading-snug">
+                Wirklich aus „{stand.companyName}" austreten? Dein Zugang endet, deine Zeiten bleiben bei der Firma dokumentiert.
+              </p>
+              <div className="mt-2.5 flex gap-2">
+                <button type="button" disabled={busy} onClick={() => void act("leave")} className={confirmBtn}>
+                  Ja, austreten
+                </button>
+                <button type="button" onClick={() => setConfirm("")} className={cancelBtn}>
+                  Abbrechen
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" disabled={busy} onClick={() => setConfirm("leave")} className={dangerBtn}>
+              Firma verlassen (austreten)
+            </button>
+          )}
+        </div>
+      )}
+
+      {stand.isOwner && (
+        <div className="mt-4">
+          <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-faint">Abo kündigen</p>
+          {stand.cancelledAt ? (
+            <>
+              <p className="mt-2 rounded-2xl bg-fill px-4 py-3 text-[13.5px] font-medium leading-snug">
+                Gekündigt — wirksam zum{" "}
+                {stand.cancelEffectiveAt ? new Date(stand.cancelEffectiveAt).toLocaleDateString("de-DE") : "Monatsende"}.
+                Bis dahin läuft alles weiter; alle Daten und Zeiten bleiben erhalten.
+              </p>
+              <button type="button" disabled={busy} onClick={() => void act("cancel.undo")} className="mt-2.5 w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-soft transition hover:bg-line disabled:opacity-50">
+                Kündigung zurücknehmen
+              </button>
+            </>
+          ) : confirm === "cancel" ? (
+            <div className={confirmBox}>
+              <p className="text-[13.5px] font-medium leading-snug">
+                Abo für „{stand.companyName}" kündigen? Frist: wirksam zum Monatsende. Es wird nichts gelöscht —
+                alle Zeiten, Protokolle und Daten bleiben erhalten und sind weiter einsehbar.
+              </p>
+              <div className="mt-2.5 flex gap-2">
+                <button type="button" disabled={busy} onClick={() => void act("cancel")} className={confirmBtn}>
+                  Ja, kündigen
+                </button>
+                <button type="button" onClick={() => setConfirm("")} className={cancelBtn}>
+                  Abbrechen
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" disabled={busy} onClick={() => setConfirm("cancel")} className={`${dangerBtn} mt-2`}>
+              Abo kündigen (zum Monatsende)
+            </button>
+          )}
+        </div>
+      )}
+
+      {note && <p className="mt-3 rounded-2xl bg-secondary-soft px-4 py-3 text-[14px] font-medium">{note}</p>}
+    </section>
   );
 }

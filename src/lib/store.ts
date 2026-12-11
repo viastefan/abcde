@@ -215,6 +215,14 @@ const blobRaw: RawAdapter = {
       addRandomSuffix: false,
       allowOverwrite: true,
       contentType: "application/json",
+      // P0-FIX Code-Login (Stefan, 23:23 Uhr — „Code immer abgelaufen"):
+      // Ohne diese Angabe cached die Blob-CDN öffentliche Objekte bis zu
+      // einem Jahr; nach dem Überschreiben desselben Pfads lieferten
+      // Edge-Knoten weiter den ALTEN Datensatz aus — Verify las einen
+      // längst abgelaufenen OTP-Stand und löschte obendrein den frischen.
+      // cacheControlMaxAge 0 = jede Auslieferung wird revalidiert, Lese-
+      // vorgänge sehen immer den echten, aktuellen Stand.
+      cacheControlMaxAge: 0,
     });
   },
   async deleteRaw(path) {

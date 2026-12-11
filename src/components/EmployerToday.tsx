@@ -462,14 +462,14 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
                     industry: data.company?.industry,
                   })}
                 />
-                {m.openTasks.length > 0 && (
+                {fTasksOf(m).length > 0 && (
                   <button
                     type="button"
                     onClick={onOpenTasks}
                     className="ml-auto shrink-0 rounded-full bg-fill px-3 py-1 text-[13px] font-semibold text-soft transition hover:bg-line hover:text-ink"
-                    aria-label={`${m.openTasks.length} offene Aufgaben von ${m.name} ansehen`}
+                    aria-label={`${fTasksOf(m).length} offene Aufgaben von ${m.name} ansehen`}
                   >
-                    {m.openTasks.length} offen
+                    {fTasksOf(m).length} offen
                   </button>
                 )}
               </div>

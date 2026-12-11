@@ -2,11 +2,14 @@
 
 Alle Clips: Pexels (https://www.pexels.com), Pexels-Lizenz — kostenlose
 Nutzung, Namensnennung freiwillig, hier der Vollständigkeit halber
-dokumentiert. Als Symbolbilder geführt. Alle Clips: Tima Miroshnichenko —
-ruhige, professionelle Reinigung in hellen, modernen Räumen:
+dokumentiert. Als Symbolbilder geführt. Clips 2–4: Tima Miroshnichenko,
+Clip 1: RDNE Stock project — ruhige, professionelle Reinigung in hellen,
+modernen Räumen:
 
-- slide-1.mp4 — „Woman Wiping Her Counter Top Clean" (Marmorfläche, ruhige Nahaufnahme)
-  https://www.pexels.com/video/6195926/
+- slide-1.mp4 — „Woman Cleaning the Electric Stove" von RDNE Stock project
+  (Reinigungs-Profi in heller, moderner Küche; ersetzt am 11.12.2026 den
+  früheren Pflanzen-/Vasen-Clip auf Stefans Wunsch)
+  https://www.pexels.com/video/8581193/
 - slide-2.mp4 — „Women Cleaning The Floor" (Team im modernen Wohnraum)
   https://www.pexels.com/video/6197066/
 - slide-3.mp4 — „People in Overalls Cleaning Dining Area" (Team, helle Küche/Essbereich)

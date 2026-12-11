@@ -7,6 +7,7 @@ import { BRAND } from "@/lib/brand";
 import { captureSource, sourceQueryString } from "@/lib/source";
 
 import InstallButton from "./InstallButton";
+import { IrisMark } from "./Logo";
 import { useInstall } from "@/lib/install";
 import { ErrorNote } from "./UiStates";
 
@@ -65,7 +66,7 @@ function LoginSlideshow() {
         setIdx((i) => (i + 1) % LOGIN_SLIDES.length);
         setVisible(true);
       }, 650);
-    }, 7000);
+    }, 3500);
     return () => window.clearInterval(t);
   }, []);
 
@@ -333,7 +334,7 @@ export default function AuthForm({
   }
 
   return (
-    <main className="auth-stage relative h-dvh w-full overflow-hidden bg-ink">
+    <main className="auth-stage fixed inset-0 w-full overflow-y-auto bg-ink">
       {/* Hintergrund: Video-Diashow (helle Arbeits-/Team-Szenen,
           Pexels) — gleichmäßig abgedunkelt, kein Text-Schatten. */}
       <LoginSlideshow />
@@ -351,25 +352,20 @@ export default function AuthForm({
         className="absolute left-6 z-20 sm:left-10"
         style={{ top: "max(1.5rem, calc(env(safe-area-inset-top, 0px) + 0.625rem))" }}
       >
-        <span
-          role="img"
-          aria-label={BRAND.name}
-          className="inline-block select-none font-bold leading-none tracking-tight text-white"
-          style={{ fontSize: 21 }}
-        >
-          {BRAND.name}
+        <span role="img" aria-label={BRAND.name} className="flex select-none items-center gap-2">
+          <IrisMark size={23} light />
+          <span className="inline-block font-bold leading-none tracking-[-0.03em] text-white" style={{ fontSize: 21 }}>
+            {BRAND.name}
+          </span>
         </span>
       </div>
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-6 py-24">
 
         {!formOpen ? (
           <div className="animate-rise">
-            <h1 className="font-display text-[34px] font-bold leading-[1.08] tracking-tight text-white sm:text-[40px]">
+            <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-[40px]">
               Zeiterfassung ohne Zettelwirtschaft.
             </h1>
-            <p className="mt-4 text-[15px] leading-relaxed text-white/75">
-              Alles für deine Schicht — an einem Ort.
-            </p>
             <div className="mt-9 flex flex-col gap-3">
               {mode === "login" ? (
                 <>
@@ -381,7 +377,7 @@ export default function AuthForm({
                   </button>
                   <Link
                     href={inviteToken ? `/register?invite=${inviteToken}` : "/register"}
-                    className="w-full rounded-full bg-white/15 py-4 text-center text-base font-semibold text-white ring-1 ring-white/50 backdrop-blur transition hover:bg-white/25"
+                    className="w-full rounded-full bg-white/10 py-4 text-center text-base font-semibold text-white backdrop-blur transition hover:bg-white/20"
                   >
                     Konto erstellen
                   </Link>
@@ -406,7 +402,7 @@ export default function AuthForm({
             <button
               onClick={() => void startDemo()}
               disabled={demoBusy}
-              className="mt-3 w-full rounded-full bg-white/10 py-3.5 text-center text-[15px] font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/20 disabled:opacity-60"
+              className="mt-3 w-full rounded-full bg-white/10 py-3.5 text-center text-[15px] font-semibold text-white backdrop-blur-md transition hover:bg-white/20 disabled:opacity-60"
             >
               {demoBusy ? "Demo wird geladen …" : "Demo ansehen"}
             </button>
@@ -424,7 +420,7 @@ export default function AuthForm({
         ) : (
           <>
         <div
-          className={`auth-card animate-rise rounded-card p-7 shadow-pop max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:max-h-[94dvh] max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-[28px] max-sm:px-6 max-sm:pb-9 max-sm:pt-3 sm:p-8 ${
+          className={`auth-card animate-rise rounded-card p-7 shadow-pop max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:max-h-[94dvh] max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-[36px] max-sm:px-6 max-sm:pb-9 max-sm:pt-3 sm:p-8 ${
             sheetDrag ? "" : "transition-transform duration-300 ease-out"
           }`}
           style={{ transform: sheetY ? `translateY(${sheetY}px)` : undefined }}
@@ -450,7 +446,7 @@ export default function AuthForm({
             <span className="h-[5px] w-11 rounded-full bg-ink/25" aria-hidden />
           </div>
           )}
-          <h1 className="text-headline font-bold tracking-tight">
+          <h1 className="text-headline font-bold tracking-[-0.03em]">
             {mode === "register" ? "Konto erstellen" : "Willkommen zurück"}
           </h1>
           <div className="mt-5 flex flex-col gap-3">
@@ -517,7 +513,7 @@ export default function AuthForm({
                         codeRefs.current[i] = el;
                       }}
                       className="h-14 w-full min-w-0 rounded-2xl bg-white/70 text-center text-[22px] font-extrabold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-12px_rgba(23,20,16,0.35)] ring-1 ring-white/70 backdrop-blur-md outline-none transition placeholder:text-faint focus:bg-white/90 focus:ring-2 focus:ring-primary"
-                      placeholder="·"
+                      placeholder=""
                       inputMode="numeric"
                       autoComplete={i === 0 ? "one-time-code" : "off"}
                       value={code[i] || ""}

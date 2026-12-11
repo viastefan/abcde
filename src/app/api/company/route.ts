@@ -68,6 +68,8 @@ export async function GET() {
       industry: company.industry,
       tarif: company.tarif === "team" ? "team" : "free",
       tarifSeit: company.tarifSeit,
+      cancelledAt: company.cancelledAt,
+      cancelEffectiveAt: company.cancelEffectiveAt,
       teamSize: company.teamSize,
       logoUrl: company.logoUrl,
     },
@@ -162,6 +164,119 @@ export async function POST(req: Request) {
     }
     const company = await saveCompanyProfile(own, patch);
     return NextResponse.json({ company: { id: company.id, name: company.name, industry: company.industry, teamSize: company.teamSize, logoUrl: company.logoUrl } });
+  }
+
+  // ── Recht & Lebenszyklus (Stefan, 23:24 Uhr) ─────────────────────
+  // Jeder dieser Schritte wird im fälschungssicheren Protokoll
+  // (Hash-Kette, lib/audit) festgehalten: wer, wann, was. Zeiten und
+  // Protokolle der betroffenen Person werden NIE gelöscht — sie
+  // bleiben unter ihrer E-Mail dokumentiert (Aufbewahrung).
+  if (action === "leave") {
+    // AUSTRITT: Mitglied verlässt die Firma selbst. Der Inhaber kann
+    // nicht „austreten" — für ihn gilt der Kündigungs-Ablauf.
+    const company = await companyOfUser(me);
+    if (!company) return NextResponse.json({ error: "Du bist in keiner Firma." }, { status: 400 });
+    if (company.ownerEmail === me.email.toLowerCase()) {
+      return NextResponse.json({ error: "Als Inhaber kündigst du das Konto statt auszutreten." }, { status: 400 });
+    }
+    me.companyId = undefined;
+    me.memberRole = undefined;
+    me.sessionEpoch = (me.sessionEpoch || 0) + 1;
+    await saveUser(me);
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: company.ownerEmail,
+      action: "company.leave",
+      summary: `${user.name} ist aus der Firma „${company.name}" ausgetreten. Die Zeiten bleiben dokumentiert.`,
+    });
+    await notifyUser({
+      userEmail: company.ownerEmail,
+      companyId: company.id,
+      kind: "invite",
+      title: "Mitglied ausgetreten",
+      body: `${user.name} hat „${company.name}" verlassen. Alle Zeiten der Person bleiben im Protokoll erhalten.`,
+    });
+    const token = createSessionToken({ id: me.id, email: me.email, name: me.name, role: me.role, epoch: me.sessionEpoch });
+    const res = NextResponse.json({ left: true, company: company.name });
+    res.headers.set("Set-Cookie", sessionCookieHeader(token));
+    return res;
+  }
+
+  if (action === "member.remove") {
+    // ENTFERNEN durch den Admin: Zugang endet sofort (Sitzungs-Epoche
+    // steigt → alte Sitzungen ungültig), Zeiten bleiben dokumentiert.
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    }
+    const company = await companyOfOwner(me.email);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "E-Mail wird gebraucht." }, { status: 400 });
+    if (email === me.email.toLowerCase()) {
+      return NextResponse.json({ error: "Dich selbst kannst du nicht entfernen." }, { status: 400 });
+    }
+    const target = await findUser(email);
+    if (!target || target.companyId !== company.id) {
+      return NextResponse.json({ error: "Diese Person ist kein Mitglied deiner Firma." }, { status: 404 });
+    }
+    target.companyId = undefined;
+    target.memberRole = undefined;
+    target.sessionEpoch = (target.sessionEpoch || 0) + 1;
+    await saveUser(target);
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: email,
+      action: "company.member-remove",
+      summary: `${target.name} wurde aus „${company.name}" entfernt. Zugang beendet; die Zeiten der Person bleiben dokumentiert.`,
+    });
+    await notifyUser({
+      userEmail: email,
+      kind: "invite",
+      title: "Zugang beendet",
+      body: `Dein Zugang zu „${company.name}" wurde vom Admin beendet. Deine dokumentierten Zeiten bleiben bei der Firma gespeichert.`,
+    });
+    return NextResponse.json({ removed: email });
+  }
+
+  if (action === "cancel" || action === "cancel.undo") {
+    // KÜNDIGEN (Abo/Konto): nur der Inhaber. Frist sichtbar: wirksam
+    // zum Monatsende. Daten/Zeiten bleiben erhalten (Aufbewahrung) —
+    // gekündigt heißt nicht gelöscht.
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    }
+    const company = await companyOfOwner(me.email);
+    if (!company) return NextResponse.json({ error: "Keine Firma gefunden." }, { status: 404 });
+    if (action === "cancel.undo") {
+      if (!company.cancelledAt) return NextResponse.json({ error: "Keine Kündigung offen." }, { status: 400 });
+      const updated: Company = { ...company, cancelledAt: undefined, cancelEffectiveAt: undefined };
+      await putJson(companyPath(company.id), updated);
+      await recordAudit({
+        actorEmail: user.email,
+        actorName: user.name,
+        targetEmail: user.email,
+        action: "company.cancel-undo",
+        summary: `Kündigung für „${company.name}" zurückgenommen.`,
+      });
+      return NextResponse.json({ cancelled: false });
+    }
+    if (company.cancelledAt) {
+      return NextResponse.json({ cancelled: true, effectiveAt: company.cancelEffectiveAt });
+    }
+    const now = new Date();
+    const effective = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59)).toISOString();
+    const updated: Company = { ...company, cancelledAt: now.toISOString(), cancelEffectiveAt: effective };
+    await putJson(companyPath(company.id), updated);
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: user.email,
+      action: "company.cancel",
+      summary: `Abo für „${company.name}" gekündigt — wirksam zum ${new Date(effective).toLocaleDateString("de-DE")}. Alle Daten und Zeiten bleiben erhalten.`,
+    });
+    return NextResponse.json({ cancelled: true, effectiveAt: effective });
   }
 
   if (action === "join") {
@@ -403,6 +518,17 @@ export async function POST(req: Request) {
     if (!removed) {
       return NextResponse.json({ error: "Einsatzort nicht gefunden." }, { status: 404 });
     }
+    // PROJEKT LÖSCHEN = ARCHIVIEREN (Recht/Lebenszyklus, 23:24 Uhr):
+    // Nur der Admin (Rollen-Prüfung oben). Der Einsatzort verschwindet
+    // aus den aktiven Listen, wird aber NICHT vernichtet: eine
+    // Archiv-Kopie bleibt erhalten, und alle Zeiten/Protokolle mit
+    // diesem Ortsnamen bleiben unverändert bestehen (Aufbewahrung).
+    await putJson(`tmax/archive/sites/${company.id}/${removed.id}.json`, {
+      ...removed,
+      companyId: company.id,
+      archivedAt: new Date().toISOString(),
+      archivedBy: user.email,
+    });
     const updated: Company = { ...company, sites: next };
     await putJson(companyPath(company.id), updated);
     await recordAudit({
@@ -410,7 +536,7 @@ export async function POST(req: Request) {
       actorName: user.name,
       targetEmail: user.email,
       action: "site.remove",
-      summary: `Einsatzort entfernt: „${removed.name}"`,
+      summary: `Projekt archiviert (nicht gelöscht): „${removed.name}" — Zeiten und Protokolle bleiben erhalten.`,
     });
     return NextResponse.json({ sites: next });
   }

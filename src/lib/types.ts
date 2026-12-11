@@ -165,6 +165,11 @@ export type Company = {
   tarif?: "free" | "team" | "ultra";
   /** Seit wann der aktuelle Tarif läuft (ISO). */
   tarifSeit?: string;
+  /** Kündigung des Abos (Recht/Lebenszyklus, 11.12.2026): Zeitpunkt der
+      Kündigung in der App + Wirksamkeitsdatum (Frist: Monatsende).
+      Gesetzt = gekündigt; die Daten bleiben erhalten (Aufbewahrung). */
+  cancelledAt?: string;
+  cancelEffectiveAt?: string;
   createdAt: string;
 };
 

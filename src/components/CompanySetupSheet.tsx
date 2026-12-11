@@ -2,17 +2,48 @@
 
 import { useState } from "react";
 import Sheet from "./Sheet";
+import IrisFusion from "./IrisFusion";
 
 /**
- * Firma anlegen / Einladung nutzen (11.12.2026, Korrektur 04:08):
+ * Firma anlegen / Einladung nutzen (11.12.2026):
  * KEIN Auto-Popup — das Sheet öffnet erst per Tipp auf die „Los geht's"-
- * Karte. Typeform-Ablauf: eine Frage pro Schritt, große Auswahl-
- * Buttons, ruhiger Fortschritt. Schritte: Name → Branche → Teamgröße
- * → fertig. Beitreten: Code eingeben. Nach Erfolg meldet die Komponente
- * „schifta:company-changed", die Shell lädt den Firmen-Stand neu.
+ * Karte. Ablauf in TABS geführt (Stefan, 23:25 Uhr): jeder Schritt mit
+ * Text + echtem 3D-Icon, erledigte Schritte per Tipp wieder erreichbar.
+ * Schritte: Name → Branche → Teamgröße → Fusion → fertig.
+ *
+ * P0-FIX (Stefan, 23:25 Uhr — „ab Teamgröße geht nichts mehr"): Der
+ * Anlege-Aufruf hängt jetzt an einem Zeitlimit (25 s) mit sauberem
+ * Fehler + „Nochmal versuchen" statt endlos deaktivierter Knöpfe;
+ * während des Anlegens zeigt der gewählte Knopf seinen Lade-Zustand,
+ * und bei Erfolg läuft die IRIS-FUSION (das Projekt entsteht sichtbar
+ * im Sheet, danach steht es im Dashboard).
  */
 const INDUSTRIES = ["Reinigung", "Handwerk", "Pflege", "Gastro", "Büro", "Sonstiges"];
 const TEAM_SIZES = ["Nur ich", "2–5", "6–15", "16+"];
+const STEPS = [
+  { label: "Firma", icon: "/icons3d/aufgaben.png" },
+  { label: "Branche", icon: "/icons3d/kalender.png" },
+  { label: "Team", icon: "/icons3d/team.png" },
+];
+
+async function postCompany(body: unknown): Promise<{ ok: boolean; data: { error?: string } }> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 25_000);
+  try {
+    const res = await fetch("/api/company", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    return { ok: res.ok, data };
+  } catch {
+    return { ok: false, data: { error: "Keine Verbindung — bitte kurz warten und nochmal versuchen." } };
+  } finally {
+    clearTimeout(t);
+  }
+}
 
 export default function CompanySetupSheet({
   open,
@@ -32,6 +63,7 @@ export default function CompanySetupSheet({
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [fusing, setFusing] = useState(false);
   const [done, setDone] = useState(false);
 
   function close() {
@@ -40,62 +72,62 @@ export default function CompanySetupSheet({
       setStep(0);
       setError("");
       setDone(false);
+      setFusing(false);
+      setBusy(false);
     }, 250);
   }
 
   async function create(size: string) {
+    if (busy) return;
+    setTeamSize(size);
     setBusy(true);
     setError("");
-    const res = await fetch("/api/company", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "create", name: name.trim(), industry, teamSize: size }),
-    }).catch(() => null);
-    if (res?.ok) {
-      setDone(true);
-      window.dispatchEvent(new Event("schifta:company-changed"));
-    } else {
-      const data = res ? await res.json().catch(() => ({})) : {};
-      setError(data.error || "Hat nicht geklappt.");
-    }
+    const { ok, data } = await postCompany({ action: "create", name: name.trim(), industry, teamSize: size });
     setBusy(false);
+    if (ok) {
+      // Der Entstehungs-Moment: Iris-Punkte fusionieren zum Projekt.
+      setFusing(true);
+      window.dispatchEvent(new Event("schifta:company-changed"));
+      setTimeout(() => setDone(true), 2050);
+    } else {
+      setError(data.error || "Hat nicht geklappt — bitte nochmal versuchen.");
+    }
   }
 
   async function join() {
+    if (busy) return;
     setBusy(true);
     setError("");
-    const res = await fetch("/api/company", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "join", code: code.trim() }),
-    }).catch(() => null);
-    if (res?.ok) {
+    const { ok } = await postCompany({ action: "join", code: code.trim() });
+    setBusy(false);
+    if (ok) {
       setDone(true);
       window.dispatchEvent(new Event("schifta:company-changed"));
     } else {
       setError("Dieser Code gehört zu keiner Firma.");
     }
-    setBusy(false);
   }
 
   const bigBtn =
-    "w-full rounded-2xl bg-fill px-5 py-4 text-left text-[17px] font-semibold tracking-tight transition hover:bg-line/60 active:scale-[0.99]";
+    "flex w-full items-center gap-3.5 rounded-2xl bg-fill px-5 py-4 text-left text-[17px] font-semibold tracking-[-0.01em] transition hover:bg-line/60 active:scale-[0.99] disabled:opacity-60";
   const primaryBtn =
     "w-full rounded-full bg-primary px-5 py-3.5 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50";
 
   return (
     <Sheet open={open} onClose={close} label={mode === "create" ? "Firma anlegen" : "Einladung nutzen"}>
-      {done ? (
+      {fusing && !done ? (
+        <IrisFusion label={name.trim() || "Deine Firma"} />
+      ) : done ? (
         <div className="py-6 text-center">
-          <p className="text-title font-bold tracking-tight">Fertig.</p>
-          <p className="mt-2 text-[15px] text-soft">{mode === "create" ? "Deine Firma ist angelegt." : "Du bist der Firma beigetreten."}</p>
+          <p className="text-title font-bold tracking-[-0.02em]">Fertig.</p>
+          <p className="mt-2 text-[15px] text-soft">{mode === "create" ? "Deine Firma ist angelegt und steht jetzt im Dashboard." : "Du bist der Firma beigetreten."}</p>
           <button onClick={close} className={`${primaryBtn} mt-6`}>
             Los geht&apos;s
           </button>
         </div>
       ) : mode === "join" ? (
         <div>
-          <h3 className="text-title font-bold tracking-tight">Einladung nutzen</h3>
+          <h3 className="text-title font-bold tracking-[-0.02em]">Einladung nutzen</h3>
           <p className="mt-2 text-[15px] text-soft">Code von deinem Admin eingeben.</p>
           <input
             value={code}
@@ -107,7 +139,7 @@ export default function CompanySetupSheet({
           />
           {error && <p className="mt-2 text-sm text-danger">{error}</p>}
           <button onClick={join} disabled={busy || !code.trim()} className={`${primaryBtn} mt-5`}>
-            Beitreten
+            {busy ? "Einen Moment …" : "Beitreten"}
           </button>
           <button onClick={close} className="mt-3 w-full py-2 text-sm font-medium text-faint">
             Abbrechen
@@ -115,7 +147,7 @@ export default function CompanySetupSheet({
         </div>
       ) : !isLead ? (
         <div>
-          <h3 className="text-title font-bold tracking-tight">Firma anlegen</h3>
+          <h3 className="text-title font-bold tracking-[-0.02em]">Firma anlegen</h3>
           <p className="mt-2 text-[15px] leading-[1.5] text-soft">
             Firmen legt ein Admin an. Bist du Mitarbeiter, nutze deine Einladung.
           </p>
@@ -125,11 +157,38 @@ export default function CompanySetupSheet({
         </div>
       ) : (
         <div>
-          {/* Ruhiger Fortschritt: Schritt x von 3 */}
-          <p className="text-[13px] font-medium text-faint">Schritt {step + 1} von 3</p>
+          {/* Tabs statt „Schritt x von 3" (Stefan, 23:25 Uhr): jeder
+              Schritt mit 3D-Icon + Text; erledigte Schritte sind per
+              Tipp wieder erreichbar. */}
+          <div className="flex gap-1.5 rounded-full bg-fill p-1" role="tablist" aria-label="Einrichtung">
+            {STEPS.map((s, i) => {
+              const active = step === i;
+              const reachable = i < step || (i === 1 && Boolean(name.trim())) || (i === 2 && Boolean(industry));
+              return (
+                <button
+                  key={s.label}
+                  role="tab"
+                  aria-selected={active}
+                  disabled={!reachable && !active}
+                  onClick={() => reachable && setStep(i)}
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-[13.5px] font-bold tracking-[-0.01em] transition ${
+                    active ? "bg-white text-ink shadow-sm" : reachable ? "text-soft hover:text-ink" : "text-faint"
+                  }`}
+                >
+                  <img src={s.icon} alt="" aria-hidden className="h-5 w-5 object-contain" />
+                  {s.label}
+                  {i < step && <span aria-hidden className="text-primary">✓</span>}
+                </button>
+              );
+            })}
+          </div>
+
           {step === 0 && (
             <>
-              <h3 className="mt-2 text-title font-bold tracking-tight">Wie heißt deine Firma?</h3>
+              <div className="mt-6 flex items-center gap-3.5">
+                <img src={STEPS[0].icon} alt="" aria-hidden className="h-11 w-11 shrink-0 object-contain" />
+                <h3 className="text-title font-bold tracking-[-0.02em]">Wie heißt deine Firma?</h3>
+              </div>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -146,7 +205,10 @@ export default function CompanySetupSheet({
           )}
           {step === 1 && (
             <>
-              <h3 className="mt-2 text-title font-bold tracking-tight">Welche Branche?</h3>
+              <div className="mt-6 flex items-center gap-3.5">
+                <img src={STEPS[1].icon} alt="" aria-hidden className="h-11 w-11 shrink-0 object-contain" />
+                <h3 className="text-title font-bold tracking-[-0.02em]">Welche Branche?</h3>
+              </div>
               <div className="mt-5 flex flex-col gap-2">
                 {INDUSTRIES.map((i) => (
                   <button
@@ -165,23 +227,31 @@ export default function CompanySetupSheet({
           )}
           {step === 2 && (
             <>
-              <h3 className="mt-2 text-title font-bold tracking-tight">Wie groß ist dein Team?</h3>
+              <div className="mt-6 flex items-center gap-3.5">
+                <img src={STEPS[2].icon} alt="" aria-hidden className="h-11 w-11 shrink-0 object-contain" />
+                <h3 className="text-title font-bold tracking-[-0.02em]">Wie groß ist dein Team?</h3>
+              </div>
               <div className="mt-5 flex flex-col gap-2">
                 {TEAM_SIZES.map((t) => (
                   <button
                     key={t}
                     className={bigBtn}
                     disabled={busy}
-                    onClick={() => {
-                      setTeamSize(t);
-                      void create(t);
-                    }}
+                    onClick={() => void create(t)}
                   >
-                    {t}
+                    <span className="flex-1">{t}</span>
+                    {busy && teamSize === t && <span className="text-[14px] font-semibold text-primary">Wird angelegt …</span>}
                   </button>
                 ))}
               </div>
-              {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+              {error && (
+                <div className="mt-3">
+                  <p className="text-sm text-danger">{error}</p>
+                  <button onClick={() => teamSize && void create(teamSize)} disabled={busy} className="mt-2 text-sm font-bold text-primary">
+                    Nochmal versuchen
+                  </button>
+                </div>
+              )}
             </>
           )}
           <button onClick={close} className="mt-4 w-full py-2 text-sm font-medium text-faint">

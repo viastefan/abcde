@@ -98,7 +98,7 @@ export default function Sheet({
       />
       <div
         onAnimationEnd={() => setEntered(true)}
-        className={`relative mx-3 mb-3 max-h-[86dvh] overflow-hidden rounded-[28px] bg-white/90 shadow-pop backdrop-blur-xl sm:mx-auto sm:mb-0 sm:w-full sm:max-w-xl ${
+        className={`relative max-h-[88dvh] w-full overflow-hidden bg-white/90 shadow-pop backdrop-blur-xl max-sm:rounded-t-[36px] sm:mx-auto sm:mb-0 sm:w-full sm:max-w-xl sm:rounded-[28px] ${
           entered ? "" : "animate-sheet"
         }`}
         style={{
