@@ -673,7 +673,7 @@ export default function HomeView({
                     {progress.total === 1 ? "Bereich" : "Bereichen"} erledigt
                   </p>
                   <span className="mt-2.5 flex flex-wrap gap-1.5">
-                    {heroTask.areas.map((a) => (
+                    {(heroTask.areas || []).map((a) => (
                       <AreaTag key={a.id} icon={a.icon} label={a.label} done={a.done} size="sm" />
                     ))}
                   </span>

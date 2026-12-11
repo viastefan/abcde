@@ -33,7 +33,7 @@ function hashOf(task: Task): string {
     task.date,
     task.dueTime || "",
     task.note || "",
-    task.areas.map((a) => `${a.label}:${a.icon}`).join("|"),
+    (task.areas || []).map((a) => `${a.label}:${a.icon}`).join("|"),
   ].join("~");
   let h = 0;
   for (let i = 0; i < raw.length; i++) h = (Math.imul(h, 31) + raw.charCodeAt(i)) | 0;

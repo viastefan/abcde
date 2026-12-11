@@ -5,6 +5,7 @@ import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfOwner, companyOfUser } from "@/lib/company";
 import { awardCoins, COIN_RULES } from "@/lib/game";
 import { explainTask } from "@/lib/taskexplain";
+import { normalizeTask } from "@/lib/normalize";
 import { currentUser } from "@/lib/session";
 import { deleteJson, listJson, putFile, putJson } from "@/lib/store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
@@ -71,7 +72,7 @@ async function storeAreaPhoto(taskId: string, dataUrl: unknown): Promise<string 
 }
 
 async function allTasks(): Promise<Task[]> {
-  const tasks = await listJson<Task>(taskPrefix);
+  const tasks = (await listJson<Task>(taskPrefix)).map(normalizeTask);
   tasks.sort((a, b) => `${a.date}T${a.dueTime || ""}`.localeCompare(`${b.date}T${b.dueTime || ""}`));
   return tasks;
 }
@@ -172,7 +173,7 @@ export async function PATCH(req: Request) {
 
   if (action === "toggle") {
     if (!isAssignee && !isAdmin) return NextResponse.json({ error: "Nicht deine Aufgabe." }, { status: 403 });
-    const area = task.areas.find((a) => a.id === String(body.areaId || ""));
+    const area = (task.areas || []).find((a) => a.id === String(body.areaId || ""));
     if (!area) return NextResponse.json({ error: "Bereich nicht gefunden." }, { status: 404 });
     if (typeof body.done === "boolean") {
       area.done = body.done;

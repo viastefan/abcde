@@ -42,8 +42,8 @@ function timeLabel(iso: string): string {
 }
 
 /** Vertikale Story-Timeline — neuester Moment oben. Nur Anzeige. */
-export function StoryTimeline({ moments }: { moments: StoryMoment[] }) {
-  const sorted = [...moments].sort((a, b) => b.at.localeCompare(a.at));
+export function StoryTimeline({ moments }: { moments?: StoryMoment[] }) {
+  const sorted = [...(moments || [])].sort((a, b) => b.at.localeCompare(a.at));
   if (sorted.length === 0) return null;
   return (
     <ol className="relative ml-2 flex flex-col gap-5 border-l border-line pl-6">

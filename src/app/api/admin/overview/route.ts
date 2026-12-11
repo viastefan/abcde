@@ -6,6 +6,7 @@ import { listCompanyInvites } from "@/lib/invites";
 import { materializeCompanyPlans } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
+import { normalizeTask } from "@/lib/normalize";
 import { breakMsTotal, inviteStatus, type ScheduleEntry, type Shift, type Task } from "@/lib/types";
 
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
@@ -54,7 +55,7 @@ export async function GET() {
       memberRole: m.memberRole || "worker",
     })),
   ];
-  const allTasks = await listJson<Task>("tmax/tasks/");
+  const allTasks = (await listJson<Task>("tmax/tasks/")).map(normalizeTask);
   const members = [];
   for (const u of people) {
     const shifts = await listJson<Shift>(shiftPrefix(u.email));

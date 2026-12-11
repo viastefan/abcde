@@ -219,10 +219,10 @@ export async function storyReportPdf(shift: Shift, userName: string): Promise<Bu
   line(ctx, shift.label || "Schicht", 15, ctx.bold, INK, 8);
   line(ctx, `${dateDe(shift.startAt)} · ${timeDe(shift.startAt)}–${shift.endAt ? timeDe(shift.endAt) : "…"} Uhr`, 12, ctx.regular);
   columns(ctx, "Arbeitszeit (netto)", formatDuration(netMs(shift)), 12, ctx.regular, INK, 6);
-  if (shift.breaks.length > 0) {
+  if ((shift.breaks || []).length > 0) {
     // Pausenzeit als eigene Summe + jede Pause als eigene Zeile.
     columns(ctx, "Pausenzeit", formatDuration(breakMsTotal(shift)), 12, ctx.regular, INK, 6);
-    for (const b of shift.breaks) {
+    for (const b of shift.breaks || []) {
       const dur = b.endAt ? formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime()) : "…";
       line(ctx, `Pause ${timeDe(b.startAt)}–${b.endAt ? timeDe(b.endAt) : "…"} Uhr · ${dur}`, 11.5, ctx.regular, GREY, 3);
     }

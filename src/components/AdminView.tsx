@@ -1052,7 +1052,7 @@ export default function AdminView() {
                       <p className="mt-1 text-sm text-soft">
                         {memberName(t.forEmail)} ·{" "}
                         {new Date(`${t.date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" })}
-                        {t.dueTime ? ` · bis ${t.dueTime} Uhr` : ""} · {t.areas.map((a) => a.label).join(", ")}
+                        {t.dueTime ? ` · bis ${t.dueTime} Uhr` : ""} · {(t.areas || []).map((a) => a.label).join(", ")}
                       </p>
                       <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-fill">
                         <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${p.total ? (p.done / p.total) * 100 : 0}%` }} />

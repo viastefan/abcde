@@ -20,6 +20,7 @@
  */
 import { randomUUID } from "crypto";
 import { deleteJson, listJson, putJson } from "./store";
+import { normalizeTask } from "./normalize";
 import { approvedAbsenceOn, listAbsences, schedulePath, schedulePrefix } from "./planning";
 import {
   eachDate,
@@ -66,7 +67,7 @@ export function planDates(plan: CleaningPlan, from: string, to: string): string[
 }
 
 export async function companyTasks(companyId: string): Promise<Task[]> {
-  const all = await listJson<Task>(taskPrefix);
+  const all = (await listJson<Task>(taskPrefix)).map(normalizeTask);
   return all.filter((t) => t.companyId === companyId);
 }
 

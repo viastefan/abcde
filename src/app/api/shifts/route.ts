@@ -11,6 +11,7 @@ import { logShiftEvent } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { storePhoto } from "@/lib/photos";
 import { deleteJson, listJson, putJson } from "@/lib/store";
+import { normalizeShift } from "@/lib/normalize";
 import type {
   BreakPeriod,
   Company,
@@ -109,7 +110,7 @@ async function storeStoryPhoto(email: string, shiftId: string, dataUrl: unknown)
 export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
-  const shifts = await listJson<Shift>(shiftPrefix(user.email));
+  const shifts = (await listJson<Shift>(shiftPrefix(user.email))).map(normalizeShift);
   shifts.sort((a, b) => b.startAt.localeCompare(a.startAt));
   return NextResponse.json({ shifts });
 }
@@ -355,13 +356,13 @@ export async function PATCH(req: Request) {
     shift.breaks.push({ id: randomUUID(), startAt: stampAt, startGeo: cleanGeo(body.geo) });
   } else if (action === "resume" && shift.status === "paused") {
     shift.status = "running";
-    const open = shift.breaks.find((b) => !b.endAt);
+    const open = (shift.breaks || []).find((b) => !b.endAt);
     if (open) {
       open.endAt = stampAt;
       open.endGeo = cleanGeo(body.geo);
     }
   } else if (action === "stop" && (shift.status === "running" || shift.status === "paused")) {
-    const open = shift.breaks.find((b) => !b.endAt);
+    const open = (shift.breaks || []).find((b) => !b.endAt);
     if (open) {
       open.endAt = stampAt;
       open.endGeo = cleanGeo(body.geo);

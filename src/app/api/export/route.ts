@@ -64,7 +64,7 @@ export async function GET(req: Request) {
         new Date(s.startAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }),
         s.endAt ? new Date(s.endAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "",
         formatDuration(netMs(s)),
-        s.breaks.length || s.breakMinutesFixed ? formatDuration(breakMs) : "",
+        (s.breaks || []).length || s.breakMinutesFixed ? formatDuration(breakMs) : "",
         driveMs ? formatDuration(driveMs) : "",
         `${s.label || ""}${s.lateEntry ? " (Nachtrag)" : ""}`,
         s.startGeo ? `${s.startGeo.lat},${s.startGeo.lng}` : "",

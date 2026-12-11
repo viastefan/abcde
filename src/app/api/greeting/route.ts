@@ -5,6 +5,7 @@ import { berlinDateStr } from "@/lib/planist";
 import { absencePrefix } from "@/lib/planning";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
+import { normalizeTask } from "@/lib/normalize";
 import { taskProgress, type Absence, type ScheduleEntry, type Shift, type Task } from "@/lib/types";
 
 /**
@@ -63,7 +64,7 @@ export async function GET() {
 
   const myShifts = await listJson<Shift>(shiftPrefix(me.email));
   const myActive = myShifts.find((s) => s.status === "running" || s.status === "paused") || null;
-  const allTasks = await listJson<Task>("tmax/tasks/");
+  const allTasks = (await listJson<Task>("tmax/tasks/")).map(normalizeTask);
   const myTasks = allTasks.filter(
     (t) => t.forEmail === me.email.toLowerCase() && (!company || t.companyId === company.id),
   );

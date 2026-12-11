@@ -45,7 +45,7 @@ function timerText(ms: number): string {
 }
 
 function breakMs(shift: Shift, now = Date.now()): number {
-  return shift.breaks.reduce((sum, b) => {
+  return (shift.breaks || []).reduce((sum, b) => {
     const end = b.endAt ? new Date(b.endAt).getTime() : now;
     return sum + (end - new Date(b.startAt).getTime());
   }, 0);
@@ -966,7 +966,7 @@ export default function Clock({
                     {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
                     {s.label ? ` · ${s.label}` : ""}
                   </span>
-                  {s.breaks.length > 0 && (
+                  {(s.breaks || []).length > 0 && (
                     <span className="rounded-full bg-pause/10 px-2.5 py-0.5 text-[12px] font-semibold text-pause">
                       ❚❚ Pause · {formatDuration(breakMs(s))}
                     </span>
@@ -1042,9 +1042,9 @@ export default function Clock({
                 )}
                 {/* Jede Pause als eigene, feste Zeile — Von–Bis + Dauer,
                     getrennt von der Arbeitszeit ausgewiesen. */}
-                {s.breaks.length > 0 && (
+                {(s.breaks || []).length > 0 && (
                   <ul className="mt-2 flex flex-col gap-1">
-                    {s.breaks.map((b) => (
+                    {(s.breaks || []).map((b) => (
                       <li key={b.id} className="text-[13px] font-semibold text-pause">
                         ❚❚ Pause {clockTime(b.startAt)}–{b.endAt ? clockTime(b.endAt) : "…"} Uhr
                         {b.endAt
