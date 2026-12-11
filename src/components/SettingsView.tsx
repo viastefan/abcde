@@ -493,7 +493,7 @@ export default function SettingsView({
   if (panel === "tarif") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Tarif" />
+        <BackButton onClick={() => setPanel("main")} title="Preise" />
         <TarifPanel />
       </div>
     );

@@ -195,15 +195,15 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
           <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-white/70">Schifta Team</p>
           <h3 className="mt-1 text-[21px] font-bold leading-[1.1] tracking-tight">Mehr mit Team freischalten</h3>
           <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-white/85">
-            Eigene Prämien für dein Team, Rangliste auf Wunsch und die Auto-Einteilung dazu —
-            dein Fortschritt-System wird zum Betriebs-System.
+            Eigene Prämien für dein Team und Rangliste auf Wunsch —
+            dein Fortschritt-System wird zum Betriebs-System. Die Auto-Einteilung gibt es in Ultra.
           </p>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-settings"))}
             className="mt-3.5 rounded-full bg-white px-5 py-2.5 text-[14px] font-bold text-primary transition hover:bg-white/85"
           >
-            Team ansehen
+            Preise ansehen
           </button>
         </section>
       )}
