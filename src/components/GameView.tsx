@@ -84,6 +84,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
   const [admin, setAdmin] = useState<AdminState | null>(null);
   const [team, setTeam] = useState<{ enabled: boolean; team: TeamRow[] } | null>(null);
   const [msg, setMsg] = useState("");
+  const [tarif, setTarif] = useState<"free" | "team">("free");
   const [busy, setBusy] = useState("");
   // Prämien-Formular (Admin)
   const [rTitle, setRTitle] = useState("");
@@ -96,6 +97,11 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
       fetch("/api/game/team", { cache: "no-store" }).catch(() => null),
     ]);
     if (meRes?.ok) setMe((await meRes.json()) as MeState);
+    const cRes = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+    if (cRes?.ok) {
+      const cd = await cRes.json().catch(() => null);
+      if (cd?.company) setTarif(cd.company.tarif === "team" ? "team" : "free");
+    }
     if (teamRes?.ok) setTeam((await teamRes.json()) as { enabled: boolean; team: TeamRow[] });
     if (isAdmin) {
       const aRes = await fetch("/api/game/admin", { cache: "no-store" }).catch(() => null);
@@ -179,6 +185,26 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
 
       {msg && (
         <p className="mt-4 rounded-2xl bg-secondary-soft px-4 py-3 text-[14px] font-medium text-ink">{msg}</p>
+      )}
+
+      {/* Upgrade-Fläche im Free-Tarif (nur Admins): positiv, kein Banner —
+          Prämien & Rangliste entfalten sich mit Team für den ganzen Betrieb. */}
+      {isAdmin && tarif === "free" && (
+        <section className="mt-4 rounded-[24px] bg-primary p-5 text-white">
+          <p className="text-[13px] font-bold uppercase tracking-[0.06em] text-white/70">Schifta Team</p>
+          <h3 className="mt-1 text-[21px] font-bold leading-[1.1] tracking-tight">Mehr mit Team freischalten</h3>
+          <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-white/85">
+            Eigene Prämien für dein Team, Rangliste auf Wunsch und die Auto-Einteilung dazu —
+            dein Fortschritt-System wird zum Betriebs-System.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-settings"))}
+            className="mt-3.5 rounded-full bg-white px-5 py-2.5 text-[14px] font-bold text-primary transition hover:bg-white/85"
+          >
+            Team ansehen
+          </button>
+        </section>
       )}
 
       {/* Meilenstein-Strecke */}

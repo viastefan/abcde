@@ -51,8 +51,7 @@ export default function BlogGrid({ limit }: { limit?: number }) {
             <Image src={g.img} alt="" width={640} height={400} className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]" />
           </div>
           <div className="p-5">
-            <p className="text-[12px] font-bold uppercase tracking-wide text-primary">{g.tag}</p>
-            <h3 className="mt-2 text-[16.5px] font-bold leading-snug tracking-tight">{g.title}</h3>
+            <h3 className="text-[16.5px] font-bold leading-snug tracking-tight">{g.title}</h3>
             <p className="mt-3 text-[13px] font-medium text-faint">{g.date}</p>
           </div>
         </Link>

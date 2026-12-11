@@ -25,7 +25,12 @@ export default function DemoStartPage() {
           body: JSON.stringify({ as: "lead" }),
         });
         if (!res.ok) throw new Error("demo failed");
-        if (!cancelled) window.location.replace("/app");
+        // Eingebettet (Website-Vorschau): begrenzte Vorschau — nur der
+        // Anfang der App ist zu sehen, kein Durchscrollen durch alles
+        // (Stefan, 11.12.2026, 16:09 Uhr). Im Vollbild (eigener Tab)
+        // läuft die Demo uneingeschränkt.
+        const embedded = window.self !== window.top;
+        if (!cancelled) window.location.replace(embedded ? "/app?preview=1" : "/app");
       } catch {
         if (!cancelled) setFailed(true);
       }

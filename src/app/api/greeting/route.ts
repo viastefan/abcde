@@ -131,7 +131,7 @@ export async function GET() {
       };
     } else if (sick.length > 0) {
       greeting = {
-        text: `${firstName(sick[0].userName)} ist heute krank — das Team ist kleiner als geplant.`,
+        text: `Heute ist ${firstName(sick[0].userName)} krank — das Team ist kleiner als geplant.`,
         kind: "problem",
         template: 2,
       };
@@ -223,8 +223,23 @@ export async function GET() {
         : hour >= 18 && hour < 23
           ? "Guten Abend"
           : "Hallo";
-  const startsWithSalutation = /^(Guten Morgen|Guten Tag|Guten Abend|Hallo)\b/.test(greeting.text);
-  const text = startsWithSalutation ? greeting.text : `${salutation}. ${greeting.text}`;
+  // Aufbau (Stefan, 11.12.2026, 16:08 Uhr): „Guten Tag, 2 von 3 sind
+  // schon im Einsatz." — Anrede, KOMMA, dann der Situations-Satz als
+  // Fortsetzung (klein weiter, außer bei Nomen/Namen am Satzanfang).
+  // Reine Tageszeit-Vorlagen („Guten Tag.") stehen allein.
+  const PURE_SALUTATION = /^(Guten Morgen|Guten Tag|Guten Abend|Hallo)\.$/;
+  const KEEP_CAPITAL = new Set(["Pause", "Montagmorgen", "Freitag", "Samstag", "Sonntag", "Wochenend-Dienst"]);
+  let text: string;
+  if (PURE_SALUTATION.test(greeting.text)) {
+    text = greeting.text;
+  } else {
+    let sit = greeting.text.replace(/^Hallo — /, "");
+    const firstWord = sit.split(" ")[0];
+    if (!KEEP_CAPITAL.has(firstWord) && !/^\d/.test(sit)) {
+      sit = sit.charAt(0).toLowerCase() + sit.slice(1);
+    }
+    text = `${salutation}, ${sit}`;
+  }
 
   return NextResponse.json({
     ...greeting,

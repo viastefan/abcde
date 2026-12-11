@@ -11,11 +11,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LOCALES } from "@/lib/i18n";
 import { LICENSES } from "@/lib/licenses-data";
+import { TARIFE, tarifPreisLabel } from "@/lib/tarif";
+import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
 import Avatar from "./Avatar";
 import ConnectorsView from "./ConnectorsView";
 import { ErrorNote } from "./UiStates";
 
-type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete";
+type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
@@ -93,6 +95,12 @@ export default function SettingsView({
   layout?: "page" | "sheet";
 }) {
   const [panel, setPanel] = useState<Panel>("main");
+  // Erscheinungsbild (Hell/Dunkel/System) — gespeichert pro Gerät,
+  // gilt sofort appweit (lib/theme.ts).
+  const [themeMode, setThemeModeState] = useState<ThemeMode>("system");
+  useEffect(() => {
+    setThemeModeState(getThemeMode());
+  }, []);
   const [liveOptIn, setLiveOptIn] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -393,6 +401,58 @@ export default function SettingsView({
     );
   }
 
+  if (panel === "tarif") {
+    return (
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+        <BackButton onClick={() => setPanel("main")} title="Tarif" />
+        <TarifPanel />
+      </div>
+    );
+  }
+
+  if (panel === "erscheinungsbild") {
+    const options: { id: ThemeMode; label: string; hint: string }[] = [
+      { id: "hell", label: "Hell", hint: "Immer hell — wie bisher." },
+      { id: "dunkel", label: "Dunkel", hint: "Immer dunkel, ruhig und kontraststark." },
+      { id: "system", label: "System", hint: "Folgt der Einstellung deines Geräts." },
+    ];
+    return (
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+        <BackButton onClick={() => setPanel("main")} title="Erscheinungsbild" />
+        <ul className="mt-4 flex flex-col">
+          {options.map((o) => (
+            <li key={o.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  setThemeMode(o.id);
+                  setThemeModeState(o.id);
+                }}
+                className="flex w-full items-center gap-3 py-4 text-left"
+                aria-pressed={themeMode === o.id}
+              >
+                <span className="flex-1">
+                  <span className="block text-[16px] font-semibold tracking-tight">{o.label}</span>
+                  <span className="block text-[13.5px] font-medium text-soft">{o.hint}</span>
+                </span>
+                {themeMode === o.id && (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label="Aktiv">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M4 12.5l5 5L20 6.5" />
+                    </svg>
+                  </span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-sm font-medium text-soft">
+          Die Wahl wird auf diesem Gerät gespeichert und gilt sofort — in der App und auf der Website.
+        </p>
+      </div>
+    );
+  }
+
   if (panel === "geraete") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
@@ -484,6 +544,8 @@ export default function SettingsView({
 
       <ul className={page ? "mt-8 grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3" : "mt-6 flex flex-col divide-y divide-divider"}>
         <li className={cardLi}><Row title="Profil" value="Foto & Name" onClick={() => setPanel("profil")} /></li>
+        <li className={cardLi}><Row title="Tarif" value="Free / Team" onClick={() => setPanel("tarif")} /></li>
+        <li className={cardLi}><Row title="Erscheinungsbild" value="Hell · Dunkel · System" onClick={() => setPanel("erscheinungsbild")} /></li>
         <li className={cardLi}><Row title="Verbinde deine KI" value="Claude · ChatGPT · Muse" onClick={() => setPanel("konnektoren")} /></li>
         <li className={cardLi}><Row title="Datenschutz" onClick={() => setPanel("datenschutz")} /></li>
         <li className={cardLi}><Row title="Geräte & Sitzungen" value="Angemeldet bleiben" onClick={() => setPanel("geraete")} /></li>
@@ -540,6 +602,130 @@ export default function SettingsView({
       >
         Abmelden
       </button>
+    </div>
+  );
+}
+
+/**
+ * Tarif-Bereich der Einstellungen (Stefan, 11.12.2026): aktueller
+ * Tarif groß, Team als Upgrade-Fläche, Wechsel Ende-zu-Ende über
+ * PATCH /api/company/tarif. Der Preis steht in EINER Config-Zeile
+ * (TEAM_PREIS_EUR_PRO_PERSON in lib/tarif.ts) — solange er nicht
+ * gesetzt ist, zeigt die Fläche ehrlich „Preis folgt" und es wird
+ * nichts abgebucht. Nur der Inhaber kann wechseln.
+ */
+function TarifPanel() {
+  const [stand, setStand] = useState<{ tarif: "free" | "team"; tarifSeit?: string; isOwner: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+
+  const load = useCallback(async () => {
+    const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+    if (!res?.ok) return;
+    const d = await res.json().catch(() => null);
+    if (d?.company) {
+      setStand({
+        tarif: d.company.tarif === "team" ? "team" : "free",
+        tarifSeit: d.company.tarifSeit,
+        isOwner: Boolean(d.isOwner),
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function wechseln(ziel: "free" | "team") {
+    setBusy(true);
+    setNote("");
+    const res = await fetch("/api/company/tarif", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tarif: ziel }),
+    }).catch(() => null);
+    const d = res ? await res.json().catch(() => null) : null;
+    setBusy(false);
+    if (res?.ok) {
+      setNote(ziel === "team" ? "Team ist aktiv — alles freigeschaltet. Viel Spaß!" : "Zurück auf Free. Deine Daten bleiben alle erhalten.");
+      void load();
+    } else {
+      setNote(d?.error || "Das hat nicht geklappt — bitte erneut versuchen.");
+    }
+  }
+
+  if (!stand) {
+    return <p className="py-10 text-center text-[14.5px] font-medium text-soft">Dein Tarif lädt …</p>;
+  }
+  const aktuell = TARIFE[stand.tarif];
+  const team = TARIFE.team;
+  return (
+    <div className="mt-5">
+      {/* Aktueller Tarif — groß und deutlich */}
+      <section className="rounded-card bg-primary-faint p-5 ring-1 ring-primary/20">
+        <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-primary">Aktueller Tarif</p>
+        <h3 className="mt-1 text-[26px] font-bold leading-[1.05] tracking-tight">Schifta {aktuell.name}</h3>
+        <p className="mt-1 text-[14.5px] font-medium text-soft">
+          {stand.tarif === "team"
+            ? `Aktiv${stand.tarifSeit ? ` seit ${new Date(stand.tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""} · ${tarifPreisLabel()}`
+            : "Kostenlos — kein Ablauf, keine Kündigung nötig."}
+        </p>
+        <ul className="mt-3.5 flex flex-col gap-1.5">
+          {aktuell.features.map((f) => (
+            <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium leading-snug">
+              <span aria-hidden className="mt-0.5 font-bold text-primary">✓</span>
+              {f}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Upgrade-Fläche (Free) bzw. Team-Status + Rückweg (Team) */}
+      {stand.tarif === "free" ? (
+        <section className="mt-4 rounded-card bg-primary p-5 text-white">
+          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-white/70">Upgrade</p>
+          <h3 className="mt-1 text-[24px] font-bold leading-[1.08] tracking-tight">Schifta {team.name}</h3>
+          <p className="mt-1 text-[15px] font-semibold text-white/90">{tarifPreisLabel()}</p>
+          <ul className="mt-3.5 flex flex-col gap-1.5">
+            {team.features.map((f) => (
+              <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium leading-snug text-white/95">
+                <span aria-hidden className="mt-0.5 font-bold">✓</span>
+                {f}
+              </li>
+            ))}
+          </ul>
+          {stand.isOwner ? (
+            <button
+              type="button"
+              onClick={() => void wechseln("team")}
+              disabled={busy}
+              className="mt-4 w-full rounded-full bg-white py-3 text-[15px] font-bold text-primary transition hover:bg-white/85 disabled:opacity-50"
+            >
+              {busy ? "Einen Moment …" : "Team aktivieren"}
+            </button>
+          ) : (
+            <p className="mt-4 text-[13.5px] font-medium text-white/80">
+              Das Upgrade aktiviert dein Admin — sprich ihn einfach an.
+            </p>
+          )}
+          <p className="mt-3 text-[12.5px] font-medium leading-snug text-white/65">
+            Ehrlich: Solange der Preis noch nicht feststeht, wird nichts abgebucht —
+            Team läuft bis dahin ohne Abrechnung.
+          </p>
+        </section>
+      ) : (
+        stand.isOwner && (
+          <button
+            type="button"
+            onClick={() => void wechseln("free")}
+            disabled={busy}
+            className="mt-4 w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-soft transition hover:bg-line disabled:opacity-50"
+          >
+            Zu Free wechseln
+          </button>
+        )
+      )}
+      {note && <p className="mt-3 rounded-2xl bg-secondary-soft px-4 py-3 text-[14px] font-medium">{note}</p>}
     </div>
   );
 }

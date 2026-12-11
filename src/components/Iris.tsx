@@ -11,9 +11,15 @@ import { useEffect, useRef } from "react";
  * Wellen/Atem, Drall beim Denken, Scheibe beim Zuhören, Stimmbänder
  * beim Sprechen, Bézier-Flug der Punkte beim Schreiben eines Wortes
  * inkl. LCG-verstreuter Zuordnung und Overshoot-Easing).
- * Einzige Abweichungen: die Sprache (Swift → TS) und die Farben —
+ * Einzige Abweichungen: die Sprache (Swift → TS), die Farben —
  * Schiftas neues Blau #2545D3 (vorne) und Violett #7763B4 (hinten)
- * statt der Festag-Tinte. Auf dunklem Grund helle Tönungen.
+ * statt der Festag-Tinte — und eine Sichtbarkeits-Anhebung der
+ * Punkte (Stefan, 11.12.2026, 15:54 Uhr: „deutlich sichtbarer";
+ * verschärft 15:58 Uhr: an der Begrüßung praktisch unsichtbar):
+ * Alpha × 1,55 + 0,16 und Durchmesser × 1,30 + 0,30 NACH der
+ * Original-Rechnung, damit die Kugel in beiden Modi kräftig steht.
+ * Die Zeichenfläche clippt nicht (wie in SwiftUI): Das spell-Wort
+ * darf über die Box hinauslaufen.
  */
 
 export type IrisState =
@@ -310,7 +316,10 @@ export default function Iris({
       const sz = propsRef.current.size;
       const count = Math.trunc(Math.min(900, Math.max(150, sz * sz * 0.085 + 130)));
       const pts = lattice(count);
-      const radius = sz * 0.46 * sim.p.scale;
+      // Präsentation (Stefan, 11.12.2026, 16:08 Uhr): Netz etwas
+      // kompakter als im Original (Faktor 0.9), Punkte dafür dicker
+      // (s. Sichtbarkeits-Anhebung unten) — Kugel wirkt dichter.
+      const radius = sz * 0.46 * sim.p.scale * 0.9;
       const yaw = sim.phase * 1.5;
       const pitch = 0.32 + 0.62 * sim.flat;
       const cyaw = Math.cos(yaw);
@@ -401,6 +410,13 @@ export default function Iris({
             al = al + (1 - al) * v;
           }
         }
+        // Sichtbarkeits-Anhebung (s. Kopf): erst NACH der Original-Rechnung.
+        // Zweite Stufe (Stefan, 11.12.2026, 15:58 Uhr): Die Kugel war an
+        // der Begrüßung praktisch unsichtbar — Punkte jetzt deutlich
+        // größer und Alpha mit hohem Sockel, damit auch die Rückseite
+        // auf hellem Grund satt Blau/Violett trägt.
+        al = Math.min(1, al * 1.55 + 0.16);
+        dia = dia * 1.5 + 0.4;
         gc.fillStyle = dotColor(tn, front, al);
         gc.beginPath();
         gc.arc(px, py, dia / 2, 0, Math.PI * 2);
@@ -441,7 +457,7 @@ export default function Iris({
   return (
     <span
       ref={wrapRef}
-      className={`relative inline-block shrink-0 overflow-hidden ${className}`}
+      className={`relative inline-block shrink-0 ${className}`}
       style={{ width: size, height: size }}
       aria-hidden
     >

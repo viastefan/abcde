@@ -66,6 +66,8 @@ export async function GET() {
       ownerEmail: company.ownerEmail,
       sites: company.sites || [],
       industry: company.industry,
+      tarif: company.tarif === "team" ? "team" : "free",
+      tarifSeit: company.tarifSeit,
       teamSize: company.teamSize,
       logoUrl: company.logoUrl,
     },
@@ -84,13 +86,11 @@ export async function GET() {
         memberRole: m.memberRole || "worker",
         avatarUrl: m.avatarUrl,
         source: m.source,
-        // Zugangs-Stand sieht nur der Inhaber: ID + ob der vorläufige
-        // Zugang noch offen ist („ausstehend") oder das Konto aktiv ist.
+        // Zugangs-Stand sieht nur der Inhaber: „ausstehend", bis sich
+        // die Person zum ersten Mal per E-Mail-Code angemeldet hat.
         ...(isOwner
           ? {
-              loginId: m.loginId,
-              accessState: m.mustSetPassword ? ("ausstehend" as const) : ("aktiv" as const),
-              tempExpiresAt: m.mustSetPassword ? m.tempPasswordExpiresAt : undefined,
+              accessState: m.lastLoginAt ? ("aktiv" as const) : ("ausstehend" as const),
             }
           : {}),
       })),

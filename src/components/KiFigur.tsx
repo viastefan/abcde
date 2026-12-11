@@ -35,6 +35,7 @@ export default function KiFigur({
   variante = "blau",
   zustand = "ruhig",
   spell = null,
+  level = 0,
   className = "",
   style,
 }: {
@@ -42,6 +43,8 @@ export default function KiFigur({
   zustand?: KiFigurZustand;
   /** Wort, das die Iris schreibt (z. B. „Los" beim Schichtstart). */
   spell?: string | null;
+  /** Stimmpegel 0..1 fürs Sprach-Panel (Stimmbänder der Iris). */
+  level?: number;
   className?: string;
   style?: React.CSSProperties;
 }) {
@@ -63,11 +66,11 @@ export default function KiFigur({
       ref={ref}
       role="img"
       aria-label="Iris, die Schifta-KI"
-      className={`inline-block ${className}`}
+      className={`inline-flex items-center justify-center ${className}`}
       style={style}
     >
       {size > 0 && (
-        <Iris state={STATE[zustand]} tone={TONE[variante]} size={size} spell={spell} />
+        <Iris state={STATE[zustand]} tone={TONE[variante]} size={size} spell={spell} level={level} />
       )}
     </span>
   );

@@ -26,6 +26,11 @@ export type OtpRecord = {
   sentLog: string[]; // ISO-Zeitpunkte der Versände (letzte Stunde zählt)
   lockedUntil?: string;
   createdAt: string;
+  // Vorgänger-Code (falls kurz hintereinander zwei Codes angefordert
+  // wurden): Mails können in falscher Reihenfolge ankommen — wer den
+  // ersten (noch gültigen) Code eintippt, darf nicht scheitern. Der
+  // Vorgänger gilt mit seiner eigenen Ablaufzeit, danach ist er tot.
+  prev?: { salt: string; hash: string; expiresAt: string };
 };
 
 const path = (email: string) => `tmax/otp/${encodeURIComponent(email.toLowerCase())}.json`;
@@ -71,6 +76,9 @@ export async function requestLoginCode(email: string): Promise<RequestResult> {
     attempts: 0,
     sentLog: [...sentLog, new Date(now).toISOString()],
     createdAt: new Date(now).toISOString(),
+    ...(existing && new Date(existing.expiresAt).getTime() > now
+      ? { prev: { salt: existing.salt, hash: existing.hash, expiresAt: existing.expiresAt } }
+      : {}),
   };
   await putJson(path(clean), record);
   await sendLoginCodeMail(clean, code);
@@ -91,7 +99,11 @@ export async function verifyLoginCode(email: string, code: string): Promise<Veri
     return { ok: false, reason: "expired" };
   }
   const given = hashCode(String(code).trim(), record.salt);
-  if (given !== record.hash) {
+  const prevOk =
+    record.prev &&
+    new Date(record.prev.expiresAt).getTime() > now &&
+    hashCode(String(code).trim(), record.prev.salt) === record.prev.hash;
+  if (given !== record.hash && !prevOk) {
     const attempts = record.attempts + 1;
     if (attempts >= MAX_ATTEMPTS) {
       // Code ist tot + Sperre gegen weiteres Raten/Versenden.

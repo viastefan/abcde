@@ -224,47 +224,60 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         )}
       </div>
 
-      {/* Kennzahlen — groß und ruhig, als eigene Karte (Heute-Dashboard) */}
-      <div className="mt-5 grid grid-cols-3 gap-4 rounded-card bg-white p-5 ring-1 ring-line">
-        <div>
-          <p className="text-[34px] font-bold leading-none tabular-nums tracking-tight">
+      {/* Kennzahlen als 2×2-BENTO (Stefan, 11.12.2026, 16:08 Uhr):
+          vier einzelne Container im Grid statt eines Bands — zwei
+          davon gefärbt, deutlich moderner. */}
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        <div className="rounded-card bg-primary p-5 text-white">
+          <p className="text-[32px] font-bold leading-none tabular-nums tracking-tight">
             {summary.present}
-            <span className="text-faint">/{summary.total}</span>
+            <span className="text-white/60">/{summary.total}</span>
           </p>
-          <p className="mt-2 text-[15px] font-medium text-soft">sind da</p>
+          <p className="mt-2 text-[15px] font-semibold text-white/85">sind da</p>
         </div>
-        <div>
-          <p className="text-[34px] font-bold leading-none tabular-nums tracking-tight">{summary.plannedToday}</p>
+        <div className="rounded-card bg-white p-5 card-soft">
+          <p className="text-[32px] font-bold leading-none tabular-nums tracking-tight">{summary.plannedToday}</p>
           <p className="mt-2 text-[15px] font-medium text-soft">heute geplant</p>
         </div>
         <button
           type="button"
           onClick={() => setOpenTasksOpen((v) => !v)}
           aria-expanded={openTasksOpen}
-          className="text-left"
+          className="rounded-card bg-secondary-soft p-5 text-left"
           title="Offene Aufgaben hier ansehen"
         >
-          <p className="text-[34px] font-bold leading-none tabular-nums tracking-tight">{summary.openTasks}</p>
-          <p className="mt-2 flex items-center gap-1 text-[15px] font-medium text-soft">
+          <p className="text-[32px] font-bold leading-none tabular-nums tracking-tight">{summary.openTasks}</p>
+          <p className="mt-2 flex items-center gap-1 text-[15px] font-semibold text-secondary">
             Aufgaben offen
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform ${openTasksOpen ? "rotate-180" : ""}`}>
               <path d="M6 9l6 6 6-6" />
             </svg>
           </p>
         </button>
+        <button type="button" onClick={onGoTeam} className="rounded-card bg-white p-5 text-left card-soft">
+          <p className="text-[32px] font-bold leading-none tabular-nums tracking-tight">{openApprovals}</p>
+          <p className="mt-2 text-[15px] font-medium text-soft">Zeiten zur Freigabe</p>
+        </button>
       </div>
+      {lastInspection && (
+        <p className="mt-3 px-1 text-[14px] font-medium text-soft">
+          Letzte Kontrolle: <span className="font-bold text-ink">{lastInspection.site}</span> ·{" "}
+          {new Date(lastInspection.at).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" })} ·{" "}
+          {lastInspection.byName}
+        </p>
+      )}
 
       {/* Offene Aufgaben DIREKT an der Kennzahl (Stefan, 14:21 Uhr):
           aufklappbar genau dort, wo die Zahl steht — kein Suchen. */}
       {openTasksOpen && (
         <ul className="mt-3 flex flex-col gap-2">
           {openList.length === 0 && (
-            <li className="rounded-card px-5 py-3.5 text-[14.5px] font-medium text-soft ring-1 ring-line">
+            <li className="rounded-card px-5 py-3.5 text-[14.5px] font-medium text-soft card-soft">
               Alles erledigt — keine offenen Aufgaben. Stark!
             </li>
           )}
           {openList.map(({ member, task }) => (
-            <li key={task.id} className="flex items-center gap-3 rounded-card bg-white px-4 py-3 ring-1 ring-line">
+            <li key={task.id} className="flex items-center gap-3 rounded-card bg-white px-4 py-3 card-soft">
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-bold tracking-tight">{task.title}</span>
                 <span className="mt-0.5 block truncate text-[13px] font-medium text-soft">
@@ -280,47 +293,12 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         </ul>
       )}
 
-      {/* Verfügbarkeiten + Bedarfs-Deckung (Integrationsplan Phase 1) */}
-      {avail && (
-        <div className="mt-5 rounded-card bg-white p-5 ring-1 ring-line">
-          <div className="flex items-baseline justify-between gap-3">
-            <h4 className="text-[16px] font-bold tracking-tight">Verfügbarkeit &amp; Bedarf</h4>
-            <span className="text-[13px] font-medium text-soft">
-              {avail.days.map((d) => dateLabel(d)).join(" · ")}
-            </span>
-          </div>
-          <ul className="mt-3.5 flex flex-col gap-2">
-            {avail.people.map((p) => (
-              <li key={p.email} className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <span className="min-w-[110px] text-[14.5px] font-bold">{p.name.split(" ")[0]}</span>
-                {p.days.map((d) => (
-                  <span
-                    key={d.date}
-                    className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${
-                      d.status === "verfuegbar"
-                        ? "bg-live/15 text-live"
-                        : d.status === "abwesend"
-                          ? "bg-danger/10 text-danger"
-                          : d.status === "off"
-                            ? "bg-fill text-faint"
-                            : "bg-paper text-soft ring-1 ring-line"
-                    }`}
-                  >
-                    {d.date === avail.days[0] ? "Heute" : "Morgen"}:{" "}
-                    {d.status === "verfuegbar"
-                      ? "verfügbar"
-                      : d.status === "abwesend"
-                        ? `abwesend${d.absenceKind ? ` (${d.absenceKind})` : ""}`
-                        : d.status === "off"
-                          ? "nicht verfügbar"
-                          : "offen"}
-                  </span>
-                ))}
-              </li>
-            ))}
-          </ul>
-          {avail.coverage.length > 0 && (
-            <div className="mt-4 border-t border-divider pt-3.5">
+      {/* Bedarfs-Deckung (Objekte, keine Personen) — die Verfügbarkeit
+          selbst steht jetzt IN den Personen-Karten darunter. */}
+      {avail && avail.coverage.length > 0 && (
+        <div className="card-soft mt-5 rounded-card bg-white p-5">
+          <div>
+            <div>
               {avail.coverage.map((c) => (
                 <div key={`${c.date}-${c.siteName}-${c.startTime}`} className="flex items-center gap-3 py-1">
                   <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
@@ -339,7 +317,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
               ))}
               <p className="mt-1.5 text-[12.5px] font-medium text-soft">Besetzung je Bedarf — Soll rechts, Ist als Balken.</p>
             </div>
-          )}
+          </div>
         </div>
       )}
 
@@ -354,7 +332,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
           return (
             <article
               key={m.email}
-              className="person-card rounded-card bg-white p-4 ring-1 ring-line"
+              className="person-card rounded-[26px] bg-white p-4 card-soft"
               style={{ animationDelay: `${Math.min(i, 6) * 70}ms` }}
             >
               <div className="flex items-center gap-2.5">
@@ -383,8 +361,61 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
                   </span>
                 )}
               </div>
-              <p className="mt-1.5 truncate text-[15px] text-soft">{state.text}</p>
+              <p className="mt-1.5 flex items-center gap-1.5 text-[15px] text-soft">
+                <span className="truncate">{state.text}</span>
+                {(m.active?.site || m.active?.startGeo) && (
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      m.active?.site
+                        ? `${m.active.site.name}${m.active.site.address ? `, ${m.active.site.address}` : ""}`
+                        : `${m.active!.startGeo!.lat},${m.active!.startGeo!.lng}`,
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 rounded-full p-1 transition hover:bg-fill"
+                    aria-label={`Standort von ${m.name} in Google Maps ansehen`}
+                    title="Standort in Google Maps ansehen"
+                  >
+                    {/* Google-artiges Standort-Zeichen (Pin) */}
+                    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden>
+                      <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z" fill="#EA4335" />
+                      <circle cx="12" cy="9" r="2.6" fill="#fff" />
+                    </svg>
+                  </a>
+                )}
+              </p>
               {late && <p className="mt-0.5 truncate text-[15px] font-medium text-warn">{late}</p>}
+              {(() => {
+                const av = avail?.people.find((p) => p.email.toLowerCase() === m.email.toLowerCase());
+                if (!av) return null;
+                return (
+                  <p className="mt-2 flex flex-wrap gap-1.5">
+                    {av.days.map((d) => (
+                      <span
+                        key={d.date}
+                        className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${
+                          d.status === "verfuegbar"
+                            ? "bg-live/15 text-live"
+                            : d.status === "abwesend"
+                              ? "bg-danger/10 text-danger"
+                              : d.status === "off"
+                                ? "bg-fill text-faint"
+                                : "bg-paper text-soft"
+                        }`}
+                      >
+                        {d.date === avail!.days[0] ? "Heute" : "Morgen"}:{" "}
+                        {d.status === "verfuegbar"
+                          ? "verfügbar"
+                          : d.status === "abwesend"
+                            ? `abwesend${d.absenceKind ? ` (${d.absenceKind})` : ""}`
+                            : d.status === "off"
+                              ? "nicht verfügbar"
+                              : "offen"}
+                      </span>
+                    ))}
+                  </p>
+                );
+              })()}
             </article>
           );
         })}
@@ -392,37 +423,8 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
       {/* Der Inhaber selbst steht NICHT als Karte hier — sein Name
           steht einmal an der Begrüßung (Stefan, 15:27 Uhr). */}
 
-      {/* Modulare Kacheln (Heute-Dashboard): je Rolle eigene Inhalte */}
-      <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <button
-          onClick={onGoTeam}
-          className="animate-rise rounded-card px-5 py-4 text-left ring-1 ring-line transition hover:ring-ink/40"
-        >
-          <p className="text-[26px] font-bold leading-[1.1] tabular-nums tracking-tight">{openApprovals}</p>
-          <p className="mt-1 text-[13px] leading-[1.45] text-soft">Zeiten zur Freigabe</p>
-        </button>
-        <div className="animate-rise rounded-card px-5 py-4 ring-1 ring-line" style={{ animationDelay: "70ms" }}>
-          {lastInspection ? (
-            <>
-              <p className="truncate text-[17px] font-bold leading-[1.25] tracking-tight">{lastInspection.site}</p>
-              <p className="mt-1 text-[13px] leading-[1.45] text-soft">
-                Kontrolle ·{" "}
-                {new Date(lastInspection.at).toLocaleDateString("de-DE", {
-                  weekday: "short",
-                  day: "numeric",
-                  month: "short",
-                })}{" "}
-                · {lastInspection.byName}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="text-[17px] font-bold leading-[1.25] tracking-tight">Kontrollen</p>
-              <p className="mt-1 text-[13px] leading-[1.45] text-soft">Noch keine Kontrolle.</p>
-            </>
-          )}
-        </div>
-      </div>
+      {/* Die früheren Modul-Kacheln (Freigaben + letzte Kontrolle)
+          sind in das 2×2-Bento oben aufgegangen (16:08 Uhr). */}
 
       {/* Geräte-Wartung fällig (Bündel 10): ein ruhiger Hinweis. */}
       {dueDevices.length > 0 && (
@@ -442,7 +444,7 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
           <h4 className="mt-10 text-section font-bold tracking-tight">Putzpläne heute</h4>
           <ul className="mt-3 flex flex-col gap-3">
             {(data.plansToday || []).map((p) => (
-              <li key={p.planId} className="rounded-card px-5 py-4 ring-1 ring-line">
+              <li key={p.planId} className="rounded-card px-5 py-4 card-soft">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold tracking-tight">{p.siteName}</span>
                   <span className="shrink-0 text-[13px] tabular-nums text-faint">
@@ -466,34 +468,6 @@ export default function EmployerToday({ onGoTeam }: { onGoTeam?: () => void }) {
         </>
       )}
 
-      {/* Offene Aufgaben des Teams */}
-      {openList.length > 0 && (
-        <>
-          <h4 className="mt-10 text-section font-bold tracking-tight">Offene Aufgaben</h4>
-          <ul className="mt-3 flex flex-col gap-3">
-            {openList.map(({ member, task }) => (
-              <li key={task.id} className="rounded-card px-5 py-4 ring-1 ring-line">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-semibold tracking-tight">{task.title}</span>
-                  <span className="shrink-0 text-[13px] tabular-nums text-faint">
-                    {task.done}/{task.total} Bereiche
-                  </span>
-                </div>
-                <p className="mt-1 text-sm text-soft">
-                  {member.name} · {task.date === today ? "Heute" : dateLabel(task.date)}
-                  {task.dueTime ? ` · bis ${task.dueTime} Uhr` : ""}
-                </p>
-                <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-fill">
-                  <div
-                    className="h-full rounded-full bg-ink transition-all"
-                    style={{ width: `${task.total ? (task.done / task.total) * 100 : 0}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
     </section>
   );
 }

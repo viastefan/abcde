@@ -197,7 +197,17 @@ async function blobHit(path: string): Promise<{ url: string } | null> {
 const blobRaw: RawAdapter = {
   async getRaw(path) {
     const hit = await blobHit(path);
-    return hit ? fetchText(hit.url) : null;
+    if (!hit) return null;
+    // Cache-Buster gegen die Blob-CDN (BUG-FIX 11.12.2026, Stefan:
+    // „Code-Eingabe meldet immer Fehler"): Die öffentliche Blob-URL wird
+    // über ein CDN ausgeliefert und lieferte nach dem Überschreiben
+    // desselben Pfads noch Sekunden den ALTEN Stand aus (nachgewiesen:
+    // OTP-Versuchs-Zähler sprang live zurück). Dadurch passte der
+    // gespeicherte Code-Hash nicht zum neuesten Code aus der Mail —
+    // Verify las den Vorgänger-Datensatz. Ein eindeutiger Query-Parameter
+    // je Lesevorgang umgeht den Edge-Cache und liest den echten Stand.
+    const sep = hit.url.includes("?") ? "&" : "?";
+    return fetchText(`${hit.url}${sep}cb=${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
   },
   async putRaw(path, raw) {
     await put(path, raw, {
@@ -295,12 +305,13 @@ export async function deleteJson(path: string): Promise<void> {
 export async function listJson<T>(prefix: string): Promise<T[]> {
   const adapter = rawAdapter();
   const paths = await adapter.listPaths(prefix);
-  const out: T[] = [];
-  for (const p of paths) {
-    const { data } = parseRaw<T>(await adapter.getRaw(p));
-    if (data !== null && data !== undefined) out.push(data);
-  }
-  return out;
+  // Parallel statt nacheinander (Demo-/Listen-Performance, 11.12.2026):
+  // jeder Datensatz ist ein eigener Roundtrip — sequenziell summierte
+  // sich das bei Blob auf viele Sekunden.
+  const rows = await Promise.all(
+    paths.map(async (p) => parseRaw<T>(await adapter.getRaw(p)).data),
+  );
+  return rows.filter((d) => d !== null && d !== undefined) as T[];
 }
 
 /** Alle Datensatz-Pfade unter einem Präfix (Migration/Diagnose). */

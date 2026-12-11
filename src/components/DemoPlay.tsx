@@ -18,8 +18,7 @@ export default function DemoPlay() {
     <section id="demo" className="scroll-mt-28 py-16 sm:py-24">
       <div className="grid items-center gap-10 md:grid-cols-2">
         <div>
-          <p className="text-[13px] font-bold uppercase tracking-wide text-paper/60">Live-Demo</p>
-          <h2 className="mt-3 text-4xl font-bold leading-[1.05] tracking-tight text-paper sm:text-5xl">
+          <h2 className="text-4xl font-bold leading-[1.05] tracking-tight text-paper sm:text-5xl">
             Nicht anschauen. Ausprobieren.
           </h2>
           <p className="mt-4 max-w-md text-[16px] leading-[1.55] text-paper/70">

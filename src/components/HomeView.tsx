@@ -218,6 +218,21 @@ export default function HomeView({
   // Dynamische Begrüßung aus dem Backend (echte Daten, /api/greeting)
   // und die Teilnehmer-Reihen (Projekte von heute, /api/projects/today).
   const [greetingText, setGreetingText] = useState<string | null>(null);
+  // IRIS schreibt beim App-Start einmal „Los" an der Begrüßung
+  // (spell des Originals, Stefan 11.12.2026) — danach Ruhe-Zustand.
+  // Nur einmal je Browser-Sitzung, nicht bei jedem Screen-Wechsel.
+  const [greetSpell, setGreetSpell] = useState<string | null>(null);
+  useEffect(() => {
+    let t1 = 0;
+    let t2 = 0;
+    try {
+      if (sessionStorage.getItem("schifta:iris-greeted") === "1") return;
+      sessionStorage.setItem("schifta:iris-greeted", "1");
+    } catch { /* ohne Storage läuft es bei jedem Start — auch okay */ }
+    t1 = window.setTimeout(() => setGreetSpell("Los"), 500);
+    t2 = window.setTimeout(() => setGreetSpell(null), 2900);
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); };
+  }, []);
   // Spiel-Karte (Gamification): Level + Coins kompakt auf der Home.
   const [gameInfo, setGameInfo] = useState<{
     balance: number;
@@ -515,18 +530,21 @@ export default function HomeView({
           echten Daten), der Name bleibt die ruhige zweite Zeile.
           Spacing bewusst ENGER als früher (ruhiger Rhythmus), die
           Laufweite bleibt wie im Rest der App (tracking-tight). ──── */}
-      <div className="flex items-start gap-3">
-        <span className="animate-hallo mt-0.5 shrink-0" aria-hidden>
+      {/* Aufbau (Stefan, 11.12.2026, 16:08 Uhr): Die IRIS steht VOR
+          der Begrüßung — erst die Figur, darunter die zwei Zeilen:
+          „Guten Tag, <Situations-Satz>" (Komma-Form aus /api/greeting)
+          und darunter ruhig der Name. Zeilenhöhe eng. */}
+      <div className="flex flex-col items-start">
+        <span className="animate-hallo shrink-0" aria-hidden>
           <KiFigur
             variante="blau"
             zustand="ruhig"
+            spell={greetSpell}
             className="h-11 w-11 drop-shadow-[0_3px_8px_rgba(23,20,16,0.20)]"
           />
         </span>
-        <div className="min-w-0">
-          <h2 className="text-title font-bold leading-[1.04] tracking-tight">{greetingText || greeting()}</h2>
-          <p className="mt-1 text-[17px] font-medium text-soft">{userName}</p>
-        </div>
+        <h2 className="mt-2.5 text-[24px] font-bold leading-[1.04] tracking-tight lg:text-[28px]">{greetingText || greeting()}</h2>
+        <p className="mt-1 text-[16px] font-medium leading-[1.2] text-soft">{userName}</p>
       </div>
 
       {/* ── Teilnehmer-Reihen (11.12.2026): je Projekt die Kreise der
@@ -534,13 +552,13 @@ export default function HomeView({
           dazu die aktiven Connectoren als Kreise. Antipbar → Team-/
           Projekt-Ansicht. Mitarbeiter sehen nur ihr eigenes Projekt
           (Logik serverseitig in /api/projects/today). ─────────────── */}
-      {teamRows.length > 0 && (
+      {!isLead && teamRows.length > 0 && (
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           {teamRows.map((row) => (
             <button
               key={row.key}
               onClick={onGoTeam}
-              className="rounded-card bg-white p-4 text-left ring-1 ring-line transition hover:ring-primary/40"
+              className="rounded-card bg-white p-4 text-left card-soft transition hover:ring-primary/40"
               aria-label={`Team von ${row.name} ansehen`}
             >
               <span className="flex items-center gap-2.5">
@@ -558,7 +576,7 @@ export default function HomeView({
                   .map((m) => (
                   <span
                     key={m.email}
-                    className="flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 ring-1 ring-line"
+                    className="flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3 card-soft"
                   >
                     <span className="relative shrink-0">
                       <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={30} />
@@ -579,7 +597,7 @@ export default function HomeView({
                   </span>
                   ))}
                 {row.members.length > 6 && (
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fill text-[12px] font-bold text-soft ring-1 ring-line">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fill text-[12px] font-bold text-soft card-soft">
                     +{row.members.length - 6}
                   </span>
                 )}
@@ -588,7 +606,7 @@ export default function HomeView({
                     key={c.id}
                     title={c.label}
                     aria-label={c.label}
-                    className="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-line"
+                    className="ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white card-soft"
                   >
                     {c.id === "claude" ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -611,7 +629,7 @@ export default function HomeView({
           Firma hat — KEIN Auto-Popup; das Typeform-Sheet öffnet erst
           per Tipp. ─────────────────────────────────────────────────── */}
       {company === null && (
-        <section className="mt-6 rounded-card p-5 ring-1 ring-line">
+        <section className="mt-6 rounded-card p-5 card-soft">
           <h3 className="text-section font-bold tracking-tight">Los geht&apos;s</h3>
           <div className="mt-4 flex flex-col gap-2">
             <button
@@ -622,7 +640,7 @@ export default function HomeView({
             </button>
             <button
               onClick={() => setSetupMode("join")}
-              className="w-full rounded-full bg-white px-5 py-3 text-base font-semibold ring-1 ring-line transition hover:bg-fill"
+              className="w-full rounded-full bg-white px-5 py-3 text-base font-semibold card-soft transition hover:bg-fill"
             >
               Einladung nutzen
             </button>
@@ -644,7 +662,7 @@ export default function HomeView({
       {active && (
         <button
           onClick={onGoTimesheet}
-          className="person-card mt-6 flex w-full items-center gap-4 rounded-card bg-white p-5 text-left ring-1 ring-line"
+          className="person-card mt-6 flex w-full items-center gap-4 rounded-card bg-white p-5 text-left card-soft"
         >
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
@@ -669,7 +687,7 @@ export default function HomeView({
           const category = heroTask.planId ? "Reinigung · Putzplan" : "Aufgabe";
           const categoryColor = heroTask.planId ? "#7763b4" : taskIconColor(heroTask.areas[0]?.icon || "standard");
           return (
-            <article className="person-card mt-6 rounded-card bg-white p-5 ring-1 ring-line">
+            <article className="person-card mt-6 rounded-card bg-white p-5 card-soft">
               <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight" style={{ color: categoryColor }}>
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: categoryColor }} aria-hidden />
                 {category}
@@ -704,7 +722,7 @@ export default function HomeView({
           );
         })()}
       {heroEntry && (
-        <article className="person-card mt-6 rounded-card bg-white p-5 ring-1 ring-line">
+        <article className="person-card mt-6 rounded-card bg-white p-5 card-soft">
           <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-primary">
             <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
             Einsatz
@@ -794,7 +812,7 @@ export default function HomeView({
           const categoryColor = t.planId ? "#7763b4" : taskIconColor(t.areas[0]?.icon || "standard");
           const isRunningHere = Boolean(active && active.label && (active.label === objectName || active.label === t.title));
           return (
-            <article key={t.id} className="flex items-center gap-4 rounded-card bg-white px-5 py-4 ring-1 ring-line">
+            <article key={t.id} className="flex items-center gap-4 rounded-card bg-white px-5 py-4 card-soft">
               <button onClick={() => onNavigate("tasks")} className="min-w-0 flex-1 text-left" aria-label={`Aufgabe ${objectName} öffnen`}>
                 <span className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: categoryColor }}>
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: categoryColor }} aria-hidden />
@@ -841,7 +859,7 @@ export default function HomeView({
         })}
 
         {listEntries.map((e) => (
-          <article key={e.id} className="flex items-center gap-4 rounded-card bg-white px-5 py-4 ring-1 ring-line">
+          <article key={e.id} className="flex items-center gap-4 rounded-card bg-white px-5 py-4 card-soft">
             <div className="min-w-0 flex-1">
               <span className="flex items-center gap-2 text-[13px] font-semibold text-primary">
                 <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
@@ -874,7 +892,7 @@ export default function HomeView({
         <button
           type="button"
           onClick={() => onNavigate("fortschritt")}
-          className="bento-half press mt-10 flex w-full items-center gap-4 rounded-card bg-secondary-soft px-5 py-4 text-left ring-1 ring-line transition hover:ring-secondary/40"
+          className="bento-half press mt-10 flex w-full items-center gap-4 rounded-card bg-secondary-soft px-5 py-4 text-left card-soft transition hover:ring-secondary/40"
         >
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] font-semibold text-secondary">
@@ -943,7 +961,7 @@ export default function HomeView({
           </div>
           <div className="mt-3 flex flex-col gap-3">
             {festag.decisions.map((d) => (
-              <article key={d.id} className="rounded-card px-5 py-4 ring-1 ring-line">
+              <article key={d.id} className="rounded-card px-5 py-4 card-soft">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold tracking-tight">{d.title}</span>
                   {d.dueLabel && (

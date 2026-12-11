@@ -14,7 +14,7 @@
  * als Datensatz abgelegt (tmax/meta/lastjob.json) und im
  * Admin-Systemstatus angezeigt — ohne Geheimnisse, nur Zähler.
  */
-import { tempAccessExpired } from "./access";
+import { clearLegacyAccessFields, hasLegacyAccessFields } from "./access";
 import { saveUser } from "./auth";
 import { listCompanies } from "./company";
 import { cleanupMailQueue, processMailQueue } from "./mailqueue";
@@ -78,15 +78,15 @@ export async function runBackgroundJobs(): Promise<JobReport> {
 
   const mail = await guard("mailqueue", () => processMailQueue(20), { processed: 0, sent: 0, failed: 0 });
 
-  // Abgelaufene vorläufige Zugänge schließen: Das vorläufige Passwort
-  // wird entfernt, damit der Datensatz nicht ewig einen (abgelaufenen)
-  // Zugang trägt. Der Admin kann jederzeit einen neuen Zugang ausstellen.
+  // Alt-Zugänge aus der Passwort-Zeit bereinigen: vorläufige
+  // Passwörter + Passwort-Zwang sind seit dem Code-Login wirkungslos
+  // und fliegen aus den Datensätzen (Anmeldung läuft per E-Mail-Code).
   const expiredAccessCleared = await guard("access-cleanup", async () => {
     const users = await listJson<StoredUser>(USER_PREFIX);
     let cleared = 0;
     for (const user of users) {
-      if (user.mustSetPassword && user.tempPasswordHash && tempAccessExpired(user)) {
-        await saveUser({ ...user, tempPasswordHash: undefined, tempPasswordExpiresAt: undefined });
+      if (hasLegacyAccessFields(user)) {
+        await saveUser(clearLegacyAccessFields(user));
         cleared += 1;
       }
     }

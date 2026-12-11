@@ -1,0 +1,156 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import LightMap, { type LightMapMarker } from "./LightMap";
+
+/**
+ * ECHTE Google-Maps-Karte (Stefan, 11.12.2026): Lädt die Google
+ * Maps JavaScript API mit dem Env-Key (GOOGLE_MAPS_API_KEY über
+ * /api/maps/config) und zeigt die Live-Standorte (laufende Schichten,
+ * nur im bestehenden Standort-Opt-in) + Objekte als Marker.
+ * Ruhiger Stil (wenig Chrom, helle Karte), Marker antippen → kleine
+ * Info-Karte wie bei Google. Fehlt der Key oder lädt die API nicht,
+ * bleibt die eingebaute LightMap als Rückfall sichtbar — nichts wird
+ * vorgetäuscht.
+ */
+
+type GMap = {
+  setCenter: (c: { lat: number; lng: number }) => void;
+  fitBounds: (b: unknown, pad?: number) => void;
+};
+type GMarker = { setMap: (m: GMap | null) => void; addListener: (ev: string, fn: () => void) => void };
+type GLib = {
+  Map: new (el: HTMLElement, opts: Record<string, unknown>) => GMap;
+  Marker: new (opts: Record<string, unknown>) => GMarker;
+  LatLngBounds: new () => { extend: (c: { lat: number; lng: number }) => void };
+  InfoWindow: new (opts: Record<string, unknown>) => {
+    open: (o: Record<string, unknown>) => void;
+    setContent: (c: string) => void;
+  };
+  SymbolPath: { CIRCLE: number };
+};
+
+declare global {
+  interface Window {
+    google?: { maps: GLib };
+    __schiftaMapsPromise?: Promise<GLib | null>;
+  }
+}
+
+function loadGoogle(key: string): Promise<GLib | null> {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (window.google?.maps) return Promise.resolve(window.google.maps);
+  if (!window.__schiftaMapsPromise) {
+    window.__schiftaMapsPromise = new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly`;
+      script.async = true;
+      script.onload = () => resolve(window.google?.maps ?? null);
+      script.onerror = () => resolve(null);
+      document.head.appendChild(script);
+    });
+  }
+  return window.__schiftaMapsPromise;
+}
+
+function pinIcon(color: string): string {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='30' height='38' viewBox='0 0 30 38'><path d='M15 1C7.3 1 1 7.3 1 15c0 10.2 14 22 14 22s14-11.8 14-22C29 7.3 22.7 1 15 1z' fill='${color}'/><circle cx='15' cy='15' r='6' fill='white'/></svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+function liveIcon(): string {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><circle cx='17' cy='17' r='15' fill='#1d9e62' opacity='0.25'/><circle cx='17' cy='17' r='9' fill='#1d9e62' stroke='white' stroke-width='3'/></svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+const CALM_STYLES = [
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative", elementType: "labels", stylers: [{ saturation: -60 }] },
+  { featureType: "landscape", stylers: [{ saturation: -40 }, { lightness: 30 }] },
+  { featureType: "water", stylers: [{ saturation: -30 }, { lightness: 20 }] },
+];
+
+export default function GoogleMap({
+  markers,
+  height = 260,
+}: {
+  markers: LightMapMarker[];
+  height?: number;
+}) {
+  const elRef = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<"pruefen" | "google" | "fallback">("pruefen");
+  const markersRef = useRef(markers);
+  markersRef.current = markers;
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const res = await fetch("/api/maps/config", { cache: "no-store" }).catch(() => null);
+      const cfg = res?.ok ? await res.json().catch(() => null) : null;
+      if (!alive) return;
+      if (!cfg?.available || !cfg.key) {
+        setMode("fallback");
+        return;
+      }
+      const lib = await loadGoogle(String(cfg.key));
+      if (!alive) return;
+      if (!lib || !elRef.current) {
+        setMode("fallback");
+        return;
+      }
+      setMode("google");
+      const list = markersRef.current;
+      const center = list.length
+        ? { lat: list.reduce((a, m) => a + m.lat, 0) / list.length, lng: list.reduce((a, m) => a + m.lng, 0) / list.length }
+        : { lat: 48.137, lng: 11.575 };
+      const map = new lib.Map(elRef.current, {
+        center,
+        zoom: list.length > 1 ? 12 : 15,
+        disableDefaultUI: true,
+        zoomControl: true,
+        styles: CALM_STYLES,
+        gestureHandling: "cooperative",
+      });
+      const info = new lib.InfoWindow({});
+      const bounds = new lib.LatLngBounds();
+      for (const m of list) {
+        const marker = new lib.Marker({
+          position: { lat: m.lat, lng: m.lng },
+          map,
+          title: m.label,
+          icon: m.live
+            ? { url: liveIcon(), scaledSize: { width: 34, height: 34 } }
+            : { url: pinIcon(m.color || "#2545d3"), scaledSize: { width: 30, height: 38 } },
+        });
+        bounds.extend({ lat: m.lat, lng: m.lng });
+        marker.addListener("click", () => {
+          info.setContent(
+            `<div style="font-family:system-ui;font-size:13px;line-height:1.45"><strong>${m.label}</strong>${m.sub ? `<br/>${m.sub}` : ""}</div>`,
+          );
+          info.open({ map, anchor: marker });
+        });
+      }
+      if (list.length > 1) map.fitBounds(bounds, 48);
+    })();
+    return () => {
+      alive = false;
+    };
+    // Die Karte wird einmal aufgebaut; Marker-Wechsel laufen über die LightMap-
+    // Daten desselben Feeds und erscheinen beim nächsten Aufbau/Reload.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (mode === "fallback") return <LightMap markers={markers} height={height} />;
+  return (
+    <div style={{ height }} className="relative w-full overflow-hidden bg-fill">
+      <div ref={elRef} className="absolute inset-0" aria-label="Google-Maps-Karte mit Live-Standorten" />
+      {mode === "pruefen" && (
+        <div className="absolute inset-0 grid place-items-center text-[13px] font-medium text-soft">
+          Karte lädt …
+        </div>
+      )}
+    </div>
+  );
+}

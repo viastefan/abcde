@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
+   Einstellungen: Hell / Dunkel / System — lib/theme.ts). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /**
  * SCHIFTA MASTERBRAND — die eine Token-Quelle für die ganze App.
  * Design-Linie (9. Dez. 2026, 17:30 Uhr): einfach Weiß, Fast-Schwarz,
@@ -18,6 +22,10 @@
  * Ad-hoc-Farben/-Radien/-Schatten in Komponenten.
  */
 @theme {
+  /* SCHRIFT-REGEL (Stefan, 11.12.2026, 15:59 Uhr): Nirgends dünn
+     schreiben — die Stufe „normal" (400) rendert appweit als 500,
+     Fließtexte und Anleitungen stehen damit einen Schritt dicker. */
+  --font-weight-normal: 500;
   --font-sans: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   /* Display-Schrift (Hybrid-Entscheidung 11. Dez. 2026): Inter Tight —
      dieselbe Schrift wie die Myulo-Website (dort per next/font geladen).
@@ -30,8 +38,8 @@
      (Hybrid: Myulo-Wärme, ohne die Apple-Klarheit zu stören). */
   --color-paper: #ffffff; /* Grund überall */
   --color-ink: #171410; /* Text + Primär-Knöpfe (warm) */
-  --color-soft: #74706b; /* Sekundärtext (warm) */
-  --color-faint: #a9a49b; /* leiseste Textstufe, Platzhalter (warm) */
+  --color-soft: #67635c; /* Sekundärtext (warm) — Kontrast-Schritt 11.12.2026 */
+  --color-faint: #9b968a; /* leiseste Textstufe, Platzhalter (warm) — Kontrast-Schritt 11.12.2026 */
   --color-line: #e9e5df; /* Karten-Ringe, Eingabe-Ränder (warm) */
   --color-divider: #f9f6f2; /* feine Trennlinien zwischen Zeilen (warm) */
   --color-fill: #f7f3ee; /* Sekundärflächen, Eingabefelder, Segment-Leiste (warm) */
@@ -75,14 +83,31 @@
 html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* Regel (Stefan, 16:26 Uhr): NIE horizontal scrollen in Ansichten —
+     einzige Ausnahme sind bewusst gebaute Carousels (eigene Achse).
+     „clip" statt „hidden", damit position: sticky weiter funktioniert. */
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-weight: 500; /* Schrift-Regel: Grundschrift einen Schritt dicker */
   letter-spacing: -0.011em;
   line-height: 1.5; /* modern-eng statt Browser-Standard (~1.5–1.6 je nach Schrift) */
+}
+
+/* Mobil minimal kleinere Schrift (Stefan, 11.12.2026, 15:37 Uhr) —
+   rem-basierte Tailwind-Größen skalieren damit überall gleich mit. */
+@media (max-width: 640px) {
+  html {
+    font-size: 15px;
+  }
 }
 
 /* Display-Schrift (Inter Tight, Myulo-Website) für Überschriften und
@@ -320,6 +345,21 @@ h4,
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 
+/* Container OHNE Linie (Stefan, 11.12.2026): Hervorhebung über weiche
+   Tiefe — Flächenstufe + sanfter Schatten statt Border-Ring. */
+.card-soft {
+  background-color: #fff;
+  box-shadow:
+    0 1px 2px rgba(23, 26, 23, 0.05),
+    0 10px 30px -18px rgba(23, 26, 23, 0.25);
+}
+.dark .card-soft {
+  background-color: var(--color-fill);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 10px 30px -18px rgba(0, 0, 0, 0.6);
+}
+
 /* Druck-Rückmeldung für tappbare Karten und große Knöpfe:
    kaum merkliches Einsinken beim Tippen, sonst nichts. */
 .press {
@@ -370,10 +410,34 @@ h4,
     var(--font-site), "Inter Tight", "Inter", -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-/* Serif-Display nur für Navigation + Hero-Headlines der Website */
-.font-serif-display {
-  font-family: var(--font-newsreader), "Newsreader", Georgia, "Times New Roman", serif;
-  font-optical-sizing: auto;
+/* SERIF-ENTSCHEIDUNG AUFGEHOBEN (Stefan, 11.12.2026, 15:37 Uhr):
+   Schifta bleibt komplett bei der Grotesk — keine Serif nirgends. */
+
+/* ————————————————————————————————————————————————————————————————
+   DARKMODE (Stefan, 11.12.2026, 15:41 + 15:58 Uhr): BEIDE Modi
+   vollständig. Die .dark-Klasse am <html> tauscht die Token-Werte;
+   alle Flächen laufen über Tokens, Karten (bg-white) bekommen im
+   Dunkeln die Fill-Stufe, damit keine hellen Reste blitzen. */
+.dark {
+  --color-paper: #101216;
+  --color-ink: #f2f0eb;
+  --color-soft: #b8b4aa;
+  --color-faint: #8d897e;
+  --color-line: #2b2f36;
+  --color-divider: #1d2026;
+  --color-fill: #1b1e24;
+  --color-primary-soft: #26336e;
+  --color-primary-faint: #1c2342;
+  --color-secondary-soft: #2e2a47;
+}
+.dark .bg-white {
+  background-color: var(--color-fill);
+}
+.dark .site-scope {
+  --color-paper: #101216;
+  --color-fill: #1b1e24;
+  --color-line: #2b2f36;
+  --color-divider: #1d2026;
 }
 
 .site-scope h1,
@@ -596,7 +660,10 @@ h4,
     background: var(--color-fill);
   }
   .sb-open .sb-page {
-    transform: translateX(min(300px, 84vw)) scale(0.96);
+    /* KEIN Verkleinern mehr (Stefan, 16:24 Uhr): Der Inhalt behält bei
+       offener Sidebar seine volle Größe — die Seite schiebt nur zur
+       Seite, nichts wird gestaucht oder skaliert. */
+    transform: translateX(min(300px, 84vw));
     border-radius: 28px;
     box-shadow: none;
     overflow: clip;
@@ -840,6 +907,55 @@ h4,
   }
 }
 
+/* Chat-Teaser (Stefan, 11.12.2026, 16:06 Uhr): ruhiges Einblenden
+   von unten + ganz leichtes Schweben danach — edel, nicht hibbelig. */
+@keyframes teaser-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.teaser-in {
+  animation:
+    teaser-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both,
+    floaty 7s ease-in-out 0.6s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .teaser-in {
+    animation: none;
+  }
+}
+
+/* Liquid-Glass-Wort-Reveal (Stefan, 11.12.2026, 16:06 Uhr): Wörter
+   der Hero-Headline fließen nacheinander weich ein (Blur → scharf,
+   leichter Aufstieg) — nur transform/opacity/filter, reduced-motion
+   zeigt den Text sofort. */
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.32em);
+    filter: blur(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+.word-in {
+  display: inline-block;
+  animation: word-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .word-in {
+    animation: none;
+  }
+}
+
 /* ── Animierte Leerzustände (Stefan, 11.12.2026): Punkte-Netz in
    der Sprache der KI-Figur — sanftes Pulsieren der Punkte, ganz
    langsame Drehung der Gruppe. Ruhig und hochwertig, keine Schleifen-
@@ -956,7 +1072,39 @@ h4,
   font-family: inherit;
 }
 .schifta-calendar .ec-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+/* Kalender-Kopf (Stefan, 11.12.2026, 16:09 Uhr): Monatstitel IMMER
+   einzeilig, Pfeile nah am Titel, Ansichts-Tabs (Monat/Woche/Liste)
+   passen in die Container-Breite statt rechts herauszulaufen. */
+.schifta-calendar .ec-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.schifta-calendar .ec-toolbar > * {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.schifta-calendar .ec-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .schifta-calendar .ec-button { font-weight: 600; font-size: 13.5px; border-radius: 999px; padding: 6px 13px; }
+@media (max-width: 720px) {
+  .schifta-calendar .ec-title { font-size: 17px; }
+  .schifta-calendar .ec-button { font-size: 12.5px; padding: 5px 10px; }
+  /* Tabs-Zeile bekommt die volle Breite und teilt sie gleichmäßig. */
+  .schifta-calendar .ec-toolbar > *:last-child {
+    flex: 1 1 100%;
+  }
+  .schifta-calendar .ec-toolbar > *:last-child .ec-button {
+    flex: 1 1 0;
+    text-align: center;
+  }
+}
 .schifta-calendar .ec-day-head, .schifta-calendar .ec-col-head { font-weight: 700; font-size: 13px; color: var(--color-soft); }
 .schifta-calendar .ec-day-number, .schifta-calendar .ec-day-other .ec-day-number { font-weight: 600; font-size: 13.5px; }
 .schifta-calendar .ec-event { border-radius: 7px; font-weight: 600; font-size: 12.5px; padding: 1px 5px; }

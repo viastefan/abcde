@@ -9,6 +9,7 @@ import VideoClips from "@/components/VideoClips";
 import ZoomShot from "@/components/ZoomShot";
 import TeamKugel from "@/components/TeamKugel";
 import ConnectorsBand from "@/components/ConnectorsBand";
+import FinaleBand from "@/components/FinaleBand";
 import ServiceSection from "@/components/ServiceSection";
 import SectorSwitcher from "@/components/SectorSwitcher";
 import BlogGrid from "@/components/BlogGrid";
@@ -239,7 +240,7 @@ export default function Home() {
           <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
             <Logo size={30} animated={false} tone="light" className="tracking-[-0.03em]" />
           </Link>
-          <nav className="font-serif-display absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-paper/70 lg:flex">
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-paper/70 lg:flex">
             <Link href="/funktionen" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Funktionen</Link>
             <Link href="#demo" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Demo</Link>
             <Link href="/reinigung" className="underline-offset-8 transition hover:text-paper hover:underline hover:decoration-paper/40 hover:decoration-2">Reinigung</Link>
@@ -249,15 +250,15 @@ export default function Home() {
           <span className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link
               href="/login"
-              className="whitespace-nowrap rounded-full px-4 py-[7px] text-[13.5px] font-semibold text-paper/85 ring-1 ring-white/25 transition hover:bg-white/10 hover:text-paper hover:ring-white/45"
+              className="whitespace-nowrap rounded-full px-3.5 py-[5px] text-[13px] font-semibold text-paper/85 ring-1 ring-white/25 transition hover:bg-white/10 hover:text-paper hover:ring-white/45"
             >
               Anmelden
             </Link>
             <Link
               href="/register"
-              className="flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 py-[7px] text-[13.5px] font-semibold text-white shadow-[0_2px_14px_rgba(37,69,211,0.4)] transition hover:bg-primary/85"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-[5px] pl-3 pr-3.5 text-[13px] font-semibold text-white shadow-[0_2px_14px_rgba(37,69,211,0.4)] transition hover:bg-primary/85"
             >
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="-mr-0.5 shrink-0">
                 <circle cx="13.5" cy="6.4" r="3.1" />
                 <path d="M13.5 10.6c-3.4 0-6.1 2-6.1 4.9 0 .9.7 1.6 1.6 1.6h9c.9 0 1.6-.7 1.6-1.6 0-2.9-2.7-4.9-6.1-4.9Z" />
                 <path d="M2.2 9.2h3.4M1.2 13h4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" fill="none" />
@@ -321,10 +322,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="flex flex-col justify-center p-8 sm:p-12">
-                  <p className="text-[13px] font-bold uppercase tracking-wide text-primary">
-                    {b.kicker}
-                  </p>
-                  <h3 className="mt-3 text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
+                  <h3 className="text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
                     {b.title}
                   </h3>
                   <p className="mt-3 max-w-md text-[16px] leading-[1.55] text-soft">{b.text}</p>
@@ -387,8 +385,7 @@ export default function Home() {
       {/* Spiel-System (Gamification): Coins, Pokale, Prämien —
           Motivation, die man sieht. */}
       <section id="spiel" className="scroll-mt-28 py-16 sm:py-24">
-        <p className="text-[13px] font-bold uppercase tracking-wide text-secondary">Neu: Fortschritt</p>
-        <h2 className="mt-3 max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+        <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
           Motivation, die man sieht.
         </h2>
         <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft">
@@ -594,22 +591,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Abschluss-CTA */}
-      <section className="flex flex-col items-center border-t border-divider py-16 text-center sm:py-24">
-        <Logo size={84} animated={false} variant="strong" />
-        <h2 className="mt-10 max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-          Deine Zeiten. Dein Nachweis.
-        </h2>
-        <Link
-          href="/register"
-          className="mt-12 rounded-full bg-primary px-9 py-4 text-base font-semibold text-white transition hover:bg-primary/85"
-        >
-          Kostenlos starten
-        </Link>
-        <p className="mt-5 text-[13px] font-medium text-faint">
-          Kostenlos · Keine Kreditkarte · Direkt im Browser — ohne Download
-        </p>
-      </section>
+      {/* Abschluss: animierte IRIS-Bühne statt statischer CTA-Fläche
+          (Stefan, 11.12.2026, 16:05 Uhr) */}
+      <div className="py-16 sm:py-24">
+        <FinaleBand />
+      </div>
 
       {/* Fuß */}
       <SiteFooter />

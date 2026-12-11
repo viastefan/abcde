@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import EmptyState from "./EmptyState";
 import Avatar from "./Avatar";
 import LightMap, { siteColor, type LightMapMarker } from "./LightMap";
+import GoogleMap from "./GoogleMap";
 import LiveDot from "./LiveDot";
 import { coordsText, osmPointUrl } from "@/lib/geo";
 import { roleBadgeLabel } from "@/lib/rolebadge";
@@ -138,7 +139,7 @@ export default function LiveOverview() {
         <>
           {mapMarkers.length > 0 && (
             <div className="mt-4">
-              <LightMap markers={mapMarkers} height={264} />
+              <GoogleMap markers={mapMarkers} height={264} />
             </div>
           )}
           <div className="mt-4 flex flex-col gap-3">

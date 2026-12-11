@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { findUser, hashPassword, saveUser, verifyPassword } from "./auth";
-import { companyOfOwner, createCompany } from "./company";
+import { companyById, companyOfOwner, createCompany } from "./company";
 import {
   ledgerPath,
   ledgerPrefix,
@@ -11,7 +11,7 @@ import {
   type CoinKind,
   type GameReward,
 } from "./game";
-import { deleteJson, listJson, putJson } from "./store";
+import { deleteJson, getJson, listJson, putJson } from "./store";
 import type { Shift, StoredUser, Task } from "./types";
 
 /**
@@ -62,7 +62,32 @@ async function ensureUser(email: string, name: string, role: StoredUser["role"])
 
 const berlinDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
 
+const DEMO_POINTER_PATH = "tmax/demo/pointer.json";
+const DEMO_SEED_TTL_MS = 2 * 3600 * 1000;
+
 export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: StoredUser }> {
+  // SCHNELLPFAD (Bug-Fix, Stefan, 11.12.2026, 16:06 Uhr — „Demo
+  // starten ist ewig langsam"): Der volle Seed unten scannt bei JEDEM
+  // Aufruf Firmen, Schichten, Aufgaben, Coin-Konto und Prämien über
+  // viele Speicher-Roundtrips — das dauerte live viele Sekunden.
+  // Jetzt: Zeiger-Datensatz + Seed-Zeitstempel an der Firma. Ist der
+  // letzte volle Seed jünger als 2 Stunden, reichen drei gezielte
+  // Lesezugriffe (Zeiger, Firma, zwei Nutzer). Der Seed selbst ist
+  // tagesaktuell angelegt (Schichten relativ zu „jetzt"), innerhalb
+  // des TTL-Fensters bleiben die Zeiten plausibel.
+  const [adminProbe, kerstinProbe, pointer] = await Promise.all([
+    findUser(DEMO_ADMIN_EMAIL),
+    findUser(DEMO_WORKER_EMAIL),
+    getJson<{ companyId: string; seededAt: string }>(DEMO_POINTER_PATH),
+  ]);
+  if (adminProbe && kerstinProbe && pointer?.companyId && pointer.seededAt) {
+    const fresh = Date.now() - new Date(pointer.seededAt).getTime() < DEMO_SEED_TTL_MS;
+    if (fresh) {
+      const seededCompany = await companyById(pointer.companyId);
+      if (seededCompany?.demo) return { admin: adminProbe, worker: kerstinProbe };
+    }
+  }
+
   const admin = await ensureUser(DEMO_ADMIN_EMAIL, "Demo Inhaber", "lead");
   const kerstin = await ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo");
   const marco = await ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo");
@@ -295,6 +320,11 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
     ];
     for (const r of rewards) writes.push(putJson(rewardPath(company.id, r.id), r));
   }
+
+  // Seed-Zeitstempel + Zeiger für den Schnellpfad oben setzen.
+  const seededAt = new Date().toISOString();
+  writes.push(putJson(`tmax/companies/${company.id}.json`, { ...company, demoSeededAt: seededAt }));
+  writes.push(putJson(DEMO_POINTER_PATH, { companyId: company.id, seededAt }));
 
   await Promise.all(writes);
   return { admin, worker: kerstin };

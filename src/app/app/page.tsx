@@ -7,9 +7,14 @@ export default async function AppPage() {
   const user = await currentUser();
   if (!user) redirect("/login");
   const me = await findUser(user.email);
-  // Vorläufiger Zugang: Erst das eigene Passwort vergeben — vorher
-  // kommt niemand in die App (erzwungener Schritt, Bündel 3).
-  if (me?.mustSetPassword) redirect("/passwort-setzen");
+  // Alt-Zugänge aus der Passwort-Zeit heilen sich selbst: Der
+  // Passwort-Zwang (mustSetPassword) ist seit dem Code-Login
+  // wirkungslos — Felder still bereinigen statt umzuleiten.
+  if (me && (me.mustSetPassword || me.tempPasswordHash)) {
+    const { clearLegacyAccessFields } = await import("@/lib/access");
+    const { saveUser } = await import("@/lib/auth");
+    await saveUser(clearLegacyAccessFields(me)).catch(() => null);
+  }
   return (
     <AppShell
       userName={user.name}

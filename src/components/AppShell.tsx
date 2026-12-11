@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
+import { TARIFE, tarifPreisLabel, type TarifId } from "@/lib/tarif";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Logo from "./Logo";
 import Avatar from "./Avatar";
@@ -216,6 +217,17 @@ function HeaderMark({
  * (ruhig, hochmodern). Er öffnet je nach Kontext das Pop-up (Desktop)
  * oder das Sheet/die Seitenleiste (Mobil) — die Sprache bleibt gleich.
  */
+/** Menü-Icon (Regler) für die Sidebar-Bottom-Leiste. */
+export function MenuSlidersIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden>
+      <path d="M4 7h9M19 7h1M4 17h3M13 17h7" />
+      <circle cx="16" cy="7" r="2.2" />
+      <circle cx="10" cy="17" r="2.2" />
+    </svg>
+  );
+}
+
 export function ChevronMenuButton({
   onClick,
   open = false,
@@ -275,7 +287,7 @@ export type NavItem = {
 };
 
 const sbRowCls = (active: boolean) =>
-  `flex h-[52px] w-full items-center gap-3.5 rounded-2xl px-3 text-left text-[16px] font-semibold tracking-tight transition ${
+  `flex h-[52px] w-full items-center gap-3.5 rounded-2xl px-3 text-left text-[16px] font-semibold tracking-tight transition-colors duration-75 ${
     active ? "bg-primary-soft text-primary" : "text-ink hover:bg-white"
   }`;
 
@@ -445,6 +457,9 @@ function AccountSheet({
   companyName?: string | null;
   settingsLabel?: string;
   collapsed?: boolean;
+  /** Aktueller Tarif der Firma — wird im Pop-up groß gezeigt. */
+  tarif?: TarifId;
+  tarifSeit?: string;
   onSettings: () => void;
   onAdmin?: () => void;
   onLogout: () => void;
@@ -542,6 +557,8 @@ function SidebarAccount({
   isAdmin,
   settingsLabel = "Einstellungen",
   collapsed = false,
+  tarif = "free",
+  tarifSeit,
   onSettings,
   onAdmin,
   onLogout,
@@ -553,6 +570,9 @@ function SidebarAccount({
   isAdmin: boolean;
   settingsLabel?: string;
   collapsed?: boolean;
+  /** Aktueller Tarif der Firma — wird im Pop-up groß gezeigt. */
+  tarif?: TarifId;
+  tarifSeit?: string;
   onSettings: () => void;
   onAdmin?: () => void;
   onLogout: () => void;
@@ -591,14 +611,20 @@ function SidebarAccount({
 
   if (collapsed) {
     return (
-      <div ref={rootRef} className="relative mt-auto flex flex-col items-center gap-2">
-        <NotificationsBell placement="up" />
-        <ChevronMenuButton
-          buttonRef={btnRef}
-          onClick={() => setOpen((v) => !v)}
-          open={open}
-          label="Konto-Menü"
-        />
+      <div ref={rootRef} className="relative mt-auto">
+        <div className="flex flex-col items-center gap-1.5 rounded-card bg-primary-faint p-2 ring-1 ring-primary/15">
+          <NotificationsBell placement="up" />
+          <button
+            ref={btnRef}
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Menü"
+            aria-expanded={open}
+            className="grid h-10 w-10 place-items-center rounded-full bg-white text-soft ring-1 ring-line transition-colors duration-75 hover:text-ink"
+          >
+            <MenuSlidersIcon />
+          </button>
+        </div>
         {open && (
           <div
             role="menu"
@@ -615,6 +641,30 @@ function SidebarAccount({
                 <p className="mt-0.5 truncate text-[12.5px] text-faint">{userEmail}</p>
               </div>
             </div>
+              <button
+                            type="button"
+                            onClick={close(onSettings)}
+                            className="mx-1 mb-1 block w-[calc(100%-8px)] rounded-2xl bg-primary-faint p-3.5 text-left ring-1 ring-primary/15 transition hover:bg-primary-soft"
+                            aria-label="Tarif ansehen und verwalten"
+                          >
+                            <span className="flex items-baseline justify-between gap-2">
+                              <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-primary">Dein Tarif</span>
+                              <span className="text-[12px] font-semibold text-soft">{tarif === "team" ? tarifPreisLabel() : "Kostenlos"}</span>
+                            </span>
+                            <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
+                              Schifta {TARIFE[tarif].name}
+                            </span>
+                            <span className="mt-0.5 block text-[13px] font-medium leading-snug text-soft">
+                              {tarif === "team"
+                                ? `Aktiv${tarifSeit ? ` seit ${new Date(tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" })}` : ""} — alles freigeschaltet.`
+                                : "Mehr drin mit Team: Auto-Einteilung, Konnektoren, Kunden-Rolle."}
+                            </span>
+                            {tarif === "free" && (
+                              <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[12px] font-bold text-white">
+                                Mehr mit Team freischalten
+                              </span>
+                            )}
+                          </button>
             <div className="my-1 border-t border-divider" />
             <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
               <TabIcon icon={ICONS.settings} size={20} />
@@ -638,14 +688,21 @@ function SidebarAccount({
   }
 
   return (
-    <div ref={rootRef} className="relative mt-auto flex items-center gap-2 px-2">
-      <NotificationsBell placement="up" />
-      <ChevronMenuButton
-        buttonRef={btnRef}
-        onClick={() => setOpen((v) => !v)}
-        open={open}
-        label="Konto-Menü"
-      />
+    <div ref={rootRef} className="relative mt-auto">
+      <div className="flex items-center gap-2 rounded-card bg-primary-faint p-2 ring-1 ring-primary/15">
+        <NotificationsBell placement="up" />
+        <button
+          ref={btnRef}
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label="Menü"
+          aria-expanded={open}
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[14.5px] font-semibold text-ink ring-1 ring-line transition-colors duration-75 hover:bg-fill"
+        >
+          <MenuSlidersIcon />
+          Menü
+        </button>
+      </div>
       {open && (
         <div
           role="menu"
@@ -662,6 +719,30 @@ function SidebarAccount({
               <p className="mt-0.5 truncate text-[12.5px] text-faint">{userEmail}</p>
             </div>
           </div>
+            <button
+                          type="button"
+                          onClick={close(onSettings)}
+                          className="mx-1 mb-1 block w-[calc(100%-8px)] rounded-2xl bg-primary-faint p-3.5 text-left ring-1 ring-primary/15 transition hover:bg-primary-soft"
+                          aria-label="Tarif ansehen und verwalten"
+                        >
+                          <span className="flex items-baseline justify-between gap-2">
+                            <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-primary">Dein Tarif</span>
+                            <span className="text-[12px] font-semibold text-soft">{tarif === "team" ? tarifPreisLabel() : "Kostenlos"}</span>
+                          </span>
+                          <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
+                            Schifta {TARIFE[tarif].name}
+                          </span>
+                          <span className="mt-0.5 block text-[13px] font-medium leading-snug text-soft">
+                            {tarif === "team"
+                              ? `Aktiv${tarifSeit ? ` seit ${new Date(tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" })}` : ""} — alles freigeschaltet.`
+                              : "Mehr drin mit Team: Auto-Einteilung, Konnektoren, Kunden-Rolle."}
+                          </span>
+                          {tarif === "free" && (
+                            <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[12px] font-bold text-white">
+                              Mehr mit Team freischalten
+                            </span>
+                          )}
+                        </button>
           <div className="my-1 border-t border-divider" />
           <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
             <TabIcon icon={ICONS.settings} size={20} />
@@ -800,7 +881,7 @@ function DesktopSidebar({
 }) {
   return (
     <aside
-      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line py-7 lg:flex ${
+      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line py-5 lg:flex ${
         collapsed ? "px-2.5" : "px-5"
       }`}
       style={{
@@ -860,8 +941,25 @@ export default function AppShell({
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
   const [clientView, setClientView] = useState<"inspections" | "documents">("inspections");
   const [shifts, setShifts] = useState<Shift[]>([]);
-  const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string; industry?: string } | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string; industry?: string; tarif?: string; tarifSeit?: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  useEffect(() => {
+    const on = () => setSettingsOpen(true);
+    window.addEventListener("schifta:open-settings", on);
+    return () => window.removeEventListener("schifta:open-settings", on);
+  }, []);
+  // Website-Vorschau-Modus (?preview=1, nur eingebettete Demo):
+  // Seiten-Scrollen gesperrt — nur der Anfang der App ist zu sehen,
+  // kein Durchscrollen durch die ganze App (Stefan, 16:09 Uhr).
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("preview") !== "1") return;
+    const el = document.documentElement;
+    const prev = el.style.overflow;
+    el.style.overflow = "hidden";
+    return () => {
+      el.style.overflow = prev;
+    };
+  }, []);
   // Seitenleiste (mobil) + Konto-Sheet (Desktop) — Feinschliff 11.12.2026.
   const [navOpen, setNavOpen] = useState(false);
 
@@ -869,6 +967,22 @@ export default function AppShell({
   const [sbWidth, setSbWidth] = useState(288);
   const [sbCollapsed, setSbCollapsed] = useState(false);
   const [sbDragging, setSbDragging] = useState(false);
+  // Sidebar-Gruppen (Betrieb/Verwaltung) sind Oberpunkte: auf-/zuklappbar,
+  // Tiefe bleibt versteckt, bis man sie braucht (Produkt-Prinzip 15:43 Uhr).
+  const [sbGroupsOpen, setSbGroupsOpen] = useState<Record<string, boolean>>({ Betrieb: true });
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("schifta-sb-groups");
+      if (raw) setSbGroupsOpen({ Betrieb: true, ...JSON.parse(raw) });
+    } catch { /* Standard bleibt */ }
+  }, []);
+  const toggleSbGroup = useCallback((title: string) => {
+    setSbGroupsOpen((prev) => {
+      const next = { ...prev, [title]: !prev[title] };
+      try { localStorage.setItem("schifta-sb-groups", JSON.stringify(next)); } catch { /* egal */ }
+      return next;
+    });
+  }, []);
   const sbWidthRef = useRef(288);
   useEffect(() => {
     try {
@@ -933,7 +1047,7 @@ export default function AppShell({
     const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
     if (res?.ok) {
       const data = await res.json();
-      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry } : null);
+      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.tarif, tarifSeit: data.company.tarifSeit } : null);
     }
   }, []);
 
@@ -1095,7 +1209,7 @@ export default function AppShell({
             companyName={companyName}
             collapsed={sbCollapsed}
           />
-          <nav className="mt-9 flex flex-col gap-1" aria-label="Hauptnavigation">
+          <nav className="mt-5 flex flex-col gap-1" aria-label="Hauptnavigation">
             {(
               [
                 { id: "inspections" as const, label: "Kontrolle", icon: ICONS.inspection },
@@ -1107,7 +1221,7 @@ export default function AppShell({
                 onClick={() => setClientView(item.id)}
                 aria-current={clientView === item.id ? "page" : undefined}
                 title={item.label}
-                className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition ${
+                className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-colors duration-75 ${
                   sbCollapsed ? "justify-center px-2" : "px-4"
                 } ${clientView === item.id ? "bg-primary text-white" : "text-soft hover:bg-fill hover:text-ink"}`}
               >
@@ -1120,6 +1234,8 @@ export default function AppShell({
             userName={userName}
             userEmail={userEmail}
             userAvatarUrl={userAvatarUrl}
+            tarif={(companyInfo?.tarif as TarifId) || "free"}
+            tarifSeit={companyInfo?.tarifSeit}
             badgeLabel={roleBadgeLabel({ isOwner: false, memberRole: "client" })}
             isAdmin={false}
             settingsLabel="Dokumente"
@@ -1170,7 +1286,7 @@ export default function AppShell({
                 </button>
               ))}
             </div>
-            <div className="flex-1 pb-24 pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-32 lg:pt-10">
+            <div className="flex-1 pb-24 pt-7 lg:mx-auto lg:w-full lg:max-w-[92rem] lg:px-8 lg:pb-32 lg:pt-10">
               {clientView === "documents" ? <DocumentsView /> : <InspectionsView />}
             </div>
           </div>
@@ -1225,17 +1341,29 @@ export default function AppShell({
           collapsed={sbCollapsed}
         />
 
-        <nav className="mt-9 flex flex-col" aria-label="Hauptnavigation">
-          {sideGroups.map((group, gi) => (
-            <div key={group.title || "haupt"} className={gi > 0 ? "mt-6" : ""}>
+        <nav className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto pb-2" aria-label="Hauptnavigation">
+          {sideGroups.map((group, gi) => {
+            const hasActive = group.items.some((i) => i.active);
+            const groupOpen = gi === 0 || sbCollapsed || hasActive || Boolean(sbGroupsOpen[group.title]);
+            return (
+            <div key={group.title || "haupt"} className={gi > 0 ? "mt-4" : ""}>
               {gi > 0 &&
                 (sbCollapsed ? (
                   <div className="mx-3 mb-3 border-t border-line" aria-hidden />
                 ) : (
-                  <p className="px-4 pb-2 text-[11.5px] font-bold uppercase tracking-[0.08em] text-faint">
+                  <button
+                    type="button"
+                    onClick={() => toggleSbGroup(group.title)}
+                    aria-expanded={groupOpen}
+                    className="flex w-full items-center justify-between px-4 pb-1.5 pt-1 text-[11.5px] font-bold uppercase tracking-[0.08em] text-faint transition-colors duration-75 hover:text-ink"
+                  >
                     {group.title}
-                  </p>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-200 ${groupOpen ? "rotate-180" : ""}`}>
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
                 ))}
+              {groupOpen && (
               <div className="flex flex-col gap-1">
                 {group.items.map((item) => (
                   <button
@@ -1243,7 +1371,7 @@ export default function AppShell({
                     onClick={item.go}
                     aria-current={item.active ? "page" : undefined}
                     title={item.label}
-                    className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-all duration-300 ${
+                    className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-colors duration-75 ${
                       sbCollapsed ? "justify-center px-2" : "px-4"
                     } ${item.active ? "bg-primary text-white shadow" : "text-soft hover:bg-fill hover:text-ink"}`}
                   >
@@ -1253,14 +1381,18 @@ export default function AppShell({
                   </button>
                 ))}
               </div>
+              )}
             </div>
-          ))}
+            );
+          })}
         </nav>
 
         <SidebarAccount
           userName={userName}
           userEmail={userEmail}
           userAvatarUrl={userAvatarUrl}
+          tarif={(companyInfo?.tarif as TarifId) || "free"}
+          tarifSeit={companyInfo?.tarifSeit}
           badgeLabel={roleBadgeLabel({ isOwner: isAdmin, memberRole, industry: companyInfo?.industry })}
           isAdmin={isAdmin}
           collapsed={sbCollapsed}
@@ -1319,7 +1451,7 @@ export default function AppShell({
 
         <div
           key={section ? `section-${section}` : `tab-${tab}`}
-          className="view-in flex-1 pb-[136px] pt-7 lg:mx-auto lg:w-full lg:max-w-6xl lg:px-10 lg:pb-36 lg:pt-10"
+          className="view-in flex-1 pb-[136px] pt-10 lg:mx-auto lg:w-full lg:max-w-[92rem] lg:px-8 lg:pb-36 lg:pt-14"
         >
           {section ? (
             <section>

@@ -91,6 +91,18 @@ export async function saveCompanyWorkdays(company: Company, workdays: number[]):
   return updated || { ...company, workdays: clean };
 }
 
+/** Tarif der Firma speichern (Free ↔ Team, nur Inhaber). */
+export async function saveCompanyTarif(
+  company: Company,
+  tarif: "free" | "team",
+): Promise<Company> {
+  const tarifSeit = new Date().toISOString();
+  const updated = await updateJson<Company>(companyPath(company.id), (current) =>
+    current ? { ...current, tarif, tarifSeit } : { ...company, tarif, tarifSeit },
+  );
+  return updated || { ...company, tarif, tarifSeit };
+}
+
 /** Ranglisten-Einstellung der Gamification speichern (nur Admin). */
 export async function saveCompanyLeaderboard(company: Company, enabled: boolean): Promise<Company> {
   const updated = await updateJson<Company>(companyPath(company.id), (current) =>

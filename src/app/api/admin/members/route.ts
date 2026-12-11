@@ -1,10 +1,9 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
-import { issueTempAccess } from "@/lib/access";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
 import { companyOfOwner } from "@/lib/company";
-import { sendAccessMail } from "@/lib/mail";
+import { sendMemberInviteMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
 import type { StoredUser } from "@/lib/types";
@@ -12,13 +11,13 @@ import type { StoredUser } from "@/lib/types";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
- * Mitarbeiter-Zugang (Bündel 3, Pland-Muster):
+ * Mitarbeiter-Zugang (passwortlos, seit dem Code-Login):
  *   POST  — Mitarbeiter mit Name + E-Mail anlegen: Konto entsteht sofort
- *           (Status „ausstehend") mit Identifikationsnummer + vorläufigem
- *           Passwort; EINE Zugangs-Mail geht raus; die Zugangsdaten stehen
- *           EINMAL in der Antwort (Admin kann sie auch persönlich geben).
- *   PATCH — Zugang erneut senden / zurücksetzen: neues vorläufiges
- *           Passwort (das alte ist sofort ungültig), neue Mail.
+ *           (Status „ausstehend", bis zur ersten Anmeldung); EINE
+ *           Einladungs-Mail geht raus. Es gibt KEINE Zugangsdaten —
+ *           die Anmeldung läuft über die E-Mail selbst (Code-Login).
+ *   PATCH — Einladung erneut senden (action „resetAccess" aus
+ *           Kompatibilität): neue Einladungs-Mail, mehr nicht.
  * Beides nur für den Firmen-Inhaber, beides im Audit-Log.
  */
 
@@ -48,7 +47,7 @@ export async function POST(req: Request) {
       {
         error:
           existing.companyId === company.id
-            ? "Diese Person ist schon Mitglied deiner Firma — nutze „Zugang erneut senden“."
+            ? "Diese Person ist schon Mitglied deiner Firma — nutze „Neu senden“. "
             : "Für diese E-Mail gibt es schon ein Konto (andere Firma oder eigenes) — ein zweites lässt sich nicht anlegen.",
       },
       { status: 409 },
@@ -58,32 +57,28 @@ export async function POST(req: Request) {
     id: randomUUID(),
     name,
     email,
-    passwordHash: "", // kein eigenes Passwort — nur der vorläufige Zugang
     role: "solo",
     companyId: company.id,
     memberRole: "worker",
+    invitedAt: new Date().toISOString(),
     createdAt: new Date().toISOString(),
   };
   await saveUser(member);
-  const access = await issueTempAccess(member);
-  const mailSent = await sendAccessMail({
+  const mailSent = await sendMemberInviteMail({
     to: email,
     name,
     companyName: company.name,
-    loginId: access.loginId,
-    tempPassword: access.tempPassword,
-    expiresAt: access.expiresAt,
   }).catch(() => false);
   await recordAudit({
     actorEmail: user.email,
     actorName: user.name,
     targetEmail: email,
     action: "member.create",
-    summary: `Mitarbeiter angelegt: ${name} (${email}) — Zugang mit ID ${access.loginId}, vorläufiges Passwort bis ${access.expiresAt.slice(0, 10)}${mailSent ? ", Mail gesendet" : ", Mail-Versand ausstehend (kein Schlüssel)"}`,
+    summary: `Mitarbeiter angelegt: ${name} (${email}) — Einladung per Mail${mailSent ? " gesendet" : " ausstehend (kein Schlüssel)"}; Anmeldung per E-Mail-Code`,
   });
   return NextResponse.json(
     {
-      member: { name, email, loginId: access.loginId, tempPassword: access.tempPassword, expiresAt: access.expiresAt },
+      member: { name, email },
       mailSent,
     },
     { status: 201 },
@@ -103,34 +98,34 @@ export async function PATCH(req: Request) {
   if (!member || member.companyId !== company.id) {
     return NextResponse.json({ error: "Mitglied nicht gefunden." }, { status: 404 });
   }
-  // Zurücksetzen: eigenes Passwort löschen, neuer vorläufiger Zugang.
-  member.passwordHash = "";
+  // Einladung erneut senden. Alt-Daten aus der Passwort-Zeit
+  // (vorläufige Zugänge) werden dabei endgültig bereinigt.
+  member.mustSetPassword = false;
+  member.tempPasswordHash = undefined;
+  member.tempPasswordExpiresAt = undefined;
+  member.invitedAt = new Date().toISOString();
   await saveUser(member);
-  const access = await issueTempAccess(member);
-  const mailSent = await sendAccessMail({
+  const mailSent = await sendMemberInviteMail({
     to: member.email,
     name: member.name,
     companyName: company.name,
-    loginId: access.loginId,
-    tempPassword: access.tempPassword,
-    expiresAt: access.expiresAt,
   }).catch(() => false);
   await recordAudit({
     actorEmail: user.email,
     actorName: user.name,
     targetEmail: member.email,
-    action: "member.accessReset",
-    summary: `Zugang zurückgesetzt für ${member.name} (${member.email}) — neue ID ${access.loginId}, vorläufiges Passwort bis ${access.expiresAt.slice(0, 10)}${mailSent ? ", Mail gesendet" : ", Mail-Versand ausstehend (kein Schlüssel)"}`,
+    action: "member.inviteResent",
+    summary: `Einladung erneut gesendet an ${member.name} (${member.email})${mailSent ? "" : " — Mail-Versand ausstehend (kein Schlüssel)"}; Anmeldung per E-Mail-Code`,
   });
   await notifyUser({
     userEmail: member.email,
     companyId: company.id,
     kind: "invite",
-    title: "Dein Zugang wurde zurückgesetzt",
-    body: `Dein Admin hat deinen Zugang zurückgesetzt. Deine neue Identifikationsnummer steht in der Zugangs-Mail; das vorläufige Passwort gilt 7 Tage.`,
+    title: "Deine Einladung ist da",
+    body: `Dein Admin hat dir die Einladung erneut gesendet. Melde dich einfach mit deiner E-Mail an — der Code kommt per Mail.`,
   });
   return NextResponse.json({
-    member: { name: member.name, email: member.email, loginId: access.loginId, tempPassword: access.tempPassword, expiresAt: access.expiresAt },
+    member: { name: member.name, email: member.email },
     mailSent,
   });
 }

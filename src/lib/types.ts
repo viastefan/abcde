@@ -88,6 +88,10 @@ export type StoredUser = {
    * muss ein eigenes Passwort vergeben werden, vorher geht nichts.
    */
   mustSetPassword?: boolean;
+  /** Letzte erfolgreiche Anmeldung (Code-Login) — Zugangs-Stand. */
+  lastLoginAt?: string;
+  /** Wann die Einladungs-Mail zuletzt rausging (Admin-Anlage). */
+  invitedAt?: string;
   createdAt: string;
 };
 
@@ -153,6 +157,14 @@ export type Company = {
    * (positiver Ton, Stefan 11.12.2026).
    */
   leaderboardEnabled?: boolean;
+  /** Zeitpunkt des letzten vollständigen Demo-Seeds (nur Demo-Firma) —
+      Schnellpfad in lib/demo.ts, damit der Demo-Start nicht bei jedem
+      Aufruf den ganzen Seed-Scan bezahlt. */
+  demoSeededAt?: string;
+  /** Aktiver Tarif der Firma (lib/tarif.ts) — Fehlen = Free. */
+  tarif?: "free" | "team";
+  /** Seit wann der aktuelle Tarif läuft (ISO). */
+  tarifSeit?: string;
   createdAt: string;
 };
 

@@ -53,10 +53,7 @@ function StageText({ idx, dark }: { idx: number; dark: boolean }) {
   const c = STAGE_CONTENT[idx];
   return (
     <div className={`max-w-xl ${dark ? "text-paper" : "text-ink"}`}>
-      <p className={`text-[13px] font-bold uppercase tracking-wide ${dark ? "text-paper/60" : "text-primary"}`}>
-        {c.kicker}
-      </p>
-      <h2 className="font-serif-display mt-3 text-4xl font-medium leading-[1.06] tracking-[-0.01em] sm:text-6xl">{c.title}</h2>
+      <h2 className="text-4xl font-bold leading-[1.02] tracking-[-0.01em] sm:text-6xl">{c.title}</h2>
       <p className={`mt-4 max-w-md text-[16.5px] leading-[1.55] ${dark ? "text-paper/70" : "text-soft"}`}>
         {c.text}
       </p>
@@ -106,10 +103,7 @@ function HandShot({ w }: { w: number }) {
 function HandStageText({ dark }: { dark: boolean }) {
   return (
     <div className={`max-w-xl ${dark ? "text-paper" : "text-ink"}`}>
-      <p className={`text-[13px] font-bold uppercase tracking-wide ${dark ? "text-paper/60" : "text-primary"}`}>
-        Überblick
-      </p>
-      <h2 className="font-serif-display mt-3 text-4xl font-medium leading-[1.06] tracking-[-0.01em] sm:text-6xl">
+      <h2 className="text-4xl font-bold leading-[1.02] tracking-[-0.01em] sm:text-6xl">
         Alles im Blick. Überall.
       </h2>
       <p className={`mt-4 max-w-md text-[16.5px] leading-[1.55] ${dark ? "text-paper/70" : "text-soft"}`}>
@@ -311,8 +305,8 @@ export default function HeroStory() {
  */
 function FloatingCards({ p }: { p: number }) {
   const cards = [
-    { img: "/photos/team-einsatz-fenster.jpg", label: "Reinigung — Rundgang dokumentiert", cls: "right-8 top-24", anim: "animate-floaty" },
-    { img: "/photos/handwerk-elektro.jpg", label: "Handwerk — Schicht läuft", cls: "right-64 top-[330px]", anim: "animate-floaty-slow" },
+    { img: "/photos/team-einsatz-fenster.jpg", label: "Rundgang dokumentiert", cls: "right-8 top-24", anim: "animate-floaty" },
+    { img: "/photos/reinigung-einsatz.jpg", label: "Team im Einsatz", cls: "right-64 top-[330px]", anim: "animate-floaty-slow" },
   ];
   return (
     <div className="pointer-events-none absolute inset-0 z-20 hidden xl:block" aria-hidden>
@@ -347,16 +341,23 @@ function FloatingCards({ p }: { p: number }) {
 
 function HeroHeadline() {
   return (
-    <>
-      <h1 className="font-serif-display max-w-3xl text-[44px] font-medium leading-[1.04] tracking-[-0.01em] sm:text-6xl lg:text-7xl">
-        Zeiterfassung ohne
-        <br className="hidden md:block" /> Zettelwirtschaft.
+    <div className="flex flex-col items-center text-center">
+      {/* H1 (Stefan, 11.12.2026, 15:41 + 16:03 Uhr): direktes
+          Angebots-Statement, auf Reinigung gelenkt, zentriert,
+          am Desktop genau zwei Zeilen. */}
+      <h1 className="max-w-3xl text-[40px] font-bold leading-[1.02] tracking-[-0.015em] sm:text-6xl lg:text-[64px]">
+        {/* Liquid-Glass-Wort-Reveal (Stefan, 16:06 Uhr): Wörter
+            fließen nacheinander weich ein. */}
+        <span className="word-in" style={{ animationDelay: "0ms" }}>Zeiterfassung</span>{" "}
+        <span className="word-in" style={{ animationDelay: "110ms" }}>für</span>
+        <br className="hidden md:block" />{" "}
+        <span className="word-in" style={{ animationDelay: "220ms" }}>Reinigungsteams.</span>
       </h1>
-      <p className="mt-5 max-w-xl text-[17px] font-medium leading-[1.55] text-soft">
-        Dein Team startet Schichten per Tipp, hakt Aufgaben ab und hat alle Zeiten im Blick —
-        Rundgänge, Berichte und Stundenzettel entstehen von selbst.
+      <p className="mt-5 max-w-xl text-[17px] font-medium leading-[1.5] text-soft">
+        Schichten starten, Rundgänge dokumentieren, Aufgaben abhaken —
+        Zeiten, Berichte und Stundenzettel entstehen von selbst.
       </p>
-      <div className="mt-7 flex flex-wrap items-center gap-3">
+      <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/register"
           className="rounded-full bg-primary px-8 py-3.5 text-[15.5px] font-semibold text-white transition hover:bg-primary/85"
@@ -370,9 +371,30 @@ function HeroHeadline() {
           Demo ausprobieren
         </Link>
       </div>
-      <p className="mt-4 text-[13px] font-medium text-faint">
+      {/* Menschen-Kreise im Hero (Stefan, 15:37 Uhr): echte Porträts
+          als Kreis-Cluster, ehrlich als Symbolbilder benannt
+          (Credits: public/kugel/CREDITS.md). */}
+      <div className="mt-7 flex flex-col items-center gap-2">
+        <div className="flex -space-x-2.5">
+          {["p03", "p07", "p11", "p15", "p19"].map((p) => (
+            <img
+              key={p}
+              src={`/kugel/${p}.webp`}
+              alt=""
+              width={38}
+              height={38}
+              loading="lazy"
+              className="h-[38px] w-[38px] rounded-full object-cover ring-2 ring-paper"
+            />
+          ))}
+        </div>
+        <p className="text-[12.5px] font-semibold text-faint">
+          Für Teams, die jeden Tag draußen arbeiten · Symbolbilder
+        </p>
+      </div>
+      <p className="mt-3 text-[13px] font-medium text-faint">
         Kostenlos · Keine Kreditkarte · Direkt im Browser
       </p>
-    </>
+    </div>
   );
 }

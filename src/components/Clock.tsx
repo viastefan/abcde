@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
 import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
-import LightMap from "./LightMap";
+import GoogleMap from "./GoogleMap";
 import { CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type Shift } from "@/lib/types";
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
@@ -683,7 +683,7 @@ export default function Clock({
   ];
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start lg:gap-x-14">
+    <div className="mx-auto w-full max-w-[680px]">
       {/* Status-Karte (Bündel 11): Status, Objekt, Standort, Arbeitszeit —
           alles auf einen Blick, ohne Dekor und ohne Erklärtext. */}
       <section>
@@ -694,7 +694,7 @@ export default function Clock({
         )}
         {active && clockMarkers.length > 0 && (
           <div className="mb-4 overflow-hidden rounded-card ring-1 ring-line">
-            <LightMap markers={clockMarkers} height={190} />
+            <GoogleMap markers={clockMarkers} height={190} />
             <p className="flex items-center gap-1.5 px-4 py-2.5 text-[13px] font-medium text-soft">
               {liveOptIn && livePos ? (
                 <>
@@ -782,18 +782,18 @@ export default function Clock({
         {/* Pausen-Karte: Läuft eine Pause, ist sie ein eigener, unübersehbarer
             Zustand — große laufende Dauer statt nur eines kleinen Toggles. */}
         {active?.status === "paused" && openBreak && (
-          <div className="mt-4 rounded-card bg-ink p-5 text-center text-paper ring-1 ring-ink dark:bg-pause/10 dark:text-ink dark:ring-pause/40">
-            <p className="text-[12px] font-bold uppercase tracking-widest text-secondary-soft dark:text-pause">❚❚ Pause läuft</p>
-            <p className="mt-2 text-hero font-bold leading-none tabular-nums tracking-tight text-paper dark:text-pause">
+          <div className="mt-4 rounded-card bg-secondary p-5 text-center text-white ring-1 ring-secondary">
+            <p className="text-[12px] font-bold uppercase tracking-widest text-white/70">❚❚ Pause läuft</p>
+            <p className="mt-2 text-hero font-bold leading-none tabular-nums tracking-tight text-white">
               {timerText(Date.now() - new Date(openBreak.startAt).getTime())}
             </p>
-            <p className="mt-2 text-sm font-medium text-paper/60 dark:text-soft">
+            <p className="mt-2 text-sm font-medium text-white/70">
               seit {clockTime(openBreak.startAt)} Uhr
             </p>
             <button
               onClick={() => act("resume")}
               disabled={busy}
-              className="mt-4 w-full rounded-full bg-paper px-6 py-3 text-base font-semibold text-ink transition hover:bg-paper/85 disabled:opacity-50 dark:bg-ink dark:text-white dark:hover:bg-ink/70"
+              className="mt-4 w-full rounded-full bg-white px-6 py-3 text-base font-semibold text-secondary transition hover:bg-white/85 disabled:opacity-50"
             >
               Pause beenden
             </button>
@@ -803,12 +803,12 @@ export default function Clock({
             keine Knopf-Galerie mehr. Fahrzeit bleibt als runder
             Icon-Knopf am Rand erreichbar. */}
         {active ? (
-          <div className="mt-4 flex items-center gap-2">
+          <div className="mt-4 flex items-center gap-2 rounded-card bg-primary-faint p-3 ring-1 ring-primary/20">
             {active.status === "running" && (
               <button
                 onClick={() => act("pause")}
                 disabled={busy}
-                className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-base font-semibold text-white transition hover:bg-ink/80 disabled:opacity-50 dark:bg-white dark:text-ink dark:ring-1 dark:ring-line dark:hover:bg-fill"
+                className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-white text-base font-semibold text-ink ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                   <rect x="6" y="5" width="4" height="14" rx="1.4" />
@@ -820,7 +820,7 @@ export default function Clock({
             <button
               onClick={() => act("stop")}
               disabled={busy}
-              className="flex h-14 flex-[2] items-center justify-center gap-2 rounded-full bg-paper text-base font-bold text-ink shadow-pop ring-1 ring-line transition hover:bg-paper/85 disabled:opacity-50 dark:bg-ink dark:text-white dark:ring-0 dark:hover:bg-ink/80"
+              className="flex h-14 flex-[2] items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-white shadow-pop transition hover:bg-primary/85 disabled:opacity-50"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <rect x="6" y="6" width="12" height="12" rx="2" />
@@ -835,7 +835,7 @@ export default function Clock({
               className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition disabled:opacity-40 ${
                 driveOpen
                   ? "bg-primary text-white shadow-pop"
-                  : "bg-ink text-white hover:bg-ink/80 dark:bg-white dark:text-ink dark:ring-1 dark:ring-line dark:hover:bg-fill"
+                  : "bg-white text-ink ring-1 ring-line hover:bg-fill"
               }`}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -935,14 +935,10 @@ export default function Clock({
         </p>
       )}
 
-      <div>
-      {/* Session-Story der laufenden Session */}
+      {/* Session-Story der laufenden Session — im Fluss unter den Aktionen */}
       {active && (
         <section className="mt-12 lg:mt-0">
           <h2 className="text-section font-bold tracking-tight">Momente dieser Schicht</h2>
-          <p className="mt-1 text-[14px] font-medium text-soft">
-            Halte fest, was auffällt — Foto oder Notiz, Zeit und Ort kommen automatisch dazu.
-          </p>
           <div className="mt-4">
             <StoryCapture shift={active} onChanged={onChanged} />
           </div>
@@ -1289,7 +1285,6 @@ export default function Clock({
           </ul>
       </section>
       )}
-      </div>
     </div>
   );
 }

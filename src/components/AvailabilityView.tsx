@@ -102,10 +102,6 @@ export default function AvailabilityView() {
   return (
     <div className="mt-14">
       <h2 className="text-section font-bold tracking-tight">Meine Verfügbarkeit</h2>
-      <p className="mt-1.5 max-w-md text-[15px] leading-[1.5] text-soft">
-        Wann kannst du arbeiten? Die Einteilung plant nur in deine Fenster — Ausnahmen für
-        einzelne Tage weiter unten.
-      </p>
 
       <div className="mt-5 flex flex-col gap-2.5">
         {DAYS.map((label, day) => {
@@ -228,9 +224,6 @@ export default function AvailabilityView() {
       {hint && <p className="mt-2.5 text-sm font-medium text-soft">{hint}</p>}
 
       <h3 className="mt-10 text-section font-bold tracking-tight">Ausnahmen</h3>
-      <p className="mt-1 text-[14.5px] text-soft">
-        Ein einzelner Tag anders als sonst — z. B. ein freier Tag oder andere Zeiten.
-      </p>
       {exceptions.length === 0 ? (
         <div className="mt-4">
           <EmptyState title="Keine Ausnahmen." sub="Deine Wochenregel gilt an jedem Tag." compact />

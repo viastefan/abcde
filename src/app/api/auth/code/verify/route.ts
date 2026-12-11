@@ -73,6 +73,10 @@ export async function POST(req: Request) {
     }
   }
 
+  // Zugangs-Stand pflegen: erste Anmeldung macht das Konto „aktiv".
+  user = { ...user, lastLoginAt: new Date().toISOString() };
+  await saveUser(user);
+
   const { cookie } = await createDeviceSession(user, req.headers.get("user-agent"));
   return NextResponse.json(
     { ok: true, created },

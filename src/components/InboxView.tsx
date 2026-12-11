@@ -78,7 +78,7 @@ export default function InboxView() {
   const unread = items.filter((n) => !n.readAt).length;
 
   return (
-    <section>
+    <section className="mx-auto w-full max-w-[680px]">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-headline font-bold tracking-tight">Hinweise</h2>
         {unread > 0 && (

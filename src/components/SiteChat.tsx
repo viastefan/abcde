@@ -273,7 +273,7 @@ export default function SiteChat() {
   return (
     <>
       {!open && teaser && (
-        <div className="pop-in fixed bottom-[4.75rem] right-4 z-[60] w-[min(17.5rem,calc(100vw-2rem))] sm:bottom-[5.75rem] sm:right-6">
+        <div className="teaser-in fixed bottom-[4.75rem] right-4 z-[60] w-[min(17.5rem,calc(100vw-2rem))] sm:bottom-[5.75rem] sm:right-6">
           <button
             type="button"
             onClick={() => {
@@ -282,11 +282,8 @@ export default function SiteChat() {
             }}
             className="block w-full rounded-[1.25rem] bg-paper p-4 pr-10 text-left shadow-pop ring-1 ring-line transition hover:-translate-y-0.5"
           >
-            <span className="block text-[15px] font-bold leading-snug tracking-tight text-ink">
+            <span className="block text-[13.5px] font-medium leading-snug tracking-tight text-ink">
               Hast du Fragen? Oder willst du einen Gratis-Account?
-            </span>
-            <span className="mt-1 block text-[13px] font-medium leading-snug text-soft">
-              Schreib uns kurz — Stefan &amp; Ramon antworten persönlich.
             </span>
           </button>
           <button

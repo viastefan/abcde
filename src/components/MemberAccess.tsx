@@ -3,31 +3,24 @@
 import { useCallback, useEffect, useState } from "react";
 
 /**
- * Mitarbeiter-Zugang (Bündel 3, Pland-Muster): Der Admin legt den
- * Mitarbeiter mit Name + E-Mail an — das Konto entsteht sofort mit
- * Identifikationsnummer + vorläufigem Passwort, EINE Zugangs-Mail
- * geht raus. Die Zugangsdaten erscheinen hier EINMAL (zum persönlichen
- * Übergeben, solange der Mail-Versand noch aussteht). Pro Mitglied:
- * Zugangs-Status (ausstehend/aktiv) + „Zugang erneut senden".
+ * Mitarbeiter-Zugang (passwortlos): Der Admin legt den Mitarbeiter
+ * mit Name + E-Mail an — das Konto entsteht sofort, EINE
+ * Einladungs-Mail geht raus. Zugangsdaten gibt es keine: Die
+ * Anmeldung läuft über die E-Mail selbst (Code-Login). Pro Mitglied:
+ * Zugangs-Status (ausstehend = noch nie angemeldet / aktiv) +
+ * „Neu senden" für die Einladung.
  */
 
 type MemberInfo = {
   name: string;
   email: string;
   memberRole?: string;
-  loginId?: string;
   accessState?: "ausstehend" | "aktiv";
-  tempExpiresAt?: string;
 };
-type Issued = { name: string; email: string; loginId: string; tempPassword: string; expiresAt: string; mailSent: boolean };
+type Issued = { name: string; email: string; mailSent: boolean };
 
 const inputCls =
   "min-w-0 flex-1 rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
-
-function expiryLabel(iso?: string): string {
-  if (!iso) return "";
-  return new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" });
-}
 
 export default function MemberAccess() {
   const [hasCompany, setHasCompany] = useState<boolean | null>(null);
@@ -93,7 +86,7 @@ export default function MemberAccess() {
     void load();
   }
 
-  const workers = members.filter((m) => m.loginId || m.accessState);
+  const workers = members.filter((m) => m.accessState);
 
   return (
     <div className="mt-6 rounded-card p-5 ring-1 ring-line">
@@ -131,7 +124,7 @@ export default function MemberAccess() {
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-semibold tracking-tight">{m.name}</span>
                 <span className="block text-[13px] font-medium text-soft">
-                  Anmeldung per E-Mail-Code — kein Passwort
+                  {m.accessState === "aktiv" ? "Aktiv — meldet sich per E-Mail-Code an" : "Ausstehend — noch nicht angemeldet"}
                 </span>
               </span>
               <button

@@ -136,6 +136,46 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   const [voiceHeard, setVoiceHeard] = useState("");
   const [voiceNote, setVoiceNote] = useState("");
   const [listening, setListening] = useState(false);
+  const [voiceLevel, setVoiceLevel] = useState(0);
+  const voiceMeterRef = useRef<{ stream: MediaStream; ctx: AudioContext; timer: number } | null>(null);
+
+  /** Echter Stimmpegel für die Iris: ein paralleler Mikrofon-Strom mit
+      Analyser (RMS, ~12×/s) — die Stimmbänder der Iris reagieren auf
+      die tatsächliche Stimme. Läuft nur, solange das Panel zuhört. */
+  const startVoiceMeter = async () => {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) return;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ctx = new AudioContext();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      src.connect(analyser);
+      const buf = new Uint8Array(analyser.fftSize);
+      const timer = window.setInterval(() => {
+        analyser.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const v = (buf[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / buf.length);
+        setVoiceLevel(Math.min(1, rms * 3.2));
+      }, 80);
+      voiceMeterRef.current = { stream, ctx, timer };
+    } catch {
+      /* Kein Mikrofon-Zugriff für den Pegel — die Iris hört trotzdem zu. */
+    }
+  };
+  const stopVoiceMeter = () => {
+    const m = voiceMeterRef.current;
+    if (!m) return;
+    voiceMeterRef.current = null;
+    window.clearInterval(m.timer);
+    m.stream.getTracks().forEach((t) => t.stop());
+    void m.ctx.close().catch(() => undefined);
+    setVoiceLevel(0);
+  };
   const recRef = useRef<{ stop: () => void } | null>(null);
   // ── Chat-Sheet (Ansage Stefan, 11.12.2026): Der KI-Chat ist ein
   // ziehbares Bottom-Sheet — kompakt (Griff + Eingabezeile) oder per
@@ -190,6 +230,10 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
   };
   const onHandlePointerMove = (e: React.PointerEvent) => {
     if (dragStartY.current === null) return;
+    // Desktop (Stefan, 11.12.2026, 15:58 Uhr): KEIN Ziehen — die
+    // Leiste schaltet dort nur per Tipp um, geschlossen wird per X,
+    // Hintergrund-Klick oder Escape.
+    if (window.innerWidth >= 1024) return;
     const dy = e.clientY - dragStartY.current;
     setDragY(Math.max(-150, Math.min(150, dy)));
   };
@@ -1127,7 +1171,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
     };
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Ctor) {
-      setVoiceNote("Spracheingabe geht in diesem Browser nicht — bitte tippen.");
+      setVoiceNote("Dieser Browser kann keine Sprache erkennen (Chrome oder Safari können es) — bitte tippen.");
       return;
     }
     try {
@@ -1169,13 +1213,16 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
         }
         if (recRef.current === rec) recRef.current = null;
         setListening(false);
+        stopVoiceMeter();
       };
       rec.onend = () => {
         if (recRef.current === rec) recRef.current = null;
         setListening(false);
+        stopVoiceMeter();
       };
       rec.start();
       setListening(true);
+      void startVoiceMeter();
     } catch {
       setVoiceNote("Spracheingabe hat nicht geklappt — bitte tippen.");
       setListening(false);
@@ -1249,7 +1296,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       onClick={sheetOpen ? (e) => { if (e.target === e.currentTarget) setSheetOpen(false); } : undefined}
     >
       <div
-        className={`pointer-events-auto mx-auto flex w-full max-w-xl flex-col lg:max-w-3xl ${
+        className={`pointer-events-auto relative mx-auto flex w-full max-w-xl flex-col lg:max-w-3xl ${
           sheetOpen
             ? "animate-sheet-in h-full bg-paper px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-composer ring-1 ring-line lg:my-4 lg:h-[calc(100%-2rem)] lg:rounded-sheet"
             : "px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1"
@@ -1282,10 +1329,28 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             dragStartY.current = null;
             setDragY(null);
           }}
-          className="flex h-7 w-full shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+          className={`flex w-full shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing lg:cursor-pointer ${
+            sheetOpen ? "h-7" : "h-3"
+          }`}
         >
-          <span className="h-[5px] w-10 rounded-full bg-line" aria-hidden />
+          {/* Drag-Handle NUR im geöffneten Chat-Sheet (Stefan, 16:25 Uhr):
+              In der geschlossenen Leiste liegt KEINE sichtbare Linie über
+              dem Inhalt anderer Ansichten — dort bleibt nur eine
+              unsichtbare Greif-Fläche für die Geste. Desktop: kein Griff. */}
+          {sheetOpen && <span className="h-[5px] w-10 rounded-full bg-line lg:hidden" aria-hidden />}
         </div>
+        {sheetOpen && (
+          <button
+            type="button"
+            onClick={() => setSheetOpen(false)}
+            aria-label="Chat schließen"
+            className="absolute right-4 top-3 z-10 hidden h-9 w-9 items-center justify-center rounded-full bg-fill text-soft transition hover:bg-line hover:text-ink lg:flex"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+              <path d="M5 5l14 14M19 5L5 19" />
+            </svg>
+          </button>
+        )}
 
         {/* Scroll-Bereich: im offenen Sheet der Chat-Verlauf über den
             Karten; kompakt bleiben die Karten über dem Feld sichtbar
@@ -2078,6 +2143,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 <KiFigur
                   variante="blau"
                   zustand={listening ? "hoeren" : busy ? "denken" : "ruhig"}
+                  level={voiceLevel}
                   className="h-28 w-28 drop-shadow-[0_6px_16px_rgba(23,20,16,0.20)]"
                 />
               </span>
@@ -2124,17 +2190,17 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
             blaue Scheibe mehr); ein feiner Schatten lässt sie auf dem
             hellen Grund sauber stehen. */}
         {!voiceOpen && (
-          <div className="mb-0.5 flex shrink-0 items-end pl-2">
+          <div className="flex shrink-0 items-center pl-1.5">
             <button
               type="button"
               onClick={openVoice}
               aria-label="Mit der KI sprechen"
-              className="grid h-10 w-10 place-items-center rounded-full transition active:scale-95"
+              className="grid h-11 w-11 place-items-center rounded-full transition active:scale-95"
             >
               <KiFigur
                 variante="blau"
                 zustand={busy ? "denken" : "ruhig"}
-                className="h-8 w-8 drop-shadow-[0_3px_7px_rgba(23,20,16,0.22)]"
+                className="h-9 w-9 drop-shadow-[0_3px_7px_rgba(23,20,16,0.22)]"
               />
             </button>
           </div>

@@ -200,9 +200,6 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     <section className="schifta-calendar">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-headline font-bold tracking-tight">{mode === "team" ? "Team-Kalender" : "Mein Kalender"}</h2>
-        <p className="text-[13.5px] font-medium text-soft">
-          {mode === "team" ? "Wer arbeitet wann wo — Termine lassen sich ziehen." : "Deine Einsätze auf einen Blick."}
-        </p>
       </div>
 
       {/* Legende in Worten statt Rätsel-Symbolen */}

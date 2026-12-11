@@ -172,8 +172,7 @@ export default function VergleichPage() {
       <section className="relative mt-16 overflow-hidden rounded-card bg-ink p-8 text-paper sm:mt-24 sm:p-12">
         <GarantieSiegel tone="light" className="pointer-events-none absolute -right-16 -top-10 w-[340px] rotate-12 sm:w-[420px]" />
         <div className="relative">
-        <p className="text-[13px] font-bold uppercase tracking-wide text-paper/60">Das Schifta-Protokoll</p>
-        <h2 className="mt-4 text-[44px] font-bold leading-[0.98] tracking-tight sm:text-7xl">
+        <h2 className="text-[44px] font-bold leading-[0.98] tracking-tight sm:text-7xl">
           FÄLSCHUNGS-
           <br />
           SICHER.
