@@ -1620,7 +1620,7 @@ export default function AppShell({
         onGoTab={(key) => goTab(key as Tab)}
         onGoSection={(key) => openSection(key as Section)}
       />
-      <ConnectorWelcomeSheet onConnect={() => openSettingsPanel("konnektoren")} />
+      <ConnectorWelcomeSheet onConnect={() => openSettingsPanel("konnektoren")} userEmail={userEmail} />
       <Onboarding isAdmin={isAdmin} userEmail={userEmail} />
       {/* ── Seitenleiste (Desktop ≥ 1024 px) ─────────────────────────── */}
       <DesktopSidebar

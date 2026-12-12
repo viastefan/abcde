@@ -119,7 +119,7 @@ export default function Sheet({
       />
       <div
         onAnimationEnd={() => setEntered(true)}
-        className={`relative ${size === "lg" ? "max-h-[94dvh]" : "max-h-[88dvh]"} w-full overflow-hidden ${tone === "paper" ? "bg-paper shadow-pop" : "bg-white/90 shadow-pop backdrop-blur-xl"} max-sm:rounded-t-[36px] sm:mx-auto sm:mb-0 sm:w-full ${size === "lg" ? "sm:max-w-2xl" : "sm:max-w-xl"} sm:rounded-[28px] ${
+        className={`relative ${size === "lg" ? "max-h-[94dvh]" : "max-h-[88dvh]"} w-full overflow-hidden ${tone === "paper" ? "bg-paper shadow-pop" : "sheet-glass shadow-pop backdrop-blur-xl"} max-sm:rounded-t-[36px] sm:mx-auto sm:mb-0 sm:w-full ${size === "lg" ? "sm:max-w-2xl" : "sm:max-w-xl"} sm:rounded-[28px] ${
           entered ? "" : "animate-sheet"
         }`}
         style={{
@@ -146,7 +146,7 @@ export default function Sheet({
           type="button"
           onClick={onClose}
           aria-label="Schließen"
-          className="absolute right-3.5 top-3.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-fill text-soft transition hover:bg-line hover:text-ink active:scale-95"
+          className="absolute right-3.5 top-3.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink transition hover:opacity-80 active:scale-95"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
             <path d="M5 5l14 14M19 5L5 19" />

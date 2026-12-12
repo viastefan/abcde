@@ -1128,7 +1128,7 @@ export default function HomeView({
               {sliderCount} {sliderCount === 1 ? "Aufgabe" : "Aufgaben"} →
             </span>
           </button>
-          <div className="-mx-6 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:px-0">
+          <div className="-mx-6 mt-3 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:scroll-px-0 lg:px-0">
             {sliderTasks.map((t) => {
               const progress = taskProgress(t);
               const entry = entryFor(t);

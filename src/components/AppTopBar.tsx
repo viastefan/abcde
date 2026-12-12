@@ -321,8 +321,9 @@ export default function AppTopBar({
                 {company?.name || BRAND.name}
               </span>
               <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
-                {activeSite || memberProject}
-                {unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
+                {[activeSite || memberProject, unread > 0 ? `${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </span>
           </div>

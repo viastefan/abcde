@@ -48,12 +48,13 @@ function ChoiceIcon({ id }: { id: Choice }) {
   );
 }
 
-export default function ConnectorWelcomeSheet({ onConnect }: { onConnect: () => void }) {
+export default function ConnectorWelcomeSheet({ onConnect, userEmail }: { onConnect: () => void; userEmail: string }) {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<Choice>("claude");
 
   useEffect(() => {
     let cancelled = false;
+    let onTourDone: (() => void) | null = null;
     void (async () => {
       try {
         if (localStorage.getItem(SEEN_KEY)) return;
@@ -74,15 +75,34 @@ export default function ConnectorWelcomeSheet({ onConnect }: { onConnect: () => 
         }
         return;
       }
-      // Erst nach dem Lade-Splash zeigen (Iris hält 1,3 s).
-      setTimeout(() => {
-        if (!cancelled) setOpen(true);
-      }, 1500);
+      // Reihenfolge (Stefan, 12.12.2026, 20:41 Uhr): Läuft die Einführung
+      // noch (oder steht sie noch aus), wartet dieses Sheet, bis sie
+      // beendet ist — sonst lagen zwei Erst-Einstiege übereinander.
+      let tourDone = true;
+      try {
+        tourDone = Boolean(localStorage.getItem(`schifta-onboarding-${userEmail.toLowerCase()}`));
+      } catch {
+        /* ohne Speicher gibt es auch keine Einführung */
+      }
+      if (tourDone) {
+        // Erst nach dem Lade-Splash zeigen (Iris hält 1,3 s).
+        setTimeout(() => {
+          if (!cancelled) setOpen(true);
+        }, 1500);
+        return;
+      }
+      onTourDone = () => {
+        setTimeout(() => {
+          if (!cancelled) setOpen(true);
+        }, 600);
+      };
+      window.addEventListener("schifta:onboarding-done", onTourDone, { once: true });
     })();
     return () => {
       cancelled = true;
+      if (onTourDone) window.removeEventListener("schifta:onboarding-done", onTourDone);
     };
-  }, []);
+  }, [userEmail]);
 
   const dismiss = () => {
     try {
@@ -96,7 +116,7 @@ export default function ConnectorWelcomeSheet({ onConnect }: { onConnect: () => 
   return (
     <Sheet open={open} onClose={dismiss} label="Konnektor wählen">
       <div className="px-1 pb-2">
-        <h2 className="text-[24px] font-extrabold leading-[1.08] tracking-tight">Konnektor wählen</h2>
+        <h2 className="pr-12 text-[24px] font-extrabold leading-[1.08] tracking-tight text-ink">Konnektor wählen</h2>
         <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-soft">
           Verbinde deine KI — sie arbeitet mit deinen Zeiten.
         </p>
@@ -111,21 +131,21 @@ export default function ConnectorWelcomeSheet({ onConnect }: { onConnect: () => 
                 role="radio"
                 aria-checked={active}
                 onClick={() => setChoice(c.id)}
-                className={`flex items-center gap-3.5 rounded-3xl bg-white p-4 text-left shadow-sm transition active:scale-[0.99] ${
-                  active ? "ring-2 ring-primary" : "ring-1 ring-line"
+                className={`flex items-center gap-3.5 rounded-3xl bg-paper p-4 text-left transition active:scale-[0.99] ${
+                  active ? "ring-2 ring-ink" : ""
                 }`}
               >
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-fill">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white">
                   <ChoiceIcon id={c.id} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] font-bold tracking-tight">{c.name}</span>
+                  <span className="block text-[16px] font-bold tracking-tight text-ink">{c.name}</span>
                   <span className="block text-[13.5px] font-medium text-soft">{c.hint}</span>
                 </span>
                 <span
                   aria-hidden
                   className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition ${
-                    active ? "bg-primary text-white" : "bg-fill text-transparent"
+                    active ? "bg-ink text-paper" : "bg-white text-transparent"
                   }`}
                 >
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">

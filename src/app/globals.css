@@ -553,6 +553,53 @@ h4,
 .dark .bg-white {
   background-color: var(--color-fill);
 }
+/* Sheet-Glas (Stefan, 12.12.2026, 20:41 Uhr): Die Sheet-Fläche war
+   bg-white/90 — das fängt die .dark-Regel oben NICHT (nur exakt
+   .bg-white), darum blieb JEDES Sheet im Darkmode hell und heller
+   Text darauf unsichtbar. Jetzt eine eigene Fläche je Modus. */
+.sheet-glass {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+.dark .sheet-glass {
+  background-color: rgba(27, 30, 36, 0.94);
+}
+/* Darkmode-Kontrast (Stefan, 12.12.2026, 20:41 Uhr — „schau über
+   jedes Detail"): Zwei Muster waren im Dunkeln unlesbar.
+   (1) Dunkle Knöpfe/Pillen (bg-ink + text-white): Ink kippt im
+       Darkmode auf Fast-Weiß — weiße Schrift auf Weiß. Schrift nimmt
+       dort jetzt die Paper-Farbe (dunkel).
+   (2) Primär: Das tiefe Blau auf dunklem Grund (Links, aktive Zeilen,
+       Auswahl) hatte kaum Kontrast. Im Darkmode ist Primär das helle
+       Field-Blau #8AAFF6; gefüllte Primär-Knöpfe tragen dunkle Schrift.
+   Der Anmelde-Schirm (.auth-stage) bleibt wie er ist. */
+.dark {
+  --color-primary: #8aaff6;
+}
+.auth-stage {
+  --color-primary: #2545d3;
+}
+.dark [class*="bg-ink"]:where(.text-white):not(.auth-stage *),
+.dark [class*="bg-ink"] :where(.text-white, [class*="text-white/"]):not(.auth-stage *) {
+  color: var(--color-paper);
+}
+/* (3) Helles Glas (bg-white/60 … /95: Pop-ups, Glas-Knöpfe, Pillen,
+       Bestätigungs-Dialog): blieb im Darkmode weiß, heller Text darauf
+       unsichtbar. Im Dunkeln jetzt dunkles Glas. Leichte Tönungen
+       (bg-white/10 … /30 über Video/Foto) bleiben unberührt. */
+.dark [class*="bg-white/60"]:not(.auth-stage *),
+.dark [class*="bg-white/65"]:not(.auth-stage *),
+.dark [class*="bg-white/70"]:not(.auth-stage *),
+.dark [class*="bg-white/75"]:not(.auth-stage *),
+.dark [class*="bg-white/80"]:not(.auth-stage *),
+.dark [class*="bg-white/85"]:not(.auth-stage *),
+.dark [class*="bg-white/90"]:not(.auth-stage *),
+.dark [class*="bg-white/95"]:not(.auth-stage *) {
+  background-color: rgba(38, 42, 50, 0.92);
+}
+.dark :is([class~="bg-primary"], [class*="bg-primary/"]):not(.auth-stage *),
+.dark :is([class~="bg-primary"], [class*="bg-primary/"]) :where(.text-white, [class*="text-white/"]):not(.auth-stage *) {
+  color: #101216;
+}
 .dark .site-scope {
   --color-paper: #101216;
   --color-fill: #1b1e24;

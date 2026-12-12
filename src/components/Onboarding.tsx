@@ -103,6 +103,9 @@ export default function Onboarding({
     } catch {
       /* egal — dann erscheint sie ggf. erneut */
     }
+    // Reihenfolge der Erst-Einstiege: erst diese Einführung, DANACH
+    // darf das Konnektor-Sheet kommen (nie beides übereinander).
+    window.dispatchEvent(new Event("schifta:onboarding-done"));
   }, [key]);
 
   if (!open) return null;
