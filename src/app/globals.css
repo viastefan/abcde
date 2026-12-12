@@ -712,14 +712,14 @@ h4,
     background: var(--color-fill);
   }
   .sb-open .sb-page {
-    transform: translateX(min(300px, 84vw));
+    transform: translateX(min(262px, 76vw));
     border-radius: 28px;
     box-shadow: none;
     overflow: clip;
   }
   .sb-open .sb-composer,
   .sb-open .sb-pill {
-    transform: translateX(min(300px, 84vw));
+    transform: translateX(min(262px, 76vw));
   }
 }
 

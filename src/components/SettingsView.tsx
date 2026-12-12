@@ -19,7 +19,8 @@ import ImageEditor from "./ImageEditor";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
 import PushPanel from "./PushPanel";
-import SettingsAiInput from "./SettingsAiInput";
+// SettingsAiInput ist geparkt (Stefan, 12.12.2026): Das KI-Feld
+// unten in den Einstellungen wird nicht mehr angezeigt.
 import { ErrorNote } from "./UiStates";
 
 type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen";
@@ -54,9 +55,13 @@ function Row({
       <span className={`min-w-0 flex-1 text-[16px] font-semibold tracking-tight ${danger ? "text-danger" : ""}`}>
         {title}
       </span>
-      {value && <span className="shrink-0 truncate text-sm text-faint">{value}</span>}
+      {/* Werte rechts (Stefan, 12.12.2026, 11:16 Uhr): waren zu
+          dünn/klein/blass — jetzt 15 px, semibold, text-soft statt
+          text-faint: kräftiger und besser lesbar, passend zu den
+          Titeln links (16 px semibold). */}
+      {value && <span className="shrink-0 truncate text-[15px] font-semibold text-soft">{value}</span>}
       {onClick && (
-        <span className="shrink-0 text-line" aria-hidden>
+        <span className="shrink-0 text-faint" aria-hidden>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 5l7 7-7 7" />
           </svg>
@@ -635,7 +640,12 @@ export default function SettingsView({
   const page = layout === "page";
   const cardLi = page ? "h-full rounded-card p-2 ring-1 ring-line" : "";
   return (
-    <div className={page ? "mx-auto w-full max-w-5xl" : undefined}>
+    // Skalierung nach unten (Stefan, 12.12.2026, 11:15 Uhr): Im
+    // Sheet ist die Ansicht eine Flex-Spalte über die volle Höhe —
+    // der Schluss-Block (App + Abmelden) sitzt per mt-auto sauber
+    // am unteren Ende statt gedrängt am Inhalt zu kleben, dazu
+    // grosszügiger Boden-Abstand (pb-10) statt knapper Kante.
+    <div className={page ? "mx-auto w-full max-w-5xl" : "flex min-h-full flex-col pb-10"}>
       {/* Profil-Kopf: Foto/Initialen + Name + E-Mail */}
       <div className="flex items-center gap-3.5">
         <Avatar name={profile?.name || userName} email={userEmail} avatarUrl={profile?.avatarUrl} size={56} />
@@ -655,7 +665,7 @@ export default function SettingsView({
           className="flex w-full items-center gap-3 py-4 text-left transition hover:opacity-70"
         >
           <span className="min-w-0 flex-1 text-[16px] font-semibold tracking-tight">Docs & Hilfe</span>
-          <span className="shrink-0 truncate text-sm text-faint">Anleitungen</span>
+          <span className="shrink-0 truncate text-[15px] font-semibold text-soft">Anleitungen</span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-faint">
             <path d="M7 17L17 7M9 7h8v8" />
           </svg>
@@ -688,6 +698,7 @@ export default function SettingsView({
         <li className={cardLi}><Row title="Lizenzen" onClick={() => setPanel("lizenzen")} /></li>
       </ul>
 
+      <div className="mt-auto">
       <h4 className="mt-8 text-[13px] font-bold uppercase tracking-[0.02em] text-faint">App</h4>
       {cacheState === "confirm" ? (
         <div className="mt-2 rounded-card p-5 ring-1 ring-line">
@@ -720,9 +731,12 @@ export default function SettingsView({
         Abmelden
       </button>
 
-      {/* KI-Eingabe sitzt in den Einstellungen (Stefan, 19:26 Uhr):
-          ganz flach, eine Zeile, unten. */}
-      <SettingsAiInput />
+      {/* KI-Eingabefeld unten ist RAUS (Stefan, 12.12.2026,
+          11:15 Uhr): Das Feld am unteren Rand der Einstellungen
+          entfällt — die Komponente SettingsAiInput bleibt geparkt
+          im Code (wie der AiComposer), wird hier aber nicht mehr
+          angezeigt. Die Einstellungen enden sauber mit „Abmelden". */}
+      </div>
     </div>
   );
 }

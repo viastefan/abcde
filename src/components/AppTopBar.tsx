@@ -208,9 +208,12 @@ export default function AppTopBar({
 
   return (
     // Abstand zur Infoleiste (Stefan, 23:41 Uhr): Die Kopfzeile sass
-    // zu nah an der Statusleiste — 20 px mehr Luft oben (28 px Basis
-    // bzw. Safe-Area + 20 px), damit die Reihe frei darunter steht.
-    <div className="pt-[max(1.75rem,calc(env(safe-area-inset-top)+1.25rem))]">
+    // zu nah an der Statusleiste — 20 px mehr Luft oben. Präzisierung
+    // (Stefan, 12.12., 11:20 Uhr): Der Header wird insgesamt minimal
+    // KLEINER/kompakter (etwas weniger Höhe), dafür DICKER/kräftiger
+    // (extrabold Schrift, stärkere Striche) — Basis 24 px bzw.
+    // Safe-Area + 16 px statt 28/+20.
+    <div className="pt-[max(1.5rem,calc(env(safe-area-inset-top)+1rem))]">
       {/* Kopfzeile (Stefan, 20:26 + 20:34 + 20:35 Uhr): Rundes
           Profilfoto eingereiht, daneben der Name — Unternehmen bzw.
           Profilname. Tipp auf den Namen öffnet den Wechsler. Alles
@@ -223,7 +226,7 @@ export default function AppTopBar({
             aria-label="Zurück"
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-line transition active:scale-95 lg:hidden"
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
@@ -338,15 +341,18 @@ export default function AppTopBar({
                 UNTERNEHMEN als Titel, darunter das aktive Projekt —
                 die PERSON ist nie die Überschrift (nur Avatar/Menü).
                 Ohne Firmennamen steht die Marke, nie der Personenname. */}
-            <span className="block truncate text-[15px] font-bold leading-[1.15] tracking-[-0.03em]">
+            {/* Kräftiger (Stefan, 12.12., 11:20 Uhr): Firmenname
+                extrabold, Projektzeile semibold statt medium —
+                mehr Gewicht bei gleicher/kompakterer Höhe. */}
+            <span className="block truncate text-[15px] font-extrabold leading-[1.12] tracking-[-0.03em]">
               {company?.name || BRAND.name}
             </span>
-            <span className="block truncate text-[12.5px] font-medium leading-tight tracking-[-0.01em] text-soft">
+            <span className="block truncate text-[13px] font-semibold leading-tight tracking-[-0.01em] text-soft">
               {activeSite || "Alle Projekte"}
               {unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
             </span>
           </span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-faint lg:hidden">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft lg:hidden">
             <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
           </svg>
         </button>

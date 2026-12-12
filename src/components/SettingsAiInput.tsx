@@ -1,6 +1,11 @@
 "use client";
 
 /**
+ * GEPARKT (Stefan, 12.12.2026, 11:15 Uhr): Das KI-Eingabefeld am
+ * unteren Rand der Einstellungen ist entfernt — diese Komponente
+ * wird nirgends mehr gerendert und bleibt nur als geparkte Strecke
+ * im Code (wie der AiComposer). /api/ai/ask bleibt bestehen.
+ *
  * KI-Eingabe in den Einstellungen (Stefan, 11.12.2026, 19:26 Uhr):
  * Das Eingabefeld sitzt jetzt HIER — ganz flach, alles sauber in
  * einer Zeile (Feld + Senden), unten in den Einstellungen. Es nutzt
