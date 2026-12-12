@@ -757,17 +757,20 @@ h4,
 /* ── Seitenleisten-Navigation — Mechanik exakt wie in der
    Muse-App (Stefan, 12.12.2026, 11:31 + 11:32 Uhr): Die Leiste
    liegt als EBENE DARUNTER und bewegt sich nicht; die App-Seite
-   schiebt sich als KARTE darüber — nach rechts verschoben UND
-   gleichmässig verkleinert (Scale, kein Quetschen), mit runden
-   Ecken oben UND unten (die Karte ist im offenen Zustand auf die
-   Viewport-Höhe beschnitten, damit alle Ecken sichtbar sind) und
-   weichem Schatten. Nur mobil; am Desktop bleibt die feste
-   Seitenleiste der Shell. */
+   schiebt sich als KARTE darüber. Feinschliff (Stefan, 12.12.2026,
+   13:14 Uhr): KEIN Scale und KEIN Schatten mehr — reines
+   translateX auf einen FESTEN End-Abstand (der Versatz bleibt
+   während der ganzen Fahrt konstant), die Karte ist VERTIKAL
+   ZENTRIERT (16 px Abstand oben + unten, Höhe fest auf
+   100dvh − 32 px beschnitten), damit alle runden Ecken sichtbar
+   sind. Nur mobil; am Desktop bleibt die feste Seitenleiste. */
 .sb-page,
 .sb-composer,
 .sb-pill {
   transition:
     transform 440ms cubic-bezier(0.32, 0.72, 0, 1),
+    margin-top 440ms cubic-bezier(0.32, 0.72, 0, 1),
+    height 440ms cubic-bezier(0.32, 0.72, 0, 1),
     border-radius 440ms cubic-bezier(0.32, 0.72, 0, 1),
     box-shadow 440ms cubic-bezier(0.32, 0.72, 0, 1),
     opacity 300ms ease;
@@ -787,6 +790,15 @@ h4,
   visibility: hidden;
   transition: visibility 0s linear 440ms;
 }
+/* KEINE Scrollbar in der Sidebar (Stefan, 12.12.2026, 13:14 Uhr):
+   Die weisse Leiste zwischen Sidebar und Inhalt ist raus — die
+   Navigation scrollt weiter, nur ohne sichtbare Scroll-Leiste. */
+.sb-side nav {
+  scrollbar-width: none;
+}
+.sb-side nav::-webkit-scrollbar {
+  display: none;
+}
 @media (max-width: 1023.98px) {
   /* Die Seite liegt ÜBER der Leiste (z-index) und trägt sie beim
      Öffnen als Karte davon. */
@@ -798,13 +810,24 @@ h4,
     background: var(--color-fill);
   }
   .sb-open .sb-page {
-    transform: translateX(min(262px, 76vw)) scale(0.94);
-    transform-origin: 50% 50%;
-    height: 100dvh;
+    /* Fester Karten-Zustand (Stefan, 12.12.2026, 13:14 Uhr):
+       - Versatz KONSTANT: reines translateX, fester End-Abstand;
+         um die 12 px Gleich-Abstand der Menü-Buttons verkürzt,
+         damit Button→linke Kante und Button→Karte gleich sind.
+       - VERTIKAL ZENTRIERT: margin-top 16 px + Höhe
+         100dvh − 32 px → 16 px Abstand auch unten, alle Ecken da.
+       - KEIN Schatten hinter der Karte.
+       flex:none + min-height:0 heben flex-1/min-h-dvh für diesen
+       Zustand auf — sonst zieht die Flex-Basis die Karte wieder
+       auf volle Inhalts-Höhe (der alte Fehler: untere Ecken
+       außerhalb des Bildes, Karte klebt an den Rändern). */
+    flex: none;
+    min-height: 0;
+    height: calc(100dvh - 32px);
+    margin-top: 16px;
+    transform: translateX(calc(min(262px, 76vw) - 12px));
     border-radius: 30px;
-    box-shadow:
-      0 30px 70px rgba(23, 20, 16, 0.25),
-      -16px 0 40px rgba(23, 20, 16, 0.12);
+    box-shadow: none;
     overflow: clip;
   }
   /* Composer + Live-Pille gehören gefühlt zur Seite, sind aber
@@ -818,15 +841,28 @@ h4,
 }
 
 /* ── Kopfzeilen-Glas (Stefan, 12.12.2026, 11:51 Uhr): KEINE harte
-   Kante unten mehr — das Header-Glas läuft nach unten weich aus
-   (oben volle Deckkraft, unten 0 %): Der Inhalt scrollt unter dem
-   Glas hindurch und „geht oben raus". Hintergrund als Verlauf,
-   der Blur über eine Maske ebenfalls auslaufend. */
+   Kante unten mehr — das Header-Glas läuft nach unten weich aus:
+   Der Inhalt scrollt unter dem Glas hindurch und „geht oben raus".
+   PRÄZISIERUNG (Stefan, 12.12.2026, 13:08 Uhr): Hinter der
+   Kopfzeile schien Geist-Text durch (Timer/Uhrzeiten lesbar) —
+   deshalb trägt das Glas jetzt hinter der gesamten Button-Zeile
+   nahezu volle Deckkraft + vollen Blur; weich auslaufen darf nur
+   der schmale Streifen UNTERHALB der Kopfzeile. Nachschärfung
+   (gleicher Tag, Sichtprüfung Scroll-Position): Der Auslauf
+   beginnt erst bei 75 % und der Blur bleibt bis 85 % voll —
+   Text im Auslauf-Streifen ist damit nicht mehr lesbar, nur
+   noch weich verschwommen. Zweite Nachschärfung (gleicher Tag,
+   Fokus-Check mit der Summen-Leiste direkt unter dem Header):
+   Die Leisten-Zeile war im Auslauf noch LESBAR — der Auslauf ist
+   jetzt auf die letzten 15 % der Header-Höhe gedrückt (volle
+   Deckkraft bis 85 %, Blur bis 90 %): Eine Textzeile, die in den
+   Streifen läuft, wird oben vom Glas verdeckt und ist im
+   Streifen nur noch als unlesbarer Schimmer da. */
 .glass-header {
   background: linear-gradient(
     to bottom,
-    color-mix(in srgb, var(--color-paper) 92%, transparent) 0%,
-    color-mix(in srgb, var(--color-paper) 82%, transparent) 58%,
+    var(--color-paper) 0%,
+    color-mix(in srgb, var(--color-paper) 96%, transparent) 85%,
     color-mix(in srgb, var(--color-paper) 0%, transparent) 100%
   );
 }
@@ -836,12 +872,38 @@ h4,
   inset: 0;
   backdrop-filter: blur(18px) saturate(1.5);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  mask-image: linear-gradient(to bottom, black 52%, transparent 98%);
-  -webkit-mask-image: linear-gradient(to bottom, black 52%, transparent 98%);
+  mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
   pointer-events: none;
 }
 .glass-header > * {
   position: relative;
+}
+
+/* ── Liquid-Glass-Buttons (Stefan, 12.12.2026, 13:08 Uhr): ALLE
+   Buttons oben im Header sind durchsichtiges Glas — NIEMALS ein
+   deckender Hintergrund (das schwarze Plus war falsch), im Light-
+   wie im Dark-Mode. Kein Rand, keine Linie: nur Glas-Tönung, Blur
+   und ein weicher Schatten tragen den Button. */
+.glass-btn {
+  background: color-mix(in srgb, #ffffff 58%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow:
+    0 1px 3px rgba(23, 20, 16, 0.1),
+    0 6px 18px rgba(23, 20, 16, 0.07);
+}
+.dark .glass-btn {
+  background: color-mix(in srgb, #ffffff 13%, transparent);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.35),
+    0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.glass-btn:active {
+  background: color-mix(in srgb, #ffffff 78%, transparent);
+}
+.dark .glass-btn:active {
+  background: color-mix(in srgb, #ffffff 22%, transparent);
 }
 
 /* ── Personen-Karten (Ansage Stefan, 11.12.2026): Jede Person in

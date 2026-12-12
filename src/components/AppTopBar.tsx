@@ -251,7 +251,7 @@ export default function AppTopBar({
             type="button"
             onClick={() => getDetailBack()?.()}
             aria-label="Zurück"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-line transition active:scale-95 lg:hidden"
+            className="glass-btn grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition active:scale-95 lg:hidden"
           >
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 5l-7 7 7 7" />
@@ -272,7 +272,7 @@ export default function AppTopBar({
                 aber verständlich: Hier tippen öffnet die Sidebar. */}
             <span
               aria-hidden
-              className="absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-ink text-paper ring-2 ring-paper"
+              className="glass-btn absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full text-ink ring-2 ring-paper"
             >
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
                 <path d="M4 7h16M4 12h16M4 17h10" />
@@ -401,14 +401,17 @@ export default function AppTopBar({
         )}
         {/* Erstellen-Plus (Stefan, 12.12.2026, 11:15 Uhr): Rechts
             oben im Header, nur für Admins — öffnet das Erstellen-
-            Menü (Projekt, Aufgabe, Schicht planen, Einladung). */}
+            Menü (Projekt, Aufgabe, Schicht planen, Einladung).
+            Glas-Regel (Stefan, 12.12.2026, 13:08 Uhr): Das Plus ist
+            Liquid Glass wie alle Header-Buttons — KEIN schwarzer
+            Vollkreis, kein deckender Hintergrund, in beiden Modi. */}
         {isAdmin && (
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
             aria-label="Neu erstellen"
             title="Neu erstellen"
-            className="ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper shadow-sm transition hover:opacity-85 active:scale-95"
+            className="glass-btn ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
           >
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
               <path d="M12 5v14M5 12h14" />

@@ -83,27 +83,34 @@ export default function Deviations() {
   const isToday = date === dateStr(new Date());
 
   return (
-    <div className="mt-10">
+    <div className="card-soft mt-10 rounded-card bg-white p-5">
       <div className="flex items-center justify-between gap-3">
         <h4 className="text-section font-bold tracking-tight">Plan · Ist</h4>
-        <span className="flex items-center gap-1">
-          <button onClick={() => shift(-1)} aria-label="Voriger Tag" className="flex h-8 w-8 items-center justify-center rounded-full ring-1 ring-line transition hover:bg-fill">
+        <span className="flex items-center gap-1.5">
+          <button onClick={() => shift(-1)} aria-label="Voriger Tag" className="grid h-9 w-9 place-items-center rounded-full bg-fill text-[17px] font-bold leading-none transition hover:bg-line active:scale-95">
             ‹
           </button>
-          <span className="min-w-24 text-center text-[13px] font-semibold text-soft">
+          <span className="min-w-24 text-center text-[13.5px] font-bold tabular-nums text-soft">
             {isToday
               ? "Heute"
               : new Date(`${date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" })}
           </span>
-          <button onClick={() => shift(1)} aria-label="Nächster Tag" className="flex h-8 w-8 items-center justify-center rounded-full ring-1 ring-line transition hover:bg-fill">
+          <button onClick={() => shift(1)} aria-label="Nächster Tag" className="grid h-9 w-9 place-items-center rounded-full bg-fill text-[17px] font-bold leading-none transition hover:bg-line active:scale-95">
             ›
           </button>
         </span>
       </div>
       {rows === null ? (
-        <p className="mt-3 text-sm text-faint">Einen Moment …</p>
+        <p className="py-8 text-center text-[14px] font-medium text-faint">Einen Moment …</p>
       ) : visible.length === 0 ? (
-        <p className="mt-3 text-sm text-faint">Keine Einsätze.</p>
+        <div className="flex flex-col items-center px-2 py-7 text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/kalender.png" alt="" aria-hidden className="h-14 w-14 object-contain" />
+          <p className="mt-3 text-[15.5px] font-bold tracking-tight">Keine Einsätze</p>
+          <p className="mt-1 max-w-[240px] text-[13.5px] font-medium leading-snug text-soft">
+            Für diesen Tag ist nichts geplant — neue Einsätze erscheinen hier automatisch.
+          </p>
+        </div>
       ) : (
         <ul className="mt-2 flex flex-col">
           {visible.map((r, i) => (

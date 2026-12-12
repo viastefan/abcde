@@ -274,9 +274,23 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
           je Zeitpunkt: „x von y da" zählt nur, wer jetzt schon da
           sein muss (gestaffelte Starts). */}
       <div className="mt-5 grid grid-cols-2 gap-3">
-        {/* LEERE Stelle (Stefan, 12.12.2026, 11:42 Uhr): Die
-            Team-Kachel ist raus — die Zelle bleibt bewusst leer. */}
-        <div aria-hidden className="min-h-[118px]" />
+        {/* Anwesenheit (Stefan, 12.12.2026, 13:08 Uhr): Die erste
+            Kachel war raus und die Zelle leer — das volle 2×2-Raster
+            ist wieder da. Anwesenheit als VOLLE Farbfläche
+            (Kornblumen-Blau), dunkle Schrift darauf, 3D-Icon frei
+            rechts oben, Zahl + Label links unten wie bei allen
+            Kacheln. Gezählt wird je Zeitpunkt: da ist, wer jetzt
+            schon da sein muss. */}
+        <button type="button" onClick={onGoTeam} className="relative min-h-[118px] overflow-hidden rounded-card bg-field p-4 text-left text-inkfix transition hover:brightness-[1.03] active:scale-[0.99]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/team.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
+          <div className="absolute bottom-4 left-4">
+            <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{presentNow}</p>
+            <p className="mt-1.5 text-[13.5px] font-semibold text-inkfix/70">
+              {expectedNow > 0 ? `von ${expectedNow} gerade da` : "gerade da"}
+            </p>
+          </div>
+        </button>
         <div className="relative min-h-[118px] overflow-hidden rounded-card bg-white p-4 card-soft">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons3d/kalender.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />

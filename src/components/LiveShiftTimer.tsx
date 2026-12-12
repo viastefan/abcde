@@ -31,7 +31,7 @@ function timeLabel(iso: string): string {
  * 12.12.2026, 11:38/11:48 Uhr: Die reine Netto-Zeit stand bei
  * offener Fahrt ewig auf 0:00:00, hier wie in der Uhr-Ansicht).
  * Läuft die Pause („Pause läuft"), zählt die aktuelle Pause hoch;
- * die bisherige Arbeitszeit steht dann in der Zeile darunter.
+ * die bisherige Arbeitszeit steht dann als Zeile über den Chips.
  */
 export default function LiveShiftTimer({ shift }: { shift: Shift }) {
   const [now, setNow] = useState(() => Date.now());
@@ -53,16 +53,28 @@ export default function LiveShiftTimer({ shift }: { shift: Shift }) {
       <span className="block text-[44px] font-extrabold leading-none tracking-tight tabular-nums">
         {formatHMS(big)}
       </span>
-      <span className="mt-2 block text-[15px] tabular-nums text-soft">
-        {paused ? (
-          <>
-            Arbeitszeit bisher {formatDuration(net)} · Schicht seit {timeLabel(shift.startAt)} Uhr
-          </>
-        ) : (
-          <>
-            seit {timeLabel(shift.startAt)} Uhr
-            {breaks > 0 ? <> · Pausen {formatDuration(breaks)}</> : null}
-          </>
+      {/* Beginn als KLAR BESCHRIFTETES Element (Stefan, 12.12.2026,
+          13:13 Uhr): Statt der losen grauen „seit …"-Zeile steht der
+          Schicht-Beginn jetzt als Chip-Pille „Beginn 23:56 Uhr" —
+          sofort als Startzeit erkennbar. Pausen bekommen denselben
+          Chip-Stil, die bisherige Arbeitszeit (Pause) eine ruhige
+          Textzeile darüber. */}
+      {paused && (
+        <span className="mt-2.5 block text-[14px] font-semibold tabular-nums text-soft">
+          Arbeitszeit bisher {formatDuration(net)}
+        </span>
+      )}
+      <span className="mt-3 flex flex-wrap items-center gap-1.5">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-faint px-3 py-1.5 text-[13px] font-bold tabular-nums tracking-tight text-ink">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="shrink-0 text-primary">
+            <path d="M8 5.5v13a1 1 0 0 0 1.52.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" />
+          </svg>
+          Beginn {timeLabel(shift.startAt)} Uhr
+        </span>
+        {breaks > 0 && (
+          <span className="inline-flex items-center rounded-full bg-fill px-3 py-1.5 text-[13px] font-bold tabular-nums tracking-tight text-soft">
+            Pausen {formatDuration(breaks)}
+          </span>
         )}
       </span>
     </span>

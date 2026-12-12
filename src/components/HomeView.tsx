@@ -768,9 +768,9 @@ export default function HomeView({
       {active && (
         <button
           onClick={onGoTimesheet}
-          className="person-card mt-6 flex w-full items-center gap-4 rounded-card bg-white p-5 text-left card-soft"
+          className="person-card mt-6 flex w-full flex-col rounded-card bg-white p-5 text-left card-soft"
         >
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 w-full">
             <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
               <span className={`h-2.5 w-2.5 rounded-full ${active.status === "paused" ? "bg-pause" : "animate-pulse bg-live"}`} aria-hidden />
               {active.status === "paused" ? "Pause läuft" : "Laufende Schicht"}
@@ -814,7 +814,19 @@ export default function HomeView({
               </span>
             )}
           </span>
-          <span className="shrink-0 text-[15px] font-semibold text-primary">Öffnen</span>
+          {/* „Öffnen" als klares Element RECHTS UNTEN (Stefan,
+              12.12.2026, 13:13 Uhr): Statt des losen blauen Texts
+              auf Timer-Höhe steht jetzt eine echte Pille mit Pfeil
+              in der Fusszeile der Karte — unten rechts, eindeutig
+              antippbar. */}
+          <span className="mt-4 flex w-full justify-end">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[13.5px] font-bold text-white">
+              Öffnen
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          </span>
         </button>
       )}
       {/* ── Team-Container (Stefan, 12.12.2026, 11:45 Uhr): Das
@@ -1050,10 +1062,10 @@ export default function HomeView({
           <span className="text-[12px] font-bold tracking-tight text-primary">IST / SOLL</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15.5px] font-bold tabular-nums tracking-tight">
+          <span className="block text-[15.5px] font-bold tabular-nums leading-snug tracking-tight">
             {fmtHM(monthIstMs)} <span className="text-[13.5px] font-semibold text-soft">gearbeitet · {monthName}</span>
           </span>
-          <span className="mt-0.5 block truncate text-[13.5px] font-medium tabular-nums text-soft">
+          <span className="mt-0.5 block text-[13.5px] font-medium tabular-nums leading-snug text-soft">
             {monthSollMs > 0
               ? `Soll ${fmtHM(monthSollMs)} · noch ${fmtHM(Math.max(0, monthSollMs - monthIstMs))} offen${monthBreakMs > 0 ? ` · Pausen ${fmtHM(monthBreakMs)}` : ""}`
               : "Noch kein Soll geplant — Einsätze erscheinen hier automatisch."}
