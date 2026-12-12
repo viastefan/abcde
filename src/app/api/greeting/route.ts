@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfOwner, companyOfUser } from "@/lib/company";
+import { GREETING_POOL_SIZE, pickGreeting, type GreetingFills, type GreetingGroup } from "@/lib/greetings";
 import { berlinDateStr } from "@/lib/planist";
 import { absencePrefix } from "@/lib/planning";
 import { currentUser } from "@/lib/session";
@@ -9,24 +10,18 @@ import { normalizeTask } from "@/lib/normalize";
 import { taskProgress, type Absence, type ScheduleEntry, type Shift, type Task } from "@/lib/types";
 
 /**
- * Dynamische Begrüßung (Ansage Stefan, 11.12.2026): Der Satz auf der
- * Startseite kommt LIVE aus dem Backend und meldet, was heute wirklich
- * los ist — erst Probleme (Krankmeldung, unbesetzte Schicht,
- * Überfälliges), dann Positives (Schicht läuft, alles erledigt, Team
- * da), sonst der Tageszeit-Satz. Template-Pool: exakt 20 Sätze,
- * Auswahl deterministisch nach Tageszeit (Europe/Berlin) + echtem
- * App-Zustand, Füllwerte aus den echten Daten.
+ * Begrüßung (NEU, Ansage Stefan, 12.12.2026, 19:22 Uhr): Die
+ * Dashboard-Begrüßung ist IMMER genau EIN kurzer Satz aus dem Pool
+ * von 500 Sätzen in src/lib/greetings.ts — gruppiert nach Lage.
+ * Diese Route erkennt die Lage aus den echten Daten (wie bisher:
+ * erst Probleme, dann Team, dann der eigene Zustand, dann
+ * Tageszeit/Wochentag) und zieht einen Satz aus der passenden
+ * Gruppe. Der Client schickt die zuletzt gezeigte Begrüßung als
+ * ?last= mit — sie wird ausgeschlossen, damit nie zweimal in Folge
+ * derselbe Satz steht. Das 👋-Icon setzt die Home VOR den Satz.
  *
- * Anrede-Regel (Stefan, 11.12.2026): VOR dem situativen Satz steht
- * IMMER zuerst die Tageszeit-Anrede („Guten Morgen" / „Guten Tag" /
- * „Guten Abend" / nachts „Hallo", Europe/Berlin) — für Admin,
- * Mitarbeiter und alle Rollen. Sie wird vorangestellt, nie doppelt:
- * Beginnt eine Vorlage selbst mit einer Anrede, bleibt sie allein.
- *
- * LÄNGEN-REGEL (Stefan, 12.12.2026, 14:14 Uhr): Die Headline im
- * Dashboard läuft IMMER auf höchstens ZWEI Zeilen — die Vorlagen
- * sind deshalb kurz gehalten (Anrede + Situations-Satz zusammen
- * ≈ max. 45 Zeichen); neue Vorlagen nur in dieser Länge ergänzen.
+ * LÄNGEN-REGEL (Stefan, 12.12.2026, 14:14 Uhr): Die Headline läuft
+ * auf höchstens ZWEI Zeilen — die Pool-Sätze sind entsprechend kurz.
  */
 
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
@@ -40,6 +35,14 @@ function berlinHour(): number {
   }).format(new Date());
   return parseInt(s, 10) % 24;
 }
+function berlinHHMM(): string {
+  return new Date().toLocaleTimeString("de-DE", {
+    timeZone: "Europe/Berlin",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
 function timeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", {
     timeZone: "Europe/Berlin",
@@ -51,27 +54,41 @@ function firstName(name: string): string {
   return (name || "").trim().split(/\s+/)[0] || name;
 }
 
-type Greeting = { text: string; kind: "problem" | "positiv" | "tageszeit"; template: number; keepCap?: boolean };
+type Lage = { group: GreetingGroup; fills: Partial<GreetingFills>; kind: "problem" | "positiv" | "tageszeit" };
 
-export async function GET() {
+export async function GET(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const me = await findUser(user.email);
   if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
 
+  const avoid = new URL(req.url).searchParams.get("last");
+
   const today = berlinDateStr(new Date());
   const hour = berlinHour();
   const weekday = new Date(`${today}T12:00:00`).getDay(); // 0 So … 6 Sa
+  const anrede =
+    hour >= 5 && hour < 11
+      ? "Guten Morgen"
+      : hour >= 11 && hour < 18
+        ? "Guten Tag"
+        : hour >= 18 && hour < 23
+          ? "Guten Abend"
+          : "Hallo";
   const company = await companyOfUser(me);
   const isOwner = Boolean(company && company.ownerEmail === me.email.toLowerCase());
   const ownedCompany = user.role === "lead" ? await companyOfOwner(me.email) : null;
   const isAdmin = Boolean(ownedCompany) && company?.id === ownedCompany?.id;
 
-  const [myShifts, allTasksRaw] = await Promise.all([
+  const [myShifts, allTasksRaw, myEntriesAll] = await Promise.all([
     listJson<Shift>(shiftPrefix(me.email)),
     listJson<Task>("tmax/tasks/"),
+    listJson<ScheduleEntry>(schedulePrefix(me.email)),
   ]);
   const myActive = myShifts.find((s) => s.status === "running" || s.status === "paused") || null;
+  const myDoneToday = myShifts.some(
+    (s) => s.status === "done" && berlinDateStr(new Date(s.startAt)) === today,
+  );
   const allTasks = allTasksRaw.map(normalizeTask);
   const myTasks = allTasks.filter(
     (t) => t.forEmail === me.email.toLowerCase() && (!company || t.companyId === company.id),
@@ -84,7 +101,17 @@ export async function GET() {
   const myAreasDone = myTodayTasks.reduce((s, t) => s + t.areas.filter((a) => a.done).length, 0);
   const myAllDone = myTodayTasks.length > 0 && myTodayTasks.every((t) => taskProgress(t).complete);
 
-  let greeting: Greeting | null = null;
+  // Nächster eigener Einsatz heute (für die Start-Gruppe).
+  const nowHHMM = berlinHHMM();
+  const siteByPlanId = new Map<string, string>();
+  for (const t of allTasks) {
+    if (t.planId && t.date === today && t.siteName) siteByPlanId.set(t.planId, t.siteName);
+  }
+  const myUpcoming = myEntriesAll
+    .filter((e) => e.date === today && e.startTime > nowHHMM)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
+
+  let lage: Lage | null = null;
 
   if (company && isAdmin) {
     const members = await companyMembers(company.id);
@@ -113,12 +140,6 @@ export async function GET() {
     // „da" ist, wessen Schicht läuft; erwartet wird nur, wer aktiv
     // ist oder dessen frühester Einsatz heute schon begonnen hat.
     // Die Teamgröße ist NICHT mehr der Nenner des Begrüßungssatzes.
-    const nowHHMM = new Date().toLocaleTimeString("de-DE", {
-      timeZone: "Europe/Berlin",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
     let present = 0;
     let expectedNow = 0;
     // PERFORMANCE (Stefan, 23:04 Uhr): Personen-Schleife parallel —
@@ -152,136 +173,94 @@ export async function GET() {
       .filter((t) => t.companyId === company.id && t.date < today && !t.completedAt)
       .sort((a, b) => a.date.localeCompare(b.date));
 
-    // ── Probleme zuerst ──────────────────────────────────────────────
+    // ── Probleme zuerst (konstruktiv formulierte Pool-Sätze) ──────
     if (sick.length > 0 && unstaffed.length > 0) {
-      greeting = {
-        text: `${firstName(sick[0].userName)} ist krank — ${unstaffed[0].name} unbesetzt.`,
+      lage = {
+        group: "problem",
         kind: "problem",
-        template: 1,
-        keepCap: true, // Personenname am Anfang bleibt groß
+        fills: { name: firstName(sick[0].userName), ort: unstaffed[0].name, zeit: unstaffed[0].startTime },
       };
     } else if (sick.length > 0) {
-      greeting = {
-        text: `${firstName(sick[0].userName)} ist heute krank.`,
-        kind: "problem",
-        template: 2,
-        keepCap: true, // Personenname am Anfang bleibt groß
-      };
+      lage = { group: "problem", kind: "problem", fills: { name: firstName(sick[0].userName) } };
     } else if (unstaffed.length > 0) {
-      greeting = {
-        text: `Unbesetzt: ${unstaffed[0].name} ab ${unstaffed[0].startTime} Uhr.`,
+      lage = {
+        group: "problem",
         kind: "problem",
-        template: 3,
+        fills: { ort: unstaffed[0].name, zeit: unstaffed[0].startTime },
       };
     } else if (companyOverdue.length > 1) {
-      greeting = {
-        text: `${companyOverdue.length} Aufgaben von gestern offen.`,
-        kind: "problem",
-        template: 4,
-      };
+      lage = { group: "problem", kind: "problem", fills: { x: companyOverdue.length } };
     } else if (companyOverdue.length === 1) {
       const t = companyOverdue[0];
-      greeting = {
-        text: `„${t.siteName || t.title}" von gestern offen.`,
-        kind: "problem",
-        template: 5,
-      };
+      lage = { group: "problem", kind: "problem", fills: { ort: t.siteName || t.title } };
     } else if (present > 0 && present === expectedNow && people.length > 1) {
-      greeting = { text: "Alle da, alles im Plan.", kind: "positiv", template: 10 };
+      lage = { group: "team-voll", kind: "positiv", fills: {} };
     } else if (present > 0 && people.length > 1) {
-      greeting = {
-        text: `${present} von ${expectedNow} sind im Einsatz.`,
-        kind: "positiv",
-        template: 11,
-      };
+      lage = { group: "team-teil", kind: "positiv", fills: { x: present, y: expectedNow } };
     }
   }
 
-  if (!greeting && myOverdue.length > 0) {
+  // ── Eigene offene Aufgabe von gestern ────────────────────────────
+  if (!lage && myOverdue.length > 0) {
     const t = myOverdue[0];
-    greeting = {
-      text: `„${t.siteName || t.title}" von gestern offen.`,
-      kind: "problem",
-      template: 6,
+    lage = { group: "problem", kind: "problem", fills: { ort: t.siteName || t.title } };
+  }
+
+  // ── Eigener Zustand ──────────────────────────────────────────────
+  if (!lage && myActive?.status === "paused") {
+    lage = { group: "pause", kind: "positiv", fills: {} };
+  } else if (!lage && myActive?.status === "running") {
+    const group: GreetingGroup =
+      hour >= 23 || hour < 5 ? "nacht" : hour < 11 ? "morgen-laeuft" : hour < 18 ? "tag-laeuft" : "abend-laeuft";
+    lage = { group, kind: "positiv", fills: { zeit: timeLabel(myActive.startAt) } };
+  } else if (!lage && myDoneToday) {
+    lage = { group: "feierabend", kind: "positiv", fills: {} };
+  } else if (!lage && myAllDone) {
+    lage = { group: "erledigt", kind: "positiv", fills: {} };
+  } else if (!lage && myAreasTotal > 0 && myAreasDone > 0) {
+    lage = { group: "fortschritt", kind: "positiv", fills: { x: myAreasDone, y: myAreasTotal } };
+  } else if (!lage && myUpcoming) {
+    lage = {
+      group: "morgen-start",
+      kind: "positiv",
+      fills: {
+        zeit: myUpcoming.startTime,
+        ort: (myUpcoming.planId && siteByPlanId.get(myUpcoming.planId)) || myUpcoming.label || myUpcoming.title,
+      },
     };
   }
 
-  // ── Positives (eigener Zustand) ────────────────────────────────────
-  if (!greeting && myActive?.status === "running") {
-    greeting = {
-      text: `Schicht läuft seit ${timeLabel(myActive.startAt)} Uhr.`,
-      kind: "positiv",
-      template: 7,
-    };
-  } else if (!greeting && myActive?.status === "paused") {
-    greeting = { text: "Pause läuft — kurz durchatmen.", kind: "positiv", template: 8 };
-  } else if (!greeting && myAllDone) {
-    greeting = { text: "Alles erledigt heute. Starker Tag.", kind: "positiv", template: 9 };
-  } else if (!greeting && myAreasTotal > 0 && myAreasDone > 0) {
-    greeting = {
-      text: `${myAreasDone} von ${myAreasTotal} Bereichen geschafft.`,
-      kind: "positiv",
-      template: 12,
-    };
-  }
-
-  // ── Tageszeit ──────────────────────────────────────────────────────
-  if (!greeting) {
+  // ── Wochentag / Tageszeit ────────────────────────────────────────
+  if (!lage) {
     if (weekday === 1 && hour < 11) {
-      greeting = { text: "Frisch in die Woche.", kind: "tageszeit", template: 14 };
+      lage = { group: "montag", kind: "tageszeit", fills: {} };
     } else if (weekday === 5 && hour >= 14) {
-      greeting = { text: "Das Wochenende ist in Sicht.", kind: "tageszeit", template: 19 };
+      lage = { group: "wochenende", kind: "tageszeit", fills: {} };
     } else if (weekday === 0 || weekday === 6) {
-      greeting = { text: "Schön, dass du da bist.", kind: "tageszeit", template: 20 };
+      lage = { group: "wochenende", kind: "tageszeit", fills: {} };
     } else if (hour >= 22 || hour < 5) {
-      greeting = { text: "Hallo — schön, dass du da bist.", kind: "tageszeit", template: 18 };
+      lage = { group: "nacht", kind: "tageszeit", fills: {} };
     } else if (hour < 11) {
-      greeting = { text: "Guten Morgen.", kind: "tageszeit", template: 13 };
-    } else if (hour < 14) {
-      greeting = { text: "Guten Tag.", kind: "tageszeit", template: 15 };
+      lage = { group: "morgen", kind: "tageszeit", fills: {} };
     } else if (hour < 18) {
-      greeting = { text: "Guten Tag.", kind: "tageszeit", template: 16 };
+      lage = { group: "tag", kind: "tageszeit", fills: {} };
     } else {
-      greeting = { text: "Guten Abend.", kind: "tageszeit", template: 17 };
+      lage = { group: "abend", kind: "tageszeit", fills: {} };
     }
   }
 
-  // Anrede voranstellen (nie doppelt, s. Kopf-Kommentar).
-  const salutation =
-    hour >= 5 && hour < 11
-      ? "Guten Morgen"
-      : hour >= 11 && hour < 18
-        ? "Guten Tag"
-        : hour >= 18 && hour < 23
-          ? "Guten Abend"
-          : "Hallo";
-  // Aufbau (Stefan, 11.12.2026, 16:08 Uhr): „Guten Tag, 2 von 3 sind
-  // schon im Einsatz." — Anrede, KOMMA, dann der Situations-Satz als
-  // Fortsetzung (klein weiter, außer bei Nomen/Namen am Satzanfang).
-  // Reine Tageszeit-Vorlagen („Guten Tag.") stehen allein.
-  const PURE_SALUTATION = /^(Guten Morgen|Guten Tag|Guten Abend|Hallo)\.$/;
-  // NOMEN-/NAMEN-REGEL (Stefan, 12.12.2026, 17:42 Uhr): „Schicht"
-  // ist ein Nomen und bleibt groß („Guten Tag, Schicht läuft …") —
-  // die alte Fassung schrieb es klein. Gleiches gilt für
-  // Personennamen am Satzanfang (Vorlagen 1/2, per keepCap gesetzt).
-  const KEEP_CAPITAL = new Set(["Pause", "Schicht", "Montagmorgen", "Freitag", "Samstag", "Sonntag", "Wochenend-Dienst"]);
-  let text: string;
-  if (PURE_SALUTATION.test(greeting.text)) {
-    text = greeting.text;
-  } else {
-    let sit = greeting.text.replace(/^Hallo — /, "");
-    const firstWord = sit.split(" ")[0];
-    if (!greeting.keepCap && !KEEP_CAPITAL.has(firstWord) && !/^\d/.test(sit)) {
-      sit = sit.charAt(0).toLowerCase() + sit.slice(1);
-    }
-    text = `${salutation}, ${sit}`;
-  }
+  const fills: GreetingFills = { anrede, ...lage.fills };
+  const picked = pickGreeting(lage.group, fills, avoid, me.email.toLowerCase());
 
   return NextResponse.json({
-    ...greeting,
-    text,
-    salutation,
+    text: picked.text,
+    kind: lage.kind,
+    group: lage.group,
+    template: picked.index,
+    poolSize: GREETING_POOL_SIZE,
+    salutation: anrede,
     isOwner,
+    isAdmin,
     company: company ? { name: company.name } : null,
   });
 }

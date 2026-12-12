@@ -231,10 +231,23 @@ export default function HomeView({
   // Schicht-Zustands (Start/Pause/Stopp) und bei Rückkehr in die App
   // (Focus/Sichtbarkeit) — die Begrüßung zeigt den echten Stand.
   const loadGreeting = useCallback(async () => {
-    const res = await fetch("/api/greeting", { cache: "no-store" }).catch(() => null);
+    // Keine Wiederholung in Folge (Stefan, 12.12.2026, 19:22 Uhr):
+    // Die zuletzt gezeigte Begrüßung geht als ?last= ans Backend,
+    // der Pool schließt sie bei der Auswahl aus.
+    let last: string | null = null;
+    try {
+      last = window.localStorage.getItem("schifta:greeting:last");
+    } catch { /* ignore */ }
+    const qs = last ? `?last=${encodeURIComponent(last)}` : "";
+    const res = await fetch(`/api/greeting${qs}`, { cache: "no-store" }).catch(() => null);
     if (res?.ok) {
       const d = await res.json().catch(() => null);
-      if (d?.text) setGreetingText(d.text as string);
+      if (d?.text) {
+        setGreetingText(d.text as string);
+        try {
+          window.localStorage.setItem("schifta:greeting:last", d.text as string);
+        } catch { /* ignore */ }
+      }
     }
   }, []);
   const activeShiftKey = (() => {
@@ -694,16 +707,12 @@ export default function HomeView({
 
   return (
     <div>
-      {/* ── Begrüßung (11.12.2026): Hallo-Figur (Blob, weiß, dezentes
-          Winken) direkt bei der Headline; der Satz kommt LIVE aus dem
-          Backend (/api/greeting — Probleme/Positives/Tageszeit aus
-          echten Daten), der Name bleibt die ruhige zweite Zeile.
-          Spacing bewusst ENGER als früher (ruhiger Rhythmus), die
-          Laufweite bleibt wie im Rest der App (tracking-tight). ──── */}
-      {/* Aufbau (Stefan, 11.12.2026, 16:08 Uhr): Die IRIS steht VOR
-          der Begrüßung — erst die Figur, darunter die zwei Zeilen:
-          „Guten Tag, <Situations-Satz>" (Komma-Form aus /api/greeting)
-          und darunter ruhig der Name. Zeilenhöhe eng. */}
+      {/* ── Begrüßung: EIN Satz aus dem 500er-Pool (Stefan,
+          12.12.2026, 19:22 Uhr), Lage-Erkennung LIVE im Backend
+          (/api/greeting), 👋 immer VOR dem Satz. Darunter steht
+          NICHTS — kein Name, keine Unterzeile. Spacing bewusst
+          ENGER (ruhiger Rhythmus), Laufweite wie im Rest der App
+          (tracking-tight). ──── */}
       <div className="flex flex-col items-start">
         {/* Iris + Tagesbericht-Zeile sind RAUS (Stefan, 22:09/22:10
             Uhr): Die Iris sitzt oben in der Kopfzeile neben dem
@@ -715,10 +724,15 @@ export default function HomeView({
             winkende Hand als Icon im Apple-/WhatsApp-Stil direkt
             an der Begrüßung (System-Emoji, rendert auf dem iPhone
             exakt wie bei Apple/WhatsApp).
+            WAVE-ICON ZUERST (Stefan, 12.12.2026, 19:22 Uhr): Das
+            👋 steht IMMER GANZ AM ANFANG der Begrüßung, VOR dem
+            Text — nie mehr am Satzende. Der Satz selbst ist EIN
+            Satz aus dem Pool von 500 (src/lib/greetings.ts,
+            Auswahl nach Lage über /api/greeting).
             ZWEIZEILIG-REGEL (Stefan, 12.12.2026, 14:14 Uhr): Die
             Headline läuft IMMER auf höchstens ZWEI Zeilen, nie
-            drei — getragen wird sie von den GEKÜRZTEN
-            Situations-Sätzen (/api/greeting, ≈ max. 45 Zeichen).
+            drei — getragen wird sie von den KURZEN Pool-Sätzen
+            (≈ max. 48 Zeichen).
             ELLIPSIS-FIX (Stefan, 12.12.2026, 17:42 Uhr): KEIN
             line-clamp mehr an dieser Headline — Manropes natürliche
             Zeilenhöhe (1,2 × Schriftgröße) ist höher als die enge
@@ -729,10 +743,10 @@ export default function HomeView({
             passt (Produktions-Build, 393 px: Inhalt 67 px in
             2 Zeilen, Clamp-Box nur 62 px). Ohne Clamp rendert die
             Begrüßung vollständig — die 2-Zeilen-Grenze halten die
-            kurzen Vorlagen. */}
+            kurzen Pool-Sätze. */}
         <h2 className="text-[30px] font-bold leading-[1.04] tracking-[-0.035em] lg:text-[38px]">
+          <span aria-hidden className="mr-2 inline-block align-[-0.06em] text-[0.92em]">👋</span>
           {greetingText || greeting()}
-          <span aria-hidden className="ml-2 inline-block align-[-0.06em] text-[0.92em]">👋</span>
         </h2>
         {/* FINAL (Stefan, 16:38 Uhr): Unter der Begrüßung steht NICHTS —
             kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}
