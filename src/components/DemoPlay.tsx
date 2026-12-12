@@ -10,45 +10,58 @@ import { useState } from "react";
  * für Demo-Sitzungen auf der eigenen Domain — die echte App bleibt
  * per X-Frame-Options/CSP geschützt.
  */
+function DemoPunkt({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-3">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M4 12.5l5 5L20 6.5" />
+        </svg>
+      </span>
+      {children}
+    </li>
+  );
+}
+
 export default function DemoPlay() {
   const [started, setStarted] = useState(false);
   const [round, setRound] = useState(0);
 
   return (
-    <section id="demo" className="scroll-mt-28 py-16 sm:py-24">
-      <div className="grid items-center gap-10 md:grid-cols-2">
+    <section id="demo" className="scroll-mt-28 pb-16 pt-14 sm:pb-24 sm:pt-20">
+      <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
         <div>
-          <h2 className="text-4xl font-bold leading-[1.05] tracking-tight text-paperfix sm:text-5xl">
+          <h2 className="text-4xl font-bold leading-[1.0] tracking-tight sm:text-5xl">
             Nicht anschauen. Ausprobieren.
           </h2>
-          <p className="mt-4 max-w-md text-[16px] leading-[1.55] text-paperfix/70">
+          <p className="mt-5 max-w-md text-[17px] leading-[1.5] text-soft">
             Das ist die echte Schifta-App — Schicht starten, Aufgaben abhaken, Chat öffnen.
             Ohne Registrierung, ohne Download.
           </p>
-          <ul className="mt-6 flex flex-col gap-2.5 text-[15px] font-medium text-paperfix/85">
-            <li>· Als Inhaber (Admin) einsteigen — Team, Zeiten, Fortschritt</li>
-            <li>· Aufgaben öffnen und Bereiche abhaken</li>
-            <li>· Unten ins Feld schreiben — die KI antwortet</li>
+          <ul className="mt-7 flex flex-col gap-3 text-[15.5px] font-medium">
+            <DemoPunkt>Als Inhaber (Admin) einsteigen — Team, Zeiten, Fortschritt</DemoPunkt>
+            <DemoPunkt>Aufgaben öffnen und Bereiche abhaken</DemoPunkt>
+            <DemoPunkt>Unten ins Feld schreiben — die KI antwortet</DemoPunkt>
           </ul>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => {
                 setStarted(true);
                 setRound((r) => r + 1);
               }}
-              className="rounded-full bg-primary px-4 py-2 text-[15px] font-semibold text-white transition hover:bg-primary/85"
+              className="rounded-full bg-primary px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
             >
               {started ? "Demo neu starten" : "Demo starten"}
             </button>
             <a
               href="/demo-start"
-              className="rounded-full bg-white/10 px-4 py-2 text-[15px] font-semibold text-paperfix transition hover:bg-white/20"
+              className="rounded-full bg-inkfix px-5 py-2.5 text-[15px] font-semibold text-paperfix transition hover:bg-inkfix/85"
             >
               Demo im Vollbild öffnen
             </a>
           </div>
-          <p className="mt-4 text-[13px] font-medium text-paperfix/50">
+          <p className="mt-5 text-[13px] font-medium text-faint">
             Demo-Daten sind Beispiele und werden regelmäßig zurückgesetzt.
           </p>
         </div>
@@ -75,7 +88,7 @@ export default function DemoPlay() {
                       <path d="M8 5.5v13l11-6.5z" />
                     </svg>
                   </span>
-                  <span className="text-[17px] font-bold tracking-tight">Tippen und losspielen</span>
+                  <span className="text-[17px] font-bold tracking-tight text-ink">Tippen und losspielen</span>
                   <span className="text-[13.5px] font-medium text-soft">
                     Die echte App startet hier im Rahmen — als Inhaber-Demo.
                   </span>

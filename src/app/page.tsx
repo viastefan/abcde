@@ -235,24 +235,26 @@ export default function Home() {
         <HeroStory />
       </HeroGrow>
 
-      {/* Zweiter Abschnitt im selben Dunkel: Die Hero-Bühne endet in
-          Stufe 4 (dunkel) und geht nahtlos in die Demo über — keine
-          Kante, keine Ecke (Stefan, 14:56 Uhr). */}
-      <div className="bg-inkfix text-paperfix">
-        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+      {/* Zweiter Abschnitt OHNE eigene Fläche (Stefan, 12.12.2026,
+          14:30 Uhr): Team-Kugel + spielbare Demo laufen auf dem
+          reinen Seiten-Grund (warmes Creme) wie alle folgenden
+          Abschnitte — kein abgesetzter Block, keine Tönung. */}
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       {/* Team-Kugel: Menschen statt Stock-Icons (Symbolbilder,
           Unsplash — Nachweis in /kugel/CREDITS.md) */}
-      <section className="py-12 sm:py-24">
-        <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+      <section className="pt-16 sm:pt-24">
+        <h2 className="max-w-3xl text-4xl font-bold leading-[1.0] tracking-tight sm:text-6xl">
           Gebaut für Teams, die draußen arbeiten.
         </h2>
-        <div className="mt-10">
+        <p className="mt-5 max-w-xl text-[17px] leading-[1.5] text-soft">
+          Reinigung, Handwerk, Pflege, Bau — geplant, erfasst und abgerechnet in einer App.
+        </p>
+        <div className="mt-12 sm:mt-16">
           <TeamKugel />
         </div>
       </section>
 
-          <DemoPlay />
-        </div>
+        <DemoPlay />
       </div>
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
