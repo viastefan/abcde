@@ -203,6 +203,22 @@ export const DOC_GROUPS: DocGroup[] = [
           },
         ],
       },
+      {
+        slug: "lohn-steuer",
+        title: "Lohn-Export & Steuer",
+        intro: "Schifta bereitet die Lohn- und Steuer-Unterlagen vor — die Abrechnung selbst bleibt beim Lohnbüro und Steuerberater.",
+        blocks: [
+          {
+            list: [
+              "Der Lohn-Export (CSV oder PDF) enthält die freigegebenen Zeiten je Mitarbeiter — Nacht-, Sonntags- und Feiertags-Zuschläge nach den Regeln deiner Firma aufgeschlüsselt, Pausen und Fahrzeit abgezogen.",
+              "Jeder Export trägt einen Prüfvermerk mit Prüf-ID und ist gegen das fälschungssichere Arbeitsprotokoll nachprüfbar.",
+              "Wichtig und ehrlich: Der Export ist eine Vorbereitung für dein Lohnbüro — keine DATEV-zertifizierte Lohnabrechnung und kein DATEV-Originalformat. Schifta gibt keine Steuer-Aussagen und erstellt keine Steuererklärung.",
+              "Die eigentliche Lohnabrechnung, alle Meldungen und die Steuer macht dein Lohnbüro bzw. Steuerberater aus dieser Vorbereitung — dort liegt auch die Verantwortung für Fristen und Richtigkeit.",
+              "Die Steuer-Datei aus den Einstellungen ist ebenfalls eine Vorbereitung für den Steuerberater, keine Steuererklärung.",
+            ],
+          },
+        ],
+      },
     ],
   },
   {

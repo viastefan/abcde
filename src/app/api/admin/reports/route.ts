@@ -147,6 +147,7 @@ export async function POST(req: Request) {
     // im Layout — keine ungesicherten Firmen-/Objektnamen im HTML.
     html: mailLayout({
       headline: `Ihr Bericht für ${site.name}.`,
+      preheader: `Einsatzzeiten, Rundgang-Dokumentation und Kontrollen für ${site.name} — als PDF im Anhang.`,
       lead: `Guten Tag, im Anhang finden Sie den Bericht für ${site.name} (${dateLabel(from)} – ${dateLabel(to)}) von ${company.name}: Einsatzzeiten, Rundgang-Dokumentation und Kontrollen.`,
       more: [
         `Der Bericht liegt auch jederzeit in Ihrem ${BRAND.name}-Zugang unter „Dokumente" bereit.`,

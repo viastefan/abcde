@@ -25,11 +25,12 @@ import ImageEditor from "./ImageEditor";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
 import PushPanel from "./PushPanel";
+import AvailabilityView from "./AvailabilityView";
 // SettingsAiInput ist geparkt (Stefan, 12.12.2026): Das KI-Feld
 // unten in den Einstellungen wird nicht mehr angezeigt.
 import { ErrorNote } from "./UiStates";
 
-type Panel = "main" | "profil" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen";
+type Panel = "main" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
@@ -78,6 +79,14 @@ const SETTINGS_ICONS: Record<string, React.ReactNode> = {
     <>
       <path d="M12 21s-6.7-5.3-6.7-10.2a6.7 6.7 0 1 1 13.4 0C18.7 15.7 12 21 12 21z" />
       <circle cx="12" cy="10.6" r="2.4" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
+      <path d="M3.5 10h17" />
+      <path d="M8 3v4M16 3v4" />
+      <path d="M7.5 14.5h3M13.5 14.5h3M7.5 17.5h3" />
     </>
   ),
   bell: (
@@ -630,6 +639,17 @@ export default function SettingsView({
     );
   }
 
+  if (panel === "verfuegbarkeit") {
+    return (
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+        <BackButton onClick={() => setPanel("main")} title="Verfügbarkeit & Pensum" />
+        <div className="mt-6">
+          <AvailabilityView />
+        </div>
+      </div>
+    );
+  }
+
   if (panel === "datenschutz") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
@@ -936,6 +956,7 @@ export default function SettingsView({
       <div className="mt-5">
         <GroupCard>
           <GroupRow icon="profil" title="Profil" first onClick={() => setPanel("profil")} />
+          <GroupRow icon="calendar" title="Verfügbarkeit & Pensum" onClick={() => setPanel("verfuegbarkeit")} />
           <GroupRow icon="plug" title="Konnektoren" onClick={() => setPanel("konnektoren")} />
           <GroupRow icon="geraete" title="Geräte & Sitzungen" onClick={() => setPanel("geraete")} />
           <GroupRow icon="shield" title="Datenschutz" onClick={() => setPanel("datenschutz")} />

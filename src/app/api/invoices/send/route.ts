@@ -30,6 +30,7 @@ export async function POST(req: Request) {
     subject: `Rechnung ${invoice.number} — ${formatEuro(invoice.totalGross)}`,
     html: mailLayout({
       headline: `Rechnung ${invoice.number}`,
+      preheader: `Rechnung über ${formatEuro(invoice.totalGross)} — als PDF im Anhang.`,
       lead: `Im Anhang findest du die Rechnung über ${esc(formatEuro(invoice.totalGross))} (Zeitraum ${esc(
         new Date(invoice.periodFrom).toLocaleDateString("de-DE"),
       )} – ${esc(new Date(invoice.periodTo).toLocaleDateString("de-DE"))}). Ausgestellt von ${esc(user.name)} über ${esc(BRAND.name)}.`,

@@ -32,7 +32,12 @@ export async function POST(req: Request) {
     subject: `Rundgang-Bericht: ${walk.title}`,
     html: mailLayout({
       headline: `Rundgang: ${walk.title}`,
-      lead: `${summaryHtml}<br><br>Erstellt von ${esc(user.name)} mit ${esc(BRAND.name)}.`,
+      preheader: `Der abgeschlossene Rundgang-Bericht zu ${walk.title}.`,
+      // leadHtml statt lead: Die Zusammenfassung ist bereits escaped
+      // und trägt <br>-Umbrüche — über den Klartext-Lead würde das
+      // Layout sie ein zweites Mal escapen und der Empfänger sähe
+      // rohe Tags statt des Berichts (Fix, Nr. 125).
+      leadHtml: `${summaryHtml}<br><br>Erstellt von ${esc(user.name)} mit ${esc(BRAND.name)}.`,
     }),
   });
   if (!sent) {

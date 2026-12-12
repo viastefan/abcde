@@ -45,6 +45,7 @@ export async function POST() {
     subject: `Dein Wochenbericht (${fmt(monday)} – ${fmt(lastDay)})`,
     html: mailLayout({
       headline: `${formatDuration(total)} diese Woche.`,
+      preheader: `Dein Wochenbericht: ${shifts.length} abgeschlossene Schichten, ${formatDuration(total)} gesamt.`,
       lead: `Du hast an ${days} ${days === 1 ? "Tag" : "Tagen"} gearbeitet — ${shifts.length} abgeschlossene Schichten vom ${esc(fmt(monday))} bis ${esc(fmt(lastDay))}. Weiter so.`,
       ctaLabel: `${BRAND.name} öffnen`,
       ctaHref: process.env.NEXT_PUBLIC_APP_URL ? `${process.env.NEXT_PUBLIC_APP_URL}/app` : undefined,

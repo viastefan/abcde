@@ -71,6 +71,7 @@ export async function POST(req: Request) {
     subject: `Session-Bericht ${dateDe(shift.startAt)}${shift.label ? `: ${shift.label}` : ""}`,
     html: mailLayout({
       headline: `Session-Bericht: ${shift.label || "Schicht"}`,
+      preheader: `${formatDuration(netMs(shift))} am ${dateDe(shift.startAt)} — der vollständige Bericht liegt als PDF bei.`,
       lead: `Am ${dateDe(shift.startAt)} wurden ${formatDuration(netMs(shift))} gearbeitet${
         moments ? ` und ${moments} ${moments === 1 ? "Moment" : "Momente"} in der Session-Story festgehalten` : ""
       }. Der vollständige Bericht liegt als PDF bei. Erstellt von ${esc(user.name)} mit ${esc(BRAND.name)}.`,
