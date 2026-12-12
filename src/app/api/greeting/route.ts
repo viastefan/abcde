@@ -51,7 +51,7 @@ function firstName(name: string): string {
   return (name || "").trim().split(/\s+/)[0] || name;
 }
 
-type Greeting = { text: string; kind: "problem" | "positiv" | "tageszeit"; template: number };
+type Greeting = { text: string; kind: "problem" | "positiv" | "tageszeit"; template: number; keepCap?: boolean };
 
 export async function GET() {
   const user = await currentUser();
@@ -158,12 +158,14 @@ export async function GET() {
         text: `${firstName(sick[0].userName)} ist krank — ${unstaffed[0].name} unbesetzt.`,
         kind: "problem",
         template: 1,
+        keepCap: true, // Personenname am Anfang bleibt groß
       };
     } else if (sick.length > 0) {
       greeting = {
         text: `${firstName(sick[0].userName)} ist heute krank.`,
         kind: "problem",
         template: 2,
+        keepCap: true, // Personenname am Anfang bleibt groß
       };
     } else if (unstaffed.length > 0) {
       greeting = {
@@ -258,14 +260,18 @@ export async function GET() {
   // Fortsetzung (klein weiter, außer bei Nomen/Namen am Satzanfang).
   // Reine Tageszeit-Vorlagen („Guten Tag.") stehen allein.
   const PURE_SALUTATION = /^(Guten Morgen|Guten Tag|Guten Abend|Hallo)\.$/;
-  const KEEP_CAPITAL = new Set(["Pause", "Montagmorgen", "Freitag", "Samstag", "Sonntag", "Wochenend-Dienst"]);
+  // NOMEN-/NAMEN-REGEL (Stefan, 12.12.2026, 17:42 Uhr): „Schicht"
+  // ist ein Nomen und bleibt groß („Guten Tag, Schicht läuft …") —
+  // die alte Fassung schrieb es klein. Gleiches gilt für
+  // Personennamen am Satzanfang (Vorlagen 1/2, per keepCap gesetzt).
+  const KEEP_CAPITAL = new Set(["Pause", "Schicht", "Montagmorgen", "Freitag", "Samstag", "Sonntag", "Wochenend-Dienst"]);
   let text: string;
   if (PURE_SALUTATION.test(greeting.text)) {
     text = greeting.text;
   } else {
     let sit = greeting.text.replace(/^Hallo — /, "");
     const firstWord = sit.split(" ")[0];
-    if (!KEEP_CAPITAL.has(firstWord) && !/^\d/.test(sit)) {
+    if (!greeting.keepCap && !KEEP_CAPITAL.has(firstWord) && !/^\d/.test(sit)) {
       sit = sit.charAt(0).toLowerCase() + sit.slice(1);
     }
     text = `${salutation}, ${sit}`;

@@ -715,9 +715,20 @@ export default function HomeView({
             exakt wie bei Apple/WhatsApp).
             ZWEIZEILIG-REGEL (Stefan, 12.12.2026, 14:14 Uhr): Die
             Headline läuft IMMER auf höchstens ZWEI Zeilen, nie
-            drei — die Situations-Sätze sind dafür gekürzt
-            (/api/greeting) und line-clamp-2 ist die harte Kante. */}
-        <h2 className="line-clamp-2 text-[30px] font-bold leading-[1.04] tracking-[-0.035em] lg:text-[38px]">
+            drei — getragen wird sie von den GEKÜRZTEN
+            Situations-Sätzen (/api/greeting, ≈ max. 45 Zeichen).
+            ELLIPSIS-FIX (Stefan, 12.12.2026, 17:42 Uhr): KEIN
+            line-clamp mehr an dieser Headline — Manropes natürliche
+            Zeilenhöhe (1,2 × Schriftgröße) ist höher als die enge
+            CSS-Zeilenhöhe 1,04; WebKit (iOS) wertet eine voll
+            zweizeilige Begrüßung mit line-clamp deshalb als
+            Überlauf und hängt ein „…" an (Geräte-Screenshot:
+            „… Uhr. 👋 …"), obwohl der Text vollständig in 2 Zeilen
+            passt (Produktions-Build, 393 px: Inhalt 67 px in
+            2 Zeilen, Clamp-Box nur 62 px). Ohne Clamp rendert die
+            Begrüßung vollständig — die 2-Zeilen-Grenze halten die
+            kurzen Vorlagen. */}
+        <h2 className="text-[30px] font-bold leading-[1.04] tracking-[-0.035em] lg:text-[38px]">
           {greetingText || greeting()}
           <span aria-hidden className="ml-2 inline-block align-[-0.06em] text-[0.92em]">👋</span>
         </h2>
