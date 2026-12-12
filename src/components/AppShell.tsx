@@ -1331,12 +1331,30 @@ export default function AppShell({
     // Server-Stand — vorher lief der Timer mit dem alten Stand
     // weiter, bis irgendetwas einen Reload auslöste.
     const onWake = () => {
-      if (document.visibilityState !== "hidden") void loadShifts();
+      if (document.visibilityState !== "hidden") {
+        void loadShifts();
+        void loadCompany();
+        window.dispatchEvent(new Event("schifta:live-tick"));
+      }
     };
+    // LIVE-TAKT (Stefan, 12.12.2026, 21:35 Uhr — „keine Live-
+    // Aktualisierung"): Solange die App sichtbar ist, holt die Shell
+    // alle 20 s Schichten + Firma neu und gibt den Takt an die
+    // Ansichten weiter (Home, Betriebs-Übersicht). Vorher änderte sich
+    // der Bildschirm erst beim Zurückkehren in die App oder nach einem
+    // Neuladen — ein neues Mitglied oder eine gestartete Schicht eines
+    // Kollegen blieb unsichtbar. Im Hintergrund ruht der Takt.
+    const live = setInterval(() => {
+      if (document.visibilityState === "hidden") return;
+      void loadShifts();
+      void loadCompany();
+      window.dispatchEvent(new Event("schifta:live-tick"));
+    }, 20000);
     window.addEventListener("focus", onWake);
     document.addEventListener("visibilitychange", onWake);
     return () => {
       clearInterval(t);
+      clearInterval(live);
       window.removeEventListener("schifta:company-changed", onCompany);
       window.removeEventListener("schifta:shifts-changed", onShifts);
       window.removeEventListener("focus", onWake);

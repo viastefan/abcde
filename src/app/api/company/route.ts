@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile } from "@/lib/company";
-import { createInvite, inviteByToken, listCompanyInvites, revokeInvite } from "@/lib/invites";
+import { createInvite, inviteByToken, listCompanyInvites, revokeInvite, pendingInvitesFor } from "@/lib/invites";
 import { sendInviteLinkMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
@@ -50,7 +50,12 @@ export async function GET() {
   const me = await findUser(user.email);
   if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
   const company = await companyOfUser(me);
-  if (!company) return NextResponse.json({ company: null, members: [], isOwner: false });
+  if (!company) {
+    // Noch ohne Firma: offene Einladungen an dieses Konto gleich mitgeben —
+    // die Home bietet sie mit einem Tipp an (kein Code, kein Mail-Umweg).
+    const pendingInvites = await pendingInvitesFor(me.email);
+    return NextResponse.json({ company: null, members: [], isOwner: false, pendingInvites });
+  }
   const members = await companyMembers(company.id);
   const owner = await findUser(company.ownerEmail);
   const isOwner = company.ownerEmail === user.email.toLowerCase();
@@ -349,7 +354,7 @@ export async function POST(req: Request) {
     }
     // Einladungs-LINK erzeugen + per Mail schicken (Stefan, 23:52 Uhr):
     // Die App erkennt den Link auf /einladung/<token> automatisch.
-    const linkInvite = await createInvite(company, asClient ? "client" : "worker", { email: user.email, name: user.name });
+    const linkInvite = await createInvite(company, asClient ? "client" : "worker", { email: user.email, name: user.name }, to);
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "";
     const sent = await sendInviteLinkMail({
       to,
@@ -372,7 +377,7 @@ export async function POST(req: Request) {
         title: `Einladung zu „${company.name}"`,
         body: asClient
           ? `${user.name} lädt dich als Auftraggeber ein — du siehst deine Objekte und kannst Kontrollen eintragen. Öffne einfach den Einladungs-Link in deiner E-Mail.`
-          : `${user.name} lädt dich ein — öffne einfach den Einladungs-Link in deiner E-Mail.`,
+          : `${user.name} lädt dich ein — tippe auf „Beitreten" auf deiner Startseite oder öffne den Link in deiner E-Mail.`,
       });
     }
     return NextResponse.json({ mailSent: sent, inviteCode: company.inviteCode, client: asClient, invitePath: `/einladung/${linkInvite.token}` });

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
 import SiteAccountButton from "@/components/SiteAccountButton";
-import { SITE_NAV } from "@/components/SiteChrome";
+import { SITE_NAV } from "@/lib/sitenav";
 
 /**
  * Website-Kopf EXAKT nach dem forma.si-Muster (Stefan, 11.12.2026,

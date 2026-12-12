@@ -207,10 +207,20 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
     };
     void load();
     const refresh = () => void load();
+    // Live-Takt der Shell: nur die Live-Übersicht (wer arbeitet gerade)
+    // neu holen — die übrigen Module ändern sich selten.
+    const tick = () => {
+      void (async () => {
+        const res = await fetch("/api/admin/overview", { cache: "no-store" }).catch(() => null);
+        if (alive && res?.ok) setData(await res.json());
+      })();
+    };
+    window.addEventListener("schifta:live-tick", tick);
     window.addEventListener("schifta:assignments-changed", refresh);
     window.addEventListener("schifta:tasks-changed", refresh);
     return () => {
       alive = false;
+      window.removeEventListener("schifta:live-tick", tick);
       window.removeEventListener("schifta:assignments-changed", refresh);
       window.removeEventListener("schifta:tasks-changed", refresh);
     };

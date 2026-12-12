@@ -36,6 +36,7 @@ export async function createInvite(
   company: Company,
   role: InviteRole,
   admin: { email: string; name: string },
+  invitedEmail?: string,
 ): Promise<CompanyInvite> {
   const token = randomBytes(24).toString("base64url");
   const now = new Date();
@@ -48,10 +49,42 @@ export async function createInvite(
     createdByName: admin.name,
     createdAt: now.toISOString(),
     expiresAt: new Date(now.getTime() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+    ...(invitedEmail ? { invitedEmail: invitedEmail.trim().toLowerCase() } : {}),
     usedBy: [],
   };
   await putJson(invitePath(token), invite);
   return invite;
+}
+
+/**
+ * Offene Einladungen eines Kontos: gültig (nicht abgelaufen/widerrufen),
+ * an genau diese E-Mail gerichtet und von ihr noch nicht genutzt. So
+ * kann die App die Einladung direkt anbieten — ohne Umweg über die Mail
+ * oder das Abtippen eines Codes. Neueste zuerst, je Firma nur eine.
+ */
+export async function pendingInvitesFor(
+  email: string,
+): Promise<{ token: string; companyName: string; inviterName: string; role: InviteRole }[]> {
+  const clean = email.trim().toLowerCase();
+  const all = await listJson<CompanyInvite>(invitePrefix);
+  const mine = all
+    .filter(
+      (i) =>
+        i.invitedEmail === clean &&
+        inviteStatus(i) === "ok" &&
+        !i.usedBy.some((u) => u.email === clean),
+    )
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const out: { token: string; companyName: string; inviterName: string; role: InviteRole }[] = [];
+  const seen = new Set<string>();
+  for (const i of mine) {
+    if (seen.has(i.companyId)) continue;
+    seen.add(i.companyId);
+    const company = await companyById(i.companyId);
+    if (!company || company.ownerEmail === clean) continue;
+    out.push({ token: i.token, companyName: company.name, inviterName: i.createdByName, role: i.role });
+  }
+  return out;
 }
 
 export async function inviteByToken(token: string): Promise<CompanyInvite | null> {

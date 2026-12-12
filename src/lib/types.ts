@@ -296,6 +296,9 @@ export type CompanyInvite = {
   createdAt: string;
   expiresAt: string;
   revokedAt?: string;
+  /** Adresse, an die die Einladung ging (nur bei Einladung per E-Mail).
+   *  Damit findet die App offene Einladungen eines Kontos von selbst. */
+  invitedEmail?: string;
   usedBy: { email: string; name: string; at: string; source?: Source }[];
 };
 

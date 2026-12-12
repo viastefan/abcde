@@ -30,14 +30,11 @@ export const siteScopeClass = `site-scope bg-paper text-ink ${siteFont.variable}
  * Guss bleibt. Text-Diät gilt auch hier: Überschrift, Kernsatz, Aktion.
  */
 
-export const SITE_NAV = [
-  { href: "/funktionen", label: "Funktionen" },
-  { href: "/konnektoren", label: "Konnektoren" },
-  { href: "/reinigung", label: "Reinigung" },
-  { href: "/preise", label: "Preise" },
-  { href: "/vergleich", label: "Vergleich" },
-  { href: "/faq", label: "Fragen" },
-] as const;
+// Die Haupt-Navigation liegt in lib/sitenav (eigenes Modul): SiteNav
+// importierte sie von hier, während diese Datei SiteNav importiert —
+// ein Kreis-Import, der im Browser „Cannot access … before
+// initialization" warf, sobald das Website-Bündel geladen wurde.
+export { SITE_NAV } from "@/lib/sitenav";
 
 /** Fußzeile mit dem vollen Seitenbaum — jede öffentliche Seite von überall erreichbar. */
 export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: string }[] }[] = [

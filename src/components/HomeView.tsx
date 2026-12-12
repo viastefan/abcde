@@ -220,6 +220,10 @@ export default function HomeView({
   const [festag, setFestag] = useState<{ mode: "demo" | "live"; decisions: FestagDecision[] } | null>(null);
   const [company, setCompany] = useState<{ name: string } | null | undefined>(undefined);
   const [counts, setCounts] = useState({ absences: 0, materials: 0, forms: 0 });
+  // Offene Einladungen an dieses Konto (nur solange es keine Firma hat).
+  const [pendingInvites, setPendingInvites] = useState<{ token: string; companyName: string; inviterName: string; role: string }[]>([]);
+  const [inviteBusy, setInviteBusy] = useState("");
+  const [inviteError, setInviteError] = useState("");
   const [joinCode, setJoinCode] = useState("");
   const [joinState, setJoinState] = useState<"idle" | "busy" | "error">("idle");
   const [busy, setBusy] = useState(false);
@@ -339,23 +343,34 @@ export default function HomeView({
     // andere (Begrüßungs-Satz, Spielstand, Festag, Zähler) kommt
     // 450 ms später — es konkurriert nicht mehr mit dem ersten
     // Bild und die Home steht spürbar früher.
-    void (async () => {
-      const res = await fetch("/api/schedule", { cache: "no-store" }).catch(() => null);
-      if (res?.ok) setPlan((await res.json()).entries || []);
-    })();
-    void (async () => {
-      const res = await fetch("/api/tasks", { cache: "no-store" }).catch(() => null);
-      if (res?.ok) setTasks((await res.json()).tasks || []);
-    })();
-    void (async () => {
-      const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
-      if (res?.ok) {
-        const d = await res.json();
-        setCompany(d.company || null);
-        setCompanySites((d.company?.sites || []) as JobSite[]);
-        setCompanyMembers((d.members || []) as { name: string; email: string; memberRole?: string; avatarUrl?: string }[]);
-      }
-    })();
+    // Kern-Daten der Home (Plan, Aufgaben, Firma + Team) als EINE
+    // wiederholbare Funktion: läuft beim Start und danach im Live-Takt
+    // der Shell (schifta:live-tick, alle 20 s solange die App sichtbar
+    // ist) — vorher lud die Home genau einmal, neue Mitglieder,
+    // Aufgaben und Pläne erschienen erst nach einem Neuladen.
+    const loadCore = () => {
+      void (async () => {
+        const res = await fetch("/api/schedule", { cache: "no-store" }).catch(() => null);
+        if (res?.ok) setPlan((await res.json()).entries || []);
+      })();
+      void (async () => {
+        const res = await fetch("/api/tasks", { cache: "no-store" }).catch(() => null);
+        if (res?.ok) setTasks((await res.json()).tasks || []);
+      })();
+      void (async () => {
+        const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+        if (res?.ok) {
+          const d = await res.json();
+          setCompany(d.company || null);
+          setCompanySites((d.company?.sites || []) as JobSite[]);
+          setCompanyMembers((d.members || []) as { name: string; email: string; memberRole?: string; avatarUrl?: string }[]);
+          setPendingInvites(Array.isArray(d.pendingInvites) ? d.pendingInvites : []);
+        }
+      })();
+    };
+    loadCore();
+    window.addEventListener("schifta:live-tick", loadCore);
+    window.addEventListener("schifta:company-changed", loadCore);
     const deferred = window.setTimeout(() => {
       void (async () => {
         const res = await fetch("/api/festag/decisions", { cache: "no-store" }).catch(() => null);
@@ -413,8 +428,33 @@ export default function HomeView({
         setCounts(next);
       })();
     }, 450);
-    return () => window.clearTimeout(deferred);
+    return () => {
+      window.clearTimeout(deferred);
+      window.removeEventListener("schifta:live-tick", loadCore);
+      window.removeEventListener("schifta:company-changed", loadCore);
+    };
   }, []);
+
+  /** Offene Einladung mit einem Tipp annehmen (gleicher Weg wie der
+   *  Einladungs-Link: POST /api/invite/<token>). */
+  async function acceptPendingInvite(token: string) {
+    if (inviteBusy) return;
+    setInviteBusy(token);
+    setInviteError("");
+    const res = await fetch(`/api/invite/${encodeURIComponent(token)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: captureSource() }),
+    }).catch(() => null);
+    if (res?.ok) {
+      // Rolle/Firma haben sich geändert — sauber neu laden.
+      window.location.reload();
+      return;
+    }
+    const d = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
+    setInviteBusy("");
+    setInviteError(d?.error ? `${d.error} Bitte frag kurz nach einer neuen Einladung.` : "Das hat gerade nicht geklappt — bitte versuch es noch einmal.");
+  }
 
   async function joinCompany() {
     if (!joinCode.trim()) return;
@@ -847,9 +887,32 @@ export default function HomeView({
       {/* ── „Los geht's"-Karte (11.12.2026): nur solange das Konto keine
           Firma hat — KEIN Auto-Popup; das Typeform-Sheet öffnet erst
           per Tipp. ─────────────────────────────────────────────────── */}
+      {company === null &&
+        pendingInvites.map((inv) => (
+          <section key={inv.token} className="mt-6 rounded-card bg-white p-5 card-soft" aria-label={`Einladung zu ${inv.companyName}`}>
+            <h3 className="text-section font-bold tracking-tight">Du bist eingeladen</h3>
+            <p className="mt-1.5 text-[15px] font-medium leading-snug text-soft">
+              {inv.inviterName} lädt dich zu <strong className="font-bold text-ink">{inv.companyName}</strong> ein — als{" "}
+              {inv.role === "client" ? "Kunde" : "Mitarbeiter"}.
+            </p>
+            <button
+              type="button"
+              onClick={() => void acceptPendingInvite(inv.token)}
+              disabled={Boolean(inviteBusy)}
+              className="mt-4 w-full rounded-full bg-ink px-5 py-3 text-base font-bold text-paper transition hover:opacity-90 disabled:opacity-60"
+            >
+              {inviteBusy === inv.token ? "Einen Moment …" : `${inv.companyName} beitreten`}
+            </button>
+            {inviteError && (
+              <p role="alert" className="mt-3 text-[13.5px] font-medium leading-snug text-danger">
+                {inviteError}
+              </p>
+            )}
+          </section>
+        ))}
       {company === null && (
         <section className="mt-6 rounded-card p-5 card-soft">
-          <h3 className="text-section font-bold tracking-tight">Los geht&apos;s</h3>
+          <h3 className="text-section font-bold tracking-tight">{pendingInvites.length > 0 ? "Oder" : "Los geht\u2019s"}</h3>
           <div className="mt-4 flex flex-col gap-2">
             <button
               onClick={() => setSetupMode("create")}
