@@ -1,7 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import KiFigur from "@/components/KiFigur";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
 import SiteNav from "@/components/SiteNav";
 import DemoPlay from "@/components/DemoPlay";
@@ -9,27 +7,10 @@ import ZoomShot from "@/components/ZoomShot";
 import TeamKugel from "@/components/TeamKugel";
 import ConnectorsBand from "@/components/ConnectorsBand";
 import FinaleBand from "@/components/FinaleBand";
-import ServiceSection from "@/components/ServiceSection";
-import SectorSwitcher from "@/components/SectorSwitcher";
-import BlogGrid from "@/components/BlogGrid";
 import Reveal from "@/components/Reveal";
 import PriceBand from "@/components/PriceBand";
-import InstallButton from "@/components/InstallButton";
 import SiteChat from "@/components/SiteChat";
-import { PhoneShot, SiteFooter, siteScopeClass } from "@/components/SiteChrome";
-
-const professions = [
-  "Reinigung",
-  "Handwerk",
-  "Pflege",
-  "Bau",
-  "Garten & Landschaft",
-  "Gastronomie",
-  "Hausmeister",
-  "Sicherheit",
-  "Lieferdienste",
-  "Praxen & Büros",
-];
+import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 
 /**
  * Funktions-Blöcke im Pland-Rhythmus (Bündel 9, Erweiterung): je Block
@@ -86,59 +67,6 @@ const blocks = [
   },
 ];
 
-const steps = [
-  {
-    nr: "1",
-    title: "Schicht starten",
-    text: "Ein Tipp am Einsatzort: Zeit + Standort erfasst.",
-  },
-  {
-    nr: "2",
-    title: "Arbeiten",
-    text: "Pausen, Momente, Aufgaben — in der Session.",
-  },
-  {
-    nr: "3",
-    title: "Fertig",
-    text: "Dokumentiert. Versandbereit. Rechnung aus den Stunden.",
-  },
-];
-
-const faqs = [
-  {
-    q: "Was ist Schifta?",
-    a: "Zeiterfassung für jeden Beruf: Schicht per Tipp starten — Zeit, Standort und Pausen sind erfasst. Dazu Kalender, Aufgaben, Rundgänge, Verträge und Rechnungen. Läuft im Browser, ohne Download.",
-  },
-  {
-    q: "Für wen ist Schifta?",
-    a: "Für alle, die an wechselnden Orten arbeiten — Reinigung, Handwerk, Pflege, Bau, Gastronomie. Schwerpunkt Reinigung.",
-  },
-  {
-    q: "Wird mein Standort dauerhaft überwacht?",
-    a: "Nein. Der Standort wird nur beim Starten und Beenden erfasst — kein laufendes Tracking.",
-  },
-  {
-    q: "Wie werden Pausen gezählt?",
-    a: "Per Tipp in der laufenden Schicht. Pausen und Fahrzeiten werden automatisch abgezogen und getrennt ausgewiesen.",
-  },
-  {
-    q: "Kann ich meine Zeiten exportieren?",
-    a: "Ja — PDF oder CSV. Aus freigegebenen Zeiten entsteht per Tipp die Rechnung.",
-  },
-  {
-    q: "Wer sieht meine Zeiten?",
-    a: "Nur du und der Admin deiner Firma. Auftraggeber sehen nur ihre eigenen Objekte.",
-  },
-  {
-    q: "Funktioniert Schifta auch ohne Internet?",
-    a: "Ja. Starts ohne Netz werden auf dem Gerät gespeichert und automatisch synchronisiert.",
-  },
-  {
-    q: "Was kostet Schifta?",
-    a: "Der Start ist kostenlos — im Browser, ohne Kreditkarte. Team-Preise folgen; wir zeigen keine Preise, die nicht gelten.",
-  },
-];
-
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
 ).replace(/\/$/, "");
@@ -184,16 +112,6 @@ const jsonLd = {
   ],
 };
 
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
-};
-
 function CheckPoint({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex items-center gap-3 text-[17px] font-medium">
@@ -214,10 +132,6 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
       {/* Kopf wie forma.si.de (Stefan, 18:36–18:37 Uhr): Info-Leiste
@@ -258,6 +172,12 @@ export default function Home() {
       </div>
 
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+      {/* Startseite = genau 6 Abschnitte (Stefan, Nr. 117; Schnitt
+          12.12.2026): Hero, Teams+Demo, Funktionen, Konnektoren,
+          Preise, Finale. Alles andere lebt auf Unterseiten:
+          KI-Band + Spiel → /funktionen, Ablauf + Loslegen → /ablauf,
+          Berufe → /berufe, Service → /kontakt, Garantie → /sicherheit,
+          Blog → /blog, Fragen → /faq. */}
       {/* Funktions-Blöcke im Wechsel — das Struktur-Prinzip des Vorbilds */}
       <section id="funktionen" className="scroll-mt-28 py-12 sm:py-24">
         <h2 className="max-w-3xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
@@ -307,201 +227,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* KI — unser Gegenstück zur Assistentin des Vorbilds, ehrlich beschrieben */}
-      <section className="rounded-card bg-field p-8 text-inkfix sm:p-12">
-        <div className="flex items-start justify-between gap-6">
-          {/* Maskottchen (11.12.2026): Die KI-Figur stellt sich im KI-Band vor —
-              das Gesicht der App-KI (Bündel 12) und der Konnektoren (Bündel 13). */}
-          <KiFigur variante="blau" zustand="ruhig" className="-mt-2 h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
-        </div>
-        <h2 className="mt-5 max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
-          Einfach hinschreiben.
-        </h2>
-        <p className="mt-3 max-w-xl text-[17px] leading-[1.5] text-inkfix/75">
-          „Anna arbeitet morgen von 8 bis 16 Uhr." — Schifta macht daraus Einsätze und Aufgaben. Kein Menü, kein Formular.
-        </p>
-        <Link
-          href="/funktionen"
-          className="mt-7 inline-block rounded-full bg-inkfix px-5 py-2.5 text-[15px] font-semibold text-paperfix transition hover:bg-inkfix/85"
-        >
-          So arbeitet die KI →
-        </Link>
-      </section>
-
       {/* KI-Konnektoren — eigene KI verbinden (Bündel 13, 11.12.2026) */}
       <ConnectorsBand />
 
-      {/* Spiel-System (Gamification): Coins, Pokale, Prämien —
-          Motivation, die man sieht. */}
-      <section id="spiel" className="scroll-mt-28 py-16 sm:py-24">
-        <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-          Motivation, die man sieht.
-        </h2>
-        <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-soft">
-          Coins für gute Arbeit — dazu Pokale, Level und echte Prämien.
-        </p>
-        <div className="mt-12 grid items-start gap-10 md:grid-cols-2">
-          <div className="mx-auto w-full max-w-[300px]">
-            <ZoomShot src="/screens/fortschritt.png" alt="Schifta Fortschritt: Level, Coins, Pokale und Prämien" />
-          </div>
-          <div className="flex flex-col gap-4">
-            {[
-              { t: "Coins für echte Leistung", d: "Für jede Schicht, automatisch gezählt." },
-              { t: "Pokale & Level", d: "Meilensteine, die man sieht." },
-              { t: "Prämien von der Firma", d: "Gutschein, Extra-Pause oder Bonus." },
-              { t: "Rangliste nur auf Wunsch", d: "Standardmäßig aus." },
-            ].map((c) => (
-              <article key={c.t} className="rounded-card bg-fill p-6">
-                <h3 className="text-section font-bold tracking-tight">{c.t}</h3>
-                <p className="mt-1.5 text-[17px] leading-[1.5] text-soft">{c.d}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Foto-Band — echte Fotografie, großzügig wie im Myulo-Auftritt
-          (Pexels, Tima Miroshnichenko — Nachweis in BUENDEL-9-WEBSITE.md) */}
-      <figure className="overflow-hidden rounded-card">
-        <Image
-          src="/photos/reinigung-einsatz.jpg"
-          alt="Reinigungskraft bei der Glasreinigung in einem hellen Gebäude"
-          width={1600}
-          height={900}
-          className="aspect-[16/10] w-full object-cover sm:aspect-[21/9]"
-        />
-      </figure>
-
-      {/* Branchen — Reinigung als Schwerpunkt-Karte, Rest als Chips */}
-      <section id="berufe" className="scroll-mt-28 py-16 sm:py-24">
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Für jeden Beruf gemacht.</h2>
-        <Link
-          href="/reinigung"
-          className="mt-12 flex flex-col gap-3 rounded-card bg-primary-faint p-8 transition hover:bg-primary-soft sm:flex-row sm:items-center sm:justify-between"
-        >
-          <span className="flex items-center gap-5">
-            <Image
-              src="/photos/team-einsatz-fenster.jpg"
-              alt="Reinigungskraft bei der Fensterreinigung"
-              width={160}
-              height={160}
-              className="hidden h-24 w-24 shrink-0 rounded-2xl object-cover sm:block"
-            />
-            <span>
-            <span className="block text-headline font-bold tracking-tight">
-              Reinigung — unser Schwerpunkt
-            </span>
-            <span className="mt-1 block max-w-lg text-[17px] leading-[1.5] text-soft">
-              Putzpläne je Objekt, Rundgänge mit Foto-Bericht.
-            </span>
-            </span>
-          </span>
-          <span className="shrink-0 text-[15px] font-semibold text-primary">
-            Schifta für Reinigung →
-          </span>
-        </Link>
-        <div className="mt-12">
-          <SectorSwitcher />
-        </div>
-        <div className="mt-10 flex flex-wrap items-center gap-2.5">
-          {professions
-            .filter((p) => p !== "Reinigung")
-            .map((p) => (
-              <span
-                key={p}
-                className="rounded-full bg-fill px-5 py-2.5 text-[15px] font-semibold text-ink"
-              >
-                {p}
-              </span>
-            ))}
-        </div>
-      </section>
-
-      {/* Ablauf */}
-      <section id="ablauf" className="scroll-mt-28 py-16 sm:py-24">
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">So funktioniert es.</h2>
-        <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-          {steps.map((s) => (
-            <div key={s.nr}>
-              <p className="text-[15px] font-bold tabular-nums text-faint">{s.nr}</p>
-              <h3 className="mt-3 text-headline font-bold tracking-tight">{s.title}</h3>
-              <p className="mt-2 text-[17px] leading-[1.5] text-soft">{s.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Service & Vertrauen — KI-Gesicht + Deutschland (11.12.2026).
-          Die Prüfsicherheits-Karte verlinkt auf #vertrauen: das
-          Garantie-Band direkt darunter trägt die Anker-ID. */}
-      <ServiceSection />
-
-      {/* Vertrauen — Garantie-Wortlaut von Bündel 13, wörtlich. Das
-          Band ist das Ziel der ServiceSection-Karte „Prüfsicherheit". */}
-      <section id="vertrauen" className="scroll-mt-28 rounded-card bg-inkfix p-8 text-paperfix sm:p-12">
-        <p className="max-w-3xl text-2xl font-bold leading-[1.2] tracking-tight sm:text-4xl">
-          Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher — jede nachträgliche
-          Änderung bleibt für immer sichtbar.
-        </p>
-        <p className="mt-5 max-w-2xl text-[17px] leading-[1.5] text-paperfix/70">
-          Jeder Eintrag trägt eine Prüfsumme — die Kette ist lückenlos prüfbar, auf jedem Bericht sichtbar.
-        </p>
-        <Link
-          href="/sicherheit"
-          className="mt-7 inline-block rounded-full bg-paper px-5 py-2.5 text-[15px] font-semibold text-ink transition hover:bg-paper/85"
-        >
-          So sichern wir das →
-        </Link>
-      </section>
-
-      {/* Start: eine Zeile, ein Knopf (Apple-Massstab, 22:17 Uhr) */}
-      <section className="py-12 sm:py-24">
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Loslegen statt Demo buchen.
-        </h2>
-        <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-soft">
-          Kein Verkaufsgespräch, keine Wartezeit: Schifta startet kostenlos im Browser.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-2.5">
-          <Link
-            href="/register"
-            className="rounded-full bg-primary px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
-          >
-            Kostenlos starten
-          </Link>
-          <InstallButton variant="card" />
-        </div>
-      </section>
-
       {/* Preis & Vergleich — nur belegte Fakten (11.12.2026) */}
       <PriceBand />
-
-      {/* Wissen & Anleitungen — Karten-Raster wie Claudes
-          Ressourcen-Bereich (Stefan, 15:09 Uhr) */}
-      <section className="py-12 sm:py-24">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Wissen &amp; Anleitungen.</h2>
-          <Link href="/blog" className="text-[15px] font-semibold text-primary transition hover:text-primary/75">
-            Alle Beiträge →
-          </Link>
-        </div>
-        <div className="mt-12">
-          <BlogGrid />
-        </div>
-      </section>
-
-      {/* Fragen */}
-      <section id="fragen" className="scroll-mt-28 py-16 sm:py-24">
-        <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">Fragen, kurz beantwortet.</h2>
-        <div className="mt-14 grid gap-x-10 gap-y-10 md:grid-cols-2">
-          {faqs.map((f) => (
-            <article key={f.q}>
-              <h3 className="text-section font-bold tracking-tight">{f.q}</h3>
-              <p className="mt-2 text-[17px] leading-[1.5] text-soft">{f.a}</p>
-            </article>
-          ))}
-        </div>
-      </section>
 
       {/* Abschluss: animierte IRIS-Bühne statt statischer CTA-Fläche
           (Stefan, 11.12.2026, 16:05 Uhr) */}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, PhoneShot, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import KiFigur from "@/components/KiFigur";
+import ZoomShot from "@/components/ZoomShot";
 import SiteChat from "@/components/SiteChat";
 
 const SITE_URL = (
@@ -276,7 +278,11 @@ export default function FunktionenPage() {
       />
 
       {groups.map((g) => (
-        <section key={g.title} className="mt-20 border-t border-divider pt-14 sm:mt-24">
+        <section
+          key={g.title}
+          id={g.title === "KI-Steuerung" ? "ki-steuerung" : undefined}
+          className="mt-20 border-t border-divider pt-14 sm:mt-24"
+        >
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{g.title}</h2>
           <p className="mt-3 max-w-xl text-[16px] leading-[1.55] text-soft">{g.intro}</p>
 
@@ -315,6 +321,57 @@ export default function FunktionenPage() {
           ) : null}
         </section>
       ))}
+
+      {/* KI-Band — von der Startseite hierher gezogen (Nr. 117,
+          12.12.2026): die eingebaute KI als Farb-Band über der
+          Spiel-Sektion. */}
+      <section className="mt-20 rounded-card bg-field p-8 text-inkfix sm:mt-24 sm:p-12">
+        <div className="flex items-start justify-between gap-6">
+          <KiFigur variante="blau" zustand="ruhig" className="-mt-2 h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
+        </div>
+        <h2 className="mt-5 max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
+          Einfach hinschreiben.
+        </h2>
+        <p className="mt-3 max-w-xl text-[17px] leading-[1.5] text-inkfix/75">
+          „Anna arbeitet morgen von 8 bis 16 Uhr." — Schifta macht daraus Einsätze und Aufgaben. Kein Menü, kein Formular.
+        </p>
+        <Link
+          href="#ki-steuerung"
+          className="mt-7 inline-block rounded-full bg-inkfix px-5 py-2.5 text-[15px] font-semibold text-paperfix transition hover:bg-inkfix/85"
+        >
+          So arbeitet die KI →
+        </Link>
+      </section>
+
+      {/* Spiel-System (Gamification) — von der Startseite hierher
+          gezogen (Nr. 117, 12.12.2026); die Info-Leiste der Startseite
+          verlinkt auf diese Sektion. */}
+      <section id="spiel" className="mt-20 scroll-mt-28 sm:mt-24">
+        <h2 className="max-w-2xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+          Motivation, die man sieht.
+        </h2>
+        <p className="mt-4 max-w-xl text-[17px] leading-[1.5] text-soft">
+          Coins für gute Arbeit — dazu Pokale, Level und echte Prämien.
+        </p>
+        <div className="mt-12 grid items-start gap-10 md:grid-cols-2">
+          <div className="mx-auto w-full max-w-[300px]">
+            <ZoomShot src="/screens/fortschritt.png" alt="Schifta Fortschritt: Level, Coins, Pokale und Prämien" />
+          </div>
+          <div className="flex flex-col gap-4">
+            {[
+              { t: "Coins für echte Leistung", d: "Für jede Schicht, automatisch gezählt." },
+              { t: "Pokale & Level", d: "Meilensteine, die man sieht." },
+              { t: "Prämien von der Firma", d: "Gutschein, Extra-Pause oder Bonus." },
+              { t: "Rangliste nur auf Wunsch", d: "Standardmäßig aus." },
+            ].map((c) => (
+              <article key={c.t} className="rounded-card bg-fill p-6">
+                <h3 className="text-section font-bold tracking-tight">{c.t}</h3>
+                <p className="mt-1.5 text-[17px] leading-[1.5] text-soft">{c.d}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <CtaBand />
       <SiteFooter />

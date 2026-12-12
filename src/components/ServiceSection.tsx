@@ -4,7 +4,8 @@ import Link from "next/link";
 import KiFigur from "@/components/KiFigur";
 
 /**
- * Sektion „Service & Vertrauen" (Startseite, 11.12.2026).
+ * Sektion „Service & Vertrauen" (11.12.2026 Startseite, seit dem
+ * 6-Abschnitte-Schnitt Nr. 117 am 12.12.2026 auf /kontakt).
  *
  * Blickfang ist die dunkle Service-Karte: Die KI-Figur (Maskottchen)
  * ist das Gesicht des Kundenservice — „Frag einfach." Darunter die
@@ -153,7 +154,7 @@ export default function ServiceSection() {
           </p>
         </article>
         <Link
-          href="#vertrauen"
+          href="/sicherheit"
           className="group rounded-card bg-fill p-7 transition hover:bg-fill"
         >
           <h3 className="text-section font-bold tracking-tight">Prüfsicherheit</h3>

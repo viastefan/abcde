@@ -45,6 +45,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     title: "Produkt",
     links: [
       { href: "/funktionen", label: "Funktionen" },
+      { href: "/ablauf", label: "So funktioniert es" },
       { href: "/konnektoren", label: "KI & Konnektoren" },
       { href: "/preise", label: "Preise" },
       { href: "/vergleich", label: "Vergleich" },
@@ -53,7 +54,10 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
   },
   {
     title: "Branchen",
-    links: [{ href: "/reinigung", label: "Reinigung" }],
+    links: [
+      { href: "/reinigung", label: "Reinigung" },
+      { href: "/berufe", label: "Alle Berufe" },
+    ],
   },
   {
     title: "Hilfe",

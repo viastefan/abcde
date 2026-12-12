@@ -63,7 +63,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
         <div className="text-inkfix" style={{ backgroundColor: "#ffffff" }}>
           <div className="flex items-center justify-between gap-4 px-4 py-2 text-[13px] font-semibold sm:px-6 lg:px-10">
             <span className="min-w-0 leading-snug">Neu: Meilensteine, Coins &amp; Prämien für dein Team</span>
-            <a href="/#spiel" className="shrink-0 whitespace-nowrap text-primary transition hover:text-primary/75">
+            <a href="/funktionen#spiel" className="shrink-0 whitespace-nowrap text-primary transition hover:text-primary/75">
               Ansehen →
             </a>
           </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import ServiceSection from "@/components/ServiceSection";
 import SiteChat from "@/components/SiteChat";
 
 const SITE_URL = (
@@ -90,6 +91,10 @@ export default function KontaktPage() {
           </article>
         ))}
       </section>
+
+      {/* Service & Vertrauen — bis 12.12.2026 Sektion der Startseite,
+          mit dem 6-Abschnitte-Schnitt (Nr. 117) hierher gezogen. */}
+      <ServiceSection />
 
       <section className="mt-16 rounded-card bg-primary-faint p-8 sm:mt-20 sm:p-12">
         <h2 className="max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
