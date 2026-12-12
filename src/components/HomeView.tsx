@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   breakMsTotal,
   netMs,
@@ -211,6 +211,42 @@ export default function HomeView({
   // Dynamische Begrüßung aus dem Backend (echte Daten, /api/greeting)
   // und die Teilnehmer-Reihen (Projekte von heute, /api/projects/today).
   const [greetingText, setGreetingText] = useState<string | null>(null);
+  // Begrüßung IMMER frisch (Bug-Fix, Stefan, 12.12.2026, 11:17 Uhr):
+  // Früher wurde der Satz EINMAL beim Mount geladen und blieb stehen —
+  // nach dem Schichtende sagte die Überschrift weiter „Schicht läuft".
+  // Jetzt eigener Loader: neu berechnet bei JEDEM Wechsel des
+  // Schicht-Zustands (Start/Pause/Stopp) und bei Rückkehr in die App
+  // (Focus/Sichtbarkeit) — die Begrüßung zeigt den echten Stand.
+  const loadGreeting = useCallback(async () => {
+    const res = await fetch("/api/greeting", { cache: "no-store" }).catch(() => null);
+    if (res?.ok) {
+      const d = await res.json().catch(() => null);
+      if (d?.text) setGreetingText(d.text as string);
+    }
+  }, []);
+  const activeShiftKey = (() => {
+    const a = shifts.find((s) => s.status === "running" || s.status === "paused");
+    return a ? `${a.id}:${a.status}` : "none";
+  })();
+  const prevShiftKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (prevShiftKey.current !== null && prevShiftKey.current !== activeShiftKey) {
+      void loadGreeting();
+    }
+    prevShiftKey.current = activeShiftKey;
+  }, [activeShiftKey, loadGreeting]);
+  useEffect(() => {
+    const onFocus = () => void loadGreeting();
+    const onVis = () => {
+      if (document.visibilityState === "visible") void loadGreeting();
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [loadGreeting]);
   // Spiel-Karte (Gamification): Level + Coins kompakt auf der Home.
   const [gameInfo, setGameInfo] = useState<{
     balance: number;
@@ -305,13 +341,7 @@ export default function HomeView({
           });
         }
       })();
-      void (async () => {
-        const res = await fetch("/api/greeting", { cache: "no-store" }).catch(() => null);
-        if (res?.ok) {
-          const d = await res.json();
-          if (d.text) setGreetingText(d.text as string);
-        }
-      })();
+      void loadGreeting();
       // Crew der laufenden Schicht (Live-Stand je Person + Objekt
       // ihrer Schicht) — speist die Profilbild-Reihe in der Karte.
       void (async () => {

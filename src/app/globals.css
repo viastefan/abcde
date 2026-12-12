@@ -345,12 +345,63 @@ h4,
   animation: check-draw 0.3s ease-out 0.05s both;
 }
 
+/* Vertrauens-Siegel (Stefan, 12.12.2026, 11:20 Uhr): Bei Abschlüssen
+   (Schichtende, Freigaben, Berichte) zeichnet sich ein Siegel —
+   Ring läuft einmal herum, dann der Haken; das Ganze federt seriös
+   ein (kein Hüpf-Spielzeug, ein ruhiger Stempel-Moment). */
+@keyframes seal-ring-draw {
+  from {
+    stroke-dashoffset: 151;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.seal-ring {
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: seal-ring-draw 0.7s ease-out 0.3s both;
+}
+@keyframes seal-check-draw {
+  from {
+    stroke-dashoffset: 34;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.seal-check {
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+  animation: seal-check-draw 0.4s ease-out 0.95s both;
+}
+@keyframes seal-pop-in {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.seal-pop {
+  animation: seal-pop-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .logo-dot,
   .logo-ring,
   .animate-phrase,
   .animate-check,
   .animate-checkdraw,
+  .seal-ring,
+  .seal-check,
+  .seal-pop,
   .animate-rise {
     animation: none !important;
   }

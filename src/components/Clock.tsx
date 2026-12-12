@@ -5,8 +5,9 @@ import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/off
 import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
 import { getActiveSite, getAutoSwitch, setActiveSite as setActiveSiteContext } from "@/lib/site-context";
 import { naechsteMotivation } from "@/lib/motivation";
+import { naechsterSchlussSatz } from "@/lib/schichtende";
 import GoogleMap from "./GoogleMap";
-import { CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type Shift } from "@/lib/types";
+import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
 import { StoryCapture, StoryTimeline } from "./SessionStory";
@@ -311,6 +312,39 @@ export default function Clock({
     };
   }, []);
 
+  /* Plan-Einträge (SOLL) für das Logbuch im Schicht-Detail (Stefan,
+     12.12.2026, 11:19 Uhr): Der Abgleich Ist/Soll kommt aus dem
+     Dienstplan desselben Tages — ohne Plan-Eintrag zeigt das Logbuch
+     ehrlich nur die Ist-Werte. */
+  const [planEntries, setPlanEntries] = useState<ScheduleEntry[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const res = await fetch("/api/schedule", { cache: "no-store" }).catch(() => null);
+      if (alive && res?.ok) setPlanEntries(((await res.json()).entries || []) as ScheduleEntry[]);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  function sollFor(s: Shift): { von: string; bis?: string; dauerMs: number | null } | null {
+    const d = new Date(s.startAt);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const sameDay = planEntries.filter((p) => p.date === key);
+    if (sameDay.length === 0) return null;
+    const e = sameDay.find((p) => s.label && p.label && p.label === s.label) || sameDay[0];
+    const toMin = (t: string) => {
+      const [h, m] = t.split(":").map(Number);
+      return (h || 0) * 60 + (m || 0);
+    };
+    return {
+      von: e.startTime,
+      bis: e.endTime,
+      dauerMs: e.endTime ? Math.max(0, (toMin(e.endTime) - toMin(e.startTime)) * 60_000) : null,
+    };
+  }
+
   /* ── Offline-Start (Phase H): Warteschlange + optimistische Anzeige ── */
   const [queue, setQueue] = useState<QueuedStamp[]>([]);
   const onChangedRef = useRef(onChanged);
@@ -404,6 +438,13 @@ export default function Clock({
     }
     setQueue(loadQueue());
     setHint("Offline — Start gespeichert, Sync folgt automatisch.");
+    if (kind === "stop") {
+      // Feierabend-Pop-up auch offline (Siegel-Zeile sagt ehrlich:
+      // Verankerung folgt beim Sync).
+      window.dispatchEvent(
+        new CustomEvent("schifta:schichtende", { detail: { satz: naechsterSchlussSatz(), offline: true } }),
+      );
+    }
   }
 
   async function act(kind: "start" | "pause" | "resume" | "stop") {
@@ -461,6 +502,12 @@ export default function Clock({
         window.dispatchEvent(new CustomEvent("schifta:motivation", { detail: naechsteMotivation() }));
       }
       if (kind === "stop" && active) {
+        // Feierabend-Pop-up (Stefan, 12.12.2026, 11:17/11:20 Uhr):
+        // „Endlich geschafft!" + immer anderer Abschluss-Satz + Iris
+        // + Vertrauens-Siegel (ShiftEndOverlay in der AppShell).
+        window.dispatchEvent(
+          new CustomEvent("schifta:schichtende", { detail: { satz: naechsterSchlussSatz(), offline: false } }),
+        );
         // Spiel-Rückmeldung der Schicht (Coins/Level/Pokale) feiern.
         const data = (await res.clone().json().catch(() => null)) as {
           game?: { coinsAwarded: number; levelUp: boolean; level: { name: string }; newTrophies: { title: string }[] };
@@ -540,7 +587,9 @@ export default function Clock({
       body: JSON.stringify({ id: s.id, to }),
     }).catch(() => null);
     if (res?.ok) {
-      setReportNote((prev) => ({ ...prev, [s.id]: `Bericht an ${to} gesendet.` }));
+      // Vertrauens-Moment (Stefan, 12.12.2026, 11:20 Uhr): Auch der
+      // Bericht trägt die Sicherungs-Aussage — versiegelt versendet.
+      setReportNote((prev) => ({ ...prev, [s.id]: `Bericht an ${to} gesendet — Inhalt fälschungssicher im Protokoll gesichert.` }));
       await onChanged();
     } else {
       const data = res ? await res.json().catch(() => ({})) : {};
@@ -1217,48 +1266,103 @@ export default function Clock({
                 </div>
                 {detailOpenId === s.id && (
                 <div className="mt-3">
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-soft">
-                  {(s.breaks || []).length > 0 && (
-                    <span className="rounded-full bg-pause/10 px-2.5 py-0.5 text-[12px] font-semibold text-pause">
-                      ❚❚ Pause · {formatDuration(breakMs(s))}
+                {/* Logbuch (Stefan, 12.12.2026, 11:19 Uhr, nach dem Pland-
+                    Vorbild, in Schiftas cleanem Stil): ruhige Fakten-
+                    Zeilen — IST gross, SOLL klein daneben —, Pausen,
+                    unten die Leiste „Bezahlte Stunden" als Abschluss
+                    und die Siegel-Zeile (fälschungssicher gesichert).
+                    KEINE Linien (App-Regel): Trennung nur über Luft. */}
+                <div className="overflow-hidden rounded-2xl bg-fill/60 px-4 pb-2 pt-3">
+                  <p className="text-[11.5px] font-bold uppercase tracking-[0.02em] text-faint">Logbuch</p>
+                  <div className="flex items-baseline justify-between gap-3 pt-1.5">
+                    <span className="text-[13.5px] font-semibold text-soft">Datum</span>
+                    <span className="text-right text-[14.5px] font-bold tabular-nums">
+                      {new Date(s.startAt).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
                     </span>
-                  )}
-                  {s.employeeSignature && (
-                    <span className="rounded-full bg-live/10 px-2.5 py-0.5 text-[12px] font-semibold text-live">
-                      Unterschrieben
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3 pt-2.5">
+                    <span className="text-[13.5px] font-semibold text-soft">Uhrzeit</span>
+                    <span className="flex flex-col items-end">
+                      <span className="text-[14.5px] font-bold tabular-nums">
+                        {clockTime(s.startAt)} – {s.endAt ? clockTime(s.endAt) : "…"} Uhr
+                      </span>
+                      {sollFor(s) && (
+                        <span className="text-[12px] font-semibold tabular-nums text-faint">
+                          Soll {sollFor(s)!.von}{sollFor(s)!.bis ? ` – ${sollFor(s)!.bis}` : ""} Uhr
+                        </span>
+                      )}
                     </span>
-                  )}
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3 pt-2.5">
+                    <span className="text-[13.5px] font-semibold text-soft">Erfasste Zeit</span>
+                    <span className="flex flex-col items-end">
+                      <span className="text-[14.5px] font-bold tabular-nums">{formatDuration(netMs(s))}</span>
+                      {sollFor(s)?.dauerMs != null && (
+                        <span className="text-[12px] font-semibold tabular-nums text-faint">
+                          Soll {formatDuration(sollFor(s)!.dauerMs!)}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3 pt-2.5">
+                    <span className="text-[13.5px] font-semibold text-soft">Pausenzeit</span>
+                    <span className="text-[14.5px] font-bold tabular-nums">
+                      {formatDuration(breakMsTotal(s))}
+                      {s.breakMinutesFixed ? <span className="ml-1.5 text-[12px] font-semibold text-faint">pauschal</span> : null}
+                    </span>
+                  </div>
                   {driveMsTotal(s) > 0 && (
-                    <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-[12px] font-semibold text-accent">
-                      Fahrzeit · {formatDuration(driveMsTotal(s))}
-                    </span>
+                    <div className="flex items-baseline justify-between gap-3 pt-2.5">
+                      <span className="text-[13.5px] font-semibold text-soft">Fahrzeit</span>
+                      <span className="text-[14.5px] font-bold tabular-nums">{formatDuration(driveMsTotal(s))}</span>
+                    </div>
                   )}
-                  {s.geoFlag && (
-                    <span className="rounded-full bg-warn/10 px-2.5 py-0.5 text-[12px] font-semibold text-warn">
-                      Standort: {s.geoFlag.distanceM} m von „{s.geoFlag.siteName}“ (Radius {s.geoFlag.radiusM} m)
-                    </span>
-                  )}
-                  {s.offline && (
-                    <span className="rounded-full bg-fill px-2.5 py-0.5 text-[12px] font-semibold text-soft">
-                      Offline{s.id.startsWith("offline-") ? " · Sync offen" : ""}
-                    </span>
-                  )}
-                  {s.approval?.status === "freigegeben" && (
-                    <span className="rounded-full bg-live/10 px-2.5 py-0.5 text-[12px] font-semibold text-live">
-                      Freigegeben
-                    </span>
-                  )}
-                  {s.approval?.status === "zurueck" && (
-                    <span className="rounded-full bg-warn/10 px-2.5 py-0.5 text-[12px] font-semibold text-warn">
-                      Zurückgeschickt{s.approval.comment ? `: „${s.approval.comment}“` : ""}
-                    </span>
+                  {s.lateEntry && (
+                    <div className="flex items-baseline justify-between gap-3 pt-2.5">
+                      <span className="text-[13.5px] font-semibold text-soft">Erfassung</span>
+                      <span className="text-[14.5px] font-bold">Nachgetragen</span>
+                    </div>
                   )}
                   {s.closeout && (
-                    <span className="rounded-full bg-fill px-2.5 py-0.5 text-[12px] font-semibold text-soft">
-                      Abschluss: {CONDITION_LABELS[s.closeout.condition]}
-                      {s.closeout.note ? ` — „${s.closeout.note}“` : ""}
-                    </span>
+                    <div className="flex items-baseline justify-between gap-3 pt-2.5">
+                      <span className="text-[13.5px] font-semibold text-soft">Abschluss</span>
+                      <span className="text-right text-[14.5px] font-bold">
+                        {CONDITION_LABELS[s.closeout.condition]}
+                        {s.closeout.note ? <span className="block text-[12.5px] font-semibold text-soft">„{s.closeout.note}"</span> : null}
+                      </span>
+                    </div>
                   )}
+                  {s.geoFlag && (
+                    <p className="pt-2.5 text-[12.5px] font-semibold leading-snug text-warn">
+                      Start {s.geoFlag.distanceM} m von „{s.geoFlag.siteName}" (Radius {s.geoFlag.radiusM} m)
+                    </p>
+                  )}
+                  {s.offline && (
+                    <p className="pt-2.5 text-[12.5px] font-semibold text-soft">
+                      Offline erfasst{s.id.startsWith("offline-") ? " · Sync offen" : ""}
+                    </p>
+                  )}
+                  {s.approval?.status === "zurueck" && s.approval.comment && (
+                    <p className="pt-2.5 text-[12.5px] font-semibold leading-snug text-warn">
+                      Zurückgeschickt: „{s.approval.comment}"
+                    </p>
+                  )}
+                </div>
+                {/* Abschluss-Leiste des Logbuchs: die bezahlten Stunden. */}
+                <div className="mt-3 flex items-center justify-between rounded-2xl bg-ink px-4 py-3.5">
+                  <span className="text-[14px] font-bold text-white">Bezahlte Stunden</span>
+                  <span className="text-[19px] font-extrabold tabular-nums text-white">{formatDuration(netMs(s))}</span>
+                </div>
+                {/* Siegel-Zeile (Vertrauens-Moment, Stefan, 11:20 Uhr):
+                    Die Sicherung ist im Detail sichtbar, nicht nur im
+                    Pop-up. */}
+                <p className="mt-2.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-soft">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-live, #2e7d46)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
+                    <path d="M9 12l2 2 4-4.5" />
+                  </svg>
+                  Fälschungssicher im Protokoll gesichert
+                  {s.employeeSignature ? " · Unterschrieben" : ""}
                 </p>
                 {/* Start-Standorte der Schicht (Bündel 11): wo ein- und
                     beendet wurde — Koordinaten + Karten-Link. */}

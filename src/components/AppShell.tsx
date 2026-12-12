@@ -10,6 +10,7 @@ import Logo from "./Logo";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import SpellOverlay from "./SpellOverlay";
+import ShiftEndOverlay from "./ShiftEndOverlay";
 import AppTopBar from "./AppTopBar";
 import NotificationsBell from "./NotificationsBell";
 import InspectionsView from "./InspectionsView";
@@ -1225,6 +1226,7 @@ export default function AppShell({
       <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
         <WelcomeSplash />
         <SpellOverlay />
+        <ShiftEndOverlay />
         <Onboarding isAdmin={false} userEmail={userEmail} />
         <DesktopSidebar
           collapsed={sbCollapsed}
@@ -1349,6 +1351,7 @@ export default function AppShell({
     <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
       <WelcomeSplash />
       <SpellOverlay />
+      <ShiftEndOverlay />
       <Onboarding isAdmin={isAdmin} userEmail={userEmail} />
       {/* ── Seitenleiste (Desktop ≥ 1024 px) ─────────────────────────── */}
       <DesktopSidebar
