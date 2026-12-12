@@ -89,8 +89,8 @@ Geräteverwaltung → deinem Developer-Konto vertrauen.
 | **Welcome** | Minimal: Punktring-Logo + „Schifta", zentriert, ~1,6 s (Referenz-Regel), dann Sitzungs-Check |
 | **Anmelden** | Gleiches Konto wie die Web-App (Sitzungs-Cookie), darunter ehrlicher Vorschau-Einstieg ohne Konto |
 | **Heute** | Dashboard „Was heute ansteht" — **modular je Rolle**: Arbeitskraft (laufende Schicht, Aufgaben, erledigte Zeiten + Abschluss-Status), Admin (Team-Stand: anwesend/geplant/offene Aufgaben, Team-Liste, letzte Kontrollen), Client (eigene Objekte, letzte Kontrollen, Kontrolle eintragen) |
-| **Session** | Großer runder Timer (Netto-Zeit, Pausen/Fahrzeit getrennt wie im Web), Start/Pause/Weiter, Standort beim Stempel (Markierung statt Blockade, wie im Web), **Session-Story**: Momente mit Foto/Notiz/Zeit/Standort |
-| **Schicht-Abschluss** | Beim Ausstempeln oder nachträglich: Zustands-Skala (leicht / normal / stark verschmutzt) + Kurzkommentar — wie `closeout` der Web-API |
+| **Session** | Großer runder Timer (Netto-Zeit, Pausen/Fahrzeit getrennt wie im Web), Start/Pause/Weiter, Standort beim Schichtstart (Markierung statt Blockade, wie im Web), **Session-Story**: Momente mit Foto/Notiz/Zeit/Standort |
+| **Schicht-Abschluss** | Beim Schichtende oder nachträglich: Zustands-Skala (leicht / normal / stark verschmutzt) + Kurzkommentar — wie `closeout` der Web-API |
 | **Aufgaben** | Heutige + offene Aufgaben, Bereichs-Checklisten mit den 18 Bereichs-Icons in ihren Farben, Fortschritts-Ring, Abhaken per API |
 | **Kontrolle** | Historie der Rundgänge (Admin) und Auftraggeber-Kontrollen (Client) je Objekt; **Kontroll-Formular**: Objekt, Bereiche mit Häkchen + Zustand, Kommentar, Foto |
 | **Composer** | KI-Eingabeleiste unten (Heute + Session): versteht Schnellbefehle (Start · Pause · Weiter · Stopp) über die echte API; freie Sätze deutet aktuell der Parser der Web-App — die Leiste sagt das offen |

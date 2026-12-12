@@ -5,7 +5,7 @@
 ## Was die App kann
 
 - **Konto** — Registrierung/Login per E-Mail (Passwort scrypt-gehasht, Session signiert + rotiert nach 24 h) oder per **Google/Apple** (OAuth, sobald die Zugangsdaten hinterlegt sind).
-- **Stempeln** — Start / Pause / Weiter / Stopp mit Zeitstempeln und Standort (Browser-Geolocation, nur mit Freigabe, kein Dauer-Tracking). **Session-Story**: Momente mit Foto, Notiz und Standort während der Session, dauerhaft als Timeline gespeichert und Teil des Zeiten-Berichts.
+- **Schicht starten** — Start / Pause / Weiter / Stopp mit genauer Uhrzeit und Standort (Browser-Geolocation, nur mit Freigabe, kein Dauer-Tracking). **Session-Story**: Momente mit Foto, Notiz und Standort während der Session, dauerhaft als Timeline gespeichert und Teil des Zeiten-Berichts.
 - **Kalender** — Monatsansicht mit Soll/Ist pro Tag, Einsatz-Planung und Erinnerungen.
 - **Verträge + Rechnungen** — Kunden mit Stundensatz anlegen, Rechnungen aus den Zeiten erzeugen (eindeutige Nummern), als PDF herunterladen oder per Mail versenden, Zeiten als CSV/PDF exportieren.
 - **Rundgang** — Objekt-Begehung mit Foto, Notiz und Kategorie je Eintrag; daraus entsteht ein Bericht, der per Mail an die Gegenseite geht.
