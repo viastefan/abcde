@@ -36,6 +36,7 @@ export default function Sheet({
   label,
   children,
   size,
+  tone,
 }: {
   open: boolean;
   onClose: () => void;
@@ -43,6 +44,12 @@ export default function Sheet({
   children: ReactNode;
   /** „lg" = grosses Sheet (z. B. Projekt anlegen, Stefan 23:48 Uhr). */
   size?: "lg";
+  /**
+   * „paper" = deckender App-Grund statt Glas-Weiss (Einstellungen,
+   * Stefan 12.12.2026, 12:22 Uhr — Muse-Vorlage: dunkler/cremiger
+   * Blatt-Grund, Karten setzen sich als Flächen ab). Standard „glass".
+   */
+  tone?: "glass" | "paper";
 }) {
   const { ready, standalone } = useInstall();
   const [dragY, setDragY] = useState(0);
@@ -112,7 +119,7 @@ export default function Sheet({
       />
       <div
         onAnimationEnd={() => setEntered(true)}
-        className={`relative ${size === "lg" ? "max-h-[94dvh]" : "max-h-[88dvh]"} w-full overflow-hidden bg-white/90 shadow-pop backdrop-blur-xl max-sm:rounded-t-[36px] sm:mx-auto sm:mb-0 sm:w-full ${size === "lg" ? "sm:max-w-2xl" : "sm:max-w-xl"} sm:rounded-[28px] ${
+        className={`relative ${size === "lg" ? "max-h-[94dvh]" : "max-h-[88dvh]"} w-full overflow-hidden ${tone === "paper" ? "bg-paper shadow-pop" : "bg-white/90 shadow-pop backdrop-blur-xl"} max-sm:rounded-t-[36px] sm:mx-auto sm:mb-0 sm:w-full ${size === "lg" ? "sm:max-w-2xl" : "sm:max-w-xl"} sm:rounded-[28px] ${
           entered ? "" : "animate-sheet"
         }`}
         style={{

@@ -1,7 +1,13 @@
 "use client";
 
 /**
- * Einstellungen (Bündel 10 — besser als Pland): Profil (Foto/Name),
+ * Einstellungen — Aufbau seit 12.12.2026 (12:22 Uhr) exakt nach der
+ * Muse-App-Vorlage: grosses Sheet, fetter Titel „Einstellungen",
+ * darunter die TARIF-KARTE (aktueller Plan + Status + „Tarif
+ * verwalten"), darunter Gruppen-Karten mit Linien-Icon-Zeilen
+ * (Icon links, Titel, Chevron rechts, feine Trenner nur in den
+ * Karten). Beim Scrollen schrumpft der Titel in eine zentrierte
+ * Glas-Kopfzeile. Darunter die Panels: Profil (Foto/Name),
  * Datenschutz (eigene Seite: was gespeichert wird, Standort nur beim
  * Starten, Daten-Export + Konto-Löschung), Lizenzen (aus den echten
  * Abhängigkeiten generiert), Sprache (Deutsch fest, Struktur steht),
@@ -36,39 +42,193 @@ type PrivacyInfo = {
   storage: string;
 } | null;
 
-function Row({
-  title,
-  value,
-  onClick,
-  danger,
-}: {
-  title: string;
-  value?: string;
-  onClick?: () => void;
-  danger?: boolean;
-}) {
+/**
+ * Linien-Icons der Einstellungs-Zeilen (Stefan, 12.12.2026,
+ * 12:22 Uhr — Muse-Vorlage 1:1): dünner Strich (1.8), runde Enden,
+ * 24er-Raster, immer in Textfarbe — keine 3D-/Farb-Icons in den
+ * Einstellungen, die Ruhe der Vorlage zählt.
+ */
+const SETTINGS_ICONS: Record<string, React.ReactNode> = {
+  profil: (
+    <>
+      <circle cx="12" cy="8" r="3.6" />
+      <path d="M5 20c.8-3.4 3.6-5 7-5s6.2 1.6 7 5" />
+    </>
+  ),
+  plug: (
+    <>
+      <path d="M9 3v5M15 3v5" />
+      <path d="M6.5 8h11v4a5.5 5.5 0 0 1-11 0V8z" />
+      <path d="M12 17.5V21" />
+    </>
+  ),
+  geraete: (
+    <>
+      <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+      <path d="M10.5 18.5h3" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3l7 2.8v5.4c0 4.6-3 7.7-7 9.3-4-1.6-7-4.7-7-9.3V5.8L12 3z" />
+      <path d="M9 11.6l2.2 2.2 4.2-4.2" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M12 21s-6.7-5.3-6.7-10.2a6.7 6.7 0 1 1 13.4 0C18.7 15.7 12 21 12 21z" />
+      <circle cx="12" cy="10.6" r="2.4" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+    </>
+  ),
+  brush: (
+    <>
+      <path d="M15.5 4.5l4 4L8 20H4v-4L15.5 4.5z" />
+      <path d="M13.5 6.5l4 4" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18" />
+    </>
+  ),
+  file: (
+    <>
+      <path d="M14 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11z" />
+      <path d="M14 2.5v6h6" />
+      <path d="M9 13h6M9 17h6" />
+    </>
+  ),
+  book: (
+    <>
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z" />
+      <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
+    </>
+  ),
+  play: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M10 8.5l6 3.5-6 3.5z" />
+    </>
+  ),
+  send: (
+    <>
+      <path d="M22 2L11 13" />
+      <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 4v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+      <path d="M10 11v6M14 11v6" />
+    </>
+  ),
+  logout: (
+    <>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="M16 17l5-5-5-5" />
+      <path d="M21 12H9" />
+    </>
+  ),
+};
+
+function SettingsIcon({ name }: { name: string }) {
   return (
-    <button
-      onClick={onClick}
-      className="flex w-full items-center gap-3 py-4 text-left transition hover:opacity-70"
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className="shrink-0"
     >
+      {SETTINGS_ICONS[name]}
+    </svg>
+  );
+}
+
+/**
+ * Eine Zeile in einer Gruppen-Karte der Einstellungen (Muse-Vorlage):
+ * Linien-Icon links, Titel, Chevron rechts. Der feine Trenner sitzt
+ * NUR innerhalb der Karte und beginnt auf Texthöhe (ab Icon-Kante) —
+ * ausserhalb der Karten gibt es keine Linien.
+ */
+function GroupRow({
+  icon,
+  title,
+  onClick,
+  href,
+  danger,
+  first,
+  control,
+}: {
+  icon: string;
+  title: string;
+  onClick?: () => void;
+  href?: string;
+  danger?: boolean;
+  first?: boolean;
+  /** Statt Chevron ein eigenes Steuerelement rechts (z. B. Schalter). */
+  control?: React.ReactNode;
+}) {
+  const inner = (
+    <>
+      {!first && <span aria-hidden className="absolute left-[38px] right-0 top-0 h-px bg-ink/10" />}
+      <SettingsIcon name={icon} />
       <span className={`min-w-0 flex-1 text-[16px] font-semibold tracking-tight ${danger ? "text-danger" : ""}`}>
         {title}
       </span>
-      {/* Werte rechts (Stefan, 12.12.2026, 11:16 Uhr): waren zu
-          dünn/klein/blass — jetzt 15 px, semibold, text-soft statt
-          text-faint: kräftiger und besser lesbar, passend zu den
-          Titeln links (16 px semibold). */}
-      {value && <span className="shrink-0 truncate text-[15px] font-semibold text-soft">{value}</span>}
-      {onClick && (
+      {control}
+      {!control && (onClick || href) && (
         <span className="shrink-0 text-faint" aria-hidden>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
+          {href ? (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          ) : (
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          )}
         </span>
       )}
-    </button>
+    </>
   );
+  const cls = "relative flex w-full items-center gap-3.5 py-4 text-left transition hover:opacity-70";
+  if (href) {
+    return (
+      <li>
+        <a href={href} className={cls}>
+          {inner}
+        </a>
+      </li>
+    );
+  }
+  return (
+    <li>
+      <button type="button" onClick={onClick} className={cls}>
+        {inner}
+      </button>
+    </li>
+  );
+}
+
+/** Gruppen-Karte: weisse Fläche (Dunkel: Fill-Stufe), ruhige Ecken. */
+function GroupCard({ children }: { children: React.ReactNode }) {
+  return <ul className="rounded-card bg-white px-5 card-soft">{children}</ul>;
 }
 
 function BackButton({ onClick, title }: { onClick: () => void; title: string }) {
@@ -86,6 +246,30 @@ function BackButton({ onClick, title }: { onClick: () => void; title: string }) 
       <h3 className="text-section font-bold tracking-tight">{title}</h3>
     </div>
   );
+}
+
+type TarifStand = {
+  tarif: TarifId;
+  tarifSeit?: string;
+  isOwner: boolean;
+  companyName?: string;
+  memberCount?: number;
+};
+
+/** Tarif-Stand der eigenen Firma — EINE Quelle für die Tarif-Karte
+ *  der Hauptansicht und das Tarif-Panel. */
+async function loadTarifStand(): Promise<TarifStand | null> {
+  const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+  if (!res?.ok) return null;
+  const d = await res.json().catch(() => null);
+  if (!d?.company) return null;
+  return {
+    tarif: tarifIdOf(d.company),
+    tarifSeit: d.company.tarifSeit,
+    isOwner: Boolean(d.isOwner),
+    companyName: d.company.name,
+    memberCount: Array.isArray(d.members) ? d.members.length : undefined,
+  };
 }
 
 export default function SettingsView({
@@ -162,6 +346,43 @@ export default function SettingsView({
   const [deleteConfirm, setDeleteConfirm] = useState("");
   const [cacheState, setCacheState] = useState<"idle" | "confirm" | "done">("idle");
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  // Tarif-Karte der Hauptansicht (Muse-Vorlage: die grosse Karte
+  // direkt unter dem Titel zeigt den aktuellen Plan + Status).
+  const [tarifStand, setTarifStand] = useState<TarifStand | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadTarifStand().then((s) => {
+      if (alive) setTarifStand(s);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Scroll-Zustand für die schrumpfende Kopfzeile (Muse-Vorlage,
+  // Screen 2): Ab ~40 px Scrollen blendet die kompakte Glas-Leiste
+  // ein. Der Scroll-Behälter gehört dem Sheet (overflow-y-auto) —
+  // wir suchen ihn ab der Wurzel aufwärts und hören passiv zu.
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (layout !== "sheet" || panel !== "main") return;
+    const el = rootRef.current;
+    if (!el) return;
+    let p: HTMLElement | null = el.parentElement;
+    while (p) {
+      const oy = getComputedStyle(p).overflowY;
+      if ((oy === "auto" || oy === "scroll") && p.scrollHeight > p.clientHeight) break;
+      p = p.parentElement;
+    }
+    if (!p) return;
+    const scroller = p;
+    const on = () => setScrolled(scroller.scrollTop > 40);
+    on();
+    scroller.addEventListener("scroll", on, { passive: true });
+    return () => scroller.removeEventListener("scroll", on);
+  }, [layout, panel]);
 
   const loadProfile = useCallback(async () => {
     const res = await fetch("/api/profile", { cache: "no-store" }).catch(() => null);
@@ -652,70 +873,123 @@ export default function SettingsView({
   }
 
   const page = layout === "page";
-  const cardLi = page ? "h-full rounded-card bg-white p-2 card-soft" : "";
+  const tarif = tarifStand ? TARIFE[tarifStand.tarif] : null;
   return (
-    // Skalierung nach unten (Stefan, 12.12.2026, 11:15 Uhr): Im
-    // Sheet ist die Ansicht eine Flex-Spalte über die volle Höhe —
-    // der Schluss-Block (App + Abmelden) sitzt per mt-auto sauber
-    // am unteren Ende statt gedrängt am Inhalt zu kleben, dazu
-    // grosszügiger Boden-Abstand (pb-10) statt knapper Kante.
-    <div className={page ? "mx-auto w-full max-w-5xl" : "flex min-h-full flex-col pb-10"}>
-      {/* Profil-Kopf: Foto/Initialen + Name + E-Mail */}
-      <div className="flex items-center gap-3.5">
-        <Avatar name={profile?.name || userName} email={userEmail} avatarUrl={profile?.avatarUrl} size={56} />
-        <div className="min-w-0">
-          <p className="truncate text-[17px] font-bold tracking-tight">{profile?.name || userName}</p>
-          <p className="truncate text-sm font-medium text-soft">{userEmail}</p>
+    <div ref={rootRef} className={page ? "mx-auto w-full max-w-2xl pb-10" : "relative pb-10"}>
+      {/* Kompakte Glas-Kopfzeile (nur Sheet): Beim Scrollen schrumpft
+          der grosse Titel in diese zentrierte Leiste — sie klebt oben
+          im Scroll-Fluss (sticky), der Inhalt läuft als Glas darunter
+          durch, das X des Sheets bleibt oben rechts sichtbar
+          (Muse-Vorlage Screen 2, Stefan 12.12.2026, 12:22 Uhr). */}
+      {!page && (
+        <div
+          aria-hidden={!scrolled}
+          className={`sticky top-0 z-30 -mx-5 px-5 transition-all duration-300 ${
+            scrolled ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
+          }`}
+          style={{ marginBottom: -52 }}
+        >
+          <div className="flex h-[52px] items-start justify-center pt-1.5">
+            <div className="flex h-10 items-center rounded-full bg-paper/80 px-6 shadow-chip ring-1 ring-ink/10 backdrop-blur-xl">
+              <span className="text-[15px] font-bold tracking-tight">Einstellungen</span>
+            </div>
+          </div>
         </div>
+      )}
+
+      {/* Grosser fetter Titel (nur Sheet — in der Seiten-Ansicht trägt
+          die Shell-Kopfzeile den Titel bereits). */}
+      {!page && <h2 className="pt-7 text-title font-bold">Einstellungen</h2>}
+
+      {/* TARIF-KARTE (Muse-Vorlage: die grosse Karte unter dem Titel
+          ist der Plan-Block — hier der echte aktuelle Tarif mit
+          Status und dem Verwalten-Link in Primär). */}
+      <section className={`${page ? "" : "mt-6"} rounded-card bg-white p-5 card-soft`}>
+        <h3 className="text-[21px] font-bold leading-tight tracking-tight">
+          {tarif ? `Schifta ${tarif.name}` : "Dein Tarif"}
+        </h3>
+        <p className="mt-1.5 text-[15px] font-medium leading-snug text-soft">
+          {!tarifStand
+            ? "Einen Moment …"
+            : tarifStand.tarif === "free"
+              ? "Kostenlos — kein Ablauf, keine Kündigung nötig."
+              : `Aktiv${tarifStand.tarifSeit ? ` seit ${new Date(tarifStand.tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""} · ${preisLabelFuer(tarifStand.tarif)}`}
+        </p>
+        {tarifStand?.companyName && (
+          <p className="mt-1 text-[15px] font-medium leading-snug text-soft">
+            {tarifStand.companyName}
+            {tarifStand.memberCount ? ` · ${tarifStand.memberCount} ${tarifStand.memberCount === 1 ? "Mitglied" : "Mitglieder"}` : ""}
+          </p>
+        )}
+        <div className="mt-4 border-t border-ink/10 pt-3.5">
+          <button
+            type="button"
+            onClick={() => setPanel("tarif")}
+            className="text-[15.5px] font-semibold text-primary transition hover:opacity-70"
+          >
+            Tarif verwalten
+          </button>
+        </div>
+      </section>
+
+      {/* GRUPPE 1 — Konto & Verbindung (Muse-Vorlage, Karte 1). */}
+      <div className="mt-5">
+        <GroupCard>
+          <GroupRow icon="profil" title="Profil" first onClick={() => setPanel("profil")} />
+          <GroupRow icon="plug" title="Konnektoren" onClick={() => setPanel("konnektoren")} />
+          <GroupRow icon="geraete" title="Geräte & Sitzungen" onClick={() => setPanel("geraete")} />
+          <GroupRow icon="shield" title="Datenschutz" onClick={() => setPanel("datenschutz")} />
+          <GroupRow icon="pin" title="Standort-Freigabe" onClick={() => setPanel("standort")} />
+        </GroupCard>
       </div>
 
-      <ul className={page ? "mt-8 grid auto-rows-fr gap-3 sm:grid-cols-2 xl:grid-cols-3" : "mt-6 flex flex-col"}>
-        <li className={cardLi}><Row title="Profil" value="Foto & Name" onClick={() => setPanel("profil")} /></li>
-        <li className={cardLi}><Row title="Preise" value="Free / Team / Ultra" onClick={() => setPanel("tarif")} />
-        {/* Docs-Zugang (Stefan, 20:30 Uhr): Die Schifta-Docs auf der
-            Website — aufgebaut wie die Festag-Docs. */}
-        <a
-          href="/docs"
-          className="flex w-full items-center gap-3 py-4 text-left transition hover:opacity-70"
-        >
-          <span className="min-w-0 flex-1 text-[16px] font-semibold tracking-tight">Docs & Hilfe</span>
-          <span className="shrink-0 truncate text-[15px] font-semibold text-soft">Anleitungen</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-faint">
-            <path d="M7 17L17 7M9 7h8v8" />
-          </svg>
-        </a></li>
-        <li className={cardLi}><Row title="Erscheinungsbild" value="Hell · Dunkel · System" onClick={() => setPanel("erscheinungsbild")} /></li>
-        <li className={cardLi}><Row title="Verbinde deine KI" value="Claude · ChatGPT · Muse" onClick={() => setPanel("konnektoren")} /></li>
-        <li className={cardLi}><Row title="Standort-Freigabe" value="Admin-Genehmigung" onClick={() => setPanel("standort")} /></li>
-        <li className={cardLi}><Row title="Benachrichtigungen" value="Push · Ruhezeiten" onClick={() => setPanel("benachrichtigungen")} /></li>
-        <li className={cardLi}><Row title="Datenschutz" onClick={() => setPanel("datenschutz")} /></li>
-        <li className={cardLi}><Row title="Geräte & Sitzungen" value="Angemeldet bleiben" onClick={() => setPanel("geraete")} /></li>
-        <li className={cardLi}><Row title="Einführung ansehen" value="Die App-Tour" onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-onboarding"))} /></li>
-        <li className={cardLi}>
-          <div className="flex items-center justify-between gap-3 py-3.5">
-            <div className="min-w-0">
-              <p className="text-[15px] font-semibold tracking-tight">Live-Standort während der Schicht</p>
-              <p className="text-[13px] text-faint">Nur im Einsatz + mit Admin-Freigabe (siehe „Standort-Freigabe").</p>
-            </div>
-            <button
-              role="switch"
-              aria-checked={liveOptIn}
-              aria-label="Live-Standort während der Schicht teilen"
-              onClick={() => toggleLive(!liveOptIn)}
-              className={`relative h-8 w-[52px] shrink-0 rounded-full transition ${liveOptIn ? "bg-live" : "bg-line"}`}
-            >
-              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${liveOptIn ? "left-6" : "left-1"}`} />
-            </button>
-          </div>
-        </li>
-        <li className={cardLi}><Row title="Sprache" value="Deutsch" onClick={() => setPanel("sprache")} /></li>
-        <li className={cardLi}><Row title="Lizenzen" onClick={() => setPanel("lizenzen")} /></li>
-      </ul>
+      {/* GRUPPE 2 — App (Muse-Vorlage, Karte 2). */}
+      <div className="mt-5">
+        <GroupCard>
+          <GroupRow icon="bell" title="Benachrichtigungen" first onClick={() => setPanel("benachrichtigungen")} />
+          <GroupRow icon="brush" title="Erscheinungsbild" onClick={() => setPanel("erscheinungsbild")} />
+          <GroupRow icon="globe" title="Sprache" onClick={() => setPanel("sprache")} />
+          <GroupRow
+            icon="send"
+            title="Live-Standort in der Schicht"
+            control={
+              <button
+                role="switch"
+                aria-checked={liveOptIn}
+                aria-label="Live-Standort während der Schicht teilen"
+                onClick={() => toggleLive(!liveOptIn)}
+                className={`relative h-8 w-[52px] shrink-0 rounded-full transition ${liveOptIn ? "bg-live" : "bg-line"}`}
+              >
+                <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${liveOptIn ? "left-6" : "left-1"}`} />
+              </button>
+            }
+          />
+          <GroupRow icon="file" title="Lizenzen" onClick={() => setPanel("lizenzen")} />
+          {/* Docs-Zugang: die Schifta-Docs auf der Website. */}
+          <GroupRow icon="book" title="Docs & Hilfe" href="/docs" />
+          <GroupRow
+            icon="play"
+            title="Einführung ansehen"
+            onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-onboarding"))}
+          />
+        </GroupCard>
+      </div>
 
-      <div className="mt-auto">
-      <h4 className="mt-8 text-[13px] font-bold uppercase tracking-[0.02em] text-faint">App</h4>
-      {cacheState === "confirm" ? (
-        <div className="mt-2 rounded-card bg-white p-5 card-soft">
+      {/* GRUPPE 3 — Gerät & Konto schliessen. */}
+      <div className="mt-5">
+        <GroupCard>
+          <GroupRow
+            icon="trash"
+            title={cacheState === "done" ? "Cache gelöscht ✓" : "Cache löschen"}
+            first
+            onClick={cacheState === "done" ? undefined : () => setCacheState("confirm")}
+          />
+          <GroupRow icon="logout" title="Abmelden" danger onClick={onLogout} />
+        </GroupCard>
+      </div>
+
+      {cacheState === "confirm" && (
+        <div className="mt-5 rounded-card bg-white p-5 card-soft">
           <p className="text-[15px] font-semibold tracking-tight">Lokale Daten löschen?</p>
           <p className="mt-1 text-sm text-soft">Nur dieses Gerät — deine Zeiten bleiben gespeichert.</p>
           <div className="mt-4 flex gap-2">
@@ -727,30 +1001,11 @@ export default function SettingsView({
             </button>
           </div>
         </div>
-      ) : (
-        <ul className="mt-1 flex flex-col">
-          <li>
-            <Row
-              title={cacheState === "done" ? "Cache gelöscht ✓" : "Cache löschen"}
-              onClick={cacheState === "done" ? undefined : () => setCacheState("confirm")}
-            />
-          </li>
-        </ul>
       )}
 
-      <button
-        onClick={onLogout}
-        className="mt-8 w-full rounded-full bg-fill py-3.5 text-base font-semibold text-danger transition hover:bg-danger/10"
-      >
-        Abmelden
-      </button>
-
       {/* KI-Eingabefeld unten ist RAUS (Stefan, 12.12.2026,
-          11:15 Uhr): Das Feld am unteren Rand der Einstellungen
-          entfällt — die Komponente SettingsAiInput bleibt geparkt
-          im Code (wie der AiComposer), wird hier aber nicht mehr
-          angezeigt. Die Einstellungen enden sauber mit „Abmelden". */}
-      </div>
+          11:15 Uhr): Die Einstellungen enden sauber mit den
+          Gruppen-Karten — kein Eingabefeld am unteren Rand. */}
     </div>
   );
 }
@@ -769,16 +1024,8 @@ function TarifPanel() {
   const [note, setNote] = useState("");
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
-    if (!res?.ok) return;
-    const d = await res.json().catch(() => null);
-    if (d?.company) {
-      setStand({
-        tarif: tarifIdOf(d.company),
-        tarifSeit: d.company.tarifSeit,
-        isOwner: Boolean(d.isOwner),
-      });
-    }
+    const s = await loadTarifStand();
+    if (s) setStand({ tarif: s.tarif, tarifSeit: s.tarifSeit, isOwner: s.isOwner });
   }, []);
 
   useEffect(() => {

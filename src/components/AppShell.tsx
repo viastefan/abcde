@@ -1813,7 +1813,7 @@ export default function AppShell({
             <AiComposer isAdmin={isAdmin} /> */}
 
         {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
-        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen">
+        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen" tone="paper">
           <SettingsView userName={liveUserName} userEmail={userEmail} onLogout={logout} />
         </Sheet>
 
