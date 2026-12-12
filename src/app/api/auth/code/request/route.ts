@@ -16,11 +16,11 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const email = String(body.email || "").trim().toLowerCase();
   if (email.length > 254 || !EMAIL_RE.test(email)) {
-    return NextResponse.json({ error: "Bitte eine gültige E-Mail-Adresse angeben." }, { status: 400 });
+    return NextResponse.json({ error: "Das ist keine gültige E-Mail-Adresse — bitte prüfe die Schreibweise.", reason: "email" }, { status: 400 });
   }
   if (!(await rateLimitCheck(`otp:${clientIp(req)}`, 10, 10 * 60 * 1000))) {
     return NextResponse.json(
-      { error: "Zu viele Codes angefordert. Bitte kurz warten." },
+      { error: "Gerade wurden sehr viele Codes angefordert — bitte warte ein paar Minuten und versuch es dann noch einmal.", reason: "rate" },
       { status: 429 },
     );
   }
@@ -30,8 +30,9 @@ export async function POST(req: Request) {
       {
         error:
           result.reason === "locked"
-            ? "Zu viele Fehlversuche — bitte 30 Minuten warten und dann einen neuen Code anfordern."
-            : "Es wurden schon mehrere Codes geschickt. Bitte kurz warten.",
+            ? "Zu viele Versuche — bitte warte etwa 10 Minuten und fordere dann einen neuen Code an."
+            : "Du hast in der letzten Stunde schon 5 Codes bekommen — der neueste gilt noch. Ein weiterer Code ist in spätestens einer Stunde möglich.",
+        reason: result.reason,
       },
       { status: 429 },
     );

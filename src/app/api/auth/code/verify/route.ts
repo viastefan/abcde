@@ -23,19 +23,19 @@ export async function POST(req: Request) {
   const code = String(body.code || "").trim();
   const name = String(body.name || "").trim().slice(0, 80);
   if (email.length > 254 || !EMAIL_RE.test(email) || !/^\d{6}$/.test(code)) {
-    return NextResponse.json({ error: "Bitte E-Mail und den 6-stelligen Code angeben." }, { status: 400 });
+    return NextResponse.json({ error: "Bitte gib alle 6 Ziffern des Codes ein.", reason: "format" }, { status: 400 });
   }
   const check = await verifyLoginCode(email, code);
   if (!check.ok) {
     const message =
       check.reason === "expired"
-        ? "Der Code ist abgelaufen — fordere einfach einen neuen an."
+        ? "Dieser Code ist abgelaufen — fordere einfach einen neuen an."
         : check.reason === "locked"
-          ? "Zu viele Fehlversuche — fordere in wenigen Minuten einen neuen Code an."
+          ? "Zu viele Versuche — bitte warte etwa 10 Minuten und fordere dann einen neuen Code an."
           : check.reason === "none"
-            ? "Für diese E-Mail liegt kein Code vor — fordere zuerst einen an."
-            : `Code stimmt nicht${check.attemptsLeft ? ` — noch ${check.attemptsLeft} ${check.attemptsLeft === 1 ? "Versuch" : "Versuche"}` : ""}.`;
-    return NextResponse.json({ error: message }, { status: 401 });
+            ? "Für diese E-Mail-Adresse liegt kein gültiger Code mehr vor — fordere einfach einen neuen an."
+            : `Dieser Code stimmt nicht — bitte prüfe die Eingabe und versuch es noch einmal.${check.attemptsLeft ? ` Noch ${check.attemptsLeft} ${check.attemptsLeft === 1 ? "Versuch" : "Versuche"}.` : ""}`;
+    return NextResponse.json({ error: message, reason: check.reason }, { status: 401 });
   }
 
   const existing = await findUser(email);
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
   if (!existing) {
     if (!name) {
       return NextResponse.json(
-        { error: "Fast geschafft — wie heißt du? Name angeben, dann geht es weiter.", needName: true },
+        { error: "Fast geschafft — wie heißt du? Name angeben, dann geht es weiter.", needName: true, reason: "name" },
         { status: 422 },
       );
     }

@@ -8,7 +8,6 @@ import { captureSource, sourceQueryString } from "@/lib/source";
 
 import InstallButton from "./InstallButton";
 import { IrisMark } from "./Logo";
-import { useInstall } from "@/lib/install";
 import { ErrorNote } from "./UiStates";
 
 /** Offizielles Google-„G" (Mehrfarb-Logo nach Googles Button-Vorlage). */
@@ -114,6 +113,28 @@ function LoginSlideshow() {
   );
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const NET_ERROR = "Das hat gerade nicht geklappt — bitte versuch es noch einmal.";
+const ROLE_LABEL: Record<string, string> = { worker: "Mitarbeiter", client: "Kunde" };
+
+/** Sichtbares Label über einem Feld — echtes <label>, mit dem Feld verknüpft. */
+function FieldLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
+  return (
+    <label htmlFor={htmlFor} className="mb-1.5 block text-[14px] font-semibold text-ink">
+      {children}
+    </label>
+  );
+}
+
+/** Fehlertext direkt unter dem Feld — immer als Text, nie nur Farbe. */
+function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <p id={id} role="alert" className="mt-1.5 text-[13.5px] font-medium leading-snug text-danger">
+      {children}
+    </p>
+  );
+}
+
 export default function AuthForm({
   mode,
   oauth,
@@ -132,8 +153,11 @@ export default function AuthForm({
   const router = useRouter();
   // Drag-Griff nur in der installierten App (Stefan, 22:55 Uhr) —
   // in der mobilen Web-Version gibt es keine Drag-Handler mehr.
-  const { ready: installReady, standalone } = useInstall();
-  const sheetGrip = installReady && standalone;
+  // Stand 12.12.2026, 20:33 Uhr (Stefan: „auch das Drag-Handle"): Der
+  // Griff sitzt jetzt auf JEDEM Handy am Sheet (Web + installierte App).
+  // Weit nach unten ziehen oder antippen schließt das Sheet zurück zum
+  // Start-Schirm — so gibt es immer einen Weg zurück.
+  const sheetGrip = true;
   const [name, setName] = useState("");
   const [email, setEmail] = useState(initialIdentifier || "");
   // Passwortlos (Stefan, 11.12.2026): Schritt 1 E-Mail, Schritt 2 Code.
@@ -142,8 +166,13 @@ export default function AuthForm({
   const codeRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [resendIn, setResendIn] = useState(0);
   const [error, setError] = useState("");
-  const [dupAccount, setDupAccount] = useState(false);
-  const [socialHint, setSocialHint] = useState("");
+  // Anmelde-Modus mit unbekannter E-Mail: Name nachfragen (Feld erscheint).
+  const [needName, setNeedName] = useState(false);
+  // Grund des letzten Fehlers (vom Server benannt) — steuert, WO der
+  // Text steht (unter dem E-Mail-Feld bzw. unter den Code-Feldern).
+  const [errorAt, setErrorAt] = useState<"email" | "name" | "form">("form");
+  // Einladung: wer lädt wohin ein — steht VOR der Code-Eingabe.
+  const [invite, setInvite] = useState<{ companyName: string; inviterName?: string; role: string } | null>(null);
   const [busy, setBusy] = useState(false);
   // Neuer erster Screen (11.12.2026): Vollbild-Foto + Logo + eine
   // Headline + zwei Buttons — die Formulare öffnen sich dahinter.
@@ -157,6 +186,12 @@ export default function AuthForm({
   const sheetStart = useRef<{ y: number; base: number } | null>(null);
   const sheetMoved = useRef(false);
 
+  const closeSheet = () => {
+    setFormOpen(false);
+    setStep("email");
+    setCode("");
+    setError("");
+  };
   const onSheetDown = (e: React.PointerEvent) => {
     sheetStart.current = { y: e.clientY, base: sheetY };
     sheetMoved.current = false;
@@ -172,9 +207,10 @@ export default function AuthForm({
   const onSheetUp = () => {
     sheetStart.current = null;
     setSheetDrag(false);
-    // Einrasten: weit gezogen = Ruhe-Position (Sheet sitzt tiefer,
-    // mehr Video sichtbar), sonst ganz offen.
-    setSheetY((y) => (y > 110 ? 120 : 0));
+    // Weit gezogen = Sheet schließt (zurück zum Start-Schirm), sonst
+    // federt es wieder ganz auf.
+    if (sheetY > 110) closeSheet();
+    setSheetY(0);
   };
   // Herkunft des Besuchs (Lead-Messung) als Query-String für die
   // Social-Login-Links — erst nach dem Mount bekannt (Browser-Werte).
@@ -204,6 +240,22 @@ export default function AuthForm({
       html.style.overscrollBehavior = prevOverscroll;
     };
   }, []);
+
+  useEffect(() => {
+    if (!inviteToken) return;
+    let alive = true;
+    fetch(`/api/invite/${encodeURIComponent(inviteToken)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (alive && d?.companyName) {
+          setInvite({ companyName: d.companyName, inviterName: d.inviterName, role: d.role });
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [inviteToken]);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -242,12 +294,19 @@ export default function AuthForm({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
     }).catch(() => null);
-    const data = (await res?.json().catch(() => ({}))) as { error?: string };
-    if (!res?.ok) {
-      setError(data.error || "Code konnte nicht geschickt werden.");
+    if (!res) {
+      setErrorAt("form");
+      setError(NET_ERROR);
+      return false;
+    }
+    const data = (await res.json().catch(() => ({}))) as { error?: string; reason?: string };
+    if (!res.ok) {
+      setErrorAt(data.reason === "email" ? "email" : "form");
+      setError(data.error || NET_ERROR);
       return false;
     }
     setStep("code");
+    setCode("");
     setResendIn(45);
     return true;
   }
@@ -257,8 +316,20 @@ export default function AuthForm({
     if (busy) return;
     setBusy(true);
     setError("");
-    setDupAccount(false);
     if (step === "email") {
+      // Eigene, verständliche Prüfung statt der Browser-Sprechblase.
+      if ((mode === "register" || needName) && !name.trim()) {
+        setErrorAt("name");
+        setError("Bitte trag deinen Namen ein — so sieht dich dein Team.");
+        setBusy(false);
+        return;
+      }
+      if (!EMAIL_RE.test(email.trim())) {
+        setErrorAt("email");
+        setError("Das ist keine gültige E-Mail-Adresse — bitte prüfe die Schreibweise.");
+        setBusy(false);
+        return;
+      }
       await requestCode();
       setBusy(false);
       return;
@@ -269,21 +340,40 @@ export default function AuthForm({
       body: JSON.stringify({
         email,
         code,
-        name: mode === "register" ? name : undefined,
+        name: mode === "register" || needName ? name : undefined,
         inviteToken: inviteToken || undefined,
         source: captureSource(),
       }),
     }).catch(() => null);
-    const data = (await res?.json().catch(() => ({}))) as { error?: string; needName?: boolean };
     setBusy(false);
-    if (!res?.ok) {
-      // Neues Konto ohne Name (Anmelde-Modus): Name nachfragen statt Fehler.
+    if (!res) {
+      // Netzfehler: Eingabe bleibt stehen, einfach noch einmal tippen.
+      setErrorAt("form");
+      setError(NET_ERROR);
+      return;
+    }
+    const data = (await res.json().catch(() => ({}))) as { error?: string; needName?: boolean; reason?: string };
+    if (!res.ok) {
+      // Neues Konto ohne Name (Anmelde-Modus): Name nachfragen statt Sackgasse.
       if (data.needName) {
-        setError("Für diese E-Mail gibt es noch kein Konto — trag deinen Namen ein und fordere einen neuen Code an.");
+        setNeedName(true);
+        setErrorAt("name");
+        setError("Zu dieser E-Mail-Adresse gibt es noch kein Konto — trag deinen Namen ein und fordere einen neuen Code an, dann legen wir es an.");
         setStep("email");
+        setCode("");
         return;
       }
-      setError(data.error || "Anmeldung fehlgeschlagen.");
+      setErrorAt("form");
+      setError(data.error || NET_ERROR);
+      // Abgelaufen/gesperrt/kein Code: alter Code ist wertlos — Felder
+      // leeren und „Neuen Code anfordern" sofort freigeben.
+      if (data.reason === "expired" || data.reason === "none") {
+        setCode("");
+        setResendIn(0);
+      } else if (data.reason === "wrong") {
+        setCode("");
+        codeRefs.current[0]?.focus();
+      }
       return;
     }
     router.push("/app");
@@ -316,22 +406,13 @@ export default function AuthForm({
         </a>
       );
     }
-    return (
-      <button
-        key={provider}
-        type="button"
-        onClick={() =>
-          setSocialHint(
-            `${provider === "google" ? "Google" : "Apple"}-Anmeldung folgt — bitte per E-Mail ${mode === "register" ? "registrieren" : "anmelden"}.`,
-          )
-        }
-        className={cls}
-      >
-        {icon}
-        {label}
-      </button>
-    );
+    // Nicht eingerichtet: kein Knopf — ein Knopf, der nur „folgt" sagt,
+    // wäre ein toter Knopf. Erscheint automatisch, sobald der Anbieter
+    // im Projekt hinterlegt ist.
+    return null;
   }
+  // Apple-Anmeldung ist vorerst herausgenommen (Stefan, 12.12.2026, 20:33 Uhr).
+  const anySocial = oauth.google;
 
   return (
     <main className="auth-stage fixed inset-0 w-full overflow-y-auto bg-ink">
@@ -371,7 +452,7 @@ export default function AuthForm({
                 <>
                   <button
                     onClick={() => setFormOpen(true)}
-                    className="w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:opacity-90"
+                    className="w-full rounded-full bg-white/30 py-4 text-base font-bold text-white ring-1 ring-white/60 backdrop-blur-md transition hover:bg-white/40"
                   >
                     Anmelden
                   </button>
@@ -386,13 +467,13 @@ export default function AuthForm({
                 <>
                   <button
                     onClick={() => setFormOpen(true)}
-                    className="w-full rounded-full bg-primary py-4 text-base font-semibold text-white transition hover:opacity-90"
+                    className="w-full rounded-full bg-white/30 py-4 text-base font-bold text-white ring-1 ring-white/60 backdrop-blur-md transition hover:bg-white/40"
                   >
                     Konto erstellen
                   </button>
                   <Link
                     href={inviteToken ? `/login?invite=${inviteToken}` : "/login"}
-                    className="w-full rounded-full bg-white/15 py-4 text-center text-base font-semibold text-white ring-1 ring-white/50 backdrop-blur transition hover:bg-white/25"
+                    className="w-full rounded-full bg-white/10 py-4 text-center text-base font-semibold text-white backdrop-blur transition hover:bg-white/20"
                   >
                     Anmelden
                   </Link>
@@ -406,9 +487,9 @@ export default function AuthForm({
             >
               {demoBusy ? "Demo wird geladen …" : "Demo ansehen"}
             </button>
-            {demoError && (
-              <p className="mt-2 text-center text-sm text-white/85">{demoError}</p>
-            )}
+            <p className="mt-2 text-center text-[13.5px] font-medium text-white/85" role={demoError ? "alert" : undefined}>
+              {demoError || "Die Demo zeigt Beispiel-Daten — ganz ohne Konto."}
+            </p>
             {/* Installation direkt vom ersten Screen: nativer Dialog
                 (Chromium) oder Anleitung im Sheet (iOS/Android/macOS);
                 in der installierten App und am Desktop ohne Dialog
@@ -431,81 +512,112 @@ export default function AuthForm({
               wechselt zwischen offen und Ruhe-Position. */}
           {sheetGrip && (
           <div
-            className="mb-4 flex cursor-grab touch-none justify-center pb-1 pt-1 active:cursor-grabbing sm:hidden"
+            className="-mx-6 mb-3 flex min-h-11 cursor-grab touch-none items-start justify-center pt-1 active:cursor-grabbing sm:hidden"
             role="button"
-            aria-label="Formular-Blatt ziehen"
+            aria-label="Schließen — zurück zum Start"
             onPointerDown={onSheetDown}
             onPointerMove={onSheetMove}
             onPointerUp={onSheetUp}
             onPointerCancel={onSheetUp}
             onClick={() => {
-              // Nur ein echter Tipp (kein Ziehen) wechselt die Position.
-              if (!sheetMoved.current) setSheetY((y) => (y > 0 ? 0 : 120));
+              // Nur ein echter Tipp (kein Ziehen) schließt das Sheet.
+              if (!sheetMoved.current) closeSheet();
             }}
           >
             <span className="h-[5px] w-11 rounded-full bg-ink/25" aria-hidden />
           </div>
           )}
           <h1 className="text-headline font-bold tracking-[-0.03em]">
-            {mode === "register" ? "Konto erstellen" : "Willkommen zurück"}
+            {step === "email" ? "E-Mail eingeben" : "Code eingeben"}
           </h1>
-          <div className="mt-5 flex flex-col gap-3">
-            {socialButton("google")}
-            {socialButton("apple")}
-          </div>
-          {(socialHint || oauthNotice) && (
-            <p className="mt-4 rounded-2xl bg-fill px-4 py-3 text-sm text-soft">
-              {socialHint || oauthNotice}
-            </p>
+          <p className="mt-1.5 text-[14px] font-medium text-soft">
+            Schritt {step === "email" ? "1" : "2"} von 2 · {mode === "register" ? "Konto erstellen" : "Anmelden"}
+          </p>
+          {oauthNotice && (
+            <p className="mt-4 rounded-2xl bg-fill px-4 py-3 text-sm font-medium text-ink">{oauthNotice}</p>
           )}
           {inviteToken && (
-            <p className="mt-4 rounded-2xl bg-fill px-4 py-3 text-sm text-soft">
-              Einladung aktiv — Beitritt automatisch.
+            <p className="mt-4 rounded-2xl bg-fill px-4 py-3 text-[14.5px] leading-snug text-ink">
+              {invite ? (
+                <>
+                  Du wurdest zu <strong className="font-bold">{invite.companyName}</strong> eingeladen — als{" "}
+                  {ROLE_LABEL[invite.role] || "Mitglied"}
+                  {invite.inviterName ? `, von ${invite.inviterName}` : ""}. Nach dem Code bist du direkt im Team.
+                </>
+              ) : (
+                "Deine Einladung ist aktiv — nach dem Code bist du direkt im Team."
+              )}
             </p>
           )}
+          {step === "email" && anySocial && (
+            <div className="mt-5 flex flex-col gap-3">
+              {socialButton("google")}
+              <p className="text-center text-[13px] font-medium text-soft">oder mit deiner E-Mail-Adresse</p>
+            </div>
+          )}
 
-          <div className="my-6 flex items-center gap-4" aria-hidden>
-            <span className="h-px flex-1 bg-line" />
-            <span className="text-[13px] font-medium text-faint">oder</span>
-            <span className="h-px flex-1 bg-line" />
-          </div>
-
-          <form onSubmit={submit} className="flex flex-col gap-3">
+          <form onSubmit={submit} noValidate className="mt-5 flex flex-col gap-3">
             {step === "email" ? (
               <>
-                {(mode === "register" || dupAccount) && (
-                  <input
-                    className={inputCls}
-                    placeholder="Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    autoComplete="name"
-                    required={mode === "register"}
-                  />
+                {(mode === "register" || needName) && (
+                  <div>
+                    <FieldLabel htmlFor="auth-name">Dein Name</FieldLabel>
+                    <input
+                      id="auth-name"
+                      className={inputCls}
+                      placeholder="Vorname Nachname"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      autoComplete="name"
+                      autoFocus
+                      aria-invalid={Boolean(error && errorAt === "name")}
+                      aria-describedby={error && errorAt === "name" ? "auth-name-error" : undefined}
+                    />
+                    {error && errorAt === "name" && <FieldError id="auth-name-error">{error}</FieldError>}
+                  </div>
                 )}
-                <input
-                  className={inputCls}
-                  placeholder="E-Mail"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                  required
-                />
-                <p className="text-[13.5px] leading-snug text-soft">
-                  Kein Passwort: Wir schicken dir einen Code per E-Mail — eingeben, fertig.
+                <div>
+                  <FieldLabel htmlFor="auth-email">E-Mail-Adresse</FieldLabel>
+                  <input
+                    id="auth-email"
+                    className={inputCls}
+                    placeholder="name@firma.de"
+                    type="email"
+                    inputMode="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="email"
+                    autoFocus={!(mode === "register" || needName)}
+                    aria-invalid={Boolean(error && errorAt === "email")}
+                    aria-describedby={error && errorAt === "email" ? "auth-email-error" : "auth-email-hint"}
+                  />
+                  {error && errorAt === "email" && <FieldError id="auth-email-error">{error}</FieldError>}
+                </div>
+                <p id="auth-email-hint" className="text-[13.5px] font-medium leading-snug text-soft">
+                  {mode === "register" && !inviteToken
+                    ? "Du legst damit deine eigene Firma an und bist ihr Admin. Kein Passwort — wir schicken dir einen 6-stelligen Code."
+                    : "Kein Passwort — wir schicken dir einen 6-stelligen Code an diese Adresse."}
                 </p>
               </>
             ) : (
               <>
-                <p className="text-[14.5px] leading-snug text-soft">
-                  Code an <strong className="font-semibold text-ink">{email}</strong> geschickt —
-                  10 Minuten gültig.
+                <p className="text-[14.5px] leading-snug text-ink" role="status">
+                  Code geschickt — wir haben einen 6-stelligen Code an{" "}
+                  <strong className="break-all font-bold">{email}</strong> geschickt.
                 </p>
+                <p className="text-[13.5px] font-medium leading-snug text-soft">
+                  Schau in deinen Posteingang, notfalls in den Spam-Ordner. Der Code gilt 10 Minuten.
+                </p>
+                <span id="auth-code-label" className="mt-1 block text-[14px] font-semibold text-ink">
+                  Dein Code
+                </span>
                 {/* Code-Eingabe (Stefan, 16:20 Uhr): 6 große Ziffern-
                     Felder im Liquid-Glass-Stil — Auto-Weiter beim Tippen,
                     ganzer Code per Einfügen, Rücktaste springt zurück. */}
-                <div className="flex justify-between gap-2" role="group" aria-label="Anmelde-Code, 6 Ziffern">
+                <div className="flex justify-between gap-2" role="group" aria-labelledby="auth-code-label">
                   {[0, 1, 2, 3, 4, 5].map((i) => (
                     <input
                       key={i}
@@ -513,8 +625,17 @@ export default function AuthForm({
                         codeRefs.current[i] = el;
                       }}
                       className="h-14 w-full min-w-0 rounded-2xl bg-white/70 text-center text-[22px] font-extrabold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-12px_rgba(23,20,16,0.35)] ring-1 ring-white/70 backdrop-blur-md outline-none transition placeholder:text-faint focus:bg-white/90 focus:ring-2 focus:ring-primary"
-                      placeholder=""
+                      aria-label={`Ziffer ${i + 1} von 6`}
                       inputMode="numeric"
+                      pattern="[0-9]*"
+                      onPaste={(e) => {
+                        // Einfügen aus der Zwischenablage füllt alle Felder.
+                        const all = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+                        if (!all) return;
+                        e.preventDefault();
+                        setCode(all);
+                        codeRefs.current[Math.min(all.length, 5)]?.focus();
+                      }}
                       autoComplete={i === 0 ? "one-time-code" : "off"}
                       value={code[i] || ""}
                       autoFocus={i === 0}
@@ -541,45 +662,53 @@ export default function AuthForm({
                     />
                   ))}
                 </div>
-                <button
-                  type="button"
-                  disabled={resendIn > 0 || busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    setError("");
-                    await requestCode();
-                    setBusy(false);
-                  }}
-                  className="text-left text-[13.5px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
-                >
-                  {resendIn > 0 ? `Neuen Code senden (in ${resendIn} s)` : "Neuen Code senden"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep("email");
-                    setCode("");
-                    setError("");
-                  }}
-                  className="text-left text-[13.5px] font-medium text-faint transition hover:text-ink"
-                >
-                  E-Mail ändern
-                </button>
+                {error && errorAt === "form" && <ErrorNote>{error}</ErrorNote>}
+                <div className="mt-1 flex flex-col gap-1">
+                  <button
+                    type="button"
+                    disabled={resendIn > 0 || busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      setError("");
+                      await requestCode();
+                      setBusy(false);
+                    }}
+                    className="min-h-11 text-left text-[14.5px] font-semibold text-ink underline underline-offset-4 transition disabled:no-underline disabled:opacity-60"
+                  >
+                    Neuen Code anfordern
+                  </button>
+                  {resendIn > 0 && (
+                    <p className="text-[13.5px] font-medium text-soft" role="status">
+                      Neuer Code in {resendIn} {resendIn === 1 ? "Sekunde" : "Sekunden"} möglich.
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep("email");
+                      setCode("");
+                      setError("");
+                    }}
+                    className="min-h-11 text-left text-[14.5px] font-semibold text-ink underline underline-offset-4"
+                  >
+                    Andere E-Mail verwenden
+                  </button>
+                </div>
               </>
             )}
-            {error && <ErrorNote>{error}</ErrorNote>}
+            {step === "email" && error && errorAt === "form" && <ErrorNote>{error}</ErrorNote>}
             <button
               type="submit"
               disabled={busy || (step === "code" && code.length !== 6)}
-              className="mt-2 rounded-full bg-ink/90 py-3.5 text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_14px_30px_-12px_rgba(23,20,16,0.5)] ring-1 ring-white/25 backdrop-blur-md transition hover:bg-ink/80 disabled:opacity-50"
+              className="mt-2 min-h-12 rounded-full bg-ink/90 py-3.5 text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_14px_30px_-12px_rgba(23,20,16,0.5)] ring-1 ring-white/25 backdrop-blur-md transition hover:bg-ink/80 disabled:opacity-50"
             >
               {busy
                 ? "Einen Moment …"
                 : step === "email"
-                  ? "Code senden"
+                  ? "Code anfordern"
                   : mode === "register"
                     ? "Konto erstellen"
-                    : "Anmelden"}
+                    : "Einloggen"}
             </button>
           </form>
           {/* Modus-Wechsel INSIDE des Sheets (nur mobil — am Desktop
