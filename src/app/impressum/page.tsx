@@ -11,19 +11,19 @@ export const metadata: Metadata = {
 };
 
 /**
- * Anbieter-Daten — STAND: Nur der Anbietername ist im Produkt
- * hinterlegt (llms.txt / Organisations-Daten: „Stefan Dirnberger
- * (forma.si)"). Anschrift, Kontakt-Mail und Telefon fehlen noch und
- * werden NICHT erfunden: Sobald Stefan sie liefert, hier an EINER
- * Stelle eintragen — die Seite zeigt sie dann vollständig.
+ * Anbieter-Daten — ENTWURF (12.12.2026): mit den Daten aus dem
+ * forma.si-Impressum vorbefüllt (gleiche Person/gleicher Inhaber),
+ * damit Stefan nur noch bestätigen muss. Bis zu seiner Bestätigung
+ * gilt die Position als „wartet auf Bestätigung" — NICHT als
+ * abgeschlossen. Werte hier an EINER Stelle pflegen.
  */
 const PROVIDER = {
   name: "Stefan Dirnberger",
   brand: "forma.si",
-  street: "",
-  zipCity: "",
-  email: "",
-  phone: "",
+  street: "Lindenstraße 15",
+  zipCity: "84036 Kumhausen",
+  email: "stefandirnberger@viawen.com",
+  phone: "0163 70448775",
 } as const;
 
 const incomplete = !PROVIDER.street || !PROVIDER.email;

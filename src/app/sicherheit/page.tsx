@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
-import { GarantieParagraphen, GarantieSiegel, Marker } from "@/components/Garantie";
+import { GarantieParagraphen, Marker } from "@/components/Garantie";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -115,15 +115,15 @@ export default function SicherheitPage() {
         </div>
       </section>
 
-      {/* Garantie */}
-      <section className="relative mt-16 overflow-hidden rounded-card bg-inkfix p-8 text-paperfix sm:mt-20 sm:p-12">
-        <GarantieSiegel tone="light" className="pointer-events-none absolute -right-14 -top-8 w-[300px] rotate-12 sm:w-[380px]" />
+      {/* Garantie — seit 12.12.2026 (17:10 Uhr) ohne eigene Fläche:
+          Abschnitt folgt dem Theme-Grund. */}
+      <section className="relative mt-16 sm:mt-20">
         <div className="relative">
           <p className="max-w-3xl text-2xl font-bold leading-[1.25] tracking-tight sm:text-4xl">
             Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher —{" "}
             <Marker>jede nachträgliche Änderung bleibt für immer sichtbar.</Marker>
           </p>
-          <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-paperfix/70">
+          <p className="mt-5 max-w-2xl text-[15px] leading-[1.55] text-soft">
             Das Schild „Fälschungssicher protokolliert“ steht im Protokoll deiner App und auf jedem
             Bericht, den deine Kunden bekommen.
           </p>

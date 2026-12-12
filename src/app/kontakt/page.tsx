@@ -96,7 +96,7 @@ export default function KontaktPage() {
           mit dem 6-Abschnitte-Schnitt (Nr. 117) hierher gezogen. */}
       <ServiceSection />
 
-      <section className="mt-16 rounded-card bg-primary-faint p-8 sm:mt-20 sm:p-12">
+      <section className="mt-16 sm:mt-20">
         <h2 className="max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
           So läuft der Chat
         </h2>

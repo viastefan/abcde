@@ -68,16 +68,11 @@ export function HeroGrow({ children }: { children: ReactNode }) {
  * Desktop — außer im KI-Abschnitt (dort wechseln Karten/Text nach dem
  * Claude-Muster). Der Hero und alle übrigen Abschnitte bleiben ruhig:
  * Headline, App-Bühne, darunter die Stufen als normale Abschnitte.
- * Farben der Bühnen sind feste Werte + fixe Tokens (inkfix/paperfix),
- * damit in beiden Modi alles voll kontrastiert (Bug-Fix 16:41 Uhr).
+ * Seit 12.12.2026 (17:10 Uhr) haben die Stufen KEINE eigenen
+ * Farb-Flächen mehr: Alle Abschnitte folgen dem Theme-Grund (hell
+ * Creme, dunkel dunkler Grund) — Texte laufen über die Theme-Tokens
+ * (ink/soft), die in beiden Modi voll kontrastieren.
  */
-const STAGES = [
-  { bg: "#ffffff", dark: false },
-  { bg: "#cfdbf1", dark: false },
-  { bg: "#bfd1f2", dark: false },
-  { bg: "#171410", dark: true },
-];
-
 const STAGE_CONTENT = [
   {
     kicker: "Aufgaben",
@@ -97,12 +92,12 @@ const STAGE_CONTENT = [
   },
 ];
 
-function StageText({ idx, dark }: { idx: number; dark: boolean }) {
+function StageText({ idx }: { idx: number }) {
   const c = STAGE_CONTENT[idx];
   return (
-    <div className={`max-w-xl ${dark ? "text-paperfix" : "text-inkfix"}`}>
+    <div className="max-w-xl text-ink">
       <h2 className="text-4xl font-bold leading-[1.02] tracking-[-0.01em] sm:text-6xl">{c.title}</h2>
-      <p className={`mt-4 max-w-md text-[16.5px] leading-[1.55] ${dark ? "text-paperfix/70" : "text-[#5d594f]"}`}>
+      <p className="mt-4 max-w-md text-[16.5px] leading-[1.55] text-soft">
         {c.text}
       </p>
     </div>
@@ -132,11 +127,11 @@ function HandShot() {
 
 function HandStageText() {
   return (
-    <div className="max-w-xl text-paperfix">
+    <div className="max-w-xl text-ink">
       <h2 className="text-4xl font-bold leading-[1.02] tracking-[-0.01em] sm:text-6xl">
         Alles im Blick. Überall.
       </h2>
-      <p className="mt-4 max-w-md text-[16.5px] leading-[1.55] text-paperfix/70">
+      <p className="mt-4 max-w-md text-[16.5px] leading-[1.55] text-soft">
         Wer arbeitet wo. Was fehlt. Live in deiner Hand.
       </p>
     </div>
@@ -157,10 +152,9 @@ export default function HeroStory() {
         <section
           key={c.kicker}
           className="grid items-center gap-8 px-5 py-12 sm:px-8 md:grid-cols-2"
-          style={{ backgroundColor: STAGES[i + 1].bg }}
         >
           <div className={c.side === "left" ? "md:order-2" : ""}>
-            <StageText idx={i} dark={STAGES[i + 1].dark} />
+            <StageText idx={i} />
           </div>
           <div className={`mx-auto w-full max-w-[280px] ${c.side === "left" ? "md:order-1" : ""}`}>
             <PhoneShot src={c.img} alt={c.alt} />
@@ -169,7 +163,6 @@ export default function HeroStory() {
       ))}
       <section
         className="grid items-center gap-8 px-5 py-12 sm:px-8 md:grid-cols-2"
-        style={{ backgroundColor: STAGES[3].bg }}
       >
         <HandStageText />
         <HandShot />

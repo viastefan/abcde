@@ -5,7 +5,7 @@ import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/com
 import SiteChat from "@/components/SiteChat";
 import HashChain from "@/components/HashChain";
 import ProductLoop from "@/components/ProductLoop";
-import { GarantieSiegel, Marker } from "@/components/Garantie";
+import { Marker } from "@/components/Garantie";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -167,10 +167,10 @@ export default function VergleichPage() {
       </section>
 
       {/* FÄLSCHUNGSSICHER — der stärkste Abschnitt der Seite:
-          dunkle Bühne, Riesen-Headline, Hash-Kette als Grafik,
-          daneben der Produkt-Loop. */}
-      <section className="relative mt-16 overflow-hidden rounded-card bg-inkfix p-8 text-paperfix sm:mt-24 sm:p-12">
-        <GarantieSiegel tone="light" className="pointer-events-none absolute -right-16 -top-10 w-[340px] rotate-12 sm:w-[420px]" />
+          Riesen-Headline, Hash-Kette als Grafik, daneben der
+          Produkt-Loop. Seit 12.12.2026 (17:10 Uhr) ohne dunkle
+          Bühne — Abschnitt folgt dem Theme-Grund. */}
+      <section className="relative mt-16 sm:mt-24">
         <div className="relative">
         <h2 className="text-[44px] font-bold leading-[0.98] tracking-tight sm:text-7xl">
           FÄLSCHUNGS-
@@ -183,7 +183,7 @@ export default function VergleichPage() {
               Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher —{" "}
               <Marker>jede nachträgliche Änderung bleibt für immer sichtbar.</Marker>
             </p>
-            <p className="mt-4 max-w-xl text-[15.5px] font-medium leading-[1.6] text-paperfix/70">
+            <p className="mt-4 max-w-xl text-[15.5px] font-medium leading-[1.6] text-soft">
               Jeder Eintrag trägt eine Prüfsumme, die sich aus dem vorherigen Eintrag ableitet.
               Wer später etwas verändert, bricht die Kette — und genau das steht dann im Protokoll,
               auf jedem Bericht, für dich und deine Kunden prüfbar.
@@ -195,7 +195,7 @@ export default function VergleichPage() {
           <ProductLoop />
         </div>
         <p className="mt-10">
-          <Link href="/sicherheit" className="text-[15px] font-semibold text-paperfix underline decoration-paper/40 underline-offset-8 transition hover:decoration-paper">
+          <Link href="/sicherheit" className="text-[15px] font-semibold text-primary underline decoration-primary/40 underline-offset-8 transition hover:decoration-primary">
             Die Garantie im Wortlaut — § 1 bis § 4 →
           </Link>
         </p>

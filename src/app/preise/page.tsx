@@ -111,15 +111,16 @@ export default function PreisePage() {
           </p>
         </article>
 
-        {/* Ultra — Auto-Einteilung, ehrlich ohne Preis (Entscheidung offen) */}
-        <article className="rounded-card bg-inkfix p-8 text-paperfix sm:p-10">
+        {/* Ultra — Auto-Einteilung, ehrlich ohne Preis (Entscheidung
+            offen). Karte im Theme-Fill wie die übrigen Tarif-Karten. */}
+        <article className="rounded-card bg-fill p-8 sm:p-10">
           <h2 className="text-3xl font-bold tracking-tight">Schifta Ultra</h2>
-          <p className="mt-3 text-[16px] leading-[1.55] text-paperfix/75">
+          <p className="mt-3 text-[16px] leading-[1.55] text-soft">
             Der Plan entsteht von selbst: Die Auto-Einteilung mischt die Verfügbarkeiten deines
             Teams, erstellt die Einsätze automatisch und schiebt bei Ausfällen den Nächsten nach,
             der kann.
           </p>
-          <p className="mt-8 rounded-card bg-paperfix/10 p-6 text-[15px] font-medium leading-[1.55]">
+          <p className="mt-8 rounded-card bg-paper p-6 text-[15px] font-medium leading-[1.55]">
             Auch der Ultra-Preis ist noch nicht festgelegt — er steht hier, sobald er gilt.
             Keine erfundenen Zahlen.
           </p>
@@ -128,12 +129,13 @@ export default function PreisePage() {
 
       {/* Updates & Fortentwicklung — eigenes grosses Verkaufs-Thema
           im Tarif-Bereich (Stefan, 23:47 Uhr): In JEDEM Tarif
-          enthalten, Apple-Stil, wenig Text. */}
-      <section className="mt-4 rounded-card bg-inkfix p-8 text-paperfix sm:p-12">
+          enthalten, Apple-Stil, wenig Text. Seit 12.12.2026 (17:10 Uhr)
+          ohne eigene Fläche — Abschnitt folgt dem Theme-Grund. */}
+      <section className="mt-4 sm:mt-6">
         <h2 className="text-3xl font-bold leading-[1.08] tracking-[-0.02em] sm:text-5xl">
           Wird jeden Monat besser.
         </h2>
-        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-paperfix/75 sm:text-[17px]">
+        <p className="mt-4 max-w-xl text-[16px] leading-[1.55] text-soft sm:text-[17px]">
           Laufende Updates und die Fortentwicklung sind in jedem Tarif enthalten.
           Kein Aufpreis, kein Neukauf — Schifta wächst einfach mit.
         </p>

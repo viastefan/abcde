@@ -62,12 +62,14 @@ export default function PriceBand() {
       </p>
 
       {/* Updates-Thema (Stefan, 23:47 Uhr): gross und ruhig direkt
-          bei den Tarifen — in jedem Tarif enthalten. */}
-      <div className="mt-12 rounded-card bg-inkfix p-8 text-paperfix sm:p-10">
+          bei den Tarifen — in jedem Tarif enthalten. Seit 12.12.2026
+          (17:10 Uhr) ohne eigene Fläche: Abschnitte folgen dem
+          Theme-Grund, keine abgesetzten Bänder mehr. */}
+      <div className="mt-12">
         <p className="text-2xl font-bold leading-[1.12] tracking-[-0.02em] sm:text-3xl">
           Wird jeden Monat besser.
         </p>
-        <p className="mt-3 max-w-lg text-[15px] leading-[1.55] text-paperfix/75">
+        <p className="mt-3 max-w-lg text-[15px] leading-[1.55] text-soft">
           Laufende Updates und die Fortentwicklung sind in jedem Tarif enthalten — ohne Aufpreis.
         </p>
       </div>

@@ -97,35 +97,35 @@ export function SiteHeader() {
  */
 export function SiteFooter() {
   return (
-    <footer className="rounded-[28px] bg-inkfix px-6 py-12 text-[14px] text-paperfix/70 sm:px-10">
+    <footer className="px-6 py-12 text-[14px] text-soft sm:px-10">
       <div className="grid gap-10 pb-9 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <Logo size={30} animated={false} tone="light" />
+          <Logo size={30} animated={false} />
           <div className="mt-5">
             <FooterPhrases />
           </div>
           <p className="mt-3 max-w-[420px] leading-[1.55]">
             Zeiterfassung für Reinigungsteams: Schicht starten, Rundgang dokumentieren — Rest läuft von selbst.
           </p>
-          <p className="mt-3 max-w-[420px] leading-[1.55] text-paperfix/50">
+          <p className="mt-3 max-w-[420px] leading-[1.55] text-faint">
             Verarbeitung in Deutschland, keine US-Tracker.
           </p>
         </div>
         <div>
-          <p className="text-[16px] font-bold tracking-tight text-paperfix">Persönlich erreichbar — keine Warteschleife.</p>
+          <p className="text-[16px] font-bold tracking-tight text-ink">Persönlich erreichbar — keine Warteschleife.</p>
           <p className="mt-2 leading-[1.55]">
             Stefan &amp; Ramon antworten selbst.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/kontakt"
-              className="rounded-full bg-paper px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-paper/85"
+              className="rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/85"
             >
               Kontakt aufnehmen
             </Link>
             <Link
               href="/#demo"
-              className="rounded-full bg-white/10 px-4 py-2 text-[14px] font-semibold text-paperfix transition hover:bg-white/20"
+              className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-line"
             >
               Demo ausprobieren
             </Link>
@@ -135,11 +135,11 @@ export function SiteFooter() {
       <div className="grid gap-10 pt-9 sm:grid-cols-2 lg:grid-cols-4">
         {SITE_FOOTER_COLS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <p className="text-[13px] font-bold tracking-tight text-paperfix">{col.title}</p>
+            <p className="text-[13px] font-bold tracking-tight text-ink">{col.title}</p>
             <ul className="mt-4 flex flex-col gap-2.5">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="transition hover:text-paperfix">
+                  <Link href={l.href} className="transition hover:text-ink">
                     {l.label}
                   </Link>
                 </li>
@@ -149,15 +149,15 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="mt-10 pt-6">
-        <p className="text-[15px] font-bold tracking-tight text-paperfix">Fragen zu Schifta?</p>
+        <p className="text-[15px] font-bold tracking-tight text-ink">Fragen zu Schifta?</p>
         <p className="mt-1.5 max-w-[560px] leading-[1.55]">
           Schreib uns im Chat unten rechts — Antwort meist am selben Werktag.
         </p>
-        <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-paperfix/50">
+        <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-faint">
           <span>
             © {new Date().getFullYear()} {BRAND.name} — Zeiterfassung ohne Zettelwirtschaft.
           </span>
-          <ConsentOpenButton className="font-medium text-paperfix/70 underline-offset-2 transition hover:text-paperfix hover:underline" />
+          <ConsentOpenButton className="font-medium text-soft underline-offset-2 transition hover:text-ink hover:underline" />
         </p>
       </div>
     </footer>

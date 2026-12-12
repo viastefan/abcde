@@ -25,7 +25,7 @@ export default function FooterPhrases() {
     return () => clearInterval(t);
   }, []);
   return (
-    <p className="relative h-[24px] overflow-hidden text-[17px] font-bold tracking-tight text-paperfix" aria-live="off">
+    <p className="relative h-[24px] overflow-hidden text-[17px] font-bold tracking-tight text-ink" aria-live="off">
       {PHRASES.map((p, i) => (
         <span
           key={p}

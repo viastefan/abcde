@@ -22,7 +22,7 @@ import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 const blocks = [
   {
     img: "/screens/kalender.png",
-    tone: "bg-field",
+    tone: "",
     alt: "Schifta Monats-Kalender mit Team-Planung",
     kicker: "Planen",
     title: "Pläne, die sich selbst schreiben.",
@@ -31,7 +31,7 @@ const blocks = [
   },
   {
     img: "/screens/pause.png",
-    tone: "bg-secondary-soft",
+    tone: "",
     alt: "Schifta Arbeitsuhr mit laufender Pause",
     kicker: "Erfassen",
     title: "Ein Tipp. Zeit läuft.",
@@ -40,7 +40,7 @@ const blocks = [
   },
   {
     img: "/screens/aufgaben.png",
-    tone: "bg-primary-faint",
+    tone: "",
     alt: "Schifta Aufgaben-Ansicht mit Bereichs-Tags und Erklär-Text",
     kicker: "Aufgaben",
     title: "Jede Aufgabe erklärt sich selbst.",
@@ -49,7 +49,7 @@ const blocks = [
   },
   {
     img: "/screens/chat.png",
-    tone: "bg-inkfix",
+    tone: "",
     alt: "Schifta Team-Chat",
     kicker: "Zusammenarbeiten",
     title: "Alles im Team. Eine App.",
@@ -58,7 +58,7 @@ const blocks = [
   },
   {
     img: "/screens/admin-heute.png",
-    tone: "bg-field",
+    tone: "",
     alt: "Schifta Betreiber-Heute-Ansicht",
     kicker: "Nachweisen & abrechnen",
     title: "Qualität, die der Kunde sieht.",

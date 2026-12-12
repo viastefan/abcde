@@ -76,8 +76,15 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
 
   const load = useCallback(async () => {
     if (mode === "team") {
-      const from = addDaysStr(todayStr(), -70);
-      const to = addDaysStr(todayStr(), 70);
+      // Fenster = Cursor-Monat ± 7 Tage (max. 45 Tage). Die API deckelt
+      // den Zeitraum bei 62 Tagen — das frühere ±70-Tage-Fenster
+      // (141 Tage) lief deshalb IMMER in ein 400, `members` blieb leer
+      // und der Team-Kalender zeigte nie Einträge (Defekt, gefunden
+      // 12.12.2026). Monatswechsel lädt neu (cursorMonth-Abhängigkeit);
+      // die ±7 Tage decken die Rand-Wochen des Monatsrasters ab.
+      const first = `${cursorMonth}-01`;
+      const from = addDaysStr(first, -7);
+      const to = addDaysStr(`${shiftMonth(cursorMonth, 1)}-01`, 6);
       const res = await fetch(`/api/admin/calendar?from=${from}&to=${to}`, { cache: "no-store" }).catch(() => null);
       if (res?.ok) {
         const data = await res.json();
@@ -101,7 +108,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       setAbsences((d.absences || []).filter((a: Absence) => a.status !== "abgelehnt"));
     }
     setLoaded(true);
-  }, [mode]);
+  }, [mode, cursorMonth]);
 
   useEffect(() => {
     void load();

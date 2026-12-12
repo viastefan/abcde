@@ -166,18 +166,19 @@ export default function ReinigungPage() {
         </article>
       </section>
 
-      {/* Wechsel-Band */}
-      <section className="rounded-card bg-inkfix p-8 text-paperfix sm:p-12">
+      {/* Wechsel-Band — seit 12.12.2026 (17:10 Uhr) ohne eigene
+          Fläche: Abschnitt folgt dem Theme-Grund. */}
+      <section>
         <h2 className="max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
           Aktuell PlanD im Einsatz?
         </h2>
-        <p className="mt-3 max-w-xl text-[15px] leading-[1.55] text-paperfix/70">
+        <p className="mt-3 max-w-xl text-[15px] leading-[1.55] text-soft">
           Preis nur auf Anfrage, Demo-Termin, Branchensuite. Schifta startet kostenlos, ohne
           Verkaufsgespräch — und kann alles, was dein Betrieb täglich braucht.
         </p>
         <Link
           href="/vergleich"
-          className="mt-7 inline-block rounded-full bg-paper px-7 py-3.5 text-[15px] font-semibold text-ink transition hover:bg-fill"
+          className="mt-7 inline-block rounded-full bg-primary px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
         >
           Den Vergleich ansehen →
         </Link>

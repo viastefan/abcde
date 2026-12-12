@@ -323,21 +323,21 @@ export default function FunktionenPage() {
       ))}
 
       {/* KI-Band — von der Startseite hierher gezogen (Nr. 117,
-          12.12.2026): die eingebaute KI als Farb-Band über der
-          Spiel-Sektion. */}
-      <section className="mt-20 rounded-card bg-field p-8 text-inkfix sm:mt-24 sm:p-12">
+          12.12.2026). Seit 12.12.2026 (17:10 Uhr) ohne Farb-Fläche:
+          Abschnitte folgen dem Theme-Grund. */}
+      <section className="mt-20 sm:mt-24">
         <div className="flex items-start justify-between gap-6">
           <KiFigur variante="blau" zustand="ruhig" className="-mt-2 h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
         </div>
         <h2 className="mt-5 max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
           Einfach hinschreiben.
         </h2>
-        <p className="mt-3 max-w-xl text-[17px] leading-[1.5] text-inkfix/75">
+        <p className="mt-3 max-w-xl text-[17px] leading-[1.5] text-soft">
           „Anna arbeitet morgen von 8 bis 16 Uhr." — Schifta macht daraus Einsätze und Aufgaben. Kein Menü, kein Formular.
         </p>
         <Link
           href="#ki-steuerung"
-          className="mt-7 inline-block rounded-full bg-inkfix px-5 py-2.5 text-[15px] font-semibold text-paperfix transition hover:bg-inkfix/85"
+          className="mt-7 inline-block rounded-full bg-primary px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
         >
           So arbeitet die KI →
         </Link>
