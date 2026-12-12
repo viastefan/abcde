@@ -55,7 +55,7 @@ async function getGeoFast(): Promise<Geo | undefined> {
  * und steht danach oben in der Uhr-Ansicht (Karte + Start-Standort).
  * Verweigert → ehrlich ohne Standort weiter.
  */
-async function getGeoForStart(): Promise<Geo | undefined> {
+export async function getGeoForStart(): Promise<Geo | undefined> {
   if (!("geolocation" in navigator)) return undefined;
   let state: string | undefined;
   try {

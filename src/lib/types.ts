@@ -103,8 +103,17 @@ export type JobSite = {
   /** Name des Orts — wird gegen das Schicht-Label (Ort/Kunde) abgeglichen. */
   name: string;
   /** Adresse des Objekts (Bündel 11) — wird an Starten und in der
-      Live-Übersicht mit angezeigt. Fehlt = nur Koordinaten. */
+      Live-Übersicht mit angezeigt. Fehlt = nur Koordinaten. Wird aus
+      den strukturierten Teilen (street/zip/city) zusammengesetzt,
+      sobald der Admin sie pflegt (Stefan, 12.12.2026, 14:15 Uhr:
+      Objekt-Adresse VOLLSTÄNDIG — Straße, PLZ, Ort). */
   address?: string;
+  /** Straße + Hausnummer des Objekts (strukturiert, Admin-Pflege). */
+  street?: string;
+  /** Postleitzahl des Objekts (strukturiert, Admin-Pflege). */
+  zip?: string;
+  /** Ort des Objekts (strukturiert, Admin-Pflege). */
+  city?: string;
   lat: number;
   lng: number;
   /** Radius in Metern, innerhalb dessen ein Start als „am Einsatzort" gilt. */
@@ -1069,6 +1078,16 @@ export type Walkthrough = {
  * derselben Firma (Arbeitskraft ↔ Arbeitskraft, Arbeitskraft ↔ Admin).
  * Eine Konversation ist das Paar aus beiden E-Mails (convoKey).
  */
+/** Persönliche Notiz aus dem Plus-Menü (Stefan, 12.12.2026, 14:14 Uhr):
+    Der Nutzer hält eine Notiz fest — gespeichert je Nutzer, im selben
+    Menü wieder sichtbar und löschbar. */
+export type UserNote = {
+  id: string;
+  userEmail: string;
+  text: string;
+  createdAt: string;
+};
+
 export type ChatMessage = {
   id: string;
   companyId: string;

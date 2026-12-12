@@ -32,6 +32,14 @@ function cleanText(value: unknown, max: number): string | undefined {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** Anzeige-Adresse eines Objekts aus den strukturierten Teilen:
+    „Straße 12, 84028 Ort" — EINE Form für Anzeige, Karten und Links. */
+function composeAddress(parts: { street?: string; zip?: string; city?: string }): string | undefined {
+  const line2 = [parts.zip, parts.city].filter(Boolean).join(" ");
+  const full = [parts.street, line2].filter(Boolean).join(", ");
+  return full || undefined;
+}
+
 /**
  * Firmenbereich lesen: meine Firma (Admin: eigene, Mitarbeiter:
  * beigetretene) + Mitglieder + meine Rolle darin.
@@ -481,6 +489,54 @@ export async function POST(req: Request) {
     return NextResponse.json({ sites });
   }
 
+  if (action === "site.update") {
+    // OBJEKT-DATEN PFLEGEN (Stefan, 12.12.2026, 14:15 Uhr, „ganz
+    // wichtig"): Der Admin trägt zum Projekt/Objekt die VOLLSTÄNDIGE
+    // Adresse ein — Straße, PLZ, Ort und Koordinaten — damit jeder
+    // Einsatzort exakt hinterlegt ist und Mitarbeiter ihn im
+    // Dashboard samt Navigation sehen. address wird serverseitig aus
+    // den Teilen zusammengesetzt (eine Anzeige-Form überall).
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    }
+    const company = await companyOfOwner(me.email);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const siteId = String(body.siteId || "");
+    const sites: JobSite[] = [...(company.sites || [])];
+    const site = sites.find((s) => s.id === siteId);
+    if (!site) return NextResponse.json({ error: "Einsatzort nicht gefunden." }, { status: 404 });
+    const name = cleanText(body.name, 80);
+    const lat = cleanCoord(body.lat, -90, 90);
+    const lng = cleanCoord(body.lng, -180, 180);
+    if (!name || lat === undefined || lng === undefined) {
+      return NextResponse.json({ error: "Name und Standort (Breiten-/Längengrad) werden gebraucht." }, { status: 400 });
+    }
+    if (sites.some((s) => s.id !== siteId && s.name.trim().toLowerCase() === name.toLowerCase())) {
+      return NextResponse.json({ error: "Diesen Einsatzort gibt es schon." }, { status: 400 });
+    }
+    const street = cleanText(body.street, 120);
+    const zip = cleanText(body.zip, 12);
+    const city = cleanText(body.city, 80);
+    const composed = composeAddress({ street, zip, city }) || cleanText(body.address, 160);
+    site.name = name;
+    site.lat = lat;
+    site.lng = lng;
+    site.radiusM = cleanRadius(body.radiusM);
+    if (street) site.street = street; else delete site.street;
+    if (zip) site.zip = zip; else delete site.zip;
+    if (city) site.city = city; else delete site.city;
+    if (composed) site.address = composed; else delete site.address;
+    await putJson(companyPath(company.id), { ...company, sites });
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: user.email,
+      action: "site.update",
+      summary: `Objekt „${site.name}" gepflegt: ${site.address || "ohne Adresse"} · Radius ${site.radiusM} m`,
+    });
+    return NextResponse.json({ sites });
+  }
+
   if (action === "site.add" || action === "site.remove") {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
@@ -498,12 +554,18 @@ export async function POST(req: Request) {
       if (sites.some((s) => s.name.trim().toLowerCase() === name.toLowerCase())) {
         return NextResponse.json({ error: "Diesen Einsatzort gibt es schon." }, { status: 400 });
       }
-      const address = cleanText(body.address, 120);
+      const street = cleanText(body.street, 120);
+      const zip = cleanText(body.zip, 12);
+      const city = cleanText(body.city, 80);
+      const address = composeAddress({ street, zip, city }) || cleanText(body.address, 160);
       const clientMail = cleanText(body.clientEmail, 120);
       const site: JobSite = {
         id: randomUUID(),
         name,
         ...(address ? { address } : {}),
+        ...(street ? { street } : {}),
+        ...(zip ? { zip } : {}),
+        ...(city ? { city } : {}),
         ...(clientMail ? { clientEmail: clientMail.toLowerCase() } : {}),
         lat,
         lng,

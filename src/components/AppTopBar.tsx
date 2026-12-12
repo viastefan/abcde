@@ -303,13 +303,21 @@ export default function AppTopBar({
                 KEINE weisse Scheibe dahinter — und sichtbar EXAKT so
                 gross wie das Profilbild: Die Kugel füllt nur ~83 %
                 ihrer Canvas-Box, deshalb rendert die Figur in 48 px
-                im 40-px-Ketten-Slot (Überstand transparent). */}
+                im 40-px-Ketten-Slot (Überstand transparent).
+                MITTIG-REGEL (Stefan, 12.12.2026, 14:23 Uhr): Profilbild
+                und Iris stehen EXAKT auf einer Mittelachse — die Iris
+                ist dafür ABSOLUT auf der Slot-Mitte verankert
+                (translate -50 %/-50 %): Das alte Grid-Zentrieren liess
+                die übergrosse Figur an der Slot-Oberkante kleben
+                (gemessen 3,75 px zu tief). */}
             <span
-              className="relative grid h-10 w-10 shrink-0 place-items-center"
+              className="relative block h-10 w-10 shrink-0"
               style={{ zIndex: 30 }}
               aria-hidden
             >
-              <KiFigur variante="blau" zustand="ruhig" className="h-12 w-12 shrink-0" />
+              <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
+                <KiFigur variante="blau" zustand="ruhig" className="h-[48px] w-[48px] shrink-0" />
+              </span>
             </span>
             {stackMembers.length > 0 && (
               <span className="flex items-center" aria-hidden>
@@ -374,10 +382,10 @@ export default function AppTopBar({
             className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:ml-0 lg:pointer-events-none"
           >
             <span className="min-w-0">
-              <span className="block truncate text-[15px] font-extrabold leading-[1.12] tracking-[-0.03em]">
+              <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
                 {company?.name || BRAND.name}
               </span>
-              <span className="block truncate text-[14px] font-bold leading-tight tracking-[-0.01em] text-soft">
+              <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
                 {activeSite || "Alle Projekte"}
                 {unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
               </span>
@@ -389,35 +397,35 @@ export default function AppTopBar({
         ) : (
           <div className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left lg:ml-0" aria-label="Dein Projekt">
             <span className="min-w-0">
-              <span className="block truncate text-[15px] font-extrabold leading-[1.12] tracking-[-0.03em]">
+              <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
                 {company?.name || BRAND.name}
               </span>
-              <span className="block truncate text-[14px] font-bold leading-tight tracking-[-0.01em] text-soft">
+              <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
                 {activeSite || memberProject}
                 {unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
               </span>
             </span>
           </div>
         )}
-        {/* Erstellen-Plus (Stefan, 12.12.2026, 11:15 Uhr): Rechts
-            oben im Header, nur für Admins — öffnet das Erstellen-
-            Menü (Projekt, Aufgabe, Schicht planen, Einladung).
+        {/* Aktions-Plus (Stefan, 12.12.2026, 11:15 Uhr; seit
+            14:14 Uhr für ALLE Rollen): Rechts oben im Header —
+            öffnet das Plus-Menü (Schicht direkt starten, Notiz,
+            Nachricht ans Team; für Admins zusätzlich Projekt,
+            Aufgabe, Schicht planen, Einladung).
             Glas-Regel (Stefan, 12.12.2026, 13:08 Uhr): Das Plus ist
             Liquid Glass wie alle Header-Buttons — KEIN schwarzer
             Vollkreis, kein deckender Hintergrund, in beiden Modi. */}
-        {isAdmin && (
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
-            aria-label="Neu erstellen"
-            title="Neu erstellen"
-            className="glass-btn ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
-          >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
+          aria-label="Aktionen öffnen"
+          title="Aktionen"
+          className="glass-btn ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
       </div>
 
       {/* Unternehmens-/Projekt-Wechsler */}

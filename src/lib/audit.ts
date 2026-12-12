@@ -36,6 +36,7 @@ export type AuditEntry = {
     | "swap.request"
     | "template.apply"
     | "site.add"
+    | "site.update"
     | "site.remove"
     | "time.decide"
     | "automation.update"

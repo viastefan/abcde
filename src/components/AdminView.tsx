@@ -35,7 +35,7 @@ type Member = {
   tasksToday: { title: string; done: number; total: number }[];
 };
 
-type SiteInfo = { id: string; name: string; address?: string; lat: number; lng: number; radiusM: number; clientEmail?: string };
+type SiteInfo = { id: string; name: string; address?: string; street?: string; zip?: string; city?: string; lat: number; lng: number; radiusM: number; clientEmail?: string };
 type CompanyInfo = { id: string; name: string; inviteCode: string; ownerEmail?: string; sites?: SiteInfo[]; logoUrl?: string };
 type InviteInfo = {
   token: string;
@@ -127,6 +127,7 @@ export default function AdminView() {
   // ProjectCreateSheet (Stefan, 12.12.2026) — von hier, aus dem
   // Wechsler und aus dem Plus-Menü gleichermassen zu öffnen.
   const [projectSheetOpen, setProjectSheetOpen] = useState(false);
+  const [editSite, setEditSite] = useState<SiteInfo | null>(null);
   const [logoEditFile, setLogoEditFile] = useState<File | null>(null);
   const [entryOpen, setEntryOpen] = useState(false);
   const [entryDays, setEntryDays] = useState<number[]>([]);
@@ -808,17 +809,31 @@ export default function AdminView() {
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-semibold">{s.name}</span>
                       {s.address && <span className="block truncate text-[13px] text-soft">{s.address}</span>}
+                      {!s.address && (
+                        <span className="block text-[13px] font-semibold text-danger">
+                          Adresse fehlt — über „Bearbeiten" vervollständigen
+                        </span>
+                      )}
                       <span className="block text-[12px] text-faint">
                         {s.lat.toFixed(5)}, {s.lng.toFixed(5)} · Radius {s.radiusM} m
                       </span>
                     </span>
-                    <button
-                      onClick={() => removeSite(s.id)}
-                      disabled={busy}
-                      className="shrink-0 rounded-full px-3 py-1.5 text-[13px] font-medium text-danger transition hover:bg-danger/10 disabled:opacity-50"
-                    >
-                      Entfernen
-                    </button>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        onClick={() => setEditSite(s)}
+                        disabled={busy}
+                        className="rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                      >
+                        Bearbeiten
+                      </button>
+                      <button
+                        onClick={() => removeSite(s.id)}
+                        disabled={busy}
+                        className="rounded-full px-3 py-1.5 text-[13px] font-medium text-danger transition hover:bg-danger/10 disabled:opacity-50"
+                      >
+                        Entfernen
+                      </button>
+                    </span>
                   </div>
                   <label className="mt-2.5 flex items-center gap-2 text-[13px] text-soft">
                     <span className="shrink-0 font-medium">Auftraggeber:</span>
@@ -852,6 +867,7 @@ export default function AdminView() {
               Objekt an und es taucht sofort in Liste, Wechsler und
               Kopfzeile auf (company.sites aus der API-Antwort). */}
 <ProjectCreateSheet open={projectSheetOpen} onClose={() => setProjectSheetOpen(false)} onCreated={() => void load()} />
+<ProjectCreateSheet open={editSite !== null} site={editSite} onClose={() => setEditSite(null)} onCreated={() => void load()} />
         </div>
       )}
 

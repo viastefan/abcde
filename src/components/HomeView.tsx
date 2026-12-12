@@ -25,7 +25,7 @@ import TaskDetail from "./TaskDetail";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import { setDetailBack } from "@/lib/detail-nav";
 import Sheet from "./Sheet";
-import { osmPointUrl } from "@/lib/geo";
+import { matchSite, osmPointUrl } from "@/lib/geo";
 import { EmptyState } from "./UiStates";
 
 export type HomeSection =
@@ -86,6 +86,17 @@ function windowLabel(e: ScheduleEntry): string {
   const mins = plannedMinutes(e);
   const dur = mins ? ` · ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")} h` : "";
   return `${e.startTime} → ${e.endTime || "…"} Uhr${dur}`;
+}
+/** „Heute" / „Morgen" / „Mo., 15. Dez." für einen Plan-Eintrag. */
+function dayLabelFor(date: string): string {
+  if (date === todayStr()) return "Heute";
+  if (date === todayStr(new Date(Date.now() + 24 * 3600 * 1000))) return "Morgen";
+  return new Date(`${date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+}
+/** Google-Maps-Navigation zum Objekt (Stefan, 12.12.2026, 14:15 Uhr):
+    Deep-Link mit den exakten Koordinaten — ein Tipp und die Route steht. */
+function mapsRouteUrl(site: JobSite): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}`;
 }
 
 /** Großer Fortschritts-Ring der Stundenzettel-Karte (Primärfarbe). */
@@ -467,6 +478,24 @@ export default function HomeView({
     );
   }
 
+  // NÄCHSTE ANSTEHENDE SCHICHT (Stefan, 12.12.2026, 14:14 Uhr):
+  // Der Mitarbeiter sieht im Dashboard seine nächste geplante
+  // Schicht, BEVOR sie läuft — respektiert den Projekt-Filter
+  // (bei „Alle Projekte" die nächste über alle Projekte, bei einem
+  // gewählten Projekt die nächste dort). Dazu der genaue Standort
+  // des Objekts (14:15 Uhr): Adresse + Karte, antippbar → Route.
+  const nextEntry = useMemo(() => {
+    const now = new Date();
+    const t = todayStr(now);
+    const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    return plan
+      .filter((e) => atSite(e.label, e.title))
+      .filter((e) => e.date > t || (e.date === t && e.startTime > hhmm))
+      .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))[0];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plan, siteFilter]);
+  const nextSite = nextEntry ? matchSite(companySites, nextEntry.label || nextEntry.title) : null;
+
   // Aufgaben-Start startet KEINE Zeit (Stefan, 22:13 Uhr): „Öffnen"
   // führt auf die eigene grosse Aufgaben-Seite (Stefan, 22:59 Uhr)
   // — die Zeiterfassung startet einzig bewusst in der Uhr-Ansicht.
@@ -683,8 +712,12 @@ export default function HomeView({
             (-0.035em), minimal kleiner (30/38 px) — und die
             winkende Hand als Icon im Apple-/WhatsApp-Stil direkt
             an der Begrüßung (System-Emoji, rendert auf dem iPhone
-            exakt wie bei Apple/WhatsApp). */}
-        <h2 className="text-[30px] font-bold leading-[1.04] tracking-[-0.035em] lg:text-[38px]">
+            exakt wie bei Apple/WhatsApp).
+            ZWEIZEILIG-REGEL (Stefan, 12.12.2026, 14:14 Uhr): Die
+            Headline läuft IMMER auf höchstens ZWEI Zeilen, nie
+            drei — die Situations-Sätze sind dafür gekürzt
+            (/api/greeting) und line-clamp-2 ist die harte Kante. */}
+        <h2 className="line-clamp-2 text-[30px] font-bold leading-[1.04] tracking-[-0.035em] lg:text-[38px]">
           {greetingText || greeting()}
           <span aria-hidden className="ml-2 inline-block align-[-0.06em] text-[0.92em]">👋</span>
         </h2>
@@ -787,8 +820,14 @@ export default function HomeView({
                 Die Leute, die gerade in dieser Schicht arbeiten, als
                 kreisförmige Profilbilder in der Karte — auf einen
                 Blick, wer da ist (überlappende Reihe wie oben). */}
+            {/* Crew + Öffnen in EINER Zeile (Stefan, 12.12.2026,
+                14:14 Uhr): Die „Öffnen"-Pille sitzt RECHTS HÖHER —
+                auf Höhe der Avatar-/„Nur du gerade"-Zeile, direkt
+                unter dem Beginn-Chip — nicht mehr ganz unten am
+                Kartenende. */}
+            <span className="mt-3.5 flex w-full items-center justify-between gap-3">
             {shiftCrew.length > 0 && (
-              <span className="mt-3.5 flex items-center" role="img" aria-label={`Gerade in dieser Schicht: ${shiftCrew.map((p) => p.name).join(", ")}`}>
+              <span className="flex min-w-0 items-center" role="img" aria-label={`Gerade in dieser Schicht: ${shiftCrew.map((p) => p.name).join(", ")}`}>
                 {shiftCrew.slice(0, CREW_MAX).map((p, i) => (
                   <span
                     key={p.email || p.name}
@@ -808,26 +847,69 @@ export default function HomeView({
                     +{shiftCrew.length - CREW_MAX}
                   </span>
                 )}
-                <span className="ml-3 text-[13px] font-semibold text-soft" aria-hidden>
+                <span className="ml-3 truncate text-[13px] font-semibold text-soft" aria-hidden>
                   {shiftCrew.length === 1 ? "Nur du gerade" : `${shiftCrew.length} gerade in der Schicht`}
                 </span>
               </span>
             )}
-          </span>
-          {/* „Öffnen" als klares Element RECHTS UNTEN (Stefan,
-              12.12.2026, 13:13 Uhr): Statt des losen blauen Texts
-              auf Timer-Höhe steht jetzt eine echte Pille mit Pfeil
-              in der Fusszeile der Karte — unten rechts, eindeutig
-              antippbar. */}
-          <span className="mt-4 flex w-full justify-end">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[13.5px] font-bold text-white">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[13.5px] font-bold text-white">
               Öffnen
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </span>
+            </span>
           </span>
         </button>
+      )}
+      {/* ── Nächste Schicht (Stefan, 12.12.2026, 14:14/14:15 Uhr):
+          Solange keine Schicht läuft, steht hier die nächste
+          anstehende — mit Startzeit, Projekt und dem GENAUEN
+          Standort des Objekts: Karte + Adresse als ein antippbares
+          Element, das Google Maps mit dem Ziel öffnet (Route). */}
+      {!active && nextEntry && (
+        <section className="person-card mt-6 rounded-card bg-white p-5 card-soft" aria-label="Deine nächste Schicht">
+          <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
+            <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
+            Deine nächste Schicht
+            <span className="ml-auto shrink-0 rounded-full bg-primary-faint px-2.5 py-1 text-[12px] font-bold text-primary">
+              {dayLabelFor(nextEntry.date)}
+            </span>
+          </span>
+          <h3 className="mt-1.5 text-[21px] font-bold leading-[1.08] tracking-tight">
+            {nextSite?.name || nextEntry.label || nextEntry.title}
+          </h3>
+          <p className="mt-1 text-[15px] font-medium tabular-nums text-soft">
+            {windowLabel(nextEntry)}
+            {nextEntry.label && nextEntry.title !== nextEntry.label ? ` · ${nextEntry.title}` : ""}
+          </p>
+          {nextSite && (
+            <a
+              href={mapsRouteUrl(nextSite)}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 block overflow-hidden rounded-2xl bg-fill transition active:scale-[0.99]"
+              aria-label={`Route zu ${nextSite.name} in Google Maps öffnen`}
+            >
+              <span className="pointer-events-none block">
+                <GoogleMap
+                  markers={[{ id: nextSite.id, lat: nextSite.lat, lng: nextSite.lng, label: nextSite.name, sub: nextSite.address }]}
+                  height={110}
+                />
+              </span>
+              <span className="flex items-center gap-2 px-4 py-3">
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className="shrink-0">
+                  <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z" fill="#EA4335" />
+                  <circle cx="12" cy="9" r="2.6" fill="#fff" />
+                </svg>
+                <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
+                  {nextSite.address || nextSite.name}
+                </span>
+                <span className="shrink-0 text-[13.5px] font-bold text-primary">Route →</span>
+              </span>
+            </a>
+          )}
+        </section>
       )}
       {/* ── Team-Container (Stefan, 12.12.2026, 11:45 Uhr): Das
           ganze Team als überlappendes Avatar-Cluster wie auf der

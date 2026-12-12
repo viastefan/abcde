@@ -11,7 +11,7 @@ import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import SpellOverlay from "./SpellOverlay";
 import ShiftEndOverlay from "./ShiftEndOverlay";
-import CreateMenuSheet, { CREATE_EVENT, type CreateKind } from "./CreateMenuSheet";
+import CreateMenuSheet, { CREATE_EVENT, GO_TIMESHEET_EVENT, type CreateKind } from "./CreateMenuSheet";
 import AppSearchSheet from "./AppSearchSheet";
 import ConnectorWelcomeSheet from "./ConnectorWelcomeSheet";
 import { GlobalProjectCreateSheet, CREATE_PROJECT_EVENT } from "./ProjectCreateSheet";
@@ -377,7 +377,7 @@ function SidebarNav({
   settingsLabel?: string;
   onSettings?: () => void;
   onAdmin?: () => void;
-  /** Erstellen-Pille in der unteren Zeile (nur Admins). */
+  /** Plus-Pille in der unteren Zeile (alle Rollen, seit 12.12.2026, 14:14 Uhr). */
   onCreate?: () => void;
   /** Belohnungs-Karte ganz unten in der Leiste antippen. */
   onRewards?: () => void;
@@ -588,13 +588,14 @@ function SidebarNav({
             <span className="truncate text-[13.5px] font-semibold">Suche</span>
           </button>
         )}
-        {/* PLUS „Neu erstellen" (Stefan, 12.12.2026, 11:37 Uhr):
-            Der rechte der drei runden Buttons — ersetzt den früheren
-            Team-/Admin-Button an dieser Stelle (Admin bleibt als
-            eigener Navigations-Eintrag oben erreichbar). Antippen
-            öffnet die Erstellen-Auswahl (Aufgabe, Schicht-Eintrag,
-            Projekt, Einladung). Nur Admins. */}
-        {isAdmin && onCreate && (
+        {/* PLUS „Neu erstellen" (Stefan, 12.12.2026, 11:37 Uhr;
+            seit 14:14 Uhr für ALLE Rollen): Der rechte der drei
+            runden Buttons — ersetzt den früheren Team-/Admin-Button
+            an dieser Stelle (Admin bleibt als eigener
+            Navigations-Eintrag oben erreichbar). Antippen öffnet
+            das Plus-Menü (Schicht starten, Notiz, Nachricht und —
+            für Admins — die Erstellen-Auswahl). */}
+        {onCreate && (
           <button
             type="button"
             onClick={onCreate}
@@ -1309,9 +1310,15 @@ export default function AppShell({
     const t = setInterval(() => void loadUnread(), 45000);
     const onCompany = () => void loadCompany();
     window.addEventListener("schifta:company-changed", onCompany);
+    // Schicht aus dem Plus-Menü gestartet (Stefan, 12.12.2026,
+    // 14:14 Uhr): Shell lädt die Schichten neu, damit Dashboard +
+    // Uhr den laufenden Stand sofort zeigen.
+    const onShifts = () => void loadShifts();
+    window.addEventListener("schifta:shifts-changed", onShifts);
     return () => {
       clearInterval(t);
       window.removeEventListener("schifta:company-changed", onCompany);
+      window.removeEventListener("schifta:shifts-changed", onShifts);
     };
   }, [loadShifts, loadUnread, loadCompany]);
 
@@ -1430,6 +1437,14 @@ export default function AppShell({
     };
     window.addEventListener(CREATE_EVENT, onCreate);
     return () => window.removeEventListener(CREATE_EVENT, onCreate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Plus-Menü: „Zur laufenden Schicht" wechselt in die Uhr-Ansicht.
+  useEffect(() => {
+    const onGo = () => goTab("timesheet");
+    window.addEventListener(GO_TIMESHEET_EVENT, onGo);
+    return () => window.removeEventListener(GO_TIMESHEET_EVENT, onGo);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1863,10 +1878,10 @@ export default function AppShell({
             setTimeout(() => setSettingsOpen(true), 280);
           }}
           onAdmin={isAdmin ? () => { goTab("admin"); setNavOpen(false); } : undefined}
-          onCreate={isAdmin ? () => {
+          onCreate={() => {
             setNavOpen(false);
             setTimeout(() => window.dispatchEvent(new Event("schifta:create-menu")), 300);
-          } : undefined}
+          }}
           onRewards={() => {
             openSection("fortschritt");
             setNavOpen(false);

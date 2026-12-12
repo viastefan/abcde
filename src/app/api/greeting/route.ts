@@ -22,6 +22,11 @@ import { taskProgress, type Absence, type ScheduleEntry, type Shift, type Task }
  * „Guten Abend" / nachts „Hallo", Europe/Berlin) — für Admin,
  * Mitarbeiter und alle Rollen. Sie wird vorangestellt, nie doppelt:
  * Beginnt eine Vorlage selbst mit einer Anrede, bleibt sie allein.
+ *
+ * LÄNGEN-REGEL (Stefan, 12.12.2026, 14:14 Uhr): Die Headline im
+ * Dashboard läuft IMMER auf höchstens ZWEI Zeilen — die Vorlagen
+ * sind deshalb kurz gehalten (Anrede + Situations-Satz zusammen
+ * ≈ max. 45 Zeichen); neue Vorlagen nur in dieser Länge ergänzen.
  */
 
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
@@ -150,40 +155,40 @@ export async function GET() {
     // ── Probleme zuerst ──────────────────────────────────────────────
     if (sick.length > 0 && unstaffed.length > 0) {
       greeting = {
-        text: `Kurz aufgepasst: ${firstName(sick[0].userName)} ist heute krank — ${unstaffed[0].name} ist noch unbesetzt.`,
+        text: `${firstName(sick[0].userName)} ist krank — ${unstaffed[0].name} unbesetzt.`,
         kind: "problem",
         template: 1,
       };
     } else if (sick.length > 0) {
       greeting = {
-        text: `Heute ist ${firstName(sick[0].userName)} krank — das Team ist kleiner als geplant.`,
+        text: `${firstName(sick[0].userName)} ist heute krank.`,
         kind: "problem",
         template: 2,
       };
     } else if (unstaffed.length > 0) {
       greeting = {
-        text: `Eine Schicht ist heute unbesetzt: ${unstaffed[0].name} ab ${unstaffed[0].startTime} Uhr.`,
+        text: `Unbesetzt: ${unstaffed[0].name} ab ${unstaffed[0].startTime} Uhr.`,
         kind: "problem",
         template: 3,
       };
     } else if (companyOverdue.length > 1) {
       greeting = {
-        text: `Da ist noch was offen: ${companyOverdue.length} Aufgaben von gestern warten.`,
+        text: `${companyOverdue.length} Aufgaben von gestern offen.`,
         kind: "problem",
         template: 4,
       };
     } else if (companyOverdue.length === 1) {
       const t = companyOverdue[0];
       greeting = {
-        text: `Überfällig: „${t.siteName || t.title}" wartet seit gestern.`,
+        text: `„${t.siteName || t.title}" von gestern offen.`,
         kind: "problem",
         template: 5,
       };
     } else if (present > 0 && present === expectedNow && people.length > 1) {
-      greeting = { text: "Alle da, alles im Plan — guter Tag heute.", kind: "positiv", template: 10 };
+      greeting = { text: "Alle da, alles im Plan.", kind: "positiv", template: 10 };
     } else if (present > 0 && people.length > 1) {
       greeting = {
-        text: `${present} von ${expectedNow} sind schon im Einsatz.`,
+        text: `${present} von ${expectedNow} sind im Einsatz.`,
         kind: "positiv",
         template: 11,
       };
@@ -193,7 +198,7 @@ export async function GET() {
   if (!greeting && myOverdue.length > 0) {
     const t = myOverdue[0];
     greeting = {
-      text: `Bei dir ist noch was offen: „${t.siteName || t.title}" von gestern.`,
+      text: `„${t.siteName || t.title}" von gestern offen.`,
       kind: "problem",
       template: 6,
     };
@@ -202,7 +207,7 @@ export async function GET() {
   // ── Positives (eigener Zustand) ────────────────────────────────────
   if (!greeting && myActive?.status === "running") {
     greeting = {
-      text: `Du bist mittendrin — Schicht läuft seit ${timeLabel(myActive.startAt)} Uhr.`,
+      text: `Schicht läuft seit ${timeLabel(myActive.startAt)} Uhr.`,
       kind: "positiv",
       template: 7,
     };
@@ -212,7 +217,7 @@ export async function GET() {
     greeting = { text: "Alles erledigt heute. Starker Tag.", kind: "positiv", template: 9 };
   } else if (!greeting && myAreasTotal > 0 && myAreasDone > 0) {
     greeting = {
-      text: `Schon ${myAreasDone} von ${myAreasTotal} Bereichen geschafft — weiter so.`,
+      text: `${myAreasDone} von ${myAreasTotal} Bereichen geschafft.`,
       kind: "positiv",
       template: 12,
     };
@@ -221,13 +226,13 @@ export async function GET() {
   // ── Tageszeit ──────────────────────────────────────────────────────
   if (!greeting) {
     if (weekday === 1 && hour < 11) {
-      greeting = { text: "Montagmorgen — frisch in die Woche.", kind: "tageszeit", template: 14 };
+      greeting = { text: "Frisch in die Woche.", kind: "tageszeit", template: 14 };
     } else if (weekday === 5 && hour >= 14) {
-      greeting = { text: "Freitag — das Wochenende ist in Sicht.", kind: "tageszeit", template: 19 };
+      greeting = { text: "Das Wochenende ist in Sicht.", kind: "tageszeit", template: 19 };
     } else if (weekday === 0 || weekday === 6) {
-      greeting = { text: "Wochenend-Dienst — schön, dass du da bist.", kind: "tageszeit", template: 20 };
+      greeting = { text: "Schön, dass du da bist.", kind: "tageszeit", template: 20 };
     } else if (hour >= 22 || hour < 5) {
-      greeting = { text: "Hallo — späte Stunde, schön, dass du da bist.", kind: "tageszeit", template: 18 };
+      greeting = { text: "Hallo — schön, dass du da bist.", kind: "tageszeit", template: 18 };
     } else if (hour < 11) {
       greeting = { text: "Guten Morgen.", kind: "tageszeit", template: 13 };
     } else if (hour < 14) {
