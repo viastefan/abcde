@@ -41,7 +41,7 @@ const professions = [
 const blocks = [
   {
     img: "/screens/kalender.png",
-    tone: "bg-primary",
+    tone: "bg-field",
     alt: "Schifta Monats-Kalender mit Team-Planung",
     kicker: "Planen",
     title: "Pläne, die sich selbst schreiben.",
@@ -77,7 +77,7 @@ const blocks = [
   },
   {
     img: "/screens/admin-heute.png",
-    tone: "bg-secondary",
+    tone: "bg-field",
     alt: "Schifta Betreiber-Heute-Ansicht",
     kicker: "Nachweisen & abrechnen",
     title: "Qualität, die der Kunde sieht.",
@@ -306,7 +306,7 @@ export default function Home() {
       </section>
 
       {/* KI — unser Gegenstück zur Assistentin des Vorbilds, ehrlich beschrieben */}
-      <section className="rounded-card bg-secondary-soft p-8 sm:p-12">
+      <section className="rounded-card bg-field p-8 text-inkfix sm:p-12">
         <div className="flex items-start justify-between gap-6">
           {/* Maskottchen (11.12.2026): Die KI-Figur stellt sich im KI-Band vor —
               das Gesicht der App-KI (Bündel 12) und der Konnektoren (Bündel 13). */}
@@ -315,12 +315,12 @@ export default function Home() {
         <h2 className="mt-5 max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
           Einfach hinschreiben.
         </h2>
-        <p className="mt-3 max-w-xl text-[17px] leading-[1.5] text-soft">
+        <p className="mt-3 max-w-xl text-[17px] leading-[1.5] text-inkfix/75">
           „Anna arbeitet morgen von 8 bis 16 Uhr." — Schifta macht daraus Einsätze und Aufgaben. Kein Menü, kein Formular.
         </p>
         <Link
           href="/funktionen"
-          className="mt-7 inline-block rounded-full bg-secondary px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-secondary/85"
+          className="mt-7 inline-block rounded-full bg-inkfix px-5 py-2.5 text-[15px] font-semibold text-paperfix transition hover:bg-inkfix/85"
         >
           So arbeitet die KI →
         </Link>

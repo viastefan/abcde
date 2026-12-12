@@ -277,15 +277,15 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
           je Zeitpunkt: „x von y da" zählt nur, wer jetzt schon da
           sein muss (gestaffelte Starts). */}
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <div className="relative min-h-[118px] overflow-hidden rounded-card bg-primary p-4 text-white">
+        <div className="relative min-h-[118px] overflow-hidden rounded-card bg-field p-4 text-inkfix">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons3d/team.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
           <div className="absolute bottom-4 left-4">
             <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">
               {presentNow}
-              <span className="text-white/60">/{expectedNow}</span>
+              <span className="text-inkfix/55">/{expectedNow}</span>
             </p>
-            <p className="mt-1.5 text-[13.5px] font-semibold text-white/85">sind da</p>
+            <p className="mt-1.5 text-[13.5px] font-semibold text-inkfix/80">sind da</p>
           </div>
         </div>
         <div className="relative min-h-[118px] overflow-hidden rounded-card bg-white p-4 card-soft">

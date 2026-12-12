@@ -73,8 +73,8 @@ export function HeroGrow({ children }: { children: ReactNode }) {
  */
 const STAGES = [
   { bg: "#ffffff", dark: false },
-  { bg: "#e4e9fb", dark: false },
-  { bg: "#ebe8f6", dark: false },
+  { bg: "#cfdbf1", dark: false },
+  { bg: "#bfd1f2", dark: false },
   { bg: "#171410", dark: true },
 ];
 
