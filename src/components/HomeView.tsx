@@ -25,6 +25,9 @@ import TaskDetail from "./TaskDetail";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import { setDetailBack } from "@/lib/detail-nav";
 import Sheet from "./Sheet";
+import NativeConfirm from "./NativeConfirm";
+import { runShiftAction, type ShiftActionKind } from "@/lib/shiftaction";
+import { loadQueue, OFFLINE_QUEUE_EVENT } from "@/lib/offlinequeue";
 import { matchSite, osmPointUrl } from "@/lib/geo";
 import { EmptyState } from "./UiStates";
 
@@ -459,6 +462,56 @@ export default function HomeView({
 
   const active = shifts.find((s) => s.status === "running" || s.status === "paused");
   const [setupMode, setSetupMode] = useState<"create" | "join" | null>(null);
+
+  /* ── Direkte Aktionen in der Schicht-Karte (Stefan, 12.12.2026,
+     19:46 Uhr): Pause/Fortsetzen + Schicht beenden sitzen oben rechts
+     IN der Karte — kein Öffnen der Uhr-Ansicht mehr nötig. Beenden
+     fragt vorher im nativen Plattform-Dialog nach (NativeConfirm).
+     Der Ablauf selbst ist exakt der der Uhr-Ansicht (lib/shiftaction:
+     Server-Zeit, Offline-Warteschlange, Feierabend-Overlay). ─────── */
+  const [cardBusy, setCardBusy] = useState<ShiftActionKind | null>(null);
+  const [confirmStop, setConfirmStop] = useState(false);
+  const [cardHint, setCardHint] = useState("");
+  const [queueTick, setQueueTick] = useState(0);
+  useEffect(() => {
+    const onQueue = () => setQueueTick((n) => n + 1);
+    window.addEventListener(OFFLINE_QUEUE_EVENT, onQueue);
+    return () => window.removeEventListener(OFFLINE_QUEUE_EVENT, onQueue);
+  }, []);
+  // Anzeige-Stand der Karte: Server-Schicht + offline erfasste
+  // Stempel dieser Schicht verschmolzen (wie die Uhr-Ansicht in
+  // Clock.tsx) — eine offline gelegte Pause/Stopp zeigt die Karte
+  // sofort richtig, bis der Sync den Server-Stand angleicht.
+  const displayActive = useMemo<Shift | null>(() => {
+    if (!active) return null;
+    const s: Shift = { ...active, breaks: (active.breaks || []).map((b) => ({ ...b })) };
+    for (const q of loadQueue()) {
+      if (q.shiftId !== s.id) continue;
+      if (q.kind === "pause" && s.status === "running") {
+        s.status = "paused";
+        s.breaks = [...s.breaks, { id: `q-${q.qid}`, startAt: q.at }];
+      } else if (q.kind === "resume" && s.status === "paused") {
+        s.status = "running";
+        const open = s.breaks.find((b) => !b.endAt);
+        if (open) open.endAt = q.at;
+      } else if (q.kind === "stop" && s.status !== "done") {
+        s.status = "done";
+        s.endAt = q.at;
+        const open = s.breaks.find((b) => !b.endAt);
+        if (open) open.endAt = q.at;
+      }
+    }
+    return s.status === "done" ? null : s;
+  }, [active, queueTick]);
+
+  async function cardAct(kind: ShiftActionKind) {
+    if (!displayActive || cardBusy) return;
+    setCardBusy(kind);
+    setCardHint("");
+    const result = await runShiftAction(displayActive, kind);
+    setCardBusy(null);
+    if (!result.ok) setCardHint(result.error);
+  }
   // Eigene Schicht heute (für die Admin-Startseiten-Regel 11.12.2026).
   const todayLocal = new Date().toDateString();
   const hasOwnShiftToday = shifts.some((s) => new Date(s.startAt).toDateString() === todayLocal);
@@ -825,24 +878,79 @@ export default function HomeView({
           sofort klar ist, was die Aufgabe ist: Objekt + Zeitfenster
           + Kategorie groß lesbar, ruhiger Start-Button mit Schrift
           (keine Play-Blase mehr). ─────────────────────────────────── */}
-      {active && (
-        <button
-          onClick={onGoTimesheet}
+      {displayActive && (
+        <section
           className="person-card mt-6 flex w-full flex-col rounded-card bg-white p-5 text-left card-soft"
+          aria-label="Laufende Schicht"
         >
           <span className="min-w-0 w-full">
+            {/* Statuszeile + DIREKTE AKTIONEN oben rechts (Stefan,
+                12.12.2026, 19:46 Uhr): Pause/Fortsetzen und Beenden
+                sitzen direkt in der Karte — ohne die Uhr-Ansicht zu
+                öffnen. Beenden öffnet erst den nativen Bestätigungs-
+                Dialog (NativeConfirm); Abbruch lässt die Schicht
+                unverändert weiterlaufen. */}
             <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
-              <span className={`h-2.5 w-2.5 rounded-full ${active.status === "paused" ? "bg-pause" : "animate-pulse bg-live"}`} aria-hidden />
-              {active.status === "paused" ? "Pause läuft" : "Laufende Schicht"}
+              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${displayActive.status === "paused" ? "bg-pause" : "animate-pulse bg-live"}`} aria-hidden />
+              {displayActive.status === "paused" ? "Pause läuft" : "Laufende Schicht"}
+              <span className="ml-auto flex shrink-0 items-center gap-1.5">
+                {displayActive.status === "running" ? (
+                  <button
+                    type="button"
+                    onClick={() => void cardAct("pause")}
+                    disabled={cardBusy !== null}
+                    aria-label="Pause"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[12.5px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
+                  >
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <rect x="6" y="5" width="4" height="14" rx="1.4" />
+                      <rect x="14" y="5" width="4" height="14" rx="1.4" />
+                    </svg>
+                    Pause
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void cardAct("resume")}
+                    disabled={cardBusy !== null}
+                    aria-label="Pause beenden und fortsetzen"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[12.5px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
+                  >
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <path d="M8 5.5v13a1 1 0 0 0 1.52.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" />
+                    </svg>
+                    Fortsetzen
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setConfirmStop(true)}
+                  disabled={cardBusy !== null}
+                  aria-label="Schicht beenden"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[12.5px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
+                >
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                    <rect x="6" y="6" width="12" height="12" rx="2" />
+                  </svg>
+                  Beenden
+                </button>
+              </span>
             </span>
-            <span className="mt-1.5 block text-[21px] font-bold leading-[1.08] tracking-tight">
-              {active.label || "Schicht"}
-            </span>
-            {/* Fetter LIVE-TIMER (Stefan, 12.12.2026, 11:06 Uhr):
-                die laufende Zeit groß/fett und sekündlich mitzählend
-                direkt in dieser Karte — eigene Komponente mit eigenem
-                1-s-Takt, damit nicht die ganze Home neu rendert. */}
-            <LiveShiftTimer shift={active} />
+            <button
+              type="button"
+              onClick={onGoTimesheet}
+              className="mt-1.5 block w-full text-left"
+              aria-label="Schicht öffnen"
+            >
+              <span className="block text-[21px] font-bold leading-[1.08] tracking-tight">
+                {displayActive.label || "Schicht"}
+              </span>
+              {/* Fetter LIVE-TIMER (Stefan, 12.12.2026, 11:06 Uhr):
+                  die laufende Zeit groß/fett und sekündlich mitzählend
+                  direkt in dieser Karte — eigene Komponente mit eigenem
+                  1-s-Takt, damit nicht die ganze Home neu rendert. */}
+              <LiveShiftTimer shift={displayActive} />
+            </button>
             {/* Crew + Öffnen in EINER Zeile (Stefan, 12.12.2026,
                 14:14 Uhr): Die „Öffnen"-Pille sitzt RECHTS HÖHER —
                 auf Höhe der Crew-Zeile, direkt unter dem Beginn-Chip
@@ -861,22 +969,43 @@ export default function HomeView({
                 {shiftCrew.length === 1 ? "Nur du gerade" : `${shiftCrew.length} gerade in der Schicht`}
               </span>
             )}
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[13.5px] font-bold text-white">
+            <button
+              type="button"
+              onClick={onGoTimesheet}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[13.5px] font-bold text-white transition active:scale-95"
+            >
               Öffnen
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
+            </button>
             </span>
-            </span>
+            {cardHint && (
+              <span className="mt-3 block text-[13px] font-semibold text-[#c81e1e]">{cardHint}</span>
+            )}
           </span>
-        </button>
+          <NativeConfirm
+            open={confirmStop}
+            title="Schicht beenden?"
+            message="Die laufende Schicht wird beendet und gespeichert."
+            confirmLabel="Beenden"
+            cancelLabel="Abbrechen"
+            destructive
+            busy={cardBusy === "stop"}
+            onCancel={() => setConfirmStop(false)}
+            onConfirm={() => {
+              setConfirmStop(false);
+              void cardAct("stop");
+            }}
+          />
+        </section>
       )}
       {/* ── Nächste Schicht (Stefan, 12.12.2026, 14:14/14:15 Uhr):
           Solange keine Schicht läuft, steht hier die nächste
           anstehende — mit Startzeit, Projekt und dem GENAUEN
           Standort des Objekts: Karte + Adresse als ein antippbares
           Element, das Google Maps mit dem Ziel öffnet (Route). */}
-      {!active && nextEntry && (
+      {!displayActive && nextEntry && (
         <section className="person-card mt-6 rounded-card bg-white p-5 card-soft" aria-label="Deine nächste Schicht">
           <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
             <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
