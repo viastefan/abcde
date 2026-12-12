@@ -1403,7 +1403,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
               In der geschlossenen Leiste liegt KEINE sichtbare Linie über
               dem Inhalt anderer Ansichten — dort bleibt nur eine
               unsichtbare Greif-Fläche für die Geste. Desktop: kein Griff. */}
-          {sheetOpen && <span className="h-[5px] w-10 rounded-full bg-line lg:hidden" aria-hidden />}
+          {sheetOpen && <span className="sheet-grip-bar lg:hidden" aria-hidden />}
         </div>
         {sheetOpen && (
           <button

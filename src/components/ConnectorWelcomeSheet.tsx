@@ -115,7 +115,7 @@ export default function ConnectorWelcomeSheet({ onConnect, userEmail }: { onConn
 
   return (
     <Sheet open={open} onClose={dismiss} label="Konnektor wählen">
-      <div className="px-1 pb-2">
+      <div className="pb-2">
         <h2 className="pr-12 text-[24px] font-extrabold leading-[1.08] tracking-tight text-ink">Konnektor wählen</h2>
         <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-soft">
           Verbinde deine KI — sie arbeitet mit deinen Zeiten.

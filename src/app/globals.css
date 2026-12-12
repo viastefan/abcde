@@ -1060,6 +1060,37 @@ h4,
    mit Blur und weichem Lichtrand statt Vollfarbe. Eine gemeinsame
    Klasse für alle Sheets/Karten mit Zieh-Griff; auf dunklem Grund
    die hellere Glas-Variante. */
+/* ── EIN Griff-Maß für alle Sheets (Stefan, 12.12.2026, 20:57 Uhr —
+   „beim Drag-Handle immer auf gleiches Padding achten"): Balken
+   36 × 5 px, 8 px unter der Oberkante, 16 px Luft bis zum Inhalt,
+   Inhalt links/rechts 24 px, Schließen-Knopf auf derselben 24-px-Kante.
+   Greif-Zone volle Breite und 44 px hoch (unsichtbar nach unten
+   verlängert), ohne den Inhalt zu verschieben. */
+.sheet-grip {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 16px;
+  cursor: grab;
+  touch-action: none;
+}
+.sheet-grip::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -15px 0;
+}
+.sheet-grip:active {
+  cursor: grabbing;
+}
+.sheet-grip-bar {
+  width: 36px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(19 23 34 / 0.22);
+}
+.dark .sheet-grip-bar:not(.auth-stage *) {
+  background: rgb(255 255 255 / 0.34);
+}
 .drag-handle {
   background: rgb(19 23 34 / 0.22);
   -webkit-backdrop-filter: blur(8px) saturate(1.4);

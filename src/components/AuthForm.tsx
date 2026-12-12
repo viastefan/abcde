@@ -501,7 +501,7 @@ export default function AuthForm({
         ) : (
           <>
         <div
-          className={`auth-card animate-rise rounded-card p-7 shadow-pop max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:max-h-[94dvh] max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-[36px] max-sm:px-6 max-sm:pb-9 max-sm:pt-3 sm:p-8 ${
+          className={`auth-card animate-rise rounded-card p-7 shadow-pop max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:max-h-[94dvh] max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-[36px] max-sm:px-6 max-sm:pb-9 max-sm:pt-0 sm:p-8 ${
             sheetDrag ? "" : "transition-transform duration-300 ease-out"
           }`}
           style={{ transform: sheetY ? `translateY(${sheetY}px)` : undefined }}
@@ -512,7 +512,7 @@ export default function AuthForm({
               wechselt zwischen offen und Ruhe-Position. */}
           {sheetGrip && (
           <div
-            className="-mx-6 mb-3 flex min-h-11 cursor-grab touch-none items-start justify-center pt-1 active:cursor-grabbing sm:hidden"
+            className="sheet-grip sm:hidden"
             role="button"
             aria-label="Schließen — zurück zum Start"
             onPointerDown={onSheetDown}
@@ -524,7 +524,7 @@ export default function AuthForm({
               if (!sheetMoved.current) closeSheet();
             }}
           >
-            <span className="h-[5px] w-11 rounded-full bg-ink/25" aria-hidden />
+            <span className="sheet-grip-bar" aria-hidden />
           </div>
           )}
           <h1 className="text-headline font-bold tracking-[-0.03em]">

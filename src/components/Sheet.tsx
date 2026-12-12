@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useInstall } from "@/lib/install";
 
 /**
  * Sheet/Dialog der App (11.12.2026):
@@ -51,7 +50,6 @@ export default function Sheet({
    */
   tone?: "glass" | "paper";
 }) {
-  const { ready, standalone } = useInstall();
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -77,7 +75,8 @@ export default function Sheet({
   if (!open) return null;
   if (typeof document === "undefined") return null;
 
-  const canDrag = ready && standalone;
+  // Griff auf jedem Handy (Web + installierte App), nie am Desktop.
+  const canDrag = true;
 
   function onGripDown(e: React.PointerEvent) {
     if (!canDrag) return;
@@ -133,12 +132,12 @@ export default function Sheet({
             der Web-Version und am Desktop gibt es keinen Griff. */}
         {canDrag && (
           <div
-            className="flex cursor-grab touch-none justify-center pb-2 pt-3 active:cursor-grabbing sm:hidden"
+            className="sheet-grip sm:hidden"
             onPointerDown={onGripDown}
             role="button"
             aria-label="Nach unten ziehen zum Schließen"
           >
-            <span className="drag-handle h-[5px] w-10 rounded-full" aria-hidden />
+            <span className="sheet-grip-bar" aria-hidden />
           </div>
         )}
         {/* X zum Schließen — IMMER sichtbar (Stefan, 22:55 Uhr). */}
@@ -146,13 +145,13 @@ export default function Sheet({
           type="button"
           onClick={onClose}
           aria-label="Schließen"
-          className="absolute right-3.5 top-3.5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink transition hover:opacity-80 active:scale-95"
+          className="absolute right-6 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink transition hover:opacity-80 active:scale-95"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
             <path d="M5 5l14 14M19 5L5 19" />
           </svg>
         </button>
-        <div className={`${size === "lg" ? "max-h-[calc(92dvh-28px)]" : "max-h-[calc(86dvh-28px)]"} overflow-y-auto px-5 pb-6 ${canDrag ? "sm:pt-4" : "pt-4"}`}>{children}</div>
+        <div className={`${size === "lg" ? "max-h-[calc(92dvh-28px)]" : "max-h-[calc(86dvh-28px)]"} overflow-y-auto px-6 pb-6 sm:pt-6`}>{children}</div>
       </div>
     </div>,
     document.body,
