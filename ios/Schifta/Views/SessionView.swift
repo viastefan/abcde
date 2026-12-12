@@ -107,7 +107,7 @@ struct SessionView: View {
                     if let label = shift.label {
                         Text(label).schiftaSection().foregroundStyle(SchiftaTheme.ink)
                     }
-                    Text("Seit \(ISODate.timeLabel(shift.startAt)) Uhr eingestempelt")
+                    Text("Seit \(ISODate.timeLabel(shift.startAt)) Uhr in der Schicht")
                         .schiftaCaption()
                         .foregroundStyle(SchiftaTheme.soft)
                     if shift.startGeo != nil {
@@ -116,7 +116,7 @@ struct SessionView: View {
                             .foregroundStyle(SchiftaTheme.live)
                     }
                     if let flag = shift.geoFlag {
-                        Label("Stempel \(Int(flag.distanceM)) m vom Einsatzort entfernt", systemImage: "exclamationmark.triangle")
+                        Label("Start \(Int(flag.distanceM)) m vom Einsatzort entfernt", systemImage: "exclamationmark.triangle")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(SchiftaTheme.warn)
                     }
@@ -136,7 +136,7 @@ struct SessionView: View {
                         showMoment = true
                     }
                 }
-                SchiftaPrimaryButton(title: "Ausstempeln", systemImage: "stop.fill", isLoading: state.isBusy) {
+                SchiftaPrimaryButton(title: "Feierabend", systemImage: "stop.fill", isLoading: state.isBusy) {
                     showCloseout = true
                 }
             }

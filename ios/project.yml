@@ -30,7 +30,7 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         NSCameraUsageDescription: "Schifta braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten möchtest."
         NSPhotoLibraryUsageDescription: "Schifta braucht Zugriff auf deine Fotos nur, wenn du ein Bild zu einem Moment oder einer Kontrolle hinzufügen möchtest."
-        NSLocationWhenInUseUsageDescription: "Schifta erfasst deinen Standort nur beim Ein- und Ausstempeln und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht."
+        NSLocationWhenInUseUsageDescription: "Schifta erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht."
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft

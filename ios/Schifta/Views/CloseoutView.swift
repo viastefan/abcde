@@ -52,7 +52,7 @@ struct CloseoutView: View {
                     }
 
                     SchiftaPrimaryButton(
-                        title: mode == .stopActive ? "Ausstempeln & speichern" : "Abschluss speichern",
+                        title: mode == .stopActive ? "Feierabend & speichern" : "Abschluss speichern",
                         isLoading: state.isBusy
                     ) {
                         Task { await save() }
