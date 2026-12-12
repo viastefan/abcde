@@ -507,13 +507,14 @@ export default function HomeView({
   const sliderCount = sliderTasks.length + sliderEntries.length;
   const activeSiteRecord = siteFilter ? companySites.find((s) => s.name === siteFilter) : undefined;
 
-  // Crew der laufenden Schicht (Stefan, 12.12.2026, 11:08 Uhr):
-  // Alle, die GERADE in dieser Schicht arbeiten — live (laufend oder
-  // pausiert) am selben Objekt wie die eigene Schicht (ihr Label ist
-  // der Objekt-Schlüssel, exakt wie in /api/projects/today). Ich
-  // selbst zuerst, dann Inhaber, dann Name. Findet die Zuordnung
-  // niemanden (Daten noch unterwegs), steht mindestens ich selbst
-  // in der Reihe — meine Schicht läuft ja.
+  // Crew der laufenden Schicht (Stefan, 12.12.2026, 11:08 Uhr;
+  // seit 17:59 Uhr nur noch als ZAHL/TEXT in der Karte, keine
+  // Bilder mehr): Alle, die GERADE in dieser Schicht arbeiten —
+  // live (laufend oder pausiert) am selben Objekt wie die eigene
+  // Schicht (ihr Label ist der Objekt-Schlüssel, exakt wie in
+  // /api/projects/today). Ich selbst zuerst, dann Inhaber, dann
+  // Name. Findet die Zuordnung niemanden (Daten noch unterwegs),
+  // stehe mindestens ich selbst in der Liste — meine Schicht läuft ja.
   const shiftCrew = useMemo<ShiftCrewPerson[]>(() => {
     if (!active) return [];
     const siteKey = (active.label || "").trim().toLowerCase();
@@ -541,11 +542,12 @@ export default function HomeView({
         a.name.localeCompare(b.name),
     );
   }, [teamToday, active, userName, userEmail, userAvatarUrl]);
-  const CREW_MAX = 6;
 
-  // Team-Container (Stefan, 12.12.2026, 11:45 Uhr): Das GANZE Team
-  // als Avatar-Cluster wie auf der Website (überlappende runde
-  // Profilbilder); ein Tipp klappt die geordnete Team-Übersicht auf.
+  // Team-Container (Stefan, 12.12.2026, 11:45 Uhr; seit 17:59 Uhr
+  // der EINZIGE Ort für fremde Profilbilder im Dashboard): Das
+  // GANZE Team als Avatar-Cluster wie auf der Website (überlappende
+  // runde Profilbilder); ein Tipp klappt die geordnete
+  // Team-Übersicht auf.
   // Liste = Firmen-Mitglieder, angereichert mit Live-Stand von heute.
   const [teamOpen, setTeamOpen] = useState(false);
   const teamAll = useMemo(() => {
@@ -827,40 +829,22 @@ export default function HomeView({
                 direkt in dieser Karte — eigene Komponente mit eigenem
                 1-s-Takt, damit nicht die ganze Home neu rendert. */}
             <LiveShiftTimer shift={active} />
-            {/* Crew dieser Schicht (Stefan, 12.12.2026, 11:08 Uhr):
-                Die Leute, die gerade in dieser Schicht arbeiten, als
-                kreisförmige Profilbilder in der Karte — auf einen
-                Blick, wer da ist (überlappende Reihe wie oben). */}
             {/* Crew + Öffnen in EINER Zeile (Stefan, 12.12.2026,
                 14:14 Uhr): Die „Öffnen"-Pille sitzt RECHTS HÖHER —
-                auf Höhe der Avatar-/„Nur du gerade"-Zeile, direkt
-                unter dem Beginn-Chip — nicht mehr ganz unten am
-                Kartenende. */}
+                auf Höhe der Crew-Zeile, direkt unter dem Beginn-Chip
+                — nicht mehr ganz unten am Kartenende.
+                AVATAR-LOGIK NEU (Stefan, 12.12.2026, 17:59 Uhr):
+                KEINE Profilbilder mehr in dieser Karte — wer gerade
+                in der Schicht ist, steht nur als TEXT („2 gerade in
+                der Schicht"); fremde Profilbilder gibt es im
+                Dashboard nur noch im Team-Container. */}
             <span className="mt-3.5 flex w-full items-center justify-between gap-3">
             {shiftCrew.length > 0 && (
-              <span className="flex min-w-0 items-center" role="img" aria-label={`Gerade in dieser Schicht: ${shiftCrew.map((p) => p.name).join(", ")}`}>
-                {shiftCrew.slice(0, CREW_MAX).map((p, i) => (
-                  <span
-                    key={p.email || p.name}
-                    title={p.name}
-                    className={`relative block rounded-full ring-2 ring-white ${i > 0 ? "-ml-[11px]" : ""}`}
-                    style={{ zIndex: CREW_MAX - i }}
-                    aria-hidden
-                  >
-                    <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={34} />
-                    {(p.isOwner || p.memberRole === "lead") && (
-                      <span className="absolute inset-0 rounded-full ring-2 ring-primary" aria-hidden />
-                    )}
-                  </span>
-                ))}
-                {shiftCrew.length > CREW_MAX && (
-                  <span className="relative z-0 -ml-[11px] grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-fill text-[11.5px] font-bold text-soft ring-2 ring-white" aria-hidden>
-                    +{shiftCrew.length - CREW_MAX}
-                  </span>
-                )}
-                <span className="ml-3 truncate text-[13px] font-semibold text-soft" aria-hidden>
-                  {shiftCrew.length === 1 ? "Nur du gerade" : `${shiftCrew.length} gerade in der Schicht`}
-                </span>
+              <span
+                className="min-w-0 truncate text-[13.5px] font-semibold text-soft"
+                title={`Gerade in dieser Schicht: ${shiftCrew.map((p) => p.name).join(", ")}`}
+              >
+                {shiftCrew.length === 1 ? "Nur du gerade" : `${shiftCrew.length} gerade in der Schicht`}
               </span>
             )}
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[13.5px] font-bold text-white">
@@ -924,7 +908,9 @@ export default function HomeView({
       )}
       {/* ── Team-Container (Stefan, 12.12.2026, 11:45 Uhr): Das
           ganze Team als überlappendes Avatar-Cluster wie auf der
-          Website; Tipp klappt alle geordnet nebeneinander auf. */}
+          Website; Tipp klappt alle geordnet nebeneinander auf.
+          Seit 17:59 Uhr (Stefan) der EINZIGE Ort für fremde
+          Profilbilder im Dashboard. */}
       {teamAll.length > 0 && (
         <section className="person-card mt-6 rounded-card bg-white p-5 card-soft" aria-label="Team">
           <button
@@ -1105,22 +1091,15 @@ export default function HomeView({
                   <span className="mt-1 block truncate text-[13.5px] font-medium text-soft">
                     Auftraggeber: <span className="font-semibold text-ink">{clientLabel}</span>
                   </span>
+                  {/* AVATAR-LOGIK (Stefan, 12.12.2026, 17:59 Uhr):
+                      Keine Avatar-Stapel mehr in den Projekt-Karten
+                      — Anwesenheit steht als Text („2 vor Ort");
+                      Profilbilder nur noch im Team-Container. */}
                   {(crew.length > 0 || openCount > 0) && (
-                    <span className="mt-3 flex items-center gap-2">
-                      {crew.length > 0 && (
-                        <span className="flex items-center" aria-hidden>
-                          {crew.slice(0, 4).map((p, i) => (
-                            <span key={p.email} className={`relative block rounded-full ring-2 ring-white ${i > 0 ? "-ml-[9px]" : ""}`} style={{ zIndex: 4 - i }}>
-                              <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={26} />
-                            </span>
-                          ))}
-                        </span>
-                      )}
-                      <span className="text-[12.5px] font-semibold text-soft">
-                        {crew.length > 0 ? `${crew.length} vor Ort` : ""}
-                        {crew.length > 0 && openCount > 0 ? " · " : ""}
-                        {openCount > 0 ? `${openCount} Aufgaben offen` : ""}
-                      </span>
+                    <span className="mt-3 block text-[12.5px] font-semibold text-soft">
+                      {crew.length > 0 ? `${crew.length} vor Ort` : ""}
+                      {crew.length > 0 && openCount > 0 ? " · " : ""}
+                      {openCount > 0 ? `${openCount} Aufgaben offen` : ""}
                     </span>
                   )}
                 </button>

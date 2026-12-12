@@ -88,13 +88,12 @@ export default function AppTopBar({
   // Umschalter-Regel (Stefan, 23:50 Uhr): Der Projekt-Wechsel ist
   // ÜBERALL dieselbe Komponente mit demselben Verhalten — das Sheet.
   // Das frühere Sonder-Pop-up der installierten App ist entfallen.
-  // Mitglieder-Stapel IN der Kopfzeile (Stefan, 23:53 Uhr): Neben
-  // seinem Profilbild sitzt die IRIS, daneben reihen sich die
-  // WEITEREN Mitglieder des AKTIVEN Projekts als halb überlappender
-  // Avatar-Stapel ein. Beim Projekt-Wechsel folgt die Reihe dem
-  // Projekt (Daten: /api/projects/today, Zeilen je Projekt).
+  // Projekt-Zeilen aus /api/projects/today — die Kopfzeile braucht
+  // sie nur noch für Admin-Status und das EINE Projekt eines
+  // Mitarbeiters (Titelblock). AVATAR-LOGIK NEU (Stefan,
+  // 12.12.2026, 17:59 Uhr): KEINE Mitglieder-Kette mehr im Header —
+  // oben stehen nur das eigene Profilbild und die Iris.
   const [groupRows, setGroupRows] = useState<{ name: string; members: GroupPerson[] }[]>([]);
-  const [groupConnectors, setGroupConnectors] = useState<{ id: string; label: string }[]>([]);
   // Admin-Status für die Erstellen-Zugänge (Plus im Header +
   // Anlegen-Knopf im Wechsler, Stefan, 12.12.2026, 11:15 Uhr).
   const [isAdmin, setIsAdmin] = useState(false);
@@ -105,21 +104,13 @@ export default function AppTopBar({
       const data = await res.json().catch(() => null);
       if (!data) return;
       setIsAdmin(Boolean(data.isAdmin));
-      const rows: { name?: string; members?: GroupPerson[]; connectors?: { id: string; label: string }[] }[] =
+      const rows: { name?: string; members?: GroupPerson[] }[] =
         Array.isArray(data.projects) && data.projects.length > 0
           ? data.projects
           : Array.isArray(data.team) && data.team.length > 0
-            ? [{ name: "", members: data.team as GroupPerson[], connectors: (data.connectors || []) as { id: string; label: string }[] }]
+            ? [{ name: "", members: data.team as GroupPerson[] }]
             : [];
       setGroupRows(rows.map((r) => ({ name: r.name || "", members: r.members || [] })));
-      const byId = new Map<string, { id: string; label: string }>();
-      for (const row of rows) {
-        for (const c of row.connectors || []) if (!byId.has(c.id)) byId.set(c.id, c);
-      }
-      for (const c of (data.connectors || []) as { id: string; label: string }[]) {
-        if (!byId.has(c.id)) byId.set(c.id, c);
-      }
-      setGroupConnectors([...byId.values()]);
     })();
   }, []);
   // Detail-Modus (Stefan, 20:42 Uhr): Ist eine Detail-Ansicht offen,
@@ -205,28 +196,6 @@ export default function AppTopBar({
 
   const fresh = items.filter((n) => !n.readAt).slice(0, 2);
 
-  // Stapel-Mitglieder des AKTIVEN Projekts (Stefan, 23:53 Uhr):
-  // „Alle Projekte" = alle Projekte zusammen; sonst nur die Zeile
-  // des gewählten Projekts. Er selbst steht NICHT im Stapel — sein
-  // Bild ist der Menü-Knopf daneben.
-  const stackMembers = (() => {
-    const row = activeSite ? groupRows.find((r) => r.name === activeSite) : undefined;
-    let pool: GroupPerson[];
-    if (row) {
-      pool = row.members;
-    } else {
-      const byEmail = new Map<string, GroupPerson>();
-      for (const r of groupRows) {
-        for (const m of r.members) {
-          if (!byEmail.has(m.email.toLowerCase())) byEmail.set(m.email.toLowerCase(), m);
-        }
-      }
-      pool = [...byEmail.values()];
-    }
-    return pool.filter((m) => m.email.toLowerCase() !== userEmail.toLowerCase());
-  })();
-  const STACK_MAX = 5;
-
   // Das EINE Projekt eines Mitarbeiters (Stefan, 12.12.2026,
   // 11:43 Uhr): aus seiner Projekt-Zeile bzw. dem einzigen Objekt
   // der Firma abgeleitet — der Wechsler ist Admin-Sache.
@@ -285,13 +254,13 @@ export default function AppTopBar({
             )}
           </button>
         )}
-        {/* Iris + Mitglieder als EINE überlappende KETTE in der
-            Kopfzeile (Stefan, 23:53 Uhr + Präzisierung 12.12.,
-            11:08 Uhr): Die Iris ist GENAU SO GROSS wie das Profilbild
-            (40 px) und alle Glieder reihen sich INEINANDER — jedes
-            schiebt sich zur Hälfte unter das vorherige, wie die
-            Mitglieder-Avatare: Profil → Iris → Mitglieder →
-            Konnektoren, eine zusammenhängende Reihe ohne Lücken. */}
+        {/* NUR die Iris neben dem Profilbild (Stefan, 12.12.2026,
+            17:59 Uhr — ersetzt die frühere Mitglieder-Kette):
+            Oben steht IMMER NUR das eigene Profilbild + die Iris,
+            KEINE fremden Profilbilder und keine Konnektor-Chips
+            mehr im Header. Fremde Profilbilder erscheinen im
+            Dashboard nur noch im Team-Container. Der Tipp auf die
+            Iris öffnet weiter die Gruppen-/Team-Ansicht. */}
         {!detailBack && (
           <button
             type="button"
@@ -303,13 +272,11 @@ export default function AppTopBar({
                 KEINE weisse Scheibe dahinter — und sichtbar EXAKT so
                 gross wie das Profilbild: Die Kugel füllt nur ~83 %
                 ihrer Canvas-Box, deshalb rendert die Figur in 48 px
-                im 40-px-Ketten-Slot (Überstand transparent).
+                im 40-px-Slot (Überstand transparent).
                 MITTIG-REGEL (Stefan, 12.12.2026, 14:23 Uhr): Profilbild
                 und Iris stehen EXAKT auf einer Mittelachse — die Iris
                 ist dafür ABSOLUT auf der Slot-Mitte verankert
-                (translate -50 %/-50 %): Das alte Grid-Zentrieren liess
-                die übergrosse Figur an der Slot-Oberkante kleben
-                (gemessen 3,75 px zu tief). */}
+                (translate -50 %/-50 %). */}
             <span
               className="relative block h-10 w-10 shrink-0"
               style={{ zIndex: 30 }}
@@ -319,53 +286,6 @@ export default function AppTopBar({
                 <KiFigur variante="blau" zustand="ruhig" className="h-[48px] w-[48px] shrink-0" />
               </span>
             </span>
-            {stackMembers.length > 0 && (
-              <span className="flex items-center" aria-hidden>
-                {stackMembers.slice(0, STACK_MAX).map((m, i) => (
-                  <span
-                    key={m.email}
-                    title={m.name}
-                    className="relative -ml-5 block rounded-full ring-2 ring-paper"
-                    style={{ zIndex: 20 - i }}
-                  >
-                    <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={40} />
-                    {(m.isOwner || m.memberRole === "lead") && (
-                      <span className="absolute inset-0 rounded-full ring-2 ring-primary" aria-hidden />
-                    )}
-                    {m.live && (
-                      <span className="absolute -bottom-0.5 -right-0.5 z-10 h-2.5 w-2.5 rounded-full bg-live ring-2 ring-paper" aria-hidden />
-                    )}
-                  </span>
-                ))}
-                {stackMembers.length > STACK_MAX && (
-                  <span
-                    className="relative z-0 -ml-5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fill text-[12px] font-bold text-soft ring-2 ring-paper"
-                    aria-label={`${stackMembers.length - STACK_MAX} weitere Personen`}
-                  >
-                    +{stackMembers.length - STACK_MAX}
-                  </span>
-                )}
-                {groupConnectors.map((c, ci) => (
-                  <span
-                    key={c.id}
-                    title={c.label}
-                    aria-label={c.label}
-                    className="relative -ml-5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white card-soft ring-2 ring-paper"
-                    style={{ zIndex: -1 - ci }}
-                  >
-                    {c.id === "claude" ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src="/connectors/claude-glyph.png" alt="" width={19} height={19} />
-                    ) : (
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-soft" aria-hidden>
-                        <circle cx="8" cy="15" r="4.5" />
-                        <path d="M11.2 11.8 20 3m-3.4 1.6 3 3M14.5 6.5l3 3" />
-                      </svg>
-                    )}
-                  </span>
-                ))}
-              </span>
-            )}
           </button>
         )}
         {/* Titelblock: Unternehmen + Projekt. Der UMSCHALTER ist
