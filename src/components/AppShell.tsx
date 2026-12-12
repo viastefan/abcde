@@ -42,6 +42,7 @@ import AssignView from "./AssignView";
 import Onboarding from "./Onboarding";
 import RoleBadge from "./RoleBadge";
 import { roleBadgeLabel } from "@/lib/rolebadge";
+import { noteServerTime } from "@/lib/servertime";
 import Sheet from "./Sheet";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
@@ -1285,8 +1286,16 @@ export default function AppShell({
   }, []);
 
   const loadShifts = useCallback(async () => {
+    const t0 = Date.now();
     const res = await fetch("/api/shifts", { cache: "no-store" }).catch(() => null);
+    const t1 = Date.now();
     if (res?.ok) {
+      // Server-Zeit-Abgleich für alle Timer (lib/servertime): Der
+      // Date-Header der Antwort verankert die Client-Timer auf der
+      // Server-Uhr — eine falsch gestellte Geräte-Uhr verfälscht die
+      // angezeigten Dauern nicht mehr.
+      const dateHeader = res.headers.get("date");
+      if (dateHeader) noteServerTime(new Date(dateHeader).getTime(), t0, t1);
       const data = await res.json();
       setShifts(data.shifts || []);
     }
@@ -1315,10 +1324,23 @@ export default function AppShell({
     // Uhr den laufenden Stand sofort zeigen.
     const onShifts = () => void loadShifts();
     window.addEventListener("schifta:shifts-changed", onShifts);
+    // Konsistenz bei Rückkehr (Timer-Logik, 12.12.2026, 19:26 Uhr):
+    // Endet eine Schicht auf einem anderen Gerät oder durch den
+    // Admin, während diese App im Hintergrund liegt, konvergieren
+    // Karte, Timer und Begrüßung beim Zurückkehren sofort auf den
+    // Server-Stand — vorher lief der Timer mit dem alten Stand
+    // weiter, bis irgendetwas einen Reload auslöste.
+    const onWake = () => {
+      if (document.visibilityState !== "hidden") void loadShifts();
+    };
+    window.addEventListener("focus", onWake);
+    document.addEventListener("visibilitychange", onWake);
     return () => {
       clearInterval(t);
       window.removeEventListener("schifta:company-changed", onCompany);
       window.removeEventListener("schifta:shifts-changed", onShifts);
+      window.removeEventListener("focus", onWake);
+      document.removeEventListener("visibilitychange", onWake);
     };
   }, [loadShifts, loadUnread, loadCompany]);
 

@@ -81,14 +81,22 @@ function cleanGeo(input: unknown): GeoPoint | undefined {
 }
 
 /**
- * Geräte-Zeit eines offline erfassten Starts (Phase H): Der Client
- * schickt seine lokale Zeit mit; übernommen wird sie nur, wenn sie
- * plausibel ist (nicht in der Zukunft, nicht älter als 48 Stunden).
- * Liefert die Geräte-Zeit + die Markierung, ob sie von der Server-Zeit
- * nennenswert abweicht (dann gilt der Start als offline erfasst).
+ * Zeitstempel eines Stempels — SERVER-ZEIT IST DIE WAHRHEIT
+ * (Timer-Logik, Stefan, 12.12.2026, 19:26 Uhr): Online-Start/Pause/
+ * Stopp bekommen ausnahmslos die Server-Zeit. Die Geräte-Zeit wird
+ * EINZIG für echt offline erfasste Stempel übernommen (Phase H): Die
+ * Offline-Schlange markiert ihre Einträge ausdrücklich mit
+ * `offlineCapture: true` und schickt die damals erfasste Geräte-Zeit
+ * als clientAt mit; plausibel muss sie trotzdem sein (nicht in der
+ * Zukunft, nicht älter als 48 Stunden). Vorher übernahm der Server
+ * die Geräte-Zeit bei JEDEM Stempel, sobald ein clientAt im plausi-
+ * blen Fenster lag — eine falsch gestellte Handy-Uhr (bis zu 48 h
+ * daneben, bis 60 s sogar ohne Offline-Markierung) wurde so still
+ * zur offiziellen Start-/Stopp-Zeit.
  */
 function clientTime(body: Record<string, unknown>): { at: string; offline: boolean } {
   const serverNow = new Date();
+  if (body.offlineCapture !== true) return { at: serverNow.toISOString(), offline: false };
   const raw = typeof body.clientAt === "string" ? new Date(body.clientAt) : null;
   if (!raw || Number.isNaN(raw.getTime())) return { at: serverNow.toISOString(), offline: false };
   const diff = serverNow.getTime() - raw.getTime();
@@ -344,9 +352,11 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ shift });
   }
 
-  // Offline nachsynchronisierte Start (Phase H) tragen ihre Geräte-Zeit.
+  // Zeitstempel des Stempels: Server-Zeit — oder bei ausdrücklich
+  // offline erfassten Stempeln (Phase H) deren Geräte-Zeit. clientTime
+  // liefert in beiden Fällen den fertigen Wert in `at`.
   const stamp = clientTime(body);
-  const stampAt = stamp.offline || body.clientAt ? stamp.at : now;
+  const stampAt = stamp.at;
   if (stamp.offline) shift.offline = true;
 
   if (action === "pause" && shift.status === "running") {

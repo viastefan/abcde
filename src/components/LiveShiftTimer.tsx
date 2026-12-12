@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { breakMsTotal, formatDuration, type Shift } from "@/lib/types";
+import { serverNow } from "@/lib/servertime";
 
 /** „1:04:09" — Stunden:Minuten:Sekunden, Sekunden immer zweistellig. */
 function formatHMS(ms: number): string {
@@ -34,23 +35,49 @@ function timeLabel(iso: string): string {
  * die bisherige Arbeitszeit steht dann als Zeile über den Chips.
  */
 export default function LiveShiftTimer({ shift }: { shift: Shift }) {
-  const [now, setNow] = useState(() => Date.now());
+  // „Jetzt" kommt aus der SERVER-Uhr (lib/servertime): Die Zeitstempel
+  // der Schicht setzt der Server — rechnete der Timer mit der rohen
+  // Geräte-Uhr, verfälschte jede falsch gestellte Handy-Uhr die
+  // angezeigte Dauer. Gezählt wird nie inkrementell, sondern bei
+  // jedem Render frisch aus den Zeitstempeln (Start/Pausen) — Reload,
+  // App-Wechsel und Hintergrund-Drosselung des 1-s-Takts können so
+  // nichts verfälschen; bei Rückkehr in die App stellt der Sichtbar-
+  // Listener die Anzeige sofort wieder auf den echten Stand.
+  const [now, setNow] = useState(() => serverNow());
 
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
+    const update = () => setNow(serverNow());
+    const t = setInterval(update, 1000);
+    const onVis = () => {
+      if (document.visibilityState === "visible") update();
+    };
+    window.addEventListener("focus", update);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("focus", update);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
 
   const paused = shift.status === "paused";
   const breaks = breakMsTotal(shift, now);
   const net = Math.max(0, now - new Date(shift.startAt).getTime() - breaks);
   const openBreak = paused ? [...(shift.breaks || [])].reverse().find((b) => !b.endAt) : undefined;
-  const pauseMs = openBreak ? Math.max(0, now - new Date(openBreak.startAt).getTime()) : breaks;
+  // Läuft die Pause, zählt die GROSSE Zahl die aktuelle Pause; die
+  // Arbeitszeit steht als Zeile darunter. Fehlt zur pausierten Schicht
+  // ausnahmsweise die offene Pause (Alt-Daten), wird NICHT die Summe
+  // aller Pausen als „aktuelle Pause" gezeigt, sondern die Arbeitszeit.
+  const pauseMs = openBreak ? Math.max(0, now - new Date(openBreak.startAt).getTime()) : net;
   const big = paused ? pauseMs : net;
 
   return (
     <span className="mt-2 block">
-      <span className="block text-[44px] font-extrabold leading-none tracking-tight tabular-nums">
+      {/* Schrift wie der Header (Stefan, 12.12.2026, 19:26 Uhr):
+          Display-Schrift (Manrope) + ExtraBold wie die Kopfzeile,
+          Laufweite DEUTLICH enger als bisher, tabellarische Ziffern,
+          damit die Sekunden ruhig stehen und nichts springt. */}
+      <span className="block font-display text-[44px] font-extrabold leading-none tracking-[-0.05em] tabular-nums">
         {formatHMS(big)}
       </span>
       {/* Beginn als KLAR BESCHRIFTETES Element (Stefan, 12.12.2026,

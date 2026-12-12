@@ -88,7 +88,7 @@ export async function flushQueue(): Promise<{ flushed: number; remaining: number
           const res = await fetch("/api/shifts", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ geo: entry.geo, label: entry.label, clientAt: entry.at }),
+            body: JSON.stringify({ geo: entry.geo, label: entry.label, clientAt: entry.at, offlineCapture: true }),
           });
           if (res.status === 409) {
             const listRes = await fetch("/api/shifts", { cache: "no-store" });
@@ -123,7 +123,7 @@ export async function flushQueue(): Promise<{ flushed: number; remaining: number
           const res = await fetch("/api/shifts", {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: targetId, action: entry.kind, geo: entry.geo, clientAt: entry.at }),
+            body: JSON.stringify({ id: targetId, action: entry.kind, geo: entry.geo, clientAt: entry.at, offlineCapture: true }),
           });
           if (!res.ok && res.status !== 404) {
             rest.push(entry);

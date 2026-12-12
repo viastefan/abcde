@@ -180,10 +180,11 @@ export default function CreateMenuSheet() {
     const res = await fetch("/api/shifts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      // Keine Geräte-Zeit: Der Server setzt den Start-Zeitstempel
+      // (Timer-Logik, 12.12.2026, 19:26 Uhr — wie in der Uhr-Ansicht).
       body: JSON.stringify({
         geo,
         label: entry.label || entry.title,
-        clientAt: new Date().toISOString(),
       }),
     }).catch(() => null);
     setStartBusy(null);

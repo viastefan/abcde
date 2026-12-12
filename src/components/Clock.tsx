@@ -8,6 +8,7 @@ import { naechsteMotivation } from "@/lib/motivation";
 import { naechsterSchlussSatz } from "@/lib/schichtende";
 import GoogleMap from "./GoogleMap";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
+import { serverNow } from "@/lib/servertime";
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
 import { StoryCapture, StoryTimeline } from "./SessionStory";
@@ -93,13 +94,6 @@ function timerText(ms: number): string {
   const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
-function breakMs(shift: Shift, now = Date.now()): number {
-  return (shift.breaks || []).reduce((sum, b) => {
-    const end = b.endAt ? new Date(b.endAt).getTime() : now;
-    return sum + (end - new Date(b.startAt).getTime());
-  }, 0);
 }
 
 /** „HH:MM“ aus einem ISO-Zeitpunkt — für die Von/Bis-Felder der nachträglichen Fahrzeit. */
@@ -295,7 +289,16 @@ export default function Clock({
 
   useEffect(() => {
     const t = setInterval(() => setTick((x) => x + 1), 1000);
-    return () => clearInterval(t);
+    // Hintergrund drosselt den Takt — bei Rückkehr sofort neu rechnen
+    // (die Uhren leiten ihren Stand ohnehin aus Zeitstempeln ab).
+    const onVis = () => {
+      if (document.visibilityState === "visible") setTick((x) => x + 1);
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, []);
 
   /* Objekte der Firma — Grundlage der Objekt-/Entfernungs-Anzeige an
@@ -462,7 +465,11 @@ export default function Clock({
       // anderen Aktionen bleiben schnell (nie blockieren, 22:12 Uhr).
       const geo = kind === "start" ? await getGeoForStart() : await getGeoFast();
       if (!geo) setHint("Ohne Standort erfasst.");
-      const clientAt = new Date().toISOString();
+      // KEINE Geräte-Zeit mitschicken (Timer-Logik, 12.12.2026,
+      // 19:26 Uhr): Online-Start/Pause/Stopp bekommen ihren Zeit-
+      // stempel vom SERVER — die Geräte-Uhr ist keine Wahrheit mehr.
+      // Nur die Offline-Schlange (flushQueue) übergibt ihre erfasste
+      // Geräte-Zeit, ausdrücklich als offlineCapture markiert.
       let res: Response | null = null;
       let networkFail = false;
       try {
@@ -470,7 +477,7 @@ export default function Clock({
           res = await fetch("/api/shifts", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ geo, label, clientAt }),
+            body: JSON.stringify({ geo, label }),
           });
         } else if (active) {
           if (active.id.startsWith("offline-")) {
@@ -481,7 +488,7 @@ export default function Clock({
           res = await fetch("/api/shifts", {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: active.id, action: kind, geo, clientAt }),
+            body: JSON.stringify({ id: active.id, action: kind, geo }),
           });
         }
       } catch {
@@ -718,8 +725,10 @@ export default function Clock({
   const inputCls =
     "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
 
-  const grossActive = active ? Date.now() - new Date(active.startAt).getTime() : 0;
-  const pauseActive = active ? breakMs(active) : 0;
+  // Haupt-Uhr auf der SERVER-Uhr (lib/servertime): Start-Zeitstempel
+  // setzt der Server — die Geräte-Uhr darf die Dauer nicht verfälschen.
+  const nowMs = serverNow();
+  const grossActive = active ? nowMs - new Date(active.startAt).getTime() : 0;
   const openBreak = active?.breaks?.find((b) => !b.endAt);
   const driveActive = active ? driveMsTotal(active) : 0;
   const driveOpen = Boolean(active?.drives?.some((d) => !d.endAt));
@@ -972,8 +981,11 @@ export default function Clock({
                   Fahrzeit IST Arbeitszeit und zählt mit. Die Mini-
                   Zeile darunter („Arbeitszeit · Gesamt … · Fahrt …")
                   ist auf Stefans Ansage komplett raus. */}
-              <p className="mt-7 text-[58px] font-extrabold leading-none tabular-nums tracking-tight">
-                {timerText(Math.max(0, grossActive - breakMsTotal(active)))}
+              {/* Schrift + Laufweite wie in der Home-Karte/im Header:
+                  Display-Schrift (Manrope), ExtraBold, eng gesetzt,
+                  tabellarische Ziffern (Timer-Regel 12.12.2026). */}
+              <p className="mt-7 font-display text-[58px] font-extrabold leading-none tabular-nums tracking-[-0.05em]">
+                {timerText(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}
               </p>
             </>
           ) : (
@@ -1018,8 +1030,8 @@ export default function Clock({
         {active?.status === "paused" && openBreak && (
           <div className="mt-4 rounded-card bg-secondary px-6 py-6 text-center text-white ring-1 ring-secondary">
             <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-white/70">❚❚ Pause läuft</p>
-            <p className="mt-2 text-[44px] font-extrabold leading-none tabular-nums tracking-tight text-white">
-              {timerText(Date.now() - new Date(openBreak.startAt).getTime())}
+            <p className="mt-2 font-display text-[44px] font-extrabold leading-none tabular-nums tracking-[-0.05em] text-white">
+              {timerText(serverNow() - new Date(openBreak.startAt).getTime())}
             </p>
             <p className="mt-2 text-sm font-medium text-white/70">
               seit {clockTime(openBreak.startAt)} Uhr
