@@ -253,7 +253,7 @@ function HeroPrompt() {
     <div className="mt-7 flex w-full max-w-xl flex-wrap items-center gap-x-3 gap-y-2 text-left text-ink sm:flex-nowrap">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/connectors/claude-glyph.png" alt="Claude" width={20} height={20} className="h-5 w-5 shrink-0" />
-      <p className="min-w-0 flex-1 truncate text-[13.5px] font-semibold" aria-label="Deine KI richtet Schifta ein">
+      <p className="min-w-[180px] flex-1 truncate text-[13.5px] font-semibold" aria-label="Deine KI richtet Schifta ein">
         {PROMPT_LINES[line].slice(0, chars)}
         <span aria-hidden className="ml-0.5 inline-block h-[13px] w-[7px] animate-pulse rounded-[2px] bg-current align-[-2px] opacity-70" />
       </p>

@@ -77,12 +77,11 @@ export default function ReinigungPage() {
       />
       <SiteHeader />
 
-      {/* Hero */}
+      {/* Hero — KEIN Kicker/Label über der Headline (Stefans Regel,
+          12.12.2026): Die Zielgruppe steht in Titel/Meta und im
+          Fließtext, nicht als Chip über der H1. */}
       <section className="flex flex-col items-start pt-14 text-left sm:pt-20">
-        <p className="rounded-full bg-primary-faint px-4 py-1.5 text-[13px] font-bold text-primary">
-          Für Reinigungsbetriebe
-        </p>
-        <h1 className="mt-6 max-w-4xl text-[40px] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+        <h1 className="max-w-4xl text-[40px] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
           <span className="block">Geplant. Gestartet.</span>
           <span className="block">Nachgewiesen.</span>
         </h1>
@@ -108,7 +107,10 @@ export default function ReinigungPage() {
           Kostenlos · Keine Kreditkarte · Kein Verkaufsgespräch
         </p>
 
-        <div className="mt-12 w-full rounded-card bg-primary-soft px-6 pb-0 pt-10 sm:mt-16 sm:px-10">
+        {/* Bühne OHNE eigene Farbfläche (Abschnitts-Regel, 12.12.2026,
+            17:10 Uhr): Die Screens stehen auf dem Seiten-Grund wie auf
+            der Startseite — kein abgesetztes Farbfeld. */}
+        <div className="mt-12 w-full px-6 pb-0 pt-10 sm:mt-16 sm:px-10">
           <div className="mx-auto grid max-w-3xl items-end gap-6 sm:grid-cols-2">
             <PhoneShot
               src="/screens/kalender.png"

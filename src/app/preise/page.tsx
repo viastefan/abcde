@@ -97,7 +97,7 @@ export default function PreisePage() {
             Die Team-Preise sind noch nicht festgelegt. Sobald sie gelten, stehen sie genau hier —
             offen, ohne dass du dafür ein Gespräch führen musst.
           </p>
-          <p className="mt-8 rounded-card bg-fill p-6 text-[15px] font-medium leading-[1.55]">
+          <p className="mt-8 rounded-card bg-paper p-6 text-[15px] font-medium leading-[1.55]">
             Wir zeigen keine Preise, die nicht gelten. Bis dahin gilt: kostenlos starten und alles
             in Ruhe testen.
           </p>
@@ -112,8 +112,10 @@ export default function PreisePage() {
         </article>
 
         {/* Ultra — Auto-Einteilung, ehrlich ohne Preis (Entscheidung
-            offen). Karte im Theme-Fill wie die übrigen Tarif-Karten. */}
-        <article className="rounded-card bg-fill p-8 sm:p-10">
+            offen). Karte im Theme-Fill wie die übrigen Tarif-Karten.
+            Spannt auf großen Screens beide Spalten — sonst stünde sie
+            verwaist in einer halben Zeile (Audit 12.12.2026). */}
+        <article className="rounded-card bg-fill p-8 sm:p-10 lg:col-span-2">
           <h2 className="text-3xl font-bold tracking-tight">Schifta Ultra</h2>
           <p className="mt-3 text-[16px] leading-[1.55] text-soft">
             Der Plan entsteht von selbst: Die Auto-Einteilung mischt die Verfügbarkeiten deines
@@ -131,7 +133,7 @@ export default function PreisePage() {
           im Tarif-Bereich (Stefan, 23:47 Uhr): In JEDEM Tarif
           enthalten, Apple-Stil, wenig Text. Seit 12.12.2026 (17:10 Uhr)
           ohne eigene Fläche — Abschnitt folgt dem Theme-Grund. */}
-      <section className="mt-4 sm:mt-6">
+      <section className="mt-20 sm:mt-24">
         <h2 className="text-3xl font-bold leading-[1.08] tracking-[-0.02em] sm:text-5xl">
           Wird jeden Monat besser.
         </h2>
