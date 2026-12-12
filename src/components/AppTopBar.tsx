@@ -215,7 +215,7 @@ export default function AppTopBar({
           Profilfoto eingereiht, daneben der Name — Unternehmen bzw.
           Profilname. Tipp auf den Namen öffnet den Wechsler. Alles
           sitzt weit oben, der Inhalt beginnt direkt darunter. */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center">
         {detailBack ? (
           <button
             type="button"
@@ -232,7 +232,7 @@ export default function AppTopBar({
             type="button"
             onClick={onOpenSidebar}
             aria-label={unread > 0 ? `Menü öffnen — ${unread} neue Nachrichten` : "Menü öffnen"}
-            className="relative shrink-0 rounded-full transition active:scale-95 lg:hidden"
+            className="relative z-30 shrink-0 rounded-full transition active:scale-95 lg:hidden"
           >
             {/* Profilbild minimal kleiner (Stefan, 23:41 Uhr):
                 40 statt 44 px — nur dezent. */}
@@ -255,31 +255,37 @@ export default function AppTopBar({
             )}
           </button>
         )}
-        {/* Iris + Mitglieder-Stapel IN der Kopfzeile (Stefan,
-            23:53 Uhr): Direkt neben seinem Profilbild sitzt die Iris,
-            daneben der halb ÜBERLAPPENDE Stapel der weiteren
-            Projekt-Mitglieder (wie früher / wie im Website-Chat).
-            Die frühere zweite Reihe darunter ist entfallen. */}
+        {/* Iris + Mitglieder als EINE überlappende KETTE in der
+            Kopfzeile (Stefan, 23:53 Uhr + Präzisierung 12.12.,
+            11:08 Uhr): Die Iris ist GENAU SO GROSS wie das Profilbild
+            (40 px) und alle Glieder reihen sich INEINANDER — jedes
+            schiebt sich zur Hälfte unter das vorherige, wie die
+            Mitglieder-Avatare: Profil → Iris → Mitglieder →
+            Konnektoren, eine zusammenhängende Reihe ohne Lücken. */}
         {!detailBack && (
           <button
             type="button"
             onClick={onOpenGroup}
             aria-label="Projekt-Gruppe ansehen"
-            className="flex shrink-0 items-center lg:hidden"
+            className="relative z-10 -ml-5 flex shrink-0 items-center lg:hidden"
           >
-            <span className="grid h-[30px] w-[30px] shrink-0 place-items-center" aria-hidden>
-              <KiFigur variante="blau" zustand="ruhig" className="h-[30px] w-[30px]" />
+            <span
+              className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-2 ring-paper"
+              style={{ zIndex: 30 }}
+              aria-hidden
+            >
+              <KiFigur variante="blau" zustand="ruhig" className="h-10 w-10" />
             </span>
             {stackMembers.length > 0 && (
-              <span className="ml-1.5 flex items-center" aria-hidden>
+              <span className="flex items-center" aria-hidden>
                 {stackMembers.slice(0, STACK_MAX).map((m, i) => (
                   <span
                     key={m.email}
                     title={m.name}
-                    className={`relative block rounded-full ring-2 ring-paper ${i > 0 ? "-ml-[15px]" : ""}`}
-                    style={{ zIndex: STACK_MAX - i }}
+                    className="relative -ml-5 block rounded-full ring-2 ring-paper"
+                    style={{ zIndex: 20 - i }}
                   >
-                    <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={30} />
+                    <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={40} />
                     {(m.isOwner || m.memberRole === "lead") && (
                       <span className="absolute inset-0 rounded-full ring-2 ring-primary" aria-hidden />
                     )}
@@ -290,7 +296,7 @@ export default function AppTopBar({
                 ))}
                 {stackMembers.length > STACK_MAX && (
                   <span
-                    className="relative z-0 -ml-[15px] grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-fill text-[11px] font-bold text-soft ring-2 ring-paper"
+                    className="relative z-0 -ml-5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fill text-[12px] font-bold text-soft ring-2 ring-paper"
                     aria-label={`${stackMembers.length - STACK_MAX} weitere Personen`}
                   >
                     +{stackMembers.length - STACK_MAX}
@@ -301,14 +307,14 @@ export default function AppTopBar({
                     key={c.id}
                     title={c.label}
                     aria-label={c.label}
-                    className="relative -ml-[15px] grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-white card-soft ring-2 ring-paper"
+                    className="relative -ml-5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white card-soft ring-2 ring-paper"
                     style={{ zIndex: -1 - ci }}
                   >
                     {c.id === "claude" ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src="/connectors/claude-glyph.png" alt="" width={15} height={15} />
+                      <img src="/connectors/claude-glyph.png" alt="" width={19} height={19} />
                     ) : (
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-soft" aria-hidden>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-soft" aria-hidden>
                         <circle cx="8" cy="15" r="4.5" />
                         <path d="M11.2 11.8 20 3m-3.4 1.6 3 3M14.5 6.5l3 3" />
                       </svg>
@@ -323,7 +329,7 @@ export default function AppTopBar({
           type="button"
           onClick={() => setSwitcherOpen(true)}
           aria-label="Unternehmen oder Projekt wechseln"
-          className="flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:pointer-events-none"
+          className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:ml-0 lg:pointer-events-none"
         >
           <span className="min-w-0">
             {/* Header-Schrift KLEINER + Laufweite enger (Stefan,

@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   breakMsTotal,
-  formatDuration,
   netMs,
   taskProgress,
   type FestagDecision,
@@ -15,7 +14,9 @@ import {
 } from "@/lib/types";
 import { captureSource } from "@/lib/source";
 import AreaTag from "./AreaTag";
+import Avatar from "./Avatar";
 import LiveDot from "./LiveDot";
+import LiveShiftTimer from "./LiveShiftTimer";
 import { taskIconColor } from "@/lib/taskicons";
 import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
@@ -40,6 +41,19 @@ export type HomeSection =
   | "assign"
   | "more"
   | "settings";
+
+/** Person aus /api/projects/today (Team-Feld) — für die Crew-Reihe. */
+type ShiftCrewPerson = {
+  name: string;
+  email: string;
+  avatarUrl?: string;
+  memberRole?: string;
+  isOwner: boolean;
+  /** Läuft gerade eine Schicht (laufend oder pausiert)? */
+  live?: boolean;
+  /** Objekt der laufenden Schicht. */
+  site?: string;
+};
 
 function todayStr(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -165,6 +179,7 @@ function QuickIcon({ icon, size = 22 }: { icon: ReactNode; size?: number }) {
 export default function HomeView({
   userName,
   userEmail,
+  userAvatarUrl,
   userRole,
   shifts,
   onGoTimesheet,
@@ -182,6 +197,10 @@ export default function HomeView({
 }) {
   const [plan, setPlan] = useState<ScheduleEntry[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
+  // Team-Stand von heute (/api/projects/today): Wer ist gerade live
+  // in einer Schicht — für die Crew-Reihe in der Schicht-Karte
+  // (Stefan, 12.12.2026, 11:08 Uhr).
+  const [teamToday, setTeamToday] = useState<ShiftCrewPerson[]>([]);
   const [festag, setFestag] = useState<{ mode: "demo" | "live"; decisions: FestagDecision[] } | null>(null);
   const [company, setCompany] = useState<{ name: string } | null | undefined>(undefined);
   const [counts, setCounts] = useState({ absences: 0, materials: 0, forms: 0 });
@@ -291,6 +310,15 @@ export default function HomeView({
         if (res?.ok) {
           const d = await res.json();
           if (d.text) setGreetingText(d.text as string);
+        }
+      })();
+      // Crew der laufenden Schicht (Live-Stand je Person + Objekt
+      // ihrer Schicht) — speist die Profilbild-Reihe in der Karte.
+      void (async () => {
+        const res = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
+        if (res?.ok) {
+          const d = await res.json();
+          if (Array.isArray(d.team)) setTeamToday(d.team as ShiftCrewPerson[]);
         }
       })();
       // Offene Zähler für die Schnellzugriffe (je Rolle die passende
@@ -412,6 +440,42 @@ export default function HomeView({
   const sliderEntries = bareEntries;
   const sliderCount = sliderTasks.length + sliderEntries.length;
   const activeSiteRecord = siteFilter ? companySites.find((s) => s.name === siteFilter) : undefined;
+
+  // Crew der laufenden Schicht (Stefan, 12.12.2026, 11:08 Uhr):
+  // Alle, die GERADE in dieser Schicht arbeiten — live (laufend oder
+  // pausiert) am selben Objekt wie die eigene Schicht (ihr Label ist
+  // der Objekt-Schlüssel, exakt wie in /api/projects/today). Ich
+  // selbst zuerst, dann Inhaber, dann Name. Findet die Zuordnung
+  // niemanden (Daten noch unterwegs), steht mindestens ich selbst
+  // in der Reihe — meine Schicht läuft ja.
+  const shiftCrew = useMemo<ShiftCrewPerson[]>(() => {
+    if (!active) return [];
+    const siteKey = (active.label || "").trim().toLowerCase();
+    const live = teamToday.filter((p) => p.live);
+    const atSite = siteKey
+      ? live.filter((p) => (p.site || "").trim().toLowerCase() === siteKey)
+      : live;
+    const pool: ShiftCrewPerson[] =
+      atSite.length > 0
+        ? atSite
+        : [
+            {
+              name: userName,
+              email: userEmail || "",
+              avatarUrl: userAvatarUrl,
+              isOwner: false,
+              live: true,
+            },
+          ];
+    const me = (userEmail || "").toLowerCase();
+    return [...pool].sort(
+      (a, b) =>
+        Number(b.email.toLowerCase() === me && me !== "") - Number(a.email.toLowerCase() === me && me !== "") ||
+        Number(b.isOwner) - Number(a.isOwner) ||
+        a.name.localeCompare(b.name),
+    );
+  }, [teamToday, active, userName, userEmail, userAvatarUrl]);
+  const CREW_MAX = 6;
 
   const quickRows: {
     id: HomeSection;
@@ -642,12 +706,44 @@ export default function HomeView({
               <span className={`h-2.5 w-2.5 rounded-full ${active.status === "paused" ? "bg-pause" : "animate-pulse bg-live"}`} aria-hidden />
               {active.status === "paused" ? "Pause läuft" : "Laufende Schicht"}
             </span>
-            <span className="mt-1.5 block text-[26px] font-bold leading-[1.08] tracking-tight">
+            <span className="mt-1.5 block text-[21px] font-bold leading-[1.08] tracking-tight">
               {active.label || "Schicht"}
             </span>
-            <span className="mt-1.5 block text-[15px] tabular-nums text-soft">
-              seit {timeLabel(active.startAt)} Uhr · bisher {formatDuration(netMs(active))}
-            </span>
+            {/* Fetter LIVE-TIMER (Stefan, 12.12.2026, 11:06 Uhr):
+                die laufende Zeit groß/fett und sekündlich mitzählend
+                direkt in dieser Karte — eigene Komponente mit eigenem
+                1-s-Takt, damit nicht die ganze Home neu rendert. */}
+            <LiveShiftTimer shift={active} />
+            {/* Crew dieser Schicht (Stefan, 12.12.2026, 11:08 Uhr):
+                Die Leute, die gerade in dieser Schicht arbeiten, als
+                kreisförmige Profilbilder in der Karte — auf einen
+                Blick, wer da ist (überlappende Reihe wie oben). */}
+            {shiftCrew.length > 0 && (
+              <span className="mt-3.5 flex items-center" role="img" aria-label={`Gerade in dieser Schicht: ${shiftCrew.map((p) => p.name).join(", ")}`}>
+                {shiftCrew.slice(0, CREW_MAX).map((p, i) => (
+                  <span
+                    key={p.email || p.name}
+                    title={p.name}
+                    className={`relative block rounded-full ring-2 ring-white ${i > 0 ? "-ml-[11px]" : ""}`}
+                    style={{ zIndex: CREW_MAX - i }}
+                    aria-hidden
+                  >
+                    <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={34} />
+                    {(p.isOwner || p.memberRole === "lead") && (
+                      <span className="absolute inset-0 rounded-full ring-2 ring-primary" aria-hidden />
+                    )}
+                  </span>
+                ))}
+                {shiftCrew.length > CREW_MAX && (
+                  <span className="relative z-0 -ml-[11px] grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-fill text-[11.5px] font-bold text-soft ring-2 ring-white" aria-hidden>
+                    +{shiftCrew.length - CREW_MAX}
+                  </span>
+                )}
+                <span className="ml-3 text-[13px] font-semibold text-soft" aria-hidden>
+                  {shiftCrew.length === 1 ? "Nur du gerade" : `${shiftCrew.length} gerade in der Schicht`}
+                </span>
+              </span>
+            )}
           </span>
           <span className="shrink-0 text-[15px] font-semibold text-primary">Öffnen</span>
         </button>
