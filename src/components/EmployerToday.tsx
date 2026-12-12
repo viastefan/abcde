@@ -264,11 +264,8 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
     <section className="mt-10">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-section font-bold tracking-tight">Schnellzugriffe</h3>
-        {onGoTeam && (
-          <button onClick={onGoTeam} className="shrink-0 text-sm font-semibold text-soft transition hover:text-ink">
-            Zum Team →
-          </button>
-        )}
+        {/* „Zum Team →" ist raus (Stefan, 12.12.2026, 11:42 Uhr —
+            zusammen mit der Team-Kachel darunter). */}
       </div>
 
       {/* Kennzahlen als 2×2-BENTO (Stefan, 11.12.2026; Präzisierung
@@ -277,17 +274,9 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
           je Zeitpunkt: „x von y da" zählt nur, wer jetzt schon da
           sein muss (gestaffelte Starts). */}
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <div className="relative min-h-[118px] overflow-hidden rounded-card bg-field p-4 text-inkfix">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons3d/team.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
-          <div className="absolute bottom-4 left-4">
-            <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">
-              {presentNow}
-              <span className="text-inkfix/55">/{expectedNow}</span>
-            </p>
-            <p className="mt-1.5 text-[13.5px] font-semibold text-inkfix/80">sind da</p>
-          </div>
-        </div>
+        {/* LEERE Stelle (Stefan, 12.12.2026, 11:42 Uhr): Die
+            Team-Kachel ist raus — die Zelle bleibt bewusst leer. */}
+        <div aria-hidden className="min-h-[118px]" />
         <div className="relative min-h-[118px] overflow-hidden rounded-card bg-white p-4 card-soft">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons3d/kalender.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />

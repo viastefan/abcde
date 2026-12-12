@@ -78,7 +78,7 @@ export default function LocationConsentPanel({ userEmail }: { userEmail: string 
   return (
     <div className="mt-5">
       {/* Eigener Stand */}
-      <section className="rounded-card p-5 ring-1 ring-line">
+      <section className="rounded-card bg-white p-5 card-soft">
         <div className="flex items-center justify-between gap-3">
           <h4 className="text-[15.5px] font-bold tracking-tight">Deine Freigabe</h4>
           {own && (
@@ -114,7 +114,7 @@ export default function LocationConsentPanel({ userEmail }: { userEmail: string 
 
       {/* Admin: alle Mitglieder */}
       {stand.isAdmin && (
-        <section className="mt-4 rounded-card p-5 ring-1 ring-line">
+        <section className="mt-4 rounded-card bg-white p-5 card-soft">
           <h4 className="text-[15.5px] font-bold tracking-tight">Team-Freigaben</h4>
           <p className="mt-1.5 text-[13.5px] leading-[1.5] text-soft">
             Du entscheidest, für wen der Live-Standort laufen darf. Ohne deine Freigabe wird

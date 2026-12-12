@@ -193,7 +193,7 @@ export default function PushPanel() {
   const labelCls = "text-[15px] font-semibold";
 
   return (
-    <section className="rounded-card bg-paper p-5 shadow-card">
+    <section className="rounded-card bg-white p-5 card-soft">
       <h3 className="text-[17px] font-bold tracking-tight">Push auf dein Gerät</h3>
       {configured === false ? (
         <p className="mt-2 text-[14.5px] font-medium leading-[1.5] text-soft">

@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IrisMarkTon } from "./Logo";
+import Iris from "./Iris";
 
 /**
- * Lade-Screen (Stefan, 22:55 Uhr): NUR die Wortmarke „SCHIFTA" und
- * die Iris-PUNKTE ganz klein — im Hintergrund eingebettet, je nach
- * Theme-Modus dezent TON-IN-TON sichtbar, NICHT blau, nur
- * unauffällig. Kurze Haltezeit (~1,15 s), Tipp überspringt. Läuft
- * einmal pro Browser-Sitzung (sessionStorage).
+ * Lade-Screen (Stefan, 12.12.2026, 11:52 Uhr — ersetzt die Fassung
+ * von 22:55 Uhr): NUR die IRIS, KEIN Name daneben/darunter — und
+ * lebendig animiert: Die echte Iris-Figur im „generating"-Zustand
+ * (die Punkte wirbeln/sammeln sich hochwertig), dezent GRAU wie
+ * überall (nie blau). Das ist der Ladezustand der LADE-REGEL: nur
+ * das Zeichen, bis der echte Inhalt da ist. Kurze Haltezeit
+ * (~1,3 s), Tipp überspringt. Einmal pro Browser-Sitzung.
  */
 const KEY = "schifta:welcomed";
 
@@ -25,7 +27,7 @@ export default function WelcomeSplash() {
     if (seen) return;
     setPhase("show");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduced ? 500 : 1150;
+    const hold = reduced ? 500 : 1300;
     const t1 = window.setTimeout(() => setPhase("leave"), hold);
     const t2 = window.setTimeout(() => {
       setPhase("hidden");
@@ -63,16 +65,10 @@ export default function WelcomeSplash() {
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="relative flex flex-col items-center">
-        {/* Iris-Punkte: klein + ton-in-ton im Hintergrund (text-ink
-            mit sehr feiner Deckkraft-Staffelung — im Dark Mode
-            automatisch hell, nie blau). */}
-        <span className="text-ink opacity-60" aria-hidden>
-          <IrisMarkTon size={104} />
-        </span>
-        <p className="mt-4 font-display text-[26px] font-bold tracking-[-0.02em] text-ink">
-          SCHIFTA
-        </p>
+      <div className="splash-in relative flex flex-col items-center">
+        {/* NUR die Iris — gross und lebendig animiert (generating:
+            Punkte formen sich wirbelnd zur Kugel), KEIN Schriftzug. */}
+        <Iris state="generating" tone="grau" size={132} />
       </div>
     </div>
   );

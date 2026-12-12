@@ -105,6 +105,20 @@ export default function SettingsView({
   layout?: "page" | "sheet";
 }) {
   const [panel, setPanel] = useState<Panel>("main");
+  // Panel-Wunsch von aussen (Willkommens-Sheet „Verbinden", Stefan,
+  // 12.12.2026, 11:57 Uhr): Die Shell legt ihn in die sessionStorage,
+  // hier wird er EINMAL gelesen und das Panel direkt geöffnet.
+  useEffect(() => {
+    try {
+      const want = sessionStorage.getItem("schifta:settings-panel");
+      if (want) {
+        sessionStorage.removeItem("schifta:settings-panel");
+        setPanel(want as Panel);
+      }
+    } catch {
+      /* ignorieren */
+    }
+  }, []);
 
   // Detail-Navigation (Stefan, 20:42 Uhr): In einem Panel sitzt der
   // Zurück-Button oben in der Kopfzeile anstelle des Profilbilds.
@@ -325,7 +339,7 @@ export default function SettingsView({
 
   if (panel === "profil") {
     return (
-      <div>
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton onClick={() => setPanel("main")} title="Profil" />
         {/* Profilbild-Karte nach Festag-Vorbild: Vorschau links,
             Aktionen daneben (Hochladen/Ersetzen + Entfernen),
@@ -397,9 +411,9 @@ export default function SettingsView({
 
   if (panel === "datenschutz") {
     return (
-      <div>
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton onClick={() => setPanel("main")} title="Datenschutz" />
-        <ul className="mt-6 flex flex-col gap-2.5 text-[15px] leading-[1.5] text-soft">
+        <ul className="mt-6 flex flex-col gap-2.5 rounded-card bg-white p-5 text-[15px] leading-[1.5] text-soft card-soft">
           <li>• Arbeitszeiten, Pausen und Fahrten — für deinen Stundenzettel.</li>
           <li>• Standort nur im Moment des Schichtstarts, nie im Hintergrund.</li>
           <li>• Live-Standort nur mit beidem: Freigabe deines Admins und deinem eigenen Opt-in — und nur, solange deine Schicht läuft. Beim Schicht beenden endet er von selbst.</li>
@@ -409,7 +423,7 @@ export default function SettingsView({
           <li>• Fälschungssicher protokolliert: Jede Schicht und Änderung steht in einer Prüfsummen-Kette — nachträgliche Änderungen bleiben sichtbar.</li>
         </ul>
         {privacy && (
-          <section className="mt-6 rounded-card p-5 ring-1 ring-line">
+          <section className="mt-6 rounded-card bg-white p-5 card-soft">
             <h4 className="text-[15px] font-bold tracking-tight">Über dich gespeichert</h4>
             <dl className="mt-3 flex flex-col gap-1.5 text-[15px] tabular-nums">
               <div className="flex justify-between"><dt className="text-soft">Schichten</dt><dd className="font-semibold">{privacy.counts.shifts}</dd></div>
@@ -424,7 +438,7 @@ export default function SettingsView({
         >
           Meine Daten herunterladen
         </button>
-        <section className="mt-8 rounded-card p-5 ring-1 ring-danger/30">
+        <section className="mt-8 rounded-card bg-danger/5 p-5 card-soft">
           <h4 className="text-[15px] font-bold tracking-tight text-danger">Konto löschen</h4>
           {privacy?.isCompanyOwner ? (
             <p className="mt-2 text-sm leading-[1.5] text-soft">
@@ -478,7 +492,7 @@ export default function SettingsView({
 
   if (panel === "konnektoren") {
     return (
-      <div>
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton onClick={() => setPanel("main")} title="Verbinde deine KI" />
         <div className="mt-6">
           <ConnectorsView />
@@ -489,9 +503,9 @@ export default function SettingsView({
 
   if (panel === "lizenzen") {
     return (
-      <div>
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton onClick={() => setPanel("main")} title="Lizenzen" />
-        <ul className="mt-4 flex flex-col">
+        <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
           {LICENSES.map((l, i) => (
             <li key={l.name} className={`flex items-baseline gap-3 py-3.5 ${i > 0 ? "" : ""}`}>
               <span className="min-w-0 flex-1">
@@ -527,7 +541,7 @@ export default function SettingsView({
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton onClick={() => setPanel("main")} title="Erscheinungsbild" />
-        <ul className="mt-4 flex flex-col">
+        <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
           {options.map((o) => (
             <li key={o.id}>
               <button
@@ -571,7 +585,7 @@ export default function SettingsView({
         </p>
         <ul className="mt-5 flex flex-col gap-2.5">
           {(deviceSessions || []).map((s2) => (
-            <li key={s2.sid} className="flex items-center gap-3 rounded-card p-4 ring-1 ring-line">
+            <li key={s2.sid} className="flex items-center gap-3 rounded-card bg-white p-4 card-soft">
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 text-[15.5px] font-bold tracking-tight">
                   {s2.device}
@@ -618,9 +632,9 @@ export default function SettingsView({
 
   if (panel === "sprache") {
     return (
-      <div>
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton onClick={() => setPanel("main")} title="Sprache" />
-        <ul className="mt-4 flex flex-col">
+        <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
           {LOCALES.map((l) => (
             <li key={l.id} className="flex items-center gap-3 py-4">
               <span className="flex-1 text-[16px] font-semibold tracking-tight">{l.label}</span>
@@ -638,7 +652,7 @@ export default function SettingsView({
   }
 
   const page = layout === "page";
-  const cardLi = page ? "h-full rounded-card p-2 ring-1 ring-line" : "";
+  const cardLi = page ? "h-full rounded-card bg-white p-2 card-soft" : "";
   return (
     // Skalierung nach unten (Stefan, 12.12.2026, 11:15 Uhr): Im
     // Sheet ist die Ansicht eine Flex-Spalte über die volle Höhe —
@@ -701,7 +715,7 @@ export default function SettingsView({
       <div className="mt-auto">
       <h4 className="mt-8 text-[13px] font-bold uppercase tracking-[0.02em] text-faint">App</h4>
       {cacheState === "confirm" ? (
-        <div className="mt-2 rounded-card p-5 ring-1 ring-line">
+        <div className="mt-2 rounded-card bg-white p-5 card-soft">
           <p className="text-[15px] font-semibold tracking-tight">Lokale Daten löschen?</p>
           <p className="mt-1 text-sm text-soft">Nur dieses Gerät — deine Zeiten bleiben gespeichert.</p>
           <div className="mt-4 flex gap-2">

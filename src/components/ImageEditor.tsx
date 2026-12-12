@@ -31,6 +31,8 @@ export default function ImageEditor({
   const [vs, setVs] = useState(320);
   const [zoom, setZoom] = useState(1);
   const [off, setOff] = useState({ x: 0, y: 0 });
+  // Übernommen-Klick läuft (Doppel-Tipp-Schutz, ruhige Buttons).
+  const [done, setDone] = useState(false);
   const drag = useRef<{ sx: number; sy: number; ox: number; oy: number } | null>(null);
 
   useEffect(() => {
@@ -43,18 +45,19 @@ export default function ImageEditor({
     setUrl(u);
     setZoom(1);
     setOff({ x: 0, y: 0 });
+    setDone(false);
     return () => URL.revokeObjectURL(u);
   }, [open, file]);
 
+  // FLACKER-FIX (Stefan, 12.12.2026, 11:49 Uhr): Die Bühnen-Grösse
+  // wird NUR beim Öffnen + beim Bild-Laden gemessen — KEIN Resize-
+  // Listener mehr (der feuerte auf dem Handy bei jeder Scroll-/
+  // URL-Leisten-Bewegung und liess Bild + Buttons springen). Die
+  // Bühne selbst ist per aspect-square/max-w fest, sie springt nie.
   useEffect(() => {
     if (!open) return;
-    const measure = () => {
-      if (viewRef.current) setVs(viewRef.current.clientWidth);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [open, url]);
+    if (viewRef.current) setVs(viewRef.current.clientWidth);
+  }, [open ]);
 
   const scale = nat ? (Math.max(vs / nat.w, vs / nat.h) || 1) * zoom : 1;
   const dispW = nat ? nat.w * scale : 0;
@@ -85,8 +88,10 @@ export default function ImageEditor({
   }
 
   function finish() {
+    if (done) return;
     const img = imgRef.current;
     if (!img || !nat) return;
+    setDone(true);
     const OUT = 512;
     const k = OUT / vs;
     const canvas = document.createElement("canvas");
@@ -127,10 +132,11 @@ export default function ImageEditor({
                 setNat({ w: el.naturalWidth, h: el.naturalHeight });
                 if (viewRef.current) setVs(viewRef.current.clientWidth);
               }}
-              className="absolute left-1/2 top-1/2 max-w-none"
+              className="absolute left-1/2 top-1/2 max-w-none transition-opacity duration-300"
               style={{
                 width: dispW || undefined,
                 height: dispH || undefined,
+                opacity: nat ? 1 : 0,
                 transform: `translate(-50%, -50%) translate(${off.x}px, ${off.y}px)`,
               }}
             />
@@ -163,10 +169,10 @@ export default function ImageEditor({
           </button>
           <button
             onClick={finish}
-            disabled={!nat}
+            disabled={!nat || done}
             className="flex-1 rounded-full bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
           >
-            Übernehmen
+            {done ? "Einen Moment …" : "Übernehmen"}
           </button>
         </div>
       </div>

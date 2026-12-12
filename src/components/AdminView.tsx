@@ -10,11 +10,11 @@ import CleaningPlans from "./CleaningPlans";
 import LiveOverview from "./LiveOverview";
 import ClientReports from "./ClientReports";
 import MemberAccess from "./MemberAccess";
-import PlaceSearch from "./PlaceSearch";
 import OperatorStart from "./OperatorStart";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import TeamCalendar from "./TeamCalendar";
 import Sheet from "./Sheet";
+import ProjectCreateSheet from "./ProjectCreateSheet";
 import ImageEditor from "./ImageEditor";
 import { EmptyState } from "./UiStates";
 
@@ -123,13 +123,9 @@ export default function AdminView() {
   const [invites, setInvites] = useState<InviteInfo[]>([]);
   const [copiedLink, setCopiedLink] = useState("");
 
-  // Einsatzorte (Standort-Radius)
-  const [siteName, setSiteName] = useState("");
-  const [siteAddress, setSiteAddress] = useState("");
-  const [siteLat, setSiteLat] = useState("");
-  const [siteLng, setSiteLng] = useState("");
-  const [siteRadius, setSiteRadius] = useState("200");
-  const [siteNote, setSiteNote] = useState("");
+  // Einsatzorte: Das Anlegen läuft über die eigene Komponente
+  // ProjectCreateSheet (Stefan, 12.12.2026) — von hier, aus dem
+  // Wechsler und aus dem Plus-Menü gleichermassen zu öffnen.
   const [projectSheetOpen, setProjectSheetOpen] = useState(false);
   const [logoEditFile, setLogoEditFile] = useState<File | null>(null);
   const [entryOpen, setEntryOpen] = useState(false);
@@ -230,47 +226,6 @@ export default function AdminView() {
   }
 
   /* ── Einsatzorte ───────────────────────────────────────────────────── */
-
-  function useMyLocation() {
-    if (!("geolocation" in navigator)) {
-      setSiteNote("Kein Standort verfügbar.");
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setSiteLat(pos.coords.latitude.toFixed(6));
-        setSiteLng(pos.coords.longitude.toFixed(6));
-        setSiteNote("Standort übernommen.");
-      },
-      () => setSiteNote("Standort nicht freigegeben."),
-      { enableHighAccuracy: true, timeout: 8000 },
-    );
-  }
-
-  async function addSite(): Promise<boolean> {
-    if (!siteName.trim() || !siteLat.trim() || !siteLng.trim()) return false;
-    setBusy(true);
-    setSiteNote("");
-    const res = await fetch("/api/company", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "site.add", name: siteName, address: siteAddress.trim() || undefined, lat: siteLat, lng: siteLng, radiusM: Number(siteRadius) || 200 }),
-    }).catch(() => null);
-    const data = res ? await res.json().catch(() => ({})) : {};
-    if (res?.ok) {
-      setCompany((c) => (c ? { ...c, sites: data.sites || [] } : c));
-      setSiteName("");
-      setSiteAddress("");
-      setSiteLat("");
-      setSiteLng("");
-      setSiteNote("Projekt gespeichert.");
-      setBusy(false);
-      return true;
-    }
-    setSiteNote(data.error || "Speichern fehlgeschlagen.");
-    setBusy(false);
-    return false;
-  }
 
   async function removeSite(siteId: string) {
     setBusy(true);
@@ -896,80 +851,7 @@ export default function AdminView() {
               grosses Drag-Sheet; Speichern legt das Projekt samt
               Objekt an und es taucht sofort in Liste, Wechsler und
               Kopfzeile auf (company.sites aus der API-Antwort). */}
-          <Sheet open={projectSheetOpen} onClose={() => setProjectSheetOpen(false)} label="Projekt anlegen" size="lg">
-            <div className="px-1 pb-2 pt-1">
-              <h3 className="text-headline font-bold tracking-tight">Projekt anlegen</h3>
-              <p className="mt-1.5 text-[15px] text-soft">Projekt und Objekt entstehen in einem Schritt.</p>
-              <div className="mt-5 grid gap-2 sm:grid-cols-[1fr_auto]">
-                <input
-                  value={siteName}
-                  onChange={(e) => setSiteName(e.target.value)}
-                  placeholder="Name des Projekts / Objekts"
-                  className={inputCls}
-                  aria-label="Name des Projekts"
-                />
-                <button
-                  onClick={useMyLocation}
-                  className="rounded-full bg-white px-5 py-3 text-sm font-semibold ring-1 ring-line transition hover:bg-fill"
-                >
-                  Mein Standort
-                </button>
-              </div>
-              <input
-                value={siteAddress}
-                onChange={(e) => setSiteAddress(e.target.value)}
-                placeholder="Adresse (optional)"
-                className={`${inputCls} mt-2`}
-                aria-label="Adresse des Einsatzorts"
-              />
-              <PlaceSearch
-                inputCls={inputCls}
-                onSelect={(p) => {
-                  setSiteAddress(`${p.zip} ${p.place}`);
-                  setSiteLat(String(p.lat));
-                  setSiteLng(String(p.lng));
-                  if (!siteName.trim()) setSiteName(p.place);
-                  setSiteNote(`„${p.place}“ übernommen — Koordinaten aus der Ortsdatenbank. Hausnummer gern in der Adresse ergänzen.`);
-                }}
-              />
-              <div className="mt-2 grid grid-cols-3 gap-2">
-                <input
-                  value={siteLat}
-                  onChange={(e) => setSiteLat(e.target.value)}
-                  placeholder="Breitengrad"
-                  inputMode="decimal"
-                  className={inputCls}
-                  aria-label="Breitengrad"
-                />
-                <input
-                  value={siteLng}
-                  onChange={(e) => setSiteLng(e.target.value)}
-                  placeholder="Längengrad"
-                  inputMode="decimal"
-                  className={inputCls}
-                  aria-label="Längengrad"
-                />
-                <input
-                  value={siteRadius}
-                  onChange={(e) => setSiteRadius(e.target.value)}
-                  placeholder="Radius (m)"
-                  inputMode="numeric"
-                  className={inputCls}
-                  aria-label="Radius in Metern"
-                />
-              </div>
-              <button
-                onClick={async () => {
-                  if (await addSite()) setProjectSheetOpen(false);
-                }}
-                disabled={busy || !siteName.trim() || !siteLat.trim() || !siteLng.trim()}
-                className="mt-5 w-full rounded-full bg-primary py-3.5 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
-              >
-                {busy ? "Speichert …" : "Projekt speichern"}
-              </button>
-              {siteNote && <p className="mt-3 text-[13px] text-soft">{siteNote}</p>}
-            </div>
-          </Sheet>
+<ProjectCreateSheet open={projectSheetOpen} onClose={() => setProjectSheetOpen(false)} onCreated={() => void load()} />
         </div>
       )}
 

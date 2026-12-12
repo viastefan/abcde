@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { breakMsTotal, formatDuration, netMs, type Shift } from "@/lib/types";
+import { breakMsTotal, formatDuration, type Shift } from "@/lib/types";
 
 /** „1:04:09" — Stunden:Minuten:Sekunden, Sekunden immer zweistellig. */
 function formatHMS(ms: number): string {
@@ -26,10 +26,12 @@ function timeLabel(iso: string): string {
  * 1-s-Tick auf der gesamten Home war der frühere Performance-Fehler).
  *
  * Bedeutung der großen Zahl folgt dem Status, wie die Statuszeile
- * darüber es sagt: Läuft die Schicht, zählt die Netto-Arbeitszeit
- * (netMs — Pausen/Fahrten ziehen nicht mit). Läuft die Pause
- * („Pause läuft"), zählt die aktuelle Pause hoch; die bisherige
- * Arbeitszeit steht dann in der Zeile darunter.
+ * darüber es sagt: Läuft die Schicht, zählt die Arbeitszeit —
+ * Brutto minus Pausen (Fahrzeit zählt als Arbeit mit; Bug-Fix
+ * 12.12.2026, 11:38/11:48 Uhr: Die reine Netto-Zeit stand bei
+ * offener Fahrt ewig auf 0:00:00, hier wie in der Uhr-Ansicht).
+ * Läuft die Pause („Pause läuft"), zählt die aktuelle Pause hoch;
+ * die bisherige Arbeitszeit steht dann in der Zeile darunter.
  */
 export default function LiveShiftTimer({ shift }: { shift: Shift }) {
   const [now, setNow] = useState(() => Date.now());
@@ -40,8 +42,8 @@ export default function LiveShiftTimer({ shift }: { shift: Shift }) {
   }, []);
 
   const paused = shift.status === "paused";
-  const net = netMs(shift, now);
   const breaks = breakMsTotal(shift, now);
+  const net = Math.max(0, now - new Date(shift.startAt).getTime() - breaks);
   const openBreak = paused ? [...(shift.breaks || [])].reverse().find((b) => !b.endAt) : undefined;
   const pauseMs = openBreak ? Math.max(0, now - new Date(openBreak.startAt).getTime()) : breaks;
   const big = paused ? pauseMs : net;

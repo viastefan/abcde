@@ -23,6 +23,14 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
   const [hint, setHint] = useState("");
   const [formOpen, setFormOpen] = useState(false);
 
+  // Erstellen-Menü (Stefan, 12.12.2026, 11:15 Uhr): Kommt der Nutzer
+  // über das Plus hierher, ist das Formular direkt offen.
+  useEffect(() => {
+    const on = () => setFormOpen(true);
+    window.addEventListener("schifta:open-task-form", on);
+    return () => window.removeEventListener("schifta:open-task-form", on);
+  }, []);
+
   useEffect(() => {
     void (async () => {
       const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);

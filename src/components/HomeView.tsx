@@ -22,8 +22,10 @@ import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
 import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
-import { getActiveSite, SITE_EVENT } from "@/lib/site-context";
+import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import { setDetailBack } from "@/lib/detail-nav";
+import Sheet from "./Sheet";
+import { osmPointUrl } from "@/lib/geo";
 import { EmptyState } from "./UiStates";
 
 export type HomeSection =
@@ -263,6 +265,10 @@ export default function HomeView({
   // Firmen-Objekte (mit Koordinaten/Adresse) für Standort-Banner +
   // Aufgaben-Detailseite.
   const [companySites, setCompanySites] = useState<JobSite[]>([]);
+  // Firmen-Mitglieder (für den Auftraggeber-Namen im Projekt-Grid)
+  // und das geöffnete Projekt-Detail (Stefan, 12.12.2026, 11:42 Uhr).
+  const [companyMembers, setCompanyMembers] = useState<{ name: string; email: string; memberRole?: string; avatarUrl?: string }[]>([]);
+  const [detailProject, setDetailProject] = useState<JobSite | null>(null);
   // Aufgaben-Detailseite (Stefan, 22:59 Uhr): geöffnete Aufgabe —
   // ersetzt die Dashboard-Ansicht, Zurück über die Kopfzeile.
   const [detailTask, setDetailTask] = useState<Task | null>(null);
@@ -320,6 +326,7 @@ export default function HomeView({
         const d = await res.json();
         setCompany(d.company || null);
         setCompanySites((d.company?.sites || []) as JobSite[]);
+        setCompanyMembers((d.members || []) as { name: string; email: string; memberRole?: string; avatarUrl?: string }[]);
       }
     })();
     const deferred = window.setTimeout(() => {
@@ -507,6 +514,30 @@ export default function HomeView({
   }, [teamToday, active, userName, userEmail, userAvatarUrl]);
   const CREW_MAX = 6;
 
+  // Team-Container (Stefan, 12.12.2026, 11:45 Uhr): Das GANZE Team
+  // als Avatar-Cluster wie auf der Website (überlappende runde
+  // Profilbilder); ein Tipp klappt die geordnete Team-Übersicht auf.
+  // Liste = Firmen-Mitglieder, angereichert mit Live-Stand von heute.
+  const [teamOpen, setTeamOpen] = useState(false);
+  const teamAll = useMemo(() => {
+    const byEmail = new Map<string, { name: string; email: string; avatarUrl?: string; memberRole?: string; live?: boolean; site?: string }>();
+    for (const m of companyMembers) {
+      byEmail.set(m.email.toLowerCase(), { name: m.name, email: m.email, avatarUrl: m.avatarUrl, memberRole: m.memberRole });
+    }
+    for (const p of teamToday) {
+      const prev = byEmail.get(p.email.toLowerCase());
+      byEmail.set(p.email.toLowerCase(), {
+        name: p.name,
+        email: p.email,
+        avatarUrl: p.avatarUrl || prev?.avatarUrl,
+        memberRole: p.memberRole || prev?.memberRole,
+        live: p.live,
+        site: p.site,
+      });
+    }
+    return [...byEmail.values()].filter((p) => p.memberRole !== "client");
+  }, [companyMembers, teamToday]);
+
   const quickRows: {
     id: HomeSection;
     title: string;
@@ -648,7 +679,15 @@ export default function HomeView({
             Profilbild, der Tagesbericht-Button ist geparkt. Direkt
             unter der Gruppen-Reihe beginnt der Text — die Begrüßung
             deutlich größer (Stefan, 22:07 Uhr). */}
-        <h2 className="text-[32px] font-bold leading-[1.02] tracking-tight lg:text-[40px]">{greetingText || greeting()}</h2>
+        {/* H1 (Stefan, 12.12.2026, 11:48 Uhr): Laufweite ENGER
+            (-0.035em), minimal kleiner (30/38 px) — und die
+            winkende Hand als Icon im Apple-/WhatsApp-Stil direkt
+            an der Begrüßung (System-Emoji, rendert auf dem iPhone
+            exakt wie bei Apple/WhatsApp). */}
+        <h2 className="text-[30px] font-bold leading-[1.04] tracking-[-0.035em] lg:text-[38px]">
+          {greetingText || greeting()}
+          <span aria-hidden className="ml-2 inline-block align-[-0.06em] text-[0.92em]">👋</span>
+        </h2>
         {/* FINAL (Stefan, 16:38 Uhr): Unter der Begrüßung steht NICHTS —
             kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}
       </div>
@@ -778,6 +817,63 @@ export default function HomeView({
           <span className="shrink-0 text-[15px] font-semibold text-primary">Öffnen</span>
         </button>
       )}
+      {/* ── Team-Container (Stefan, 12.12.2026, 11:45 Uhr): Das
+          ganze Team als überlappendes Avatar-Cluster wie auf der
+          Website; Tipp klappt alle geordnet nebeneinander auf. */}
+      {teamAll.length > 0 && (
+        <section className="person-card mt-6 rounded-card bg-white p-5 card-soft" aria-label="Team">
+          <button
+            type="button"
+            onClick={() => setTeamOpen((v) => !v)}
+            aria-expanded={teamOpen}
+            className="flex w-full items-center gap-4 text-left"
+          >
+            <span className="flex items-center" aria-hidden>
+              {teamAll.slice(0, 6).map((p, i) => (
+                <span
+                  key={p.email}
+                  className={`relative block rounded-full ring-2 ring-white ${i > 0 ? "-ml-[13px]" : ""}`}
+                  style={{ zIndex: 6 - i }}
+                >
+                  <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={44} />
+                  {p.live && <span className="absolute -bottom-0.5 -right-0.5 z-10 h-3 w-3 rounded-full bg-live ring-2 ring-white" aria-hidden />}
+                </span>
+              ))}
+              {teamAll.length > 6 && (
+                <span className="relative z-0 -ml-[13px] grid h-11 w-11 shrink-0 place-items-center rounded-full bg-fill text-[12.5px] font-bold text-soft ring-2 ring-white" aria-hidden>
+                  +{teamAll.length - 6}
+                </span>
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[17px] font-bold tracking-tight">Team</span>
+              <span className="block truncate text-[13px] font-medium text-soft">
+                {teamAll.length} {teamAll.length === 1 ? "Person" : "Personen"}
+                {teamAll.some((p) => p.live) ? ` · ${teamAll.filter((p) => p.live).length} gerade in der Schicht` : ""}
+              </span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 text-faint transition-transform ${teamOpen ? "rotate-180" : ""}`}>
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          {teamOpen && (
+            <div className="mt-5 grid grid-cols-3 gap-x-2 gap-y-4">
+              {teamAll.map((p) => (
+                <div key={p.email} className="flex min-w-0 flex-col items-center text-center">
+                  <span className="relative block rounded-full">
+                    <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={52} />
+                    {p.live && <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-live ring-2 ring-white" aria-hidden />}
+                  </span>
+                  <span className="mt-1.5 w-full truncate text-[13px] font-bold tracking-tight">{p.name.split(" ")[0]}</span>
+                  <span className="w-full truncate text-[11.5px] font-medium text-soft">
+                    {p.live ? (p.site ? `In Schicht · ${p.site}` : "In der Schicht") : p.memberRole === "lead" ? "Admin" : "Team"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
       {/* ── Aufgaben-Slider (Stefan, 22:58 Uhr): Die heutigen
           Aufgaben stehen oben in einem HORIZONTALEN SLIDE-CONTAINER
           — Karten lassen sich seitlich sliden (Snap), je gewähltem
@@ -870,6 +966,65 @@ export default function HomeView({
         </section>
       )}
 
+      {/* ── Projekt-Grid (Stefan, 12.12.2026, 11:42 Uhr): Unter
+          „Alle Projekte" stehen die Projekte als EIGENE Container
+          im Raster — jeder mit STANDORT und AUFTRAGGEBER; ein Tipp
+          öffnet die Projekt-Details (Sheet unten). */}
+      {companySites.length > 0 && (
+        <section className="mt-10" aria-label="Projekte">
+          <h3 className="text-section font-bold tracking-tight">Projekte</h3>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {companySites.map((site) => {
+              const client = companyMembers.find((m) => site.clientEmail && m.email.toLowerCase() === site.clientEmail.toLowerCase());
+              const clientLabel = client?.name || site.clientEmail || company?.name || "—";
+              const crew = teamToday.filter((p) => p.site === site.name);
+              const openCount = todaysTasks.filter((t) => t.siteName === site.name && !taskProgress(t).complete).length;
+              return (
+                <button
+                  key={site.id}
+                  type="button"
+                  onClick={() => setDetailProject(site)}
+                  className="rounded-card bg-white p-5 text-left card-soft transition hover:bg-fill/60 active:scale-[0.99]"
+                >
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 truncate text-[19px] font-bold tracking-tight">{site.name}</span>
+                    <span aria-hidden className="shrink-0 text-[15px] font-semibold text-primary">Details →</span>
+                  </span>
+                  <span className="mt-2 flex items-center gap-1.5 text-[13.5px] font-medium text-soft">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
+                      <path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21z" />
+                      <circle cx="12" cy="10.8" r="2.4" />
+                    </svg>
+                    <span className="truncate">{site.address || "Standort hinterlegt"}</span>
+                  </span>
+                  <span className="mt-1 block truncate text-[13.5px] font-medium text-soft">
+                    Auftraggeber: <span className="font-semibold text-ink">{clientLabel}</span>
+                  </span>
+                  {(crew.length > 0 || openCount > 0) && (
+                    <span className="mt-3 flex items-center gap-2">
+                      {crew.length > 0 && (
+                        <span className="flex items-center" aria-hidden>
+                          {crew.slice(0, 4).map((p, i) => (
+                            <span key={p.email} className={`relative block rounded-full ring-2 ring-white ${i > 0 ? "-ml-[9px]" : ""}`} style={{ zIndex: 4 - i }}>
+                              <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={26} />
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                      <span className="text-[12.5px] font-semibold text-soft">
+                        {crew.length > 0 ? `${crew.length} vor Ort` : ""}
+                        {crew.length > 0 && openCount > 0 ? " · " : ""}
+                        {openCount > 0 ? `${openCount} Aufgaben offen` : ""}
+                      </span>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* ── Bento-Grid (Desktop): die Container darunter in einem
           ruhigen Raster statt gleichförmigem Stapel — Inhalte
           bestimmen die Kachelgrößen (globals.css .bento). ─────────── */}
@@ -910,36 +1065,6 @@ export default function HomeView({
           </svg>
         </span>
       </button>
-      )}
-
-      {/* ── Spiel-Karte (Gamification): Level + Coins, ein Tipp zum Fortschritt ── */}
-      {gameInfo && (
-        <button
-          type="button"
-          onClick={() => onNavigate("fortschritt")}
-          className="bento-half press mt-10 flex w-full items-center gap-4 rounded-card bg-secondary-soft px-5 py-4 text-left card-soft transition hover:ring-secondary/40"
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block text-[13px] font-semibold text-secondary">
-              Level {gameInfo.level} · {gameInfo.levelName}
-            </span>
-            <span className="mt-1 block truncate text-[17px] font-bold leading-[1.15] tracking-tight">
-              {gameInfo.balance} Coins gesammelt
-            </span>
-            <span className="mt-2 block h-2 overflow-hidden rounded-full bg-white">
-              <span
-                className="block h-full rounded-full bg-secondary transition-all duration-700"
-                style={{ width: `${Math.round(gameInfo.progress * 100)}%` }}
-              />
-            </span>
-            <span className="mt-1.5 block text-[12.5px] text-soft">
-              {gameInfo.nextName
-                ? `Noch ${gameInfo.toGo} Coins bis ${gameInfo.nextName} — du schaffst das!`
-                : "Höchstes Level — Legenden-Status!"}
-            </span>
-          </span>
-          <span aria-hidden className="shrink-0 text-[20px] text-secondary">›</span>
-        </button>
       )}
 
       {/* ── Schnellzugriffe ──────────────────────────────────────────── */}
@@ -1037,6 +1162,97 @@ export default function HomeView({
             ))}
           </div>
         </section>
+      )}
+      {/* ── Projekt-Details (Stefan, 12.12.2026, 11:42 Uhr):
+          Fakten zum Projekt + wer heute da ist + offene Aufgaben;
+          „Ansehen" schaltet das Dashboard auf dieses Projekt. */}
+      <Sheet open={detailProject !== null} onClose={() => setDetailProject(null)} label="Projekt-Details" size="lg">
+        {detailProject && (() => {
+          const site = detailProject;
+          const client = companyMembers.find((m) => site.clientEmail && m.email.toLowerCase() === site.clientEmail.toLowerCase());
+          const clientLabel = client?.name || site.clientEmail || company?.name || "—";
+          const crew = teamToday.filter((p) => p.site === site.name);
+          const siteTasks = todaysTasks.filter((t) => t.siteName === site.name);
+          return (
+            <div className="px-1 pb-2">
+              <p className="text-[21px] font-extrabold tracking-tight">{site.name}</p>
+              <div className="mt-4 flex flex-col gap-3">
+                <p className="flex items-baseline justify-between gap-3">
+                  <span className="text-[13.5px] font-semibold text-soft">Standort</span>
+                  <span className="text-right text-[14.5px] font-bold">
+                    {site.address || "Adresse hinterlegt"}
+                    {" "}
+                    <a href={osmPointUrl(site.lat, site.lng)} target="_blank" rel="noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
+                      Karte
+                    </a>
+                  </span>
+                </p>
+                <p className="flex items-baseline justify-between gap-3">
+                  <span className="text-[13.5px] font-semibold text-soft">Auftraggeber</span>
+                  <span className="text-right text-[14.5px] font-bold">{clientLabel}</span>
+                </p>
+                <p className="flex items-baseline justify-between gap-3">
+                  <span className="text-[13.5px] font-semibold text-soft">Radius</span>
+                  <span className="text-right text-[14.5px] font-bold tabular-nums">{site.radiusM} m</span>
+                </p>
+                <p className="flex items-baseline justify-between gap-3">
+                  <span className="text-[13.5px] font-semibold text-soft">Heute vor Ort</span>
+                  <span className="text-right text-[14.5px] font-bold">{crew.length > 0 ? crew.map((p) => p.name).join(", ") : "Noch niemand"}</span>
+                </p>
+                <p className="flex items-baseline justify-between gap-3">
+                  <span className="text-[13.5px] font-semibold text-soft">Aufgaben heute</span>
+                  <span className="text-right text-[14.5px] font-bold tabular-nums">{siteTasks.length}</span>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveSite(site.name);
+                  setDetailProject(null);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="mt-6 w-full rounded-full bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary/85 active:scale-[0.99]"
+              >
+                Projekt ansehen
+              </button>
+            </div>
+          );
+        })()}
+      </Sheet>
+
+      {/* ── Belohnungen (Stefan, 12.12.2026, 11:40 Uhr): Das
+          Belohnungssystem steht WEIT UNTEN im Dashboard — dafür
+          präsenter als vorher: grosse Karte mit Pokal-Icon, Coins
+          gross und fett, Level + Fortschritt klar lesbar. */}
+      {gameInfo && (
+        <button
+          type="button"
+          onClick={() => onNavigate("fortschritt")}
+          className="mt-10 flex w-full items-center gap-4 rounded-card bg-secondary-soft p-5 text-left card-soft transition hover:ring-secondary/40"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/pokal.png" alt="" aria-hidden className="h-14 w-14 shrink-0 object-contain" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-bold text-secondary">
+              Belohnungen · Level {gameInfo.level} · {gameInfo.levelName}
+            </span>
+            <span className="mt-1 block text-[24px] font-extrabold leading-none tracking-tight">
+              {gameInfo.balance} Coins
+            </span>
+            <span className="mt-2.5 block h-2.5 overflow-hidden rounded-full bg-white">
+              <span
+                className="block h-full rounded-full bg-secondary transition-all duration-700"
+                style={{ width: `${Math.round(gameInfo.progress * 100)}%` }}
+              />
+            </span>
+            <span className="mt-1.5 block text-[12.5px] font-medium text-soft">
+              {gameInfo.nextName
+                ? `Noch ${gameInfo.toGo} Coins bis ${gameInfo.nextName} — du schaffst das!`
+                : "Höchstes Level — Legenden-Status!"}
+            </span>
+          </span>
+          <span aria-hidden className="shrink-0 text-[20px] text-secondary">›</span>
+        </button>
       )}
     </div>
   );

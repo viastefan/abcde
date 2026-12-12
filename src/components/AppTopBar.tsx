@@ -20,6 +20,8 @@ import Avatar from "./Avatar";
 import KiFigur from "./KiFigur";
 import Sheet from "./Sheet";
 import { BRAND } from "@/lib/brand";
+import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
+import { CREATE_MENU_EVENT } from "./CreateMenuSheet";
 
 const KIND_DOT: Record<string, string> = {
   "chat.message": "#8a8f98",
@@ -76,6 +78,13 @@ export default function AppTopBar({
   const [activeSite, setActiveSiteState] = useState("");
   const [autoSwitch, setAutoSwitchState] = useState(true);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  // Der Chevron am Firmennamen in der Sidebar (Stefan, 12.12.2026,
+  // 11:59 Uhr) öffnet denselben Wechsler über ein Fenster-Event.
+  useEffect(() => {
+    const open = () => setSwitcherOpen(true);
+    window.addEventListener("schifta:open-switcher", open);
+    return () => window.removeEventListener("schifta:open-switcher", open);
+  }, []);
   // Umschalter-Regel (Stefan, 23:50 Uhr): Der Projekt-Wechsel ist
   // ÜBERALL dieselbe Komponente mit demselben Verhalten — das Sheet.
   // Das frühere Sonder-Pop-up der installierten App ist entfallen.
@@ -86,12 +95,16 @@ export default function AppTopBar({
   // Projekt (Daten: /api/projects/today, Zeilen je Projekt).
   const [groupRows, setGroupRows] = useState<{ name: string; members: GroupPerson[] }[]>([]);
   const [groupConnectors, setGroupConnectors] = useState<{ id: string; label: string }[]>([]);
+  // Admin-Status für die Erstellen-Zugänge (Plus im Header +
+  // Anlegen-Knopf im Wechsler, Stefan, 12.12.2026, 11:15 Uhr).
+  const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     void (async () => {
       const res = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
       if (!res?.ok) return;
       const data = await res.json().catch(() => null);
       if (!data) return;
+      setIsAdmin(Boolean(data.isAdmin));
       const rows: { name?: string; members?: GroupPerson[]; connectors?: { id: string; label: string }[] }[] =
         Array.isArray(data.projects) && data.projects.length > 0
           ? data.projects
@@ -128,16 +141,24 @@ export default function AppTopBar({
   }, []);
 
   useEffect(() => {
-    fetch("/api/company", { cache: "no-store" })
-      .then((x) => (x.ok ? x.json() : null))
-      .then((data) => {
-        if (!data?.company) return;
-        const sites = Array.isArray(data.company.sites)
-          ? (data.company.sites as { name?: string }[]).map((s) => s.name).filter(Boolean) as string[]
-          : [];
-        setCompany({ name: String(data.company.name || ""), sites });
-      })
-      .catch(() => undefined);
+    // Firmen-/Projektliste laden — und bei „sites-changed" (neues
+    // Projekt wurde irgendwo angelegt) sofort auffrischen, damit
+    // Wechsler + Kopfzeile den neuen Ort ohne Reload zeigen.
+    const loadCompany = () => {
+      fetch("/api/company", { cache: "no-store" })
+        .then((x) => (x.ok ? x.json() : null))
+        .then((data) => {
+          if (!data?.company) return;
+          const sites = Array.isArray(data.company.sites)
+            ? (data.company.sites as { name?: string }[]).map((s) => s.name).filter(Boolean) as string[]
+            : [];
+          setCompany({ name: String(data.company.name || ""), sites });
+        })
+        .catch(() => undefined);
+    };
+    loadCompany();
+    window.addEventListener(SITES_CHANGED_EVENT, loadCompany);
+    return () => window.removeEventListener(SITES_CHANGED_EVENT, loadCompany);
   }, []);
 
   function chooseSite(name: string) {
@@ -206,6 +227,12 @@ export default function AppTopBar({
   })();
   const STACK_MAX = 5;
 
+  // Das EINE Projekt eines Mitarbeiters (Stefan, 12.12.2026,
+  // 11:43 Uhr): aus seiner Projekt-Zeile bzw. dem einzigen Objekt
+  // der Firma abgeleitet — der Wechsler ist Admin-Sache.
+  const memberProject =
+    groupRows.length === 1 ? groupRows[0].name : company?.sites.length === 1 ? company.sites[0] : "";
+
   return (
     // Abstand zur Infoleiste (Stefan, 23:41 Uhr): Die Kopfzeile sass
     // zu nah an der Statusleiste — 20 px mehr Luft oben. Präzisierung
@@ -272,12 +299,17 @@ export default function AppTopBar({
             aria-label="Projekt-Gruppe ansehen"
             className="relative z-10 -ml-5 flex shrink-0 items-center lg:hidden"
           >
+            {/* Iris FREI auf dem Grund (Stefan, 12.12.2026, 11:51 Uhr):
+                KEINE weisse Scheibe dahinter — und sichtbar EXAKT so
+                gross wie das Profilbild: Die Kugel füllt nur ~83 %
+                ihrer Canvas-Box, deshalb rendert die Figur in 48 px
+                im 40-px-Ketten-Slot (Überstand transparent). */}
             <span
-              className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-2 ring-paper"
+              className="relative grid h-10 w-10 shrink-0 place-items-center"
               style={{ zIndex: 30 }}
               aria-hidden
             >
-              <KiFigur variante="blau" zustand="ruhig" className="h-10 w-10" />
+              <KiFigur variante="blau" zustand="ruhig" className="h-12 w-12 shrink-0" />
             </span>
             {stackMembers.length > 0 && (
               <span className="flex items-center" aria-hidden>
@@ -328,34 +360,61 @@ export default function AppTopBar({
             )}
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => setSwitcherOpen(true)}
-          aria-label="Unternehmen oder Projekt wechseln"
-          className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:ml-0 lg:pointer-events-none"
-        >
-          <span className="min-w-0">
-            {/* Header-Schrift KLEINER + Laufweite enger (Stefan,
-                22:54/22:56 Uhr — die Firmenname-Zeile war zu gross). */}
-            {/* Struktur-Regel (Stefan, 23:42 Uhr): Oben steht das
-                UNTERNEHMEN als Titel, darunter das aktive Projekt —
-                die PERSON ist nie die Überschrift (nur Avatar/Menü).
-                Ohne Firmennamen steht die Marke, nie der Personenname. */}
-            {/* Kräftiger (Stefan, 12.12., 11:20 Uhr): Firmenname
-                extrabold, Projektzeile semibold statt medium —
-                mehr Gewicht bei gleicher/kompakterer Höhe. */}
-            <span className="block truncate text-[15px] font-extrabold leading-[1.12] tracking-[-0.03em]">
-              {company?.name || BRAND.name}
+        {/* Titelblock: Unternehmen + Projekt. Der UMSCHALTER ist
+            nur für ADMINS (Stefan, 12.12.2026, 11:43 Uhr) —
+            Mitarbeiter haben genau EIN Projekt: Bei ihnen steht nur
+            ihr Projekt, ohne Wechsel-Interaktion und ohne Chevron.
+            Projektname kräftiger + grösser (selbe Ansage): fett
+            statt semibold, 14 statt 13 px. */}
+        {isAdmin ? (
+          <button
+            type="button"
+            onClick={() => setSwitcherOpen(true)}
+            aria-label="Unternehmen oder Projekt wechseln"
+            className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:ml-0 lg:pointer-events-none"
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-[15px] font-extrabold leading-[1.12] tracking-[-0.03em]">
+                {company?.name || BRAND.name}
+              </span>
+              <span className="block truncate text-[14px] font-bold leading-tight tracking-[-0.01em] text-soft">
+                {activeSite || "Alle Projekte"}
+                {unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
+              </span>
             </span>
-            <span className="block truncate text-[13px] font-semibold leading-tight tracking-[-0.01em] text-soft">
-              {activeSite || "Alle Projekte"}
-              {unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft lg:hidden">
+              <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
+            </svg>
+          </button>
+        ) : (
+          <div className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left lg:ml-0" aria-label="Dein Projekt">
+            <span className="min-w-0">
+              <span className="block truncate text-[15px] font-extrabold leading-[1.12] tracking-[-0.03em]">
+                {company?.name || BRAND.name}
+              </span>
+              <span className="block truncate text-[14px] font-bold leading-tight tracking-[-0.01em] text-soft">
+                {activeSite || memberProject}
+                {unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
+              </span>
             </span>
-          </span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft lg:hidden">
-            <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
-          </svg>
-        </button>
+          </div>
+        )}
+        {/* Erstellen-Plus (Stefan, 12.12.2026, 11:15 Uhr): Rechts
+            oben im Header, nur für Admins — öffnet das Erstellen-
+            Menü (Projekt, Aufgabe, Schicht planen, Einladung). */}
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
+            aria-label="Neu erstellen"
+            title="Neu erstellen"
+            className="ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper shadow-sm transition hover:opacity-85 active:scale-95"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        )}
       </div>
 
       {/* Unternehmens-/Projekt-Wechsler */}
@@ -389,10 +448,28 @@ export default function AppTopBar({
                 {activeSite === site && <span aria-hidden className="font-bold">✓</span>}
               </button>
             ))}
-            {(company?.sites || []).length === 0 && (
+            {(company?.sites || []).length === 0 && !isAdmin && (
               <p className="rounded-2xl bg-fill px-4 py-3 text-[13.5px] font-medium text-soft">
                 Noch keine Projekte angelegt — sie erscheinen hier, sobald dein Admin Objekte anlegt.
               </p>
+            )}
+            {/* Direkt aus dem Wechsler anlegen (Stefan, 12.12.2026,
+                11:15 Uhr): Admins sehen hier IMMER den Anlegen-Weg —
+                er öffnet das grosse Projekt+Objekt-Sheet. */}
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSwitcherOpen(false);
+                  window.setTimeout(() => window.dispatchEvent(new Event(CREATE_PROJECT_EVENT)), 90);
+                }}
+                className="flex items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-left text-[15px] font-bold text-paper transition hover:opacity-90 active:scale-[0.99]"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Neues Projekt anlegen
+              </button>
             )}
           </div>
 

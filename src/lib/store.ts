@@ -173,7 +173,13 @@ const fileRaw: RawAdapter = {
     const tmp = `${full}.tmp-${process.pid}-${Math.random().toString(36).slice(2, 9)}`;
     await fs.writeFile(tmp, data);
     await fs.rename(tmp, full);
-    return `file://${full}`;
+    // BUG-FIX (12.12.2026): Vorher kam hier eine file://-URL zurück,
+    // die KEIN Browser laden kann — Profilbilder/Fotos waren im
+    // File-Backend (lokaler Betrieb) kaputt (Broken-Image in der
+    // Kopfzeile). Jetzt liefert der Adapter eine app-eigene
+    // Ausspiel-URL (/api/files/…, login-geschützt); die Segmente
+    // werden kodiert, damit die Route den exakten Pfad zurückbekommt.
+    return `/api/files/${path.split("/").map(encodeURIComponent).join("/")}`;
   },
 };
 
@@ -343,6 +349,14 @@ export const listPaths = (prefix: string) => rawAdapter().listPaths(prefix);
 /** Binärdatei ablegen; im Memory-Modus null → Aufrufer nutzt eine Data-URL. */
 export const putFile = (path: string, data: Buffer, contentType: string) =>
   rawAdapter().putFile(path, data, contentType);
+
+/** Absoluter lokaler Pfad einer Datei im File-Backend (für die
+ *  Ausspiel-Route /api/files) — sonst null. Traversal-sicher über
+ *  dieselbe Prüfung wie beim Schreiben. */
+export function localFilePath(path: string): string | null {
+  if (activeBackend() !== "file") return null;
+  return safeFilePath(path);
+}
 
 /* ── Transaktionales Lesen→Ändern→Schreiben ────────────────────────────── */
 

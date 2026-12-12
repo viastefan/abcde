@@ -917,7 +917,7 @@ export default function Clock({
             Schrift. Die laufende Zeit fällt sofort ins Auge; alle
             Elemente der Karte sind in beiden Themes sauber lesbar. */}
         <div
-          className={`rounded-card bg-ink p-5 text-paper ring-1 ring-ink dark:bg-paper dark:text-ink dark:ring-line ${
+          className={`rounded-card bg-ink px-6 py-7 text-paper ring-1 ring-ink dark:bg-paper dark:text-ink dark:ring-line ${
             active && active.status === "running" ? "shadow-[0_0_0_2px_var(--color-live)]" : ""
           }`}
         >
@@ -964,14 +964,16 @@ export default function Clock({
                   </a>
                 )}
               </p>
-              <p className="mt-5 text-hero font-bold leading-none tabular-nums tracking-tight">
-                {timerText(netMs(active))}
-              </p>
-              <p className="mt-2 text-sm text-paper/60 dark:text-soft">
-                Arbeitszeit
-                {pauseActive > 0 ? ` · Pause ${timerText(pauseActive)}` : ""}
-                {" · "}Gesamt {timerText(grossActive)}
-                {driveActive > 0 || driveOpen ? ` · Fahrt ${timerText(driveActive)}` : ""}
+              {/* Haupt-Uhr (Bug-Fix, Stefan, 12.12.2026, 11:38 Uhr):
+                  Sie zeigte die NETTO-Zeit (abzgl. Fahrzeit) — lief
+                  eine Fahrt seit Schichtstart, stand sie ewig auf
+                  00:00:00, während „Gesamt" weiterzählte. Jetzt zählt
+                  sie die echte Arbeitszeit: Brutto minus Pausen —
+                  Fahrzeit IST Arbeitszeit und zählt mit. Die Mini-
+                  Zeile darunter („Arbeitszeit · Gesamt … · Fahrt …")
+                  ist auf Stefans Ansage komplett raus. */}
+              <p className="mt-7 text-[58px] font-extrabold leading-none tabular-nums tracking-tight">
+                {timerText(Math.max(0, grossActive - breakMsTotal(active)))}
               </p>
             </>
           ) : (
@@ -1014,9 +1016,9 @@ export default function Clock({
         {/* Pausen-Karte: Läuft eine Pause, ist sie ein eigener, unübersehbarer
             Zustand — große laufende Dauer statt nur eines kleinen Toggles. */}
         {active?.status === "paused" && openBreak && (
-          <div className="mt-4 rounded-card bg-secondary p-5 text-center text-white ring-1 ring-secondary">
+          <div className="mt-4 rounded-card bg-secondary px-6 py-6 text-center text-white ring-1 ring-secondary">
             <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-white/70">❚❚ Pause läuft</p>
-            <p className="mt-2 text-hero font-bold leading-none tabular-nums tracking-tight text-white">
+            <p className="mt-2 text-[44px] font-extrabold leading-none tabular-nums tracking-tight text-white">
               {timerText(Date.now() - new Date(openBreak.startAt).getTime())}
             </p>
             <p className="mt-2 text-sm font-medium text-white/70">
@@ -1079,31 +1081,17 @@ export default function Clock({
             <button
               onClick={() => act("stop")}
               disabled={busy}
-              className="flex h-14 flex-[2] items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-white shadow-pop transition hover:bg-primary/85 active:scale-[0.99] disabled:opacity-50"
+              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-white shadow-pop transition hover:bg-primary/85 active:scale-[0.99] disabled:opacity-50"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <rect x="6" y="6" width="12" height="12" rx="2" />
               </svg>
               {busy ? "Wird beendet …" : "Schicht beenden"}
             </button>
-            <button
-              onClick={() => driveAct(driveOpen ? "driveStop" : "driveStart")}
-              disabled={busy || active.status !== "running"}
-              aria-label={driveOpen ? "Fahrzeit stoppen" : "Fahrzeit starten"}
-              title={active.status !== "running" ? "Fahrzeit nur ohne Pause" : driveOpen ? "Fahrzeit stoppen" : "Fahrzeit starten"}
-              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full transition disabled:opacity-40 ${
-                driveOpen
-                  ? "bg-primary text-white shadow-pop"
-                  : "bg-white text-ink ring-1 ring-line hover:bg-fill"
-              }`}
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M4 16.5 5.6 10a2 2 0 0 1 1.9-1.5h9a2 2 0 0 1 1.9 1.5L20 16.5" />
-                <path d="M3 16.5h18V19a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-.5h-11V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5Z" />
-                <circle cx="7.5" cy="14" r="0.6" fill="currentColor" />
-                <circle cx="16.5" cy="14" r="0.6" fill="currentColor" />
-              </svg>
-            </button>
+            {/* Der runde Auto-/Fahrzeit-Button rechts neben „Schicht
+                beenden" ist RAUS (Stefan, 12.12.2026, 11:38 Uhr) —
+                Fahrzeit wird im Schicht-Detail nachgetragen, die
+                Haupt-Uhr zählt sie als Arbeitszeit mit. */}
           </div>
         ) : (
           <button
@@ -1131,7 +1119,7 @@ export default function Clock({
             <h2 className="text-section font-bold tracking-tight">Heute</h2>
             <div className="mt-3 flex flex-col gap-3">
               {todayCards.map(({ shift: s, events }) => (
-                <article key={s.id} className="rounded-card bg-white p-4 card-soft">
+                <article key={s.id} className="rounded-card bg-white p-5 card-soft">
                   <header className="flex items-baseline justify-between gap-3">
                     <h3 className="min-w-0 text-[16px] font-bold tracking-tight">
                       {s.label || "Schicht"}
@@ -1238,9 +1226,9 @@ export default function Clock({
               + Zeit, höchstens zwei Status-Chips. */}
           <ul className="mt-4 flex flex-col gap-3">
             {done.slice(0, 14).map((s) => (
-              <li key={s.id} className="rounded-card bg-white p-4 card-soft">
+              <li key={s.id} className="rounded-card bg-white p-5 card-soft">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[21px] font-bold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
+                  <span className="text-[24px] font-extrabold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
                   <span className="text-[14px] font-semibold text-soft">
                     {dayLabel(s.startAt)} · {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
                   </span>

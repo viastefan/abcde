@@ -11,6 +11,10 @@ import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import SpellOverlay from "./SpellOverlay";
 import ShiftEndOverlay from "./ShiftEndOverlay";
+import CreateMenuSheet, { CREATE_EVENT, type CreateKind } from "./CreateMenuSheet";
+import AppSearchSheet from "./AppSearchSheet";
+import ConnectorWelcomeSheet from "./ConnectorWelcomeSheet";
+import { GlobalProjectCreateSheet, CREATE_PROJECT_EVENT } from "./ProjectCreateSheet";
 import AppTopBar from "./AppTopBar";
 import NotificationsBell from "./NotificationsBell";
 import InspectionsView from "./InspectionsView";
@@ -141,6 +145,39 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
 };
+
+/* 3D-Icons für ALLE Sidebar-Einträge (Stefan, 12.12.2026, 11:13 Uhr):
+   Echte farbige Clay-3D-Icons im selben Stil wie die Sanduhr —
+   ersetzt die dünnen Linien-Icons in der Sidebar (mobil + Desktop).
+   Schlüssel = ICONS-Schlüssel, damit jede Konstruktionsstelle per
+   icon3d() umschalten kann. */
+const ICON3D: Record<string, string> = {
+  home: "/icons3d/home.png",
+  inbox: "/icons3d/glocke.png",
+  schedule: "/icons3d/kalender.png",
+  timesheet: "/icons3d/sanduhr.png",
+  chat: "/icons3d/chat.png",
+  admin: "/icons3d/team.png",
+  tasks: "/icons3d/aufgaben.png",
+  inspection: "/icons3d/kontrolle.png",
+  contracts: "/icons3d/vertrag.png",
+  invoices: "/icons3d/rechnung.png",
+  walk: "/icons3d/rundgang.png",
+  devices: "/icons3d/geraet.png",
+  documents: "/icons3d/dokumente.png",
+  fortschritt: "/icons3d/pokal.png",
+  assign: "/icons3d/zauber.png",
+  settings: "/icons3d/einstellungen.png",
+};
+
+function icon3d(key: string, size = 27): ReactNode {
+  const src = ICON3D[key];
+  if (!src) return ICONS[key];
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" aria-hidden className="object-contain" style={{ width: size, height: size }} />
+  );
+}
 
 const TAB_LABELS: Record<Tab, string> = {
   home: "Home",
@@ -290,7 +327,12 @@ export type NavItem = {
 };
 
 const sbRowCls = (active: boolean) =>
-  `flex h-[52px] w-full items-center gap-3.5 rounded-2xl px-3 text-left text-[16px] font-semibold tracking-tight transition-colors duration-75 ${
+  // Aktiv-Zustand exakt wie bei Muse (Stefan, 12.12.2026, 11:33 Uhr):
+  // volle PILLE (Stadium-Form, komplett runde Enden), grosszügiges
+  // Innen-Padding (px-4), als Pille in der Leiste eingesetzt — die
+  // Zeilen selbst sind ebenfalls pillenförmig angelegt, damit nichts
+  // springt; inaktiv bleibt der Grund transparent.
+  `flex h-[50px] w-full items-center gap-3.5 rounded-full px-4 text-left text-[16px] font-semibold tracking-tight transition-colors duration-75 ${
     active ? "bg-primary-soft text-primary" : "text-ink hover:bg-white"
   }`;
 
@@ -318,6 +360,10 @@ function SidebarNav({
   settingsLabel = "Einstellungen",
   onSettings,
   onAdmin,
+  onCreate,
+  onRewards,
+  onOpenSwitcher,
+  onSearch,
 }: {
   open: boolean;
   onClose: () => void;
@@ -331,9 +377,34 @@ function SidebarNav({
   settingsLabel?: string;
   onSettings?: () => void;
   onAdmin?: () => void;
+  /** Erstellen-Pille in der unteren Zeile (nur Admins). */
+  onCreate?: () => void;
+  /** Belohnungs-Karte ganz unten in der Leiste antippen. */
+  onRewards?: () => void;
+  /** Chevron am Firmennamen (Wechsler öffnen). */
+  onOpenSwitcher?: () => void;
+  /** Such-Pille in der unteren Zeile (globale Suche öffnen). */
+  onSearch?: () => void;
 }) {
   const touchX = useRef<number | null>(null);
   const [preiseOpen, setPreiseOpen] = useState(false);
+  // Belohnungs-Stand für die Karte ganz unten (Stefan, 12.12.2026,
+  // 11:40 Uhr): Coins + Level direkt sichtbar, nicht versteckt.
+  const [game, setGame] = useState<{ balance: number; level: number; levelName: string; progress: number } | null>(null);
+  useEffect(() => {
+    void (async () => {
+      const res = await fetch("/api/game/me", { cache: "no-store" }).catch(() => null);
+      if (!res?.ok) return;
+      const d = await res.json().catch(() => null);
+      if (!d) return;
+      setGame({
+        balance: d.balance || 0,
+        level: d.level?.level || 1,
+        levelName: d.level?.name || "",
+        progress: d.level?.progress ?? 0,
+      });
+    })();
+  }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -349,16 +420,16 @@ function SidebarNav({
 
   return (
     <>
-    {/* Schiebe-Modell (wieder wie davor, Stefan 22:06 + 22:54 Uhr):
-        Kein Overlay, keine Abdunklung, KEIN Schatten an der Leiste —
-        sie liegt flach im Schiebe-Modell wie im Stand vor der
-        Overlay-Änderung (d7b9895). Der shadow-2xl stammte noch aus
-        der Overlay-Fassung (983ad70) und liess die Leiste wie eine
-        schwebende Karte wirken — entfernt. */}
+    {/* Mechanik exakt wie in der Muse-App (Stefan, 12.12.2026,
+        11:31 Uhr): Die Leiste liegt als EBENE DARUNTER und bewegt
+        sich NICHT — die App-Seite schiebt sich als Karte mit runden
+        Ecken über sie (siehe .sb-page in globals.css: translate +
+        Scale + Radius + Schatten, z über der Leiste). Kein Panel,
+        das von oben drüberfährt. */}
     <aside
       aria-hidden={!open}
-      className={`sb-side fixed inset-y-0 left-0 z-[70] flex w-[min(262px,76vw)] flex-col bg-fill transition-transform duration-[440ms] ease-[cubic-bezier(0.32,0.72,0,1)] lg:hidden ${
-        open ? "translate-x-0" : "sb-closed pointer-events-none -translate-x-full"
+      className={`sb-side fixed inset-y-0 left-0 z-[5] flex w-[min(262px,76vw)] flex-col bg-fill lg:hidden ${
+        open ? "" : "sb-closed pointer-events-none"
       }`}
       onTouchStart={(e) => {
         touchX.current = e.touches[0].clientX;
@@ -375,17 +446,39 @@ function SidebarNav({
           Geschlossen wird per Wisch nach links oder Tipp auf die
           sichtbare Seite. Safe-Area oben bleibt: Der Kopf darf nie
           in die Statusleiste laufen. */}
+      {/* Kopf (Stefan, 12.12.2026, 11:59 Uhr — Muse-Muster):
+          Firmenname etwas GRÖSSER (21 px, extrabold), minimal HÖHER
+          (Safe-Area + 1 rem statt 1,25 rem) und mit CHEVRON daneben
+          wie beim Konto-/Firmen-Wechsler der Claude-App — Tipp
+          öffnet den Wechsler (Admin) bzw. die Gruppen-Ansicht. */}
       <div
         className="px-5 pb-2"
-        style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 1.25rem)" }}
+        style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 1rem)" }}
       >
-        <p className="text-[19px] font-bold leading-[1.15] tracking-tight [overflow-wrap:anywhere]">
-          {companyName || BRAND.name}
-        </p>
+        {onOpenSwitcher ? (
+          <button
+            type="button"
+            onClick={onOpenSwitcher}
+            className="flex max-w-full items-center gap-1.5 text-left transition active:opacity-70"
+            aria-label="Unternehmen oder Projekt wechseln"
+          >
+            <span className="truncate text-[21px] font-extrabold leading-[1.15] tracking-tight">
+              {companyName || BRAND.name}
+            </span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft">
+              <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
+            </svg>
+          </button>
+        ) : (
+          <p className="text-[21px] font-extrabold leading-[1.15] tracking-tight [overflow-wrap:anywhere]">
+            {companyName || BRAND.name}
+          </p>
+        )}
       </div>
 
       <nav className="flex-1 overflow-y-auto px-3 pb-3 pt-3" aria-label="Hauptnavigation">
-        <p className="px-3 pb-1.5 text-[12px] font-semibold text-faint">Navigation</p>
+        {/* Gruppen-Text „Navigation" ist raus (Stefan, 12.12.2026,
+            11:36 Uhr) — die Einträge stehen ohne Beschriftung. */}
         {items.map((item) => (
           <button key={item.key} type="button" onClick={item.go} aria-current={item.active ? "page" : undefined} className={sbRowCls(item.active)}>
             <TabIcon icon={item.icon} size={21} />
@@ -406,13 +499,45 @@ function SidebarNav({
         )}
       </nav>
 
-      {/* Unten: Konto-Aktionen NUR als Icons (Stefan, 19:26 Uhr —
-          wie am Desktop). Runde Glas-Knöpfe ohne Rand. Der
-          Abmelde-Knopf ist seit 22:01 Uhr ganz raus (Stefan):
-          Abmelden läuft über Einstellungen und Konto-Sheet. */}
+      {/* Belohnungen ganz unten (Stefan, 12.12.2026, 11:40 Uhr):
+          Das Belohnungssystem sitzt am ENDE der Sidebar als eigene,
+          präsente Karte (Pokal-Icon, Coins, Level, Fortschritt) —
+          nicht mehr als unscheinbarer Menüpunkt in der Mitte. */}
+      {onRewards && (
+        <button
+          type="button"
+          onClick={onRewards}
+          className="mx-3 mb-2 flex items-center gap-3 rounded-3xl bg-white p-3.5 text-left shadow-sm transition hover:bg-white/85 active:scale-[0.99]"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/pokal.png" alt="" aria-hidden className="h-11 w-11 shrink-0 object-contain" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14.5px] font-bold tracking-tight">Belohnungen</span>
+            <span className="block truncate text-[12.5px] font-semibold text-soft">
+              {game ? `${game.balance} Coins · Level ${game.level}` : "Coins, Level & Pokale"}
+            </span>
+            {game && (
+              <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-fill">
+                <span className="block h-full rounded-full bg-secondary" style={{ width: `${Math.round(game.progress * 100)}%` }} />
+              </span>
+            )}
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-faint">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      )}
+
+      {/* Untere Zeile exakt im Muse-Muster (Stefan, 12.12.2026,
+          11:31 + 11:32 Uhr): ruhige Zeile aus RUNDEN Buttons und
+          einer MITTLEREN PILLE, sauber UNTEN sitzend (wenig Abstand
+          zur Unterkante) und LINKS IN DER FLUCHT der Menü-Einträge
+          (px-3 wie die Navigation — vorher px-5 und zu hoch).
+          Links Preise, Mitte die Erstellen-Pille (Admins), rechts
+          Einstellungen + Admin. Kein Abmelde-Knopf (22:01 Uhr). */}
       <div
-        className="flex items-center gap-2.5 px-5 pt-4"
-        style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }}
+        className="flex items-center gap-2 px-3 pt-3"
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) * 0.5 + 0.65rem)" }}
       >
         {/* Preise-Icon (Stefan, 20:37 Uhr — Muster festag.app): Öffnet
             das Preise-Pop-up, keine eigene Seite. */}
@@ -421,12 +546,10 @@ function SidebarNav({
           onClick={() => setPreiseOpen(true)}
           aria-label="Preise"
           title="Preise"
-          className="grid h-11 w-11 place-items-center rounded-full bg-white/65 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/65 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
         >
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M12.6 3.5H20a.5.5 0 0 1 .5.5v7.4a2 2 0 0 1-.6 1.4l-8.5 8.5a2 2 0 0 1-2.8 0l-5.1-5.1a2 2 0 0 1 0-2.8l8.5-8.5a2 2 0 0 1 1.4-.6Z" />
-            <circle cx="16.5" cy="7.5" r="1.3" fill="currentColor" stroke="none" />
-          </svg>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/preise.png" alt="" aria-hidden className="h-6 w-6 object-contain" />
         </button>
         {onSettings && (
           <button
@@ -434,20 +557,46 @@ function SidebarNav({
             onClick={onSettings}
             aria-label={settingsLabel}
             title={settingsLabel}
-            className="grid h-11 w-11 place-items-center rounded-full bg-white/65 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/65 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
           >
-            <TabIcon icon={ICONS.settings} size={21} />
+            <TabIcon icon={icon3d("settings", 24)} size={21} />
           </button>
         )}
-        {isAdmin && onAdmin && (
+        {/* SUCH-Pille (Stefan, 12.12.2026, 12:00 Uhr — Muse-Muster):
+            In der unteren Zeile sitzt neben den runden Buttons die
+            Suche als ruhige Pille; antippen öffnet die globale Suche
+            (Bereiche, Projekte, Team, Aufgaben). */}
+        {onSearch && (
           <button
             type="button"
-            onClick={onAdmin}
-            aria-label="Admin & System"
-            title="Admin & System"
-            className="grid h-11 w-11 place-items-center rounded-full bg-white/65 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
+            onClick={onSearch}
+            aria-label="Suche öffnen"
+            className="flex h-11 min-w-0 flex-1 items-center gap-1.5 rounded-full bg-white/65 px-3 text-soft shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-[0.98]"
           >
-            <TabIcon icon={ICONS.admin} size={21} />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden className="shrink-0">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.8-3.8" />
+            </svg>
+            <span className="truncate text-[13.5px] font-semibold">Suche</span>
+          </button>
+        )}
+        {/* PLUS „Neu erstellen" (Stefan, 12.12.2026, 11:37 Uhr):
+            Der rechte der drei runden Buttons — ersetzt den früheren
+            Team-/Admin-Button an dieser Stelle (Admin bleibt als
+            eigener Navigations-Eintrag oben erreichbar). Antippen
+            öffnet die Erstellen-Auswahl (Aufgabe, Schicht-Eintrag,
+            Projekt, Einladung). Nur Admins. */}
+        {isAdmin && onCreate && (
+          <button
+            type="button"
+            onClick={onCreate}
+            aria-label="Neu erstellen"
+            title="Neu erstellen"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-paper shadow-sm transition hover:opacity-90 active:scale-95"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
           </button>
         )}
         {/* Kein Abmelde-Knopf mehr hier unten (Stefan, 22:01 Uhr):
@@ -507,12 +656,12 @@ function AccountSheet({
         </div>
       </div>
       <button type="button" className={rowCls} onClick={() => { onClose(); onSettings(); }}>
-        <TabIcon icon={ICONS.settings} size={21} />
+        <TabIcon icon={icon3d("settings", 24)} size={21} />
         {settingsLabel}
       </button>
       {isAdmin && onAdmin && (
         <button type="button" className={rowCls} onClick={() => { onClose(); onAdmin(); }}>
-          <TabIcon icon={ICONS.admin} size={21} />
+          <TabIcon icon={icon3d("admin", 24)} size={21} />
           Admin &amp; System
         </button>
       )}
@@ -698,12 +847,12 @@ function SidebarAccount({
                           </button>
             <div className="my-1" />
             <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
-              <TabIcon icon={ICONS.settings} size={20} />
+              <TabIcon icon={icon3d("settings", 24)} size={20} />
               {settingsLabel}
             </button>
             {isAdmin && onAdmin && (
               <button type="button" role="menuitem" className={rowCls} onClick={close(onAdmin)}>
-                <TabIcon icon={ICONS.admin} size={20} />
+                <TabIcon icon={icon3d("admin", 24)} size={20} />
                 Admin &amp; System
               </button>
             )}
@@ -777,12 +926,12 @@ function SidebarAccount({
                         </button>
           <div className="my-1" />
           <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
-            <TabIcon icon={ICONS.settings} size={20} />
+            <TabIcon icon={icon3d("settings", 24)} size={20} />
             {settingsLabel}
           </button>
           {isAdmin && onAdmin && (
             <button type="button" role="menuitem" className={rowCls} onClick={close(onAdmin)}>
-              <TabIcon icon={ICONS.admin} size={20} />
+              <TabIcon icon={icon3d("admin", 24)} size={20} />
               Admin &amp; System
             </button>
           )}
@@ -969,6 +1118,34 @@ export default function AppShell({
   demo?: boolean;
 }) {
   const router = useRouter();
+  // Live-Profil (Bug-Fix, Stefan, 12.12.2026, 11:50 Uhr): Die Shell
+  // bekam Avatar/Name bisher NUR aus dem Server-Render — nach dem
+  // Bearbeiten in den Einstellungen blieb überall das ALTE Bild, bis
+  // zum Neustart, obwohl serverseitig längst gespeichert war (dem
+  // „schifta:profile-changed"-Event lauschte niemand). Jetzt hält die
+  // Shell den Stand selbst und frischt ihn bei dem Event (und bei
+  // Rückkehr in die App) aus /api/profile auf — Änderung ist sofort
+  // in Kopfzeile, Sidebar und Konto sichtbar, ohne Neustart.
+  const [liveAvatarUrl, setLiveAvatarUrl] = useState(userAvatarUrl);
+  const [liveUserName, setLiveUserName] = useState(userName);
+  useEffect(() => {
+    const refresh = () => {
+      void (async () => {
+        const res = await fetch("/api/profile", { cache: "no-store" }).catch(() => null);
+        if (!res?.ok) return;
+        const d = await res.json().catch(() => null);
+        if (!d?.me) return;
+        setLiveAvatarUrl(d.me.avatarUrl);
+        if (d.me.name) setLiveUserName(d.me.name);
+      })();
+    };
+    window.addEventListener("schifta:profile-changed", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.removeEventListener("schifta:profile-changed", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
   const [tab, setTab] = useState<Tab>("home");
   const [section, setSection] = useState<Section | null>(null);
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
@@ -976,6 +1153,20 @@ export default function AppShell({
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string; industry?: string; tarif?: string; tarifSeit?: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // Globale Suche (Stefan, 12.12.2026, 12:00 Uhr) — öffnet über
+  // die Such-Pille in der Sidebar.
+  const [searchOpen, setSearchOpen] = useState(false);
+  /** Einstellungen direkt auf einem Panel öffnen (z. B. Konnektoren
+   *  aus dem Willkommens-Sheet): Panel-Wunsch per sessionStorage an
+   *  die SettingsView übergeben, die ihn beim Mount liest. */
+  const openSettingsPanel = (panel: string) => {
+    try {
+      sessionStorage.setItem("schifta:settings-panel", panel);
+    } catch {
+      /* ignorieren */
+    }
+    setSettingsOpen(true);
+  };
   useEffect(() => {
     const on = () => setSettingsOpen(true);
     window.addEventListener("schifta:open-settings", on);
@@ -1160,19 +1351,19 @@ export default function AppShell({
   const sectionItems: { id: Section; label: string; icon: ReactNode; color: string; tile: string }[] = [
     // Aufgaben als eigener, gut sichtbarer Sidebar-Eintrag ganz oben
     // in den Bereichen (Stefan, 23:46 Uhr — er hat ihn nicht gefunden).
-    { id: "tasks", label: "Aufgaben", icon: ICONS.tasks, color: "text-primary", tile: "bg-primary-faint" },
-    { id: "contracts", label: "Verträge", icon: ICONS.contracts, color: "text-secondary", tile: "bg-secondary-soft" },
-    { id: "invoices", label: "Rechnungen", icon: ICONS.invoices, color: "text-primary", tile: "bg-primary-faint" },
-    { id: "walk", label: "Rundgang", icon: ICONS.walk, color: "text-secondary", tile: "bg-secondary-soft" },
+    { id: "tasks", label: "Aufgaben", icon: icon3d("tasks"), color: "text-primary", tile: "bg-primary-faint" },
+    { id: "contracts", label: "Verträge", icon: icon3d("contracts"), color: "text-secondary", tile: "bg-secondary-soft" },
+    { id: "invoices", label: "Rechnungen", icon: icon3d("invoices"), color: "text-primary", tile: "bg-primary-faint" },
+    { id: "walk", label: "Rundgang", icon: icon3d("walk"), color: "text-secondary", tile: "bg-secondary-soft" },
     ...(isAdmin
-      ? [{ id: "inspections" as Section, label: "Kontrolle", icon: ICONS.inspection, color: "text-primary", tile: "bg-primary-faint" }]
+      ? [{ id: "inspections" as Section, label: "Kontrolle", icon: icon3d("inspection"), color: "text-primary", tile: "bg-primary-faint" }]
       : []),
-    { id: "fortschritt", label: "Fortschritt", icon: ICONS.fortschritt, color: "text-secondary", tile: "bg-secondary-soft" },
+    { id: "fortschritt", label: "Fortschritt", icon: icon3d("fortschritt"), color: "text-secondary", tile: "bg-secondary-soft" },
     ...(isAdmin
-      ? [{ id: "assign" as Section, label: "Auto-Einteilung", icon: ICONS.assign, color: "text-primary", tile: "bg-primary-faint" }]
+      ? [{ id: "assign" as Section, label: "Auto-Einteilung", icon: icon3d("assign"), color: "text-primary", tile: "bg-primary-faint" }]
       : []),
-    { id: "devices", label: "Geräte", icon: ICONS.devices, color: "text-primary", tile: "bg-primary-faint" },
-    { id: "documents", label: "Dokumente", icon: ICONS.documents, color: "text-secondary", tile: "bg-secondary-soft" },
+    { id: "devices", label: "Geräte", icon: icon3d("devices"), color: "text-primary", tile: "bg-primary-faint" },
+    { id: "documents", label: "Dokumente", icon: icon3d("documents"), color: "text-secondary", tile: "bg-secondary-soft" },
     // Einstellungen stehen NICHT mehr hier — sie sitzen im Konto-Menü
     // unten in der Leiste (SidebarAccount). Kein Punkt doppelt.
   ];
@@ -1187,13 +1378,7 @@ export default function AppShell({
   const sideMain: SideItem[] = sideOrder.map((id) => ({
     key: id,
     label: TAB_LABELS[id],
-    icon:
-      id === "timesheet" ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src="/icons3d/sanduhr.png" alt="" aria-hidden className="h-7 w-7 object-contain" />
-      ) : (
-        ICONS[id]
-      ),
+    icon: icon3d(id, 28),
     badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
     active: !section && tab === id,
     go: () => goTab(id),
@@ -1211,16 +1396,41 @@ export default function AppShell({
       }));
   const sideGroups: { title: string; items: SideItem[] }[] = [
     { title: "", items: sideMain },
-    { title: "Betrieb", items: sideGroup(["tasks", "walk", "inspections", "assign", "fortschritt"]) },
+    { title: "Betrieb", items: sideGroup(["tasks", "walk", "inspections", "assign"]) },
     { title: "Verwaltung", items: sideGroup(["contracts", "invoices", "devices", "documents"]) },
+    // Belohnungen ganz unten (Stefan, 12.12.2026, 11:40 Uhr) —
+    // eigene letzte Gruppe statt mitten im Betrieb-Block.
+    { title: "", items: sideGroup(["fortschritt"]) },
   ].filter((g) => g.items.length > 0);
+
+  // Erstellen-Menü (Stefan, 12.12.2026, 11:15 Uhr): Die Wahl aus dem
+  // Plus-Menü navigiert hierher und öffnet den jeweiligen Ablauf —
+  // Projekt direkt als Sheet, Aufgabe in der Aufgaben-Verwaltung mit
+  // offenem Formular, Schicht planen + Einladung in der Admin-Sicht
+  // (dort leben Planung und Einladungen).
+  useEffect(() => {
+    const onCreate = (e: Event) => {
+      const kind = (e as CustomEvent<CreateKind>).detail;
+      if (kind === "project") {
+        window.dispatchEvent(new Event(CREATE_PROJECT_EVENT));
+      } else if (kind === "task") {
+        openSection("tasks");
+        window.setTimeout(() => window.dispatchEvent(new Event("schifta:open-task-form")), 120);
+      } else if (kind === "shift" || kind === "invite") {
+        goTab("admin");
+      }
+    };
+    window.addEventListener(CREATE_EVENT, onCreate);
+    return () => window.removeEventListener(CREATE_EVENT, onCreate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Client-Shell (Auftraggeber): nur seine Objekte + Kontrollen — keine
   // Start, keine Team-Daten, kein Composer. Strikte Rollen-Trennung.
   if (memberRole === "client") {
     const clientItems: NavItem[] = [
-      { key: "inspections", label: "Kontrolle", icon: ICONS.inspection, active: clientView === "inspections", go: () => { setClientView("inspections"); setNavOpen(false); } },
-      { key: "documents", label: "Dokumente", icon: ICONS.documents, active: clientView === "documents", go: () => { setClientView("documents"); setNavOpen(false); } },
+      { key: "inspections", label: "Kontrolle", icon: icon3d("inspection"), active: clientView === "inspections", go: () => { setClientView("inspections"); setNavOpen(false); } },
+      { key: "documents", label: "Dokumente", icon: icon3d("documents"), active: clientView === "documents", go: () => { setClientView("documents"); setNavOpen(false); } },
     ];
     return (
       <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
@@ -1237,9 +1447,9 @@ export default function AppShell({
           onResetWidth={resetSidebarWidth}
         >
           <SidebarHead
-            userName={userName}
+            userName={liveUserName}
             userEmail={userEmail}
-            userAvatarUrl={userAvatarUrl}
+            userAvatarUrl={liveAvatarUrl}
             badgeLabel={roleBadgeLabel({ isOwner: false, memberRole: "client" })}
             companyName={companyName}
             collapsed={sbCollapsed}
@@ -1247,8 +1457,8 @@ export default function AppShell({
           <nav className="mt-5 flex flex-col gap-1" aria-label="Hauptnavigation">
             {(
               [
-                { id: "inspections" as const, label: "Kontrolle", icon: ICONS.inspection },
-                { id: "documents" as const, label: "Dokumente", icon: ICONS.documents },
+                { id: "inspections" as const, label: "Kontrolle", icon: icon3d("inspection") },
+                { id: "documents" as const, label: "Dokumente", icon: icon3d("documents") },
               ]
             ).map((item) => (
               <button
@@ -1266,9 +1476,9 @@ export default function AppShell({
             ))}
           </nav>
           <SidebarAccount
-            userName={userName}
+            userName={liveUserName}
             userEmail={userEmail}
-            userAvatarUrl={userAvatarUrl}
+            userAvatarUrl={liveAvatarUrl}
             tarif={(companyInfo?.tarif as TarifId) || "free"}
             tarifSeit={companyInfo?.tarifSeit}
             badgeLabel={roleBadgeLabel({ isOwner: false, memberRole: "client" })}
@@ -1286,11 +1496,11 @@ export default function AppShell({
           >
             {/* Fixierter Glas-Header wie in der Haupt-Shell
                 (Stefan, 22:11 Uhr). */}
-            <div className="sticky top-0 z-50 -mx-6 bg-paper/80 px-6 pb-2 backdrop-blur-xl lg:mx-0 lg:px-0">
+            <div className="glass-header sticky top-0 z-50 -mx-6 px-6 pb-4 lg:mx-0 lg:px-0">
               <AppTopBar
-                userName={userName}
+                userName={liveUserName}
                 userEmail={userEmail}
-                userAvatarUrl={userAvatarUrl}
+                userAvatarUrl={liveAvatarUrl}
                 onOpenSidebar={() => setNavOpen(true)}
                 onOpenInbox={() => setClientView("inspections")}
               />
@@ -1324,9 +1534,9 @@ export default function AppShell({
             open={navOpen}
             onClose={() => setNavOpen(false)}
             companyName={companyName}
-            userName={userName}
+            userName={liveUserName}
             userEmail={userEmail}
-            userAvatarUrl={userAvatarUrl}
+            userAvatarUrl={liveAvatarUrl}
             isAdmin={false}
             items={clientItems}
           />
@@ -1334,7 +1544,7 @@ export default function AppShell({
             open={accountOpen}
             onClose={() => setAccountOpen(false)}
             isAdmin={false}
-            userName={userName}
+            userName={liveUserName}
             userEmail={userEmail}
             companyName={companyName}
             settingsLabel="Dokumente"
@@ -1352,6 +1562,20 @@ export default function AppShell({
       <WelcomeSplash />
       <SpellOverlay />
       <ShiftEndOverlay />
+      <CreateMenuSheet />
+      <GlobalProjectCreateSheet />
+      <AppSearchSheet
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        isAdmin={isAdmin}
+        targets={[
+          ...sideOrder.map((id) => ({ key: id as string, label: TAB_LABELS[id], kind: "tab" as const })),
+          ...sectionItems.map((item) => ({ key: item.id as string, label: item.label, kind: "section" as const })),
+        ]}
+        onGoTab={(key) => goTab(key as Tab)}
+        onGoSection={(key) => openSection(key as Section)}
+      />
+      <ConnectorWelcomeSheet onConnect={() => openSettingsPanel("konnektoren")} />
       <Onboarding isAdmin={isAdmin} userEmail={userEmail} />
       {/* ── Seitenleiste (Desktop ≥ 1024 px) ─────────────────────────── */}
       <DesktopSidebar
@@ -1363,9 +1587,9 @@ export default function AppShell({
         onResetWidth={resetSidebarWidth}
       >
         <SidebarHead
-          userName={userName}
+          userName={liveUserName}
           userEmail={userEmail}
-          userAvatarUrl={userAvatarUrl}
+          userAvatarUrl={liveAvatarUrl}
           badgeLabel={roleBadgeLabel({ isOwner: isAdmin, memberRole, industry: companyInfo?.industry })}
           companyName={companyName}
           collapsed={sbCollapsed}
@@ -1418,9 +1642,9 @@ export default function AppShell({
         </nav>
 
         <SidebarAccount
-          userName={userName}
+          userName={liveUserName}
           userEmail={userEmail}
-          userAvatarUrl={userAvatarUrl}
+          userAvatarUrl={liveAvatarUrl}
           tarif={(companyInfo?.tarif as TarifId) || "free"}
           tarifSeit={companyInfo?.tarifSeit}
           badgeLabel={roleBadgeLabel({ isOwner: isAdmin, memberRole, industry: companyInfo?.industry })}
@@ -1469,14 +1693,14 @@ export default function AppShell({
             Glass, der Inhalt läuft darunter durch. Die Demo-Infoleiste
             (fixierte Pille oben rechts) gehört mit in diese Zone. */}
         <div
-          className={`sticky top-0 z-50 -mx-6 bg-paper/80 px-6 pb-2 backdrop-blur-xl lg:mx-0 lg:px-0 ${
+          className={`glass-header sticky top-0 z-50 -mx-6 px-6 pb-4 lg:mx-0 lg:px-0 ${
             demo ? "pt-12 lg:pt-0" : ""
           }`}
         >
           <AppTopBar
-            userName={userName}
+            userName={liveUserName}
             userEmail={userEmail}
-            userAvatarUrl={userAvatarUrl}
+            userAvatarUrl={liveAvatarUrl}
             onOpenSidebar={() => setNavOpen(true)}
             onOpenInbox={() => goTab("inbox")}
             onOpenGroup={() => goTab(isAdmin ? "admin" : "schedule")}
@@ -1515,7 +1739,7 @@ export default function AppShell({
                 {section === "devices" && <DevicesView />}
                 {section === "documents" && <DocumentsView />}
                 {section === "settings" && (
-                  <SettingsView userName={userName} userEmail={userEmail} onLogout={logout} layout="page" />
+                  <SettingsView userName={liveUserName} userEmail={userEmail} onLogout={logout} layout="page" />
                 )}
                 {section === "more" && (
                   <div>
@@ -1551,9 +1775,9 @@ export default function AppShell({
             <>
               {tab === "home" && (
                 <HomeView
-                  userName={userName}
+                  userName={liveUserName}
                   userEmail={userEmail}
-                  userAvatarUrl={userAvatarUrl}
+                  userAvatarUrl={liveAvatarUrl}
                   userRole={userRole}
                   shifts={shifts}
                   onGoTimesheet={() => goTab("timesheet")}
@@ -1590,7 +1814,7 @@ export default function AppShell({
 
         {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
         <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen">
-          <SettingsView userName={userName} userEmail={userEmail} onLogout={logout} />
+          <SettingsView userName={liveUserName} userEmail={userEmail} onLogout={logout} />
         </Sheet>
 
         {/* Seitenleiste (mobil): alle Navigations-Punkte + Bereiche,
@@ -1599,20 +1823,14 @@ export default function AppShell({
           open={navOpen}
           onClose={() => setNavOpen(false)}
           companyName={companyName}
-          userName={userName}
+          userName={liveUserName}
           userEmail={userEmail}
-          userAvatarUrl={userAvatarUrl}
+          userAvatarUrl={liveAvatarUrl}
           isAdmin={isAdmin}
           items={sideOrder.map((id) => ({
             key: id,
             label: TAB_LABELS[id],
-            icon:
-              id === "timesheet" ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src="/icons3d/sanduhr.png" alt="" aria-hidden className="h-7 w-7 object-contain" />
-              ) : (
-                ICONS[id]
-              ),
+            icon: icon3d(id, 28),
             badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
             active: !section && tab === id,
             go: () => {
@@ -1621,7 +1839,7 @@ export default function AppShell({
             },
           }))}
           sections={sectionItems
-            .filter((item) => item.id !== "settings")
+            .filter((item) => item.id !== "settings" && item.id !== "fortschritt")
             .map((item) => ({
               key: item.id,
               label: item.label,
@@ -1637,6 +1855,22 @@ export default function AppShell({
             setTimeout(() => setSettingsOpen(true), 280);
           }}
           onAdmin={isAdmin ? () => { goTab("admin"); setNavOpen(false); } : undefined}
+          onCreate={isAdmin ? () => {
+            setNavOpen(false);
+            setTimeout(() => window.dispatchEvent(new Event("schifta:create-menu")), 300);
+          } : undefined}
+          onRewards={() => {
+            openSection("fortschritt");
+            setNavOpen(false);
+          }}
+          onOpenSwitcher={isAdmin ? () => {
+            setNavOpen(false);
+            setTimeout(() => window.dispatchEvent(new Event("schifta:open-switcher")), 300);
+          } : undefined}
+          onSearch={() => {
+            setNavOpen(false);
+            setTimeout(() => setSearchOpen(true), 300);
+          }}
         />
 
         {/* Konto-Sheet (Desktop-Menü an der festen Seitenleiste). */}
@@ -1644,7 +1878,7 @@ export default function AppShell({
           open={accountOpen}
           onClose={() => setAccountOpen(false)}
           isAdmin={isAdmin}
-          userName={userName}
+          userName={liveUserName}
           userEmail={userEmail}
           companyName={companyName}
           onSettings={() => setSettingsOpen(true)}
