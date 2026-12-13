@@ -4298,3 +4298,13 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 .dark .kc-dock.is-open .kc-send.is-ready { background: #f4f1ea; color: #161513; }
 /* Mit Tastatur kein Verlauf unter dem Feld: die Tastatur schließt direkt an. */
 .kc-dock.is-open.has-kb::before { display: none; }
+
+/* Einführung (13.12.2026): je Karte das 3D-Icon aus der Sidebar, die Iris
+   klein darunter mit ihren Wörtern und Formen. */
+.ob-art{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:136px}
+.ob-art-icon{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(40,30,10,.22));animation:ob-art-in .6s cubic-bezier(.32,.72,0,1) both,ob-art-float 4.5s ease-in-out .6s infinite}
+.dark .ob-art-icon{filter:drop-shadow(0 12px 20px rgba(0,0,0,.55))}
+.ob-art-iris{display:flex;justify-content:center;min-height:48px;transform:scale(.75);transform-origin:center top;opacity:.85}
+@keyframes ob-art-in{from{opacity:0;transform:translateY(10px) scale(.86);filter:blur(4px)}to{opacity:1;transform:none}}
+@keyframes ob-art-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.ob-art-icon{animation:none}}

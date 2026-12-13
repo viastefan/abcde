@@ -12,7 +12,7 @@ import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
  * Einstellungen erneut aufrufbar (Event „schifta:open-onboarding").
  * Wenig Text, positive Sprache, keine Punkte-Menüs.
  */
-type Step = { title: string; text: string; state: IrisState; spells: string[] };
+type Step = { title: string; text: string; state: IrisState; spells: string[]; icon: string };
 
 /**
  * Iris oben auf jeder Karte (Stefan, 13.12.2026): Sie zeigt je Karte eine
@@ -50,7 +50,7 @@ function StepIris({ state, spells }: { state: IrisState; spells: string[] }) {
       timers.forEach((t) => window.clearTimeout(t));
     };
   }, [seq]);
-  return <Iris state={word ? "generating" : state} spell={word} size={96} />;
+  return <Iris state={word ? "generating" : state} spell={word} size={64} />;
 }
 
 export default function Onboarding({
@@ -106,31 +106,31 @@ export default function Onboarding({
           title: "Alles im Blick",
           text: "Du siehst live, wer wo arbeitet — Schichten, Aufgaben und Zeiten deines Teams an einem Ort.",
           state: "speaking",
-          spells: ["Hallo", "icon:pin", "Live", "icon:team", "Los"]
+          spells: ["Hallo", "icon:pin", "Live", "icon:team", "Los"], icon: "/icons3d/home.png"
         },
         {
           title: "Aufgaben & Bereiche",
           text: "Jeder Einsatz hat Bereiche als Tags — dein Team hakt sie ab, mit Foto, wenn etwas auffällt. Die KI erklärt jede Aufgabe.",
           state: "analyzing",
-          spells: ["icon:list", "Bereiche", "icon:check", "icon:camera", "Erledigt"]
+          spells: ["icon:list", "Bereiche", "icon:check", "icon:camera", "Erledigt"], icon: "/icons3d/aufgaben.png"
         },
         {
           title: "Stundenzettel ohne Rätsel",
           text: "Der Ring zeigt Ist von Soll im Monat, Pausen sind schon abgezogen. Berichte und Rechnungen entstehen daraus per Tipp.",
           state: "thinking",
-          spells: ["icon:ring", "Ist / Soll", "icon:ui", "icon:clock", "Bericht"]
+          spells: ["icon:ring", "Ist / Soll", "icon:ui", "icon:clock", "Bericht"], icon: "/icons3d/uhr.png"
         },
         {
           title: "Punkte und Prämien",
           text: "Dein Team sammelt Punkte für echte Leistung. Lege Prämien an und bestätige Einlösungen — im Bereich Fortschritt.",
           state: "reasoning",
-          spells: ["icon:star", "Punkte", "Prämie", "icon:bolt"]
+          spells: ["icon:star", "Punkte", "Prämie", "icon:bolt"], icon: "/icons3d/pokal.png"
         },
         {
           title: "Frag die KI",
           text: "Unten einfach hinschreiben — „Anna morgen 8 bis 16 Uhr“ — die KI plant, trägt ein und fragt nur kurz nach.",
           state: "listening",
-          spells: ["icon:chat", "Frag mich", "icon:calendar", "8 – 16 Uhr", "Fertig"]
+          spells: ["icon:chat", "Frag mich", "icon:calendar", "8 – 16 Uhr", "Fertig"], icon: "/icons3d/chat.png"
         },
       ]
     : [
@@ -138,31 +138,31 @@ export default function Onboarding({
           title: "Schicht starten",
           text: "Ein Tipp am Einsatzort — Zeit und Standort laufen, Pausen per Tipp. Am Ende: Feierabend, alles ist dokumentiert.",
           state: "speaking",
-          spells: ["Hallo", "icon:pin", "Start", "icon:clock", "Los"]
+          spells: ["Hallo", "icon:pin", "Start", "icon:clock", "Los"], icon: "/icons3d/home.png"
         },
         {
           title: "Aufgaben & Bereiche",
           text: "Deine Aufgaben zeigen ihre Bereiche als Tags. Hake sie der Reihe nach ab — die KI erklärt dir jede Aufgabe kurz.",
           state: "analyzing",
-          spells: ["icon:list", "Bereiche", "icon:check", "icon:camera", "Erledigt"]
+          spells: ["icon:list", "Bereiche", "icon:check", "icon:camera", "Erledigt"], icon: "/icons3d/aufgaben.png"
         },
         {
           title: "Dein Stundenzettel",
           text: "Der Ring zeigt, wie viel du im Monat schon geschafft hast — Ist von Soll, Pausen schon abgezogen.",
           state: "thinking",
-          spells: ["icon:ring", "Ist / Soll", "icon:ui", "icon:clock", "Pause"]
+          spells: ["icon:ring", "Ist / Soll", "icon:ui", "icon:clock", "Pause"], icon: "/icons3d/uhr.png"
         },
         {
           title: "Punkte sammeln",
           text: "Für Schichten, Checklisten und Rundgänge gibt es Punkte. Steig eine Stufe auf und löse Prämien ein — unter Fortschritt.",
           state: "reasoning",
-          spells: ["icon:star", "Punkte", "Stufe", "icon:bolt"]
+          spells: ["icon:star", "Punkte", "Stufe", "icon:bolt"], icon: "/icons3d/pokal.png"
         },
         {
           title: "Frag die KI",
           text: "Unten einfach hinschreiben, was du brauchst — die KI trägt ein, plant und hilft dir sofort.",
           state: "listening",
-          spells: ["icon:chat", "Frag mich", "icon:calendar", "Hilfe", "Fertig"]
+          spells: ["icon:chat", "Frag mich", "icon:calendar", "Hilfe", "Fertig"], icon: "/icons3d/chat.png"
         },
       ];
 
@@ -214,8 +214,12 @@ export default function Onboarding({
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Einführung">
       <div className="pop-in w-full max-w-sm rounded-[28px] bg-white p-7 shadow-pop">
-        <div className="flex min-h-[104px] items-center justify-center">
-          <StepIris state={current.state} spells={current.spells} />
+        <div className="ob-art" key={step}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={current.icon} alt="" className="ob-art-icon" />
+          <span className="ob-art-iris">
+            <StepIris state={current.state} spells={current.spells} />
+          </span>
         </div>
         <h2 className="mt-4 text-center text-[24px] font-bold leading-[1.08] tracking-tight">{current.title}</h2>
         <p className="mt-2.5 text-center text-[15px] leading-[1.5] text-soft">{current.text}</p>
