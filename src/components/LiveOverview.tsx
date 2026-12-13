@@ -60,6 +60,12 @@ function hoursText(min: number): string {
   return m ? `${h} h ${String(m).padStart(2, "0")} min` : `${h} h`;
 }
 
+/** Kurz und gleich breit: „33:15“, „0:00“ (Stunden:Minuten). */
+function hm(min: number): string {
+  const v = Math.max(0, Math.round(min));
+  return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`;
+}
+
 function timeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
@@ -96,22 +102,28 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
     // Live-Tafel — die Live-Liste selbst zeigt TeamLive darüber.
     if (!data.hours?.length) return null;
     return (
-      <section className="team-live person-card mt-6 rounded-card bg-white p-5 card-soft sm:p-6" aria-label="Stunden">
-        <h3 className="text-[21px] font-bold leading-tight tracking-tight">Stunden</h3>
-        <ul className="mt-4 flex flex-col gap-1">
+      <section className="hrs mt-6" aria-label="Stunden">
+        <div className="hrs-head">
+          <h3 className="hrs-title">Stunden</h3>
+          <span className="hrs-col">Heute</span>
+          <span className="hrs-col">Woche</span>
+          <span className="hrs-col">Monat</span>
+        </div>
+        <ul className="hrs-list">
           {data.hours.map((h) => {
             const isLive = live.some((e) => e.email === h.email);
             return (
-              <li key={h.email} className="team-row rounded-[20px] px-2 py-3">
-                <span className="flex items-center gap-2 text-[16px] font-bold tracking-tight">
-                  {isLive && <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-live" />}
+              <li key={h.email} className="hrs-row">
+                <span className="hrs-name">
+                  <span className="relative shrink-0">
+                    <Avatar name={h.name} email={h.email} size={32} />
+                    {isLive && <span aria-label="im Einsatz" className="hrs-live" />}
+                  </span>
                   <span className="truncate">{h.name}</span>
                 </span>
-                <span className="mt-2 flex flex-wrap gap-1.5">
-                  <InfoChip tone={isLive ? "live" : "neutral"} icon={ChipIcon.clock}>Heute {hoursText(h.todayMinutes)}</InfoChip>
-                  <InfoChip tone="primary" icon={ChipIcon.calendar}>Woche {hoursText(h.weekMinutes)}</InfoChip>
-                  <InfoChip tone="neutral" icon={ChipIcon.calendar}>Monat {hoursText(h.monthMinutes)}</InfoChip>
-                </span>
+                <span className={`hrs-n ${isLive ? "is-live" : ""}`}>{hm(h.todayMinutes)}</span>
+                <span className="hrs-n is-strong">{hm(h.weekMinutes)}</span>
+                <span className="hrs-n">{hm(h.monthMinutes)}</span>
               </li>
             );
           })}

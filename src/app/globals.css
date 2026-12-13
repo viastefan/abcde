@@ -4308,3 +4308,23 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 @keyframes ob-art-in{from{opacity:0;transform:translateY(10px) scale(.86);filter:blur(4px)}to{opacity:1;transform:none}}
 @keyframes ob-art-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){.ob-art-icon{animation:none}}
+
+/* Team-Seite (13.12.2026): vier Teile per Umschalter, Stunden als ruhige Tabelle. */
+.tm-seg{position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:20;margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--color-fill) 88%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+@media (min-width:1024px){.tm-seg{max-width:460px}}
+.tm-seg-b{height:36px;border-radius:999px;font-size:14px;font-weight:600;color:var(--color-soft);transition:background .3s cubic-bezier(.32,.72,0,1),color .2s}
+.tm-seg-b.is-on{background:var(--color-paper);color:var(--color-ink);box-shadow:0 1px 3px rgba(40,30,10,.12)}
+.dark .tm-seg-b.is-on{background:rgba(255,248,235,.12);box-shadow:none}
+.hrs{border-radius:24px;background:var(--color-fill);padding:18px 16px 10px}
+.hrs-head,.hrs-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 48px 48px;align-items:center;gap:4px}
+.hrs-title{font-size:19px;font-weight:700}
+.hrs-col{text-align:right;font-size:14px;color:var(--color-faint)}
+.hrs-list{margin-top:8px;display:flex;flex-direction:column}
+.hrs-row{padding:9px 0}
+.hrs-name{display:flex;align-items:center;gap:10px;min-width:0;font-size:15px;font-weight:600}
+.hrs-live{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:999px;background:var(--color-live);box-shadow:0 0 0 2px var(--color-fill)}
+.hrs-n{text-align:right;font-size:15px;font-variant-numeric:tabular-nums;color:var(--color-soft)}
+.hrs-n.is-strong{color:var(--color-ink);font-weight:700}
+.hrs-n.is-live{color:var(--color-live);font-weight:700}
+.hrs-ch{border-radius:16px;background:var(--color-paper);padding:12px 14px}
+.dark .hrs-ch{background:rgba(255,248,235,.05)}

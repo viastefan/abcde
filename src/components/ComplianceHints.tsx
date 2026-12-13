@@ -53,36 +53,32 @@ export default function ComplianceHints() {
   const totalDays = people.reduce((s, p) => s + p.days.length, 0);
 
   return (
-    <section className="mt-6 rounded-card bg-white p-5 card-soft" aria-label="Arbeitszeit-Hinweise">
+    <section className="hrs mt-6" aria-label="Arbeitszeit-Hinweise">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-section font-bold tracking-tight">Arbeitszeit-Hinweise</h3>
-        <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-violet">
-          {totalDays} {totalDays === 1 ? "Tag" : "Tage"}
+        <h3 className="hrs-title">Arbeitszeit</h3>
+        <span className="text-[14px] font-semibold text-soft">
+          {totalDays} {totalDays === 1 ? "Tag" : "Tage"} prüfen
         </span>
       </div>
-      <p className="mt-1 text-[14px] font-medium leading-snug text-soft">
-        Automatische Prüfung nach Arbeitszeitgesetz (Pausen, Höchstarbeitszeit, {restHours} Std. Ruhezeit) — Hinweise, keine Rechtsberatung.
-      </p>
-      <ul className="mt-3 flex flex-col gap-2.5">
+      <ul className="mt-3 flex flex-col gap-2">
         {people.map((p) => (
-          <li key={p.email} className="rounded-[16px] bg-fill px-4 py-3">
-            <p className="text-[14.5px] font-bold tracking-tight">{p.name}</p>
+          <li key={p.email} className="hrs-ch">
+            <p className="text-[15px] font-bold">{p.name}</p>
             <ul className="mt-1.5 flex flex-col gap-1">
-              {p.days.slice(0, 6).map((d) => (
-                <li key={d.date} className="flex flex-wrap items-baseline gap-x-2 text-[14px] font-medium text-soft">
-                  <span className="font-bold tabular-nums text-ink">
+              {p.days.slice(0, 3).map((d) => (
+                <li key={d.date} className="flex gap-3 text-[14px] text-soft">
+                  <span className="w-14 shrink-0 font-semibold tabular-nums text-ink">
                     {new Date(`${d.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
                   </span>
-                  <span>{d.flags.map((f) => flagText(d, f)).join(" · ")}</span>
+                  <span className="min-w-0">{d.flags.map((f) => flagText(d, f)).join(", ")}</span>
                 </li>
               ))}
-              {p.days.length > 6 && (
-                <li className="text-[14px] font-medium text-faint">+ {p.days.length - 6} weitere Tage</li>
-              )}
+              {p.days.length > 3 && <li className="text-[14px] text-faint">und {p.days.length - 3} weitere</li>}
             </ul>
           </li>
         ))}
       </ul>
+      <p className="mt-3 text-[14px] text-faint">Nach Arbeitszeitgesetz geprüft, keine Rechtsberatung.</p>
     </section>
   );
 }

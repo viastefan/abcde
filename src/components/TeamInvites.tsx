@@ -236,7 +236,7 @@ export default function TeamInvites() {
           className="h-12 w-full rounded-2xl bg-fill px-4 text-[16px] font-semibold outline-none placeholder:font-medium placeholder:text-faint focus:ring-2 focus:ring-primary/40"
           aria-label="E-Mail-Adresse der Person"
         />
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="flex rounded-full bg-fill p-1" role="radiogroup" aria-label="Rolle">
             {(
               [
@@ -260,7 +260,7 @@ export default function TeamInvites() {
             type="button"
             onClick={() => void invite()}
             disabled={busy !== null || !email.trim()}
-            className="team-main ml-auto inline-flex h-11 shrink-0 items-center rounded-full px-5 text-[15px] font-bold transition active:scale-95 disabled:opacity-45"
+            className="team-main inline-flex h-11 shrink-0 max-[420px]:w-full max-[420px]:justify-center min-[421px]:ml-auto items-center rounded-full px-5 text-[15px] font-bold transition active:scale-95 disabled:opacity-45"
           >
             {busy === "invite" ? "Sende …" : mailReady === false ? "Link erstellen" : "Einladen"}
           </button>

@@ -113,7 +113,34 @@ type SystemStatus = {
   festagConfigured: boolean;
 };
 
+type TeamViewId = "team" | "zeiten" | "plan" | "firma";
+const TEAM_VIEWS: [TeamViewId, string][] = [
+  ["team", "Team"],
+  ["zeiten", "Zeiten"],
+  ["plan", "Planung"],
+  ["firma", "Firma"],
+];
+const HASH_VIEW: Record<string, TeamViewId> = {
+  "#team-einladen": "team",
+  "#start-firma": "firma",
+  "#start-objekte": "firma",
+  "#start-plaene": "plan",
+  "#team-kalender": "plan",
+};
+
 export default function AdminView() {
+  const [view, setView] = useState<TeamViewId>("team");
+  const pickView = (v: TeamViewId) => {
+    setView(v);
+    try { sessionStorage.setItem("schifta:team-view", v); } catch {}
+  };
+  useEffect(() => {
+    const fromHash = HASH_VIEW[window.location.hash];
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem("schifta:team-view"); } catch {}
+    const v = fromHash || (TEAM_VIEWS.some(([id]) => id === saved) ? (saved as TeamViewId) : null);
+    if (v) setView(v);
+  }, []);
   const [members, setMembers] = useState<Member[]>([]);
   const [company, setCompany] = useState<CompanyInfo | null>(null);
   const [companyLoaded, setCompanyLoaded] = useState(false);
@@ -631,26 +658,17 @@ export default function AdminView() {
     <section>
       <h2 className="text-headline font-bold tracking-tight">Team</h2>
 
-      {/* Sprungmarken: die Team-Ansicht ist lang — oben direkt zu
-          jedem Bereich (Stefan, 23:48 Uhr: viel übersichtlicher). */}
-      <nav aria-label="Team-Bereiche" className="mt-4 flex flex-wrap gap-2">
-        {[
-          ["Einladen", "#team-einladen"],
-          ["Firma", "#start-firma"],
-          ["Projekte", "#start-objekte"],
-          ["Pläne", "#start-plaene"],
-          ["Kalender", "#team-kalender"],
-        ].map(([label, href]) => (
-          <a
-            key={href}
-            href={href}
-            className="rounded-full bg-fill px-4 py-2 text-sm font-semibold text-soft transition hover:bg-line hover:text-ink"
-          >
+      {/* Team in vier Teile (13.12.2026): statt einer langen Seite oben
+          ein Umschalter, darunter nur der gewählte Teil. */}
+      <div className="tm-seg" role="tablist" aria-label="Team-Bereiche">
+        {TEAM_VIEWS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => pickView(id)} className={`tm-seg-b ${view === id ? "is-on" : ""}`}>
             {label}
-          </a>
+          </button>
         ))}
-      </nav>
+      </div>
 
+      {view === "team" && (<>
       {/* ── Live-Tafel (Team-Paket, 13.12.2026): derselbe Stil wie der
           Team-Container im Dashboard, hier offen und mit Karte. ── */}
       <TeamLive variant="page" />
@@ -661,9 +679,15 @@ export default function AdminView() {
       {/* ── Stunden je Person (live, aus der bisherigen Live-Übersicht) ── */}
       <LiveOverview hoursOnly />
 
+      </>)}
+
+      {view === "zeiten" && (<>
       {/* ── ArbZG-Hinweise (Pausen/Ruhezeit, laufender Monat) ── */}
       <ComplianceHints />
 
+      </>)}
+
+      {view === "team" && (<>
       {/* ── Betreiber-Start (geführte Einrichtung) ────────────────── */}
       <OperatorStart
         companyLoaded={companyLoaded}
@@ -672,6 +696,9 @@ export default function AdminView() {
         memberCount={members.length}
       />
 
+      </>)}
+
+      {view === "firma" && (<>
       {/* ── Firma ─────────────────────────────────────────────────── */}
       <div id="start-firma" className="mt-6 scroll-mt-24 rounded-card p-5 ring-1 ring-line">
         <h3 className="text-base font-semibold tracking-tight">Firma</h3>
@@ -832,6 +859,9 @@ export default function AdminView() {
         </div>
       )}
 
+      </>)}
+
+      {view === "plan" && (<>
       {/* ── Putzpläne (Betreiber-Modus) ───────────────────────────── */}
       {company && (
         <div id="start-plaene" className="scroll-mt-24">
@@ -845,6 +875,9 @@ export default function AdminView() {
       {/* ── Kunden-Berichte (11.12.2026) ──────────────────────────── */}
       {company && <ClientReports sites={company.sites || []} />}
 
+      </>)}
+
+      {view === "firma" && (<>
       {/* ── Clients (Auftraggeber) ────────────────────────────────── */}
       {company && (
         <div className="mt-6 rounded-card p-5 ring-1 ring-line">
@@ -893,6 +926,9 @@ export default function AdminView() {
         </div>
       )}
 
+      </>)}
+
+      {view === "plan" && (<>
       {/* ── Team-Kalender: DIESELBE Komponente wie im Plan-Tab
           (Stefan, 23:50 Uhr: ein Umschalter/Kalender überall). ── */}
       {company && (
@@ -1089,6 +1125,9 @@ export default function AdminView() {
         </>
       )}
 
+      </>)}
+
+      {view === "zeiten" && (<>
       {/* ── Zeit-Nachträge (Bündel 10) ───────────────────────────────── */}
       {corrections.some((c) => c.status === "ausstehend") && (
         <>
@@ -1386,6 +1425,9 @@ export default function AdminView() {
         );
       })()}
 
+      </>)}
+
+      {view === "firma" && (<>
       {/* ── Automationen (9.5) ───────────────────────────────────────── */}
       <h3 className="mt-12 text-section font-bold tracking-tight">Automationen</h3>
       {automations && (
@@ -1507,7 +1549,9 @@ export default function AdminView() {
       )}
       </div>
       </div>
-      <AdminPlanning />
+      </>)}
+
+      {view === "plan" && <AdminPlanning />}
     </section>
   );
 }
