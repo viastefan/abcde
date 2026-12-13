@@ -27,7 +27,7 @@ import { createPortal } from "react-dom";
 const EASE = "cubic-bezier(.32,.72,0,1)";
 const DUR = 440;
 const INSET = 8;
-const RADIUS = 34;
+const RADIUS = 40; // runder wie bei Apple (Stefan, 13.12.2026)
 /* Unten konzentrisch zu den runden Ecken des iPhones (≈ 55 pt Geräte-
    Radius minus 8 pt Abstand): die Ecken des Sheets laufen parallel zum
    Bildschirmrand, nichts wird angeschnitten. */
@@ -78,6 +78,7 @@ export default function Sheet({
   const [dragging, setDragging] = useState(false);
   const [shown, setShown] = useState(false);
   const cardH = useRef(0);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const drag = useRef<{ y0: number; h0: number; dy: number; t: number; vel: number; moved: boolean } | null>(null);
   const settle = useRef<number | null>(null);
 
@@ -148,13 +149,19 @@ export default function Sheet({
   }, [full, h]);
 
   const toCard = useCallback(() => {
-    setH(cardH.current || Math.round(vh() * 0.6));
+    // Ziel = die echte Inhaltshöhe der Karte (Kopf 52 px + Inhalt, bis
+    // zur Höchsthöhe). So landet die Fahrt genau dort, wo die Karte nach
+    // dem Umschalten auf „auto“ ohnehin steht — kein Nachzucken mehr.
+    const maxH = (vh() * (size === "lg" ? 0.94 : 0.88)) - INSET;
+    const natural = bodyRef.current ? 52 + bodyRef.current.scrollHeight : 0;
+    const target = natural > 0 ? Math.min(maxH, natural) : cardH.current || Math.round(vh() * 0.6);
+    setH(Math.round(target));
     setP(0);
     setFull(false);
     if (settle.current) window.clearTimeout(settle.current);
     // Nach der Bewegung zurück auf Inhaltshöhe.
     settle.current = window.setTimeout(() => setH(null), DUR + 40);
-  }, []);
+  }, [size]);
 
   if (!render || typeof document === "undefined" || mobile === null) return null;
 
@@ -270,7 +277,7 @@ export default function Sheet({
           style={{ opacity: shown ? 1 : 0, transition: "opacity 300ms ease" }}
         />
         <div
-          className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-[28px] shadow-pop ${surface} ${size === "lg" ? "max-w-2xl" : "max-w-xl"}`}
+          className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-[32px] shadow-pop ${surface} ${size === "lg" ? "max-w-2xl" : "max-w-xl"}`}
           style={{
             transform: shown ? "none" : "translateY(16px) scale(.98)",
             opacity: shown ? 1 : 0,
@@ -325,7 +332,7 @@ export default function Sheet({
         <div className="relative shrink-0 select-none" onPointerDown={onGripDown} style={{ paddingTop: safeTop, touchAction: "none" }}>
           {/* Etwas mehr Luft zwischen Griff und Kopfzeile (Stefan, 13.12.2026):
               Griff oben, Titel und Kreuz 8 px tiefer als zuvor. */}
-          <div className="relative transition-[height] duration-300" style={{ height: 60 - 8 * (1 - p) }}>
+          <div className="relative" style={{ height: 60 - 8 * (1 - p), transition: dragging ? "none" : `height ${DUR}ms ${EASE}` }}>
             <button
               type="button"
               data-grip
@@ -348,6 +355,7 @@ export default function Sheet({
           </div>
         </div>
         <div
+          ref={bodyRef}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6"
           style={{ paddingBottom: "max(24px, calc(env(safe-area-inset-bottom) + 8px))" }}
         >

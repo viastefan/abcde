@@ -72,10 +72,12 @@
   --color-warn: #7763b4; /* funktionale Statusfarbe — ORANGE-VERBOT (11.12.2026): Violett statt Amber */
 
   /* Radien */
-  --radius-card: 28px; /* Karten + Formular-Blöcke */
-  --radius-sheet: 24px; /* Vorschau-/Hinweis-Karten */
+  --radius-2xl: 1.125rem; /* runder wie bei Apple (Stefan, 13.12.2026): 18 statt 16 px */
+  --radius-3xl: 1.75rem; /* 28 statt 24 px */
+  --radius-card: 30px; /* Karten + Formular-Blöcke */
+  --radius-sheet: 26px; /* Vorschau-/Hinweis-Karten */
   --radius-composer: 26px; /* AI-Eingabe-Pille */
-  --radius-panel: 20px; /* kompakte Panels/Hinweis-Karten (Bündel 5: Token existierte in Komponenten, fehlte aber hier) */
+  --radius-panel: 22px; /* kompakte Panels/Hinweis-Karten (Bündel 5: Token existierte in Komponenten, fehlte aber hier) */
   --radius-field: 16px; /* Eingabefelder + Zeilen-Kacheln (bisher als rounded-2xl geführt) */
 
   /* Schatten (nur Elevation von Karten/Pille — niemals an Schrift) */
@@ -1134,8 +1136,8 @@ h4,
   cursor: grabbing;
 }
 .sheet-grip-bar {
-  width: 36px;
-  height: 5px;
+  width: 40px;
+  height: 6px;
   border-radius: 999px;
   background: rgb(19 23 34 / 0.22);
 }
@@ -3399,3 +3401,35 @@ button.cal2-row:active { transform: scale(.985); }
 .contract-row { background: rgba(255, 255, 255, 0.72); box-shadow: 0 1px 2px rgba(20,16,10,.04), 0 10px 26px -20px rgba(20,16,10,.3); }
 .dark .contract-row { background: #262420; box-shadow: none; }
 input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+
+/* Rollen-Schein hinter dem Profilbild (Stefan, 13.12.2026, 08:40 Uhr):
+   drei weiche Lichter in den Bild-Farben, kein Ring, keine Fläche.
+   Unter Plus leise und ruhend, ab Plus bewegt. Admin kräftiger
+   (tiefe Töne), Mitarbeiter leichter (helle Töne). */
+.role-aura-glow { position: absolute; pointer-events: none; filter: blur(7px); opacity: 0.32; }
+.role-aura-glow i { position: absolute; width: 62%; height: 62%; border-radius: 50%; }
+.role-aura-glow i:nth-child(1) { left: 2%; top: 6%; }
+.role-aura-glow i:nth-child(2) { right: 2%; top: 24%; }
+.role-aura-glow i:nth-child(3) { left: 22%; bottom: 0; }
+.role-aura.is-live .role-aura-glow { opacity: 0.6; }
+.role-aura.is-live.is-admin .role-aura-glow { opacity: 0.85; }
+.role-aura.is-live .role-aura-glow i:nth-child(1) { animation: role-drift-a 9s ease-in-out infinite alternate; }
+.role-aura.is-live .role-aura-glow i:nth-child(2) { animation: role-drift-b 11s ease-in-out infinite alternate; }
+.role-aura.is-live .role-aura-glow i:nth-child(3) { animation: role-drift-c 13s ease-in-out infinite alternate; }
+@keyframes role-drift-a { to { transform: translate(28%, 14%) scale(1.18); } }
+@keyframes role-drift-b { to { transform: translate(-26%, 18%) scale(0.86); } }
+@keyframes role-drift-c { to { transform: translate(12%, -30%) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .role-aura-glow i { animation: none !important; } }
+.role-mark { box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+
+/* Ruckeln beim Seitenwechsel (Stefan, 13.12.2026, 08:40 Uhr):
+   (1) Der Inhalt blendet nur noch weich ein — kein Hochrutschen, das
+       wie ein Sprung wirkt. (2) Die Seite fällt beim Wechsel nicht
+       kurz zusammen (Mindesthöhe), damit die Scroll-Leiste nicht
+       auf- und zuklappt und die Seitenleiste nicht seitlich zuckt.
+   (3) Platz für die Scroll-Leiste bleibt immer reserviert. */
+html { scrollbar-gutter: stable; }
+.view-in { animation: view-fade 220ms ease-out both; min-height: 70dvh; }
+@keyframes view-fade { from { opacity: 0; } to { opacity: 1; } }
+.obj-swap, .obj-panel-in { animation-name: view-fade; animation-duration: 200ms; }
+@media (prefers-reduced-motion: reduce) { .view-in { animation: none; } }

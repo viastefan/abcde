@@ -109,8 +109,19 @@ function usePersonColors(avatarUrl: string | undefined, seed: string) {
   return photo || fallback;
 }
 
-/* ---------- 1. Profilbild mit Rollen-Halo (Header) ---------- */
+/* ---------- 1. Profilbild mit Rollen-Schein (Header, Sidebar) ---------- */
 
+/**
+ * Zweite Fassung (Stefan, 13.12.2026, 08:40 Uhr — die erste war „einfach
+ * nur ein Kreis“): KEIN Ring und keine Fläche um das Bild. Hinter dem
+ * Profilbild schweben drei weiche, stark geblurrte Lichter in den Farben
+ * des Bildes, die leicht über den Rand hinausscheinen und langsam
+ * wandern. Das Profilbild selbst behält Größe und Platz — der Schein
+ * liegt absolut dahinter und verschiebt nichts im Layout.
+ * Admin: tiefe, dunklere Töne, kräftiger. Mitarbeiter: helle, leichte
+ * Töne. Unter Plus nur ein ganz leiser, ruhender Schein; ab Plus die
+ * volle, bewegte Wirkung. Reduce Motion = ruhend.
+ */
 export function RoleHaloAvatar({
   name,
   email,
@@ -124,46 +135,27 @@ export function RoleHaloAvatar({
   avatarUrl?: string;
   size?: number;
   role: RoleKind;
-  /** Volle animierte Wirkung — nur ab Plus/Ultra (Tarif). */
+  /** Volle bewegte Wirkung — nur ab Plus/Ultra (Tarif). */
   animated: boolean;
 }) {
   const colors = usePersonColors(avatarUrl, email || name);
   const halo = haloColors(colors.base, colors.second, role);
   const label = role === "admin" ? "Admin" : role === "client" ? "Kunde" : "Mitarbeiter";
-  if (!animated) {
-    // Statische Fassung (Free): dünner Ton-Ring in Bild-Farbe.
-    return (
-      <span
-        className="relative inline-flex shrink-0 rounded-full"
-        style={{ padding: 2, backgroundColor: halo.ring }}
-        role="img"
-        aria-label={`Deine Rolle: ${label}`}
-        title={`Rolle: ${label}`}
-      >
-        <Avatar name={name} email={email} avatarUrl={avatarUrl} size={size} />
-      </span>
-    );
-  }
+  const spread = Math.round(size * 0.32);
   return (
     <span
-      className="relative inline-flex shrink-0"
-      style={{ width: size + 8, height: size + 8 }}
+      className={`role-aura relative inline-flex shrink-0 ${animated ? "is-live" : ""} is-${role}`}
+      style={{ width: size, height: size }}
       role="img"
       aria-label={`Deine Rolle: ${label}`}
       title={`Rolle: ${label}`}
     >
-      {/* Weicher Verlauf direkt hinter dem Bild — kein harter
-          Flächen-Block: leicht geblurrt, langsam drehend + atmend. */}
-      <span
-        aria-hidden
-        className="role-halo-anim absolute inset-0 rounded-full"
-        style={{
-          background: `conic-gradient(from 40deg, ${halo.c1}, ${halo.c2}, ${halo.c1})`,
-          filter: "blur(1.1px)",
-          opacity: 0.95,
-        }}
-      />
-      <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+      <span aria-hidden className="role-aura-glow" style={{ inset: -spread }}>
+        <i style={{ background: halo.c1 }} />
+        <i style={{ background: halo.c2 }} />
+        <i style={{ background: halo.ring }} />
+      </span>
+      <span className="relative">
         <Avatar name={name} email={email} avatarUrl={avatarUrl} size={size} />
       </span>
     </span>
@@ -189,17 +181,30 @@ export function RoleMark({
 }) {
   const colors = seedColors(email || name);
   const halo = haloColors(colors.base, colors.second, role);
-  const label = MARK_LABEL[role];
+  const label = role === "worker" ? "Mitarbeiter" : MARK_LABEL[role];
+  // Farbiges Zeichen statt Wort (Stefan, 13.12.2026, 08:40 Uhr):
+  // Admin = Krone in tiefem Ton, Mitarbeiter = Person in hellem Ton,
+  // Kunde = Haus, ruhig.
   return (
     <span
-      className="inline-flex shrink-0 select-none items-center gap-1.5 rounded-full py-1 pl-2 pr-2.5 text-[12px] font-bold leading-none tracking-tight text-white shadow-sm"
-      style={{ backgroundColor: halo.mark }}
+      className="role-mark inline-grid h-8 w-8 shrink-0 select-none place-items-center rounded-full text-white"
+      style={{ background: `linear-gradient(145deg, ${halo.c2}, ${halo.mark})` }}
       role="img"
-      aria-label={`Deine Rolle: ${role === "worker" ? "Mitarbeiter" : label}`}
-      title={`Rolle: ${role === "worker" ? "Mitarbeiter" : label}`}
+      aria-label={`Deine Rolle: ${label}`}
+      title={`Rolle: ${label}`}
     >
-      <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-white/85" />
-      {label}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {role === "admin" ? (
+          <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" />
+        ) : role === "client" ? (
+          <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z" />
+        ) : (
+          <>
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+          </>
+        )}
+      </svg>
     </span>
   );
 }

@@ -18,6 +18,7 @@ import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
 import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-nav";
 import Avatar from "./Avatar";
+import { RoleHaloAvatar } from "./RoleHalo";
 import type { RoleKind } from "@/lib/rolehalo";
 import { IrisMark } from "./Logo";
 import Sheet from "./Sheet";
@@ -326,7 +327,7 @@ export default function AppTopBar({
                 auf den Stand vor der Halo-Runde und vor der
                 40-px-Änderung): wieder das schlichte Profilbild in
                 36 px, KEIN Gradient-Halo, kein Kreis dahinter. */}
-            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} />
+            <RoleHaloAvatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} role={roleKind} animated={roleAnimated} />
             {/* Dezenter Menü-Hinweis (Stefan, 22:54 Uhr): ein kleines
                 Linien-Zeichen unten rechts am Profilbild — unauffällig,
                 aber verständlich: Hier tippen öffnet die Sidebar. */}

@@ -4,7 +4,7 @@ import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
-import { RoleMark } from "./RoleHalo";
+import { RoleHaloAvatar, RoleMark } from "./RoleHalo";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
 import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
@@ -159,7 +159,7 @@ const ICONS: Record<string, ReactNode> = {
    Schlüssel = ICONS-Schlüssel, damit jede Konstruktionsstelle per
    icon3d() umschalten kann. */
 const ICON3D: Record<string, string> = {
-  home: "/icons3d/home.png",
+  home: "/icons3d/objekte.png",
   inbox: "/icons3d/glocke.png",
   schedule: "/icons3d/kalender.png",
   timesheet: "/icons3d/sanduhr.png",
@@ -212,7 +212,7 @@ const SETTINGS_TARGETS: { key: string; label: string; kind: "settings"; icon: st
 ];
 
 const TAB_LABELS: Record<Tab, string> = {
-  home: "Home",
+  home: "Objekte",
   // „Hinweise" statt „Inbox" (Bündel 10): System-Meldungen hier,
   // Team-Nachrichten im Chat — der Name sagt den Unterschied.
   inbox: "Inbox",
@@ -761,6 +761,7 @@ function SidebarHead({
   companyName,
   collapsed = false,
   roleKind = "worker",
+  roleAnimated = false,
   onToggle,
   onBack,
   canBack = false,
@@ -774,6 +775,8 @@ function SidebarHead({
   collapsed?: boolean;
   /** Eigene Rolle für das Zeichen oben rechts (Stefan, 13.12.2026, 07:41 Uhr). */
   roleKind?: RoleKind;
+  /** Bewegter Rollen-Schein hinter dem Profilbild — ab Plus. */
+  roleAnimated?: boolean;
   onToggle?: () => void;
   /** Ein Schritt zurück im App-Verlauf; ohne Angabe kein Knopf. */
   onBack?: () => void;
@@ -787,7 +790,7 @@ function SidebarHead({
   // Einklappen sitzen rechts in derselben Reihe.
   const marks = (
     <span className="flex shrink-0 items-center" aria-hidden>
-      <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} />
+      <RoleHaloAvatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} role={roleKind} animated={roleAnimated} />
       <span className="relative -ml-4 block h-9 w-9 shrink-0">
         <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
           <IrisMark size={43} adaptive />
@@ -1602,6 +1605,14 @@ export default function AppShell({
     syncDepth();
   }
 
+  /** Ruckeln weg (Stefan, 13.12.2026): Erst die neue Seite einsetzen
+   *  (React rendert, während die Karte noch offen steht), DANN die
+   *  Seitenleiste schließen — so läuft die Schließ-Fahrt nicht mehr
+   *  gegen das Einsetzen der Seite an und bleibt flüssig. */
+  function closeNavAfterNav() {
+    requestAnimationFrame(() => requestAnimationFrame(() => setNavOpen(false)));
+  }
+
   function goTab(next: Tab) {
     pushPlace({ tab: next, section: null });
     setSection(null);
@@ -1767,7 +1778,7 @@ export default function AppShell({
     // in den Bereichen (Stefan, 23:46 Uhr — er hat ihn nicht gefunden).
     { id: "tasks", label: "Aufgaben", icon: icon3d("tasks"), color: "text-primary", tile: "bg-primary-faint" },
     ...(isAdmin
-      ? [{ id: "objects" as Section, label: "Objekte", icon: icon3d("objects"), color: "text-primary", tile: "bg-primary-faint" }]
+      ? [{ id: "objects" as Section, label: "Alle Objekte", icon: icon3d("objects"), color: "text-primary", tile: "bg-primary-faint" }]
       : []),
     { id: "contracts", label: "Verträge", icon: icon3d("contracts"), color: "text-secondary", tile: "bg-secondary-soft" },
     { id: "invoices", label: "Rechnungen", icon: icon3d("invoices"), color: "text-primary", tile: "bg-primary-faint" },
@@ -1846,7 +1857,7 @@ export default function AppShell({
     : [];
   const sideGroups: { title: string; items: SideItem[] }[] = [
     { title: "", items: sideMain },
-    { title: "Objekte", items: sideObjects },
+    { title: "", items: sideObjects },
     { title: "Betrieb", items: sideGroup(["tasks", "walk", "inspections", "assign"]) },
     { title: "Verwaltung", items: sideGroup(["contracts", "invoices", "devices", "documents"]) },
     // Belohnungen ganz unten (Stefan, 12.12.2026, 11:40 Uhr) —
@@ -1888,8 +1899,8 @@ export default function AppShell({
   // Start, keine Team-Daten, kein Composer. Strikte Rollen-Trennung.
   if (memberRole === "client") {
     const clientItems: NavItem[] = [
-      { key: "inspections", label: "Kontrolle", icon: icon3d("inspection"), active: clientView === "inspections", go: () => { setClientView("inspections"); setNavOpen(false); } },
-      { key: "documents", label: "Dokumente", icon: icon3d("documents"), active: clientView === "documents", go: () => { setClientView("documents"); setNavOpen(false); } },
+      { key: "inspections", label: "Kontrolle", icon: icon3d("inspection"), active: clientView === "inspections", go: () => { setClientView("inspections"); closeNavAfterNav(); } },
+      { key: "documents", label: "Dokumente", icon: icon3d("documents"), active: clientView === "documents", go: () => { setClientView("documents"); closeNavAfterNav(); } },
     ];
     return (
       <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
@@ -1906,6 +1917,7 @@ export default function AppShell({
           onResetWidth={resetSidebarWidth}
         >
           <SidebarHead
+            roleAnimated={roleAnimated}
             userName={liveUserName}
             userEmail={userEmail}
             userAvatarUrl={liveAvatarUrl}
@@ -2056,6 +2068,7 @@ export default function AppShell({
         onResetWidth={resetSidebarWidth}
       >
         <SidebarHead
+            roleAnimated={roleAnimated}
           userName={liveUserName}
           userEmail={userEmail}
           userAvatarUrl={liveAvatarUrl}
@@ -2370,7 +2383,7 @@ export default function AppShell({
             active: !section && tab === id,
             go: () => {
               goTab(id);
-              setNavOpen(false);
+              closeNavAfterNav();
             },
           }))}
           sections={sectionItems
@@ -2382,28 +2395,28 @@ export default function AppShell({
               active: section === item.id,
               go: () => {
                 openSection(item.id);
-                setNavOpen(false);
+                closeNavAfterNav();
               },
             }))}
           onSettings={() => {
-            setNavOpen(false);
+            closeNavAfterNav();
             setTimeout(() => setSettingsOpen(true), 280);
           }}
-          onAdmin={isAdmin ? () => { goTab("admin"); setNavOpen(false); } : undefined}
+          onAdmin={isAdmin ? () => { goTab("admin"); closeNavAfterNav(); } : undefined}
           onCreate={() => {
-            setNavOpen(false);
+            closeNavAfterNav();
             setTimeout(() => window.dispatchEvent(new Event("schifta:create-menu")), 300);
           }}
           onRewards={() => {
             openSection("fortschritt");
-            setNavOpen(false);
+            closeNavAfterNav();
           }}
           onOpenSwitcher={isAdmin ? () => {
-            setNavOpen(false);
+            closeNavAfterNav();
             setTimeout(() => window.dispatchEvent(new Event("schifta:open-switcher")), 300);
           } : undefined}
           onSearch={() => {
-            setNavOpen(false);
+            closeNavAfterNav();
             setTimeout(() => setSearchOpen(true), 300);
           }}
         />
