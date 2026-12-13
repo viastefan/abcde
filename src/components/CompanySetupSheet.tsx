@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Sheet from "./Sheet";
 import IrisFusion from "./IrisFusion";
-import { IrisSuccess } from "./IrisMoments";
+import SuccessSeal from "./SuccessSeal";
 
 /**
  * Firma anlegen / Einladung nutzen (11.12.2026):
@@ -112,7 +112,7 @@ export default function CompanySetupSheet({
   const bigBtn =
     "flex w-full items-center gap-3.5 rounded-2xl bg-fill px-5 py-4 text-left text-[17px] font-semibold tracking-[-0.01em] transition hover:bg-line/60 active:scale-[0.99] disabled:opacity-60";
   const primaryBtn =
-    "w-full rounded-full bg-primary px-5 py-3.5 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50";
+    "w-full rounded-full bg-ink px-5 py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50";
 
   return (
     <Sheet open={open} onClose={close} label={mode === "create" ? "Firma anlegen" : "Einladung nutzen"}>
@@ -120,8 +120,9 @@ export default function CompanySetupSheet({
         <IrisFusion label={name.trim() || "Deine Firma"} />
       ) : done ? (
         <div className="py-6 text-center">
-          <IrisSuccess />
-          <p className="mt-2 text-[15px] text-soft">{mode === "create" ? "Deine Firma ist angelegt und steht jetzt im Dashboard." : "Du bist der Firma beigetreten."}</p>
+          <SuccessSeal size={64} />
+          <p className="mt-5 text-[20px] font-bold tracking-tight text-ink">{mode === "create" ? "Firma angelegt" : "Beigetreten"}</p>
+          <p className="mt-1 text-[15px] font-medium text-soft">{mode === "create" ? "Deine Firma ist angelegt und steht jetzt im Dashboard." : "Du bist der Firma beigetreten."}</p>
           <button onClick={close} className={`${primaryBtn} mt-6`}>
             Los geht&apos;s
           </button>

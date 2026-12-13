@@ -22,7 +22,7 @@ import Iris, { type IrisState } from "./Iris";
  */
 
 /** Wörter höchstens 6 Zeichen: die Zeichenfläche der Iris ist 3,4 × Größe breit. */
-const WORDS = ["Fertig", "Stark", "Sitzt", "Top", "Läuft", "Super", "Klasse", "Bereit", "Gelang"];
+const WORDS = ["Fertig", "Stark", "Sitzt", "Top", "Super", "Klasse", "Bereit", "Gelang"];
 
 type Choreo = "direkt" | "wirbel" | "loest" | "horcht";
 const CHOREOS: Choreo[] = ["direkt", "wirbel", "loest", "horcht"];
@@ -160,7 +160,7 @@ export function IrisLoader({
  * bis geladen ist. Reihenfolge jedes Mal neu gemischt. Bei „Bewegung
  * reduzieren" steht das aktuelle Wort ruhig als Text.
  */
-const LOOP_WORDS = ["Gleich", "Plan", "Team", "Zeiten", "Objekt", "Läuft", "Fast", "Bereit", "Los", "Hallo", "Schicht"].filter((w) => w.length <= 6);
+const LOOP_WORDS = ["Gleich", "Plan", "Team", "Zeiten", "Objekt", "Fast", "Bereit", "Los", "Hallo", "Schicht"].filter((w) => w.length <= 6);
 
 export function IrisLoop({ size = 64, className = "" }: { size?: number; className?: string }) {
   const [spell, setSpell] = useState<string | null>(null);
