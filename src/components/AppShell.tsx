@@ -6,7 +6,7 @@ import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, type TarifId } from "@/lib/tarif";
 import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
-import Logo from "./Logo";
+import Logo, { IrisMark } from "./Logo";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import SpellOverlay from "./SpellOverlay";
@@ -686,13 +686,41 @@ function AccountSheet({
  * der Name mit dem Rollen-Badge (dieselbe Badge-Logik wie mobil).
  * Darunter leise der Firmenname.
  */
+/** Runder kleiner Kopf-Knopf der Seitenleiste (Zurück, Einklappen) —
+ *  ein Stil für beide: 30 px, getönte Fläche, nur Icon. */
+function SideHeadBtn({
+  label,
+  onClick,
+  disabled = false,
+  children,
+}: {
+  label: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className="side-head-btn grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full text-soft transition hover:text-ink active:scale-90 disabled:cursor-default disabled:opacity-35 disabled:hover:text-soft disabled:active:scale-100"
+    >
+      {children}
+    </button>
+  );
+}
+
 function SidebarHead({
   userName,
-  userEmail,
-  userAvatarUrl,
   badgeLabel,
   companyName,
   collapsed = false,
+  onToggle,
+  onBack,
+  canBack = false,
 }: {
   userName: string;
   userEmail: string;
@@ -700,28 +728,55 @@ function SidebarHead({
   badgeLabel: string;
   companyName?: string | null;
   collapsed?: boolean;
+  onToggle?: () => void;
+  /** Ein Schritt zurück im App-Verlauf; ohne Angabe kein Knopf. */
+  onBack?: () => void;
+  canBack?: boolean;
 }) {
+  const backBtn = onBack ? (
+    <SideHeadBtn label="Zurück" onClick={onBack} disabled={!canBack}>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M15 5l-7 7 7 7" />
+      </svg>
+    </SideHeadBtn>
+  ) : null;
+  const toggleBtn = onToggle ? (
+    <SideHeadBtn label={collapsed ? "Seitenleiste ausklappen" : "Seitenleiste einklappen"} onClick={onToggle}>
+      {/* Seitenleisten-Zeichen: Rahmen mit linker Spalte. */}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="3.5" y="4.5" width="17" height="15" rx="4" />
+        <path d="M9.5 4.5v15" />
+      </svg>
+    </SideHeadBtn>
+  ) : null;
+
   if (collapsed) {
     return (
-      <div className="flex justify-center" title={companyName || BRAND.name}>
-        <Logo size={30} />
+      <div className="flex flex-col items-center gap-2.5" title={companyName || BRAND.name}>
+        <IrisMark size={28} />
+        <div className="flex flex-col items-center gap-1.5">
+          {toggleBtn}
+          {backBtn}
+        </div>
       </div>
     );
   }
   return (
     <div className="px-2">
-      <div className="flex items-center gap-2.5">
-        <Logo size={30} />
-        <div className="min-w-0">
-          {/* Struktur-Regel (Stefan, 23:42 Uhr): Auch in der Sidebar
-              steht das UNTERNEHMEN als Titel — die Person steht leise
-              darunter (mit Rollen-Badge), nie als Überschrift. */}
-          <p className="truncate text-[15px] font-bold leading-tight tracking-tight">{companyName || BRAND.name}</p>
-          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-faint">
-            <span className="truncate">{userName}</span>
-            <RoleBadge label={badgeLabel} />
-          </p>
+      {/* Zeile 1: Logo links, rechts Zurück + Einklappen. */}
+      <div className="flex h-[30px] items-center gap-1.5">
+        <div className="min-w-0 flex-1">
+          <Logo size={26} />
         </div>
+        {backBtn}
+        {toggleBtn}
+      </div>
+      {/* Zeile 2: Unternehmen als Titel, Rollen-Pille dahinter. */}
+      <div className="mt-3 flex min-w-0 items-center gap-2">
+        <p className="min-w-0 truncate text-[15px] font-bold leading-tight tracking-tight" title={`${companyName || BRAND.name} · ${userName}`}>
+          {companyName || BRAND.name}
+        </p>
+        <RoleBadge label={badgeLabel} />
       </div>
     </div>
   );
@@ -1090,21 +1145,6 @@ function DesktopSidebar({
       }}
     >
       {children}
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-label={collapsed ? "Seitenleiste ausklappen" : "Seitenleiste einklappen"}
-        title={collapsed ? "Ausklappen" : "Einklappen"}
-        className="absolute -right-3 top-9 z-30 grid h-6 w-6 place-items-center rounded-full bg-white/70 text-soft shadow-sm backdrop-blur-md transition hover:text-ink"
-      >
-        <svg
-          width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"
-          strokeLinecap="round" strokeLinejoin="round" aria-hidden
-          className={`transition-transform duration-300 ${collapsed ? "" : "rotate-180"}`}
-        >
-          <path d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
       {!collapsed && (
         <div
           role="separator"
@@ -1403,7 +1443,57 @@ export default function AppShell({
     window.location.reload();
   }
 
+  /* App-eigener Verlauf (Stefan, 13.12.2026, Desktop): Jeder Wechsel
+     von Tab oder Unterseite und jedes offene Detail (Aufgabe, Projekt
+     in der Home) legt einen Schritt ab. Der runde Zurück-Knopf oben in
+     der Seitenleiste geht einen Schritt zurück. Details melden sich per
+     „schifta:nav-detail" an und werden per „schifta:nav-back" geschlos-
+     sen (die Ansicht setzt detail.handled, wenn sie etwas geschlossen
+     hat; sonst läuft der Schritt weiter zum vorigen Ort). */
+  type NavStep = { kind: "place"; tab: Tab; section: Section | null } | { kind: "detail" };
+  const navStack = useRef<NavStep[]>([]);
+  const placeRef = useRef<{ tab: Tab; section: Section | null }>({ tab: "home", section: null });
+  placeRef.current = { tab, section };
+  const [navDepth, setNavDepth] = useState(0);
+  const syncDepth = () => setNavDepth(navStack.current.length);
+  function pushPlace(next: { tab: Tab; section: Section | null }) {
+    const cur = placeRef.current;
+    // Details schließen beim Ortswechsel — ihre Schritte fallen weg.
+    navStack.current = navStack.current.filter((s) => s.kind === "place");
+    if (cur.tab !== next.tab || cur.section !== next.section) {
+      navStack.current.push({ kind: "place", tab: cur.tab, section: cur.section });
+      if (navStack.current.length > 40) navStack.current.shift();
+    }
+    syncDepth();
+  }
+  useEffect(() => {
+    const onDetail = () => {
+      navStack.current.push({ kind: "detail" });
+      syncDepth();
+    };
+    window.addEventListener("schifta:nav-detail", onDetail);
+    return () => window.removeEventListener("schifta:nav-detail", onDetail);
+  }, []);
+  function goBack() {
+    while (navStack.current.length) {
+      const step = navStack.current.pop()!;
+      if (step.kind === "detail") {
+        const ev = new CustomEvent<{ handled: boolean }>("schifta:nav-back", { detail: { handled: false } });
+        window.dispatchEvent(ev);
+        if (ev.detail.handled) break;
+        continue;
+      }
+      setSection(step.section);
+      setTab(step.tab);
+      window.dispatchEvent(new Event("schifta:nav-reset"));
+      window.scrollTo({ top: 0 });
+      break;
+    }
+    syncDepth();
+  }
+
   function goTab(next: Tab) {
+    pushPlace({ tab: next, section: null });
     setSection(null);
     setTab(next);
     // Ein Tipp in der Seitenleiste führt immer auf die Ebene des
@@ -1470,6 +1560,7 @@ export default function AppShell({
       } catch {
         /* egal — dann wählt man das Objekt in der Ansicht. */
       }
+      pushPlace({ tab: "timesheet", section: null });
       setSection(null);
       setTab("timesheet");
       window.scrollTo({ top: 0 });
@@ -1479,6 +1570,7 @@ export default function AppShell({
   }, []);
 
   function openSection(next: Section) {
+    pushPlace({ tab: placeRef.current.tab, section: next });
     setSection(next);
   }
 
@@ -1600,6 +1692,7 @@ export default function AppShell({
             badgeLabel={roleBadgeLabel({ isOwner: false, memberRole: "client" })}
             companyName={companyName}
             collapsed={sbCollapsed}
+            onToggle={toggleSidebar}
           />
           <nav className="mt-5 flex flex-col gap-1" aria-label="Hauptnavigation">
             {(
@@ -1740,16 +1833,19 @@ export default function AppShell({
           badgeLabel={roleBadgeLabel({ isOwner: isAdmin, memberRole, industry: companyInfo?.industry })}
           companyName={companyName}
           collapsed={sbCollapsed}
+          onToggle={toggleSidebar}
+          onBack={goBack}
+          canBack={navDepth > 0}
         />
 
         <nav className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto pb-2" aria-label="Hauptnavigation">
           {sideGroups.map((group, gi) => {
             const hasActive = group.items.some((i) => i.active);
-            const groupOpen = gi === 0 || sbCollapsed || hasActive || Boolean(sbGroupsOpen[group.title]);
+            const groupOpen = gi === 0 || !group.title || sbCollapsed || hasActive || Boolean(sbGroupsOpen[group.title]);
             return (
             <div key={group.title || `haupt-${gi}`} className={gi > 0 ? "mt-4" : ""}>
               {gi > 0 &&
-                (sbCollapsed ? (
+                (sbCollapsed || !group.title ? (
                   <div className="mx-3 mb-3" aria-hidden />
                 ) : (
                   <button

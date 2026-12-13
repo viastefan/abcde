@@ -379,6 +379,34 @@ export default function HomeView({
     window.addEventListener("schifta:nav-reset", reset);
     return () => window.removeEventListener("schifta:nav-reset", reset);
   }, []);
+  // App-Verlauf (Desktop-Zurück in der Seitenleiste): jedes geöffnete
+  // Detail meldet einen Schritt an; „schifta:nav-back" schließt das
+  // innerste offene Detail.
+  const detailRef = useRef<{ task: boolean; project: boolean }>({ task: false, project: false });
+  useEffect(() => {
+    if (detailTask && !detailRef.current.task) window.dispatchEvent(new Event("schifta:nav-detail"));
+    detailRef.current.task = Boolean(detailTask);
+  }, [detailTask]);
+  useEffect(() => {
+    if (detailProject && !detailRef.current.project) window.dispatchEvent(new Event("schifta:nav-detail"));
+    detailRef.current.project = Boolean(detailProject);
+  }, [detailProject]);
+  useEffect(() => {
+    const back = (e: Event) => {
+      const d = (e as CustomEvent<{ handled: boolean }>).detail;
+      if (!d || d.handled) return;
+      if (detailRef.current.task) {
+        d.handled = true;
+        setDetailTask(null);
+      } else if (detailRef.current.project) {
+        d.handled = true;
+        setDetailProject(null);
+      }
+      if (d.handled) window.scrollTo({ top: 0 });
+    };
+    window.addEventListener("schifta:nav-back", back);
+    return () => window.removeEventListener("schifta:nav-back", back);
+  }, []);
 
   useEffect(() => {
     // PERFORMANCE (Stefan, 23:04 Uhr): Zwei Stufen. SOFORT nur das,
