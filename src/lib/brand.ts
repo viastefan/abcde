@@ -18,7 +18,7 @@ export const BRAND = {
   mailFromName: "Schifta",
   mailAddress: "noreply@festag.app",
   /** Akzentfarbe = Primär-Blau des Farbsystems — nur für den primären Aktionszustand. */
-  accent: "#1f6b5c",
+  accent: "#1a1916",
 } as const;
 
 /**
@@ -26,8 +26,8 @@ export const BRAND = {
  * Verlauf-Linie von 16:18 Uhr vollständig): einfach Weiß, Fast-Schwarz
  * für Text, Grau nur als feine Struktur. Keine Verläufe. Primär-Knöpfe
  * Schwarz. Funktionale Zustände laufen über das Farbsystem aus
- * Bündel 3 (Primär #1f6b5c, Sekundär #4f7a71) — das frühere
- * System-Blau #14a07c ist am 11. Dez. 2026 darauf vereinheitlicht.
+ * Bündel 3 (Primär #1a1916, Sekundär #6b6560) — das frühere
+ * System-Blau #c2581f ist am 11. Dez. 2026 darauf vereinheitlicht.
  *
  * Logo (Entscheidung 11. Dez. 2026): das S-Band-Zeichen aus Stefans
  * Vorlage — zwei schwarze Band-Teile mit weissem Schlitz über dem

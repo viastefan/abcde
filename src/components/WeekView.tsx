@@ -7,6 +7,8 @@ import {
   CONDITION_LABELS,
   formatDuration,
   netMs,
+  rangeTimes,
+  isOverlong,
   type JobSite,
   type Shift,
 } from "@/lib/types";
@@ -71,11 +73,20 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
     for (let i = 0; i < 7; i++) {
       const date = new Date(start);
       date.setDate(start.getDate() + i);
+      // Je Kalendertag geschnitten (13.12.2026): Schichten über
+      // Mitternacht zählen anteilig, Überlappungen nur einmal.
+      const from = new Date(date);
+      from.setHours(0, 0, 0, 0);
+      const to = new Date(from);
+      to.setDate(from.getDate() + 1);
       const dayShifts = shifts
-        .filter((s) => sameDay(new Date(s.startAt), date))
+        .filter((s) => {
+          const st = new Date(s.startAt).getTime();
+          const en = s.endAt ? new Date(s.endAt).getTime() : Date.now();
+          return st < to.getTime() && en > from.getTime();
+        })
         .sort((a, b) => a.startAt.localeCompare(b.startAt));
-      const ms = dayShifts.reduce((sum, s) => sum + netMs(s), 0);
-      const breakMs = dayShifts.reduce((sum, s) => sum + breakMsTotal(s), 0);
+      const { net: ms, pause: breakMs } = rangeTimes(dayShifts, from.getTime(), to.getTime());
       days.push({ date, ms, breakMs, count: dayShifts.length, dayShifts });
       total += ms;
       totalBreak += breakMs;
@@ -156,6 +167,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           const wd = date.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
           const empty = dayShifts.length === 0;
           const meta = [
+            dayShifts.some((s) => isOverlong(s)) ? "Läuft seit über 14 h, beenden?" : "",
             count === 1 ? "1 Schicht" : count > 1 ? `${count} Schichten` : "",
             breakMs >= 60000 ? `Pause ${formatDuration(breakMs)}` : "",
           ].filter(Boolean).join(", ");

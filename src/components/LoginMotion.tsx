@@ -148,7 +148,7 @@ function SceneLogin() {
 function SceneHome() {
   const { t } = useT();
   const team = [
-    ["MK", "#cde9dd"],
+    ["MK", "#e8e1d3"],
     ["JS", "#e6dcc8"],
     ["LT", "#d8e6d3"],
     ["AB", "#ead3d3"],

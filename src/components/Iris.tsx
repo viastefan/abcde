@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react";
  * beim Sprechen, Bézier-Flug der Punkte beim Schreiben eines Wortes
  * inkl. LCG-verstreuter Zuordnung und Overshoot-Easing).
  * Einzige Abweichungen: die Sprache (Swift → TS), die Farben —
- * Schiftas neues Blau #1f6b5c (vorne) und Violett #4f7a71 (hinten)
+ * Schiftas neues Blau #1a1916 (vorne) und Violett #6b6560 (hinten)
  * statt der Festag-Tinte — und eine Sichtbarkeits-Anhebung der
  * Punkte (Stefan, 11.12.2026, 15:54 Uhr: „deutlich sichtbarer";
  * verschärft 15:58 Uhr: an der Begrüßung praktisch unsichtbar):
@@ -372,16 +372,16 @@ export type IrisTone = "blau" | "violett" | "weiss" | "grau" | "farben";
 /** [vorne, hinten] als RGB — Schifta-Blau/Violett statt Festag-Tinte. */
 const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, number], [number, number, number]]> = {
   blau: [
-    [31, 107, 92],
-    [113, 216, 183],
+    [26, 25, 22],
+    [226, 214, 196],
   ],
   violett: [
-    [34, 73, 73],
-    [113, 216, 183],
+    [107, 101, 96],
+    [226, 214, 196],
   ],
   weiss: [
     [255, 255, 255],
-    [190, 232, 216],
+    [236, 228, 214],
   ],
 };
 
@@ -413,10 +413,10 @@ const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number
  * Erfolgs-Momente bleiben grau wie bisher.
  */
 const FARBEN: [number, number, number][] = [
-  [113, 216, 183], // Mint #71d8b7
-  [31, 107, 92], // Primär-Grün #1f6b5c
-  [34, 73, 73], // Petrol #224949
-  [160, 196, 180], // Salbei (ruhig) — kein Blau, kein Lila (13.12.2026)
+  [226, 214, 196], // Mint #f1ece3
+  [26, 25, 22], // Primär-Grün #1a1916
+  [107, 101, 96], // Petrol #1c1a18
+  [194, 88, 31], // Salbei (ruhig) — kein Blau, kein Lila (13.12.2026)
 ];
 
 /**
@@ -548,7 +548,7 @@ function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, se
     tone === "grau"
       ? GRAU[dark ? "dunkel" : "hell"]
       : tone === "blau" && dark
-        ? ([[150, 225, 200], [100, 160, 145]] as [[number, number, number], [number, number, number]])
+        ? ([[226, 214, 196], [150, 140, 128]] as [[number, number, number], [number, number, number]])
         : TONES[tone];
   const t = fq / 24;
   const r = Math.round(b[0] + (f[0] - b[0]) * t);

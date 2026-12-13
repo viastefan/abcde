@@ -60,7 +60,7 @@ export default function ShiftEndOverlay() {
   // Haken zeichnet sich darüber. Darunter der Satz „fett + grau".
   return (
     <div
-      className={`fixed inset-0 z-[92] grid place-items-center bg-[#0c1010]/40 backdrop-blur-md transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[92] grid place-items-center bg-[#0e0e0e]/40 backdrop-blur-md transition-opacity duration-500 ${
         fading ? "opacity-0" : "opacity-100"
       }`}
       role="status"

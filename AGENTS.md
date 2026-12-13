@@ -36,11 +36,13 @@ Kleintext.
 - **Schrift mindestens 14 px, nie dünn.** Manrope variabel; Grundgewicht
   530, Stufen 560/650/740/800 (Tokens in `@theme`, `globals.css`).
   h1, h2 und €-Beträge kräftig (800).
-- **Farben (seit 13.12.2026, 22:23 Uhr — Petrol/Mint statt Blau):**
-  Primär `#1F6B5C` (dunkel: Mint `#71D8B7`), Abschnitte Petrol `#224949`,
-  Farbfläche Mint `#71D8B7`, Live `#14A07C` (dunkel `#6FD8B2`), Grund Creme
-  `#F3EEE4`. Gelb erlaubt (Belohnungen, „wartet"). **Kein Blau, kein Lila
-  (Admin nie lila), kein Orange.** Wenige Farben, immer dezent.
+- **Farben (seit 14.12.2026, 00:00 Uhr — Schwarz + Kupfer):** Knöpfe,
+  Auswahl und Primär schwarz `#1A1916` (dunkel: Creme `#F1ECE3`). Kupfer-
+  Orange `#C2581F` (dunkel `#F08A4B`) NUR für Live/Laufend und kleine
+  Akzente. Grund Sand-Creme `#F3EEE4`, dunkel warmes Schwarz `#121110`.
+  3D-Icons einheitlich grau (dunkel hell) mit einem Hauch Kupfer —
+  Originale in `public/icons3d/bunt/`. Kein Blau, kein Grün, kein Lila.
+  Wenige Farben, immer dezent.
 - **Icons ohne Container dahinter** (Ausnahme: runde Kopf-Tasten).
   3D-Icons liegen in `public/icons3d/`.
 - **Keine Zurück-Tasten.** Sheets schließen über den Griff oder das runde X.

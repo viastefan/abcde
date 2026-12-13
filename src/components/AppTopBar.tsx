@@ -25,28 +25,29 @@ import { AiSignDock } from "./AiSign";
 import Iris from "./Iris";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
 import { CREATE_MENU_EVENT } from "./CreateMenuSheet";
+import type { ObjectRow } from "./objects/shared";
 import { getPageAction, PAGE_ACTION_EVENT, type PageActionDef } from "@/lib/pageAction";
 import { useT } from "@/lib/i18n/client";
 
 const KIND_DOT: Record<string, string> = {
   "chat.message": "#8a8f98",
-  "material.request": "#4f7a71",
-  "material.status": "#4f7a71",
+  "material.request": "#6b6560",
+  "material.status": "#6b6560",
   "cover.assigned": "#8a8f98",
   assignment: "#8a8f98",
-  "absence.request": "#4f7a71",
-  "absence.decision": "#4f7a71",
+  "absence.request": "#6b6560",
+  "absence.decision": "#6b6560",
   "swap.request": "#8a8f98",
   "swap.decision": "#8a8f98",
-  "time.decision": "#4f7a71",
-  "correction.request": "#4f7a71",
-  "correction.decision": "#4f7a71",
-  inspection: "#0f766e",
+  "time.decision": "#6b6560",
+  "correction.request": "#6b6560",
+  "correction.decision": "#6b6560",
+  inspection: "#4e4337",
   report: "#8a8f98",
-  invite: "#188a6c",
+  invite: "#1a1916",
   "geo.flag": "#b84a72",
   "shift.reminder": "#8a8f98",
-  "game.reward": "#4f7a71",
+  "game.reward": "#6b6560",
 };
 
 type GroupPerson = {
@@ -482,7 +483,7 @@ export default function AppTopBar({
           className="ml-2 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
         >
           <span className="min-w-0">
-            <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
+            <span className="block truncate pb-[2px] text-[17px] font-extrabold leading-[1.25] tracking-[-0.03em]">
               {company?.name || "\u00A0"}
             </span>
             <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
@@ -611,58 +612,114 @@ function SitePopover({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-  const row = (name: string, label: string, icon: ReactNode) => (
+  // Mehr Logik (Stefan, 14.12.2026, 00:02 Uhr): je Projekt der
+  // Live-Stand (wer vor Ort ist, was offen ist), Bild oder Icon, Team-
+  // Gesichter; ab sechs Projekten eine Suche.
+  const [info, setInfo] = useState<Record<string, ObjectRow>>({});
+  const [q, setQ] = useState("");
+  useEffect(() => {
+    if (!isAdmin) return;
+    let on = true;
+    void fetch("/api/objects", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!on || !Array.isArray(d?.objects)) return;
+        setInfo(Object.fromEntries((d.objects as ObjectRow[]).map((o) => [o.name, o])));
+      })
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, [isAdmin]);
+  const all = Object.values(info);
+  const liveAll = all.reduce((n, o) => n + (o.live?.length || 0), 0);
+  const openAll = all.reduce((n, o) => n + (o.openTasks || 0), 0);
+  const subOf = (live: number, open: number) =>
+    [live ? `${live} vor Ort` : "", open ? `${open} offen` : ""].filter(Boolean).join(" · ") || "Ruhig";
+  const shown = q.trim() ? sites.filter((n) => n.toLowerCase().includes(q.trim().toLowerCase())) : sites;
+  const row = (name: string, label: string, icon: ReactNode, o?: ObjectRow, sub?: string) => (
     <button
       key={name || "__all"}
       type="button"
       onClick={() => onChoose(name)}
-      className={`sp-row ${activeSite === name ? "is-on" : ""}`}
+      className={`sp-row sp2-row ${activeSite === name ? "is-on" : ""}`}
       aria-pressed={activeSite === name}
     >
-      <span className="sp-ic" aria-hidden>{icon}</span>
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      {activeSite === name && (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-primary">
+      <span className="sp2-ic" aria-hidden>
+        {o?.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={o.imageUrl} alt="" className="h-full w-full rounded-[12px] object-cover" />
+        ) : (
+          icon
+        )}
+        {(o?.live?.length || 0) > 0 && <i className="sp2-live" />}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[16px] font-extrabold tracking-[-0.01em]">{label}</span>
+        {sub && <span className="block truncate text-[14px] font-semibold text-soft">{sub}</span>}
+      </span>
+      {o?.crew && o.crew.length > 0 && (
+        <span className="sp2-crew" aria-hidden>
+          {o.crew.slice(0, 3).map((c) => (
+            <span key={c.email} className="sp2-av">
+              <Avatar name={c.name} email={c.email} avatarUrl={c.avatarUrl} size={22} noMenu />
+            </span>
+          ))}
+        </span>
+      )}
+      <span className={`sp2-check ${activeSite === name ? "is-on" : ""}`} aria-hidden>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
-      )}
+      </span>
     </button>
   );
   return createPortal(
     <>
-      <div className="sp-scrim" onClick={onClose} aria-hidden />
-      <div className="sp-pop" role="dialog" aria-label="Projekt wählen">
-        {companyName && <p className="sp-head">{companyName}</p>}
-        <div className="sp-group">
-          {row(
-            "",
-            "Alle Projekte",
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>,
-          )}
-          {sites.map((name) => row(name, name, <ObjectIcon name={name} size={22} bare />))}
+      <div className="sp-scrim sp2-scrim" onClick={onClose} aria-hidden />
+      <div className="sp-pop sp2-pop" role="dialog" aria-label="Projekt wählen">
+        {companyName && (
+          <p className="sp2-head">
+            <b>{companyName}.</b> <span>{sites.length === 1 ? "1 Projekt" : `${sites.length} Projekte`}</span>
+          </p>
+        )}
+        {sites.length > 5 && (
+          <label className="sp2-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Projekt suchen" aria-label="Projekt suchen" autoFocus />
+          </label>
+        )}
+        <div className="sp-group sp2-list">
+          {!q.trim() &&
+            row(
+              "",
+              "Alle Projekte",
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>,
+              undefined,
+              isAdmin && all.length ? subOf(liveAll, openAll) : undefined,
+            )}
+          {shown.map((name) => row(name, name, <ObjectIcon name={name} size={22} bare />, info[name], info[name] ? subOf(info[name].live?.length || 0, info[name].openTasks || 0) : undefined))}
           {sites.length === 0 && !isAdmin && (
-            <p className="px-3 py-2 text-[14px] font-medium text-soft">Noch keine Projekte — sie erscheinen, sobald dein Admin Objekte anlegt.</p>
+            <p className="px-3 py-2 text-[15px] font-semibold text-soft">Noch keine Projekte. Sie erscheinen, sobald dein Admin Objekte anlegt.</p>
           )}
+          {q.trim() && shown.length === 0 && <p className="px-3 py-3 text-[15px] font-semibold text-soft">Nichts gefunden.</p>}
         </div>
-        <div className="sp-group">
-          {isAdmin && (
-            <button type="button" onClick={onCreate} className="sp-row">
-              <span className="sp-ic" aria-hidden>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-              </span>
-              <span className="flex-1">Neues Projekt</span>
-            </button>
-          )}
-          <button type="button" onClick={onToggleAuto} className="sp-row" aria-pressed={autoSwitch}>
-            <span className="sp-ic" aria-hidden>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9h13l-3-3M20 15H7l3 3" /></svg>
-            </span>
-            <span className="min-w-0 flex-1">
-              Auto-Switch
-              <span className="block text-[14px] font-medium leading-snug text-soft">Wechselt, sobald dein Einsatz beginnt</span>
+        <div className="sp2-foot">
+          <button type="button" onClick={onToggleAuto} className="sp2-auto" aria-pressed={autoSwitch}>
+            <span className="min-w-0 flex-1 text-left">
+              <b>Automatisch wechseln.</b> <span>Sobald dein Einsatz beginnt.</span>
             </span>
             <span aria-hidden className={`sp-tog ${autoSwitch ? "is-on" : ""}`}><span /></span>
           </button>
+          {isAdmin && (
+            <button type="button" onClick={onCreate} className="sp2-new">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+              Neues Projekt
+            </button>
+          )}
         </div>
       </div>
     </>,

@@ -21,7 +21,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "klo",
     label: "Klo",
-    color: "#50bf9e",
+    color: "#94887b",
     node: (
       <>
         <path d="M7 3.5h8V9H7z" />
@@ -32,7 +32,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "waschbecken",
     label: "Waschbecken",
-    color: "#1eab81",
+    color: "#746655",
     node: (
       <>
         <path d="M10 3.5V6a3 3 0 0 0 6 0" />
@@ -44,7 +44,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "dusche",
     label: "Dusche / Bad",
-    color: "#1f6b5c",
+    color: "#1a1916",
     node: (
       <>
         <path d="M4 3.5h8a5 5 0 0 1 5 5v.5" />
@@ -56,7 +56,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "spiegel",
     label: "Spiegel",
-    color: "#4f7a71",
+    color: "#6b6560",
     node: (
       <>
         <rect x="7" y="3" width="10" height="14" rx="5" />
@@ -67,7 +67,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "fenster",
     label: "Fenster",
-    color: "#209a75",
+    color: "#6a5e50",
     node: (
       <>
         <rect x="4.5" y="3.5" width="15" height="14" rx="1" />
@@ -110,7 +110,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "bett",
     label: "Bett",
-    color: "#6db29d",
+    color: "#979088",
     node: (
       <>
         <path d="M3 18.5V10M3 15.5h18v3M3 13.5h18" />
@@ -121,13 +121,13 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "treppe",
     label: "Treppe / Flur",
-    color: "#829d95",
+    color: "#92908d",
     node: <path d="M3 20.5h4.2V16H12v-4.2h4.8V7.5H21" />,
   },
   {
     key: "buero",
     label: "Büro",
-    color: "#4c957f",
+    color: "#797168",
     node: (
       <>
         <rect x="3.5" y="8" width="17" height="11.5" rx="2" />
@@ -151,7 +151,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "garten",
     label: "Garten",
-    color: "#14a07c",
+    color: "#c2581f",
     node: (
       <>
         <path d="M5.5 18.5C5.5 10.5 11.5 4.8 19.5 4.8c0 7.8-5.3 13.7-14 13.7z" />
@@ -181,7 +181,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "einkauf",
     label: "Einkauf",
-    color: "#79a698",
+    color: "#94908b",
     node: (
       <>
         <path d="M3 4h2.4l2.3 11h10.4l2-8H7" />
@@ -216,7 +216,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "empfang",
     label: "Empfang",
-    color: "#89afa4",
+    color: "#a09c98",
     node: (
       <>
         <path d="M4 20h16" />
@@ -230,7 +230,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "treppenhaus",
     label: "Treppenhaus",
-    color: "#67ab97",
+    color: "#908982",
     node: (
       <>
         <path d="M3 20h4v-4h4v-4h4V8h6" />
@@ -241,7 +241,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "praxis",
     label: "Praxis",
-    color: "#44b392",
+    color: "#887c6f",
     node: (
       <>
         <rect x="4" y="4" width="16" height="16" rx="4" />

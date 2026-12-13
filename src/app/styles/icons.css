@@ -1,0 +1,22 @@
+/* 3D-Icons einheitlich (Stefan, 14.12.2026): hell dunkelgrau, im Dark Mode hell,
+   ein Hauch Kupfer als Akzent. Originale liegen in /icons3d/bunt/. */
+.dark img[src^="/icons3d/aufgaben.png"] { content: url("/icons3d/dunkel/aufgaben.png"); }
+.dark img[src^="/icons3d/chat.png"] { content: url("/icons3d/dunkel/chat.png"); }
+.dark img[src^="/icons3d/dokumente.png"] { content: url("/icons3d/dunkel/dokumente.png"); }
+.dark img[src^="/icons3d/einstellungen.png"] { content: url("/icons3d/dunkel/einstellungen.png"); }
+.dark img[src^="/icons3d/freigabe.png"] { content: url("/icons3d/dunkel/freigabe.png"); }
+.dark img[src^="/icons3d/geraet.png"] { content: url("/icons3d/dunkel/geraet.png"); }
+.dark img[src^="/icons3d/glocke.png"] { content: url("/icons3d/dunkel/glocke.png"); }
+.dark img[src^="/icons3d/home.png"] { content: url("/icons3d/dunkel/home.png"); }
+.dark img[src^="/icons3d/kalender.png"] { content: url("/icons3d/dunkel/kalender.png"); }
+.dark img[src^="/icons3d/kontrolle.png"] { content: url("/icons3d/dunkel/kontrolle.png"); }
+.dark img[src^="/icons3d/objekte.png"] { content: url("/icons3d/dunkel/objekte.png"); }
+.dark img[src^="/icons3d/pokal.png"] { content: url("/icons3d/dunkel/pokal.png"); }
+.dark img[src^="/icons3d/preise.png"] { content: url("/icons3d/dunkel/preise.png"); }
+.dark img[src^="/icons3d/rechnung.png"] { content: url("/icons3d/dunkel/rechnung.png"); }
+.dark img[src^="/icons3d/rundgang.png"] { content: url("/icons3d/dunkel/rundgang.png"); }
+.dark img[src^="/icons3d/sanduhr.png"] { content: url("/icons3d/dunkel/sanduhr.png"); }
+.dark img[src^="/icons3d/team.png"] { content: url("/icons3d/dunkel/team.png"); }
+.dark img[src^="/icons3d/uhr.png"] { content: url("/icons3d/dunkel/uhr.png"); }
+.dark img[src^="/icons3d/vertrag.png"] { content: url("/icons3d/dunkel/vertrag.png"); }
+.dark img[src^="/icons3d/zauber.png"] { content: url("/icons3d/dunkel/zauber.png"); }

@@ -1,7 +1,7 @@
 /**
  * Mail-Versand über Resend im Schifta-Look (Stefans Ansage 11.12.2026,
  * 05:38 Uhr: „Mails gleich branden auf Schifta"): Kopf mit Iris-Zeichen
- * + Produktname, Akzent Schifta-Blau (#1f6b5c), ruhiges einspaltiges
+ * + Produktname, Akzent Schifta-Blau (#1a1916), ruhiges einspaltiges
  * Layout, eine Aktion, Fußzeile mit Produktname. Absender steht in der
  * zentralen Marken-Stelle (lib/brand): „Schifta <noreply@festag.app>" —
  * die Festag-Domain ist nur der Übergang im Hintergrund (eigene Domain
@@ -173,7 +173,7 @@ export async function sendLoginCodeMail(email: string, code: string): Promise<vo
       // Code-Design (Stefan, 16:20 Uhr): Der Code als ruhige, große
       // Ziffern-Gruppe in einer weichen Blau-Fläche — auf einen Blick
       // ablesbar und in die App übertragbar (dort 6 Ziffern-Felder).
-      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" style="background:#f0fbf8;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#1f6b5c;">${code}</span></td></tr></table>`,
+      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" style="background:#f6ece2;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#1a1916;">${code}</span></td></tr></table>`,
     }),
   });
 }
@@ -212,15 +212,15 @@ function mailSteps(steps: { title: string; mock: string }[]): string {
   const rows = steps
     .map(
       (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3eee4;border-radius:16px;"><tr>
-<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#1f6b5c;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
-<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div style="font-size:15px;font-weight:700;color:#14201f;line-height:1.35;">${esc(st.title)}</div><div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#1f6b5c;">${esc(st.mock)}</div></td>
+<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#1a1916;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
+<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div style="font-size:15px;font-weight:700;color:#1a1916;line-height:1.35;">${esc(st.title)}</div><div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#1a1916;">${esc(st.mock)}</div></td>
 </tr></table></td></tr>`,
     )
     .join("");
   const docs = APP_URL
-    ? `<p style="font-family:${FONT};font-size:14px;color:#4a5753;margin:6px 0 0;">Ausführlich mit Bildern: <a href="${APP_URL}/docs/mit-code-beitreten" style="color:#1f6b5c;font-weight:700;">Anleitung in den Docs</a></p>`
+    ? `<p style="font-family:${FONT};font-size:14px;color:#5f5953;margin:6px 0 0;">Ausführlich mit Bildern: <a href="${APP_URL}/docs/mit-code-beitreten" style="color:#1a1916;font-weight:700;">Anleitung in den Docs</a></p>`
     : "";
-  return `<p style="font-family:${FONT};font-size:17px;font-weight:800;color:#14201f;margin:26px 0 12px;">So geht's</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${docs}`;
+  return `<p style="font-family:${FONT};font-size:17px;font-weight:800;color:#1a1916;margin:26px 0 12px;">So geht's</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${docs}`;
 }
 
 export async function sendInviteLinkMail(opts: {

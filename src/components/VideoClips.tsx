@@ -85,7 +85,7 @@ export default function VideoClips() {
               className="aspect-video w-full object-cover object-top"
             />
             {/* Play-Button: immer exakt mittig auf dem Thumbnail */}
-            <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_6px_18px_rgba(16, 23, 22,0.25)] ring-1 ring-white/60 backdrop-blur-md transition group-hover:scale-110">
+            <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_6px_18px_rgba(20, 20, 19,0.25)] ring-1 ring-white/60 backdrop-blur-md transition group-hover:scale-110">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="ml-0.5">
                 <path d="M8 5.5v13l11-6.5z" />
               </svg>

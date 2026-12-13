@@ -23,13 +23,13 @@ type Item = {
 type Conn = { id: string; label: string; client: string | null; lastUsedAt: string | null };
 
 const MARK: Record<string, { t: string; c: string }> = {
-  claude: { t: "C", c: "#1f6b5c" },
+  claude: { t: "C", c: "#1a1916" },
   codex: { t: "Cx", c: "#17181c" },
-  muse: { t: "M", c: "#4f7a71" },
-  chatgpt: { t: "G", c: "#14a07c" },
-  cursor: { t: "Cu", c: "#71a998" },
-  gemini: { t: "Ge", c: "#5ec4a5" },
-  ki: { t: "KI", c: "#1f6b5c" },
+  muse: { t: "M", c: "#6b6560" },
+  chatgpt: { t: "G", c: "#c2581f" },
+  cursor: { t: "Cu", c: "#938d87" },
+  gemini: { t: "Ge", c: "#9c9286" },
+  ki: { t: "KI", c: "#1a1916" },
 };
 
 function ago(iso: string, now: number) {
@@ -231,7 +231,7 @@ export default function KiFeed({ className = "" }: { className?: string }) {
         <>
           <ol className="mt-3 flex flex-col gap-2">{shown.map(row)}</ol>
           {items.length > shown.length && (
-            <button type="button" onClick={() => setAll(true)} className="mt-2 h-10 px-1 text-[15px] font-semibold text-primary dark:text-[#71d8b7]">
+            <button type="button" onClick={() => setAll(true)} className="mt-2 h-10 px-1 text-[15px] font-semibold text-primary dark:text-[#f1ece3]">
               Alle {items.length} Meldungen
             </button>
           )}

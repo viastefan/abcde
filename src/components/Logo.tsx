@@ -11,7 +11,7 @@ import Iris from "./Iris";
  * MINIMAL (reduzierte Punktmenge, ruhige Form).
  * LOGO-FARBE-REGEL (Stefan, 13. Dez. 2026, 06:00 + 06:07 Uhr): Das
  * Logo wird NIEMALS blau dargestellt (die frühere Fassung Blau vorne
- * #1f6b5c / Violett hinten ist damit ersetzt — Stefan hat sie in der
+ * #1a1916 / Violett hinten ist damit ersetzt — Stefan hat sie in der
  * App selbst gesehen und verworfen). Es gilt: TINTE auf hell, WEISS
  * auf dunkel/Foto, MARKEN-GRÜN (DoktorABC-Grün des App-Icons), wo
  * Farbe vorgesehen ist. In der App lebt dieselbe Iris zusätzlich

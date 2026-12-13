@@ -1028,7 +1028,7 @@ export default function Clock({
             lng: activeSite.lng,
             label: activeSite.name,
             sub: activeSite.address || "Objekt",
-            color: atSite ? "#14a07c" : "#1f6b5c",
+            color: atSite ? "#c2581f" : "#1a1916",
             href: osmPointUrl(activeSite.lat, activeSite.lng),
           },
         ]
@@ -1052,7 +1052,7 @@ export default function Clock({
               lng: preSite.lng,
               label: preSite.name,
               sub: preSite.address || "Objekt",
-              color: "#1f6b5c",
+              color: "#1a1916",
               href: osmPointUrl(preSite.lat, preSite.lng),
             },
           ]
@@ -1278,7 +1278,13 @@ export default function Clock({
                       <p className="mt-1.5 text-[15px] font-medium text-soft">{tr("shift.workedToday")}</p>
                     </>
                   ) : (
-                    <p className="text-[24px] font-bold leading-[1.12] tracking-[-0.025em]">{tr("shift.ready")}</p>
+                    <>
+                      <span className="shift-ready-chip">
+                        <i aria-hidden />
+                        {tr("shift.readyChip")}
+                      </span>
+                      <p className="mt-3 text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em]">{tr("shift.ready")}</p>
+                    </>
                   )}
                   {(sites.length === 0 || isAdminUser) && <LabelPicker value={label} onChange={setLabel} sites={sites} onOpenChange={setPickOpen} />}
                 </div>

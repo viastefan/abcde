@@ -47,7 +47,7 @@ function fetchIcon(name: string): Promise<Node | null> {
 }
 
 /** Warme, satte Objekt-Farben (keine Verläufe, kein Blaugrau). */
-const TONES = ["#EE8A63", "#E7A93B", "#6cc4aa", "#3E9C94", "#8ddbc4", "#9bbeb3", "#E07D9E", "#C9744F"];
+const TONES = ["#EE8A63", "#E7A93B", "#a2998e", "#776e63", "#bdb5ab", "#b0ada9", "#E07D9E", "#C9744F"];
 
 export function objectTone(name: string): string {
   let h = 0;

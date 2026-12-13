@@ -18,24 +18,24 @@ function timeLabel(iso: string): string {
 }
 
 const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
-  "chat.message": "#1f6b5c",
-  "material.request": "#4f7a71",
-  "material.status": "#4f7a71",
-  "cover.assigned": "#1f6b5c",
-  "form.submitted": "#188a6c",
-  assignment: "#1f6b5c",
-  "time.decision": "#4f7a71",
-  inspection: "#0f766e",
-  "absence.request": "#4f7a71",
-  "absence.decision": "#4f7a71",
-  "swap.request": "#1f6b5c",
-  "swap.decision": "#1f6b5c",
-  report: "#1f6b5c",
-  invite: "#188a6c",
-  "geo.flag": "#4f7a71",
-  "correction.request": "#4f7a71",
-  "correction.decision": "#4f7a71",
-  "device.due": "#4f7a71",
+  "chat.message": "#1a1916",
+  "material.request": "#6b6560",
+  "material.status": "#6b6560",
+  "cover.assigned": "#1a1916",
+  "form.submitted": "#1a1916",
+  assignment: "#1a1916",
+  "time.decision": "#6b6560",
+  inspection: "#4e4337",
+  "absence.request": "#6b6560",
+  "absence.decision": "#6b6560",
+  "swap.request": "#1a1916",
+  "swap.decision": "#1a1916",
+  report: "#1a1916",
+  invite: "#1a1916",
+  "geo.flag": "#6b6560",
+  "correction.request": "#6b6560",
+  "correction.decision": "#6b6560",
+  "device.due": "#6b6560",
 };
 
 /**
@@ -160,7 +160,7 @@ export default function NotificationsBell({
 
       {open && typeof document !== "undefined" && createPortal(
         <>
-        <div className="pop-scrim fixed inset-0 z-[95] bg-[#0c1010]/25" aria-hidden onMouseDown={() => setOpen(false)} />
+        <div className="pop-scrim fixed inset-0 z-[95] bg-[#0e0e0e]/25" aria-hidden onMouseDown={() => setOpen(false)} />
         <div
           ref={panelRef}
           role="dialog"
@@ -191,7 +191,7 @@ export default function NotificationsBell({
                   >
                     <span
                       className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#4f7a71" }}
+                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#6b6560" }}
                       aria-hidden
                     />
                     <span className="min-w-0 flex-1">

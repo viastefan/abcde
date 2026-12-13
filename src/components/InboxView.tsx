@@ -25,17 +25,17 @@ import { useT } from "@/lib/i18n/client";
  */
 
 const KIND_DOT: Record<string, string> = {
-  "chat.message": "#1f6b5c",
+  "chat.message": "#1a1916",
   "material.request": "#d6a400",
   "material.status": "#d6a400",
-  "form.submitted": "#4f7a71",
+  "form.submitted": "#6b6560",
   "absence.request": "#b84a72",
   "absence.decision": "#b84a72",
   "correction.request": "#8a8f98",
   "correction.decision": "#8a8f98",
-  "device.due": "#4f7a71",
+  "device.due": "#6b6560",
   "time.decision": "#8a8f98",
-  inspection: "#71d8b7",
+  inspection: "#f1ece3",
   "geo.flag": "#dc2626",
 };
 

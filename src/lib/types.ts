@@ -861,6 +861,62 @@ export function netMs(shift: Shift, now = Date.now()): number {
   return Math.max(0, gross - breakMsTotal(shift, now) - driveMsTotal(shift, now));
 }
 
+/* ── Zeit je Kalendertag (Stefan, 13.12.2026: „33 h an einem Tag") ──
+   Eine Schicht über Mitternacht zählt anteilig auf beide Tage, und
+   überlappende Schichten derselben Person zählen nur einmal. So kann
+   ein Tag nie mehr als 24 Stunden haben — auch wenn eine Schicht über
+   Nacht offen geblieben ist. */
+type Span = [number, number];
+function mergeSpans(list: Span[]): Span[] {
+  const s = list.filter(([a, b]) => b > a).sort((x, y) => x[0] - y[0]);
+  const out: Span[] = [];
+  for (const [a, b] of s) {
+    const last = out[out.length - 1];
+    if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+    else out.push([a, b]);
+  }
+  return out;
+}
+function subtractSpans(base: Span[], cut: Span[]): Span[] {
+  let cur = base;
+  for (const [ca, cb] of mergeSpans(cut)) {
+    const next: Span[] = [];
+    for (const [a, b] of cur) {
+      if (cb <= a || ca >= b) next.push([a, b]);
+      else {
+        if (ca > a) next.push([a, ca]);
+        if (cb < b) next.push([cb, b]);
+      }
+    }
+    cur = next;
+  }
+  return cur;
+}
+const spanOf = (p: { startAt: string; endAt?: string }, now: number): Span => [
+  new Date(p.startAt).getTime(),
+  p.endAt ? new Date(p.endAt).getTime() : now,
+];
+function clipSum(spans: Span[], from: number, to: number): number {
+  return spans.reduce((t, [a, b]) => t + Math.max(0, Math.min(b, to) - Math.max(a, from)), 0);
+}
+/** Netto-Arbeitszeit und Pause mehrerer Schichten innerhalb [from, to). */
+export function rangeTimes(shifts: Shift[], from: number, to: number, now = Date.now()): { net: number; pause: number } {
+  const work = mergeSpans(shifts.map((s) => spanOf({ startAt: s.startAt, endAt: s.endAt }, now)));
+  const pauses = mergeSpans(shifts.flatMap((s) => (s.breaks || []).map((b) => spanOf(b, now))));
+  const drives = mergeSpans(shifts.flatMap((s) => (s.drives || []).map((d) => spanOf(d, now))));
+  const net = clipSum(subtractSpans(subtractSpans(work, pauses), drives), from, to);
+  // Feste Nachtrag-Minuten zählen am Starttag der Schicht.
+  const fixed = shifts.reduce((t, s) => {
+    const st = new Date(s.startAt).getTime();
+    return st >= from && st < to && typeof s.breakMinutesFixed === "number" && s.breakMinutesFixed > 0 ? t + s.breakMinutesFixed * 60000 : t;
+  }, 0);
+  return { net: Math.max(0, net - fixed), pause: clipSum(pauses, from, to) + fixed };
+}
+/** Schicht läuft auffällig lange (vermutlich vergessen zu beenden). */
+export function isOverlong(shift: Shift, now = Date.now(), hours = 14): boolean {
+  return !shift.endAt && now - new Date(shift.startAt).getTime() > hours * 3600000;
+}
+
 /** „7 h 23 min" / „42 min" — ruhige, lesbare Dauer. */
 export function formatDuration(ms: number): string {
   const min = Math.round(ms / 60000);
