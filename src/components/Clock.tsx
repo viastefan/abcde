@@ -1320,14 +1320,24 @@ export default function Clock({
 
       {/* Session-Story der laufenden Session — im Fluss unter den Aktionen */}
       {active && (
-        <section className="mt-12 lg:mt-0">
+        <section className="mt-12 lg:mt-10">
           <h2 className="text-section font-bold tracking-tight">Momente dieser Schicht</h2>
           <div className="mt-4">
             <StoryCapture shift={active} onChanged={onChanged} />
           </div>
           {active.story && active.story.length > 0 && (
-            <div className="mt-7">
-              <StoryTimeline moments={active.story} />
+            <div className="mt-4">
+              <StoryTimeline
+                moments={active.story}
+                onRemove={async (momentId) => {
+                  await fetch("/api/shifts", {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: active.id, action: "removeStory", momentId }),
+                  }).catch(() => null);
+                  await onChanged();
+                }}
+              />
             </div>
           )}
         </section>

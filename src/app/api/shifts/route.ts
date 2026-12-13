@@ -315,6 +315,21 @@ export async function PATCH(req: Request) {
     await putJson(shiftPath(user.email, shift.id), shift);
     return NextResponse.json({ shift });
   }
+  if (action === "removeStory") {
+    // Moment wieder entfernen — nur solange die Session läuft (danach
+    // ist die Story Teil des Berichts und bleibt unverändert).
+    if (shift.status === "done") {
+      return NextResponse.json({ error: "Die Session ist schon beendet." }, { status: 400 });
+    }
+    const momentId = typeof body.momentId === "string" ? body.momentId : "";
+    const before = shift.story?.length || 0;
+    shift.story = (shift.story || []).filter((m) => m.id !== momentId);
+    if (shift.story.length === before) {
+      return NextResponse.json({ error: "Moment nicht gefunden." }, { status: 404 });
+    }
+    await putJson(shiftPath(user.email, shift.id), shift);
+    return NextResponse.json({ shift });
+  }
   if (action === "edit") {
     // Ort/Kunde und Notiz korrigieren (z. B. Tippfehler, vergessene Notiz).
     const label = cleanText(body.label, 80);

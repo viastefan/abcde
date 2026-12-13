@@ -3436,3 +3436,25 @@ html { scrollbar-gutter: stable; }
 @keyframes view-fade { from { opacity: 0; } to { opacity: 1; } }
 .obj-swap, .obj-panel-in { animation-name: view-fade; animation-duration: 200ms; }
 @media (prefers-reduced-motion: reduce) { .view-in { animation: none; } }
+
+/* Momente einer Schicht (Neubau 13.12.2026): warme Karten ohne Linien,
+   Glas-Kapseln auf Fotos, ein Feld mit Kamera und Senden. */
+.mom-card { background: rgba(255, 255, 255, 0.75); box-shadow: 0 1px 2px rgba(20,16,10,.04), 0 14px 34px -24px rgba(20,16,10,.3); }
+.dark .mom-card { background: #262420; box-shadow: none; }
+.mom-field { background: rgba(40, 30, 10, 0.05); }
+.dark .mom-field { background: rgba(255, 255, 255, 0.06); }
+.mom-cam { background: #fff; color: var(--color-ink); box-shadow: 0 1px 2px rgba(20,16,10,.08), 0 4px 12px -6px rgba(20,16,10,.2); }
+.dark .mom-cam { background: rgba(255, 255, 255, 0.12); color: #f4f3ee; box-shadow: none; }
+.mom-send-off { background: transparent; color: var(--color-faint); }
+.mom-chip { background: rgba(40, 30, 10, 0.05); color: var(--color-ink); }
+.dark .mom-chip { background: rgba(255, 255, 255, 0.07); color: #f4f3ee; }
+.mom-time { background: rgba(40, 30, 10, 0.06); color: var(--color-ink); }
+.dark .mom-time { background: rgba(255, 255, 255, 0.08); color: #f4f3ee; }
+.mom-glass { background: rgba(255, 255, 255, 0.72); color: #17181c; -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); }
+.dark .mom-glass { background: rgba(24, 22, 19, 0.6); color: #f4f3ee; }
+.mom-x { background: rgba(40, 30, 10, 0.06); color: var(--color-soft); }
+.dark .mom-x { background: rgba(255, 255, 255, 0.1); color: #d6d2c8; }
+.mom-card .mom-glass + .mom-x, .mom-card .relative > span > .mom-x { background: rgba(255,255,255,.72); color: #17181c; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.mom-in { animation: mom-in 360ms cubic-bezier(.32,.72,0,1) both; }
+@keyframes mom-in { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mom-in { animation: none; } }
