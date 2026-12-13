@@ -357,8 +357,15 @@ export default function AppTopBar({
             type="button"
             onClick={onOpenGroup}
             aria-label="Projekt-Gruppe ansehen"
-            className="relative z-10 -ml-1 flex shrink-0 items-center lg:hidden"
+            className="relative z-10 -ml-2 flex shrink-0 items-center lg:hidden"
           >
+            {/* VERSATZ (Stefan, 13.12.2026, 09:57 Uhr): Die Iris
+                sass ihm noch minimal zu weit RECHTS — sie rückt
+                einen Tick weiter nach LINKS (-ml-2 statt -ml-1),
+                also etwas mehr HINTER das Profilbild (Überlappung
+                einen Tick stärker). NUR dieser Versatz — Form
+                (verformte Wolke), feine Punkte, Grösse und alles
+                andere am Header bleiben exakt wie wiederhergestellt. */}
             {/* ORIGINAL-HEADER-IRIS WIEDERHERGESTELLT (Stefan,
                 13.12.2026, 08:28 Uhr — dritte Korrektur an dieser
                 Stelle, Ansage unmissverständlich): Die Iris ist KEINE
