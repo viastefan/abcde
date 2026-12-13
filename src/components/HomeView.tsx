@@ -833,6 +833,9 @@ export default function HomeView({
         task={detailTask}
         site={site}
         entry={entryFor(detailTask)}
+        shifts={shifts}
+        isLead={isLead}
+        myEmail={userEmail || ""}
         onClose={() => setDetailTask(null)}
         onChanged={() => {
           void (async () => {

@@ -261,6 +261,19 @@ export default function Clock({
   onChanged: () => Promise<void> | void;
 }) {
   const [label, setLabel] = useState("");
+  // „Schicht hier starten“ aus der Aufgaben-Detailseite: das Objekt steht
+  // dann schon als Ziel oben (Karte + Name), ein Tipp auf Start genügt.
+  useEffect(() => {
+    try {
+      const pending = sessionStorage.getItem("schifta:start-at");
+      if (pending) {
+        sessionStorage.removeItem("schifta:start-at");
+        setLabel(pending);
+      }
+    } catch {
+      /* Ohne Speicher bleibt das Feld leer. */
+    }
+  }, []);
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("");
   // Positive Spiel-Rückmeldung zum Schichtende (Gamification).

@@ -332,6 +332,23 @@ export type TaskArea = {
   /** Optionales Foto zum Bereich (Blob-URL oder Data-URL im Vorschau-Modus). */
   photoUrl?: string;
   note?: string;
+  /** Wer den Bereich abgehakt hat (Anzeigename, serverseitig gesetzt). */
+  doneBy?: string;
+};
+
+/** Gemeldetes Problem an einer Aufgabe (Stefan, 13.12.2026): „Seife
+ *  leer“, „Raum abgeschlossen“ — geht als Benachrichtigung an die
+ *  andere Seite und steht im Verlauf der Aufgabe. */
+export type TaskIssue = {
+  id: string;
+  text: string;
+  /** Optional: der betroffene Bereich. */
+  areaId?: string;
+  by: string;
+  byEmail: string;
+  at: string;
+  resolvedAt?: string;
+  resolvedBy?: string;
 };
 
 export type Task = {
@@ -358,6 +375,8 @@ export type Task = {
   createdAt: string;
   /** Gesetzt, sobald alle Bereiche abgehakt sind. */
   completedAt?: string;
+  /** Gemeldete Probleme (neueste zuletzt, höchstens 20). */
+  issues?: TaskIssue[];
 };
 
 /** Fortschritt einer Aufgabe: erledigte von allen Bereichen. */

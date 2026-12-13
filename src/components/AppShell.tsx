@@ -1406,6 +1406,24 @@ export default function AppShell({
     setTab(next);
   }
 
+  // Aufgaben-Detail → „Schicht hier starten“ (Stefan, 13.12.2026): Objekt
+  // merken, in die Schicht-Ansicht wechseln; Clock liest es beim Öffnen.
+  useEffect(() => {
+    const go = (e: Event) => {
+      const name = (e as CustomEvent<{ name?: string }>).detail?.name;
+      try {
+        if (name) sessionStorage.setItem("schifta:start-at", name);
+      } catch {
+        /* egal — dann wählt man das Objekt in der Ansicht. */
+      }
+      setSection(null);
+      setTab("timesheet");
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener("schifta:start-at", go);
+    return () => window.removeEventListener("schifta:start-at", go);
+  }, []);
+
   function openSection(next: Section) {
     setSection(next);
   }

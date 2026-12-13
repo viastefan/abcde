@@ -9,7 +9,8 @@ import { normalizeTask } from "@/lib/normalize";
 import { currentUser } from "@/lib/session";
 import { deleteJson, listJson, putFile, putJson, updateJson } from "@/lib/store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
-import { taskProgress, type Task, type TaskArea } from "@/lib/types";
+import { notifyUser } from "@/lib/notify";
+import { taskProgress, type Task, type TaskArea, type TaskIssue } from "@/lib/types";
 
 const taskPrefix = "tmax/tasks/";
 const taskPath = (id: string) => `${taskPrefix}${id}.json`;
@@ -197,6 +198,7 @@ export async function PATCH(req: Request) {
       if (typeof body.done === "boolean") {
         area.done = body.done;
         area.doneAt = body.done ? new Date().toISOString() : undefined;
+        area.doneBy = body.done ? user.name || user.email : undefined;
       }
       if (note !== undefined) area.note = note;
       if (typeof body.note === "string" && !body.note.trim()) area.note = undefined;
@@ -227,6 +229,70 @@ export async function PATCH(req: Request) {
         /* Spiel-Feedback darf das Abhaken nie blockieren. */
       }
     }
+    return NextResponse.json({ task });
+  }
+
+  /* Problem melden (Stefan, 13.12.2026): die ausführende Person meldet
+     an den Admin, der Admin an die ausführende Person. Atomar gespeichert,
+     höchstens 20 je Aufgabe; die Gegenseite bekommt eine Benachrichtigung
+     (In-App, Push, auf Wunsch Mail). */
+  if (action === "issue") {
+    if (!isAssignee && !isAdmin) return NextResponse.json({ error: "Nicht deine Aufgabe." }, { status: 403 });
+    const text = cleanText(body.text, 300);
+    if (!text) return NextResponse.json({ error: "Bitte kurz beschreiben, was los ist." }, { status: 400 });
+    const areaId = typeof body.areaId === "string" && (task.areas || []).some((a) => a.id === body.areaId) ? body.areaId : undefined;
+    const issue: TaskIssue = {
+      id: randomUUID(),
+      text,
+      areaId,
+      by: user.name || user.email,
+      byEmail: user.email.toLowerCase(),
+      at: new Date().toISOString(),
+    };
+    const saved = await updateJson<Task>(taskPath(task.id), (cur) =>
+      cur ? { ...cur, issues: [...(cur.issues || []), issue].slice(-20) } : undefined,
+    );
+    if (saved) Object.assign(task, saved);
+    const to = user.email.toLowerCase() === task.forEmail ? task.createdBy : task.forEmail;
+    if (to && to !== user.email.toLowerCase()) {
+      const area = areaId ? task.areas.find((a) => a.id === areaId) : undefined;
+      void notifyUser({
+        userEmail: to,
+        companyId: task.companyId,
+        kind: "report",
+        title: `Problem bei ${task.siteName || task.title}`,
+        body: `${issue.by}: ${area ? `${area.label}, ` : ""}${text}`,
+        mail: true,
+      }).catch(() => undefined);
+    }
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: to || "",
+      action: "task.issue",
+      summary: `Problem gemeldet: „${task.siteName || task.title}" · ${text.slice(0, 80)}`,
+    }).catch(() => undefined);
+    return NextResponse.json({ task });
+  }
+
+  if (action === "resolveIssue") {
+    const issueId = String(body.issueId || "");
+    const target = (task.issues || []).find((i) => i.id === issueId);
+    if (!target) return NextResponse.json({ error: "Meldung nicht gefunden." }, { status: 404 });
+    if (!isAdmin && target.byEmail !== user.email.toLowerCase()) {
+      return NextResponse.json({ error: "Nur der Admin oder wer gemeldet hat." }, { status: 403 });
+    }
+    const saved = await updateJson<Task>(taskPath(task.id), (cur) =>
+      cur
+        ? {
+            ...cur,
+            issues: (cur.issues || []).map((i) =>
+              i.id === issueId ? { ...i, resolvedAt: new Date().toISOString(), resolvedBy: user.name || user.email } : i,
+            ),
+          }
+        : undefined,
+    );
+    if (saved) Object.assign(task, saved);
     return NextResponse.json({ task });
   }
 

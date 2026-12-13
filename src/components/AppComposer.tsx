@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Sheet from "./Sheet";
 import AiControl from "./AiControl";
 import { useSpeechInput } from "@/lib/useSpeechInput";
+import { DETAIL_BACK_EVENT, hasDetailBack } from "@/lib/detail-nav";
 
 /**
  * KI-Eingabefeld unten (Stefan, 13.12.2026: „wie bei festag.app mobil,
@@ -22,6 +23,14 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
   const [asked, setAsked] = useState<string | null>(null);
   const [hint, setHint] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  // In einer Detail-Ansicht (Aufgabe, Panel) steht das Feld nicht im Weg.
+  const [inDetail, setInDetail] = useState(false);
+  useEffect(() => {
+    setInDetail(hasDetailBack());
+    const on = (e: Event) => setInDetail(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener(DETAIL_BACK_EVENT, on);
+    return () => window.removeEventListener(DETAIL_BACK_EVENT, on);
+  }, []);
 
   useEffect(() => {
     if (focus || text) return;
@@ -51,6 +60,7 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
     inputRef.current?.blur();
   };
 
+  if (inDetail && !asked) return null;
   return (
     <>
       <div aria-hidden className="h-24 lg:hidden" />
