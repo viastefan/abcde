@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { IrisMarkTon } from "./Logo";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Desktop-Login, linke Bühne (Stefan, 13.12.2026 — „Motion-Design statt
@@ -107,27 +108,28 @@ function Check() {
 
 /* 1 — Anmelden: E-Mail tippen, Code kommt an, Code füllt sich, drin. */
 function SceneLogin() {
+  const { t } = useT();
   const mail = useTyped("anna.berger@glanzwerk.de", 250, 45);
   const code = useTyped("482913", 2650, 110);
   return (
     <div className="lm-col">
       <div className="lm-card lm-in" style={{ animationDelay: "0ms" }}>
-        <p className="lm-h">Willkommen</p>
+        <p className="lm-h">{t("lm.welcome")}</p>
         <div className="lm-field">
-          <span className="lm-label">E-Mail-Adresse</span>
+          <span className="lm-label">{t("lm.email")}</span>
           <span className="lm-value">
             {mail}
             <span className="lm-caret" />
           </span>
         </div>
-        <div className="lm-btn lm-press" style={{ animationDelay: "1500ms" }}>Code anfordern</div>
+        <div className="lm-btn lm-press" style={{ animationDelay: "1500ms" }}>{t("lm.requestCode")}</div>
       </div>
       <div className="lm-toast lm-in" style={{ animationDelay: "1900ms" }}>
         <Icon3d name="glocke" size={26} />
-        <span>Dein Anmelde-Code: <b>482 913</b></span>
+        <span>{t("lm.yourCode")} <b>482 913</b></span>
       </div>
       <div className="lm-card lm-in" style={{ animationDelay: "2500ms" }}>
-        <p className="lm-h lm-h-sm">Code eingeben</p>
+        <p className="lm-h lm-h-sm">{t("lm.enterCode")}</p>
         <div className="lm-otp">
           {Array.from({ length: 6 }, (_, i) => (
             <span key={i} className={code[i] ? "is-filled" : ""}>{code[i] || ""}</span>
@@ -135,7 +137,7 @@ function SceneLogin() {
         </div>
         <div className="lm-ok lm-in" style={{ animationDelay: "3500ms" }}>
           <span className="lm-ok-dot"><Check /></span>
-          Angemeldet
+          {t("lm.signedIn")}
         </div>
       </div>
     </div>
@@ -144,6 +146,7 @@ function SceneLogin() {
 
 /* 2 — Start: Begrüßung, Team da, Schicht-Karte. */
 function SceneHome() {
+  const { t } = useT();
   const team = [
     ["MK", "#cfdbf1"],
     ["JS", "#e6dcc8"],
@@ -153,13 +156,13 @@ function SceneHome() {
   return (
     <div className="lm-col">
       <div className="lm-in" style={{ animationDelay: "0ms" }}>
-        <p className="lm-hello">Guten Morgen, Anna</p>
+        <p className="lm-hello">{t("lm.hello", { name: "Anna" })}</p>
       </div>
       <div className="lm-card lm-row lm-in" style={{ animationDelay: "350ms" }}>
         <Icon3d name="team" />
         <div className="lm-grow">
-          <p className="lm-t">Team</p>
-          <p className="lm-s">3 im Einsatz</p>
+          <p className="lm-t">{t("lm.team")}</p>
+          <p className="lm-s">{t("lm.onDuty")}</p>
         </div>
         <div className="lm-faces">
           {team.map(([n, c], i) => (
@@ -171,8 +174,8 @@ function SceneHome() {
         <div className="lm-row">
           <Icon3d name="uhr" />
           <div className="lm-grow">
-            <p className="lm-t">Nächste Schicht</p>
-            <p className="lm-s">Heute, 07:00 bis 11:00</p>
+            <p className="lm-t">{t("lm.nextShift")}</p>
+            <p className="lm-s">{t("lm.todayTime")}</p>
           </div>
         </div>
         <div className="lm-site">
@@ -183,8 +186,8 @@ function SceneHome() {
       <div className="lm-card lm-row lm-in" style={{ animationDelay: "1300ms" }}>
         <Icon3d name="aufgaben" />
         <div className="lm-grow">
-          <p className="lm-t">Aufgaben</p>
-          <p className="lm-s">4 Bereiche heute</p>
+          <p className="lm-t">{t("lm.tasks")}</p>
+          <p className="lm-s">{t("lm.areasToday")}</p>
         </div>
       </div>
     </div>
@@ -193,6 +196,7 @@ function SceneHome() {
 
 /* 3 — Schicht starten am Objekt, Timer läuft. */
 function SceneShift() {
+  const { t } = useT();
   const [sec, setSec] = useState(0);
   const [running, setRunning] = useState(false);
   useEffect(() => {
@@ -213,19 +217,19 @@ function SceneShift() {
           <Icon3d name="uhr" />
           <div className="lm-grow">
             <p className="lm-t">Praxis am Lindenplatz</p>
-            <p className="lm-s">07:00 bis 11:00</p>
+            <p className="lm-s">{t("lm.time")}</p>
           </div>
         </div>
         <div className="lm-loc lm-in" style={{ animationDelay: "700ms" }}>
           <span className="lm-pin" />
-          Am Einsatzort
+          {t("lm.onSite")}
         </div>
         <div className={`lm-timer ${running ? "is-running" : ""}`}>
           <span className="lm-live" />
           00:{mm}:{ss}
         </div>
         <div className={`lm-btn lm-press ${running ? "is-done" : ""}`} style={{ animationDelay: "1300ms" }}>
-          {running ? "Schicht läuft" : "Schicht starten"}
+          {running ? t("lm.running") : t("lm.start")}
         </div>
       </div>
     </div>
@@ -234,14 +238,15 @@ function SceneShift() {
 
 /* 4 — Aufgaben: Bereich für Bereich wird grün. */
 function SceneTasks() {
-  const areas = ["Empfang", "Behandlungsräume", "Sanitär", "Küche"];
+  const { t } = useT();
+  const areas = [t("lm.area1"), t("lm.area2"), t("lm.area3"), t("lm.area4")];
   return (
     <div className="lm-col">
       <div className="lm-card lm-in" style={{ animationDelay: "0ms" }}>
         <div className="lm-row">
           <Icon3d name="aufgaben" />
           <div className="lm-grow">
-            <p className="lm-t">Aufgaben</p>
+            <p className="lm-t">{t("lm.tasks")}</p>
             <p className="lm-s">Praxis am Lindenplatz</p>
           </div>
         </div>
@@ -261,14 +266,15 @@ function SceneTasks() {
 
 /* 5 — Kontrolle: Foto, Zustand gut, Bericht entsteht. */
 function SceneCheck() {
+  const { t } = useT();
   return (
     <div className="lm-col">
       <div className="lm-card lm-in" style={{ animationDelay: "0ms" }}>
         <div className="lm-row">
           <Icon3d name="kontrolle" />
           <div className="lm-grow">
-            <p className="lm-t">Kontrolle</p>
-            <p className="lm-s">Sanitär</p>
+            <p className="lm-t">{t("lm.check")}</p>
+            <p className="lm-s">{t("lm.area3")}</p>
           </div>
         </div>
         <div className="lm-photo lm-in" style={{ animationDelay: "500ms" }}>
@@ -277,14 +283,14 @@ function SceneCheck() {
         </div>
         <div className="lm-chip lm-in" style={{ animationDelay: "1400ms" }}>
           <span className="lm-ok-dot"><Check /></span>
-          Zustand gut
+          {t("lm.good")}
         </div>
       </div>
       <div className="lm-card lm-row lm-in" style={{ animationDelay: "2300ms" }}>
         <Icon3d name="dokumente" />
         <div className="lm-grow">
-          <p className="lm-t">Bericht erstellt</p>
-          <p className="lm-s">Praxis am Lindenplatz, heute</p>
+          <p className="lm-t">{t("lm.report")}</p>
+          <p className="lm-s">{t("lm.siteToday")}</p>
         </div>
       </div>
     </div>

@@ -538,6 +538,24 @@ export default function Clock({
       .reduce((sum, s) => sum + netMs(s), 0);
   }, [allShifts]);
 
+  // Nach dem Schichtende bleibt die Tageszeit eine Stunde lang groß in der
+  // Karte stehen, danach steht sie nur noch in der Liste „Heute“ (Stefan,
+  // 14.12.2026: kein Timer am Dashboard, wenn gerade keine Schicht ist).
+  const lastEndMs = useMemo(() => {
+    let m = 0;
+    for (const s of allShifts) if (s.status === "done" && s.endAt) m = Math.max(m, new Date(s.endAt).getTime());
+    return m;
+  }, [allShifts]);
+  const [, bumpIdle] = useState(0);
+  const [pickOpen, setPickOpen] = useState(false);
+  const showRecent = !active && todayMs > 0 && lastEndMs > 0 && Date.now() - lastEndMs < 60 * 60 * 1000;
+  useEffect(() => {
+    if (!showRecent) return;
+    const left = 60 * 60 * 1000 - (Date.now() - lastEndMs);
+    const t = window.setTimeout(() => bumpIdle((n) => n + 1), Math.max(1000, left + 500));
+    return () => window.clearTimeout(t);
+  }, [showRecent, lastEndMs]);
+
   /** Start in die Offline-Schlange legen (Netzfehler) und ehrlich melden. */
   function queueOffline(kind: "start" | "pause" | "resume" | "stop", geo: Geo | undefined, startLabel?: string) {
     const at = new Date().toISOString();
@@ -1250,7 +1268,7 @@ export default function Clock({
                       <p className="text-[24px] font-bold leading-[1.12] tracking-[-0.025em]">{preSite.name}</p>
                       {preSite.address && <p className="mt-1 truncate text-[15px] font-medium text-soft">{preSite.address}</p>}
                     </>
-                  ) : todayMs > 0 ? (
+                  ) : showRecent ? (
                     <>
                       <p className="font-display text-[40px] font-extrabold leading-none tabular-nums tracking-[-0.04em]">{timerText(todayMs)}</p>
                       <p className="mt-1.5 text-[15px] font-medium text-soft">{tr("shift.workedToday")}</p>
@@ -1258,13 +1276,13 @@ export default function Clock({
                   ) : (
                     <p className="text-[24px] font-bold leading-[1.12] tracking-[-0.025em]">{tr("shift.ready")}</p>
                   )}
-                  {(sites.length === 0 || isAdminUser) && <LabelPicker value={label} onChange={setLabel} sites={sites} />}
+                  {(sites.length === 0 || isAdminUser) && <LabelPicker value={label} onChange={setLabel} sites={sites} onOpenChange={setPickOpen} />}
                 </div>
                 <button
                   onClick={() => act("start")}
                   disabled={busy}
                   aria-label={tr("plus.shift")}
-                  className="shift-start"
+                  className={`shift-start ${pickOpen ? "is-tucked" : ""}`}
                 >
                   {busy ? (
                     <span className="shift-start-spin" aria-hidden />

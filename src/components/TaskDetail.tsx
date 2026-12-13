@@ -6,6 +6,7 @@ import ObjectIcon from "./ObjectIcon";
 import { TaskCard } from "./TasksView";
 import AreaSheet from "./AreaSheet";
 import { TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
+import { useT } from "@/lib/i18n/client";
 import { taskProgress, type JobSite, type ScheduleEntry, type Shift, type Task } from "@/lib/types";
 
 /**
@@ -55,11 +56,13 @@ const WARN = (
   </>
 );
 
-function fmtTime(iso: string): string {
+type TFn = (key: string, vars?: Record<string, string | number>) => string;
+
+function fmtTime(iso: string, tr: TFn, locale: string): string {
   const d = new Date(iso);
   const today = new Date().toDateString() === d.toDateString();
-  const t = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-  return today ? `${t} Uhr` : `${d.toLocaleDateString("de-DE", { day: "numeric", month: "short" })}, ${t} Uhr`;
+  const t = tr("time.clock", { time: d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false }) });
+  return today ? t : `${d.toLocaleDateString(locale, { day: "numeric", month: "short" })}, ${t}`;
 }
 
 const first = (name: string) => name.split(" ")[0] || name;
@@ -85,14 +88,15 @@ export default function TaskDetail({
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const { t, locale } = useT();
   const progress = taskProgress(task);
   const objectName = task.siteName || task.title;
   const mapsUrl = site ? `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}` : null;
   const timeLabel = entry
-    ? `${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""} Uhr`
+    ? t("time.clock", { time: `${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""}` })
     : task.dueTime
-      ? `bis ${task.dueTime} Uhr`
-      : "Heute";
+      ? t("task.until", { time: t("time.clock", { time: task.dueTime }) })
+      : t("common.today");
 
   const active = shifts.find((s) => s.status === "running" || s.status === "paused");
   const activeHere = Boolean(active && (active.label || "").trim().toLowerCase() === objectName.trim().toLowerCase());
@@ -125,7 +129,7 @@ export default function TaskDetail({
     setBusy(false);
     if (!res?.ok) {
       const d = res ? await res.json().catch(() => ({})) : {};
-      setMsg((d as { error?: string }).error || "Hat nicht geklappt. Bitte gleich nochmal.");
+      setMsg((d as { error?: string }).error || t("task.checkFailed"));
       return false;
     }
     onChanged();
@@ -138,25 +142,25 @@ export default function TaskDetail({
       setIssueText("");
       setIssueArea("");
       setReporting(false);
-      setMsg(isMine ? "Gemeldet. Der Admin bekommt Bescheid." : "Gemeldet. Die Kraft bekommt Bescheid.");
+      setMsg(isMine ? t("task.reportedAdmin") : t("task.reportedWorker"));
     }
   }
 
   // Verlauf: aus den Daten der Aufgabe, nie erfunden.
   const steps: Step[] = [
-    { at: task.createdAt, text: "Aufgabe angelegt", tone: "soft" as const },
+    { at: task.createdAt, text: t("task.created"), tone: "soft" as const },
     ...task.areas
       .filter((a) => a.done && a.doneAt)
-      .map((a) => ({ at: a.doneAt as string, text: `${a.label} erledigt${a.doneBy ? ` von ${first(a.doneBy)}` : ""}`, tone: "ink" as const })),
-    ...issues.map((i) => ({ at: i.at, text: `${first(i.by)} meldet: ${i.text}`, tone: "pin" as const })),
+      .map((a) => ({ at: a.doneAt as string, text: a.doneBy ? t("task.areaDoneBy", { area: a.label, name: first(a.doneBy) }) : t("task.areaDone", { area: a.label }), tone: "ink" as const })),
+    ...issues.map((i) => ({ at: i.at, text: t("task.reports", { name: first(i.by), text: i.text }), tone: "pin" as const })),
     ...issues
       .filter((i) => i.resolvedAt)
       .map((i) => ({
         at: i.resolvedAt as string,
-        text: `${i.resolvedBy ? `${first(i.resolvedBy)} hat` : "Erledigt:"} „${i.text}"${i.resolvedBy ? " erledigt" : ""}${i.resolvedPhotoUrl ? ", mit Foto" : ""}`,
+        text: `${i.resolvedBy ? t("task.issueResolvedBy", { name: first(i.resolvedBy), text: i.text }) : t("task.issueResolved", { text: i.text })}${i.resolvedPhotoUrl ? t("task.withPhoto") : ""}`,
         tone: "live" as const,
       })),
-    ...(task.completedAt ? [{ at: task.completedAt, text: "Alle Bereiche erledigt", tone: "live" as const }] : []),
+    ...(task.completedAt ? [{ at: task.completedAt, text: t("task.allAreasDone"), tone: "live" as const }] : []),
   ]
     .filter((s) => Boolean(s.at))
     .sort((a, b) => a.at.localeCompare(b.at));
@@ -174,7 +178,7 @@ export default function TaskDetail({
 
       <div className="mt-4 flex flex-wrap gap-2">
         {activeHere && (
-          <Chip tone="green" label={active?.status === "paused" ? "Pause hier" : "Schicht läuft hier"}>
+          <Chip tone="green" label={active?.status === "paused" ? t("task.pauseHere") : t("task.shiftHere")}>
             <span className="shift-dot block h-2.5 w-2.5 rounded-full bg-current" />
           </Chip>
         )}
@@ -187,7 +191,7 @@ export default function TaskDetail({
         {progress.total > 0 && (
           <Chip
             tone={progress.complete ? "green" : "blue"}
-            label={progress.complete ? "Alles erledigt" : `${progress.done} von ${progress.total} erledigt`}
+            label={progress.complete ? t("task.allDone") : t("task.nOfDone", { done: progress.done, total: progress.total })}
           >
             <Ico>
               <circle cx="12" cy="12" r="8.5" />
@@ -196,7 +200,7 @@ export default function TaskDetail({
           </Chip>
         )}
         {openIssues.length > 0 && (
-          <Chip tone="red" label={openIssues.length === 1 ? "1 Problem offen" : `${openIssues.length} Probleme offen`}>
+          <Chip tone="red" label={openIssues.length === 1 ? t("task.oneIssueOpen") : t("task.issuesOpen", { n: openIssues.length })}>
             <Ico>{WARN}</Ico>
           </Chip>
         )}
@@ -204,7 +208,7 @@ export default function TaskDetail({
 
       {/* Standort: Karte, farbiger Pin, Route als dezenter Pfeil-Kreis. */}
       {site && (
-        <section className="detail-glass mt-5 overflow-hidden rounded-[30px]" aria-label={`Standort ${site.name}`}>
+        <section className="detail-glass mt-5 overflow-hidden rounded-[30px]" aria-label={t("task.location", { name: site.name })}>
           <div className="m-2 mb-0 overflow-hidden rounded-[24px]">
             <GoogleMap markers={[{ id: site.id, lat: site.lat, lng: site.lng, label: site.name, sub: site.address }]} height={200} />
           </div>
@@ -224,7 +228,7 @@ export default function TaskDetail({
                 href={mapsUrl}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`Route zu ${site.name}`}
+                aria-label={t("task.routeTo", { name: site.name })}
                 className="press flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition"
                 style={{ backgroundColor: "var(--color-primary-faint)", color: "var(--color-primary)" }}
               >
@@ -247,7 +251,7 @@ export default function TaskDetail({
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
           </svg>
-          Schicht hier starten
+          {t("task.startShiftHere")}
         </button>
       )}
 
@@ -286,7 +290,7 @@ export default function TaskDetail({
                 <p className="min-w-0 flex-1">
                   <span className="block text-[16px] font-semibold leading-snug">{i.text}</span>
                   <span className="block text-[14.5px] font-medium text-soft">
-                    {first(i.by)}, {fmtTime(i.at)}
+                    {first(i.by)}, {fmtTime(i.at, t, locale)}
                   </span>
                 </p>
                 {canResolve && (
@@ -300,7 +304,7 @@ export default function TaskDetail({
                     className="press shrink-0 rounded-full px-3.5 py-2 text-[14.5px] font-semibold transition disabled:opacity-50"
                     style={{ backgroundColor: LIVE_TINT, color: "var(--color-live)" }}
                   >
-                    Erledigt
+                    {t("task.done")}
                   </button>
                 )}
               </li>
@@ -320,7 +324,7 @@ export default function TaskDetail({
                 onChange={(e) => setIssueText(e.target.value)}
                 maxLength={300}
                 rows={3}
-                placeholder="Was ist los? Zum Beispiel: Seife leer, Raum abgeschlossen"
+                placeholder={t("task.issuePlaceholder")}
                 className="shift-input w-full resize-none rounded-[18px] px-4 py-3 text-[16px] font-medium leading-snug outline-none"
               />
               {task.areas.length > 0 && (
@@ -347,7 +351,7 @@ export default function TaskDetail({
                   onClick={() => void report()}
                   className="press h-11 rounded-full bg-primary px-5 text-[15px] font-semibold text-white transition disabled:opacity-40"
                 >
-                  {busy ? "Sendet…" : isMine ? "An den Admin melden" : "An die Kraft melden"}
+                  {busy ? t("task.sending") : isMine ? t("task.reportToAdmin") : t("task.reportToWorker")}
                 </button>
                 <button
                   type="button"
@@ -357,7 +361,7 @@ export default function TaskDetail({
                   }}
                   className="h-11 rounded-full px-4 text-[15px] font-semibold text-soft"
                 >
-                  Abbrechen
+                  {t("common.cancel")}
                 </button>
               </div>
             </div>
@@ -375,7 +379,7 @@ export default function TaskDetail({
                   <path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5" />
                 </Ico>
               </span>
-              <span className="min-w-0 flex-1 text-[16px] font-semibold">Problem melden</span>
+              <span className="min-w-0 flex-1 text-[16px] font-semibold">{t("task.reportIssue")}</span>
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-fill text-soft" aria-hidden>
                 <Ico size={16}>
                   <path d="M9 6l6 6-6 6" />
@@ -389,8 +393,8 @@ export default function TaskDetail({
 
       {/* Verlauf: wer hat wann was getan. */}
       {steps.length > 1 && (
-        <section className="detail-glass mt-4 rounded-[26px] px-5 py-4" aria-label="Verlauf">
-          <h3 className="text-[17px] font-bold tracking-tight">Verlauf</h3>
+        <section className="detail-glass mt-4 rounded-[26px] px-5 py-4" aria-label={t("task.history")}>
+          <h3 className="text-[17px] font-bold tracking-tight">{t("task.history")}</h3>
           <ol className="shift-tl mt-3 flex flex-col gap-3">
             {steps.map((s, idx) => (
               <li key={idx} className="flex items-start gap-3">
@@ -403,7 +407,7 @@ export default function TaskDetail({
                 />
                 <p className="min-w-0 flex-1">
                   <span className="block text-[15.5px] font-semibold leading-snug">{s.text}</span>
-                  <span className="block text-[14px] font-medium tabular-nums text-soft">{fmtTime(s.at)}</span>
+                  <span className="block text-[14px] font-medium tabular-nums text-soft">{fmtTime(s.at, t, locale)}</span>
                 </p>
               </li>
             ))}

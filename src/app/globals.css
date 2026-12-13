@@ -974,6 +974,18 @@ h4,
 .glass-header > * {
   position: relative;
 }
+/* Kein Flackern beim Scrollen (14.12.2026): Header und Glas als eigene,
+   stabile Ebenen — iOS zeichnet Unschärfe + Maske sonst bei jedem
+   Scroll-Schritt neu und der Kopf zuckt. */
+.glass-header {
+  isolation: isolate;
+}
+.glass-header::before,
+.glass-header::after {
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
 
 /* ── Liquid-Glass-Buttons (Stefan, 12.12.2026, 13:08 Uhr): ALLE
    Buttons oben im Header sind durchsichtiges Glas — NIEMALS ein
@@ -3525,22 +3537,19 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
    kein Ring, keine Fläche, sie scheinen deutlich über den Rand hinaus.
    Immer sichtbar und langsam bewegt; ab Plus kräftiger, satter und
    lebendiger. Admin tief und dunkel, Mitarbeiter hell und leicht. */
-.role-aura-glow { position: absolute; pointer-events: none; filter: blur(9px) saturate(1.3); opacity: 0.62; }
-.role-aura.is-admin .role-aura-glow { opacity: 0.72; }
-.role-aura-glow i { position: absolute; width: 64%; height: 64%; border-radius: 50%; }
-.role-aura-glow i:nth-child(1) { left: 0; top: 4%; animation: role-drift-a 16s ease-in-out infinite alternate; }
-.role-aura-glow i:nth-child(2) { right: 0; top: 22%; animation: role-drift-b 19s ease-in-out infinite alternate; }
-.role-aura-glow i:nth-child(3) { left: 20%; bottom: 0; animation: role-drift-c 22s ease-in-out infinite alternate; }
-.role-aura.is-live .role-aura-glow { opacity: 0.9; filter: blur(10px) saturate(1.6); }
-.role-aura.is-live.is-admin .role-aura-glow { opacity: 1; }
-.role-aura.is-live .role-aura-glow i { width: 72%; height: 72%; }
-.role-aura.is-live .role-aura-glow i:nth-child(1) { animation-duration: 9s; }
-.role-aura.is-live .role-aura-glow i:nth-child(2) { animation-duration: 11s; }
-.role-aura.is-live .role-aura-glow i:nth-child(3) { animation-duration: 13s; }
-@keyframes role-drift-a { to { transform: translate(30%, 16%) scale(1.2); } }
-@keyframes role-drift-b { to { transform: translate(-28%, 20%) scale(0.85); } }
-@keyframes role-drift-c { to { transform: translate(14%, -32%) scale(1.15); } }
-@media (prefers-reduced-motion: reduce) { .role-aura-glow i { animation: none !important; } }
+/* Dritte Fassung (Stefan, 13.12.2026): ganz minimal — ein feiner
+   Verlauf knapp hinter dem Rand, der sich langsam verformt. */
+.role-aura-glow { position: absolute; pointer-events: none; border-radius: 50%; filter: blur(5px); opacity: 0.26; animation: role-morph 14s ease-in-out infinite alternate; }
+.role-aura.is-live .role-aura-glow { opacity: 0.32; }
+.dark .role-aura-glow { opacity: 0.3; }
+.dark .role-aura.is-live .role-aura-glow { opacity: 0.36; }
+@keyframes role-morph {
+  0%   { border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%; transform: rotate(0deg); }
+  33%  { border-radius: 56% 44% 52% 48% / 46% 54% 47% 53%; transform: rotate(40deg); }
+  66%  { border-radius: 46% 54% 45% 55% / 55% 45% 53% 47%; transform: rotate(80deg); }
+  100% { border-radius: 52% 48% 56% 44% / 48% 52% 44% 56%; transform: rotate(120deg); }
+}
+@media (prefers-reduced-motion: reduce) { .role-aura-glow { animation: none !important; } }
 .role-mark { box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 4px 14px -4px var(--rm-glow); background: linear-gradient(145deg, var(--rm-a), var(--rm-b)); }
 .role-mark-worker { --rm-a: #4FA6FF; --rm-b: #1A7FF0; --rm-glow: rgba(40,140,255,.5); }
 .role-mark-admin { --rm-a: #A27BFF; --rm-b: #7146EE; --rm-glow: rgba(130,90,250,.55); }
@@ -4070,12 +4079,13 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 /* Licht hinter dem Profilbild (13.12.2026, Stefan: „alles leicht dahinter
    beleuchten, aber so, dass man das Iris-Logo nicht erkennt"): zwei weiche
    Lichter ohne Form, ab Plus wandern sie langsam. */
-.avatar-glow{position:relative;display:block;width:40px;height:40px;margin-left:-14px;border-radius:999px;pointer-events:none;
-  background:radial-gradient(closest-side at 38% 46%, rgba(138,175,246,.55), transparent 72%),radial-gradient(closest-side at 64% 58%, rgba(37,69,211,.28), transparent 70%);
-  filter:blur(7px);opacity:.75}
-.dark .avatar-glow{background:radial-gradient(closest-side at 38% 46%, rgba(138,175,246,.42), transparent 72%),radial-gradient(closest-side at 64% 58%, rgba(94,176,255,.26), transparent 70%);opacity:.85}
-.avatar-glow.is-live{animation:avatar-glow 11s ease-in-out infinite}
-@keyframes avatar-glow{0%,100%{transform:translate(0,0) scale(1);opacity:.7}35%{transform:translate(3px,-2px) scale(1.12);opacity:.95}70%{transform:translate(-2px,2px) scale(.95);opacity:.75}}
+/* Dritte Fassung (13.12.2026, Stefan: „ganz minimal“): nur noch ein Hauch. */
+.avatar-glow{position:relative;display:block;width:30px;height:30px;margin-left:-14px;border-radius:999px;pointer-events:none;
+  background:radial-gradient(closest-side at 42% 48%, rgba(138,175,246,.5), transparent 75%);
+  filter:blur(6px);opacity:.18}
+.dark .avatar-glow{opacity:.16}
+.avatar-glow.is-live{animation:avatar-glow 14s ease-in-out infinite alternate}
+@keyframes avatar-glow{0%{transform:scale(1)}50%{transform:translate(1px,-1px) scale(1.05)}100%{transform:translate(-1px,1px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){.avatar-glow.is-live{animation:none}}
 
 /* Projekt-Filter-Popup (13.12.2026): natives Menü direkt unter dem Kopf. */

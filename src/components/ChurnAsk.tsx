@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
+
 /**
  * Kurz nach dem Grund fragen, bevor jemand geht (Free-Wechsel und
  * Kündigen, 14.12.2026). Freiwillig: ohne Auswahl geht es genauso.
@@ -17,20 +19,15 @@ export const CHURN_CHOICES = [
 
 export type ChurnValue = { reason: string; note: string };
 
-const NOTE_HINT: Record<string, string> = {
-  preis: "Was wäre ein fairer Preis für euch?",
-  funktion: "Was fehlt dir? Wir lesen jede Antwort.",
-  kompliziert: "Wo hakt es im Alltag?",
-  "anderes-tool": "Welches Programm, und warum?",
-  sonst: "Ein Satz reicht.",
-};
+const NOTE_KEYS = new Set(["preis", "funktion", "kompliziert", "anderes-tool", "sonst"]);
 
 export default function ChurnAsk({ value, onChange }: { value: ChurnValue; onChange: (v: ChurnValue) => void }) {
+  const { t } = useT();
   return (
     <div className="churn">
-      <p className="churn-q">Darf ich fragen, warum?</p>
-      <p className="churn-sub">Freiwillig. Es hilft uns, Schifta besser zu machen.</p>
-      <div className="churn-chips" role="radiogroup" aria-label="Grund">
+      <p className="churn-q">{t("churn.q")}</p>
+      <p className="churn-sub">{t("churn.sub")}</p>
+      <div className="churn-chips" role="radiogroup" aria-label={t("churn.reason")}>
         {CHURN_CHOICES.map((c) => {
           const on = value.reason === c.id;
           return (
@@ -42,7 +39,7 @@ export default function ChurnAsk({ value, onChange }: { value: ChurnValue; onCha
               onClick={() => onChange({ ...value, reason: on ? "" : c.id })}
               className={`churn-chip ${on ? "is-on" : ""}`}
             >
-              {c.label}
+              {t(`churn.r.${c.id}`)}
             </button>
           );
         })}
@@ -52,7 +49,7 @@ export default function ChurnAsk({ value, onChange }: { value: ChurnValue; onCha
           value={value.note}
           onChange={(e) => onChange({ ...value, note: e.target.value.slice(0, 400) })}
           rows={2}
-          placeholder={NOTE_HINT[value.reason] || "Möchtest du noch etwas sagen? (freiwillig)"}
+          placeholder={NOTE_KEYS.has(value.reason) ? t(`churn.hint.${value.reason}`) : t("churn.hint.default")}
           className="churn-note"
         />
       )}

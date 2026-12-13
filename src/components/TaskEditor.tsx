@@ -2,6 +2,7 @@
 
 import { suggestTaskIcon, TASK_ICONS, TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 import { DateInput } from "./TimeField";
+import { useT } from "@/lib/i18n/client";
 
 export type TaskDraftArea = { label: string; icon: string };
 export type TaskDraft = {
@@ -32,12 +33,15 @@ export default function TaskEditor({
   onChange: (draft: TaskDraft) => void;
   members: { name: string; email: string }[];
 }) {
+  const { t } = useT();
   function setArea(i: number, patch: Partial<TaskDraftArea>) {
     const areas = draft.areas.map((a, idx) => (idx === i ? { ...a, ...patch } : a));
     onChange({ ...draft, areas });
   }
-  function addArea(label = "") {
-    onChange({ ...draft, areas: [...draft.areas, { label, icon: label ? suggestTaskIcon(label) : "standard" }] });
+  /** iconKey: deutsches Stichwort für den Icon-Vorschlag, wenn label übersetzt ist. */
+  function addArea(label = "", iconKey?: string) {
+    const hint = iconKey || label;
+    onChange({ ...draft, areas: [...draft.areas, { label, icon: hint ? suggestTaskIcon(hint) : "standard" }] });
   }
   function removeArea(i: number) {
     onChange({ ...draft, areas: draft.areas.filter((_, idx) => idx !== i) });
@@ -48,16 +52,16 @@ export default function TaskEditor({
       <input
         value={draft.title}
         onChange={(e) => onChange({ ...draft, title: e.target.value })}
-        placeholder="Aufgabe, z. B. Bad putzen"
+        placeholder={t("te.titlePh")}
         className={inputCls}
-        aria-label="Aufgabentitel"
+        aria-label={t("te.titleAria")}
       />
       <div className="grid grid-cols-2 gap-2">
         <select
           value={draft.forEmail}
           onChange={(e) => onChange({ ...draft, forEmail: e.target.value })}
           className={inputCls}
-          aria-label="Für wen?"
+          aria-label={t("qt.forWhom")}
         >
           {members.map((m) => (
             <option key={m.email} value={m.email}>
@@ -70,11 +74,11 @@ export default function TaskEditor({
           value={draft.date}
           onChange={(e) => onChange({ ...draft, date: e.target.value })}
           className={inputCls}
-          aria-label="Tag"
+          aria-label={t("te.day")}
         />
       </div>
 
-      <p className="mt-2 text-sm font-semibold tracking-tight">Bereiche</p>
+      <p className="mt-2 text-sm font-semibold tracking-tight">{t("qt.areas")}</p>
       <ul className="flex flex-col gap-2">
         {draft.areas.map((area, i) => (
           <li key={i} className="flex items-center gap-2">
@@ -88,7 +92,7 @@ export default function TaskEditor({
                 value={area.icon}
                 onChange={(e) => setArea(i, { icon: e.target.value })}
                 className="absolute inset-0 cursor-pointer opacity-0"
-                aria-label={`Icon für Bereich ${i + 1} wählen`}
+                aria-label={t("te.iconFor", { n: i + 1 })}
               >
                 {TASK_ICONS.map((def) => (
                   <option key={def.key} value={def.key}>
@@ -103,13 +107,13 @@ export default function TaskEditor({
                 const label = e.target.value;
                 setArea(i, { label, icon: suggestTaskIcon(label) });
               }}
-              placeholder="Bereich, z. B. Klo"
+              placeholder={t("te.areaPh")}
               className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
-              aria-label={`Bereich ${i + 1}`}
+              aria-label={t("area.label", { area: i + 1 })}
             />
             <button
               onClick={() => removeArea(i)}
-              aria-label={`Bereich ${i + 1} entfernen`}
+              aria-label={t("te.removeArea", { n: i + 1 })}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-faint transition hover:bg-fill hover:text-danger"
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
@@ -120,10 +124,10 @@ export default function TaskEditor({
         ))}
       </ul>
       <div className="flex flex-wrap gap-1.5">
-        {QUICK_AREAS.filter((q) => !draft.areas.some((a) => a.label.toLowerCase() === q.toLowerCase())).map((q) => (
+        {QUICK_AREAS.map((k) => ({ k, q: t(`qt.area.${k}`) })).filter(({ q }) => !draft.areas.some((a) => a.label.toLowerCase() === q.toLowerCase())).map(({ k, q }) => (
           <button
-            key={q}
-            onClick={() => addArea(q)}
+            key={k}
+            onClick={() => addArea(q, k)}
             className="rounded-full bg-white px-3.5 py-2 text-[14px] font-medium ring-1 ring-line transition hover:bg-fill"
           >
             + {q}
@@ -133,7 +137,7 @@ export default function TaskEditor({
           onClick={() => addArea("")}
           className="rounded-full bg-white px-3.5 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill"
         >
-          + Bereich
+          + {t("te.area")}
         </button>
       </div>
     </div>

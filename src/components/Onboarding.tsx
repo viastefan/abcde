@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { useCallback, useEffect, useState } from "react";
 import Iris, { type IrisState } from "./Iris";
 import DotsIcon from "./DotsIcon";
@@ -61,6 +62,7 @@ export default function Onboarding({
   isAdmin: boolean;
   userEmail: string;
 }) {
+  const { t } = useT();
   const key = `schifta-onboarding-${userEmail.toLowerCase()}`;
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
@@ -104,66 +106,66 @@ export default function Onboarding({
   const steps: Step[] = isAdmin
     ? [
         {
-          title: "Alles im Blick",
-          text: "Du siehst live, wer wo arbeitet — Schichten, Aufgaben und Zeiten deines Teams an einem Ort.",
+          title: t("ob.admin1.title"),
+          text: t("ob.admin1.text"),
           state: "speaking",
-          spells: ["Hallo", "icon:pin", "Live", "icon:team", "Los"], icon: "/icons3d/home.png"
+          spells: [t("ob.sp.Hallo"), "icon:pin", t("ob.sp.Live"), "icon:team", t("ob.sp.Los")], icon: "/icons3d/home.png"
         },
         {
-          title: "Aufgaben & Bereiche",
-          text: "Jeder Einsatz hat Bereiche als Tags — dein Team hakt sie ab, mit Foto, wenn etwas auffällt. Die KI erklärt jede Aufgabe.",
+          title: t("ob.admin2.title"),
+          text: t("ob.admin2.text"),
           state: "analyzing",
-          spells: ["icon:list", "Bereiche", "icon:check", "icon:camera", "Erledigt"], icon: "/icons3d/aufgaben.png"
+          spells: ["icon:list", t("ob.sp.Bereiche"), "icon:check", "icon:camera", t("ob.sp.Erledigt")], icon: "/icons3d/aufgaben.png"
         },
         {
-          title: "Stundenzettel ohne Rätsel",
-          text: "Der Ring zeigt Ist von Soll im Monat, Pausen sind schon abgezogen. Berichte und Rechnungen entstehen daraus per Tipp.",
+          title: t("ob.admin3.title"),
+          text: t("ob.admin3.text"),
           state: "thinking",
-          spells: ["icon:ring", "Ist / Soll", "icon:ui", "icon:clock", "Bericht"], icon: "/icons3d/uhr.png"
+          spells: ["icon:ring", t("ob.sp.IstSoll"), "icon:ui", "icon:clock", t("ob.sp.Bericht")], icon: "/icons3d/uhr.png"
         },
         {
-          title: "Punkte und Prämien",
-          text: "Dein Team sammelt Punkte für echte Leistung. Lege Prämien an und bestätige Einlösungen — im Bereich Fortschritt.",
+          title: t("ob.admin4.title"),
+          text: t("ob.admin4.text"),
           state: "reasoning",
-          spells: ["icon:star", "Punkte", "Prämie", "icon:bolt"], icon: "/icons3d/pokal.png"
+          spells: ["icon:star", t("ob.sp.Punkte"), t("ob.sp.Praemie"), "icon:bolt"], icon: "/icons3d/pokal.png"
         },
         {
-          title: "Frag die KI",
-          text: "Unten einfach hinschreiben — „Anna morgen 8 bis 16 Uhr“ — die KI plant, trägt ein und fragt nur kurz nach.",
+          title: t("ob.admin5.title"),
+          text: t("ob.admin5.text"),
           state: "listening",
-          spells: ["icon:chat", "Frag mich", "icon:calendar", "8 – 16 Uhr", "Fertig"], icon: "/icons3d/chat.png"
+          spells: ["icon:chat", t("ob.sp.Fragmich"), "icon:calendar", t("ob.sp.816Uhr"), t("ob.sp.Fertig")], icon: "/icons3d/chat.png"
         },
       ]
     : [
         {
-          title: "Schicht starten",
-          text: "Ein Tipp am Einsatzort — Zeit und Standort laufen, Pausen per Tipp. Am Ende: Feierabend, alles ist dokumentiert.",
+          title: t("ob.worker1.title"),
+          text: t("ob.worker1.text"),
           state: "speaking",
-          spells: ["Hallo", "icon:pin", "Start", "icon:clock", "Los"], icon: "/icons3d/home.png"
+          spells: [t("ob.sp.Hallo"), "icon:pin", t("ob.sp.Start"), "icon:clock", t("ob.sp.Los")], icon: "/icons3d/home.png"
         },
         {
-          title: "Aufgaben & Bereiche",
-          text: "Deine Aufgaben zeigen ihre Bereiche als Tags. Hake sie der Reihe nach ab — die KI erklärt dir jede Aufgabe kurz.",
+          title: t("ob.worker2.title"),
+          text: t("ob.worker2.text"),
           state: "analyzing",
-          spells: ["icon:list", "Bereiche", "icon:check", "icon:camera", "Erledigt"], icon: "/icons3d/aufgaben.png"
+          spells: ["icon:list", t("ob.sp.Bereiche"), "icon:check", "icon:camera", t("ob.sp.Erledigt")], icon: "/icons3d/aufgaben.png"
         },
         {
-          title: "Dein Stundenzettel",
-          text: "Der Ring zeigt, wie viel du im Monat schon geschafft hast — Ist von Soll, Pausen schon abgezogen.",
+          title: t("ob.worker3.title"),
+          text: t("ob.worker3.text"),
           state: "thinking",
-          spells: ["icon:ring", "Ist / Soll", "icon:ui", "icon:clock", "Pause"], icon: "/icons3d/uhr.png"
+          spells: ["icon:ring", t("ob.sp.IstSoll"), "icon:ui", "icon:clock", t("ob.sp.Pause")], icon: "/icons3d/uhr.png"
         },
         {
-          title: "Punkte sammeln",
-          text: "Für Schichten, Checklisten und Rundgänge gibt es Punkte. Steig eine Stufe auf und löse Prämien ein — unter Fortschritt.",
+          title: t("ob.worker4.title"),
+          text: t("ob.worker4.text"),
           state: "reasoning",
-          spells: ["icon:star", "Punkte", "Stufe", "icon:bolt"], icon: "/icons3d/pokal.png"
+          spells: ["icon:star", t("ob.sp.Punkte"), t("ob.sp.Stufe"), "icon:bolt"], icon: "/icons3d/pokal.png"
         },
         {
-          title: "Frag die KI",
-          text: "Unten einfach hinschreiben, was du brauchst — die KI trägt ein, plant und hilft dir sofort.",
+          title: t("ob.worker5.title"),
+          text: t("ob.worker5.text"),
           state: "listening",
-          spells: ["icon:chat", "Frag mich", "icon:calendar", "Hilfe", "Fertig"], icon: "/icons3d/chat.png"
+          spells: ["icon:chat", t("ob.sp.Fragmich"), "icon:calendar", t("ob.sp.Hilfe"), t("ob.sp.Fertig")], icon: "/icons3d/chat.png"
         },
       ];
 
@@ -174,14 +176,14 @@ export default function Onboarding({
 
   if (askTheme) {
     const opts: { m: ThemeMode; label: string }[] = [
-      { m: "hell", label: "Hell" },
-      { m: "dunkel", label: "Dunkel" },
+      { m: "hell", label: t("settings.themeLight") },
+      { m: "dunkel", label: t("settings.themeDark") },
     ];
     return (
-      <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Erscheinungsbild wählen">
+      <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={t("ob.pickTheme")}>
         <div className="pop-in w-full max-w-sm rounded-[28px] bg-white p-7 shadow-pop">
-          <h2 className="text-center text-[24px] font-bold leading-[1.08]">Hell oder dunkel?</h2>
-          <p className="mt-2.5 text-center text-[15px] leading-[1.5] text-soft">Such dir aus, wie Schifta für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern.</p>
+          <h2 className="text-center text-[24px] font-bold leading-[1.08]">{t("ob.lightOrDark")}</h2>
+          <p className="mt-2.5 text-center text-[15px] leading-[1.5] text-soft">{t("ob.themeHint")}</p>
           <div className="mt-6 grid grid-cols-2 gap-3">
             {opts.map((o) => (
               <button key={o.m} type="button" onClick={() => pick(o.m)} className={`thm-opt ${mode === o.m ? "is-on" : ""}`} aria-pressed={mode === o.m}>
@@ -195,14 +197,14 @@ export default function Onboarding({
             ))}
           </div>
           <button type="button" onClick={() => pick("system")} className={`thm-sys ${mode === "system" ? "is-on" : ""}`}>
-            Wie mein Gerät
+            {t("ob.likeDevice")}
           </button>
           <button
             type="button"
             onClick={() => setAskTheme(false)}
             className="mt-5 w-full rounded-full bg-ink py-3 text-[15.5px] font-semibold text-paper transition hover:opacity-90 active:scale-[0.99]"
           >
-            Weiter
+            {t("ob.next")}
           </button>
         </div>
       </div>
@@ -213,7 +215,7 @@ export default function Onboarding({
   const last = step === steps.length - 1;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Einführung">
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={t("ob.intro")}>
       <div className="pop-in w-full max-w-sm rounded-[28px] bg-white p-7 shadow-pop">
         <div className="ob-art" key={step}>
           <span className="ob-art-icon">
@@ -238,7 +240,7 @@ export default function Onboarding({
           onClick={() => (last ? close() : setStep((s) => s + 1))}
           className="mt-6 w-full rounded-full bg-ink py-3 text-[15.5px] font-semibold text-paper transition hover:opacity-90 active:scale-[0.99]"
         >
-          {step === 0 ? "Lass uns loslegen" : last ? "Los geht's" : "Weiter"}
+          {step === 0 ? t("ob.letsStart") : last ? t("ob.go") : t("ob.next")}
         </button>
         {!last && (
           <button
@@ -246,7 +248,7 @@ export default function Onboarding({
             onClick={close}
             className="mt-2 w-full rounded-full py-2.5 text-[14px] font-semibold text-soft transition hover:text-ink"
           >
-            Überspringen
+            {t("ob.skip")}
           </button>
         )}
       </div>

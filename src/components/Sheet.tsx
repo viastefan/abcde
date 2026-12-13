@@ -176,6 +176,18 @@ export default function Sheet({
     settle.current = window.setTimeout(() => setH(null), DUR + 40);
   }, [size]);
 
+  // Titel beim Scrollen (Stefan, 13.12.2026): Sobald der Inhalt
+  // gescrollt ist, steht der Titel klein mittig im Kopf — keine
+  // eigene schwebende Pille im Inhalt.
+  const [bodyScrolled, setBodyScrolled] = useState(false);
+  useEffect(() => {
+    if (!open) setBodyScrolled(false);
+  }, [open]);
+  const onBodyScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const v = e.currentTarget.scrollTop > 40;
+    setBodyScrolled((o) => (o === v ? o : v));
+  };
+
   if (!render || typeof document === "undefined" || mobile === null) return null;
 
   function onGripDown(e: React.PointerEvent) {
@@ -357,9 +369,9 @@ export default function Sheet({
               <span className="sheet-grip-bar" aria-hidden />
             </button>
             <span
-              className="absolute inset-x-16 truncate text-center text-[17px] font-bold leading-10 tracking-tight"
-              style={{ top: EDGE, opacity: p }}
-              aria-hidden={p < 0.5}
+              className="absolute inset-x-16 truncate text-center text-[16px] font-bold leading-10 tracking-tight"
+              style={{ top: EDGE, opacity: Math.max(p, bodyScrolled ? 1 : 0), transition: "opacity 220ms ease" }}
+              aria-hidden={p < 0.5 && !bodyScrolled}
             >
               {heading}
             </span>
@@ -369,6 +381,7 @@ export default function Sheet({
         </div>
         <div
           ref={bodyRef}
+          onScroll={onBodyScroll}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6"
           style={{ paddingBottom: "max(24px, calc(env(safe-area-inset-bottom) + 8px))" }}
         >

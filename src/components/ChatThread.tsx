@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
 import Avatar from "./Avatar";
@@ -17,20 +18,21 @@ import Avatar from "./Avatar";
 type Person = { name: string; email: string; role: string; avatarUrl?: string };
 type Pending = { tempId: string; body: string; createdAt: string; failed?: boolean };
 
-const QUICK = ["Bin vor Ort.", "Komme 10 Minuten später.", "Material fehlt, kannst du helfen?", "Alles erledigt, danke!"];
+const QUICK = ["chat.quick1", "chat.quick2", "chat.quick3", "chat.quick4"];
+type TFn = (key: string, vars?: Record<string, string | number>) => string;
 
-function dayLabel(iso: string): string {
+function dayLabel(iso: string, t: TFn, locale: string): string {
   const d = new Date(iso);
   const now = new Date();
   const y = new Date(now);
   y.setDate(now.getDate() - 1);
-  if (d.toDateString() === now.toDateString()) return "Heute";
-  if (d.toDateString() === y.toDateString()) return "Gestern";
-  return d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+  if (d.toDateString() === now.toDateString()) return t("common.today");
+  if (d.toDateString() === y.toDateString()) return t("common.yesterday");
+  return d.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 }
 
-function clock(iso: string): string {
-  return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+function clock(iso: string, locale: string): string {
+  return new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 export default function ChatThread({
@@ -44,6 +46,7 @@ export default function ChatThread({
   messages: ChatMessage[];
   onSent: () => Promise<void>;
 }) {
+  const { t, locale } = useT();
   const [text, setText] = useState("");
   const [pending, setPending] = useState<Pending[]>([]);
   const [kb, setKb] = useState(0);
@@ -152,7 +155,7 @@ export default function ChatThread({
         <Avatar name={partner.name} email={partner.email} avatarUrl={partner.avatarUrl} size={44} />
         <div className="min-w-0">
           <h2 className="truncate text-[22px] font-extrabold tracking-[-0.035em]">{partner.name}</h2>
-          <p className="text-[14px] font-semibold text-soft">{partner.role === "lead" ? "Leitung" : "Team"}</p>
+          <p className="text-[14px] font-semibold text-soft">{partner.role === "lead" ? t("chat.lead") : t("chat.team")}</p>
         </div>
       </div>
 
@@ -160,10 +163,10 @@ export default function ChatThread({
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
             <Avatar name={partner.name} email={partner.email} avatarUrl={partner.avatarUrl} size={72} />
-            <p className="mt-4 text-[19px] font-extrabold tracking-[-0.03em]">Schreib {first} die erste Nachricht</p>
-            <p className="mt-1 text-[15px] font-medium text-soft">Unten ins Feld tippen oder eine Antwort wählen.</p>
+            <p className="mt-4 text-[19px] font-extrabold tracking-[-0.03em]">{t("chat.firstMessage", { name: first })}</p>
+            <p className="mt-1 text-[15px] font-medium text-soft">{t("chat.firstHint")}</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              {QUICK.map((q) => (
+              {QUICK.map((k) => t(k)).map((q) => (
                 <button
                   key={q}
                   type="button"
@@ -192,7 +195,7 @@ export default function ChatThread({
                 : `rounded-[22px] ${joinPrev ? "rounded-tl-[8px]" : ""} ${joinNext ? "rounded-bl-[8px]" : ""}`;
               return (
                 <li key={m.key} className={newDay ? "pt-4 first:pt-0" : joinPrev ? "pt-[3px]" : "pt-2.5"}>
-                  {newDay && <p className="pb-3 text-center text-[14px] font-semibold text-faint">{dayLabel(m.at)}</p>}
+                  {newDay && <p className="pb-3 text-center text-[14px] font-semibold text-faint">{dayLabel(m.at, t, locale)}</p>}
                   <div className={`ct-msg flex ${m.mine ? "justify-end" : "justify-start"}`}>
                     <div
                       className={`max-w-[80%] px-4 py-2.5 ${r} ${
@@ -202,7 +205,7 @@ export default function ChatThread({
                       <p className="whitespace-pre-wrap break-words text-[16px] font-medium leading-[1.4]">{m.body}</p>
                       {!joinNext && (
                         <p className={`mt-0.5 text-right text-[14px] font-medium tabular-nums ${m.mine ? "text-paper/60" : "text-faint"}`}>
-                          {clock(m.at)}
+                          {clock(m.at, locale)}
                         </p>
                       )}
                     </div>
@@ -214,12 +217,12 @@ export default function ChatThread({
                         onClick={() => void send(m.body, m.key)}
                         className="text-[14px] font-semibold text-danger"
                       >
-                        Nicht gesendet, erneut senden
+                        {t("chat.notSent")}
                       </button>
                     </div>
                   )}
                   {m.key === lastMineOk && m.readAt && (
-                    <p className="pt-1 text-right text-[14px] font-semibold text-faint">Gelesen {clock(m.readAt)}</p>
+                    <p className="pt-1 text-right text-[14px] font-semibold text-faint">{t("chat.readAt", { time: clock(m.readAt, locale) })}</p>
                   )}
                 </li>
               );
@@ -255,15 +258,15 @@ export default function ChatThread({
                 void send(text);
               }
             }}
-            placeholder={`Nachricht an ${first}`}
-            aria-label={`Nachricht an ${partner.name}`}
+            placeholder={t("chat.messageTo", { name: first })}
+            aria-label={t("chat.messageTo", { name: partner.name })}
             enterKeyHint="send"
             className="max-h-[140px] min-h-[40px] flex-1 resize-none bg-transparent py-[9px] text-[16px] font-medium leading-[1.4] outline-none placeholder:text-faint"
           />
           <button
             type="submit"
             disabled={!text.trim()}
-            aria-label="Senden"
+            aria-label={t("chat.send")}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper transition active:scale-90 disabled:opacity-30"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

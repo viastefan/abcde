@@ -14,6 +14,7 @@
  * Cache löschen (lokale Daten zurücksetzen, mit Bestätigung) und
  * Abmelden. Textarm, ruhig, eine Ebene pro Thema.
  */
+import { ChoiceTiles, LangFlag, LANG_SAMPLE, ThemePreview } from "./OptionVisuals";
 import AiUsagePanel from "./AiUsagePanel";
 import AdminTransferPanel from "./AdminTransferPanel";
 import TarifCards from "./TarifCards";
@@ -420,29 +421,7 @@ export default function SettingsView({
     };
   }, []);
 
-  // Scroll-Zustand für die schrumpfende Kopfzeile (Muse-Vorlage,
-  // Screen 2): Ab ~40 px Scrollen blendet die kompakte Glas-Leiste
-  // ein. Der Scroll-Behälter gehört dem Sheet (overflow-y-auto) —
-  // wir suchen ihn ab der Wurzel aufwärts und hören passiv zu.
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    if (layout !== "sheet" || panel !== "main") return;
-    const el = rootRef.current;
-    if (!el) return;
-    let p: HTMLElement | null = el.parentElement;
-    while (p) {
-      const oy = getComputedStyle(p).overflowY;
-      if ((oy === "auto" || oy === "scroll") && p.scrollHeight > p.clientHeight) break;
-      p = p.parentElement;
-    }
-    if (!p) return;
-    const scroller = p;
-    const on = () => setScrolled(scroller.scrollTop > 40);
-    on();
-    scroller.addEventListener("scroll", on, { passive: true });
-    return () => scroller.removeEventListener("scroll", on);
-  }, [layout, panel]);
 
   const loadProfile = useCallback(async () => {
     const res = await fetch("/api/profile", { cache: "no-store" }).catch(() => null);
@@ -503,7 +482,7 @@ export default function SettingsView({
     }).catch(() => null);
     setBusy(false);
     if (!res?.ok) {
-      setError("Speichern ging nicht.");
+      setError(t("st.saveFailed"));
       return;
     }
     setSaved(true);
@@ -518,11 +497,11 @@ export default function SettingsView({
   function pickAvatar(file: File | undefined) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setError("Bitte ein Bild auswählen.");
+      setError(t("st.pickImage"));
       return;
     }
     if (file.size > 2_100_000) {
-      setError("Das Bild ist zu groß (max. 2 MB).");
+      setError(t("st.imageTooBig"));
       return;
     }
     setError(null);
@@ -542,7 +521,7 @@ export default function SettingsView({
     setBusy(false);
     if (!res?.ok) {
       setProfile(previous);
-      setError((res && (await res.json().catch(() => null))?.error) || "Foto ging nicht.");
+      setError((res && (await res.json().catch(() => null))?.error) || t("st.photoFailed"));
       return;
     }
     const d = await res.json().catch(() => null);
@@ -564,7 +543,7 @@ export default function SettingsView({
     setBusy(false);
     if (!res?.ok) {
       setProfile(previous);
-      setError("Entfernen ging nicht — bitte erneut versuchen.");
+      setError(t("st.removeFailed"));
       return;
     }
     window.dispatchEvent(new CustomEvent("schifta:profile-changed"));
@@ -597,7 +576,7 @@ export default function SettingsView({
     }).catch(() => null);
     setBusy(false);
     if (!res?.ok) {
-      setError((res && (await res.json().catch(() => null))?.error) || "Löschen ging nicht.");
+      setError((res && (await res.json().catch(() => null))?.error) || t("st.deleteFailed"));
       return;
     }
     window.location.href = "/";
@@ -645,7 +624,7 @@ export default function SettingsView({
                   disabled={busy}
                   className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
                 >
-                  {busy ? "Lädt …" : profile?.avatarUrl ? "Bild ersetzen" : "Bild hochladen"}
+                  {busy ? t("area.loading") : profile?.avatarUrl ? t("st.replaceImage") : t("st.uploadImage")}
                 </button>
                 {profile?.avatarUrl && (
                   <button
@@ -653,12 +632,12 @@ export default function SettingsView({
                     disabled={busy}
                     className="rounded-full bg-fill px-4 py-2 text-sm font-semibold text-danger transition hover:bg-danger/10 disabled:opacity-50"
                   >
-                    Entfernen
+                    {t("st.remove")}
                   </button>
                 )}
               </div>
               <p className="mt-2.5 text-[14px] font-medium leading-snug text-soft">
-                PNG, JPG oder WebP, bis 2 MB. Ohne Bild zeigen wir ruhig deine Initialen.
+                {t("st.imageHint")}
               </p>
             </div>
           </div>
@@ -666,7 +645,7 @@ export default function SettingsView({
         <ImageEditor
           open={avatarEditFile !== null}
           file={avatarEditFile}
-          title="Profilbild zuschneiden"
+          title={t("st.cropAvatar")}
           onClose={() => setAvatarEditFile(null)}
           onDone={(dataUrl) => {
             setAvatarEditFile(null);
@@ -674,7 +653,7 @@ export default function SettingsView({
           }}
         />
         <div className="mt-6">
-          <label className={labelCls} htmlFor="st-name">Name</label>
+          <label className={labelCls} htmlFor="st-name">{t("st.name")}</label>
           <input id="st-name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
         </div>
         <p className="mt-3 text-sm text-faint">{userEmail}</p>
@@ -684,7 +663,7 @@ export default function SettingsView({
           disabled={busy || !name.trim() || name.trim() === profile?.name}
           className="mt-5 w-full rounded-full bg-ink py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
         >
-          {saved ? "Gespeichert ✓" : busy ? "Speichert …" : "Speichern"}
+          {saved ? t("st.saved") : busy ? t("area.saving") : t("st.save")}
         </button>
       </div>
     );
@@ -706,21 +685,17 @@ export default function SettingsView({
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.datenschutz")} />
         <ul className="mt-6 flex flex-col gap-2.5 rounded-card bg-white p-5 text-[15px] leading-[1.5] text-soft card-soft">
-          <li>• Arbeitszeiten, Pausen und Fahrten — für deinen Stundenzettel.</li>
-          <li>• Standort nur im Moment des Schichtstarts, nie im Hintergrund.</li>
-          <li>• Live-Standort nur mit beidem: Freigabe deines Admins und deinem eigenen Opt-in — und nur, solange deine Schicht läuft. Sehen dürfen ihn nur die, die du unter „Standort“ wählst (Team, nur Admin oder niemand). Beim Schichtende endet er von selbst.</li>
-          <li>• Fotos nur in Rundgängen und der Session-Story.</li>
-          <li>• Keine Werbung, kein Verkauf deiner Daten.</li>
-          <li>• KI-Verbindung nur, wenn du sie selbst aktivierst: Deine verbundene KI (z. B. Claude) sieht dann Pläne, Aufgaben und Zeiten deiner Firma — Widerruf jederzeit in „Verbinde deine KI".</li>
-          <li>• Fälschungssicher protokolliert: Jede Schicht und Änderung steht in einer Prüfsummen-Kette — nachträgliche Änderungen bleiben sichtbar.</li>
+          {["st.priv1", "st.priv2", "st.priv3", "st.priv4", "st.priv5", "st.priv6", "st.priv7"].map((k) => (
+            <li key={k}>• {t(k)}</li>
+          ))}
         </ul>
         {privacy && (
           <section className="mt-6 rounded-card bg-white p-5 card-soft">
-            <h4 className="text-[15px] font-bold tracking-tight">Über dich gespeichert</h4>
+            <h4 className="text-[15px] font-bold tracking-tight">{t("st.storedAboutYou")}</h4>
             <dl className="mt-3 flex flex-col gap-1.5 text-[15px] tabular-nums">
-              <div className="flex justify-between"><dt className="text-soft">Schichten</dt><dd className="font-semibold">{privacy.counts.shifts}</dd></div>
-              <div className="flex justify-between"><dt className="text-soft">Aufgaben</dt><dd className="font-semibold">{privacy.counts.tasks}</dd></div>
-              <div className="flex justify-between"><dt className="text-soft">Hinweise</dt><dd className="font-semibold">{privacy.counts.notifications}</dd></div>
+              <div className="flex justify-between"><dt className="text-soft">{t("st.shifts")}</dt><dd className="font-semibold">{privacy.counts.shifts}</dd></div>
+              <div className="flex justify-between"><dt className="text-soft">{t("section.tasks")}</dt><dd className="font-semibold">{privacy.counts.tasks}</dd></div>
+              <div className="flex justify-between"><dt className="text-soft">{t("st.notifications")}</dt><dd className="font-semibold">{privacy.counts.notifications}</dd></div>
             </dl>
           </section>
         )}
@@ -728,24 +703,24 @@ export default function SettingsView({
           onClick={() => void exportData()}
           className="mt-6 w-full rounded-full bg-fill py-3.5 text-base font-semibold transition hover:bg-line"
         >
-          Meine Daten herunterladen
+          {t("st.downloadData")}
         </button>
         <section className="mt-8 rounded-card bg-danger/5 p-5 card-soft">
-          <h4 className="text-[15px] font-bold tracking-tight text-danger">Konto löschen</h4>
+          <h4 className="text-[15px] font-bold tracking-tight text-danger">{t("st.deleteAccount")}</h4>
           {privacy?.isCompanyOwner ? (
             <p className="mt-2 text-sm leading-[1.5] text-soft">
-              Dein Konto trägt deine Firma — Löschen geht erst nach der Firmen-Auflösung.
+              {t("st.ownerCantDelete")}
             </p>
           ) : (
             <>
-              <p className="mt-2 text-sm text-soft">E-Mail zur Bestätigung eingeben:</p>
+              <p className="mt-2 text-sm text-soft">{t("st.enterEmail")}</p>
               <input
                 value={deleteConfirm}
                 onChange={(e) => setDeleteConfirm(e.target.value)}
                 placeholder={userEmail}
                 autoCapitalize="none"
                 className={`${inputCls} mt-3`}
-                aria-label="E-Mail zur Bestätigung"
+                aria-label={t("st.emailConfirm")}
               />
               {error && <ErrorNote>{error}</ErrorNote>}
               <button
@@ -753,7 +728,7 @@ export default function SettingsView({
                 disabled={busy || deleteConfirm.trim().toLowerCase() !== userEmail.toLowerCase()}
                 className="mt-4 w-full rounded-full bg-danger py-3 text-base font-semibold text-white transition disabled:opacity-40"
               >
-                Endgültig löschen
+                {t("st.deleteForever")}
               </button>
             </>
           )}
@@ -812,7 +787,7 @@ export default function SettingsView({
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[14px] text-faint">React und Next.js laufen als Framework mit (MIT).</p>
+        <p className="mt-4 text-[14px] text-faint">{t("st.frameworkNote")}</p>
       </div>
     );
   }
@@ -836,34 +811,21 @@ export default function SettingsView({
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.erscheinungsbild")} />
-        <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
-          {options.map((o) => (
-            <li key={o.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setThemeMode(o.id);
-                  setThemeModeState(o.id);
-                }}
-                className="flex w-full items-center gap-3 py-4 text-left"
-                aria-pressed={themeMode === o.id}
-              >
-                <span className="flex-1">
-                  <span className="block text-[16px] font-semibold tracking-tight">{o.label}</span>
-                  <span className="block text-[14px] font-medium text-soft">{o.hint}</span>
-                </span>
-                {themeMode === o.id && (
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label={t("settings.active")}>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <path d="M4 12.5l5 5L20 6.5" />
-                    </svg>
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-sm font-medium text-soft">
+        <div className="mt-6">
+          <ChoiceTiles
+            options={options.map((o) => ({ id: o.id, label: o.label, visual: <ThemePreview mode={o.id} /> }))}
+            value={themeMode}
+            activeLabel={t("settings.active")}
+            onChange={(id) => {
+              setThemeMode(id);
+              setThemeModeState(id);
+            }}
+          />
+        </div>
+        <p key={themeMode} className="mt-5 animate-rise text-center text-[15px] font-medium text-soft">
+          {options.find((o) => o.id === themeMode)?.hint}
+        </p>
+        <p className="mt-6 text-sm font-medium text-soft">
           {t("settings.themeNote")}
         </p>
       </div>
@@ -873,7 +835,7 @@ export default function SettingsView({
   if (panel === "loehne") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={tarifStand?.isOwner ? "Löhne" : "Einkünfte"} />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={tarifStand?.isOwner ? t("st.wages") : t("st.earnings")} />
         <WagesPanel className="mt-6" />
       </div>
     );
@@ -911,8 +873,7 @@ export default function SettingsView({
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.geraete")} />
         <p className="mt-4 text-[14.5px] leading-snug text-soft">
-          Du bleibst auf deinen Geräten angemeldet. Meldest du ein Gerät hier ab, ist es
-          beim nächsten Öffnen ausgeloggt.
+          {t("st.devicesHint")}
         </p>
         <ul className="mt-5 flex flex-col gap-2.5">
           {(deviceSessions || []).map((s2) => (
@@ -922,14 +883,14 @@ export default function SettingsView({
                   {s2.device}
                   {s2.current && (
                     <span className="rounded-full px-2 py-0.5 text-[14px] font-bold tg tg-blue">
-                      Dieses Gerät
+                      {t("st.thisDevice")}
                     </span>
                   )}
                 </span>
                 <span className="mt-0.5 block text-[14px] font-medium text-soft">
-                  Zuletzt aktiv:{" "}
-                  {new Date(s2.lastSeenAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })},{" "}
-                  {new Date(s2.lastSeenAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr
+                  {t("st.lastActive", {
+                    when: `${new Date(s2.lastSeenAt).toLocaleDateString(locale, { day: "numeric", month: "short" })}, ${t("time.clock", { time: new Date(s2.lastSeenAt).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false }) })}`,
+                  })}
                 </span>
               </span>
               {!s2.current && (
@@ -938,14 +899,14 @@ export default function SettingsView({
                   onClick={() => void revokeSession(s2.sid)}
                   className="shrink-0 rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-danger transition hover:bg-danger/10"
                 >
-                  Abmelden
+                  {t("st.signOut")}
                 </button>
               )}
             </li>
           ))}
           {deviceSessions === null && <li><IrisLoader size={24} inline /></li>}
           {deviceSessions !== null && deviceSessions.length === 0 && (
-            <li className="text-sm text-soft">Keine gespeicherten Sitzungen.</li>
+            <li className="text-sm text-soft">{t("st.noSessions")}</li>
           )}
         </ul>
         <AccountDownloads only={["security"]} className="mt-5" />
@@ -955,7 +916,7 @@ export default function SettingsView({
             onClick={() => void revokeOthers()}
             className="mt-5 w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-danger transition hover:bg-danger/10"
           >
-            Alle anderen Geräte abmelden
+            {t("st.signOutOthers")}
           </button>
         )}
       </div>
@@ -972,11 +933,15 @@ export default function SettingsView({
               <button
                 type="button"
                 onClick={() => setLang(l, false)}
-                className="flex w-full items-center gap-3 py-4 text-left"
+                className="flex w-full items-center gap-4 py-3.5 text-left"
                 aria-pressed={lang === l}
                 lang={l}
               >
-                <span className="flex-1 text-[16px] font-semibold tracking-tight">{LANG_NAMES[l]}</span>
+                <LangFlag lang={l} size={36} />
+                <span className="flex-1">
+                  <span className="block text-[16px] font-semibold tracking-tight">{LANG_NAMES[l]}</span>
+                  <span className="block text-[14px] font-medium text-soft">{LANG_SAMPLE[l]}</span>
+                </span>
                 {lang === l && (
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label={t("settings.active")}>
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -997,27 +962,6 @@ export default function SettingsView({
   const tarif = tarifStand ? TARIFE[tarifStand.tarif] : null;
   return (
     <div ref={rootRef} className={page ? "mx-auto w-full max-w-2xl pb-10" : "relative pb-10"}>
-      {/* Kompakte Glas-Kopfzeile (nur Sheet): Beim Scrollen schrumpft
-          der grosse Titel in diese zentrierte Leiste — sie klebt oben
-          im Scroll-Fluss (sticky), der Inhalt läuft als Glas darunter
-          durch, das X des Sheets bleibt oben rechts sichtbar
-          (Muse-Vorlage Screen 2, Stefan 12.12.2026, 12:22 Uhr). */}
-      {!page && (
-        <div
-          aria-hidden={!scrolled}
-          className={`sticky top-0 z-30 -mx-5 px-5 transition-all duration-300 ${
-            scrolled ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
-          }`}
-          style={{ marginBottom: -52 }}
-        >
-          <div className="flex h-[52px] items-start justify-center pt-1.5">
-            <div className="flex h-10 items-center rounded-full bg-paper/80 px-6 shadow-chip ring-1 ring-ink/10 backdrop-blur-xl">
-              <span className="text-[15px] font-bold tracking-tight">{t("nav.settings")}</span>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Grosser fetter Titel (nur Sheet — in der Seiten-Ansicht trägt
           die Shell-Kopfzeile den Titel bereits). */}
       {!page && <h2 className="pt-7 text-title font-bold">{t("nav.settings")}</h2>}
@@ -1156,6 +1100,7 @@ function TarifPanel() {
  * archiviert — so bleibt die Aufbewahrung gewahrt.
  */
 function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: () => void }) {
+  const { t, locale } = useT();
   type Member = { name: string; email: string; memberRole: string };
   const [stand, setStand] = useState<{
     companyName: string;
@@ -1201,21 +1146,21 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
     setConfirm("");
     if (res?.ok) {
       if (action === "leave") {
-        setNote("Du bist ausgetreten. Deine Zeiten bleiben bei der Firma dokumentiert.");
+        setNote(t("st.left"));
         window.dispatchEvent(new Event("schifta:company-changed"));
         setTimeout(onLogout, 1200);
         return;
       }
       setNote(
         action === "cancel"
-          ? `Gekündigt — wirksam zum ${d?.effectiveAt ? new Date(d.effectiveAt).toLocaleDateString("de-DE") : "Monatsende"}. Alle Daten bleiben erhalten.`
+          ? t("st.cancelledNote", { date: d?.effectiveAt ? new Date(d.effectiveAt).toLocaleDateString(locale) : t("st.monthEnd") })
           : action === "cancel.undo"
-            ? "Kündigung zurückgenommen."
-            : "Erledigt — im Protokoll festgehalten.",
+            ? t("st.cancelUndone")
+            : t("st.doneLogged"),
       );
       void load();
     } else {
-      setNote(d?.error || "Das hat nicht geklappt — bitte erneut versuchen.");
+      setNote(d?.error || t("common.tryAgain"));
     }
   }
 
@@ -1230,15 +1175,14 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
 
   return (
     <section className="mt-6 rounded-card bg-white p-5 card-soft">
-      <h3 className="text-[17px] font-bold tracking-[-0.01em]">Verwaltung &amp; Recht</h3>
+      <h3 className="text-[17px] font-bold tracking-[-0.01em]">{t("st.adminLegal")}</h3>
       <p className="mt-1 text-[14px] font-medium leading-snug text-soft">
-        Jeder Schritt wird im fälschungssicheren Protokoll festgehalten (wer, wann, was).
-        Zeiten und Protokolle werden nie gelöscht — nur Zugänge beendet.
+        {t("st.adminLegalHint")}
       </p>
 
       {stand.isOwner && others.length > 0 && (
         <div className="mt-4">
-          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-faint">Mitglieder entfernen</p>
+          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-faint">{t("st.removeMembers")}</p>
           <ul className="mt-2 flex flex-col gap-2">
             {others.map((m) => (
               <li key={m.email} className="rounded-2xl bg-fill px-4 py-3">
@@ -1253,20 +1197,20 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
                     onClick={() => setConfirm(confirm === `remove:${m.email}` ? "" : `remove:${m.email}`)}
                     className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[14px] font-bold text-danger shadow-sm transition disabled:opacity-50"
                   >
-                    Entfernen
+                    {t("st.remove")}
                   </button>
                 </div>
                 {confirm === `remove:${m.email}` && (
                   <div className={confirmBox}>
                     <p className="text-[14px] font-medium leading-snug">
-                      Zugang von {m.name} sofort beenden? Die Zeiten der Person bleiben dokumentiert und im Protokoll vermerkt.
+                      {t("st.removeConfirm", { name: m.name })}
                     </p>
                     <div className="mt-2.5 flex gap-2">
                       <button type="button" disabled={busy} onClick={() => void act("member.remove", { email: m.email })} className={confirmBtn}>
-                        Ja, entfernen
+                        {t("st.yesRemove")}
                       </button>
                       <button type="button" onClick={() => setConfirm("")} className={cancelBtn}>
-                        Abbrechen
+                        {t("common.cancel")}
                       </button>
                     </div>
                   </div>
@@ -1282,20 +1226,20 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
           {confirm === "leave" ? (
             <div className={confirmBox}>
               <p className="text-[14px] font-medium leading-snug">
-                Wirklich aus „{stand.companyName}" austreten? Dein Zugang endet, deine Zeiten bleiben bei der Firma dokumentiert.
+                {t("st.leaveConfirm", { company: stand.companyName })}
               </p>
               <div className="mt-2.5 flex gap-2">
                 <button type="button" disabled={busy} onClick={() => void act("leave")} className={confirmBtn}>
-                  Ja, austreten
+                  {t("st.yesLeave")}
                 </button>
                 <button type="button" onClick={() => setConfirm("")} className={cancelBtn}>
-                  Abbrechen
+                  {t("common.cancel")}
                 </button>
               </div>
             </div>
           ) : (
             <button type="button" disabled={busy} onClick={() => setConfirm("leave")} className={dangerBtn}>
-              Firma verlassen (austreten)
+              {t("st.leaveCompany")}
             </button>
           )}
         </div>
@@ -1303,39 +1247,36 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
 
       {stand.isOwner && (
         <div className="mt-4">
-          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-faint">Abo kündigen</p>
+          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-faint">{t("st.cancelSub")}</p>
           {stand.cancelledAt ? (
             <>
               <p className="mt-2 rounded-2xl bg-fill px-4 py-3 text-[14px] font-medium leading-snug">
-                Gekündigt — wirksam zum{" "}
-                {stand.cancelEffectiveAt ? new Date(stand.cancelEffectiveAt).toLocaleDateString("de-DE") : "Monatsende"}.
-                Bis dahin läuft alles weiter; alle Daten und Zeiten bleiben erhalten.
+                {t("st.cancelledUntil", { date: stand.cancelEffectiveAt ? new Date(stand.cancelEffectiveAt).toLocaleDateString(locale) : t("st.monthEnd") })}
               </p>
               <button type="button" disabled={busy} onClick={() => void act("cancel.undo")} className="mt-2.5 w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-soft transition hover:bg-line disabled:opacity-50">
-                Kündigung zurücknehmen
+                {t("st.undoCancel")}
               </button>
             </>
           ) : confirm === "cancel" ? (
             <div className={confirmBox}>
               <p className="text-[14px] font-medium leading-snug">
-                Abo für „{stand.companyName}" kündigen? Frist: wirksam zum Monatsende. Es wird nichts gelöscht —
-                alle Zeiten, Protokolle und Daten bleiben erhalten und sind weiter einsehbar.
+                {t("st.cancelConfirm", { company: stand.companyName })}
               </p>
               <div className="mt-4">
                 <ChurnAsk value={churn} onChange={setChurn} />
               </div>
               <div className="mt-4 flex gap-2">
                 <button type="button" disabled={busy} onClick={() => void act("cancel", { reason: churn.reason, reasonNote: churn.note })} className={confirmBtn}>
-                  Ja, kündigen
+                  {t("st.yesCancel")}
                 </button>
                 <button type="button" onClick={() => setConfirm("")} className={cancelBtn}>
-                  Abbrechen
+                  {t("common.cancel")}
                 </button>
               </div>
             </div>
           ) : (
             <button type="button" disabled={busy} onClick={() => setConfirm("cancel")} className={`${dangerBtn} mt-2`}>
-              Abo kündigen (zum Monatsende)
+              {t("st.cancelSubEnd")}
             </button>
           )}
         </div>

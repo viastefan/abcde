@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { useCallback, useEffect, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
 import Avatar from "./Avatar";
@@ -20,15 +21,16 @@ import ChatThread from "./ChatThread";
 
 type Person = { name: string; email: string; role: string; avatarUrl?: string };
 type Convo = { person: Person; lastMessage?: { body: string; createdAt: string; fromEmail: string }; unread: number };
-function timeLabel(iso: string): string {
+function timeLabel(iso: string, locale: string): string {
   const d = new Date(iso);
   const today = new Date();
   return d.toDateString() === today.toDateString()
-    ? d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })
-    : d.toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+    ? d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false })
+    : d.toLocaleDateString(locale, { day: "numeric", month: "short" });
 }
 
 export default function ChatView({ myName }: { myName: string }) {
+  const { t: tr, locale } = useT();
   const [hasCompany, setHasCompany] = useState<boolean | null>(null);
   const [conversations, setConversations] = useState<Convo[]>([]);
   const [myEmail, setMyEmail] = useState("");
@@ -118,9 +120,9 @@ export default function ChatView({ myName }: { myName: string }) {
   if (!hasCompany) {
     return (
       <section>
-        <h2 className="text-headline font-bold tracking-tight">Chat</h2>
+        <h2 className="text-headline font-bold tracking-tight">{tr("tab.chat")}</h2>
         <p className="mt-3 max-w-md text-[15px] leading-[1.55] text-soft">
-          Tritt einer Firma bei, um zu chatten.
+          {tr("chat.joinCompany")}
         </p>
       </section>
     );
@@ -144,8 +146,8 @@ export default function ChatView({ myName }: { myName: string }) {
 
   return (
     <section>
-      <h2 className="text-headline font-bold tracking-tight">Chat</h2>
-      <p className="mt-1 text-sm text-soft">Nachrichten ans Team.</p>
+      <h2 className="text-headline font-bold tracking-tight">{tr("tab.chat")}</h2>
+      <p className="mt-1 text-sm text-soft">{tr("chat.toTeam")}</p>
       <ul className="mt-5 flex flex-col">
         {conversations.map((c) => (
           <li key={c.person.email} className="">
@@ -154,12 +156,12 @@ export default function ChatView({ myName }: { myName: string }) {
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-[16px] font-semibold tracking-tight">{c.person.name}</span>
-                  {c.lastMessage && <span className="shrink-0 text-[14px] text-faint">{timeLabel(c.lastMessage.createdAt)}</span>}
+                  {c.lastMessage && <span className="shrink-0 text-[14px] text-faint">{timeLabel(c.lastMessage.createdAt, locale)}</span>}
                 </span>
                 <span className={`mt-0.5 block truncate text-sm ${c.unread > 0 ? "font-semibold text-ink" : "text-soft"}`}>
                   {c.lastMessage
-                    ? `${c.lastMessage.fromEmail === myEmail ? "Du: " : ""}${c.lastMessage.body}`
-                    : "Noch keine Nachrichten"}
+                    ? `${c.lastMessage.fromEmail === myEmail ? tr("chat.youPrefix") : ""}${c.lastMessage.body}`
+                    : tr("chat.noMessages")}
                 </span>
               </span>
               {c.unread > 0 && (
@@ -172,7 +174,7 @@ export default function ChatView({ myName }: { myName: string }) {
         ))}
         {conversations.length === 0 && (
           <li>
-            <EmptyState title="Noch keine Team-Mitglieder." />
+            <EmptyState title={tr("chat.noMembers")} />
           </li>
         )}
       </ul>

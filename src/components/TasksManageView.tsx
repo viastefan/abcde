@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { useEffect, useState } from "react";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import TasksView from "./TasksView";
@@ -18,6 +19,7 @@ function todayStr(): string {
  * ist die bekannte Aufgaben-Ansicht mit Abhak-Checklisten.
  */
 export default function TasksManageView({ myEmail, myName }: { myEmail: string; myName: string }) {
+  const { t } = useT();
   const [isLead, setIsLead] = useState(false);
   const [members, setMembers] = useState<{ name: string; email: string }[]>([]);
   const [draft, setDraft] = useState<TaskDraft>({ title: "", forEmail: myEmail, date: todayStr(), areas: [] });
@@ -63,7 +65,7 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
     setBusy(false);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Anlegen fehlgeschlagen.");
+      setHint(data.error || t("tm.failed"));
       return;
     }
     setDraft({ title: "", forEmail: isLead ? draft.forEmail : myEmail, date: todayStr(), areas: [] });
@@ -78,11 +80,11 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
       <TasksView
         heading={false}
         action={
-          <PageAction onClick={() => window.dispatchEvent(new CustomEvent("schifta:quick-task", { detail: {} }))}>Neu</PageAction>
+          <PageAction onClick={() => window.dispatchEvent(new CustomEvent("schifta:quick-task", { detail: {} }))}>{t("tm.new")}</PageAction>
         }
       />
-      <Sheet open={formOpen} onClose={() => setFormOpen(false)} label="Neue Aufgabe">
-        <h2 className="text-[22px] font-bold tracking-tight">Neue Aufgabe</h2>
+      <Sheet open={formOpen} onClose={() => setFormOpen(false)} label={t("plus.task")}>
+        <h2 className="text-[22px] font-bold tracking-tight">{t("plus.task")}</h2>
         <div className="mt-4">
           <TaskEditor draft={draft} onChange={setDraft} members={isLead ? members : [{ name: myName, email: myEmail }]} />
         </div>
@@ -92,7 +94,7 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
           disabled={busy || !canCreate}
           className="mt-5 w-full rounded-full bg-ink py-3 text-[15.5px] font-bold text-paper transition active:scale-[0.99] disabled:opacity-50"
         >
-          {busy ? "Wird angelegt …" : "Anlegen"}
+          {busy ? t("tm.creating") : t("tm.create")}
         </button>
         {hint && <p className="mt-3 text-[14px] font-medium text-danger">{hint}</p>}
       </Sheet>

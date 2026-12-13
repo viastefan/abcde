@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Sheet from "./Sheet";
 import { TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
@@ -42,18 +43,16 @@ const NOTE_KINDS: { key: AreaNoteKind; label: string; tone: string }[] = [
 ];
 const kindOf = (k: AreaNoteKind) => NOTE_KINDS.find((n) => n.key === k) || NOTE_KINDS[0];
 
-const PHOTO_WORD: Record<AreaPhoto["kind"], string> = {
-  kontrolle: "Kontrolle",
-  nachweis: "Nachweis",
-  schaden: "Schaden",
-  soll: "So soll es aussehen",
-};
+type TFn = (key: string, vars?: Record<string, string | number>) => string;
+/** Name der Notiz-Art (Schlüssel bleibt gleich, nur das Wort wird übersetzt). */
+const kindWord = (t: TFn, k: AreaNoteKind) => t(`area.kind.${kindOf(k).key}`);
+const photoWord = (t: TFn, k: AreaPhoto["kind"]) => t(`area.photo.${k}`);
 
-function fmtTime(iso: string): string {
+function fmtTime(iso: string, tr: TFn, locale: string): string {
   const d = new Date(iso);
   const today = new Date().toDateString() === d.toDateString();
-  const t = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-  return today ? `${t} Uhr` : `${d.toLocaleDateString("de-DE", { day: "numeric", month: "short" })}, ${t} Uhr`;
+  const t = tr("time.clock", { time: d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false }) });
+  return today ? t : `${d.toLocaleDateString(locale, { day: "numeric", month: "short" })}, ${t}`;
 }
 const first = (name: string) => name.split(" ")[0] || name;
 
@@ -99,8 +98,9 @@ function Shot({ src, icon, className = "", alt = "" }: { src: string; icon: stri
 }
 
 function RoundBack({ onClick }: { onClick: () => void }) {
+  const { t } = useT();
   return (
-    <button type="button" onClick={onClick} aria-label="Eine Ebene zurück" className="area-round press grid h-10 w-10 shrink-0 place-items-center rounded-full">
+    <button type="button" onClick={onClick} aria-label={t("area.back")} className="area-round press grid h-10 w-10 shrink-0 place-items-center rounded-full">
       <Ico size={18} sw={2.4}>
         <path d="M15 5l-7 7 7 7" />
       </Ico>
@@ -129,6 +129,7 @@ export default function AreaSheet({
   /** Nach einem erfolgreichen „Erledigt" — draußen leuchtet die Zeile kurz auf. */
   onDone?: (what: "area" | "issue") => void;
 }) {
+  const { t: tr, locale } = useT();
   const me = (viewer?.email || "").toLowerCase();
   const isLead = Boolean(viewer?.isLead);
   const canWork = isLead || (Boolean(me) && task.forEmail === me);
@@ -206,16 +207,16 @@ export default function AreaSheet({
     if (!res) {
       setBusy(false);
       if (enqueueAreaAction(payload)) {
-        setMsg("Ohne Netz gespeichert. Geht raus, sobald du wieder online bist.");
+        setMsg(tr("task.savedOffline"));
         return "queued";
       }
-      setMsg("Kein Netz und kein Platz auf dem Gerät. Bitte ohne Foto nochmal.");
+      setMsg(tr("area.noSpace"));
       return false;
     }
     if (!res.ok) {
       const d = await res.json().catch(() => ({}));
       setBusy(false);
-      setMsg((d as { error?: string }).error || "Hat nicht geklappt. Bitte gleich nochmal.");
+      setMsg((d as { error?: string }).error || tr("task.checkFailed"));
       return false;
     }
     await onChanged();
@@ -233,7 +234,7 @@ export default function AreaSheet({
       if (then) then(url);
       else setPhoto(url);
     } catch {
-      setMsg("Das Foto ließ sich nicht lesen.");
+      setMsg(tr("area.photoUnreadable"));
     }
   }
 
@@ -294,7 +295,7 @@ export default function AreaSheet({
       ) : (
         <span className="tg-ic block h-2.5 w-2.5 rounded-full bg-current" />
       )}
-      {area.done || success ? "Erledigt" : openIssues.length ? (openIssues.length === 1 ? "1 offen" : `${openIssues.length} offen`) : "Offen"}
+      {area.done || success ? tr("task.done") : openIssues.length ? tr("tasks.nOpen", { n: openIssues.length }) : tr("area.open")}
     </span>
   );
 
@@ -334,15 +335,15 @@ export default function AreaSheet({
         >
           {photos.map((p) => (
             <figure key={p.id} className="w-full shrink-0 snap-center">
-              <Shot src={p.url} icon={area.icon} className="aspect-[3/4] max-h-[58dvh] w-full rounded-[24px]" alt={`${PHOTO_WORD[p.kind]} ${area.label}`} />
+              <Shot src={p.url} icon={area.icon} className="aspect-[3/4] max-h-[58dvh] w-full rounded-[24px]" alt={`${photoWord(tr, p.kind)} ${area.label}`} />
               <figcaption className="mt-3 flex flex-wrap items-center gap-2 text-[15px] font-semibold">
                 <span className={`tg ${p.kind === "schaden" ? "tg-red" : p.kind === "nachweis" ? "tg-green" : p.kind === "soll" ? "tg-blue" : "tg-grey"} rounded-full px-3 py-1.5`}>
-                  {PHOTO_WORD[p.kind]}
+                  {photoWord(tr, p.kind)}
                 </span>
                 <span className="text-soft">
                   {p.by ? `${first(p.by)}, ` : ""}
-                  {fmtTime(p.at)}
-                  {p.offline ? ", offline erfasst" : ""}
+                  {fmtTime(p.at, tr, locale)}
+                  {p.offline ? tr("area.offlineTaken") : ""}
                 </span>
               </figcaption>
               {p.note && <p className="mt-1.5 text-[15.5px] font-medium leading-snug">{p.note}</p>}
@@ -356,7 +357,7 @@ export default function AreaSheet({
       <div key="note" className={`area-view ${dir > 0 ? "from-right" : "from-left"}`}>
         <div className="flex items-center gap-3">
           <RoundBack onClick={back} />
-          <p className="min-w-0 flex-1 truncate text-[17px] font-bold">{editId ? "Notiz ändern" : `Notiz zu ${area.label}`}</p>
+          <p className="min-w-0 flex-1 truncate text-[17px] font-bold">{editId ? tr("area.editNote") : tr("area.noteFor", { area: area.label })}</p>
         </div>
         {!editId && (
           <div className="mt-4 flex flex-wrap gap-2">
@@ -368,7 +369,7 @@ export default function AreaSheet({
                 className={`press inline-flex h-9 items-center gap-2 rounded-full pl-3 pr-3.5 text-[14.5px] font-semibold transition tg-${k.tone} ${noteKind === k.key ? "tg" : "bg-fill text-soft"}`}
               >
                 <span className="tg-ic block h-2 w-2 rounded-full bg-current" />
-                {k.label}
+                {kindWord(tr, k.key)}
               </button>
             ))}
           </div>
@@ -379,13 +380,13 @@ export default function AreaSheet({
           onChange={(e) => setText(e.target.value)}
           maxLength={400}
           rows={4}
-          placeholder={noteKind === "schaden" ? "Was ist kaputt oder fehlt?" : noteKind === "frage" ? "Was möchtest du wissen?" : noteKind === "uebergabe" ? "Was muss die nächste Schicht wissen?" : "Worauf soll man achten?"}
+          placeholder={noteKind === "schaden" ? tr("area.ph.schaden") : noteKind === "frage" ? tr("area.ph.frage") : noteKind === "uebergabe" ? tr("area.ph.uebergabe") : tr("area.ph.hinweis")}
           className="shift-input mt-3 w-full resize-none rounded-[20px] px-4 py-3 text-[16px] font-medium leading-snug outline-none"
         />
         {!editId && (
           <div className="mt-3 flex items-center gap-3">
             {photo ? (
-              <button type="button" onClick={() => setPhoto(undefined)} className="press relative" aria-label="Foto entfernen">
+              <button type="button" onClick={() => setPhoto(undefined)} className="press relative" aria-label={tr("area.removePhoto")}>
                 <Shot src={photo} icon={area.icon} className="h-16 w-16 rounded-[16px]" />
                 <span className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-[#17181c] text-white">
                   <Ico size={11} sw={3}>
@@ -396,7 +397,7 @@ export default function AreaSheet({
             ) : (
               <button type="button" onClick={() => fileRef.current?.click()} className="press inline-flex h-11 items-center gap-2 rounded-full bg-fill px-4 text-[15px] font-semibold">
                 <Ico size={18}>{CAMERA}</Ico>
-                Foto dazu
+                {tr("area.addPhoto")}
               </button>
             )}
           </div>
@@ -408,7 +409,7 @@ export default function AreaSheet({
       <div key="reopen" className={`area-view ${dir > 0 ? "from-right" : "from-left"}`}>
         <div className="flex items-center gap-3">
           <RoundBack onClick={back} />
-          <p className="min-w-0 flex-1 truncate text-[17px] font-bold">Wieder öffnen</p>
+          <p className="min-w-0 flex-1 truncate text-[17px] font-bold">{tr("area.reopen")}</p>
         </div>
         <textarea
           autoFocus
@@ -416,7 +417,7 @@ export default function AreaSheet({
           onChange={(e) => setText(e.target.value)}
           maxLength={200}
           rows={3}
-          placeholder="Warum? Zum Beispiel: Seife fehlt immer noch"
+          placeholder={tr("area.reopenPh")}
           className="shift-input mt-4 w-full resize-none rounded-[20px] px-4 py-3 text-[16px] font-medium leading-snug outline-none"
         />
       </div>
@@ -426,7 +427,7 @@ export default function AreaSheet({
       <div key="resolve" className={`area-view ${dir > 0 ? "from-right" : "from-left"}`}>
         <div className="flex items-center gap-3">
           <RoundBack onClick={back} />
-          <p className="min-w-0 flex-1 truncate text-[17px] font-bold">{target ? target.text : `${area.label} erledigt`}</p>
+          <p className="min-w-0 flex-1 truncate text-[17px] font-bold">{target ? target.text : tr("task.areaDone", { area: area.label })}</p>
           {statusChip}
         </div>
         {/* Nachweis-Foto: vorausgewählt und groß — der empfohlene Weg. */}
@@ -434,7 +435,7 @@ export default function AreaSheet({
           type="button"
           onClick={() => fileRef.current?.click()}
           className={`press area-proof relative mt-4 block w-full overflow-hidden rounded-[26px] text-left ${success ? "is-success" : ""}`}
-          aria-label={photo ? "Foto neu aufnehmen" : "Nachweis-Foto aufnehmen"}
+          aria-label={photo ? tr("area.retakePhoto") : tr("area.takeProof")}
         >
           {photo ? (
             <Shot src={photo} icon={area.icon} className="aspect-[4/3] w-full" />
@@ -445,7 +446,7 @@ export default function AreaSheet({
                   {CAMERA}
                 </Ico>
               </span>
-              <span className="text-[17px] font-bold text-ink">Nachweis-Foto aufnehmen</span>
+              <span className="text-[17px] font-bold text-ink">{tr("area.takeProof")}</span>
             </span>
           )}
           {success && (
@@ -462,7 +463,7 @@ export default function AreaSheet({
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={300}
-          placeholder="Kurze Notiz dazu (optional)"
+          placeholder={tr("area.shortNote")}
           className="shift-input mt-3 h-12 w-full rounded-[18px] px-4 text-[16px] font-medium outline-none"
         />
       </div>
@@ -476,7 +477,7 @@ export default function AreaSheet({
           {area.done && area.doneBy && (
             <span className="inline-flex h-9 items-center rounded-full bg-fill px-3.5 text-[14.5px] font-semibold">
               {first(area.doneBy)}
-              {area.doneAt ? `, ${fmtTime(area.doneAt)}` : ""}
+              {area.doneAt ? `, ${fmtTime(area.doneAt, tr, locale)}` : ""}
             </span>
           )}
         </div>
@@ -492,8 +493,8 @@ export default function AreaSheet({
                 <p className="min-w-0 flex-1">
                   <span className="block text-[16px] font-semibold leading-snug">{i.text}</span>
                   <span className="block text-[14.5px] font-medium text-soft">
-                    {first(i.by)}, {fmtTime(i.at)}
-                    {i.reopenReason ? `, wieder offen: ${i.reopenReason}` : ""}
+                    {first(i.by)}, {fmtTime(i.at, tr, locale)}
+                    {i.reopenReason ? tr("area.reopenedReason", { reason: i.reopenReason }) : ""}
                   </span>
                 </p>
                 {canWork && (
@@ -503,7 +504,7 @@ export default function AreaSheet({
                     className="press shrink-0 rounded-full px-3.5 py-2 text-[14.5px] font-semibold"
                     style={{ backgroundColor: LIVE_TINT, color: "var(--color-live)" }}
                   >
-                    Erledigt
+                    {tr("task.done")}
                   </button>
                 )}
               </li>
@@ -512,8 +513,8 @@ export default function AreaSheet({
         )}
 
         {/* Fotos: ruhiges Raster, Antippen öffnet groß. */}
-        <section className="mt-6" aria-label="Fotos">
-          <h3 className="text-[18px] font-bold tracking-tight">Fotos</h3>
+        <section className="mt-6" aria-label={tr("area.photos")}>
+          <h3 className="text-[18px] font-bold tracking-tight">{tr("area.photos")}</h3>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {photos.map((p, idx) => (
               <button
@@ -521,7 +522,7 @@ export default function AreaSheet({
                 type="button"
                 onClick={() => go({ k: "photo", index: idx })}
                 className={`press relative ${fresh.has(p.id) ? "area-fresh" : ""}`}
-                aria-label={`${PHOTO_WORD[p.kind]} von ${p.by || "unbekannt"} öffnen`}
+                aria-label={tr("area.openPhoto", { kind: photoWord(tr, p.kind), name: p.by || tr("area.unknown") })}
               >
                 <Shot src={p.url} icon={area.icon} className="aspect-square w-full rounded-[18px]" />
                 {p.kind !== "kontrolle" && (
@@ -549,24 +550,24 @@ export default function AreaSheet({
                 onClick={() => quickRef.current?.click()}
                 disabled={busy}
                 className="area-add press grid aspect-square w-full place-items-center rounded-[18px] text-soft disabled:opacity-50"
-                aria-label="Foto aufnehmen"
+                aria-label={tr("area.takePhoto")}
               >
                 <span className="flex flex-col items-center gap-1.5">
                   <Ico size={24} sw={1.9}>
                     {CAMERA}
                   </Ico>
-                  <span className="text-[14px] font-semibold">{busy ? "Lädt…" : "Foto"}</span>
+                  <span className="text-[14px] font-semibold">{busy ? tr("area.loading") : tr("area.photo")}</span>
                 </span>
               </button>
             )}
           </div>
-          {!photos.length && !canWork && <p className="mt-2 text-[15px] font-medium text-soft">Noch keine Fotos.</p>}
+          {!photos.length && !canWork && <p className="mt-2 text-[15px] font-medium text-soft">{tr("area.noPhotos")}</p>}
         </section>
 
         {/* Notizen zu diesem Bereich. */}
-        <section className="mt-6" aria-label="Notizen">
+        <section className="mt-6" aria-label={tr("area.notes")}>
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-[18px] font-bold tracking-tight">Notizen</h3>
+            <h3 className="text-[18px] font-bold tracking-tight">{tr("area.notes")}</h3>
             {canWork && (
               <button
                 type="button"
@@ -582,7 +583,7 @@ export default function AreaSheet({
                 <Ico size={15} sw={2.4}>
                   <path d="M12 5v14M5 12h14" />
                 </Ico>
-                Notiz
+                {tr("area.note")}
               </button>
             )}
           </div>
@@ -594,21 +595,21 @@ export default function AreaSheet({
                 return (
                   <li key={n.id} className={`area-note flex gap-3 rounded-[22px] p-3 ${fresh.has(n.id) ? "area-fresh" : ""}`}>
                     <span className={`tg tg-${k.tone} mt-0.5 inline-flex h-7 shrink-0 items-center rounded-full px-2.5 text-[14px] font-semibold`}>
-                      {k.label}
+                      {kindWord(tr, n.kind)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[16px] font-medium leading-snug">{n.text}</p>
                       <p className="mt-0.5 text-[14.5px] font-medium text-soft">
-                        {first(n.by)}, {fmtTime(n.at)}
-                        {n.editedAt ? ", geändert" : ""}
-                        {n.offline ? ", offline erfasst" : ""}
+                        {first(n.by)}, {fmtTime(n.at, tr, locale)}
+                        {n.editedAt ? tr("area.edited") : ""}
+                        {n.offline ? tr("area.offlineTaken") : ""}
                       </p>
                     </div>
                     {n.photoUrl && <Shot src={n.photoUrl} icon={area.icon} className="h-12 w-12 shrink-0 rounded-[14px]" />}
                     {editable && (
                       <button
                         type="button"
-                        aria-label="Notiz ändern"
+                        aria-label={tr("area.editNote")}
                         onClick={() => {
                           setEditId(n.id);
                           setText(n.text);
@@ -627,7 +628,7 @@ export default function AreaSheet({
               })}
             </ul>
           ) : (
-            <p className="mt-2 text-[15px] font-medium text-soft">Noch keine Notiz zu {area.label}.</p>
+            <p className="mt-2 text-[15px] font-medium text-soft">{tr("area.noNotes", { area: area.label })}</p>
           )}
         </section>
 
@@ -643,45 +644,45 @@ export default function AreaSheet({
       if (openIssues.length > 0) {
         action = (
           <button type="button" onClick={() => go({ k: "resolve", issueId: openIssues[0].id })} className="area-main press">
-            {openIssues.length === 1 ? "Punkt erledigt" : "Nächsten Punkt erledigen"}
+            {openIssues.length === 1 ? tr("area.issueDone") : tr("area.nextIssue")}
           </button>
         );
       } else if (!area.done) {
         action = (
           <button type="button" onClick={() => go({ k: "resolve" })} className="area-main press">
-            Bereich erledigt
+            {tr("area.areaDone")}
           </button>
         );
       } else {
         action = (
           <button type="button" onClick={() => void reopenArea()} disabled={busy} className="area-ghost press">
-            Bereich wieder öffnen
+            {tr("area.reopenArea")}
           </button>
         );
       }
     } else if (view.k === "resolve") {
       action = (
         <button type="button" disabled={busy || success} onClick={() => void confirmDone(view.issueId)} className="area-main press">
-          {busy ? "Speichert…" : success ? "Erledigt" : photo ? "Mit Foto bestätigen" : "Ohne Foto bestätigen"}
+          {busy ? tr("area.saving") : success ? tr("task.done") : photo ? tr("area.confirmWithPhoto") : tr("area.confirmNoPhoto")}
         </button>
       );
     } else if (view.k === "note") {
       action = (
         <button type="button" disabled={busy || !text.trim()} onClick={() => void saveNote()} className="area-main press">
-          {busy ? "Speichert…" : editId ? "Änderung speichern" : noteKind === "hinweis" ? "Notiz speichern" : isLead ? "Speichern und Kraft benachrichtigen" : "Speichern und Admin benachrichtigen"}
+          {busy ? tr("area.saving") : editId ? tr("area.saveChange") : noteKind === "hinweis" ? tr("area.saveNote") : isLead ? tr("area.saveNotifyWorker") : tr("area.saveNotifyAdmin")}
         </button>
       );
     } else if (view.k === "reopen") {
       action = (
         <button type="button" disabled={busy || !text.trim()} onClick={() => void reopenIssue(view.issueId)} className="area-main press">
-          {busy ? "Speichert…" : "Wieder öffnen"}
+          {busy ? tr("area.saving") : tr("area.reopen")}
         </button>
       );
     }
   }
 
   return (
-    <Sheet open={open} onClose={onClose} label={`Bereich ${area.label}`} title={area.label}>
+    <Sheet open={open} onClose={onClose} label={tr("area.label", { area: area.label })} title={area.label}>
       <div className="area-sheet">
         {content}
         {msg && <p className="area-fresh mt-4 text-[15px] font-medium text-soft">{msg}</p>}
@@ -707,44 +708,45 @@ function AreaHistory({
   isLead: boolean;
   onReopen: (issueId: string) => void;
 }) {
+  const { t: tr, locale } = useT();
   type Step = { at: string; text: string; color: string; issueId?: string };
   const steps: Step[] = [
-    ...issues.map((i) => ({ at: i.at, text: `${first(i.by)} meldet: ${i.text}`, color: RED })),
+    ...issues.map((i) => ({ at: i.at, text: tr("task.reports", { name: first(i.by), text: i.text }), color: RED })),
     ...issues
       .filter((i) => i.resolvedAt)
       .map((i) => ({
         at: i.resolvedAt as string,
-        text: `${i.resolvedBy ? first(i.resolvedBy) : "Jemand"} hat „${i.text}" erledigt${i.resolvedPhotoUrl ? ", mit Foto" : ""}`,
+        text: `${tr("task.issueResolvedBy", { name: i.resolvedBy ? first(i.resolvedBy) : tr("area.someone"), text: i.text })}${i.resolvedPhotoUrl ? tr("task.withPhoto") : ""}`,
         color: "var(--color-live)",
         issueId: i.id,
       })),
-    ...issues.filter((i) => i.reopenedAt).map((i) => ({ at: i.reopenedAt as string, text: `Wieder offen: ${i.text}`, color: RED })),
+    ...issues.filter((i) => i.reopenedAt).map((i) => ({ at: i.reopenedAt as string, text: tr("area.reopenedItem", { text: i.text }), color: RED })),
     // Nachweis-Fotos einer Meldung stehen schon bei „… erledigt, mit Foto".
     ...(area.photos || [])
       .filter((p) => !issues.some((i) => i.resolvedPhotoUrl === p.url) && !(p.kind === "nachweis" && p.at === area.doneAt))
-      .map((p) => ({ at: p.at, text: `${PHOTO_WORD[p.kind]}-Foto von ${first(p.by)}`, color: "var(--color-soft)" })),
-    ...(area.notes || []).map((n) => ({ at: n.at, text: `${kindOf(n.kind).label} von ${first(n.by)}`, color: `var(--tg-ic-${kindOf(n.kind).tone})` })),
+      .map((p) => ({ at: p.at, text: tr("area.photoBy", { kind: photoWord(tr, p.kind), name: first(p.by) }), color: "var(--color-soft)" })),
+    ...(area.notes || []).map((n) => ({ at: n.at, text: tr("area.kindBy", { kind: kindWord(tr, n.kind), name: first(n.by) }), color: `var(--tg-ic-${kindOf(n.kind).tone})` })),
     ...(area.done && area.doneAt
-      ? [{ at: area.doneAt, text: `${area.label} erledigt${area.doneBy ? ` von ${first(area.doneBy)}` : ""}${(area.photos || []).some((p) => p.kind === "nachweis" && p.at === area.doneAt) ? ", mit Foto" : ""}`, color: "var(--color-ink)" }]
+      ? [{ at: area.doneAt, text: `${area.doneBy ? tr("task.areaDoneBy", { area: area.label, name: first(area.doneBy) }) : tr("task.areaDone", { area: area.label })}${(area.photos || []).some((p) => p.kind === "nachweis" && p.at === area.doneAt) ? tr("task.withPhoto") : ""}`, color: "var(--color-ink)" }]
       : []),
   ]
     .filter((s) => s.at)
     .sort((a, b) => b.at.localeCompare(a.at));
   if (!steps.length) return null;
   return (
-    <section className="mt-6" aria-label="Verlauf">
-      <h3 className="text-[18px] font-bold tracking-tight">Verlauf</h3>
+    <section className="mt-6" aria-label={tr("task.history")}>
+      <h3 className="text-[18px] font-bold tracking-tight">{tr("task.history")}</h3>
       <ol className="mt-3 flex flex-col gap-3">
         {steps.slice(0, 12).map((s, idx) => (
           <li key={idx} className="flex items-start gap-3">
             <span className="mt-[7px] block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
             <p className="min-w-0 flex-1">
               <span className="block text-[15.5px] font-semibold leading-snug">{s.text}</span>
-              <span className="block text-[14px] font-medium tabular-nums text-soft">{fmtTime(s.at)}</span>
+              <span className="block text-[14px] font-medium tabular-nums text-soft">{fmtTime(s.at, tr, locale)}</span>
             </p>
             {isLead && s.issueId && issues.find((i) => i.id === s.issueId)?.resolvedAt && (
               <button type="button" onClick={() => onReopen(s.issueId!)} className="area-round press shrink-0 rounded-full px-3 py-1.5 text-[14px] font-semibold">
-                Wieder öffnen
+                {tr("area.reopen")}
               </button>
             )}
           </li>

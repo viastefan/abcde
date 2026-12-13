@@ -3,6 +3,12 @@
 import { useState, type ReactNode } from "react";
 import { taskProgress, type Task } from "@/lib/types";
 import { checkTask } from "@/lib/taskcheck";
+import { useT } from "@/lib/i18n/client";
+import { translate } from "@/lib/i18n/core";
+import { APP_DICT } from "@/lib/i18n/app";
+
+type TFn = (key: string, vars?: Record<string, string | number>) => string;
+const deT: TFn = (key, vars) => translate(APP_DICT, "de", key, vars);
 
 /**
  * Aufgabe als Abhak-Zeile (14.12.2026): links ein Kreis zum Abhaken
@@ -24,6 +30,7 @@ export default function TaskCheckRow({
   open?: boolean;
   trailing?: ReactNode;
 }) {
+  const { t } = useT();
   const p = taskProgress(task);
   const [note, setNote] = useState("");
   const [pop, setPop] = useState(0);
@@ -35,8 +42,8 @@ export default function TaskCheckRow({
     if (next) setPop((n) => n + 1);
     setNote("");
     const r = await checkTask(task, next);
-    if (r === "queued") setNote("Ohne Netz gespeichert, geht raus, sobald du online bist.");
-    if (r === "error") setNote("Hat nicht geklappt. Bitte gleich nochmal.");
+    if (r === "queued") setNote(t("task.savedOffline"));
+    if (r === "error") setNote(t("task.checkFailed"));
   }
 
   return (
@@ -47,7 +54,7 @@ export default function TaskCheckRow({
         disabled={!canCheck}
         role="checkbox"
         aria-checked={p.complete}
-        aria-label={`${task.title} ${p.complete ? "wieder öffnen" : "abhaken"}`}
+        aria-label={t(p.complete ? "task.reopenAria" : "task.checkAria", { title: task.title })}
         className="tcr-hit"
       >
         <span key={pop} className={`tcr-box ${p.complete ? "is-on" : ""}`} aria-hidden>
@@ -71,36 +78,40 @@ export default function TaskCheckRow({
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name;
 
-function dayWord(date: string, today: string): string {
+function dayWord(date: string, today: string, t: TFn, locale: string): string {
   const n = Math.round((new Date(`${date}T12:00:00`).getTime() - new Date(`${today}T12:00:00`).getTime()) / 86400000);
-  if (n === 0) return "Heute";
-  if (n === 1) return "Morgen";
-  if (n === -1) return "Gestern";
-  return new Date(`${date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+  if (n === 0) return t("common.today");
+  if (n === 1) return t("common.tomorrow");
+  if (n === -1) return t("common.yesterday");
+  return new Date(`${date}T12:00:00`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
 }
 
 /** Eine Meta-Zeile aus echten Daten: Objekt, wer, wann, Bereiche. */
 export function taskMeta(
   t: Task,
   today: string,
-  opts: { isLead?: boolean; myEmail?: string; members?: { name: string; email: string }[] } = {},
+  opts: { isLead?: boolean; myEmail?: string; members?: { name: string; email: string }[]; t?: TFn; locale?: string } = {},
 ): string {
+  const tr = opts.t ?? deT;
+  const locale = opts.locale ?? "de-DE";
   const p = taskProgress(t);
   const who = (() => {
     if (!opts.isLead) return "";
-    if (opts.myEmail && t.forEmail.toLowerCase() === opts.myEmail.toLowerCase()) return "Du";
+    if (opts.myEmail && t.forEmail.toLowerCase() === opts.myEmail.toLowerCase()) return tr("task.you");
     const m = opts.members?.find((x) => x.email.toLowerCase() === t.forEmail.toLowerCase());
     return first(m?.name || t.forEmail.split("@")[0]);
   })();
   const when =
     t.date < today && !p.complete
-      ? `Überfällig seit ${dayWord(t.date, today)}`
+      ? tr("task.overdueSince", { day: dayWord(t.date, today, tr, locale) })
       : t.date !== today
-        ? `${dayWord(t.date, today)}${t.dueTime ? ` bis ${t.dueTime}` : ""}`
+        ? t.dueTime
+          ? tr("task.dayUntil", { day: dayWord(t.date, today, tr, locale), time: t.dueTime })
+          : dayWord(t.date, today, tr, locale)
         : t.dueTime
-          ? `bis ${t.dueTime}`
+          ? tr("task.until", { time: t.dueTime })
           : "";
-  const areas = p.total > 1 && !p.complete ? `${p.done} von ${p.total} Bereichen` : p.complete ? "Erledigt" : "";
+  const areas = p.total > 1 && !p.complete ? tr("task.areasOf", { done: p.done, total: p.total }) : p.complete ? tr("task.done") : "";
   return [when, t.siteName && t.siteName !== t.title ? t.siteName : "", who, areas].filter(Boolean).join(", ");
 }
 

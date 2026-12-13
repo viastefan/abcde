@@ -35,15 +35,39 @@ export default function ThemeSync() {
   }, []);
 
   useEffect(() => {
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.name = "theme-color";
-      document.head.appendChild(meta);
-    }
+    // Next legt das theme-color-Meta beim Rendern gelegentlich NEU an
+    // (Metadata aus layout.tsx). Darum hier nie ein Element merken,
+    // sondern jedes Mal alle passenden Metas setzen — sonst schreibt die
+    // Synchronisierung in ein verworfenes Tag und die Statusleiste springt
+    // kurz auf die Vorgabe (Flackern, 14.12.2026).
+    const metaProxy = {
+      getAttribute: (_n?: string) => document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.getAttribute("content") ?? null,
+      setAttribute: (_n: string, v: string) => {
+        let list = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
+        if (!list.length) {
+          const m = document.createElement("meta");
+          m.name = "theme-color";
+          document.head.appendChild(m);
+          list = [m];
+        }
+        for (const m of list) if (m.getAttribute("content") !== v) m.setAttribute("content", v);
+        last = v;
+      },
+    };
+    const meta = metaProxy;
+    let last = "";
     let raf = 0;
     const sample = () => {
       raf = 0;
+      // App (Stefan, 14.12.2026: „niemals Flackern“): oben steht immer der
+      // Seitengrund. Früher wurde beim Scrollen die Farbe unter der
+      // Statusleiste gemessen; liefen Karten darunter durch, sprang die
+      // Leiste zwischen Karten- und Seitenfarbe hin und her.
+      if (document.querySelector(".glass-header")) {
+        const paper = getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim();
+        if (paper && meta!.getAttribute("content") !== paper) meta!.setAttribute("content", paper);
+        if (paper) return;
+      }
       // Website (Stefan, 13.12.2026): die Info-Leiste trägt IMMER die
       // deckende Farbe von Kopf bzw. Seitengrund des Themes — nie eine
       // halbtransparente Mischfarbe aus dem Glas-Kopf.
@@ -77,11 +101,17 @@ export default function ThemeSync() {
     };
     sample();
     const t = setTimeout(sample, 350);
+    const mo = new MutationObserver(() => {
+      const cur = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.getAttribute("content");
+      if (last && cur !== last) metaProxy.setAttribute("content", last);
+    });
+    mo.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] });
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener(THEME_EVENT, schedule);
     return () => {
       clearTimeout(t);
+      mo.disconnect();
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);

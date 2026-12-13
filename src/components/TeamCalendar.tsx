@@ -1,7 +1,8 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ABSENCE_LABELS, type Absence } from "@/lib/types";
+import type { Absence } from "@/lib/types";
 import Iris from "./Iris";
 import { IrisLoader } from "./IrisMoments";
 import { siteColor } from "./LightMap";
@@ -28,16 +29,16 @@ type Inspection = { id: string; site: string; byName: string; at: string };
 type ViewMode = "tag" | "woche" | "monat";
 type Window = { members: Member[]; me: string | null };
 
-function fmtDay(d: string) {
-  return new Date(`${d}T12:00:00`).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+function fmtDay(d: string, locale = "de-DE") {
+  return new Date(`${d}T12:00:00`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 }
 function addDaysStr(dateStr: string, n: number) {
   const d = new Date(`${dateStr}T12:00:00`);
   d.setDate(d.getDate() + n);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
-function fmtShort(d: string) {
-  return new Date(`${d}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+function fmtShort(d: string, locale = "de-DE") {
+  return new Date(`${d}T12:00:00`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
 }
 function ddmm(d: string) {
   return `${Number(d.slice(8, 10))}.${Number(d.slice(5, 7))}.`;
@@ -49,8 +50,8 @@ function hasDay(t: string) {
 function todayStr() {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 }
-function monthLabel(ym: string) {
-  return new Date(`${ym}-01T12:00:00`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+function monthLabel(ym: string, locale = "de-DE") {
+  return new Date(`${ym}-01T12:00:00`).toLocaleDateString(locale, { month: "long", year: "numeric" });
 }
 function shiftMonth(ym: string, n: number) {
   const [y, m] = ym.split("-").map(Number);
@@ -70,7 +71,9 @@ function windowOf(ym: string) {
   return { from: addDaysStr(`${ym}-01`, -7), to: addDaysStr(`${shiftMonth(ym, 1)}-01`, 6) };
 }
 
-const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+type TFn = (key: string, vars?: Record<string, string | number>) => string;
+const weekdays = (tr: TFn) => tr("cal.weekdays").split(",");
+const nEntries = (tr: TFn, n: number) => (n === 1 ? tr("cal.oneEntry") : tr("cal.nEntries", { n }));
 
 /**
  * Kalender (Modernisierung Paket 1, 13.12.2026): Monate, Wochen und Tage
@@ -82,6 +85,7 @@ const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
  * werden die Folgen gezeigt (Hinweise, wer benachrichtigt wird).
  */
 export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
+  const { t: tr, locale } = useT();
   const isTeam = mode === "team";
   const [data, setData] = useState<Window>({ members: [], me: null });
   const [absences, setAbsences] = useState<Absence[]>([]);
@@ -108,7 +112,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         const res = await fetch("/api/schedule", { cache: "no-store" }).catch(() => null);
         if (!res?.ok) return null;
         const d = await res.json();
-        return { members: [{ name: "Du", email: "me", entries: d.entries || [] }], me: "me" };
+        return { members: [{ name: tr("task.you"), email: "me", entries: d.entries || [] }], me: "me" };
       }
       const { from, to } = windowOf(ym);
       const res = await fetch(`/api/admin/calendar?from=${from}&to=${to}`, { cache: "no-store" }).catch(() => null);
@@ -246,22 +250,24 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   }
 
   /** KI-Zeile: Satz an Iris, Vorschläge kommen als Karte zum Bestätigen. */
-  async function askAi(raw: string, auto = false) {
+  /** shown: was in der Karte als Frage steht (bei „Automatisch“ der kurze Satz in der Sprache der Person). */
+  async function askAi(raw: string, auto = false, shown?: string) {
     const text = raw.trim();
+    const askLabel = shown || text;
     if (!text || ai?.busy) return;
     const full = auto || hasDay(text) ? text : `${text} am ${ddmm(selectedDay)}`;
-    setAi({ busy: true, ask: text });
+    setAi({ busy: true, ask: askLabel });
     const res = await fetch("/api/ai/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: full }),
     }).catch(() => null);
     const d = res ? await res.json().catch(() => ({})) : {};
-    if (!res?.ok) return setAi({ ask: text, error: true, reply: d.error || "Das hat nicht geklappt — bitte noch einmal." });
+    if (!res?.ok) return setAi({ ask: askLabel, error: true, reply: d.error || tr("common.tryAgain") });
     setAiText("");
     setAi({
-      ask: text,
-      reply: d.reply || "Erledigt.",
+      ask: askLabel,
+      reply: d.reply || tr("cal.done"),
       pendingId: typeof d.pendingId === "string" ? d.pendingId : undefined,
       pending: Array.isArray(d.pending) ? d.pending : undefined,
       upgrade: Boolean(d.upgrade),
@@ -275,6 +281,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     void askAi(
       `Teile das Team ${span} automatisch ein: alle Objekte mit Bedarf abdecken, Abwesenheiten und Verfügbarkeiten beachten, fair verteilen, keine Doppelbelegung. Lege die Einsätze an und schreib zu jedem kurz die Besonderheiten dazu.`,
       true,
+      from === to ? tr("cal.autoAskDay", { date: ddmm(from) }) : tr("cal.autoAskRange", { from: ddmm(from), to: ddmm(to) }),
     );
   }
   async function confirmAi(yes: boolean) {
@@ -292,7 +299,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       body: JSON.stringify({ confirm: true, pendingId }),
     }).catch(() => null);
     const d = res ? await res.json().catch(() => ({})) : {};
-    setAi({ ask: ai.ask, reply: res?.ok ? d.reply || "Eingeteilt." : d.error || "Das hat nicht geklappt.", error: !res?.ok, done: Boolean(res?.ok) });
+    setAi({ ask: ai.ask, reply: res?.ok ? d.reply || tr("cal.assigned") : d.error || tr("wages.failed"), error: !res?.ok, done: Boolean(res?.ok) });
     if (res?.ok) {
       refresh();
       window.dispatchEvent(new Event("schifta:shifts-changed"));
@@ -360,7 +367,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           pressEnd();
           openMenu(e.currentTarget, date);
         }}
-        aria-label={`${fmtDay(date)}${count ? `, ${count} ${count === 1 ? "Einsatz" : "Einsätze"}` : ""}`}
+        aria-label={`${fmtDay(date, locale)}${count ? `, ${nEntries(tr, count)}` : ""}`}
         aria-pressed={isSel}
         className={`cal2-day ${menu?.date === date ? "is-held" : ""} flex flex-col items-center justify-start ${tall ? "py-2" : "py-1"} ${inMonth ? "" : "opacity-30"}`}
       >
@@ -380,7 +387,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     );
   }
 
-  if (!loaded) return <IrisLoader text="Kalender lädt …" />;
+  if (!loaded) return <IrisLoader text={tr("cal.loading")} />;
 
   const peopleForNew = data.members.filter((m) => m.email !== "me");
 
@@ -388,22 +395,22 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     <section>
       <div className="flex items-end justify-between gap-3">
         <h2 className="flex min-w-0 items-baseline gap-2 text-[28px] font-extrabold sm:text-[30px] leading-none tracking-[-0.03em]">
-          <span className="truncate">{view === "monat" ? monthLabel(cursorMonth).split(" ")[0] : fmtDay(selectedDay)}</span>
-          {view === "monat" && <span className="hidden text-soft sm:inline">{monthLabel(cursorMonth).split(" ")[1]}</span>}
+          <span className="truncate">{view === "monat" ? monthLabel(cursorMonth, locale).split(" ")[0] : fmtDay(selectedDay, locale)}</span>
+          {view === "monat" && <span className="hidden text-soft sm:inline">{monthLabel(cursorMonth, locale).split(" ")[1]}</span>}
           <span className={`self-center transition-opacity duration-300 ${busy ? "opacity-100" : "opacity-0"}`} aria-hidden={!busy}>
             <Iris state="thinking" tone="farben" size={18} />
           </span>
         </h2>
         <div className="flex shrink-0 items-center gap-1.5">
-          <button type="button" onClick={() => step(-1)} aria-label="Vorheriger Zeitraum" className="cal2-round">
+          <button type="button" onClick={() => step(-1)} aria-label={tr("cal.prev")} className="cal2-round">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
           <button type="button" onClick={goToday} className="cal2-round w-auto px-4 text-[14.5px] font-bold">
-            Heute
+            {tr("common.today")}
           </button>
-          <button type="button" onClick={() => step(1)} aria-label="Weiter" className="cal2-round">
+          <button type="button" onClick={() => step(1)} aria-label={tr("cal.next")} className="cal2-round">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M9 5l7 7-7 7" />
             </svg>
@@ -411,7 +418,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         </div>
       </div>
 
-      <div className="cal2-seg mt-5" role="tablist" aria-label="Kalender-Ansicht">
+      <div className="cal2-seg mt-5" role="tablist" aria-label={tr("cal.viewAria")}>
         {(["tag", "woche", "monat"] as ViewMode[]).map((v) => (
           <button
             key={v}
@@ -421,7 +428,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             onClick={() => setView(v)}
             className={`flex-1 rounded-full py-2 text-[15px] font-bold transition-colors duration-200 ${view === v ? "cal2-seg-on" : "text-soft"}`}
           >
-            {v === "tag" ? "Tag" : v === "woche" ? "Woche" : "Monat"}
+            {v === "tag" ? tr("cal.day") : v === "woche" ? tr("cal.week") : tr("cal.month")}
           </button>
         ))}
       </div>
@@ -442,7 +449,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             {view === "monat" && (
               <>
                 <div className="mt-3 grid grid-cols-7">
-                  {WEEKDAYS.map((d) => (
+                  {weekdays(tr).map((d) => (
                     <p key={d} className="py-1 text-center text-[14px] font-bold text-soft">
                       {d}
                     </p>
@@ -455,7 +462,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
               <div className="grid grid-cols-7 pb-2 pt-3">
                 {weekCells.map((date, i) => (
                   <div key={date}>
-                    <p className="pb-0.5 text-center text-[14px] font-bold text-soft">{WEEKDAYS[i]}</p>
+                    <p className="pb-0.5 text-center text-[14px] font-bold text-soft">{weekdays(tr)[i]}</p>
                     {dayCell(date, true, true)}
                   </div>
                 ))}
@@ -468,13 +475,13 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       </div>
 
       {/* Tages-Detail als Zeitachse: Zeit links, Objekt-Icon, wer wo ist. */}
-      <h3 className="mt-8 text-[22px] font-extrabold tracking-[-0.02em]">{fmtDay(selectedDay)}</h3>
+      <h3 className="mt-8 text-[22px] font-extrabold tracking-[-0.02em]">{fmtDay(selectedDay, locale)}</h3>
       {dayEntries.length === 0 && dayAbsences.length === 0 && dayInspections.length === 0 ? (
         <div className="mt-3">
           <EmptyState
-            title="An dem Tag ist nichts geplant."
+            title={tr("cal.nothingPlanned")}
             compact
-            {...(isTeam ? { actionLabel: "Schicht einteilen", onAction: () => setSheet({ kind: "day", date: selectedDay }) } : {})}
+            {...(isTeam ? { actionLabel: tr("cal.assignShift"), onAction: () => setSheet({ kind: "day", date: selectedDay }) } : {})}
           />
         </div>
       ) : (
@@ -489,7 +496,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
                   <h4 className="truncate text-[17px] font-bold tracking-tight">{place}</h4>
                   {entry.note && <p className="truncate text-[14px] font-medium text-soft">{entry.note}</p>}
                 </span>
-                {isTeam && <Avatar name={own ? "Du" : member.name} email={member.email} size={30} />}
+                {isTeam && <Avatar name={own ? tr("task.you") : member.name} email={member.email} size={30} />}
               </>
             );
             return (
@@ -498,7 +505,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
                   <button
                     type="button"
                     onClick={() => setSheet({ kind: "move", member, entry })}
-                    aria-label={`${place}, ${member.name}, ${entry.startTime} Uhr — verschieben`}
+                    aria-label={tr("cal.moveAria", { place, name: member.name, time: tr("time.clock", { time: entry.startTime }) })}
                     className={`cal2-row w-full text-left ${own ? "" : "is-quiet"}`}
                   >
                     {row}
@@ -511,21 +518,21 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           })}
           {dayAbsences.map((a) => (
             <li key={a.id} className="cal2-row">
-              <span className="cal2-time">ganztags</span>
+              <span className="cal2-time">{tr("cal.allDay")}</span>
               <span className="cal2-cap bg-[#7763b4]" aria-hidden />
               <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">
                 {isTeam ? `${a.userName.split(" ")[0]}, ` : ""}
-                {ABSENCE_LABELS[a.kind]}
+                {tr(`absence.kind.${a.kind}`)}
               </h4>
             </li>
           ))}
           {dayInspections.map((i) => (
             <li key={i.id} className="cal2-row">
               <span className="cal2-time tabular-nums">
-                {new Date(i.at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}
+                {new Date(i.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false })}
               </span>
               <span className="cal2-cap bg-ink" aria-hidden />
-              <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">Kontrolle: {i.site}</h4>
+              <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">{tr("cal.inspection", { site: i.site })}</h4>
             </li>
           ))}
         </ol>
@@ -567,7 +574,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       )}
 
       {isTeam && (
-        <Sheet open={!!sheet} onClose={() => setSheet(null)} label={sheet?.kind === "move" ? "Einsatz verschieben" : "Tag planen"}>
+        <Sheet open={!!sheet} onClose={() => setSheet(null)} label={sheet?.kind === "move" ? tr("cal.moveEntry") : tr("cal.planDay")}>
           {sheet?.kind === "day" && (
             <DayPlan
               date={sheet.date}
@@ -648,6 +655,7 @@ function AiBar({
   onConfirm: (yes: boolean) => void;
   onClose: () => void;
 }) {
+  const { t: tr, locale } = useT();
   const ready = Boolean(text.trim());
   const count = ai?.pending?.length || 0;
   const [tarife, setTarife] = useState(false);
@@ -662,13 +670,13 @@ function AiBar({
             <div className="min-w-0 flex-1">
               <p className="truncate text-[14px] font-semibold text-soft">{ai.ask}</p>
               {ai.busy && !ai.reply ? (
-                <p className="cai-shimmer mt-1 text-[16px] font-semibold">Iris plant …</p>
+                <p className="cai-shimmer mt-1 text-[16px] font-semibold">{tr("cal.irisPlans")}</p>
               ) : (
                 <p className={`mt-1 whitespace-pre-line text-[16px] font-semibold leading-snug ${ai.error ? "text-danger" : ""}`}>{ai.reply}</p>
               )}
             </div>
             {!ai.busy && (
-              <button type="button" onClick={onClose} aria-label="Schließen" className="cai-x">
+              <button type="button" onClick={onClose} aria-label={tr("cal.close")} className="cai-x">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
@@ -677,7 +685,7 @@ function AiBar({
           </div>
           {ai.upgrade && !ai.busy && (
             <button type="button" onClick={() => setTarife(true)} className={`${primaryBtn} mt-3`}>
-              Tarife ansehen
+              {tr("cal.seePlans")}
             </button>
           )}
           {ai.pending && ai.pendingId && !ai.done && (
@@ -698,10 +706,10 @@ function AiBar({
                 ))}
               </ul>
               <button type="button" disabled={ai.busy} onClick={() => onConfirm(true)} className={`${primaryBtn} mt-3`}>
-                {ai.busy ? "Teile ein …" : count === 1 ? "Einteilen und benachrichtigen" : `${count} einteilen und benachrichtigen`}
+                {ai.busy ? tr("cal.assigning") : count === 1 ? tr("cal.assignNotify") : tr("cal.assignNotifyN", { n: count })}
               </button>
               <button type="button" disabled={ai.busy} onClick={() => onConfirm(false)} className="mt-1 h-10 w-full text-[15px] font-semibold text-soft">
-                Verwerfen
+                {tr("cal.discard")}
               </button>
             </>
           )}
@@ -722,19 +730,19 @@ function AiBar({
           value={text}
           onChange={(e) => setText(e.target.value)}
           enterKeyHint="send"
-          placeholder="Wer arbeitet wann wo?"
-          aria-label="Schichten mit KI einteilen"
+          placeholder={tr("cal.aiPh")}
+          aria-label={tr("cal.aiAria")}
           className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold outline-none placeholder:font-medium placeholder:text-faint"
         />
         {ready ? (
-          <button type="submit" aria-label="Senden" disabled={ai?.busy} className="cai-send">
+          <button type="submit" aria-label={tr("chat.send")} disabled={ai?.busy} className="cai-send">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M12 19V5M5 12l7-7 7 7" />
             </svg>
           </button>
         ) : (
           <button type="button" onClick={onAuto} disabled={ai?.busy} className="cai-auto">
-            Automatisch
+            {tr("cal.auto")}
           </button>
         )}
       </form>
@@ -755,6 +763,7 @@ function DayMenu({
   onClose: () => void;
   onPick: (what: "new" | "ai" | "auto" | "week") => void;
 }) {
+  const { t: tr, locale } = useT();
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
@@ -766,10 +775,10 @@ function DayMenu({
   const left = Math.min(Math.max(12, menu.x - w / 2), vw - w - 12);
   const below = menu.y + 300 < vh;
   const items: { k: "new" | "ai" | "auto" | "week"; t: string; d: React.ReactNode }[] = [
-    { k: "new", t: "Schicht einteilen", d: <path d="M12 5v14M5 12h14" /> },
-    { k: "ai", t: "Mit KI einteilen", d: <path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3" /> },
-    { k: "auto", t: "Tag automatisch planen", d: <path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2" /> },
-    { k: "week", t: "Ganze Woche planen", d: <path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4" /> },
+    { k: "new", t: tr("cal.assignShift"), d: <path d="M12 5v14M5 12h14" /> },
+    { k: "ai", t: tr("cal.assignAi"), d: <path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3" /> },
+    { k: "auto", t: tr("cal.autoDay"), d: <path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2" /> },
+    { k: "week", t: tr("cal.autoWeek"), d: <path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4" /> },
   ];
   return (
     <div className="cai-scrim" onClick={onClose} onContextMenu={(e) => e.preventDefault()}>
@@ -782,14 +791,14 @@ function DayMenu({
       </span>
       <div
         role="menu"
-        aria-label={fmtDay(menu.date)}
+        aria-label={fmtDay(menu.date, locale)}
         className="cai-menu"
         style={{ left, width: w, ...(below ? { top: menu.y + 10 } : { bottom: vh - menu.y + 70 }) }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-4 pb-2 pt-3">
-          <p className="text-[17px] font-bold tracking-tight">{fmtDay(menu.date)}</p>
-          <p className="text-[14px] font-medium text-soft">{count ? `${count} ${count === 1 ? "Einsatz" : "Einsätze"}` : "Noch frei"}</p>
+          <p className="text-[17px] font-bold tracking-tight">{fmtDay(menu.date, locale)}</p>
+          <p className="text-[14px] font-medium text-soft">{count ? nEntries(tr, count) : tr("cal.stillFree")}</p>
         </div>
         {items.map((it, i) => (
           <button key={it.k} type="button" role="menuitem" onClick={() => onPick(it.k)} className="cai-mi" style={{ animationDelay: `${40 + i * 30}ms` }}>
@@ -822,11 +831,12 @@ function DayPlan({
   onMove: (member: Member, entry: CalEntry) => void;
   onDone: () => void;
 }) {
+  const { t: tr, locale } = useT();
   return (
     <div className="flex flex-col pb-6 pt-1">
-      <h3 className="pr-12 text-[22px] font-extrabold tracking-[-0.02em]">{fmtDay(date)}</h3>
+      <h3 className="pr-12 text-[22px] font-extrabold tracking-[-0.02em]">{fmtDay(date, locale)}</h3>
       <p className="mt-0.5 text-[15px] font-medium text-soft">
-        {rows.length ? `${rows.length} ${rows.length === 1 ? "Einsatz" : "Einsätze"} geplant` : "Noch niemand eingeteilt"}
+        {rows.length ? tr("cal.planned", { what: nEntries(tr, rows.length) }) : tr("cal.nobody")}
       </p>
       {rows.length > 0 && (
         <ol className="mt-4 flex flex-col gap-1.5">
@@ -835,14 +845,14 @@ function DayPlan({
             return (
               <li key={entry.id}>
                 <button type="button" onClick={() => onMove(member, entry)} className="cai-day-row w-full text-left">
-                  <Avatar name={own ? "Du" : member.name} email={member.email} size={34} />
+                  <Avatar name={own ? tr("task.you") : member.name} email={member.email} size={34} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[16px] font-bold">
-                      {own ? "Du" : member.name.split(" ")[0]}, {place}
+                      {own ? tr("task.you") : member.name.split(" ")[0]}, {place}
                     </span>
                     <span className="block truncate text-[14px] font-medium text-soft">
-                      {entry.startTime}
-                      {entry.endTime ? `–${entry.endTime}` : ""} Uhr{entry.note ? `, ${entry.note}` : ""}
+                      {tr("time.clock", { time: `${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""}` })}
+                      {entry.note ? `, ${entry.note}` : ""}
                     </span>
                   </span>
                   <svg className="shrink-0 text-faint" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -862,10 +872,10 @@ function DayPlan({
 }
 
 const PRESETS: { t: string; s: string; e: string }[] = [
-  { t: "Früh", s: "06:00", e: "10:00" },
-  { t: "Vormittag", s: "08:00", e: "12:00" },
-  { t: "Mittag", s: "12:00", e: "16:00" },
-  { t: "Abend", s: "17:00", e: "21:00" },
+  { t: "cal.early", s: "06:00", e: "10:00" },
+  { t: "cal.morning", s: "08:00", e: "12:00" },
+  { t: "cal.midday", s: "12:00", e: "16:00" },
+  { t: "cal.evening", s: "17:00", e: "21:00" },
 ];
 
 /**
@@ -873,6 +883,7 @@ const PRESETS: { t: string; s: string; e: string }[] = [
  * Taste steht der ganze Satz, so wie ihn die Person bekommt.
  */
 function NewEntry({ date, people, me, absent = [], onDone }: { date: string; people: Member[]; me: string | null; absent?: string[]; onDone: () => void }) {
+  const { t: tr, locale } = useT();
   const [sites, setSites] = useState<{ id: string; name: string }[]>([]);
   const [who, setWho] = useState(people.find((p) => p.email.toLowerCase() !== me && !absent.includes(p.email.toLowerCase()))?.email || people[0]?.email || "");
   const [site, setSite] = useState("");
@@ -906,7 +917,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
 
   const person = people.find((p) => p.email === who);
   const others = person && person.email.toLowerCase() !== me;
-  const first = person ? (person.email.toLowerCase() === me ? "Du" : person.name.split(" ")[0]) : "";
+  const first = person ? (person.email.toLowerCase() === me ? tr("task.you") : person.name.split(" ")[0]) : "";
   const isAbsent = person ? absent.includes(person.email.toLowerCase()) : false;
 
   async function save() {
@@ -928,7 +939,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
     }).catch(() => null);
     const d = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
-    if (!res?.ok) return setError(d.error || "Das hat nicht geklappt.");
+    if (!res?.ok) return setError(d.error || tr("wages.failed"));
     if (typeof navigator !== "undefined") navigator.vibrate?.(8);
     if (d.warnings?.length) setWarnings(d.warnings);
     else onDone();
@@ -937,7 +948,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
   if (warnings) {
     return (
       <div className="flex flex-col gap-3">
-        <Note tone="ok">Eingeteilt{others ? `, ${first} hat alle Details bekommen` : ""}.</Note>
+        <Note tone="ok">{others ? tr("cal.assignedSent", { name: first }) : tr("cal.assigned")}</Note>
         {warnings.map((w) => (
           <Note key={w} tone="warn">
             {w}
@@ -950,11 +961,11 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
     );
   }
 
-  if (people.length === 0) return <Note tone="warn">Lade zuerst jemanden ins Team ein.</Note>;
+  if (people.length === 0) return <Note tone="warn">{tr("cal.inviteFirst")}</Note>;
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" role="radiogroup" aria-label="Wer">
+      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1" role="radiogroup" aria-label={tr("cal.who")}>
         {people.map((p) => {
           const on = p.email === who;
           const off = absent.includes(p.email.toLowerCase());
@@ -967,16 +978,16 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
               onClick={() => setWho(p.email)}
               className={`cai-person ${on ? "is-on" : ""} ${off ? "is-off" : ""}`}
             >
-              <Avatar name={p.email.toLowerCase() === me ? "Du" : p.name} email={p.email} size={44} />
-              <span className="mt-1.5 max-w-[68px] truncate text-[14px] font-semibold">{p.email.toLowerCase() === me ? "Du" : p.name.split(" ")[0]}</span>
-              {off && <span className="text-[12.5px] font-semibold text-soft">frei</span>}
+              <Avatar name={p.email.toLowerCase() === me ? tr("task.you") : p.name} email={p.email} size={44} />
+              <span className="mt-1.5 max-w-[68px] truncate text-[14px] font-semibold">{p.email.toLowerCase() === me ? tr("task.you") : p.name.split(" ")[0]}</span>
+              {off && <span className="text-[12.5px] font-semibold text-soft">{tr("cal.off")}</span>}
             </button>
           );
         })}
       </div>
 
       {sites.length > 0 ? (
-        <div className="-mx-1 flex flex-wrap gap-1.5 px-1" role="radiogroup" aria-label="Wo">
+        <div className="-mx-1 flex flex-wrap gap-1.5 px-1" role="radiogroup" aria-label={tr("cal.where")}>
           {sites.map((s) => (
             <button key={s.id} type="button" role="radio" aria-checked={site === s.name} onClick={() => setSite(s.name)} className={`cai-chip ${site === s.name ? "is-on" : ""}`}>
               <ObjectIcon name={s.name} size={20} />
@@ -1000,28 +1011,28 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
               }}
               className={`cai-chip ${start === p.s && end === p.e ? "is-on" : ""}`}
             >
-              {p.t}
+              {tr(p.t)}
               <span className="tabular-nums text-soft">
                 {Number(p.s.slice(0, 2))}–{Number(p.e.slice(0, 2))}
               </span>
             </button>
           ))}
         </div>
-        <DateInput className={field}  value={day} onChange={(e) => setDay(e.target.value)} aria-label="Tag" />
+        <DateInput className={field}  value={day} onChange={(e) => setDay(e.target.value)} aria-label={tr("te.day")} />
         <div className="flex gap-2">
-          <TimeInput className={field}  value={start} onChange={(e) => setStart(e.target.value)} aria-label="Beginn" />
-          <TimeInput className={field}  value={end} onChange={(e) => setEnd(e.target.value)} aria-label="Ende" />
+          <TimeInput className={field}  value={start} onChange={(e) => setStart(e.target.value)} aria-label={tr("wages.start")} />
+          <TimeInput className={field}  value={end} onChange={(e) => setEnd(e.target.value)} aria-label={tr("cal.end")} />
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
-        <input className={field} value={what} onChange={(e) => setWhat(e.target.value)} placeholder="Was ist zu tun? z. B. Unterhaltsreinigung" aria-label="Was" maxLength={120} />
+        <input className={field} value={what} onChange={(e) => setWhat(e.target.value)} placeholder={tr("cal.whatPh")} aria-label={tr("cal.what")} maxLength={120} />
         <textarea
           className={`${field} h-auto min-h-[88px] resize-none py-3 leading-snug`}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Besonderheiten und Warum, z. B. Schlüssel beim Hausmeister, Kunde hat Besuch"
-          aria-label="Besonderheiten"
+          placeholder={tr("cal.notePh")}
+          aria-label={tr("cal.notes")}
           maxLength={500}
           rows={3}
         />
@@ -1030,23 +1041,22 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
       {site.trim() && who && (
         <div className="cai-sum">
           <p className="text-[16px] font-semibold leading-snug">
-            {first}, {fmtShort(day)}, {start}
-            {end ? `–${end}` : ""} Uhr, {site}
+            {first}, {fmtShort(day, locale)}, {tr("time.clock", { time: `${start}${end ? `–${end}` : ""}` })}, {site}
             {what.trim() ? `: ${what.trim()}` : ""}
           </p>
           <p className="mt-1 text-[14px] font-medium text-soft">
             {isAbsent
-              ? `${first} ist an dem Tag abwesend.`
+              ? tr("cal.absentThatDay", { name: first })
               : others
-                ? `${first} bekommt alle Details als Nachricht${note.trim() ? ", mit deinen Besonderheiten" : ""}.`
-                : "Kommt in deinen Kalender."}
+                ? tr(note.trim() ? "cal.getsDetailsNotes" : "cal.getsDetails", { name: first })
+                : tr("cal.yourCalendar")}
           </p>
         </div>
       )}
 
       {error && <Note tone="err">{error}</Note>}
       <button className={primaryBtn} disabled={busy || !site.trim() || !who || !day || !start} onClick={() => void save()}>
-        {busy ? "Teile ein …" : others ? `Einteilen und an ${first} senden` : "Einteilen"}
+        {busy ? tr("cal.assigning") : others ? tr("cal.assignSend", { name: first }) : tr("cal.assign")}
       </button>
     </div>
   );
@@ -1057,6 +1067,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
  * Hinweise, wer benachrichtigt wird), dann bestätigt der Admin.
  */
 function MoveEntry({ member, entry, me, onDone }: { member: Member; entry: CalEntry; me: string | null; onDone: (date?: string) => void }) {
+  const { t: tr, locale } = useT();
   const [day, setDay] = useState(entry.date);
   const [start, setStart] = useState(entry.startTime);
   const [end, setEnd] = useState(entry.endTime || "");
@@ -1077,7 +1088,7 @@ function MoveEntry({ member, entry, me, onDone }: { member: Member; entry: CalEn
     setBusy(false);
     if (!res?.ok) {
       setCheck(null);
-      return setError(d.error || "Das hat nicht geklappt.");
+      return setError(d.error || tr("wages.failed"));
     }
     if (dryRun) setCheck({ warnings: d.warnings || [], notifies: d.notifies || null });
     else onDone(day);
@@ -1089,7 +1100,7 @@ function MoveEntry({ member, entry, me, onDone }: { member: Member; entry: CalEn
         <ObjectIcon name={entry.label || entry.title} size={44} />
         <div className="min-w-0">
           <p className="truncate text-[17px] font-bold">{entry.label || entry.title}</p>
-          <p className="truncate text-[15px] font-medium">{member.email.toLowerCase() === me ? "Dein Einsatz" : member.name}</p>
+          <p className="truncate text-[15px] font-medium">{member.email.toLowerCase() === me ? tr("cal.yourEntry") : member.name}</p>
         </div>
       </div>
       <DateInput
@@ -1100,7 +1111,7 @@ function MoveEntry({ member, entry, me, onDone }: { member: Member; entry: CalEn
           setDay(e.target.value);
           setCheck(null);
         }}
-        aria-label="Tag"
+        aria-label={tr("te.day")}
       />
       <div className="flex gap-2">
         <TimeInput
@@ -1111,7 +1122,7 @@ function MoveEntry({ member, entry, me, onDone }: { member: Member; entry: CalEn
             setStart(e.target.value);
             setCheck(null);
           }}
-          aria-label="Beginn"
+          aria-label={tr("wages.start")}
         />
         <TimeInput
           className={field}
@@ -1121,7 +1132,7 @@ function MoveEntry({ member, entry, me, onDone }: { member: Member; entry: CalEn
             setEnd(e.target.value);
             setCheck(null);
           }}
-          aria-label="Ende"
+          aria-label={tr("cal.end")}
         />
       </div>
       {error && <Note tone="err">{error}</Note>}
@@ -1133,12 +1144,12 @@ function MoveEntry({ member, entry, me, onDone }: { member: Member; entry: CalEn
             </Note>
           ))}
           <p className="px-1 text-[15px] font-medium">
-            {check.notifies ? `${check.notifies.split(" ")[0]} wird über die Änderung benachrichtigt.` : "Keine weiteren Folgen."}
+            {check.notifies ? tr("cal.willBeNotified", { name: check.notifies.split(" ")[0] }) : tr("cal.noConsequences")}
           </p>
         </>
       )}
       <button className={primaryBtn} disabled={busy || !changed || !day || !start} onClick={() => void call(!check)}>
-        {busy ? "Einen Moment …" : check ? "Verschieben bestätigen" : "Verschieben"}
+        {busy ? tr("cal.moment") : check ? tr("cal.confirmMove") : tr("cal.move")}
       </button>
     </div>
   );

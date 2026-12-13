@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Sheet from "./Sheet";
 import { DateInput } from "./TimeField";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Löhne und Einkünfte (Stefan, 14.12.2026). Eine Fläche, zwei Linsen:
@@ -51,35 +52,58 @@ type Line = {
   employment?: Employment | null;
 };
 
-const euro = (v: number) => v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
-const hours = (min: number) => `${(min / 60).toLocaleString("de-DE", { maximumFractionDigits: 1 })} Std.`;
-const monthName = (m: string) =>
-  new Date(`${m}-15T12:00:00`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
-const monthShort = (m: string) => new Date(`${m}-15T12:00:00`).toLocaleDateString("de-DE", { month: "short" });
-const dayDe = (iso?: string) =>
-  iso ? new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" }) : "";
-const METHOD: Record<string, string> = { ueberweisung: "Überweisung", bar: "Bar gegen Quittung", lohnbuero: "Über das Lohnbüro" };
+type TFn = (key: string, vars?: Record<string, string | number>) => string;
+type Fmt = {
+  t: TFn;
+  euro: (v: number) => string;
+  hours: (min: number) => string;
+  monthName: (m: string) => string;
+  monthShort: (m: string) => string;
+  day: (iso?: string) => string;
+  method: (m: string) => string;
+  status: (s: Line["status"]) => string;
+  kind: (k: string) => string;
+};
+const KINDS = ["Minijob", "Teilzeit", "Vollzeit", "Aushilfe"];
 
-const STATUS: Record<Line["status"], { word: string; cls: string }> = {
-  "ohne-vertrag": { word: "Ohne Vertrag", cls: "bg-paper text-soft" },
-  offen: { word: "Offen", cls: "bg-paper text-ink" },
-  freigegeben: { word: "Freigegeben", cls: "wage-chip-blue" },
-  ausgezahlt: { word: "Ausgezahlt", cls: "wage-chip-done" },
+/** Zahlen, Daten und Wörter in der Sprache der Person (Werte an den Server bleiben deutsch). */
+function useFmt(): Fmt {
+  const { t, locale } = useT();
+  return {
+    t,
+    euro: (v) => v.toLocaleString(locale, { style: "currency", currency: "EUR" }),
+    hours: (min) => t("wages.hours", { n: (min / 60).toLocaleString(locale, { maximumFractionDigits: 1 }) }),
+    monthName: (m) => new Date(`${m}-15T12:00:00`).toLocaleDateString(locale, { month: "long", year: "numeric" }),
+    monthShort: (m) => new Date(`${m}-15T12:00:00`).toLocaleDateString(locale, { month: "short" }),
+    day: (iso) => (iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) : ""),
+    method: (m) => t(`wages.method.${m}`),
+    status: (st) => t(`wages.status.${st}`),
+    kind: (k) => (KINDS.includes(k) ? t(`wages.kind.${k}`) : k),
+  };
+}
+
+const STATUS: Record<Line["status"], { cls: string }> = {
+  "ohne-vertrag": { cls: "bg-paper text-soft" },
+  offen: { cls: "bg-paper text-ink" },
+  freigegeben: { cls: "wage-chip-blue" },
+  ausgezahlt: { cls: "wage-chip-done" },
 };
 
 function Chip({ status }: { status: Line["status"] }) {
+  const f = useFmt();
   const s = STATUS[status];
-  return <span className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-semibold ${s.cls}`}>{s.word}</span>;
+  return <span className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-semibold ${s.cls}`}>{f.status(status)}</span>;
 }
 
-async function post(url: string, body: unknown): Promise<{ ok: boolean; error?: string }> {
+async function post(url: string, body: unknown, t: TFn): Promise<{ ok: boolean; error?: string }> {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
-  if (!r) return { ok: false, error: "Keine Verbindung." };
+  if (!r) return { ok: false, error: t("wages.noConnection") };
   const d = await r.json().catch(() => ({}));
-  return r.ok ? { ok: true } : { ok: false, error: d.error || "Das hat nicht geklappt." };
+  return r.ok ? { ok: true } : { ok: false, error: d.error || t("wages.failed") };
 }
 
 export default function WagesPanel({ className = "" }: { className?: string }) {
+  const f = useFmt();
   const [data, setData] = useState<{ role: "lead" | "member"; month?: string; months: string[]; lines: Line[]; employment?: Employment | null } | null>(null);
   const [month, setMonth] = useState<string | null>(null);
   const [err, setErr] = useState("");
@@ -88,7 +112,7 @@ export default function WagesPanel({ className = "" }: { className?: string }) {
     const r = await fetch(`/api/wages${m ? `?month=${m}` : ""}`, { cache: "no-store" }).catch(() => null);
     const d = r ? await r.json().catch(() => null) : null;
     if (!r?.ok || !d) {
-      setErr(d?.error || "Löhne konnten nicht geladen werden.");
+      setErr(d?.error || f.t("wages.loadFailed"));
       return;
     }
     setErr("");
@@ -125,6 +149,7 @@ function LeadWages({
   onMonth: (m: string) => void;
   reload: () => Promise<void> | void;
 }) {
+  const f = useFmt();
   const [open, setOpen] = useState<Line | null>(null);
   const lines = data.lines;
   const total = lines.reduce((s, l) => s + (l.amount || 0), 0);
@@ -141,21 +166,21 @@ function LeadWages({
             onClick={() => onMonth(m)}
             className={`shrink-0 rounded-full px-4 py-2 text-[15px] font-semibold transition ${m === month ? "bg-ink text-paper" : "bg-fill text-ink hover:opacity-80"}`}
           >
-            {monthShort(m)}
+            {f.monthShort(m)}
           </button>
         ))}
       </div>
 
       <div className="mt-6">
-        <p className="text-[15px] font-semibold text-soft">{monthName(month)}, brutto</p>
-        <p className="mt-1 text-[40px] font-bold leading-none tabular-nums tracking-tight">{euro(total)}</p>
+        <p className="text-[15px] font-semibold text-soft">{f.t("wages.gross", { month: f.monthName(month) })}</p>
+        <p className="mt-1 text-[40px] font-bold leading-none tabular-nums tracking-tight">{f.euro(total)}</p>
         <p className="mt-2 text-[15px] font-semibold text-soft">
-          {paid > 0 ? `${euro(paid)} ausgezahlt` : "Noch nichts ausgezahlt"}
-          {toApprove > 0 ? `, ${toApprove} warten auf Freigabe` : ""}
+          {paid > 0 ? f.t("wages.paidOut", { amount: f.euro(paid) }) : f.t("wages.nothingPaid")}
+          {toApprove > 0 ? f.t("wages.waitingApproval", { n: toApprove }) : ""}
         </p>
         {lines.some((l) => l.shifts > 0 || l.record) && (
           <a href={`/api/wages/pdf?month=${month}&all=1`} download className="docs-link mt-3">
-            Alle Lohnzettel als PDF laden
+            {f.t("wages.allPdf")}
           </a>
         )}
       </div>
@@ -166,22 +191,22 @@ function LeadWages({
             <button type="button" onClick={() => setOpen(l)} className="block w-full rounded-card bg-fill px-5 py-4 text-left transition hover:opacity-90">
               <span className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 truncate text-[16px] font-semibold">{l.name}</span>
-                {l.amount !== null && <span className="shrink-0 text-[17px] font-bold tabular-nums">{euro(l.amount)}</span>}
+                {l.amount !== null && <span className="shrink-0 text-[17px] font-bold tabular-nums">{f.euro(l.amount)}</span>}
               </span>
               <span className="mt-1.5 flex items-center justify-between gap-3">
                 <span className="min-w-0 text-[14px] font-medium text-soft">
-                  {l.status === "ohne-vertrag" ? "Kein Stundenlohn hinterlegt" : `${hours(l.minutes)}, ${l.shifts} ${l.shifts === 1 ? "Schicht" : "Schichten"}`}
-                  {l.shiftsOpen > 0 ? `, ${l.shiftsOpen} offen` : ""}
+                  {l.status === "ohne-vertrag" ? f.t("wages.noRate") : `${f.hours(l.minutes)}, ${f.t(l.shifts === 1 ? "wages.oneShift" : "wages.nShifts", { n: l.shifts })}`}
+                  {l.shiftsOpen > 0 ? f.t("wages.nOpenSuffix", { n: l.shiftsOpen }) : ""}
                 </span>
                 <Chip status={l.status} />
               </span>
             </button>
           </li>
         ))}
-        {lines.length === 0 && <li className="rounded-card bg-fill px-5 py-4 text-[15px] font-semibold text-soft">Noch keine Mitarbeiter in der Firma.</li>}
+        {lines.length === 0 && <li className="rounded-card bg-fill px-5 py-4 text-[15px] font-semibold text-soft">{f.t("wages.noStaff")}</li>}
       </ul>
       <p className="mt-4 text-[14px] font-medium text-soft">
-        Beträge sind brutto aus freigegebenen Zeiten, Stundenlohn und Zuschlägen. Steuern und Abgaben rechnet dein Lohnbüro.
+        {f.t("wages.leadNote")}
       </p>
 
       <LeadSheet line={open} month={month} onClose={() => setOpen(null)} onDone={async () => { setOpen(null); await reload(); }} />
@@ -190,6 +215,7 @@ function LeadWages({
 }
 
 function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month: string; onClose: () => void; onDone: () => Promise<void> }) {
+  const f = useFmt();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [method, setMethod] = useState<"ueberweisung" | "bar" | "lohnbuero">("ueberweisung");
@@ -197,7 +223,7 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
   const [contract, setContract] = useState(false);
   useEffect(() => {
     setError("");
-    setReference(line ? `Lohn ${monthName(month)}` : "");
+    setReference(line ? f.t("wages.refDefault", { month: f.monthName(month) }) : "");
     setContract(false);
   }, [line, month]);
 
@@ -205,7 +231,7 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
     if (!line) return;
     setBusy(true);
     setError("");
-    const r = await post("/api/wages", { month, email: line.email, ...body });
+    const r = await post("/api/wages", { month, email: line.email, ...body }, f.t);
     setBusy(false);
     if (!r.ok) setError(r.error || "");
     else await onDone();
@@ -213,22 +239,22 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
 
   const l = line;
   return (
-    <Sheet open={!!l} onClose={onClose} label={l ? l.name : "Lohn"}>
+    <Sheet open={!!l} onClose={onClose} label={l ? l.name : f.t("wages.wage")}>
       {l && !contract && (
         <div className="pb-4">
-          <p className="pr-12 text-[16px] font-semibold text-soft">{monthName(month)}</p>
-          {l.amount !== null && <p className="mt-2 text-[36px] font-bold leading-none tabular-nums tracking-tight">{euro(l.amount)}</p>}
+          <p className="pr-12 text-[16px] font-semibold text-soft">{f.monthName(month)}</p>
+          {l.amount !== null && <p className="mt-2 text-[36px] font-bold leading-none tabular-nums tracking-tight">{f.euro(l.amount)}</p>}
 
           <div className="mt-5 rounded-[22px] bg-fill px-5 py-4 text-[15px] font-medium leading-relaxed">
-            <Row k="Zeiten" v={`${hours(l.minutes)} aus ${l.shifts} freigegebenen Schichten`} />
-            {l.hourlyRate ? <Row k="Stundenlohn" v={euro(l.hourlyRate)} /> : null}
-            <Row k="Vertrag" v={contractWord(l.employment)} />
-            {l.record && <Row k="Freigegeben" v={`${dayDe(l.record.approvedAt)}, ${l.record.approvedByName}`} />}
-            {l.record?.paidAt && <Row k="Ausgezahlt" v={`${dayDe(l.record.paidAt)}, ${METHOD[l.record.method || "ueberweisung"]}`} />}
-            {l.record && <Row k="Prüfsumme" v={l.record.proofDigest.slice(0, 12)} mono />}
+            <Row k={f.t("wages.times")} v={f.t("wages.timesFrom", { hours: f.hours(l.minutes), n: l.shifts })} />
+            {l.hourlyRate ? <Row k={f.t("wages.rate")} v={f.euro(l.hourlyRate)} /> : null}
+            <Row k={f.t("wages.contract")} v={contractWord(f, l.employment)} />
+            {l.record && <Row k={f.t("wages.status.freigegeben")} v={`${f.day(l.record.approvedAt)}, ${l.record.approvedByName}`} />}
+            {l.record?.paidAt && <Row k={f.t("wages.status.ausgezahlt")} v={`${f.day(l.record.paidAt)}, ${f.method(l.record.method || "ueberweisung")}`} />}
+            {l.record && <Row k={f.t("wages.checksum")} v={l.record.proofDigest.slice(0, 12)} mono />}
           </div>
           {l.changedSinceApproval && !l.record?.paidAt && (
-            <p className="mt-3 text-[15px] font-semibold text-ink">Seit der Freigabe haben sich Zeiten geändert. Nimm die Freigabe zurück und gib neu frei.</p>
+            <p className="mt-3 text-[15px] font-semibold text-ink">{f.t("wages.changedSince")}</p>
           )}
 
           {l.status === "freigegeben" && (
@@ -236,14 +262,14 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
               <div className="flex flex-wrap gap-2">
                 {(["ueberweisung", "bar", "lohnbuero"] as const).map((m) => (
                   <button key={m} type="button" onClick={() => setMethod(m)} className={`rounded-full px-4 py-2 text-[15px] font-semibold ${method === m ? "bg-ink text-paper" : "bg-fill text-ink"}`}>
-                    {METHOD[m]}
+                    {f.method(m)}
                   </button>
                 ))}
               </div>
               <input
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
-                placeholder="Verwendungszweck oder Quittungsnummer"
+                placeholder={f.t("wages.refPh")}
                 className="mt-3 h-12 w-full rounded-full bg-fill px-5 text-[16px] font-semibold outline-none placeholder:text-soft focus:ring-2 focus:ring-ink/30"
               />
             </div>
@@ -254,22 +280,22 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
           <div className="mt-6 flex flex-col gap-2">
             {l.status === "ohne-vertrag" && (
               <button type="button" onClick={() => setContract(true)} className="w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-paper">
-                Vertrag anlegen
+                {f.t("wages.createContract")}
               </button>
             )}
             {l.status === "offen" && (
               <button type="button" disabled={busy || l.shifts === 0} onClick={() => void act({ action: "approve" })} className="w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-paper disabled:opacity-50">
-                {l.shifts === 0 ? "Noch keine freigegebenen Zeiten" : `Lohn für ${l.name.split(" ")[0]} freigeben`}
+                {l.shifts === 0 ? f.t("wages.noApprovedTimes") : f.t("wages.approveFor", { name: l.name.split(" ")[0] })}
               </button>
             )}
             {l.status === "freigegeben" && (
               <button type="button" disabled={busy} onClick={() => void act({ action: "pay", method, reference })} className="w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-paper disabled:opacity-50">
-                Auszahlung an {l.name.split(" ")[0]} vermerken
+                {f.t("wages.markPaid", { name: l.name.split(" ")[0] })}
               </button>
             )}
             {l.status === "freigegeben" && (
               <button type="button" disabled={busy} onClick={() => void act({ action: "revoke" })} className="w-full py-2 text-[15px] font-semibold text-soft">
-                Freigabe zurücknehmen
+                {f.t("wages.revoke")}
               </button>
             )}
             {(l.shifts > 0 || l.record) && (
@@ -278,12 +304,12 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
                 download
                 className="flex w-full items-center justify-center rounded-full bg-fill py-3 text-[16px] font-semibold text-ink"
               >
-                Lohnzettel als PDF laden
+                {f.t("wages.slipPdf")}
               </a>
             )}
             {l.status !== "ohne-vertrag" && (
               <button type="button" onClick={() => setContract(true)} className="w-full py-2 text-[15px] font-semibold text-soft">
-                Vertrag ansehen oder ändern
+                {f.t("wages.viewContract")}
               </button>
             )}
           </div>
@@ -294,11 +320,11 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
   );
 }
 
-function contractWord(e?: Employment | null): string {
-  if (!e) return "Keiner";
-  if (e.status === "angeboten") return `Wartet auf Unterschrift seit ${dayDe(e.at)}`;
-  if (e.status === "unterschrieben") return `In der App unterschrieben am ${dayDe(e.signedAt)}`;
-  return `Von Hand eingetragen am ${dayDe(e.at)}`;
+function contractWord(f: Fmt, e?: Employment | null): string {
+  if (!e) return f.t("wages.contractNone");
+  if (e.status === "angeboten") return f.t("wages.contractWaiting", { date: f.day(e.at) });
+  if (e.status === "unterschrieben") return f.t("wages.contractSigned", { date: f.day(e.signedAt) });
+  return f.t("wages.contractManual", { date: f.day(e.at) });
 }
 
 function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
@@ -311,6 +337,7 @@ function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
 }
 
 function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Promise<void>; onBack: () => void }) {
+  const f = useFmt();
   const e = line.employment;
   const [rate, setRate] = useState(e ? String(e.hourlyRate).replace(".", ",") : line.hourlyRate ? String(line.hourlyRate).replace(".", ",") : "");
   const [kind, setKind] = useState(e?.kind || "Minijob");
@@ -321,7 +348,7 @@ function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Pr
   const save = async (mode: "angebot" | "manuell") => {
     setBusy(true);
     setError("");
-    const r = await post("/api/employment", { email: line.email, hourlyRate: rate, kind, hoursPerWeek: hpw, startDate: start, mode });
+    const r = await post("/api/employment", { email: line.email, hourlyRate: rate, kind, hoursPerWeek: hpw, startDate: start, mode }, f.t);
     setBusy(false);
     if (!r.ok) setError(r.error || "");
     else await onSaved();
@@ -329,35 +356,35 @@ function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Pr
   const field = "h-12 w-full rounded-full bg-fill px-5 text-[16px] font-semibold outline-none placeholder:text-soft focus:ring-2 focus:ring-ink/30";
   return (
     <div className="pb-4">
-      <p className="pr-12 text-[16px] font-semibold text-soft">Arbeitsvertrag für {line.name}</p>
-      {e && <p className="mt-2 text-[15px] font-semibold">{contractWord(e)}</p>}
+      <p className="pr-12 text-[16px] font-semibold text-soft">{f.t("wages.contractFor", { name: line.name })}</p>
+      {e && <p className="mt-2 text-[15px] font-semibold">{contractWord(f, e)}</p>}
       {e && (
         <a href={`/api/wages/pdf?kind=employment&email=${encodeURIComponent(line.email)}`} download className="docs-link mt-2">
-          Vertrag als PDF laden
+          {f.t("wages.contractPdf")}
         </a>
       )}
       <div className="mt-5 flex flex-col gap-3">
-        <input value={rate} onChange={(x) => setRate(x.target.value)} inputMode="decimal" placeholder="Stundenlohn in €" className={field} aria-label="Stundenlohn in Euro" />
+        <input value={rate} onChange={(x) => setRate(x.target.value)} inputMode="decimal" placeholder={f.t("wages.ratePh")} className={field} aria-label={f.t("wages.rateAria")} />
         <div className="flex flex-wrap gap-2">
-          {["Minijob", "Teilzeit", "Vollzeit", "Aushilfe"].map((k) => (
+          {KINDS.map((k) => (
             <button key={k} type="button" onClick={() => setKind(k)} className={`rounded-full px-4 py-2 text-[15px] font-semibold ${kind === k ? "bg-ink text-paper" : "bg-fill text-ink"}`}>
-              {k}
+              {f.kind(k)}
             </button>
           ))}
         </div>
-        <input value={hpw} onChange={(x) => setHpw(x.target.value)} inputMode="numeric" placeholder="Stunden je Woche (optional)" className={field} aria-label="Stunden je Woche" />
-        <DateInput value={start} onChange={(x) => setStart(x.target.value)}  className={field} aria-label="Beginn" />
+        <input value={hpw} onChange={(x) => setHpw(x.target.value)} inputMode="numeric" placeholder={f.t("wages.hpwPh")} className={field} aria-label={f.t("wages.hpw")} />
+        <DateInput value={start} onChange={(x) => setStart(x.target.value)}  className={field} aria-label={f.t("wages.start")} />
       </div>
       {error && <p className="mt-3 text-[15px] font-semibold text-danger">{error}</p>}
       <div className="mt-6 flex flex-col gap-2">
         <button type="button" disabled={busy} onClick={() => void save("angebot")} className="w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-paper disabled:opacity-50">
-          An {line.name.split(" ")[0]} zum Unterschreiben senden
+          {f.t("wages.sendToSign", { name: line.name.split(" ")[0] })}
         </button>
         <button type="button" disabled={busy} onClick={() => void save("manuell")} className="w-full rounded-full bg-fill py-3 text-[16px] font-semibold text-ink disabled:opacity-50">
-          Liegt auf Papier vor, so eintragen
+          {f.t("wages.onPaper")}
         </button>
         <button type="button" onClick={onBack} className="w-full py-2 text-[15px] font-semibold text-soft">
-          Zurück zum Lohn
+          {f.t("wages.backToWage")}
         </button>
       </div>
     </div>
@@ -367,6 +394,7 @@ function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Pr
 /* ── Eigene Einkünfte ────────────────────────────────────────────────── */
 
 function MyEarnings({ className, lines, employment, reload }: { className: string; lines: Line[]; employment: Employment | null; reload: () => Promise<void> | void }) {
+  const f = useFmt();
   const [open, setOpen] = useState<Line | null>(null);
   const [sign, setSign] = useState(false);
   const now = lines[0];
@@ -379,9 +407,9 @@ function MyEarnings({ className, lines, employment, reload }: { className: strin
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons3d/vertrag.png" alt="" aria-hidden className="h-12 w-12 shrink-0 object-contain" />
           <span className="min-w-0 flex-1">
-            <span className="block text-[17px] font-bold">Dein Vertrag wartet auf dich</span>
+            <span className="block text-[17px] font-bold">{f.t("wages.contractWaitsYou")}</span>
             <span className="tile-sub mt-0.5 block text-[15px] font-semibold">
-              {euro(employment.hourlyRate)} je Stunde, {employment.kind}. Lesen und unterschreiben.
+              {f.t("wages.offerLine", { rate: f.euro(employment.hourlyRate), kind: f.kind(employment.kind) })}
             </span>
           </span>
         </button>
@@ -389,12 +417,12 @@ function MyEarnings({ className, lines, employment, reload }: { className: strin
 
       {now && (
         <div>
-          <p className="text-[15px] font-semibold text-soft">{monthName(now.month)}, brutto</p>
-          {now.amount !== null && <p className="mt-1 text-[40px] font-bold leading-none tabular-nums tracking-tight">{euro(now.amount)}</p>}
+          <p className="text-[15px] font-semibold text-soft">{f.t("wages.gross", { month: f.monthName(now.month) })}</p>
+          {now.amount !== null && <p className="mt-1 text-[40px] font-bold leading-none tabular-nums tracking-tight">{f.euro(now.amount)}</p>}
           <p className="mt-2 text-[15px] font-semibold text-soft">
             {now.amount === null
-              ? "Sobald dein Vertrag gilt, siehst du hier deinen Lohn."
-              : `${hours(now.minutes)} freigegeben${now.shiftsOpen > 0 ? `, ${now.shiftsOpen} ${now.shiftsOpen === 1 ? "Schicht wartet" : "Schichten warten"} noch auf Freigabe` : ""}`}
+              ? f.t("wages.onceContract")
+              : `${f.t("wages.hoursApproved", { hours: f.hours(now.minutes) })}${now.shiftsOpen > 0 ? f.t(now.shiftsOpen === 1 ? "wages.oneShiftWaits" : "wages.nShiftsWait", { n: now.shiftsOpen }) : ""}`}
           </p>
         </div>
       )}
@@ -404,52 +432,52 @@ function MyEarnings({ className, lines, employment, reload }: { className: strin
           <li key={l.month}>
             <button type="button" onClick={() => setOpen(l)} className="block w-full rounded-card bg-fill px-5 py-4 text-left transition hover:opacity-90">
               <span className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 truncate text-[16px] font-semibold">{monthName(l.month)}</span>
-                {l.amount !== null && l.shifts > 0 && <span className="shrink-0 text-[17px] font-bold tabular-nums">{euro(l.amount)}</span>}
+                <span className="min-w-0 truncate text-[16px] font-semibold">{f.monthName(l.month)}</span>
+                {l.amount !== null && l.shifts > 0 && <span className="shrink-0 text-[17px] font-bold tabular-nums">{f.euro(l.amount)}</span>}
               </span>
               <span className="mt-1.5 flex items-center justify-between gap-3">
-                <span className="min-w-0 text-[14px] font-medium text-soft">{l.shifts > 0 ? `${hours(l.minutes)}, ${l.shifts} ${l.shifts === 1 ? "Schicht" : "Schichten"}` : "Keine freigegebenen Zeiten"}</span>
+                <span className="min-w-0 text-[14px] font-medium text-soft">{l.shifts > 0 ? `${f.hours(l.minutes)}, ${f.t(l.shifts === 1 ? "wages.oneShift" : "wages.nShifts", { n: l.shifts })}` : f.t("wages.noApprovedTimes")}</span>
                 {(l.shifts > 0 || l.record) && <Chip status={l.status} />}
               </span>
             </button>
           </li>
         ))}
       </ul>
-      {paidYear > 0 && <p className="mt-4 text-[15px] font-semibold text-soft">In den letzten sechs Monaten ausgezahlt: {euro(paidYear)}</p>}
+      {paidYear > 0 && <p className="mt-4 text-[15px] font-semibold text-soft">{f.t("wages.paidSixMonths", { amount: f.euro(paidYear) })}</p>}
 
       <div className="mt-6 rounded-card bg-fill px-5 py-4">
-        <p className="text-[16px] font-semibold">Dein Vertrag</p>
+        <p className="text-[16px] font-semibold">{f.t("wages.yourContract")}</p>
         <p className="mt-1 text-[15px] font-medium text-soft">
-          {employment ? `${euro(employment.hourlyRate)} je Stunde, ${employment.kind}. ${contractWord(employment)}.` : "Noch kein Vertrag in der App. Frag deine Leitung."}
+          {employment ? f.t("wages.contractLine", { rate: f.euro(employment.hourlyRate), kind: f.kind(employment.kind), state: contractWord(f, employment) }) : f.t("wages.noContract")}
         </p>
         {employment && (
           <a href="/api/wages/pdf?kind=employment" download className="docs-link mt-3">
-            Als PDF laden
+            {f.t("wages.asPdf")}
           </a>
         )}
       </div>
-      <p className="mt-4 text-[14px] font-medium text-soft">Beträge sind brutto. Deine Lohnabrechnung mit Steuern und Abgaben kommt vom Lohnbüro.</p>
+      <p className="mt-4 text-[14px] font-medium text-soft">{f.t("wages.workerNote")}</p>
 
-      <Sheet open={!!open} onClose={() => setOpen(null)} label={open ? monthName(open.month) : "Monat"}>
+      <Sheet open={!!open} onClose={() => setOpen(null)} label={open ? f.monthName(open.month) : f.t("wages.month")}>
         {open && (
           <div className="pb-4">
-            {open.amount !== null && <p className="text-[36px] font-bold leading-none tabular-nums tracking-tight">{euro(open.amount)}</p>}
+            {open.amount !== null && <p className="text-[36px] font-bold leading-none tabular-nums tracking-tight">{f.euro(open.amount)}</p>}
             <div className="mt-5 rounded-[22px] bg-fill px-5 py-4 text-[15px] font-medium leading-relaxed">
-              <Row k="Stand" v={STATUS[open.status].word} />
-              <Row k="Zeiten" v={`${hours(open.minutes)} aus ${open.shifts} freigegebenen Schichten`} />
-              {open.hourlyRate ? <Row k="Stundenlohn" v={euro(open.hourlyRate)} /> : null}
-              {open.record && <Row k="Freigegeben" v={`${dayDe(open.record.approvedAt)}, ${open.record.approvedByName}`} />}
-              {open.record?.paidAt && <Row k="Ausgezahlt" v={`${dayDe(open.record.paidAt)}, ${METHOD[open.record.method || "ueberweisung"]}`} />}
-              {open.record?.reference && <Row k="Zweck" v={open.record.reference} />}
-              {open.record && <Row k="Prüfsumme" v={open.record.proofDigest.slice(0, 12)} mono />}
+              <Row k={f.t("wages.state")} v={f.status(open.status)} />
+              <Row k={f.t("wages.times")} v={f.t("wages.timesFrom", { hours: f.hours(open.minutes), n: open.shifts })} />
+              {open.hourlyRate ? <Row k={f.t("wages.rate")} v={f.euro(open.hourlyRate)} /> : null}
+              {open.record && <Row k={f.t("wages.status.freigegeben")} v={`${f.day(open.record.approvedAt)}, ${open.record.approvedByName}`} />}
+              {open.record?.paidAt && <Row k={f.t("wages.status.ausgezahlt")} v={`${f.day(open.record.paidAt)}, ${f.method(open.record.method || "ueberweisung")}`} />}
+              {open.record?.reference && <Row k={f.t("wages.purpose")} v={open.record.reference} />}
+              {open.record && <Row k={f.t("wages.checksum")} v={open.record.proofDigest.slice(0, 12)} mono />}
             </div>
-            <p className="mt-3 text-[14px] font-medium text-soft">Die Prüfsumme steht auch im Protokoll der Firma. Ändert sich eine Zeit später, passt sie nicht mehr.</p>
+            <p className="mt-3 text-[14px] font-medium text-soft">{f.t("wages.checksumNote")}</p>
             <a
               href={`/api/wages/pdf?month=${open.month}`}
               download
               className="mt-5 flex w-full items-center justify-center rounded-full bg-ink py-3 text-[16px] font-semibold text-paper"
             >
-              Lohnzettel als PDF laden
+              {f.t("wages.slipPdf")}
             </a>
           </div>
         )}
@@ -461,6 +489,7 @@ function MyEarnings({ className, lines, employment, reload }: { className: strin
 }
 
 function SignSheet({ open, employment, onClose, onSigned }: { open: boolean; employment: Employment | null; onClose: () => void; onSigned: () => Promise<void> }) {
+  const f = useFmt();
   const [name, setName] = useState("");
   const [ok, setOk] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -470,38 +499,38 @@ function SignSheet({ open, employment, onClose, onSigned }: { open: boolean; emp
   const sign = async () => {
     setBusy(true);
     setError("");
-    const r = await post("/api/employment", { action: "sign", name });
+    const r = await post("/api/employment", { action: "sign", name }, f.t);
     setBusy(false);
     if (!r.ok) setError(r.error || "");
     else await onSigned();
   };
   return (
-    <Sheet open={open} onClose={onClose} label="Arbeitsvertrag">
+    <Sheet open={open} onClose={onClose} label={f.t("wages.employmentContract")}>
       <div className="pb-4">
         <div className="rounded-[22px] bg-fill px-5 py-4 text-[15px] font-medium leading-relaxed">
-          <Row k="Stundenlohn" v={euro(e.hourlyRate)} />
-          <Row k="Art" v={e.kind} />
-          {e.hoursPerWeek ? <Row k="Stunden je Woche" v={String(e.hoursPerWeek)} /> : null}
-          {e.startDate ? <Row k="Beginn" v={dayDe(`${e.startDate}T12:00:00`)} /> : null}
-          <Row k="Angeboten von" v={`${e.byName}, ${dayDe(e.at)}`} />
+          <Row k={f.t("wages.rate")} v={f.euro(e.hourlyRate)} />
+          <Row k={f.t("wages.kindLabel")} v={f.kind(e.kind)} />
+          {e.hoursPerWeek ? <Row k={f.t("wages.hpw")} v={String(e.hoursPerWeek)} /> : null}
+          {e.startDate ? <Row k={f.t("wages.start")} v={f.day(`${e.startDate}T12:00:00`)} /> : null}
+          <Row k={f.t("wages.offeredBy")} v={`${e.byName}, ${f.day(e.at)}`} />
         </div>
         <p className="mt-4 text-[15px] font-medium text-soft">
-          Mit deinem Namen bestätigst du diese Bedingungen. Schifta speichert Name, Zeitpunkt und eine Prüfsumme der Bedingungen im Protokoll deiner Firma.
+          {f.t("wages.signNote")}
         </p>
         <input
           value={name}
           onChange={(x) => setName(x.target.value)}
-          placeholder="Dein voller Name"
+          placeholder={f.t("wages.fullName")}
           autoComplete="name"
           className="mt-4 h-12 w-full rounded-full bg-fill px-5 text-[16px] font-semibold outline-none placeholder:text-soft focus:ring-2 focus:ring-ink/30"
         />
         <label className="mt-3 flex items-center gap-3 text-[15px] font-semibold">
           <input type="checkbox" checked={ok} onChange={(x) => setOk(x.target.checked)} className="h-5 w-5 accent-current" />
-          Ich habe die Bedingungen gelesen.
+          {f.t("wages.readTerms")}
         </label>
         {error && <p className="mt-3 text-[15px] font-semibold text-danger">{error}</p>}
         <button type="button" disabled={busy || !ok || name.trim().length < 3} onClick={() => void sign()} className="mt-5 w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-paper disabled:opacity-50">
-          Vertrag unterschreiben
+          {f.t("wages.signContract")}
         </button>
       </div>
     </Sheet>

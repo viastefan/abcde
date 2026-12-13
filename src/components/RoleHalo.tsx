@@ -159,7 +159,10 @@ export function RoleHaloAvatar({
   const colors = usePersonColors(avatarUrl, email || name);
   const halo = haloColors(colors.base, colors.second, role);
   const label = role === "admin" ? "Admin" : role === "client" ? "Kunde" : "Mitarbeiter";
-  const spread = Math.round(size * 0.42);
+  // Dritte Fassung (Stefan, 13.12.2026): ganz minimal. Nur ein feiner,
+  // weicher Verlauf knapp hinter dem Bildrand, der sich langsam
+  // verformt — man erkennt ihn, mehr nicht.
+  const spread = Math.max(3, Math.round(size * 0.12));
   return (
     <span
       className={`role-aura relative inline-flex shrink-0 ${animated ? "is-live" : ""} is-${role}`}
@@ -168,14 +171,14 @@ export function RoleHaloAvatar({
       aria-label={`Deine Rolle: ${label}`}
       title={`Rolle: ${label}`}
     >
-      {/* Links nur wenig Überstand: am Handy sitzt das Bild 24 px vom
-          Rand, und die Seite schneidet dort ab — der Schein fließt darum
-          nach rechts, oben und unten aus. */}
-      <span aria-hidden className="role-aura-glow" style={{ top: -spread, right: -spread * 1.4, bottom: -spread, left: -4 }}>
-        <i style={{ background: halo.c1 }} />
-        <i style={{ background: halo.c2 }} />
-        <i style={{ background: halo.ring }} />
-      </span>
+      <span
+        aria-hidden
+        className="role-aura-glow"
+        style={{
+          inset: -spread,
+          background: `conic-gradient(from 0deg, ${halo.c1}, ${halo.c2}, ${halo.ring}, ${halo.c1})`,
+        }}
+      />
       <span className="relative">
         <Avatar name={name} email={email} avatarUrl={avatarUrl} size={size} />
       </span>

@@ -57,3 +57,43 @@
 .dark .churn-chip.is-on{background:#5EB0FF;color:#0e0d0b}
 .churn-note{display:block;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--color-fill);font-size:16px;font-weight:530;line-height:1.4;resize:none;outline:none;color:var(--color-ink);animation:qt-pop .3s cubic-bezier(.32,.72,0,1) both}
 .churn-note::placeholder{color:var(--color-soft)}
+
+/* Orts-Feld der Schicht-Karte (LabelPicker, 14.12.2026): Ort-Zeichen im
+   Feld, Leeren-Taste, ruhiger Fokus, Vorschläge gleiten weich auf und zu. */
+.lp{position:relative}
+.lp-pin{position:absolute;left:16px;top:0;height:50px;display:grid;place-items:center;color:var(--color-soft);pointer-events:none;transition:color .25s}
+.lp.is-open .lp-pin{color:var(--color-primary)}
+.dark .lp.is-open .lp-pin{color:#5EB0FF}
+.lp-input{height:50px;padding:0 44px 0 44px;font-weight:600;transition:box-shadow .3s cubic-bezier(.32,.72,0,1),background .3s}
+.lp-input::placeholder{color:var(--color-soft);font-weight:560}
+.lp-input:focus{box-shadow:0 0 0 2px color-mix(in srgb,var(--color-primary) 45%,transparent),0 8px 24px -12px color-mix(in srgb,var(--color-primary) 40%,transparent)}
+.dark .lp-input:focus{box-shadow:0 0 0 2px rgba(94,176,255,.45)}
+.lp-clear{position:absolute;right:9px;top:9px;width:32px;height:32px;display:grid;place-items:center;border-radius:999px;color:var(--color-soft);animation:qt-pop .28s cubic-bezier(.32,1.4,.5,1) both}
+.lp-clear:active{transform:scale(.9)}
+.lp-list{transform-origin:top center;animation:lp-in .34s cubic-bezier(.32,.72,0,1) both;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+.lp-list.is-closing{animation:lp-out .2s cubic-bezier(.32,.72,0,1) both}
+@keyframes lp-in{from{opacity:0;transform:translateY(-6px) scale(.98);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes lp-out{to{opacity:0;transform:translateY(-4px) scale(.985)}}
+.lp-row{animation:lp-row .32s cubic-bezier(.32,.72,0,1) both}
+@keyframes lp-row{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.lp-list button{transition:background .18s,transform .15s}
+.lp-list button:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){.lp-list,.lp-row,.lp-list.is-closing{animation:none}}
+
+/* Orts-Feld offen: die Start-Taste gleitet weg, Feld und Vorschläge
+   bekommen die ganze Breite der Karte (14.12.2026). */
+.shift-start{transition:transform .35s cubic-bezier(.32,.72,0,1),box-shadow .3s ease,width .42s cubic-bezier(.32,.72,0,1),margin .42s cubic-bezier(.32,.72,0,1),opacity .3s ease}
+.shift-start.is-tucked{width:0;margin-left:-16px;opacity:0;transform:scale(.6);pointer-events:none;overflow:hidden}
+.shift-start.is-tucked::before{animation:none;opacity:0}
+.lp-list button .min-w-0 span{white-space:nowrap}
+
+/* Auswahl-Kacheln mit Grafik (13.12.2026): Mini-Bildschirm im Rahmen,
+   gewählt = feiner Primär-Ring, ohne Fläche dahinter. */
+.opt-tile-frame { box-shadow: 0 0 0 1.5px rgba(40, 30, 10, 0.08), 0 10px 24px -16px rgba(20, 16, 10, 0.35); transition: box-shadow .25s cubic-bezier(.32,.72,0,1), transform .25s cubic-bezier(.32,.72,0,1); }
+.dark .opt-tile-frame { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.08); }
+.opt-tile:active .opt-tile-frame { transform: scale(.96); }
+.opt-tile-frame.is-on, .dark .opt-tile-frame.is-on { box-shadow: 0 0 0 2.5px #2545D3, 0 10px 24px -14px rgba(37, 69, 211, .45); }
+.dark .opt-tile-frame.is-on { box-shadow: 0 0 0 2.5px #8AAFF6; }
+.opt-check { animation: opt-pop .32s cubic-bezier(.32,.72,0,1) both; }
+@keyframes opt-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .opt-check { animation: none; } }

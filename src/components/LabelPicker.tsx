@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ObjectIcon from "./ObjectIcon";
+import { useT } from "@/lib/i18n/client";
 import type { JobSite } from "@/lib/types";
 
 /**
@@ -19,15 +20,25 @@ export default function LabelPicker({
   value,
   onChange,
   sites,
+  onOpenChange,
 }: {
   value: string;
   onChange: (v: string) => void;
   sites: JobSite[];
+  /** Offen: die Karte macht Platz (Start-Taste gleitet weg). */
+  onOpenChange?: (open: boolean) => void;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<Row[]>([]);
   const [admin, setAdmin] = useState(false);
   const [hi, setHi] = useState(0);
+  // Weich zu (14.12.2026): die Liste gleitet aus, statt zu verschwinden.
+  const [closing, setClosing] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    onOpenChange?.(open && !closing);
+  }, [open, closing, onOpenChange]);
   const seq = useRef(0);
   const box = useRef<HTMLDivElement | null>(null);
 
@@ -83,26 +94,42 @@ export default function LabelPicker({
   useEffect(() => {
     if (!open) return;
     const off = (e: PointerEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+      if (box.current && !box.current.contains(e.target as Node)) close();
     };
     document.addEventListener("pointerdown", off);
     return () => document.removeEventListener("pointerdown", off);
   }, [open]);
 
+  function close() {
+    setClosing(true);
+    window.setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, 200);
+  }
+
   const pick = (r: Row) => {
     onChange(r.value);
-    setOpen(false);
+    close();
+    inputRef.current?.blur();
   };
 
   return (
-    <div ref={box} className="mt-3">
+    <div ref={box} className={`lp mt-3 ${open && !closing ? "is-open" : ""}`}>
+      <span className="lp-pin" aria-hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+      </span>
       <input
+        ref={inputRef}
         value={value}
         onChange={(e) => {
           onChange(e.target.value);
           setOpen(true);
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setClosing(false);
+          setOpen(true);
+        }}
         onKeyDown={(e) => {
           if (!open || !rows.length) return;
           if (e.key === "ArrowDown") {
@@ -114,20 +141,34 @@ export default function LabelPicker({
           } else if (e.key === "Enter") {
             e.preventDefault();
             pick(rows[hi]);
-          } else if (e.key === "Escape") setOpen(false);
+          } else if (e.key === "Escape") close();
         }}
-        placeholder={admin ? "Ort, Adresse oder @Kunde" : "Ort oder Objekt"}
-        aria-label="Ort oder Kunde"
+        placeholder={admin ? t("picker.adminPh") : t("picker.workerPh")}
+        aria-label={t("picker.aria")}
         aria-expanded={open}
         aria-autocomplete="list"
         role="combobox"
         autoComplete="off"
-        className="shift-input w-full rounded-full px-4 py-3 text-base outline-none"
+        className="shift-input lp-input w-full rounded-full text-base outline-none"
       />
+      {value && (
+        <button
+          type="button"
+          aria-label={t("picker.clear")}
+          className="lp-clear"
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => {
+            onChange("");
+            inputRef.current?.focus();
+          }}
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      )}
       {open && rows.length > 0 && (
-        <ul role="listbox" className="shift-suggest mt-2 flex flex-col rounded-[22px] p-1.5">
+        <ul role="listbox" className={`shift-suggest lp-list mt-2 flex flex-col rounded-[22px] p-1.5 ${closing ? "is-closing" : ""}`}>
           {rows.map((r, i) => (
-            <li key={r.key}>
+            <li key={r.key} className="lp-row" style={{ animationDelay: `${Math.min(i, 6) * 28}ms` }}>
               <button
                 type="button"
                 role="option"

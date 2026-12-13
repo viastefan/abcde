@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -125,8 +126,6 @@ function LoginVideo() {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const NET_ERROR = "Das hat gerade nicht geklappt — bitte versuch es noch einmal.";
-const ROLE_LABEL: Record<string, string> = { worker: "Mitarbeiter", client: "Kunde" };
 
 function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -155,6 +154,9 @@ export default function AuthForm({
   /** Vorgefüllte Adresse (aus dem Login-Link der Zugangs-Mail). */
   initialIdentifier?: string;
 }) {
+  const { t } = useT();
+  const NET_ERROR = t("common.tryAgain");
+  const ROLE_LABEL: Record<string, string> = { worker: t("role.worker"), client: t("role.client") };
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState(initialIdentifier || "");
@@ -361,7 +363,7 @@ export default function AuthForm({
       return;
     }
     setDemoBusy(false);
-    setDemoError("Die Demo ließ sich gerade nicht öffnen — bitte gleich noch einmal.");
+    setDemoError(t("auth.demoFailed"));
   }
 
   async function requestCode() {
@@ -380,7 +382,7 @@ export default function AuthForm({
       setErrorAt(data.reason === "email" ? "email" : "form");
       setError(
         res.status === 429
-          ? "Gerade kamen zu viele Anfragen. Bitte warte einen Moment und versuch es dann noch einmal."
+          ? t("auth.tooMany")
           : data.error || NET_ERROR,
       );
       return false;
@@ -417,18 +419,18 @@ export default function AuthForm({
       if (data.needName) {
         setNeedName(true);
         setErrorAt("name");
-        setError("Zu dieser Adresse gibt es noch kein Konto. Trag deinen Namen ein, dann legen wir es an.");
+        setError(t("auth.noAccount"));
         setStep("email");
         setCode("");
         return;
       }
       setErrorAt("code");
       if (data.reason === "expired" || data.reason === "none") {
-        setError("Der Code ist abgelaufen. Fordere einfach einen neuen an.");
+        setError(t("auth.codeExpired"));
         setCode("");
         setResendIn(0);
       } else if (data.reason === "wrong") {
-        setError("Der Code stimmt nicht. Schau noch einmal in die E-Mail.");
+        setError(t("auth.codeWrong"));
         setCode("");
         codeRef.current?.focus({ preventScroll: true });
       } else {
@@ -455,12 +457,12 @@ export default function AuthForm({
     setError("");
     if (register && !name.trim()) {
       setErrorAt("name");
-      setError("Bitte trag deinen Namen ein — so sieht dich dein Team.");
+      setError(t("auth.needName"));
       return;
     }
     if (!EMAIL_RE.test(email.trim())) {
       setErrorAt("email");
-      setError("Das sieht nicht wie eine E-Mail-Adresse aus. Bitte prüfe die Schreibweise.");
+      setError(t("auth.badEmail"));
       return;
     }
     setBusy(true);
@@ -472,7 +474,7 @@ export default function AuthForm({
     mode === "register"
       ? inviteToken ? `/login?invite=${inviteToken}` : "/login"
       : inviteToken ? `/register?invite=${inviteToken}` : "/register";
-  const switchLabel = mode === "register" ? "Ich habe schon ein Konto" : "Neu hier? Konto erstellen";
+  const switchLabel = mode === "register" ? t("auth.haveAccount") : t("auth.newHere");
 
   const oauthHref = (provider: "google" | "apple") =>
     `/api/auth/oauth/${provider}?from=${mode}${inviteToken ? `&invite=${inviteToken}` : ""}${
@@ -492,18 +494,18 @@ export default function AuthForm({
     }
   };
 
-  const title = step === "code" ? "Code eingeben" : register ? "Konto erstellen" : "Willkommen zurück";
+  const title = step === "code" ? t("auth.enterCode") : register ? t("auth.createAccount") : t("auth.welcomeBack");
   // Kopf dreiteilig (Stefan, 13.12.2026): eine Schrift, eine Größe, der
   // mittlere Teil leiser getönt wie bei Apple. Ersetzt die kleine Zeile
   // darunter — keine kleinen Texte im Kopf.
   const titleParts: [string, string, string] =
     step === "code"
-      ? ["Code eingeben.", "Gerade geschickt an", email]
+      ? [t("auth.tEnterCode"), t("auth.tJustSent"), email]
       : register && !inviteToken
-        ? ["Firma anlegen.", "Ohne Passwort,", "nur mit Code."]
+        ? [t("auth.tCreateCompany"), t("auth.tNoPassword"), t("auth.tCodeOnly")]
         : register
-          ? ["Konto erstellen.", "Ohne Passwort,", "nur mit Code."]
-          : ["Willkommen zurück.", "Ohne Passwort,", "nur mit Code."];
+          ? [t("auth.tCreateAccount"), t("auth.tNoPassword"), t("auth.tCodeOnly")]
+          : [t("auth.tWelcomeBack"), t("auth.tNoPassword"), t("auth.tCodeOnly")];
   const hasOauth = oauth.google || oauth.apple;
 
   return (
@@ -542,20 +544,20 @@ export default function AuthForm({
             <h2 className="au-start-title">
               {mode === "register" ? (
                 <>
-                  Firma anlegen. <span className="au-title-dim">Schichten und Zeiten</span> an einem Ort.
+                  {t("auth.startReg1")} <span className="au-title-dim">{t("auth.startReg2")}</span> {t("auth.startReg3")}
                 </>
               ) : (
                 <>
-                  Willkommen <span className="au-title-dim">bei</span> {BRAND.name}.
+                  {t("auth.startLogin1")} <span className="au-title-dim">{t("auth.startLogin2")}</span> {t("auth.startLogin3", { brand: BRAND.name })}
                 </>
               )}
             </h2>
             <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
-              {mode === "register" ? "Konto erstellen" : "Anmelden"}
+              {mode === "register" ? t("auth.createAccount") : t("auth.signIn")}
             </button>
             <div className="au-start-row">
               <Link href={switchHref} className="au-text-btn au-on-media" tabIndex={formOpen ? -1 : 0}>
-                {mode === "register" ? "Anmelden" : "Konto erstellen"}
+                {mode === "register" ? t("auth.signIn") : t("auth.createAccount")}
               </Link>
               <button
                 type="button"
@@ -564,7 +566,7 @@ export default function AuthForm({
                 disabled={demoBusy}
                 tabIndex={formOpen ? -1 : 0}
               >
-                {demoBusy ? "Demo lädt …" : "Demo ansehen"}
+                {demoBusy ? t("auth.demoLoading") : t("auth.demo")}
               </button>
             </div>
             {demoError && <p className="au-start-error" role="alert">{demoError}</p>}
@@ -589,7 +591,7 @@ export default function AuthForm({
               onPointerCancel={onDragEnd}
             >
               <span className="au-grip" aria-hidden />
-              <button type="button" className="au-x" aria-label="Schließen" onClick={closeSheet}>
+              <button type="button" className="au-x" aria-label={t("cal.close")} onClick={closeSheet}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
@@ -611,11 +613,13 @@ export default function AuthForm({
                   <p className="au-note">
                     {invite ? (
                       <>
-                        <b>{invite.companyName}</b> lädt dich ein, als {ROLE_LABEL[invite.role] || "Mitglied"}
-                        {invite.inviterName ? `, von ${invite.inviterName}` : ""}.
+                        <b>{invite.companyName}</b>{" "}
+                        {invite.inviterName
+                          ? t("auth.invitesYouBy", { role: ROLE_LABEL[invite.role] || t("auth.member"), name: invite.inviterName })
+                          : t("auth.invitesYou", { role: ROLE_LABEL[invite.role] || t("auth.member") })}
                       </>
                     ) : (
-                      "Deine Einladung ist aktiv. Nach dem Code bist du im Team."
+                      t("auth.inviteActive")
                     )}
                   </p>
                 )}
@@ -627,24 +631,24 @@ export default function AuthForm({
                         {oauth.google && (
                           <a href={oauthHref("google")} className="au-social" aria-busy={oauthBusy === "google"} onClick={onOauth("google")}>
                             {oauthBusy === "google" ? <Spinner /> : <BrandLogo id="google" size={22} />}
-                            <span>Mit Google fortfahren</span>
-                            {lastMethod === "google" && <span className="au-last">Zuletzt</span>}
+                            <span>{t("auth.google")}</span>
+                            {lastMethod === "google" && <span className="au-last">{t("auth.last")}</span>}
                           </a>
                         )}
                         {oauth.apple && (
                           <a href={oauthHref("apple")} className="au-social" aria-busy={oauthBusy === "apple"} onClick={onOauth("apple")}>
                             {oauthBusy === "apple" ? <Spinner /> : <AppleIcon />}
-                            <span>Mit Apple fortfahren</span>
-                            {lastMethod === "apple" && <span className="au-last">Zuletzt</span>}
+                            <span>{t("auth.apple")}</span>
+                            {lastMethod === "apple" && <span className="au-last">{t("auth.last")}</span>}
                           </a>
                         )}
-                        <p className="au-or">oder mit deiner E-Mail</p>
+                        <p className="au-or">{t("auth.orEmail")}</p>
                       </div>
                     )}
 
                     {register && (
                       <div className="au-field">
-                        <label htmlFor="auth-name" className="sr-only">Dein Name</label>
+                        <label htmlFor="auth-name" className="sr-only">{t("auth.yourName")}</label>
                         <input
                           id="auth-name"
                           name="name"
@@ -653,7 +657,7 @@ export default function AuthForm({
                           autoComplete="name"
                           autoCapitalize="words"
                           enterKeyHint="next"
-                          placeholder="Dein Name"
+                          placeholder={t("auth.yourName")}
                           aria-invalid={Boolean(error && errorAt === "name")}
                           aria-describedby={error && errorAt === "name" ? "auth-name-error" : undefined}
                         />
@@ -663,8 +667,8 @@ export default function AuthForm({
                     <div className="au-field">
                       {/* Kein Wort mehr über dem Feld (Stefan, 14.12.2026): „E-Mail-Adresse"
                           steht als Platzhalter IM Feld und bleibt beim Tippen ruhig. */}
-                      <label htmlFor="auth-email" className="sr-only">E-Mail-Adresse</label>
-                      {lastMethod === "email" && hasOauth && <span className="au-last self-start">Zuletzt</span>}
+                      <label htmlFor="auth-email" className="sr-only">{t("auth.email")}</label>
+                      {lastMethod === "email" && hasOauth && <span className="au-last self-start">{t("auth.last")}</span>}
                       <input
                         id="auth-email"
                         name="email"
@@ -677,7 +681,7 @@ export default function AuthForm({
                         enterKeyHint="send"
                         data-1p-ignore
                         data-lpignore="true"
-                        placeholder="E-Mail-Adresse"
+                        placeholder={t("auth.email")}
                         value={email}
                         onChange={(e) => {
                           setEmail(e.target.value);
@@ -692,7 +696,7 @@ export default function AuthForm({
                 ) : (
                   <>
                     <div className={`au-otp ${codeFocus ? "is-focus" : ""} ${error && errorAt === "code" ? "is-error" : ""}`}>
-                      <label htmlFor="auth-code" className="sr-only">6-stelliger Code</label>
+                      <label htmlFor="auth-code" className="sr-only">{t("auth.sixDigit")}</label>
                       <input
                         id="auth-code"
                         ref={codeRef}
@@ -738,7 +742,7 @@ export default function AuthForm({
                           setBusy(false);
                         }}
                       >
-                        {resendIn > 0 ? `Code erneut senden in 0:${String(resendIn).padStart(2, "0")}` : "Code erneut senden"}
+                        {resendIn > 0 ? t("auth.resendIn", { time: `0:${String(resendIn).padStart(2, "0")}` }) : t("auth.resend")}
                       </button>
                       <button
                         type="button"
@@ -749,7 +753,7 @@ export default function AuthForm({
                           setError("");
                         }}
                       >
-                        Andere E-Mail
+                        {t("auth.otherEmail")}
                       </button>
                     </div>
                   </>
@@ -759,7 +763,7 @@ export default function AuthForm({
 
               <div className="au-foot">
                 <button type="submit" className="au-primary" disabled={busy || (step === "code" && code.length !== 6)}>
-                  {busy ? <Spinner /> : step === "email" ? "Code anfordern" : register ? "Konto erstellen" : "Anmelden"}
+                  {busy ? <Spinner /> : step === "email" ? t("auth.requestCode") : register ? t("auth.createAccount") : t("auth.signIn")}
                 </button>
                 {step === "email" && (
                   <Link href={switchHref} className="au-text-btn au-switch">
@@ -773,12 +777,12 @@ export default function AuthForm({
           {/* Desktop: Demo + Rechtliches ruhig unter der Karte */}
           <div className="au-desk-extra">
             <button type="button" className="au-text-btn" onClick={() => void startDemo()} disabled={demoBusy}>
-              {demoBusy ? "Demo lädt …" : "Demo ansehen, ohne Konto"}
+              {demoBusy ? t("auth.demoLoading") : t("auth.demoNoAccount")}
             </button>
             {demoError && <p className="au-error" role="alert">{demoError}</p>}
             <p className="au-legal">
-              <Link href="/datenschutz">Datenschutz</Link>
-              <Link href="/impressum">Impressum</Link>
+              <Link href="/datenschutz">{t("auth.privacy")}</Link>
+              <Link href="/impressum">{t("auth.imprint")}</Link>
             </p>
           </div>
         </div>

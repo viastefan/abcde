@@ -10,19 +10,15 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import ChurnAsk, { type ChurnValue } from "./ChurnAsk";
+import { useT } from "@/lib/i18n/client";
 import { TARIFE, euro, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
-
-const KURZ: Record<TarifId, { satz: string; punkte: string[] }> = {
-  free: { satz: "Für den Start.", punkte: ["Schichten", "Aufgaben", "Zeiten"] },
-  team: { satz: "Für wachsende Betriebe.", punkte: ["KI", "Planung", "Konnektoren"] },
-  ultra: { satz: "Der Betrieb plant sich selbst.", punkte: ["KI plant", "Auto-Einteilung", "Ersatz"] },
-};
 
 type Stand = { tarif: TarifId; isOwner: boolean; ultraJemals?: boolean; ultraRabattProzent?: number };
 
 const STUFE: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };
 
 export default function TarifCards({ active = true }: { active?: boolean }) {
+  const { t } = useT();
   const [stand, setStand] = useState<Stand | null>(null);
   const [busy, setBusy] = useState<TarifId | null>(null);
   const [note, setNote] = useState("");
@@ -63,10 +59,10 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
     if (res?.ok) {
       setAsking(false);
       setChurn({ reason: "", note: "" });
-      setNote(ziel === "free" ? "Zurück auf Free. Deine Daten bleiben." : `${TARIFE[ziel].name} ist aktiv.`);
+      setNote(ziel === "free" ? t("tarif.backFree") : t("tarif.nowActive", { name: TARIFE[ziel].name }));
       void load();
     } else {
-      setNote(d?.error || "Das hat nicht geklappt. Bitte noch einmal.");
+      setNote(d?.error || t("tarif.failed"));
     }
   }
 
@@ -92,32 +88,32 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
                       <path d="M2.5 6.2 5 8.6 9.6 3.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    Aktiv
+                    {t("tarif.active")}
                   </span>
                 ) : id === "team" ? (
-                  <span className="tc-badge">Beliebt</span>
+                  <span className="tc-badge">{t("tarif.popular")}</span>
                 ) : null}
               </div>
-              <p className="tc2-satz relative">{KURZ[id].satz}</p>
+              <p className="tc2-satz relative">{t(`tarif.${id}.satz`)}</p>
               <div className="tc2-pricebox relative">
                 <span className="tc2-price">{euro(preis).replace(/\s?€$/, "")}</span>
                 <span className="tc2-cur">
                   <b>€</b>
-                  {voll !== null ? <span>pro Kopf im Monat</span> : <span>für immer</span>}
+                  {voll !== null ? <span>{t("tarif.perHead")}</span> : <span>{t("tarif.forever")}</span>}
                 </span>
               </div>
               {rabatt > 0 && voll !== null && aktuell !== "ultra" && (
                 <p className="tc-was relative">
-                  statt <s>{euro(voll)}</s>, du sparst {rabatt} %
+                  {t("tarif.insteadOf")} <s>{euro(voll)}</s>, {t("tarif.youSave", { n: rabatt })}
                 </p>
               )}
               <ul className="tc2-list relative">
-                {TARIFE[id].features.slice(0, 4).map((p) => (
+                {TARIFE[id].features.slice(0, 4).map((p, fi) => (
                   <li key={p}>
                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
                       <path d="M4 9.4 7.4 12.6 14 5.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    <span>{p}</span>
+                    <span>{t(`tarif.${id}.f${fi}`)}</span>
                   </li>
                 ))}
               </ul>
@@ -128,10 +124,10 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
                   disabled={busy !== null}
                   className="tc-btn tc2-btn relative w-full rounded-full font-bold transition active:scale-[0.98] disabled:opacity-50"
                 >
-                  {busy === id ? "Einen Moment …" : `Zu ${TARIFE[id].name} wechseln`}
+                  {busy === id ? t("tarif.wait") : t("tarif.switchTo", { name: TARIFE[id].name })}
                 </button>
               )}
-              {upgrade && !darfWechseln && <p className="tc2-satz relative mt-5">Den Wechsel macht dein Admin.</p>}
+              {upgrade && !darfWechseln && <p className="tc2-satz relative mt-5">{t("tarif.adminSwitches")}</p>}
             </section>
           );
         })}
@@ -143,7 +139,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
           disabled={busy !== null}
           className="mx-auto mt-4 block py-2 text-[14px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
         >
-          Zu Free wechseln
+          {t("tarif.switchTo", { name: "Free" })}
         </button>
       )}
       {stand?.isOwner && stand.tarif !== "free" && asking && (
@@ -155,7 +151,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
             disabled={busy !== null}
             className="mt-5 w-full rounded-full bg-ink py-3 text-[15px] font-bold text-paper transition active:scale-[0.99] disabled:opacity-50"
           >
-            {busy === "free" ? "Einen Moment …" : "Zu Free wechseln"}
+            {busy === "free" ? t("tarif.wait") : t("tarif.switchTo", { name: "Free" })}
           </button>
           <button
             type="button"
@@ -165,7 +161,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
             }}
             className="mt-1 block w-full py-2.5 text-[14.5px] font-semibold text-soft transition hover:text-ink"
           >
-            {TARIFE[aktuell].name} behalten
+            {t("tarif.keep", { name: TARIFE[aktuell].name })}
           </button>
         </div>
       )}

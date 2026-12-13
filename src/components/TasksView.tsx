@@ -9,6 +9,7 @@ import { TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 import AreaSheet, { type Viewer } from "./AreaSheet";
 import TaskCheckRow, { taskMeta } from "./TaskCheckRow";
 import { useTaskChecks } from "@/lib/taskcheck";
+import { useT } from "@/lib/i18n/client";
 
 function todayStr(): string {
   const d = new Date();
@@ -26,6 +27,7 @@ function todayStr(): string {
 
 /** Fortschritts-Ring: zeichnet sich beim Erscheinen von null auf, Haken bei 100 %. */
 function ProgressRing({ done, total, size = 46 }: { done: number; total: number; size?: number }) {
+  const { t } = useT();
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
@@ -65,7 +67,7 @@ function ProgressRing({ done, total, size = 46 }: { done: number; total: number;
           {done}/{total}
         </span>
       )}
-      <span className="sr-only">{done} von {total} Bereichen erledigt</span>
+      <span className="sr-only">{t("tasks.areasDone", { done, total })}</span>
     </span>
   );
 }
@@ -125,6 +127,7 @@ function AreaRow({
   viewer?: Viewer;
   onChanged: () => Promise<void> | void;
 }) {
+  const { t } = useT();
   // Bereichs-Sheet (13.12.2026): die ganze Zeile öffnet den Arbeitsplatz
   // dieses Bereichs; abhaken, Fotos und Notizen laufen dort.
   const [open, setOpen] = useState(false);
@@ -140,7 +143,7 @@ function AreaRow({
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        aria-label={`Bereich „${area.label}" öffnen`}
+        aria-label={t("tasks.openArea", { area: area.label })}
         className={`area-row flex min-h-[60px] w-full items-center gap-3.5 rounded-[20px] p-2 text-left ${done ? "" : "task-row"} ${flash ? "area-flash" : ""}`}
       >
         <span
@@ -171,7 +174,7 @@ function AreaRow({
           )}
         </span>
         {openIssues > 0 && (
-          <span className="tg tg-red grid h-7 min-w-7 place-items-center rounded-full px-2 text-[14px] font-bold tabular-nums" aria-label={`${openIssues} offen`}>
+          <span className="tg tg-red grid h-7 min-w-7 place-items-center rounded-full px-2 text-[14px] font-bold tabular-nums" aria-label={t("tasks.nOpen", { n: openIssues })}>
             {openIssues}
           </span>
         )}
@@ -214,6 +217,7 @@ export function TaskCard({
   index?: number;
   viewer?: Viewer;
 }) {
+  const { t: tr, locale } = useT();
   const [open, setOpen] = useState(defaultOpen);
   const progress = taskProgress(task);
   const wasComplete = useRef(progress.complete);
@@ -246,9 +250,9 @@ export function TaskCard({
             ))}
             {(task.dueTime || notToday) && (
               <span className="ml-1 rounded-full bg-fill px-2.5 py-1 text-[14px] font-semibold tabular-nums text-ink">
-                {notToday ? new Date(`${task.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short" }) : ""}
+                {notToday ? new Date(`${task.date}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short" }) : ""}
                 {notToday && task.dueTime ? ", " : ""}
-                {task.dueTime ? `bis ${task.dueTime}` : ""}
+                {task.dueTime ? tr("task.until", { time: task.dueTime }) : ""}
               </span>
             )}
           </span>
@@ -299,12 +303,13 @@ function TaskListRow({
   defaultOpen?: boolean;
   index?: number;
 }) {
+  const { t, locale } = useT();
   const [open, setOpen] = useState(defaultOpen);
   return (
     <li className="task-row-in" style={{ animationDelay: `${index * 45}ms` }}>
       <TaskCheckRow
         task={task}
-        meta={taskMeta(task, today)}
+        meta={taskMeta(task, today, { t, locale })}
         open={open}
         onOpen={() => setOpen((v) => !v)}
         trailing={
@@ -347,6 +352,7 @@ export default function TasksView({
   /** Eine Aktion rechts neben dem Tagesstand (z. B. „Neu"). */
   action?: ReactNode;
 }) {
+  const { t: tr } = useT();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [doneOpen, setDoneOpen] = useState(false);
@@ -396,7 +402,7 @@ export default function TasksView({
   const top = (
     <div className="mt-4 flex items-end justify-between gap-4">
       {allAreas.length > 0 ? (
-        <p className="text-[52px] font-bold leading-none tracking-[-0.04em] tabular-nums" aria-label={`${doneAreas} von ${allAreas.length} Bereichen erledigt`}>
+        <p className="text-[52px] font-bold leading-none tracking-[-0.04em] tabular-nums" aria-label={tr("tasks.areasDone", { done: doneAreas, total: allAreas.length })}>
           {shownDone}
           <span className="text-soft">/{allAreas.length}</span>
         </p>
@@ -411,16 +417,16 @@ export default function TasksView({
     if (!action && !heading) return null;
     return (
       <section className="mt-6">
-        {heading && <h3 className="text-section font-bold tracking-tight">Aufgaben</h3>}
+        {heading && <h3 className="text-section font-bold tracking-tight">{tr("section.tasks")}</h3>}
         {top}
-        <EmptyState title="Alles geschafft!" sub="Keine offenen Aufgaben." />
+        <EmptyState title={tr("tasks.emptyTitle")} sub={tr("tasks.emptySub")} />
       </section>
     );
   }
 
   return (
     <section className="mt-6">
-      {heading && <h3 className="text-section font-bold tracking-tight">Aufgaben</h3>}
+      {heading && <h3 className="text-section font-bold tracking-tight">{tr("section.tasks")}</h3>}
       {top}
       {allAreas.length > 0 && (
         <div className="mt-4 flex gap-1" aria-hidden>
@@ -453,7 +459,7 @@ export default function TasksView({
             aria-expanded={doneOpen}
             className="mt-8 flex w-full items-center gap-2.5 text-left text-[19px] font-bold tracking-tight transition active:opacity-70"
           >
-            Erledigt
+            {tr("task.done")}
             <span className="grid h-7 min-w-7 place-items-center rounded-full px-2 text-[14px] font-bold tabular-nums tg tg-green">{done.length}</span>
             <svg
               width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden

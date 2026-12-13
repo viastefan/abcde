@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import SuccessSeal from "./SuccessSeal";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Schichtende-Pop-up (Stefan, 12.12.2026, 11:17 + 11:20 Uhr): Bei
@@ -16,6 +17,7 @@ import SuccessSeal from "./SuccessSeal";
  * sofort aus, sonst weich nach ~5,5 s.
  */
 export default function ShiftEndOverlay() {
+  const { t } = useT();
   const [data, setData] = useState<{ satz: string; offline?: boolean } | null>(null);
   const [gone, setGone] = useState(true);
   const [fading, setFading] = useState(false);
@@ -75,12 +77,10 @@ export default function ShiftEndOverlay() {
           </span>
           <span className="min-w-0">
             <span className="block text-[15px] font-bold tracking-tight text-ink">
-              {data.offline ? "Wird fälschungssicher gesichert" : "Fälschungssicher gesichert"}
+              {data.offline ? t("shiftEnd.securing") : t("shiftEnd.secured")}
             </span>
             <span className="mt-0.5 block text-[14px] font-medium leading-snug text-soft">
-              {data.offline
-                ? "Beim nächsten Sync landen deine Zeiten unveränderbar im Protokoll."
-                : "Deine Zeiten stehen unveränderbar im Protokoll. Jede spätere Änderung bliebe sichtbar."}
+              {data.offline ? t("shiftEnd.securingSub") : t("shiftEnd.securedSub")}
             </span>
           </span>
         </div>
