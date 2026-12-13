@@ -113,8 +113,8 @@ export default function ConnectorWelcomeSheet({ onConnect, userEmail }: { onConn
 
   return (
     <Sheet open={open} onClose={dismiss} label="Konnektor wählen">
-      <div className="pb-2">
-        <h2 className="pr-12 text-[24px] font-extrabold leading-[1.08] tracking-tight text-ink">Konnektor wählen</h2>
+      <div className="pb-1">
+        <h2 className="-mt-1 pr-12 text-[24px] font-extrabold leading-[1.08] tracking-tight text-ink">Konnektor wählen</h2>
         <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-soft">
           Verbinde deine KI — sie arbeitet mit deinen Zeiten.
         </p>
@@ -129,16 +129,17 @@ export default function ConnectorWelcomeSheet({ onConnect, userEmail }: { onConn
                 role="radio"
                 aria-checked={active}
                 onClick={() => setChoice(c.id)}
-                className={`flex items-center gap-3.5 rounded-3xl bg-paper p-4 text-left transition active:scale-[0.99] ${
-                  active ? "ring-2 ring-ink" : ""
+                className={`flex items-center gap-3.5 rounded-3xl p-4 text-left transition-colors duration-200 ${
+                  active ? "sel-on" : "bg-paper"
                 }`}
+                style={{ WebkitTapHighlightColor: "transparent", touchAction: "manipulation" }}
               >
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white">
                   <ChoiceIcon id={c.id} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[16px] font-bold tracking-tight text-ink">{c.name}</span>
-                  <span className="block text-[13.5px] font-medium text-soft">{c.hint}</span>
+                  <span className="block text-[14px] font-medium text-soft">{c.hint}</span>
                 </span>
                 <span
                   aria-hidden
@@ -161,14 +162,14 @@ export default function ConnectorWelcomeSheet({ onConnect, userEmail }: { onConn
             dismiss();
             onConnect();
           }}
-          className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full bg-ink text-[16px] font-bold text-paper transition hover:opacity-90 active:scale-[0.99]"
+          className="mt-5 flex h-[52px] w-full items-center justify-center rounded-full bg-ink text-[16px] font-bold text-paper transition hover:opacity-90 active:opacity-80"
         >
           Verbinden
         </button>
         <button
           type="button"
           onClick={dismiss}
-          className="mt-2 flex h-11 w-full items-center justify-center rounded-full text-[15px] font-semibold text-soft transition hover:text-ink active:scale-[0.99]"
+          className="mt-2 flex h-11 w-full items-center justify-center rounded-full text-[15px] font-semibold text-soft transition hover:text-ink active:opacity-70"
         >
           Später
         </button>

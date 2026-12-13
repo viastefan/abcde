@@ -28,6 +28,10 @@ const EASE = "cubic-bezier(.32,.72,0,1)";
 const DUR = 440;
 const INSET = 8;
 const RADIUS = 34;
+/* Unten konzentrisch zu den runden Ecken des iPhones (≈ 55 pt Geräte-
+   Radius minus 8 pt Abstand): die Ecken des Sheets laufen parallel zum
+   Bildschirmrand, nichts wird angeschnitten. */
+const RADIUS_BOTTOM = 47;
 
 function useIsMobile() {
   const [m, setM] = useState<boolean | null>(null);
@@ -312,7 +316,7 @@ export default function Sheet({
           bottom: inset,
           height: h ?? undefined,
           maxHeight: h === null ? `calc(${size === "lg" ? 94 : 88}dvh - ${INSET}px)` : undefined,
-          borderRadius: radius,
+          borderRadius: `${radius}px ${radius}px ${RADIUS_BOTTOM * (1 - p)}px ${RADIUS_BOTTOM * (1 - p)}px`,
           transform: `translateY(${enterY}px)`,
           transition: anim,
         }}
@@ -321,7 +325,7 @@ export default function Sheet({
         <div className="relative shrink-0 select-none" onPointerDown={onGripDown} style={{ paddingTop: safeTop, touchAction: "none" }}>
           {/* Etwas mehr Luft zwischen Griff und Kopfzeile (Stefan, 13.12.2026):
               Griff oben, Titel und Kreuz 8 px tiefer als zuvor. */}
-          <div className="relative transition-[height] duration-300" style={{ height: 60 + 10 * (1 - p) }}>
+          <div className="relative transition-[height] duration-300" style={{ height: 60 - 8 * (1 - p) }}>
             <button
               type="button"
               data-grip
