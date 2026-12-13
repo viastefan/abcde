@@ -28,6 +28,9 @@ export default function Avatar(props: {
       <span
         className="av-tap inline-flex shrink-0 rounded-full"
         onClick={(e) => {
+          // Liegt das Bild schon in einer Taste oder einem Link (Menü,
+          // Profil, Zeile), gehört der Tipp dieser Taste — nie schlucken.
+          if ((e.currentTarget.parentElement as HTMLElement | null)?.closest("button, a, [role=button]")) return;
           e.preventDefault();
           e.stopPropagation();
           window.dispatchEvent(

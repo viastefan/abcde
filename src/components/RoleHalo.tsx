@@ -180,7 +180,9 @@ export function RoleHaloAvatar({
         }}
       />
       <span className="relative">
-        <Avatar name={name} email={email} avatarUrl={avatarUrl} size={size} />
+        {/* Liegt immer in einer eigenen Taste (Menü, Profil) — kein
+            Personen-Menü, sonst schluckt es den Tipp. */}
+        <Avatar name={name} email={email} avatarUrl={avatarUrl} size={size} noMenu />
       </span>
     </span>
   );
