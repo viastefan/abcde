@@ -174,6 +174,20 @@ export default function AuthForm({
   const [lastMethod, setLastMethod] = useState<"google" | "apple" | "email" | null>(null);
   // Handy: Sheet zu = Start-Schirm (Marke + Tasten). Desktop: Karte immer da.
   const [formOpen, setFormOpen] = useState(Boolean(oauthNotice || inviteToken || initialIdentifier));
+  // Doku-Pop-up oben rechts (nur Desktop).
+  const [docsOpen, setDocsOpen] = useState(false);
+  useEffect(() => {
+    if (!docsOpen) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !(e.target as HTMLElement | null)?.closest(".au-docs")) setDocsOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [docsOpen]);
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{ y: number; t: number } | null>(null);
@@ -523,6 +537,41 @@ export default function AuthForm({
         <span>{BRAND.name}</span>
       </div>
 
+      {/* Desktop (Stefan, 13.12.2026, 19:02 Uhr): Wortmarke oben links
+          auf der Seite (nicht mehr in der Karte), oben rechts die Doku
+          mit kleinem Pop-up, ganz unten mittig die Datenschutz-Zeile. */}
+      <div className="au-desk-top">
+        <Link href="/" className="au-desk-logo" aria-label={BRAND.name}>
+          <IrisMarkTon size={30} />
+          <span>{BRAND.name}</span>
+        </Link>
+        <div className="au-docs">
+          <button
+            type="button"
+            className="au-docs-btn"
+            aria-label={t("auth.docs")}
+            aria-expanded={docsOpen}
+            aria-controls="au-docs-pop"
+            onClick={() => setDocsOpen((v) => !v)}
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z" />
+              <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20" transform="translate(0 -2)" />
+              <path d="M8.5 7.5h7M8.5 11h5" />
+            </svg>
+          </button>
+          {docsOpen && (
+            <div id="au-docs-pop" className="au-docs-pop" role="dialog" aria-label={t("auth.docs")}>
+              <p className="au-docs-h">{t("auth.docs")}</p>
+              <p className="au-docs-p">{t("auth.docsHint")}</p>
+              <Link href="/docs" className="au-docs-go">
+                {t("auth.docsOpen")}
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+
       <div className="au-grid">
         {/* Desktop: Motion-Bühne im runden Container */}
         <div className="au-stage-wrap">
@@ -780,13 +829,14 @@ export default function AuthForm({
               {demoBusy ? t("auth.demoLoading") : t("auth.demoNoAccount")}
             </button>
             {demoError && <p className="au-error" role="alert">{demoError}</p>}
-            <p className="au-legal">
-              <Link href="/datenschutz">{t("auth.privacy")}</Link>
-              <Link href="/impressum">{t("auth.imprint")}</Link>
-            </p>
           </div>
         </div>
       </div>
+      <p className="au-legal au-legal-bottom">
+        <span>{t("auth.legalLine")}</span>
+        <Link href="/datenschutz">{t("auth.privacy")}</Link>
+        <Link href="/impressum">{t("auth.imprint")}</Link>
+      </p>
     </main>
   );
 }

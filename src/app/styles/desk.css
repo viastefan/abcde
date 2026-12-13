@@ -76,3 +76,26 @@
 .dark .site-scope .hs-tone-3 { background: color-mix(in srgb, #5EB0FF 13%, var(--color-paper)); }
 .dark .site-scope .hs-tone-4 { background: color-mix(in srgb, #2545D3 26%, var(--color-paper)); }
 @media (prefers-reduced-motion: reduce) { .site-scope .hs-tone { transition: none; } }
+
+/* ── Anmelden am Desktop (Stefan, 13.12.2026, 19:02 Uhr): Wortmarke oben
+   links auf der Seite, Doku oben rechts mit Pop-up, Datenschutz-Zeile
+   ganz unten mittig. Auf dem Handy bleibt alles wie es ist. ── */
+.au-desk-top, .au-legal-bottom { display: none; }
+@media (min-width: 1024px) {
+  .au-root .au-desk-top { display: flex; align-items: center; justify-content: space-between; position: absolute; top: 0; left: 0; right: 0; z-index: 5; padding: 26px clamp(32px, 4vw, 64px) 0; }
+  .au-root .au-desk-logo { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: var(--au-ink, var(--color-ink)); text-decoration: none; }
+  .au-root .au-sheet .au-mark { display: none; }
+  .au-docs { position: relative; }
+  .au-docs-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--au-card, var(--color-fill)); color: var(--au-ink, var(--color-ink)); transition: transform .2s cubic-bezier(.32,.72,0,1), opacity .2s; }
+  .au-docs-btn:hover { opacity: .8; }
+  .au-docs-btn:active { transform: scale(.94); }
+  .au-docs-pop { position: absolute; right: 0; top: calc(100% + 10px); width: 280px; padding: 18px; border-radius: 22px; background: var(--au-card, var(--color-fill)); box-shadow: 0 24px 60px -28px rgba(0,0,0,.45); animation: au-docs-in .32s cubic-bezier(.32,.72,0,1) both; transform-origin: top right; }
+  .au-docs-h { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--au-ink, var(--color-ink)); }
+  .au-docs-p { margin-top: 4px; font-size: 15px; font-weight: 560; line-height: 1.4; color: var(--au-soft, var(--color-soft)); }
+  .au-docs-go { margin-top: 14px; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 999px; background: var(--au-ink, var(--color-ink)); color: var(--au-ground, var(--color-paper)); font-size: 15px; font-weight: 700; text-decoration: none; }
+  .au-root .au-legal-bottom { display: flex; justify-content: center; gap: 16px; position: absolute; left: 0; right: 0; bottom: 20px; font-size: 14px; font-weight: 560; color: var(--au-faint, var(--color-faint)); }
+  .au-root .au-legal-bottom a { color: var(--au-soft, var(--color-soft)); text-decoration: none; }
+  .au-root .au-legal-bottom a:hover { color: var(--au-ink, var(--color-ink)); }
+}
+@keyframes au-docs-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .au-docs-pop { animation: none; } }
