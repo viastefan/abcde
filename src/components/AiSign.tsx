@@ -222,7 +222,7 @@ export function AiSignHost({ paid }: { paid: boolean }) {
 }
 
 /** Platz neben dem Profilbild: zeigt das Zeichen, solange die KI greift. */
-export function AiSignDock({ size = 32, children, collapse, rest }: { size?: number; children?: ReactNode; /** Ohne Iris nur so viel Breite belegen (Header) — sonst immer size. */ collapse?: number; /** Iris ruht dauerhaft im Dock (Plus/Ultra), auch ohne laufende KI. */ rest?: boolean }) {
+export function AiSignDock({ size = 32, children, collapse, rest, here }: { size?: number; /** Eigenes Zeichen, solange die KI arbeitet (Header: Aven-Iris). */ here?: ReactNode; children?: ReactNode; /** Ohne Iris nur so viel Breite belegen (Header) — sonst immer size. */ collapse?: number; /** Iris ruht dauerhaft im Dock (Plus/Ultra), auch ohne laufende KI. */ rest?: boolean }) {
   const [state, setState] = useState<"none" | "here" | "leave">("none");
   useEffect(() => {
     let t = 0;
@@ -250,7 +250,13 @@ export function AiSignDock({ size = 32, children, collapse, rest }: { size?: num
         transition: collapse !== undefined ? "width 360ms cubic-bezier(.32,.72,0,1)" : undefined,
       }}
     >
-      {state === "none" && !rest ? children : <DotsLogo size={size} mode={state === "leave" && !rest ? "scatter" : "idle"} />}
+      {state === "none" && !rest
+        ? children
+        : here && state === "here"
+          ? here
+          : here
+            ? children
+            : <DotsLogo size={size} mode={state === "leave" && !rest ? "scatter" : "idle"} />}
     </span>
   );
 }

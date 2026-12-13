@@ -4760,3 +4760,7 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 /* Eingabeleiste einzeilig (Stefan, 13.12.2026): auch geöffnet startet
    das Feld mit genau einer Zeile und wächst erst mit dem Text. */
 .kc-dock.is-open .kc-ta { min-height: 0; }
+
+/* Zahlen in der Seitenleiste dicht (Stefan, 13.12.2026: „19 zu weit
+   auseinander"): proportionale Ziffern, leicht enger gesetzt. */
+.sb-rw-coins { font-variant-numeric: proportional-nums; letter-spacing: -0.04em; }

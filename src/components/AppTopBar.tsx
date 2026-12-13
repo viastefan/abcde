@@ -22,6 +22,7 @@ import { RoleHaloAvatar } from "./RoleHalo";
 import type { RoleKind } from "@/lib/rolehalo";
 import ObjectIcon from "./ObjectIcon";
 import { AiSignDock } from "./AiSign";
+import Iris from "./Iris";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
 import { CREATE_MENU_EVENT } from "./CreateMenuSheet";
 import { useT } from "@/lib/i18n/client";
@@ -393,20 +394,17 @@ export default function AppTopBar({
             {/* MUSE-STAND (Stefan, 13.12.2026, 07:55 Uhr): klein und
                 minimal neben dem Profilbild, organisch verformt statt
                 runder Kugel, feine Punkte (Iris mini). */}
-            <span className="relative block h-8 shrink-0" style={{ zIndex: 30 }} aria-hidden>
+            <span className="relative block h-8 w-8 shrink-0" style={{ zIndex: 30 }} aria-hidden>
               <span className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
                 {/* Licht statt erkennbarer Iris (13.12.2026): hinter dem
                     Bild leuchtet es nur weich, ab Plus in Bewegung. */}
-                <span className="relative inline-grid h-8 w-2 place-items-center">
-                  <span className={`avatar-glow ${roleAnimated ? "is-live" : ""}`} />
-                </span>
+                {/* Aven-Iris halb hinter dem Profilbild (Stefan,
+                    13.12.2026: „hat schon so gepasst, halb versteckt");
+                    arbeitet die KI, übernimmt das Dock. */}
+                <AiSignDock size={32} here={<Iris size={32} tone="grau" mini state="thinking" />}>
+                  <Iris size={32} tone="grau" mini />
+                </AiSignDock>
               </span>
-            </span>
-            {/* Iris sichtbar (Stefan, 13.12.2026, 17:03 Uhr: „wo ist
-                denn Iris?"): ruhend rechts neben dem Profilbild, nicht
-                mehr dahinter versteckt. */}
-            <span className="pointer-events-none absolute left-[calc(100%+11px)] top-1/2 -translate-y-1/2" aria-hidden>
-              <AiSignDock size={28} rest />
             </span>
           </button>
         )}
@@ -423,37 +421,27 @@ export default function AppTopBar({
             ihr Projekt, ohne Wechsel-Interaktion und ohne Chevron.
             Projektname kräftiger + grösser (selbe Ansage): fett
             statt semibold, 14 statt 13 px. */}
-        {isAdmin ? (
-          <button
-            type="button"
-            onClick={() => setSwitcherOpen(true)}
-            aria-label="Unternehmen oder Projekt wechseln"
-            className="ml-[54px] flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
-          >
-            <span className="min-w-0">
-              <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
-                {company?.name || "\u00A0"}
-              </span>
-              <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
-                {activeSite || "Alle Projekte"}
-              </span>
+        {/* Projekt-Filter für alle (Stefan, 13.12.2026): unter dem
+            Firmennamen steht immer das Projekt oder „Alle Projekte";
+            ein Tipp öffnet den Wechsler. Anlegen bleibt Admins. */}
+        <button
+          type="button"
+          onClick={() => setSwitcherOpen(true)}
+          aria-label="Projekt wählen"
+          className="ml-1.5 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
+        >
+          <span className="min-w-0">
+            <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
+              {company?.name || "\u00A0"}
             </span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft lg:hidden">
-              <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
-            </svg>
-          </button>
-        ) : (
-          <div className="ml-[54px] flex min-w-0 flex-1 items-center gap-2 text-left lg:hidden" aria-label="Dein Projekt">
-            <span className="min-w-0">
-              <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
-                {company?.name || "\u00A0"}
-              </span>
-              <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
-                {activeSite || memberProject || "\u00A0"}
-              </span>
+            <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
+              {activeSite || (isAdmin ? "" : memberProject) || "Alle Projekte"}
             </span>
-          </div>
-        )}
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft lg:hidden">
+            <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
+          </svg>
+        </button>
         {/* Aktions-Plus (Stefan, 12.12.2026, 11:15 Uhr; seit
             14:14 Uhr für ALLE Rollen): Rechts oben im Header —
             öffnet das Plus-Menü (Schicht direkt starten, Notiz,

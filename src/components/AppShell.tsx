@@ -516,7 +516,7 @@ function SidebarNav({
             className="flex min-w-0 max-w-full items-center gap-1.5 text-left transition active:opacity-70"
             aria-label={t("nav.switchCompany")}
           >
-            <span className="line-clamp-2 text-[21px] font-extrabold leading-[1.15] tracking-tight [overflow-wrap:anywhere]">
+            <span className="block min-w-0 truncate whitespace-nowrap text-[21px] font-extrabold leading-[1.15] tracking-tight">
               {companyName || BRAND.name}
             </span>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft">
@@ -877,7 +877,7 @@ function SidebarHead({
       <div className="flex items-center gap-2.5">
         {marks}
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-[15.5px] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{companyName || BRAND.name}</p>
+          <p className="truncate whitespace-nowrap text-[15.5px] font-extrabold leading-tight tracking-tight">{companyName || BRAND.name}</p>
           {/* Desktop (13.12.2026): Rollen-Pille und Wunsch-Taste unter dem
               Firmennamen — so bleibt der Name lesbar. Wer angemeldet ist,
               steht unten in der Leiste. */}
@@ -1149,7 +1149,7 @@ function SidebarAccount({
 function Badge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-primary px-1.5 text-[14px] font-bold tabular-nums leading-none text-white">
+    <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-primary px-1.5 text-[14px] font-bold leading-none tracking-[-0.04em] text-white">
       {count > 99 ? "99+" : count}
     </span>
   );
