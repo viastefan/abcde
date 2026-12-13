@@ -29,16 +29,6 @@ export type ImportSource = {
 
 export const IMPORT_SOURCES: ImportSource[] = [
   {
-    id: "pland",
-    label: "Pland",
-    group: "planung",
-    way: "datei",
-    status: "bereit",
-    data: "Mitarbeiter, Objekte, Dienstpläne, Aufgaben",
-    how: "In Pland die Liste exportieren und hier hochladen. Den Rest macht Schifta.",
-    preset: "pland",
-  },
-  {
     id: "shyftplan",
     label: "shyftplan",
     group: "planung",

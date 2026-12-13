@@ -324,7 +324,7 @@ export default function ImportWizard({ open, onClose, startKind }: { open: boole
           <div className="animate-rise">
             {header("Daten übernehmen")}
             <p className="mt-2 text-[16px] font-medium leading-snug text-ink/80">
-              Aus Excel, CSV, Pland oder deinem Kalender. Schifta prüft alles, bevor etwas gespeichert wird.
+              Aus Excel, CSV oder deinem Kalender. Schifta prüft alles, bevor etwas gespeichert wird.
             </p>
             {!ov && !error && (
               <div className="grid place-items-center py-14">

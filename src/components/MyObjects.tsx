@@ -1,6 +1,6 @@
 "use client";
 
-import ObjectIcon from "./ObjectIcon";
+import ObjectHead from "./ObjectHead";
 import InfoChip, { ChipIcon } from "./InfoChip";
 import { matchSite } from "@/lib/geo";
 import { netMs, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
@@ -120,13 +120,13 @@ export default function MyObjects({ items, onOpen }: { items: MyObjectInfo[]; on
             onClick={() => onOpen(it.site)}
             className="press flex w-[78%] min-w-[78%] snap-start flex-col rounded-card bg-white p-5 text-left card-soft transition active:scale-[0.99] sm:w-[340px] sm:min-w-[340px]"
           >
-            <span className="flex items-center gap-3">
-              <ObjectIcon name={it.site.name} size={32} bare />
-              <span className="min-w-0 flex-1 truncate text-[19px] font-bold tracking-tight">{it.site.name}</span>
-            </span>
-            <span className="mt-1.5 block truncate text-[14px] font-medium text-soft">
-              {it.site.address || [it.site.street, it.site.zip, it.site.city].filter(Boolean).join(", ") || "Adresse folgt"}
-            </span>
+            <ObjectHead
+              name={it.site.name}
+              size={60}
+              titleClass="text-[20px]"
+              address={it.site.address || [it.site.street, it.site.zip, it.site.city].filter(Boolean).join(", ") || undefined}
+              alt="Adresse folgt"
+            />
             <span className="mt-4 flex flex-wrap gap-1.5">
               <InfoChip tone="primary" icon={ChipIcon.clock}>
                 {it.next ? nextLabel(it.next) : "Kein Einsatz geplant"}

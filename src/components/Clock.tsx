@@ -11,6 +11,7 @@ import { naechsterSchlussSatz } from "@/lib/schichtende";
 import GoogleMap from "./GoogleMap";
 import Avatar from "./Avatar";
 import ObjectIcon from "./ObjectIcon";
+import ObjectHead from "./ObjectHead";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
 import LabelPicker from "./LabelPicker";
@@ -1327,24 +1328,36 @@ export default function Clock({
         {todayCards.length > 0 && (
           <div className="mt-10">
             <h2 className="text-section font-bold tracking-tight">{tr("common.today")}</h2>
-            <div className="shift-list mt-3 flex flex-col gap-1 rounded-[30px] p-2">
+            <div className="mt-3 flex flex-col gap-3">
               {todayCards.map(({ shift: s, events }) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => setSheetShiftId(s.id)}
-                  className="block w-full rounded-[24px] px-4 py-4 text-left transition hover:bg-ink/[0.03] active:scale-[0.99] dark:hover:bg-white/[0.03]"
+                  className="press block w-full rounded-card bg-white p-5 text-left card-soft transition active:scale-[0.99]"
                 >
-                  <header className="flex items-center gap-3">
-                    {s.label ? <ObjectIcon name={s.label} size={30} bare /> : <ShiftGlyph part={shiftPart(s.startAt)} size={34} />}
-                    <h3 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">{shiftTitle(s)}</h3>
-                    <span
-                      className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-bold tabular-nums ${
-                        s.status === "running" ? "bg-primary-faint text-primary" : "bg-ink/[0.06] text-ink dark:bg-white/10"
-                      }`}
-                    >
-                      {s.status === "running" ? tr("shift.runningShort") : formatDuration(netMs(s))}
-                    </span>
+                  {/* Objekt-Container (Stefan, 13.12.2026): jede Schicht
+                      steht im Container ihres Objekts — groß das Foto
+                      oder Zeichen, Name und Adresse; ohne Objekt die
+                      Tageszeit als Zeichen. */}
+                  <header>
+                    <ObjectHead
+                      name={s.label || undefined}
+                      size={56}
+                      fallback={<ShiftGlyph part={shiftPart(s.startAt)} size={56} />}
+                      title={s.label || shiftTitle(s)}
+                      address={s.label ? sites.find((x) => x.name.toLowerCase() === s.label!.trim().toLowerCase())?.address : undefined}
+                      alt={s.label ? undefined : tr("shift.noObject")}
+                      right={
+                        <span
+                          className={`shrink-0 self-start rounded-full px-3 py-1 text-[14px] font-bold tabular-nums ${
+                            s.status === "running" ? "bg-primary-faint text-primary" : "bg-ink/[0.06] text-ink dark:bg-white/10"
+                          }`}
+                        >
+                          {s.status === "running" ? tr("shift.runningShort") : formatDuration(netMs(s))}
+                        </span>
+                      }
+                    />
                   </header>
                   {/* Zeitstrahl (Stefan, 13.12.2026): keine Kleinst-Zeilen mehr —
                       ein Balken von Start bis Stopp (Arbeit grün, Pausen grau),

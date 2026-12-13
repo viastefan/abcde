@@ -38,6 +38,7 @@ import TwoLineHeading from "./TwoLineHeading";
 import TeamLive, { type TeamPerson } from "./TeamLive";
 import InfoChip, { ChipIcon } from "./InfoChip";
 import ObjectIcon from "./ObjectIcon";
+import ObjectHead from "./ObjectHead";
 import MyObjects, { myObjects, nextLabel, hm } from "./MyObjects";
 import { runShiftAction, type ShiftActionKind } from "@/lib/shiftaction";
 import { loadQueue, OFFLINE_QUEUE_EVENT } from "@/lib/offlinequeue";
@@ -1350,13 +1351,19 @@ export default function HomeView({
               {dayLabelFor(nextEntry.date, tr, locale)}
             </span>
           </span>
-          <h3 className="mt-1.5 text-[21px] font-bold leading-[1.08] tracking-tight">
-            {nextSite?.name || nextEntry.label || nextEntry.title}
-          </h3>
-          <p className="mt-1 text-[15px] font-medium tabular-nums text-soft">
-            {windowLabel(nextEntry, tr)}
-            {nextEntry.label && nextEntry.title !== nextEntry.label ? ` · ${nextEntry.title}` : ""}
-          </p>
+          <div className="mt-3.5">
+            <ObjectHead
+              name={nextSite?.name || nextEntry.label || nextEntry.title}
+              size={60}
+              titleClass="text-[21px]"
+              sub={
+                <span className="tabular-nums">
+                  {windowLabel(nextEntry, tr)}
+                  {nextEntry.label && nextEntry.title !== nextEntry.label ? `, ${nextEntry.title}` : ""}
+                </span>
+              }
+            />
+          </div>
           {nextSite && (
             <div className="mt-4 overflow-hidden rounded-2xl bg-fill">
               {/* Karte bedienbar (Zoom, Google-Zeichen); die Route-Zeile
@@ -1422,12 +1429,12 @@ export default function HomeView({
                 key={e.id}
                 className="w-[86%] min-w-[86%] snap-start rounded-card bg-white p-5 card-soft sm:w-[420px] sm:min-w-[420px]"
               >
-                <span className="flex items-center gap-3">
-                  <ObjectIcon name={e.label || e.title} size={46} />
-                  <span className="min-w-0 flex-1">
-                    <h3 className="truncate text-[22px] font-bold leading-[1.1] tracking-tight">{e.label || e.title}</h3>
-                  </span>
-                </span>
+                <ObjectHead
+                  name={e.label || e.title}
+                  size={60}
+                  titleClass="text-[22px]"
+                  alt={e.label && e.title !== e.label ? e.title : undefined}
+                />
                 <span className="mt-3.5 flex flex-wrap gap-1.5">
                   {liveAt(e.label || e.title).length > 0 && (
                     <InfoChip tone="live" icon={ChipIcon.dot}>
@@ -1540,16 +1547,16 @@ export default function HomeView({
           </div>
           <div className="mt-3 flex flex-col gap-3">
             {festag.decisions.map((d) => (
-              <article key={d.id} className="rounded-card px-5 py-4 card-soft">
+              <article key={d.id} className="rounded-card bg-white p-5 card-soft">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-semibold tracking-tight">{d.title}</span>
+                  <span className="text-[19px] font-bold leading-[1.15] tracking-tight">{d.title}</span>
                   {d.dueLabel && (
                     <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-semibold tg tg-red">
                       {d.dueLabel}
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-sm text-soft">
+                <p className="mt-1.5 text-[15px] font-medium text-soft">
                   {d.project}
                   {d.context ? ` · ${d.context}` : ""}
                 </p>
@@ -1557,7 +1564,7 @@ export default function HomeView({
                   href={d.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-flex rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-primary/80"
+                  className="press mt-4 inline-flex h-11 items-center rounded-full bg-ink px-6 text-[15px] font-semibold text-paper transition hover:opacity-90"
                 >
                   {tr("home.decide")}
                 </a>

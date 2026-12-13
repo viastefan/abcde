@@ -127,7 +127,7 @@ export type Preset = {
 export const PRESETS: Preset[] = [
   {
     id: "pland",
-    label: "Pland",
+    label: "Planungs-Export",
     signature: ["personalnummer", "objektnummer", "dienstbeginn", "objektgruppe"],
     columns: {
       employees: {
@@ -156,7 +156,7 @@ export const PRESETS: Preset[] = [
       },
       tasks: { title: ["leistung"], site: ["objektbezeichnung"], weekdays: ["rhythmus"] },
     },
-    note: "Spalten nach typischen Pland-Exporten angenommen — nicht vom Hersteller bestätigt. Abweichende Spalten ordnest du unten zu.",
+    note: "Spalten nach typischen Planungs-Exporten angenommen — nicht vom Hersteller bestätigt. Abweichende Spalten ordnest du unten zu.",
   },
   {
     id: "shyftplan",
