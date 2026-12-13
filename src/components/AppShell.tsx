@@ -1965,9 +1965,9 @@ export default function AppShell({
             onLogout={logout}
           />
         </DesktopSidebar>
-        <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-0">
+        <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-0">
           <div
-            className="sb-page flex min-h-dvh flex-1 flex-col lg:min-h-0"
+            className="sb-page flex min-h-dvh flex-1 flex-col px-6 lg:min-h-0 lg:px-0"
             onClickCapture={navOpen ? (e) => { e.stopPropagation(); setNavOpen(false); } : undefined}
           >
             {/* Fixierter Glas-Header wie in der Haupt-Shell
@@ -2201,9 +2201,9 @@ export default function AppShell({
         />
       </DesktopSidebar>
 
-      <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-6 lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-0">
+      <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col lg:mx-0 lg:min-w-0 lg:max-w-none lg:flex-1 lg:px-0">
         <div
-          className="sb-page flex min-h-dvh flex-1 flex-col lg:min-h-0"
+          className="sb-page flex min-h-dvh flex-1 flex-col px-6 lg:min-h-0 lg:px-0"
           onClickCapture={navOpen ? (e) => { e.stopPropagation(); setNavOpen(false); } : undefined}
         >
         {demo && (
