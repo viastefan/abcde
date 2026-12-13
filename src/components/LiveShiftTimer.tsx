@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { breakMsTotal, formatDuration, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
 import InfoChip, { ChipIcon } from "./InfoChip";
+import TickDigits from "./TickDigits";
 
 /** „1:04:09" — Stunden:Minuten:Sekunden, Sekunden immer zweistellig. */
 function formatHMS(ms: number): string {
@@ -78,9 +79,7 @@ export default function LiveShiftTimer({ shift }: { shift: Shift }) {
           Display-Schrift (Manrope) + ExtraBold wie die Kopfzeile,
           Laufweite DEUTLICH enger als bisher, tabellarische Ziffern,
           damit die Sekunden ruhig stehen und nichts springt. */}
-      <span className="block font-display text-[44px] font-extrabold leading-none tracking-[-0.05em] tabular-nums">
-        {formatHMS(big)}
-      </span>
+      <TickDigits value={formatHMS(big)} className="block font-display text-[52px] font-extrabold leading-none tracking-[-0.05em]" />
       {/* Beginn als KLAR BESCHRIFTETES Element (Stefan, 12.12.2026,
           13:13 Uhr): Statt der losen grauen „seit …"-Zeile steht der
           Schicht-Beginn jetzt als Chip-Pille „Beginn 23:56 Uhr" —

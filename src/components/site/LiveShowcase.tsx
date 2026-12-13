@@ -21,6 +21,23 @@ const ROWS: { k: string; img: string; pos: string; ui: ReactNode }[] = [
   { k: "week", img: "/photos/team-einsatz-2.jpg", pos: "50% 35%", ui: <LiveWeek /> },
 ];
 
+/** Teilt einen Text an der Satzgrenze in zwei möglichst gleich lange Teile. */
+function twoParts(text: string): string[] {
+  const sentences = text.match(/[^.!?…]+[.!?…]+(?:\s|$)/g)?.map((s) => s.trim()) || [text];
+  if (sentences.length < 2) return [text];
+  let best = 1;
+  let diff = Infinity;
+  for (let i = 1; i < sentences.length; i++) {
+    const a = sentences.slice(0, i).join(" ").length;
+    const b = sentences.slice(i).join(" ").length;
+    if (Math.abs(a - b) < diff) {
+      diff = Math.abs(a - b);
+      best = i;
+    }
+  }
+  return [sentences.slice(0, best).join(" "), sentences.slice(best).join(" ")];
+}
+
 export default async function LiveShowcase() {
   const { t } = await getServerT();
   return (
@@ -41,7 +58,13 @@ export default async function LiveShowcase() {
             </div>
             <div className="lv-copy">
               <h3>{t(`site.live.${r.k}.h`)}</h3>
-              <p className="mt-3 text-soft">{t(`site.live.${r.k}.p`)}</p>
+              {/* Immer zwei Textabschnitte (Stefan, 13.12.2026, 18:47 Uhr):
+                  der vorhandene Text wird an der Satzgrenze geteilt —
+                  nichts dazuerfunden. Überschrift und Text in gleicher
+                  Größe und Stärke, nur der Ton unterscheidet sie. */}
+              {twoParts(t(`site.live.${r.k}.p`)).map((part, j) => (
+                <p key={j} className="text-soft">{part}</p>
+              ))}
             </div>
           </LiveReveal>
         ))}

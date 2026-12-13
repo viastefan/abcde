@@ -92,7 +92,10 @@ const manrope = Manrope({
 
 /* Theme vor dem ersten Paint setzen (Hell/Dunkel/System aus
    localStorage) — kein Aufblitzen des falschen Modus (Lade-Regel). */
-const THEME_INIT = `(function(){try{var m=localStorage.getItem("schifta-theme");var d=m==="dunkel"||(m!=="hell"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+// Website = hell als Standard (dunkel nur über die eigene Wahl dort,
+// Schlüssel schifta-site-theme); App = Hell/Dunkel/System wie gewählt.
+// Dieselbe Regel wie lib/theme.ts (applyTheme).
+const THEME_INIT = `(function(){try{var app=/^\\/(app|login|register|einladung|demo-start|passwort-setzen)(\\/|$)/.test(location.pathname);var d;if(app){var m=localStorage.getItem("schifta-theme");d=m==="dunkel"||(m!=="hell"&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("schifta-site-theme")==="dunkel";}document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getServerLang();

@@ -43,3 +43,36 @@
 .dark .wsh-box.wsh-box:focus-within { box-shadow: none; background: color-mix(in srgb, var(--color-ink) 11%, transparent); }
 .wsh-ta.wsh-ta { min-height: 76px; padding: 14px 16px 10px; }
 .wsh-ta.wsh-ta:focus, .wsh-ta.wsh-ta:focus-visible { outline: none; box-shadow: none; }
+
+/* ── Laufende Zeit: rollende Ziffern (TickDigits) ── */
+.tick { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
+.tick-cell { display: inline-block; overflow: hidden; height: 1em; line-height: 1; vertical-align: bottom; }
+.tick-d { display: block; animation: tick-in .42s cubic-bezier(.32,.72,0,1) both; }
+.tick-sep { display: inline-block; line-height: 1; opacity: .55; transform: translateY(-.06em); }
+@keyframes tick-in { from { transform: translateY(62%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tick-d { animation: none; } }
+/* Website-Ausschnitt „Schicht läuft": Zeit groß und kräftig. */
+.site-scope .lv-timer.lv-timer { font-size: clamp(52px, 5vw, 68px) !important; font-weight: 800 !important; letter-spacing: -0.05em; line-height: 1 !important; color: var(--color-ink); }
+
+/* ── Website, Live-Ausschnitte: Überschrift und zwei Textabschnitte in
+   gleicher Größe und Stärke; Umbruch ausgewogen. ── */
+.site-scope .lv-copy h3,
+.site-scope .lv-copy p { font-size: clamp(21px, 1.9vw, 28px) !important; line-height: 1.28 !important; font-weight: 650 !important; letter-spacing: -0.022em; max-width: 21em; text-wrap: pretty; }
+.site-scope .lv-copy h3 { color: var(--color-ink); text-wrap: balance; }
+.site-scope .lv-copy p { margin-top: .75em !important; }
+
+/* ── Website, Scroll-Film: ohne Container, der Seitengrund wechselt mit
+   jedem Schritt die Farbe (Kornblume, Gelb, Azur, Primär — sehr leise
+   in den Seitengrund gemischt, hell und dunkel). ── */
+.site-scope .hs-tone { position: absolute; inset: 0; opacity: 0; transition: opacity .9s cubic-bezier(.32,.72,0,1); }
+.site-scope .hs-tone.is-on { opacity: 1; }
+.site-scope .hs-wrap[data-out] .hs-tone { opacity: 0; }
+.site-scope .hs-tone-1 { background: color-mix(in srgb, #8AAFF6 20%, var(--color-paper)); }
+.site-scope .hs-tone-2 { background: color-mix(in srgb, #F2C94C 18%, var(--color-paper)); }
+.site-scope .hs-tone-3 { background: color-mix(in srgb, #1A8CFF 13%, var(--color-paper)); }
+.site-scope .hs-tone-4 { background: color-mix(in srgb, #2545D3 14%, var(--color-paper)); }
+.dark .site-scope .hs-tone-1 { background: color-mix(in srgb, #8AAFF6 15%, var(--color-paper)); }
+.dark .site-scope .hs-tone-2 { background: color-mix(in srgb, #F2C94C 10%, var(--color-paper)); }
+.dark .site-scope .hs-tone-3 { background: color-mix(in srgb, #5EB0FF 13%, var(--color-paper)); }
+.dark .site-scope .hs-tone-4 { background: color-mix(in srgb, #2545D3 26%, var(--color-paper)); }
+@media (prefers-reduced-motion: reduce) { .site-scope .hs-tone { transition: none; } }

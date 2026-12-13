@@ -6,6 +6,7 @@ import SiteNav from "@/components/SiteNav";
 import { ConsentOpenButton } from "@/components/CookieBanner";
 import FinaleBand from "@/components/FinaleBand";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
+import SiteThemeSwitch from "@/components/SiteThemeSwitch";
 import { getServerT } from "@/lib/i18n/server";
 
 /**
@@ -124,6 +125,7 @@ export async function SiteFooter() {
         </div>
       </div>
       <SiteLangSwitch className="mt-14" />
+      <SiteThemeSwitch className="mt-4" />
       <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
         <span>© {new Date().getFullYear()} {BRAND.name}</span>
         <ConsentOpenButton className="font-semibold text-soft transition hover:text-ink" />

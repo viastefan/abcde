@@ -34,6 +34,12 @@ export default function ThemeSync() {
     };
   }, []);
 
+  // Wechsel zwischen Website und App (Client-Navigation): die jeweils
+  // gültige Wahl neu anwenden — Website hell als Standard, App wie gewählt.
+  useEffect(() => {
+    applyTheme(getThemeMode());
+  }, [pathname]);
+
   useEffect(() => {
     // Next legt das theme-color-Meta beim Rendern gelegentlich NEU an
     // (Metadata aus layout.tsx). Darum hier nie ein Element merken,

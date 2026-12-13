@@ -125,10 +125,18 @@ function HeroScrollFilm() {
   const { t } = useT();
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // Handy (Stefan, 13.12.2026, 18:46 Uhr — „geht das mobil überhaupt
+    // oder besser rauslassen?"): Auf schmalen Bildschirmen gibt es keinen
+    // angehefteten Scroll-Film — vier Bildschirmhöhen an einer Stelle
+    // sind dort mühsam. Stattdessen stehen Video und Schritte ruhig
+    // untereinander, so als scrollte man einfach die Seite.
+    const narrow = window.matchMedia("(max-width: 899.98px)");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || narrow.matches) {
       setStill(true);
       return;
     }
+    const onNarrow = () => narrow.matches && setStill(true);
+    narrow.addEventListener("change", onNarrow);
     let raf = 0;
     const update = () => {
       raf = 0;
@@ -144,6 +152,9 @@ function HeroScrollFilm() {
       el.style.setProperty("--p", p.toFixed(4));
       const s = p < 0.2 ? -1 : Math.min(FILM_STEPS.length - 1, Math.floor(((p - 0.2) / 0.76) * FILM_STEPS.length));
       setStep((cur) => (cur === s ? cur : s));
+      // Am Ende blendet der Farbgrund zurück zum Seitengrund — kein
+      // harter Farbwechsel zum nächsten Abschnitt.
+      el.toggleAttribute("data-out", p > 0.965);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -154,6 +165,7 @@ function HeroScrollFilm() {
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      narrow.removeEventListener("change", onNarrow);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
@@ -161,12 +173,13 @@ function HeroScrollFilm() {
   if (still) {
     return (
       <section className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
-        <div className="hero-stage relative flex w-full justify-center overflow-hidden rounded-[28px] bg-fill px-6 pt-8 sm:rounded-[36px] sm:pt-14">
-          <div className="hero-phone relative aspect-[9/16] w-full max-w-[300px] overflow-hidden rounded-t-[34px] sm:max-w-[360px] sm:rounded-t-[44px]">
+        {/* Ohne Container: nur das Handy mit der echten Aufnahme. */}
+        <div className="relative flex w-full justify-center pt-2">
+          <div className="hero-phone hs-still-phone relative aspect-[9/16] w-full max-w-[300px] overflow-hidden rounded-[34px] sm:max-w-[360px] sm:rounded-[44px]">
             <HeroVideo />
           </div>
         </div>
-        <ol className="mt-10 grid gap-8 md:grid-cols-4">
+        <ol className="mt-12 grid gap-9 md:grid-cols-4">
           {FILM_STEPS.map((x) => (
             <li key={x.n}>
               <h3>{t(x.title)}</h3>
@@ -181,8 +194,14 @@ function HeroScrollFilm() {
   return (
     <section ref={wrap} className="hs-wrap relative" style={{ height: "420vh", ["--g" as string]: 0, ["--p" as string]: 0 } as CSSProperties} aria-label={t("site.film.label")}>
       <div className="sticky top-14 h-[calc(100svh-56px)] overflow-hidden">
-        {/* Bühne: wächst von der runden Karte bis an alle Ränder. */}
-        <div className="hs-stage absolute inset-0" />
+        {/* Kein Container mehr (Stefan, 13.12.2026, 18:46 Uhr): Der Grund
+            ist die Seite selbst — und mit jedem Schritt wechselt er die
+            Farbe, vollflächig und weich. */}
+        <div className="hs-bg absolute inset-0" data-step={step} aria-hidden>
+          {FILM_STEPS.map((x, i) => (
+            <span key={x.n} className={`hs-tone hs-tone-${i + 1} ${i === step ? "is-on" : ""}`} />
+          ))}
+        </div>
         {/* Handy mit der echten App-Aufnahme */}
         <div className="hs-phone-wrap absolute inset-0 flex items-center justify-center">
           <div className="hs-phone hero-phone relative aspect-[9/16] overflow-hidden">

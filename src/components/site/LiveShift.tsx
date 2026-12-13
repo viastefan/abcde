@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { useInView } from "./useInView";
+import TickDigits from "../TickDigits";
 
 /**
  * Live-Ausschnitt „Schicht läuft“ — nachgebaut aus Clock.tsx
@@ -72,8 +73,8 @@ export default function LiveShift() {
                   </p>
                 </div>
               </div>
-              <p className="lv-timer mt-5 font-display font-extrabold leading-none tabular-nums" aria-live="off">
-                {fmt(state === "paused" ? pause : work)}
+              <p className="lv-timer mt-5 font-display font-extrabold leading-none" aria-live="off">
+                <TickDigits value={fmt(state === "paused" ? pause : work)} />
               </p>
               <div className="mt-6 flex items-center gap-3">
                 <button
