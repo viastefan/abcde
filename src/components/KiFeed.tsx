@@ -1,5 +1,8 @@
 "use client";
 
+import { useHomeCard } from "@/lib/homeCards";
+import BrandLogo from "./BrandLogo";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import Sheet from "./Sheet";
 
@@ -93,6 +96,7 @@ function Progress({ items }: { items: { done: boolean }[] }) {
  * die Seite sichtbar ist; Neues setzt sich aus leichter Unschärfe.
  */
 export default function KiFeed({ className = "" }: { className?: string }) {
+  const [cardOn, setCardOn] = useHomeCard("kis");
   const [items, setItems] = useState<Item[] | null>(null);
   const [conns, setConns] = useState<Conn[]>([]);
   const [open, setOpen] = useState<Item | null>(null);
@@ -172,10 +176,16 @@ export default function KiFeed({ className = "" }: { className?: string }) {
     </li>
   );
 
+  if (!cardOn) return null;
   return (
     <section className={className} aria-live="polite">
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="text-[22px] font-extrabold tracking-[-0.02em]">Deine KIs</h2>
+        <button type="button" onClick={() => setCardOn(false)} aria-label="Deine KIs ausblenden" title="Ausblenden (in den Einstellungen wieder an)" className="home-x order-last">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
         {running > 0 ? (
           <span className="kif-chip is-live">
             <span className="kif-live-dot" aria-hidden />
@@ -188,19 +198,35 @@ export default function KiFeed({ className = "" }: { className?: string }) {
 
       {conns.length === 0 && items.length === 0 ? (
         <div className="kif-empty mt-3">
-          <span className="flex -space-x-2" aria-hidden>
-            <Mark k="claude" size={34} />
-            <Mark k="codex" size={34} />
-            <Mark k="muse" size={34} />
+          {/* Noch nicht verbunden: die Konnektoren als ruhige, graue
+              Logos — Anregung, was geht (Stefan, 13.12.2026). */}
+          <span className="kif-logos" aria-hidden>
+            {(["claude", "openai", "meta", "cursor", "mcp"] as const).map((id) => (
+              <span key={id} className="kif-logo">
+                <BrandLogo id={id} size={22} />
+              </span>
+            ))}
           </span>
-          <p className="mt-3 text-[16.5px] font-semibold leading-snug">Verbinde Claude, Codex oder Muse.</p>
-          <p className="mt-1 text-[15px] font-medium leading-snug text-soft">Was sie in Schifta umsetzen, steht hier live als Bericht.</p>
+          <p className="mt-4 text-[18px] font-bold leading-snug tracking-[-0.01em]">
+            Verbinde Claude, ChatGPT oder Muse. <span className="text-soft">Was sie umsetzen, steht hier live.</span>
+          </p>
           <button type="button" onClick={openConnectors} className="mt-4 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-paper transition active:scale-[0.97]">
             KI verbinden
           </button>
         </div>
       ) : items.length === 0 ? (
-        <p className="kif-empty mt-3 text-[15px] font-medium text-soft">Verbunden. Sobald deine KI etwas umsetzt, steht es hier.</p>
+        <div className="kif-empty mt-3">
+          <span className="kif-logos" aria-hidden>
+            {(["claude", "openai", "meta", "cursor", "mcp"] as const).map((id) => (
+              <span key={id} className={`kif-logo ${names.some((n) => n.toLowerCase().includes(id === "openai" ? "chatgpt" : id === "meta" ? "muse" : id)) ? "is-on" : ""}`}>
+                <BrandLogo id={id} size={22} />
+              </span>
+            ))}
+          </span>
+          <p className="mt-4 text-[18px] font-bold leading-snug tracking-[-0.01em]">
+            Verbunden. <span className="text-soft">Sobald deine KI etwas umsetzt, steht es hier.</span>
+          </p>
+        </div>
       ) : (
         <>
           <ol className="mt-3 flex flex-col gap-2">{shown.map(row)}</ol>

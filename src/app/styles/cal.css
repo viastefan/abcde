@@ -156,3 +156,118 @@
 .dark .sb-role.sb-role { color: #0e1514; background: var(--color-primary); }
 .sb-tarif { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
 .dark .sb-tarif { background: rgba(255, 255, 255, .08); }
+
+/* Dashboard: ausblendbare Karten, graue Konnektoren-Logos (13.12.2026) */
+.home-x {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; flex: none; margin-left: auto;
+  color: var(--color-soft); background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  transition: color .2s, background-color .2s, transform .2s;
+}
+.home-x:hover { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 10%, transparent); }
+.home-x:active { transform: scale(.92); }
+.kif-logos { display: flex; gap: 8px; flex-wrap: wrap; }
+.kif-logo {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  filter: grayscale(1); opacity: .5; transition: filter .3s, opacity .3s;
+}
+.kif-logo:hover, .kif-logo.is-on { filter: none; opacity: 1; }
+.ob-crew { display: inline-flex; align-items: center; }
+.ob-crew-av { display: inline-flex; border-radius: 50%; box-shadow: 0 0 0 2.5px var(--color-paper); }
+.ob-crew-av + .ob-crew-av { margin-left: -8px; }
+.ob-crew-more { margin-left: 6px; font-size: 14px; font-weight: 700; color: var(--color-soft); }
+
+/* Überschrift „fett + grau im selben Satz" (13.12.2026, 23:27 Uhr) */
+.lead-h { letter-spacing: -.025em; text-wrap: pretty; }
+.lead-h-lg { font-size: clamp(26px, 6.6vw, 32px); line-height: 1.22; }
+.lead-h-md { font-size: 22px; line-height: 1.28; }
+.lead-h-strong { font-weight: 800; color: var(--color-ink); }
+.lead-h-soft { font-weight: 560; color: var(--color-soft); }
+
+/* Einrichtung nach dem Login, Vorlage Stripe (13.12.2026, 23:27 Uhr) */
+.fs-root { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; background: var(--color-paper); }
+.fs-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 34rem; width: 100%; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 24px 0; }
+.fs-word { font-size: 26px; font-weight: 800; letter-spacing: -.04em; }
+.fs-progress { width: 132px; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--color-ink) 8%, transparent); overflow: hidden; }
+.fs-progress i { display: block; height: 100%; border-radius: 99px; background: var(--color-primary); transition: width 600ms cubic-bezier(.32,.72,0,1); }
+.fs-body { flex: 1; overflow-y: auto; }
+.fs-in { max-width: 34rem; margin: 0 auto; padding: 44px 24px 40px; }
+.fs-opts { margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
+.fs-opt {
+  display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 18px 18px; border-radius: 20px; text-align: left;
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+  transition: background-color .25s, box-shadow .25s, transform .2s;
+}
+.fs-opt:hover { background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.fs-opt:active { transform: scale(.99); }
+.fs-opt[aria-checked="true"] { background: color-mix(in srgb, var(--color-primary) 10%, transparent); box-shadow: inset 0 0 0 2px var(--color-primary); }
+.fs-box {
+  display: grid; place-items: center; width: 24px; height: 24px; margin-top: 1px; border-radius: 7px; flex: none;
+  background: var(--color-paper); box-shadow: inset 0 0 0 1.5px var(--color-line); color: transparent; transition: background .2s, color .2s, box-shadow .2s;
+}
+.fs-box.is-round { border-radius: 50%; }
+.fs-opt[aria-checked="true"] .fs-box { background: var(--color-primary); box-shadow: none; color: var(--color-paper); }
+.fs-opt-t { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.fs-opt-d { display: block; margin-top: 3px; font-size: 15.5px; font-weight: 560; line-height: 1.45; color: var(--color-soft); }
+.fs-input {
+  width: 100%; height: 56px; margin-top: 28px; padding: 0 18px; border-radius: 18px; font-size: 17px; font-weight: 600;
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent); outline: none; transition: box-shadow .2s;
+}
+.fs-input + .fs-input { margin-top: 10px; }
+.fs-input:focus { box-shadow: inset 0 0 0 2px var(--color-primary); }
+.fs-input::placeholder { color: var(--color-faint); font-weight: 560; }
+.fs-err { margin-top: 14px; font-size: 15px; font-weight: 650; color: var(--color-danger); }
+.fs-bar {
+  display: flex; align-items: center; gap: 10px; max-width: 34rem; width: 100%; margin: 0 auto;
+  padding: 14px 24px max(18px, env(safe-area-inset-bottom));
+}
+.fs-bar-wrap { box-shadow: 0 -1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent); background: var(--color-paper); }
+.fs-back { display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 6px; margin-right: auto; font-size: 16px; font-weight: 700; color: var(--color-primary); }
+.fs-skip { height: 48px; padding: 0 18px; border-radius: 14px; font-size: 16px; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--color-line); }
+.fs-skip:hover { box-shadow: inset 0 0 0 1.5px var(--color-soft); }
+.fs-next { height: 48px; padding: 0 24px; border-radius: 14px; font-size: 16px; font-weight: 800; color: var(--color-paper); background: var(--color-primary); transition: opacity .2s, transform .2s; }
+.dark .fs-next { color: #0e1514; }
+.fs-next:disabled { opacity: .4; }
+.fs-next:not(:disabled):active { transform: scale(.97); }
+.fs-done { display: grid; place-items: center; min-height: 60vh; }
+/* Einrichtungs-Weg wählen, Bild-Karten (Vorlage Stripe, 13.12.2026, 23:29 Uhr) */
+.fs-pic {
+  display: flex; flex-direction: column; width: 100%; overflow: hidden; border-radius: 22px; text-align: left;
+  background: color-mix(in srgb, var(--color-ink) 4%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-ink) 8%, transparent);
+  transition: box-shadow .25s, transform .2s, background-color .25s;
+}
+.fs-pic:active { transform: scale(.99); }
+.fs-pic[aria-checked="true"] { box-shadow: inset 0 0 0 2.5px var(--color-primary); background: color-mix(in srgb, var(--color-primary) 6%, transparent); }
+.fs-pic[aria-checked="true"] .fs-pic-t { color: var(--color-primary); }
+.fs-art { display: flex; justify-content: center; padding: 26px 26px 0; height: 172px; overflow: hidden; }
+.fs-mock { display: block; width: 78%; border-radius: 16px 16px 0 0; background: var(--color-paper); box-shadow: 0 14px 30px -18px rgba(20, 32, 31, .35); }
+.dark .fs-mock { background: #1c2826; }
+.fs-mock i { display: block; border-radius: 6px; background: color-mix(in srgb, var(--color-ink) 9%, transparent); }
+.fs-mock-dash { display: grid; grid-template-columns: 30% 1fr; grid-template-rows: 22px 1fr; }
+.fs-m-top { grid-column: 1 / -1; height: 22px; border-radius: 16px 16px 0 0 !important; background: #224949 !important; }
+.fs-m-side { display: flex; flex-direction: column; gap: 9px; padding: 12px; }
+.fs-m-side i { height: 8px; }
+.fs-m-main { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; padding: 12px 12px 0 0; }
+.fs-m-main i { height: 48px; }
+.fs-m-main i.is-wide { grid-column: 1 / -1; height: 40px; border-radius: 6px 6px 0 0; }
+.fs-mock-ai { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 0; }
+.fs-m-line { height: 18px; }
+.fs-m-line.is-short { width: 62%; height: 10px; }
+.fs-m-input {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 8px; padding: 10px 10px 10px 12px; border-radius: 14px;
+  color: var(--color-primary); background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+.fs-m-input b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--color-paper); background: var(--color-primary); }
+.fs-pic-t { display: block; padding: 18px 22px 0; font-size: 18px; font-weight: 800; letter-spacing: -.01em; transition: color .2s; }
+.fs-pic-d { display: block; padding: 4px 22px 20px; font-size: 15.5px; font-weight: 560; line-height: 1.45; color: var(--color-soft); }
+.fs-prompt { position: relative; margin-top: 26px; border-radius: 20px; background: #0f1615; color: #e6efe9; overflow: hidden; }
+.fs-prompt pre {
+  max-height: 46vh; overflow: auto; padding: 20px 20px 72px; white-space: pre-wrap; word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; line-height: 1.6;
+}
+.fs-copy {
+  position: absolute; right: 12px; bottom: 12px; height: 42px; padding: 0 18px; border-radius: 12px;
+  font-size: 15px; font-weight: 750; color: #0f1615; background: #71d8b7; transition: transform .2s;
+}
+.fs-copy:active { transform: scale(.96); }

@@ -9,6 +9,7 @@
  * (/api/admin/import); hier wird nur angezeigt und entschieden.
  * Importierte Mitarbeiter werden NICHT automatisch eingeladen.
  */
+import LeadHeading from "./LeadHeading";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { IrisLoop } from "./IrisMoments";
 import Sheet from "./Sheet";
@@ -322,10 +323,9 @@ export default function ImportWizard({ open, onClose, startKind }: { open: boole
 
         {view === "start" && (
           <div className="animate-rise">
-            {header("Daten übernehmen")}
-            <p className="mt-2 text-[16px] font-medium leading-snug text-ink/80">
-              Aus Excel, CSV oder deinem Kalender. Schifta prüft alles, bevor etwas gespeichert wird.
-            </p>
+            {/* „fett + grau im selben Satz" statt kleiner Unterzeile; bricht
+                vor dem runden X um (Stefan, 13.12.2026). */}
+            <LeadHeading as="h2" className="pr-12" strong="Daten übernehmen." soft="Aus Excel, CSV oder deinem Kalender. Schifta prüft alles, bevor etwas gespeichert wird." />
             {!ov && !error && (
               <div className="grid place-items-center py-14">
                 <IrisLoop size={56} />

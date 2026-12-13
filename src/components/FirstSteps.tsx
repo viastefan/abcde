@@ -1,5 +1,7 @@
 "use client";
 
+import { useHomeCard } from "@/lib/homeCards";
+
 /**
  * Erste Schritte (13.12.2026) — auf der Home des Admins, solange die
  * Firma noch leer ist: erstes Objekt, erster Mitarbeiter, Daten
@@ -30,6 +32,7 @@ async function post(url: string, body: unknown): Promise<string | null> {
 }
 
 export default function FirstSteps({ sites, workers }: Props) {
+  const [cardOn, setCardOn] = useHomeCard("firstSteps");
   const [imports, setImports] = useState<number | null>(null);
   const [openStep, setOpenStep] = useState<"site" | "person" | null>(null);
   const [a, setA] = useState("");
@@ -77,9 +80,17 @@ export default function FirstSteps({ sites, workers }: Props) {
     window.dispatchEvent(new Event("schifta:company-changed"));
   }
 
+  if (!cardOn) return null;
   return (
     <section className="mt-6 rounded-card bg-white p-5 card-soft" aria-label="Erste Schritte">
-      <h3 className="text-section font-bold tracking-tight">Erste Schritte</h3>
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-section font-bold tracking-tight">Erste Schritte</h3>
+        <button type="button" onClick={() => setCardOn(false)} aria-label="Erste Schritte ausblenden" title="Ausblenden (in den Einstellungen wieder an)" className="home-x">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
       <ul className="mt-3 flex flex-col gap-1">
         {steps.map((s) => (
           <li key={s.key}>

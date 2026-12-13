@@ -3,6 +3,7 @@
  *  gegenseitig zu importieren. */
 export const SITE_NAV = [
   { href: "/funktionen", label: "Funktionen" },
+  { href: "/ki", label: "KI" },
   { href: "/konnektoren", label: "Konnektoren" },
   { href: "/reinigung", label: "Reinigung" },
   { href: "/preise", label: "Preise" },

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import ObjectIcon from "./ObjectIcon";
+import Avatar from "./Avatar";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import type { ObjectRow } from "./objects/shared";
 import { formatDuration } from "@/lib/types";
@@ -119,9 +120,19 @@ export default function ObjectBoard({ className = "" }: { className?: string }) 
                   {r.live!.length === 1 ? `${r.live![0]} vor Ort` : `${r.live!.length} vor Ort`}
                 </span>
               ) : (
-                <span className="ob-chip">Gerade niemand vor Ort</span>
+                <span className="ob-chip">Niemand vor Ort</span>
               )}
               {r.openTasks > 0 && <span className="ob-chip">{r.openTasks} offen</span>}
+              {(r.crew?.length || 0) > 0 && (
+                <span className="ob-crew ml-auto" aria-label={`Team: ${r.crew!.map((c) => c.name).join(", ")}`}>
+                  {r.crew!.slice(0, 4).map((c) => (
+                    <span key={c.email} className="ob-crew-av" title={c.name}>
+                      <Avatar name={c.name} email={c.email} avatarUrl={c.avatarUrl} size={28} noMenu />
+                    </span>
+                  ))}
+                  {r.crew!.length > 4 && <span className="ob-crew-more">+{r.crew!.length - 4}</span>}
+                </span>
+              )}
             </span>
           </button>
         ))}

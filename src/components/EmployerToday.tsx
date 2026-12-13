@@ -404,151 +404,11 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
         </div>
       )}
 
-      {/* Personen heute — GEBÜNDELT JE PROJEKT (Stefan, 19:37 Uhr):
-          Live-Status und die laufenden Schichten (z. B. Marco) stehen
-          nicht mehr lose in der Liste, sondern zusammen in EINEM
-          Projekt-Container je Objekt/Projekt. */}
-      <div className="mt-8 flex flex-col gap-3">
-        {(() => {
-          const visible = members.filter(
-            (m) => !(data.company?.ownerEmail && m.email.toLowerCase() === data.company.ownerEmail.toLowerCase()),
-          );
-          const projectOf = (m: Member): string =>
-            m.active?.site?.name ||
-            (data.plansToday || []).find((p) => p.assigneeName === m.name)?.siteName ||
-            data.company?.name ||
-            "Team";
-          const groups: { name: string; members: Member[] }[] = [];
-          for (const m of visible) {
-            const key = projectOf(m);
-            const g = groups.find((x) => x.name === key);
-            if (g) g.members.push(m);
-            else groups.push({ name: key, members: [m] });
-          }
-          return groups.filter((g) => !siteFilter || g.name === siteFilter).map((group) => {
-            const liveCount = group.members.filter((m) => m.active).length;
-            return (
-              <section key={group.name} className="rounded-[26px] bg-white p-4 card-soft">
-                {/* Orchestrierungs-Zeile (Stefan, 22:58 Uhr): Tipp auf
-                    „Projekt · N Aufgaben" führt DIREKT zur Aufgaben-
-                    liste — aufgeklappt und schnell. */}
-                <button
-                  type="button"
-                  onClick={onOpenTasks}
-                  className="flex w-full items-center gap-2 px-1 pb-1 text-left"
-                  aria-label={`Aufgaben von ${group.name} ansehen`}
-                >
-                  <span className="min-w-0 flex-1 truncate text-[15.5px] font-bold tracking-tight">{group.name}</span>
-                  {liveCount > 0 && (
-                    <span className="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-green">
-                      <LiveDot />
-                      {liveCount} im Einsatz
-                    </span>
-                  )}
-                </button>
-                {group.members.map((m, i) => {
-          const state = memberState(m);
-          const late = lateHint(m, reminderOn);
-          return (
-            <article
-              key={m.email}
-              className="person-card px-1 py-3"
-              style={{ animationDelay: `${Math.min(i, 6) * 70}ms` }}
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="relative shrink-0">
-                  <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={38} />
-                  {state.tone === "running" && (
-                    <span className="absolute -bottom-0.5 -right-0.5">
-                      <LiveDot />
-                    </span>
-                  )}
-                </span>
-                {state.tone !== "running" && (
-                  <span className={`h-3 w-3 shrink-0 rounded-full ${TONE_DOT[state.tone]}`} aria-hidden />
-                )}
-                <span className="min-w-0 truncate text-[17px] font-bold tracking-tight">{m.name}</span>
-                <RoleBadge
-                  label={roleBadgeLabel({
-                    isOwner: Boolean(data.company?.ownerEmail && m.email.toLowerCase() === data.company.ownerEmail),
-                    memberRole: m.memberRole,
-                    industry: data.company?.industry,
-                  })}
-                />
-                {fTasksOf(m).length > 0 && (
-                  <button
-                    type="button"
-                    onClick={onOpenTasks}
-                    className="ml-auto shrink-0 rounded-full bg-fill px-3 py-1 text-[14px] font-semibold text-soft transition hover:bg-line hover:text-ink"
-                    aria-label={`${fTasksOf(m).length} offene Aufgaben von ${m.name} ansehen`}
-                  >
-                    {fTasksOf(m).length} offen
-                  </button>
-                )}
-              </div>
-              <p className="mt-1.5 flex items-center gap-1.5 text-[15px] text-soft">
-                <span className="truncate">{state.text}</span>
-                {(m.active?.site || m.active?.startGeo) && (
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                      m.active?.site
-                        ? `${m.active.site.name}${m.active.site.address ? `, ${m.active.site.address}` : ""}`
-                        : `${m.active!.startGeo!.lat},${m.active!.startGeo!.lng}`,
-                    )}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="shrink-0 rounded-full p-1 transition hover:bg-fill"
-                    aria-label={`Standort von ${m.name} in Google Maps ansehen`}
-                    title="Standort in Google Maps ansehen"
-                  >
-                    {/* Google-artiges Standort-Zeichen (Pin) */}
-                    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden>
-                      <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z" fill="#EA4335" />
-                      <circle cx="12" cy="9" r="2.6" fill="#fff" />
-                    </svg>
-                  </a>
-                )}
-              </p>
-              {late && <p className="mt-0.5 truncate text-[15px] font-medium text-warn">{late}</p>}
-              {(() => {
-                const av = avail?.people.find((p) => p.email.toLowerCase() === m.email.toLowerCase());
-                if (!av) return null;
-                return (
-                  <p className="mt-2 flex flex-wrap gap-1.5">
-                    {av.days.map((d) => (
-                      <span
-                        key={d.date}
-                        className={`rounded-full px-2.5 py-1 text-[14px] font-bold ${
-                          d.status === "verfuegbar"
-                            ? "bg-live/15 text-live"
-                            : d.status === "abwesend"
-                              ? "bg-danger/10 text-danger"
-                              : d.status === "off"
-                                ? "bg-fill text-faint"
-                                : "bg-paper text-soft"
-                        }`}
-                      >
-                        {d.date === avail!.days[0] ? "Heute" : "Morgen"}:{" "}
-                        {d.status === "verfuegbar"
-                          ? "verfügbar"
-                          : d.status === "abwesend"
-                            ? `abwesend${d.absenceKind ? ` (${d.absenceKind})` : ""}`
-                            : d.status === "off"
-                              ? "nicht verfügbar"
-                              : "offen"}
-                      </span>
-                    ))}
-                  </p>
-                );
-              })()}
-            </article>
-          );
-                })}
-              </section>
-            );
-          });
-        })()}
-      </div>
+      {/* Personen je Objekt und Plan·Ist sind raus (Stefan, 13.12.2026,
+          19:30 Uhr: „ist schon viel drin im Dashboard"). Wer mitarbeitet,
+          steht als Profilbilder in den Objekt-Karten oben; wer gerade
+          vor Ort ist, zeigt die Karte live. Soll/Ist steht im Kalender
+          und im Stundenzettel. */}
       {/* Der Inhaber selbst steht NICHT als Karte hier — sein Name
           steht einmal an der Begrüßung (Stefan, 15:27 Uhr). */}
 
@@ -564,8 +424,6 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
         </p>
       )}
 
-      {/* Plan-Ist-Abgleich (Bündel 8): Soll gegen Ist, kompakt mit Ampel */}
-      <DeviationsToday />
 
       {/* Putzpläne heute — je Objekt, was ansteht und wie weit es ist */}
       {(data.plansToday || []).length > 0 && (

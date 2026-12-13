@@ -207,7 +207,7 @@ export async function GET(req: Request) {
         shared.people.map((p) =>
           listJson<Shift>(`tmax/shifts/${encodeURIComponent(p.email.toLowerCase())}/`)
             .catch(() => [] as Shift[])
-            .then((l) => l.map((sh) => ({ sh, who: first(p.name || p.email) }))),
+            .then((l) => l.map((sh) => ({ sh, who: first(p.name || p.email), email: norm(p.email) }))),
         ),
       )
     ).flat();
@@ -218,6 +218,12 @@ export async function GET(req: Request) {
           .filter(({ sh }) => new Date(sh.startAt).getTime() >= weekStart)
           .reduce((t, { sh }) => t + netMs(sh), 0);
         const live = [...new Set(mine.filter(({ sh }) => sh.status === "running" || sh.status === "paused").map(({ who }) => who))];
+        // Wer am Objekt mitarbeitet (Stefan, 13.12.2026, 19:30 Uhr): fest
+        // eingeteilt (Putzplan) oder in den letzten 30 Tagen dort gewesen.
+        const since = Date.now() - 30 * 864e5;
+        const crewMails = new Set([
+          ...mine.filter(({ sh }) => new Date(sh.startAt).getTime() >= since).map(({ email }) => email),
+        ]);
         const file = await loadObjectFile(company, site).catch(() => null);
         const slice = siteSlice(site, shared, today);
         const deadline = nextDeadline(file?.contract, today);
@@ -246,6 +252,10 @@ export async function GET(req: Request) {
           areas: areas.length,
           openTasks: slice.openTasks.length,
           team: slice.assignees.length,
+          crew: shared.people
+            .filter((p) => crewMails.has(norm(p.email)) || slice.assignees.includes(norm(p.email)))
+            .slice(0, 8)
+            .map((p) => ({ name: p.name || p.email, email: p.email, avatarUrl: p.avatarUrl })),
           absent: absentNames.length,
           deadline,
           hasContract: Boolean(file?.contract),

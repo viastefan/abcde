@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { IrisLoop } from "./IrisMoments";
+import LeadHeading from "./LeadHeading";
 
 /**
  * Erster Einstieg nach dem Login (Stefan, 13.12.2026): Wer noch keiner
@@ -39,7 +40,7 @@ async function call(url: string, body: unknown): Promise<{ ok: boolean; error?: 
   }
 }
 
-type Step = "choose" | "name" | "industry" | "start" | "site" | "person" | "code" | "done";
+type Step = "choose" | "name" | "industry" | "how" | "ai" | "start" | "site" | "person" | "code" | "done";
 
 export default function FirstSetup({ userName, onDone }: { userName: string; onDone: () => void }) {
   const [step, setStep] = useState<Step>("choose");
@@ -55,13 +56,11 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   const [created, setCreated] = useState(false);
 
   const first = userName.trim().split(/\s+/)[0] || "";
-  const input =
-    "w-full rounded-2xl bg-fill px-4 py-3.5 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
-  // Haupttaste nach den Gestaltungs-Regeln: hell schwarz, dunkel hell, h-11.
-  const primary =
-    "h-11 w-full rounded-full bg-ink px-5 text-[15.5px] font-semibold text-paper transition active:scale-[0.99] disabled:opacity-40";
-  const card =
-    "flex w-full flex-col gap-1 rounded-card bg-fill px-5 py-5 text-left transition hover:bg-line/60 active:scale-[0.99]";
+  const [role, setRole] = useState<"" | "company" | "worker">("");
+  const [startWith, setStartWith] = useState<"" | "site" | "person" | "import">("");
+  const [how, setHow] = useState<"" | "guide" | "ai">("");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [copied, setCopied] = useState(false);
 
   // Abschluss: die Iris schreibt ein Erfolgswort, dann geht es ins Dashboard.
   useEffect(() => {
@@ -87,7 +86,48 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   function back() {
     setError("");
     setStep(
-      step === "industry" ? "name" : step === "code" || step === "name" ? "choose" : step === "site" || step === "person" ? "start" : step,
+      step === "industry" ? "name" : step === "code" || step === "name" ? "choose" : step === "site" || step === "person" ? "start" : step === "start" || step === "ai" ? "how" : step,
+    );
+  }
+
+  /** Kopiertext für die eigene KI (Vorlage Stripe „Help me get started",
+      Stefan, 13.12.2026, 23:30 Uhr): echte MCP-Adresse und ein frischer
+      Zugangs-Token, der nur hier einmal vollständig steht. Versprochen
+      wird nur, was die Schifta-Werkzeuge können. */
+  async function prepareAi() {
+    if (aiPrompt) return;
+    const [info, tok] = await Promise.all([
+      fetch("/api/connectors", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+      fetch("/api/connectors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "token.create", label: "Einrichtung mit KI" }),
+      })
+        .then((r) => r.json())
+        .catch(() => null),
+    ]);
+    const url = info?.mcpUrl || `${window.location.origin}/api/mcp`;
+    const token = tok?.token || "(Token in Schifta unter Einstellungen → Konnektoren erzeugen)";
+    setAiPrompt(
+      [
+        `Hilf mir, Schifta für meinen Betrieb „${name.trim()}“${industry ? ` (${industry})` : ""} einzurichten.`,
+        "",
+        "Geh diese Schritte der Reihe nach durch:",
+        "",
+        "1. Mit Schifta verbinden:",
+        `  - Füge ${url} als MCP-Server hinzu.`,
+        `  - Melde dich mit diesem Zugangs-Token als Bearer an: ${token}`,
+        "  - Prüfe, ob das Werkzeug schifta_team_list verfügbar ist. Falls nicht, lade die Werkzeuge neu oder starte ein neues Gespräch.",
+        "2. Lerne meinen Betrieb kennen:",
+        "  - Frag mich nach meinen Objekten, meinem Team und den festen Reinigungszeiten je Objekt.",
+        "  - Lies mit schifta_team_list und schifta_schedule_list, was schon angelegt ist.",
+        "3. Plane mit mir:",
+        "  - Lege Schichten mit schifta_schedule_create und Aufgaben mit schifta_task_create an.",
+        "  - Zeig mir jeden Schritt zuerst als Vorschlag und warte auf mein Ja, bevor du etwas anlegst.",
+        "  - Objekte und neue Mitarbeiter lege ich selbst in der Schifta-App an. Sag mir, welche noch fehlen.",
+        "",
+        "Fasse danach zusammen, was eingerichtet ist und was noch offen ist.",
+      ].join("\n"),
     );
   }
 
@@ -107,7 +147,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
       window.dispatchEvent(new Event("schifta:company-changed"));
     }
     setBusy(false);
-    setStep("start");
+    setStep("how");
   }
 
   async function addPerson() {
@@ -160,223 +200,253 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
     setStep("done");
   }
 
-  return createPortal(
-    <div className="fixed inset-0 z-[95] overflow-y-auto bg-paper" role="dialog" aria-modal="true" aria-label="Willkommen bei Schifta">
-      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pb-10 pt-8">
-        {/* Kein Logo im Kopf (Regel 13.12.2026: keine Zusätze); nur
-            „Später" rechts, und im Abschluss gar nichts. */}
-        {step !== "done" && (
-          <div className="flex items-center justify-between">
-            {step !== "choose" && step !== "start" ? (
-              <button
-                onClick={back}
-                aria-label="Eine Ebene zurück"
-                className="sheet-x grid h-11 w-11 place-items-center rounded-full text-ink transition active:scale-90"
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M15 5l-7 7 7 7" />
-                </svg>
-              </button>
-            ) : (
-              <span aria-hidden />
-            )}
-            <button onClick={step === "start" ? finish : later} className="min-h-11 px-2 text-[15px] font-semibold text-soft transition hover:text-ink">
-              Später
-            </button>
-          </div>
-        )}
+  // Fortschritt je Weg: Unternehmen 5 Schritte, Mitarbeiter 2.
+  const order: Step[] = role === "worker" ? ["choose", "code"] : how === "ai" ? ["choose", "name", "industry", "how", "ai"] : ["choose", "name", "industry", "how", "start", startWith === "person" ? "person" : "site"];
+  const idx = Math.max(0, order.indexOf(step));
+  const pct = step === "done" ? 100 : Math.round(((idx + 1) / (order.length + 0.4)) * 100);
 
-        <div className="flex flex-1 flex-col justify-center py-10">
+  const canNext =
+    step === "choose" ? Boolean(role)
+    : step === "name" ? Boolean(name.trim())
+    : step === "industry" ? Boolean(industry)
+    : step === "how" ? Boolean(how)
+    : step === "ai" ? Boolean(aiPrompt)
+    : step === "start" ? Boolean(startWith)
+    : step === "site" ? Boolean(siteName.trim())
+    : step === "person" ? Boolean(personName.trim() && personEmail.trim())
+    : step === "code" ? Boolean(code.trim())
+    : false;
+
+  function next() {
+    if (!canNext || busy) return;
+    if (step === "choose") setStep(role === "worker" ? "code" : "name");
+    else if (step === "name") setStep("industry");
+    else if (step === "industry") void createCompany();
+    else if (step === "how") {
+      if (how === "ai") {
+        void prepareAi();
+        setStep("ai");
+      } else setStep("start");
+    } else if (step === "ai") {
+      finish();
+    } else if (step === "start") {
+      if (startWith === "import") openImport();
+      else setStep(startWith as Step);
+    } else if (step === "site") void addSite();
+    else if (step === "person") void addPerson();
+    else if (step === "code") void join();
+  }
+  const skip = () => (created ? finish() : later());
+  const canBack = step !== "choose" && step !== "how" && step !== "done";
+  const nextLabel =
+    busy ? "Einen Moment …"
+    : step === "site" ? "Objekt anlegen"
+    : step === "person" ? "Einladen"
+    : step === "code" ? "Beitreten"
+    : step === "ai" ? "Zum Dashboard"
+    : "Weiter";
+
+  const Opt = ({ on, onPick, title, text, round }: { on: boolean; onPick: () => void; title: string; text?: string; round?: boolean }) => (
+    <button type="button" role={round ? "radio" : "checkbox"} aria-checked={on} onClick={onPick} className="fs-opt">
+      <span className={`fs-box ${round ? "is-round" : ""}`} aria-hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="fs-opt-t">{title}</span>
+        {text && <span className="fs-opt-d">{text}</span>}
+      </span>
+    </button>
+  );
+
+  return createPortal(
+    <div className="fs-root" role="dialog" aria-modal="true" aria-label="Willkommen bei Schifta">
+      {/* Aufbau wie die Stripe-Einrichtung (Stefan, 13.12.2026, 23:27 Uhr):
+          Wortmarke links, Fortschritt rechts, große Frage „fett + grau im
+          selben Satz", Auswahl als Karten mit Häkchen, unten Zurück,
+          Überspringen und Weiter. */}
+      <div className="fs-top">
+        <span className="fs-word">Schifta</span>
+        <span className="fs-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+          <i style={{ width: `${pct}%` }} />
+        </span>
+      </div>
+
+      <div className="fs-body">
+        <form
+          key={step}
+          className="fs-in animate-rise"
+          onSubmit={(e) => {
+            e.preventDefault();
+            next();
+          }}
+        >
           {step === "choose" && (
-            <div className="animate-rise">
-              <h1 className="text-[30px] font-bold leading-[1.1] tracking-[-0.03em]">
-                {first ? `Willkommen, ${first}.` : "Willkommen."}
-              </h1>
-              <p className="mt-2 text-[16px] font-medium text-ink/80">Wie nutzt du Schifta?</p>
-              <div className="mt-8 flex flex-col gap-3">
-                <button className={card} onClick={() => setStep("name")}>
-                  <span className="text-[18px] font-bold tracking-[-0.01em]">Unternehmen</span>
-                  <span className="text-[15px] font-medium text-ink/75">Ich leite einen Betrieb und plane mein Team.</span>
-                </button>
-                <button className={card} onClick={() => setStep("code")}>
-                  <span className="text-[18px] font-bold tracking-[-0.01em]">Mitarbeiter</span>
-                  <span className="text-[15px] font-medium text-ink/75">Ich habe einen Einladungs-Code von meinem Admin.</span>
-                </button>
+            <>
+              <LeadHeading strong={first ? `Willkommen, ${first}. Wie nutzt du Schifta?` : "Willkommen. Wie nutzt du Schifta?"} soft="Du kannst das später jederzeit ändern." />
+              <div className="fs-opts" role="radiogroup">
+                <Opt round on={role === "company"} onPick={() => setRole("company")} title="Als Unternehmen" text="Ich leite einen Betrieb und plane mein Team." />
+                <Opt round on={role === "worker"} onPick={() => setRole("worker")} title="Als Mitarbeiter" text="Ich habe einen Einladungs-Code von meinem Admin." />
               </div>
-            </div>
+            </>
           )}
 
           {step === "name" && (
-            <form
-              className="animate-rise"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (name.trim()) setStep("industry");
-              }}
-            >
-              <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">Wie heißt dein Unternehmen?</h1>
-              <input
-                className={`${input} mt-7`}
-                placeholder="Firmenname"
-                aria-label="Firmenname"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                autoFocus
-              />
-              <button type="submit" disabled={!name.trim()} className={`${primary} mt-5`}>
-                Weiter
-              </button>
-            </form>
+            <>
+              <LeadHeading strong="Wie heißt dein Unternehmen?" soft="So steht es auf Plänen, Berichten und Rechnungen." />
+              <input className="fs-input" placeholder="Firmenname" aria-label="Firmenname" value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+            </>
           )}
 
           {step === "industry" && (
-            <div className="animate-rise">
-              <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">Welche Branche?</h1>
-              <div className="mt-7 flex flex-wrap gap-2.5">
+            <>
+              <LeadHeading strong="In welcher Branche arbeitest du?" soft="Danach richten sich Vorschläge und Vorlagen." />
+              <div className="fs-opts" role="radiogroup">
                 {INDUSTRIES.map((i) => (
-                  <button
-                    key={i}
-                    onClick={() => setIndustry(i)}
-                    aria-pressed={industry === i}
-                    className={`rounded-full px-5 py-3 text-[15.5px] font-semibold transition ${
-                      industry === i ? "sel-on" : "bg-fill text-ink hover:bg-line/60"
-                    }`}
-                  >
-                    {i}
-                  </button>
+                  <Opt key={i} round on={industry === i} onPick={() => setIndustry(i)} title={i} />
                 ))}
               </div>
-              {error && <p role="alert" className="mt-4 text-[15px] font-semibold text-danger">{error}</p>}
-              <button onClick={() => void createCompany()} disabled={!industry || busy} className={`${primary} mt-8`}>
-                {busy ? "Wird angelegt …" : "Weiter"}
-              </button>
-            </div>
+              {error && <p role="alert" className="fs-err">{error}</p>}
+            </>
+          )}
+
+          {step === "how" && (
+            <>
+              <LeadHeading strong="Wie möchtest du Schifta einrichten?" soft="Wähle den Weg, der zu deinem Arbeiten passt." />
+              <div className="fs-opts" role="radiogroup">
+                <button type="button" role="radio" aria-checked={how === "guide"} onClick={() => setHow("guide")} className="fs-pic">
+                  <span className="fs-art" aria-hidden>
+                    <span className="fs-mock fs-mock-dash">
+                      <i className="fs-m-top" />
+                      <span className="fs-m-side"><i /><i /><i /><i /></span>
+                      <span className="fs-m-main"><i /><i /><i className="is-wide" /></span>
+                    </span>
+                  </span>
+                  <span className="fs-pic-t">Im Dashboard einrichten</span>
+                  <span className="fs-pic-d">Schritt für Schritt: erstes Objekt, Team einladen, Daten übernehmen.</span>
+                </button>
+                <button type="button" role="radio" aria-checked={how === "ai"} onClick={() => setHow("ai")} className="fs-pic">
+                  <span className="fs-art" aria-hidden>
+                    <span className="fs-mock fs-mock-ai">
+                      <i className="fs-m-line" />
+                      <i className="fs-m-line is-short" />
+                      <span className="fs-m-input">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5zM19 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6z" /></svg>
+                        <b>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+                        </b>
+                      </span>
+                    </span>
+                  </span>
+                  <span className="fs-pic-t">Mit einem KI-Tool starten</span>
+                  <span className="fs-pic-d">Verbinde Claude, ChatGPT, Cursor oder Codex. Deine KI plant Schichten und legt Aufgaben für dich an.</span>
+                </button>
+              </div>
+            </>
+          )}
+
+          {step === "ai" && (
+            <>
+              <LeadHeading strong="Mit deiner KI einrichten." soft="Kopiere diesen Text in Claude, ChatGPT, Cursor oder Codex. Der Zugang steht nur hier einmal vollständig." />
+              <div className="fs-prompt">
+                {aiPrompt ? <pre>{aiPrompt}</pre> : <div className="grid place-items-center py-10"><IrisLoop size={40} /></div>}
+                <button
+                  type="button"
+                  disabled={!aiPrompt}
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(aiPrompt).then(() => {
+                      setCopied(true);
+                      window.setTimeout(() => setCopied(false), 2200);
+                    });
+                  }}
+                  className="fs-copy"
+                >
+                  {copied ? "Kopiert" : "Text kopieren"}
+                </button>
+              </div>
+            </>
           )}
 
           {step === "start" && (
-            <div className="animate-rise">
-              <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">Womit fängst du an?</h1>
-              <div className="mt-7 flex flex-col gap-3">
-                {(
-                  [
-                    ["/icons3d/home.png", "Erstes Objekt", () => setStep("site")],
-                    ["/icons3d/team.png", "Ersten Mitarbeiter einladen", () => setStep("person")],
-                    ["/icons3d/dokumente.png", "Daten übernehmen", openImport],
-                  ] as const
-                ).map(([icon, label, go]) => (
-                  <button key={label} className={`${card} flex-row items-center gap-4`} onClick={go}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={icon} alt="" aria-hidden className="h-10 w-10 shrink-0 object-contain" />
-                    <span className="text-[17px] font-bold tracking-[-0.01em]">{label}</span>
-                  </button>
-                ))}
+            <>
+              <LeadHeading strong="Womit möchtest du anfangen?" soft="Was offen bleibt, steht danach auf deinem Dashboard." />
+              <div className="fs-opts" role="radiogroup">
+                <Opt round on={startWith === "site"} onPick={() => setStartWith("site")} title="Erstes Objekt anlegen" text="Wo arbeitet dein Team? Das Objekt erscheint als Karte im Dashboard." />
+                <Opt round on={startWith === "person"} onPick={() => setStartWith("person")} title="Ersten Mitarbeiter einladen" text="Die Einladung kommt per E-Mail, angemeldet wird mit einem Code." />
+                <Opt round on={startWith === "import"} onPick={() => setStartWith("import")} title="Daten übernehmen" text="Aus Excel, CSV oder deinem Kalender. Schifta prüft alles vor dem Speichern." />
               </div>
-            </div>
+            </>
           )}
 
           {step === "person" && (
-            <form
-              className="animate-rise"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void addPerson();
-              }}
-            >
-              <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">Wer arbeitet mit?</h1>
-              <p className="mt-2 text-[15.5px] font-medium text-ink/80">Die Einladung kommt per E-Mail. Angemeldet wird mit einem Code.</p>
-              <input
-                className={`${input} mt-7`}
-                placeholder="Name"
-                aria-label="Name"
-                value={personName}
-                onChange={(e) => setPersonName(e.target.value)}
-                autoComplete="off"
-                autoFocus
-              />
-              <input
-                className={`${input} mt-3`}
-                placeholder="E-Mail"
-                aria-label="E-Mail"
-                type="email"
-                inputMode="email"
-                value={personEmail}
-                onChange={(e) => setPersonEmail(e.target.value)}
-                autoComplete="off"
-              />
-              {error && <p role="alert" className="mt-4 text-[15px] font-semibold text-danger">{error}</p>}
-              <button type="submit" disabled={!personName.trim() || !personEmail.trim() || busy} className={`${primary} mt-5`}>
-                {busy ? "Einen Moment …" : "Einladen"}
-              </button>
-            </form>
+            <>
+              <LeadHeading strong="Wer arbeitet mit?" soft="Die Einladung kommt per E-Mail." />
+              <input className="fs-input" placeholder="Name" aria-label="Name" value={personName} onChange={(e) => setPersonName(e.target.value)} autoComplete="off" autoFocus />
+              <input className="fs-input" placeholder="E-Mail" aria-label="E-Mail" type="email" inputMode="email" value={personEmail} onChange={(e) => setPersonEmail(e.target.value)} autoComplete="off" />
+              {error && <p role="alert" className="fs-err">{error}</p>}
+            </>
           )}
 
           {step === "site" && (
-            <form
-              className="animate-rise"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void addSite();
-              }}
-            >
-              <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">Dein erstes Objekt</h1>
-              <p className="mt-2 text-[15.5px] font-medium text-ink/80">
-                Wo arbeitet dein Team? Das Objekt erscheint danach auf deinem Dashboard.
-              </p>
-              <input
-                className={`${input} mt-7`}
-                placeholder="Name, z. B. Praxis Dr. Sommer"
-                aria-label="Objektname"
-                value={siteName}
-                onChange={(e) => setSiteName(e.target.value)}
-                autoFocus
-              />
-              <input
-                className={`${input} mt-3`}
-                placeholder="Adresse (optional)"
-                aria-label="Adresse"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                autoComplete="street-address"
-              />
-              {error && <p role="alert" className="mt-4 text-[15px] font-semibold text-danger">{error}</p>}
-              <button type="submit" disabled={!siteName.trim() || busy} className={`${primary} mt-5`}>
-                {busy ? "Einen Moment …" : "Objekt hinzufügen"}
-              </button>
-            </form>
-          )}
-
-          {step === "done" && (
-            <IrisLoop size={72} />
+            <>
+              <LeadHeading strong="Dein erstes Objekt." soft="Wo arbeitet dein Team?" />
+              <input className="fs-input" placeholder="Name, z. B. Praxis Dr. Sommer" aria-label="Objektname" value={siteName} onChange={(e) => setSiteName(e.target.value)} autoFocus />
+              <input className="fs-input" placeholder="Adresse (optional)" aria-label="Adresse" value={address} onChange={(e) => setAddress(e.target.value)} autoComplete="street-address" />
+              {error && <p role="alert" className="fs-err">{error}</p>}
+            </>
           )}
 
           {step === "code" && (
-            <form
-              className="animate-rise"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void join();
-              }}
-            >
-              <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">Dein Einladungs-Code</h1>
-              <p className="mt-2 text-[15.5px] font-medium text-ink/80">Den Code bekommst du von deinem Admin.</p>
+            <>
+              <LeadHeading strong="Dein Einladungs-Code." soft="Den bekommst du von deinem Admin." />
               <input
-                className={`${input} mt-7 uppercase placeholder:normal-case`}
-                placeholder="Code, z. B. K7P2QX"
+                className="fs-input uppercase tracking-[0.18em] placeholder:normal-case placeholder:tracking-normal"
+                placeholder="z. B. K7P2QX"
                 aria-label="Einladungs-Code"
                 autoCapitalize="characters"
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 autoFocus
               />
-              {error && <p role="alert" className="mt-3 text-[15px] font-semibold text-danger">{error}</p>}
-              <button type="submit" disabled={!code.trim() || busy} className={`${primary} mt-5`}>
-                {busy ? "Einen Moment …" : "Beitreten"}
-              </button>
-            </form>
+              {error && <p role="alert" className="fs-err">{error}</p>}
+            </>
           )}
-        </div>
 
+          {step === "done" && (
+            <div className="fs-done">
+              <IrisLoop size={72} />
+            </div>
+          )}
+          <button type="submit" hidden aria-hidden tabIndex={-1} />
+        </form>
       </div>
-    </div>
-  , document.body);
+
+      {step !== "done" && (
+        <div className="fs-bar-wrap">
+          <div className="fs-bar">
+            {canBack ? (
+              <button type="button" onClick={back} className="fs-back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+                </svg>
+                Zurück
+              </button>
+            ) : (
+              <span className="mr-auto" />
+            )}
+            {step !== "ai" && (
+              <button type="button" onClick={skip} className="fs-skip">
+                Überspringen
+              </button>
+            )}
+            <button type="button" onClick={next} disabled={!canNext || busy} className="fs-next">
+              {nextLabel}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>,
+    document.body,
+  );
 }

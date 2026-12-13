@@ -372,16 +372,16 @@ export type IrisTone = "blau" | "violett" | "weiss" | "grau" | "farben";
 /** [vorne, hinten] als RGB — Schifta-Blau/Violett statt Festag-Tinte. */
 const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, number], [number, number, number]]> = {
   blau: [
-    [37, 69, 211],
-    [119, 99, 180],
+    [31, 107, 92],
+    [113, 216, 183],
   ],
   violett: [
-    [119, 99, 180],
-    [37, 69, 211],
+    [34, 73, 73],
+    [113, 216, 183],
   ],
   weiss: [
     [255, 255, 255],
-    [196, 181, 240],
+    [190, 232, 216],
   ],
 };
 
@@ -413,10 +413,10 @@ const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number
  * Erfolgs-Momente bleiben grau wie bisher.
  */
 const FARBEN: [number, number, number][] = [
-  [138, 175, 246], // Kornblume #71d8b7
-  [37, 69, 211], // Primär-Blau #1f6b5c
-  [90, 169, 230], // Azur #6ed2b4
-  [119, 99, 180], // Sekundär-Violett #4f7a71
+  [113, 216, 183], // Mint #71d8b7
+  [31, 107, 92], // Primär-Grün #1f6b5c
+  [34, 73, 73], // Petrol #224949
+  [160, 196, 180], // Salbei (ruhig) — kein Blau, kein Lila (13.12.2026)
 ];
 
 /**
@@ -548,7 +548,7 @@ function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, se
     tone === "grau"
       ? GRAU[dark ? "dunkel" : "hell"]
       : tone === "blau" && dark
-        ? ([[150, 185, 250], [120, 130, 200]] as [[number, number, number], [number, number, number]])
+        ? ([[150, 225, 200], [100, 160, 145]] as [[number, number, number], [number, number, number]])
         : TONES[tone];
   const t = fq / 24;
   const r = Math.round(b[0] + (f[0] - b[0]) * t);

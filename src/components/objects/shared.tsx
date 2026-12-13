@@ -17,6 +17,8 @@ export type ObjectRow = {
   areas: number;
   openTasks: number;
   team: number;
+  /** Wer am Objekt mitarbeitet (eingeteilt oder zuletzt dort). */
+  crew?: { name: string; email: string; avatarUrl?: string }[];
   absent: number;
   deadline: Deadline | null;
   hasContract: boolean;

@@ -14,6 +14,7 @@
  * Cache löschen (lokale Daten zurücksetzen, mit Bestätigung) und
  * Abmelden. Textarm, ruhig, eine Ebene pro Thema.
  */
+import HomeCardSwitch from "./HomeCardSwitch";
 import { ChoiceTiles, LangFlag, LANG_SAMPLE, ThemePreview } from "./OptionVisuals";
 import AiUsagePanel from "./AiUsagePanel";
 import AdminTransferPanel from "./AdminTransferPanel";
@@ -1057,6 +1058,12 @@ export default function SettingsView({
         <GroupCard>
           <GroupRow icon="bell" title={t("settings.benachrichtigungen")} first onClick={() => setPanel("benachrichtigungen")} />
           <GroupRow icon="brush" title={t("settings.erscheinungsbild")} onClick={() => setPanel("erscheinungsbild")} />
+          {tarifStand?.isOwner && (
+            <>
+              <GroupRow icon="kinutzung" title={t("settings.homeKis")} control={<HomeCardSwitch id="kis" label={t("settings.homeKis")} />} />
+              <GroupRow icon="profil" title={t("settings.homeFirstSteps")} control={<HomeCardSwitch id="firstSteps" label={t("settings.homeFirstSteps")} />} />
+            </>
+          )}
           <GroupRow icon="globe" title={t("settings.sprache")} onClick={() => setPanel("sprache")} control={<span className="flex shrink-0 items-center gap-1.5 text-[14px] font-semibold text-soft">{LANG_NAMES[lang]}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-faint"><path d="M9 5l7 7-7 7" /></svg></span>} />
           <GroupRow icon="file" title={t("settings.licenses")} onClick={() => setPanel("lizenzen")} />
           {/* Docs-Zugang: die Schifta-Docs auf der Website. */}
