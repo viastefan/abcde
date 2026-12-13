@@ -53,9 +53,10 @@ export default function PwaRegister() {
       // die App EINMAL frisch (Schleifen-Schutz wie beim Chunk-Fix).
       // So landet jedes Deployment sicher auf dem Geraet, statt dass
       // eine langlebige PWA den Alt-Stand festhaelt.
-      const hadController = Boolean(navigator.serviceWorker.controller);
+      let hadController = Boolean(navigator.serviceWorker.controller);
       const onControllerChange = () => {
         if (hadController) guardedReload(SW_RELOAD_KEY);
+        hadController = true;
       };
       navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
       navigator.serviceWorker
@@ -63,7 +64,9 @@ export default function PwaRegister() {
         .then((r) => {
           reg = r;
           r.update().catch(() => {});
-          interval = window.setInterval(() => r.update().catch(() => {}), 30 * 60_000);
+          interval = window.setInterval(() => r.update().catch(() => {}), 5 * 60_000);
+          window.addEventListener("pageshow", onVisible);
+          window.addEventListener("focus", onVisible);
           document.addEventListener("visibilitychange", onVisible);
         })
         .catch(() => {
@@ -79,6 +82,8 @@ export default function PwaRegister() {
     return () => {
       window.removeEventListener("error", onError);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", onVisible);
+      window.removeEventListener("focus", onVisible);
       if (interval) window.clearInterval(interval);
     };
   }, []);

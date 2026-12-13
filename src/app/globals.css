@@ -887,7 +887,10 @@ h4,
     min-height: 0;
     height: calc(100dvh - 32px);
     margin-top: 16px;
-    transform: translateX(calc(min(262px, 76vw) - 12px));
+    /* Abstand rechts = Abstand links (Stefan, 13.12.2026): die Karte
+       beginnt erst NACH der Leiste, deren Inhalt rechts dieselben
+       12 px Luft hat wie links. */
+    transform: translateX(min(262px, 76vw));
     border-radius: 30px;
     box-shadow: none;
     overflow: clip;

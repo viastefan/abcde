@@ -525,7 +525,7 @@ function SidebarNav({
           Innen-Abstand (pr-0): Der Button endet an der
           Leisten-Kante, die 12 px bis zur Karte trägt der
           Karten-Versatz. */}
-      <nav className="flex-1 overflow-y-auto pb-3 pl-3 pt-3" aria-label="Hauptnavigation">
+      <nav className="flex-1 overflow-y-auto pb-3 pl-3 pr-3 pt-3" aria-label="Hauptnavigation">
         {/* Gruppen-Text „Navigation" ist raus (Stefan, 12.12.2026,
             11:36 Uhr) — die Einträge stehen ohne Beschriftung. */}
         {items.map((item) => (
@@ -556,7 +556,7 @@ function SidebarNav({
         <button
           type="button"
           onClick={onRewards}
-          className="mb-2 ml-3 flex items-center gap-3 rounded-3xl bg-white p-3.5 text-left shadow-sm transition hover:bg-white/85 active:scale-[0.99]"
+          className="mb-2 ml-3 mr-3 flex items-center gap-3 rounded-3xl bg-white p-3.5 text-left shadow-sm transition hover:bg-white/85 active:scale-[0.99]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons3d/pokal.png" alt="" aria-hidden className="h-11 w-11 shrink-0 object-contain" />
