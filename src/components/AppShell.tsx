@@ -483,7 +483,7 @@ function SidebarNav({
           wie beim Konto-/Firmen-Wechsler der Claude-App — Tipp
           öffnet den Wechsler (Admin) bzw. die Gruppen-Ansicht. */}
       <div
-        className="flex items-start gap-2 px-5 pb-2"
+        className="flex items-center gap-2 px-5 pb-2"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 1rem)" }}
       >
         {onOpenSwitcher ? (
@@ -509,7 +509,7 @@ function SidebarNav({
             NEUE Ansage, ersetzt die frühere „nur Firmenname"-Regel
             für diese Ecke): kleines farbiges Zeichen, Admin dunkler
             als Mitarbeiter. Der Firmenname bleibt der Titel links. */}
-        <span className="ml-auto shrink-0 pt-0.5">
+        <span className="ml-auto flex shrink-0 items-center">
           <RoleMark role={roleKind} email={userEmail} name={userName} />
         </span>
       </div>
@@ -841,7 +841,7 @@ function SidebarHead({
         </div>
         {/* Rollen-Zeichen oben rechts (Stefan, 13.12.2026, 07:41 Uhr):
             farbige Pille, Admin dunkler als Mitarbeiter. */}
-        <span className="shrink-0 self-start pt-0.5">
+        <span className="flex shrink-0 items-center">
           <RoleMark role={roleKind} email={userEmail} name={userName} />
         </span>
         {!buttonsOutside && (

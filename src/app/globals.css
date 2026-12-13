@@ -3424,7 +3424,10 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 @keyframes role-drift-b { to { transform: translate(-28%, 20%) scale(0.85); } }
 @keyframes role-drift-c { to { transform: translate(14%, -32%) scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .role-aura-glow i { animation: none !important; } }
-.role-mark { box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+.role-mark { box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 4px 14px -4px var(--rm-glow); background: linear-gradient(145deg, var(--rm-a), var(--rm-b)); }
+.role-mark-worker { --rm-a: #3ADB6B; --rm-b: #18A84A; --rm-glow: rgba(40,200,90,.55); }
+.role-mark-admin { --rm-a: #A27BFF; --rm-b: #7146EE; --rm-glow: rgba(130,90,250,.55); }
+.role-mark-client { --rm-a: #FF6F93; --rm-b: #E2416B; --rm-glow: rgba(240,80,120,.5); }
 
 /* Ruckeln beim Seitenwechsel (Stefan, 13.12.2026, 08:40 Uhr):
    (1) Der Inhalt blendet nur noch weich ein — kein Hochrutschen, das

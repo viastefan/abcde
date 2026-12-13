@@ -175,39 +175,23 @@ const MARK_LABEL: Record<RoleKind, string> = {
 
 export function RoleMark({
   role,
-  email,
-  name,
 }: {
   role: RoleKind;
   email?: string;
   name: string;
 }) {
-  const colors = seedColors(email || name);
-  const halo = haloColors(colors.base, colors.second, role);
-  const label = role === "worker" ? "Mitarbeiter" : MARK_LABEL[role];
-  // Farbiges Zeichen statt Wort (Stefan, 13.12.2026, 08:40 Uhr):
-  // Admin = Krone in tiefem Ton, Mitarbeiter = Person in hellem Ton,
-  // Kunde = Haus, ruhig.
+  // Rollen-Pille (Stefan, 13.12.2026): Wort ohne Punkt, kräftige,
+  // leuchtende Farbe je Rolle, vertikal mittig zum Firmennamen und
+  // mit demselben Randabstand wie der Name links.
+  const label = MARK_LABEL[role];
   return (
     <span
-      className="role-mark inline-grid h-8 w-8 shrink-0 select-none place-items-center rounded-full text-white"
-      style={{ background: `linear-gradient(145deg, ${halo.c2}, ${halo.mark})` }}
+      className={`role-mark role-mark-${role} inline-flex h-8 shrink-0 select-none items-center rounded-full px-3.5 text-[15px] font-extrabold leading-none tracking-tight text-white`}
       role="img"
-      aria-label={`Deine Rolle: ${label}`}
-      title={`Rolle: ${label}`}
+      aria-label={`Deine Rolle: ${role === "worker" ? "Mitarbeiter" : label}`}
+      title={`Rolle: ${role === "worker" ? "Mitarbeiter" : label}`}
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        {role === "admin" ? (
-          <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" />
-        ) : role === "client" ? (
-          <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z" />
-        ) : (
-          <>
-            <circle cx="12" cy="8" r="4" />
-            <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-          </>
-        )}
-      </svg>
+      {label}
     </span>
   );
 }
