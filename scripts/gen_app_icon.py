@@ -110,13 +110,31 @@ Farb-Historie des Hintergrunds (Stefans Korrekturen):
        (SW-Version dieser Runde: v47 — v46 war durch die
        Parallel-Zusammenfuehrung des zweiten Claude bereits
        als SW-Stand vergeben.)
-Darauf die Iris — fuer das Icon gegenueber Iris.tsx
+  v47: WENIGER PUNKTE — WIE DAS LOGO IN DER APP (Stefan,
+       13.12.2026, 05:53 Uhr: "Noch weniger Punkte halt, wie
+       das Logo in der App"):
+       Das Icon traegt ab jetzt NICHT mehr den eingefrorenen
+       Animations-Frame der Iris (228 Punkte, reasoning-Form),
+       sondern EXAKT das statische App-Logo: die IrisMark aus
+       src/components/Logo.tsx (irisCircles) — 140 Punkte,
+       ruhige Fibonacci-Kugel (yaw 0,55, pitch 0,42), Punkt-
+       Radien 1,15 + f*1,25 bei Huell-Radius 40, lockere
+       Verteilung mit Luft. Die Geometrie ist 1:1 aus Logo.tsx
+       portiert (logo_frame() unten) — kein neues Muster.
+       Farbe unveraendert: volles Weiss (volle Deckkraft,
+       flach) auf dem DoktorABC-Gruen-Verlauf #50A95C ->
+       #72B649 aus v45/v46. DOT_BOOST steht dafuer auf 1,0 —
+       die Punkt-Proportionen sind exakt die des App-Logos.
+       (SW-Version dieser Runde: v48 — v47 war durch die
+       Icon-Runde v46 bereits als SW-Stand vergeben.)
+Darauf die Iris — bis v46 fuer das Icon gegenueber Iris.tsx
 VEREINFACHT UND VERSTAERKT (Stefan: "besser einfach", in kleinster
 Home-Screen-Groesse auf einen Blick lesbar): Punkte groesser
 (DOT_BOOST), deckender (Alpha-Boden statt verwaschener Transparenz);
 die FORM (verformte reasoning-Iris) bleibt exakt die echte.
 Seit v45 gilt die Verdichtung oben; seit v46 ist die Dicke
 wieder auf eine leichte Verstaerkung zurueckgefahren (s. Kopf).
+Seit v47 ist die Basis das statische App-Logo (s. oben).
 
 Erzeugt:
   public/favicon.svg, public/icons/icon-any.svg,
@@ -176,13 +194,16 @@ DOT_BACK_A = (199, 201, 209)
 EDGE_LINE = None
 
 # Icon-Vereinfachung: Punkte etwas groesser + deckender (s. Kopf).
-DOT_BOOST = 1.15
+# v47: DOT_BOOST = 1,0 — die Punkt-Proportionen sind EXAKT die des
+# App-Logos (Logo.tsx), keine nachtraegliche Vergroesserung mehr.
+DOT_BOOST = 1.0
 ALPHA_FLOOR = 1.0  # v45: volle Deckkraft — eine satte weisse Marke
 
 # v45-Bold-Verdichtung (s. Kopf): deutlich dickere Punkte,
 # volle Deckkraft — die Verdichtung laeuft ueber die Dicke.
 # v46: Dicke wieder zurueckgefahren (s. Kopf) — der Multiplikator
 # unten ist dafuer der einzige Regler.
+# v47: ungenutzt — FRAME ist jetzt das App-Logo (logo_frame()).
 BOLD_DOT_MUL = 1.05     # v46: nur noch minimale Verstaerkung (s. Kopf)
 
 
@@ -253,7 +274,41 @@ def _bolden(frame, mul):
     return [(x, y, d * mul, 1.0, f) for (x, y, d, a, f) in frame]
 
 
-FRAME = _bolden(iris_frame(), BOLD_DOT_MUL)
+def logo_frame():
+    """Das statische App-Logo 1:1 aus Logo.tsx (irisCircles / IrisMark).
+
+    140 Punkte, Fibonacci-Kugel im Ruhezustand: yaw 0,55, pitch 0,42;
+    Positionen x1*40 / -y2*40 (100er-Box, Mitte 0/0), Punkt-Radius
+    1,15 + f*1,25 (hier als Durchmesser d zurueckgegeben).
+    Rueckgabe wie iris_frame: (x, y, d, alpha, front); alpha = 1,0 —
+    die Icon-Fassung steht seit v45 in voller Deckkraft (die
+    Logo-eigene Opazitaet 0,55 + f*0,45 gilt nur fuer die farbige
+    App-Darstellung auf hellem Grund, nicht fuers Icon).
+    """
+    n = 140
+    golden = math.pi * (3 - math.sqrt(5))
+    yaw, pitch = 0.55, 0.42
+    cyaw, syaw = math.cos(yaw), math.sin(yaw)
+    cpit, spit = math.cos(pitch), math.sin(pitch)
+    out = []
+    for i in range(n):
+        y = 1 - (i / max(1, n - 1)) * 2
+        r = math.sqrt(max(0.0, 1 - y * y))
+        th = golden * i
+        x = math.cos(th) * r
+        z = math.sin(th) * r
+        x1 = x * cyaw + z * syaw
+        z1 = -x * syaw + z * cyaw
+        y2 = y * cpit - z1 * spit
+        z2 = y * spit + z1 * cpit
+        f = (z2 + 1) / 2
+        out.append((x1 * 40, -y2 * 40, 2 * (1.15 + f * 1.25), 1.0, f))
+    return out
+
+
+# v47: Das Icon IST das App-Logo (Logo.tsx) — nicht mehr der
+# eingefrorene Animations-Frame (bis v46: _bolden(iris_frame(), ...)).
+FRAME = logo_frame()
 ENV = max(math.hypot(x, y) + d / 2 for (x, y, d, a, f) in FRAME)
 
 
@@ -393,7 +448,7 @@ def main():
     ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     if ios_icon.parent.exists():
         render(1024).save(ios_icon)
-    print("OK: Icons erzeugt (v46: DoktorABC-Gruen-Verlauf #50A95C -> #72B649 wie v45 praktisch unveraendert; Iris in reinem Weiss — Punkt-Dicke von x1,84 auf x1,21 zurueckgefahren, einzelne Punkte mit Luft dazwischen, volle Deckkraft, flach, keine Kontur).")
+    print("OK: Icons erzeugt (v47: das App-Logo aus Logo.tsx als Icon — 140 Punkte statt 228, ruhige Fibonacci-Kugel yaw 0,55/pitch 0,42, Punkt-Radien exakt 1,15 + f*1,25, DOT_BOOST 1,0; volles Weiss, volle Deckkraft, flach auf dem unveraenderten DoktorABC-Gruen-Verlauf #50A95C -> #72B649, keine Kontur).")
 
 
 if __name__ == "__main__":
