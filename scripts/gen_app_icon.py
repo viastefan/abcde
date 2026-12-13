@@ -15,15 +15,29 @@ Vermessen: Die Silhouette dieses Moments weicht ~14-20 % vom Kreis ab
 Logo-Kugel lag bei 0 %. Virtuelle Iris-Groesse 34 wie im App-Header
 -> 228 Punkte, exakt die Punktzahl/Proportion der echten Iris.
 
-Dazu Stefans Farb-Korrekturen: Hintergrund schrittweise MINIMAL DUNKLER,
-je eine kleine Stufe tiefer (bleibt immer hell und freundlich):
-  v36: Rand #8AAFF6, Mitte #ABC7FB
-  v37: Rand #7EA6F4, Mitte #9FBEF9
-  v38: Rand #729DF2, Mitte #93B5F7   (Feinjustierung 05:12 Uhr: noch ein
-       wenig dunkler/moderner, exakt dieselbe Schrittweite wie zuvor)
-Darauf die Iris in WEISS (Ton "weiss" aus Iris.tsx: vorne
-[255,255,255], hinten [196,181,240]) mit leichter 3D-Tiefenstaffelung
-(hintere Punkte zarter/kleiner, weicher Schattenwurf der vorderen).
+Farb-Historie des Hintergrunds (Stefans Korrekturen):
+  v36: Hellblau — Rand #8AAFF6, Mitte #ABC7FB
+  v37: Rand #7EA6F4, Mitte #9FBEF9 (minimal dunkler)
+  v38: Rand #729DF2, Mitte #93B5F7 (noch eine Stufe dunkler)
+  v39: RICHTUNGSWECHSEL (Stefan, 13.12.2026, 05:18/05:19 Uhr —
+       "Das sieht Kacke aus, mach es dunkler einfach, oder besser
+       einfach" + "Weg vom Blau"): Die helle Blau-Richtung ist
+       VERWORFEN. Neuer Grund: MODERNES, SATTES GRUEN (tiefes
+       Smaragd-Gruen, frisch und hochwertig — kein Pastell, kein
+       Neon), damit die weisse Iris sofort knallt.
+         Variante A (LIVE): Rand #065C42, Mitte #0D8562
+         Variante B (nur Nachweis-Bild): eine Stufe frischer/heller
+           im selben Gruen-System — Rand #0A7454, Mitte #149E74.
+           Stefan kann mit einem Wort auf B wechseln; dann die
+           A-Werte unten durch die B-Werte ersetzen und neu laufen.
+Darauf die Iris in WEISS — fuer das Icon gegenueber Iris.tsx
+VEREINFACHT UND VERSTAERKT (Stefan: "besser einfach", in kleinster
+Home-Screen-Groesse auf einen Blick lesbar): Punkte groesser
+(DOT_BOOST), deckender (Alpha-Boden statt verwaschener Transparenz)
+und die Tiefen-Farbe hinten ist ein helles Mint-Weiss statt des
+Lavendel-Tons [196,181,240] aus Iris.tsx — Lavendel wuerde auf dem
+gruenen Grund schmutzig wirken; die FORM (verformte reasoning-Iris)
+bleibt exakt die echte.
 
 Erzeugt:
   public/favicon.svg, public/icons/icon-any.svg,
@@ -60,15 +74,22 @@ TARGETS = {
 }
 THINKING = {"thinking", "analyzing", "reasoning", "generating"}
 
-# Hintergrund v38: wieder eine kleine Stufe dunkler (gleiche Schrittweite
-# -12/-9/-2 wie der Schritt v36 -> v37; Vorgaenger in Klammern).
-BG_EDGE = (114, 157, 242)    # #729DF2  (v37: #7EA6F4, v36: #8AAFF6)
-BG_CENTER = (147, 181, 247)  # #93B5F7  (v37: #9FBEF9, v36: #ABC7FB)
-SHADOW = (64, 101, 192)      # dezentes Tiefen-Blau fuer den Schattenwurf
+# Hintergrund v39: modernes, sattes GRUEN (Richtungswechsel, s. Kopf).
+# Variante A geht live; Variante B ist die frischere Reserve-Stufe.
+BG_EDGE = (6, 92, 66)        # A: #065C42  (v38 war #729DF2 Hellblau)
+BG_CENTER = (13, 133, 98)    # A: #0D8562
+BG_EDGE_B = (10, 116, 84)    # B: #0A7454 (eine Stufe frischer/heller)
+BG_CENTER_B = (20, 158, 116)  # B: #149E74
+SHADOW = (3, 51, 36)         # tiefes Gruen fuer den Schattenwurf
 
-# Ton "weiss" aus Iris.tsx: [vorne, hinten]
+# Ton "weiss" (Icon-Fassung): vorne reines Weiss, hinten helles
+# Mint-Weiss (statt Lavendel aus Iris.tsx — s. Kopf).
 WEISS_FRONT = (255, 255, 255)
-WEISS_BACK = (196, 181, 240)
+WEISS_BACK = (203, 236, 224)
+
+# Icon-Vereinfachung: Punkte etwas groesser + deckender (s. Kopf).
+DOT_BOOST = 1.15
+ALPHA_FLOOR = 0.45  # kein Punkt faellt unter 45 % Deckkraft
 
 
 def lattice(n):
@@ -136,16 +157,19 @@ ENV = max(math.hypot(x, y) + d / 2 for (x, y, d, a, f) in FRAME)
 
 
 def dot_rgba(front, alpha):
-    """Ton 'weiss' wie dotColor() in Iris.tsx (Tiefe in 24 Stufen)."""
+    """Ton 'weiss', Icon-Fassung: Tiefe in 24 Stufen wie dotColor() in
+    Iris.tsx, aber mit Alpha-Boden — kein verwaschenes Verblassen, damit
+    das Zeichen auch klein klar lesbar bleibt."""
     fq = round(front * 24) / 24
     r = round(WEISS_BACK[0] + (WEISS_FRONT[0] - WEISS_BACK[0]) * fq)
     g = round(WEISS_BACK[1] + (WEISS_FRONT[1] - WEISS_BACK[1]) * fq)
     b = round(WEISS_BACK[2] + (WEISS_FRONT[2] - WEISS_BACK[2]) * fq)
-    return (r, g, b, int(255 * min(1.0, alpha)))
+    a = ALPHA_FLOOR + (1 - ALPHA_FLOOR) * min(1.0, alpha)
+    return (r, g, b, int(255 * a))
 
 
 def bg_image(S):
-    """Radialer Hintergrund: Mitte #93B5F7 -> Rand #729DF2."""
+    """Radialer Hintergrund: Mitte BG_CENTER -> Rand BG_EDGE (v39: Gruen)."""
     G = 128
     small = Image.new("RGB", (G, G))
     px = small.load()
@@ -172,7 +196,7 @@ def render(size, fill=0.80):
     for (x, y, d, a, f) in FRAME:
         if f > 0.45:
             al = int(70 * (f - 0.45) / 0.55 * a)
-            r = d / 2 * k
+            r = d / 2 * k * DOT_BOOST
             sd.ellipse([cx + x * k + 0.012 * S - r, cy + y * k + 0.02 * S - r,
                         cx + x * k + 0.012 * S + r, cy + y * k + 0.02 * S + r],
                        fill=SHADOW + (al,))
@@ -180,7 +204,7 @@ def render(size, fill=0.80):
     img = Image.alpha_composite(img, sh)
     dr = ImageDraw.Draw(img)
     for (x, y, d, a, f) in sorted(FRAME, key=lambda p: p[4]):
-        r = d / 2 * k
+        r = d / 2 * k * DOT_BOOST
         dr.ellipse([cx + x * k - r, cy + y * k - r, cx + x * k + r, cy + y * k + r],
                    fill=dot_rgba(f, a))
     return img.resize((size, size), Image.LANCZOS).convert("RGB")
@@ -193,7 +217,7 @@ def svg(fill=0.80, rounded=True):
     for (x, y, d, a, f) in FRAME:
         r_, g_, b_, a_ = dot_rgba(f, a)
         circles.append(
-            f'<circle cx="{50 + x * k:.2f}" cy="{50 + y * k:.2f}" r="{d / 2 * k:.2f}" '
+            f'<circle cx="{50 + x * k:.2f}" cy="{50 + y * k:.2f}" r="{d / 2 * k * DOT_BOOST:.2f}" '
             f'fill="rgb({r_},{g_},{b_})" fill-opacity="{a_ / 255:.2f}"/>'
         )
     rx = ' rx="22"' if rounded else ""
@@ -227,6 +251,16 @@ def write_ico(path, images):
 
 def main():
     import io
+    import sys
+
+    # Nur Nachweis-Bild der Reserve-Variante B: python3 gen_app_icon.py
+    # --proof-b <pfad.png>  (schreibt NICHTS ins Repo)
+    if len(sys.argv) == 3 and sys.argv[1] == "--proof-b":
+        globals()["BG_EDGE"] = BG_EDGE_B
+        globals()["BG_CENTER"] = BG_CENTER_B
+        render(512).save(sys.argv[2])
+        print("OK: Nachweis-Bild Variante B erzeugt (frischeres Gruen).")
+        return
 
     (PUB / "icons").mkdir(exist_ok=True)
     render(192).save(PUB / "icons" / "icon-192.png")
@@ -247,7 +281,7 @@ def main():
     ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     if ios_icon.parent.exists():
         render(1024).save(ios_icon)
-    print("OK: Icons erzeugt (echte Iris, verformt; Grund #729DF2).")
+    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund Gruen A #065C42/#0D8562).")
 
 
 if __name__ == "__main__":
