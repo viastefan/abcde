@@ -3,7 +3,9 @@
 import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
-import { TARIFE, preisLabelFuer, type TarifId } from "@/lib/tarif";
+import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
+import { RoleMark } from "./RoleHalo";
+import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
 import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import { IrisMark } from "./Logo";
@@ -375,6 +377,7 @@ function SidebarNav({
   userEmail,
   userAvatarUrl,
   isAdmin,
+  roleKind = "worker",
   items,
   sections,
   settingsLabel = "Einstellungen",
@@ -392,6 +395,8 @@ function SidebarNav({
   userEmail: string;
   userAvatarUrl?: string;
   isAdmin: boolean;
+  /** Eigene Rolle für das Zeichen oben rechts (Stefan, 13.12.2026, 07:41 Uhr). */
+  roleKind?: RoleKind;
   items: NavItem[];
   sections?: NavItem[];
   settingsLabel?: string;
@@ -477,14 +482,14 @@ function SidebarNav({
           wie beim Konto-/Firmen-Wechsler der Claude-App — Tipp
           öffnet den Wechsler (Admin) bzw. die Gruppen-Ansicht. */}
       <div
-        className="px-5 pb-2"
+        className="flex items-start gap-2 px-5 pb-2"
         style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 1rem)" }}
       >
         {onOpenSwitcher ? (
           <button
             type="button"
             onClick={onOpenSwitcher}
-            className="flex max-w-full items-center gap-1.5 text-left transition active:opacity-70"
+            className="flex min-w-0 max-w-full items-center gap-1.5 text-left transition active:opacity-70"
             aria-label="Unternehmen oder Projekt wechseln"
           >
             <span className="truncate text-[21px] font-extrabold leading-[1.15] tracking-tight">
@@ -495,10 +500,17 @@ function SidebarNav({
             </svg>
           </button>
         ) : (
-          <p className="text-[21px] font-extrabold leading-[1.15] tracking-tight [overflow-wrap:anywhere]">
+          <p className="min-w-0 flex-1 text-[21px] font-extrabold leading-[1.15] tracking-tight [overflow-wrap:anywhere]">
             {companyName || BRAND.name}
           </p>
         )}
+        {/* Rollen-Zeichen oben rechts (Stefan, 13.12.2026, 07:41 Uhr —
+            NEUE Ansage, ersetzt die frühere „nur Firmenname"-Regel
+            für diese Ecke): kleines farbiges Zeichen, Admin dunkler
+            als Mitarbeiter. Der Firmenname bleibt der Titel links. */}
+        <span className="ml-auto shrink-0 pt-0.5">
+          <RoleMark role={roleKind} email={userEmail} name={userName} />
+        </span>
       </div>
 
       {/* Navigation: Die Buttons füllen die Leisten-Breite bis auf
@@ -748,6 +760,7 @@ function SidebarHead({
   badgeLabel,
   companyName,
   collapsed = false,
+  roleKind = "worker",
   onToggle,
   onBack,
   canBack = false,
@@ -759,6 +772,8 @@ function SidebarHead({
   badgeLabel: string;
   companyName?: string | null;
   collapsed?: boolean;
+  /** Eigene Rolle für das Zeichen oben rechts (Stefan, 13.12.2026, 07:41 Uhr). */
+  roleKind?: RoleKind;
   onToggle?: () => void;
   /** Ein Schritt zurück im App-Verlauf; ohne Angabe kein Knopf. */
   onBack?: () => void;
@@ -820,6 +835,11 @@ function SidebarHead({
             <RoleBadge label={badgeLabel} />
           </p>
         </div>
+        {/* Rollen-Zeichen oben rechts (Stefan, 13.12.2026, 07:41 Uhr):
+            farbige Pille, Admin dunkler als Mitarbeiter. */}
+        <span className="shrink-0 self-start pt-0.5">
+          <RoleMark role={roleKind} email={userEmail} name={userName} />
+        </span>
         {!buttonsOutside && (
           <span className="flex shrink-0 items-center gap-1">
             {backBtn}
@@ -1732,6 +1752,12 @@ export default function AppShell({
   }, []);
 
   const isAdmin = userRole === "lead";
+  // Rollen-Anzeige (Stefan, 13.12.2026, 07:41 Uhr): Rolle + Tarif
+  // aus den echten Daten — Rolle aus der Sitzung (lead = Inhaber/
+  // Admin, memberRole aus der Firma), die animierte Halo-Wirkung
+  // gibt es erst ab Plus (team) / Ultra.
+  const roleKind = roleKindOf({ isAdmin, memberRole });
+  const roleAnimated = tarifIdOf(companyInfo) !== "free";
   const visibleTabs: Tab[] = isAdmin
     ? ["home", "inbox", "schedule", "timesheet", "chat", "admin"]
     : ["home", "inbox", "schedule", "timesheet", "chat"];
@@ -1884,6 +1910,7 @@ export default function AppShell({
             userEmail={userEmail}
             userAvatarUrl={liveAvatarUrl}
             badgeLabel={roleBadgeLabel({ isOwner: false, memberRole: "client" })}
+            roleKind={roleKind}
             companyName={companyName}
             collapsed={sbCollapsed}
             onToggle={toggleSidebar}
@@ -1935,6 +1962,8 @@ export default function AppShell({
                 userName={liveUserName}
                 userEmail={userEmail}
                 userAvatarUrl={liveAvatarUrl}
+                roleKind={roleKind}
+                roleAnimated={roleAnimated}
                 onOpenSidebar={() => setNavOpen(true)}
                 onOpenInbox={() => setClientView("inspections")}
               /></div>
@@ -1972,6 +2001,7 @@ export default function AppShell({
             userEmail={userEmail}
             userAvatarUrl={liveAvatarUrl}
             isAdmin={false}
+            roleKind={roleKind}
             items={clientItems}
           />
           <AccountSheet
@@ -2030,6 +2060,7 @@ export default function AppShell({
           userEmail={userEmail}
           userAvatarUrl={liveAvatarUrl}
           badgeLabel={roleBadgeLabel({ isOwner: isAdmin, memberRole, industry: companyInfo?.industry })}
+          roleKind={roleKind}
           companyName={companyName}
           collapsed={sbCollapsed}
           onToggle={toggleSidebar}
@@ -2199,6 +2230,8 @@ export default function AppShell({
             userName={liveUserName}
             userEmail={userEmail}
             userAvatarUrl={liveAvatarUrl}
+            roleKind={roleKind}
+            roleAnimated={roleAnimated}
             onOpenSidebar={() => setNavOpen(true)}
             onOpenInbox={() => goTab("inbox")}
             onOpenGroup={() => goTab(isAdmin ? "admin" : "schedule")}
@@ -2328,6 +2361,7 @@ export default function AppShell({
           userEmail={userEmail}
           userAvatarUrl={liveAvatarUrl}
           isAdmin={isAdmin}
+          roleKind={roleKind}
           items={sideOrder.map((id) => ({
             key: id,
             label: TAB_LABELS[id],

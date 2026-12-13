@@ -259,6 +259,31 @@ h4,
   }
 }
 
+/* Rollen-Halo hinter dem Profilbild (Stefan, 13.12.2026, 07:41 Uhr):
+   Der Gradient-Ton dreht sich ganz langsam und atmet dabei minimal —
+   ruhig, nie hektisch. Nur ab Plus/Ultra aktiv (Komponente
+   RoleHalo entscheidet); reduced-motion = statischer Verlauf. */
+@keyframes role-halo-drift {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.045);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
+  }
+}
+.role-halo-anim {
+  animation: role-halo-drift 18s linear infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-halo-anim {
+    animation: none;
+  }
+}
+
 /* Logo-Punkte: organisches Schweben auf gekrümmter Bahn — vom Ursprung
    über einen Zwischenpunkt (--mx/--my) zum Endpunkt (--dx/--dy) und
    zurück. Jeder Punkt trägt eigene Werte (Inline-Style); die Bahn
@@ -978,6 +1003,24 @@ h4,
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.35),
     0 6px 18px rgba(0, 0, 0, 0.25);
+}
+/* Eingelassene Glas-Variante (Stefan, 13.12.2026, 07:46 Uhr): Das
+   Header-Plus bekommt KEINEN Schatten mehr und tritt in den
+   Hintergrund — schwächere Glas-Fläche, kein Schweben, wie in die
+   Fläche eingelassen. Nur Hintergrund/Schatten, keine Geometrie. */
+.glass-btn-flat {
+  background: color-mix(in srgb, #ffffff 34%, transparent);
+  box-shadow: none;
+}
+.dark .glass-btn-flat {
+  background: color-mix(in srgb, #ffffff 7%, transparent);
+  box-shadow: none;
+}
+.glass-btn-flat:active {
+  background: color-mix(in srgb, #ffffff 52%, transparent);
+}
+.dark .glass-btn-flat:active {
+  background: color-mix(in srgb, #ffffff 14%, transparent);
 }
 .glass-btn:active {
   background: color-mix(in srgb, #ffffff 78%, transparent);

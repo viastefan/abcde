@@ -17,7 +17,8 @@ import { createPortal } from "react-dom";
 import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
 import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-nav";
-import Avatar from "./Avatar";
+import { RoleHaloAvatar } from "./RoleHalo";
+import type { RoleKind } from "@/lib/rolehalo";
 import { IrisMark } from "./Logo";
 import Sheet from "./Sheet";
 import { BRAND } from "@/lib/brand";
@@ -63,6 +64,8 @@ export default function AppTopBar({
   onOpenGroup,
   showNotices = true,
   showCount = true,
+  roleKind = "worker",
+  roleAnimated = false,
 }: {
   userName: string;
   userEmail: string;
@@ -71,6 +74,12 @@ export default function AppTopBar({
   onOpenInbox: () => void;
   /** Tipp auf die Mitglieder-Reihe oben (Gruppen-Ansicht öffnen). */
   onOpenGroup?: () => void;
+  /** Eigene Rolle (Admin/Mitarbeiter/Kunde) — steuert den Gradient-
+      Ton hinter dem Profilbild (Stefan, 13.12.2026, 07:41 Uhr).
+      Kommt aus den echten Sitzungs-Daten der Shell. */
+  roleKind?: RoleKind;
+  /** Volle animierte Halo-Wirkung — nur ab Plus/Ultra (Tarif). */
+  roleAnimated?: boolean;
   /** Neue Nachrichten als Hinweis-Karten unter dem Kopf — nur auf dem
       Dashboard (Stefan, 13.12.2026: in der Inbox nicht doppelt). */
   showNotices?: boolean;
@@ -311,8 +320,11 @@ export default function AppTopBar({
             className="relative z-30 shrink-0 rounded-full transition active:scale-95 lg:hidden"
           >
             {/* Profilbild minimal kleiner (Stefan, 23:41 Uhr):
-                40 statt 44 px — nur dezent. */}
-            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} />
+                40 statt 44 px — nur dezent. ROLLEN-ANZEIGE (Stefan,
+                13.12.2026, 07:41 Uhr): Hinter dem Bild liegt der
+                Gradient-Ton in den eigenen Bild-Farben — Admin
+                dunkler als Mitarbeiter, animiert erst ab Plus. */}
+            <RoleHaloAvatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} role={roleKind} animated={roleAnimated} />
             {/* Dezenter Menü-Hinweis (Stefan, 22:54 Uhr): ein kleines
                 Linien-Zeichen unten rechts am Profilbild — unauffällig,
                 aber verständlich: Hier tippen öffnet die Sidebar. */}
@@ -417,13 +429,17 @@ export default function AppTopBar({
             Aufgabe, Schicht planen, Einladung).
             Glas-Regel (Stefan, 12.12.2026, 13:08 Uhr): Das Plus ist
             Liquid Glass wie alle Header-Buttons — KEIN schwarzer
-            Vollkreis, kein deckender Hintergrund, in beiden Modi. */}
+            Vollkreis, kein deckender Hintergrund, in beiden Modi.
+            ZUSATZ (Stefan, 13.12.2026, 07:46 Uhr): KEIN Schatten
+            mehr — das Plus tritt in den Hintergrund, dezent wie ins
+            Glas eingelassen (glass-btn-flat); Funktion und Größe
+            bleiben unverändert. */}
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
           aria-label="Aktionen öffnen"
           title="Aktionen"
-          className="glass-btn ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-95 lg:ml-auto"
+          className="glass-btn glass-btn-flat ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-95 lg:ml-auto"
         >
           {/* Feiner (Stefan, 13.12.2026): kleiner und dünner, wirkt ruhiger. */}
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
