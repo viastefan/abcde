@@ -1,4 +1,5 @@
 import { tarifIdOf } from "@/lib/tarif";
+import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -297,12 +298,14 @@ export async function POST(req: Request) {
     const effective = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59)).toISOString();
     const updated: Company = { ...company, cancelledAt: now.toISOString(), cancelEffectiveAt: effective };
     await mergeCompany(company, updated);
+    const churn = readChurn(body);
+    await recordChurn({ companyId: company.id, companyName: company.name, byEmail: user.email.toLowerCase(), from: tarifIdOf(company), via: "cancel", ...churn });
     await recordAudit({
       actorEmail: user.email,
       actorName: user.name,
       targetEmail: user.email,
       action: "company.cancel",
-      summary: `Abo für „${company.name}" gekündigt — wirksam zum ${new Date(effective).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })}. Alle Daten und Zeiten bleiben erhalten.`,
+      summary: `Abo für „${company.name}" gekündigt — wirksam zum ${new Date(effective).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })}. Grund: ${churnLabel(churn.reason)}. Alle Daten und Zeiten bleiben erhalten.`,
     });
     return NextResponse.json({ cancelled: true, effectiveAt: effective });
   }

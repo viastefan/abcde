@@ -9,6 +9,7 @@
  * Tarif-Pop-up (Sidebar) und von Einstellungen › Tarife.
  */
 import { useCallback, useEffect, useState } from "react";
+import ChurnAsk, { type ChurnValue } from "./ChurnAsk";
 import { TARIFE, euro, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
 
 const KURZ: Record<TarifId, { satz: string; punkte: string[] }> = {
@@ -25,6 +26,8 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
   const [stand, setStand] = useState<Stand | null>(null);
   const [busy, setBusy] = useState<TarifId | null>(null);
   const [note, setNote] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [churn, setChurn] = useState<ChurnValue>({ reason: "", note: "" });
 
   const load = useCallback(async () => {
     const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
@@ -53,11 +56,13 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
     const res = await fetch("/api/company/tarif", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tarif: ziel }),
+      body: JSON.stringify(ziel === "free" ? { tarif: ziel, reason: churn.reason, reasonNote: churn.note } : { tarif: ziel }),
     }).catch(() => null);
     const d = res ? await res.json().catch(() => null) : null;
     setBusy(null);
     if (res?.ok) {
+      setAsking(false);
+      setChurn({ reason: "", note: "" });
       setNote(ziel === "free" ? "Zurück auf Free. Deine Daten bleiben." : `${TARIFE[ziel].name} ist aktiv.`);
       void load();
     } else {
@@ -131,15 +136,38 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
           );
         })}
       </div>
-      {stand?.isOwner && stand.tarif !== "free" && (
+      {stand?.isOwner && stand.tarif !== "free" && !asking && (
         <button
           type="button"
-          onClick={() => void wechseln("free")}
+          onClick={() => setAsking(true)}
           disabled={busy !== null}
           className="mx-auto mt-4 block py-2 text-[14px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
         >
-          {busy === "free" ? "Einen Moment …" : "Zu Free wechseln"}
+          Zu Free wechseln
         </button>
+      )}
+      {stand?.isOwner && stand.tarif !== "free" && asking && (
+        <div className="mt-6 px-1 animate-rise">
+          <ChurnAsk value={churn} onChange={setChurn} />
+          <button
+            type="button"
+            onClick={() => void wechseln("free")}
+            disabled={busy !== null}
+            className="mt-5 w-full rounded-full bg-ink py-3 text-[15px] font-bold text-paper transition active:scale-[0.99] disabled:opacity-50"
+          >
+            {busy === "free" ? "Einen Moment …" : "Zu Free wechseln"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setAsking(false);
+              setChurn({ reason: "", note: "" });
+            }}
+            className="mt-1 block w-full py-2.5 text-[14.5px] font-semibold text-soft transition hover:text-ink"
+          >
+            {TARIFE[aktuell].name} behalten
+          </button>
+        </div>
       )}
       {note && <p className="mt-3 text-center text-[15px] font-semibold text-ink">{note}</p>}
     </div>

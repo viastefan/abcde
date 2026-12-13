@@ -39,6 +39,7 @@ import AvailabilityView from "./AvailabilityView";
 import { ErrorNote } from "./UiStates";
 
 import { IrisLoader } from "./IrisMoments";
+import ChurnAsk, { type ChurnValue } from "./ChurnAsk";
 type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen" | "kinutzung" | "loehne" | "adminwechsel";
 
 const inputCls =
@@ -1164,6 +1165,7 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
     cancelEffectiveAt?: string;
   } | null>(null);
   const [confirm, setConfirm] = useState<"" | "leave" | "cancel" | `remove:${string}`>("");
+  const [churn, setChurn] = useState<ChurnValue>({ reason: "", note: "" });
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
@@ -1319,8 +1321,11 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
                 Abo für „{stand.companyName}" kündigen? Frist: wirksam zum Monatsende. Es wird nichts gelöscht —
                 alle Zeiten, Protokolle und Daten bleiben erhalten und sind weiter einsehbar.
               </p>
-              <div className="mt-2.5 flex gap-2">
-                <button type="button" disabled={busy} onClick={() => void act("cancel")} className={confirmBtn}>
+              <div className="mt-4">
+                <ChurnAsk value={churn} onChange={setChurn} />
+              </div>
+              <div className="mt-4 flex gap-2">
+                <button type="button" disabled={busy} onClick={() => void act("cancel", { reason: churn.reason, reasonNote: churn.note })} className={confirmBtn}>
                   Ja, kündigen
                 </button>
                 <button type="button" onClick={() => setConfirm("")} className={cancelBtn}>

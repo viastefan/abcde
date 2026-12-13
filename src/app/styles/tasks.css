@@ -45,3 +45,15 @@
   .ss-wave{opacity:0}
   .ss-cline{animation:none;stroke-dashoffset:0}
 }
+
+/* Grund beim Gehen (ChurnAsk, 14.12.2026). */
+.churn{text-align:left}
+.churn-q{font-size:17px;font-weight:760;letter-spacing:-.01em;color:var(--color-ink)}
+.churn-sub{margin-top:2px;font-size:14px;font-weight:560;color:var(--color-soft)}
+.churn-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.churn-chip{min-height:40px;padding:0 15px;border-radius:999px;background:var(--color-fill);font-size:14.5px;font-weight:650;color:var(--color-ink);transition:background .2s,color .2s,transform .15s}
+.churn-chip:active{transform:scale(.96)}
+.churn-chip.is-on{background:var(--color-primary);color:#fff}
+.dark .churn-chip.is-on{background:#5EB0FF;color:#0e0d0b}
+.churn-note{display:block;width:100%;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--color-fill);font-size:16px;font-weight:530;line-height:1.4;resize:none;outline:none;color:var(--color-ink);animation:qt-pop .3s cubic-bezier(.32,.72,0,1) both}
+.churn-note::placeholder{color:var(--color-soft)}

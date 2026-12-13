@@ -1,3 +1,4 @@
+import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -54,13 +55,17 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: true, tarif: ziel, unchanged: true });
   }
   const saved = await saveCompanyTarif(company, ziel);
+  const churn = ziel === "free" ? readChurn(body) : null;
+  if (churn) {
+    await recordChurn({ companyId: company.id, companyName: company.name, byEmail: user.email.toLowerCase(), from: vorher, via: "free", ...churn });
+  }
   company.tarifSeit = saved.tarifSeit;
   await recordAudit({
     actorEmail: user.email,
     actorName: user.name,
     action: "company.tarif",
     targetEmail: user.email,
-    summary: `Tarif gewechselt: ${TARIFE[vorher].name} → ${TARIFE[ziel].name} (Firma ${company.name})`,
+    summary: `Tarif gewechselt: ${TARIFE[vorher].name} → ${TARIFE[ziel].name} (Firma ${company.name})${churn ? `, Grund: ${churnLabel(churn.reason)}` : ""}`,
   });
   return NextResponse.json({ ok: true, tarif: ziel, tarifSeit: company.tarifSeit });
 }
