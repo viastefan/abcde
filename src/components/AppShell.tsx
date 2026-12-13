@@ -163,7 +163,7 @@ const ICONS: Record<string, ReactNode> = {
    Schlüssel = ICONS-Schlüssel, damit jede Konstruktionsstelle per
    icon3d() umschalten kann. */
 const ICON3D: Record<string, string> = {
-  home: "/icons3d/sanduhr.png",
+  home: "/icons3d/home.png",
   inbox: "/icons3d/glocke.png",
   schedule: "/icons3d/kalender.png",
   timesheet: "/icons3d/uhr.png",
@@ -216,7 +216,7 @@ const SETTINGS_TARGETS: { key: string; label: string; kind: "settings"; icon: st
 ];
 
 const TAB_LABELS: Record<Tab, string> = {
-  home: "Neu starten",
+  home: "Dashboard",
   // „Hinweise" statt „Inbox" (Bündel 10): System-Meldungen hier,
   // Team-Nachrichten im Chat — der Name sagt den Unterschied.
   inbox: "Inbox",
