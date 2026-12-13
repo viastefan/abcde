@@ -1,0 +1,180 @@
+# Schifta für iOS: App Store Connect und App Review
+
+Stand: 13. Dezember 2026. Dieses Dokument sagt, was in App Store Connect
+einzutragen ist, welche Richtlinie durch welche Datei erfüllt wird und was
+noch niemand geprüft hat. Der Code wurde von Hand geschrieben und **nicht
+kompiliert**; siehe den letzten Abschnitt.
+
+## 1. Einträge in App Store Connect
+
+| Feld | Eintrag |
+|---|---|
+| Name | Schifta |
+| Bundle-ID | `de.schifta.app` |
+| Primäre Sprache | Deutsch |
+| Weitere Sprachen der App | Englisch, Polnisch, Russisch |
+| Kategorie | Wirtschaft (zweite Kategorie: Produktivität) |
+| Geräte | nur iPhone, Hochformat |
+| Preis | kostenlos, keine In-App-Käufe |
+| Datenschutz-URL | https://cleum.vercel.app/datenschutz |
+| Support-URL | https://cleum.vercel.app/impressum (Kontakt: stefandirnberger@viawen.com) |
+| Marketing-URL | https://cleum.vercel.app (freiwillig) |
+| Urheberrecht | Name des Anbieters laut Impressum |
+
+Vor der Einreichung prüfen: Beide Adressen müssen ohne Anmeldung erreichbar
+sein. Zieht die Web-App auf eine eigene Domain um, die drei Adressen in
+`Schifta/AppConfig.swift` und hier anpassen.
+
+### Export-Compliance
+
+Frage „Verwendet deine App Verschlüsselung?“: Die App nutzt nur die
+Verschlüsselung des Systems (HTTPS über `URLSession`), keine eigene.
+In der Info.plist steht `ITSAppUsesNonExemptEncryption = false`
+(`project.yml`), damit entfällt die Frage bei jedem Build. Antwort, falls
+sie doch gestellt wird: keine der genannten Algorithmen, ausgenommen.
+
+### Altersfreigabe
+
+Im Fragebogen überall „Nein“ bzw. „Keine“, mit einer Ausnahme:
+
+- Die App enthält einen Chat zwischen Menschen derselben Firma
+  (nutzergenerierte Inhalte, nicht öffentlich). Die Frage nach
+  Nachrichten oder Chat mit Ja beantworten.
+- Kein uneingeschränkter Webzugriff, kein Glücksspiel, keine Gewalt,
+  keine Werbung.
+
+Erwartetes Ergebnis: niedrigste Stufe (4+), sofern Apples aktueller
+Fragebogen für Chat-Funktionen keine höhere Stufe verlangt.
+
+### Datenschutz-Angaben („App Privacy“)
+
+Grundlage sind die wirklichen Datenflüsse der App (alles geht nur an die
+eigene API, kein Drittanbieter-SDK, keine Werbung, keine Analyse):
+
+Tracking: **Nein**. Daten werden erhoben: **Ja**, und zwar:
+
+| Datentyp | Was genau | Mit der Person verknüpft | Tracking | Zweck |
+|---|---|---|---|---|
+| Kontaktinformationen: E-Mail-Adresse | Anmeldung per Code | Ja | Nein | App-Funktionalität |
+| Kontaktinformationen: Name | Name im Konto, sichtbar im Team | Ja | Nein | App-Funktionalität |
+| Standort: Genauer Standort | nur im Moment von Start und Ende einer Schicht, nur mit Erlaubnis | Ja | Nein | App-Funktionalität |
+| Nutzerinhalte: Andere Nutzerinhalte | Chat-Nachrichten, abgehakte Aufgaben, Arbeitszeiten | Ja | Nein | App-Funktionalität |
+| Kennungen: Nutzer-ID | Konto und Sitzung (Cookie) | Ja | Nein | App-Funktionalität |
+
+Nicht erhoben: Fotos, Kontakte, Gesundheit, Finanzdaten, Suchverlauf,
+Nutzungsdaten für Analyse, Diagnosedaten, Geräte-ID. Dasselbe steht in
+`Schifta/PrivacyInfo.xcprivacy`; beide müssen übereinstimmen.
+
+Ehrlicher Hinweis: Wer in den Chat-Nachrichten eine eigene Zeile
+„Nutzerinhalte: E-Mails oder Textnachrichten“ ankreuzen möchte, kann das
+tun; dann denselben Typ im Privacy-Manifest ergänzen.
+
+### Hinweise für die Prüfung („App Review Information“)
+
+Anmeldung erforderlich: Ja. Kein Passwort nötig. Text für das Feld
+„Notes“ (auf Englisch einreichen):
+
+> Schifta is a time tracking and shift planning app for cleaning
+> companies. Accounts sign in with a one-time code sent by email; there is
+> no password and no third-party sign-in.
+>
+> To review without an account: on the first screen tap "Demo ansehen"
+> ("View demo") and choose "Als Leitung" (manager) or "Als Mitarbeiter"
+> (team member). This opens a shared sample company with sample data.
+>
+> Account deletion: tab "Mehr" (More) > "Konto löschen" (Delete account).
+> In the shared demo account the flow is shown, but nothing is deleted on
+> the server because all reviewers share that account; in a real account
+> the same screen deletes the account (confirmation with the account's
+> email address).
+>
+> Location is requested only when a shift is started or ended (When In
+> Use). The app works fully if location is denied. There is no background
+> location.
+>
+> The team chat is private to members of one company. A message can be
+> reported by long-pressing it ("Nachricht melden"), and a person can be
+> hidden ("Person ausblenden"). Reports reach us by email and are handled
+> within 24 hours.
+>
+> The app has no purchases. Plans are handled by the company owner outside
+> the app; the app shows no prices and no links to purchases.
+
+Demo-Konto-Felder (Benutzername, Passwort): leer lassen bzw. „not
+required, see notes“. Kontaktdaten der Prüfung: Name, Telefon und E-Mail
+des Anbieters.
+
+Die Zusage „innerhalb von 24 Stunden“ in den Hinweisen ist eine Zusage an
+Apple: Meldungen an stefandirnberger@viawen.com müssen dann auch wirklich
+so schnell bearbeitet werden. Sonst den Satz anpassen.
+
+## 2. Richtlinien und die Datei, die sie erfüllt
+
+| Richtlinie | Anforderung | Erfüllt durch |
+|---|---|---|
+| 5.1.1(v) | Konto in der App löschen | `Schifta/Views/SettingsView.swift` (`DeleteAccountSheet`): Mehr, Deine Daten, „Konto löschen“, Bestätigung mit der eigenen E-Mail, `POST /api/privacy` mit `action: "deleteAccount"`, danach Abmeldung (`AppState.leaveAfterDeletion`). Wer eine Firma führt, stellt einen Antrag mit 30 Tagen Frist; Stand und „Antrag zurücknehmen“ stehen in derselben Ansicht |
+| 5.1.1(i) | Datenschutzerklärung in der App und vor der Anmeldung | `WelcomeView.swift` (Links Datenschutz und Impressum auf dem ersten Bildschirm), `LoginView.swift` („Datenschutz lesen“), `SettingsView.swift` (Rechtliches und Hilfe) |
+| 5.1.1(ii), 5.1.2 | Nur erklärte Berechtigungen, Funktion auch ohne | `project.yml`: einzig `NSLocationWhenInUseUsageDescription`, übersetzt in `*.lproj/InfoPlist.strings`. Erklärung vor der System-Frage: `LocationIntroSheet` in `HomeView.swift`. Ohne Erlaubnis startet die Schicht ohne Standort (`AppState.startShift`). Keine Kamera, keine Fotos, keine Kontakte, kein Mikrofon |
+| 5.1.1 Datenexport | Auskunft über eigene Daten | `SettingsView.swift`: „Meine Daten exportieren“, `POST /api/privacy` mit `action: "export"`, Datei zum Teilen |
+| Privacy-Manifest | Datentypen und Gründe für geschützte APIs | `Schifta/PrivacyInfo.xcprivacy`: Tracking aus, fünf Datentypen wie oben, `NSPrivacyAccessedAPICategoryUserDefaults` mit Grund `CA92.1` (Sprache, Darstellung, Demo-Merker, ausgeblendete Personen) |
+| Export | Keine eigene Verschlüsselung | `project.yml`: `ITSAppUsesNonExemptEncryption: false` |
+| 3.1.1, 3.1.3 | Keine Käufe am System vorbei | Die App zeigt keine Preise, keinen Tarif, keine Upgrade-Taste und keinen Link zu Preisen oder Käufen. Die Tarif-Felder aus `/api/company` werden nicht gelesen (`Core/Models.swift`, `CompanyInfo`). Externe Links führen nur zu Datenschutz, Impressum, Apple Karten und Mail |
+| 4.2 | Echte native App | Alle Ansichten sind SwiftUI (`Schifta/Views/`), kein WebView. Datenschutz und Impressum öffnen sich im Browser des Systems |
+| 4.8 | Anmeldung mit Drittanbietern | Es gibt nur die Anmeldung per E-Mail-Code (`LoginView.swift`), keinen Drittanbieter; „Mit Apple anmelden“ ist darum nicht nötig |
+| 1.2 | Nutzergenerierte Inhalte | `ChatView.swift`: langes Drücken auf eine fremde Nachricht, „Nachricht melden“ (vorbereitete Mail an die Adresse aus dem Impressum, weil die API keine Melde-Route hat), „Person ausblenden“ in der Liste und im Verlauf, Kontakt unter Mehr, Hilfe und Kontakt. Der Chat ist nicht öffentlich, nur Menschen derselben Firma |
+| 2.5.4 | Hintergrund-Dienste | Keine `UIBackgroundModes` in `project.yml`, leere Entitlements (`Schifta.entitlements`), Standort nur „Beim Verwenden“ |
+| 2.1 | Vollständigkeit, Demo-Zugang | „Demo ansehen“ auf dem ersten Bildschirm (`WelcomeView.swift`, `POST /api/auth/demo`), keine Platzhalter-Ansichten |
+| 2.3.3, 2.3.7 | Bildschirmfotos und Name | Name „Schifta“; Bildschirmfotos müssen aus der gebauten App stammen (noch offen) |
+| 5.1.1(iv) | Zugang ohne Zwang zur Erlaubnis | Ablehnen des Standorts ändert nichts an der Funktion |
+
+## 3. Offene Punkte vor der Einreichung
+
+1. **Melde-Weg im Chat:** Apple erwartet bei nutzergenerierten Inhalten
+   einen Weg zu melden, einen Weg zu blockieren und eine zeitnahe Reaktion.
+   Melden läuft per Mail, Ausblenden nur auf dem Gerät. Für einen
+   firmeninternen Chat ist das vertretbar, eine Melde-Route in der API
+   (mit Eingang bei der Leitung) wäre belastbarer.
+2. **Konto löschen in der Demo:** Der Server schützt `deleteAccount` nicht
+   gegen Demo-Sitzungen. Die App ruft die Route in der Demo deshalb nicht
+   auf und sagt das offen. Besser wäre ein Schutz auf dem Server.
+3. **Neues Konto ohne Firma:** Wer sich in der App zum ersten Mal anmeldet
+   und keiner Firma angehört, sieht „Heute“ mit eigener Schicht. Firma
+   gründen, Team einladen und Einladungen annehmen gibt es in der App noch
+   nicht (das läuft im Web). Im Prüf-Text nicht als Funktion der App
+   beschreiben.
+4. **Fehlertexte der API** kommen immer auf Deutsch, auch wenn die App auf
+   Englisch, Polnisch oder Russisch steht.
+5. **Bildschirmfotos** (6,9 Zoll) aus der gebauten App aufnehmen.
+6. **App-Icon:** `icon-1024.png` stammt aus `public/brand/` der Web-App,
+   ohne Transparenz. Am Gerät ansehen.
+7. **Übersetzungen** (Englisch, Polnisch, Russisch) wurden ohne
+   Muttersprachler geschrieben; vor dem Start gegenlesen lassen.
+
+## 4. Was nicht geprüft wurde
+
+Ehrliche Liste. Nichts davon ist ein bekannter Fehler, aber nichts davon
+ist belegt:
+
+- **Kein Bau.** Auf dem Server gibt es kein Xcode und keinen
+  Swift-Compiler. Keine Datei wurde kompiliert, kein Typfehler ist
+  ausgeschlossen. Geprüft wurde nur: jede Swift-Datei lässt sich von einem
+  Syntax-Parser (tree-sitter) ohne Fehler lesen, `project.yml` ist
+  gültiges YAML, `PrivacyInfo.xcprivacy` und `Schifta.entitlements` sind
+  gültige Property-Lists, jeder Text aus dem Code hat einen Eintrag in
+  allen vier `Localizable.strings` mit denselben Platzhaltern.
+- **Kein Lauf.** Die App wurde nie gestartet, weder im Simulator noch auf
+  einem Gerät. Layout, Dynamic Type, Hell und Dunkel, VoiceOver und
+  Tastatur sind ungesehen.
+- **Kein Aufruf der echten API.** Der Server war von hier aus nicht
+  erreichbar. Die Modelle folgen dem Quelltext der Routen in
+  `src/app/api/`, sind nachsichtig gebaut (fehlende Felder, unlesbare
+  Listeneinträge), aber gegen keine echte Antwort getestet. Das gilt auch
+  für das Sitzungs-Cookie in `URLSession`, den PDF-Abruf und den
+  Daten-Export.
+- **XcodeGen** wurde nicht ausgeführt. Nach `xcodegen generate` prüfen:
+  `PrivacyInfo.xcprivacy` und die vier `*.lproj` stehen unter „Copy Bundle
+  Resources“, die erzeugte Info.plist enthält genau eine Berechtigung.
+- **App Review** selbst ist nie vorhersagbar. Die Tabelle oben zeigt, was
+  getan wurde, nicht, dass die Prüfung bestanden ist.
+- **Privacy-Manifest:** Ob Xcode beim Archivieren weitere geschützte APIs
+  meldet (etwa Zeitangaben von Dateien), zeigt erst der Upload-Bericht.

@@ -2,7 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Aktuell bewusst leer: keine Push-/Associated-Domain-Capabilities in Stufe 1.
-	     Push (aps-environment) kommt erst dazu, wenn der Server APNs-Versand hat. -->
+	<!-- Bewusst leer: keine Push-, Hintergrund- oder Associated-Domain-Capabilities. -->
 </dict>
 </plist>

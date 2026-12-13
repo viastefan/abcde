@@ -1,0 +1,301 @@
+package de.schifta.app.core
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+/**
+ * Fehler der API. `message` ist die echte Meldung des Servers (die API
+ * antwortet auf Deutsch); bei `status == 0` gab es keine Verbindung.
+ */
+class ApiException(val status: Int, val serverMessage: String?, val needName: Boolean = false) :
+    Exception(serverMessage ?: "HTTP $status") {
+    val isNetwork: Boolean get() = status == 0
+    val isUnauthorized: Boolean get() = status == 401
+}
+
+/**
+ * Client gegen die bestehenden Schifta-Routen (`src/app/api/`). Anmeldung wie
+ * im Web über das Sitzungs-Cookie; [SessionStore] hält es verschlüsselt.
+ */
+class ApiClient(baseUrl: String, private val session: SessionStore) {
+    private val base: HttpUrl = baseUrl.toHttpUrl()
+
+    /** Wird gerufen, wenn der Server eine bestehende Sitzung nicht mehr annimmt. */
+    @Volatile var onSessionLost: (() -> Unit)? = null
+
+    private val http = OkHttpClient.Builder()
+        .cookieJar(session)
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .build()
+
+    private fun url(path: String, query: Map<String, String> = emptyMap()): HttpUrl {
+        val builder = base.newBuilder().addPathSegments(path.trimStart('/'))
+        query.forEach { (k, v) -> builder.addQueryParameter(k, v) }
+        return builder.build()
+    }
+
+    private fun request(method: String, path: String, body: JsonObject?, query: Map<String, String>): Request {
+        val payload = when {
+            body != null -> body.toString().toRequestBody(JSON_TYPE)
+            method == "GET" -> null
+            else -> "{}".toRequestBody(JSON_TYPE)
+        }
+        return Request.Builder()
+            .url(url(path, query))
+            .method(method, payload)
+            .header("Accept", "application/json")
+            .header("User-Agent", USER_AGENT)
+            .build()
+    }
+
+    private fun fail(status: Int, text: String, authCall: Boolean): ApiException {
+        val obj = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull()
+        val message = obj?.get("error")?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
+        val needName = obj?.get("needName")?.let { runCatching { it.jsonPrimitive.booleanOrNull }.getOrNull() } == true
+        if (status == 401 && !authCall) onSessionLost?.invoke()
+        return ApiException(status, message, needName)
+    }
+
+    private suspend fun raw(
+        method: String,
+        path: String,
+        body: JsonObject? = null,
+        query: Map<String, String> = emptyMap(),
+    ): String = withContext(Dispatchers.IO) {
+        try {
+            http.newCall(request(method, path, body, query)).execute().use { res ->
+                val text = res.body?.string().orEmpty()
+                if (!res.isSuccessful) throw fail(res.code, text, path.startsWith("api/auth/"))
+                text
+            }
+        } catch (e: IOException) {
+            throw ApiException(0, null)
+        }
+    }
+
+    private suspend fun <T> call(
+        serializer: DeserializationStrategy<T>,
+        method: String,
+        path: String,
+        body: JsonObject? = null,
+        query: Map<String, String> = emptyMap(),
+    ): T {
+        val text = raw(method, path, body, query)
+        return try {
+            json.decodeFromString(serializer, text)
+        } catch (e: Exception) {
+            throw ApiException(-1, null)
+        }
+    }
+
+    private fun JsonObjectBuilder.geo(geo: GeoPoint?) {
+        if (geo == null) return
+        putJsonObject("geo") {
+            put("lat", geo.lat)
+            put("lng", geo.lng)
+            geo.accuracy?.let { put("accuracy", it) }
+        }
+    }
+
+    // ── Anmeldung (/api/auth/*) ─────────────────────────────────────────
+
+    /** POST /api/auth/code/request { email } */
+    suspend fun requestCode(email: String): OkResponse =
+        call(OkResponse.serializer(), "POST", "api/auth/code/request", buildJsonObject { put("email", email) })
+
+    /** POST /api/auth/code/verify { email, code, name? } — 422 + needName, wenn das Konto neu ist. */
+    suspend fun verifyCode(email: String, code: String, name: String?): OkResponse =
+        call(
+            OkResponse.serializer(), "POST", "api/auth/code/verify",
+            buildJsonObject {
+                put("email", email)
+                put("code", code)
+                if (!name.isNullOrBlank()) put("name", name)
+            },
+        )
+
+    /** POST /api/auth/demo { as: "admin" | "worker" } */
+    suspend fun demoLogin(asWorker: Boolean): OkResponse =
+        call(OkResponse.serializer(), "POST", "api/auth/demo", buildJsonObject { put("as", if (asWorker) "worker" else "admin") })
+
+    /** POST /api/auth/logout — beendet die Sitzung auch serverseitig. */
+    suspend fun logout() {
+        runCatching { raw("POST", "api/auth/logout") }
+    }
+
+    /** GET /api/profile — wer bin ich, in welcher Firma. */
+    suspend fun profile(): ProfileResponse = call(ProfileResponse.serializer(), "GET", "api/profile")
+
+    // ── Schichten (/api/shifts) ─────────────────────────────────────────
+
+    suspend fun shifts(): List<Shift> = call(ShiftsResponse.serializer(), "GET", "api/shifts").shifts
+
+    /** POST /api/shifts { label?, geo? } — die Zeit setzt der Server. */
+    suspend fun startShift(label: String?, geo: GeoPoint?): Shift =
+        call(
+            ShiftResponse.serializer(), "POST", "api/shifts",
+            buildJsonObject {
+                if (!label.isNullOrBlank()) put("label", label)
+                geo(geo)
+            },
+        ).shift ?: throw ApiException(-1, null)
+
+    /** PATCH /api/shifts { id, action: pause | resume } */
+    suspend fun shiftAction(id: String, action: String): Shift =
+        call(
+            ShiftResponse.serializer(), "PATCH", "api/shifts",
+            buildJsonObject {
+                put("id", id)
+                put("action", action)
+            },
+        ).shift ?: throw ApiException(-1, null)
+
+    /** PATCH /api/shifts { id, action: "stop", geo?, closeout?: { condition, note? } } */
+    suspend fun stopShift(id: String, geo: GeoPoint?, condition: String?, note: String?): Shift =
+        call(
+            ShiftResponse.serializer(), "PATCH", "api/shifts",
+            buildJsonObject {
+                put("id", id)
+                put("action", "stop")
+                geo(geo)
+                if (condition != null) {
+                    putJsonObject("closeout") {
+                        put("condition", condition)
+                        if (!note.isNullOrBlank()) put("note", note)
+                    }
+                }
+            },
+        ).shift ?: throw ApiException(-1, null)
+
+    // ── Aufgaben (/api/tasks) ───────────────────────────────────────────
+
+    suspend fun tasks(): List<Task> = call(TasksResponse.serializer(), "GET", "api/tasks").tasks
+
+    /** PATCH /api/tasks { id, action: "toggle", areaId, done } */
+    suspend fun toggleArea(taskId: String, areaId: String, done: Boolean): Task =
+        call(
+            TaskResponse.serializer(), "PATCH", "api/tasks",
+            buildJsonObject {
+                put("id", taskId)
+                put("action", "toggle")
+                put("areaId", areaId)
+                put("done", done)
+            },
+        ).task ?: throw ApiException(-1, null)
+
+    // ── Plan, Firma, Objekte ────────────────────────────────────────────
+
+    suspend fun schedule(): List<ScheduleEntry> = call(ScheduleResponse.serializer(), "GET", "api/schedule").entries
+
+    suspend fun company(): CompanyResponse = call(CompanyResponse.serializer(), "GET", "api/company")
+
+    suspend fun sites(): List<JobSite> = call(SitesResponse.serializer(), "GET", "api/sites").sites
+
+    /** GET /api/admin/overview — nur Leitung. */
+    suspend fun overview(): AdminOverview = call(AdminOverview.serializer(), "GET", "api/admin/overview")
+
+    // ── Chat (/api/chat) ────────────────────────────────────────────────
+
+    suspend fun conversations(): ChatOverview = call(ChatOverview.serializer(), "GET", "api/chat")
+
+    suspend fun thread(withEmail: String): ChatThread =
+        call(ChatThread.serializer(), "GET", "api/chat", query = mapOf("with" to withEmail))
+
+    /** POST /api/chat { toEmail, body } */
+    suspend fun sendMessage(toEmail: String, text: String): ChatMessage =
+        call(
+            ChatSendResponse.serializer(), "POST", "api/chat",
+            buildJsonObject {
+                put("toEmail", toEmail)
+                put("body", text)
+            },
+        ).message ?: throw ApiException(-1, null)
+
+    /** PATCH /api/chat { action: "read", with } */
+    suspend fun markThreadRead(withEmail: String) {
+        raw("PATCH", "api/chat", buildJsonObject {
+            put("action", "read")
+            put("with", withEmail)
+        })
+    }
+
+    // ── Eingang (/api/notifications) ────────────────────────────────────
+
+    suspend fun notifications(): NotificationsResponse =
+        call(NotificationsResponse.serializer(), "GET", "api/notifications", query = mapOf("box" to "inbox"))
+
+    /** PATCH /api/notifications { action: read | archive, id } bzw. { action: "readAll" } */
+    suspend fun notificationAction(action: String, id: String? = null) {
+        raw("PATCH", "api/notifications", buildJsonObject {
+            put("action", action)
+            if (id != null) put("id", id)
+        })
+    }
+
+    // ── Dateien ─────────────────────────────────────────────────────────
+
+    /** GET /api/export/pdf?kind=times&from=…&to=… — Stundenzettel als PDF in `target`. */
+    suspend fun timesheetPdf(from: String, to: String, target: File): File = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url(url("api/export/pdf", mapOf("kind" to "times", "from" to from, "to" to to)))
+            .header("User-Agent", USER_AGENT)
+            .build()
+        try {
+            http.newCall(request).execute().use { res ->
+                val body = res.body
+                if (!res.isSuccessful || body == null) throw fail(res.code, body?.string().orEmpty(), false)
+                target.parentFile?.mkdirs()
+                target.outputStream().use { out -> body.byteStream().copyTo(out) }
+                target
+            }
+        } catch (e: IOException) {
+            throw ApiException(0, null)
+        }
+    }
+
+    // ── Datenschutz (/api/privacy) ──────────────────────────────────────
+
+    /** POST /api/privacy { action: "export" } — alle eigenen Daten als JSON-Text. */
+    suspend fun exportMyData(): String = raw("POST", "api/privacy", buildJsonObject { put("action", "export") })
+
+    /** POST /api/privacy { action: "deleteAccount", confirm: <eigene E-Mail> } */
+    suspend fun deleteAccount(confirmEmail: String) {
+        raw("POST", "api/privacy", buildJsonObject {
+            put("action", "deleteAccount")
+            put("confirm", confirmEmail)
+        })
+    }
+
+    companion object {
+        val json = Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            coerceInputValues = true
+            explicitNulls = false
+        }
+        private val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
+        private const val USER_AGENT = "Schifta-Android"
+    }
+}

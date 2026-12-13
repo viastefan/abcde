@@ -2,49 +2,104 @@ import Foundation
 
 /// API-Fehler mit der echten Server-Meldung (die API antwortet auf Deutsch).
 enum APIError: LocalizedError {
-    case server(String)
+    /// Meldung des Servers, dazu der maschinenlesbare Grund (`reason`), falls vorhanden.
+    case server(message: String, reason: String?, status: Int)
+    /// Sitzung fehlt oder ist abgelaufen (401).
+    case unauthorized(message: String?)
     case http(Int)
     case transport
+    case unreadable
 
     var errorDescription: String? {
         switch self {
-        case .server(let message): return message
-        case .http(let code): return "Der Server hat mit \(code) geantwortet."
-        case .transport: return "Keine Verbindung zum Server."
+        case .server(let message, _, _): return message
+        case .unauthorized(let message): return message ?? T("Bitte melde dich neu an.")
+        case .http(let code): return T("Der Server hat mit %d geantwortet.", code)
+        case .transport: return T("Keine Verbindung. Bitte prüfe dein Netz.")
+        case .unreadable: return T("Die Antwort des Servers konnte nicht gelesen werden.")
         }
+    }
+
+    var reason: String? {
+        if case .server(_, let reason, _) = self { return reason }
+        return nil
+    }
+
+    var isUnauthorized: Bool {
+        if case .unauthorized = self { return true }
+        return false
     }
 }
 
-/// Client gegen die bestehenden Schifta-API-Routen (`src/app/api/`).
-/// Anmeldung läuft wie im Web über das Sitzungs-Cookie (`tmax_session`):
-/// `URLSession` speichert es nach `POST /api/auth/login` automatisch und
-/// schickt es bei jeder weiteren Anfrage mit — kein Token im Code.
+/// Fehler-Antwort der API: `{ "error": "…", "reason": "…" }`.
+private struct ErrorBody: Decodable {
+    var error: String?
+    var reason: String?
+}
+
+/// Client gegen die Schifta-API (`src/app/api/`).
+/// Anmeldung wie im Web über das Sitzungs-Cookie `tmax_session`:
+/// `URLSession` speichert es nach der Anmeldung (auch die Erneuerung durch
+/// die Middleware) und schickt es bei jeder Anfrage mit. Kein Token im Code.
 final class APIClient {
     static let shared = APIClient()
 
+    let baseURL: URL
     private let session: URLSession
     private let decoder = JSONDecoder()
+    private let cookieName = "tmax_session"
 
     init(baseURL: URL = AppConfig.baseURL) {
         let config = URLSessionConfiguration.default
+        config.httpCookieStorage = HTTPCookieStorage.shared
         config.httpCookieAcceptPolicy = .always
         config.httpShouldSetCookies = true
         config.timeoutIntervalForRequest = 30
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
         self.session = URLSession(configuration: config)
         self.baseURL = baseURL
     }
 
-    let baseURL: URL
+    // MARK: Sitzung
+
+    /// Liegt ein Sitzungs-Cookie für den Server vor?
+    var hasSessionCookie: Bool {
+        let cookies = HTTPCookieStorage.shared.cookies(for: baseURL) ?? []
+        return cookies.contains { $0.name == cookieName && !$0.value.isEmpty }
+    }
+
+    /// Alle Cookies des Servers entfernen (Abmelden, Konto gelöscht).
+    func clearCookies() {
+        let storage = HTTPCookieStorage.shared
+        for cookie in storage.cookies(for: baseURL) ?? [] {
+            storage.deleteCookie(cookie)
+        }
+    }
 
     // MARK: Transport
 
-    private func send<T: Decodable>(_ method: String, _ path: String, body: [String: Any]? = nil) async throws -> T {
-        var request = URLRequest(url: baseURL.appendingPathComponent(path))
+    private func makeRequest(_ method: String, _ path: String, query: [String: String], body: [String: Any]?) throws -> URLRequest {
+        let url = baseURL.appendingPathComponent(path)
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            throw APIError.transport
+        }
+        if !query.isEmpty {
+            components.queryItems = query.keys.sorted().map { URLQueryItem(name: $0, value: query[$0]) }
+        }
+        guard let finalURL = components.url else { throw APIError.transport }
+        var request = URLRequest(url: finalURL)
         request.httpMethod = method
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
+        return request
+    }
+
+    /// Rohdaten einer Anfrage; wirft bei jedem Status außerhalb 2xx.
+    func raw(_ method: String, _ path: String, query: [String: String] = [:], body: [String: Any]? = nil) async throws -> (Data, HTTPURLResponse) {
+        let request = try makeRequest(method, path, query: query, body: body)
         let data: Data
         let response: URLResponse
         do {
@@ -54,127 +109,92 @@ final class APIClient {
         }
         guard let http = response as? HTTPURLResponse else { throw APIError.transport }
         guard (200..<300).contains(http.statusCode) else {
-            if let err = try? decoder.decode(ErrorResponse.self, from: data), let message = err.error {
-                throw APIError.server(message)
+            let parsed = try? decoder.decode(ErrorBody.self, from: data)
+            if http.statusCode == 401, parsed?.reason == nil {
+                throw APIError.unauthorized(message: parsed?.error)
+            }
+            if let message = parsed?.error, !message.isEmpty {
+                throw APIError.server(message: message, reason: parsed?.reason, status: http.statusCode)
             }
             throw APIError.http(http.statusCode)
         }
+        return (data, http)
+    }
+
+    /// Anfrage mit JSON-Antwort. Mit `cacheKey` wird die Antwort für den
+    /// nächsten Start abgelegt (erst der gemerkte Stand, dann der frische).
+    func request<T: Decodable>(_ method: String, _ path: String, query: [String: String] = [:], body: [String: Any]? = nil, cacheKey: String? = nil) async throws -> T {
+        let (data, _) = try await raw(method, path, query: query, body: body)
         do {
-            return try decoder.decode(T.self, from: data)
+            let value = try decoder.decode(T.self, from: data)
+            if let cacheKey { ResponseCache.write(data, key: cacheKey) }
+            return value
         } catch {
-            throw APIError.server("Die Antwort des Servers konnte nicht gelesen werden.")
+            throw APIError.unreadable
         }
     }
 
-    private func geoBody(_ geo: GeoPoint?) -> [String: Any]? {
-        guard let geo else { return nil }
-        var dict: [String: Any] = ["lat": geo.lat, "lng": geo.lng, "at": geo.at]
-        if let accuracy = geo.accuracy { dict["accuracy"] = accuracy }
-        return dict
+    func get<T: Decodable>(_ path: String, query: [String: String] = [:], cacheKey: String? = nil) async throws -> T {
+        try await request("GET", path, query: query, cacheKey: cacheKey)
     }
 
-    // MARK: Anmeldung (Web: /api/auth/login|logout)
-
-    func login(email: String, password: String) async throws {
-        let _: OKResponse = try await send("POST", "api/auth/login", body: ["email": email, "password": password])
+    /// Gemerkte Antwort von der Platte, falls vorhanden und lesbar.
+    func cached<T: Decodable>(_ type: T.Type, key: String) -> T? {
+        guard let data = ResponseCache.read(key: key) else { return nil }
+        return try? decoder.decode(T.self, from: data)
     }
 
-    func logout() async {
-        let _: OKResponse? = try? await send("POST", "api/auth/logout")
-    }
-
-    // MARK: Schichten (Web: /api/shifts)
-
-    func fetchShifts() async throws -> [Shift] {
-        let res: ShiftsResponse = try await send("GET", "api/shifts")
-        return res.shifts
-    }
-
-    func startShift(label: String?, geo: GeoPoint?) async throws -> Shift {
-        var body: [String: Any] = [:]
-        if let label, !label.isEmpty { body["label"] = label }
-        if let geoBody = geoBody(geo) { body["geo"] = geoBody }
-        let res: ShiftResponse = try await send("POST", "api/shifts", body: body)
-        return res.shift
-    }
-
-    /// Aktionen der Web-API: pause · resume · stop · addStory · closeout · driveStart · driveStop
-    func patchShift(id: String, action: String, extra: [String: Any] = [:]) async throws -> Shift {
-        var body: [String: Any] = ["id": id, "action": action]
-        for (k, v) in extra { body[k] = v }
-        let res: ShiftResponse = try await send("PATCH", "api/shifts", body: body)
-        return res.shift
-    }
-
-    func stopShift(id: String, geo: GeoPoint?, closeout: (condition: ConditionLevel, note: String?)?) async throws -> Shift {
-        var extra: [String: Any] = [:]
-        if let geoBody = geoBody(geo) { extra["geo"] = geoBody }
-        if let closeout {
-            var c: [String: Any] = ["condition": closeout.condition.rawValue]
-            if let note = closeout.note, !note.isEmpty { c["note"] = note }
-            extra["closeout"] = c
+    /// Datei laden (PDF, Daten-Export) und in den temporären Ordner legen.
+    func download(_ method: String, _ path: String, query: [String: String] = [:], body: [String: Any]? = nil, fallbackName: String) async throws -> URL {
+        let (data, http) = try await raw(method, path, query: query, body: body)
+        var name = fallbackName
+        if let disposition = http.value(forHTTPHeaderField: "Content-Disposition"),
+           let range = disposition.range(of: "filename=\"") {
+            let rest = disposition[range.upperBound...]
+            if let end = rest.firstIndex(of: "\"") {
+                let candidate = String(rest[..<end])
+                if !candidate.isEmpty, !candidate.contains("/") { name = candidate }
+            }
         }
-        return try await patchShift(id: id, action: "stop", extra: extra)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("schifta-dateien", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let target = folder.appendingPathComponent(name)
+        do {
+            try data.write(to: target, options: .atomic)
+        } catch {
+            throw APIError.unreadable
+        }
+        return target
+    }
+}
+
+/// Gemerkte Antworten auf der Platte (Caches-Ordner): Die App zeigt beim
+/// Start zuerst den letzten Stand und lädt dann frisch nach. Abmelden löscht alles.
+enum ResponseCache {
+    private static var folder: URL? {
+        guard let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
+        let dir = base.appendingPathComponent("schifta-stand", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
     }
 
-    func addMoment(shiftId: String, note: String?, photoDataURL: String?, geo: GeoPoint?) async throws -> Shift {
-        var extra: [String: Any] = [:]
-        if let note, !note.isEmpty { extra["note"] = note }
-        if let photoDataURL { extra["photo"] = photoDataURL }
-        if let geoBody = geoBody(geo) { extra["geo"] = geoBody }
-        return try await patchShift(id: shiftId, action: "addStory", extra: extra)
+    private static func file(_ key: String) -> URL? {
+        let safe = key.map { $0.isLetter || $0.isNumber ? $0 : Character("_") }
+        return folder?.appendingPathComponent(String(safe) + ".json")
     }
 
-    func saveCloseout(shiftId: String, condition: ConditionLevel, note: String?) async throws -> Shift {
-        var c: [String: Any] = ["condition": condition.rawValue]
-        if let note, !note.isEmpty { c["note"] = note }
-        return try await patchShift(id: shiftId, action: "closeout", extra: ["closeout": c])
+    static func write(_ data: Data, key: String) {
+        guard let url = file(key) else { return }
+        try? data.write(to: url, options: .atomic)
     }
 
-    // MARK: Aufgaben (Web: /api/tasks)
-
-    func fetchTasks() async throws -> [SchiftaTask] {
-        let res: TasksResponse = try await send("GET", "api/tasks")
-        return res.tasks
+    static func read(key: String) -> Data? {
+        guard let url = file(key) else { return nil }
+        return try? Data(contentsOf: url)
     }
 
-    func toggleArea(taskId: String, areaId: String, done: Bool) async throws -> SchiftaTask {
-        let res: TaskResponse = try await send("PATCH", "api/tasks", body: [
-            "id": taskId, "action": "toggle", "areaId": areaId, "done": done,
-        ])
-        return res.task
-    }
-
-    // MARK: Firma + Rollen (Web: /api/company)
-
-    func fetchCompany() async throws -> CompanyResponse {
-        try await send("GET", "api/company")
-    }
-
-    // MARK: Kontrollen (Web: /api/inspections)
-
-    func fetchInspections() async throws -> InspectionsResponse {
-        try await send("GET", "api/inspections")
-    }
-
-    func createInspection(site: String, areas: [InspectionArea], note: String?, photoDataURL: String?) async throws -> Inspection {
-        var body: [String: Any] = [
-            "site": site,
-            "areas": areas.map { area -> [String: Any] in
-                var a: [String: Any] = ["label": area.label, "done": area.done]
-                if let condition = area.condition { a["condition"] = condition.rawValue }
-                return a
-            },
-        ]
-        if let note, !note.isEmpty { body["note"] = note }
-        if let photoDataURL { body["photo"] = photoDataURL }
-        let res: InspectionResponse = try await send("POST", "api/inspections", body: body)
-        return res.inspection
-    }
-
-    // MARK: Admin-Übersicht (Web: /api/admin/overview, nur Rolle „lead")
-
-    func fetchOverview() async throws -> AdminOverview {
-        try await send("GET", "api/admin/overview")
+    static func clear() {
+        guard let dir = folder else { return }
+        try? FileManager.default.removeItem(at: dir)
     }
 }

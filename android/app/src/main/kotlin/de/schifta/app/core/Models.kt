@@ -1,0 +1,292 @@
+package de.schifta.app.core
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+
+/**
+ * Datenmodelle — Spiegel der Antworten aus `src/app/api/` (Web).
+ * Bewusst nachsichtig: jedes Feld hat einen Standardwert oder ist optional,
+ * unbekannte Felder werden überlesen (siehe [ApiClient.json]).
+ * Zeitangaben bleiben ISO-Texte wie im JSON; [Fmt] wandelt für die Anzeige.
+ */
+
+// ── Standort ────────────────────────────────────────────────────────────
+
+@Serializable
+data class GeoPoint(
+    val lat: Double = 0.0,
+    val lng: Double = 0.0,
+    val accuracy: Double? = null,
+    val at: String? = null,
+)
+
+@Serializable
+data class GeoFlag(
+    val siteName: String = "",
+    val distanceM: Double = 0.0,
+    val radiusM: Double = 0.0,
+)
+
+// ── Schicht (/api/shifts) ───────────────────────────────────────────────
+
+@Serializable
+data class Period(
+    val id: String = "",
+    val startAt: String = "",
+    val endAt: String? = null,
+)
+
+@Serializable
+data class Shift(
+    val id: String = "",
+    val userEmail: String = "",
+    /** "running" | "paused" | "done" */
+    val status: String = "done",
+    val startAt: String = "",
+    val endAt: String? = null,
+    val startGeo: GeoPoint? = null,
+    val endGeo: GeoPoint? = null,
+    val breaks: List<Period>? = null,
+    val drives: List<Period>? = null,
+    val label: String? = null,
+    val note: String? = null,
+    val geoFlag: GeoFlag? = null,
+    val offline: Boolean? = null,
+    val createdAt: String? = null,
+) {
+    val isActive: Boolean get() = status == "running" || status == "paused"
+    val isPaused: Boolean get() = status == "paused"
+
+    /** Beginn der offenen Pause, falls gerade Pause ist. */
+    val openBreakStart: String? get() = breaks?.firstOrNull { it.endAt == null }?.startAt
+
+    private fun periodsMs(list: List<Period>?, nowMs: Long): Long {
+        var sum = 0L
+        for (p in list ?: emptyList()) {
+            val s = Fmt.millis(p.startAt) ?: continue
+            val e = Fmt.millis(p.endAt) ?: nowMs
+            sum += (e - s).coerceAtLeast(0L)
+        }
+        return sum
+    }
+
+    fun breakMs(nowMs: Long = System.currentTimeMillis()): Long = periodsMs(breaks, nowMs)
+
+    /** Netto-Arbeitszeit: Brutto minus Pausen minus Fahrzeit — dieselbe Rechnung wie `netMs` im Web. */
+    fun netMs(nowMs: Long = System.currentTimeMillis()): Long {
+        val start = Fmt.millis(startAt) ?: return 0L
+        val end = Fmt.millis(endAt) ?: nowMs
+        return (end - start - periodsMs(breaks, nowMs) - periodsMs(drives, nowMs)).coerceAtLeast(0L)
+    }
+}
+
+@Serializable data class ShiftsResponse(val shifts: List<Shift> = emptyList())
+@Serializable data class ShiftResponse(val shift: Shift? = null)
+
+// ── Aufgaben (/api/tasks) ───────────────────────────────────────────────
+
+@Serializable
+data class TaskArea(
+    val id: String = "",
+    val label: String = "",
+    val icon: String? = null,
+    val done: Boolean = false,
+    val doneAt: String? = null,
+    val doneBy: String? = null,
+    val note: String? = null,
+)
+
+@Serializable
+data class Task(
+    val id: String = "",
+    val companyId: String? = null,
+    val title: String = "",
+    val forEmail: String = "",
+    val createdBy: String? = null,
+    val siteName: String? = null,
+    /** YYYY-MM-DD */
+    val date: String = "",
+    val dueTime: String? = null,
+    val note: String? = null,
+    val areas: List<TaskArea> = emptyList(),
+    val createdAt: String? = null,
+    val completedAt: String? = null,
+) {
+    val doneCount: Int get() = areas.count { it.done }
+    val isComplete: Boolean get() = areas.isNotEmpty() && doneCount == areas.size
+}
+
+@Serializable data class TasksResponse(val tasks: List<Task> = emptyList(), val scope: String? = null)
+@Serializable data class TaskResponse(val task: Task? = null)
+
+// ── Plan (/api/schedule) ────────────────────────────────────────────────
+
+@Serializable
+data class ScheduleEntry(
+    val id: String = "",
+    /** YYYY-MM-DD */
+    val date: String = "",
+    /** HH:MM */
+    val startTime: String = "",
+    val endTime: String? = null,
+    val title: String = "",
+    val label: String? = null,
+    val note: String? = null,
+)
+
+@Serializable data class ScheduleResponse(val entries: List<ScheduleEntry> = emptyList())
+
+// ── Firma (/api/company, /api/sites, /api/profile) ──────────────────────
+
+@Serializable
+data class JobSite(
+    val id: String? = null,
+    val name: String = "",
+    val address: String? = null,
+    val note: String? = null,
+    val lat: Double? = null,
+    val lng: Double? = null,
+    val radiusM: Double? = null,
+)
+
+@Serializable
+data class CompanyInfo(
+    val id: String = "",
+    val name: String = "",
+    val ownerEmail: String? = null,
+    val sites: List<JobSite>? = null,
+)
+
+@Serializable
+data class Member(
+    val name: String = "",
+    val email: String = "",
+    /** "solo" | "lead" */
+    val role: String? = null,
+    /** "worker" | "client" | "admin" */
+    val memberRole: String? = null,
+)
+
+@Serializable
+data class CompanyResponse(
+    val company: CompanyInfo? = null,
+    val isOwner: Boolean = false,
+    val myMemberRole: String? = null,
+    val members: List<Member> = emptyList(),
+)
+
+@Serializable data class SitesResponse(val sites: List<JobSite> = emptyList())
+
+@Serializable
+data class Me(
+    val name: String = "",
+    val email: String = "",
+    val role: String? = null,
+    val memberRole: String? = null,
+) {
+    /** Leitung = Rolle „lead" (wie `user.role === "lead"` in den Routen). */
+    val isLead: Boolean get() = role == "lead"
+}
+
+@Serializable data class CompanyRef(val id: String = "", val name: String = "")
+@Serializable data class ProfileResponse(val me: Me? = null, val company: CompanyRef? = null)
+
+// ── Chat (/api/chat) ────────────────────────────────────────────────────
+
+@Serializable
+data class Person(val name: String = "", val email: String = "", val role: String? = null)
+
+@Serializable
+data class LastMessage(val body: String = "", val createdAt: String? = null, val fromEmail: String? = null)
+
+@Serializable
+data class Conversation(val person: Person = Person(), val lastMessage: LastMessage? = null, val unread: Int = 0)
+
+@Serializable
+data class ChatOverview(
+    val company: CompanyRef? = null,
+    val conversations: List<Conversation> = emptyList(),
+    val totalUnread: Int = 0,
+)
+
+@Serializable
+data class ChatMessage(
+    val id: String = "",
+    val fromEmail: String = "",
+    val fromName: String? = null,
+    val toEmail: String = "",
+    val body: String = "",
+    val createdAt: String = "",
+    val readAt: String? = null,
+)
+
+@Serializable
+data class ChatThread(
+    val me: Person? = null,
+    val partner: Person? = null,
+    val messages: List<ChatMessage> = emptyList(),
+)
+
+@Serializable data class ChatSendResponse(val message: ChatMessage? = null)
+
+// ── Eingang (/api/notifications) ────────────────────────────────────────
+
+@Serializable
+data class AppNotification(
+    val id: String = "",
+    val kind: String? = null,
+    val title: String = "",
+    val body: String = "",
+    val createdAt: String = "",
+    val readAt: String? = null,
+    val archivedAt: String? = null,
+    val deletedAt: String? = null,
+)
+
+@Serializable
+data class NotificationsResponse(val notifications: List<AppNotification> = emptyList(), val unread: Int = 0)
+
+// ── Leitung: Übersicht (/api/admin/overview) ────────────────────────────
+
+@Serializable
+data class OverviewSite(val name: String? = null, val address: String? = null, val within: Boolean? = null)
+
+@Serializable
+data class OverviewActive(
+    val status: String = "running",
+    val startAt: String = "",
+    val label: String? = null,
+    val site: OverviewSite? = null,
+    val breakMinutes: Int? = null,
+    val breakStartedAt: String? = null,
+)
+
+@Serializable
+data class OverviewPlan(val startTime: String = "", val endTime: String? = null, val title: String = "", val label: String? = null)
+
+@Serializable
+data class OverviewShift(val startAt: String = "", val endAt: String? = null, val status: String? = null, val label: String? = null)
+
+@Serializable
+data class OverviewMember(
+    val name: String = "",
+    val email: String = "",
+    val memberRole: String? = null,
+    val active: OverviewActive? = null,
+    val todayShifts: List<OverviewShift> = emptyList(),
+    val todayPlan: List<OverviewPlan> = emptyList(),
+)
+
+@Serializable
+data class OverviewSummary(val total: Int = 0, val present: Int = 0, val plannedToday: Int = 0, val openTasks: Int = 0)
+
+@Serializable
+data class AdminOverview(
+    val members: List<OverviewMember> = emptyList(),
+    val summary: OverviewSummary? = null,
+    val company: JsonElement? = null,
+)
+
+// ── Hüllen ──────────────────────────────────────────────────────────────
+
+@Serializable data class OkResponse(val ok: Boolean? = null, val created: Boolean? = null, val message: String? = null)

@@ -2,15 +2,11 @@ import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
 import SiteNav from "@/components/SiteNav";
 import DemoPlay from "@/components/DemoPlay";
+import SiteSzenen from "@/components/SiteSzenen";
 import ConnectorsBand from "@/components/ConnectorsBand";
 import FinaleBand from "@/components/FinaleBand";
-import SiteVorteile from "@/components/SiteVorteile";
-import SiteLiveWunsch from "@/components/SiteLiveWunsch";
 import SiteWechsel from "@/components/SiteWechsel";
-import SiteVertrauen from "@/components/SiteVertrauen";
-import SiteObjekte from "@/components/SiteObjekte";
 import SiteMenschen from "@/components/SiteMenschen";
-import LiveShowcase from "@/components/site/LiveShowcase";
 import { TARIFE, monatspreis } from "@/lib/tarif";
 import PriceBand from "@/components/PriceBand";
 import SiteChat from "@/components/SiteChat";
@@ -84,16 +80,12 @@ export default function Home() {
         </HeroGrow>
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
+          <SiteSzenen />
           <DemoPlay />
-          <SiteVorteile />
-          <LiveShowcase />
-          <SiteObjekte />
           <SiteMenschen />
-          <SiteLiveWunsch />
           <ConnectorsBand />
           <SiteWechsel />
           <PriceBand />
-          <SiteVertrauen />
           <FinaleBand />
           <SiteFooter />
         </div>

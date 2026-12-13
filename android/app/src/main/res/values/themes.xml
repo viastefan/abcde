@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fenster-Grund = Papier, damit beim Start nichts aufblitzt. Die Oberfläche selbst ist Compose. -->
+    <style name="Theme.Schifta" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+        <item name="colorPrimary">@color/schifta_blue</item>
+        <item name="colorAccent">@color/schifta_blue</item>
+        <item name="android:colorBackground">@color/paper</item>
+    </style>
+</resources>

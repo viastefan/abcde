@@ -18,9 +18,6 @@ export default async function ConnectorsBand() {
   return (
     <section id="konnektoren" className="scroll-mt-28 py-20 sm:py-32">
       <h2 className="max-w-3xl">{t("site.connectors.h2")}</h2>
-      <p className="mt-5 max-w-2xl text-soft">
-        {t("site.connectors.text")}
-      </p>
       <ul className="site-keep mt-12 flex flex-wrap items-center gap-x-12 gap-y-8">
         {KI.map((k) => (
           <li key={k.id} className="flex items-center gap-3 text-ink">

@@ -1,0 +1,312 @@
+package de.schifta.app.ui.settings
+
+import android.Manifest
+import android.app.Activity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import de.schifta.app.BuildConfig
+import de.schifta.app.R
+import de.schifta.app.core.ProfileResponse
+import de.schifta.app.ui.Intents
+import de.schifta.app.ui.MainViewModel
+import de.schifta.app.ui.UiText
+import de.schifta.app.ui.components.Avatar
+import de.schifta.app.ui.components.NavRow
+import de.schifta.app.ui.components.Page
+import de.schifta.app.ui.components.PrimaryButton
+import de.schifta.app.ui.components.QuietButton
+import de.schifta.app.ui.components.RowGroup
+import de.schifta.app.ui.components.SchiftaField
+import de.schifta.app.ui.components.SchiftaSheet
+import de.schifta.app.ui.components.SoftCard
+import de.schifta.app.ui.components.TextKey
+import de.schifta.app.ui.components.VSpace
+import de.schifta.app.ui.components.text
+import de.schifta.app.ui.home.rememberLocationGate
+import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.toUiText
+import kotlinx.coroutines.launch
+
+private val LANGUAGES = listOf("de" to "Deutsch", "en" to "English", "pl" to "Polski", "ru" to "Русский")
+
+/** „Mehr": Konto, Stundenzettel, Sprache, Darstellung, Standort, Rechtliches, Daten, Konto löschen, Abmelden. */
+@Composable
+fun SettingsPage(
+    vm: MainViewModel,
+    profile: ProfileResponse,
+    demo: Boolean,
+    onClose: () -> Unit,
+    onTimes: () -> Unit,
+    onTeam: () -> Unit,
+    onSites: () -> Unit,
+) {
+    val c = Schifta.colors
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val me = profile.me ?: return
+    val gate = rememberLocationGate(vm)
+
+    var languageSheet by rememberSaveable { mutableStateOf(false) }
+    var themeSheet by rememberSaveable { mutableStateOf(false) }
+    var deleteSheet by rememberSaveable { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf(false) }
+    // Nach der Rückkehr aus den Android-Einstellungen den Standort-Stand neu lesen.
+    var tick by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        tick++
+        onPauseOrDispose { }
+    }
+    val locationOn = remember(tick) { vm.location.hasPermission() }
+
+    val appLocales = AppCompatDelegate.getApplicationLocales()
+    val languageTag = if (appLocales.isEmpty) "" else appLocales[0]?.language.orEmpty()
+    val languageName = LANGUAGES.firstOrNull { it.first == languageTag }?.second ?: stringResource(R.string.language_system)
+    var theme by remember { mutableStateOf(vm.settings.theme) }
+
+    Page(stringResource(R.string.settings_title), onClose = onClose) {
+        SoftCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Avatar(me.name.ifBlank { me.email }, size = 56.dp)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(me.name.ifBlank { me.email }, style = MaterialTheme.typography.titleLarge, color = c.ink)
+                    Text(me.email, style = MaterialTheme.typography.bodyMedium, color = c.soft)
+                    profile.company?.name?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = c.soft)
+                    }
+                }
+            }
+            if (demo) {
+                VSpace(12.dp)
+                Text(stringResource(R.string.demo_badge), style = MaterialTheme.typography.bodyMedium, color = c.ink)
+            }
+        }
+        VSpace(14.dp)
+        RowGroup {
+            NavRow(stringResource(R.string.timesheet_title), onTimes)
+            if (me.isLead) {
+                NavRow(stringResource(R.string.team_title), onTeam)
+                NavRow(stringResource(R.string.sites_title), onSites)
+            }
+        }
+        VSpace(14.dp)
+        RowGroup {
+            NavRow(stringResource(R.string.language), { languageSheet = true }, value = languageName)
+            NavRow(
+                stringResource(R.string.appearance),
+                { themeSheet = true },
+                value = stringResource(
+                    when (theme) {
+                        "light" -> R.string.theme_light
+                        "dark" -> R.string.theme_dark
+                        else -> R.string.theme_system
+                    },
+                ),
+            )
+            NavRow(
+                stringResource(R.string.location_setting),
+                {
+                    if (locationOn) {
+                        // Ausschalten geht nur in den Android-Einstellungen der App.
+                        Intents.openAppSettings(context)
+                    } else {
+                        gate.explain { granted ->
+                            tick++
+                            val activity = context as? Activity
+                            val canAskAgain = activity != null &&
+                                ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)
+                            if (!granted && vm.settings.locationChoice == "yes" && !canAskAgain) {
+                                // Android fragt nicht mehr von selbst: direkt zu den Einstellungen der App.
+                                Intents.openAppSettings(context)
+                            }
+                        }
+                    }
+                },
+                value = stringResource(if (locationOn) R.string.on else R.string.off),
+            )
+        }
+        VSpace(8.dp)
+        Text(
+            stringResource(R.string.location_setting_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = c.soft,
+            modifier = Modifier.padding(horizontal = 20.dp),
+        )
+        VSpace(14.dp)
+        RowGroup {
+            NavRow(stringResource(R.string.privacy), { Intents.openUrl(context, Intents.PRIVACY_URL) })
+            NavRow(stringResource(R.string.imprint), { Intents.openUrl(context, Intents.IMPRINT_URL) })
+            NavRow(
+                stringResource(R.string.export_data),
+                {
+                    if (!exporting) {
+                        exporting = true
+                        scope.launch {
+                            val result = vm.exportMyData()
+                            exporting = false
+                            val file = result.getOrNull()
+                            if (file != null) {
+                                Intents.shareFile(context, file, "application/json", context.getString(R.string.export_data))
+                            } else {
+                                vm.say(result.exceptionOrNull()?.toUiText() ?: UiText.Res(R.string.error_generic))
+                            }
+                        }
+                    }
+                },
+                value = if (exporting) stringResource(R.string.loading) else null,
+            )
+            NavRow(stringResource(R.string.delete_account), { deleteSheet = true }, titleColor = c.danger)
+        }
+        VSpace(8.dp)
+        Text(
+            stringResource(R.string.plan_managed),
+            style = MaterialTheme.typography.bodySmall,
+            color = c.soft,
+            modifier = Modifier.padding(horizontal = 20.dp),
+        )
+        VSpace(20.dp)
+        QuietButton(stringResource(R.string.sign_out), vm::signOut, Modifier.fillMaxWidth())
+        VSpace(16.dp)
+        Text(
+            stringResource(R.string.version, BuildConfig.VERSION_NAME),
+            style = MaterialTheme.typography.bodySmall,
+            color = c.soft,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+
+    if (languageSheet) {
+        SchiftaSheet(onDismiss = { languageSheet = false }, title = stringResource(R.string.language)) {
+            RowGroup {
+                ChoiceRow(stringResource(R.string.language_system), languageTag.isEmpty()) {
+                    languageSheet = false
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+                }
+                LANGUAGES.forEach { (tag, name) ->
+                    ChoiceRow(name, languageTag == tag) {
+                        languageSheet = false
+                        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                    }
+                }
+            }
+        }
+    }
+
+    if (themeSheet) {
+        SchiftaSheet(onDismiss = { themeSheet = false }, title = stringResource(R.string.appearance)) {
+            RowGroup {
+                listOf("system" to R.string.theme_system, "light" to R.string.theme_light, "dark" to R.string.theme_dark).forEach { (value, label) ->
+                    ChoiceRow(stringResource(label), theme == value) {
+                        themeSheet = false
+                        theme = value
+                        vm.settings.theme = value
+                    }
+                }
+            }
+        }
+    }
+
+    if (deleteSheet) {
+        DeleteAccountSheet(vm, email = me.email, demo = demo, onDismiss = { deleteSheet = false })
+    }
+}
+
+@Composable
+private fun ChoiceRow(title: String, selected: Boolean, onClick: () -> Unit) {
+    val c = Schifta.colors
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        NavRow(title, onClick, modifier = Modifier.weight(1f), showArrow = false)
+        if (selected) {
+            Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.selected), tint = c.accent, modifier = Modifier.padding(end = 20.dp))
+        }
+    }
+}
+
+/**
+ * Konto in der App löschen (POST /api/privacy { action: "deleteAccount", confirm }).
+ * Zur Bestätigung wird die eigene E-Mail-Adresse eingetippt — so verlangt es der Server.
+ */
+@Composable
+private fun DeleteAccountSheet(vm: MainViewModel, email: String, demo: Boolean, onDismiss: () -> Unit) {
+    val c = Schifta.colors
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var typed by rememberSaveable { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<UiText?>(null) }
+
+    SchiftaSheet(onDismiss = { if (!busy) onDismiss() }, title = stringResource(R.string.delete_account)) {
+        Text(stringResource(R.string.delete_what), style = MaterialTheme.typography.bodyLarge, color = c.ink)
+        VSpace(12.dp)
+        Text(stringResource(R.string.delete_kept), style = MaterialTheme.typography.bodyLarge, color = c.soft)
+        VSpace(20.dp)
+        if (demo) {
+            // Das Demo-Konto teilen sich alle, die die Demo ansehen — es wird nicht gelöscht.
+            Text(stringResource(R.string.delete_demo), style = MaterialTheme.typography.bodyLarge, color = c.ink)
+            VSpace(20.dp)
+            PrimaryButton(stringResource(R.string.demo_end), { onDismiss(); vm.signOut() })
+        } else {
+            Text(stringResource(R.string.delete_confirm_hint, email), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+            VSpace(10.dp)
+            SchiftaField(
+                value = typed,
+                onValueChange = { typed = it.take(254); error = null },
+                label = stringResource(R.string.email),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false),
+                enabled = !busy,
+            )
+            error?.let {
+                VSpace(12.dp)
+                Text(it.text(), style = MaterialTheme.typography.bodyMedium, color = c.danger)
+            }
+            VSpace(20.dp)
+            PrimaryButton(
+                stringResource(R.string.delete_now),
+                {
+                    busy = true
+                    error = null
+                    scope.launch {
+                        // Bei Erfolg meldet das ViewModel ab; die Ansicht verschwindet von selbst.
+                        error = vm.deleteAccount(typed.trim())
+                        busy = false
+                    }
+                },
+                enabled = typed.trim().equals(email, ignoreCase = true),
+                loading = busy,
+                danger = true,
+            )
+        }
+        VSpace(4.dp)
+        TextKey(stringResource(R.string.delete_on_web), { Intents.openUrl(context, Intents.DELETE_URL) }, Modifier.fillMaxWidth(), color = c.soft)
+    }
+}

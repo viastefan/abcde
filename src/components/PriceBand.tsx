@@ -13,9 +13,6 @@ export default async function PriceBand() {
   return (
     <section id="preise" className="scroll-mt-28 py-20 sm:py-32">
       <h2 className="max-w-3xl">{t("site.price.h2", { p: TEAM_PREIS_EUR_PRO_PERSON ?? "" })}</h2>
-      <p className="mt-5 max-w-2xl text-soft">
-        {t("site.price.text")}
-      </p>
       <div className="mt-12">
         <PriceCalculator compact />
       </div>

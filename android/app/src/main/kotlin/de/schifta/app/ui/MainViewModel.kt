@@ -1,0 +1,439 @@
+package de.schifta.app.ui
+
+import android.app.Application
+import androidx.annotation.StringRes
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import de.schifta.app.R
+import de.schifta.app.SchiftaApp
+import de.schifta.app.core.AdminOverview
+import de.schifta.app.core.ApiException
+import de.schifta.app.core.AppNotification
+import de.schifta.app.core.Cache
+import de.schifta.app.core.ChatMessage
+import de.schifta.app.core.ChatOverview
+import de.schifta.app.core.ChatThread
+import de.schifta.app.core.CompanyResponse
+import de.schifta.app.core.Fmt
+import de.schifta.app.core.JobSite
+import de.schifta.app.core.NotificationsResponse
+import de.schifta.app.core.ProfileResponse
+import de.schifta.app.core.ScheduleEntry
+import de.schifta.app.core.Shift
+import de.schifta.app.core.Task
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.ListSerializer
+import java.io.File
+import java.time.LocalDate
+
+/** Text für eine kurze Meldung: Server-Wortlaut oder ein Text der App. */
+sealed interface UiText {
+    data class Plain(val text: String) : UiText
+    data class Res(@StringRes val id: Int) : UiText
+}
+
+fun Throwable.toUiText(): UiText {
+    val api = this as? ApiException
+    return when {
+        api?.serverMessage != null -> UiText.Plain(api.serverMessage)
+        api?.isNetwork == true -> UiText.Res(R.string.error_network)
+        else -> UiText.Res(R.string.error_generic)
+    }
+}
+
+sealed interface SessionState {
+    data object Loading : SessionState
+    data object SignedOut : SessionState
+    /** Angemeldet, aber der Server war beim Start nicht erreichbar und es gibt keinen letzten Stand. */
+    data object Unreachable : SessionState
+    data class SignedIn(val profile: ProfileResponse, val demo: Boolean) : SessionState
+}
+
+/**
+ * Ein Daten-Stand mit „erst der letzte Stand, dann frisch": zeigt sofort,
+ * was zuletzt geladen war, und ersetzt es leise durch die Antwort des Servers.
+ */
+class Resource<T>(
+    private val scope: CoroutineScope,
+    private val cache: Cache,
+    private val key: String,
+    private val serializer: KSerializer<T>,
+    private val fetch: suspend () -> T,
+) {
+    private val _data = MutableStateFlow(cache.read(key, serializer))
+    val data: StateFlow<T?> = _data.asStateFlow()
+    private val _loading = MutableStateFlow(false)
+    val loading: StateFlow<Boolean> = _loading.asStateFlow()
+    private val _error = MutableStateFlow<UiText?>(null)
+    val error: StateFlow<UiText?> = _error.asStateFlow()
+    private var job: Job? = null
+
+    fun refresh() {
+        if (job?.isActive == true) return
+        job = scope.launch {
+            _loading.value = true
+            try {
+                set(fetch())
+                _error.value = null
+            } catch (e: ApiException) {
+                _error.value = e.toUiText()
+            } finally {
+                _loading.value = false
+            }
+        }
+    }
+
+    fun set(value: T) {
+        _data.value = value
+        scope.launch(Dispatchers.IO) { cache.write(key, serializer, value) }
+    }
+
+    fun update(transform: (T) -> T) {
+        val current = _data.value ?: return
+        set(transform(current))
+    }
+}
+
+class MainViewModel(app: Application) : AndroidViewModel(app) {
+    private val container = app as SchiftaApp
+    private val api = container.api
+    private val cache = container.cache
+    val settings = container.settings
+    val location = container.location
+
+    private val _session = MutableStateFlow<SessionState>(SessionState.Loading)
+    val session: StateFlow<SessionState> = _session.asStateFlow()
+
+    /** Kurze Meldungen (unten eingeblendet). */
+    private val _messages = Channel<UiText>(Channel.BUFFERED)
+    val messages = _messages.receiveAsFlow()
+
+    /** Läuft gerade eine Aktion an der Schicht (Start, Pause, Ende)? */
+    private val _shiftBusy = MutableStateFlow(false)
+    val shiftBusy: StateFlow<Boolean> = _shiftBusy.asStateFlow()
+
+    // Daten-Stände — entstehen neu bei jeder Anmeldung.
+    lateinit var shifts: Resource<List<Shift>> private set
+    lateinit var company: Resource<CompanyResponse> private set
+    lateinit var schedule: Resource<List<ScheduleEntry>> private set
+    lateinit var tasks: Resource<List<Task>> private set
+    lateinit var chats: Resource<ChatOverview> private set
+    lateinit var inbox: Resource<NotificationsResponse> private set
+    lateinit var overview: Resource<AdminOverview> private set
+    lateinit var sites: Resource<List<JobSite>> private set
+
+    private val _thread = MutableStateFlow<ChatThread?>(null)
+    val thread: StateFlow<ChatThread?> = _thread.asStateFlow()
+    private var threadEmail: String? = null
+
+    init {
+        createResources()
+        api.onSessionLost = { viewModelScope.launch { dropSession(R.string.session_expired) } }
+        start()
+    }
+
+    private fun createResources() {
+        shifts = Resource(viewModelScope, cache, "shifts", ListSerializer(Shift.serializer())) { api.shifts() }
+        company = Resource(viewModelScope, cache, "company", CompanyResponse.serializer()) { api.company() }
+        schedule = Resource(viewModelScope, cache, "schedule", ListSerializer(ScheduleEntry.serializer())) { api.schedule() }
+        tasks = Resource(viewModelScope, cache, "tasks", ListSerializer(Task.serializer())) { api.tasks() }
+        chats = Resource(viewModelScope, cache, "chats", ChatOverview.serializer()) { api.conversations() }
+        inbox = Resource(viewModelScope, cache, "inbox", NotificationsResponse.serializer()) { api.notifications() }
+        overview = Resource(viewModelScope, cache, "overview", AdminOverview.serializer()) { api.overview() }
+        sites = Resource(viewModelScope, cache, "sites", ListSerializer(JobSite.serializer())) { api.sites() }
+    }
+
+    // ── Sitzung ─────────────────────────────────────────────────────────
+
+    private fun start() {
+        if (!container.session.hasSession) {
+            _session.value = SessionState.SignedOut
+            return
+        }
+        val cached = cache.read("profile", ProfileResponse.serializer())
+        if (cached?.me != null) _session.value = SessionState.SignedIn(cached, settings.demo)
+        viewModelScope.launch { loadProfile(showUnreachable = cached?.me == null) }
+    }
+
+    private suspend fun loadProfile(showUnreachable: Boolean): Boolean {
+        return try {
+            val profile = api.profile()
+            if (profile.me == null) throw ApiException(-1, null)
+            cache.write("profile", ProfileResponse.serializer(), profile)
+            _session.value = SessionState.SignedIn(profile, settings.demo)
+            true
+        } catch (e: ApiException) {
+            if (e.isUnauthorized) {
+                // onSessionLost räumt auf.
+            } else if (showUnreachable) {
+                _session.value = SessionState.Unreachable
+            }
+            false
+        }
+    }
+
+    fun retryStart() {
+        _session.value = SessionState.Loading
+        viewModelScope.launch { loadProfile(showUnreachable = true) }
+    }
+
+    private fun dropSession(@StringRes message: Int?) {
+        if (_session.value is SessionState.SignedOut) return
+        container.session.clear()
+        cache.clear()
+        settings.clearAccount()
+        _thread.value = null
+        threadEmail = null
+        createResources()
+        _session.value = SessionState.SignedOut
+        if (message != null) _messages.trySend(UiText.Res(message))
+    }
+
+    /** „Demo ansehen": Beispieldaten, als Mitarbeiter oder als Leitung. */
+    suspend fun demoLogin(asWorker: Boolean): UiText? = signIn(demo = true) { api.demoLogin(asWorker) }
+
+    suspend fun requestCode(email: String): UiText? = try {
+        api.requestCode(email)
+        null
+    } catch (e: ApiException) {
+        e.toUiText()
+    }
+
+    /** Ergebnis der Code-Prüfung: fertig, Name fehlt (neues Konto) oder Fehler. */
+    sealed interface VerifyResult {
+        data object Done : VerifyResult
+        data class NeedName(val message: UiText) : VerifyResult
+        data class Failed(val message: UiText) : VerifyResult
+    }
+
+    suspend fun verifyCode(email: String, code: String, name: String?): VerifyResult {
+        try {
+            api.verifyCode(email, code, name)
+        } catch (e: ApiException) {
+            return if (e.needName) VerifyResult.NeedName(e.toUiText()) else VerifyResult.Failed(e.toUiText())
+        }
+        val error = signIn(demo = false) { }
+        return if (error == null) VerifyResult.Done else VerifyResult.Failed(error)
+    }
+
+    private suspend fun signIn(demo: Boolean, login: suspend () -> Unit): UiText? {
+        return try {
+            login()
+            cache.clear()
+            createResources()
+            settings.demo = demo
+            val profile = api.profile()
+            if (profile.me == null) throw ApiException(-1, null)
+            cache.write("profile", ProfileResponse.serializer(), profile)
+            _session.value = SessionState.SignedIn(profile, demo)
+            null
+        } catch (e: ApiException) {
+            e.toUiText()
+        }
+    }
+
+    fun signOut() {
+        viewModelScope.launch {
+            api.logout()
+            dropSession(null)
+        }
+    }
+
+    /** Konto löschen (POST /api/privacy deleteAccount). Liefert eine Fehlermeldung oder null. */
+    suspend fun deleteAccount(email: String): UiText? = try {
+        api.deleteAccount(email)
+        dropSession(R.string.account_deleted)
+        null
+    } catch (e: ApiException) {
+        e.toUiText()
+    }
+
+    // ── Laden ───────────────────────────────────────────────────────────
+
+    fun refreshHome(isLead: Boolean) {
+        shifts.refresh()
+        company.refresh()
+        schedule.refresh()
+        inbox.refresh()
+        chats.refresh()
+        if (isLead) overview.refresh()
+    }
+
+    // ── Schicht ─────────────────────────────────────────────────────────
+
+    private fun replaceShift(shift: Shift) {
+        val list = shifts.data.value ?: emptyList()
+        val next = if (list.any { it.id == shift.id }) list.map { if (it.id == shift.id) shift else it } else listOf(shift) + list
+        shifts.set(next)
+    }
+
+    private fun shiftCall(block: suspend () -> Shift) {
+        if (_shiftBusy.value) return
+        _shiftBusy.value = true
+        viewModelScope.launch {
+            try {
+                replaceShift(block())
+            } catch (e: ApiException) {
+                _messages.trySend(e.toUiText())
+                // z. B. „Es läuft schon eine Schicht." — den echten Stand holen.
+                shifts.refresh()
+            } finally {
+                _shiftBusy.value = false
+            }
+        }
+    }
+
+    /** Start: Standort nur, wenn erlaubt — sonst wird ohne Standort erfasst. */
+    fun startShift(label: String?, withLocation: Boolean) = shiftCall {
+        settings.lastLabel = label
+        val geo = if (withLocation) location.current() else null
+        if (withLocation && geo == null) _messages.trySend(UiText.Res(R.string.location_none))
+        api.startShift(label, geo)
+    }
+
+    fun pauseShift(id: String) = shiftCall { api.shiftAction(id, "pause") }
+
+    fun resumeShift(id: String) = shiftCall { api.shiftAction(id, "resume") }
+
+    fun stopShift(id: String, withLocation: Boolean, condition: String?, note: String?) = shiftCall {
+        val geo = if (withLocation) location.current() else null
+        api.stopShift(id, geo, condition, note)
+    }
+
+    // ── Aufgaben ────────────────────────────────────────────────────────
+
+    fun toggleArea(task: Task, areaId: String, done: Boolean) {
+        // Sofort zeigen, dann mit der Antwort des Servers abgleichen.
+        tasks.update { list ->
+            list.map { t ->
+                if (t.id != task.id) t else t.copy(areas = t.areas.map { a -> if (a.id == areaId) a.copy(done = done) else a })
+            }
+        }
+        viewModelScope.launch {
+            try {
+                val fresh = api.toggleArea(task.id, areaId, done)
+                tasks.update { list -> list.map { if (it.id == fresh.id) fresh else it } }
+            } catch (e: ApiException) {
+                _messages.trySend(e.toUiText())
+                tasks.refresh()
+            }
+        }
+    }
+
+    // ── Chat ────────────────────────────────────────────────────────────
+
+    fun openThread(email: String) {
+        if (threadEmail != email) {
+            threadEmail = email
+            _thread.value = cache.read(threadKey(email), ChatThread.serializer())
+        }
+    }
+
+    private fun threadKey(email: String) = "thread-" + email.hashCode().toUInt().toString(16)
+
+    /** Verlauf laden und als gelesen markieren. Liefert false bei einem Fehler. */
+    suspend fun loadThread(email: String, silent: Boolean): Boolean = try {
+        val fresh = api.thread(email)
+        if (threadEmail == email) {
+            _thread.value = fresh
+            withContext(Dispatchers.IO) { cache.write(threadKey(email), ChatThread.serializer(), fresh) }
+        }
+        if (fresh.messages.any { it.fromEmail.equals(email, ignoreCase = true) && it.readAt == null }) {
+            runCatching { api.markThreadRead(email) }
+            chats.refresh()
+        }
+        true
+    } catch (e: ApiException) {
+        if (!silent) _messages.trySend(e.toUiText())
+        false
+    }
+
+    /** Nachricht senden (POST /api/chat { toEmail, body }). */
+    suspend fun sendMessage(email: String, text: String): Boolean = try {
+        val sent: ChatMessage = api.sendMessage(email, text)
+        if (threadEmail == email) {
+            _thread.update { t -> (t ?: ChatThread()).let { it.copy(messages = it.messages + sent) } }
+        }
+        chats.refresh()
+        true
+    } catch (e: ApiException) {
+        _messages.trySend(e.toUiText())
+        false
+    }
+
+    // ── Eingang ─────────────────────────────────────────────────────────
+
+    fun markRead(n: AppNotification) {
+        if (n.readAt != null) return
+        inbox.update { r ->
+            r.copy(
+                notifications = r.notifications.map { if (it.id == n.id) it.copy(readAt = "now") else it },
+                unread = (r.unread - 1).coerceAtLeast(0),
+            )
+        }
+        inboxCall { api.notificationAction("read", n.id) }
+    }
+
+    fun archive(n: AppNotification) {
+        inbox.update { r ->
+            r.copy(
+                notifications = r.notifications.filterNot { it.id == n.id },
+                unread = if (n.readAt == null) (r.unread - 1).coerceAtLeast(0) else r.unread,
+            )
+        }
+        inboxCall { api.notificationAction("archive", n.id) }
+    }
+
+    fun markAllRead() {
+        inbox.update { r -> r.copy(notifications = r.notifications.map { it.copy(readAt = it.readAt ?: "now") }, unread = 0) }
+        inboxCall { api.notificationAction("readAll") }
+    }
+
+    private fun inboxCall(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: ApiException) {
+                _messages.trySend(e.toUiText())
+            }
+            inbox.refresh()
+        }
+    }
+
+    // ── Dateien ─────────────────────────────────────────────────────────
+
+    private fun sharedDir(): File = File(getApplication<Application>().cacheDir, "shared").apply { mkdirs() }
+
+    /** Stundenzettel als PDF holen (GET /api/export/pdf?kind=times). */
+    suspend fun timesheetPdf(from: LocalDate, to: LocalDate): Result<File> = try {
+        val name = "stundenzettel-${Fmt.dayKey(from)}-bis-${Fmt.dayKey(to)}.pdf"
+        Result.success(api.timesheetPdf(Fmt.dayKey(from), Fmt.dayKey(to), File(sharedDir(), name)))
+    } catch (e: ApiException) {
+        Result.failure(e)
+    }
+
+    /** Eigene Daten als JSON-Datei (POST /api/privacy export). */
+    suspend fun exportMyData(): Result<File> = try {
+        val text = api.exportMyData()
+        val file = File(sharedDir(), "schifta-meine-daten.json")
+        withContext(Dispatchers.IO) { file.writeText(text) }
+        Result.success(file)
+    } catch (e: ApiException) {
+        Result.failure(e)
+    }
+
+    fun say(text: UiText) {
+        _messages.trySend(text)
+    }
+}

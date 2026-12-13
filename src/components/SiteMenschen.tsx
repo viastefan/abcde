@@ -59,10 +59,7 @@ export default function SiteMenschen() {
             </button>
           ))}
         </div>
-        <p className="mt-5 text-center text-soft" role="tabpanel">
-          {t(w.text)}
-        </p>
-        <p className="mt-3 text-center">
+        <p className="mt-6 text-center" role="tabpanel">
           <Link href={w.href} className="site-link text-[18px] font-bold">
             {t(w.cta)} →
           </Link>

@@ -1,24 +1,77 @@
 import SwiftUI
+import UIKit
 
-// MARK: - Karten & Flächen
+// MARK: - Druck-Rückmeldung
 
-/// Inhalts-Karte im Schifta-System: Glas (iOS 26) bzw. Weiß + Haarlinie,
-/// Radius 28, ruhiger Schatten. Kein Text-Schatten, keine Farbfläche.
-struct SchiftaCard<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        content
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .schiftaGlass()
+/// Kaum merkliches Einsinken beim Tippen.
+struct PressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.88 : 1)
+            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
     }
 }
 
-// MARK: - Knöpfe
+// MARK: - Flächen
 
-/// Primär-Knopf: Schwarz, volle Breite, ganz rund (Web-Regel: Primär immer Schwarz).
-struct SchiftaPrimaryButton: View {
+/// Karte: eine ruhige Fläche, kein Rahmen, keine Linie.
+struct Card<Content: View>: View {
+    private let padding: CGFloat
+    private let content: Content
+
+    init(padding: CGFloat = 20, @ViewBuilder content: () -> Content) {
+        self.padding = padding
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+    }
+}
+
+extension View {
+    /// Papier-Grund bis unter Statusleiste und Home-Anzeige.
+    func pageBackground() -> some View {
+        background(Palette.paper.ignoresSafeArea())
+    }
+}
+
+// MARK: - Tasten
+
+/// Die eine Hauptaktion einer Seite: Tinte auf Papier, ganz rund.
+struct PrimaryButton: View {
+    let title: String
+    var isLoading: Bool = false
+    var isEnabled: Bool = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                if isLoading {
+                    ProgressView().tint(Palette.paper)
+                }
+                Text(title)
+                    .font(Typo.strong)
+                    .multilineTextAlignment(.center)
+            }
+            .foregroundStyle(Palette.paper)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(Palette.ink.opacity(isEnabled ? 1 : 0.35), in: Capsule())
+        }
+        .buttonStyle(PressStyle())
+        .disabled(isLoading || !isEnabled)
+    }
+}
+
+/// Nebentaste: ruhige Fläche, ganz rund.
+struct QuietButton: View {
     let title: String
     var systemImage: String? = nil
     var isLoading: Bool = false
@@ -28,184 +81,211 @@ struct SchiftaPrimaryButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if isLoading {
-                    ProgressView().tint(.white)
+                    ProgressView().tint(Palette.ink)
                 } else if let systemImage {
-                    Image(systemName: systemImage)
+                    Image(systemName: systemImage).font(Typo.strong)
                 }
-                Text(title).font(.system(size: 17, weight: .semibold))
+                Text(title)
+                    .font(Typo.strong)
+                    .multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity)
-            .frame(height: 54)
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(Palette.fill, in: Capsule())
         }
-        .background(SchiftaTheme.ink, in: Capsule())
-        .foregroundStyle(.white)
+        .buttonStyle(PressStyle())
         .disabled(isLoading)
     }
 }
 
-/// Sekundär-Knopf: Glas-Kapsel (iOS 26 echt, darunter Material-Fallback über den Button-Stil).
-struct SchiftaSecondaryButton: View {
-    let title: String
-    var systemImage: String? = nil
-    let action: () -> Void
+// MARK: - Kleine Bausteine
 
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                if let systemImage { Image(systemName: systemImage) }
-                Text(title).font(.system(size: 17, weight: .semibold))
-            }
-            .padding(.horizontal, 20)
-            .frame(height: 54)
-        }
-        .schiftaGlassButton()
-        .foregroundStyle(SchiftaTheme.ink)
-    }
-}
-
-// MARK: - Status & Fortschritt
-
-/// Kleiner Status-Punkt (Farbe trägt Bedeutung: Grün läuft/erledigt, Amber Pause, Blau aktiv).
 struct StatusDot: View {
-    let color: Color
-    var size: CGFloat = 9
+    var color: Color = Palette.live
+    var size: CGFloat = 10
+
     var body: some View {
         Circle().fill(color).frame(width: size, height: size)
     }
 }
 
-/// Fortschritts-Ring wie in der Web-App (Aufgaben-Bereiche).
-struct ProgressRing: View {
-    let done: Int
-    let total: Int
+/// Gesicht als Anfangsbuchstaben.
+struct Avatar: View {
+    let name: String
     var size: CGFloat = 44
 
-    private var fraction: Double { total > 0 ? Double(done) / Double(total) : 0 }
+    private var initials: String {
+        let parts = name.split(separator: " ").prefix(2)
+        let letters = parts.compactMap { $0.first }.map { String($0) }.joined()
+        return letters.isEmpty ? "?" : letters.uppercased()
+    }
 
     var body: some View {
-        ZStack {
-            Circle().stroke(SchiftaTheme.line, lineWidth: 4)
-            Circle()
-                .trim(from: 0, to: fraction)
-                .stroke(SchiftaTheme.live, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            Text("\(done)/\(total)")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(SchiftaTheme.ink)
-        }
-        .frame(width: size, height: size)
+        Text(initials)
+            .font(.system(size: max(14, size * 0.36), weight: .bold))
+            .foregroundStyle(Palette.ink)
+            .frame(width: size, height: size)
+            .background(Palette.fill, in: Circle())
+            .accessibilityHidden(true)
     }
 }
 
-/// Bereichs-Zeile mit Icon in seiner gedeckten Farbe (Farb-Lockerung 9. Dez. 2026).
-struct AreaRow: View {
-    let areaKey: String
-    let label: String
-    var done: Bool = false
-    var condition: ConditionLevel? = nil
+/// Zeile mit Zeichen (ohne Fläche dahinter), Titel und optionalem Wert.
+struct RowLabel: View {
+    let symbol: String
+    let title: String
+    var value: String? = nil
+    var tint: Color = Palette.ink
+    var showsChevron: Bool = false
+    var badge: Int = 0
 
     var body: some View {
-        let def = AreaCatalog.def(for: areaKey)
-        HStack(spacing: 12) {
-            Image(systemName: def.symbol)
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(def.color)
-                .frame(width: 34, height: 34)
-                .background(def.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Text(label)
-                .schiftaBody()
-                .foregroundStyle(SchiftaTheme.ink)
-                .strikethrough(done, color: SchiftaTheme.faint)
-            Spacer()
-            if let condition {
-                StatusDot(color: condition.dotColor)
+        HStack(spacing: 14) {
+            Image(systemName: symbol)
+                .font(.system(.title3, design: .default, weight: .semibold))
+                .foregroundStyle(tint)
+                .frame(width: 30)
+            Text(title)
+                .font(Typo.body)
+                .foregroundStyle(tint)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 8)
+            if badge > 0 {
+                Text("\(badge)")
+                    .font(Typo.small.weight(.bold))
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 3)
+                    .background(Palette.sun.opacity(0.55), in: Capsule())
             }
-            if done {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(SchiftaTheme.live)
+            if let value {
+                Text(value)
+                    .font(Typo.small)
+                    .foregroundStyle(Palette.soft)
+                    .lineLimit(1)
+            }
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(Typo.small.weight(.bold))
+                    .foregroundStyle(Palette.faint)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
     }
 }
 
-// MARK: - Zustands-Skala (Reinigung)
-
-extension ConditionLevel {
-    /// Punkt-Farbe der Skala: Grün = leicht, Amber = normal, Rot = stark.
-    var dotColor: Color {
-        switch self {
-        case .leicht: return SchiftaTheme.live
-        case .normal: return SchiftaTheme.pause
-        case .stark: return SchiftaTheme.danger
-        }
-    }
-}
-
-/// Verschmutzungs-Skala als Segment-Auswahl (leicht / normal / stark) —
-/// dieselben Werte und Labels wie im Web (`CONDITION_LABELS`).
-struct ConditionPicker: View {
-    @Binding var selection: ConditionLevel?
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ForEach(ConditionLevel.allCases, id: \.self) { level in
-                Button {
-                    selection = level
-                } label: {
-                    HStack(spacing: 7) {
-                        StatusDot(color: level.dotColor, size: 8)
-                        Text(level.label)
-                            .font(.system(size: 15, weight: .semibold))
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(height: 44)
-                    .frame(maxWidth: .infinity)
-                }
-                .background(
-                    selection == level ? SchiftaTheme.ink : SchiftaTheme.fill,
-                    in: Capsule()
-                )
-                .foregroundStyle(selection == level ? .white : SchiftaTheme.ink)
-            }
-        }
-    }
-}
-
-// MARK: - Zustände
-
-/// Ruhiger Leer-Zustand: ein Gedanke pro Screen, keine Klein-Texte.
+/// Leerer Ort: ein Zeichen, ein Satz, höchstens eine Erklärung.
 struct EmptyState: View {
     let symbol: String
     let title: String
+    var text: String? = nil
 
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 30, weight: .light))
-                .foregroundStyle(SchiftaTheme.faint)
+                .font(.system(size: 40, weight: .semibold))
+                .foregroundStyle(Palette.faint)
             Text(title)
-                .schiftaSection()
-                .foregroundStyle(SchiftaTheme.soft)
+                .font(Typo.section)
+                .foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center)
+            if let text {
+                Text(text)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.soft)
+                    .multilineTextAlignment(.center)
+            }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 36)
+        .padding(.vertical, 48)
+        .padding(.horizontal, 24)
     }
 }
 
-/// Ehrlichkeits-Banner: Die App zeigt Vorschau-Daten, solange keine echte
-/// Verbindung besteht (Demo-Modus) — sichtbar, nie versteckt.
-struct PreviewBanner: View {
+/// Überschrift eines Abschnitts.
+struct SectionTitle: View {
+    let text: String
+
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "eye")
-            Text("Vorschau — Beispiel-Daten, keine echte Verbindung.")
-                .font(.system(size: 13, weight: .medium))
-        }
-        .foregroundStyle(SchiftaTheme.warn)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 9)
-        .background(SchiftaTheme.warn.opacity(0.10), in: Capsule())
+        Text(text)
+            .font(Typo.section)
+            .foregroundStyle(Palette.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
+}
+
+/// Eingabefeld: Fläche statt Rahmen.
+struct FieldBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(Typo.body)
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 16)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: Metrics.fieldRadius, style: .continuous))
+    }
+}
+
+extension View {
+    func fieldStyle() -> some View { modifier(FieldBackground()) }
+}
+
+// MARK: - Meldung
+
+/// Kurze Meldung oben, verschwindet von selbst.
+struct NoticeModifier: ViewModifier {
+    @Binding var message: String?
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) {
+            if let message {
+                Text(message)
+                    .font(Typo.small.weight(.semibold))
+                    .foregroundStyle(Palette.paper)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .background(Palette.ink, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .onTapGesture { self.message = nil }
+                    .task(id: message) {
+                        try? await Task.sleep(nanoseconds: 5_000_000_000)
+                        if !Task.isCancelled { self.message = nil }
+                    }
+                    .accessibilityAddTraits(.isStaticText)
+            }
+        }
+        .animation(.schifta, value: message)
+    }
+}
+
+extension View {
+    func notice(_ message: Binding<String?>) -> some View {
+        modifier(NoticeModifier(message: message))
+    }
+}
+
+// MARK: - Teilen
+
+/// System-Teilen für eine Datei (PDF, Daten-Export).
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+/// Datei mit Kennung, damit `sheet(item:)` sie zeigen kann.
+struct SharedFile: Identifiable {
+    let url: URL
+    var id: String { url.absoluteString }
 }
