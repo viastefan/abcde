@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   MATERIAL_CATEGORIES,
   MATERIAL_CATEGORY_LABELS,
@@ -12,32 +12,73 @@ import {
 import { EmptyState } from "./UiStates";
 
 /**
- * Materialbestellung (Bündel 3): Arbeitskraft reicht ein, was fehlt
- * (Artikel + Menge als Freitext-Positionen) und sieht ihre
+ * Materialbestellung: Arbeitskraft reicht ein, was fehlt, und sieht ihre
  * Bestellungen; der Admin sieht alle und setzt den Status
- * offen → bestellt → erledigt. Kategorie je Bestellung (Bündel 10:
- * Material / Geräte / Dokumente / Sonstiges), Admin-Liste danach
- * filterbar.
+ * offen → bestellt → erledigt.
+ *
+ * Aufbau (13.12.2026): eine warme Karte "Was fehlt?" mit Segment für die
+ * Kategorie, Schnellwahl-Chips je Kategorie (Tippen legt die Position an
+ * oder zählt die Menge hoch), Positionen als Zeilen mit Mengen-Stepper und
+ * eine breite Haupttaste. Darunter die Bestellungen als ruhige Karten mit
+ * Kategorie-Zeichen und farbigem Status. Menge bleibt ein Text (API).
  */
 
-const inputCls =
-  "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-primary/60";
+type Item = { label: string; qty: string };
 
-const STATUS_CHIP: Record<MaterialStatus, string> = {
-  offen: "bg-primary-faint text-primary",
-  bestellt: "bg-secondary-soft text-secondary",
-  erledigt: "bg-live/10 text-live",
+const QUICK: Record<MaterialCategory, string[]> = {
+  material: ["Allzweckreiniger", "Glasreiniger", "Müllbeutel", "Handtuchpapier", "Toilettenpapier", "Mikrofasertücher", "Handschuhe", "Seife"],
+  geraete: ["Staubsaugerbeutel", "Wischbezug", "Eimer", "Sprühflasche", "Akku", "Leiter"],
+  dokumente: ["Schlüssel", "Zugangskarte", "Reinigungsplan", "Formular"],
+  sonstiges: ["Arbeitskleidung", "Arbeitsschuhe", "Erste-Hilfe-Set"],
 };
+
+const CAT_TONE: Record<MaterialCategory, string> = {
+  material: "tg-green",
+  geraete: "tg-teal",
+  dokumente: "tg-violet",
+  sonstiges: "tg-grey",
+};
+
+const STATUS_TONE: Record<MaterialStatus, string> = {
+  offen: "tg-grey",
+  bestellt: "tg-teal",
+  erledigt: "tg-green",
+};
+
+const ICON: Record<MaterialCategory, ReactNode> = {
+  material: <path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3V3Zm-2 9h10" />,
+  geraete: <path d="M14.5 5.5a4 4 0 0 0-5.3 5.3L4 16l4 4 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z" />,
+  dokumente: <path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v4h4M9 12h6M9 16h6" />,
+  sonstiges: <path d="M4 8l8-4 8 4-8 4-8-4Zm0 0v8l8 4 8-4V8M12 12v8" />,
+};
+
+function CatIcon({ c }: { c: MaterialCategory }) {
+  return (
+    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {ICON[c]}
+    </svg>
+  );
+}
 
 function dateLabel(iso: string): string {
   return new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+}
+
+/** Zählt die führende Zahl einer Menge hoch/runter, Rest bleibt ("2 Kanister"). */
+function stepQty(qty: string, d: number): string {
+  const m = qty.trim().match(/^(\d+)(.*)$/);
+  const n = m ? parseInt(m[1], 10) : 0;
+  const rest = m ? m[2] : qty.trim() ? ` ${qty.trim()}` : "";
+  const next = Math.max(0, n + d);
+  if (next === 0) return rest.trim();
+  return `${next}${rest}`;
 }
 
 export default function MaterialsView() {
   const [hasCompany, setHasCompany] = useState<boolean | null>(null);
   const [isLead, setIsLead] = useState(false);
   const [orders, setOrders] = useState<MaterialOrder[]>([]);
-  const [items, setItems] = useState<{ label: string; qty: string }[]>([{ label: "", qty: "" }]);
+  const [items, setItems] = useState<Item[]>([{ label: "", qty: "" }]);
   const [category, setCategory] = useState<MaterialCategory>("material");
   const [filter, setFilter] = useState<MaterialCategory | "alle">("alle");
   const [note, setNote] = useState("");
@@ -59,25 +100,43 @@ export default function MaterialsView() {
 
   if (hasCompany === null || !hasCompany) return null;
 
+  const filled = items.filter((i) => i.label.trim());
+  const taken = new Set(filled.map((i) => i.label.trim().toLowerCase()));
+
+  function patch(i: number, p: Partial<Item>) {
+    setItems((prev) => prev.map((it, idx) => (idx === i ? { ...it, ...p } : it)));
+    setHint("");
+  }
+
+  function quick(label: string) {
+    setHint("");
+    setItems((prev) => {
+      const at = prev.findIndex((p) => p.label.trim().toLowerCase() === label.toLowerCase());
+      if (at >= 0) return prev.map((p, idx) => (idx === at ? { ...p, qty: stepQty(p.qty || "1", 1) } : p));
+      const empty = prev.findIndex((p) => !p.label.trim());
+      if (empty >= 0) return prev.map((p, idx) => (idx === empty ? { label, qty: p.qty || "1" } : p));
+      return [...prev, { label, qty: "1" }];
+    });
+  }
+
   async function submit() {
-    const clean = items.filter((i) => i.label.trim());
-    if (!clean.length) return;
+    if (!filled.length) return;
     setBusy(true);
     setHint("");
     const res = await fetch("/api/materials", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: clean, category, note: note.trim() || undefined }),
+      body: JSON.stringify({ items: filled, category, note: note.trim() || undefined }),
     }).catch(() => null);
     setBusy(false);
     if (!res?.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Fehlgeschlagen.");
+      setHint(data.error || "Das hat nicht geklappt.");
       return;
     }
     setItems([{ label: "", qty: "" }]);
     setNote("");
-    setHint("Bestellung eingereicht.");
+    setHint("Bestellung ist raus.");
     void load();
   }
 
@@ -103,145 +162,201 @@ export default function MaterialsView() {
     void load();
   }
 
+  const shown = orders.filter((o) => filter === "alle" || (o.category || "material") === filter);
+  const openCount = orders.filter((o) => o.status !== "erledigt").length;
+
   return (
     <section>
-      <div className="rounded-card bg-white p-5 ring-1 ring-line">
-        <h3 className="text-base font-semibold tracking-tight">Was fehlt?</h3>
-        {/* Kategorie wählen (Bündel 10) */}
-        <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Kategorie">
+      {/* Neue Bestellung */}
+      <div className="mom-card rounded-[30px] p-5 sm:p-6">
+        <h3 className="text-[22px] font-extrabold tracking-tight">Was fehlt?</h3>
+
+        <div className="cal2-seg mt-4 overflow-x-auto" role="radiogroup" aria-label="Kategorie" style={{ scrollbarWidth: "none" }}>
           {MATERIAL_CATEGORIES.map((c) => (
             <button
               key={c}
               role="radio"
               aria-checked={category === c}
               onClick={() => setCategory(c)}
-              className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
-                category === c ? "sel-on" : "bg-fill text-soft hover:text-ink"
-              }`}
+              className={`shrink-0 grow rounded-full px-3.5 py-2 text-[15px] font-bold transition-colors duration-200 ${category === c ? "cal2-seg-on" : "text-soft"}`}
             >
               {MATERIAL_CATEGORY_LABELS[c]}
             </button>
           ))}
         </div>
-        <div className="mt-3 flex flex-col gap-2">
+
+        {/* Schnellwahl */}
+        <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-6 sm:flex-wrap sm:px-6" style={{ scrollbarWidth: "none" }}>
+          {QUICK[category].map((q) => {
+            const on = taken.has(q.toLowerCase());
+            return (
+              <button
+                key={q}
+                onClick={() => quick(q)}
+                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-bold transition active:scale-95 ${on ? "sel-on" : "bg-fill text-ink"}`}
+              >
+                <span aria-hidden className="text-[17px] leading-none">{on ? "✓" : "+"}</span>
+                {q}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Positionen */}
+        <div className="mt-4 flex flex-col gap-2">
           {items.map((item, i) => (
-            <div key={i} className="flex gap-2">
+            <div key={i} className="mat-row flex items-center gap-1.5 rounded-2xl p-1.5">
               <input
                 value={item.label}
-                onChange={(e) => setItems((prev) => prev.map((p, idx) => (idx === i ? { ...p, label: e.target.value } : p)))}
-                placeholder="Artikel, z. B. Allzweckreiniger"
-                className={inputCls}
+                onChange={(e) => patch(i, { label: e.target.value })}
+                placeholder={i === 0 ? "Artikel, z. B. Glasreiniger" : "Weiterer Artikel"}
+                className="min-w-0 flex-1 bg-transparent px-2.5 py-2 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint"
                 aria-label={`Artikel ${i + 1}`}
               />
-              <input
-                value={item.qty}
-                onChange={(e) => setItems((prev) => prev.map((p, idx) => (idx === i ? { ...p, qty: e.target.value } : p)))}
-                placeholder="Menge"
-                className="w-28 shrink-0 rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-primary/60"
-                aria-label={`Menge ${i + 1}`}
-              />
+              <div className="mat-step flex shrink-0 items-center rounded-full">
+                <button
+                  onClick={() => patch(i, { qty: stepQty(item.qty, -1) })}
+                  className="grid h-9 w-8 place-items-center rounded-full text-[20px] font-bold text-soft transition active:scale-90"
+                  aria-label="Weniger"
+                >
+                  −
+                </button>
+                <input
+                  value={item.qty}
+                  onChange={(e) => patch(i, { qty: e.target.value })}
+                  placeholder="0"
+                  className="w-9 bg-transparent text-center text-[17px] font-extrabold tabular-nums outline-none placeholder:text-faint"
+                  aria-label={`Menge ${i + 1}`}
+                />
+                <button
+                  onClick={() => patch(i, { qty: stepQty(item.qty, 1) })}
+                  className="grid h-9 w-8 place-items-center rounded-full text-[20px] font-bold text-ink transition active:scale-90"
+                  aria-label="Mehr"
+                >
+                  +
+                </button>
+              </div>
               {items.length > 1 && (
                 <button
                   onClick={() => setItems((prev) => prev.filter((_, idx) => idx !== i))}
-                  className="shrink-0 px-2 text-faint transition hover:text-danger"
+                  className="grid h-9 w-8 shrink-0 place-items-center rounded-full text-faint transition hover:text-danger"
                   aria-label="Position entfernen"
                 >
-                  ✕
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" aria-hidden>
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
                 </button>
               )}
             </div>
           ))}
         </div>
+
         <button
           onClick={() => setItems((prev) => [...prev, { label: "", qty: "" }])}
-          className="mt-2 text-sm font-semibold text-primary transition hover:opacity-70"
+          className="mt-2 flex items-center gap-2 rounded-full px-3 py-2 text-[16px] font-bold text-soft transition hover:text-ink"
         >
-          + Weitere Position
+          <span aria-hidden className="text-[20px] leading-none">+</span>
+          Weitere Position
         </button>
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Notiz (optional)" className={`${inputCls} mt-3`} />
+
+        <input
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Notiz für die Leitung (optional)"
+          className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint"
+        />
+
         <button
           onClick={submit}
-          disabled={busy || !items.some((i) => i.label.trim())}
-          className="mt-4 rounded-full bg-primary px-6 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+          disabled={busy || !filled.length}
+          className="mt-5 w-full rounded-full bg-ink py-4 text-[17px] font-bold text-paper transition active:scale-[.98] disabled:opacity-40"
         >
-          Einreichen
+          {filled.length > 1 ? `${filled.length} Positionen bestellen` : "Bestellen"}
         </button>
-        {hint && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
+        {hint && <p className="mt-3 text-center text-[16px] font-semibold text-soft">{hint}</p>}
       </div>
 
-      <h3 className="mt-10 text-section font-bold tracking-tight">{isLead ? "Alle Bestellungen" : "Meine Bestellungen"}</h3>
-      {/* Kategorie-Filter (Bündel 10) */}
+      {/* Bestellungen */}
+      <div className="mt-12 flex items-center justify-between gap-3">
+        <h3 className="text-section font-extrabold tracking-tight">{isLead ? "Alle Bestellungen" : "Meine Bestellungen"}</h3>
+        {openCount > 0 && <span className="tg tg-grey shrink-0 rounded-full px-3 py-1 text-[15px] font-bold">{openCount} offen</span>}
+      </div>
+
       {orders.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5" role="tablist" aria-label="Nach Kategorie filtern">
+        <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Nach Kategorie filtern" style={{ scrollbarWidth: "none" }}>
           {(["alle", ...MATERIAL_CATEGORIES] as const).map((c) => (
             <button
               key={c}
               role="tab"
               aria-selected={filter === c}
               onClick={() => setFilter(c)}
-              className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
-                filter === c ? "sel-on" : "bg-fill text-soft hover:text-ink"
-              }`}
+              className={`shrink-0 rounded-full px-4 py-2 text-[15px] font-bold transition ${filter === c ? "sel-on" : "bg-fill text-soft hover:text-ink"}`}
             >
               {c === "alle" ? "Alle" : MATERIAL_CATEGORY_LABELS[c]}
             </button>
           ))}
         </div>
       )}
+
       {orders.length === 0 ? (
         <EmptyState title="Noch keine Bestellungen." />
+      ) : shown.length === 0 ? (
+        <p className="mt-6 text-[17px] font-semibold text-soft">In dieser Kategorie ist nichts bestellt.</p>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
-          {orders
-            .filter((o) => filter === "alle" || (o.category || "material") === filter)
-            .map((o) => (
-            <li key={o.id} className="rounded-card bg-white px-5 py-4 ring-1 ring-line">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-semibold leading-snug tracking-tight">
-                    {o.items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ")}
-                  </p>
-                  <p className="mt-1 text-[14px] text-faint">
-                    {isLead ? `${o.userName} · ` : ""}
-                    {dateLabel(o.createdAt)}
-                    {o.note ? ` · „${o.note}"` : ""}
-                  </p>
-                  <span className="mt-2 inline-block rounded-full bg-fill px-2.5 py-0.5 text-[14px] font-semibold text-soft">
-                    {MATERIAL_CATEGORY_LABELS[o.category || "material"]}
+          {shown.map((o) => {
+            const cat = (o.category || "material") as MaterialCategory;
+            const sub = [isLead ? o.userName : "", dateLabel(o.createdAt), o.note ? `„${o.note}"` : ""].filter(Boolean).join(", ");
+            return (
+              <li key={o.id} className={`mom-card rounded-[26px] p-4 sm:p-5 ${o.status === "erledigt" ? "opacity-70" : ""}`}>
+                <div className="flex items-start gap-3.5">
+                  <span className={`tg ${CAT_TONE[cat]} grid h-11 w-11 shrink-0 place-items-center rounded-full`}>
+                    <span className="tg-ic">
+                      <CatIcon c={cat} />
+                    </span>
                   </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-[17px] font-extrabold leading-snug tracking-tight">
+                        {o.items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ")}
+                      </p>
+                      <span className={`tg ${STATUS_TONE[o.status]} shrink-0 rounded-full px-3 py-1 text-[15px] font-bold`}>
+                        {MATERIAL_STATUS_LABELS[o.status]}
+                      </span>
+                    </div>
+                    <p className="mt-1 truncate text-[16px] font-semibold text-soft">{sub}</p>
+                  </div>
                 </div>
-                <span className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-semibold ${STATUS_CHIP[o.status]}`}>
-                  {MATERIAL_STATUS_LABELS[o.status]}
-                </span>
-              </div>
-              {isLead ? (
-                <div className="mt-3 flex gap-1.5">
-                  {(Object.keys(MATERIAL_STATUS_LABELS) as MaterialStatus[]).map((s) => (
+
+                {isLead ? (
+                  <div className="cal2-seg mt-4" role="radiogroup" aria-label="Status setzen">
+                    {(Object.keys(MATERIAL_STATUS_LABELS) as MaterialStatus[]).map((s) => (
+                      <button
+                        key={s}
+                        role="radio"
+                        aria-checked={o.status === s}
+                        onClick={() => void setStatus(o.id, s)}
+                        disabled={busy || o.status === s}
+                        className={`flex-1 rounded-full py-2 text-[15px] font-bold transition-colors duration-200 ${o.status === s ? "cal2-seg-on" : "text-soft"}`}
+                      >
+                        {MATERIAL_STATUS_LABELS[s]}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  o.status === "offen" && (
                     <button
-                      key={s}
-                      onClick={() => void setStatus(o.id, s)}
-                      disabled={busy || o.status === s}
-                      className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition disabled:opacity-50 ${
-                        o.status === s ? "sel-on" : "bg-fill text-soft hover:text-ink"
-                      }`}
+                      onClick={() => void cancel(o.id)}
+                      disabled={busy}
+                      className="ml-[58px] mt-3 rounded-full bg-fill px-4 py-2 text-[15px] font-bold text-soft transition hover:text-danger disabled:opacity-50"
                     >
-                      {MATERIAL_STATUS_LABELS[s]}
+                      Zurückziehen
                     </button>
-                  ))}
-                </div>
-              ) : (
-                o.status === "offen" && (
-                  <button
-                    onClick={() => void cancel(o.id)}
-                    disabled={busy}
-                    className="mt-2 text-[14px] font-medium text-faint transition hover:text-danger disabled:opacity-50"
-                  >
-                    Zurückziehen
-                  </button>
-                )
-              )}
-            </li>
-          ))}
+                  )
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
