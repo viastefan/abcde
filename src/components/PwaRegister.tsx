@@ -13,6 +13,25 @@ import { useEffect } from "react";
  */
 const RELOAD_KEY = "schifta:chunk-reload-at";
 const SW_RELOAD_KEY = "schifta:sw-reload-at";
+const VERSION_RELOAD_KEY = "schifta:version-reload-at";
+const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID || "";
+
+/** Ist ein neuerer Stand live als der, der gerade läuft? Dann einmal frisch laden. */
+async function checkVersion() {
+  if (!BUILD_ID) return;
+  try {
+    const res = await fetch(`/api/version?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const { id } = (await res.json()) as { id?: string };
+    if (!id || id === BUILD_ID) return;
+    // Je neuem Stand höchstens EIN Neuladen — nie eine Schleife.
+    if (sessionStorage.getItem("schifta:version-tried") === id) return;
+    sessionStorage.setItem("schifta:version-tried", id);
+    guardedReload(VERSION_RELOAD_KEY);
+  } catch {
+    /* Offline — beim nächsten Mal. */
+  }
+}
 
 function guardedReload(key: string) {
   try {
@@ -39,12 +58,20 @@ export default function PwaRegister() {
     let interval: number | undefined;
     let reg: ServiceWorkerRegistration | undefined;
     const onVisible = () => {
+      if (document.visibilityState === "visible") void checkVersion();
       if (document.visibilityState === "visible" && reg) {
         reg.update().catch(() => {
           /* Offline o. Ä. — der nächste Start prüft erneut. */
         });
       }
     };
+    void checkVersion();
+    const versionTimer = window.setInterval(() => void checkVersion(), 3 * 60_000);
+    if (!("serviceWorker" in navigator)) {
+      window.addEventListener("pageshow", onVisible);
+      window.addEventListener("focus", onVisible);
+      document.addEventListener("visibilitychange", onVisible);
+    }
     if ("serviceWorker" in navigator) {
       // Update-Weg wasserdicht (12.12.2026): Aktiv pruefen statt auf den
       // Browser-Zyklus warten — beim Registrieren, bei jeder Rueckkehr
@@ -85,6 +112,7 @@ export default function PwaRegister() {
       window.removeEventListener("pageshow", onVisible);
       window.removeEventListener("focus", onVisible);
       if (interval) window.clearInterval(interval);
+      window.clearInterval(versionTimer);
     };
   }, []);
   return null;

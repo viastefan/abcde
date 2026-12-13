@@ -17,7 +17,18 @@ const securityHeaders = [
   // Middleware; X-Frame-Options ebenso.
 ];
 
+// Stand dieses Builds: Commit auf Vercel, sonst der Bau-Zeitpunkt.
+// Die App vergleicht ihn mit /api/version und lädt sich selbst neu,
+// sobald ein neuerer Stand live ist (installierte App auf dem iPhone
+// blieb sonst tagelang im Speicher auf dem alten Stand).
+// Einmal festlegen und in die Umgebung schreiben: Next liest die
+// Konfiguration in mehreren Prozessen — so tragen Server und App
+// denselben Stand.
+process.env.SCHIFTA_BUILD_ID ||= (process.env.VERCEL_GIT_COMMIT_SHA || String(Date.now())).slice(0, 12);
+const BUILD_ID = process.env.SCHIFTA_BUILD_ID;
+
 const nextConfig = {
+  env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
