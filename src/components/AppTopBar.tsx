@@ -20,9 +20,8 @@ import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-na
 import Avatar from "./Avatar";
 import { RoleHaloAvatar } from "./RoleHalo";
 import type { RoleKind } from "@/lib/rolehalo";
-import { IrisMark } from "./Logo";
+import KiFigur from "./KiFigur";
 import Sheet from "./Sheet";
-import { BRAND } from "@/lib/brand";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
 import { CREATE_MENU_EVENT } from "./CreateMenuSheet";
 
@@ -358,35 +357,50 @@ export default function AppTopBar({
             type="button"
             onClick={onOpenGroup}
             aria-label="Projekt-Gruppe ansehen"
-            className="relative z-10 ml-1.5 flex shrink-0 items-center lg:hidden"
+            className="relative z-10 -ml-5 flex shrink-0 items-center lg:hidden"
           >
-            {/* Iris FREI auf dem Grund (Stefan, 12.12.2026, 11:51 Uhr):
-                KEINE weisse Scheibe dahinter — und sichtbar EXAKT so
-                gross wie das Profilbild: Die Kugel füllt nur ~80 %
-                ihrer Box, deshalb rendert das Zeichen in 48 px
-                im 40-px-Slot (Überstand transparent).
-                MITTIG-REGEL (Stefan, 12.12.2026, 14:23 Uhr): Profilbild
-                und Iris stehen EXAKT auf einer Mittelachse — die Iris
-                ist dafür ABSOLUT auf der Slot-Mitte verankert
-                (translate -50 %/-50 %).
-                LOGO-REGEL (Stefan, 13.12.2026, 06:07 Uhr): Als
-                STEHENDES Zeichen steht hier die statische IrisMark
-                (140 Punkte, Logo-Geometrie, Tinte/Weiss adaptiv) —
-                NICHT mehr die animierte 228-Punkte-Canvas-Iris; die
-                lebt nur als Animation (Denken/Laden). */}
+            {/* ORIGINAL-HEADER-IRIS WIEDERHERGESTELLT (Stefan,
+                13.12.2026, 08:28 Uhr — dritte Korrektur an dieser
+                Stelle, Ansage unmissverständlich): Die Iris ist KEINE
+                runde Kugel aus dicken Punkten, die NEBEN dem
+                Profilbild steht. Das Original (Stand 12.12.2026,
+                vor der Logo-Fix-Runde b2e2a1e) ist die VERFORMTE
+                Canvas-Iris (KiFigur/Iris.tsx, Zustand „ruhig"):
+                organisch verformte Punkte-Wolke mit FEINEN Punkten
+                (tiefenabhängige Grösse/Deckkraft statt gleichmässiger
+                Fibonacci-Kugel), in ruhigem Grau (nie blau).
+                POSITION WIE AM ANFANG: Die Iris liegt zum Teil
+                HINTER dem Profilbild (-ml-5 Überlappung, Button
+                z-10 unter dem Avatar-Button z-30) und schaut rechts
+                dahinter hervor — NICHT daneben-gestellt.
+                GRÖSSE: Die Wolke füllt nur ~83 % ihrer Canvas-Box,
+                deshalb rendert die Figur in 44 px im 36-px-Slot
+                (Überstand transparent) — sichtbar exakt so gross
+                wie das 36-px-Profilbild.
+                MITTIG-REGEL (Stefan, 12.12.2026, 14:23 Uhr):
+                Profilbild und Iris stehen EXAKT auf einer
+                Mittelachse — die Iris ist dafür ABSOLUT auf der
+                Slot-Mitte verankert (translate -50 %/-50 %). */}
             <span
-              className="relative block h-8 w-8 shrink-0"
+              className="relative block h-9 w-9 shrink-0"
               style={{ zIndex: 30 }}
               aria-hidden
             >
               <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
-                <IrisMark size={48} adaptive />
+                <KiFigur variante="blau" zustand="ruhig" className="h-[44px] w-[44px] shrink-0" />
               </span>
             </span>
           </button>
         )}
-        {/* Titelblock: Unternehmen + Projekt. Der UMSCHALTER ist
-            nur für ADMINS (Stefan, 12.12.2026, 11:43 Uhr) —
+        {/* Titelblock: Unternehmen + Projekt.
+            FIRMENNAME-REGEL (Stefan, 13.12.2026, 08:30 Uhr): Oben
+            steht der FIRMENNAME aus den echten Firmendaten (17 px
+            fett), darunter das Projekt (15 px fett) — das Wort
+            „Shifta" steht NUR in der Sidebar und NIE im App-Header.
+            Deshalb gibt es hier KEINEN Marken-Fallback mehr: Ist
+            (noch) kein Firmenname da, bleibt die Zeile leer
+            (NBSP hält die Höhe), statt dass die Marke erscheint.
+            Der UMSCHALTER ist nur für ADMINS (Stefan, 12.12.2026, 11:43 Uhr) —
             Mitarbeiter haben genau EIN Projekt: Bei ihnen steht nur
             ihr Projekt, ohne Wechsel-Interaktion und ohne Chevron.
             Projektname kräftiger + grösser (selbe Ansage): fett
@@ -400,7 +414,7 @@ export default function AppTopBar({
           >
             <span className="min-w-0">
               <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
-                {company?.name || BRAND.name}
+                {company?.name || "\u00A0"}
               </span>
               <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
                 {activeSite || "Alle Projekte"}
@@ -415,7 +429,7 @@ export default function AppTopBar({
           <div className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left lg:hidden" aria-label="Dein Projekt">
             <span className="min-w-0">
               <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
-                {company?.name || BRAND.name}
+                {company?.name || "\u00A0"}
               </span>
               <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
                 {[activeSite || memberProject, showCount && unread > 0 ? `${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""]
@@ -454,7 +468,7 @@ export default function AppTopBar({
       {/* Unternehmens-/Projekt-Wechsler */}
       <Sheet open={switcherOpen} onClose={() => setSwitcherOpen(false)} label="Unternehmen oder Projekt wechseln">
         <div className="px-1 pb-2">
-          <p className="text-[19px] font-bold tracking-tight">{company?.name || BRAND.name}</p>
+          <p className="text-[19px] font-bold tracking-tight">{company?.name || "\u00A0"}</p>
           <p className="mt-0.5 text-[14px] font-medium text-soft">
             Wähle das Projekt, mit dem du gerade arbeitest.
           </p>
