@@ -28,19 +28,19 @@ const first = (name: string) => name.trim().split(/\s+/)[0] || name;
 
 export default function QuickTaskHost() {
   const [open, setOpen] = useState(false);
-  const [preset, setPreset] = useState<{ siteName?: string }>({});
+  const [preset, setPreset] = useState<{ siteName?: string; forEmail?: string }>({});
   useEffect(() => {
     const on = (e: Event) => {
-      setPreset(((e as CustomEvent).detail as { siteName?: string }) || {});
+      setPreset(((e as CustomEvent).detail as { siteName?: string; forEmail?: string }) || {});
       setOpen(true);
     };
     window.addEventListener(QUICK_TASK_EVENT, on);
     return () => window.removeEventListener(QUICK_TASK_EVENT, on);
   }, []);
-  return <QuickTaskSheet open={open} onClose={() => setOpen(false)} presetSite={preset.siteName} />;
+  return <QuickTaskSheet open={open} onClose={() => setOpen(false)} presetSite={preset.siteName} presetEmail={preset.forEmail} />;
 }
 
-function QuickTaskSheet({ open, onClose, presetSite }: { open: boolean; onClose: () => void; presetSite?: string }) {
+function QuickTaskSheet({ open, onClose, presetSite, presetEmail }: { open: boolean; onClose: () => void; presetSite?: string; presetEmail?: string }) {
   const [me, setMe] = useState<{ email: string; name: string } | null>(null);
   const [isLead, setIsLead] = useState(false);
   const [members, setMembers] = useState<Member[]>([]);
@@ -83,9 +83,9 @@ function QuickTaskSheet({ open, onClose, presetSite }: { open: boolean; onClose:
       if (c?.isOwner && myEmail && !list.some((m) => m.email.toLowerCase() === myEmail)) list.push({ name: myName, email: myEmail });
       setMembers(list);
       setSites(((c?.company?.sites || []) as { name: string }[]).map((s) => s.name));
-      setForEmail(c?.isOwner && list[0] ? list[0].email : myEmail);
+      setForEmail(presetEmail && list.some((m) => m.email === presetEmail) ? presetEmail : c?.isOwner && list[0] ? list[0].email : myEmail);
     })();
-  }, [open, presetSite]);
+  }, [open, presetSite, presetEmail]);
 
   const target = members.find((m) => m.email === forEmail);
   const forOther = isLead && target && target.email !== me?.email;

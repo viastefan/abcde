@@ -646,7 +646,10 @@ export default function Iris({
     }
 
     const draw = (now: number) => {
-      const { state: st, level: lv0, spell: sp, tone: tn } = propsRef.current;
+      const { state: st, level: lv0, spell: sp, tone: tn0 } = propsRef.current;
+      // Wörter und Formen aus Punkten sind immer farbig (13.12.2026):
+      // die persönliche Palette aus dem Profilbild statt Grau.
+      const tn: IrisTone = sp && tn0 === "grau" && !propsRef.current.mini ? "farben" : tn0;
       let target: IrisParams = { ...TARGETS[st] };
       const voiced = st === "speaking" || st === "listening";
       const lv = sim.smooth(voiced ? lv0 : 0, now);

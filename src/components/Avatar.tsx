@@ -14,11 +14,33 @@ export default function Avatar(props: {
   avatarUrl?: string;
   size?: number;
   className?: string;
+  /** Ohne Personen-Menü beim Tippen (z. B. im Menü selbst). */
+  noMenu?: boolean;
 }) {
   const isAdmin = useIsAdminEmail(props.email);
-  const face = <AvatarFace {...props} />;
-  if (!isAdmin) return face;
+  const { noMenu, ...faceProps } = props;
+  const inner = <AvatarFace {...faceProps} />;
   const size = props.size ?? 40;
+  // Tipp aufs Bild (13.12.2026): überall das Personen-Menü — Nachricht,
+  // Aufgabe, Schicht; das eigene Bild öffnet die Einstellungen.
+  const face =
+    props.email && !noMenu ? (
+      <span
+        className="av-tap inline-flex shrink-0 rounded-full"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          window.dispatchEvent(
+            new CustomEvent("schifta:person", { detail: { email: props.email, name: props.name, avatarUrl: props.avatarUrl } }),
+          );
+        }}
+      >
+        {inner}
+      </span>
+    ) : (
+      inner
+    );
+  if (!isAdmin) return face;
   // Admin: ruhig drehender Ring außen herum — liegt absolut, damit
   // kein Layout springt (Stefan, 13.12.2026).
   return (
@@ -28,7 +50,7 @@ export default function Avatar(props: {
   );
 }
 
-function AvatarFace({
+export function AvatarFace({
   name,
   email,
   avatarUrl,

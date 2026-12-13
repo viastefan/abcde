@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Iris, { type IrisState } from "./Iris";
+import DotsIcon from "./DotsIcon";
 import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
 
 /**
@@ -50,7 +51,7 @@ function StepIris({ state, spells }: { state: IrisState; spells: string[] }) {
       timers.forEach((t) => window.clearTimeout(t));
     };
   }, [seq]);
-  return <Iris state={word ? "generating" : state} spell={word} size={64} />;
+  return <Iris state={word ? "generating" : state} spell={word} size={64} tone="farben" />;
 }
 
 export default function Onboarding({
@@ -215,8 +216,9 @@ export default function Onboarding({
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Einführung">
       <div className="pop-in w-full max-w-sm rounded-[28px] bg-white p-7 shadow-pop">
         <div className="ob-art" key={step}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={current.icon} alt="" className="ob-art-icon" />
+          <span className="ob-art-icon">
+            <DotsIcon src={current.icon} size={92} />
+          </span>
           <span className="ob-art-iris">
             <StepIris state={current.state} spells={current.spells} />
           </span>

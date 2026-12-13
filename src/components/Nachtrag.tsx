@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TimeCorrection } from "@/lib/types";
+import Sheet from "./Sheet";
 
 /**
  * Zeit nachtragen (13.12.2026, Stefan: „prominenter machen, das macht man
@@ -62,7 +63,6 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
     const go = () => {
       setOpen(true);
       setOutcome(null);
-      window.setTimeout(() => rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     };
     window.addEventListener("schifta:open-nachtrag", go);
     return () => window.removeEventListener("schifta:open-nachtrag", go);
@@ -109,6 +109,18 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
 
   const mine = corrections.filter((c) => !myEmail || c.userEmail.toLowerCase() === myEmail.toLowerCase()).slice(0, 4);
   const canSend = form.reason.trim().length > 0 && form.startTime && form.endTime;
+  const spanText = (() => {
+    const [h1, m1] = form.startTime.split(":").map(Number);
+    const [h2, m2] = form.endTime.split(":").map(Number);
+    if ([h1, m1, h2, m2].some((n) => !Number.isFinite(n))) return "";
+    let min = h2 * 60 + m2 - (h1 * 60 + m1);
+    if (min <= 0) min += 24 * 60;
+    min -= form.breakMinutes;
+    if (min <= 0) return "";
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    return m ? `${h} Std. ${m} Min.` : `${h} Std.`;
+  })();
 
   return (
     <div ref={rootRef} className={`nt mom-card rounded-[26px] p-4 sm:p-5 ${className}`}>
@@ -119,7 +131,6 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
           <p className="text-[19px] font-extrabold tracking-[-0.03em] whitespace-nowrap">Zeit nachtragen</p>
           <p className="text-[14px] font-semibold text-soft">Vergessen? Die KI prüft gleich mit.</p>
         </div>
-        {!open && (
           <button
             type="button"
             onClick={() => {
@@ -132,22 +143,9 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
             <svg viewBox="0 0 24 24" className="h-5 w-5 sm:hidden" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
             <span className="hidden text-[15px] font-bold sm:inline">Nachtragen</span>
           </button>
-        )}
-        {open && (
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Schließen"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fill transition active:scale-90"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-        )}
       </div>
 
-      {outcome && !open && (
+      {outcome && (
         <div className={`nt-in mt-4 flex items-start gap-2.5 rounded-2xl px-4 py-3 ${outcome.kind === "freigegeben" ? "tg tg-green" : "bg-fill/70"}`}>
           {outcome.kind === "freigegeben" ? (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0" aria-hidden>
@@ -162,7 +160,7 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
         </div>
       )}
 
-      {!open && suggestions.length > 0 && (
+      {suggestions.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2">
           {suggestions.map((s) => (
             <li key={`${s.date}-${s.startTime}`}>
@@ -185,8 +183,18 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
         </ul>
       )}
 
-      {open && (
-        <div className="nt-in mt-4 flex flex-col gap-3.5">
+      <Sheet open={open} onClose={() => setOpen(false)} label="Zeit nachtragen">
+        <div className="nts">
+          <div className="nts-head">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons3d/sanduhr.png" alt="" className="nts-icon" />
+            <h2 className="nts-title">Zeit nachtragen</h2>
+            <p className="nts-sum">
+              {dayWord(form.date)}, {form.startTime} bis {form.endTime} Uhr
+              {spanText ? `, ${spanText}` : ""}
+            </p>
+          </div>
+          <div className="nts-body flex flex-col gap-3.5">
           <div className="flex flex-wrap gap-1.5">
             {[0, 1, 2].map((d) => {
               const v = berlinDate(d);
@@ -261,12 +269,13 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
             className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3 text-[16px] font-bold text-paper transition active:scale-[0.98] disabled:opacity-40"
           >
             {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />}
-            {busy ? "Die KI prüft …" : "Einreichen"}
+            {busy ? "Die KI prüft …" : "Nachtrag einreichen"}
           </button>
+          </div>
         </div>
-      )}
+      </Sheet>
 
-      {!open && mine.length > 0 && (
+      {mine.length > 0 && (
         <ul className="mt-4 flex flex-col gap-1">
           {mine.map((c) => {
             const byKi = c.decidedBy === "ki@schifta";

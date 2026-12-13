@@ -28,6 +28,7 @@ import HomeView, { type HomeSection } from "./HomeView";
 import Clock from "./Clock";
 import WeekView from "./WeekView";
 import QuickTaskHost, { QUICK_TASK_EVENT } from "./QuickTask";
+import PersonMenuHost from "./PersonMenu";
 import { AiSignDock, AiSignHost } from "./AiSign";
 import TeamCalendar from "./TeamCalendar";
 import ContractsView from "./ContractsView";
@@ -2064,6 +2065,18 @@ export default function AppShell({
       <CreateMenuSheet />
       <GlobalProjectCreateSheet />
       <QuickTaskHost />
+      <PersonMenuHost
+        onChat={(email) => {
+          try {
+            sessionStorage.setItem("schifta:open-chat-with", email);
+          } catch {
+            /* egal */
+          }
+          goTab("chat");
+          window.setTimeout(() => window.dispatchEvent(new Event("schifta:open-chat-with")), 60);
+        }}
+        onPlan={() => goTab("schedule")}
+      />
       <AiSignHost paid={roleAnimated} />
       <AppSearchSheet
         open={searchOpen}

@@ -4302,8 +4302,8 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 /* Einführung (13.12.2026): je Karte das 3D-Icon aus der Sidebar, die Iris
    klein darunter mit ihren Wörtern und Formen. */
 .ob-art{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:136px}
-.ob-art-icon{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(40,30,10,.22));animation:ob-art-in .6s cubic-bezier(.32,.72,0,1) both,ob-art-float 4.5s ease-in-out .6s infinite}
-.dark .ob-art-icon{filter:drop-shadow(0 12px 20px rgba(0,0,0,.55))}
+.ob-art-icon{display:block;width:92px;height:92px;animation:ob-art-in .6s cubic-bezier(.32,.72,0,1) both,ob-art-float 4.5s ease-in-out .6s infinite}
+
 .ob-art-iris{display:flex;justify-content:center;min-height:48px;transform:scale(.75);transform-origin:center top;opacity:.85}
 @keyframes ob-art-in{from{opacity:0;transform:translateY(10px) scale(.86);filter:blur(4px)}to{opacity:1;transform:none}}
 @keyframes ob-art-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-2deg)}}
@@ -4328,3 +4328,45 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 .hrs-n.is-live{color:var(--color-live);font-weight:700}
 .hrs-ch{border-radius:16px;background:var(--color-paper);padding:12px 14px}
 .dark .hrs-ch{background:rgba(255,248,235,.05)}
+
+/* Personen-Menü (13.12.2026) */
+.av-tap{cursor:pointer;transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.av-tap:active{transform:scale(.92)}
+.pm{padding:4px 4px 8px}
+.pm-head{display:flex;flex-direction:column;align-items:center;text-align:center}
+.pm-face{animation:ob-art-in .5s cubic-bezier(.32,.72,0,1) both}
+.pm-name{margin-top:12px;font-size:22px;font-weight:700}
+.pm-mail{margin-top:2px;font-size:14px;color:var(--color-faint)}
+.pm-rows{margin-top:20px;display:flex;flex-direction:column;gap:2px;border-radius:22px;background:var(--color-fill);padding:4px}
+.pm-row{display:flex;align-items:center;gap:14px;height:56px;padding:0 14px;border-radius:18px;font-size:16px;font-weight:600;text-align:left;transition:background .2s}
+.pm-row:active{background:color-mix(in srgb,var(--color-ink) 6%,transparent)}
+
+/* Nachtrag als Ziehsheet (13.12.2026) */
+.nts{padding:0 2px 6px}
+.nts-head{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2px 0 18px}
+.nts-icon{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(40,30,10,.2));animation:ob-art-in .55s cubic-bezier(.32,.72,0,1) both}
+.nts-title{margin-top:8px;font-size:24px;font-weight:700}
+.nts-sum{margin-top:4px;font-size:15px;font-weight:600;color:var(--color-soft);font-variant-numeric:tabular-nums}
+.nts-body .nt-field{background:var(--color-fill)}
+
+/* Play-Taste ruhiger (13.12.2026): keine laufende Linie mehr, statt
+   dessen ein weicher, gefüllter Lichthof, der kaum merklich atmet; die
+   Taste selbst mit sanftem Verlauf statt flacher Fläche. */
+.shift-start {
+  background: radial-gradient(120% 120% at 30% 20%, #3a3c44 0%, #17181c 62%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 14px 30px -16px rgba(20,22,30,.5);
+}
+.dark .shift-start {
+  background: radial-gradient(120% 120% at 30% 20%, #ffffff 0%, #ebe7de 70%);
+  box-shadow: 0 14px 30px -18px rgba(0,0,0,.85);
+}
+.shift-start::before {
+  inset: -14px; border: 0;
+  background: radial-gradient(closest-side, rgba(23,24,28,.10), rgba(23,24,28,0));
+  animation: shift-halo 5.5s ease-in-out infinite;
+}
+.dark .shift-start::before { background: radial-gradient(closest-side, rgba(244,243,238,.10), rgba(244,243,238,0)); }
+@keyframes shift-halo { 0%, 100% { transform: scale(.96); opacity: .7; } 50% { transform: scale(1.06); opacity: 1; } }
+.shift-glass::before { animation: shift-glow-soft 14s ease-in-out infinite alternate; }
+@keyframes shift-glow-soft { from { transform: translate(0,0) scale(1); opacity: .8; } to { transform: translate(-8%, 12%) scale(1.05); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .shift-start::before, .shift-glass::before { animation: none; } }
