@@ -16,28 +16,36 @@ Logo-Kugel lag bei 0 %. Virtuelle Iris-Groesse 34 wie im App-Header
 -> 228 Punkte, exakt die Punktzahl/Proportion der echten Iris.
 
 Farb-Historie des Hintergrunds (Stefans Korrekturen):
-  v36: Hellblau — Rand #8AAFF6, Mitte #ABC7FB
-  v37: Rand #7EA6F4, Mitte #9FBEF9 (minimal dunkler)
-  v38: Rand #729DF2, Mitte #93B5F7 (noch eine Stufe dunkler)
-  v39: RICHTUNGSWECHSEL (Stefan, 13.12.2026, 05:18/05:19 Uhr —
-       "Das sieht Kacke aus, mach es dunkler einfach, oder besser
-       einfach" + "Weg vom Blau"): Die helle Blau-Richtung ist
-       VERWORFEN. Neuer Grund: MODERNES, SATTES GRUEN (tiefes
-       Smaragd-Gruen, frisch und hochwertig — kein Pastell, kein
-       Neon), damit die weisse Iris sofort knallt.
-         Variante A (LIVE): Rand #065C42, Mitte #0D8562
-         Variante B (nur Nachweis-Bild): eine Stufe frischer/heller
-           im selben Gruen-System — Rand #0A7454, Mitte #149E74.
-           Stefan kann mit einem Wort auf B wechseln; dann die
-           A-Werte unten durch die B-Werte ersetzen und neu laufen.
+  v36: Hellblau — Rand #8AAFF6, Mitte #ABC7FB        -> VERWORFEN
+  v37: Rand #7EA6F4, Mitte #9FBEF9 (minimal dunkler) -> VERWORFEN
+  v38: Rand #729DF2, Mitte #93B5F7 (noch eine Stufe) -> VERWORFEN
+       (die ganze helle Blau-Richtung wirkte zu schwach/zu "boese"
+       im Wechsel der Ansagen; Stefan, 13.12.2026, 05:18 Uhr:
+       "Das sieht Kacke aus")
+  v39: Tiefes Smaragd-Gruen — Rand #065C42, Mitte #0D8562
+       (B-Reserve: #0A7454/#149E74)                   -> VERWORFEN
+       (Stefan, 13.12.2026, 05:23 Uhr: "Das Gruen gefaellt mir
+       nicht, und auch kein Gradient-Hintergrund, und moderner")
+  v40: RICHTUNGSWECHSEL (Stefan, 13.12.2026, 05:23 Uhr):
+       FLACHER Grund — KEIN Verlauf/Gradient mehr, EINE satte
+       Flaeche. Modernes, weiches TIEFES ANTHRAZIT #25272D (fast
+       schwarz, aber weich — NICHT der Fehler des allerersten
+       Icons: das war #101216 mit Ton-in-Ton-Punkten, also
+       unsichtbar; hier steht die weisse Iris mit maximalem
+       Kontrast darauf).
+         Variante A (LIVE): Anthrazit #25272D + Iris in WEISS
+           (hinten neutrales Hellgrau statt Lavendel/Mint —
+           Farbstiche wirken auf Anthrazit schmutzig).
+         Variante B (nur Nachweis-Bild): die UMKEHRUNG —
+           Flaeche Marken-Creme #F4F3EE + Iris in dunkler Tinte
+           #171410 (hinten warmes Mittelgrau). Stefan kann mit
+           einem Wort auf B wechseln; dann die A-Werte unten
+           durch die B-Werte ersetzen und neu laufen.
 Darauf die Iris in WEISS — fuer das Icon gegenueber Iris.tsx
 VEREINFACHT UND VERSTAERKT (Stefan: "besser einfach", in kleinster
 Home-Screen-Groesse auf einen Blick lesbar): Punkte groesser
-(DOT_BOOST), deckender (Alpha-Boden statt verwaschener Transparenz)
-und die Tiefen-Farbe hinten ist ein helles Mint-Weiss statt des
-Lavendel-Tons [196,181,240] aus Iris.tsx — Lavendel wuerde auf dem
-gruenen Grund schmutzig wirken; die FORM (verformte reasoning-Iris)
-bleibt exakt die echte.
+(DOT_BOOST), deckender (Alpha-Boden statt verwaschener Transparenz);
+die FORM (verformte reasoning-Iris) bleibt exakt die echte.
 
 Erzeugt:
   public/favicon.svg, public/icons/icon-any.svg,
@@ -74,18 +82,20 @@ TARGETS = {
 }
 THINKING = {"thinking", "analyzing", "reasoning", "generating"}
 
-# Hintergrund v39: modernes, sattes GRUEN (Richtungswechsel, s. Kopf).
-# Variante A geht live; Variante B ist die frischere Reserve-Stufe.
-BG_EDGE = (6, 92, 66)        # A: #065C42  (v38 war #729DF2 Hellblau)
-BG_CENTER = (13, 133, 98)    # A: #0D8562
-BG_EDGE_B = (10, 116, 84)    # B: #0A7454 (eine Stufe frischer/heller)
-BG_CENTER_B = (20, 158, 116)  # B: #149E74
-SHADOW = (3, 51, 36)         # tiefes Gruen fuer den Schattenwurf
+# Hintergrund v40: FLACHES ANTHRAZIT, kein Verlauf (s. Kopf).
+# Variante A geht live; Variante B ist die umgekehrte Reserve.
+BG_FLAT = (37, 39, 45)          # A: #25272D weiches Tief-Anthrazit
+BG_FLAT_B = (244, 243, 238)     # B: #F4F3EE Marken-Creme
+SHADOW = (10, 10, 12)           # A: weiches Fast-Schwarz (Schattenwurf)
+SHADOW_B = (178, 172, 160)      # B: warmes Grau (Schattenwurf auf Creme)
 
-# Ton "weiss" (Icon-Fassung): vorne reines Weiss, hinten helles
-# Mint-Weiss (statt Lavendel aus Iris.tsx — s. Kopf).
-WEISS_FRONT = (255, 255, 255)
-WEISS_BACK = (203, 236, 224)
+# Punkt-Farben A (Icon-Fassung von Ton "weiss"): vorne reines Weiss,
+# hinten neutrales Hellgrau (kein Farbstich — s. Kopf).
+DOT_FRONT = (255, 255, 255)
+DOT_BACK = (199, 201, 209)
+# Punkt-Farben B: vorne dunkle Tinte, hinten warmes Mittelgrau.
+DOT_FRONT_B = (23, 20, 16)      # #171410
+DOT_BACK_B = (133, 126, 116)
 
 # Icon-Vereinfachung: Punkte etwas groesser + deckender (s. Kopf).
 DOT_BOOST = 1.15
@@ -161,26 +171,16 @@ def dot_rgba(front, alpha):
     Iris.tsx, aber mit Alpha-Boden — kein verwaschenes Verblassen, damit
     das Zeichen auch klein klar lesbar bleibt."""
     fq = round(front * 24) / 24
-    r = round(WEISS_BACK[0] + (WEISS_FRONT[0] - WEISS_BACK[0]) * fq)
-    g = round(WEISS_BACK[1] + (WEISS_FRONT[1] - WEISS_BACK[1]) * fq)
-    b = round(WEISS_BACK[2] + (WEISS_FRONT[2] - WEISS_BACK[2]) * fq)
+    r = round(DOT_BACK[0] + (DOT_FRONT[0] - DOT_BACK[0]) * fq)
+    g = round(DOT_BACK[1] + (DOT_FRONT[1] - DOT_BACK[1]) * fq)
+    b = round(DOT_BACK[2] + (DOT_FRONT[2] - DOT_BACK[2]) * fq)
     a = ALPHA_FLOOR + (1 - ALPHA_FLOOR) * min(1.0, alpha)
     return (r, g, b, int(255 * a))
 
 
 def bg_image(S):
-    """Radialer Hintergrund: Mitte BG_CENTER -> Rand BG_EDGE (v39: Gruen)."""
-    G = 128
-    small = Image.new("RGB", (G, G))
-    px = small.load()
-    c = G / 2
-    maxd = math.hypot(c, c)
-    for yy in range(G):
-        for xx in range(G):
-            d = math.hypot(xx - c, yy - c) / maxd
-            t = min(1.0, d ** 1.4)
-            px[xx, yy] = tuple(round(BG_CENTER[k] + (BG_EDGE[k] - BG_CENTER[k]) * t) for k in range(3))
-    return small.resize((S, S), Image.BICUBIC).convert("RGBA")
+    """FLACHER Hintergrund (v40): eine einzige Farbe, kein Verlauf."""
+    return Image.new("RGBA", (S, S), BG_FLAT + (255,))
 
 
 def render(size, fill=0.80):
@@ -223,12 +223,7 @@ def svg(fill=0.80, rounded=True):
     rx = ' rx="22"' if rounded else ""
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n'
-        "<defs>\n"
-        '<radialGradient id="bg" cx="50%" cy="42%" r="75%">\n'
-        f'<stop offset="0%" stop-color="#{"%02x%02x%02x" % BG_CENTER}"/>\n'
-        f'<stop offset="100%" stop-color="#{"%02x%02x%02x" % BG_EDGE}"/>\n'
-        "</radialGradient>\n</defs>\n"
-        f'<rect width="100" height="100"{rx} fill="url(#bg)"/>\n'
+        f'<rect width="100" height="100"{rx} fill="#{"%02x%02x%02x" % BG_FLAT}"/>\n'
         + "\n".join(circles)
         + "\n</svg>\n"
     )
@@ -256,10 +251,12 @@ def main():
     # Nur Nachweis-Bild der Reserve-Variante B: python3 gen_app_icon.py
     # --proof-b <pfad.png>  (schreibt NICHTS ins Repo)
     if len(sys.argv) == 3 and sys.argv[1] == "--proof-b":
-        globals()["BG_EDGE"] = BG_EDGE_B
-        globals()["BG_CENTER"] = BG_CENTER_B
+        globals()["BG_FLAT"] = BG_FLAT_B
+        globals()["DOT_FRONT"] = DOT_FRONT_B
+        globals()["DOT_BACK"] = DOT_BACK_B
+        globals()["SHADOW"] = SHADOW_B
         render(512).save(sys.argv[2])
-        print("OK: Nachweis-Bild Variante B erzeugt (frischeres Gruen).")
+        print("OK: Nachweis-Bild Variante B erzeugt (Creme + Tinte).")
         return
 
     (PUB / "icons").mkdir(exist_ok=True)
@@ -281,7 +278,7 @@ def main():
     ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     if ios_icon.parent.exists():
         render(1024).save(ios_icon)
-    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund Gruen A #065C42/#0D8562).")
+    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund FLACH Anthrazit A #25272D).")
 
 
 if __name__ == "__main__":
