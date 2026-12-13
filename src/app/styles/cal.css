@@ -1,0 +1,132 @@
+/* ── Kalender, Stufe 3 (Stefan, 13.12.2026, 19:05 Uhr) ────────────────
+   1. Am Desktop steht im Tagesfeld schon, was ansteht: Beginn und
+      Objekt, gekürzt mit „…". Schicht, Team-Schicht, Abwesenheit und
+      Kontrolle sehen unterschiedlich aus. Mit der Maus darüber kommt
+      ein kleines Pop-up mit allen Fakten.
+   2. Am Handy bleiben Marken unter der Zahl — Strich, Ring, Raute —
+      und die Woche zeigt alle sieben Tage untereinander.
+   3. Das Eingabefeld sitzt fest am unteren Bildrand, so breit wie die
+      Inhalts-Spalte. */
+.cal3-ring { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.7px #7763b4; flex: none; display: inline-block; }
+.dark .cal3-ring { box-shadow: inset 0 0 0 1.7px #b3a5e6; }
+.cal3-diamond { width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1.5px; background: var(--color-ink); flex: none; display: inline-block; }
+.cal3-chips { display: none; }
+.cal2-cap.cal3-cap-abs,
+.cal3-pop-bar.cal3-cap-abs { background: repeating-linear-gradient(135deg, #7763b4 0 3px, rgba(119, 99, 180, .3) 3px 6px); }
+.cal3-cap-insp {
+  display: grid; place-items: center; width: 22px; height: 22px; margin-inline: -9px; flex: none;
+  border-radius: 50%; background: var(--color-ink); color: var(--color-paper);
+}
+.cal3-legend {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; padding-inline: 8px;
+  font-size: 14px; font-weight: 600; color: var(--color-soft);
+}
+.cal3-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.cal3-lg-bar { width: 13px; height: 5px; border-radius: 99px; background: #2545d3; display: inline-block; }
+.dark .cal3-lg-bar { background: #8aaff6; }
+.cal3-lg-bar.is-team { opacity: .4; }
+.cal3-dayhead { padding-inline: 6px; font-size: 15px; font-weight: 700; color: var(--color-soft); }
+.cal3-dayhead.is-today { color: var(--color-ink); }
+.cal3-dayhead + ol { margin-top: 8px; }
+
+@media (min-width: 1024px) {
+  /* Platz für das Plus rechts auf der Überschriften-Zeile. */
+  .sb-page .cal3-top { padding-right: 50px; align-items: center; }
+  .cal3-head p { text-align: left; padding-left: 16px; }
+  .cal3-week > div > p { text-align: left; padding-left: 16px; }
+  .cal3-grid { gap: 2px; }
+  .cal3-grid .cal3-cell {
+    align-items: stretch; min-height: 128px; padding: 6px 5px; border-radius: 16px; text-align: left; min-width: 0;
+    transition: background-color .25s cubic-bezier(.32,.72,0,1);
+  }
+  .cal3-week .cal3-cell { min-height: 168px; width: 100%; }
+  .cal3-grid .cal3-cell:hover { background: rgba(40, 30, 10, .04); }
+  .cal3-grid .cal3-cell.is-sel { background: rgba(40, 30, 10, .06); }
+  .dark .cal3-grid .cal3-cell:hover { background: rgba(255, 255, 255, .04); }
+  .dark .cal3-grid .cal3-cell.is-sel { background: rgba(255, 255, 255, .07); }
+  .cal3-grid .cal3-cell:active { transform: none; }
+  .cal3-grid .cal3-num { width: 30px; height: 30px; font-size: 14.5px; align-self: flex-start; margin-left: 3px; }
+  .cal3-grid .cal3-marks { display: none; }
+  .cal3-grid .cal3-chips { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; min-width: 0; }
+  .cal3-chip {
+    position: relative; display: flex; align-items: center; gap: 5px; height: 24px; min-width: 0; overflow: hidden;
+    padding: 0 5px 0 9px; border-radius: 8px;
+    font-size: 14px; font-weight: 650; line-height: 1; color: var(--color-ink);
+    background: color-mix(in srgb, var(--c) 13%, transparent);
+    transition: background-color .2s;
+  }
+  .dark .cal3-chip { background: color-mix(in srgb, var(--c) 30%, transparent); }
+  .cal3-chip::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; border-radius: 99px; background: var(--c); }
+  .cal3-chip:hover { background: color-mix(in srgb, var(--c) 24%, transparent); }
+  .dark .cal3-chip:hover { background: color-mix(in srgb, var(--c) 44%, transparent); }
+  .cal3-chip b { flex: none; font-weight: 800; }
+  .cal3-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal3-chip.is-team, .dark .cal3-chip.is-team { background: transparent; color: var(--color-soft); }
+  .cal3-chip.is-team::before { opacity: .45; }
+  .cal3-chip.is-team:hover { background: rgba(40, 30, 10, .05); }
+  .dark .cal3-chip.is-team:hover { background: rgba(255, 255, 255, .06); }
+  .cal3-chip.is-abs, .dark .cal3-chip.is-abs {
+    --c: #7763b4; color: #54448f;
+    background: repeating-linear-gradient(135deg, rgba(119, 99, 180, .17) 0 6px, rgba(119, 99, 180, .08) 6px 12px);
+  }
+  .dark .cal3-chip.is-abs { color: #cbc0f2; background: repeating-linear-gradient(135deg, rgba(150, 132, 214, .3) 0 6px, rgba(150, 132, 214, .16) 6px 12px); }
+  .cal3-chip.is-insp, .dark .cal3-chip.is-insp { background: var(--color-ink); color: var(--color-paper); padding-left: 7px; }
+  .cal3-chip.is-insp::before { display: none; }
+  .cal3-more { display: block; height: 20px; padding-left: 10px; font-size: 14px; font-weight: 700; line-height: 20px; color: var(--color-soft); border-radius: 8px; }
+  .cal3-more:hover { color: var(--color-ink); }
+}
+
+.cal3-pop {
+  position: fixed; z-index: 80; width: 300px; padding: 14px 16px 15px; border-radius: 20px; pointer-events: none;
+  background: rgba(255, 252, 245, .94);
+  -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 24px 50px -20px rgba(40, 30, 10, .45);
+  animation: cal3-pop .24s cubic-bezier(.32,.72,0,1) both;
+}
+.dark .cal3-pop { background: rgba(46, 43, 38, .95); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 30px 60px -20px rgba(0, 0, 0, .8); }
+@keyframes cal3-pop { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+.cal3-pop-day { font-size: 14px; font-weight: 700; color: var(--color-soft); }
+.cal3-pop-item { display: flex; gap: 11px; margin-top: 10px; }
+.cal3-pop-bar { width: 4px; border-radius: 99px; flex: none; align-self: stretch; }
+.cal3-pop-title { font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
+.cal3-pop-line { margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--color-soft); }
+.cal3-pop-note { margin-top: 6px; font-size: 14px; font-weight: 500; line-height: 1.4; }
+
+/* Eingabefeld: fest am unteren Bildrand, kleiner Abstand. */
+.cai-slot { height: 104px; }
+.cai-dock.cai-dock {
+  position: fixed; margin-top: 0; z-index: 44;
+  left: var(--cai-l, 24px); width: var(--cai-w, calc(100vw - 48px));
+  bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px));
+}
+@media (min-width: 1024px) { .cai-dock.cai-dock { bottom: 22px; } }
+.cai-bar.cai-bar { gap: 4px; min-height: 60px; padding: 6px 6px 6px 5px; border-radius: 999px; }
+.cai-field { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; height: 46px; }
+.cai-hint {
+  position: absolute; left: 0; right: 4px; top: 50%; transform: translateY(-50%); pointer-events: none;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 16.5px; font-weight: 550; color: var(--color-faint);
+  animation: cai-hint .55s cubic-bezier(.32,.72,0,1) both;
+}
+@keyframes cai-hint { from { opacity: 0; transform: translateY(-15%); } to { opacity: 1; transform: translateY(-50%); } }
+.cai-auto.cai-auto {
+  display: inline-flex; align-items: center; gap: 7px; height: 48px; padding: 0 18px 0 15px; font-size: 15px;
+  background: rgba(37, 69, 211, .1); color: #2545d3;
+}
+.dark .cai-auto.cai-auto { background: rgba(138, 175, 246, .16); color: #8aaff6; }
+.cai-send.cai-send { width: 48px; height: 48px; }
+.cai-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cai-chip2 {
+  height: 42px; padding: 0 16px; border-radius: 999px; font-size: 14.5px; font-weight: 700; color: var(--color-ink);
+  background: rgba(255, 252, 245, .86);
+  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 12px 28px -18px rgba(40, 30, 10, .4);
+  transition: transform .25s cubic-bezier(.32,.72,0,1);
+}
+.cai-chip2:active { transform: scale(.96); }
+.dark .cai-chip2 { background: rgba(46, 43, 38, .9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 14px 30px -18px rgba(0, 0, 0, .8); }
+@media (prefers-reduced-motion: reduce) { .cal3-pop, .cai-hint { animation: none; } }
+@media (max-width: 560px) {
+  .cai-auto-t { display: none; }
+  .cai-auto.cai-auto { width: 48px; padding: 0; justify-content: center; }
+}

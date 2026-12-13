@@ -71,6 +71,20 @@ function windowOf(ym: string) {
   return { from: addDaysStr(`${ym}-01`, -7), to: addDaysStr(`${shiftMonth(ym, 1)}-01`, 6) };
 }
 
+/** Ein Eintrag im Tagesfeld: Schicht, Abwesenheit oder Kontrolle. */
+type CalItem =
+  | { k: "shift"; member: Member; entry: CalEntry; own: boolean }
+  | { k: "abs"; a: Absence }
+  | { k: "insp"; i: Inspection };
+type HoverAt = { items: CalItem[]; date: string; left: number; top?: number; bottom?: number };
+function hoursBetween(a: string, b?: string) {
+  if (!b) return 0;
+  const [ah, am] = a.split(":").map(Number);
+  const [bh, bm] = b.split(":").map(Number);
+  let min = bh * 60 + bm - (ah * 60 + am);
+  if (min < 0) min += 24 * 60;
+  return min / 60;
+}
 type TFn = (key: string, vars?: Record<string, string | number>) => string;
 const weekdays = (tr: TFn) => tr("cal.weekdays").split(",");
 const nEntries = (tr: TFn, n: number) => (n === 1 ? tr("cal.oneEntry") : tr("cal.nEntries", { n }));
@@ -100,6 +114,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   const [menu, setMenu] = useState<null | MenuAt>(null);
   const [aiText, setAiText] = useState("");
   const [ai, setAi] = useState<null | AiState>(null);
+  const [hover, setHover] = useState<null | HoverAt>(null);
   const aiInput = useRef<HTMLInputElement>(null);
   const pressRef = useRef<{ t: number; x: number; y: number } | null>(null);
   const cache = useRef(new Map<string, Window>());
@@ -192,20 +207,40 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     return set;
   }, [absences]);
 
-  const dayEntries = (entriesByDate.get(selectedDay) || []).slice().sort((a, b) => a.entry.startTime.localeCompare(b.entry.startTime));
-  const dayAbsences = absences.filter((a) => selectedDay >= a.from && selectedDay <= a.to);
-  const dayInspections = inspections.filter((i) => i.at.slice(0, 10) === selectedDay);
 
-  /** Punkte der Monatszelle: eigene voll, Team ruhig; Abwesenheit violett. */
-  function dotsFor(date: string): { color: string; own: boolean }[] {
-    const out: { color: string; own: boolean }[] = [];
+  /** Alles, was an einem Tag ansteht — eigene Schichten zuerst, dann
+      nach Beginn; danach Abwesenheiten und Kontrollen. */
+  function itemsFor(date: string): CalItem[] {
+    const shifts = (entriesByDate.get(date) || [])
+      .slice()
+      .sort((a, b) => Number(b.own) - Number(a.own) || a.entry.startTime.localeCompare(b.entry.startTime))
+      .map((r) => ({ k: "shift" as const, ...r }));
+    const abs = absences.filter((a) => date >= a.from && date <= a.to).map((a) => ({ k: "abs" as const, a }));
+    const insp = inspections.filter((i) => i.at.slice(0, 10) === date).map((i) => ({ k: "insp" as const, i }));
+    return [...shifts, ...abs, ...insp];
+  }
+  const inspTime = (i: Inspection) => new Date(i.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false });
+  /** Pop-up beim Überfahren (nur Maus): alle Fakten zum Eintrag. */
+  function showHover(e: React.PointerEvent<HTMLElement>, items: CalItem[], date: string) {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const left = Math.max(12, Math.min(r.left, window.innerWidth - 312));
+    const below = window.innerHeight - r.bottom > 260;
+    setHover({ items, date, left, ...(below ? { top: r.bottom + 8 } : { bottom: window.innerHeight - r.top + 8 }) });
+  }
+
+  /** Marken der Monatszelle am Handy: Schicht als Strich (eigene voll,
+      Team ruhig), Abwesenheit als Ring, Kontrolle als Raute. */
+  function dotsFor(date: string): { color: string; own: boolean; kind?: "abs" | "insp" }[] {
+    const out: { color: string; own: boolean; kind?: "abs" | "insp" }[] = [];
     const list = (entriesByDate.get(date) || []).slice().sort((a, b) => Number(b.own) - Number(a.own));
     for (const { entry, own } of list) {
       const c = siteColor(entry.label || entry.title);
       if (!out.some((d) => d.color === c)) out.push({ color: c, own });
       if (out.length >= 3) break;
     }
-    if (out.length < 3 && absenceDays.has(date)) out.push({ color: "#7763b4", own: true });
+    if (out.length < 3 && absenceDays.has(date)) out.push({ color: "#7763b4", own: true, kind: "abs" });
+    if (out.length < 3 && inspections.some((i) => i.at.slice(0, 10) === date)) out.push({ color: "currentColor", own: true, kind: "insp" });
     return out;
   }
 
@@ -351,6 +386,10 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     const isToday = date === todayStr();
     const dots = dotsFor(date);
     const count = (entriesByDate.get(date) || []).length;
+    const items = itemsFor(date);
+    const max = tall ? 6 : 3;
+    const shown = items.length > max ? items.slice(0, max - 1) : items;
+    const rest = items.slice(shown.length);
     return (
       <button
         key={date}
@@ -369,21 +408,133 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         }}
         aria-label={`${fmtDay(date, locale)}${count ? `, ${nEntries(tr, count)}` : ""}`}
         aria-pressed={isSel}
-        className={`cal2-day ${menu?.date === date ? "is-held" : ""} flex flex-col items-center justify-start ${tall ? "py-2" : "py-1"} ${inMonth ? "" : "opacity-30"}`}
+        className={`cal2-day cal3-cell ${isSel ? "is-sel" : ""} ${menu?.date === date ? "is-held" : ""} flex flex-col items-center justify-start ${tall ? "py-2" : "py-1"} ${inMonth ? "" : "opacity-30"}`}
       >
         <span
-          className={`grid place-items-center rounded-full tabular-nums transition-colors duration-200 ${tall ? "h-11 w-11 text-[17px]" : "h-10 w-10 text-[16px]"} ${
+          className={`cal3-num grid place-items-center rounded-full tabular-nums transition-colors duration-200 ${tall ? "h-11 w-11 text-[17px]" : "h-10 w-10 text-[16px]"} ${
             isToday ? "cal2-today font-extrabold" : isSel ? "sel-on font-bold" : "font-semibold text-ink"
           }`}
         >
           {Number(date.slice(8, 10))}
         </span>
-        <span className="mt-1 flex h-[5px] w-7 items-center justify-center gap-[2px]" aria-hidden>
-          {dots.slice(0, 3).map((d, i) => (
-            <span key={i} className="h-[5px] flex-1 rounded-full" style={{ background: d.color, opacity: d.own ? 1 : 0.4, maxWidth: 9 }} />
-          ))}
+        <span className="cal3-marks mt-1 flex h-[7px] w-8 items-center justify-center gap-[3px]" aria-hidden>
+          {dots.slice(0, 3).map((d, i) =>
+            d.kind === "abs" ? (
+              <span key={i} className="cal3-ring" />
+            ) : d.kind === "insp" ? (
+              <span key={i} className="cal3-diamond" />
+            ) : (
+              <span key={i} className="h-[5px] flex-1 rounded-full" style={{ background: d.color, opacity: d.own ? 1 : 0.4, maxWidth: 10 }} />
+            ),
+          )}
+        </span>
+        <span className="cal3-chips" aria-hidden>
+          {shown.map((it) => {
+            if (it.k === "shift") {
+              const place = it.entry.label || it.entry.title;
+              return (
+                <span
+                  key={it.entry.id}
+                  className={`cal3-chip ${it.own ? "" : "is-team"}`}
+                  style={{ "--c": siteColor(place) } as React.CSSProperties}
+                  onPointerEnter={(e) => showHover(e, [it], date)}
+                  onPointerLeave={() => setHover(null)}
+                >
+                  <b className="tabular-nums">{it.entry.startTime}</b>
+                  <span className="cal3-t">{place}</span>
+                </span>
+              );
+            }
+            if (it.k === "abs")
+              return (
+                <span key={it.a.id} className="cal3-chip is-abs" onPointerEnter={(e) => showHover(e, [it], date)} onPointerLeave={() => setHover(null)}>
+                  <span className="cal3-t">
+                    {isTeam ? `${it.a.userName.split(" ")[0]} · ` : ""}
+                    {tr(`absence.kind.${it.a.kind}`)}
+                  </span>
+                </span>
+              );
+            return (
+              <span key={it.i.id} className="cal3-chip is-insp" onPointerEnter={(e) => showHover(e, [it], date)} onPointerLeave={() => setHover(null)}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+                <span className="cal3-t">{it.i.site}</span>
+              </span>
+            );
+          })}
+          {rest.length > 0 && (
+            <span className="cal3-more" onPointerEnter={(e) => showHover(e, rest, date)} onPointerLeave={() => setHover(null)}>
+              {tr("cal.more", { n: rest.length })}
+            </span>
+          )}
         </span>
       </button>
+    );
+  }
+
+  function dayList(date: string) {
+    const rows = (entriesByDate.get(date) || []).slice().sort((a, b) => a.entry.startTime.localeCompare(b.entry.startTime));
+    const abs = absences.filter((a) => date >= a.from && date <= a.to);
+    const insp = inspections.filter((i) => i.at.slice(0, 10) === date);
+    return (
+        <ol className="mt-3 flex flex-col gap-2">
+          {rows.map(({ member, entry, own }) => {
+            const place = entry.label || entry.title;
+            const row = (
+              <>
+                <span className="cal2-time tabular-nums">{entry.startTime}{entry.endTime ? `–${entry.endTime}` : ""}</span>
+                <span className="cal2-cap" style={{ background: siteColor(place), opacity: own ? 1 : 0.45 }} aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <h4 className="truncate text-[17px] font-bold tracking-tight">{place}</h4>
+                  {(entry.note || (entry.label && entry.title && entry.title !== entry.label)) && (
+                    <p className="truncate text-[14px] font-medium text-soft">{entry.note || entry.title}</p>
+                  )}
+                </span>
+                {isTeam && <Avatar name={own ? tr("task.you") : member.name} email={member.email} size={30} />}
+              </>
+            );
+            return (
+              <li key={entry.id}>
+                {isTeam ? (
+                  <button
+                    type="button"
+                    onClick={() => setSheet({ kind: "move", member, entry })}
+                    aria-label={tr("cal.moveAria", { place, name: member.name, time: tr("time.clock", { time: entry.startTime }) })}
+                    className={`cal2-row w-full text-left ${own ? "" : "is-quiet"}`}
+                  >
+                    {row}
+                  </button>
+                ) : (
+                  <div className="cal2-row">{row}</div>
+                )}
+              </li>
+            );
+          })}
+          {abs.map((a) => (
+            <li key={a.id} className="cal2-row">
+              <span className="cal2-time">{tr("cal.allDay")}</span>
+              <span className="cal2-cap cal3-cap-abs" aria-hidden />
+              <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">
+                {isTeam ? `${a.userName.split(" ")[0]}, ` : ""}
+                {tr(`absence.kind.${a.kind}`)}
+              </h4>
+            </li>
+          ))}
+          {insp.map((i) => (
+            <li key={i.id} className="cal2-row">
+              <span className="cal2-time tabular-nums">
+                {new Date(i.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false })}
+              </span>
+              <span className="cal3-cap-insp" aria-hidden>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+              </span>
+              <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">{tr("cal.inspection", { site: i.site })}</h4>
+            </li>
+          ))}
+        </ol>
     );
   }
 
@@ -393,7 +544,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
 
   return (
     <section>
-      <div className="flex items-end justify-between gap-3">
+      <div className="cal3-top flex items-end justify-between gap-3">
         <h2 className="flex min-w-0 items-baseline gap-2 text-[28px] font-extrabold sm:text-[30px] leading-none tracking-[-0.03em]">
           <span className="truncate">{view === "monat" ? monthLabel(cursorMonth, locale).split(" ")[0] : fmtDay(selectedDay, locale)}</span>
           {view === "monat" && <span className="hidden text-soft sm:inline">{monthLabel(cursorMonth, locale).split(" ")[1]}</span>}
@@ -448,18 +599,18 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           <div key={`${view}|${view === "monat" ? cursorMonth : selectedDay}`} className="cal-in" style={{ "--cal-x": `${slideDir * 18}px` } as React.CSSProperties}>
             {view === "monat" && (
               <>
-                <div className="mt-3 grid grid-cols-7">
+                <div className="cal3-head mt-3 grid grid-cols-7">
                   {weekdays(tr).map((d) => (
                     <p key={d} className="py-1 text-center text-[14px] font-bold text-soft">
                       {d}
                     </p>
                   ))}
                 </div>
-                <div className="grid grid-cols-7 pb-2">{monthCells.map((date) => dayCell(date, date.slice(0, 7) === cursorMonth))}</div>
+                <div className="cal3-grid grid grid-cols-7 pb-2">{monthCells.map((date) => dayCell(date, date.slice(0, 7) === cursorMonth))}</div>
               </>
             )}
             {view === "woche" && (
-              <div className="grid grid-cols-7 pb-2 pt-3">
+              <div className="cal3-grid cal3-week grid grid-cols-7 pb-2 pt-3">
                 {weekCells.map((date, i) => (
                   <div key={date}>
                     <p className="pb-0.5 text-center text-[14px] font-bold text-soft">{weekdays(tr)[i]}</p>
@@ -474,68 +625,57 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
 
       </div>
 
-      {/* Tages-Detail als Zeitachse: Zeit links, Objekt-Icon, wer wo ist. */}
-      <h3 className="mt-8 text-[22px] font-extrabold tracking-[-0.02em]">{fmtDay(selectedDay, locale)}</h3>
-      {dayEntries.length === 0 && dayAbsences.length === 0 && dayInspections.length === 0 ? (
-        <div className="mt-3">
-          <EmptyState
-            title={tr("cal.nothingPlanned")}
-            compact
-            {...(isTeam ? { actionLabel: tr("cal.assignShift"), onAction: () => setSheet({ kind: "day", date: selectedDay }) } : {})}
-          />
-        </div>
+      {/* Legende: was die Marken bedeuten. */}
+      {isTeam && (
+        <p className="cal3-legend" aria-hidden>
+          <span><i className="cal3-lg-bar" />{tr("cal.legendShift")}</span>
+          <span><i className="cal3-lg-bar is-team" />{tr("cal.legendTeam")}</span>
+          <span><i className="cal3-ring" />{tr("cal.legendAbsence")}</span>
+          <span><i className="cal3-diamond" />{tr("cal.legendCheck")}</span>
+        </p>
+      )}
+
+      {/* Detail als Zeitachse: in der Wochen-Ansicht alle sieben Tage
+          untereinander, sonst der gewählte Tag. */}
+      {view === "woche" ? (
+        <>
+          <h3 className="mt-7 text-[22px] font-extrabold tracking-[-0.02em]">
+            {fmtShort(weekCells[0], locale)} – {fmtShort(weekCells[6], locale)}
+          </h3>
+          {weekCells.every((d) => itemsFor(d).length === 0) ? (
+            <div className="mt-3">
+              <EmptyState
+                title={tr("cal.weekEmpty")}
+                compact
+                {...(isTeam ? { actionLabel: tr("cal.assignShift"), onAction: () => setSheet({ kind: "day", date: selectedDay }) } : {})}
+              />
+            </div>
+          ) : (
+            weekCells
+              .filter((d) => itemsFor(d).length > 0)
+              .map((d) => (
+                <div key={d} className="mt-4">
+                  <p className={`cal3-dayhead ${d === todayStr() ? "is-today" : ""}`}>{fmtDay(d, locale)}</p>
+                  {dayList(d)}
+                </div>
+              ))
+          )}
+        </>
       ) : (
-        <ol className="mt-3 flex flex-col gap-2">
-          {dayEntries.map(({ member, entry, own }) => {
-            const place = entry.label || entry.title;
-            const row = (
-              <>
-                <span className="cal2-time tabular-nums">{entry.startTime}{entry.endTime ? `–${entry.endTime}` : ""}</span>
-                <span className="cal2-cap" style={{ background: siteColor(place), opacity: own ? 1 : 0.45 }} aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <h4 className="truncate text-[17px] font-bold tracking-tight">{place}</h4>
-                  {entry.note && <p className="truncate text-[14px] font-medium text-soft">{entry.note}</p>}
-                </span>
-                {isTeam && <Avatar name={own ? tr("task.you") : member.name} email={member.email} size={30} />}
-              </>
-            );
-            return (
-              <li key={entry.id}>
-                {isTeam ? (
-                  <button
-                    type="button"
-                    onClick={() => setSheet({ kind: "move", member, entry })}
-                    aria-label={tr("cal.moveAria", { place, name: member.name, time: tr("time.clock", { time: entry.startTime }) })}
-                    className={`cal2-row w-full text-left ${own ? "" : "is-quiet"}`}
-                  >
-                    {row}
-                  </button>
-                ) : (
-                  <div className="cal2-row">{row}</div>
-                )}
-              </li>
-            );
-          })}
-          {dayAbsences.map((a) => (
-            <li key={a.id} className="cal2-row">
-              <span className="cal2-time">{tr("cal.allDay")}</span>
-              <span className="cal2-cap bg-[#7763b4]" aria-hidden />
-              <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">
-                {isTeam ? `${a.userName.split(" ")[0]}, ` : ""}
-                {tr(`absence.kind.${a.kind}`)}
-              </h4>
-            </li>
-          ))}
-          {dayInspections.map((i) => (
-            <li key={i.id} className="cal2-row">
-              <span className="cal2-time tabular-nums">
-                {new Date(i.at).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12: false })}
-              </span>
-              <span className="cal2-cap bg-ink" aria-hidden />
-              <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">{tr("cal.inspection", { site: i.site })}</h4>
-            </li>
-          ))}
-        </ol>
+        <>
+          <h3 className="mt-7 text-[22px] font-extrabold tracking-[-0.02em]">{fmtDay(selectedDay, locale)}</h3>
+          {itemsFor(selectedDay).length === 0 ? (
+            <div className="mt-3">
+              <EmptyState
+                title={tr("cal.nothingPlanned")}
+                compact
+                {...(isTeam ? { actionLabel: tr("cal.assignShift"), onAction: () => setSheet({ kind: "day", date: selectedDay }) } : {})}
+              />
+            </div>
+          ) : (
+            dayList(selectedDay)
+          )}
+        </>
       )}
 
       {isTeam && (
@@ -548,10 +688,64 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             day={selectedDay}
             onAsk={() => void askAi(aiText)}
             onAuto={() => autoPlan(selectedDay, "woche")}
+            onAutoDay={() => autoPlan(selectedDay, "tag")}
             onConfirm={(yes) => void confirmAi(yes)}
             onClose={() => setAi(null)}
           />
         </>
+      )}
+
+      {hover && (
+        <div className="cal3-pop" style={{ left: hover.left, top: hover.top, bottom: hover.bottom }} role="tooltip">
+          <p className="cal3-pop-day">{fmtDay(hover.date, locale)}</p>
+          {hover.items.map((it) => {
+            if (it.k === "shift") {
+              const place = it.entry.label || it.entry.title;
+              const h = hoursBetween(it.entry.startTime, it.entry.endTime);
+              return (
+                <div key={it.entry.id} className="cal3-pop-item">
+                  <span className="cal3-pop-bar" style={{ background: siteColor(place) }} />
+                  <div className="min-w-0 flex-1">
+                    <p className="cal3-pop-title">{place}</p>
+                    <p className="cal3-pop-line tabular-nums">
+                      {it.entry.endTime ? tr("cal.popTime", { from: it.entry.startTime, to: it.entry.endTime }) : tr("cal.popFrom", { time: it.entry.startTime })}
+                      {h > 0 && ` · ${tr("cal.popHours", { h: h.toLocaleString(locale, { maximumFractionDigits: 1 }) })}`}
+                    </p>
+                    {isTeam && <p className="cal3-pop-line">{it.own ? tr("task.you") : it.member.name}</p>}
+                    {it.entry.label && it.entry.title && it.entry.title !== it.entry.label && <p className="cal3-pop-line">{it.entry.title}</p>}
+                    {it.entry.note && <p className="cal3-pop-note">{it.entry.note}</p>}
+                    {it.entry.seriesId && <p className="cal3-pop-line">{tr("cal.popSeries")}</p>}
+                  </div>
+                </div>
+              );
+            }
+            if (it.k === "abs")
+              return (
+                <div key={it.a.id} className="cal3-pop-item">
+                  <span className="cal3-pop-bar cal3-cap-abs" />
+                  <div className="min-w-0 flex-1">
+                    <p className="cal3-pop-title">
+                      {isTeam ? `${it.a.userName}, ` : ""}
+                      {tr(`absence.kind.${it.a.kind}`)}
+                    </p>
+                    <p className="cal3-pop-line tabular-nums">
+                      {it.a.from === it.a.to ? tr("cal.allDay") : `${ddmm(it.a.from)} – ${ddmm(it.a.to)}`}
+                    </p>
+                  </div>
+                </div>
+              );
+            return (
+              <div key={it.i.id} className="cal3-pop-item">
+                <span className="cal3-pop-bar bg-ink" />
+                <div className="min-w-0 flex-1">
+                  <p className="cal3-pop-title">{tr("cal.inspection", { site: it.i.site })}</p>
+                  <p className="cal3-pop-line tabular-nums">{tr("time.clock", { time: inspTime(it.i) })}</p>
+                  {it.i.byName && <p className="cal3-pop-line">{tr("cal.popBy", { name: it.i.byName })}</p>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       )}
 
       {menu && (
@@ -642,6 +836,7 @@ function AiBar({
   day,
   onAsk,
   onAuto,
+  onAutoDay,
   onConfirm,
   onClose,
 }: {
@@ -652,6 +847,7 @@ function AiBar({
   day: string;
   onAsk: () => void;
   onAuto: () => void;
+  onAutoDay: () => void;
   onConfirm: (yes: boolean) => void;
   onClose: () => void;
 }) {
@@ -659,8 +855,41 @@ function AiBar({
   const ready = Boolean(text.trim());
   const count = ai?.pending?.length || 0;
   const [tarife, setTarife] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const [ex, setEx] = useState(0);
+  const slot = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
+  /* Unten fixiert, genau so breit wie die Inhalts-Spalte: Der Platzhalter
+     im Fluss gibt links und Breite vor, das Feld schwebt am Bildrand. */
+  useEffect(() => {
+    const el = slot.current;
+    if (!el) return;
+    const place = () => {
+      const r = el.getBoundingClientRect();
+      dock.current?.style.setProperty("--cai-l", `${r.left}px`);
+      dock.current?.style.setProperty("--cai-w", `${r.width}px`);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    ro.observe(document.documentElement);
+    window.addEventListener("resize", place);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, []);
+  /* Beispiel-Sätze wechseln ruhig durch, solange das Feld leer ist. */
+  useEffect(() => {
+    if (text || focus) return;
+    const id = window.setInterval(() => setEx((n) => (n + 1) % 3), 4200);
+    return () => window.clearInterval(id);
+  }, [text, focus]);
+  const hints = [tr("cal.aiPh"), tr("cal.aiEx1"), tr("cal.aiEx2")];
   return (
-    <div className="cai-dock">
+    <>
+    <div ref={slot} className="cai-slot" aria-hidden />
+    <div ref={dock} className="cai-dock">
       {ai && (
         <div className="cai-card cai-rise" role="status" aria-live="polite">
           <div className="flex items-start gap-3">
@@ -715,6 +944,16 @@ function AiBar({
           )}
         </div>
       )}
+      {focus && !ready && !ai && (
+        <div className="cai-chips cai-rise">
+          <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={onAutoDay} className="cai-chip2">
+            {tr("cal.chipDay", { date: ddmm(day) })}
+          </button>
+          <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={onAuto} className="cai-chip2">
+            {tr("cal.chipWeek")}
+          </button>
+        </div>
+      )}
       <form
         className="cai-bar"
         onSubmit={(e) => {
@@ -722,18 +961,26 @@ function AiBar({
           onAsk();
         }}
       >
-        <span className="grid h-10 w-10 shrink-0 place-items-center" aria-hidden>
-          <Iris state={ai?.busy ? "thinking" : "idle"} tone="farben" size={24} />
+        <span className="grid h-11 w-11 shrink-0 place-items-center" aria-hidden>
+          <Iris state={ai?.busy ? "thinking" : "idle"} tone="farben" size={26} />
         </span>
-        <input
-          ref={inputRef}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          enterKeyHint="send"
-          placeholder={tr("cal.aiPh")}
-          aria-label={tr("cal.aiAria")}
-          className="min-w-0 flex-1 bg-transparent text-[16px] font-semibold outline-none placeholder:font-medium placeholder:text-faint"
-        />
+        <span className="cai-field">
+          <input
+            ref={inputRef}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onFocus={() => setFocus(true)}
+            onBlur={() => setFocus(false)}
+            enterKeyHint="send"
+            aria-label={tr("cal.aiAria")}
+            className="w-full bg-transparent text-[16.5px] font-semibold outline-none"
+          />
+          {!text && (
+            <span key={ex} className="cai-hint" aria-hidden>
+              {hints[ex]}
+            </span>
+          )}
+        </span>
         {ready ? (
           <button type="submit" aria-label={tr("chat.send")} disabled={ai?.busy} className="cai-send">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -741,13 +988,17 @@ function AiBar({
             </svg>
           </button>
         ) : (
-          <button type="button" onClick={onAuto} disabled={ai?.busy} className="cai-auto">
-            {tr("cal.auto")}
+          <button type="button" onClick={onAuto} disabled={ai?.busy} aria-label={tr("cal.chipWeek")} className="cai-auto">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              <path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9L12 2.5zM19 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6z" />
+            </svg>
+            <span className="cai-auto-t">{tr("cal.auto")}</span>
           </button>
         )}
       </form>
       <PreiseSheet open={tarife} onClose={() => setTarife(false)} />
     </div>
+    </>
   );
 }
 
