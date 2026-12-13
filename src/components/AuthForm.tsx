@@ -528,6 +528,7 @@ export default function AuthForm({
             onPointerCancel={onLiftEnd}
             onClickCapture={onLiftClickCapture}
           >
+            <h2 className="au-start-title">{mode === "register" ? "Firma anlegen" : `Willkommen bei ${BRAND.name}`}</h2>
             <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
               {mode === "register" ? "Konto erstellen" : "Anmelden"}
             </button>

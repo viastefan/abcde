@@ -2680,7 +2680,26 @@ html:not(.dark) { --color-faint: #67635a; }
   gap: 8px;
   transition: opacity 0.35s var(--au-ease), transform 0.5s var(--au-ease);
 }
-.au-start { touch-action: none; }
+/* Der erste Schirm ist schon ein Sheet: Fläche, oben rund, ohne Griff.
+   Hochziehen wird zum Formular-Sheet. */
+.au-start {
+  touch-action: none;
+  background: var(--au-card);
+  color: var(--au-ink);
+  border-radius: 28px 28px 0 0;
+  padding: 26px 20px calc(var(--au-safe-bottom) + 18px);
+  gap: 10px;
+  box-shadow: 0 -18px 40px -24px rgba(0, 0, 0, 0.45);
+}
+.au-start-title {
+  margin: 0 4px 6px;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--au-ink);
+}
+.au-start .au-text-btn.au-on-media { color: var(--au-link); }
+.au-start-error { color: var(--au-ink) !important; }
 .au-start.is-lifting { transition: none; }
 .au-root.is-open .au-start { opacity: 0; transform: translateY(16px); pointer-events: none; }
 .au-start-row { display: flex; justify-content: center; gap: 8px; }
