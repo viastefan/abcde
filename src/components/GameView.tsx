@@ -45,6 +45,14 @@ type AdminState = {
 };
 type Mate = { email: string; name: string; moment: { title: string; at: string } | null };
 
+const TROPHY_ICON: Record<string, string> = {
+  "erste-schicht": "/icons3d/sanduhr.png",
+  "zehn-schichten": "/icons3d/uhr.png",
+  "fuenfzig-schichten": "/icons3d/kontrolle.png",
+  "hundert-schichten": "/icons3d/pokal.png",
+  "ein-jahr": "/icons3d/kalender.png",
+};
+
 const KIND_LABEL: Record<EventKind, string> = {
   schicht: "Schicht abgeschlossen",
   puenktlich: "Pünktlich gestartet",
@@ -192,17 +200,18 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
           <H>Meilensteine</H>
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
             {me.trophies.map((t) => (
-              <div key={t.id} className={`${card} px-3 py-4 text-center ${t.unlocked ? "" : "opacity-60"}`}>
-                <span
+              <div key={t.id} className={`${card} px-3 py-4 text-center`}>
+                {/* 3D-Zeichen je Meilenstein (13.12.2026): farbig nur, wenn
+                    erreicht — sonst grau wie der Text daneben. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={TROPHY_ICON[t.id] || "/icons3d/pokal.png"}
+                  alt=""
                   aria-hidden
-                  className={`mx-auto grid h-12 w-12 place-items-center rounded-full text-[17px] font-bold ${
-                    t.unlocked ? "bg-[#f3e7c9] text-[#7a5a12] dark:bg-[#3a3122] dark:text-[#f0d79b]" : "bg-fill text-ink/50"
-                  }`}
-                >
-                  {t.glyph}
-                </span>
-                <p className="mt-2.5 text-[15px] font-bold leading-tight">{t.title}</p>
-                <p className="mt-1 text-[14px] font-medium text-ink/75">{t.unlocked && t.at ? dateLabel(t.at) : t.hint}</p>
+                  className={`mx-auto h-14 w-14 object-contain transition ${t.unlocked ? "trophy-on" : "trophy-off"}`}
+                />
+                <p className={`mt-2.5 text-[15px] font-bold leading-tight ${t.unlocked ? "" : "text-ink/50"}`}>{t.title}</p>
+                <p className={`mt-1 text-[14px] font-medium ${t.unlocked ? "text-ink/75" : "text-ink/45"}`}>{t.unlocked && t.at ? dateLabel(t.at) : t.hint}</p>
               </div>
             ))}
           </div>

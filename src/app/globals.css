@@ -3875,3 +3875,9 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
 .tc-price { font-size: 30px; }
 .tc-chip { padding: 4px 10px; }
 .dark .tc-team { background: linear-gradient(150deg, rgba(37,69,211,.34) 0%, rgba(37,69,211,.16) 100%); }
+
+/* Meilenstein-Zeichen (13.12.2026): erreicht = farbig mit leichtem
+   Schatten, offen = grau wie der Text. */
+.trophy-on { filter: drop-shadow(0 6px 10px rgba(20, 16, 10, 0.18)); }
+.trophy-off { filter: grayscale(1) contrast(0.85); opacity: 0.42; }
+.dark .trophy-off { opacity: 0.32; }
