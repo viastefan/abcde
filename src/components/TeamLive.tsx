@@ -198,68 +198,106 @@ export default function TeamLive({
     </ul>
   );
 
-  return (
-    <section
-      className={`team-live person-card rounded-card bg-white card-soft ${variant === "page" ? "mt-6 p-5 sm:p-6" : "mt-6 p-5"}`}
-      aria-label="Team"
-    >
-      {variant === "home" ? (
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          className="flex w-full items-center gap-4 text-left"
-        >
-          <span className="flex items-center" aria-hidden>
-            {people.slice(0, 5).map((p, i) => (
-              <span
-                key={p.email}
-                className={`avatar-stack-item relative block rounded-full ${i > 0 ? "-ml-3" : ""}`}
-                style={{ zIndex: 6 - i }}
-              >
-                <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={40} />
-              </span>
-            ))}
-            {people.length > 5 && (
-              <span className="avatar-stack-item relative z-0 -ml-3 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fill text-[14px] font-bold text-soft">
-                +{people.length - 5}
-              </span>
-            )}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[19px] font-bold leading-tight tracking-tight">Team</span>
-            <span className="mt-0.5 flex items-center gap-2 text-[15px] font-semibold text-ink">
-              {people.some((p) => p.live) && <LiveMark />}
-              <span className="truncate">{summary}</span>
-            </span>
-          </span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 text-faint transition-transform duration-300 ${open ? "rotate-180" : ""}`}>
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </button>
-      ) : (
-        <div className="flex items-center gap-3">
-          <span className="min-w-0 flex-1">
-            <span className="block text-[21px] font-bold leading-tight tracking-tight">Gerade im Einsatz</span>
-            <span className="mt-1 flex items-center gap-2 text-[15px] font-semibold text-ink">
-              {people.some((p) => p.live) && <LiveMark />}
-              {summary}
-            </span>
+  const liveCount = people.filter((p) => p.live).length;
+  const sheet = (
+    <Sheet open={detail !== null} onClose={() => setDetail(null)} label={detail?.name || "Person"}>
+      {detail && <PersonDetail p={detail} isAdmin={isAdmin} />}
+    </Sheet>
+  );
+
+  /* ── Dashboard (Neubau Stefan, 13.12.2026, 07:50 Uhr): kein Auf-
+     klappen mehr. Oben „Team" und eine grüne Live-Kapsel mit Zahl,
+     darunter die Gesichter-Leiste (live mit grünem, atmendem Ring,
+     Pause violett, frei leise), darunter je Person im Einsatz eine
+     kräftige Zeile: Name, Objekt, Laufzeit groß in Grün. ── */
+  if (variant === "home") {
+    const live = people.filter((p) => p.live);
+    const off = people.filter((p) => !p.live);
+    return (
+      <section className="team-live tm-card mt-6 rounded-[30px] p-5" aria-label="Team">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-[22px] font-extrabold tracking-tight">Team</h3>
+          <span className={`tm-cap inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[15px] font-bold ${liveCount ? "is-on" : ""}`}>
+            {liveCount > 0 && <span className="tm-ping" aria-hidden />}
+            {liveCount > 0 ? `${liveCount} von ${people.length} live` : "Niemand live"}
           </span>
         </div>
-      )}
 
-      {variant === "page" && isAdmin && mapMarkers.length > 0 && (
+        {live.length > 0 && (
+          <ul className="mt-4 flex flex-col gap-2">
+            {live.map((p) => (
+              <li key={p.email}>
+                <button
+                  type="button"
+                  onClick={() => setDetail(p)}
+                  aria-label={`${p.name}: ${statusText(p)}`}
+                  className="tm-row flex w-full items-center gap-3.5 rounded-[22px] py-3 pl-3 pr-4 text-left transition active:scale-[0.99]"
+                >
+                  <span className={`tm-face shrink-0 rounded-full ${p.paused ? "is-paused" : "is-live"}`}>
+                    <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={44} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[17px] font-extrabold tracking-tight">{firstName(p.name)}</span>
+                    <span className="mt-0.5 block truncate text-[16px] font-semibold text-soft">
+                      {p.paused ? "Pause" : p.site || "im Einsatz"}
+                    </span>
+                  </span>
+                  {p.since && (
+                    <span className={`shrink-0 text-[20px] font-extrabold tabular-nums tracking-tight ${p.paused ? "tm-time-pause" : "tm-time"}`}>
+                      {runLabel(p.since)}
+                    </span>
+                  )}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Wer gerade nicht arbeitet: leise Gesichter-Leiste, Tipp zeigt
+            den Status (heute frei, startet um …). */}
+        {off.length > 0 && (
+          <div data-hscroll className="-mx-5 mt-4 flex gap-3 overflow-x-auto px-5 pb-1 pt-1 [scrollbar-width:none]">
+            {off.map((p) => (
+              <button
+                key={p.email}
+                type="button"
+                onClick={() => setDetail(p)}
+                aria-label={`${p.name}: ${statusText(p)}`}
+                className="tm-person is-off flex w-[64px] shrink-0 flex-col items-center gap-1.5 transition active:scale-95"
+              >
+                <span className="tm-face rounded-full">
+                  <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={48} />
+                </span>
+                <span className="w-full truncate text-center text-[15px] font-bold">{p.nextStart || firstName(p.name)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {sheet}
+      </section>
+    );
+  }
+
+  return (
+    <section className="team-live person-card mt-6 rounded-card bg-white p-5 card-soft sm:p-6" aria-label="Team">
+      <div className="flex items-center gap-3">
+        <span className="min-w-0 flex-1">
+          <span className="block text-[21px] font-bold leading-tight tracking-tight">Gerade im Einsatz</span>
+          <span className="mt-1 flex items-center gap-2 text-[15px] font-semibold text-ink">
+            {people.some((p) => p.live) && <LiveMark />}
+            {summary}
+          </span>
+        </span>
+      </div>
+
+      {isAdmin && mapMarkers.length > 0 && (
         <div className="mt-4 overflow-hidden rounded-[22px]">
           <GoogleMap markers={mapMarkers} height={220} plain />
         </div>
       )}
 
       {open && rows}
-
-      <Sheet open={detail !== null} onClose={() => setDetail(null)} label={detail?.name || "Person"}>
-        {detail && <PersonDetail p={detail} isAdmin={isAdmin} />}
-      </Sheet>
+      {sheet}
     </section>
   );
 }
