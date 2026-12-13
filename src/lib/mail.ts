@@ -102,16 +102,36 @@ export type MailAttachment = { filename: string; contentBase64: string };
 export const MAIL_SECURITY_NOTE =
   "Sicherheit: Schifta fragt dich nie per E-Mail nach deinem Anmelde-Code oder anderen Zugangsdaten — gib den Code an niemanden weiter.";
 
+/** Läuft die aktuelle Anfrage in einer Demo-Sitzung? (ausserhalb einer
+ *  Anfrage, z. B. Cron, gibt es keine Sitzung → false) */
+async function requestIsDemo(): Promise<boolean> {
+  try {
+    const { cookies } = await import("next/headers");
+    const { readSessionToken, SESSION_COOKIE } = await import("./auth");
+    const jar = await cookies();
+    return Boolean(readSessionToken(jar.get(SESSION_COOKIE)?.value)?.demo);
+  } catch {
+    return false;
+  }
+}
+
 export async function sendMail(opts: {
   to: string;
   subject: string;
   html: string;
   attachments?: MailAttachment[];
+  /** Anmelde-Mails (Code, Willkommen) dürfen auch aus einer Demo-Sitzung raus. */
+  allowInDemo?: boolean;
 }): Promise<boolean> {
   // Demo-Schutz (serverseitig): An Beispiel-Adressen (beispiel.de) wird
   // NIE eine echte Mail verschickt — der Demo-Zugang bleibt folgenlos.
   if (/@beispiel\.de$/i.test(String(opts.to || "").trim())) return false;
-  return enqueueMail(opts);
+  // Sicherheits-Prüfung (13.12.2026): Aus einer Demo-Sitzung geht keine
+  // Mail an frei eingetippte Adressen (Rechnungen, Einladungen, Berichte)
+  // — sonst konnte jeder Besucher über unseren Absender Mails verschicken.
+  if (!opts.allowInDemo && (await requestIsDemo())) return false;
+  const { allowInDemo: _a, ...mail } = opts;
+  return enqueueMail(mail);
 }
 
 /**
@@ -121,6 +141,7 @@ export async function sendMail(opts: {
  */
 export async function sendLoginCodeMail(email: string, code: string): Promise<void> {
   await sendMail({
+    allowInDemo: true,
     to: email,
     subject: `Dein Anmelde-Code: ${code}`,
     html: mailLayout({
@@ -141,6 +162,7 @@ export async function sendLoginCodeMail(email: string, code: string): Promise<vo
 export async function sendWelcomeMail(name: string, email: string): Promise<void> {
   const first = name.split(" ")[0] || name;
   await sendMail({
+    allowInDemo: true,
     to: email,
     subject: `Willkommen bei ${BRAND.name}`,
     html: mailLayout({

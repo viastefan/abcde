@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
-import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile } from "@/lib/company";
+import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile, adminCompanyOf, mergeCompany } from "@/lib/company";
 import { createInvite, inviteByToken, listCompanyInvites, revokeInvite, pendingInvitesFor } from "@/lib/invites";
 import { sendInviteLinkMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
@@ -222,10 +222,13 @@ export async function POST(req: Request) {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
     }
-    const company = await companyOfOwner(me.email);
+    const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     const email = String(body.email || "").trim().toLowerCase();
     if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "E-Mail wird gebraucht." }, { status: 400 });
+    if (email === company.ownerEmail.toLowerCase()) {
+      return NextResponse.json({ error: "Den Inhaber der Firma kann niemand entfernen." }, { status: 403 });
+    }
     if (email === me.email.toLowerCase()) {
       return NextResponse.json({ error: "Dich selbst kannst du nicht entfernen." }, { status: 400 });
     }
@@ -265,7 +268,7 @@ export async function POST(req: Request) {
     if (action === "cancel.undo") {
       if (!company.cancelledAt) return NextResponse.json({ error: "Keine Kündigung offen." }, { status: 400 });
       const updated: Company = { ...company, cancelledAt: undefined, cancelEffectiveAt: undefined };
-      await putJson(companyPath(company.id), updated);
+      await mergeCompany(company, updated);
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,
@@ -281,13 +284,13 @@ export async function POST(req: Request) {
     const now = new Date();
     const effective = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59)).toISOString();
     const updated: Company = { ...company, cancelledAt: now.toISOString(), cancelEffectiveAt: effective };
-    await putJson(companyPath(company.id), updated);
+    await mergeCompany(company, updated);
     await recordAudit({
       actorEmail: user.email,
       actorName: user.name,
       targetEmail: user.email,
       action: "company.cancel",
-      summary: `Abo für „${company.name}" gekündigt — wirksam zum ${new Date(effective).toLocaleDateString("de-DE")}. Alle Daten und Zeiten bleiben erhalten.`,
+      summary: `Abo für „${company.name}" gekündigt — wirksam zum ${new Date(effective).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })}. Alle Daten und Zeiten bleiben erhalten.`,
     });
     return NextResponse.json({ cancelled: true, effectiveAt: effective });
   }
@@ -333,7 +336,7 @@ export async function POST(req: Request) {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
     }
-    const company = await companyOfOwner(me.email);
+    const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     const to = String(body.email || "").trim().toLowerCase();
     if (!EMAIL_RE.test(to) || to.length > 254) {
@@ -343,7 +346,7 @@ export async function POST(req: Request) {
     if (asClient) {
       // Client-Einladung merken: Beim Beitritt gilt die Client-Rolle.
       const clientEmails = [...new Set([...(company.clientEmails || []), to])];
-      await putJson(companyPath(company.id), { ...company, clientEmails });
+      await mergeCompany(company, { ...company, clientEmails });
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,
@@ -387,7 +390,7 @@ export async function POST(req: Request) {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
     }
-    const company = await companyOfOwner(me.email);
+    const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     const role = body.role === "client" ? "client" : body.role === "worker" ? "worker" : null;
     if (!role) return NextResponse.json({ error: "Rolle (worker/client) wird gebraucht." }, { status: 400 });
@@ -397,7 +400,7 @@ export async function POST(req: Request) {
       actorName: user.name,
       targetEmail: user.email,
       action: "company.invite-link",
-      summary: `Einladungslink für ${role === "client" ? "Auftraggeber (Client)" : "Mitarbeiter"} zu „${company.name}" erstellt (gültig bis ${new Date(invite.expiresAt).toLocaleDateString("de-DE")}).`,
+      summary: `Einladungslink für ${role === "client" ? "Auftraggeber (Client)" : "Mitarbeiter"} zu „${company.name}" erstellt (gültig bis ${new Date(invite.expiresAt).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })}).`,
     });
     return NextResponse.json(
       { token: invite.token, role: invite.role, expiresAt: invite.expiresAt, path: `/einladung/${invite.token}` },
@@ -409,7 +412,7 @@ export async function POST(req: Request) {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
     }
-    const company = await companyOfOwner(me.email);
+    const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     const invite = await inviteByToken(String(body.token || ""));
     if (!invite || invite.companyId !== company.id) {
@@ -432,10 +435,13 @@ export async function POST(req: Request) {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
     }
-    const company = await companyOfOwner(me.email);
+    const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     const email = String(body.email || "").trim().toLowerCase();
     const memberRole = body.memberRole === "client" ? "client" : body.memberRole === "worker" ? "worker" : null;
+    if (email === company.ownerEmail.toLowerCase()) {
+      return NextResponse.json({ error: "Die Rolle des Inhabers lässt sich nicht ändern." }, { status: 403 });
+    }
     if (!EMAIL_RE.test(email) || !memberRole) {
       return NextResponse.json({ error: "E-Mail und Rolle (client/worker) werden gebraucht." }, { status: 400 });
     }
@@ -450,7 +456,7 @@ export async function POST(req: Request) {
       memberRole === "client"
         ? [...new Set([...(company.clientEmails || []), email])]
         : (company.clientEmails || []).filter((e) => e !== email);
-    await putJson(companyPath(company.id), { ...company, clientEmails });
+    await mergeCompany(company, { ...company, clientEmails });
     await recordAudit({
       actorEmail: user.email,
       actorName: user.name,
@@ -465,7 +471,7 @@ export async function POST(req: Request) {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
     }
-    const company = await companyOfOwner(me.email);
+    const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     const siteId = String(body.siteId || "");
     const rawClient = typeof body.clientEmail === "string" ? body.clientEmail.trim().toLowerCase() : "";
@@ -481,7 +487,7 @@ export async function POST(req: Request) {
     } else {
       delete site.clientEmail;
     }
-    await putJson(companyPath(company.id), { ...company, sites });
+    await mergeCompany(company, { ...company, sites });
     await recordAudit({
       actorEmail: user.email,
       actorName: user.name,
@@ -504,7 +510,7 @@ export async function POST(req: Request) {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
     }
-    const company = await companyOfOwner(me.email);
+    const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     const siteId = String(body.siteId || "");
     const sites: JobSite[] = [...(company.sites || [])];
@@ -531,7 +537,7 @@ export async function POST(req: Request) {
     if (zip) site.zip = zip; else delete site.zip;
     if (city) site.city = city; else delete site.city;
     if (composed) site.address = composed; else delete site.address;
-    await putJson(companyPath(company.id), { ...company, sites });
+    await mergeCompany(company, { ...company, sites });
     await recordAudit({
       actorEmail: user.email,
       actorName: user.name,
@@ -546,7 +552,7 @@ export async function POST(req: Request) {
     if (user.role !== "lead") {
       return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
     }
-    const company = await companyOfOwner(me.email);
+    const company = await adminCompanyOf(me);
     if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
     const sites: JobSite[] = [...(company.sites || [])];
     if (action === "site.add") {
@@ -578,7 +584,7 @@ export async function POST(req: Request) {
       };
       sites.push(site);
       const updated: Company = { ...company, sites };
-      await putJson(companyPath(company.id), updated);
+      await mergeCompany(company, updated);
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,
@@ -606,7 +612,7 @@ export async function POST(req: Request) {
       archivedBy: user.email,
     });
     const updated: Company = { ...company, sites: next };
-    await putJson(companyPath(company.id), updated);
+    await mergeCompany(company, updated);
     await recordAudit({
       actorEmail: user.email,
       actorName: user.name,

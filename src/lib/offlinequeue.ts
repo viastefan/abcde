@@ -61,12 +61,20 @@ export function enqueueStamp(stamp: Omit<QueuedStamp, "qid">): QueuedStamp {
 
 let flushing = false;
 
+/** Fehler, bei denen ein erneuter Versuch nichts ändert: Der Server hat
+ *  den Eintrag endgültig beantwortet (Schicht weg, schon beendet, Aktion
+ *  passt nicht mehr). Solche Einträge werden verworfen statt die Schlange
+ *  für immer zu blockieren (BUG-FIX 13.12.2026, Stefan: „Schicht beenden
+ *  beendet nicht und kommt nicht beim Admin an" — ein einziger alter,
+ *  abgelehnter Stempel hielt jeden späteren Stopp auf dem Gerät fest). */
+const isFinal = (status: number) => status >= 400 && status < 500 && status !== 401 && status !== 408 && status !== 429;
+
 /**
- * Schlange der Reihe nach an die API spielen. Netzfehler stoppt den
- * Lauf (Rest bleibt liegen); ein 404 bei einer Folge-Aktion verwirft
- * nur diesen Eintrag (die Schicht existiert nicht mehr). Ein 409 beim
- * Start bedeutet: Der Start kam bei einem früheren Versuch schon
- * durch — die laufende Schicht wird übernommen.
+ * Schlange der Reihe nach an die API spielen. Netzfehler, 5xx oder
+ * fehlende Anmeldung stoppen den Lauf (Rest bleibt liegen und wird
+ * später erneut gesendet). Endgültige Antworten (4xx) verwerfen nur
+ * diesen Eintrag. Ein 409 beim Start bedeutet: Der Start kam bei einem
+ * früheren Versuch schon durch — die laufende Schicht wird übernommen.
  */
 export async function flushQueue(): Promise<{ flushed: number; remaining: number }> {
   if (flushing) return { flushed: 0, remaining: loadQueue().length };
@@ -74,15 +82,11 @@ export async function flushQueue(): Promise<{ flushed: number; remaining: number
   if (!queue.length) return { flushed: 0, remaining: 0 };
   flushing = true;
   const idMap = new Map<string, string>();
-  const rest: QueuedStamp[] = [];
+  const dropped = new Set<string>();
+  const done = new Set<string>();
   let flushed = 0;
-  let blocked = false;
   try {
     for (const entry of queue) {
-      if (blocked) {
-        rest.push(entry);
-        continue;
-      }
       try {
         if (entry.kind === "start") {
           const res = await fetch("/api/shifts", {
@@ -96,50 +100,86 @@ export async function flushQueue(): Promise<{ flushed: number; remaining: number
             const running = (list.shifts || []).find(
               (s: { status: string }) => s.status === "running" || s.status === "paused",
             );
-            if (running?.id) {
-              idMap.set(entry.qid, running.id);
-              flushed += 1;
-              continue;
-            }
-            rest.push(entry);
-            blocked = true;
+            if (running?.id) idMap.set(entry.qid, running.id);
+            else dropped.add(entry.qid);
+            done.add(entry.qid);
+            flushed += 1;
             continue;
           }
           if (!res.ok) {
-            rest.push(entry);
-            blocked = true;
-            continue;
+            if (isFinal(res.status)) {
+              dropped.add(entry.qid);
+              done.add(entry.qid);
+              continue;
+            }
+            break;
           }
           const data = await res.json().catch(() => ({}));
           if (data.shift?.id) idMap.set(entry.qid, data.shift.id);
+          done.add(entry.qid);
           flushed += 1;
         } else {
+          if (entry.startQid && dropped.has(entry.startQid)) {
+            // Der zugehörige Start wurde verworfen — Folge-Aktion auch.
+            done.add(entry.qid);
+            continue;
+          }
           const targetId = entry.shiftId || (entry.startQid ? idMap.get(entry.startQid) : undefined);
           if (!targetId) {
-            rest.push(entry);
-            blocked = true;
-            continue;
+            // Start noch nicht gesendet (liegt weiter hinten/blockiert).
+            break;
           }
           const res = await fetch("/api/shifts", {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ id: targetId, action: entry.kind, geo: entry.geo, clientAt: entry.at, offlineCapture: true }),
           });
-          if (!res.ok && res.status !== 404) {
-            rest.push(entry);
-            blocked = true;
-            continue;
-          }
+          if (!res.ok && !isFinal(res.status)) break;
+          done.add(entry.qid);
           flushed += 1;
         }
       } catch {
-        rest.push(entry);
-        blocked = true;
+        break;
       }
     }
   } finally {
     flushing = false;
   }
+  // Nur Erledigtes entfernen; was in der Zwischenzeit neu dazukam, bleibt.
+  // Folge-Einträge eines gesendeten Offline-Starts bekommen die echte ID.
+  const rest = loadQueue()
+    .filter((e) => !done.has(e.qid))
+    .map((e) => (e.startQid && idMap.has(e.startQid) ? { ...e, shiftId: idMap.get(e.startQid), startQid: undefined } : e));
   saveQueue(rest);
+  if (flushed > 0) window.dispatchEvent(new Event("schifta:shifts-changed"));
   return { flushed, remaining: rest.length };
+}
+
+let syncStarted = false;
+
+/**
+ * Hintergrund-Sync für die ganze App (nicht nur die Uhr-Ansicht):
+ * sendet die Schlange beim Start, wenn das Netz zurückkommt, wenn die
+ * App wieder sichtbar wird und alle 20 s, solange etwas wartet.
+ */
+export function startQueueSync(): void {
+  if (syncStarted || typeof window === "undefined") return;
+  syncStarted = true;
+  const run = () => {
+    if (loadQueue().length) void flushQueue();
+  };
+  run();
+  window.addEventListener("online", run);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") run();
+  });
+  // Neuer Eintrag → nach kurzer Pause sofort erneut versuchen (nur bei
+  // Zuwachs, sonst würde das Speichern nach jedem Sync erneut auslösen).
+  let lastCount = loadQueue().length;
+  window.addEventListener(OFFLINE_QUEUE_EVENT, (e) => {
+    const count = (e as CustomEvent<{ count?: number }>).detail?.count ?? loadQueue().length;
+    if (count > lastCount) window.setTimeout(run, 1500);
+    lastCount = count;
+  });
+  window.setInterval(run, 20_000);
 }

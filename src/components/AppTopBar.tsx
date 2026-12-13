@@ -60,6 +60,8 @@ export default function AppTopBar({
   onOpenSidebar,
   onOpenInbox,
   onOpenGroup,
+  showNotices = true,
+  showCount = true,
 }: {
   userName: string;
   userEmail: string;
@@ -68,6 +70,11 @@ export default function AppTopBar({
   onOpenInbox: () => void;
   /** Tipp auf die Mitglieder-Reihe oben (Gruppen-Ansicht öffnen). */
   onOpenGroup?: () => void;
+  /** Neue Nachrichten als Hinweis-Karten unter dem Kopf — nur auf dem
+      Dashboard (Stefan, 13.12.2026: in der Inbox nicht doppelt). */
+  showNotices?: boolean;
+  /** „· 1 neue Nachricht" in der Kopfzeile — nicht in der Inbox selbst. */
+  showCount?: boolean;
 }) {
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -183,14 +190,18 @@ export default function AppTopBar({
     };
   }, [load]);
 
+  // Oben wegklicken (Stefan, 13.12.2026): Die Nachricht verschwindet nur
+  // aus diesem Hinweis — sie gilt als gelesen und bleibt in der Inbox.
   async function dismiss(id: string) {
-    setItems((prev) => prev.filter((n) => n.id !== id));
+    const now = new Date().toISOString();
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, readAt: n.readAt || now } : n)));
     setUnread((u) => Math.max(0, u - 1));
     await fetch("/api/notifications", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "dismiss", id }),
+      body: JSON.stringify({ action: "seen", id }),
     }).catch(() => undefined);
+    window.dispatchEvent(new Event("schifta:inbox-changed"));
     void load();
   }
 
@@ -307,7 +318,7 @@ export default function AppTopBar({
               </span>
               <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
                 {activeSite || "Alle Projekte"}
-                {unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
+                {showCount && unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
               </span>
             </span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft lg:hidden">
@@ -321,7 +332,7 @@ export default function AppTopBar({
                 {company?.name || BRAND.name}
               </span>
               <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
-                {[activeSite || memberProject, unread > 0 ? `${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""]
+                {[activeSite || memberProject, showCount && unread > 0 ? `${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""]
                   .filter(Boolean)
                   .join(" · ")}
               </span>
@@ -343,8 +354,9 @@ export default function AppTopBar({
           title="Aktionen"
           className="glass-btn ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
         >
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
-            <path d="M12 5v14M5 12h14" />
+          {/* Feiner (Stefan, 13.12.2026): kleiner und dünner, wirkt ruhiger. */}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden>
+            <path d="M12 4.5v15M4.5 12h15" />
           </svg>
         </button>
       </div>
@@ -432,7 +444,7 @@ export default function AppTopBar({
         </div>
       </Sheet>
 
-      {fresh.length > 0 && (
+      {showNotices && fresh.length > 0 && (
         <div className="mt-3 flex flex-col gap-2">
           {fresh.map((n) => (
             <div
@@ -451,7 +463,7 @@ export default function AppTopBar({
               <button
                 type="button"
                 onClick={() => void dismiss(n.id)}
-                aria-label="Benachrichtigung wegklicken"
+                aria-label="Hinweis ausblenden, bleibt in der Inbox"
                 className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-faint transition hover:bg-fill hover:text-ink active:scale-95"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>

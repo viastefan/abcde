@@ -9,6 +9,7 @@ import { captureSource, sourceQueryString } from "@/lib/source";
 import InstallButton from "./InstallButton";
 import { IrisMark } from "./Logo";
 import { ErrorNote } from "./UiStates";
+import LoginShowcase from "./LoginShowcase";
 
 /** Offizielles Google-„G" (Mehrfarb-Logo nach Googles Button-Vorlage). */
 function GoogleIcon() {
@@ -118,14 +119,6 @@ const NET_ERROR = "Das hat gerade nicht geklappt — bitte versuch es noch einma
 const ROLE_LABEL: Record<string, string> = { worker: "Mitarbeiter", client: "Kunde" };
 
 /** Sichtbares Label über einem Feld — echtes <label>, mit dem Feld verknüpft. */
-function FieldLabel({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
-  return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-[14px] font-semibold text-ink">
-      {children}
-    </label>
-  );
-}
-
 /** Fehlertext direkt unter dem Feld — immer als Text, nie nur Farbe. */
 function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
   return (
@@ -185,6 +178,12 @@ export default function AuthForm({
   const [sheetDrag, setSheetDrag] = useState(false);
   const sheetStart = useRef<{ y: number; base: number } | null>(null);
   const sheetMoved = useRef(false);
+
+  // Desktop (ab lg): das Formular steht immer sofort da — der Ruhe-Schirm
+  // mit den beiden Knöpfen gibt es nur mobil.
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) setFormOpen(true);
+  }, []);
 
   const closeSheet = () => {
     setFormOpen(false);
@@ -380,8 +379,12 @@ export default function AuthForm({
     router.refresh();
   }
 
-  const inputCls =
-    "w-full rounded-2xl bg-fill px-4 py-3.5 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
+
+  // Feld mit Etikett IM Feld (Stefan, 13.12.2026): Das Etikett steht
+  // als Platzhalter darin und wandert beim Antippen klein nach oben
+  // links (.float-field in globals.css). Runder als vorher.
+  const floatCls =
+    "w-full rounded-[22px] bg-fill px-[18px] pb-2.5 pt-[26px] text-base outline-none transition-shadow focus:ring-1 focus:ring-ink/30";
 
   const socialBtn =
     "flex w-full items-center justify-center gap-3 rounded-full py-3.5 text-base font-semibold transition";
@@ -415,11 +418,15 @@ export default function AuthForm({
   const anySocial = oauth.google;
 
   return (
-    <main className="auth-stage fixed inset-0 w-full overflow-y-auto bg-ink">
+    <main className="auth-stage fixed inset-0 w-full overflow-y-auto bg-ink lg:bg-white">
       {/* Hintergrund: Video-Diashow (helle Arbeits-/Team-Szenen,
           Pexels) — gleichmäßig abgedunkelt, kein Text-Schatten. */}
-      <LoginSlideshow />
-      <div className="absolute inset-0 bg-ink/40" aria-hidden />
+      <div className="absolute inset-0 lg:hidden">
+        <LoginSlideshow />
+      </div>
+      <div className="absolute inset-0 bg-ink/40 lg:hidden" aria-hidden />
+      <div className="lg:grid lg:min-h-dvh lg:grid-cols-[1.12fr_1fr]">
+      <LoginShowcase />
       {/* Wortmarke links oben am Bildschirmrand — EXAKT die Fassung
           von vor dem Login-Fix (Stefan, 11.12.2026, 19:22 Uhr):
           nur der Schriftzug „Schifta" in Weiß, kein Zeichen davor. */}
@@ -430,20 +437,33 @@ export default function AuthForm({
           Inhalte unter der Uhr: Der Abstand oben ist mindestens die
           Safe-Area-Höhe + 10 px. */}
       <div
-        className="absolute left-6 z-20 sm:left-10"
+        className="absolute left-6 z-20 sm:left-10 lg:hidden"
         style={{ top: "max(1.5rem, calc(env(safe-area-inset-top, 0px) + 0.625rem))" }}
       >
         <span role="img" aria-label={BRAND.name} className="flex select-none items-center gap-2">
-          <IrisMark size={23} light />
-          <span className="inline-block font-bold leading-none tracking-[-0.03em] text-white" style={{ fontSize: 21 }}>
+          <span className="lg:hidden"><IrisMark size={23} light /></span>
+          <span className="hidden lg:block"><IrisMark size={23} /></span>
+          <span className="inline-block font-bold leading-none tracking-[-0.03em] text-white lg:text-ink" style={{ fontSize: 21 }}>
             {BRAND.name}
           </span>
         </span>
       </div>
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-6 py-24">
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-6 py-24 lg:max-w-[27rem] lg:px-0">
+        {/* Desktop wie festag.app: kein Logo oben, unten der kurze
+            Datenschutz-Satz (Stefan, 13.12.2026). */}
+        <p className="absolute inset-x-0 bottom-8 hidden text-center text-[12.5px] font-medium leading-relaxed text-faint lg:block">
+          Mit der {mode === "login" ? "Anmeldung" : "Registrierung"} gilt unsere{" "}
+          <Link href="/datenschutz" className="underline underline-offset-2 transition hover:text-ink">
+            Datenschutzerklärung
+          </Link>
+          .{" "}
+          <Link href="/impressum" className="underline underline-offset-2 transition hover:text-ink">
+            Impressum
+          </Link>
+        </p>
 
         {!formOpen ? (
-          <div className="animate-rise">
+          <div className="animate-rise lg:hidden">
             <h1 className="font-display text-[34px] font-bold leading-[1.05] tracking-[-0.03em] text-white sm:text-[40px]">
               Zeiterfassung ohne Zettelwirtschaft.
             </h1>
@@ -501,7 +521,7 @@ export default function AuthForm({
         ) : (
           <>
         <div
-          className={`auth-card animate-rise rounded-card p-7 shadow-pop max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:max-h-[94dvh] max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-[36px] max-sm:px-6 max-sm:pb-9 max-sm:pt-0 sm:p-8 ${
+          className={`auth-card animate-rise rounded-card p-7 shadow-pop max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-30 max-sm:max-h-[94dvh] max-sm:overflow-y-auto max-sm:rounded-b-none max-sm:rounded-t-[36px] max-sm:px-6 max-sm:pb-9 max-sm:pt-0 sm:p-8 lg:p-0 ${
             sheetDrag ? "" : "transition-transform duration-300 ease-out"
           }`}
           style={{ transform: sheetY ? `translateY(${sheetY}px)` : undefined }}
@@ -512,7 +532,7 @@ export default function AuthForm({
               wechselt zwischen offen und Ruhe-Position. */}
           {sheetGrip && (
           <div
-            className="sheet-grip sm:hidden"
+            className="sheet-grip sm:hidden lg:!hidden"
             role="button"
             aria-label="Schließen — zurück zum Start"
             onPointerDown={onSheetDown}
@@ -527,12 +547,16 @@ export default function AuthForm({
             <span className="sheet-grip-bar" aria-hidden />
           </div>
           )}
-          <h1 className="text-headline font-bold tracking-[-0.03em]">
-            {step === "email" ? "E-Mail eingeben" : "Code eingeben"}
+          <h1 className="text-headline font-bold tracking-[-0.03em] lg:text-[34px] lg:leading-[1.08]">
+            {step === "code" ? "Code eingeben" : mode === "register" ? "Konto erstellen" : "Willkommen zurück"}
           </h1>
-          <p className="mt-1.5 text-[14px] font-medium text-soft">
-            Schritt {step === "email" ? "1" : "2"} von 2 · {mode === "register" ? "Konto erstellen" : "Anmelden"}
-          </p>
+          {/* Beim Anmelden steht unter der Überschrift nichts mehr
+              (Stefan, 13.12.2026) — das Feld sagt selbst, was gefragt ist. */}
+          {(step === "code" || mode === "register") && (
+            <p className="mt-1.5 text-[14px] font-medium text-soft lg:text-[15.5px]">
+              {step === "code" ? "Fast geschafft — noch dein Code." : "In einer Minute startklar, ganz ohne Passwort."}
+            </p>
+          )}
           {oauthNotice && (
             <p className="mt-4 rounded-2xl bg-fill px-4 py-3 text-sm font-medium text-ink">{oauthNotice}</p>
           )}
@@ -561,11 +585,11 @@ export default function AuthForm({
               <>
                 {(mode === "register" || needName) && (
                   <div>
-                    <FieldLabel htmlFor="auth-name">Dein Name</FieldLabel>
+                    <div className="float-field">
                     <input
                       id="auth-name"
-                      className={inputCls}
-                      placeholder="Vorname Nachname"
+                      className={floatCls}
+                      placeholder=" "
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       autoComplete="name"
@@ -573,15 +597,17 @@ export default function AuthForm({
                       aria-invalid={Boolean(error && errorAt === "name")}
                       aria-describedby={error && errorAt === "name" ? "auth-name-error" : undefined}
                     />
+                    <label htmlFor="auth-name">Dein Name</label>
+                    </div>
                     {error && errorAt === "name" && <FieldError id="auth-name-error">{error}</FieldError>}
                   </div>
                 )}
                 <div>
-                  <FieldLabel htmlFor="auth-email">E-Mail-Adresse</FieldLabel>
+                  <div className="float-field">
                   <input
                     id="auth-email"
-                    className={inputCls}
-                    placeholder="name@firma.de"
+                    className={floatCls}
+                    placeholder=" "
                     type="email"
                     inputMode="email"
                     autoCapitalize="none"
@@ -594,6 +620,8 @@ export default function AuthForm({
                     aria-invalid={Boolean(error && errorAt === "email")}
                     aria-describedby={error && errorAt === "email" ? "auth-email-error" : "auth-email-hint"}
                   />
+                  <label htmlFor="auth-email">E-Mail-Adresse</label>
+                  </div>
                   {error && errorAt === "email" && <FieldError id="auth-email-error">{error}</FieldError>}
                 </div>
                 <p id="auth-email-hint" className="text-[13.5px] font-medium leading-snug text-soft">
@@ -624,7 +652,7 @@ export default function AuthForm({
                       ref={(el) => {
                         codeRefs.current[i] = el;
                       }}
-                      className="h-14 w-full min-w-0 rounded-2xl bg-white/70 text-center text-[22px] font-extrabold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-12px_rgba(23,20,16,0.35)] ring-1 ring-white/70 backdrop-blur-md outline-none transition placeholder:text-faint focus:bg-white/90 focus:ring-2 focus:ring-primary"
+                      className="h-14 w-full min-w-0 rounded-2xl bg-white/70 lg:bg-fill lg:shadow-none lg:ring-line text-center text-[22px] font-extrabold text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-12px_rgba(23,20,16,0.35)] ring-1 ring-white/70 backdrop-blur-md outline-none transition placeholder:text-faint focus:bg-white/90 focus:ring-2 focus:ring-primary"
                       aria-label={`Ziffer ${i + 1} von 6`}
                       inputMode="numeric"
                       pattern="[0-9]*"
@@ -738,13 +766,13 @@ export default function AuthForm({
           </p>
         </div>
 
-        <p className="animate-rise mt-6 text-center text-sm text-white/80 max-sm:hidden">
+        <p className="animate-rise mt-6 text-center text-sm text-white/80 max-sm:hidden lg:text-soft">
           {mode === "register" ? (
             <>
               Schon ein Konto?{" "}
               <Link
                 href={inviteToken ? `/login?invite=${inviteToken}` : "/login"}
-                className="font-medium text-white underline underline-offset-4"
+                className="font-medium text-white underline underline-offset-4 lg:text-ink"
               >
                 Anmelden
               </Link>
@@ -754,15 +782,39 @@ export default function AuthForm({
               Neu bei {BRAND.name}?{" "}
               <Link
                 href={inviteToken ? `/register?invite=${inviteToken}` : "/register"}
-                className="font-medium text-white underline underline-offset-4"
+                className="font-medium text-white underline underline-offset-4 lg:text-ink"
               >
                 Konto erstellen
               </Link>
             </>
           )}
         </p>
+        <div className="mt-2 hidden text-center lg:block">
+          <button
+            type="button"
+            onClick={() => void startDemo()}
+            disabled={demoBusy}
+            className="text-sm font-semibold text-ink underline underline-offset-4 transition hover:opacity-70 disabled:opacity-60"
+          >
+            {demoBusy ? "Demo wird geladen …" : "Demo ansehen — ohne Konto"}
+          </button>
+          <p className="mt-6 text-[13px] font-medium text-soft">
+            Schau dir unsere App auf{" "}
+            <a
+              href="https://github.com/viastefan/abcde"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-ink underline underline-offset-4 transition hover:opacity-70"
+            >
+              GitHub
+            </a>{" "}
+            an.
+          </p>
+          {demoError && <p className="mt-2 text-[13.5px] font-medium text-danger" role="alert">{demoError}</p>}
+        </div>
           </>
         )}
+      </div>
       </div>
     </main>
   );

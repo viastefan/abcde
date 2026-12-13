@@ -11,6 +11,7 @@ import { logShiftEvent } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { storePhoto } from "@/lib/photos";
 import { deleteJson, listJson, putJson } from "@/lib/store";
+import { isMonthLocked } from "@/lib/terms";
 import { normalizeShift } from "@/lib/normalize";
 import type {
   BreakPeriod,
@@ -190,6 +191,17 @@ export async function POST(req: Request) {
   const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });
   if (flag) shift.geoFlag = flag;
   await putJson(shiftPath(user.email, shift.id), shift);
+  // Doppel-Start (Doppeltipp, Offline-Wiederholung, zwei Geräte): Nach dem
+  // Schreiben noch einmal prüfen. Laufen zwei, gewinnt die zuerst
+  // angelegte — die eigene wird zurückgenommen (Sicherheits-Prüfung, 13.12.2026).
+  const after = await listJson<Shift>(shiftPrefix(user.email));
+  const running = after
+    .filter((s) => s.status === "running" || s.status === "paused")
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+  if (running.length > 1 && running[0].id !== shift.id) {
+    await deleteJson(shiftPath(user.email, shift.id));
+    return NextResponse.json({ error: "Es läuft schon eine Schicht.", shift: running[0] }, { status: 409 });
+  }
   await logShiftEvent(
     user,
     shift,
@@ -212,9 +224,34 @@ export async function PATCH(req: Request) {
   if (!shift) return NextResponse.json({ error: "Schicht nicht gefunden." }, { status: 404 });
   const now = new Date().toISOString();
 
+  // Abgeschlossene Zeiten schützen (Sicherheits-Prüfung, 13.12.2026):
+  // freigegebene Schichten und Schichten in einem gesperrten Abrechnungs-
+  // monat lassen sich nicht mehr löschen oder nachträglich ändern.
+  if (["delete", "edit", "addDrive"].includes(action)) {
+    if (shift.approval?.status === "freigegeben") {
+      return NextResponse.json(
+        { error: "Diese Schicht ist freigegeben. Änderungen bitte als Korrektur beantragen." },
+        { status: 409 },
+      );
+    }
+    const meUser = await findUser(user.email);
+    const comp = meUser ? await companyOfUser(meUser) : null;
+    if (comp && (await isMonthLocked(comp.id, berlinDateStr(shift.startAt).slice(0, 7)))) {
+      return NextResponse.json(
+        { error: "Der Monat ist abgerechnet und gesperrt. Änderungen bitte als Korrektur beantragen." },
+        { status: 409 },
+      );
+    }
+  }
+
   if (action === "delete") {
     // Die Löschung selbst bleibt in der Kette sichtbar — der Eintrag
     // (mit Prüfsumme des letzten Stands) überlebt den Datensatz.
+    // Zusätzlich bleibt eine Kopie im Ablage-Ordner (Aufbewahrung).
+    await putJson(`tmax/shifts-deleted/${encodeURIComponent(user.email.toLowerCase())}/${shift.id}.json`, {
+      ...shift,
+      deletedAt: now,
+    });
     await logShiftEvent(
       user,
       shift,
@@ -356,11 +393,27 @@ export async function PATCH(req: Request) {
   // offline erfassten Stempeln (Phase H) deren Geräte-Zeit. clientTime
   // liefert in beiden Fällen den fertigen Wert in `at`.
   const stamp = clientTime(body);
-  const stampAt = stamp.at;
+  // Reihenfolge erzwingen (Sicherheits-Prüfung, 13.12.2026): Ein spät
+  // nachgereichter Offline-Stempel darf nie vor dem Schichtstart oder dem
+  // letzten Ereignis liegen — sonst entstünden negative Pausen oder
+  // „Ende vor Start".
+  const lastEvent = [
+    shift.startAt,
+    ...(shift.breaks || []).flatMap((b) => [b.startAt, b.endAt || ""]),
+    ...(shift.drives || []).flatMap((d) => [d.startAt, d.endAt || ""]),
+  ]
+    .filter(Boolean)
+    .sort()
+    .pop() as string;
+  const stampAt = stamp.at < lastEvent ? lastEvent : stamp.at;
   if (stamp.offline) shift.offline = true;
 
   if (action === "pause" && shift.status === "running") {
     shift.status = "paused";
+    // Eine laufende Fahrt endet mit der Pause — sonst zögen Pause und
+    // Fahrt dieselbe Zeit doppelt von der Arbeitszeit ab.
+    const openDriveP = (shift.drives || []).find((d) => !d.endAt);
+    if (openDriveP) openDriveP.endAt = stampAt;
     // Auch der Pausen-Start hält seinen Standort fest (Bündel 11) —
     // Standort gibt es nur an Starten, nie als Verlauf.
     shift.breaks.push({ id: randomUUID(), startAt: stampAt, startGeo: cleanGeo(body.geo) });
@@ -405,6 +458,11 @@ export async function PATCH(req: Request) {
       const game = await gameFeedbackForStop(user, shift);
       return NextResponse.json({ shift, ...(game ? { game } : {}) });
     }
+  } else if (action === "stop" && shift.status === "done") {
+    // Schon beendet (z. B. doppelt gesendet oder später aus der Offline-
+    // Schlange nachgespielt): Das Ziel ist erreicht — Erfolg melden,
+    // nichts überschreiben (BUG-FIX 13.12.2026).
+    return NextResponse.json({ shift, already: true });
   } else {
     return NextResponse.json({ error: "Aktion passt nicht zum Schicht-Status." }, { status: 400 });
   }

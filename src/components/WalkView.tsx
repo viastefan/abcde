@@ -186,7 +186,7 @@ export default function WalkView() {
       
 
       {!active && (
-        <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line lg:max-w-2xl">
+        <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line">
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Objekt" className={inputCls} />
           <button
             onClick={start}

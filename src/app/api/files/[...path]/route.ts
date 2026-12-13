@@ -21,7 +21,6 @@ const TYPES: Record<string, string> = {
   pdf: "application/pdf",
   txt: "text/plain; charset=utf-8",
   csv: "text/csv; charset=utf-8",
-  json: "application/json",
 };
 
 export async function GET(
@@ -32,6 +31,11 @@ export async function GET(
   if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const { path } = await params;
   const rel = (path || []).join("/");
+  // Nur hochgeladene Dateien (Fotos, PDFs …), nie Datensätze: JSON-
+  // Records (Nutzer, Codes, Schichten) waren sonst für jeden Eingeloggten
+  // lesbar (Sicherheits-Prüfung, 13.12.2026).
+  const ext0 = rel.split(".").pop()?.toLowerCase() || "";
+  if (!TYPES[ext0]) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   const full = localFilePath(rel);
   if (!full) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
   let data: Buffer;

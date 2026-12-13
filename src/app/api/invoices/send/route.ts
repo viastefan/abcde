@@ -32,8 +32,8 @@ export async function POST(req: Request) {
       headline: `Rechnung ${invoice.number}`,
       preheader: `Rechnung über ${formatEuro(invoice.totalGross)} — als PDF im Anhang.`,
       lead: `Im Anhang findest du die Rechnung über ${esc(formatEuro(invoice.totalGross))} (Zeitraum ${esc(
-        new Date(invoice.periodFrom).toLocaleDateString("de-DE"),
-      )} – ${esc(new Date(invoice.periodTo).toLocaleDateString("de-DE"))}). Ausgestellt von ${esc(user.name)} über ${esc(BRAND.name)}.`,
+        new Date(invoice.periodFrom).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" }),
+      )} – ${esc(new Date(invoice.periodTo).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" }))}). Ausgestellt von ${esc(user.name)} über ${esc(BRAND.name)}.`,
     }),
     attachments: [{ filename: `${invoice.number}.pdf`, contentBase64: pdf.toString("base64") }],
   });

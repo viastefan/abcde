@@ -202,7 +202,7 @@ export function berlinDateStr(value: string | Date): string {
 }
 
 /** UTC-Zeitpunkt einer Berliner Wandzeit (Datum „YYYY-MM-DD" + Zeit „HH:MM"). */
-function berlinWallMs(date: string, time: string): number {
+export function berlinWallMs(date: string, time: string): number {
   const [y, mo, d] = date.split("-").map(Number);
   const [hh, mm] = time.split(":").map(Number);
   let guess = Date.UTC(y, mo - 1, d, hh, mm, 0);

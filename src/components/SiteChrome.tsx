@@ -97,7 +97,7 @@ export function SiteFooter() {
     <footer className="px-6 py-12 text-[14px] text-soft sm:px-10">
       <div className="grid gap-10 pb-9 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <Logo size={30} animated={false} />
+          <Logo size={30} animated={false} live />
           <div className="mt-5">
             <FooterPhrases />
           </div>

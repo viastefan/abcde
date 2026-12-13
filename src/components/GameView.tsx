@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { IrisLoader } from "./IrisMoments";
 /**
  * Fortschritt (Gamification, Stefan 11.12.2026): Die Spiel-Ansicht
  * der Mitarbeiter — Meilenstein-Strecke (eigener Weg mit erreichten
@@ -151,14 +152,14 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
   }
 
   if (!me) {
-    return <p className="py-16 text-center text-[15px] text-faint">Dein Fortschritt lädt …</p>;
+    return <IrisLoader className="py-16" text="Dein Fortschritt lädt …" />;
   }
 
   const levelStations = me.stations.filter((s) => s.key.startsWith("level-"));
   const unlockedCount = me.trophies.filter((t) => t.unlocked).length;
 
   return (
-    <div className="mx-auto w-full max-w-2xl">
+    <div className="w-full">
       {/* Kopf: Level + Coins */}
       <section className="rounded-[24px] bg-primary-faint p-6">
         <div className="flex items-start justify-between gap-4">

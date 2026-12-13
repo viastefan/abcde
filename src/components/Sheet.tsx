@@ -1,38 +1,51 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /**
- * Sheet/Dialog der App (11.12.2026):
- * MOBIL: Bottom-Sheet nach dem Festag-Muster — schwebende Karte mit
- * Abstand links/rechts/unten, Schließen per Backdrop-Tipp, Escape
- * oder X-Knopf (der sitzt IMMER oben rechts, Stefan, 22:55 Uhr).
- * DRAG-HANDLER nur in der INSTALLIERTEN App (Stefan, 22:55 Uhr):
- * In der mobilen Web-Version gibt es keinen Zieh-Griff mehr; in der
- * App zieht man das Sheet am Griff nach unten zu (Schwelle 72 px).
- * DESKTOP: Das Pop-up öffnet vertikal mittig als zentrierte Karte.
+ * Sheet der App (neu gebaut 13.12.2026, nach dem Festag-Muster):
  *
- * BUG-FIX (22:55 Uhr — „kann die nicht runterfahren"): Die
- * Eintritts-Animation (.animate-sheet, fill-mode both) hielt ihren
- * End-Keyframe transform:translateY(0) dauerhaft ÜBER dem Inline-
- * Transform des Ziehens — der Drag lief ins Leere. Jetzt endet die
- * Animation in einen Ruhezustand ohne Klasse, und die Zieh-Events
- * laufen robust über Fenster-Listener statt Capture auf dem Griff.
+ * HANDY: eine schwebende Karte mit 8 px Abstand links, rechts und
+ * unten, alle Ecken rund. Oben der Griff, rechts das runde X.
+ *  - Am Griff nach UNTEN ziehen schließt (Weg oder Schwung).
+ *  - Nach OBEN ziehen zieht die Karte live mit dem Finger auf; los-
+ *    gelassen nach genug Weg oder mit Schwung füllt sie den ganzen
+ *    Bildschirm, Abstand und Rundung laufen dabei auf null. Dann steht
+ *    oben ein normaler Kopf (Titel mittig, X rechts) statt des Griffs.
+ *  - Im Vollbild am Kopf nach unten ziehen macht wieder die Karte
+ *    daraus, ein weiter Zug schließt.
+ *  - Ein Tipp auf den Griff öffnet das Vollbild.
+ * Bewegung auf Apples Kurve cubic-bezier(.32,.72,0,1).
  *
- * BUG-FIX (23:44 Uhr — „Einladungs-Pop-up geht nicht"): Das Sheet
- * wird per PORTAL an den Body gehängt. Vorher sass das einzige in
- * einer Ansicht gerenderte Sheet (Firma anlegen / Einladung nutzen,
- * in der HomeView) unter dem .view-in-Container — dessen Eintritts-
- * Animation (rise, fill-mode both) lässt dauerhaft ein transform
- * stehen und macht den Container zum Bezugspunkt für fixed-Elemente:
- * Das Pop-up öffnete versetzt/verzerrt statt über dem ganzen Screen.
- * Das Portal löst die Wurzel für ALLE Sheets.
+ * DESKTOP: mittige Karte, kein Griff.
+ *
+ * Das Sheet hängt per Portal am Body (sonst macht ein transform in
+ * einer Ansicht es zum Bezugspunkt und das Pop-up sitzt versetzt).
  */
+
+const EASE = "cubic-bezier(.32,.72,0,1)";
+const DUR = 440;
+const INSET = 8;
+const RADIUS = 34;
+
+function useIsMobile() {
+  const [m, setM] = useState<boolean | null>(null);
+  useEffect(() => {
+    const q = window.matchMedia("(max-width: 639px)");
+    const on = () => setM(q.matches);
+    on();
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
+  }, []);
+  return m;
+}
+
 export default function Sheet({
   open,
   onClose,
   label,
+  title,
   children,
   size,
   tone,
@@ -40,58 +53,125 @@ export default function Sheet({
   open: boolean;
   onClose: () => void;
   label: string;
+  /** Titel im Vollbild-Kopf; ohne Angabe das Label. */
+  title?: string;
   children: ReactNode;
-  /** „lg" = grosses Sheet (z. B. Projekt anlegen, Stefan 23:48 Uhr). */
+  /** „lg" = grosses Sheet am Desktop. */
   size?: "lg";
-  /**
-   * „paper" = deckender App-Grund statt Glas-Weiss (Einstellungen,
-   * Stefan 12.12.2026, 12:22 Uhr — Muse-Vorlage: dunkler/cremiger
-   * Blatt-Grund, Karten setzen sich als Flächen ab). Standard „glass".
-   */
+  /** „paper" = deckender App-Grund (Einstellungen). */
   tone?: "glass" | "paper";
 }) {
+  const mobile = useIsMobile();
+  const card = useRef<HTMLDivElement | null>(null);
+  const [full, setFull] = useState(false);
+  // p = 0 Karte … 1 Vollbild; h = feste Höhe in px oder null (Inhaltshöhe).
+  const [p, setP] = useState(0);
+  const [h, setH] = useState<number | null>(null);
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [entered, setEntered] = useState(false);
-  const drag = useRef<{ startY: number; lastY: number; lastT: number; vel: number } | null>(null);
+  const [shown, setShown] = useState(false);
+  const cardH = useRef(0);
+  const drag = useRef<{ y0: number; h0: number; dy: number; t: number; vel: number; moved: boolean } | null>(null);
+  const settle = useRef<number | null>(null);
+
+  const vh = () => (typeof window === "undefined" ? 800 : window.innerHeight);
 
   useEffect(() => {
     if (!open) return;
-    setEntered(false);
+    setFull(false);
+    setP(0);
+    setH(null);
     setDragY(0);
     setDragging(false);
-    drag.current = null;
+    setShown(false);
+    const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
+      cancelAnimationFrame(r);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      if (settle.current) window.clearTimeout(settle.current);
     };
   }, [open, onClose]);
 
-  if (!open) return null;
-  if (typeof document === "undefined") return null;
+  // Vollbild folgt der Fensterhöhe (Drehen, Tastatur).
+  useLayoutEffect(() => {
+    if (!full) return;
+    const on = () => setH(vh());
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, [full]);
 
-  // Griff auf jedem Handy (Web + installierte App), nie am Desktop.
-  const canDrag = true;
+  const toFull = useCallback(() => {
+    const el = card.current;
+    if (!el) return;
+    if (settle.current) window.clearTimeout(settle.current);
+    if (!full && el.offsetHeight < vh() - 40) cardH.current = el.offsetHeight;
+    const go = () => {
+      setH(vh());
+      setP(1);
+      setFull(true);
+    };
+    if (h === null) {
+      setH(el.offsetHeight);
+      requestAnimationFrame(() => requestAnimationFrame(go));
+    } else go();
+  }, [full, h]);
+
+  const toCard = useCallback(() => {
+    setH(cardH.current || Math.round(vh() * 0.6));
+    setP(0);
+    setFull(false);
+    if (settle.current) window.clearTimeout(settle.current);
+    // Nach der Bewegung zurück auf Inhaltshöhe.
+    settle.current = window.setTimeout(() => setH(null), DUR + 40);
+  }, []);
+
+  if (!open || typeof document === "undefined" || mobile === null) return null;
 
   function onGripDown(e: React.PointerEvent) {
-    if (!canDrag) return;
-    drag.current = { startY: e.clientY, lastY: 0, lastT: performance.now(), vel: 0 };
+    if (!mobile) return;
+    if ((e.target as HTMLElement).closest("button:not([data-grip]),a,input,textarea,select")) return;
+    const el = card.current;
+    if (!el) return;
+    if (settle.current) window.clearTimeout(settle.current);
+    const h0 = el.offsetHeight;
+    if (!full) cardH.current = h0;
+    drag.current = { y0: e.clientY, h0, dy: 0, t: performance.now(), vel: 0, moved: false };
     setDragging(true);
+    const max = vh();
     const move = (ev: PointerEvent) => {
       const d = drag.current;
       if (!d) return;
-      const y = Math.max(0, ev.clientY - d.startY);
+      const dy = ev.clientY - d.y0;
       const now = performance.now();
-      const dt = Math.max(1, now - d.lastT);
-      d.vel = 0.7 * d.vel + 0.3 * ((y - d.lastY) / dt);
-      d.lastY = y;
-      d.lastT = now;
-      setDragY(y);
+      d.vel = 0.7 * d.vel + 0.3 * ((dy - d.dy) / Math.max(1, now - d.t));
+      d.dy = dy;
+      d.t = now;
+      if (Math.abs(dy) > 4) d.moved = true;
+      if (!full) {
+        if (dy >= 0) {
+          setH(null);
+          setP(0);
+          setDragY(dy);
+        } else {
+          // Nach oben: die Karte wächst mit dem Finger, über dem Rand gedämpft.
+          const want = d.h0 - dy;
+          const nh = want <= max ? want : max + (want - max) * 0.15;
+          setDragY(0);
+          setH(Math.round(nh));
+          setP(Math.min(1, Math.max(0, (nh - d.h0) / Math.max(1, max - d.h0))));
+        }
+      } else {
+        const base = cardH.current || max * 0.6;
+        const nh = Math.max(base * 0.6, max - Math.max(0, dy));
+        setH(Math.round(nh));
+        setP(Math.min(1, Math.max(0, (nh - base) / Math.max(1, max - base))));
+      }
     };
     const up = () => {
       window.removeEventListener("pointermove", move);
@@ -100,58 +180,137 @@ export default function Sheet({
       const d = drag.current;
       drag.current = null;
       setDragging(false);
-      setDragY(0);
-      if (d && (d.lastY > 72 || (d.lastY > 28 && d.vel > 0.55))) onClose();
+      if (!d) return;
+      if (!d.moved) {
+        if (!full) toFull();
+        return;
+      }
+      if (!full) {
+        if (d.dy > 0) {
+          setDragY(0);
+          if (d.dy > 90 || (d.dy > 28 && d.vel > 0.55)) onClose();
+          return;
+        }
+        if (-d.dy > 70 || d.vel < -0.5) toFull();
+        else toCard();
+      } else {
+        if (d.dy > max * 0.55 || (d.dy > 140 && d.vel > 1.1)) onClose();
+        else if (d.dy > 90 || d.vel > 0.5) toCard();
+        else toFull();
+      }
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);
   }
 
+  const surface = tone === "paper" ? "sheet-surface-paper" : "sheet-surface";
+  const heading = title || label;
+
+  const closeBtn = (
+    <button
+      type="button"
+      onClick={onClose}
+      aria-label="Schließen"
+      className="sheet-x grid h-9 w-9 place-items-center rounded-full text-ink transition active:scale-90"
+    >
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  );
+
+  // ── Desktop: mittige Karte ──
+  if (!mobile) {
+    return createPortal(
+      <div className="fixed inset-0 z-[80] flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-label={label}>
+        <button
+          type="button"
+          aria-label="Schließen"
+          onClick={onClose}
+          className="absolute inset-0 bg-[#0b0d11]/40"
+          style={{ opacity: shown ? 1 : 0, transition: "opacity 300ms ease" }}
+        />
+        <div
+          className={`relative flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-[28px] shadow-pop ${surface} ${size === "lg" ? "max-w-2xl" : "max-w-xl"}`}
+          style={{
+            transform: shown ? "none" : "translateY(16px) scale(.98)",
+            opacity: shown ? 1 : 0,
+            transition: `transform ${DUR}ms ${EASE}, opacity 260ms ease`,
+          }}
+        >
+          <div className="absolute right-5 top-5 z-10">{closeBtn}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-7 pt-6">{children}</div>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
+
+  // ── Handy: schwebende Karte ⇄ Vollbild ──
+  const inset = INSET * (1 - p);
+  const radius = RADIUS * (1 - p);
+  const anim = dragging
+    ? "none"
+    : `height ${DUR}ms ${EASE}, left ${DUR}ms ${EASE}, right ${DUR}ms ${EASE}, bottom ${DUR}ms ${EASE}, border-radius ${DUR}ms ${EASE}, transform ${DUR}ms ${EASE}`;
+  const enterY = shown ? dragY : vh();
+  const safeTop = p > 0.01 ? `calc(env(safe-area-inset-top) * ${p.toFixed(3)})` : "0px";
+
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex flex-col justify-end sm:items-center sm:justify-center" role="dialog" aria-modal="true" aria-label={label}>
+    <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={label}>
       <button
         type="button"
         aria-label="Schließen"
         onClick={onClose}
-        className="absolute inset-0 bg-[#0f1218]/40"
+        className="absolute inset-0 bg-[#0b0d11]"
+        style={{
+          opacity: shown ? Math.max(0, 0.42 + 0.2 * p - dragY / 900) : 0,
+          transition: dragging ? "none" : `opacity ${DUR}ms ${EASE}`,
+        }}
       />
       <div
-        onAnimationEnd={() => setEntered(true)}
-        className={`relative ${size === "lg" ? "max-h-[94dvh]" : "max-h-[88dvh]"} w-full overflow-hidden ${tone === "paper" ? "bg-paper shadow-pop" : "sheet-glass shadow-pop backdrop-blur-xl"} max-sm:rounded-t-[36px] sm:mx-auto sm:mb-0 sm:w-full ${size === "lg" ? "sm:max-w-2xl" : "sm:max-w-xl"} sm:rounded-[28px] ${
-          entered ? "" : "animate-sheet"
-        }`}
+        ref={card}
+        className={`absolute flex flex-col overflow-hidden shadow-pop ${surface}`}
         style={{
-          transform: dragY ? `translateY(${dragY}px)` : undefined,
-          transition: dragging ? "none" : "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)",
-          paddingBottom: "env(safe-area-inset-bottom)",
+          left: inset,
+          right: inset,
+          bottom: inset,
+          height: h ?? undefined,
+          maxHeight: h === null ? `calc(${size === "lg" ? 94 : 88}dvh - ${INSET}px)` : undefined,
+          borderRadius: radius,
+          transform: `translateY(${enterY}px)`,
+          transition: anim,
         }}
       >
-        {/* Drag-Griff NUR in der installierten App (Festag-Muster);
-            grosszügige Griffzone, damit der Zug sicher greift. In
-            der Web-Version und am Desktop gibt es keinen Griff. */}
-        {canDrag && (
-          <div
-            className="sheet-grip sm:hidden"
-            onPointerDown={onGripDown}
-            role="button"
-            aria-label="Nach unten ziehen zum Schließen"
-          >
-            <span className="sheet-grip-bar" aria-hidden />
+        {/* Kopf: Griff (Karte) und normaler Kopf (Vollbild) blenden ineinander. */}
+        <div className="relative shrink-0 select-none" onPointerDown={onGripDown} style={{ paddingTop: safeTop, touchAction: "none" }}>
+          <div className="relative h-[60px]">
+            <button
+              type="button"
+              data-grip
+              aria-label="Auf ganze Höhe ziehen"
+              className="absolute inset-x-0 top-0 flex h-7 items-start justify-center pt-2"
+              style={{ opacity: 1 - p }}
+              tabIndex={p > 0.5 ? -1 : 0}
+            >
+              <span className="sheet-grip-bar" aria-hidden />
+            </button>
+            <span
+              className="absolute inset-x-16 top-1/2 -translate-y-1/2 truncate text-center text-[17px] font-bold tracking-tight"
+              style={{ opacity: p }}
+              aria-hidden={p < 0.5}
+            >
+              {heading}
+            </span>
+            <div className="absolute right-4 top-1/2 z-10 -translate-y-1/2">{closeBtn}</div>
           </div>
-        )}
-        {/* X zum Schließen — IMMER sichtbar (Stefan, 22:55 Uhr). */}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Schließen"
-          className="absolute right-6 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-paper text-ink transition hover:opacity-80 active:scale-95"
+        </div>
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6"
+          style={{ paddingBottom: "max(24px, calc(env(safe-area-inset-bottom) + 8px))" }}
         >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
-        </button>
-        <div className={`${size === "lg" ? "max-h-[calc(92dvh-28px)]" : "max-h-[calc(86dvh-28px)]"} overflow-y-auto px-6 pb-6 sm:pt-6`}>{children}</div>
+          {children}
+        </div>
       </div>
     </div>,
     document.body,

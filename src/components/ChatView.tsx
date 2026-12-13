@@ -7,6 +7,7 @@ import { EmptyState } from "./UiStates";
 import { setChatTarget } from "@/lib/chat-context";
 import { setDetailBack } from "@/lib/detail-nav";
 
+import { IrisLoader } from "./IrisMoments";
 /**
  * Team-Chat (Bündel 3): Konversationsliste mit Ungelesen-Markierung,
  * Verlauf je Person. Geschrieben wird über das EINE globale
@@ -101,7 +102,7 @@ export default function ChatView({ myName }: { myName: string }) {
     return () => window.removeEventListener("schifta:chat-sent", onSent);
   }, [openEmail, loadThread, loadOverview]);
 
-  if (hasCompany === null) return <p className="text-sm text-faint">Einen Moment …</p>;
+  if (hasCompany === null) return <IrisLoader className="py-10" />;
   if (!hasCompany) {
     return (
       <section>

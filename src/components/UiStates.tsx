@@ -1,6 +1,7 @@
 "use client";
 
-import Iris from "./Iris";
+import Iris, { type IrisState } from "./Iris";
+import { IrisLoader } from "./IrisMoments";
 
 /**
  * Gemeinsame Zustände der ganzen App (Bündel 5 · UI-Ausbau):
@@ -14,8 +15,12 @@ import Iris from "./Iris";
  * Figur wie überall in der App (Iris.tsx, 1:1-Port aus Festag).
  * Reduced Motion = Standbild (in der Komponente selbst geregelt).
  */
-function DotMotif({ compact = false }: { compact?: boolean }) {
-  return <Iris state="idle" tone="grau" size={compact ? 64 : 96} />;
+const EMPTY_STATES: IrisState[] = ["thinking", "generating", "analyzing"];
+function DotMotif({ compact = false, seed = "" }: { compact?: boolean; seed?: string }) {
+  // Klein, aber lebendig (Stefan, 13.12.2026); die Bewegung wechselt je Ort.
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return <Iris state={EMPTY_STATES[h % EMPTY_STATES.length]} tone="grau" size={compact ? 38 : 50} />;
 }
 
 export function EmptyState({
@@ -38,7 +43,7 @@ export function EmptyState({
       className={`flex flex-col items-center text-center ${compact ? "px-4 py-5" : "px-6 py-10"}`}
       role="status"
     >
-      <DotMotif compact={compact} />
+      <DotMotif compact={compact} seed={title} />
       <p className={`font-bold tracking-tight ${compact ? "mt-2 text-[15px]" : "mt-3 text-[17px]"}`}>
         {title}
       </p>
@@ -61,30 +66,13 @@ export function EmptyState({
 
 /** Lade-Gerüst: eine Karte in Karten-Form (für Listen-Anfänge). */
 export function SkeletonCard() {
-  return (
-    <div aria-hidden className="rounded-card p-5 ring-1 ring-line">
-      <div className="skeleton h-5 w-2/5 rounded-full" />
-      <div className="skeleton mt-4 h-9 w-3/5 rounded-field" />
-      <div className="skeleton mt-3 h-4 w-4/5 rounded-full" />
-    </div>
-  );
+  return <IrisLoader className="rounded-card py-10 ring-1 ring-line" />;
 }
 
 /** Lade-Gerüst: n Zeilen (Listen, Verläufe, Threads). */
 export function SkeletonRows({ rows = 3 }: { rows?: number }) {
-  return (
-    <div aria-hidden className="flex flex-col gap-3">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex items-center gap-3">
-          <div className="skeleton h-11 w-11 shrink-0 rounded-field" />
-          <div className="min-w-0 flex-1">
-            <div className="skeleton h-4 w-1/2 rounded-full" />
-            <div className="skeleton mt-2 h-3.5 w-3/4 rounded-full" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+  void rows;
+  return <IrisLoader />;
 }
 
 /** Einheitlicher Fehler-Hinweis (statt verstreuter danger-Absätze). */

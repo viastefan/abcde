@@ -32,7 +32,7 @@ function cleanDate(value: unknown): string | undefined {
 }
 
 function dateLabel(key: string): string {
-  return new Date(`${key}T12:00:00`).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return new Date(`${key}T12:00:00`).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
 /** Versand-Protokoll: wann ging welcher Bericht an wen (aus den Daten). */

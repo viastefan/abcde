@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import TasksView from "./TasksView";
+import Sheet from "./Sheet";
 
 function todayStr(): string {
   const d = new Date();
@@ -69,41 +70,40 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
     window.dispatchEvent(new Event("schifta:tasks-changed"));
   }
 
+  const canCreate = Boolean(draft.title.trim() && draft.areas.some((a) => a.label.trim()));
+
   return (
     <section>
-      {/* „+ Neu" hängt nicht mehr allein in einer Leerfläche
-          (Ansage Stefan, 11.12.2026): ruhige Aktionszeile direkt
-          unter dem Gesamt-Fortschritt der Liste; das Formular
-          klappt in derselben Zeile auf. */}
       <TasksView
         heading={false}
         action={
-          <div className="mt-5">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-[15px] font-semibold tracking-tight">Aufgabe anlegen</span>
-              <button
-                onClick={() => setFormOpen((v) => !v)}
-                className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80"
-              >
-                {formOpen ? "Schließen" : "+ Neu"}
-              </button>
-            </div>
-            {formOpen && (
-              <div className="mt-4 rounded-card bg-white p-5 ring-1 ring-line">
-                <TaskEditor draft={draft} onChange={setDraft} members={isLead ? members : [{ name: myName, email: myEmail }]} />
-                <button
-                  onClick={create}
-                  disabled={busy || !draft.title.trim() || !draft.areas.some((a) => a.label.trim())}
-                  className="mt-4 rounded-full bg-primary px-6 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
-                >
-                  Anlegen
-                </button>
-                {hint && <p className="mt-3 text-[13px] text-danger">{hint}</p>}
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => setFormOpen(true)}
+            className="flex shrink-0 items-center gap-2 rounded-full bg-primary py-3 pl-4 pr-5 text-[15.5px] font-bold text-white transition active:scale-95"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Neu
+          </button>
         }
       />
+      <Sheet open={formOpen} onClose={() => setFormOpen(false)} label="Neue Aufgabe">
+        <h2 className="text-[22px] font-bold tracking-tight">Neue Aufgabe</h2>
+        <div className="mt-4">
+          <TaskEditor draft={draft} onChange={setDraft} members={isLead ? members : [{ name: myName, email: myEmail }]} />
+        </div>
+        <button
+          type="button"
+          onClick={create}
+          disabled={busy || !canCreate}
+          className="mt-5 w-full rounded-full bg-primary py-3.5 text-[15.5px] font-bold text-white transition active:scale-[0.99] disabled:opacity-50"
+        >
+          {busy ? "Wird angelegt …" : "Anlegen"}
+        </button>
+        {hint && <p className="mt-3 text-[14px] font-medium text-danger">{hint}</p>}
+      </Sheet>
     </section>
   );
 }

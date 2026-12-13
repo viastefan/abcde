@@ -35,9 +35,9 @@ export function buildWalkSummary(walk: Walkthrough): { summary: string; counts: 
   for (const e of walk.entries) counts[e.category] += 1;
 
   const fmtTime = (iso: string) =>
-    new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    new Date(iso).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
   const fmtDate = (iso: string) =>
-    new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    new Date(iso).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" });
 
   const lines: string[] = [];
   lines.push(`Rundgang: ${walk.title}`);

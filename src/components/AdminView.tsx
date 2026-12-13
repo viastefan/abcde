@@ -18,6 +18,7 @@ import ProjectCreateSheet from "./ProjectCreateSheet";
 import ImageEditor from "./ImageEditor";
 import { EmptyState } from "./UiStates";
 
+import { IrisLoader } from "./IrisMoments";
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
 
@@ -633,7 +634,7 @@ export default function AdminView() {
       <div id="start-firma" className="mt-6 scroll-mt-24 rounded-card p-5 ring-1 ring-line">
         <h3 className="text-base font-semibold tracking-tight">Firma</h3>
         {!companyLoaded ? (
-          <p className="mt-2 text-sm text-faint">Einen Moment …</p>
+          <IrisLoader size={26} />
         ) : !company ? (
           <>
             <div className="mt-4 flex gap-2">

@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
-import { companyOfOwner } from "@/lib/company";
+import { companyOfOwner , adminCompanyOf } from "@/lib/company";
 import { sendMemberInviteMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
@@ -26,7 +26,7 @@ async function gate() {
   if (!user) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
   if (user.role !== "lead") return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
   const me = await findUser(user.email);
-  const company = me ? await companyOfOwner(me.email) : null;
+  const company = me ? await adminCompanyOf(me) : null;
   if (!company) return { error: NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 }) };
   return { user, me: me!, company };
 }

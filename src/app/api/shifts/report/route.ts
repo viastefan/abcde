@@ -20,7 +20,7 @@ async function ownShift(email: string, id: string): Promise<Shift | null> {
 }
 
 function dateDe(iso: string): string {
-  return new Date(iso).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+  return new Date(iso).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
 /** Session-Bericht als PDF ansehen/herunterladen (?id=…). */

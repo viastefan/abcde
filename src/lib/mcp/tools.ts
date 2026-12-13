@@ -8,6 +8,8 @@
  * (Auftraggeber) haben keinen MCP-Zugriff.
  */
 import { randomUUID } from "crypto";
+import { aiPlanOf, tarifForTool } from "../ai/plan";
+import { TARIFE } from "../tarif";
 import { findUser } from "../auth";
 import { chatPath, convoKey } from "../chat";
 import { companyById, companyMembers } from "../company";
@@ -443,6 +445,10 @@ export const MCP_TOOLS: ToolDef[] = [
       },
     },
     async run(ctx, args) {
+      if (!ctx.isAdmin) {
+        const error = "Kunden-Berichte erstellt nur ein Admin.";
+        return { ok: false, data: { error }, summary: error };
+      }
       const month =
         validMonth(typeof args.month === "string" ? args.month : null) ||
         berlinDate(new Date().toISOString()).slice(0, 7);
@@ -509,7 +515,81 @@ export const MCP_TOOLS: ToolDef[] = [
       };
     },
   },
+  {
+    name: "schifta_plan_propose",
+    description:
+      "Plan-Vorschläge für einen Zeitraum aus Bedarf und Verfügbarkeiten erstellen (nur Admin, Tarif Team). Es wird noch nichts gebucht — der Admin bestätigt die Vorschläge in der Planung.",
+    inputSchema: {
+      type: "object",
+      required: ["from", "to"],
+      properties: {
+        from: { type: "string", description: "Erster Tag YYYY-MM-DD" },
+        to: { type: "string", description: "Letzter Tag YYYY-MM-DD (höchstens 31 Tage)" },
+      },
+    },
+    async run(ctx, args) {
+      return planRange(ctx, args, false);
+    },
+  },
+  {
+    name: "schifta_plan_auto",
+    description:
+      "Den Plan für einen Zeitraum automatisch einteilen (nur Admin, Tarif Ultra): Vorschläge entstehen aus Bedarf und Verfügbarkeiten, die jeweils beste Person wird direkt gebucht und benachrichtigt. Ohne passende Person bleibt der Platz offen.",
+    inputSchema: {
+      type: "object",
+      required: ["from", "to"],
+      properties: {
+        from: { type: "string", description: "Erster Tag YYYY-MM-DD" },
+        to: { type: "string", description: "Letzter Tag YYYY-MM-DD (höchstens 31 Tage)" },
+      },
+    },
+    async run(ctx, args) {
+      return planRange(ctx, args, true);
+    },
+  },
 ];
+
+/** Gemeinsamer Ablauf für Plan-Vorschlag (Team) und Auto-Einteilung (Ultra). */
+async function planRange(ctx: McpContext, args: Record<string, unknown>, apply: boolean): Promise<ToolResult> {
+  if (!ctx.isAdmin) {
+    const error = "Planen darf nur ein Admin.";
+    return { ok: false, data: { error }, summary: error };
+  }
+  const from = cleanDate(args.from);
+  const to = cleanDate(args.to);
+  if (!from || !to || from > to) {
+    const error = "Bitte einen gültigen Zeitraum angeben (von–bis).";
+    return { ok: false, data: { error }, summary: error };
+  }
+  const days = Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1;
+  if (days > 31) {
+    const error = "Höchstens 31 Tage auf einmal.";
+    return { ok: false, data: { error }, summary: error };
+  }
+  const { autoApplyRun, createRun } = await import("../assignment");
+  const run = await createRun({ company: ctx.company, from, to, trigger: "manual", createdBy: ctx.user.email });
+  const total = run.proposals.length;
+  if (!apply) {
+    const withCandidate = run.proposals.filter((p) => p.candidates.length > 0).length;
+    return {
+      ok: true,
+      data: { runId: run.id, proposals: total, withCandidate },
+      summary: total
+        ? `${total} Plan-Vorschläge für ${from} bis ${to} erstellt (${withCandidate} mit passender Person) — zur Bestätigung in der Planung.`
+        : `Für ${from} bis ${to} gibt es keinen offenen Bedarf.`,
+    };
+  }
+  const applied = await autoApplyRun({ company: ctx.company, runId: run.id, decidedBy: ctx.user.email });
+  const booked = applied?.booked ?? 0;
+  const open = applied?.open ?? total;
+  return {
+    ok: true,
+    data: { runId: run.id, booked, open },
+    summary: total
+      ? `Plan ${from} bis ${to}: ${booked} Einsätze eingeteilt${open ? `, ${open} offen (keine passende Person)` : ""}.`
+      : `Für ${from} bis ${to} gibt es keinen offenen Bedarf.`,
+  };
+}
 
 export const toolByName = (name: string) => MCP_TOOLS.find((t) => t.name === name);
 
@@ -522,6 +602,12 @@ export async function runTool(
   const tool = toolByName(name);
   if (!tool) {
     return { ok: false, data: { error: `Unbekanntes Werkzeug: ${name}` }, summary: `Unbekanntes Werkzeug: ${name}` };
+  }
+  // Tarif-Grenze (13.12.2026): Werkzeuge über dem Tarif der Firma laufen nicht.
+  if (!aiPlanOf(ctx.company).tools.includes(name)) {
+    const need = TARIFE[tarifForTool(name)].name;
+    const error = `Das kann die KI ab dem Tarif ${need}.`;
+    return { ok: false, data: { error, upgrade: tarifForTool(name) }, summary: error };
   }
   try {
     return await tool.run(ctx, args || {});

@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Iris from "./Iris";
+import { IrisSuccess } from "./IrisMoments";
 
 /**
  * Schichtende-Pop-up (Stefan, 12.12.2026, 11:17 + 11:20 Uhr): Bei
- * JEDEM Schichtende erscheint „Endlich geschafft!" mit einem immer
+ * JEDEM Schichtende schreibt die Iris ein Erfolgswort, mit einem immer
  * anderen Abschluss-Satz (lib/schichtende, Shuffle-Bag), der Iris-
  * Punkt-Animation UND der Vertrauens-Animation: Ein Siegel zeichnet
  * sich (Ring + Haken) und macht sichtbar, dass die Daten ab jetzt
@@ -61,8 +61,7 @@ export default function ShiftEndOverlay() {
       }}
     >
       <div className="animate-rise flex max-w-xs flex-col items-center px-6 text-center">
-        <Iris state="generating" tone="grau" size={72} />
-        <p className="mt-5 text-[24px] font-extrabold leading-[1.1] tracking-tight text-ink">Endlich geschafft!</p>
+        <IrisSuccess />
         <p className="mt-2 text-[16px] font-semibold leading-snug text-soft">{data.satz}</p>
         {/* Vertrauens-Siegel: Ring + Haken zeichnen sich, darunter die
             Sicherungs-Zeile — der Protokoll-Moment wird SICHTBAR. */}

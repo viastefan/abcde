@@ -150,7 +150,11 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "Mitarbeiter und Tage (0–366) werden gebraucht." }, { status: 400 });
     }
     const target = await findUser(email);
-    if (!target) return NextResponse.json({ error: "Mitarbeiter nicht gefunden." }, { status: 404 });
+    // Nur Mitglieder der EIGENEN Firma (Sicherheits-Prüfung, 13.12.2026):
+    // vorher liess sich jedes Konto jeder Firma ändern.
+    const inCompany =
+      target && (target.companyId === company.id || target.email === company.ownerEmail.toLowerCase());
+    if (!target || !inCompany) return NextResponse.json({ error: "Mitarbeiter nicht gefunden." }, { status: 404 });
     target.vacationDays = Math.round(days);
     await saveUser(target);
     await recordAudit({

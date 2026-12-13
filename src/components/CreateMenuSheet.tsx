@@ -25,6 +25,8 @@ import type { ScheduleEntry, Shift, UserNote } from "@/lib/types";
 import { naechsteMotivation } from "@/lib/motivation";
 import { getGeoForStart } from "./Clock";
 import Sheet from "./Sheet";
+import AiControl from "./AiControl";
+import ObjectIcon from "./ObjectIcon";
 
 export const CREATE_MENU_EVENT = "schifta:create-menu";
 export const CREATE_EVENT = "schifta:create";
@@ -36,9 +38,9 @@ const ROWS: { kind: CreateKind; label: string; hint: string; icon: React.ReactNo
   {
     kind: "project",
     label: "Neues Projekt",
-    hint: "Projekt + Objekt in einem Schritt anlegen",
+    hint: "Mit Objekt in einem Schritt",
     icon: (
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M3 21h18M5 21V8l7-5 7 5v13" />
         <path d="M9.5 21v-6h5v6" />
       </svg>
@@ -47,9 +49,9 @@ const ROWS: { kind: CreateKind; label: string; hint: string; icon: React.ReactNo
   {
     kind: "task",
     label: "Neue Aufgabe",
-    hint: "Aufgabe erstellen und zuweisen",
+    hint: "Erstellen und zuweisen",
     icon: (
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <rect x="5" y="4" width="14" height="17" rx="2.5" />
         <path d="M9 4.5V3h6v1.5M9 13l2 2 4-4.5" />
       </svg>
@@ -58,9 +60,9 @@ const ROWS: { kind: CreateKind; label: string; hint: string; icon: React.ReactNo
   {
     kind: "shift",
     label: "Schicht planen",
-    hint: "Einsatz eintragen oder Plan ändern",
+    hint: "Einsatz eintragen",
     icon: (
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
         <path d="M3.5 10h17M8 3v4M16 3v4M12 13v3.5l2.5 1.5" />
       </svg>
@@ -68,10 +70,10 @@ const ROWS: { kind: CreateKind; label: string; hint: string; icon: React.ReactNo
   },
   {
     kind: "invite",
-    label: "Mitglied einladen",
-    hint: "Per E-Mail ins Team holen",
+    label: "Einladen",
+    hint: "Per E-Mail ins Team",
     icon: (
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <circle cx="10" cy="8" r="3.5" />
         <path d="M4 20c.6-3.2 3-5 6-5 1.5 0 2.9.5 3.9 1.4M18.5 8v6M15.5 11h6" />
       </svg>
@@ -98,10 +100,10 @@ function timeLabel(iso: string): string {
 }
 
 type Person = { name: string; email: string };
-type View = "menu" | "note" | "message";
+type View = "menu" | "note" | "message" | "ki";
 
 const inputCls =
-  "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
+  "sheet-tile w-full rounded-[18px] px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
 
 export default function CreateMenuSheet() {
   const [open, setOpen] = useState(false);
@@ -268,52 +270,85 @@ export default function CreateMenuSheet() {
       .slice(0, 3);
   })();
 
-  const backBtn = (
+  const head = (text: string) => (
+    <div className="mb-5 flex items-center gap-3">
+      <button
+        type="button"
+        onClick={() => { setFeedback(""); setView("menu"); }}
+        aria-label="Zurück"
+        className="sheet-x grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-90"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <h2 className="text-[21px] font-bold tracking-tight">{text}</h2>
+    </div>
+  );
+
+  const tile = (onClick: () => void, icon: React.ReactNode, label: string, hint: string, wide = false) => (
     <button
+      key={label}
       type="button"
-      onClick={() => setView("menu")}
-      className="mb-3 inline-flex items-center gap-1.5 text-[14px] font-bold text-primary"
+      onClick={onClick}
+      className={`sheet-tile flex min-w-0 rounded-[22px] text-left transition active:scale-[0.98] ${
+        wide ? "col-span-2 items-center gap-3.5 px-4 py-3.5" : "flex-col items-start gap-3 p-4"
+      }`}
     >
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M19 12H5M11 18l-6-6 6-6" />
-      </svg>
-      Zurück
+      <span className="sheet-icon grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15.5px] font-bold leading-tight tracking-tight">{label}</span>
+        <span className={`mt-1 block text-[13px] font-medium leading-snug text-soft ${wide ? "truncate" : "line-clamp-2"}`}>{hint}</span>
+      </span>
+      {wide && (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-faint" aria-hidden>
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      )}
     </button>
   );
 
+  const ic = (d: string) => (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
+  );
+
+  const primaryBtn =
+    "mt-3 w-full rounded-full bg-primary py-3.5 text-[15.5px] font-bold text-white transition active:scale-[0.99] disabled:opacity-50";
+
   return (
-    <Sheet open={open} onClose={() => setOpen(false)} label="Aktionen">
-      <div className="px-1 pb-2">
-        {view === "note" ? (
+    <Sheet open={open} onClose={() => setOpen(false)} label="Neu" title={view === "ki" ? "Mit KI steuern" : view === "note" ? "Notiz" : view === "message" ? "Nachricht" : "Neu"}>
+      <div className="pb-1">
+        {view === "ki" ? (
           <>
-            {backBtn}
-            <p className="text-[19px] font-bold tracking-tight">Notiz schreiben</p>
+            {head("Mit KI steuern")}
+            <AiControl isAdmin={isAdmin} />
+          </>
+        ) : view === "note" ? (
+          <>
+            {head("Notiz schreiben")}
             <textarea
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
               rows={4}
               placeholder="Was willst du festhalten?"
-              className={`${inputCls} mt-4 resize-none`}
+              className={`${inputCls} resize-none`}
               aria-label="Notiz"
             />
-            <button
-              type="button"
-              onClick={() => void saveNote()}
-              disabled={noteBusy || !noteText.trim()}
-              className="mt-3 w-full rounded-full bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
-            >
+            <button type="button" onClick={() => void saveNote()} disabled={noteBusy || !noteText.trim()} className={primaryBtn}>
               {noteBusy ? "Speichert …" : "Notiz speichern"}
             </button>
             {feedback && <p className="mt-3 text-[13.5px] font-medium text-soft">{feedback}</p>}
             {notes.length > 0 && (
-              <div className="mt-5">
-                <p className="text-[13px] font-bold tracking-tight text-soft">Deine Notizen</p>
-                <ul className="mt-2 flex flex-col gap-1.5">
+              <div className="mt-7">
+                <h3 className="text-[17px] font-bold tracking-tight">Deine Notizen</h3>
+                <ul className="mt-3 flex flex-col gap-2">
                   {notes.slice(0, 5).map((n) => (
-                    <li key={n.id} className="flex items-start gap-3 rounded-2xl bg-fill px-4 py-3">
+                    <li key={n.id} className="sheet-tile flex items-start gap-3 rounded-[20px] px-4 py-3.5">
                       <span className="min-w-0 flex-1">
-                        <span className="block whitespace-pre-wrap text-[14.5px] font-medium leading-snug">{n.text}</span>
-                        <span className="mt-1 block text-[12px] font-medium text-faint">
+                        <span className="block whitespace-pre-wrap text-[15px] font-medium leading-snug">{n.text}</span>
+                        <span className="mt-1 block text-[12.5px] font-medium text-faint">
                           {new Date(n.createdAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })},{" "}
                           {timeLabel(n.createdAt)} Uhr
                         </span>
@@ -322,7 +357,7 @@ export default function CreateMenuSheet() {
                         type="button"
                         onClick={() => void deleteNote(n.id)}
                         aria-label="Notiz löschen"
-                        className="shrink-0 rounded-full px-2 py-1 text-[13px] font-medium text-danger transition hover:bg-danger/10"
+                        className="shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold text-danger transition active:scale-95"
                       >
                         Löschen
                       </button>
@@ -334,16 +369,15 @@ export default function CreateMenuSheet() {
           </>
         ) : view === "message" ? (
           <>
-            {backBtn}
-            <p className="text-[19px] font-bold tracking-tight">Nachricht ans Team</p>
+            {head("Nachricht ans Team")}
             <select
               value={msgTo}
               onChange={(e) => setMsgTo(e.target.value)}
-              className={`${inputCls} mt-4 appearance-none`}
+              className={`${inputCls} appearance-none`}
               aria-label="Empfänger wählen"
             >
               <option value="">Person wählen …</option>
-              {isAdmin && <option value="broadcast">Team-Rundnachricht (alle)</option>}
+              {isAdmin && <option value="broadcast">Ganzes Team</option>}
               {people.map((p) => (
                 <option key={p.email} value={p.email}>
                   {p.name}
@@ -358,12 +392,7 @@ export default function CreateMenuSheet() {
               className={`${inputCls} mt-2 resize-none`}
               aria-label="Nachricht"
             />
-            <button
-              type="button"
-              onClick={() => void sendMessage()}
-              disabled={msgBusy || !msgText.trim()}
-              className="mt-3 w-full rounded-full bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
-            >
+            <button type="button" onClick={() => void sendMessage()} disabled={msgBusy || !msgText.trim()} className={primaryBtn}>
               {msgBusy ? "Sendet …" : "Nachricht senden"}
             </button>
             {feedback && <p className="mt-3 text-[13.5px] font-medium text-soft">{feedback}</p>}
@@ -373,7 +402,7 @@ export default function CreateMenuSheet() {
           </>
         ) : (
           <>
-            <p className="text-[19px] font-bold tracking-tight">Deine Schicht</p>
+            <h2 className="text-[22px] font-bold tracking-tight">Deine Schicht</h2>
             {activeShift ? (
               <button
                 type="button"
@@ -381,37 +410,36 @@ export default function CreateMenuSheet() {
                   setOpen(false);
                   window.setTimeout(() => window.dispatchEvent(new Event(GO_TIMESHEET_EVENT)), 90);
                 }}
-                className="mt-3 flex w-full items-center gap-3.5 rounded-2xl bg-primary-faint px-4 py-3.5 text-left transition active:scale-[0.99]"
+                className="sheet-tile mt-3 flex w-full items-center gap-3.5 rounded-[22px] p-3.5 text-left transition active:scale-[0.99]"
               >
-                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${activeShift.status === "paused" ? "bg-pause" : "animate-pulse bg-live"}`} aria-hidden />
+                <ObjectIcon name={activeShift.label || "Schicht"} size={44} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15.5px] font-bold tracking-tight">
-                    {activeShift.status === "paused" ? "Pause läuft" : "Schicht läuft"} — {activeShift.label || "Schicht"}
-                  </span>
-                  <span className="block text-[13px] font-medium text-soft">
-                    seit {timeLabel(activeShift.startAt)} Uhr · Tippen öffnet die Uhr
+                  <span className="block truncate text-[16px] font-bold tracking-tight">{activeShift.label || "Schicht"}</span>
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[13px] font-medium text-soft">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${activeShift.status === "paused" ? "bg-pause" : "bg-live"}`} aria-hidden />
+                    {activeShift.status === "paused" ? "Pause" : "Läuft"} seit {timeLabel(activeShift.startAt)} Uhr
                   </span>
                 </span>
-                <span aria-hidden className="shrink-0 text-[16px] font-bold text-primary">→</span>
+                <span className="shrink-0 rounded-full bg-primary px-4 py-2 text-[13.5px] font-bold text-white">Öffnen</span>
               </button>
             ) : upcoming.length > 0 ? (
-              <div className="mt-3 flex flex-col gap-1.5">
-                {upcoming.map((e) => (
-                  <div key={e.id} className="flex items-center gap-3.5 rounded-2xl bg-fill px-4 py-3">
+              <div className="mt-3 flex flex-col gap-2">
+                {upcoming.map((e, i) => (
+                  <div key={e.id} className="sheet-tile flex items-center gap-3.5 rounded-[22px] p-3.5">
+                    <ObjectIcon name={e.label || e.title} size={44} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15.5px] font-bold tracking-tight">
-                        {e.label || e.title}
-                      </span>
-                      <span className="block truncate text-[13px] font-medium tabular-nums text-soft">
-                        {dayLabel(e.date)} · {e.startTime} Uhr{e.endTime ? ` – ${e.endTime} Uhr` : ""}
-                        {e.label && e.title !== e.label ? ` · ${e.title}` : ""}
+                      <span className="block truncate text-[16px] font-bold tracking-tight">{e.label || e.title}</span>
+                      <span className="mt-0.5 block truncate text-[13px] font-medium tabular-nums text-soft">
+                        {dayLabel(e.date)}, {e.startTime}{e.endTime ? ` – ${e.endTime}` : ""} Uhr
                       </span>
                     </span>
                     <button
                       type="button"
                       onClick={() => void startEntry(e)}
                       disabled={startBusy !== null}
-                      className="shrink-0 rounded-full bg-primary px-4 py-2 text-[13.5px] font-bold text-white transition hover:bg-primary/85 disabled:opacity-50"
+                      className={`shrink-0 rounded-full px-4 py-2 text-[13.5px] font-bold transition active:scale-95 disabled:opacity-50 ${
+                        i === 0 ? "bg-primary text-white" : "sheet-icon text-ink"
+                      }`}
                     >
                       {startBusy === e.id ? "Startet …" : "Starten"}
                     </button>
@@ -419,66 +447,24 @@ export default function CreateMenuSheet() {
                 ))}
               </div>
             ) : (
-              <p className="mt-3 rounded-2xl bg-fill px-4 py-3.5 text-[14px] font-medium text-soft">
-                Keine Schicht geplant — neue Einsätze erscheinen hier automatisch.
+              <p className="sheet-tile mt-3 rounded-[22px] px-4 py-4 text-[14.5px] font-medium leading-snug text-soft">
+                Keine Schicht geplant. Neue Einsätze erscheinen hier von selbst.
               </p>
             )}
             {feedback && <p className="mt-3 text-[13.5px] font-medium text-danger">{feedback}</p>}
 
-            <p className="mt-6 text-[19px] font-bold tracking-tight">Schreiben</p>
-            <div className="mt-3 flex flex-col gap-1.5">
-              <button
-                type="button"
-                onClick={() => { setFeedback(""); setView("note"); }}
-                className="flex items-center gap-3.5 rounded-2xl bg-fill px-4 py-3.5 text-left transition hover:bg-line active:scale-[0.99]"
-              >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-ink shadow-sm">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                  </svg>
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[15.5px] font-bold tracking-tight">Notiz schreiben</span>
-                  <span className="block truncate text-[13px] font-medium text-soft">Für dich festhalten — bleibt gespeichert</span>
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setFeedback(""); setView("message"); }}
-                className="flex items-center gap-3.5 rounded-2xl bg-fill px-4 py-3.5 text-left transition hover:bg-line active:scale-[0.99]"
-              >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-ink shadow-sm">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z" />
-                  </svg>
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[15.5px] font-bold tracking-tight">Nachricht ans Team</span>
-                  <span className="block truncate text-[13px] font-medium text-soft">Direkt in den Team-Chat schreiben</span>
-                </span>
-              </button>
+            <h2 className="mt-8 text-[22px] font-bold tracking-tight">Schreiben</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {tile(() => { setFeedback(""); setView("ki"); }, ic("M4 6h10M4 12h7M4 18h10M17 9l3 3-3 3"), "Mit KI steuern", "In einfachen Sätzen fragen und planen", true)}
+              {tile(() => { setFeedback(""); setView("note"); }, ic("M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"), "Notiz", "Für dich festhalten")}
+              {tile(() => { setFeedback(""); setView("message"); }, ic("M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"), "Nachricht", "Direkt ans Team")}
             </div>
 
             {isAdmin && (
               <>
-                <p className="mt-6 text-[19px] font-bold tracking-tight">Neu erstellen</p>
-                <div className="mt-3 flex flex-col gap-1.5">
-                  {ROWS.map((r) => (
-                    <button
-                      key={r.kind}
-                      type="button"
-                      onClick={() => choose(r.kind)}
-                      className="flex items-center gap-3.5 rounded-2xl bg-fill px-4 py-3.5 text-left transition hover:bg-line active:scale-[0.99]"
-                    >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-ink shadow-sm">
-                        {r.icon}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-[15.5px] font-bold tracking-tight">{r.label}</span>
-                        <span className="block truncate text-[13px] font-medium text-soft">{r.hint}</span>
-                      </span>
-                    </button>
-                  ))}
+                <h2 className="mt-8 text-[22px] font-bold tracking-tight">Neu erstellen</h2>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {ROWS.map((r) => tile(() => choose(r.kind), r.icon, r.label, r.hint))}
                 </div>
               </>
             )}

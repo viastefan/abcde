@@ -48,9 +48,12 @@ export function siteColor(name: string): string {
 export default function LightMap({
   markers,
   height = 260,
+  plain = false,
 }: {
   markers: LightMapMarker[];
   height?: number;
+  /** Ohne eigene Rundung und Kante: die Hülle außen gibt die Form. */
+  plain?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 840, h: height });
@@ -131,7 +134,7 @@ export default function LightMap({
   return (
     <div
       ref={ref}
-      className="relative w-full overflow-hidden rounded-panel bg-[#f2f1ec] ring-1 ring-line"
+      className={`map-ground relative w-full overflow-hidden ${plain ? "" : "rounded-panel ring-1 ring-line"}`}
       style={{ height }}
       role="application"
       aria-label="Karte der Einsatzorte"
@@ -144,9 +147,12 @@ export default function LightMap({
           alt=""
           aria-hidden
           draggable={false}
-          className="absolute select-none"
-          style={{ left: t.left, top: t.top, width: TILE, height: TILE, filter: "grayscale(1) brightness(1.06) contrast(0.92)" }}
+          className="map-tile absolute select-none"
+          style={{ left: t.left, top: t.top, width: TILE, height: TILE }}
           loading="lazy"
+          onError={(e) => {
+            e.currentTarget.style.visibility = "hidden";
+          }}
         />
       ))}
 
@@ -220,7 +226,7 @@ export default function LightMap({
         </div>
       )}
 
-      <span className="absolute bottom-1.5 right-2 z-10 text-[10px] font-medium text-ink/45">
+      <span className="absolute bottom-1.5 right-2 z-10 text-[10px] font-medium text-ink/45 dark:text-ink/40">
         © OpenStreetMap
       </span>
     </div>

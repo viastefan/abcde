@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
-import { companyOfOwner, companyOfUser } from "@/lib/company";
+import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
 import { listSites, upsertSite } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
   const me = await findUser(session.email);
   if (!me || me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
-  const company = await companyOfOwner(me.email);
+  const company = await adminCompanyOf(me);
   if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 404 });
   const body = (await req.json().catch(() => null)) as {
     name?: string;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Iris from "./Iris";
+import { IrisSuccess } from "./IrisMoments";
 
 /**
  * Motivations-Overlay (Stefan, 23:00 Uhr): Beim SCHICHTSTART bekommt
@@ -52,7 +52,7 @@ export default function SpellOverlay() {
       aria-live="polite"
     >
       <div className="animate-rise flex max-w-xs flex-col items-center px-6 text-center">
-        <Iris state="generating" tone="grau" size={72} />
+        <IrisSuccess word="Los" />
         <p className="mt-5 text-[19px] font-bold leading-[1.25] tracking-tight text-ink">{satz}</p>
         <p className="mt-2 text-[13px] font-semibold text-soft">Gute Schicht!</p>
       </div>

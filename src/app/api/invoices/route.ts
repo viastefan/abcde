@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/session";
-import { deleteJson, listJson, putJson } from "@/lib/store";
+import { deleteJson, listJson, putJson, updateJson } from "@/lib/store";
 import { netMs, type Contract, type Invoice, type InvoiceItem, type Shift } from "@/lib/types";
 
 const invoicePath = (email: string, id: string) =>
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
 
   const items: InvoiceItem[] = shifts.map((s) => {
     const hours = round2(netMs(s) / 3600000);
-    const date = new Date(s.startAt).toLocaleDateString("de-DE", {
+    const date = new Date(s.startAt).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin",
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
@@ -83,7 +83,14 @@ export async function POST(req: Request) {
     const m = new RegExp(`^RE-${year}-(\\d+)$`).exec(inv.number || "");
     return m ? Math.max(max, Number(m[1])) : max;
   }, 0);
-  const number = `RE-${year}-${String(maxSeq + 1).padStart(3, "0")}`;
+  // Fortlaufend und lückenlos eindeutig (Sicherheits-Prüfung, 13.12.2026):
+  // ein eigener Zähler je Jahr, atomar hochgezählt — so entsteht auch nach
+  // einem Löschen oder bei zwei gleichzeitigen Anlagen nie eine Nummer doppelt.
+  const seq = await updateJson<{ last: number }>(
+    `tmax/invoice-seq/${encodeURIComponent(user.email.toLowerCase())}/${year}.json`,
+    (cur) => ({ last: Math.max(cur?.last || 0, maxSeq) + 1 }),
+  );
+  const number = `RE-${year}-${String(seq?.last || maxSeq + 1).padStart(3, "0")}`;
 
   const invoice: Invoice = {
     id: randomUUID(),
@@ -117,6 +124,14 @@ export async function PATCH(req: Request) {
   if (!invoice) return NextResponse.json({ error: "Rechnung nicht gefunden." }, { status: 404 });
 
   if (action === "delete") {
+    // Nur Entwürfe lassen sich löschen; verschickte oder bezahlte
+    // Rechnungen bleiben (Aufbewahrungspflicht) — Storno statt Löschen.
+    if (invoice.status !== "draft" || invoice.sentAt) {
+      return NextResponse.json(
+        { error: "Verschickte oder bezahlte Rechnungen bleiben gespeichert. Erstelle bei Bedarf eine Gutschrift." },
+        { status: 409 },
+      );
+    }
     await deleteJson(invoicePath(user.email, id));
     return NextResponse.json({ ok: true });
   }
@@ -124,6 +139,9 @@ export async function PATCH(req: Request) {
     const status = String(body.status || "");
     if (status !== "draft" && status !== "open" && status !== "paid") {
       return NextResponse.json({ error: "Unbekannter Status." }, { status: 400 });
+    }
+    if (status === "draft" && (invoice.status === "paid" || invoice.sentAt)) {
+      return NextResponse.json({ error: "Eine verschickte Rechnung wird kein Entwurf mehr." }, { status: 409 });
     }
     invoice.status = status;
     await putJson(invoicePath(user.email, invoice.id), invoice);

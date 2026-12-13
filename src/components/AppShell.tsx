@@ -43,6 +43,7 @@ import Onboarding from "./Onboarding";
 import RoleBadge from "./RoleBadge";
 import { roleBadgeLabel } from "@/lib/rolebadge";
 import { noteServerTime } from "@/lib/servertime";
+import { startQueueSync } from "@/lib/offlinequeue";
 import Sheet from "./Sheet";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
@@ -244,17 +245,6 @@ function TabIcon({ icon, size = 20 }: { icon: ReactNode; size?: number }) {
  * (ruhig, hochmodern). Er öffnet je nach Kontext das Pop-up (Desktop)
  * oder das Sheet/die Seitenleiste (Mobil) — die Sprache bleibt gleich.
  */
-/** Menü-Icon (Regler) für die Sidebar-Bottom-Leiste. */
-export function MenuSlidersIcon() {
-  return (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden>
-      <path d="M4 7h9M19 7h1M4 17h3M13 17h7" />
-      <circle cx="16" cy="7" r="2.2" />
-      <circle cx="10" cy="17" r="2.2" />
-    </svg>
-  );
-}
-
 export function ChevronMenuButton({
   onClick,
   open = false,
@@ -392,6 +382,11 @@ function SidebarNav({
   // Belohnungs-Stand für die Karte ganz unten (Stefan, 12.12.2026,
   // 11:40 Uhr): Coins + Level direkt sichtbar, nicht versteckt.
   const [game, setGame] = useState<{ balance: number; level: number; levelName: string; progress: number } | null>(null);
+  // Offline gelegte Stempel (v. a. „Schicht beenden") überall
+  // nachsenden — nicht erst, wenn jemand die Uhr-Ansicht öffnet.
+  useEffect(() => {
+    startQueueSync();
+  }, []);
   useEffect(() => {
     void (async () => {
       const res = await fetch("/api/game/me", { cache: "no-store" }).catch(() => null);
@@ -802,7 +797,10 @@ function SidebarAccount({
   if (collapsed) {
     return (
       <div ref={rootRef} className="relative mt-auto">
-        <div className="flex flex-col items-center gap-1.5 rounded-card bg-primary-faint p-2 ring-1 ring-primary/15">
+        {/* Fuß der Seitenleiste wie bei Claude (Stefan, 13.12.2026):
+            ruhiger fester Container, nur Zeichen — Glocke und das
+            eigene Profilbild öffnen das Menü. Keine Tönung, kein Text. */}
+        <div className="flex flex-col items-center gap-1 rounded-[18px] bg-fill p-1.5">
           <NotificationsBell placement="up" />
           <button
             ref={btnRef}
@@ -810,9 +808,9 @@ function SidebarAccount({
             onClick={() => setOpen((v) => !v)}
             aria-label="Menü"
             aria-expanded={open}
-            className="grid h-10 w-10 place-items-center rounded-full bg-white text-soft ring-1 ring-line transition-colors duration-75 hover:text-ink"
+            className="grid h-10 w-10 place-items-center rounded-full transition hover:bg-ink/5"
           >
-            <MenuSlidersIcon />
+            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={30} />
           </button>
         </div>
         {open && (
@@ -880,19 +878,28 @@ function SidebarAccount({
 
   return (
     <div ref={rootRef} className="relative mt-auto">
-      <div className="flex items-center gap-2 rounded-card bg-primary-faint p-2 ring-1 ring-primary/15">
-        <NotificationsBell placement="up" />
+      {/* Fuß der Seitenleiste wie bei Claude (Stefan, 13.12.2026): ein
+          fester, ruhiger Container — Profil (öffnet das Menü) links,
+          rechts nur Zeichen. Kein blauer Rahmen, kein Text-Knopf „Menü". */}
+      <div className="flex items-center gap-1 rounded-[18px] bg-fill p-1.5">
         <button
           ref={btnRef}
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-label="Menü"
           aria-expanded={open}
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[14.5px] font-semibold text-ink ring-1 ring-line transition-colors duration-75 hover:bg-fill"
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] px-1.5 py-1.5 text-left transition hover:bg-ink/5"
         >
-          <MenuSlidersIcon />
-          Menü
+          <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={30} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[14px] font-semibold leading-tight tracking-tight">{userName}</span>
+            <span className="block truncate text-[12px] font-medium leading-tight text-soft">Schifta {TARIFE[tarif].name}</span>
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft">
+            <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
+          </svg>
         </button>
+        <NotificationsBell placement="up" />
       </div>
       {open && (
         <div
@@ -1324,6 +1331,9 @@ export default function AppShell({
     // Uhr den laufenden Stand sofort zeigen.
     const onShifts = () => void loadShifts();
     window.addEventListener("schifta:shifts-changed", onShifts);
+    // Inbox geändert (gelesen, archiviert, gelöscht): Zähler sofort neu.
+    const onInbox = () => void loadUnread();
+    window.addEventListener("schifta:inbox-changed", onInbox);
     // Konsistenz bei Rückkehr (Timer-Logik, 12.12.2026, 19:26 Uhr):
     // Endet eine Schicht auf einem anderen Gerät oder durch den
     // Admin, während diese App im Hintergrund liegt, konvergieren
@@ -1357,6 +1367,7 @@ export default function AppShell({
       clearInterval(live);
       window.removeEventListener("schifta:company-changed", onCompany);
       window.removeEventListener("schifta:shifts-changed", onShifts);
+      window.removeEventListener("schifta:inbox-changed", onInbox);
       window.removeEventListener("focus", onWake);
       document.removeEventListener("visibilitychange", onWake);
     };
@@ -1560,13 +1571,13 @@ export default function AppShell({
             {/* Fixierter Glas-Header wie in der Haupt-Shell
                 (Stefan, 22:11 Uhr). */}
             <div className="glass-header sticky top-0 z-50 -mx-6 px-6 pb-4 lg:mx-0 lg:px-0">
-              <AppTopBar
+              <div className="page-w-bar"><AppTopBar
                 userName={liveUserName}
                 userEmail={userEmail}
                 userAvatarUrl={liveAvatarUrl}
                 onOpenSidebar={() => setNavOpen(true)}
                 onOpenInbox={() => setClientView("inspections")}
-              />
+              /></div>
             </div>
             {/* Mobil: Umschalter Kontrolle / Dokumente (Bündel 10). */}
             <div className="mt-5 flex rounded-full bg-fill p-1 lg:hidden" role="tablist" aria-label="Bereiche">
@@ -1589,7 +1600,7 @@ export default function AppShell({
                 </button>
               ))}
             </div>
-            <div className="flex-1 pb-24 pt-7 lg:mx-auto lg:w-full lg:max-w-[92rem] lg:px-8 lg:pb-32 lg:pt-10">
+            <div className="flex-1 pb-24 pt-7 page-w lg:pb-32 lg:pt-10">
               {clientView === "documents" ? <DocumentsView /> : <InspectionsView />}
             </div>
           </div>
@@ -1663,7 +1674,7 @@ export default function AppShell({
             const hasActive = group.items.some((i) => i.active);
             const groupOpen = gi === 0 || sbCollapsed || hasActive || Boolean(sbGroupsOpen[group.title]);
             return (
-            <div key={group.title || "haupt"} className={gi > 0 ? "mt-4" : ""}>
+            <div key={group.title || `haupt-${gi}`} className={gi > 0 ? "mt-4" : ""}>
               {gi > 0 &&
                 (sbCollapsed ? (
                   <div className="mx-3 mb-3" aria-hidden />
@@ -1757,22 +1768,24 @@ export default function AppShell({
             (fixierte Pille oben rechts) gehört mit in diese Zone. */}
         <div
           className={`glass-header sticky top-0 z-50 -mx-6 px-6 pb-4 lg:mx-0 lg:px-0 ${
-            demo ? "pt-12 lg:pt-0" : ""
+            demo ? "pt-12 lg:pt-14" : ""
           }`}
         >
-          <AppTopBar
+          <div className="page-w-bar"><AppTopBar
             userName={liveUserName}
             userEmail={userEmail}
             userAvatarUrl={liveAvatarUrl}
             onOpenSidebar={() => setNavOpen(true)}
             onOpenInbox={() => goTab("inbox")}
             onOpenGroup={() => goTab(isAdmin ? "admin" : "schedule")}
-          />
+            showNotices={!section && tab === "home"}
+            showCount={Boolean(section) || tab !== "inbox"}
+          /></div>
         </div>
 
         <div
           key={section ? `section-${section}` : `tab-${tab}`}
-          className="view-in flex-1 pb-[136px] pt-10 lg:mx-auto lg:w-full lg:max-w-[92rem] lg:px-8 lg:pb-36 lg:pt-14"
+          className="view-in flex-1 pb-[136px] pt-10 page-w lg:pb-36 lg:pt-14"
         >
           {section ? (
             <section>

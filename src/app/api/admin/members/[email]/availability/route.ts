@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { getAvailabilityV2, listExceptions, windowsForDate } from "@/lib/availability2";
 import { addDays } from "@/lib/assignment";
-import { companyMembers, companyOfOwner } from "@/lib/company";
+import { companyMembers, companyOfOwner , adminCompanyOf } from "@/lib/company";
 import { absencePrefix, approvedAbsenceOn } from "@/lib/planning";
 import { berlinDateStr } from "@/lib/planist";
 import { currentUser } from "@/lib/session";
@@ -19,7 +19,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ email: string 
   if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const me = await findUser(session.email);
   if (!me || me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
-  const company = await companyOfOwner(me.email);
+  const company = await adminCompanyOf(me);
   if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 404 });
   const { email } = await ctx.params;
   const target = decodeURIComponent(email).toLowerCase();

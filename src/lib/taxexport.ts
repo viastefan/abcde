@@ -147,7 +147,7 @@ export async function taxPdf(
   line(TAX_DISCLAIMER, 10.5, regular, GREY, 4);
   line(`Prüfvermerk: ${PRUEF_NOTICE}`, 10.5, regular, GREY, 4);
   if (meta.pruefId) line(`Prüf-ID dieses Exports: ${meta.pruefId}`, 10.5, regular, GREY, 4);
-  line(`Erstellt: ${new Date(meta.createdAt).toLocaleString("de-DE")}`, 10.5, regular, GREY, 20);
+  line(`Erstellt: ${new Date(meta.createdAt).toLocaleString("de-DE", { timeZone: "Europe/Berlin" })}`, 10.5, regular, GREY, 20);
 
   line("Lohn-Kosten (nur freigegebene Zeiten)", 14, bold, INK, 8);
   for (const r of data.payrollRows) {

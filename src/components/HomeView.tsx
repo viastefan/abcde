@@ -17,15 +17,18 @@ import AreaTag from "./AreaTag";
 import Avatar from "./Avatar";
 import LiveDot from "./LiveDot";
 import LiveShiftTimer from "./LiveShiftTimer";
-import { taskIconColor } from "@/lib/taskicons";
 import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
+import FirstSetup from "./FirstSetup";
 import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import { setDetailBack } from "@/lib/detail-nav";
 import Sheet from "./Sheet";
 import NativeConfirm from "./NativeConfirm";
+import TwoLineHeading from "./TwoLineHeading";
+import MiniMap from "./MiniMap";
+import ObjectIcon from "./ObjectIcon";
 import { runShiftAction, type ShiftActionKind } from "@/lib/shiftaction";
 import { loadQueue, OFFLINE_QUEUE_EVENT } from "@/lib/offlinequeue";
 import { matchSite, osmPointUrl } from "@/lib/geo";
@@ -58,6 +61,11 @@ type ShiftCrewPerson = {
   live?: boolean;
   /** Objekt der laufenden Schicht. */
   site?: string;
+  /** Beginn der laufenden Schicht (ISO). */
+  since?: string;
+  paused?: boolean;
+  /** Arbeitsort (nur für Admins geliefert). */
+  geo?: { lat: number; lng: number; kind: "live" | "start" | "site" };
 };
 
 function todayStr(d = new Date()): string {
@@ -103,37 +111,61 @@ function mapsRouteUrl(site: JobSite): string {
 }
 
 /** Großer Fortschritts-Ring der Stundenzettel-Karte (Primärfarbe). */
-function BigRing({ frac, pct, small = false }: { frac: number; pct: number | null; small?: boolean }) {
-  const size = small ? 52 : 120;
-  const r = (size - 11) / 2;
+/** „2 Std. 14 Min." / „35 Min." seit einem Zeitpunkt. */
+function sinceLabel(iso: string): string {
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (min < 60) return `${min} Min.`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h} Std. ${m} Min.` : `${h} Std.`;
+}
+function clockLabel(iso: string): string {
+  return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+}
+
+/** Kleiner ruhiger Fortschrittsring (grau, Füllung in Tinte) für die Zeitkarte. */
+function CalmRing({ frac, pct }: { frac: number; pct: number | null }) {
+  const size = 46;
+  const r = (size - 7) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="text-primary">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#ffffff" strokeOpacity="0.65" strokeWidth="9" />
+    <span className="relative inline-flex shrink-0 items-center justify-center text-ink" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeOpacity="0.1" strokeWidth="5" />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
           stroke="currentColor"
-          strokeWidth="10"
+          strokeOpacity="0.75"
+          strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - Math.min(1, Math.max(0, frac)))}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          style={{ transition: "stroke-dashoffset .5s cubic-bezier(.22,1,.36,1)" }}
         />
       </svg>
-      <span
-        className="absolute px-1 text-center font-bold leading-none tabular-nums tracking-tight text-primary"
-        style={{ fontSize: small ? 11 : 19 }}
-      >
-        {pct !== null ? `${pct} %` : "läuft"}
-      </span>
+      <span className="absolute text-[11px] font-bold tabular-nums">{pct !== null ? `${pct}%` : ""}</span>
     </span>
   );
 }
+
+/** Schnellzugriffe tragen dieselben 3D-Icons wie die Seitenleiste
+ *  (Stefan, 13.12.2026). Abschnitte ohne eigenes Seitenleisten-Icon
+ *  bekommen das nächstpassende aus derselben Familie. */
+const QUICK_3D: Record<string, string> = {
+  absences: "/icons3d/kalender.png",
+  materials: "/icons3d/preise.png",
+  tasks: "/icons3d/aufgaben.png",
+  forms: "/icons3d/vertrag.png",
+  documents: "/icons3d/dokumente.png",
+  devices: "/icons3d/geraet.png",
+  walk: "/icons3d/rundgang.png",
+  inspections: "/icons3d/kontrolle.png",
+  contracts: "/icons3d/vertrag.png",
+  invoices: "/icons3d/rechnung.png",
+};
 
 /**
  * Schnellzugriff-Icons (Bündel 10): einheitlicher Marken-Icon-Stil —
@@ -502,6 +534,23 @@ export default function HomeView({
 
   const active = shifts.find((s) => s.status === "running" || s.status === "paused");
   const [setupMode, setSetupMode] = useState<"create" | "join" | null>(null);
+  // Einstieg nach dem Login (Unternehmen oder Mitarbeiter): nur ohne Firma
+  // und ohne offene Einladung; „Später" gilt für diese Sitzung.
+  const [onboardingLater, setOnboardingLater] = useState(true);
+  // Einmal gestartet, bleibt der Einstieg offen, bis er selbst fertig ist
+  // (das Anlegen der Firma setzt `company` und würde ihn sonst vorzeitig
+  // schließen, bevor der Erfolgsmoment erscheint).
+  const [setupStarted, setSetupStarted] = useState(false);
+  useEffect(() => {
+    if (company === null && pendingInvites.length === 0 && !onboardingLater) setSetupStarted(true);
+  }, [company, pendingInvites.length, onboardingLater]);
+  useEffect(() => {
+    try {
+      setOnboardingLater(sessionStorage.getItem("schifta:onboarding-later") === "1");
+    } catch {
+      setOnboardingLater(false);
+    }
+  }, []);
 
   /* ── Direkte Aktionen in der Schicht-Karte (Stefan, 12.12.2026,
      19:46 Uhr): Pause/Fortsetzen + Schicht beenden sitzen oben rechts
@@ -657,7 +706,7 @@ export default function HomeView({
   // Liste = Firmen-Mitglieder, angereichert mit Live-Stand von heute.
   const [teamOpen, setTeamOpen] = useState(false);
   const teamAll = useMemo(() => {
-    const byEmail = new Map<string, { name: string; email: string; avatarUrl?: string; memberRole?: string; live?: boolean; site?: string }>();
+    const byEmail = new Map<string, { name: string; email: string; avatarUrl?: string; memberRole?: string; live?: boolean; site?: string; since?: string; paused?: boolean; geo?: ShiftCrewPerson["geo"] }>();
     for (const m of companyMembers) {
       byEmail.set(m.email.toLowerCase(), { name: m.name, email: m.email, avatarUrl: m.avatarUrl, memberRole: m.memberRole });
     }
@@ -670,6 +719,9 @@ export default function HomeView({
         memberRole: p.memberRole || prev?.memberRole,
         live: p.live,
         site: p.site,
+        since: p.since,
+        paused: p.paused,
+        geo: p.geo,
       });
     }
     return [...byEmail.values()].filter((p) => p.memberRole !== "client");
@@ -837,10 +889,10 @@ export default function HomeView({
             2 Zeilen, Clamp-Box nur 62 px). Ohne Clamp rendert die
             Begrüßung vollständig — die 2-Zeilen-Grenze halten die
             kurzen Pool-Sätze. */}
-        <h2 className="text-[30px] font-bold leading-[1.04] tracking-[-0.035em] lg:text-[38px]">
+        <TwoLineHeading className="h1-w font-bold leading-[1.08] tracking-[-0.035em]" max={30} maxLg={38}>
           <span aria-hidden className="mr-2 inline-block align-[-0.06em] text-[0.92em]">👋</span>
           {greetingText || greeting()}
-        </h2>
+        </TwoLineHeading>
         {/* FINAL (Stefan, 16:38 Uhr): Unter der Begrüßung steht NICHTS —
             kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}
       </div>
@@ -928,6 +980,15 @@ export default function HomeView({
             </button>
           </div>
         </section>
+      )}
+      {setupStarted && !onboardingLater && (
+        <FirstSetup
+          userName={userName}
+          onDone={() => {
+            setSetupStarted(false);
+            setOnboardingLater(true);
+          }}
+        />
       )}
       <CompanySetupSheet
         open={setupMode !== null}
@@ -1153,6 +1214,37 @@ export default function HomeView({
               <path d="M6 9l6 6 6-6" />
             </svg>
           </button>
+          {/* Wer arbeitet gerade (Stefan, 13.12.2026): je Person
+              Profilbild, seit wann, Beginn und Ort — dazu eine kleine
+              quadratische Karte (Ort nur für Admins, wie in der
+              Live-Ansicht). Immer sichtbar, ohne Aufklappen. */}
+          {teamAll.some((p) => p.live) && (
+            <ul className="mt-4 flex flex-col gap-2">
+              {teamAll
+                .filter((p) => p.live)
+                .sort((a, b) => (a.since || "").localeCompare(b.since || ""))
+                .map((p) => (
+                  <li key={p.email} className="worker-row flex items-center gap-3 rounded-[20px] p-2 pr-3">
+                    <MiniMap lat={p.geo?.lat} lng={p.geo?.lng} live={p.geo?.kind === "live"} size={64} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2">
+                        <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={22} />
+                        <span className="truncate text-[15px] font-bold tracking-tight">{p.name}</span>
+                      </span>
+                      <span className="mt-1 block truncate text-[13px] font-semibold tabular-nums text-ink">
+                        {p.paused ? "In der Pause" : "Arbeitet"}
+                        {p.since ? ` seit ${sinceLabel(p.since)}` : ""}
+                      </span>
+                      <span className="block truncate text-[13px] font-medium tabular-nums text-soft">
+                        {[p.since ? `Beginn ${clockLabel(p.since)} Uhr` : "", p.site || (p.geo?.kind === "start" ? "Start-Ort erfasst" : "")]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+            </ul>
+          )}
           {teamOpen && (
             <div className="mt-5 grid grid-cols-3 gap-x-2 gap-y-4">
               {teamAll.map((p) => (
@@ -1196,31 +1288,35 @@ export default function HomeView({
               const progress = taskProgress(t);
               const entry = entryFor(t);
               const objectName = t.siteName || t.title;
-              const category = t.planId ? "Reinigung · Putzplan" : "Aufgabe";
-              const categoryColor = t.planId ? "#7763b4" : taskIconColor(t.areas[0]?.icon || "standard");
+              const site = companySites.find((x) => x.name === t.siteName) || null;
+              const when = entry ? windowLabel(entry) : t.dueTime ? `bis ${t.dueTime} Uhr` : "";
+              const sub = [when, t.siteName && t.title !== t.siteName ? t.title : ""].filter(Boolean).join(", ");
               return (
                 <article
                   key={t.id}
                   className="w-[86%] min-w-[86%] snap-start rounded-card bg-white p-5 card-soft sm:w-[420px] sm:min-w-[420px]"
                 >
-                  <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight" style={{ color: categoryColor }}>
-                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: categoryColor }} aria-hidden />
-                    {category}
-                    <span className="font-medium text-faint">· Heute</span>
-                    {progress.complete && <span className="ml-auto font-bold text-live">Erledigt</span>}
-                  </span>
-                  <h3 className="mt-1.5 text-[24px] font-bold leading-[1.08] tracking-tight">{objectName}</h3>
-                  <p className="mt-1.5 text-[15px] font-medium tabular-nums text-soft">
-                    {entry ? windowLabel(entry) : t.dueTime ? `bis ${t.dueTime} Uhr` : "Heute"}
-                    {t.siteName && t.title !== t.siteName ? ` · ${t.title}` : ""}
-                  </p>
+                  {/* Objekt-Kopf (Stefan, 13.12.2026, IMG_3031): kein
+                      Etikett mehr darüber — das Objekt trägt sein Zeichen
+                      (Tabler-Icon passend zur Bezeichnung). Ein Tipp auf
+                      Zeichen und Namen öffnet die Projekt-Details, die
+                      früher im doppelten „Projekte"-Raster standen. */}
+                  <button
+                    type="button"
+                    onClick={() => (site ? setDetailProject(site) : setDetailTask(t))}
+                    className="flex w-full items-center gap-3 text-left"
+                    aria-label={site ? `Projekt ${objectName} ansehen` : `${objectName} öffnen`}
+                  >
+                    <ObjectIcon name={objectName} size={46} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[22px] font-bold leading-[1.1] tracking-tight">{objectName}</span>
+                      {sub && <span className="mt-0.5 block truncate text-[14.5px] font-medium tabular-nums text-soft">{sub}</span>}
+                    </span>
+                    {progress.complete && <span className="shrink-0 text-[13px] font-bold text-live">Erledigt</span>}
+                  </button>
                   {progress.total > 0 && (
                     <>
-                      <p className="mt-1.5 text-[14px] font-semibold tabular-nums text-soft">
-                        {progress.done} von {progress.total}{" "}
-                        {progress.total === 1 ? "Bereich" : "Bereichen"} erledigt
-                      </p>
-                      <span className="mt-2.5 flex flex-wrap gap-1.5">
+                      <span className="mt-3.5 flex flex-wrap gap-1.5">
                         {(t.areas || []).map((a) => (
                           <AreaTag key={a.id} icon={a.icon} label={a.label} done={a.done} size="sm" />
                         ))}
@@ -1241,16 +1337,15 @@ export default function HomeView({
                 key={e.id}
                 className="w-[86%] min-w-[86%] snap-start rounded-card bg-white p-5 card-soft sm:w-[420px] sm:min-w-[420px]"
               >
-                <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-primary">
-                  <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
-                  Einsatz
-                  <span className="font-medium text-faint">· Heute</span>
+                <span className="flex items-center gap-3">
+                  <ObjectIcon name={e.label || e.title} size={46} />
+                  <span className="min-w-0 flex-1">
+                    <h3 className="truncate text-[22px] font-bold leading-[1.1] tracking-tight">{e.label || e.title}</h3>
+                    <span className="mt-0.5 block truncate text-[14.5px] font-medium tabular-nums text-soft">
+                      {[windowLabel(e), e.label && e.title !== e.label ? e.title : ""].filter(Boolean).join(", ")}
+                    </span>
+                  </span>
                 </span>
-                <h3 className="mt-1.5 text-[24px] font-bold leading-[1.08] tracking-tight">{e.label || e.title}</h3>
-                <p className="mt-1.5 text-[15px] font-medium tabular-nums text-soft">
-                  {windowLabel(e)}
-                  {e.label && e.title !== e.label ? ` · ${e.title}` : ""}
-                </p>
                 <button
                   onClick={() => onNavigate("tasks")}
                   className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80"
@@ -1259,58 +1354,6 @@ export default function HomeView({
                 </button>
               </article>
             ))}
-          </div>
-        </section>
-      )}
-
-      {/* ── Projekt-Grid (Stefan, 12.12.2026, 11:42 Uhr): Unter
-          „Alle Projekte" stehen die Projekte als EIGENE Container
-          im Raster — jeder mit STANDORT und AUFTRAGGEBER; ein Tipp
-          öffnet die Projekt-Details (Sheet unten). */}
-      {companySites.length > 0 && (
-        <section className="mt-10" aria-label="Projekte">
-          <h3 className="text-section font-bold tracking-tight">Projekte</h3>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {companySites.map((site) => {
-              const client = companyMembers.find((m) => site.clientEmail && m.email.toLowerCase() === site.clientEmail.toLowerCase());
-              const clientLabel = client?.name || site.clientEmail || company?.name || "—";
-              const crew = teamToday.filter((p) => p.site === site.name);
-              const openCount = todaysTasks.filter((t) => t.siteName === site.name && !taskProgress(t).complete).length;
-              return (
-                <button
-                  key={site.id}
-                  type="button"
-                  onClick={() => setDetailProject(site)}
-                  className="rounded-card bg-white p-5 text-left card-soft transition hover:bg-fill/60 active:scale-[0.99]"
-                >
-                  <span className="flex items-start justify-between gap-3">
-                    <span className="min-w-0 truncate text-[19px] font-bold tracking-tight">{site.name}</span>
-                    <span aria-hidden className="shrink-0 text-[15px] font-semibold text-primary">Details →</span>
-                  </span>
-                  <span className="mt-2 flex items-center gap-1.5 text-[13.5px] font-medium text-soft">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
-                      <path d="M12 21s-6.5-5.4-6.5-10.4a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21z" />
-                      <circle cx="12" cy="10.8" r="2.4" />
-                    </svg>
-                    <span className="truncate">{site.address || "Standort hinterlegt"}</span>
-                  </span>
-                  <span className="mt-1 block truncate text-[13.5px] font-medium text-soft">
-                    Auftraggeber: <span className="font-semibold text-ink">{clientLabel}</span>
-                  </span>
-                  {/* AVATAR-LOGIK (Stefan, 12.12.2026, 17:59 Uhr):
-                      Keine Avatar-Stapel mehr in den Projekt-Karten
-                      — Anwesenheit steht als Text („2 vor Ort");
-                      Profilbilder nur noch im Team-Container. */}
-                  {(crew.length > 0 || openCount > 0) && (
-                    <span className="mt-3 block text-[12.5px] font-semibold text-soft">
-                      {crew.length > 0 ? `${crew.length} vor Ort` : ""}
-                      {crew.length > 0 && openCount > 0 ? " · " : ""}
-                      {openCount > 0 ? `${openCount} Aufgaben offen` : ""}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
           </div>
         </section>
       )}
@@ -1332,26 +1375,27 @@ export default function HomeView({
       {(!isLead || active || hasOwnShiftToday) && (
       <button
         onClick={onGoTimesheet}
-        className="bento-half mt-6 flex w-full items-center gap-3.5 rounded-card bg-primary-soft px-4 py-3.5 text-left shadow-chip transition hover:brightness-[0.99]"
+        className="bento-half mt-6 flex w-full items-center gap-4 rounded-card bg-white p-5 text-left card-soft transition hover:opacity-90"
         aria-label="Zum Stundenzettel"
       >
-        <span className="flex shrink-0 flex-col items-center gap-1">
-          <BigRing frac={monthSollMs > 0 ? monthIstMs / monthSollMs : 0} pct={ringPct} small />
-          <span className="text-[12px] font-bold tracking-tight text-primary">IST / SOLL</span>
-        </span>
+        {/* Ruhige Zeitkarte (Stefan, 13.12.2026, IMG_3028): keine
+            blaue Tönung, kein Etikett „IST / SOLL", kein Kreis-Pfeil —
+            dieselbe Fläche wie die Team-Karte. Der Ring erscheint nur,
+            wenn es ein Soll gibt, gegen das gezählt wird. */}
+        {monthSollMs > 0 && <CalmRing frac={monthIstMs / monthSollMs} pct={ringPct} />}
         <span className="min-w-0 flex-1">
-          <span className="block text-[15.5px] font-bold tabular-nums leading-snug tracking-tight">
-            {fmtHM(monthIstMs)} <span className="text-[13.5px] font-semibold text-soft">gearbeitet · {monthName}</span>
+          <span className="block text-[17px] font-bold tabular-nums leading-snug tracking-tight">
+            {fmtHM(monthIstMs)} <span className="text-[15px] font-semibold text-soft">im {monthName}</span>
           </span>
-          <span className="mt-0.5 block text-[13.5px] font-medium tabular-nums leading-snug text-soft">
+          <span className="mt-0.5 block text-[14px] font-medium tabular-nums leading-snug text-soft">
             {monthSollMs > 0
-              ? `Soll ${fmtHM(monthSollMs)} · noch ${fmtHM(Math.max(0, monthSollMs - monthIstMs))} offen${monthBreakMs > 0 ? ` · Pausen ${fmtHM(monthBreakMs)}` : ""}`
-              : "Noch kein Soll geplant — Einsätze erscheinen hier automatisch."}
+              ? `Soll ${fmtHM(monthSollMs)}, noch ${fmtHM(Math.max(0, monthSollMs - monthIstMs))} offen`
+              : "Stundenzettel ansehen"}
           </span>
         </span>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-chip">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M5 12h14M13 6l6 6-6 6" />
+        <span className="shrink-0 text-soft" aria-hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 5l7 7-7 7" />
           </svg>
         </span>
       </button>
@@ -1364,8 +1408,13 @@ export default function HomeView({
         {quickRows.map((row, i) => (
           <li key={row.id} className={i > 0 ? "" : ""}>
             <button onClick={() => onNavigate(row.id)} className="flex w-full items-center gap-4 py-3.5 text-left transition hover:opacity-75">
-              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${row.tile} ${row.color}`}>
-                <QuickIcon icon={row.icon} />
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center">
+                {QUICK_3D[row.id] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={QUICK_3D[row.id]} alt="" aria-hidden className="h-9 w-9 object-contain" />
+                ) : (
+                  <span className={row.color}><QuickIcon icon={row.icon} /></span>
+                )}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[16px] font-semibold tracking-tight">{row.title}</span>

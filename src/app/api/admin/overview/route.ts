@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { companyMembers, companyOfOwner } from "@/lib/company";
+import { companyMembers, companyOfUser } from "@/lib/company";
 import { findUser } from "@/lib/auth";
 import { siteMatchFor } from "@/lib/geo";
 import { listCompanyInvites } from "@/lib/invites";
@@ -35,18 +35,23 @@ export async function GET() {
     return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
   }
   const me = await findUser(user.email);
-  const company = me ? await companyOfOwner(me.email) : null;
+  // companyOfUser statt nur companyOfOwner (BUG-FIX 13.12.2026, Stefan:
+  // „wo stehen die 4 Entscheidungs-Container?"): Ein Admin, der einer
+  // Firma beigetreten ist (nicht Inhaber), bekam hier keine Firma —
+  // die Übersicht war leer und die vier Kacheln verschwanden.
+  const company = me ? await companyOfUser(me) : null;
   if (!company) return NextResponse.json({ members: [], company: null });
   // Putzpläne: kommende Einsätze auffüllen, damit die Heute-Ansicht
   // des Betreibers (und der Arbeitskräfte) immer aktuell ist.
   await materializeCompanyPlans(company.id);
   const today = todayStr();
-  const memberUsers = await companyMembers(company.id);
+  const owner = me && company.ownerEmail.toLowerCase() !== me.email.toLowerCase() ? await findUser(company.ownerEmail) : null;
+  const memberUsers = [...(owner ? [owner] : []), ...(await companyMembers(company.id))];
   const people = [
     ...(me
       ? [{ name: me.name, email: me.email, avatarUrl: me.avatarUrl, role: me.role, source: me.source, memberRole: "admin" as string }]
       : []),
-    ...memberUsers.map((m) => ({
+    ...memberUsers.filter((m) => m.email.toLowerCase() !== me?.email.toLowerCase()).map((m) => ({
       name: m.name,
       email: m.email,
       avatarUrl: m.avatarUrl,

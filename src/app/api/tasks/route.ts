@@ -2,12 +2,12 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner, companyOfUser } from "@/lib/company";
+import { companyMembers, companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
 import { awardCoins, COIN_RULES } from "@/lib/game";
 import { explainTask } from "@/lib/taskexplain";
 import { normalizeTask } from "@/lib/normalize";
 import { currentUser } from "@/lib/session";
-import { deleteJson, listJson, putFile, putJson } from "@/lib/store";
+import { deleteJson, listJson, putFile, putJson, updateJson } from "@/lib/store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
 import { taskProgress, type Task, type TaskArea } from "@/lib/types";
 
@@ -91,7 +91,7 @@ export async function GET() {
   const withExplain = (list: Task[]) => list.map((t) => ({ ...t, explain: explainTask(t) }));
   if (user.role === "lead") {
     const me = await findUser(user.email);
-    const company = me ? await companyOfOwner(me.email) : null;
+    const company = me ? await adminCompanyOf(me) : null;
     const visible = company ? tasks.filter((t) => t.companyId === company.id) : [];
     return NextResponse.json({ tasks: withExplain(visible), scope: "company" });
   }
@@ -111,7 +111,7 @@ export async function POST(req: Request) {
   const me = await findUser(user.email);
   const company = me
     ? user.role === "lead"
-      ? await companyOfOwner(me.email)
+      ? await adminCompanyOf(me)
       : await companyOfUser(me)
     : null;
   if (!company) {
@@ -168,26 +168,44 @@ export async function PATCH(req: Request) {
   const tasks = await allTasks();
   const task = tasks.find((t) => t.id === id);
   if (!task) return NextResponse.json({ error: "Aufgabe nicht gefunden." }, { status: 404 });
-  const isAdmin = user.role === "lead" && task.createdBy === user.email.toLowerCase();
+  // Admin der Firma der Aufgabe — nicht nur, wer sie angelegt hat
+  // (Putzplan-Aufgaben und Aufgaben anderer Admins, 13.12.2026).
+  const meStored = user.role === "lead" ? await findUser(user.email) : null;
+  const adminCo = meStored ? await adminCompanyOf(meStored) : null;
+  const isAdmin =
+    user.role === "lead" && (task.createdBy === user.email.toLowerCase() || adminCo?.id === task.companyId);
   const isAssignee = task.forEmail === user.email.toLowerCase();
 
   if (action === "toggle") {
     if (!isAssignee && !isAdmin) return NextResponse.json({ error: "Nicht deine Aufgabe." }, { status: 403 });
-    const area = (task.areas || []).find((a) => a.id === String(body.areaId || ""));
-    if (!area) return NextResponse.json({ error: "Bereich nicht gefunden." }, { status: 404 });
-    if (typeof body.done === "boolean") {
-      area.done = body.done;
-      area.doneAt = body.done ? new Date().toISOString() : undefined;
+    const areaId = String(body.areaId || "");
+    if (!(task.areas || []).some((a) => a.id === areaId)) {
+      return NextResponse.json({ error: "Bereich nicht gefunden." }, { status: 404 });
     }
-    const note = cleanText(body.note, 300);
-    if (note !== undefined) area.note = note;
-    if (typeof body.note === "string" && !body.note.trim()) area.note = undefined;
+    // Foto zuerst speichern, dann den Datensatz ATOMAR ändern: zwei
+    // gleichzeitige Häkchen (zwei Leute, zwei Bereiche) überschreiben
+    // sich nicht mehr gegenseitig (Sicherheits-Prüfung, 13.12.2026).
     const photoUrl = await storeAreaPhoto(task.id, body.photo);
-    if (photoUrl) area.photoUrl = photoUrl;
-    if (body.removePhoto === true) area.photoUrl = undefined;
-    const wasComplete = taskProgress(task).complete;
-    task.completedAt = taskProgress(task).complete ? task.completedAt || new Date().toISOString() : undefined;
-    await putJson(taskPath(task.id), task);
+    const note = cleanText(body.note, 300);
+    let wasComplete = false;
+    const saved = await updateJson<Task>(taskPath(task.id), (cur) => {
+      if (!cur) return undefined;
+      const next: Task = { ...cur, areas: (cur.areas || []).map((a) => ({ ...a })) };
+      wasComplete = taskProgress(next).complete;
+      const area = next.areas!.find((a) => a.id === areaId);
+      if (!area) return undefined;
+      if (typeof body.done === "boolean") {
+        area.done = body.done;
+        area.doneAt = body.done ? new Date().toISOString() : undefined;
+      }
+      if (note !== undefined) area.note = note;
+      if (typeof body.note === "string" && !body.note.trim()) area.note = undefined;
+      if (photoUrl) area.photoUrl = photoUrl;
+      if (body.removePhoto === true) area.photoUrl = undefined;
+      next.completedAt = taskProgress(next).complete ? next.completedAt || new Date().toISOString() : undefined;
+      return next;
+    });
+    if (saved) Object.assign(task, saved);
     // Gamification: Aufgabe selbst komplett abgehakt → Coins an die
     // ausführende Person (serverseitig, idempotent — lib/game.ts).
     if (!wasComplete && task.completedAt && isAssignee) {

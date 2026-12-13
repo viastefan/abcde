@@ -12,7 +12,10 @@ function cleanDate(value: string | null): string | undefined {
 }
 
 function csvCell(value: string): string {
-  return `"${value.replace(/"/g, '""')}"`;
+  // Formel-Schutz für Excel (Sicherheits-Prüfung, 13.12.2026): Ein Objekt-
+  // name wie „=HYPERLINK(…)" würde sonst beim Öffnen ausgeführt.
+  const safe = /^[=+\-@\t\r]/.test(value) && !/^-?\d/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 /** Zeiten-Export als CSV oder PDF (?format=csv|pdf&from=YYYY-MM-DD&to=YYYY-MM-DD). */
@@ -60,9 +63,9 @@ export async function GET(req: Request) {
     const driveMs = driveMsTotal(s);
     rows.push(
       [
-        new Date(s.startAt).toLocaleDateString("de-DE"),
-        new Date(s.startAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }),
-        s.endAt ? new Date(s.endAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "",
+        new Date(s.startAt).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" }),
+        new Date(s.startAt).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }),
+        s.endAt ? new Date(s.endAt).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }) : "",
         formatDuration(netMs(s)),
         (s.breaks || []).length || s.breakMinutesFixed ? formatDuration(breakMs) : "",
         driveMs ? formatDuration(driveMs) : "",

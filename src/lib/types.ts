@@ -1055,7 +1055,16 @@ export type AppNotification = {
   body: string;
   createdAt: string;
   readAt?: string;
+  /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
+   *  gespeichert und jederzeit unter „Archiv" abrufbar. */
+  archivedAt?: string;
+  /** Gelöscht = Papierkorb, nie endgültig: bleibt gespeichert, jederzeit
+   *  unter „Gelöscht" abrufbar und wiederherstellbar. */
+  deletedAt?: string;
 };
+
+/** Ablage einer Nachricht: Eingang, Archiv oder Papierkorb. */
+export type NotificationBox = "inbox" | "archive" | "trash";
 
 export type WalkStatus = "running" | "done";
 

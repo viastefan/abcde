@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner } from "@/lib/company";
+import { companyMembers, companyOfOwner , adminCompanyOf } from "@/lib/company";
 import { currentUser } from "@/lib/session";
 import { listTerms, saveTerms } from "@/lib/terms";
 import type { EmployeeTerms } from "@/lib/types";
@@ -10,7 +10,7 @@ async function adminCompany() {
   if (!session) return { error: "Nicht eingeloggt.", status: 401 } as const;
   const me = await findUser(session.email);
   if (!me || me.role !== "lead") return { error: "Nur für Admins.", status: 403 } as const;
-  const company = await companyOfOwner(me.email);
+  const company = await adminCompanyOf(me);
   if (!company) return { error: "Keine Firma.", status: 404 } as const;
   return { me, company } as const;
 }

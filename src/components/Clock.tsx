@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
+import { patchShiftWithRetry } from "@/lib/shiftaction";
 import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
 import { getActiveSite, getAutoSwitch, setActiveSite as setActiveSiteContext } from "@/lib/site-context";
 import { naechsteMotivation } from "@/lib/motivation";
@@ -440,7 +441,13 @@ export default function Clock({
       });
     }
     setQueue(loadQueue());
-    setHint("Offline — Start gespeichert, Sync folgt automatisch.");
+    setHint(
+      kind === "stop"
+        ? "Kein Netz — Schichtende auf dem Gerät gesichert, wird automatisch gesendet."
+        : kind === "start"
+          ? "Kein Netz — Start auf dem Gerät gesichert, wird automatisch gesendet."
+          : "Kein Netz — auf dem Gerät gesichert, wird automatisch gesendet.",
+    );
     if (kind === "stop") {
       // Feierabend-Pop-up auch offline (Siegel-Zeile sagt ehrlich:
       // Verankerung folgt beim Sync).
@@ -485,11 +492,8 @@ export default function Clock({
             queueOffline(kind, geo);
             return;
           }
-          res = await fetch("/api/shifts", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: active.id, action: kind, geo }),
-          });
+          res = await patchShiftWithRetry({ id: active.id, action: kind, geo });
+          if (!res) networkFail = true;
         }
       } catch {
         networkFail = true;
@@ -779,6 +783,9 @@ export default function Clock({
       .filter((s) => new Date(s.startAt).toDateString() === today)
       .sort((a, b) => a.startAt.localeCompare(b.startAt));
     for (const s of todays) {
+      // Die laufende Schicht steht oben schon groß (Start, Ort, Zeit);
+      // hier nur, wenn sie Pausen hat, die oben nicht stehen.
+      if (s.id === active?.id && !(s.breaks || []).length) continue;
       const events: TodayEvent[] = [
         {
           key: `${s.id}-start`,
@@ -805,8 +812,11 @@ export default function Clock({
   }
 
   const ownPos = liveOptIn && livePos ? livePos : active?.startGeo;
+  // Steht man im Bereich des Objekts, liegen beide Punkte übereinander;
+  // dann trägt nur das Objekt den Punkt (live: grüner Puls daran).
+  const atSite = Boolean(activeSite && activeMatch?.within && !(liveOptIn && livePos));
   const clockMarkers = [
-    ...(ownPos
+    ...(ownPos && !atSite
       ? [
           {
             id: "me",
@@ -827,7 +837,7 @@ export default function Clock({
             lng: activeSite.lng,
             label: activeSite.name,
             sub: activeSite.address || "Objekt",
-            color: "#2545d3",
+            color: atSite ? "#1e9e5a" : "#2545d3",
             href: osmPointUrl(activeSite.lat, activeSite.lng),
           },
         ]
@@ -870,7 +880,7 @@ export default function Clock({
   }, [activeId, activeObjectName]);
 
   return (
-    <div className="mx-auto w-full max-w-[680px]">
+    <div className="w-full">
       {/* Status-Karte (Bündel 11): Status, Objekt, Standort, Arbeitszeit —
           alles auf einen Blick, ohne Dekor und ohne Erklärtext. */}
       <section>
@@ -885,38 +895,59 @@ export default function Clock({
             Verschwinden). Google-Karte mit Key, sonst die eingebaute
             helle Fallback-Karte (GoogleMap fällt selbst zurück). */}
         {(active || preSite) && (
-          // Randlos (Stefan, 23:00 Uhr): Die Karten-Karte läuft mobil
-          // an die Kanten — KEIN Rand unten/links/rechts, keine
-          // Rundung, keine Linie. Desktop bleibt die ruhige Karte.
-          <div className="-mx-6 mb-4 overflow-hidden lg:mx-0 lg:rounded-card">
+          // Runde Karte mit Zustand als Glas-Pille darauf (Stefan,
+          // 13.12.2026; ersetzt „randlos" vom 11.12.): Die Karte hält den
+          // Seitenrand der Seite, alle vier Ecken sind rund, darunter
+          // gibt es keinen eigenen Streifen mehr. Die Pille sagt, was
+          // die Karte zeigt, und öffnet den Punkt in der Karten-App.
+          <div className="relative mb-4 overflow-hidden rounded-card">
             {mapMarkers.length > 0 ? (
-              <GoogleMap markers={mapMarkers} height={190} />
+              <GoogleMap markers={mapMarkers} height={220} plain />
             ) : (
-              <div className="grid h-[190px] place-items-center bg-fill px-6 text-center">
-                <div>
-                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white text-primary shadow-sm">
-                    <PinIcon />
-                  </span>
-                  <p className="mt-2.5 text-[14px] font-semibold text-soft">
-                    Kein Standort an dieser Schicht
-                  </p>
-                </div>
+              <div className="map-ground grid h-[220px] place-items-center px-6 text-center">
+                <p className="text-[14px] font-semibold text-soft">Kein Standort an dieser Schicht</p>
               </div>
             )}
-            <p className="flex items-center gap-1.5 bg-white px-6 py-2.5 text-[13px] font-medium text-soft lg:px-4">
-              {active ? (
-                liveOptIn && livePos ? (
-                  <>
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" />
-                    Live-Standort an{activeObjectName ? ` · ${activeObjectName}` : ""}
-                  </>
-                ) : (
-                  <>Start-Standort{activeObjectName ? ` · ${activeObjectName}` : ""}</>
-                )
+            {(() => {
+              const point = active ? ownPos : preSite;
+              const text = active
+                ? liveOptIn && livePos
+                  ? `Live-Standort${activeObjectName ? `, ${activeObjectName}` : ""}`
+                  : !active.startGeo
+                    ? ""
+                    : activeMatch
+                      ? activeMatch.within
+                        ? `Am Objekt, ${distanceText(activeMatch.distanceM)} entfernt`
+                        : `${distanceText(activeMatch.distanceM)} vom Objekt entfernt`
+                      : `Standort erfasst, ± ${active.startGeo.accuracy ?? "?"} m`
+                : preSite
+                  ? preSite.name
+                  : "";
+              if (!text) return null;
+              const dot =
+                active && liveOptIn && livePos
+                  ? "animate-pulse bg-live"
+                  : active && activeMatch && !activeMatch.within
+                    ? "bg-warn"
+                    : active
+                      ? "bg-live"
+                      : "bg-primary";
+              const inner = (
+                <>
+                  <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
+                  <span className="truncate">{text}</span>
+                </>
+              );
+              const cls =
+                "map-pill absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold";
+              return point ? (
+                <a href={osmPointUrl(point.lat, point.lng)} target="_blank" rel="noreferrer" className={cls} aria-label={`${text}, in Karten öffnen`}>
+                  {inner}
+                </a>
               ) : (
-                <>Einsatzort{preSite ? ` · ${preSite.name}` : ""}</>
-              )}
-            </p>
+                <p className={cls}>{inner}</p>
+              );
+            })()}
           </div>
         )}
         {/* Zeiterfassungs-Container (Ansage Stefan, 11.12.2026):
@@ -926,19 +957,13 @@ export default function Clock({
             Schrift. Die laufende Zeit fällt sofort ins Auge; alle
             Elemente der Karte sind in beiden Themes sauber lesbar. */}
         <div
-          className={`rounded-card bg-ink px-6 py-7 text-paper ring-1 ring-ink dark:bg-paper dark:text-ink dark:ring-line ${
-            active && active.status === "running" ? "shadow-[0_0_0_2px_var(--color-live)]" : ""
+          className={`clock-card rounded-card px-6 py-7 ${
+            active ? (active.status === "paused" ? "is-paused" : "is-running") : ""
           }`}
         >
           {active ? (
             <>
               <p className="flex items-center gap-2 text-[15px] font-semibold">
-                <span
-                  aria-hidden
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                    active.status === "paused" ? "bg-pause" : "animate-pulse bg-live"
-                  }`}
-                />
                 {active.status === "paused"
                   ? `In Pause seit ${clockTime(openBreak?.startAt ?? active.startAt)} Uhr`
                   : `Schicht läuft seit ${clockTime(active.startAt)} Uhr`}
@@ -955,24 +980,12 @@ export default function Clock({
                 <p className="mt-3 text-headline font-bold leading-[1.12] tracking-tight">{activeObjectName}</p>
               )}
               {activeSite?.address && <p className="mt-1 text-sm text-paper/60 dark:text-soft">{activeSite.address}</p>}
-              <p
-                className={`mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium ${
-                  !active.startGeo ? "text-paper/50 dark:text-faint" : activeMatch && !activeMatch.within ? "text-warn" : "text-live"
-                }`}
-              >
-                <PinIcon />
-                {stampLocationText(active, sites, active.startGeo)}
-                {active.startGeo && (
-                  <a
-                    href={osmPointUrl(active.startGeo.lat, active.startGeo.lng)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-semibold text-paper underline decoration-paper/40 underline-offset-2 transition hover:decoration-paper dark:text-ink dark:decoration-line dark:hover:decoration-ink"
-                  >
-                    Karte
-                  </a>
-                )}
-              </p>
+              {!active.startGeo && (
+                <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-paper/50 dark:text-faint">
+                  <PinIcon />
+                  {stampLocationText(active, sites, active.startGeo)}
+                </p>
+              )}
               {/* Haupt-Uhr (Bug-Fix, Stefan, 12.12.2026, 11:38 Uhr):
                   Sie zeigte die NETTO-Zeit (abzgl. Fahrzeit) — lief
                   eine Fahrt seit Schichtstart, stand sie ewig auf
@@ -1240,8 +1253,8 @@ export default function Clock({
             {done.slice(0, 14).map((s) => (
               <li key={s.id} className="rounded-card bg-white p-5 card-soft">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[24px] font-extrabold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
-                  <span className="text-[14px] font-semibold text-soft">
+                  <span className="shrink-0 whitespace-nowrap text-[24px] font-extrabold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
+                  <span className="min-w-0 text-right text-[14px] font-semibold text-soft">
                     {dayLabel(s.startAt)} · {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
                   </span>
                 </div>

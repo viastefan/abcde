@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Sheet from "./Sheet";
 import IrisFusion from "./IrisFusion";
+import { IrisSuccess } from "./IrisMoments";
 
 /**
  * Firma anlegen / Einladung nutzen (11.12.2026):
@@ -119,7 +120,7 @@ export default function CompanySetupSheet({
         <IrisFusion label={name.trim() || "Deine Firma"} />
       ) : done ? (
         <div className="py-6 text-center">
-          <p className="text-title font-bold tracking-[-0.02em]">Fertig.</p>
+          <IrisSuccess />
           <p className="mt-2 text-[15px] text-soft">{mode === "create" ? "Deine Firma ist angelegt und steht jetzt im Dashboard." : "Du bist der Firma beigetreten."}</p>
           <button onClick={close} className={`${primaryBtn} mt-6`}>
             Los geht&apos;s

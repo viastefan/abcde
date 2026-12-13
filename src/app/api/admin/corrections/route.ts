@@ -2,11 +2,12 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyOfOwner } from "@/lib/company";
-import { correctionInstant, correctionPath, listCorrections } from "@/lib/corrections";
+import { adminCompanyOf } from "@/lib/company";
+import { correctionPath, correctionRange, listCorrections } from "@/lib/corrections";
+import { isMonthLocked } from "@/lib/terms";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
-import { getJson, putJson } from "@/lib/store";
+import { getJson, putJson, updateJson } from "@/lib/store";
 import type { Company, Shift, TimeCorrection } from "@/lib/types";
 
 /**
@@ -29,7 +30,7 @@ async function ownCompany(): Promise<
     return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
   }
   const me = await findUser(user.email);
-  const company = me ? await companyOfOwner(me.email) : null;
+  const company = me ? await adminCompanyOf(me) : null;
   if (!company) {
     return { error: NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 }) };
   }
@@ -70,17 +71,42 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Dieser Nachtrag ist schon entschieden." }, { status: 409 });
   }
 
+  if (decision === "freigegeben" && (await isMonthLocked(company.id, correction.date.slice(0, 7)))) {
+    return NextResponse.json({ error: "Der Monat ist abgerechnet und gesperrt." }, { status: 409 });
+  }
+
+  // Erst den Antrag ATOMAR entscheiden, dann die Schicht anlegen — nur
+  // wer die Entscheidung gewonnen hat, schreibt die Schicht. Ein Doppel-
+  // klick auf „Freigeben" erzeugt so keine zweite Schicht mehr
+  // (Sicherheits-Prüfung, 13.12.2026).
   const now = new Date().toISOString();
-  let shiftId: string | undefined;
-  if (decision === "freigegeben") {
+  const shiftId = decision === "freigegeben" ? randomUUID() : undefined;
+  const updated = await updateJson<TimeCorrection>(correctionPath(company.id, id), (cur) =>
+    !cur || cur.status !== "ausstehend"
+      ? undefined
+      : {
+          ...cur,
+          status: decision,
+          decidedBy: user.email,
+          decidedByName: user.name,
+          decidedAt: now,
+          decisionNote: note,
+          shiftId,
+        },
+  );
+  if (!updated || updated.decidedAt !== now || updated.shiftId !== shiftId) {
+    return NextResponse.json({ error: "Dieser Nachtrag ist schon entschieden." }, { status: 409 });
+  }
+  if (decision === "freigegeben" && shiftId) {
     // Die Schicht entsteht erst jetzt — als „nachgetragen" markiert,
     // Pausen-Dauer als feste Größe (keine erfundenen Von–Bis-Zeiten).
+    const range = correctionRange(correction);
     const shift: Shift = {
-      id: randomUUID(),
+      id: shiftId,
       userEmail: correction.userEmail,
       status: "done",
-      startAt: correctionInstant(correction.date, correction.startTime),
-      endAt: correctionInstant(correction.date, correction.endTime),
+      startAt: range.startAt,
+      endAt: range.endAt,
       breaks: [],
       drives: [],
       label: correction.label,
@@ -92,19 +118,8 @@ export async function PATCH(req: Request) {
       createdAt: now,
     };
     await putJson(shiftPath(correction.userEmail, shift.id), shift);
-    shiftId = shift.id;
   }
 
-  const updated: TimeCorrection = {
-    ...correction,
-    status: decision,
-    decidedBy: user.email,
-    decidedByName: user.name,
-    decidedAt: now,
-    decisionNote: note,
-    shiftId,
-  };
-  await putJson(correctionPath(company.id, id), updated);
   await recordAudit({
     actorEmail: user.email,
     actorName: user.name,

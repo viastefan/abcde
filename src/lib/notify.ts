@@ -14,16 +14,48 @@ import { randomUUID } from "crypto";
 import { BRAND } from "./brand";
 import { mailLayout, sendMail } from "./mail";
 import { listJson, putJson } from "./store";
-import type { AppNotification, NotificationKind } from "./types";
+import type { AppNotification, NotificationBox, NotificationKind } from "./types";
 
 const enc = (email: string) => encodeURIComponent(email.toLowerCase());
 export const notificationPath = (email: string, id: string) =>
   `tmax/notifications/${enc(email)}/${id}.json`;
 export const notificationPrefix = (email: string) => `tmax/notifications/${enc(email)}/`;
 
-export async function listNotifications(email: string, limit = 100): Promise<AppNotification[]> {
+/** Ablage einer Nachricht: Papierkorb vor Archiv vor Eingang. */
+export function boxOf(n: AppNotification): NotificationBox {
+  if (n.deletedAt) return "trash";
+  if (n.archivedAt) return "archive";
+  return "inbox";
+}
+
+/**
+ * Nachrichten eines Nutzers, neueste zuerst. Ohne `box` alle Ablagen —
+ * gelöscht wird nie etwas endgültig (Stefan, 13.12.2026: „alles wird
+ * gespeichert … man kann jederzeit drauf zugreifen").
+ */
+export async function listNotifications(
+  email: string,
+  opts: { box?: NotificationBox | "all"; limit?: number } | number = {},
+): Promise<AppNotification[]> {
+  const o = typeof opts === "number" ? { limit: opts } : opts;
+  const box = o.box || "all";
   const all = await listJson<AppNotification>(notificationPrefix(email));
-  return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
+  return all
+    .filter((n) => n && typeof n.id === "string" && typeof n.createdAt === "string")
+    .filter((n) => box === "all" || boxOf(n) === box)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, o.limit ?? 500);
+}
+
+/** Zahlen je Ablage; „ungelesen" zählt nur der Eingang. */
+export function countBoxes(all: AppNotification[]) {
+  const c = { inbox: 0, archive: 0, trash: 0, unread: 0 };
+  for (const n of all) {
+    const b = boxOf(n);
+    c[b] += 1;
+    if (b === "inbox" && !n.readAt) c.unread += 1;
+  }
+  return c;
 }
 
 /**

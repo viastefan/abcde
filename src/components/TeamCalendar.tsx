@@ -5,6 +5,7 @@ import { ABSENCE_LABELS, type Absence } from "@/lib/types";
 import { siteColor } from "./LightMap";
 import { EmptyState } from "./UiStates";
 
+import { IrisLoader } from "./IrisMoments";
 type CalEntry = {
   id: string;
   date: string;
@@ -242,7 +243,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   const selWeekday = selDate.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
   const selDayNum = Number(selectedDay.slice(8, 10));
 
-  if (!loaded) return <p className="text-sm font-medium text-soft">Kalender lädt …</p>;
+  if (!loaded) return <IrisLoader text="Kalender lädt …" />;
 
   return (
     <section>
@@ -343,7 +344,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         </div>
 
         {/* Dunkles Band: Ansicht-Umschalter Tag / Woche / Monat. */}
-        <div className="bg-ink px-4 py-3">
+        <div className="cal-band px-4 py-3">
           <div className="flex rounded-full bg-white/10 p-1" role="tablist" aria-label="Kalender-Ansicht">
             {(
               [
@@ -359,7 +360,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
                 aria-selected={view === v.id}
                 onClick={() => setView(v.id)}
                 className={`flex-1 rounded-full py-2 text-[13.5px] font-bold transition active:scale-[0.98] ${
-                  view === v.id ? "bg-white text-ink shadow" : "text-white/65 hover:text-white"
+                  view === v.id ? "cal-tab-on bg-white text-ink shadow" : "text-white/65 hover:text-white"
                 }`}
               >
                 {v.label}

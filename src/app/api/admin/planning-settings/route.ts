@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
-import { companyOfOwner } from "@/lib/company";
+import { companyOfOwner , adminCompanyOf } from "@/lib/company";
 import { currentUser } from "@/lib/session";
 import { getJson, updateJson } from "@/lib/store";
 import type { Company, PlanningSettings } from "@/lib/types";
@@ -17,7 +17,7 @@ export async function GET() {
   if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const me = await findUser(session.email);
   if (!me || me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
-  const company = await companyOfOwner(me.email);
+  const company = await adminCompanyOf(me);
   if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 404 });
   return NextResponse.json({ planning: company.planning || null });
 }
@@ -27,7 +27,7 @@ export async function PUT(req: Request) {
   if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const me = await findUser(session.email);
   if (!me || me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
-  const company = await companyOfOwner(me.email);
+  const company = await adminCompanyOf(me);
   if (!company) return NextResponse.json({ error: "Keine Firma." }, { status: 404 });
   const body = await req.json().catch(() => ({}));
   const planning: PlanningSettings = {

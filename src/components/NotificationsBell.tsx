@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationKind } from "@/lib/types";
 import EmptyState from "./EmptyState";
 
+import { IrisLoader } from "./IrisMoments";
 function timeLabel(iso: string): string {
   const d = new Date(iso);
   const today = new Date().toDateString() === d.toDateString();
@@ -161,7 +162,7 @@ export default function NotificationsBell({
             )}
           </div>
           {!loaded ? (
-            <p className="px-3 py-4 text-sm text-faint">Einen Moment …</p>
+            <IrisLoader size={26} />
           ) : items.length === 0 ? (
             <EmptyState compact title="Alles ruhig." sub="Neue Hinweise erscheinen hier — du bist auf dem neuesten Stand." />
           ) : (

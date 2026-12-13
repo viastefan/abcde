@@ -1,4 +1,4 @@
-import { createHash, randomInt, randomUUID } from "crypto";
+import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "crypto";
 import { getJson, putJson, deleteJson } from "./store";
 import { sendLoginCodeMail } from "./mail";
 
@@ -39,8 +39,25 @@ const MAX_ATTEMPTS = 5;
 const MAX_SENDS_PER_HOUR = 5;
 const LOCK_MS = 30 * 60 * 1000;
 
+/**
+ * Code-Hash mit Server-Geheimnis (Sicherheits-Prüfung, 13.12.2026): Der
+ * frühere reine SHA-256 über Salz + 6 Ziffern liess sich nach Einsicht in
+ * den Datensatz offline in Sekunden durchprobieren. HMAC mit AUTH_SECRET
+ * macht den gespeicherten Hash ohne das Geheimnis wertlos. Präfix „h1:"
+ * kennzeichnet das Verfahren; ältere Datensätze (≤ 10 Min. gültig) werden
+ * beim Prüfen noch erkannt.
+ */
+const OTP_SECRET = process.env.AUTH_SECRET || "schifta-dev-otp-secret";
 function hashCode(code: string, salt: string): string {
-  return createHash("sha256").update(`${salt}:${code}`).digest("hex");
+  return `h1:${createHmac("sha256", OTP_SECRET).update(`${salt}:${code}`).digest("hex")}`;
+}
+function codeMatches(code: string, salt: string, stored: string): boolean {
+  const given = stored.startsWith("h1:")
+    ? hashCode(code, salt)
+    : createHash("sha256").update(`${salt}:${code}`).digest("hex");
+  const a = Buffer.from(given);
+  const b = Buffer.from(stored);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export function otpDevEcho(): boolean {
@@ -117,12 +134,14 @@ export async function verifyLoginCode(email: string, code: string): Promise<Veri
     await deleteJson(path(clean));
     return { ok: false, reason: "expired" };
   }
-  const given = hashCode(String(code).trim(), record.salt);
-  const prevOk =
+  const typed = String(code).trim();
+  const curOk = codeMatches(typed, record.salt, record.hash);
+  const prevOk = Boolean(
     record.prev &&
-    new Date(record.prev.expiresAt).getTime() > now &&
-    hashCode(String(code).trim(), record.prev.salt) === record.prev.hash;
-  if (given !== record.hash && !prevOk) {
+      new Date(record.prev.expiresAt).getTime() > now &&
+      codeMatches(typed, record.prev.salt, record.prev.hash),
+  );
+  if (!curOk && !prevOk) {
     const attempts = record.attempts + 1;
     if (attempts >= MAX_ATTEMPTS) {
       // Code ist tot + Sperre gegen weiteres Raten/Versenden.

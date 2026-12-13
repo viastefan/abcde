@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner } from "@/lib/company";
+import { companyMembers, companyOfOwner , adminCompanyOf } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { conflictWarnings, getAvailability, listAbsences } from "@/lib/planning";
 import { currentUser } from "@/lib/session";
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   }
   // Team-Funktionen laufen über die Firma: Ziel muss Mitglied sein.
   const me = await findUser(user.email);
-  const company = me ? await companyOfOwner(me.email) : null;
+  const company = me ? await adminCompanyOf(me) : null;
   if (!company) {
     return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
   }

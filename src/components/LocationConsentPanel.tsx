@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { LocationConsent, LocationConsentStatus } from "@/lib/location-consent";
 
+import { IrisLoader } from "./IrisMoments";
 type MemberRow = LocationConsent & { name: string };
 type Stand = { solo: boolean; own: LocationConsent | null; members: MemberRow[]; isAdmin?: boolean };
 
@@ -63,7 +64,7 @@ export default function LocationConsentPanel({ userEmail }: { userEmail: string 
     }
   }
 
-  if (!stand) return <p className="py-8 text-center text-sm font-medium text-soft">Einen Moment …</p>;
+  if (!stand) return <IrisLoader className="py-8" />;
 
   if (stand.solo) {
     return (

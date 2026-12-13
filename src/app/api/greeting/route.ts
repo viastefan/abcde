@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner, companyOfUser } from "@/lib/company";
+import { companyMembers, companyOfOwner, companyOfUser, adminCompanyOf } from "@/lib/company";
 import { GREETING_POOL_SIZE, pickGreeting, type GreetingFills, type GreetingGroup } from "@/lib/greetings";
 import { berlinDateStr } from "@/lib/planist";
 import { absencePrefix } from "@/lib/planning";
@@ -77,7 +77,7 @@ export async function GET(req: Request) {
           : "Hallo";
   const company = await companyOfUser(me);
   const isOwner = Boolean(company && company.ownerEmail === me.email.toLowerCase());
-  const ownedCompany = user.role === "lead" ? await companyOfOwner(me.email) : null;
+  const ownedCompany = await adminCompanyOf(me);
   const isAdmin = Boolean(ownedCompany) && company?.id === ownedCompany?.id;
 
   const [myShifts, allTasksRaw, myEntriesAll] = await Promise.all([

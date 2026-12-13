@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner } from "@/lib/company";
+import { companyMembers, companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { berlinDateStr } from "@/lib/planist";
 import { logShiftEvent } from "@/lib/protocol";
@@ -23,7 +23,7 @@ async function ownCompany(): Promise<
     return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
   }
   const me = await findUser(user.email);
-  const company = me ? await companyOfOwner(me.email) : null;
+  const company = me ? await companyOfUser(me) : null;
   if (!company) {
     return { error: NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 }) };
   }

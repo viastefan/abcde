@@ -249,9 +249,21 @@ const blobRaw: RawAdapter = {
     blobUrlCache.delete(path);
   },
   async listPaths(prefix) {
-    const { blobs } = await list({ prefix, limit: 1000 });
-    for (const b of blobs) blobUrlCache.set(b.pathname, b.url);
-    return blobs.map((b) => b.pathname);
+    // Alle Seiten lesen (Sicherheits-Prüfung, 13.12.2026): Ohne Cursor
+    // brach die Liste still nach 1.000 Einträgen ab — ab dann fehlten
+    // Nutzer, Firmen und Aufgaben in jeder Auswertung.
+    const out: string[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 50; page += 1) {
+      const res = await list({ prefix, limit: 1000, cursor });
+      for (const b of res.blobs) {
+        blobUrlCache.set(b.pathname, b.url);
+        out.push(b.pathname);
+      }
+      if (!res.hasMore || !res.cursor) break;
+      cursor = res.cursor;
+    }
+    return out;
   },
   async putFile(path, data, contentType) {
     const blob = await put(path, data, {

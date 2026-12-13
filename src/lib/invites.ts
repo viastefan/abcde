@@ -13,7 +13,7 @@
  */
 import { randomBytes, randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";
-import { companyById, companyOfOwner } from "./company";
+import { companyById, companyOfOwner, mergeCompany } from "./company";
 import { sanitizeSource } from "./source";
 import { getJson, listJson, putJson } from "./store";
 import { inviteStatus, type Company, type CompanyInvite, type InviteRole, type Source, type StoredUser } from "./types";
@@ -144,7 +144,7 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
   // damit die bestehende Code-/Mail-Logik dieselbe Rolle vergibt.
   if (invite.role === "client" && !(company.clientEmails || []).includes(fresh.email.toLowerCase())) {
     const clientEmails = [...new Set([...(company.clientEmails || []), fresh.email.toLowerCase()])];
-    await putJson(companyPath(company.id), { ...company, clientEmails });
+    await mergeCompany(company, { ...company, clientEmails });
   }
 
   if (!invite.usedBy.some((u) => u.email === fresh.email.toLowerCase())) {

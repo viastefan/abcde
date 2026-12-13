@@ -191,14 +191,14 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           eigenem Container (Ansage Stefan, 23:56 Uhr). */}
       <div className="mt-8 grid grid-cols-2 gap-3">
         <div className="rounded-card bg-primary/10 px-5 py-4">
-          <p className="text-[40px] font-bold leading-none tabular-nums tracking-tight text-primary">
-            {formatDuration(totalMs)}
+          <p className="whitespace-nowrap text-[34px] font-bold leading-none tabular-nums tracking-tight text-primary">
+            <BigDuration ms={totalMs} />
           </p>
           <p className="mt-2 text-[15px] font-semibold text-primary">Arbeitszeit</p>
         </div>
         <div className="rounded-card bg-pause/15 px-5 py-4">
-          <p className="text-[40px] font-bold leading-none tabular-nums tracking-tight text-warn">
-            {formatDuration(totalBreakMs)}
+          <p className="whitespace-nowrap text-[34px] font-bold leading-none tabular-nums tracking-tight text-warn">
+            <BigDuration ms={totalBreakMs} />
           </p>
           <p className="mt-2 text-[15px] font-semibold text-warn">Pausenzeit</p>
         </div>
@@ -463,5 +463,26 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
         </div>
       )}
     </section>
+  );
+}
+
+/** Große Dauer: Ziffern groß, „h"/„min" klein dahinter, nie umbrochen
+    (13.12.2026 — „3 h 31 / min" brach am Handy in zwei Zeilen). */
+function BigDuration({ ms }: { ms: number }) {
+  const min = Math.round(ms / 60000);
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  const unit = "ml-0.5 mr-1.5 text-[0.5em] font-bold tracking-normal last:mr-0";
+  return (
+    <>
+      {h > 0 && (
+        <>
+          {h}
+          <span className={unit}>h</span>
+        </>
+      )}
+      {h > 0 ? String(m).padStart(2, "0") : m}
+      <span className={unit}>min</span>
+    </>
   );
 }

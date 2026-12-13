@@ -71,6 +71,7 @@ export async function PATCH(req: Request) {
     }
     const existing = await getJson<ScheduleEntry>(entryPath(user.email, id));
     if (!existing) return NextResponse.json({ error: "Eintrag nicht gefunden." }, { status: 404 });
+    if (assignedByAdmin(existing)) return assignedError();
     const moved: ScheduleEntry = { ...existing, date, startTime, endTime: cleanTime(body.endTime) || existing.endTime };
     await putJson(entryPath(user.email, id), moved);
     return NextResponse.json({ entry: moved });
@@ -79,9 +80,25 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
   }
   const entries = await listJson<ScheduleEntry>(entryPrefix(user.email));
-  if (!entries.some((e) => e.id === id)) {
+  const target = entries.find((e) => e.id === id);
+  if (!target) {
     return NextResponse.json({ error: "Eintrag nicht gefunden." }, { status: 404 });
   }
+  if (assignedByAdmin(target)) return assignedError();
   await deleteJson(entryPath(user.email, id));
   return NextResponse.json({ ok: true });
+}
+
+/** Vom Admin geplante Einsätze (Zuweisung, Putzplan, Bedarf) verschiebt
+ *  oder löscht nur der Admin — der Mitarbeiter beantragt Tausch oder
+ *  Abwesenheit (Sicherheits-Prüfung, 13.12.2026). */
+function assignedByAdmin(e: ScheduleEntry): boolean {
+  const x = e as ScheduleEntry & { assignedBy?: string; planId?: string; demandId?: string };
+  return Boolean(x.assignedBy || x.planId || x.demandId);
+}
+function assignedError() {
+  return NextResponse.json(
+    { error: "Diesen Einsatz hat dein Admin geplant. Bitte Tausch oder Abwesenheit beantragen." },
+    { status: 403 },
+  );
 }

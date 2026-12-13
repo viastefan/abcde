@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { listDemands, removeDemand, saveDemand } from "@/lib/assignment";
-import { companyOfOwner } from "@/lib/company";
+import { companyOfOwner , adminCompanyOf } from "@/lib/company";
 import { listPlans } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
 import type { StaffingDemand } from "@/lib/types";
@@ -12,7 +12,7 @@ async function adminCompany() {
   if (!session) return { error: "Nicht eingeloggt.", status: 401 } as const;
   const me = await findUser(session.email);
   if (!me || me.role !== "lead") return { error: "Nur für Admins.", status: 403 } as const;
-  const company = await companyOfOwner(me.email);
+  const company = await adminCompanyOf(me);
   if (!company) return { error: "Keine Firma.", status: 404 } as const;
   return { me, company } as const;
 }

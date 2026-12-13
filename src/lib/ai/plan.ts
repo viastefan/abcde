@@ -1,0 +1,88 @@
+/**
+ * KI-Steuerung je Tarif (Stefan, 13.12.2026): Die App-KI ist in jedem
+ * Tarif da — was sie darf, wächst mit dem Tarif. Eine Stelle für Server
+ * (welche Werkzeuge, wie viele Anfragen am Tag) und Oberfläche (was die
+ * KI in Worten kann, was ein Upgrade freischaltet).
+ *
+ *  Free  — fragen und nachsehen: Team, Plan, Aufgaben, Zeiten.
+ *  Team  — dazu anlegen: Einsätze, Aufgaben, Nachrichten, Berichte,
+ *          und Plan-Vorschläge aus den Verfügbarkeiten.
+ *  Ultra — dazu planen lassen: Der Plan für einen Zeitraum entsteht
+ *          und wird direkt eingeteilt.
+ *
+ * Alles Verändernde braucht immer die ausdrückliche Bestätigung der
+ * Person (siehe /api/ai/ask) — auch in Ultra.
+ */
+import { tarifIdOf, type TarifId } from "../tarif";
+
+export const READ_TOOLS = [
+  "schifta_team_list",
+  "schifta_schedule_list",
+  "schifta_tasks_list",
+  "schifta_times_list",
+] as const;
+const TEAM_TOOLS = [
+  "schifta_schedule_create",
+  "schifta_task_create",
+  "schifta_chat_send",
+  "schifta_report_create",
+  "schifta_plan_propose",
+] as const;
+const ULTRA_TOOLS = ["schifta_plan_auto"] as const;
+
+export type AiPlan = {
+  tarif: TarifId;
+  tools: string[];
+  /** Anfragen pro Firma und Tag (Kosten-Schutz). */
+  dailyLimit: number;
+  /** Was die KI in diesem Tarif kann — kurz, in Worten. */
+  abilities: string[];
+  /** Was das nächste Upgrade freischaltet (leer in Ultra). */
+  next?: { tarif: TarifId; abilities: string[] };
+};
+
+const ABILITIES: Record<TarifId, string[]> = {
+  free: ["Fragen zu Team, Plan, Aufgaben und Zeiten beantworten"],
+  team: [
+    "Einsätze und Aufgaben anlegen",
+    "Nachrichten ans Team schicken",
+    "Berichte erstellen",
+    "Plan-Vorschläge aus den Verfügbarkeiten machen",
+  ],
+  ultra: ["Den Plan für einen Zeitraum automatisch einteilen"],
+};
+
+export function aiPlanOf(company: { tarif?: string } | null | undefined): AiPlan {
+  const tarif = tarifIdOf(company);
+  if (tarif === "ultra") {
+    return {
+      tarif,
+      tools: [...READ_TOOLS, ...TEAM_TOOLS, ...ULTRA_TOOLS],
+      dailyLimit: 1000,
+      abilities: [...ABILITIES.free, ...ABILITIES.team, ...ABILITIES.ultra],
+    };
+  }
+  if (tarif === "team") {
+    return {
+      tarif,
+      tools: [...READ_TOOLS, ...TEAM_TOOLS],
+      dailyLimit: 300,
+      abilities: [...ABILITIES.free, ...ABILITIES.team],
+      next: { tarif: "ultra", abilities: ABILITIES.ultra },
+    };
+  }
+  return {
+    tarif,
+    tools: [...READ_TOOLS],
+    dailyLimit: 30,
+    abilities: ABILITIES.free,
+    next: { tarif: "team", abilities: ABILITIES.team },
+  };
+}
+
+/** Kleinster Tarif, in dem ein Werkzeug freigeschaltet ist. */
+export function tarifForTool(tool: string): TarifId {
+  if ((ULTRA_TOOLS as readonly string[]).includes(tool)) return "ultra";
+  if ((TEAM_TOOLS as readonly string[]).includes(tool)) return "team";
+  return "free";
+}

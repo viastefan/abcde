@@ -154,8 +154,11 @@ export async function PATCH(req: Request) {
   const { entryConflicts, loadPeople, planningSettings } = await import("@/lib/assignment");
   const people = await loadPeople(company);
   const person = people.find((p) => p.user.email.toLowerCase() === email);
+  // Nur Einsätze von Leuten der eigenen Firma (Sicherheits-Prüfung,
+  // 13.12.2026): vorher wurde auch ohne Treffer geschrieben.
+  if (!person) return NextResponse.json({ error: "Eintrag nicht gefunden." }, { status: 404 });
   const moved: ScheduleEntry = { ...entry, date, startTime, endTime: endTime || entry.endTime };
-  if (person) {
+  {
     const conflicts = entryConflicts(
       { ...person, entries: person.entries.filter((e) => e.id !== id) },
       moved,

@@ -128,7 +128,12 @@ export async function POST(req: Request) {
       listJson<{ id: string }>(`tmax/notifications/${enc(me.email)}/`),
       listJson<{ id: string }>(`tmax/contracts/${enc(me.email)}/`),
     ]);
-    for (const s of shifts) await deleteJson(`tmax/shifts/${enc(me.email)}/${s.id}.json`);
+    // Arbeitszeiten für eine Firma sind Betriebs-Unterlagen mit Aufbewahrungs-
+    // pflicht (MiLoG § 17: 2 Jahre, steuerlich länger) — sie bleiben bei der
+    // Firma. Nur ohne Firma (eigene Zeiterfassung) werden sie gelöscht
+    // (Sicherheits-Prüfung, 13.12.2026).
+    const keepShifts = Boolean(me.companyId);
+    if (!keepShifts) for (const s of shifts) await deleteJson(`tmax/shifts/${enc(me.email)}/${s.id}.json`);
     for (const n of notifications) await deleteJson(`tmax/notifications/${enc(me.email)}/${n.id}.json`);
     for (const c of contracts) await deleteJson(`tmax/contracts/${enc(me.email)}/${c.id}.json`);
     await deleteJson(userPath(me.email));
@@ -137,7 +142,7 @@ export async function POST(req: Request) {
       actorName: me.name,
       targetEmail: me.email,
       action: "account.delete",
-      summary: `Konto selbst gelöscht (${shifts.length} Schichten, ${notifications.length} Hinweise entfernt).`,
+      summary: `Konto selbst gelöscht (${keepShifts ? `${shifts.length} Schichten bleiben bei der Firma` : `${shifts.length} Schichten entfernt`}, ${notifications.length} Hinweise entfernt).`,
     });
     return NextResponse.json(
       { ok: true },

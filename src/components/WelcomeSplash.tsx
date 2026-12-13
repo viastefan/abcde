@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Iris from "./Iris";
+import { IrisLoop } from "./IrisMoments";
 
 /**
  * Lade-Screen (Stefan, 12.12.2026, 11:52 Uhr — ersetzt die Fassung
@@ -66,9 +66,9 @@ export default function WelcomeSplash() {
       }`}
     >
       <div className="splash-in relative flex flex-col items-center">
-        {/* NUR die Iris — gross und lebendig animiert (generating:
-            Punkte formen sich wirbelnd zur Kugel), KEIN Schriftzug. */}
-        <Iris state="generating" tone="grau" size={132} />
+        {/* Nur die Punkte, sie schreiben wechselnde Wörter (Regel
+            13.12.2026: keine Zusätze auf Ladebildschirmen). */}
+        <IrisLoop size={64} />
       </div>
     </div>
   );

@@ -167,3 +167,37 @@ export async function joinCompany(user: StoredUser, code: string, rawSource?: un
   await saveUser(fresh);
   return company;
 }
+
+/**
+ * Firma, die dieser Nutzer verwalten darf (Sicherheits-Prüfung,
+ * 13.12.2026): Admins sind Nutzer mit Rolle „lead" — als Inhaber ODER
+ * als beigetretener Admin. Früher fragten viele Admin-Routen nur
+ * „besitzt er eine Firma?" und lieferten beigetretenen Admins 400/leer.
+ * Inhaber-Aktionen (Kündigung, Tarif, Konto löschen) bleiben bei
+ * companyOfOwner.
+ */
+export async function adminCompanyOf(user: StoredUser): Promise<Company | null> {
+  if (user.role !== "lead") return null;
+  return companyOfUser(user);
+}
+
+/**
+ * Firma ändern, ohne gleichzeitige Änderungen anderer zu überschreiben
+ * (Sicherheits-Prüfung, 13.12.2026): Übernommen werden nur die Felder,
+ * die sich gegenüber dem gelesenen Stand `before` wirklich geändert
+ * haben — atomar auf den frischen Datensatz. Vorher schrieb jede Aktion
+ * die ganze, evtl. veraltete Firma zurück (ein neues Objekt konnte so
+ * eine zeitgleiche Tarif- oder Kunden-Änderung verschlucken).
+ */
+export async function mergeCompany(before: Company, after: Company): Promise<Company> {
+  const changed: Partial<Company> = {};
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]) as Set<keyof Company>;
+  for (const k of keys) {
+    if (JSON.stringify(before[k]) !== JSON.stringify(after[k])) {
+      (changed as Record<string, unknown>)[k] = after[k];
+    }
+  }
+  if (Object.keys(changed).length === 0) return before;
+  const saved = await updateJson<Company>(companyPath(before.id), (cur) => ({ ...(cur || before), ...changed }));
+  return saved || after;
+}

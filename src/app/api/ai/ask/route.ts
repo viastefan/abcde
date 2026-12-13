@@ -17,6 +17,9 @@ import { resolveAiKey } from "@/lib/connectors";
 import { contextFromUser, MCP_TOOLS, runTool } from "@/lib/mcp/tools";
 import { recordProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
+import { aiPlanOf, type AiPlan } from "@/lib/ai/plan";
+import { getJson, updateJson } from "@/lib/store";
+import { TARIFE } from "@/lib/tarif";
 
 type AnthropicMessage = { role: "user" | "assistant"; content: unknown };
 
@@ -52,10 +55,11 @@ export async function POST(req: Request) {
     }
     const ctx = await contextFromUser(me, company);
     const done: string[] = [];
+    const failed: string[] = [];
     for (const pending of body.pendingActions.slice(0, 6) as PendingAction[]) {
       if (!pending?.tool || READ_ONLY_TOOLS.has(pending.tool)) continue;
       const result = await runTool(ctx, pending.tool, pending.input || {});
-      done.push(result.summary);
+      (result.ok ? done : failed).push(result.summary);
     }
     if (done.length) {
       await recordAudit({
@@ -75,8 +79,12 @@ export async function POST(req: Request) {
     }
     return NextResponse.json({
       mode: "ki",
-      reply: done.length ? `Ausgeführt: ${done.join(" · ")}` : "Es gab nichts auszuführen.",
+      reply:
+        [done.length ? `Erledigt: ${done.join(" · ")}` : "", failed.length ? `Nicht ausgeführt: ${failed.join(" · ")}` : ""]
+          .filter(Boolean)
+          .join("\n") || "Es gab nichts auszuführen.",
       actions: done,
+      failed,
     });
   }
 
@@ -95,8 +103,30 @@ export async function POST(req: Request) {
     );
   }
   const ctx = await contextFromUser(me, company);
+  const plan = aiPlanOf(company);
+  // Tageskontingent je Firma (Kosten-Schutz, 13.12.2026): gezählt wird
+  // jede Frage, die ans Modell geht — atomar, damit parallele Anfragen
+  // das Limit nicht überholen.
+  let counted = false;
+  await updateJson<{ count: number }>(usagePath(company.id), (cur) => {
+    counted = false;
+    if ((cur?.count || 0) >= plan.dailyLimit) return undefined;
+    counted = true;
+    return { count: (cur?.count || 0) + 1 };
+  });
+  if (!counted) {
+    return NextResponse.json(
+      {
+        error: plan.next
+          ? `Das Tageskontingent der KI (${plan.dailyLimit} Fragen) ist aufgebraucht. Mit ${TARIFE[plan.next.tarif].name} gibt es mehr.`
+          : `Das Tageskontingent der KI (${plan.dailyLimit} Fragen) ist für heute aufgebraucht.`,
+        plan: planInfo(plan),
+      },
+      { status: 429 },
+    );
+  }
   const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5";
-  const tools = MCP_TOOLS.map((t) => ({
+  const tools = MCP_TOOLS.filter((t) => plan.tools.includes(t.name)).map((t) => ({
     name: t.name,
     description: t.description,
     input_schema: t.inputSchema,
@@ -116,7 +146,7 @@ export async function POST(req: Request) {
         body: JSON.stringify({
           model,
           max_tokens: 1024,
-          system: SCHIFTA_MASTER_PROMPT,
+          system: `${SCHIFTA_MASTER_PROMPT}\n\n${planPrompt(plan)}`,
           tools,
           messages,
         }),
@@ -166,6 +196,7 @@ export async function POST(req: Request) {
           source: resolved.source,
           reply: reply || "Erledigt.",
           actions,
+          plan: planInfo(plan),
         });
       }
       // Bestätigungs-Gate: Verändernde Werkzeuge werden NICHT
@@ -183,6 +214,7 @@ export async function POST(req: Request) {
           source: resolved.source,
           reply: reply || "Das würde ich für dich tun — bitte kurz bestätigen:",
           actions,
+          plan: planInfo(plan),
           pendingActions: mutating.map((u) => ({ tool: u.name || "", input: u.input || {} })),
         });
       }
@@ -209,4 +241,48 @@ export async function POST(req: Request) {
       { status: 502 },
     );
   }
+}
+
+/* ── Tarif-Steuerung der KI (13.12.2026) ─────────────────────────────── */
+
+function berlinDay(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+}
+function usagePath(companyId: string): string {
+  return `tmax/ai-usage/${companyId}/${berlinDay()}.json`;
+}
+function planInfo(plan: AiPlan) {
+  return {
+    tarif: plan.tarif,
+    name: TARIFE[plan.tarif].name,
+    abilities: plan.abilities,
+    dailyLimit: plan.dailyLimit,
+    next: plan.next ? { tarif: plan.next.tarif, name: TARIFE[plan.next.tarif].name, abilities: plan.next.abilities } : null,
+  };
+}
+
+function planPrompt(plan: AiPlan): string {
+  const lines = [
+    `Tarif der Firma: ${TARIFE[plan.tarif].name}. Du kannst hier: ${plan.abilities.join("; ")}.`,
+    "Nutze nur die Werkzeuge, die du bekommst. Verändernde Schritte werden der Person zur Bestätigung gezeigt — formuliere sie kurz und konkret (wer, was, wann).",
+  ];
+  if (plan.next) {
+    lines.push(
+      `Verlangt jemand etwas, das erst ab ${TARIFE[plan.next.tarif].name} geht (${plan.next.abilities.join("; ")}), sag das in einem freundlichen Satz, ohne zu drängen.`,
+    );
+  }
+  return lines.join("\n");
+}
+
+/** Was die KI in diesem Tarif kann, plus heutiger Verbrauch — für die Oberfläche. */
+export async function GET() {
+  const session = await currentUser();
+  if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const me = await findUser(session.email);
+  if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
+  const company = await companyOfUser(me);
+  const plan = aiPlanOf(company);
+  const used = company ? (await getJson<{ count: number }>(usagePath(company.id)))?.count || 0 : 0;
+  const key = await resolveAiKey(me.email);
+  return NextResponse.json({ plan: planInfo(plan), usedToday: used, model: Boolean(key) });
 }

@@ -30,6 +30,7 @@ import AvailabilityView from "./AvailabilityView";
 // unten in den Einstellungen wird nicht mehr angezeigt.
 import { ErrorNote } from "./UiStates";
 
+import { IrisLoader } from "./IrisMoments";
 type Panel = "main" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen";
 
 const inputCls =
@@ -853,7 +854,7 @@ export default function SettingsView({
               )}
             </li>
           ))}
-          {deviceSessions === null && <li className="text-sm text-soft">Einen Moment …</li>}
+          {deviceSessions === null && <li><IrisLoader size={24} inline /></li>}
           {deviceSessions !== null && deviceSessions.length === 0 && (
             <li className="text-sm text-soft">Keine gespeicherten Sitzungen.</li>
           )}
@@ -1076,7 +1077,7 @@ function TarifPanel() {
   }
 
   if (!stand) {
-    return <p className="py-10 text-center text-[14.5px] font-medium text-soft">Dein Tarif lädt …</p>;
+    return <IrisLoader className="py-10" text="Dein Tarif lädt …" />;
   }
   const aktuell = TARIFE[stand.tarif];
   const stufe: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };

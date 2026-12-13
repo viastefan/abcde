@@ -51,6 +51,38 @@ async function getGeoFast(): Promise<Geo | undefined> {
   ]);
 }
 
+/**
+ * PATCH mit Zeitlimit und Wiederholung (BUG-FIX 13.12.2026, Stefan:
+ * „Schicht beenden beendet nicht"): Ein kurzer Funkaussetzer beim
+ * Tippen landete sofort in der Offline-Schlange. Jetzt: bis zu drei
+ * Versuche (je 12 s Zeitlimit, kurze Pause dazwischen), erst dann
+ * die Schlange — und die sendet die App selbst weiter (startQueueSync).
+ * null = Netz nicht erreichbar.
+ */
+export async function patchShiftWithRetry(body: Record<string, unknown>): Promise<Response | null> {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 12_000);
+    try {
+      const res = await fetch("/api/shifts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: ctrl.signal,
+        cache: "no-store",
+      });
+      // Server-Ausfall (5xx) wie Netzfehler behandeln: erneut versuchen.
+      if (res.status < 500) return res;
+    } catch {
+      /* Netzfehler oder Zeitlimit → nächster Versuch */
+    } finally {
+      window.clearTimeout(timer);
+    }
+    await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
+  }
+  return null;
+}
+
 export type ShiftActionKind = "pause" | "resume" | "stop";
 export type ShiftActionResult =
   | { ok: true; offline: boolean }
@@ -61,16 +93,7 @@ export async function runShiftAction(
   kind: ShiftActionKind,
 ): Promise<ShiftActionResult> {
   const geo = await getGeoFast();
-  let res: Response | null = null;
-  try {
-    res = await fetch("/api/shifts", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: shift.id, action: kind, geo }),
-    });
-  } catch {
-    res = null;
-  }
+  const res = await patchShiftWithRetry({ id: shift.id, action: kind, geo });
 
   if (!res) {
     // Offline: Stempel in die Warteschlange — Sync folgt automatisch

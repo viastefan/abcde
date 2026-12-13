@@ -36,7 +36,7 @@ export async function POST() {
   });
   const total = shifts.reduce((sum, s) => sum + netMs(s), 0);
   const days = new Set(shifts.map((s) => new Date(s.startAt).toDateString())).size;
-  const fmt = (d: Date) => d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+  const fmt = (d: Date) => d.toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit" });
   const lastDay = new Date(sunday);
   lastDay.setDate(lastDay.getDate() - 1);
 

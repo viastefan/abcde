@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner, saveCompanyLeaderboard } from "@/lib/company";
+import { companyMembers, companyOfOwner, saveCompanyLeaderboard , adminCompanyOf } from "@/lib/company";
 import {
   awardCoins,
   balanceOf,
@@ -33,7 +33,7 @@ async function adminContext() {
   if (!me || me.role !== "lead") {
     return { error: NextResponse.json({ error: "Nur für Admins." }, { status: 403 }) };
   }
-  const company = await companyOfOwner(me.email);
+  const company = await adminCompanyOf(me);
   if (!company) return { error: NextResponse.json({ error: "Keine Firma gefunden." }, { status: 400 }) };
   return { me, company };
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import LightMap, { type LightMapMarker } from "./LightMap";
 
+import { IrisLoader } from "./IrisMoments";
 /**
  * ECHTE Google-Maps-Karte (Stefan, 11.12.2026): Lädt die Google
  * Maps JavaScript API mit dem Env-Key (GOOGLE_MAPS_API_KEY über
@@ -72,12 +73,28 @@ const CALM_STYLES = [
   { featureType: "water", stylers: [{ saturation: -30 }, { lightness: 20 }] },
 ];
 
+/** Dunkle Karte für den Darkmode: tiefe, ruhige Flächen, helle Namen. */
+const NIGHT_STYLES = [
+  { elementType: "geometry", stylers: [{ color: "#1b1e24" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#9aa0ab" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#14161a" }] },
+  { featureType: "poi", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+  { featureType: "road", elementType: "geometry", stylers: [{ color: "#2b2f38" }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#363b46" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#10131a" }] },
+];
+
 export default function GoogleMap({
   markers,
   height = 260,
+  plain = false,
 }: {
   markers: LightMapMarker[];
   height?: number;
+  /** Ohne eigene Rundung und Kante: die Hülle außen gibt die Form. */
+  plain?: boolean;
 }) {
   const elRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"pruefen" | "google" | "fallback">("pruefen");
@@ -109,8 +126,9 @@ export default function GoogleMap({
         center,
         zoom: list.length > 1 ? 12 : 15,
         disableDefaultUI: true,
-        zoomControl: true,
-        styles: CALM_STYLES,
+        zoomControl: !plain,
+        styles: document.documentElement.classList.contains("dark") ? NIGHT_STYLES : CALM_STYLES,
+        backgroundColor: document.documentElement.classList.contains("dark") ? "#1b1e24" : "#f2f1ec",
         gestureHandling: "cooperative",
       });
       const info = new lib.InfoWindow({});
@@ -142,13 +160,13 @@ export default function GoogleMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (mode === "fallback") return <LightMap markers={markers} height={height} />;
+  if (mode === "fallback") return <LightMap markers={markers} height={height} plain={plain} />;
   return (
     <div style={{ height }} className="relative w-full overflow-hidden bg-fill">
       <div ref={elRef} className="absolute inset-0" aria-label="Google-Maps-Karte mit Live-Standorten" />
       {mode === "pruefen" && (
-        <div className="absolute inset-0 grid place-items-center text-[13px] font-medium text-soft">
-          Karte lädt …
+        <div className="absolute inset-0 grid place-items-center">
+          <IrisLoader size={26} text="Karte lädt …" />
         </div>
       )}
     </div>

@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner, companyOfUser } from "@/lib/company";
+import { companyMembers, companyOfOwner, companyOfUser, adminCompanyOf } from "@/lib/company";
 import { byokStatus, listApiTokens } from "@/lib/connectors";
 import { berlinDateStr } from "@/lib/planist";
 import { currentUser } from "@/lib/session";
-import { listJson } from "@/lib/store";
-import type { ScheduleEntry, Shift, Task } from "@/lib/types";
+import { matchSite } from "@/lib/geo";
+import { locationApproved } from "@/lib/location-consent";
+import { getJson, listJson } from "@/lib/store";
+import type { LivePosition, ScheduleEntry, Shift, Task } from "@/lib/types";
 
 /**
  * Teilnehmer-Reihen an der Begrüßung (Ansage Stefan, 11.12.2026):
@@ -31,6 +33,14 @@ type PersonLite = {
   live?: boolean;
   /** Objekt der laufenden Schicht — sonst erstes Objekt von heute. */
   site?: string;
+  /** Beginn der laufenden Schicht (ISO). */
+  since?: string;
+  /** Laufende Schicht gerade pausiert. */
+  paused?: boolean;
+  /** Wo gearbeitet wird — NUR für den Admin (wie in der Live-Ansicht):
+   *  Live-Position bei Freigabe und frischer Übertragung, sonst der
+   *  Start-Ort der Schicht, sonst die Adresse des Objekts. */
+  geo?: { lat: number; lng: number; kind: "live" | "start" | "site" };
 };
 type ProjectRow = {
   key: string;
@@ -57,7 +67,7 @@ export async function GET() {
 
   const today = berlinDateStr(new Date());
   const isOwner = company.ownerEmail === me.email.toLowerCase();
-  const ownedCompany = user.role === "lead" ? await companyOfOwner(me.email) : null;
+  const ownedCompany = await adminCompanyOf(me);
   const isAdmin = isOwner || (Boolean(ownedCompany) && ownedCompany?.id === company.id);
 
   const [memberUsers, ownerUser] = await Promise.all([
@@ -131,7 +141,21 @@ export async function GET() {
         // aktuelle Arbeitsort der Person (Projekt-Reihen, Stefan 14:21).
         if (isActive) {
           p.live = true;
+          p.since = s.startAt;
+          p.paused = s.status === "paused";
           if (s.label) p.site = s.label;
+          if (isAdmin) {
+            const stored = p.email.toLowerCase() === me.email.toLowerCase() ? me : memberUsers.find((m) => m.email.toLowerCase() === p.email.toLowerCase()) || (ownerUser?.email.toLowerCase() === p.email.toLowerCase() ? ownerUser : null);
+            let pos: LivePosition | null = null;
+            if (stored?.liveLocationOptIn && (await locationApproved(company.id, p.email))) {
+              pos = await getJson<LivePosition>(`tmax/livepos/${encodeURIComponent(p.email.toLowerCase())}.json`).catch(() => null);
+              if (pos && Date.now() - new Date(pos.at).getTime() > 5 * 60 * 1000) pos = null;
+            }
+            const site = matchSite(company.sites, s.label);
+            if (pos) p.geo = { lat: pos.lat, lng: pos.lng, kind: "live" };
+            else if (s.startGeo) p.geo = { lat: s.startGeo.lat, lng: s.startGeo.lng, kind: "start" };
+            else if (site) p.geo = { lat: site.lat, lng: site.lng, kind: "site" };
+          }
         }
       }
     }),
