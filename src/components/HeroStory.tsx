@@ -56,7 +56,7 @@ export default function HeroStory() {
   return (
     <section className="relative mx-auto w-full max-w-6xl px-5 pb-6 pt-12 sm:px-8 sm:pt-20 lg:px-10">
       <div className="flex flex-col items-start text-left">
-        <h1 className="max-w-4xl text-ink">
+        <h1 className="max-w-4xl text-ink" style={{ fontSize: "clamp(38px, 9.6vw, 80px)", lineHeight: 1.02 }}>
           <span className="word-in" style={{ animationDelay: "0ms" }}>Schichtplanung</span>{" "}
           <span className="word-in" style={{ animationDelay: "110ms" }}>für</span>
           <br className="hidden md:block" />{" "}
@@ -65,14 +65,16 @@ export default function HeroStory() {
         <p className="mt-5 max-w-xl text-soft">
           Einsätze planen, Schicht am Objekt starten, jede Kontrolle belegt. Die KI ist dabei.
         </p>
-        <div className="mt-8 flex flex-wrap items-center gap-2.5">
+        {/* Zwei Tasten immer in EINER Reihe (Handy: 13.12.2026) —
+            kompakt statt gestapelt. */}
+        <div className="mt-8 flex items-center gap-2">
           <Link
             href="/register?von=start"
-            className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition"
+            className="site-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-bold transition sm:h-12 sm:px-6 sm:text-[16px]"
           >
             Kostenlos starten
           </Link>
-          <BookCall label="Gespräch buchen" className="book-call-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition" />
+          <BookCall label="Gespräch buchen" className="book-call-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-bold transition sm:h-12 sm:px-6 sm:text-[16px]" />
         </div>
       </div>
       <HeroVideo />
@@ -100,7 +102,11 @@ function HeroVideo() {
   }, []);
 
   return (
-    <div className="relative mt-10 aspect-video w-full overflow-hidden rounded-[24px] bg-fill sm:mt-14 sm:rounded-[32px]">
+    // Die Aufnahme ist hochkant (Handy-App). Früher in 16:9 geschnitten —
+    // man sah nur einen Streifen. Jetzt steht sie ganz als Handy auf
+    // einer ruhigen Bühne; am Handy zeigt die Bühne den oberen Teil.
+    <div className="hero-stage relative mt-10 flex w-full justify-center overflow-hidden rounded-[28px] bg-fill px-6 pt-8 sm:mt-14 sm:rounded-[36px] sm:pt-14">
+    <div className="hero-phone relative aspect-[9/16] w-full max-w-[300px] overflow-hidden rounded-t-[34px] sm:max-w-[360px] sm:rounded-t-[44px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/media/loop/poster.jpg"
@@ -130,6 +136,7 @@ function HeroVideo() {
           <source src="/media/loop/loop.mp4" type="video/mp4" />
         </video>
       )}
+    </div>
     </div>
   );
 }

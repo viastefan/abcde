@@ -3641,3 +3641,11 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
 @keyframes lw-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .site-scope .lw-caret { animation: none; } }
 .wish-live { background: linear-gradient(140deg, #34d36b, #149a49); }
+
+/* Hero-Bühne (Website, 13.12.2026): die hochkant aufgenommene App steht
+   als Handy auf der Bühne, mit weichem Schatten; im Dunkeln leicht
+   gedämpft, damit die helle Aufnahme nicht blendet. */
+.site-scope .hero-phone { box-shadow: 0 30px 60px -30px rgba(30, 25, 15, .45), 0 0 0 6px rgba(20, 20, 20, .9); }
+.dark .site-scope .hero-phone, .site-scope.dark .hero-phone { box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7), 0 0 0 6px rgba(255, 255, 255, .08); filter: brightness(.9); }
+.site-scope .hero-stage { max-height: 640px; }
+@media (max-width: 640px) { .site-scope .hero-stage { max-height: 440px; } }
