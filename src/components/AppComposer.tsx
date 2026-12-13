@@ -316,7 +316,12 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
 
   const open = focus || Boolean(text) || atts.length > 0 || chat;
   const ready = Boolean(text.trim()) || atts.length > 0;
-  const bottom = kb > 0 ? kb + 8 : undefined;
+  // iOS verkleinert in der installierten App manchmal die ganze Seite statt
+  // nur den sichtbaren Bereich: dann ist kb 0, der Abstand für den
+  // Home-Balken (safe-area) bliebe aber stehen und das Feld schwebt mit
+  // einer Lücke über der Tastatur. Mit Fokus am Touch-Gerät darum dicht dran.
+  const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+  const bottom = kb > 0 ? kb + 8 : focus && touch ? 8 : undefined;
 
   return (
     <>
