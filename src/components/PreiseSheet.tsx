@@ -19,7 +19,7 @@ export default function PreiseSheet({ open, onClose }: { open: boolean; onClose:
   return (
     <Sheet open={open} onClose={onClose} label="Tarife">
       <div className="px-1 pb-2">
-        <p className="text-[21px] font-bold tracking-[-0.02em]">Tarife</p>
+        <p className="text-[28px] font-extrabold tracking-[-0.03em]">Tarife</p>
         <div className="mt-4">
           <TarifCards active={open} />
         </div>

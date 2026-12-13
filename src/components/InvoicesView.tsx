@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatEuro, type Contract, type Invoice, type InvoiceStatus } from "@/lib/types";
 import { EmptyState } from "./UiStates";
+import { DateInput } from "./TimeField";
 
 const inputCls =
   "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
@@ -174,8 +175,8 @@ export default function InvoicesView() {
               ))}
             </select>
             <div className="grid grid-cols-2 gap-2">
-              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={inputCls} aria-label="Zeitraum von" />
-              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={inputCls} aria-label="Zeitraum bis" />
+              <DateInput  value={from} onChange={(e) => setFrom(e.target.value)} className={inputCls} aria-label="Zeitraum von" />
+              <DateInput  value={to} onChange={(e) => setTo(e.target.value)} className={inputCls} aria-label="Zeitraum bis" />
             </div>
             <button
               onClick={generate}
@@ -192,8 +193,8 @@ export default function InvoicesView() {
       <div className="mt-4 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line lg:mt-6">
         <h3 className="text-base font-semibold tracking-tight">Zeiten exportieren</h3>
         <div className="grid grid-cols-2 gap-2">
-          <input type="date" value={exFrom} onChange={(e) => setExFrom(e.target.value)} className={inputCls} aria-label="Export von" />
-          <input type="date" value={exTo} onChange={(e) => setExTo(e.target.value)} className={inputCls} aria-label="Export bis" />
+          <DateInput  value={exFrom} onChange={(e) => setExFrom(e.target.value)} className={inputCls} aria-label="Export von" />
+          <DateInput  value={exTo} onChange={(e) => setExTo(e.target.value)} className={inputCls} aria-label="Export bis" />
         </div>
         <div className="flex gap-2">
           <a href={exportHref("csv")} className="flex-1 whitespace-nowrap rounded-full bg-white px-4 py-2.5 text-center text-sm font-semibold ring-1 ring-line transition hover:bg-fill">

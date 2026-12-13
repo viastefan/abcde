@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { AvailabilityException, AvailabilityV2, AvailabilityWindow } from "@/lib/types";
 import { EmptyState } from "./UiStates";
+import { DateInput, TimeInput } from "./TimeField";
 
 const inputCls =
   "rounded-xl bg-white px-3 py-2 text-[15px] outline-none ring-1 ring-line focus:ring-2 focus:ring-ink/70";
@@ -168,8 +169,7 @@ export default function AvailabilityView() {
                 <div className="mt-3 flex flex-col gap-2">
                   {d.windows.map((w, wi) => (
                     <div key={wi} className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="time"
+                      <TimeInput
                         value={w.from}
                         onChange={(e) =>
                           setDays((prev) =>
@@ -184,8 +184,7 @@ export default function AvailabilityView() {
                         aria-label={`${label} von`}
                       />
                       <span className="text-soft">bis</span>
-                      <input
-                        type="time"
+                      <TimeInput
                         value={w.to}
                         onChange={(e) =>
                           setDays((prev) =>
@@ -393,7 +392,7 @@ export default function AvailabilityView() {
       <div className="mt-4 flex flex-wrap items-end gap-2 rounded-card bg-white p-4 ring-1 ring-line">
         <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
           Datum
-          <input type="date" value={exDate} onChange={(e) => setExDate(e.target.value)} className={inputCls} />
+          <DateInput value={exDate} onChange={(e) => setExDate(e.target.value)} className={inputCls} />
         </label>
         <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
           Art
@@ -404,8 +403,8 @@ export default function AvailabilityView() {
         </label>
         {exKind === "window" && (
           <>
-            <input type="time" value={exFrom} onChange={(e) => setExFrom(e.target.value)} className={inputCls} aria-label="Von" />
-            <input type="time" value={exTo} onChange={(e) => setExTo(e.target.value)} className={inputCls} aria-label="Bis" />
+            <TimeInput value={exFrom} onChange={(e) => setExFrom(e.target.value)} className={inputCls} aria-label="Von" />
+            <TimeInput value={exTo} onChange={(e) => setExTo(e.target.value)} className={inputCls} aria-label="Bis" />
           </>
         )}
         <input

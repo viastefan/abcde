@@ -9,11 +9,13 @@ import { useEffect, useState } from "react";
 import Sheet from "./Sheet";
 import { AvatarFace } from "./Avatar";
 import { QUICK_TASK_EVENT } from "./QuickTask";
+import { useT } from "@/lib/i18n/client";
 
 export const PERSON_EVENT = "schifta:person";
 export type PersonDetail = { email: string; name: string; avatarUrl?: string };
 
 export default function PersonMenuHost({ onChat, onPlan }: { onChat: (email: string) => void; onPlan: () => void }) {
+  const { t } = useT();
   const [person, setPerson] = useState<PersonDetail | null>(null);
   const [me, setMe] = useState("");
 
@@ -48,14 +50,14 @@ export default function PersonMenuHost({ onChat, onPlan }: { onChat: (email: str
 
   const rows = person
     ? [
-        { label: `Nachricht an ${first}`, icon: "/icons3d/chat.png", go: () => onChat(person.email) },
-        { label: `Aufgabe für ${first}`, icon: "/icons3d/aufgaben.png", go: () => window.dispatchEvent(new CustomEvent(QUICK_TASK_EVENT, { detail: { forEmail: person.email } })) },
-        { label: "Schicht einplanen", icon: "/icons3d/kalender.png", go: onPlan },
+        { label: t("person.messageTo", { name: first }), icon: "/icons3d/chat.png", go: () => onChat(person.email) },
+        { label: t("person.taskFor", { name: first }), icon: "/icons3d/aufgaben.png", go: () => window.dispatchEvent(new CustomEvent(QUICK_TASK_EVENT, { detail: { forEmail: person.email } })) },
+        { label: t("person.planShift"), icon: "/icons3d/kalender.png", go: onPlan },
       ]
     : [];
 
   return (
-    <Sheet open={Boolean(person) && !own} onClose={close} label={person?.name || "Person"}>
+    <Sheet open={Boolean(person) && !own} onClose={close} label={person?.name || t("person.person")}>
       {person && (
         <div className="pm">
           <div className="pm-head">

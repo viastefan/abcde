@@ -7,6 +7,7 @@ import { SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
 import { WEEKDAY_SHORT, type CleaningPlan } from "@/lib/types";
 import type { ObjectBilling, ObjectContract, ObjectCustomer, ObjectHints } from "@/lib/objectfile";
 import { BackButton, Chevron, Icon3d, Tag, fmtDate, fmtDay, type ObjectDetail } from "./shared";
+import { DateInput, TimeInput } from "../TimeField";
 
 export type EditPanel = "root" | "name" | "team" | "areas" | "task" | "rates" | "contract" | "hints" | "absence";
 
@@ -154,7 +155,11 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`obj-input h-11 w-full rounded-[14px] px-3.5 text-[16px] font-semibold ${props.className || ""}`} />;
+  const cls = `obj-input h-11 w-full rounded-[14px] px-3.5 text-[16px] font-semibold ${props.className || ""}`;
+  // Uhrzeit/Datum immer deutsch, 24 h (13.12.2026).
+  if (props.type === "time") { const { type: _t, ...rest } = props; void _t; return <TimeInput {...rest} className={cls} />; }
+  if (props.type === "date") { const { type: _t, ...rest } = props; void _t; return <DateInput {...rest} className={cls} />; }
+  return <input {...props} className={cls} />;
 }
 
 function Save({ busy, onClick, label = "Speichern", note }: { busy: boolean; onClick: () => void; label?: string; note?: string }) {

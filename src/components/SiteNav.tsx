@@ -7,6 +7,9 @@ import Logo from "@/components/Logo";
 import SiteAccountButton from "@/components/SiteAccountButton";
 import InstallButton from "@/components/InstallButton";
 import { SITE_NAV } from "@/lib/sitenav";
+import { useT } from "@/lib/i18n/client";
+import { navKey } from "@/lib/i18n/site";
+import SiteLangSwitch from "@/components/SiteLangSwitch";
 
 /**
  * Website-Kopf EXAKT nach dem forma.si-Muster (Stefan, 11.12.2026,
@@ -22,14 +25,14 @@ import { SITE_NAV } from "@/lib/sitenav";
  * und Abstand.
  */
 /** Such-Index des Menüs: Hauptnavigation + die wichtigsten Ziele. */
-const MENU_SEARCH = [
+const MENU_SEARCH: { href: string }[] = [
   ...SITE_NAV,
-  { href: "/blog", label: "Blog & Anleitungen" },
-  { href: "/sicherheit", label: "Sicherheit & Garantie" },
-  { href: "/docs", label: "Docs & Hilfe" },
-  { href: "/kontakt", label: "Kontakt" },
-  { href: "/login", label: "Anmelden" },
-  { href: "/register", label: "Kostenlos starten" },
+  { href: "/blog" },
+  { href: "/sicherheit" },
+  { href: "/docs" },
+  { href: "/kontakt" },
+  { href: "/login" },
+  { href: "/register" },
 ];
 
 // infoBar bleibt als Prop erhalten (alte Aufrufer), zeigt aber nichts mehr:
@@ -39,6 +42,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const pathname = usePathname();
+  const { t } = useT();
 
   useEffect(() => {
     setOpen(false);
@@ -56,19 +60,19 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
   }, [open ]);
 
   const results = query.trim()
-    ? MENU_SEARCH.filter((n) => n.label.toLowerCase().includes(query.trim().toLowerCase()))
+    ? MENU_SEARCH.filter((n) => t(navKey(n.href)).toLowerCase().includes(query.trim().toLowerCase()))
     : null;
 
   return (
     <>
       <header className="sticky top-0 z-50 w-full bg-paper text-ink">
         <div className="relative flex h-14 items-center justify-between px-4 sm:px-6 lg:px-10">
-          <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
+          <Link href="/" aria-label={t("site.nav.home")} className="shrink-0">
             <Logo size={30} animated={false} className="tracking-[-0.03em]" />
           </Link>
           <nav
             className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 text-[15.5px] font-semibold tracking-[-0.01em] text-soft lg:flex"
-            aria-label="Hauptmenü"
+            aria-label={t("site.nav.main")}
           >
             {SITE_NAV.map((n) => (
               <Link
@@ -76,7 +80,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
                 href={n.href}
                 className="underline-offset-8 transition hover:text-ink hover:underline hover:decoration-primary/50 hover:decoration-2"
               >
-                {n.label}
+                {t(navKey(n.href))}
               </Link>
             ))}
           </nav>
@@ -85,7 +89,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
               href="/register?von=kopf"
               className="site-btn hidden rounded-full px-5 py-2 text-[15px] font-bold transition sm:inline-flex"
             >
-              Kostenlos starten
+              {t("site.cta.start")}
             </Link>
             <SiteAccountButton profileOnly />
             <InstallButton variant="nav" className="sm:hidden" />
@@ -93,7 +97,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
-              aria-label={open ? "Menü schließen" : "Menü öffnen"}
+              aria-label={open ? t("site.nav.menuClose") : t("site.nav.menuOpen")}
               className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-fill transition hover:bg-line"
             >
               <span aria-hidden className="relative block h-[10px] w-[16px]">
@@ -121,21 +125,21 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Suchen …"
-              aria-label="Im Menü suchen"
+              placeholder={t("site.nav.search")}
+              aria-label={t("site.nav.searchLabel")}
               className="min-w-0 flex-1 bg-transparent text-[16px] font-medium text-ink outline-none placeholder:text-faint"
             />
             {query && (
-              <button type="button" onClick={() => setQuery("")} aria-label="Suche leeren" className="shrink-0 text-[15px] font-bold text-soft transition hover:text-ink">
+              <button type="button" onClick={() => setQuery("")} aria-label={t("site.nav.searchClear")} className="shrink-0 text-[15px] font-bold text-soft transition hover:text-ink">
                 ✕
               </button>
             )}
           </div>
 
           {results ? (
-            <nav className="mt-3 flex flex-col" aria-label="Suchergebnisse">
+            <nav className="mt-3 flex flex-col" aria-label={t("site.nav.results")}>
               {results.length === 0 && (
-                <p className="px-2 py-4 text-[16px] font-medium text-soft">Nichts gefunden für „{query}".</p>
+                <p className="px-2 py-4 text-[16px] font-medium text-soft">{t("site.nav.notFound", { q: query })}</p>
               )}
               {results.map((n) => (
                 <Link
@@ -143,19 +147,19 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
                   href={n.href}
                   className="rounded-2xl px-2 py-3 text-[19px] font-bold tracking-tight transition hover:bg-fill hover:bg-fill"
                 >
-                  {n.label}
+                  {t(navKey(n.href))}
                 </Link>
               ))}
             </nav>
           ) : (
-            <nav className="mt-2 flex flex-col" aria-label="Menü">
+            <nav className="mt-2 flex flex-col" aria-label={t("site.nav.menu")}>
               {SITE_NAV.map((n) => (
                 <Link
                   key={n.href}
                   href={n.href}
                   className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill"
                 >
-                  {n.label}
+                  {t(navKey(n.href))}
                 </Link>
               ))}
             </nav>
@@ -165,12 +169,13 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
               href="/register?von=menue"
               className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition"
             >
-              Kostenlos starten
+              {t("site.cta.start")}
             </Link>
             <Link href="/login" className="px-4 py-3 text-[16px] font-bold text-ink transition hover:text-soft">
-              Anmelden
+              {t("site.cta.login")}
             </Link>
           </div>
+          <SiteLangSwitch className="mt-6 px-2" />
         </div>
       </header>
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des

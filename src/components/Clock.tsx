@@ -20,6 +20,8 @@ import { serverNow } from "@/lib/servertime";
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
 import { StoryCapture, StoryTimeline } from "./SessionStory";
+import { useT } from "@/lib/i18n/client";
+import { TimeInput } from "./TimeField";
 
 type Geo = { lat: number; lng: number; accuracy?: number };
 
@@ -304,6 +306,7 @@ export default function Clock({
    *  starten"), „records" = nur die Historie (Stundenzettel). */
   part?: "all" | "start" | "records";
 }) {
+  const { t: tr } = useT();
   const [label, setLabel] = useState("");
   const [sheetShiftId, setSheetShiftId] = useState<string | null>(null);
   // Admin/Inhaber sieht das Feld mit Adressen + @Kunde immer; Mitglieder
@@ -1076,7 +1079,7 @@ export default function Clock({
                 <GoogleMap markers={mapMarkers} height={190} plain />
               ) : (
                 <div className="map-ground grid h-[190px] place-items-center px-6 text-center">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" className="text-faint" aria-label="Kein Standort an dieser Schicht">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" className="text-faint" aria-label={tr("shift.noLocation")}>
                     <path d="M12 21.7S5.3 15.9 5.3 10.6a6.7 6.7 0 1 1 13.4 0c0 5.3-6.7 11.1-6.7 11.1Zm0-9a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z" />
                   </svg>
                 </div>
@@ -1085,14 +1088,14 @@ export default function Clock({
                 const point = active ? ownPos : preSite;
                 const text = active
                   ? liveOptIn && livePos
-                    ? `Live-Standort${activeObjectName ? `, ${activeObjectName}` : ""}`
+                    ? `${tr("shift.liveLocation")}${activeObjectName ? `, ${activeObjectName}` : ""}`
                     : !active.startGeo
                       ? ""
                       : activeMatch
                         ? activeMatch.within
-                          ? `Am Objekt, ${distanceText(activeMatch.distanceM)} entfernt`
-                          : `${distanceText(activeMatch.distanceM)} vom Objekt entfernt`
-                        : `Standort erfasst, ± ${active.startGeo.accuracy ?? "?"} m`
+                          ? tr("shift.atSite", { d: distanceText(activeMatch.distanceM) })
+                          : tr("shift.awayFromSite", { d: distanceText(activeMatch.distanceM) })
+                        : tr("shift.locationCaptured", { m: active.startGeo.accuracy ?? "?" })
                   : preSite
                     ? preSite.name
                     : "";
@@ -1114,7 +1117,7 @@ export default function Clock({
                 const cls =
                   "map-pill absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full px-3.5 py-2 text-[14px] font-semibold";
                 return point ? (
-                  <a href={osmPointUrl(point.lat, point.lng)} target="_blank" rel="noreferrer" className={cls} aria-label={`${text}, in Karten öffnen`}>
+                  <a href={osmPointUrl(point.lat, point.lng)} target="_blank" rel="noreferrer" className={cls} aria-label={`${text}, ${tr("shift.openInMaps")}`}>
                     {inner}
                   </a>
                 ) : (
@@ -1134,21 +1137,21 @@ export default function Clock({
                 <div className="flex flex-wrap items-center gap-1.5">
                   {active.status === "paused" ? (
                     <InfoChip tone="pause" icon={ChipIcon.pause}>
-                      Pause seit {clockTime(openBreak?.startAt ?? active.startAt)} Uhr
+                      {tr("shift.breakSince", { time: clockTime(openBreak?.startAt ?? active.startAt) })}
                     </InfoChip>
                   ) : (
                     <InfoChip tone="live" icon={ChipIcon.play}>
-                      Seit {clockTime(active.startAt)} Uhr
+                      {tr("shift.since", { time: clockTime(active.startAt) })}
                     </InfoChip>
                   )}
                   {active.status === "paused" ? (
                     <InfoChip tone="neutral" icon={ChipIcon.clock}>
-                      Beginn {clockTime(active.startAt)} Uhr
+                      {tr("shift.startedAt", { time: clockTime(active.startAt) })}
                     </InfoChip>
                   ) : (
                     breakMsTotal(active, nowMs) > 0 && (
                       <InfoChip tone="pause" icon={ChipIcon.coffee}>
-                        Pausen {formatDuration(breakMsTotal(active, nowMs))}
+                        {tr("shift.breaks")} {formatDuration(breakMsTotal(active, nowMs))}
                       </InfoChip>
                     )
                   )}
@@ -1158,8 +1161,8 @@ export default function Clock({
                 )}
                 <p className="mt-1 text-[15px] font-semibold text-soft">
                   {activePlan
-                    ? `${activeEntry?.title && activeEntry.title !== activeObjectName ? `${activeEntry.title}, ` : "Schicht "}${activePlan.von}${activePlan.bis ? `–${activePlan.bis}` : ""} Uhr`
-                    : "Schicht ohne Plan gestartet"}
+                    ? `${activeEntry?.title && activeEntry.title !== activeObjectName ? `${activeEntry.title}, ` : `${tr("shift.shift")} `}${tr("shift.clock", { time: `${activePlan.von}${activePlan.bis ? `–${activePlan.bis}` : ""}` })}`
+                    : tr("shift.noPlan")}
                 </p>
                 {crew.length > 0 && (
                   <div className="mt-4 flex items-center gap-3">
@@ -1173,7 +1176,7 @@ export default function Clock({
                               m.live && !m.paused ? "is-live" : m.live ? "is-paused" : ""
                             } ${isMe && active.status !== "paused" ? "is-me" : ""}`}
                             style={{ zIndex: 10 - i }}
-                            title={`${isMe ? "Du" : m.name}${m.isOwner ? " (Admin)" : ""}${m.live ? (m.paused ? ", Pause" : ", arbeitet gerade") : ""}`}
+                            title={`${isMe ? tr("home.you") : m.name}${m.isOwner ? " (Admin)" : ""}${m.live ? (m.paused ? `, ${tr("shift.pause")}` : `, ${tr("shift.workingNow")}`) : ""}`}
                           >
                             <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={36} />
                             {m.live && <span aria-hidden className="crew-dot" />}
@@ -1186,20 +1189,20 @@ export default function Clock({
                       const others = crew.filter((m) => m.email.toLowerCase() !== meMail);
                       const liveOthers = others.filter((m) => m.live && !m.paused).length;
                       const names = others.slice(0, 3).map((m) => `${m.name.split(" ")[0]}${m.isOwner ? " (Admin)" : ""}`);
-                      const more = others.length > 3 ? ` und ${others.length - 3} weitere` : "";
+                      const more = others.length > 3 ? ` ${tr("shift.andMore", { n: others.length - 3 })}` : "";
                       return (
                         <div className="min-w-0 leading-tight">
                           {others.length > 0 && (
-                            <p className="text-[15px] font-semibold text-ink">Mit {names.join(", ")}{more}</p>
+                            <p className="text-[15px] font-semibold text-ink">{tr("shift.with", { names: `${names.join(", ")}${more}` })}</p>
                           )}
                           <p className="crew-live-text mt-0.5 text-[14px] font-semibold">
                             {active.status === "paused"
-                              ? "Du machst Pause"
+                              ? tr("shift.youOnBreak")
                               : liveOthers === 1
-                                ? `Du und ${others.find((m) => m.live && !m.paused)?.name.split(" ")[0]} arbeiten gerade`
+                                ? tr("shift.youAndOne", { name: others.find((m) => m.live && !m.paused)?.name.split(" ")[0] || "" })
                                 : liveOthers > 1
-                                  ? `Du und ${liveOthers} weitere arbeiten gerade`
-                                  : "Du arbeitest gerade"}
+                                  ? tr("shift.youAndN", { n: liveOthers })
+                                  : tr("shift.youWorking")}
                           </p>
                         </div>
                       );
@@ -1215,7 +1218,7 @@ export default function Clock({
                   <button
                     onClick={() => act(active.status === "paused" ? "resume" : "pause")}
                     disabled={busy}
-                    aria-label={active.status === "paused" ? "Weiter" : "Pause"}
+                    aria-label={active.status === "paused" ? tr("shift.continue") : tr("shift.pause")}
                     className="shift-round shift-round-glass"
                   >
                     {active.status === "paused" ? (
@@ -1235,7 +1238,7 @@ export default function Clock({
                     <span className="shift-end-icon" aria-hidden>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3" /></svg>
                     </span>
-                    {busy ? "Wird beendet …" : "Beenden"}
+                    {busy ? tr("shift.ending") : tr("shift.end")}
                   </button>
                 </div>
               </>
@@ -1250,17 +1253,17 @@ export default function Clock({
                   ) : todayMs > 0 ? (
                     <>
                       <p className="font-display text-[40px] font-extrabold leading-none tabular-nums tracking-[-0.04em]">{timerText(todayMs)}</p>
-                      <p className="mt-1.5 text-[15px] font-medium text-soft">heute gearbeitet</p>
+                      <p className="mt-1.5 text-[15px] font-medium text-soft">{tr("shift.workedToday")}</p>
                     </>
                   ) : (
-                    <p className="text-[24px] font-bold leading-[1.12] tracking-[-0.025em]">Bereit für die Schicht</p>
+                    <p className="text-[24px] font-bold leading-[1.12] tracking-[-0.025em]">{tr("shift.ready")}</p>
                   )}
                   {(sites.length === 0 || isAdminUser) && <LabelPicker value={label} onChange={setLabel} sites={sites} />}
                 </div>
                 <button
                   onClick={() => act("start")}
                   disabled={busy}
-                  aria-label="Schicht starten"
+                  aria-label={tr("plus.shift")}
                   className="shift-start"
                 >
                   {busy ? (
@@ -1272,7 +1275,7 @@ export default function Clock({
               </div>
             )}
             {!active && sites.length > 0 && (
-              <div className="-mx-6 mt-5 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Objekt wählen">
+              <div className="-mx-6 mt-5 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={tr("shift.pickSite")}>
                 {sites.map((s) => {
                   const sel = label.trim().toLowerCase() === s.name.toLowerCase();
                   return (
@@ -1305,7 +1308,7 @@ export default function Clock({
             Zeilen — Start, Pausen, Stopp, jeder mit Standort-Kurzinfo. */}
         {todayCards.length > 0 && (
           <div className="mt-10">
-            <h2 className="text-section font-bold tracking-tight">Heute</h2>
+            <h2 className="text-section font-bold tracking-tight">{tr("common.today")}</h2>
             <div className="shift-list mt-3 flex flex-col gap-1 rounded-[30px] p-2">
               {todayCards.map(({ shift: s, events }) => (
                 <button
@@ -1322,7 +1325,7 @@ export default function Clock({
                         s.status === "running" ? "bg-primary-faint text-primary" : "bg-ink/[0.06] text-ink dark:bg-white/10"
                       }`}
                     >
-                      {s.status === "running" ? "läuft" : formatDuration(netMs(s))}
+                      {s.status === "running" ? tr("shift.runningShort") : formatDuration(netMs(s))}
                     </span>
                   </header>
                   {/* Zeitstrahl (Stefan, 13.12.2026): keine Kleinst-Zeilen mehr —
@@ -1349,8 +1352,8 @@ export default function Clock({
                           })}
                         </div>
                         <h3 className="mt-3 text-[17px] font-bold tabular-nums tracking-tight">
-                          {clockTime(s.startAt)} bis {s.endAt ? `${clockTime(s.endAt)} Uhr` : "jetzt"}
-                          {(s.breaks || []).length > 0 ? `, ${s.breaks.length} ${s.breaks.length === 1 ? "Pause" : "Pausen"}` : ""}
+                          {clockTime(s.startAt)} {tr("absence.until")} {s.endAt ? tr("shift.clock", { time: clockTime(s.endAt) }) : tr("shift.now")}
+                          {(s.breaks || []).length > 0 ? `, ${s.breaks.length === 1 ? tr("shift.oneBreak") : tr("shift.nBreaks", { n: s.breaks.length })}` : ""}
                         </h3>
                       </div>
                     );
@@ -1748,11 +1751,11 @@ export default function Clock({
                 {driveOpenId === s.id && (
                   <div className="sd-panel mt-2 rounded-[22px] bg-fill/60 p-3">
                     <div className="flex items-center gap-2">
-                      <input type="time" aria-label="Fahrt von" value={driveFrom[s.id] || ""}
+                      <TimeInput  aria-label="Fahrt von" value={driveFrom[s.id] || ""}
                         onChange={(e) => setDriveFrom((prev) => ({ ...prev, [s.id]: e.target.value }))}
                         className="min-w-0 flex-1 rounded-2xl bg-paper px-3 py-3 text-[16px] font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ink/40" />
                       <span className="text-[15px] font-semibold text-soft">bis</span>
-                      <input type="time" aria-label="Fahrt bis" value={driveTo[s.id] || ""}
+                      <TimeInput  aria-label="Fahrt bis" value={driveTo[s.id] || ""}
                         onChange={(e) => setDriveTo((prev) => ({ ...prev, [s.id]: e.target.value }))}
                         className="min-w-0 flex-1 rounded-2xl bg-paper px-3 py-3 text-[16px] font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ink/40" />
                     </div>

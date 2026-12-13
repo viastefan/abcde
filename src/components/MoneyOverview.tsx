@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { formatEuro } from "@/lib/types";
+import { DateInput } from "./TimeField";
 
 /**
  * Geld-Übersicht (Bündel 8): offene / überfällige / bezahlte
@@ -108,8 +109,8 @@ export default function MoneyOverview() {
               </span>
               <label className="flex items-center gap-1.5 text-[14px] text-faint">
                 Ziel
-                <input
-                  type="date"
+                <DateInput
+                  
                   value={inv.dueDate || ""}
                   disabled={busy}
                   onChange={(e) => void setDueDate(inv.id, e.target.value)}

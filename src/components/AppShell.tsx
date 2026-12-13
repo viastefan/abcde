@@ -14,6 +14,7 @@ import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import SpellOverlay from "./SpellOverlay";
 import ShiftEndOverlay from "./ShiftEndOverlay";
+import InviteSheetHost, { INVITE_EVENT } from "./InviteSheet";
 import CreateMenuSheet, { CREATE_EVENT, GO_TIMESHEET_EVENT, type CreateKind } from "./CreateMenuSheet";
 import AppSearchSheet from "./AppSearchSheet";
 import ConnectorWelcomeSheet from "./ConnectorWelcomeSheet";
@@ -56,6 +57,7 @@ import { noteServerTime } from "@/lib/servertime";
 import { startQueueSync } from "@/lib/offlinequeue";
 import Sheet from "./Sheet";
 import { useReorder } from "@/lib/useReorder";
+import { useT } from "@/lib/i18n/client";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
 type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects";
@@ -386,7 +388,7 @@ function SidebarNav({
   roleKind = "worker",
   items,
   sections,
-  settingsLabel = "Einstellungen",
+  settingsLabel: settingsLabelIn,
   onSettings,
   onAdmin,
   onCreate,
@@ -417,6 +419,8 @@ function SidebarNav({
   /** Such-Pille in der unteren Zeile (globale Suche öffnen). */
   onSearch?: () => void;
 }) {
+  const { t } = useT();
+  const settingsLabel = settingsLabelIn ?? t("nav.settings");
   const touchX = useRef<number | null>(null);
   // Bereiche starten eingeklappt; aufgeklappt bleibt es, bis man es
   // selbst wieder schließt. Langes Drücken sortiert die Punkte.
@@ -510,7 +514,7 @@ function SidebarNav({
             type="button"
             onClick={onOpenSwitcher}
             className="flex min-w-0 max-w-full items-center gap-1.5 text-left transition active:opacity-70"
-            aria-label="Unternehmen oder Projekt wechseln"
+            aria-label={t("nav.switchCompany")}
           >
             <span className="line-clamp-2 text-[21px] font-extrabold leading-[1.15] tracking-tight [overflow-wrap:anywhere]">
               {companyName || BRAND.name}
@@ -542,7 +546,7 @@ function SidebarNav({
           Innen-Abstand (pr-0): Der Button endet an der
           Leisten-Kante, die 12 px bis zur Karte trägt der
           Karten-Versatz. */}
-      <nav className="flex-1 overflow-y-auto pb-3 pl-3 pr-3 pt-3" aria-label="Hauptnavigation">
+      <nav className="flex-1 overflow-y-auto pb-3 pl-3 pr-3 pt-3" aria-label={t("nav.main")}>
         {/* Gruppen-Text „Navigation" ist raus (Stefan, 12.12.2026,
             11:36 Uhr) — die Einträge stehen ohne Beschriftung. */}
         {navReorder.order("m-main", items, (i) => i.key).map((item) => (
@@ -570,7 +574,7 @@ function SidebarNav({
               aria-expanded={secOpen}
               className="flex w-full items-center justify-between px-3 pb-1.5 pt-5 text-[14px] font-semibold text-faint transition-colors hover:text-ink"
             >
-              Bereiche
+              {t("nav.areas")}
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-300 ${secOpen ? "rotate-180" : ""}`}>
                 <path d="m6 9 6 6 6-6" />
               </svg>
@@ -588,39 +592,25 @@ function SidebarNav({
                 <span className="flex-1">{item.label}</span>
               </button>
             ))}
+            {/* Belohnungen als letzte Zeile in „Bereiche" (Stefan,
+                13.12.2026: Karte weg, geil animiert ganz unten). */}
+            {onRewards && (
+              <button type="button" onClick={onRewards} className={`sb-rw ${sbRowCls(false)}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/icons3d/pokal.png" alt="" aria-hidden className="sb-rw-ic" />
+                <span className="min-w-0 flex-1">
+                  <span className="block">{t("nav.rewards")}</span>
+                  {game && (
+                    <span className="sb-rw-bar"><i style={{ width: `${Math.max(6, Math.round(game.progress * 100))}%` }} /></span>
+                  )}
+                </span>
+                {game && <span className="sb-rw-coins">{game.balance}</span>}
+              </button>
+            )}
           </>
           );
         })()}
       </nav>
-
-      {/* Belohnungen ganz unten (Stefan, 12.12.2026, 11:40 Uhr):
-          Das Belohnungssystem sitzt am ENDE der Sidebar als eigene,
-          präsente Karte (Pokal-Icon, Coins, Level, Fortschritt) —
-          nicht mehr als unscheinbarer Menüpunkt in der Mitte. */}
-      {onRewards && (
-        <button
-          type="button"
-          onClick={onRewards}
-          className="mb-2 ml-3 mr-3 flex items-center gap-3 rounded-3xl bg-white p-3.5 text-left shadow-sm transition hover:bg-white/85 active:scale-[0.99]"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons3d/pokal.png" alt="" aria-hidden className="h-11 w-11 shrink-0 object-contain" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[14.5px] font-bold tracking-tight">Belohnungen</span>
-            <span className="block truncate text-[14px] font-semibold">
-              {game ? `${game.balance} Punkte, ${game.levelName}` : "Punkte, Stufen und Prämien"}
-            </span>
-            {game && (
-              <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-fill">
-                <span className="block h-full rounded-full bg-secondary" style={{ width: `${Math.round(game.progress * 100)}%` }} />
-              </span>
-            )}
-          </span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-faint">
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      )}
 
       {/* Untere Zeile exakt im Muse-Muster (Stefan, 12.12.2026,
           11:31 + 11:32 Uhr): ruhige Zeile aus RUNDEN Buttons und
@@ -638,8 +628,8 @@ function SidebarNav({
         <button
           type="button"
           onClick={() => setPreiseOpen(true)}
-          aria-label="Tarife"
-          title="Tarife"
+          aria-label={t("nav.plans")}
+          title={t("nav.plans")}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/65 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -664,14 +654,14 @@ function SidebarNav({
           <button
             type="button"
             onClick={onSearch}
-            aria-label="Suche öffnen"
+            aria-label={t("nav.openSearch")}
             className="flex h-11 min-w-0 flex-1 items-center gap-1.5 rounded-full bg-white/65 px-3 text-soft shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-[0.98]"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden className="shrink-0">
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.8-3.8" />
             </svg>
-            <span className="truncate text-[15px] font-semibold">Suche</span>
+            <span className="truncate text-[15px] font-semibold">{t("nav.search")}</span>
           </button>
         )}
         {/* PLUS „Neu erstellen" (Stefan, 12.12.2026, 11:37 Uhr;
@@ -685,8 +675,8 @@ function SidebarNav({
           <button
             type="button"
             onClick={onCreate}
-            aria-label="Neu erstellen"
-            title="Neu erstellen"
+            aria-label={t("plus.create")}
+            title={t("plus.create")}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink text-paper shadow-sm transition hover:opacity-90 active:scale-95"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
@@ -715,7 +705,7 @@ function AccountSheet({
   userName,
   userEmail,
   companyName,
-  settingsLabel = "Einstellungen",
+  settingsLabel: settingsLabelIn,
   onSettings,
   onAdmin,
   onLogout,
@@ -735,10 +725,12 @@ function AccountSheet({
   onAdmin?: () => void;
   onLogout: () => void;
 }) {
+  const { t } = useT();
+  const settingsLabel = settingsLabelIn ?? t("nav.settings");
   const rowCls =
     "flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-[16px] font-semibold tracking-tight transition hover:bg-fill";
   return (
-    <Sheet open={open} onClose={onClose} label="Konto">
+    <Sheet open={open} onClose={onClose} label={t("nav.account")}>
       <div className="flex items-center gap-3.5 px-2 pb-2 pt-1">
         <Avatar name={userName} email={userEmail} size={44} />
         <div className="min-w-0">
@@ -746,7 +738,7 @@ function AccountSheet({
               Titel, Person leise darunter — nie umgekehrt. */}
           <p className="truncate text-[17px] font-bold tracking-tight">{companyName || BRAND.name}</p>
           <p className="truncate text-[14px] text-faint">
-            {userName} · {isAdmin ? "Admin" : "Mitarbeiter"} · {userEmail}
+            {userName} · {isAdmin ? t("role.admin") : t("role.worker")} · {userEmail}
           </p>
         </div>
       </div>
@@ -757,13 +749,13 @@ function AccountSheet({
       {isAdmin && onAdmin && (
         <button type="button" className={rowCls} onClick={() => { onClose(); onAdmin(); }}>
           <TabIcon icon={icon3d("admin", 24)} size={21} />
-          Admin &amp; System
+          {t("nav.adminSystem")}
         </button>
       )}
       <div className="my-1.5" />
       <button type="button" className={`${rowCls} text-danger`} onClick={() => { onClose(); onLogout(); }}>
         <TabIcon icon={LOGOUT_ICON} size={21} />
-        Abmelden
+        {t("nav.logout")}
       </button>
     </Sheet>
   );
@@ -833,6 +825,7 @@ function SidebarHead({
   /** Zurück/Einklappen stehen außerhalb (neben der Suche). */
   buttonsOutside?: boolean;
 }) {
+  const { t } = useT();
   // Wie mobil (Stefan, 13.12.2026): rundes Profilbild, die Iris direkt
   // daneben eingereiht, rechts der Betrieb fett und darunter leise die
   // Person mit Badge. Keine eigene Wortmarke mehr im Kopf. Zurück und
@@ -850,14 +843,14 @@ function SidebarHead({
     </span>
   );
   const backBtn = onBack ? (
-    <SideHeadBtn label="Zurück" onClick={onBack} disabled={!canBack}>
+    <SideHeadBtn label={t("nav.back")} onClick={onBack} disabled={!canBack}>
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M15 5l-7 7 7 7" />
       </svg>
     </SideHeadBtn>
   ) : null;
   const toggleBtn = onToggle ? (
-    <SideHeadBtn label={collapsed ? "Seitenleiste ausklappen" : "Seitenleiste einklappen"} onClick={onToggle}>
+    <SideHeadBtn label={collapsed ? t("nav.expandSidebar") : t("nav.collapseSidebar")} onClick={onToggle}>
       {/* Seitenleisten-Zeichen: Rahmen mit linker Spalte. */}
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <rect x="3.5" y="4.5" width="17" height="15" rx="4" />
@@ -887,8 +880,9 @@ function SidebarHead({
           {/* Desktop (13.12.2026): Rollen-Pille und Wunsch-Taste unter dem
               Firmennamen — so bleibt der Name lesbar. Wer angemeldet ist,
               steht unten in der Leiste. */}
-          <span className="mt-1.5 flex items-center gap-1.5" title={`${userName}, ${badgeLabel}`}>
-            <RoleMark role={roleKind} email={userEmail} name={userName} size="sm" />
+          {/* 13.12.2026: Rollen-Abzeichen steht jetzt unten im Profil-
+              Container; oben bleibt nur die Wunsch-Taste. */}
+          <span className="mt-1.5 flex items-center gap-1.5">
             <WishButton />
           </span>
         </div>
@@ -918,7 +912,7 @@ function SidebarAccount({
   userAvatarUrl,
   badgeLabel,
   isAdmin,
-  settingsLabel = "Einstellungen",
+  settingsLabel: settingsLabelIn,
   collapsed = false,
   tarif = "free",
   tarifSeit,
@@ -940,6 +934,8 @@ function SidebarAccount({
   onAdmin?: () => void;
   onLogout: () => void;
 }) {
+  const { t, locale } = useT();
+  const settingsLabel = settingsLabelIn ?? t("nav.settings");
   const [open, setOpen] = useState(false);
   const [preiseOpen, setPreiseOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -985,7 +981,7 @@ function SidebarAccount({
             ref={btnRef}
             type="button"
             onClick={() => setOpen((v) => !v)}
-            aria-label="Menü"
+            aria-label={t("nav.menu")}
             aria-expanded={open}
             className="grid h-10 w-10 place-items-center rounded-full transition hover:bg-ink/5"
           >
@@ -995,7 +991,7 @@ function SidebarAccount({
         {open && (
           <div
             role="menu"
-            aria-label="Konto"
+            aria-label={t("nav.account")}
             className="pop-in absolute bottom-[calc(100%+10px)] left-0 z-50 w-[290px] rounded-[20px] bg-white/90 p-2 shadow-pop backdrop-blur-xl"
           >
             <div className="flex items-center gap-3 px-3 pb-2 pt-2.5">
@@ -1012,10 +1008,10 @@ function SidebarAccount({
                             type="button"
                             onClick={close(() => setPreiseOpen(true))}
                             className="mx-1 mb-1 block w-[calc(100%-8px)] rounded-2xl bg-primary-faint p-3.5 text-left ring-1 ring-primary/15 transition hover:bg-primary-soft"
-                            aria-label="Preise ansehen"
+                            aria-label={t("nav.seePrices")}
                           >
                             <span className="flex items-baseline justify-between gap-2">
-                              <span className="text-[14px] font-bold text-primary">Dein Plan</span>
+                              <span className="text-[14px] font-bold text-primary">{t("nav.yourPlan")}</span>
                               <span className="text-[14px] font-semibold text-soft">{preisLabelFuer(tarif, { tarif })}</span>
                             </span>
                             <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
@@ -1023,12 +1019,12 @@ function SidebarAccount({
                             </span>
                             <span className="mt-0.5 block text-[14px] font-medium leading-snug text-soft">
                               {tarif === "team"
-                                ? `Aktiv${tarifSeit ? ` seit ${new Date(tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" })}` : ""} — alles freigeschaltet.`
-                                : "Mehr drin mit Ultra: Die Auto-Einteilung plant von selbst."}
+                                ? (tarifSeit ? t("nav.planActiveSince", { date: new Date(tarifSeit).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) }) : t("nav.planActive"))
+                                : t("nav.planUpsell")}
                             </span>
                             {tarif === "free" && (
                               <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[14px] font-bold text-white">
-                                Preise ansehen
+                                {t("nav.seePrices")}
                               </span>
                             )}
                           </button>
@@ -1040,13 +1036,13 @@ function SidebarAccount({
             {isAdmin && onAdmin && (
               <button type="button" role="menuitem" className={rowCls} onClick={close(onAdmin)}>
                 <TabIcon icon={icon3d("admin", 24)} size={20} />
-                Admin &amp; System
+                {t("nav.adminSystem")}
               </button>
             )}
             <div className="my-1" />
             <button type="button" role="menuitem" className={`${rowCls} text-danger`} onClick={close(onLogout)}>
               <TabIcon icon={LOGOUT_ICON} size={20} />
-              Abmelden
+              {t("nav.logout")}
             </button>
           </div>
         )}
@@ -1065,14 +1061,17 @@ function SidebarAccount({
           ref={btnRef}
           type="button"
           onClick={() => setOpen((v) => !v)}
-          aria-label="Menü"
+          aria-label={t("nav.menu")}
           aria-expanded={open}
           className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] px-1.5 py-1.5 text-left transition hover:bg-ink/5"
         >
           <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={30} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-semibold leading-tight tracking-tight">{userName}</span>
-            <span className="block truncate text-[14px] font-medium leading-tight text-soft">Schifta {TARIFE[tarif].name}</span>
+            <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[14px] font-medium leading-tight text-soft">
+              <span className="sb-role shrink-0">{badgeLabel}</span>
+              <span className="truncate">Schifta {TARIFE[tarif].name}</span>
+            </span>
           </span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft">
             <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
@@ -1083,7 +1082,7 @@ function SidebarAccount({
       {open && (
         <div
           role="menu"
-          aria-label="Konto"
+          aria-label={t("nav.account")}
           className="pop-in absolute bottom-[calc(100%+10px)] left-0 z-50 w-[290px] rounded-[20px] bg-white/90 p-2 shadow-pop backdrop-blur-xl"
         >
           <div className="flex items-center gap-3 px-3 pb-2 pt-2.5">
@@ -1100,10 +1099,10 @@ function SidebarAccount({
                           type="button"
                           onClick={close(() => setPreiseOpen(true))}
                           className="mx-1 mb-1 block w-[calc(100%-8px)] rounded-2xl bg-primary-faint p-3.5 text-left ring-1 ring-primary/15 transition hover:bg-primary-soft"
-                          aria-label="Preise ansehen"
+                          aria-label={t("nav.seePrices")}
                         >
                           <span className="flex items-baseline justify-between gap-2">
-                            <span className="text-[14px] font-bold text-primary">Dein Plan</span>
+                            <span className="text-[14px] font-bold text-primary">{t("nav.yourPlan")}</span>
                             <span className="text-[14px] font-semibold text-soft">{preisLabelFuer(tarif, { tarif })}</span>
                           </span>
                           <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
@@ -1111,12 +1110,12 @@ function SidebarAccount({
                           </span>
                           <span className="mt-0.5 block text-[14px] font-medium leading-snug text-soft">
                             {tarif !== "free"
-                              ? `Aktiv${tarifSeit ? ` seit ${new Date(tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" })}` : ""} — alles freigeschaltet.`
-                              : "Mehr drin mit Ultra: Die Auto-Einteilung plant von selbst."}
+                              ? (tarifSeit ? t("nav.planActiveSince", { date: new Date(tarifSeit).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) }) : t("nav.planActive"))
+                              : t("nav.planUpsell")}
                           </span>
                           {tarif === "free" && (
                             <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[14px] font-bold text-white">
-                              Preise ansehen
+                              {t("nav.seePrices")}
                             </span>
                           )}
                         </button>
@@ -1128,13 +1127,13 @@ function SidebarAccount({
           {isAdmin && onAdmin && (
             <button type="button" role="menuitem" className={rowCls} onClick={close(onAdmin)}>
               <TabIcon icon={icon3d("admin", 24)} size={20} />
-              Admin &amp; System
+              {t("nav.adminSystem")}
             </button>
           )}
           <div className="my-1" />
           <button type="button" role="menuitem" className={`${rowCls} text-danger`} onClick={close(onLogout)}>
             <TabIcon icon={LOGOUT_ICON} size={20} />
-            Abmelden
+            {t("nav.logout")}
           </button>
         </div>
       )}
@@ -1257,6 +1256,7 @@ function DesktopSidebar({
   onResetWidth: () => void;
   children: React.ReactNode;
 }) {
+  const { t } = useT();
   return (
     <aside
       className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line py-5 lg:flex ${
@@ -1272,8 +1272,8 @@ function DesktopSidebar({
         <div
           role="separator"
           aria-orientation="vertical"
-          aria-label="Breite der Seitenleiste ziehen (Doppelklick: Standard)"
-          title="Ziehen: Breite ändern · Doppelklick: Standard"
+          aria-label={t("nav.resizeAria")}
+          title={t("nav.resizeTitle")}
           onPointerDown={onDragStart}
           onDoubleClick={onResetWidth}
           className="absolute inset-y-0 -right-1 z-20 w-2 cursor-col-resize touch-none transition-colors hover:bg-primary/25"
@@ -1312,6 +1312,10 @@ export default function AppShell({
   demo?: boolean;
 }) {
   const router = useRouter();
+  const { t } = useT();
+  const tabLabel = (id: Tab) => t(`tab.${id}`) === `tab.${id}` ? TAB_LABELS[id] : t(`tab.${id}`);
+  const sectionTitle = (id: Section) => t(`section.${id}`) === `section.${id}` ? SECTION_TITLES[id] : t(`section.${id}`);
+  const groupTitle = (title: string) => (title ? t(`group.${title}`) : title);
   // Live-Profil (Bug-Fix, Stefan, 12.12.2026, 11:50 Uhr): Die Shell
   // bekam Avatar/Name bisher NUR aus dem Server-Render — nach dem
   // Bearbeiten in den Einstellungen blieb überall das ALTE Bild, bis
@@ -1831,22 +1835,22 @@ export default function AppShell({
   const sectionItems: { id: Section; label: string; icon: ReactNode; color: string; tile: string }[] = [
     // Aufgaben als eigener, gut sichtbarer Sidebar-Eintrag ganz oben
     // in den Bereichen (Stefan, 23:46 Uhr — er hat ihn nicht gefunden).
-    { id: "tasks", label: "Aufgaben", icon: icon3d("tasks"), color: "text-primary", tile: "bg-primary-faint" },
+    { id: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks"), color: "text-primary", tile: "bg-primary-faint" },
     ...(isAdmin
-      ? [{ id: "objects" as Section, label: "Alle Objekte", icon: icon3d("objects"), color: "text-primary", tile: "bg-primary-faint" }]
+      ? [{ id: "objects" as Section, label: t("nav.allObjects"), icon: icon3d("objects"), color: "text-primary", tile: "bg-primary-faint" }]
       : []),
-    { id: "contracts", label: "Verträge", icon: icon3d("contracts"), color: "text-secondary", tile: "bg-secondary-soft" },
-    { id: "invoices", label: "Rechnungen", icon: icon3d("invoices"), color: "text-primary", tile: "bg-primary-faint" },
-    { id: "walk", label: "Rundgang", icon: icon3d("walk"), color: "text-secondary", tile: "bg-secondary-soft" },
+    { id: "contracts", label: sectionTitle("contracts"), icon: icon3d("contracts"), color: "text-secondary", tile: "bg-secondary-soft" },
+    { id: "invoices", label: sectionTitle("invoices"), icon: icon3d("invoices"), color: "text-primary", tile: "bg-primary-faint" },
+    { id: "walk", label: sectionTitle("walk"), icon: icon3d("walk"), color: "text-secondary", tile: "bg-secondary-soft" },
     ...(isAdmin
-      ? [{ id: "inspections" as Section, label: "Kontrolle", icon: icon3d("inspection"), color: "text-primary", tile: "bg-primary-faint" }]
+      ? [{ id: "inspections" as Section, label: sectionTitle("inspections"), icon: icon3d("inspection"), color: "text-primary", tile: "bg-primary-faint" }]
       : []),
-    { id: "fortschritt", label: "Fortschritt", icon: icon3d("fortschritt"), color: "text-secondary", tile: "bg-secondary-soft" },
+    { id: "fortschritt", label: sectionTitle("fortschritt"), icon: icon3d("fortschritt"), color: "text-secondary", tile: "bg-secondary-soft" },
     ...(isAdmin
-      ? [{ id: "assign" as Section, label: "Auto-Einteilung", icon: icon3d("assign"), color: "text-primary", tile: "bg-primary-faint" }]
+      ? [{ id: "assign" as Section, label: sectionTitle("assign"), icon: icon3d("assign"), color: "text-primary", tile: "bg-primary-faint" }]
       : []),
-    { id: "devices", label: "Geräte", icon: icon3d("devices"), color: "text-primary", tile: "bg-primary-faint" },
-    { id: "documents", label: "Dokumente", icon: icon3d("documents"), color: "text-secondary", tile: "bg-secondary-soft" },
+    { id: "devices", label: sectionTitle("devices"), icon: icon3d("devices"), color: "text-primary", tile: "bg-primary-faint" },
+    { id: "documents", label: sectionTitle("documents"), icon: icon3d("documents"), color: "text-secondary", tile: "bg-secondary-soft" },
     // Einstellungen stehen NICHT mehr hier — sie sitzen im Konto-Menü
     // unten in der Leiste (SidebarAccount). Kein Punkt doppelt.
   ];
@@ -1863,7 +1867,7 @@ export default function AppShell({
   const sideOrder: Tab[] = visibleTabs;
   const sideMain: SideItem[] = sideOrder.map((id) => ({
     key: id,
-    label: TAB_LABELS[id],
+    label: tabLabel(id),
     icon: icon3d(id, 28),
     badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
     active: !section && tab === id,
@@ -1895,7 +1899,7 @@ export default function AppShell({
     ? [
         {
           key: "objects",
-          label: "Alle Objekte",
+          label: t("nav.allObjects"),
           icon: icon3d("objects"),
           active: section === "objects" && !objectId,
           go: () => openObject(null),
@@ -1909,7 +1913,7 @@ export default function AppShell({
           go: () => openObject(o.id),
         })),
         ...(objMatches.length > objShown.length
-          ? [{ key: "obj-more", label: `Alle ${objMatches.length} ansehen`, icon: null, active: false, go: () => openObject(null) }]
+          ? [{ key: "obj-more", label: t("nav.seeAllN", { n: objMatches.length }), icon: null, active: false, go: () => openObject(null) }]
           : []),
       ]
     : [];
@@ -1937,7 +1941,9 @@ export default function AppShell({
         window.dispatchEvent(new Event(CREATE_PROJECT_EVENT));
       } else if (kind === "task") {
         window.dispatchEvent(new CustomEvent(QUICK_TASK_EVENT, { detail: {} }));
-      } else if (kind === "shift" || kind === "invite") {
+      } else if (kind === "invite") {
+        window.dispatchEvent(new Event(INVITE_EVENT));
+      } else if (kind === "shift") {
         goTab("admin");
       }
     };
@@ -1969,8 +1975,8 @@ export default function AppShell({
   // Start, keine Team-Daten, kein Composer. Strikte Rollen-Trennung.
   if (memberRole === "client") {
     const clientItems: NavItem[] = [
-      { key: "inspections", label: "Kontrolle", icon: icon3d("inspection"), active: clientView === "inspections", go: () => { setClientView("inspections"); closeNavAfterNav(); } },
-      { key: "documents", label: "Dokumente", icon: icon3d("documents"), active: clientView === "documents", go: () => { setClientView("documents"); closeNavAfterNav(); } },
+      { key: "inspections", label: sectionTitle("inspections"), icon: icon3d("inspection"), active: clientView === "inspections", go: () => { setClientView("inspections"); closeNavAfterNav(); } },
+      { key: "documents", label: sectionTitle("documents"), icon: icon3d("documents"), active: clientView === "documents", go: () => { setClientView("documents"); closeNavAfterNav(); } },
     ];
     return (
       <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
@@ -1998,11 +2004,11 @@ export default function AppShell({
             collapsed={sbCollapsed}
             onToggle={toggleSidebar}
           />
-          <nav className="mt-5 flex flex-col gap-1" aria-label="Hauptnavigation">
+          <nav className="mt-5 flex flex-col gap-1" aria-label={t("nav.main")}>
             {(
               [
-                { id: "inspections" as const, label: "Kontrolle", icon: icon3d("inspection") },
-                { id: "documents" as const, label: "Dokumente", icon: icon3d("documents") },
+                { id: "inspections" as const, label: sectionTitle("inspections"), icon: icon3d("inspection") },
+                { id: "documents" as const, label: sectionTitle("documents"), icon: icon3d("documents") },
               ]
             ).map((item) => (
               <button
@@ -2027,7 +2033,7 @@ export default function AppShell({
             tarifSeit={companyInfo?.tarifSeit}
             badgeLabel={roleBadgeLabel({ isOwner: false, memberRole: "client" })}
             isAdmin={false}
-            settingsLabel="Dokumente"
+            settingsLabel={sectionTitle("documents")}
             collapsed={sbCollapsed}
             onSettings={() => setClientView("documents")}
             onLogout={logout}
@@ -2052,11 +2058,11 @@ export default function AppShell({
               /></div>
             </div>
             {/* Mobil: Umschalter Kontrolle / Dokumente (Bündel 10). */}
-            <div className="mt-5 flex rounded-full bg-fill p-1 lg:hidden" role="tablist" aria-label="Bereiche">
+            <div className="mt-5 flex rounded-full bg-fill p-1 lg:hidden" role="tablist" aria-label={t("nav.areas")}>
               {(
                 [
-                  { id: "inspections" as const, label: "Kontrolle" },
-                  { id: "documents" as const, label: "Dokumente" },
+                  { id: "inspections" as const, label: sectionTitle("inspections") },
+                  { id: "documents" as const, label: sectionTitle("documents") },
                 ]
               ).map((item) => (
                 <button
@@ -2094,7 +2100,7 @@ export default function AppShell({
             userName={liveUserName}
             userEmail={userEmail}
             companyName={companyName}
-            settingsLabel="Dokumente"
+            settingsLabel={sectionTitle("documents")}
             collapsed={sbCollapsed}
             onSettings={() => setClientView("documents")}
             onLogout={logout}
@@ -2111,6 +2117,7 @@ export default function AppShell({
       <SpellOverlay />
       <ShiftEndOverlay />
       <CreateMenuSheet />
+      <InviteSheetHost />
       <GlobalProjectCreateSheet />
       <QuickTaskHost />
       <PersonMenuHost
@@ -2131,12 +2138,12 @@ export default function AppShell({
         onClose={() => setSearchOpen(false)}
         myEmail={userEmail}
         targets={[
-          ...sideOrder.map((id) => ({ key: id as string, label: TAB_LABELS[id], kind: "tab" as const, icon: ICON3D[id], words: TAB_WORDS[id] })),
+          ...sideOrder.map((id) => ({ key: id as string, label: tabLabel(id), kind: "tab" as const, icon: ICON3D[id], words: TAB_WORDS[id] })),
           ...sectionItems.map((item) => ({ key: item.id as string, label: item.label, kind: "section" as const, icon: ICON3D[item.id === "inspections" ? "inspection" : item.id] })),
-          { key: "forms", label: "Formulare", kind: "section" as const, icon: "/icons3d/dokumente.png", words: "formular checkliste vorlage" },
-          { key: "materials", label: "Material", kind: "section" as const, icon: "/icons3d/geraet.png", words: "materialbestellung bestellen putzmittel" },
-          { key: "absences", label: "Abwesenheiten", kind: "section" as const, icon: "/icons3d/kalender.png", words: "urlaub krank abwesenheit frei" },
-          ...SETTINGS_TARGETS,
+          { key: "forms", label: sectionTitle("forms"), kind: "section" as const, icon: "/icons3d/dokumente.png", words: "formular checkliste vorlage" },
+          { key: "materials", label: t("nav.material"), kind: "section" as const, icon: "/icons3d/geraet.png", words: "materialbestellung bestellen putzmittel" },
+          { key: "absences", label: t("nav.absences"), kind: "section" as const, icon: "/icons3d/kalender.png", words: "urlaub krank abwesenheit frei" },
+          ...SETTINGS_TARGETS.map((s) => ({ ...s, label: t(`settings.${s.key}`) === `settings.${s.key}` ? s.label : t(`settings.${s.key}`) })),
         ]}
         onGoTab={(key) => goTab(key as Tab)}
         onGoSection={(key) => openSection(key as Section)}
@@ -2174,8 +2181,8 @@ export default function AppShell({
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
-          aria-label="Suche öffnen"
-          title="Suche (⌘K)"
+          aria-label={t("nav.openSearch")}
+          title={`${t("nav.search")} (⌘K)`}
           className={`side-search flex h-10 items-center gap-2.5 rounded-full text-soft transition hover:text-ink ${
             sbCollapsed ? "w-10 justify-center" : "min-w-0 flex-1 px-4"
           }`}
@@ -2184,17 +2191,17 @@ export default function AppShell({
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.8-3.8" />
           </svg>
-          {!sbCollapsed && <span className="flex-1 text-left text-[15px] font-semibold">Suche</span>}
+          {!sbCollapsed && <span className="flex-1 text-left text-[15px] font-semibold">{t("nav.search")}</span>}
           {!sbCollapsed && <span className="text-[14px] font-semibold opacity-70">⌘K</span>}
         </button>
         {!sbCollapsed && (
           <>
-            <SideHeadBtn label="Zurück" onClick={goBack} disabled={navDepth <= 0}>
+            <SideHeadBtn label={t("nav.back")} onClick={goBack} disabled={navDepth <= 0}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M15 5l-7 7 7 7" />
               </svg>
             </SideHeadBtn>
-            <SideHeadBtn label="Seitenleiste einklappen" onClick={toggleSidebar}>
+            <SideHeadBtn label={t("nav.collapseSidebar")} onClick={toggleSidebar}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <rect x="3.5" y="4.5" width="17" height="15" rx="4" />
                 <path d="M9.5 4.5v15" />
@@ -2204,7 +2211,7 @@ export default function AppShell({
         )}
         </div>
 
-        <nav className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto pb-2" aria-label="Hauptnavigation">
+        <nav className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto pb-2" aria-label={t("nav.main")}>
           {sideGroups.map((group, gi) => {
             const hasActive = group.items.some((i) => i.active);
             const groupOpen = gi === 0 || !group.title || sbCollapsed || (sbGroupsOpen[group.title] ?? hasActive);
@@ -2221,7 +2228,7 @@ export default function AppShell({
                     aria-expanded={groupOpen}
                     className="flex w-full items-center justify-between px-4 pb-1.5 pt-1 text-[14px] font-bold text-soft transition-colors duration-75 hover:text-ink"
                   >
-                    {group.title}
+                    {groupTitle(group.title)}
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-200 ${groupOpen ? "rotate-180" : ""}`}>
                       <path d="m6 9 6 6 6-6" />
                     </svg>
@@ -2238,7 +2245,7 @@ export default function AppShell({
                     <input
                       value={sbObjQuery}
                       onChange={(e) => setSbObjQuery(e.target.value)}
-                      placeholder="Objekt suchen"
+                      placeholder={t("nav.searchObject")}
                       className="min-w-0 flex-1 bg-transparent text-[14.5px] font-semibold outline-none placeholder:text-faint"
                     />
                   </label>
@@ -2299,18 +2306,18 @@ export default function AppShell({
             </span>
             {isAdmin ? (
               <button onClick={() => void switchDemo("worker")} className="text-white/75 underline-offset-2 transition hover:text-white hover:underline">
-                Mitarbeiter-Ansicht
+                {t("nav.workerView")}
               </button>
             ) : (
               <button onClick={() => void switchDemo("admin")} className="text-white/75 underline-offset-2 transition hover:text-white hover:underline">
-                Admin-Ansicht
+                {t("nav.adminView")}
               </button>
             )}
             <button
               onClick={() => void logout()}
               className="rounded-full bg-white/15 px-2.5 py-1 text-[14px] font-bold transition hover:bg-white/25"
             >
-              Verlassen
+              {t("nav.leave")}
             </button>
           </div>
         )}
@@ -2354,7 +2361,7 @@ export default function AppShell({
               {/* Kein Zurück (Stefan, 13.12.2026): gesteuert wird über die
                   Seitenleiste — am Handy per Profilbild oder Wisch vom Rand. */}
               <div className="flex min-h-10 items-center justify-between gap-3">
-                <h2 className="page-title min-w-0">{SECTION_TITLES[section]}</h2>
+                <h2 className="page-title min-w-0">{sectionTitle(section)}</h2>
                 <div id="page-action-slot" className="flex shrink-0 items-center gap-2" />
               </div>
               <div className="page-body mt-5">
@@ -2396,7 +2403,7 @@ export default function AppShell({
                       ))}
                     </ul>
                     <p className="mt-8 text-sm text-faint">
-                      {userName} · {userEmail} · {isAdmin ? "Admin" : "Mitarbeiter"}
+                      {userName} · {userEmail} · {isAdmin ? t("role.admin") : t("role.worker")}
                       {companyName ? ` · ${companyName}` : ""}
                     </p>
                   </div>
@@ -2425,7 +2432,7 @@ export default function AppShell({
                   <WeekView shifts={shifts} />
                   <Clock shifts={shifts} onChanged={loadShifts} part="records" />
                   <section>
-                    <h3 className="text-section">Als PDF</h3>
+                    <h3 className="text-section">{t("nav.asPdf")}</h3>
                     <AccountDownloads only={["times", "history"]} className="mt-4" />
                   </section>
                 </div>
@@ -2453,7 +2460,7 @@ export default function AppShell({
         {tab === "home" && section === null && !navOpen && <AppComposer isAdmin={isAdmin} />}
 
         {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
-        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen" tone="paper" onBack={settingsBack ?? undefined}>
+        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label={t("nav.settings")} tone="paper" onBack={settingsBack ?? undefined}>
           <SettingsView userName={liveUserName} userEmail={userEmail} onLogout={logout} onSheetBack={onSettingsBack} />
         </Sheet>
 
@@ -2470,7 +2477,7 @@ export default function AppShell({
           roleKind={roleKind}
           items={sideOrder.map((id) => ({
             key: id,
-            label: TAB_LABELS[id],
+            label: tabLabel(id),
             icon: icon3d(id, 28),
             badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
             active: !section && tab === id,

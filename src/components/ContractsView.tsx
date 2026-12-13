@@ -12,6 +12,7 @@ import { contractHint, contractStatus, dateDe, earliestEnd, monthlyValue, portfo
 import ObjectIcon from "./ObjectIcon";
 import Sheet from "./Sheet";
 import { EmptyState } from "./UiStates";
+import { DateInput } from "./TimeField";
 
 /**
  * Verträge (Ausbau 13.12.2026): Kundenverträge eines Reinigungsbetriebs —
@@ -363,8 +364,8 @@ export default function ContractsView() {
             <h2 className="pr-12 text-[24px] font-extrabold tracking-tight">Vertrag kündigen</h2>
             <label className="block">
               <Label>Endet am</Label>
-              <input
-                type="date"
+              <DateInput
+                
                 value={cancelFor.end}
                 onChange={(e) => setCancelFor({ ...cancelFor, end: e.target.value })}
                 className={field}
@@ -464,11 +465,11 @@ export default function ContractsView() {
             <div className="grid grid-cols-2 gap-3">
               <label className="block min-w-0">
                 <Label>Beginn</Label>
-                <input type="date" value={d.startDate} onChange={(e) => setD({ startDate: e.target.value })} className={field} />
+                <DateInput  value={d.startDate} onChange={(e) => setD({ startDate: e.target.value })} className={field} />
               </label>
               <label className="block min-w-0">
                 <Label>Ende (optional)</Label>
-                <input type="date" value={d.endDate} onChange={(e) => setD({ endDate: e.target.value })} className={field} />
+                <DateInput  value={d.endDate} onChange={(e) => setD({ endDate: e.target.value })} className={field} />
               </label>
             </div>
 

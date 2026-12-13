@@ -11,6 +11,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import type { NotificationKind } from "@/lib/types";
+import { TimeInput } from "./TimeField";
 
 type Prefs = {
   enabled: boolean;
@@ -292,8 +293,7 @@ export default function PushPanel() {
         <div className="mt-4 grid grid-cols-2 gap-3">
           <label className="block">
             <span className="text-[14px] font-semibold text-soft">Ruhezeit von</span>
-            <input
-              type="time"
+            <TimeInput
               value={prefs.quietFrom || ""}
               onChange={(e) => void savePrefs({ ...prefs, quietFrom: e.target.value })}
               className="mt-1.5 w-full rounded-xl bg-fill px-3 py-2.5 text-[15px] font-semibold outline-none"
@@ -301,8 +301,7 @@ export default function PushPanel() {
           </label>
           <label className="block">
             <span className="text-[14px] font-semibold text-soft">bis</span>
-            <input
-              type="time"
+            <TimeInput
               value={prefs.quietTo || ""}
               onChange={(e) => void savePrefs({ ...prefs, quietTo: e.target.value })}
               className="mt-1.5 w-full rounded-xl bg-fill px-3 py-2.5 text-[15px] font-semibold outline-none"

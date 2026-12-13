@@ -1,5 +1,6 @@
 "use client";
 
+import { InviteCard } from "./InviteSheet";
 import PlanWithAi from "./PlanWithAi";
 import KiFeed from "./KiFeed";
 import PlanReleaseCard from "./PlanRelease";
@@ -42,6 +43,9 @@ import { runShiftAction, type ShiftActionKind } from "@/lib/shiftaction";
 import { loadQueue, OFFLINE_QUEUE_EVENT } from "@/lib/offlinequeue";
 import { matchSite, osmPointUrl } from "@/lib/geo";
 import { EmptyState } from "./UiStates";
+import { useT } from "@/lib/i18n/client";
+
+type TFn = (key: string, vars?: Record<string, string | number>) => string;
 
 export type HomeSection =
   | "tasks"
@@ -85,11 +89,11 @@ function todayStr(d = new Date()): string {
 function timeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
-function greeting(): string {
+function greeting(tr: TFn): string {
   const h = new Date().getHours();
-  if (h < 11) return "Guten Morgen";
-  if (h < 18) return "Guten Tag";
-  return "Guten Abend";
+  if (h < 11) return tr("home.goodMorning");
+  if (h < 18) return tr("home.goodDay");
+  return tr("home.goodEvening");
 }
 /** „14:07 h" — Stunden:Minuten wie auf dem Stundenzettel. */
 function fmtHM(ms: number): string {
@@ -104,16 +108,16 @@ function plannedMinutes(e: ScheduleEntry): number | null {
   if (diff <= 0) diff += 24 * 60; // über Mitternacht
   return diff;
 }
-function windowLabel(e: ScheduleEntry): string {
+function windowLabel(e: ScheduleEntry, tr: TFn): string {
   const mins = plannedMinutes(e);
   const dur = mins ? ` · ${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")} h` : "";
-  return `${e.startTime} → ${e.endTime || "…"} Uhr${dur}`;
+  return `${tr("home.timeRange", { range: `${e.startTime} → ${e.endTime || "…"}` })}${dur}`;
 }
 /** „Heute" / „Morgen" / „Mo., 15. Dez." für einen Plan-Eintrag. */
-function dayLabelFor(date: string): string {
-  if (date === todayStr()) return "Heute";
-  if (date === todayStr(new Date(Date.now() + 24 * 3600 * 1000))) return "Morgen";
-  return new Date(`${date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+function dayLabelFor(date: string, tr: TFn, locale: string): string {
+  if (date === todayStr()) return tr("common.today");
+  if (date === todayStr(new Date(Date.now() + 24 * 3600 * 1000))) return tr("common.tomorrow");
+  return new Date(`${date}T12:00:00`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
 }
 /** Google-Maps-Navigation zum Objekt (Stefan, 12.12.2026, 14:15 Uhr):
     Deep-Link mit den exakten Koordinaten — ein Tipp und die Route steht. */
@@ -261,6 +265,7 @@ export default function HomeView({
   onGoTeam?: () => void;
   onNavigate: (section: HomeSection) => void;
 }) {
+  const { t: tr, lang, locale } = useT();
   const [plan, setPlan] = useState<ScheduleEntry[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   // Team-Stand von heute (/api/projects/today): Wer ist gerade live
@@ -596,7 +601,7 @@ export default function HomeView({
     }
     const d = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
     setInviteBusy("");
-    setInviteError(d?.error ? `${d.error} Bitte frag kurz nach einer neuen Einladung.` : "Das hat gerade nicht geklappt — bitte versuch es noch einmal.");
+    setInviteError(d?.error ? `${d.error} ${tr("home.askNewInvite")}` : tr("common.tryAgain"));
   }
 
   async function joinCompany() {
@@ -641,7 +646,7 @@ export default function HomeView({
         .reduce((sum, s) => sum + breakMsTotal(s), 0),
     [shifts, monthPrefix],
   );
-  const monthName = new Date().toLocaleDateString("de-DE", { month: "long" });
+  const monthName = new Date().toLocaleDateString(locale, { month: "long" });
 
   const active = shifts.find((s) => s.status === "running" || s.status === "paused");
   const [setupMode, setSetupMode] = useState<"create" | "join" | null>(null);
@@ -790,12 +795,12 @@ export default function HomeView({
   };
   const liveLine = (people: ShiftCrewPerson[]): string => {
     const me = (userEmail || "").toLowerCase();
-    const names = people.map((p) => (p.email.toLowerCase() === me ? "Du" : p.name.split(" ")[0] || p.name));
-    const verbOne = /reinig|clean|putz/i.test(teamIndustry || "reinigung") ? "putzt" : "arbeitet";
-    const verbMany = verbOne === "putzt" ? "putzen" : "arbeiten";
-    if (names.length === 1) return names[0] === "Du" ? `Live: Du bist gerade hier` : `Live: ${names[0]} ${verbOne} gerade hier`;
-    const list = names.length > 2 ? `${names.slice(0, 2).join(", ")} und ${names.length - 2} weitere` : names.join(" und ");
-    return `Live: ${list} ${verbMany} gerade hier`;
+    const isMe = (p: ShiftCrewPerson) => p.email.toLowerCase() === me;
+    const names = people.map((p) => (isMe(p) ? tr("home.you") : p.name.split(" ")[0] || p.name));
+    const cleaning = /reinig|clean|putz/i.test(teamIndustry || "reinigung");
+    if (names.length === 1) return isMe(people[0]) ? tr("home.liveYouHere") : tr(cleaning ? "home.liveOneCleans" : "home.liveOneWorks", { name: names[0] });
+    const list = names.length > 2 ? tr("home.listMore", { names: names.slice(0, 2).join(", "), n: names.length - 2 }) : names.join(tr("home.and"));
+    return tr(cleaning ? "home.liveManyClean" : "home.liveManyWork", { names: list });
   };
   const sliderEntries = bareEntries;
   const activeSiteRecord = siteFilter ? companySites.find((s) => s.name === siteFilter) : undefined;
@@ -878,7 +883,7 @@ export default function HomeView({
     // Zeit nachtragen ganz oben (13.12.2026): wird oft gebraucht.
     {
       id: "nachtrag",
-      title: "Zeit nachtragen",
+      title: tr("home.qNachtrag"),
       icon: QUICK_ICONS.absences,
       tile: "bg-primary-faint",
       color: "text-primary",
@@ -886,7 +891,7 @@ export default function HomeView({
     },
     {
       id: "absences",
-      title: "Abwesenheit",
+      title: tr("section.absences"),
       icon: QUICK_ICONS.absences,
       tile: "bg-secondary-soft",
       color: "text-secondary",
@@ -894,7 +899,7 @@ export default function HomeView({
     },
     {
       id: "materials",
-      title: "Materialbestellung",
+      title: tr("section.materials"),
       icon: QUICK_ICONS.materials,
       tile: "bg-primary-faint",
       color: "text-primary",
@@ -902,7 +907,7 @@ export default function HomeView({
     },
     {
       id: "tasks",
-      title: "Aufgaben",
+      title: tr("section.tasks"),
       icon: QUICK_ICONS.tasks,
       tile: "bg-primary-faint",
       color: "text-primary",
@@ -910,7 +915,7 @@ export default function HomeView({
     },
     {
       id: "forms",
-      title: "Formulare",
+      title: tr("section.forms"),
       icon: QUICK_ICONS.forms,
       tile: "bg-secondary-soft",
       color: "text-secondary",
@@ -918,7 +923,7 @@ export default function HomeView({
     },
     {
       id: "documents",
-      title: "Dokumente",
+      title: tr("section.documents"),
       icon: QUICK_ICONS.documents,
       tile: "bg-primary-faint",
       color: "text-primary",
@@ -926,7 +931,7 @@ export default function HomeView({
     },
     {
       id: "devices",
-      title: "Geräte",
+      title: tr("section.devices"),
       icon: QUICK_ICONS.devices,
       tile: "bg-secondary-soft",
       color: "text-secondary",
@@ -934,7 +939,7 @@ export default function HomeView({
     },
     {
       id: "walk",
-      title: "Rundgang",
+      title: tr("section.walk"),
       icon: QUICK_ICONS.walk,
       tile: "bg-primary-faint",
       color: "text-primary",
@@ -944,7 +949,7 @@ export default function HomeView({
       ? [
           {
             id: "inspections" as HomeSection,
-            title: "Kontrolle",
+            title: tr("section.inspections"),
             icon: QUICK_ICONS.inspections,
             tile: "bg-secondary-soft",
             color: "text-secondary",
@@ -952,7 +957,7 @@ export default function HomeView({
           },
           {
             id: "contracts" as HomeSection,
-            title: "Verträge",
+            title: tr("section.contracts"),
             icon: QUICK_ICONS.contracts,
             tile: "bg-primary-faint",
             color: "text-primary",
@@ -960,7 +965,7 @@ export default function HomeView({
           },
           {
             id: "invoices" as HomeSection,
-            title: "Rechnungen",
+            title: tr("section.invoices"),
             icon: QUICK_ICONS.invoices,
             tile: "bg-secondary-soft",
             color: "text-secondary",
@@ -1005,7 +1010,7 @@ export default function HomeView({
   // Schnellzugriff (13.12.2026): als ruhige Leiste direkt unter der
   // Schicht-Karte, damit Abwesenheit, Nachtrag & Co. nicht untergehen.
   const quickStrip = (
-      <nav className="qk" aria-label="Schnellzugriff" data-hscroll>
+      <nav className="qk" aria-label={tr("home.quickAccess")} data-hscroll>
       {quickRows.map((row) => (
         <button
           key={row.id}
@@ -1027,7 +1032,7 @@ export default function HomeView({
             )}
             {row.count > 0 && <span className="qk-n">{row.count}</span>}
           </span>
-          <span className="qk-t">{QUICK_SHORT[row.id] || row.title}</span>
+          <span className="qk-t">{QUICK_SHORT[row.id] ? tr(`home.qs.${row.id}`) : row.title}</span>
         </button>
       ))}
     </nav>
@@ -1074,7 +1079,7 @@ export default function HomeView({
             kurzen Pool-Sätze. */}
         <TwoLineHeading className="h1-w font-bold leading-[1.08] tracking-[-0.035em]" max={30} maxLg={38}>
           <span aria-hidden className="mr-2 inline-block align-[-0.06em] text-[0.92em]">👋</span>
-          {greetingText || greeting()}
+          {(lang === "de" && greetingText) || greeting(tr)}
         </TwoLineHeading>
         {/* FINAL (Stefan, 16:38 Uhr): Unter der Begrüßung steht NICHTS —
             kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}
@@ -1095,7 +1100,7 @@ export default function HomeView({
           jederzeit sichtbar. Per X wegklickbar; weggeklickt wandert
           er als schmale Zeile ans ENDE des Orchestrierungs-Panels. */}
       {siteFilter && activeSiteRecord && !bannerHidden && (
-        <section className="relative mt-6 overflow-hidden rounded-card bg-white card-soft" aria-label={`Standort ${activeSiteRecord.name}`}>
+        <section className="relative mt-6 overflow-hidden rounded-card bg-white card-soft" aria-label={tr("home.siteName", { name: activeSiteRecord.name })}>
           <GoogleMap
             markers={[{ id: activeSiteRecord.id, lat: activeSiteRecord.lat, lng: activeSiteRecord.lng, label: activeSiteRecord.name, sub: activeSiteRecord.address }]}
             height={128}
@@ -1133,11 +1138,11 @@ export default function HomeView({
           per Tipp. ─────────────────────────────────────────────────── */}
       {company === null &&
         pendingInvites.map((inv) => (
-          <section key={inv.token} className="mt-6 rounded-card bg-white p-5 card-soft" aria-label={`Einladung zu ${inv.companyName}`}>
-            <h3 className="text-section font-bold tracking-tight">Du bist eingeladen</h3>
+          <section key={inv.token} className="mt-6 rounded-card bg-white p-5 card-soft" aria-label={tr("home.inviteTo", { company: inv.companyName })}>
+            <h3 className="text-section font-bold tracking-tight">{tr("home.invited")}</h3>
             <p className="mt-1.5 text-[15px] font-medium leading-snug text-soft">
-              {inv.inviterName} lädt dich zu <strong className="font-bold text-ink">{inv.companyName}</strong> ein — als{" "}
-              {inv.role === "client" ? "Kunde" : "Mitarbeiter"}.
+              {tr("home.inviteLine1", { name: inv.inviterName })} <strong className="font-bold text-ink">{inv.companyName}</strong>{" "}
+              {tr("home.inviteLine2", { role: inv.role === "client" ? tr("role.client") : tr("role.worker") })}
             </p>
             <button
               type="button"
@@ -1145,7 +1150,7 @@ export default function HomeView({
               disabled={Boolean(inviteBusy)}
               className="mt-4 w-full rounded-full bg-ink px-5 py-3 text-base font-bold text-paper transition hover:opacity-90 disabled:opacity-60"
             >
-              {inviteBusy === inv.token ? "Einen Moment …" : `${inv.companyName} beitreten`}
+              {inviteBusy === inv.token ? tr("settings.oneMoment") : tr("home.join", { company: inv.companyName })}
             </button>
             {inviteError && (
               <p role="alert" className="mt-3 text-[13.5px] font-medium leading-snug text-danger">
@@ -1156,19 +1161,19 @@ export default function HomeView({
         ))}
       {company === null && (
         <section className="mt-6 rounded-card p-5 card-soft">
-          <h3 className="text-section font-bold tracking-tight">{pendingInvites.length > 0 ? "Oder" : "Los geht\u2019s"}</h3>
+          <h3 className="text-section font-bold tracking-tight">{pendingInvites.length > 0 ? tr("home.or") : tr("home.letsGo")}</h3>
           <div className="mt-4 flex flex-col gap-2">
             <button
               onClick={() => setSetupMode("create")}
               className="w-full rounded-full bg-ink px-5 py-3 text-base font-semibold text-paper transition hover:opacity-90"
             >
-              Firma anlegen
+              {tr("home.createCompany")}
             </button>
             <button
               onClick={() => setSetupMode("join")}
               className="w-full rounded-full bg-white px-5 py-3 text-base font-semibold card-soft transition hover:bg-fill"
             >
-              Einladung nutzen
+              {tr("home.useInvite")}
             </button>
           </div>
         </section>
@@ -1220,47 +1225,47 @@ export default function HomeView({
                 unverändert weiterlaufen. */}
             <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${displayActive.status === "paused" ? "bg-pause" : "animate-pulse bg-live"}`} aria-hidden />
-              {displayActive.status === "paused" ? "Pause läuft" : "Laufende Schicht"}
+              {displayActive.status === "paused" ? tr("shift.onBreak") : tr("shift.running")}
               <span className="ml-auto flex shrink-0 items-center gap-1.5">
                 {displayActive.status === "running" ? (
                   <button
                     type="button"
                     onClick={() => void cardAct("pause")}
                     disabled={cardBusy !== null}
-                    aria-label="Pause"
+                    aria-label={tr("shift.pause")}
                     className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[12.5px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
                   >
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                       <rect x="6" y="5" width="4" height="14" rx="1.4" />
                       <rect x="14" y="5" width="4" height="14" rx="1.4" />
                     </svg>
-                    Pause
+                    {tr("shift.pause")}
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => void cardAct("resume")}
                     disabled={cardBusy !== null}
-                    aria-label="Pause beenden und fortsetzen"
+                    aria-label={tr("shift.resumeAria")}
                     className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[12.5px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
                   >
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                       <path d="M8 5.5v13a1 1 0 0 0 1.52.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" />
                     </svg>
-                    Fortsetzen
+                    {tr("shift.resume")}
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => setConfirmStop(true)}
                   disabled={cardBusy !== null}
-                  aria-label="Schicht beenden"
+                  aria-label={tr("shift.endShift")}
                   className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[12.5px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
                 >
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     <rect x="6" y="6" width="12" height="12" rx="2" />
                   </svg>
-                  Beenden
+                  {tr("shift.end")}
                 </button>
               </span>
             </span>
@@ -1271,7 +1276,7 @@ export default function HomeView({
               aria-label="Schicht öffnen"
             >
               <span className="block text-[21px] font-bold leading-[1.08] tracking-tight">
-                {displayActive.label || "Schicht"}
+                {displayActive.label || tr("shift.shift")}
               </span>
               {/* Fetter LIVE-TIMER (Stefan, 12.12.2026, 11:06 Uhr):
                   die laufende Zeit groß/fett und sekündlich mitzählend
@@ -1292,9 +1297,9 @@ export default function HomeView({
             {shiftCrew.length > 0 && (
               <span
                 className="min-w-0 truncate text-[13.5px] font-semibold text-soft"
-                title={`Gerade in dieser Schicht: ${shiftCrew.map((p) => p.name).join(", ")}`}
+                title={tr("home.crewTitle", { names: shiftCrew.map((p) => p.name).join(", ") })}
               >
-                {shiftCrew.length === 1 ? "Nur du gerade" : `${shiftCrew.length} gerade in der Schicht`}
+                {shiftCrew.length === 1 ? tr("home.onlyYou") : tr("home.nInShift", { n: shiftCrew.length })}
               </span>
             )}
             <button
@@ -1337,19 +1342,19 @@ export default function HomeView({
           Standort des Objekts: Karte + Adresse als ein antippbares
           Element, das Google Maps mit dem Ziel öffnet (Route). */}
       {!startSlot && !displayActive && nextEntry && (
-        <section className="person-card mt-6 rounded-card bg-white p-5 card-soft" aria-label="Deine nächste Schicht">
+        <section className="person-card mt-6 rounded-card bg-white p-5 card-soft" aria-label={tr("home.nextShift")}>
           <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
             <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
-            Deine nächste Schicht
+            {tr("home.nextShift")}
             <span className="ml-auto shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-blue">
-              {dayLabelFor(nextEntry.date)}
+              {dayLabelFor(nextEntry.date, tr, locale)}
             </span>
           </span>
           <h3 className="mt-1.5 text-[21px] font-bold leading-[1.08] tracking-tight">
             {nextSite?.name || nextEntry.label || nextEntry.title}
           </h3>
           <p className="mt-1 text-[15px] font-medium tabular-nums text-soft">
-            {windowLabel(nextEntry)}
+            {windowLabel(nextEntry, tr)}
             {nextEntry.label && nextEntry.title !== nextEntry.label ? ` · ${nextEntry.title}` : ""}
           </p>
           {nextSite && (
@@ -1365,7 +1370,7 @@ export default function HomeView({
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2 px-4 py-3 transition active:opacity-70"
-                aria-label={`Route zu ${nextSite.name} in Google Maps öffnen`}
+                aria-label={tr("home.routeAria", { name: nextSite.name })}
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className="shrink-0">
                   <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z" fill="#EA4335" />
@@ -1374,7 +1379,7 @@ export default function HomeView({
                 <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">
                   {nextSite.address || nextSite.name}
                 </span>
-                <span className="shrink-0 text-[14.5px] font-bold text-primary">Route →</span>
+                <span className="shrink-0 text-[14.5px] font-bold text-primary">{tr("home.route")} →</span>
               </a>
             </div>
           )}
@@ -1390,6 +1395,13 @@ export default function HomeView({
           — Karten lassen sich seitlich sliden (Snap), je gewähltem
           Projekt gefiltert. Die Kopfzeile („Projekt · N Aufgaben")
           führt per Tipp DIREKT zur Aufgabenliste (Stefan, 22:58). */}
+      {/* Einladen ist wichtig (Stefan, 13.12.2026): solange außer dir
+          niemand im Team ist, steht die Einladen-Karte im Dashboard. */}
+      {company && isLead && companyMembers.filter((m) => m.email !== userEmail && m.memberRole !== "client").length === 0 && (
+        <div className="mt-6">
+          <InviteCard members={companyMembers} />
+        </div>
+      )}
       {company && (
         <TasksBoard
           className="mt-6"
@@ -1423,14 +1435,14 @@ export default function HomeView({
                     </InfoChip>
                   )}
                   <InfoChip tone="primary" icon={ChipIcon.clock}>
-                    {windowLabel(e)}
+                    {windowLabel(e, tr)}
                   </InfoChip>
                 </span>
                 <button
                   onClick={() => onNavigate("tasks")}
                   className="press mt-4 flex h-11 items-center rounded-full bg-ink px-7 text-base font-semibold text-paper shadow-pop transition hover:opacity-90"
                 >
-                  Öffnen
+                  {tr("common.open")}
                 </button>
               </article>
             ))}
@@ -1455,7 +1467,7 @@ export default function HomeView({
       <button
         onClick={onGoTimesheet}
         className="bento-half mt-6 flex w-full items-center gap-4 rounded-card bg-white p-5 text-left card-soft transition hover:opacity-90"
-        aria-label="Zum Stundenzettel"
+        aria-label={tr("home.toTimesheet")}
       >
         {/* Ruhige Zeitkarte (Stefan, 13.12.2026, IMG_3028): keine
             blaue Tönung, kein Etikett „IST / SOLL", kein Kreis-Pfeil —
@@ -1464,12 +1476,12 @@ export default function HomeView({
         {monthSollMs > 0 && <CalmRing frac={monthIstMs / monthSollMs} pct={ringPct} />}
         <span className="min-w-0 flex-1">
           <span className="block text-[17px] font-bold tabular-nums leading-snug tracking-tight">
-            {fmtHM(monthIstMs)} <span className="text-[15px] font-semibold text-soft">im {monthName}</span>
+            {fmtHM(monthIstMs)} <span className="text-[15px] font-semibold text-soft">{tr("home.inMonth", { month: monthName })}</span>
           </span>
           <span className="mt-0.5 block text-[14px] font-medium tabular-nums leading-snug text-soft">
             {monthSollMs > 0
-              ? `Soll ${fmtHM(monthSollMs)}, noch ${fmtHM(Math.max(0, monthSollMs - monthIstMs))} offen`
-              : "Stundenzettel ansehen"}
+              ? tr("home.targetLeft", { target: fmtHM(monthSollMs), left: fmtHM(Math.max(0, monthSollMs - monthIstMs)) })
+              : tr("home.seeTimesheet")}
           </span>
         </span>
         <span className="shrink-0 text-soft" aria-hidden>
@@ -1508,10 +1520,10 @@ export default function HomeView({
             <circle cx="12" cy="9" r="2.6" fill="#fff" />
           </svg>
           <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
-            Standort {activeSiteRecord.name}
+            {tr("home.siteName", { name: activeSiteRecord.name })}
             {activeSiteRecord.address ? <span className="font-medium text-soft"> · {activeSiteRecord.address}</span> : null}
           </span>
-          <span className="shrink-0 text-[13px] font-semibold text-primary">Einblenden</span>
+          <span className="shrink-0 text-[13px] font-semibold text-primary">{tr("home.show")}</span>
         </button>
       )}
 
@@ -1519,7 +1531,7 @@ export default function HomeView({
       {festag && festag.decisions.length > 0 && (
         <section className="mt-10">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="text-section font-bold tracking-tight">Offene Entscheidungen</h3>
+            <h3 className="text-section font-bold tracking-tight">{tr("home.openDecisions")}</h3>
             {festag.mode === "demo" && (
               <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[12px] font-semibold text-soft">
                 Demo
@@ -1547,7 +1559,7 @@ export default function HomeView({
                   rel="noreferrer"
                   className="mt-3 inline-flex rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-primary/80"
                 >
-                  Entscheiden
+                  {tr("home.decide")}
                 </a>
               </article>
             ))}
@@ -1557,7 +1569,7 @@ export default function HomeView({
       {/* ── Projekt-Details (Stefan, 12.12.2026, 11:42 Uhr):
           Fakten zum Projekt + wer heute da ist + offene Aufgaben;
           „Ansehen" schaltet das Dashboard auf dieses Projekt. */}
-      <Sheet open={detailProject !== null} onClose={() => setDetailProject(null)} label="Projekt-Details" size="lg">
+      <Sheet open={detailProject !== null} onClose={() => setDetailProject(null)} label={tr("home.projectDetails")} size="lg">
         {detailProject && (() => {
           const site = detailProject;
           const client = companyMembers.find((m) => site.clientEmail && m.email.toLowerCase() === site.clientEmail.toLowerCase());
@@ -1569,26 +1581,26 @@ export default function HomeView({
               <p className="text-[21px] font-extrabold tracking-tight">{site.name}</p>
               <div className="mt-4 flex flex-col gap-3">
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-[14px] font-semibold text-soft">Standort</span>
+                  <span className="text-[14px] font-semibold text-soft">{tr("settings.location")}</span>
                   <span className="text-right text-[15px] font-bold">
-                    {site.address || "Adresse hinterlegt"}
+                    {site.address || tr("home.addressSaved")}
                     {" "}
                     <a href={osmPointUrl(site.lat, site.lng)} target="_blank" rel="noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
-                      Karte
+                      {tr("home.map")}
                     </a>
                   </span>
                 </p>
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-[14px] font-semibold text-soft">Auftraggeber</span>
+                  <span className="text-[14px] font-semibold text-soft">{tr("home.clientLabel")}</span>
                   <span className="text-right text-[15px] font-bold">{clientLabel}</span>
                 </p>
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-[14px] font-semibold text-soft">Radius</span>
+                  <span className="text-[14px] font-semibold text-soft">{tr("home.radius")}</span>
                   <span className="text-right text-[15px] font-bold tabular-nums">{site.radiusM} m</span>
                 </p>
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-[14px] font-semibold text-soft">Heute vor Ort</span>
-                  <span className="text-right text-[15px] font-bold">{crew.length > 0 ? crew.map((p) => p.name).join(", ") : "Noch niemand"}</span>
+                  <span className="text-[14px] font-semibold text-soft">{tr("home.onSiteToday")}</span>
+                  <span className="text-right text-[15px] font-bold">{crew.length > 0 ? crew.map((p) => p.name).join(", ") : tr("home.nobodyYet")}</span>
                 </p>
                 {(() => {
                   const mine = myObjectList.find((x) => x.site.id === site.id);
@@ -1596,18 +1608,18 @@ export default function HomeView({
                   return (
                     <>
                       <p className="flex items-baseline justify-between gap-3">
-                        <span className="text-[14px] font-semibold text-soft">Dein nächster Einsatz</span>
-                        <span className="text-right text-[15px] font-bold">{mine.next ? nextLabel(mine.next) : "keiner geplant"}</span>
+                        <span className="text-[14px] font-semibold text-soft">{tr("home.yourNext")}</span>
+                        <span className="text-right text-[15px] font-bold">{mine.next ? nextLabel(mine.next) : tr("home.nonePlanned")}</span>
                       </p>
                       <p className="flex items-baseline justify-between gap-3">
-                        <span className="text-[14px] font-semibold text-soft">Deine Stunden im Monat</span>
+                        <span className="text-[14px] font-semibold text-soft">{tr("home.yourHoursMonth")}</span>
                         <span className="text-right text-[15px] font-bold tabular-nums">{hm(mine.monthMs)}</span>
                       </p>
                     </>
                   );
                 })()}
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-[14px] font-semibold text-soft">Aufgaben heute</span>
+                  <span className="text-[14px] font-semibold text-soft">{tr("home.tasksToday")}</span>
                   <span className="text-right text-[15px] font-bold tabular-nums">{siteTasks.length}</span>
                 </p>
               </div>
@@ -1620,7 +1632,7 @@ export default function HomeView({
                 }}
                 className="mt-6 w-full rounded-full bg-ink py-3 text-base font-bold text-paper transition hover:opacity-90 active:scale-[0.99]"
               >
-                Projekt ansehen
+                {tr("home.viewProject")}
               </button>
             </div>
           );
@@ -1642,7 +1654,7 @@ export default function HomeView({
           <span className="min-w-0 flex-1">
             <span className="block text-[22px] font-bold leading-tight tracking-tight">{gameInfo.levelName}</span>
             <span className="mt-0.5 block text-[15px] font-semibold">
-              {gameInfo.balance} {gameInfo.balance === 1 ? "Punkt" : "Punkte"}
+              {gameInfo.balance === 1 ? tr("home.point1") : tr("home.points", { n: gameInfo.balance })}
             </span>
             <span className="mt-2.5 block h-2.5 overflow-hidden rounded-full bg-white">
               <span
@@ -1651,7 +1663,7 @@ export default function HomeView({
               />
             </span>
             <span className="mt-1.5 block text-[14.5px] font-medium">
-              {gameInfo.nextName ? `Noch ${gameInfo.toGo} Punkte bis ${gameInfo.nextName}` : "Höchste Stufe erreicht"}
+              {gameInfo.nextName ? tr("home.pointsToNext", { n: gameInfo.toGo, name: gameInfo.nextName }) : tr("home.topLevel")}
             </span>
           </span>
           <span aria-hidden className="shrink-0 text-[20px] text-secondary">›</span>

@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "@/lib/i18n/client";
+
 /**
  * DACH-Einzugsgebiet im Hero (Stefan, 13.12.2026): „Pfeil mit Deutschland
  * … DACH-Raum ist unser Einzugsgebiet.“ Echte Ländergrenzen (Natural
@@ -12,8 +16,9 @@ const PATHS = {"CH":"M129.8 406.9L133.4 410.0L128.4 425.8L128.6 431.8L141.2 434.
 const CITIES: [string, number, number][] = [["Berlin",267.2,137.1],["Hamburg",146.7,81.4],["München",202.7,373.6],["Köln",39,222.4],["Wien",372.4,369.8],["Zürich",95,415.2],["Frankfurt",99.9,267.2]];
 
 export default function DachMap({ className = "" }: { className?: string }) {
+  const { t } = useT();
   return (
-    <figure className={`dach relative ${className}`} aria-label="Unser Einzugsgebiet: Deutschland, Österreich und die Schweiz">
+    <figure className={`dach relative ${className}`} aria-label={t("site.dach.label")}>
       <svg viewBox={`-8 -8 ${W + 16} ${H + 16}`} className="block h-auto w-full" role="img" aria-hidden>
         <path d={PATHS.DE} className="dach-land dach-de" />
         <path d={PATHS.AT} className="dach-land dach-at" />
@@ -24,17 +29,17 @@ export default function DachMap({ className = "" }: { className?: string }) {
             <circle r="4.2" className="dach-dot" />
           </g>
         ))}
-        <text x="157" y="214" textAnchor="middle" className="dach-name">Deutschland</text>
-        <text x="300" y="410" textAnchor="middle" className="dach-name dach-name-sm">Österreich</text>
-        <text x="78" y="452" textAnchor="middle" className="dach-name dach-name-sm">Schweiz</text>
+        <text x="157" y="214" textAnchor="middle" className="dach-name">{t("site.dach.de")}</text>
+        <text x="300" y="410" textAnchor="middle" className="dach-name dach-name-sm">{t("site.dach.at")}</text>
+        <text x="78" y="452" textAnchor="middle" className="dach-name dach-name-sm">{t("site.dach.ch")}</text>
       </svg>
       <figcaption className="dach-cap">
         <svg className="dach-arrow" viewBox="0 0 120 80" aria-hidden>
           <path d="M6 10 C 40 6, 78 18, 96 56" className="dach-arrow-line" />
           <path d="M84 50 L 97 60 L 101 44" className="dach-arrow-line dach-arrow-head" />
         </svg>
-        <span className="block text-[17px] font-extrabold leading-tight text-ink sm:text-[19px]">Der DACH-Raum ist unser Einzugsgebiet.</span>
-        <span className="mt-1 block text-[14px] font-semibold text-soft sm:text-[15px]">Deutschland, Österreich und die Schweiz.</span>
+        <span className="block text-[17px] font-extrabold leading-tight text-ink sm:text-[19px]">{t("site.dach.cap1")}</span>
+        <span className="mt-1 block text-[14px] font-semibold text-soft sm:text-[15px]">{t("site.dach.cap2")}</span>
       </figcaption>
     </figure>
   );

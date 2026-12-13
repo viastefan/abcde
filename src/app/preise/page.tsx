@@ -12,30 +12,35 @@ import {
   ULTRA_MINDEST_EUR,
   ULTRA_PREIS_EUR_PRO_PERSON,
   monatspreis,
-  preisLabelFuer,
   ULTRA_NEUKUNDEN_RABATT_PROZENT,
   euro,
   ultraAktionspreis,
 } from "@/lib/tarif";
+import { getServerT } from "@/lib/i18n/server";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
 ).replace(/\/$/, "");
 
-export const metadata: Metadata = {
-  title: `Preise — ${TEAM_PREIS_EUR_PRO_PERSON} € je Mitarbeiter, KI inklusive — ${BRAND.name}`,
-  description: `Schifta startet kostenlos. Plus ${TEAM_PREIS_EUR_PRO_PERSON} € und Ultra ${ULTRA_PREIS_EUR_PRO_PERSON} € je Mitarbeiter im Monat, die KI inklusive, Ultra für Neukunden −20 %. Wer nur koordiniert, zählt nicht mit.`,
-  alternates: { canonical: "/preise" },
-  openGraph: {
-    type: "website",
-    url: "/preise",
-    locale: "de_DE",
-    siteName: BRAND.name,
-    title: `Preise — ${BRAND.name}`,
-    description: `${TEAM_PREIS_EUR_PRO_PERSON} € je Mitarbeiter im Monat. Die KI inklusive, der Preis offen.`,
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
-  },
-};
+const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, lang } = await getServerT();
+  return {
+    title: `${t("site.preise.metaTitle", { p: TEAM_PREIS_EUR_PRO_PERSON ?? "" })} — ${BRAND.name}`,
+    description: t("site.preise.metaDesc", { a: TEAM_PREIS_EUR_PRO_PERSON ?? "", b: ULTRA_PREIS_EUR_PRO_PERSON ?? "" }),
+    alternates: { canonical: "/preise" },
+    openGraph: {
+      type: "website",
+      url: "/preise",
+      locale: OG_LOCALE[lang],
+      siteName: BRAND.name,
+      title: `${t("site.preise.ogTitle")} — ${BRAND.name}`,
+      description: t("site.preise.ogDesc", { p: TEAM_PREIS_EUR_PRO_PERSON ?? "" }),
+      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    },
+  };
+}
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -54,7 +59,8 @@ const jsonLd = {
  * eine Haupttaste), drei Tarife ohne eigene Tasten, Vergleich mit PlanD
  * als gekennzeichnete Schätzung.
  */
-export default function PreisePage() {
+export default async function PreisePage() {
+  const { t } = await getServerT();
   return (
     <div className={siteScopeClass}>
       <SiteHeader />
@@ -62,8 +68,8 @@ export default function PreisePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
         <PageHero
-          title={`${TEAM_PREIS_EUR_PRO_PERSON} € je Mitarbeiter. Die KI inklusive.`}
-          text="Kostenlos starten, ohne Demo-Gespräch. Gezählt wird nur, wer im Einsatz arbeitet. Inhaber, Disposition und Kunden zählen nie."
+          title={t("site.price.h2", { p: TEAM_PREIS_EUR_PRO_PERSON ?? "" })}
+          text={t("site.preise.heroText")}
         />
 
         <section className="mt-14 sm:mt-20">
@@ -77,7 +83,7 @@ export default function PreisePage() {
               {id === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT ? (
                 <>
                   <p className="tg tg-green mt-4 inline-flex h-8 items-center rounded-full px-3 text-[14px] font-bold">
-                    −{ULTRA_NEUKUNDEN_RABATT_PROZENT} % für Neukunden
+                    {t("site.preise.neukunden", { p: ULTRA_NEUKUNDEN_RABATT_PROZENT })}
                   </p>
                   <p className="mt-3 flex items-baseline gap-2.5">
                     <span className="text-[40px] font-extrabold leading-none tracking-[-0.04em]">{euro(ultraAktionspreis() ?? 0)}</span>
@@ -91,20 +97,20 @@ export default function PreisePage() {
               )}
               <p className="site-t mt-3">
                 {id === "free"
-                  ? TARIFE.free.claim
+                  ? t("site.tarif.free.claim")
                   : id === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT
-                    ? `je Mitarbeiter im Monat. Beim ersten Wechsel zu Ultra gesichert, auch nach der Aktion.`
-                    : `${preisLabelFuer(id)}, mindestens ${id === "ultra" ? ULTRA_MINDEST_EUR : TEAM_MINDEST_EUR} €`}
+                    ? t("site.preise.ultraLine")
+                    : `${t("site.preise.perMonth", { p: euro((id === "ultra" ? ULTRA_PREIS_EUR_PRO_PERSON : TEAM_PREIS_EUR_PRO_PERSON) ?? 0) })}${t("site.preise.min", { p: id === "ultra" ? ULTRA_MINDEST_EUR : TEAM_MINDEST_EUR })}`}
               </p>
               <ul className="mt-8 flex flex-col gap-3">
-                {TARIFE[id].features.map((f) => (
+                {TARIFE[id].features.map((f, i) => (
                   <li key={f} className="flex items-start gap-3 text-[17px] font-semibold leading-[1.4]">
                     <span className="mt-[3px] flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-ink text-paper">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                         <path d="M4 12.5l5 5L20 6.5" />
                       </svg>
                     </span>
-                    {f}
+                    {t(`site.tarif.${id}.f${i}`)}
                   </li>
                 ))}
               </ul>
@@ -113,11 +119,9 @@ export default function PreisePage() {
         </section>
 
         <section className="mt-20 sm:mt-28">
-          <h2 className="max-w-3xl">Im Vergleich zu PlanD.</h2>
+          <h2 className="max-w-3xl">{t("site.preise.compareH2")}</h2>
           <p className="mt-5 max-w-2xl text-soft">
-            Bei 15 Mitarbeitern zahlst du {monatspreis("team", 15)} € für Plus oder {monatspreis("ultra", 15)} € für Ultra, mit KI.
-            Bei PlanD kostet die KI-Assistentin ab {PLAND_SCHAETZUNG.kiAddonEur} € im Monat extra. Ab dem {STAFFEL_AB}.
-            Mitarbeiter wird es günstiger.
+            {t("site.preise.compareText", { a: monatspreis("team", 15), b: monatspreis("ultra", 15), c: PLAND_SCHAETZUNG.kiAddonEur, n: STAFFEL_AB })}
           </p>
           <div className="mt-10">
             <PriceCompareTable />
@@ -125,9 +129,9 @@ export default function PreisePage() {
         </section>
 
         <section className="mt-20 sm:mt-28">
-          <h2 className="max-w-3xl">Wird jeden Monat besser.</h2>
+          <h2 className="max-w-3xl">{t("site.preise.betterH2")}</h2>
           <p className="mt-5 max-w-2xl text-soft">
-            Updates und Fortentwicklung sind in jedem Tarif enthalten. Kein Aufpreis, kein Neukauf.
+            {t("site.preise.betterText")}
           </p>
         </section>
 

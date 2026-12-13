@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import TeamKugel from "./TeamKugel";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Menschen-Kugel wieder auf der Startseite (Stefan, 14.12.2026 — „fehlt
@@ -14,15 +15,15 @@ import TeamKugel from "./TeamKugel";
  */
 const WEGE = {
   firma: {
-    label: "Als Firma",
-    text: "Lege deine Firma an, lade dein Team ein und plane die erste Woche. Kostenlos, ohne Karte.",
-    cta: "Firma kostenlos anlegen",
+    label: "site.menschen.firma.label",
+    text: "site.menschen.firma.text",
+    cta: "site.menschen.firma.cta",
     href: "/register",
   },
   team: {
-    label: "Als Mitarbeiter",
-    text: "Deine Firma hat dir einen Code geschickt? Konto anlegen, Code eingeben, fertig. Dein Plan steht sofort in der App.",
-    cta: "Mit Code beitreten",
+    label: "site.menschen.team.label",
+    text: "site.menschen.team.text",
+    cta: "site.menschen.team.cta",
     href: "/register",
   },
 } as const;
@@ -30,20 +31,21 @@ const WEGE = {
 export default function SiteMenschen() {
   const [weg, setWeg] = useState<keyof typeof WEGE>("firma");
   const w = WEGE[weg];
+  const { t } = useT();
   return (
     <section className="py-20 sm:py-32">
       <h2 className="max-w-3xl">
-        Menschen, die mit Schifta arbeiten.
-        <span className="block text-soft">Werde Teil davon.</span>
+        {t("site.menschen.h2a")}
+        <span className="block text-soft">{t("site.menschen.h2b")}</span>
       </h2>
-      <p className="mt-3 text-[14px] font-medium text-soft">Symbolbilder</p>
+      <p className="mt-3 text-[14px] font-medium text-soft">{t("site.menschen.symbol")}</p>
 
       <div className="mt-8 sm:mt-12">
         <TeamKugel />
       </div>
 
       <div className="mx-auto mt-10 max-w-xl">
-        <div className="site-seg grid grid-cols-2 rounded-full p-1.5" role="tablist" aria-label="Wie du einsteigst">
+        <div className="site-seg grid grid-cols-2 rounded-full p-1.5" role="tablist" aria-label={t("site.menschen.tabs")}>
           {(Object.keys(WEGE) as (keyof typeof WEGE)[]).map((k) => (
             <button
               key={k}
@@ -53,16 +55,16 @@ export default function SiteMenschen() {
               onClick={() => setWeg(k)}
               className={`rounded-full py-3 text-[17px] font-semibold transition ${weg === k ? "bg-ink text-paper" : "text-ink hover:opacity-70"}`}
             >
-              {WEGE[k].label}
+              {t(WEGE[k].label)}
             </button>
           ))}
         </div>
         <p className="mt-5 text-center text-soft" role="tabpanel">
-          {w.text}
+          {t(w.text)}
         </p>
         <p className="mt-3 text-center">
           <Link href={w.href} className="site-link text-[18px] font-bold">
-            {w.cta} →
+            {t(w.cta)} →
           </Link>
         </p>
       </div>

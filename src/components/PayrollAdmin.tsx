@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import PayrollTermsLock from "./PayrollTermsLock";
+import { TimeInput } from "./TimeField";
 
 /**
  * Lohn-Einstellungen + Export (Bündel 8): Zuschlags-Regeln der Firma,
@@ -149,8 +150,7 @@ export default function PayrollAdmin({ month }: { month: string }) {
           ))}
           <label className="flex flex-col gap-1 text-[12px] font-medium text-soft">
             Nacht von
-            <input
-              type="time"
+            <TimeInput
               value={settings.nightFrom}
               onChange={(e) => setSettings((s) => (s ? { ...s, nightFrom: e.target.value } : s))}
               className={`${smallInputCls} bg-white`}
@@ -158,8 +158,7 @@ export default function PayrollAdmin({ month }: { month: string }) {
           </label>
           <label className="flex flex-col gap-1 text-[12px] font-medium text-soft">
             Nacht bis
-            <input
-              type="time"
+            <TimeInput
               value={settings.nightTo}
               onChange={(e) => setSettings((s) => (s ? { ...s, nightTo: e.target.value } : s))}
               className={`${smallInputCls} bg-white`}

@@ -10,6 +10,7 @@ import type {
 } from "@/lib/types";
 import Avatar from "./Avatar";
 import { EmptyState } from "./UiStates";
+import { DateInput, TimeInput } from "./TimeField";
 
 const inputCls =
   "rounded-xl bg-white px-3 py-2 text-[15px] outline-none ring-1 ring-line focus:ring-2 focus:ring-ink/70";
@@ -246,7 +247,7 @@ export default function AssignView() {
       <div className="mt-6 flex flex-wrap items-end gap-3 rounded-card bg-white p-4 ring-1 ring-line">
         <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
           Woche ab
-          <input type="date" value={weekStart} onChange={(e) => setWeekStart(mondayOf(e.target.value || todayStr()))} className={inputCls} />
+          <DateInput value={weekStart} onChange={(e) => setWeekStart(mondayOf(e.target.value || todayStr()))} className={inputCls} />
         </label>
         <button type="button" onClick={() => void autoPlan()} disabled={busy} className="rounded-full bg-ink px-6 py-2.5 text-[14.5px] font-semibold text-paper transition disabled:opacity-50">
           {busy ? "Plant …" : "Plan automatisch erstellen"}
@@ -360,8 +361,8 @@ export default function AssignView() {
       )}
       <div className="mt-3 flex flex-wrap items-end gap-2 rounded-card bg-white p-4 ring-1 ring-line">
         <input value={form.siteName} onChange={(e) => setForm((f) => ({ ...f, siteName: e.target.value }))} placeholder="Objekt-Name" className={`${inputCls} min-w-[160px] flex-1`} />
-        <input type="time" value={form.startTime} onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))} className={inputCls} aria-label="Von" />
-        <input type="time" value={form.endTime} onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))} className={inputCls} aria-label="Bis" />
+        <TimeInput value={form.startTime} onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))} className={inputCls} aria-label="Von" />
+        <TimeInput value={form.endTime} onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))} className={inputCls} aria-label="Bis" />
         <label className="flex items-center gap-1.5 text-[14px] font-semibold text-soft">
           Personen
           <input type="number" min={1} max={20} value={form.headcount} onChange={(e) => setForm((f) => ({ ...f, headcount: Number(e.target.value) || 1 }))} className={`${inputCls} w-20`} />

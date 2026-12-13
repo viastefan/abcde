@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { AppNotification, NotificationBox } from "@/lib/types";
 import { EmptyState, SkeletonRows } from "./UiStates";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Inbox (Stefan, 11.12.2026, 19:35 Uhr): Alles landet hier —
@@ -88,6 +89,7 @@ const DONE_TEXT: Partial<Record<Act, string>> = {
 };
 
 export default function InboxView() {
+  const { t: tr } = useT();
   const [box, setBox] = useState<NotificationBox>("inbox");
   const [items, setItems] = useState<AppNotification[]>([]);
   const [counts, setCounts] = useState<Counts>({ inbox: 0, archive: 0, trash: 0, unread: 0 });
@@ -191,7 +193,7 @@ export default function InboxView() {
     const undo = UNDO[action];
     if (DONE_TEXT[action]) {
       setToast({
-        text: DONE_TEXT[action]!,
+        text: tr(`inbox.done.${action}`),
         undo: undo
           ? () => {
               setToast(null);
@@ -235,21 +237,21 @@ export default function InboxView() {
             {box === "trash" && n.deletedAt ? `, gelöscht ${whenLabel(n.deletedAt).replace(/^Heute, /, "heute ")}` : ""}
           </span>
         </span>
-        {!n.readAt && <span className="sr-only">Ungelesen</span>}
+        {!n.readAt && <span className="sr-only">{tr("inbox.unread")}</span>}
       </button>
       <span className="mt-3 flex shrink-0 gap-1">
         {box === "inbox" && (
-          <IconBtn label="Archivieren" onClick={() => void act(n, "archive")}>
+          <IconBtn label={tr("inbox.archive")} onClick={() => void act(n, "archive")}>
             <path d="M4 7h16M5 7l1 12h12l1-12M9.5 11.5h5" />
           </IconBtn>
         )}
         {box === "archive" && (
-          <IconBtn label="Zurück in den Eingang" onClick={() => void act(n, "unarchive")}>
+          <IconBtn label={tr("inbox.backToInbox")} onClick={() => void act(n, "unarchive")}>
             <path d="M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-2" />
           </IconBtn>
         )}
         {box !== "trash" ? (
-          <IconBtn label="Löschen" onClick={() => void act(n, "delete")}>
+          <IconBtn label={tr("common.delete")} onClick={() => void act(n, "delete")}>
             <path d="M5 7h14M10 4h4M7 7l1 12h8l1-12" />
           </IconBtn>
         ) : (
@@ -258,7 +260,7 @@ export default function InboxView() {
             onClick={() => void act(n, "restore")}
             className="press h-8 rounded-full bg-fill px-3.5 text-[14px] font-semibold text-ink transition hover:opacity-80"
           >
-            Wiederherstellen
+            {tr("inbox.restore")}
           </button>
         )}
       </span>
@@ -266,28 +268,28 @@ export default function InboxView() {
   );
 
   const empty: Record<NotificationBox, { title: string; sub: string }> = {
-    inbox: { title: "Alles ruhig.", sub: "Freigaben, Einsätze und Team-Nachrichten landen hier." },
-    archive: { title: "Archiv ist leer.", sub: "Archivierte Nachrichten bleiben hier gespeichert." },
-    trash: { title: "Nichts gelöscht.", sub: "Gelöschte Nachrichten bleiben hier und lassen sich wiederherstellen." },
+    inbox: { title: tr("inbox.emptyInbox"), sub: tr("inbox.emptyInboxSub") },
+    archive: { title: tr("inbox.emptyArchive"), sub: tr("inbox.emptyArchiveSub") },
+    trash: { title: tr("inbox.emptyTrash"), sub: tr("inbox.emptyTrashSub") },
   };
 
   return (
     <section className="w-full">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-headline font-bold tracking-tight">Inbox</h2>
+        <h2 className="text-headline font-bold tracking-tight">{tr("tab.inbox")}</h2>
         {box === "inbox" && unread > 0 && (
           <button
             onClick={markAllRead}
             disabled={busy}
             className="shrink-0 text-sm font-semibold text-soft transition hover:text-ink disabled:opacity-50"
           >
-            Alle gelesen
+            {tr("inbox.allRead")}
           </button>
         )}
       </div>
 
       {/* Ablagen als Schieber: Eingang · Archiv · Gelöscht */}
-      <div role="tablist" aria-label="Ablage" className="mt-4 inline-flex rounded-full bg-fill p-1">
+      <div role="tablist" aria-label={tr("inbox.folders")} className="mt-4 inline-flex rounded-full bg-fill p-1">
         {(["inbox", "archive", "trash"] as NotificationBox[]).map((b) => {
           const n = b === "inbox" ? counts.unread : counts[b];
           return (
@@ -300,7 +302,7 @@ export default function InboxView() {
                 box === b ? "bg-white text-ink shadow-sm" : "text-soft hover:text-ink"
               }`}
             >
-              {BOX_LABEL[b]}
+              {tr(`inbox.box.${b}`)}
               {n > 0 && <span className={`ml-1.5 tabular-nums ${box === b ? "text-soft" : "text-faint"}`}>{n}</span>}
             </button>
           );
@@ -322,18 +324,18 @@ export default function InboxView() {
             return (
               <div key={module.id}>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-[15px] font-bold tracking-tight">{module.title}</h3>
+                  <h3 className="text-[15px] font-bold tracking-tight">{tr(`inbox.mod.${module.id}`)}</h3>
                   {moduleUnread > 0 && (
                     <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[14px] font-bold text-paper">
                       {moduleUnread}
                     </span>
                   )}
                   <span className="ml-auto flex gap-1">
-                    <IconBtn label={`${module.title} nach oben`} disabled={gi === 0} onClick={() => move(module.id, -1)}>
+                    <IconBtn label={tr("inbox.moveUp", { title: tr(`inbox.mod.${module.id}`) })} disabled={gi === 0} onClick={() => move(module.id, -1)}>
                       <path d="M12 19V5M5 12l7-7 7 7" />
                     </IconBtn>
                     <IconBtn
-                      label={`${module.title} nach unten`}
+                      label={tr("inbox.moveDown", { title: tr(`inbox.mod.${module.id}`) })}
                       disabled={gi === grouped.length - 1}
                       onClick={() => move(module.id, 1)}
                     >
@@ -356,7 +358,7 @@ export default function InboxView() {
           <span className="min-w-0 flex-1 truncate">{toast.text}</span>
           {toast.undo && (
             <button type="button" onClick={toast.undo} className="h-8 rounded-full px-3.5 text-[14px] font-bold text-paper/90 hover:text-paper">
-              Rückgängig
+              {tr("inbox.undo")}
             </button>
           )}
         </div>

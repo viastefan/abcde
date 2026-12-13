@@ -1,4 +1,5 @@
 import BrandLogo, { type BrandId } from "./BrandLogo";
+import { getServerT } from "@/lib/i18n/server";
 
 /**
  * Konnektoren (Website-Umbau 13.12.2026): die eigene KI verbinden — über
@@ -12,13 +13,13 @@ const KI: { id: BrandId; name: string }[] = [
   { id: "cursor", name: "Cursor" },
 ];
 
-export default function ConnectorsBand() {
+export default async function ConnectorsBand() {
+  const { t } = await getServerT();
   return (
     <section id="konnektoren" className="scroll-mt-28 py-20 sm:py-32">
-      <h2 className="max-w-3xl">Oder steuere alles aus deiner eigenen KI.</h2>
+      <h2 className="max-w-3xl">{t("site.connectors.h2")}</h2>
       <p className="mt-5 max-w-2xl text-soft">
-        Verbinde Claude, ChatGPT oder Muse mit Schifta. Deine KI liest Pläne und Zeiten und fragt, bevor sie etwas ändert.
-        Jede Aktion steht im Protokoll.
+        {t("site.connectors.text")}
       </p>
       <ul className="site-keep mt-12 flex flex-wrap items-center gap-x-12 gap-y-8">
         {KI.map((k) => (

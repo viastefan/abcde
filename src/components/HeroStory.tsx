@@ -4,6 +4,7 @@ import DachMap from "./DachMap";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import BookCall from "./BookCall";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Erster Container der Startseite (wie forma.si): startet eingerückt mit
@@ -54,6 +55,8 @@ export function HeroGrow({ children }: { children: ReactNode }) {
  * nicht (Energiesparmodus, Autoplay-Sperre), steht das Poster als Bild.
  */
 export default function HeroStory() {
+  const { t } = useT();
+  const line1 = t("site.hero.line1").split(" ");
   return (
     <>
       <section className="relative mx-auto w-full max-w-6xl px-5 pb-10 pt-12 sm:px-8 sm:pb-14 sm:pt-20 lg:px-10">
@@ -63,15 +66,19 @@ export default function HeroStory() {
               Zeilen, nie bis an den rechten Rand. */}
           <h1 className="text-ink" style={{ fontSize: "clamp(26px, 7.4vw, 66px)", lineHeight: 1.04, maxWidth: "none" }}>
             <span className="block whitespace-nowrap">
-              <span className="word-in" style={{ animationDelay: "0ms" }}>Schichtplanung</span>{" "}
-              <span className="word-in" style={{ animationDelay: "110ms" }}>für</span>
+              {line1.map((w, i) => (
+                <span key={i}>
+                  {i > 0 && " "}
+                  <span className="word-in" style={{ animationDelay: `${i * 110}ms` }}>{w}</span>
+                </span>
+              ))}
             </span>
             <span className="block whitespace-nowrap">
-              <span className="word-in" style={{ animationDelay: "220ms" }}>Reinigungsfirmen.</span>
+              <span className="word-in" style={{ animationDelay: `${line1.length * 110}ms` }}>{t("site.hero.line2")}</span>
             </span>
           </h1>
           <p className="mt-5 max-w-xl text-soft">
-            Einsätze planen, Schicht am Objekt starten, jede Kontrolle belegt. Die KI ist dabei.
+            {t("site.hero.text")}
           </p>
           {/* Zwei Tasten immer in EINER Reihe (Handy: 13.12.2026). */}
           <div className="mt-8 flex items-center gap-2">
@@ -79,9 +86,9 @@ export default function HeroStory() {
               href="/register?von=start"
               className="site-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-bold transition sm:h-12 sm:px-6 sm:text-[16px]"
             >
-              Kostenlos starten
+              {t("site.cta.start")}
             </Link>
-            <BookCall label="Gespräch buchen" className="book-call-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-bold transition sm:h-12 sm:px-6 sm:text-[16px]" />
+            <BookCall label={t("site.hero.book")} className="book-call-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-bold transition sm:h-12 sm:px-6 sm:text-[16px]" />
           </div>
         </div>
         <DachMap className="mx-auto w-full max-w-[300px] sm:max-w-[380px] lg:mr-0 lg:max-w-[440px]" />
@@ -102,16 +109,17 @@ export default function HeroStory() {
  * steht alles still als Bühne mit Liste.
  */
 const FILM_STEPS = [
-  { n: "01", title: "Der Plan steht.", text: "Jeder sieht morgens seinen Einsatz, mit Objekt und Uhrzeit." },
-  { n: "02", title: "Schicht startet am Objekt.", text: "Ein Tipp vor Ort. Schifta prüft den Standort nur beim Start." },
-  { n: "03", title: "Bereiche abhaken, Foto dazu.", text: "Jede Kontrolle ist belegt und fälschungssicher verkettet." },
-  { n: "04", title: "Die KI schreibt den Bericht.", text: "Stunden, Nachträge, Berichte. Du bestätigst nur noch." },
+  { n: "01", title: "site.film.1.title", text: "site.film.1.text" },
+  { n: "02", title: "site.film.2.title", text: "site.film.2.text" },
+  { n: "03", title: "site.film.3.title", text: "site.film.3.text" },
+  { n: "04", title: "site.film.4.title", text: "site.film.4.text" },
 ];
 
 function HeroScrollFilm() {
   const wrap = useRef<HTMLElement>(null);
   const [step, setStep] = useState(-1);
   const [still, setStill] = useState(false);
+  const { t } = useT();
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -158,8 +166,8 @@ function HeroScrollFilm() {
         <ol className="mt-10 grid gap-8 md:grid-cols-4">
           {FILM_STEPS.map((x) => (
             <li key={x.n}>
-              <h3>{x.title}</h3>
-              <p className="mt-2 text-soft">{x.text}</p>
+              <h3>{t(x.title)}</h3>
+              <p className="mt-2 text-soft">{t(x.text)}</p>
             </li>
           ))}
         </ol>
@@ -168,7 +176,7 @@ function HeroScrollFilm() {
   }
 
   return (
-    <section ref={wrap} className="hs-wrap relative" style={{ height: "420vh", ["--g" as string]: 0, ["--p" as string]: 0 } as CSSProperties} aria-label="So funktioniert Schifta">
+    <section ref={wrap} className="hs-wrap relative" style={{ height: "420vh", ["--g" as string]: 0, ["--p" as string]: 0 } as CSSProperties} aria-label={t("site.film.label")}>
       <div className="sticky top-14 h-[calc(100svh-56px)] overflow-hidden">
         {/* Bühne: wächst von der runden Karte bis an alle Ränder. */}
         <div className="hs-stage absolute inset-0" />
@@ -189,8 +197,8 @@ function HeroScrollFilm() {
                 aria-hidden={i !== step}
               >
                 <p className="hs-n">{x.n}</p>
-                <p className="hs-t" role="heading" aria-level={3}>{x.title}</p>
-                <p className="hs-x">{x.text}</p>
+                <p className="hs-t" role="heading" aria-level={3}>{t(x.title)}</p>
+                <p className="hs-x">{t(x.text)}</p>
               </div>
             ))}
             </div>
@@ -210,6 +218,7 @@ function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [blocked, setBlocked] = useState(false);
+  const { t } = useT();
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -230,7 +239,7 @@ function HeroVideo() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/media/loop/poster.jpg"
-        alt="Die Schifta-App im Einsatz einer Reinigungsfirma"
+        alt={t("site.hero.videoAlt")}
         className="absolute inset-0 h-full w-full object-cover object-top"
       />
       {!blocked && (

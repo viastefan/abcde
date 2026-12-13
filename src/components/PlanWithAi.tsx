@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Iris from "./Iris";
 import PreiseSheet from "./PreiseSheet";
 import Sheet from "./Sheet";
+import { TimeInput } from "./TimeField";
 
 type Candidate = { email: string; name: string; score: number; reasons: string[] };
 type Slot = {
@@ -334,9 +335,9 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
               <div className="rounded-2xl bg-fill px-4 py-3.5">
                 <p className="text-[15px] font-semibold leading-snug">Wo noch nichts hinterlegt ist, plant Iris an den Arbeitstagen</p>
                 <div className="mt-3 flex items-center gap-2 text-[15px] font-bold">
-                  <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} aria-label="Beginn" className="h-10 rounded-xl bg-white px-3 outline-none dark:bg-paper" />
+                  <TimeInput value={startTime} onChange={(e) => setStartTime(e.target.value)} aria-label="Beginn" className="h-10 rounded-xl bg-white px-3 outline-none dark:bg-paper" />
                   <span>bis</span>
-                  <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} aria-label="Ende" className="h-10 rounded-xl bg-white px-3 outline-none dark:bg-paper" />
+                  <TimeInput value={endTime} onChange={(e) => setEndTime(e.target.value)} aria-label="Ende" className="h-10 rounded-xl bg-white px-3 outline-none dark:bg-paper" />
                   <span className="ml-1 truncate text-soft">{status.workdays.map((d) => WD[d]).join(" ")}</span>
                 </div>
               </div>

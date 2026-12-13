@@ -1,6 +1,7 @@
 "use client";
 
 import { suggestTaskIcon, TASK_ICONS, TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
+import { DateInput } from "./TimeField";
 
 export type TaskDraftArea = { label: string; icon: string };
 export type TaskDraft = {
@@ -64,8 +65,8 @@ export default function TaskEditor({
             </option>
           ))}
         </select>
-        <input
-          type="date"
+        <DateInput
+          
           value={draft.date}
           onChange={(e) => onChange({ ...draft, date: e.target.value })}
           className={inputCls}

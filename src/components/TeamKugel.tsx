@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Portrait-Kugel der Website (Muster: die Community-Kugel von
@@ -73,6 +74,7 @@ export default function TeamKugel() {
   const [entered, setEntered] = useState(false);
   const [armed, setArmed] = useState(false);
   const [pop, setPop] = useState<number | null>(null);
+  const { t } = useT();
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -109,7 +111,7 @@ export default function TeamKugel() {
       ref={ref}
       className="kugel__stage"
       role="img"
-      aria-label="Portrait-Fotos vieler verschiedener Menschen als lockeres Cluster — Symbolbilder für die Teams, die mit Schifta arbeiten"
+      aria-label={t("site.menschen.kugel")}
     >
       <div className="kugel__disc">
         {kreise.map((c, i) => (

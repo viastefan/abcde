@@ -16,6 +16,7 @@ import {
   ULTRA_MINDEST_EUR,
   ULTRA_PREIS_EUR_PRO_PERSON,
 } from "@/lib/tarif";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Preis-Rechner (Anweisung „Preis pro Mitarbeiter", 13.12.2026):
@@ -27,6 +28,7 @@ import {
 export default function PriceCalculator({ start = 15, compact = false }: { start?: number; compact?: boolean }) {
   const [n, setN] = useState(start);
   const id = useId();
+  const { t } = useT();
   const plus = monatspreis("team", n);
   const ultra = monatspreis("ultra", n, ULTRA_NEUKUNDEN_RABATT_PROZENT || 0);
   const pland = plandSchaetzung(n, true);
@@ -35,7 +37,7 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
   return (
     <div className="site-keep rounded-card bg-fill p-6 sm:p-10">
       <label htmlFor={id} className="flex flex-wrap items-baseline justify-between gap-3">
-        <span className="site-h3">Wie viele Mitarbeiter hast du?</span>
+        <span className="site-h3">{t("site.calc.q")}</span>
         <span className="text-[40px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{n}</span>
       </label>
       <input
@@ -47,7 +49,7 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
         onChange={(e) => setN(Number(e.target.value))}
         className="price-range mt-6 w-full"
         style={{ ["--p" as string]: `${pct}%` }}
-        aria-valuetext={`${n} Mitarbeiter`}
+        aria-valuetext={t("site.calc.valuetext", { n })}
       />
       <div className={`mt-8 grid gap-3 ${compact ? "sm:grid-cols-2" : "md:grid-cols-2"}`}>
         {(
@@ -60,24 +62,25 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
             <p className="site-h3">Schifta {TARIFE[tid].name}</p>
             <p className="mt-3 flex items-baseline gap-2">
               <span className="text-[44px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{euro(preis)}</span>
-              <span className="site-t">im Monat</span>
+              <span className="site-t">{t("site.calc.month")}</span>
             </p>
             <p className="site-t mt-3">
               {preis === mindest && n * (proKopf ?? 0) < mindest
-                ? `Mindestpreis — ${euro(proKopf ?? 0)} je Mitarbeiter`
-                : `${euro(proKopf ?? 0)} je Mitarbeiter${n >= STAFFEL_AB ? `, ab dem ${STAFFEL_AB}. günstiger` : ""}`}
-              {tid === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT ? `, für Neukunden −${ULTRA_NEUKUNDEN_RABATT_PROZENT} %` : ""}
+                ? t("site.calc.min", { p: euro(proKopf ?? 0) })
+                : `${t("site.calc.per", { p: euro(proKopf ?? 0) })}${n >= STAFFEL_AB ? t("site.calc.staffel", { n: STAFFEL_AB }) : ""}`}
+              {tid === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT ? t("site.calc.neukunden", { p: ULTRA_NEUKUNDEN_RABATT_PROZENT }) : ""}
             </p>
           </div>
         ))}
       </div>
       <p className="site-t mt-6">
-        PlanD mit KI-Assistentin läge bei {n} Mitarbeitern geschätzt bei {euro(pland)} im Monat
-        {ultra < pland ? ` — Ultra spart ${euro(pland - ultra)}` : ""}. Schätzung aus öffentlichen Angaben, Stand {PLAND_SCHAETZUNG.stand}.
+        {t("site.calc.pland", { n, p: euro(pland) })}
+        {ultra < pland ? t("site.calc.spart", { p: euro(pland - ultra) }) : ""}
+        {t("site.calc.schaetz", { d: PLAND_SCHAETZUNG.stand })}
       </p>
       {!compact && (
         <Link href={`/register?von=preise`} className="site-btn mt-8 inline-flex h-11 items-center rounded-full px-6 text-[15px] font-semibold">
-          Kostenlos starten
+          {t("site.cta.start")}
         </Link>
       )}
     </div>
@@ -86,13 +89,14 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
 
 /** Vergleich bei 5 / 15 / 50 Mitarbeitern (aus lib/tarif.ts, PlanD geschätzt). */
 export function PriceCompareTable() {
+  const { t } = useT();
   const rows = [5, 15, 50];
   return (
     <div className="site-keep overflow-x-auto rounded-card bg-fill p-2 sm:p-4">
       <table className="w-full min-w-[560px] border-separate border-spacing-0 text-left">
         <thead>
           <tr>
-            {["Mitarbeiter", "Schifta Plus", "Schifta Ultra", "PlanD*", "PlanD + KI*"].map((h, i) => (
+            {[t("site.calc.thStaff"), "Schifta Plus", "Schifta Ultra", "PlanD*", "PlanD + KI*"].map((h, i) => (
               <th key={h} className={`px-4 py-4 text-[15px] font-bold ${i < 3 ? "text-ink" : "text-soft"}`}>{h}</th>
             ))}
           </tr>
@@ -110,8 +114,7 @@ export function PriceCompareTable() {
         </tbody>
       </table>
       <p className="site-t px-4 pb-3 pt-4">
-        * Geschätzt: PlanD nennt keine Preise; rund {PLAND_SCHAETZUNG.eurProMitarbeiter} € je Mitarbeiter laut Handwerksblatt,
-        KI-Assistentin ab {PLAND_SCHAETZUNG.kiAddonEur} € im Monat laut PlanD-Website. Stand {PLAND_SCHAETZUNG.stand}. Alle Preise netto.
+        {t("site.calc.foot", { a: PLAND_SCHAETZUNG.eurProMitarbeiter, b: PLAND_SCHAETZUNG.kiAddonEur, d: PLAND_SCHAETZUNG.stand })}
       </p>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { suggestTaskIcon, TASK_ICONS, TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 import { planDaysLabel, WEEKDAY_SHORT, type CleaningPlan } from "@/lib/types";
+import { DateInput, TimeInput } from "./TimeField";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
@@ -334,8 +335,7 @@ export default function CleaningPlans({
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <label className="block">
                   <span className="mb-1 block text-[13px] font-medium text-soft">Von</span>
-                  <input
-                    type="time"
+                  <TimeInput
                     value={draft.startTime}
                     onChange={(e) => setDraft((d) => ({ ...d, startTime: e.target.value }))}
                     className={inputCls}
@@ -344,8 +344,7 @@ export default function CleaningPlans({
                 </label>
                 <label className="block">
                   <span className="mb-1 block text-[13px] font-medium text-soft">Bis</span>
-                  <input
-                    type="time"
+                  <TimeInput
                     value={draft.endTime}
                     onChange={(e) => setDraft((d) => ({ ...d, endTime: e.target.value }))}
                     className={inputCls}
@@ -354,8 +353,7 @@ export default function CleaningPlans({
                 </label>
                 <label className="block">
                   <span className="mb-1 block text-[13px] font-medium text-soft">Ab Tag</span>
-                  <input
-                    type="date"
+                  <DateInput
                     value={draft.startsOn}
                     onChange={(e) => setDraft((d) => ({ ...d, startsOn: e.target.value }))}
                     className={inputCls}
@@ -364,8 +362,7 @@ export default function CleaningPlans({
                 </label>
                 <label className="block">
                   <span className="mb-1 block text-[13px] font-medium text-soft">Bis Tag</span>
-                  <input
-                    type="date"
+                  <DateInput
                     value={draft.endsOn}
                     onChange={(e) => setDraft((d) => ({ ...d, endsOn: e.target.value }))}
                     className={inputCls}

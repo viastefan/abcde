@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Sheet from "./Sheet";
+import { DateInput } from "./TimeField";
 
 /**
  * Löhne und Einkünfte (Stefan, 14.12.2026). Eine Fläche, zwei Linsen:
@@ -326,7 +327,7 @@ function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Pr
           ))}
         </div>
         <input value={hpw} onChange={(x) => setHpw(x.target.value)} inputMode="numeric" placeholder="Stunden je Woche (optional)" className={field} aria-label="Stunden je Woche" />
-        <input value={start} onChange={(x) => setStart(x.target.value)} type="date" className={field} aria-label="Beginn" />
+        <DateInput value={start} onChange={(x) => setStart(x.target.value)}  className={field} aria-label="Beginn" />
       </div>
       {error && <p className="mt-3 text-[15px] font-semibold text-danger">{error}</p>}
       <div className="mt-6 flex flex-col gap-2">

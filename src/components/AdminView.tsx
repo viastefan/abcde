@@ -20,6 +20,7 @@ import ImageEditor from "./ImageEditor";
 import { EmptyState } from "./UiStates";
 
 import { IrisLoader } from "./IrisMoments";
+import { DateInput, TimeInput } from "./TimeField";
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
 
@@ -1047,7 +1048,7 @@ export default function AdminView() {
               )}
               <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Einsatz, z. B. Fitnessstudio putzen" className={`${inputCls} mt-5`} aria-label="Einsatz" />
               <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.02em] text-faint">Wann?</p>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${inputCls} mt-2`} aria-label="Datum" />
+              <DateInput value={date} onChange={(e) => setDate(e.target.value)} className={`${inputCls} mt-2`} aria-label="Datum" />
               <div className="mt-2 flex flex-wrap gap-2">
                 {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d, i) => {
                   const baseDow = (new Date(`${date}T12:00:00`).getDay() + 6) % 7;
@@ -1087,8 +1088,8 @@ export default function AdminView() {
                 ))}
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2">
-                <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls} aria-label="Start" />
-                <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls} aria-label="Ende" />
+                <TimeInput value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputCls} aria-label="Start" />
+                <TimeInput value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputCls} aria-label="Ende" />
               </div>
               <button
                 onClick={createSingle}
@@ -1397,8 +1398,8 @@ export default function AdminView() {
                         </button>
                         {fixRow === row.id && (
                           <span className="mt-3 flex flex-wrap items-center gap-2">
-                            <input type="time" value={fixForm.start} onChange={(e) => setFixForm({ ...fixForm, start: e.target.value })} className="h-10 rounded-xl bg-fill px-3 text-[15px] text-ink" aria-label="Start" />
-                            <input type="time" value={fixForm.end} onChange={(e) => setFixForm({ ...fixForm, end: e.target.value })} className="h-10 rounded-xl bg-fill px-3 text-[15px] text-ink" aria-label="Ende" />
+                            <TimeInput value={fixForm.start} onChange={(e) => setFixForm({ ...fixForm, start: e.target.value })} className="h-10 rounded-xl bg-fill px-3 text-[15px] text-ink" aria-label="Start" />
+                            <TimeInput value={fixForm.end} onChange={(e) => setFixForm({ ...fixForm, end: e.target.value })} className="h-10 rounded-xl bg-fill px-3 text-[15px] text-ink" aria-label="Ende" />
                             <input type="number" min={0} value={fixForm.pause} onChange={(e) => setFixForm({ ...fixForm, pause: e.target.value })} className="h-10 w-24 rounded-xl bg-fill px-3 text-[15px] text-ink" aria-label="Pause in Minuten" />
                             <input value={fixForm.reason} onChange={(e) => setFixForm({ ...fixForm, reason: e.target.value })} placeholder="Grund der Korrektur" className="h-10 min-w-[200px] flex-1 rounded-xl bg-fill px-3 text-[15px] text-ink" />
                             <button

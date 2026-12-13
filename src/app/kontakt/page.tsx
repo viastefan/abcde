@@ -5,40 +5,45 @@ import SiteNav from "@/components/SiteNav";
 import SiteChat from "@/components/SiteChat";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { KontaktAnliegen, KontaktHeroButtons } from "@/components/KontaktActions";
+import { getServerT } from "@/lib/i18n/server";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app").replace(/\/$/, "");
 
-export const metadata: Metadata = {
-  title: `Kontakt — ${BRAND.name}`,
-  description:
-    "Schreib uns im Chat: Stefan und Ramon antworten persönlich — zu App, Team und Firma. Oder starte direkt kostenlos und teste Schifta selbst.",
-  alternates: { canonical: "/kontakt" },
-  openGraph: {
-    type: "website",
-    url: "/kontakt",
-    locale: "de_DE",
-    siteName: BRAND.name,
-    title: `Kontakt — ${BRAND.name}`,
-    description: "Persönlich statt Warteschleife: der Chat mit Stefan & Ramon.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
-  },
-};
+const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, lang } = await getServerT();
+  return {
+    title: `${t("site.kontakt.metaTitle")} — ${BRAND.name}`,
+    description: t("site.kontakt.metaDesc"),
+    alternates: { canonical: "/kontakt" },
+    openGraph: {
+      type: "website",
+      url: "/kontakt",
+      locale: OG_LOCALE[lang],
+      siteName: BRAND.name,
+      title: `${t("site.kontakt.metaTitle")} — ${BRAND.name}`,
+      description: t("site.kontakt.ogDesc"),
+      images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
+    },
+  };
+}
 
 const FACES = [
   { name: "Stefan", src: "/images/stefan-480w.webp", pos: "50% 25%" },
   { name: "Ramon", src: "/images/team-hardware-480w.webp", pos: "50% 30%" },
 ] as const;
 
-const FAKTEN = [
-  { title: "Daten in Deutschland.", text: "Gehostet in Frankfurt, verarbeitet nach DSGVO. Löschen geht jederzeit." },
-  { title: "Echte Menschen.", text: "Stefan baut Schifta, Ramon betreut die Firmen. Kein Callcenter dazwischen." },
-  { title: "Prüfsicher.", text: "Jede Zeit und jede Kontrolle ist verkettet protokolliert.", href: "/sicherheit" },
+const FAKTEN: { k: string; href?: string }[] = [
+  { k: "site.kontakt.f1" },
+  { k: "site.kontakt.f2" },
+  { k: "site.kontakt.f3", href: "/sicherheit" },
 ];
 
 const SCHRITTE = [
-  { n: "1", title: "Anliegen wählen", text: "Ein Tipp genügt, der Chat weiß dann, worum es geht." },
-  { n: "2", title: "Kurz vorstellen", text: "Name und wie wir dich erreichen, Mail oder Telefon." },
-  { n: "3", title: "Wir melden uns", text: "Persönlich und ohne Verkaufsdruck. Meist am selben Tag." },
+  { n: "1", k: "site.kontakt.s1" },
+  { n: "2", k: "site.kontakt.s2" },
+  { n: "3", k: "site.kontakt.s3" },
 ];
 
 const jsonLd = {
@@ -57,7 +62,8 @@ const jsonLd = {
  * wie die Startseite — SiteNav, große linke Headline, ruhige Flächen,
  * höchstens eine Haupttaste je Abschnitt, keine Kicker und keine Linien.
  */
-export default function KontaktPage() {
+export default async function KontaktPage() {
+  const { t } = await getServerT();
   return (
     <div className={siteScopeClass}>
       <main className="w-full">
@@ -80,41 +86,41 @@ export default function KontaktPage() {
                 />
               ))}
             </span>
-            <h1 className="mt-8 max-w-3xl">Schreib uns. Wir antworten selbst.</h1>
+            <h1 className="mt-8 max-w-3xl">{t("site.kontakt.h1")}</h1>
             <p className="mt-5 max-w-xl text-[18px] leading-[1.5] text-soft">
-              Hinter Schifta stehen Stefan und Ramon. Keine Hotline, kein Ticket. Du schreibst, wir antworten.
+              {t("site.kontakt.text")}
             </p>
             <KontaktHeroButtons />
           </section>
 
           <section className="py-16 sm:py-24">
-            <h2 className="max-w-3xl">Worum geht es?</h2>
+            <h2 className="max-w-3xl">{t("site.kontakt.anliegenH2")}</h2>
             <KontaktAnliegen />
           </section>
 
           <section className="py-16 sm:py-24">
-            <h2 className="max-w-3xl">So läuft der Chat.</h2>
+            <h2 className="max-w-3xl">{t("site.kontakt.chatH2")}</h2>
             <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
               {SCHRITTE.map((s) => (
                 <div key={s.n}>
                   <div aria-hidden className="font-bold leading-none tracking-tight tabular-nums" style={{ fontSize: 56, opacity: 0.22 }}>{s.n}</div>
-                  <h3 className="mt-4">{s.title}</h3>
-                  <p className="mt-2 text-soft">{s.text}</p>
+                  <h3 className="mt-4">{t(`${s.k}.title`)}</h3>
+                  <p className="mt-2 text-soft">{t(`${s.k}.text`)}</p>
                 </div>
               ))}
             </div>
           </section>
 
           <section className="py-16 sm:py-24">
-            <h2 className="max-w-3xl">Worauf du dich verlassen kannst.</h2>
+            <h2 className="max-w-3xl">{t("site.kontakt.faktenH2")}</h2>
             <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
               {FAKTEN.map((f) => (
-                <div key={f.title}>
-                  <h3>{f.title}</h3>
-                  <p className="mt-2 text-soft">{f.text}</p>
+                <div key={f.k}>
+                  <h3>{t(`${f.k}.title`)}</h3>
+                  <p className="mt-2 text-soft">{t(`${f.k}.text`)}</p>
                   {f.href && (
                     <Link href={f.href} className="mt-3 inline-flex text-[15px] font-bold transition hover:opacity-70">
-                      So sichern wir das →
+                      {t("site.kontakt.f3.link")}
                     </Link>
                   )}
                 </div>
@@ -123,15 +129,15 @@ export default function KontaktPage() {
           </section>
 
           <section className="py-20 text-center sm:py-32">
-            <h2 className="mx-auto max-w-3xl">Oder erst selbst testen.</h2>
+            <h2 className="mx-auto max-w-3xl">{t("site.kontakt.testH2")}</h2>
             <p className="mx-auto mt-4 max-w-md text-[17px] leading-[1.5] text-soft">
-              Schifta startet kostenlos im Browser. Oft beantwortet das die meisten Fragen schon.
+              {t("site.kontakt.testText")}
             </p>
             <Link
               href="/register?von=kontakt"
               className="site-btn mt-10 inline-flex h-12 items-center rounded-full px-7 text-[16px] font-bold transition"
             >
-              Kostenlos starten
+              {t("site.cta.start")}
             </Link>
           </section>
 

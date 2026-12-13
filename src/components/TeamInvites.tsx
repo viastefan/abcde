@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import InfoChip, { ChipIcon } from "./InfoChip";
+import { INVITE_EVENT, INVITES_CHANGED_EVENT, InviteCloud } from "./InviteSheet";
 
 /**
  * Einladen und Einladungen (Team-Paket, 13.12.2026) — EIN Ort auf der
@@ -77,6 +78,9 @@ export default function TeamInvites() {
 
   useEffect(() => {
     void load();
+    const on = () => void load();
+    window.addEventListener(INVITES_CHANGED_EVENT, on);
+    return () => window.removeEventListener(INVITES_CHANGED_EVENT, on);
   }, [load]);
 
   if (!isOwner) return null;
@@ -217,61 +221,19 @@ export default function TeamInvites() {
 
   return (
     <section id="team-einladen" className="team-live person-card mt-6 scroll-mt-24 rounded-card bg-white p-5 card-soft sm:p-6" aria-label="Einladen">
-      <h3 className="text-[21px] font-bold leading-tight tracking-tight">Einladen</h3>
-
-      <div className="mt-4 flex flex-col gap-2.5">
-        <input
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if (error) setError("");
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") void invite();
-          }}
-          placeholder="E-Mail-Adresse"
-          type="email"
-          inputMode="email"
-          autoComplete="off"
-          className="h-12 w-full rounded-2xl bg-fill px-4 text-[16px] font-semibold outline-none placeholder:font-medium placeholder:text-faint focus:ring-2 focus:ring-primary/40"
-          aria-label="E-Mail-Adresse der Person"
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-full bg-fill p-1" role="radiogroup" aria-label="Rolle">
-            {(
-              [
-                ["worker", "Mitarbeiter"],
-                ["client", "Auftraggeber"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={role === id}
-                onClick={() => setRole(id)}
-                className={`h-9 rounded-full px-3.5 text-[14.5px] font-semibold transition ${role === id ? "team-seg-on" : "text-soft"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => void invite()}
-            disabled={busy !== null || !email.trim()}
-            className="team-main inline-flex h-11 shrink-0 max-[420px]:w-full max-[420px]:justify-center min-[421px]:ml-auto items-center rounded-full px-5 text-[15px] font-bold transition active:scale-95 disabled:opacity-45"
-          >
-            {busy === "invite" ? "Sende …" : mailReady === false ? "Link erstellen" : "Einladen"}
-          </button>
-        </div>
+      {/* 13.12.2026: Einladen läuft im Popup mit Griff (InviteSheet);
+          hier oben nur die schwebenden Profilbilder und EINE große Taste. */}
+      <div className="flex flex-col items-center text-center">
+        <InviteCloud members={members.map((m) => ({ name: m.name, email: m.email }))} size={120} />
+        <h3 className="mt-2 text-[22px] font-bold leading-tight tracking-tight">Team einladen</h3>
+        <p className="mt-1.5 max-w-[320px] text-[15px] font-medium leading-snug text-soft">
+          Mitarbeiter und Auftraggeber per Mail oder Link dazuholen.
+        </p>
+        <button type="button" onClick={() => window.dispatchEvent(new Event(INVITE_EVENT))} className="ivs-main mt-4">
+          Einladen
+        </button>
       </div>
 
-      {mailReady === false && (
-        <p className="mt-3 text-[15px] font-semibold leading-snug text-soft">
-          Der Mail-Versand ist noch nicht eingerichtet. Du bekommst einen Link zum Weitergeben.
-        </p>
-      )}
       {error && <p className="mt-3 text-[15px] font-semibold text-danger">{error}</p>}
 
       {result && (

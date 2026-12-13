@@ -33,6 +33,18 @@ const EXAMPLES: Record<PlanInfo["tarif"], string[]> = {
   ultra: ["Teile nächste Woche automatisch ein", "Wer arbeitet heute?", "Plane den Rest des Monats"],
 };
 
+type Action = { label: string; prompt: string; icon: string; tone: string; min: PlanInfo["tarif"]; fill?: boolean; admin?: boolean; worker?: boolean };
+const ACTIONS: Action[] = [
+  { label: "Wer arbeitet heute?", prompt: "Wer arbeitet heute?", icon: "team", tone: "blue", min: "free" },
+  { label: "Offene Aufgaben", prompt: "Welche Aufgaben sind noch offen?", icon: "aufgaben", tone: "yellow", min: "free" },
+  { label: "Stunden im Monat", prompt: "Wie viele Stunden hat das Team diesen Monat?", icon: "uhr", tone: "sky", min: "free" },
+  { label: "Einsatz planen", prompt: "Plane ", icon: "kalender", tone: "coral", min: "team", fill: true, admin: true },
+  { label: "Team schreiben", prompt: "Schreib dem Team: ", icon: "chat", tone: "violet", min: "team", fill: true, admin: true },
+  { label: "Plan-Vorschläge", prompt: "Mach Plan-Vorschläge für nächste Woche", icon: "zauber", tone: "sand", min: "team", admin: true },
+  { label: "Automatisch einteilen", prompt: "Teile nächste Woche automatisch ein", icon: "freigabe", tone: "blue", min: "ultra", admin: true },
+  { label: "Meine nächste Schicht", prompt: "Wann ist meine nächste Schicht?", icon: "sanduhr", tone: "coral", min: "free", worker: true },
+];
+
 export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** Satz aus dem Eingabefeld unten — wird gleich gefragt. */ initial?: string }) {
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [model, setModel] = useState<boolean | null>(null);
@@ -119,17 +131,55 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
   }
 
   const tarif = plan?.tarif || "free";
+  const rank = { free: 0, team: 1, ultra: 2 } as const;
+  const actions = ACTIONS.filter((a) => (isAdmin ? !a.worker : !a.admin));
   const examples = (isAdmin ? EXAMPLES[tarif] : EXAMPLES.free).slice(0, 3);
 
   return (
-    <div>
-      <div className="mb-3 flex items-center gap-2.5">
-        <Iris size={30} tone={busy ? "farben" : "grau"} state={busy ? "thinking" : "idle"} />
-        <p className="text-[15px] font-semibold leading-snug text-soft">
-          {busy ? "Iris denkt …" : model === false ? "Ohne Sprachmodell: einfache Befehle wie unten." : "Sag Iris, was passieren soll."}
-        </p>
+    <div className="aik">
+      {/* KI-Space (Stefan, 13.12.2026): alles, was Iris kann, an einem
+          Ort — farbige Kacheln mit echten Icons, ein Feld, klare Tasten. */}
+      <div className="aik-hero">
+        <Iris size={52} tone="farben" state={busy ? "thinking" : "idle"} />
+        <div className="min-w-0 flex-1">
+          <h2 className="aik-h2">{busy ? "Iris denkt …" : "Was soll Iris tun?"}</h2>
+          <p className="aik-sub">{model === false ? "Kurze, klare Befehle funktionieren am besten." : "Fragen, planen, schreiben. Du gibst frei."}</p>
+        </div>
+        {plan && <span className={`aik-plan aik-plan-${tarif}`}>{plan.name}</span>}
       </div>
-      <div className="rounded-[22px] bg-fill p-2 pl-4 focus-within:ring-1 focus-within:ring-ink/25">
+
+      {!reply && !pending && (
+        <div className="aik-grid">
+          {actions.map((a, i) => {
+            const locked = rank[a.min] > rank[tarif];
+            return (
+              <button
+                key={a.label}
+                type="button"
+                style={{ ["--i" as string]: i }}
+                onClick={() => {
+                  if (a.fill) {
+                    setText(a.prompt);
+                    requestAnimationFrame(() => {
+                      const el = inputRef.current;
+                      if (el) { el.focus(); el.setSelectionRange(a.prompt.length, a.prompt.length); }
+                    });
+                  } else void ask(a.prompt);
+                }}
+                disabled={busy}
+                className={`aik-tile aik-${a.tone}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/icons3d/${a.icon}.png`} alt="" aria-hidden className="aik-ic" />
+                <span className="aik-tl">{a.label}</span>
+                {locked && <span className="aik-lock">{a.min === "ultra" ? "Ultra" : "Plus"}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className={`aik-box ${text.trim() ? "has-text" : ""}`}>
         <textarea
           ref={inputRef}
           value={text}
@@ -141,11 +191,11 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
               void ask();
             }
           }}
-          placeholder="Was soll passieren?"
+          placeholder={examples[0] ? `Zum Beispiel: ${examples[0]}` : "Was soll passieren?"}
           aria-label="KI fragen oder steuern"
-          className="block w-full resize-none bg-transparent pr-2 pt-1.5 text-base font-medium leading-snug outline-none placeholder:text-faint"
+          className="aik-ta"
         />
-        <div className="mt-1 flex items-center justify-end gap-1.5">
+        <div className="aik-keys">
           {speech.supported && (
             <button
               type="button"
@@ -156,27 +206,19 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
               }}
               aria-label={speech.listening ? "Aufnahme stoppen" : "Sprechen"}
               aria-pressed={speech.listening}
-              className={`grid h-9 w-9 place-items-center rounded-full transition ${
-                speech.listening ? "bg-danger text-white" : "text-soft hover:bg-white/70 hover:text-ink"
-              }`}
+              className={`aik-mic ${speech.listening ? "is-on" : ""}`}
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <rect x="9" y="3" width="6" height="11" rx="3" />
                 <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
               </svg>
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => void ask()}
-            disabled={busy || !text.trim()}
-            aria-label="Senden"
-            className="grid h-9 w-9 place-items-center rounded-full bg-ink text-paper transition hover:opacity-85 disabled:opacity-30"
-          >
+          <button type="button" onClick={() => void ask()} disabled={busy || !text.trim()} aria-label="Senden" className="aik-send">
             {busy ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-paper/30 border-t-paper" aria-hidden />
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
             ) : (
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 19V5M5 12l7-7 7 7" />
               </svg>
             )}
@@ -184,30 +226,16 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
         </div>
       </div>
 
-      {!reply && !pending && (
-        <div className="mt-3 flex flex-col gap-1.5">
-          {examples.map((ex) => (
-            <button
-              key={ex}
-              type="button"
-              onClick={() => {
-                setText(ex);
-                inputRef.current?.focus();
-              }}
-              className="rounded-2xl px-4 py-2.5 text-left text-[14px] font-medium text-soft transition hover:bg-fill hover:text-ink"
-            >
-              {ex}
-            </button>
-          ))}
+      {reply && (
+        <div className="aik-reply">
+          <Iris size={26} tone="farben" state="idle" />
+          <p className="min-w-0 flex-1 whitespace-pre-wrap">{reply}</p>
+          <button type="button" onClick={() => { setReply(""); setText(""); }} className="aik-again">Neu fragen</button>
         </div>
       )}
 
-      {reply && (
-        <p className="mt-3 whitespace-pre-wrap rounded-2xl bg-fill px-4 py-3 text-[15px] font-medium leading-[1.5]">{reply}</p>
-      )}
-
       {pending && pending.items.length > 0 && (
-        <div className="mt-3 rounded-2xl bg-fill px-4 py-3.5">
+        <div className="aik-pend">
           <ul className="flex flex-col gap-1.5">
             {pending.items.map((a, i) => (
               <li key={i} className="text-[14.5px] font-semibold leading-snug">
@@ -225,7 +253,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
               type="button"
               onClick={() => void confirm()}
               disabled={busy}
-              className="h-10 rounded-full bg-ink px-5 text-[14px] font-bold text-paper transition hover:opacity-85 disabled:opacity-50"
+              className="h-11 rounded-full bg-ink px-6 text-[15px] font-bold text-paper transition active:scale-95 disabled:opacity-50"
             >
               Ausführen
             </button>
@@ -236,7 +264,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
                 setPending(null);
               }}
               disabled={busy}
-              className="h-10 rounded-full px-4 text-[14px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
+              className="h-11 rounded-full px-4 text-[15px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
             >
               Abbrechen
             </button>
@@ -244,10 +272,10 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
         </div>
       )}
 
-      {note && <p className="mt-3 text-[13.5px] font-semibold text-danger">{note}</p>}
+      {note && <p className="mt-3 text-[14px] font-semibold text-danger">{note}</p>}
 
       {plan && isAdmin && (
-        <p className="mt-5 text-[14px] font-medium leading-snug text-soft">
+        <p className="aik-foot">
           {plan.name}: {plan.abilities.join(", ")}.
           {plan.next ? ` Mit ${plan.next.name}: ${plan.next.abilities.join(", ").replace(/^./, (c) => c.toLowerCase())}.` : ""}
         </p>

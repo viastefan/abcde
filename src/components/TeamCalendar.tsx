@@ -11,6 +11,7 @@ import Sheet from "./Sheet";
 import PreiseSheet from "./PreiseSheet";
 import LabelPicker from "./LabelPicker";
 import { EmptyState } from "./UiStates";
+import { DateInput, TimeInput } from "./TimeField";
 
 type CalEntry = {
   id: string;
@@ -1006,10 +1007,10 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
             </button>
           ))}
         </div>
-        <input className={field} type="date" value={day} onChange={(e) => setDay(e.target.value)} aria-label="Tag" />
+        <DateInput className={field}  value={day} onChange={(e) => setDay(e.target.value)} aria-label="Tag" />
         <div className="flex gap-2">
-          <input className={field} type="time" value={start} onChange={(e) => setStart(e.target.value)} aria-label="Beginn" />
-          <input className={field} type="time" value={end} onChange={(e) => setEnd(e.target.value)} aria-label="Ende" />
+          <TimeInput className={field}  value={start} onChange={(e) => setStart(e.target.value)} aria-label="Beginn" />
+          <TimeInput className={field}  value={end} onChange={(e) => setEnd(e.target.value)} aria-label="Ende" />
         </div>
       </div>
 
@@ -1091,9 +1092,9 @@ function MoveEntry({ member, entry, me, onDone }: { member: Member; entry: CalEn
           <p className="truncate text-[15px] font-medium">{member.email.toLowerCase() === me ? "Dein Einsatz" : member.name}</p>
         </div>
       </div>
-      <input
+      <DateInput
         className={field}
-        type="date"
+        
         value={day}
         onChange={(e) => {
           setDay(e.target.value);
@@ -1102,9 +1103,9 @@ function MoveEntry({ member, entry, me, onDone }: { member: Member; entry: CalEn
         aria-label="Tag"
       />
       <div className="flex gap-2">
-        <input
+        <TimeInput
           className={field}
-          type="time"
+          
           value={start}
           onChange={(e) => {
             setStart(e.target.value);
@@ -1112,9 +1113,9 @@ function MoveEntry({ member, entry, me, onDone }: { member: Member; entry: CalEn
           }}
           aria-label="Beginn"
         />
-        <input
+        <TimeInput
           className={field}
-          type="time"
+          
           value={end}
           onChange={(e) => {
             setEnd(e.target.value);

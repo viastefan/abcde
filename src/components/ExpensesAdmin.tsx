@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "./UiStates";
+import { DateInput } from "./TimeField";
 
 type Expense = {
   id: string;
@@ -206,7 +207,7 @@ export default function ExpensesAdmin({ month }: { month: string }) {
           </label>
           <label className="block">
             <span className={labelCls}>Datum</span>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
+            <DateInput  value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
           </label>
           <label className="block">
             <span className={labelCls}>Händler</span>

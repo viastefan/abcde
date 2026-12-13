@@ -5,6 +5,8 @@ import Logo from "@/components/Logo";
 import SiteNav from "@/components/SiteNav";
 import { ConsentOpenButton } from "@/components/CookieBanner";
 import FinaleBand from "@/components/FinaleBand";
+import SiteLangSwitch from "@/components/SiteLangSwitch";
+import { getServerT } from "@/lib/i18n/server";
 
 /**
  * Website-Schrift = MANROPE wie in der App (Stefan, 16:27 Uhr: eine
@@ -35,40 +37,41 @@ export const siteScopeClass = `site-scope bg-paper text-ink ${siteFont.variable}
 // initialization" warf, sobald das Website-Bündel geladen wurde.
 export { SITE_NAV } from "@/lib/sitenav";
 
-/** Fußzeile mit dem vollen Seitenbaum — jede öffentliche Seite von überall erreichbar. */
+/** Fußzeile mit dem vollen Seitenbaum — jede öffentliche Seite von überall erreichbar.
+ *  Titel und Labels sind Schlüssel aus lib/i18n/site.ts. */
 export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: string }[] }[] = [
   {
-    title: "Produkt",
+    title: "site.footer.produkt",
     links: [
-      { href: "/funktionen", label: "Funktionen" },
-      { href: "/ablauf", label: "So funktioniert es" },
-      { href: "/konnektoren", label: "KI & Konnektoren" },
-      { href: "/preise", label: "Preise" },
-      { href: "/vergleich", label: "Vergleich" },
-      { href: "/sicherheit", label: "Sicherheit" },
+      { href: "/funktionen", label: "site.nav.funktionen" },
+      { href: "/ablauf", label: "site.footer.ablauf" },
+      { href: "/konnektoren", label: "site.footer.konnektoren" },
+      { href: "/preise", label: "site.nav.preise" },
+      { href: "/vergleich", label: "site.nav.vergleich" },
+      { href: "/sicherheit", label: "site.footer.sicherheit" },
     ],
   },
   {
-    title: "Branchen",
+    title: "site.footer.branchen",
     links: [
-      { href: "/reinigung", label: "Reinigung" },
-      { href: "/berufe", label: "Alle Berufe" },
+      { href: "/reinigung", label: "site.nav.reinigung" },
+      { href: "/berufe", label: "site.footer.berufe" },
     ],
   },
   {
-    title: "Hilfe",
+    title: "site.footer.hilfe",
     links: [
-      { href: "/faq", label: "Fragen & Antworten" },
-      { href: "/kontakt", label: "Kontakt" },
-      { href: "/login", label: "Anmelden" },
-      { href: "/register", label: "Registrieren" },
+      { href: "/faq", label: "site.footer.faq" },
+      { href: "/kontakt", label: "site.nav.kontakt" },
+      { href: "/login", label: "site.nav.login" },
+      { href: "/register", label: "site.footer.register" },
     ],
   },
   {
-    title: "Rechtliches",
+    title: "site.footer.recht",
     links: [
-      { href: "/impressum", label: "Impressum" },
-      { href: "/datenschutz", label: "Datenschutz" },
+      { href: "/impressum", label: "site.footer.impressum" },
+      { href: "/datenschutz", label: "site.footer.datenschutz" },
     ],
   },
 ];
@@ -91,25 +94,26 @@ export function SiteHeader() {
  * (Kein Newsletter-Formular: Schifta hat keinen — statt Fake-Formular
  * stehen die echten Wege: Demo, Chat, Kontakt.)
  */
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { t } = await getServerT();
   return (
     <footer className="py-14 text-soft sm:py-20">
       <div className="flex flex-col gap-12">
         <div>
           <Logo size={30} animated={false} live />
           <p className="mt-5 max-w-[380px] leading-[1.5]">
-            Schichtplanung für Reinigungsfirmen. Stefan und Ramon antworten selbst, im Chat unten rechts.
+            {t("site.footer.text")}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-10 lg:grid-cols-4">
           {SITE_FOOTER_COLS.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
-              <p className="font-bold text-ink">{col.title}</p>
+            <nav key={col.title} aria-label={t(col.title)}>
+              <p className="font-bold text-ink">{t(col.title)}</p>
               <ul className="mt-4 flex flex-col gap-2.5">
                 {col.links.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} className="transition hover:text-ink">
-                      {l.label}
+                      {t(l.label)}
                     </Link>
                   </li>
                 ))}
@@ -118,7 +122,8 @@ export function SiteFooter() {
           ))}
         </div>
       </div>
-      <p className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <SiteLangSwitch className="mt-14" />
+      <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
         <span>© {new Date().getFullYear()} {BRAND.name}</span>
         <ConsentOpenButton className="font-semibold text-soft transition hover:text-ink" />
       </p>
@@ -154,34 +159,7 @@ export function PageHero({
   );
 }
 
-/** Echter App-Screen im Handy-Rahmen — keine Mockup-Behauptung, ein Foto der App. */
-export function PhoneShot({
-  src,
-  alt,
-  className = "",
-  eager = false,
-}: {
-  src: string;
-  alt: string;
-  className?: string;
-  eager?: boolean;
-}) {
-  return (
-    <div
-      className={`overflow-hidden rounded-[2.6rem] bg-paper shadow-card ${className}`}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt={alt}
-        width={780}
-        height={1688}
-        loading={eager ? "eager" : "lazy"}
-        className="block h-auto w-full"
-      />
-    </div>
-  );
-}
+export { PhoneShot } from "@/components/PhoneShot";
 
 /**
  * Abschluss-Band der Unterseiten (Stefan, 11.12.2026, 16:05 Uhr):
@@ -198,10 +176,11 @@ export function CtaBand(_props: { title?: string; text?: string }) {
 }
 
 /** Kleine ehrliche Kennzeichnung für Stücke, die gebaut sind, aber erst mit dem nächsten Update live gehen (Bündel 7/8). */
-export function UpdateChip() {
+export async function UpdateChip() {
+  const { t } = await getServerT();
   return (
     <span className="inline-flex items-center rounded-full px-3 py-1 text-[14px] font-bold tg tg-violet">
-      Kommt mit dem nächsten Update
+      {t("site.update.chip")}
     </span>
   );
 }

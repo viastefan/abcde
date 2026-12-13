@@ -32,7 +32,8 @@ export type SearchTarget = {
 };
 type Site = { name: string; address?: string };
 type Member = { name: string; email: string; memberRole?: string; avatarUrl?: string };
-type Task = { id: string; title: string; siteName?: string; date?: string };
+type Task = { id: string; title: string; siteName?: string; date?: string; areas?: { done?: boolean }[]; updatedAt?: string; createdAt?: string };
+type DoneShift = { id: string; status: string; startAt: string; endAt?: string; label?: string; breaks?: { startAt: string; endAt?: string }[] };
 type Entry = { id: string; title?: string; label?: string; date: string; startTime: string; endTime?: string };
 
 type Hit = {
@@ -76,6 +77,7 @@ function dayLabel(date: string): string {
   const tm = new Date(Date.now() + 86_400_000);
   if (d.toDateString() === today.toDateString()) return "Heute";
   if (d.toDateString() === tm.toDateString()) return "Morgen";
+  if (d.toDateString() === new Date(Date.now() - 86_400_000).toDateString()) return "Gestern";
   return d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
 }
 
@@ -84,7 +86,23 @@ function Img3d({ src }: { src: string }) {
   return <img src={src} alt="" aria-hidden className="h-8 w-8 shrink-0 object-contain" />;
 }
 
-const GROUP_ORDER = ["Bereiche", "Einstellungen", "Personen", "Objekte", "Aufgaben", "Schichten"];
+const GROUP_ORDER = ["Bereiche", "Einstellungen", "Personen", "Objekte", "Aufgaben", "Schichten", "Erledigte Schichten", "Erledigte Aufgaben"];
+/** Ohne Suchwort (13.12.2026): erst der Verlauf, dann die Bereiche. */
+const EMPTY_ORDER = ["Erledigte Schichten", "Erledigte Aufgaben", "Nächste Schichten", "Bereiche"];
+
+/** Immer deutsche 24-Stunden-Zeit, nie AM/PM. */
+function hm(iso: string): string {
+  return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+function shiftWhen(s: DoneShift): string {
+  const start = new Date(s.startAt);
+  const end = s.endAt ? new Date(s.endAt) : null;
+  const pause = (s.breaks || []).reduce((n, b) => n + (b.endAt ? new Date(b.endAt).getTime() - new Date(b.startAt).getTime() : 0), 0);
+  const mins = end ? Math.max(0, Math.round((end.getTime() - start.getTime() - pause) / 60000)) : 0;
+  const dur = mins >= 60 ? `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, "0")} Std.` : `${mins} Min.`;
+  const day = dayLabel(s.startAt.slice(0, 10));
+  return `${day}, ${hm(s.startAt)}${end ? `–${hm(s.endAt!)}` : ""} Uhr${end ? `, ${dur}` : ""}`;
+}
 
 export default function AppSearchSheet({
   open,
@@ -108,6 +126,7 @@ export default function AppSearchSheet({
   const [members, setMembers] = useState<Member[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [shifts, setShifts] = useState<DoneShift[]>([]);
   const [loading, setLoading] = useState(false);
   const [sel, setSel] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -122,11 +141,13 @@ export default function AppSearchSheet({
     let alive = true;
     setLoading(true);
     void (async () => {
-      const [cRes, tRes, sRes] = await Promise.all([
+      const [cRes, tRes, sRes, shRes] = await Promise.all([
         fetch("/api/company", { cache: "no-store" }).catch(() => null),
         fetch("/api/tasks", { cache: "no-store" }).catch(() => null),
         fetch("/api/schedule", { cache: "no-store" }).catch(() => null),
+        fetch("/api/shifts", { cache: "no-store" }).catch(() => null),
       ]);
+      const sh = shRes?.ok ? await shRes.json().catch(() => null) : null;
       const c = cRes?.ok ? await cRes.json().catch(() => null) : null;
       const tk = tRes?.ok ? await tRes.json().catch(() => null) : null;
       const sc = sRes?.ok ? await sRes.json().catch(() => null) : null;
@@ -135,6 +156,7 @@ export default function AppSearchSheet({
       setMembers(Array.isArray(c?.members) ? c.members : []);
       setTasks(Array.isArray(tk?.tasks) ? tk.tasks : []);
       setEntries(Array.isArray(sc?.entries) ? sc.entries : []);
+      setShifts(Array.isArray(sh?.shifts) ? sh.shifts : []);
       setLoading(false);
     })();
     return () => {
@@ -167,7 +189,44 @@ export default function AppSearchSheet({
         }),
       });
     }
-    if (words.length === 0) return out.filter((h) => h.group === "Bereiche");
+    // Verlauf: erledigte Schichten und Aufgaben, auch ohne Suchwort.
+    const ended = shifts
+      .filter((x) => x.endAt && x.status !== "running" && x.status !== "paused")
+      .sort((a, b) => (b.endAt || "").localeCompare(a.endAt || ""));
+    for (const x of ended.slice(0, words.length ? 40 : 4)) {
+      const name = x.label || "Schicht";
+      const when = shiftWhen(x);
+      const sc = score(words, `${name} ${when} ${x.startAt.slice(0, 10)}`, name);
+      if (!sc) continue;
+      out.push({ id: `ds-${x.id}`, group: "Erledigte Schichten", title: name, sub: when, icon: <Img3d src="/icons3d/uhr.png" />, score: sc, go: done(() => onGoTab("timesheet")) });
+    }
+    const doneTasks = tasks
+      .filter((t) => (t.areas?.length || 0) > 0 && t.areas!.every((a) => a.done))
+      .sort((a, b) => (b.updatedAt || b.date || "").localeCompare(a.updatedAt || a.date || ""));
+    for (const t of doneTasks.slice(0, words.length ? 40 : 4)) {
+      const sc = score(words, `${t.title} ${t.siteName || ""}`, t.title);
+      if (!sc) continue;
+      out.push({
+        id: `dt-${t.id}`, group: "Erledigte Aufgaben", title: t.title,
+        sub: [t.siteName && t.siteName !== t.title ? t.siteName : "", t.date ? dayLabel(t.date) : ""].filter(Boolean).join(", ") || undefined,
+        icon: <Img3d src="/icons3d/aufgaben.png" />, score: sc,
+        go: done(() => {
+          try { sessionStorage.setItem("schifta:open-task", t.id); } catch { /* egal */ }
+          onGoTab("home");
+          window.setTimeout(() => window.dispatchEvent(new Event("schifta:open-task")), 60);
+        }),
+      });
+    }
+    if (words.length === 0) {
+      const today = new Date().toISOString().slice(0, 10);
+      for (const e of entries.filter((x) => x.date >= today).sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`)).slice(0, 3)) {
+        const name = e.label || e.title || "Schicht";
+        out.push({ id: `ns-${e.id}`, group: "Nächste Schichten", title: name, sub: `${dayLabel(e.date)}, ${e.startTime}${e.endTime ? `–${e.endTime}` : ""} Uhr`, icon: <Img3d src="/icons3d/kalender.png" />, score: 1, go: done(() => onGoTab("schedule")) });
+      }
+      const res: Hit[] = [];
+      for (const g of EMPTY_ORDER) res.push(...out.filter((h) => h.group === g));
+      return res;
+    }
 
     const me = fold(myEmail);
     for (const m of members) {
@@ -208,6 +267,7 @@ export default function AppSearchSheet({
       });
     }
     for (const t of tasks) {
+      if ((t.areas?.length || 0) > 0 && t.areas!.every((a) => a.done)) continue;
       const sc = score(words, `${t.title} ${t.siteName || ""}`, t.title);
       if (!sc) continue;
       out.push({
@@ -249,7 +309,7 @@ export default function AppSearchSheet({
       grouped.push(...out.filter((h) => h.group === g).sort((a, b) => b.score - a.score).slice(0, 6));
     }
     return grouped;
-  }, [targets, words, members, sites, tasks, entries, myEmail, onClose, onGoTab, onGoSection, onGoSettings]);
+  }, [targets, words, members, sites, tasks, entries, shifts, myEmail, onClose, onGoTab, onGoSection, onGoSettings]);
 
   useEffect(() => setSel(0), [query]);
   useEffect(() => {

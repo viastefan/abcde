@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { captureSource } from "@/lib/source";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Chat auf der öffentlichen Website (Stefan, 11.12.2026 — Vorbild:
@@ -27,11 +28,11 @@ import { captureSource } from "@/lib/source";
  */
 
 const TOPICS = [
-  { id: "app-testen", label: "App testen" },
-  { id: "frage", label: "Frage zur App" },
-  { id: "team-firma", label: "Team & Firma" },
-  { id: "erstgespraech", label: "Erstgespräch buchen" },
-  { id: "wechsel-check", label: "Wechsel-Check" },
+  { id: "app-testen" },
+  { id: "frage" },
+  { id: "team-firma" },
+  { id: "erstgespraech" },
+  { id: "wechsel-check" },
 ] as const;
 
 type TopicId = (typeof TOPICS)[number]["id"];
@@ -123,6 +124,8 @@ function contactLooksValid(value: string): boolean {
 export default function SiteChat() {
   const [open, setOpen] = useState(false);
   const [teaser, setTeaser] = useState(false);
+  const { t: tr } = useT();
+  const topicLabel = (id: string) => tr(`site.chat.topic.${id}`);
 
   // Teaser-Blase (Stefan, 14:51 Uhr): nach 5 Sekunden einmal je
   // Sitzung über der Pille — wegklickbar, Klick öffnet den Chat.
@@ -212,8 +215,8 @@ export default function SiteChat() {
   const chooseTopic = (t: (typeof TOPICS)[number]) => {
     setTopic(t.id);
     addBubbles(
-      { from: "user", text: t.label },
-      { from: "bot", text: "Gerne. Wie heißt du?" },
+      { from: "user", text: topicLabel(t.id) },
+      { from: "bot", text: tr("site.chat.askName") },
     );
     setStep("name");
     setHint("");
@@ -225,7 +228,7 @@ export default function SiteChat() {
   const submitName = () => {
     const clean = draft.trim();
     if (!clean) {
-      setHint("Bitte deinen Namen eintragen.");
+      setHint(tr("site.chat.needName"));
       return;
     }
     setName(clean);
@@ -233,7 +236,7 @@ export default function SiteChat() {
       { from: "user", text: clean },
       {
         from: "bot",
-        text: `Danke, ${clean.split(" ")[0]}. Wie erreichen wir dich? E-Mail oder Telefonnummer genügt.`,
+        text: tr("site.chat.askContact", { name: clean.split(" ")[0] }),
       },
     );
     setStep("contact");
@@ -244,7 +247,7 @@ export default function SiteChat() {
   const submitContact = async () => {
     const value = draft.trim();
     if (!contactLooksValid(value)) {
-      setHint("Bitte eine gültige E-Mail oder Telefonnummer angeben.");
+      setHint(tr("site.chat.badContact"));
       return;
     }
     setHint("");
@@ -270,7 +273,7 @@ export default function SiteChat() {
     } catch {
       addBubbles({
         from: "bot",
-        text: "Das hat gerade nicht geklappt. Bitte versuch es noch einmal.",
+        text: tr("site.chat.failed"),
       });
       setStep("contact");
     }
@@ -295,13 +298,13 @@ export default function SiteChat() {
             className="block w-full rounded-[1.25rem] bg-white p-4 pr-10 text-left shadow-pop ring-1 ring-black/10 transition hover:-translate-y-0.5 dark:bg-[#23262d] dark:ring-white/15"
           >
             <span className="block text-[13.5px] font-medium leading-snug tracking-tight text-[#171410] dark:text-[#f2f0eb]">
-              Hast du Fragen? Oder willst du einen Gratis-Account?
+              {tr("site.chat.teaser")}
             </span>
           </button>
           <button
             type="button"
             onClick={dismissTeaser}
-            aria-label="Hinweis schließen"
+            aria-label={tr("site.chat.teaserClose")}
             className="absolute right-2.5 top-2.5 grid size-7 place-items-center rounded-full bg-fill text-soft transition hover:text-ink"
           >
             <IconX />
@@ -314,7 +317,7 @@ export default function SiteChat() {
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={false}
-          aria-label="Chat öffnen"
+          aria-label={tr("site.chat.open")}
           className="site-chat__pill fixed bottom-4 right-4 z-[60] flex items-center gap-2 rounded-full bg-white/90 p-1 pr-3 shadow-pop ring-1 ring-black/10 backdrop-blur-md transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.97] dark:bg-[#23262d]/92 dark:ring-white/15 sm:bottom-6 sm:right-6"
         >
           <Faces sizeClass="size-7" />
@@ -322,7 +325,7 @@ export default function SiteChat() {
             <span className="text-soft">
               <IconChat />
             </span>
-            Chat
+            {tr("site.chat.pill")}
           </span>
         </button>
       )}
@@ -331,13 +334,13 @@ export default function SiteChat() {
         <>
           <button
             type="button"
-            aria-label="Chat schließen"
+            aria-label={tr("site.chat.close")}
             onClick={() => setOpen(false)}
             className="site-chat__backdrop fixed inset-0 z-[60] bg-inkfix/30 backdrop-blur-[2px] sm:hidden"
           />
           <div
             role="dialog"
-            aria-label="Chat mit Schifta"
+            aria-label={tr("site.chat.dialog")}
             className="site-chat__panel fixed inset-x-3 bottom-3 z-[70] flex h-[min(600px,calc(100dvh-5rem))] flex-col overflow-hidden rounded-[1.75rem] bg-paper shadow-pop ring-1 ring-line sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[min(620px,calc(100dvh-7rem))] sm:w-[24.5rem]"
           >
             {/* Kopf */}
@@ -347,13 +350,13 @@ export default function SiteChat() {
                 <p className="text-[15px] font-semibold tracking-tight text-ink">Stefan &amp; Ramon</p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] font-medium text-soft">
                   <span className="size-[7px] rounded-full bg-live" aria-hidden />
-                  Online — wir antworten persönlich.
+                  {tr("site.chat.online")}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Chat schließen"
+                aria-label={tr("site.chat.close")}
                 className="grid size-9 shrink-0 place-items-center rounded-full bg-fill text-soft transition hover:text-ink"
               >
                 <IconX />
@@ -367,10 +370,10 @@ export default function SiteChat() {
                   Hauptaussage groß, zweite Zeile ruhig in Grau. */}
               <div className="pb-1 pt-1">
                 <p className="text-[21px] font-bold leading-[1.16] tracking-tight text-ink">
-                  Schichtplanung ohne Zettelwirtschaft.
+                  {tr("site.chat.intro1")}
                 </p>
                 <p className="mt-2 text-[14px] leading-[1.5] text-soft">
-                  Wähl unten ein Thema — wir melden uns persönlich bei dir.
+                  {tr("site.chat.intro2")}
                 </p>
               </div>
               {bubbles.map((b) =>
@@ -396,7 +399,7 @@ export default function SiteChat() {
                     <IconCheck />
                   </span>
                   <p className="text-[14.5px] font-medium leading-[1.45] text-ink">
-                    Alles da. Wir melden uns bei dir.
+                    {tr("site.chat.done")}
                   </p>
                 </div>
               )}
@@ -413,7 +416,7 @@ export default function SiteChat() {
                       onClick={() => chooseTopic(t)}
                       className="rounded-2xl bg-fill px-4 py-3 text-left text-[15px] font-medium text-ink transition hover:bg-primary-faint hover:text-primary"
                     >
-                      {t.label}
+                      {topicLabel(t.id)}
                     </button>
                   ))}
                 </div>
@@ -430,14 +433,14 @@ export default function SiteChat() {
                       type={step === "contact" ? "text" : "text"}
                       inputMode={step === "contact" ? "email" : undefined}
                       autoComplete={step === "name" ? "name" : "email"}
-                      placeholder={step === "name" ? "Dein Name" : "E-Mail oder Telefonnummer"}
-                      aria-label={step === "name" ? "Dein Name" : "E-Mail oder Telefonnummer"}
+                      placeholder={step === "name" ? tr("site.chat.name") : tr("site.chat.contact")}
+                      aria-label={step === "name" ? tr("site.chat.name") : tr("site.chat.contact")}
                       className="min-w-0 flex-1 rounded-full bg-fill px-4 py-3 text-[15px] text-ink outline-none ring-primary placeholder:text-faint focus:ring-2 disabled:opacity-50"
                     />
                     <button
                       type="submit"
                       disabled={step === "sending" || !draft.trim()}
-                      aria-label="Senden"
+                      aria-label={tr("site.chat.send")}
                       className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white transition hover:bg-primary/85 disabled:opacity-40"
                     >
                       <IconSend />
@@ -445,7 +448,7 @@ export default function SiteChat() {
                   </div>
                   {hint && <p className="px-2 pt-2 text-[12.5px] font-medium text-danger">{hint}</p>}
                   {step === "sending" && (
-                    <p className="px-2 pt-2 text-[12.5px] text-soft">Wird gesendet …</p>
+                    <p className="px-2 pt-2 text-[12.5px] text-soft">{tr("site.chat.sending")}</p>
                   )}
                 </form>
               )}
@@ -457,7 +460,7 @@ export default function SiteChat() {
                       href="/register"
                       className="rounded-full bg-ink py-3 text-center text-[15px] font-semibold text-paper transition hover:opacity-90"
                     >
-                      Direkt kostenlos starten
+                      {tr("site.chat.startFree")}
                     </Link>
                   )}
                   <button
@@ -465,13 +468,13 @@ export default function SiteChat() {
                     onClick={() => setOpen(false)}
                     className="rounded-full bg-fill py-3 text-[15px] font-semibold text-ink transition hover:bg-line"
                   >
-                    Fertig
+                    {tr("site.chat.finish")}
                   </button>
                 </div>
               )}
 
               <p className="pt-2.5 text-center text-[11.5px] text-faint">
-                Nur für deine Anfrage — keine Werbung.
+                {tr("site.chat.privacy")}
               </p>
             </div>
           </div>

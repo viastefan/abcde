@@ -189,12 +189,19 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
     return () => ro.disconnect();
   }, []);
 
-  // Feld wächst mit dem Text (bis 6 Zeilen).
+  // Feld wächst mit dem Text (bis 6 Zeilen) — weich: erst ohne
+  // Übergang messen, dann von der alten zur neuen Höhe gleiten.
   useLayoutEffect(() => {
     const ta = taRef.current;
     if (!ta) return;
+    const prev = ta.style.height;
+    ta.style.transition = "none";
     ta.style.height = "0px";
-    ta.style.height = `${Math.min(ta.scrollHeight, 168)}px`;
+    const next = `${Math.min(ta.scrollHeight, 168)}px`;
+    ta.style.height = prev || next;
+    void ta.offsetHeight;
+    ta.style.transition = "";
+    ta.style.height = next;
   }, [text, focus, chat]);
 
   useEffect(() => {
@@ -315,6 +322,35 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
   if (inDetail && !chat) return null;
 
   const open = focus || Boolean(text) || atts.length > 0 || chat;
+
+  // Öffnen/Schließen weich (13.12.2026): die Höhe des Kastens gleitet
+  // von der alten zur neuen Form (FLIP), die Tasten blenden mit.
+  const boxRef = useRef<HTMLFormElement>(null);
+  const boxH = useRef(0);
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const to = box.offsetHeight;
+    const from = boxH.current;
+    boxH.current = to;
+    if (!from || from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    box.animate(
+      [{ height: `${from}px`, overflow: "hidden" }, { height: `${to}px`, overflow: "hidden" }],
+      { duration: 420, easing: "cubic-bezier(.32,.72,0,1)" },
+    );
+    box.querySelectorAll<HTMLElement>(".kc-plusbtn, .kc-mic, .kc-send").forEach((el, i) =>
+      el.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(1)" }], {
+        duration: 360, delay: 60 + i * 30, easing: "cubic-bezier(.32,.72,0,1)", fill: "backwards",
+      }),
+    );
+  }, [open]);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => { boxH.current = box.offsetHeight; });
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
   const ready = Boolean(text.trim()) || atts.length > 0;
   // iOS verkleinert in der installierten App manchmal die ganze Seite statt
   // nur den sichtbaren Bereich: dann ist kb 0, der Abstand für den
@@ -444,6 +480,7 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
             e.preventDefault();
             void send();
           }}
+          ref={boxRef}
           className="kc-box"
         >
           {atts.length > 0 && (

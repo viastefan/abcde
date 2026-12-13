@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Kopfzeilen-Aktion der Website (Stefan, 16:47 Uhr — wie forma.si):
@@ -39,6 +40,7 @@ export default function SiteAccountButton({
   const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLSpanElement>(null);
+  const { t } = useT();
 
   useEffect(() => {
     let alive = true;
@@ -92,7 +94,7 @@ export default function SiteAccountButton({
           <path d="M13.5 10.6c-3.4 0-6.1 2-6.1 4.9 0 .9.7 1.6 1.6 1.6h9c.9 0 1.6-.7 1.6-1.6 0-2.9-2.7-4.9-6.1-4.9Z" />
           <path d="M2.2 9.2h3.4M1.2 13h4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" fill="none" />
         </svg>
-        Kostenlos starten
+        {t("site.cta.start")}
       </Link>
     );
   }
@@ -102,7 +104,7 @@ export default function SiteAccountButton({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Konto-Menü öffnen"
+        aria-label={t("site.account.open")}
         aria-expanded={open}
         className="block h-[34px] w-[34px] overflow-hidden rounded-full shadow-card transition hover:opacity-90"
       >
@@ -122,10 +124,10 @@ export default function SiteAccountButton({
             <span className="block truncate text-[12.5px] font-medium text-[#67635c]">{me.email}</span>
           </span>
           <Link href="/app" className="block rounded-xl px-3 py-2 text-[14px] font-semibold text-[#171410] transition hover:bg-[#f4f2ed]">
-            Zur App
+            {t("site.account.app")}
           </Link>
           <Link href="/app?settings=1" className="block rounded-xl px-3 py-2 text-[14px] font-semibold text-[#171410] transition hover:bg-[#f4f2ed]">
-            Einstellungen
+            {t("site.account.settings")}
           </Link>
           <button
             type="button"
@@ -135,7 +137,7 @@ export default function SiteAccountButton({
             }}
             className="block w-full rounded-xl px-3 py-2 text-left text-[14px] font-semibold text-[#171410] transition hover:bg-[#f4f2ed]"
           >
-            Abmelden
+            {t("site.account.logout")}
           </button>
         </span>
       )}

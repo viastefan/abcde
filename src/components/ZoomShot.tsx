@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PhoneShot } from "./SiteChrome";
+import { PhoneShot } from "./PhoneShot";
 
 /**
  * Antippbares App-Bild (interaktive Website): Tipp öffnet die

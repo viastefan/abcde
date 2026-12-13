@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 import Iris from "./Iris";
 import Sheet from "./Sheet";
 import { PLAN_CHANGED_EVENT } from "./PlanWithAi";
+import { TimeInput } from "./TimeField";
 
 type Entry = { id: string; date: string; startTime: string; endTime?: string; title: string; label?: string };
 type Req = {
@@ -317,9 +318,9 @@ function WorkerBoard({ rel, onChanged }: { rel: MyRelease; onChanged: () => void
                     </div>
                     {kind === "andere-zeit" && (
                       <div className="flex items-center gap-2 text-[15px] font-bold">
-                        <input type="time" value={start} onChange={(x) => setStart(x.target.value)} aria-label="Beginn" className="h-10 rounded-xl bg-white px-3 outline-none dark:bg-paper" />
+                        <TimeInput value={start} onChange={(x) => setStart(x.target.value)} aria-label="Beginn" className="h-10 rounded-xl bg-white px-3 outline-none dark:bg-paper" />
                         <span>bis</span>
-                        <input type="time" value={end} onChange={(x) => setEnd(x.target.value)} aria-label="Ende" className="h-10 rounded-xl bg-white px-3 outline-none dark:bg-paper" />
+                        <TimeInput value={end} onChange={(x) => setEnd(x.target.value)} aria-label="Ende" className="h-10 rounded-xl bg-white px-3 outline-none dark:bg-paper" />
                       </div>
                     )}
                     <input value={text} onChange={(x) => setText(x.target.value)} maxLength={300} placeholder="Kurz dazu (optional)" className="h-11 rounded-xl bg-white px-3 text-[15px] font-medium outline-none placeholder:text-faint dark:bg-paper" />

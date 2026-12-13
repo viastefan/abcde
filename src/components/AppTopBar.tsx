@@ -24,6 +24,7 @@ import ObjectIcon from "./ObjectIcon";
 import { AiSignDock } from "./AiSign";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
 import { CREATE_MENU_EVENT } from "./CreateMenuSheet";
+import { useT } from "@/lib/i18n/client";
 
 const KIND_DOT: Record<string, string> = {
   "chat.message": "#8a8f98",
@@ -117,6 +118,7 @@ export default function AppTopBar({
   // Admin-Status für die Erstellen-Zugänge (Plus im Header +
   // Anlegen-Knopf im Wechsler, Stefan, 12.12.2026, 11:15 Uhr).
   const [isAdmin, setIsAdmin] = useState(false);
+  const { t } = useT();
   useEffect(() => {
     void (async () => {
       const res = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
@@ -458,18 +460,47 @@ export default function AppTopBar({
             mehr — das Plus tritt in den Hintergrund, dezent wie ins
             Glas eingelassen (glass-btn-flat); Funktion und Größe
             bleiben unverändert. */}
+<span className="relative ml-2 shrink-0 lg:ml-auto">
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
           aria-label="Aktionen öffnen"
           title="Aktionen"
-          className="glass-btn glass-btn-flat ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-95 lg:ml-auto"
+          className="glass-btn glass-btn-flat grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
         >
           {/* Feiner (Stefan, 13.12.2026): kleiner und dünner, wirkt ruhiger. */}
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M12 4.5v15M4.5 12h15" />
           </svg>
         </button>
+        {/* Handy (13.12.2026): das Plus öffnet das NATIVE Menü des Geräts
+            (iOS- bzw. Android-Auswahl über ein unsichtbares <select>);
+            erst nach der Wahl geht das passende Popup auf. */}
+        <select
+          className="plus-native"
+          aria-label="Aktionen"
+          value=""
+          onChange={(e) => {
+            const v = e.target.value;
+            e.target.value = "";
+            if (v) window.dispatchEvent(new CustomEvent(CREATE_MENU_EVENT, { detail: v }));
+          }}
+        >
+          <option value="" disabled>{t("plus.title")}</option>
+          <option value="shift">{t("plus.shift")}</option>
+          <option value="ki">{t("plus.ki")}</option>
+          <option value="note">{t("plus.note")}</option>
+          <option value="message">{t("plus.message")}</option>
+          {isAdmin && (
+            <optgroup label={t("plus.create")}>
+              <option value="create:project">{t("plus.project")}</option>
+              <option value="create:task">{t("plus.task")}</option>
+              <option value="create:shift">{t("plus.plan")}</option>
+              <option value="create:invite">{t("plus.invite")}</option>
+            </optgroup>
+          )}
+        </select>
+        </span>
       </div>
 
       {/* Projekt-Filter als natives Popup (13.12.2026, Stefan: „dort oben

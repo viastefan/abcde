@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { DateInput } from "./TimeField";
 
 /**
  * Kunden-Berichte (11.12.2026): pro Objekt + Zeitraum einen Bericht
@@ -97,15 +98,15 @@ export default function ClientReports({ sites }: { sites: SiteLite[] }) {
               ))}
             </select>
             <div className="flex gap-2">
-              <input
-                type="date"
+              <DateInput
+                
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
                 aria-label="Von"
                 className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-3 text-base outline-none focus:ring-2 focus:ring-ink/70"
               />
-              <input
-                type="date"
+              <DateInput
+                
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
                 aria-label="Bis"

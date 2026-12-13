@@ -70,7 +70,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
 
   return (
     <div>
-      <div className="flex flex-col gap-3">
+      <div className="tc2-grid">
         {(Object.keys(TARIFE) as TarifId[]).map((id) => {
           const aktiv = aktuell === id;
           const upgrade = STUFE[id] > STUFE[aktuell];
@@ -78,32 +78,42 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
           const rabatt = id === "ultra" && aktuell !== "ultra" ? ultraRabattFuer(stand) : id === "ultra" ? stand?.ultraRabattProzent || 0 : 0;
           const preis = voll === null ? 0 : rabatt ? Math.round(voll * (100 - rabatt)) / 100 : voll;
           return (
-            <section key={id} className={`tc tc-${id} ${aktiv ? "is-active" : ""}`}>
+            <section key={id} className={`tc2 tc-${id} ${aktiv ? "is-active" : ""}`} style={{ ["--i" as string]: STUFE[id] }}>
               {id === "ultra" && <span aria-hidden className="tc-glow" />}
               <div className="relative flex items-center justify-between gap-3">
-                <h3 className="tc-name">{TARIFE[id].name}</h3>
-                {aktiv && (
+                <h3 className="tc2-name">{TARIFE[id].name}</h3>
+                {aktiv ? (
                   <span className="tc-badge">
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
                       <path d="M2.5 6.2 5 8.6 9.6 3.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                     Aktiv
                   </span>
-                )}
+                ) : id === "team" ? (
+                  <span className="tc-badge">Beliebt</span>
+                ) : null}
               </div>
-              <p className="relative mt-2 flex flex-wrap items-baseline gap-x-2">
-                <span className="tc-price">{euro(preis)}</span>
-                {voll !== null && <span className="tc-unit">pro Kopf im Monat</span>}
-                {rabatt > 0 && voll !== null && aktuell !== "ultra" && (
-                  <span className="tc-was">
-                    <s>{euro(voll)}</s> −{rabatt} %
-                  </span>
-                )}
-              </p>
-              <p className="tc-satz relative mt-1">{KURZ[id].satz}</p>
-              <ul className="relative mt-3 flex flex-wrap gap-1.5">
-                {KURZ[id].punkte.map((p) => (
-                  <li key={p} className="tc-chip">{p}</li>
+              <p className="tc2-satz relative">{KURZ[id].satz}</p>
+              <div className="tc2-pricebox relative">
+                <span className="tc2-price">{euro(preis).replace(/\s?€$/, "")}</span>
+                <span className="tc2-cur">
+                  <b>€</b>
+                  {voll !== null ? <span>pro Kopf im Monat</span> : <span>für immer</span>}
+                </span>
+              </div>
+              {rabatt > 0 && voll !== null && aktuell !== "ultra" && (
+                <p className="tc-was relative">
+                  statt <s>{euro(voll)}</s>, du sparst {rabatt} %
+                </p>
+              )}
+              <ul className="tc2-list relative">
+                {TARIFE[id].features.slice(0, 4).map((p) => (
+                  <li key={p}>
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+                      <path d="M4 9.4 7.4 12.6 14 5.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span>{p}</span>
+                  </li>
                 ))}
               </ul>
               {upgrade && darfWechseln && (
@@ -111,12 +121,12 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
                   type="button"
                   onClick={() => void wechseln(id)}
                   disabled={busy !== null}
-                  className="tc-btn relative mt-4 h-11 w-full rounded-full text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-50"
+                  className="tc-btn tc2-btn relative w-full rounded-full font-bold transition active:scale-[0.98] disabled:opacity-50"
                 >
                   {busy === id ? "Einen Moment …" : `Zu ${TARIFE[id].name} wechseln`}
                 </button>
               )}
-              {upgrade && !darfWechseln && <p className="tc-satz relative mt-4">Den Wechsel macht dein Admin.</p>}
+              {upgrade && !darfWechseln && <p className="tc2-satz relative mt-5">Den Wechsel macht dein Admin.</p>}
             </section>
           );
         })}

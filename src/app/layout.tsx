@@ -8,6 +8,7 @@ import SourceCapture from "@/components/SourceCapture";
 import CookieBanner from "@/components/CookieBanner";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
 import { BRAND } from "@/lib/brand";
+import { getServerLang } from "@/lib/i18n/server";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -92,9 +93,10 @@ const manrope = Manrope({
    localStorage) — kein Aufblitzen des falschen Modus (Lade-Regel). */
 const THEME_INIT = `(function(){try{var m=localStorage.getItem("schifta-theme");var d=m==="dunkel"||(m!=="hell"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getServerLang();
   return (
-    <html lang="de" className={manrope.variable} suppressHydrationWarning>
+    <html lang={lang} className={manrope.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>

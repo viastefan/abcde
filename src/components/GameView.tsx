@@ -81,8 +81,8 @@ const field = "h-10 rounded-full bg-fill px-4 text-[15px] outline-none placehold
 
 const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
 
-function H({ children }: { children: React.ReactNode }) {
-  return <h3 className="mt-9 text-[19px] font-bold tracking-tight">{children}</h3>;
+function H({ children, id }: { children: React.ReactNode; id?: string }) {
+  return <h3 id={id} className="mt-9 scroll-mt-24 text-[19px] font-bold tracking-tight">{children}</h3>;
 }
 
 export default function GameView({ isAdmin }: { isAdmin: boolean }) {
@@ -98,6 +98,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
   const [declineMsg, setDeclineMsg] = useState("");
   const [fix, setFix] = useState<{ email: string; coins: string; reason: string } | null>(null);
   const [draft, setDraft] = useState<Settings | null>(null);
+  const [openStation, setOpenStation] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const [meRes, teamRes] = await Promise.all([
@@ -157,44 +158,76 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
         </section>
       ) : (
         <>
-          <section className={`${card} p-6`}>
-            <div className="flex items-start gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons3d/pokal.png" alt="" aria-hidden className="h-14 w-14 shrink-0 object-contain" />
-              <div className="min-w-0 flex-1">
-                <h2 className="text-[30px] font-bold leading-[1.05] tracking-tight">{me.level.name}</h2>
-                <p className="mt-1.5 text-[16px] font-semibold text-ink/80">
-                  {me.available} {me.available === 1 ? "Punkt" : "Punkte"} frei
-                </p>
-              </div>
+          {/* Fortschritt neu (13.12.2026): goldgelbe Hero-Karte mit großer
+              Stufe und Punkten, drei Kacheln zum Springen, darunter der Weg
+              als Strecke; jede Station lässt sich antippen und sagt, was sie
+              bringt. */}
+          <section className="gm-hero">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons3d/pokal.png" alt="" aria-hidden className="gm-cup" />
+            <p className="gm-lvl">{me.level.name}</p>
+            <p className="gm-pts">
+              <span className="tabular-nums">{me.available}</span> {me.available === 1 ? "Punkt" : "Punkte"} frei
+            </p>
+            <div className="gm-bar" aria-hidden>
+              <span style={{ transform: `scaleX(${Math.max(0.02, me.level.progress)})` }} />
             </div>
-            <div className="mt-5 h-3 overflow-hidden rounded-full bg-fill">
-              <div
-                className="h-full w-full origin-left rounded-full bg-ink transition-transform duration-700 [transition-timing-function:cubic-bezier(.32,.72,0,1)]"
-                style={{ transform: `scaleX(${me.level.progress})` }}
-              />
-            </div>
-            <p className="mt-2.5 text-[15px] font-semibold">
+            <p className="gm-next">
               {me.level.nextAt ? `Noch ${me.level.toGo} Punkte bis ${me.level.nextName}` : "Höchste Stufe erreicht"}
             </p>
           </section>
 
-          <H>Dein Weg</H>
-          <ol className="mt-3 flex flex-col gap-2">
-            {me.stations.map((s) => (
-              <li key={s.key} className={`${card} flex items-center gap-3 px-4 py-3`}>
-                <span
-                  aria-hidden
-                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[14px] font-bold ${
-                    s.reached ? "bg-ink text-paper" : s.current ? "bg-fill text-ink ring-2 ring-ink" : "bg-fill text-ink/50"
-                  }`}
-                >
-                  {s.reached ? "✓" : ""}
-                </span>
-                <span className={`min-w-0 flex-1 text-[16px] font-semibold ${s.reached || s.current ? "" : "text-ink/60"}`}>{s.label}</span>
-                <span className="text-[15px] font-semibold text-ink/70">{s.sub}</span>
-              </li>
+          <div className="gm-tiles">
+            {[
+              { id: "gm-praemien", icon: "/icons3d/pokal.png", label: "Prämien", val: me.rewards.length ? `${me.rewards.length} zur Wahl` : "Noch keine" },
+              { id: "gm-regeln", icon: "/icons3d/aufgaben.png", label: "Punkte sammeln", val: `${me.rules.length} Wege` },
+              { id: "gm-konto", icon: "/icons3d/uhr.png", label: "Verlauf", val: `${me.lifetime} gesamt` },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className="gm-tile"
+                onClick={() => document.getElementById(t.id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={t.icon} alt="" aria-hidden />
+                <span className="gm-tile-l">{t.label}</span>
+                <span className="gm-tile-v">{t.val}</span>
+              </button>
             ))}
+          </div>
+
+          <H>Dein Weg</H>
+          <ol className="gm-path">
+            {me.stations.map((s, i) => {
+              const openIt = openStation === s.key;
+              return (
+                <li key={s.key} className={`gm-st ${s.reached ? "is-done" : ""} ${s.current ? "is-now" : ""}`} style={{ ["--i" as string]: i }}>
+                  <span className="gm-track" aria-hidden />
+                  <button type="button" className="gm-st-b" onClick={() => setOpenStation(openIt ? null : s.key)} aria-expanded={openIt}>
+                    <span className="gm-node" aria-hidden>
+                      {s.reached ? (
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                      ) : s.current ? <span className="gm-dot" /> : null}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="gm-st-t">{s.label}</span>
+                      <span className="gm-st-s">{s.reached ? "Erreicht" : s.current ? "Hier stehst du" : s.sub}</span>
+                    </span>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`gm-chev ${openIt ? "is-open" : ""}`}><path d="m6 9 6 6 6-6" /></svg>
+                  </button>
+                  {openIt && (
+                    <p className="gm-st-more">
+                      {s.reached
+                        ? `Geschafft: ${s.sub}. Das steht dauerhaft auf deinem Konto und zählt für deine Stufe.`
+                        : s.current
+                          ? `${s.sub}. ${me.level.nextAt ? `Noch ${me.level.toGo} Punkte, dann geht es weiter zu ${me.level.nextName}.` : ""} Jede Schicht, jede vollständige Checkliste bringt dich näher.`
+                          : `${s.sub}. Erreichst du diese Station, bekommst du ein neues Abzeichen und mehr Prämien werden möglich.`}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
           </ol>
 
           <H>Meilensteine</H>
@@ -216,7 +249,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
             ))}
           </div>
 
-          <H>Prämien</H>
+          <H id="gm-praemien">Prämien</H>
           {me.rewards.length === 0 ? (
             <p className={`${card} mt-3 px-4 py-4 text-[15px] font-medium`}>
               {isAdmin ? "Lege unten die erste Prämie an." : "Dein Admin hat noch keine Prämien angelegt."}
@@ -289,7 +322,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
             </>
           )}
 
-          <H>Dein Konto</H>
+          <H id="gm-konto">Dein Konto</H>
           <p className={`mt-3 rounded-2xl px-4 py-3 text-[15px] font-semibold ${me.chain.ok ? "bg-live/10 text-live" : "bg-danger/10 text-danger"}`}>
             {me.chain.ok
               ? `Geprüft: ${me.chain.checked} ${me.chain.checked === 1 ? "Buchung" : "Buchungen"} lückenlos in der Prüfsummen-Kette${me.chain.legacy ? `, ${me.chain.legacy} ältere ohne Prüfsumme` : ""}.`
@@ -308,7 +341,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
               ))}
             </ul>
           )}
-          <H>So gibt es Punkte</H>
+          <H id="gm-regeln">So gibt es Punkte</H>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {me.rules.map((r) => (
               <li key={r.kind} className={`${card} flex items-center gap-3 px-4 py-3`}>

@@ -7,6 +7,7 @@ import ExpensesAdmin from "./ExpensesAdmin";
 import MoneyOverview from "./MoneyOverview";
 import PayrollAdmin from "./PayrollAdmin";
 import ProtocolAdmin from "./ProtocolAdmin";
+import { DateInput, TimeInput } from "./TimeField";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
@@ -468,8 +469,8 @@ export default function AdminPlanning() {
         <input value={tplTitle} onChange={(e) => setTplTitle(e.target.value)} placeholder="Titel, z. B. Unterhaltsreinigung" className={inputCls} />
         <input value={tplLabel} onChange={(e) => setTplLabel(e.target.value)} placeholder="Objekt / Ort (optional)" className={`${inputCls} mt-2`} />
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <input type="time" value={tplStart} onChange={(e) => setTplStart(e.target.value)} className={inputCls} aria-label="Start" />
-          <input type="time" value={tplEnd} onChange={(e) => setTplEnd(e.target.value)} className={inputCls} aria-label="Ende" />
+          <TimeInput value={tplStart} onChange={(e) => setTplStart(e.target.value)} className={inputCls} aria-label="Start" />
+          <TimeInput value={tplEnd} onChange={(e) => setTplEnd(e.target.value)} className={inputCls} aria-label="Ende" />
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {WEEKDAYS.map((label, day) => (
@@ -530,8 +531,8 @@ export default function AdminPlanning() {
                     </option>
                   ))}
                 </select>
-                <input type="date" value={applyFrom} onChange={(e) => setApplyFrom(e.target.value)} className={smallInputCls} aria-label="Anwenden von" />
-                <input type="date" value={applyTo} onChange={(e) => setApplyTo(e.target.value)} className={smallInputCls} aria-label="Anwenden bis" />
+                <DateInput value={applyFrom} onChange={(e) => setApplyFrom(e.target.value)} className={smallInputCls} aria-label="Anwenden von" />
+                <DateInput value={applyTo} onChange={(e) => setApplyTo(e.target.value)} className={smallInputCls} aria-label="Anwenden bis" />
                 <button
                   type="button"
                   disabled={busy || members.length === 0}

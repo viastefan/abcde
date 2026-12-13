@@ -21,7 +21,8 @@ import WagesPanel from "./WagesPanel";
 import AccountDownloads from "./PdfShare";
 import ImportWizard from "./ImportWizard";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LOCALES } from "@/lib/i18n";
+import { LANGS, LANG_NAMES } from "@/lib/i18n/core";
+import { setLang, useT } from "@/lib/i18n/client";
 import { LICENSES } from "@/lib/licenses-data";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
@@ -293,13 +294,14 @@ function BackButton({ onClick, title, arrow = false }: { onClick: () => void; ti
   // Im Sheet sitzt der runde Pfeil oben links im Sheet-Kopf (Sheet
   // onBack) — hier steht dann nur der Titel. Auf der Seite (Desktop)
   // derselbe runde Knopf, nur Icon, kein Rand.
+  const { t } = useT();
   return (
     <div className="flex items-center gap-3">
       {arrow && (
         <button
           onClick={onClick}
           className="sheet-x grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-90"
-          aria-label="Eine Ebene zurück"
+          aria-label={t("nav.back")}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M15 5l-7 7 7 7" />
@@ -355,6 +357,7 @@ export default function SettingsView({
    */
   layout?: "page" | "sheet";
 }) {
+  const { t, lang, locale } = useT();
   const [panel, setPanel] = useState<Panel>("main");
   // Panel-Wunsch von aussen (Willkommens-Sheet „Verbinden", Stefan,
   // 12.12.2026, 11:57 Uhr): Die Shell legt ihn in die sessionStorage,
@@ -617,7 +620,7 @@ export default function SettingsView({
   if (panel === "profil") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Profil" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.profil")} />
         {/* Profilbild-Karte nach Festag-Vorbild: Vorschau links,
             Aktionen daneben (Hochladen/Ersetzen + Entfernen),
             darunter die ehrliche Format-Zeile. */}
@@ -689,7 +692,7 @@ export default function SettingsView({
   if (panel === "verfuegbarkeit") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Verfügbarkeit & Pensum" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.verfuegbarkeit")} />
         <div className="mt-6">
           <AvailabilityView />
         </div>
@@ -700,7 +703,7 @@ export default function SettingsView({
   if (panel === "datenschutz") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Datenschutz" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.datenschutz")} />
         <ul className="mt-6 flex flex-col gap-2.5 rounded-card bg-white p-5 text-[15px] leading-[1.5] text-soft card-soft">
           <li>• Arbeitszeiten, Pausen und Fahrten — für deinen Stundenzettel.</li>
           <li>• Standort nur im Moment des Schichtstarts, nie im Hintergrund.</li>
@@ -761,7 +764,7 @@ export default function SettingsView({
   if (panel === "standort") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Standort-Freigabe" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.standort")} />
         {/* Team-Paket (13.12.2026): eigene Wahl zuerst — Live an/aus und
             wer es sehen darf; darunter die Freigabe durch den Admin. */}
         <LocationVisibilityPanel />
@@ -773,7 +776,7 @@ export default function SettingsView({
   if (panel === "benachrichtigungen") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Benachrichtigungen" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.benachrichtigungen")} />
         <div className="mt-6">
           <PushPanel />
         </div>
@@ -784,7 +787,7 @@ export default function SettingsView({
   if (panel === "konnektoren") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Verbinde deine KI" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.connectAi")} />
         <div className="mt-6">
           <ConnectorsView />
         </div>
@@ -795,7 +798,7 @@ export default function SettingsView({
   if (panel === "lizenzen") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Lizenzen" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.licenses")} />
         <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
           {LICENSES.map((l, i) => (
             <li key={l.name} className={`flex items-baseline gap-3 py-3.5 ${i > 0 ? "" : ""}`}>
@@ -816,7 +819,7 @@ export default function SettingsView({
   if (panel === "tarif") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Tarife" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("nav.plans")} />
         <TarifPanel />
         <LifecyclePanel userEmail={userEmail} onLogout={onLogout} />
       </div>
@@ -825,13 +828,13 @@ export default function SettingsView({
 
   if (panel === "erscheinungsbild") {
     const options: { id: ThemeMode; label: string; hint: string }[] = [
-      { id: "hell", label: "Hell", hint: "Immer hell — wie bisher." },
-      { id: "dunkel", label: "Dunkel", hint: "Immer dunkel, ruhig und kontraststark." },
-      { id: "system", label: "System", hint: "Folgt der Einstellung deines Geräts." },
+      { id: "hell", label: t("settings.themeLight"), hint: t("settings.themeLightHint") },
+      { id: "dunkel", label: t("settings.themeDark"), hint: t("settings.themeDarkHint") },
+      { id: "system", label: t("settings.themeSystem"), hint: t("settings.themeSystemHint") },
     ];
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Erscheinungsbild" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.erscheinungsbild")} />
         <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
           {options.map((o) => (
             <li key={o.id}>
@@ -849,7 +852,7 @@ export default function SettingsView({
                   <span className="block text-[14px] font-medium text-soft">{o.hint}</span>
                 </span>
                 {themeMode === o.id && (
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label="Aktiv">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label={t("settings.active")}>
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <path d="M4 12.5l5 5L20 6.5" />
                     </svg>
@@ -860,7 +863,7 @@ export default function SettingsView({
           ))}
         </ul>
         <p className="mt-2 text-sm font-medium text-soft">
-          Die Wahl wird auf diesem Gerät gespeichert und gilt sofort — in der App und auf der Website.
+          {t("settings.themeNote")}
         </p>
       </div>
     );
@@ -878,7 +881,7 @@ export default function SettingsView({
   if (panel === "adminwechsel") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Admin übergeben" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.transferAdmin")} />
         <AdminTransferPanel className="mt-6" />
       </div>
     );
@@ -887,7 +890,7 @@ export default function SettingsView({
   if (panel === "kinutzung") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="KI-Nutzung" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.aiUsage")} />
         <AiUsagePanel className="mt-6" />
       </div>
     );
@@ -896,7 +899,7 @@ export default function SettingsView({
   if (panel === "downloads") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Downloads" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.downloads")} />
         <AccountDownloads className="mt-6" />
       </div>
     );
@@ -905,7 +908,7 @@ export default function SettingsView({
   if (panel === "geraete") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Geräte & Sitzungen" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.geraete")} />
         <p className="mt-4 text-[14.5px] leading-snug text-soft">
           Du bleibst auf deinen Geräten angemeldet. Meldest du ein Gerät hier ab, ist es
           beim nächsten Öffnen ausgeloggt.
@@ -961,20 +964,30 @@ export default function SettingsView({
   if (panel === "sprache") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Sprache" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.sprache")} />
         <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
-          {LOCALES.map((l) => (
-            <li key={l.id} className="flex items-center gap-3 py-4">
-              <span className="flex-1 text-[16px] font-semibold tracking-tight">{l.label}</span>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label="Aktiv">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M4 12.5l5 5L20 6.5" />
-                </svg>
-              </span>
+          {LANGS.map((l) => (
+            <li key={l}>
+              <button
+                type="button"
+                onClick={() => setLang(l, false)}
+                className="flex w-full items-center gap-3 py-4 text-left"
+                aria-pressed={lang === l}
+                lang={l}
+              >
+                <span className="flex-1 text-[16px] font-semibold tracking-tight">{LANG_NAMES[l]}</span>
+                {lang === l && (
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label={t("settings.active")}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M4 12.5l5 5L20 6.5" />
+                    </svg>
+                  </span>
+                )}
+              </button>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-sm text-faint">Weitere Sprachen folgen.</p>
+        <p className="mt-2 text-sm font-medium text-soft">{t("settings.langHint")}</p>
       </div>
     );
   }
@@ -998,7 +1011,7 @@ export default function SettingsView({
         >
           <div className="flex h-[52px] items-start justify-center pt-1.5">
             <div className="flex h-10 items-center rounded-full bg-paper/80 px-6 shadow-chip ring-1 ring-ink/10 backdrop-blur-xl">
-              <span className="text-[15px] font-bold tracking-tight">Einstellungen</span>
+              <span className="text-[15px] font-bold tracking-tight">{t("nav.settings")}</span>
             </div>
           </div>
         </div>
@@ -1006,26 +1019,26 @@ export default function SettingsView({
 
       {/* Grosser fetter Titel (nur Sheet — in der Seiten-Ansicht trägt
           die Shell-Kopfzeile den Titel bereits). */}
-      {!page && <h2 className="pt-7 text-title font-bold">Einstellungen</h2>}
+      {!page && <h2 className="pt-7 text-title font-bold">{t("nav.settings")}</h2>}
 
       {/* TARIF-KARTE (Muse-Vorlage: die grosse Karte unter dem Titel
           ist der Plan-Block — hier der echte aktuelle Tarif mit
           Status und dem Verwalten-Link in Primär). */}
       <section className={`${page ? "" : "mt-6"} rounded-card bg-white p-5 card-soft`}>
         <h3 className="text-[21px] font-bold leading-tight tracking-tight">
-          {tarif ? `Schifta ${tarif.name}` : "Dein Tarif"}
+          {tarif ? `Schifta ${tarif.name}` : t("settings.yourPlan")}
         </h3>
         <p className="mt-1.5 text-[15px] font-medium leading-snug text-soft">
           {!tarifStand
-            ? "Einen Moment …"
+            ? t("settings.oneMoment")
             : tarifStand.tarif === "free"
-              ? "Kostenlos — kein Ablauf, keine Kündigung nötig."
-              : `Aktiv${tarifStand.tarifSeit ? ` seit ${new Date(tarifStand.tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""} · ${preisLabelFuer(tarifStand.tarif, { tarif: tarifStand.tarif })}`}
+              ? t("settings.freeNote")
+              : `${tarifStand.tarifSeit ? t("settings.activeSince", { date: new Date(tarifStand.tarifSeit).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) }) : t("settings.activeWord")} · ${preisLabelFuer(tarifStand.tarif, { tarif: tarifStand.tarif })}`}
         </p>
         {tarifStand?.companyName && (
           <p className="mt-1 text-[15px] font-medium leading-snug text-soft">
             {tarifStand.companyName}
-            {tarifStand.memberCount ? ` · ${tarifStand.memberCount} ${tarifStand.memberCount === 1 ? "Mitglied" : "Mitglieder"}` : ""}
+            {tarifStand.memberCount ? ` · ${tarifStand.memberCount} ${tarifStand.memberCount === 1 ? t("settings.member") : t("settings.members")}` : ""}
           </p>
         )}
         <div className="mt-4 border-t border-ink/10 pt-3.5">
@@ -1034,7 +1047,7 @@ export default function SettingsView({
             onClick={() => setPanel("tarif")}
             className="text-[15.5px] font-semibold text-primary transition hover:opacity-70"
           >
-            Tarif verwalten
+            {t("settings.managePlan")}
           </button>
         </div>
       </section>
@@ -1042,40 +1055,40 @@ export default function SettingsView({
       {/* GRUPPE 1 — Konto & Verbindung (Muse-Vorlage, Karte 1). */}
       <div className="mt-5">
         <GroupCard>
-          <GroupRow icon="profil" title="Profil" first onClick={() => setPanel("profil")} />
-          <GroupRow icon="calendar" title="Verfügbarkeit & Pensum" onClick={() => setPanel("verfuegbarkeit")} />
+          <GroupRow icon="profil" title={t("settings.profil")} first onClick={() => setPanel("profil")} />
+          <GroupRow icon="calendar" title={t("settings.verfuegbarkeit")} onClick={() => setPanel("verfuegbarkeit")} />
           {tarifStand?.companyName && (
-            <GroupRow icon="loehne" title={tarifStand.isOwner ? "Löhne" : "Einkünfte"} onClick={() => setPanel("loehne")} />
+            <GroupRow icon="loehne" title={tarifStand.isOwner ? t("settings.wages") : t("settings.earnings")} onClick={() => setPanel("loehne")} />
           )}
-          <GroupRow icon="plug" title="Konnektoren" onClick={() => setPanel("konnektoren")} />
+          <GroupRow icon="plug" title={t("settings.konnektoren")} onClick={() => setPanel("konnektoren")} />
           {tarifStand?.isOwner && (
-            <GroupRow icon="kinutzung" title="KI-Nutzung" onClick={() => setPanel("kinutzung")} />
-          )}
-          {tarifStand?.isOwner && (
-            <GroupRow icon="importieren" title="Daten übernehmen" onClick={() => setImportOpen(true)} />
+            <GroupRow icon="kinutzung" title={t("settings.aiUsage")} onClick={() => setPanel("kinutzung")} />
           )}
           {tarifStand?.isOwner && (
-            <GroupRow icon="profil" title="Admin übergeben" onClick={() => setPanel("adminwechsel")} />
+            <GroupRow icon="importieren" title={t("settings.importData")} onClick={() => setImportOpen(true)} />
           )}
-          <GroupRow icon="geraete" title="Geräte & Sitzungen" onClick={() => setPanel("geraete")} />
-          <GroupRow icon="downloads" title="Downloads" onClick={() => setPanel("downloads")} />
-          <GroupRow icon="shield" title="Datenschutz" onClick={() => setPanel("datenschutz")} />
-          <GroupRow icon="pin" title="Standort" onClick={() => setPanel("standort")} />
+          {tarifStand?.isOwner && (
+            <GroupRow icon="profil" title={t("settings.transferAdmin")} onClick={() => setPanel("adminwechsel")} />
+          )}
+          <GroupRow icon="geraete" title={t("settings.geraete")} onClick={() => setPanel("geraete")} />
+          <GroupRow icon="downloads" title={t("settings.downloads")} onClick={() => setPanel("downloads")} />
+          <GroupRow icon="shield" title={t("settings.datenschutz")} onClick={() => setPanel("datenschutz")} />
+          <GroupRow icon="pin" title={t("settings.location")} onClick={() => setPanel("standort")} />
         </GroupCard>
       </div>
 
       {/* GRUPPE 2 — App (Muse-Vorlage, Karte 2). */}
       <div className="mt-5">
         <GroupCard>
-          <GroupRow icon="bell" title="Benachrichtigungen" first onClick={() => setPanel("benachrichtigungen")} />
-          <GroupRow icon="brush" title="Erscheinungsbild" onClick={() => setPanel("erscheinungsbild")} />
-          <GroupRow icon="globe" title="Sprache" onClick={() => setPanel("sprache")} />
-          <GroupRow icon="file" title="Lizenzen" onClick={() => setPanel("lizenzen")} />
+          <GroupRow icon="bell" title={t("settings.benachrichtigungen")} first onClick={() => setPanel("benachrichtigungen")} />
+          <GroupRow icon="brush" title={t("settings.erscheinungsbild")} onClick={() => setPanel("erscheinungsbild")} />
+          <GroupRow icon="globe" title={t("settings.sprache")} onClick={() => setPanel("sprache")} control={<span className="flex shrink-0 items-center gap-1.5 text-[14px] font-semibold text-soft">{LANG_NAMES[lang]}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="text-faint"><path d="M9 5l7 7-7 7" /></svg></span>} />
+          <GroupRow icon="file" title={t("settings.licenses")} onClick={() => setPanel("lizenzen")} />
           {/* Docs-Zugang: die Schifta-Docs auf der Website. */}
-          <GroupRow icon="book" title="Docs & Hilfe" href="/docs" />
+          <GroupRow icon="book" title={t("settings.docs")} href="/docs" />
           <GroupRow
             icon="play"
-            title="Einführung ansehen"
+            title={t("settings.intro")}
             onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-onboarding"))}
           />
         </GroupCard>
@@ -1086,24 +1099,24 @@ export default function SettingsView({
         <GroupCard>
           <GroupRow
             icon="trash"
-            title={cacheState === "done" ? "Cache gelöscht ✓" : "Cache löschen"}
+            title={cacheState === "done" ? t("settings.cacheCleared") : t("settings.clearCache")}
             first
             onClick={cacheState === "done" ? undefined : () => setCacheState("confirm")}
           />
-          <GroupRow icon="logout" title="Abmelden" danger onClick={onLogout} />
+          <GroupRow icon="logout" title={t("nav.logout")} danger onClick={onLogout} />
         </GroupCard>
       </div>
 
       {cacheState === "confirm" && (
         <div className="mt-5 rounded-card bg-white p-5 card-soft">
-          <p className="text-[15px] font-semibold tracking-tight">Lokale Daten löschen?</p>
-          <p className="mt-1 text-sm text-soft">Nur dieses Gerät — deine Zeiten bleiben gespeichert.</p>
+          <p className="text-[15px] font-semibold tracking-tight">{t("settings.cacheQ")}</p>
+          <p className="mt-1 text-sm text-soft">{t("settings.cacheHint")}</p>
           <div className="mt-4 flex gap-2">
             <button onClick={() => setCacheState("idle")} className="flex-1 rounded-full bg-fill py-2.5 text-sm font-semibold transition hover:bg-line">
-              Abbrechen
+              {t("common.cancel")}
             </button>
             <button onClick={() => void clearCache()} className="flex-1 rounded-full bg-danger py-2.5 text-sm font-semibold text-white">
-              Löschen
+              {t("common.delete")}
             </button>
           </div>
         </div>

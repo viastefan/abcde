@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import { usePathname } from "next/navigation";
 import { CONSENT_OPEN_EVENT, readConsent, writeConsent } from "@/lib/consent";
 
@@ -98,6 +99,7 @@ export default function CookieBanner() {
 
 /** Fuß-Link „Cookie-Einstellungen": öffnet den Banner erneut (Widerruf). */
 export function ConsentOpenButton({ className = "" }: { className?: string }) {
+  const { t } = useT();
   return (
     <button
       type="button"
@@ -106,7 +108,7 @@ export function ConsentOpenButton({ className = "" }: { className?: string }) {
       }}
       className={className}
     >
-      Cookie-Einstellungen
+      {t("site.footer.cookies")}
     </button>
   );
 }

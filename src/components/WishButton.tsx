@@ -84,11 +84,15 @@ export default function WishButton() {
 
       <Sheet open={open} onClose={() => setOpen(false)} label="Wunsch an Schifta">
         <div className="pb-4">
-          <p className="pr-12 text-[16px] font-semibold leading-snug text-soft">
-            Fehlt dir etwas? Schreib es auf, wir bauen es ein.
+          {/* Stefan, 13.12.2026: Frage als weiße Überschrift oben, darunter
+              ein großes ruhiges Feld; der Senden-Button kommt erst, wenn
+              etwas dasteht. */}
+          <h2 className="wsh-h2 pr-12">Fehlt dir etwas?</h2>
+          <p className="wsh-sub">
+            Schreib es auf, wir bauen es ein.
             {tarif === "free" ? " Umgesetzt wird in Plus und Ultra." : tarif === "ultra" ? " Ultra kommt zuerst dran." : ""}
           </p>
-          <div className="mt-4 rounded-[22px] bg-fill p-1.5">
+          <div className={`wsh-box ${text.trim() ? "has-text" : ""}`}>
             <textarea
               ref={field}
               value={text}
@@ -96,20 +100,27 @@ export default function WishButton() {
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void send();
               }}
-              rows={4}
+              rows={3}
               maxLength={1500}
               placeholder="Zum Beispiel: Urlaub per Foto vom Antrag einreichen."
-              className="block w-full resize-none rounded-[18px] bg-transparent px-3.5 py-3 text-[16px] font-semibold leading-snug outline-none placeholder:text-soft"
+              className="wsh-ta"
             />
+            <div className="wsh-foot" aria-hidden={!text.trim()}>
+              <span className="wsh-count">{text.trim().length < 6 ? "Noch ein paar Worte" : `${text.length} / 1500`}</span>
+              <button
+                type="button"
+                onClick={() => void send()}
+                disabled={busy || text.trim().length < 6}
+                tabIndex={text.trim() ? 0 : -1}
+                className="wsh-send"
+              >
+                {busy ? "Sendet …" : "Senden"}
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+                </svg>
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => void send()}
-            disabled={busy || text.trim().length < 6}
-            className="mt-3 h-11 w-full rounded-full bg-ink text-[16px] font-bold text-paper transition active:scale-[.98] disabled:opacity-40"
-          >
-            {busy ? "Wird gesendet …" : "Wunsch senden"}
-          </button>
           {msg && (
             <p className={`mt-3 rounded-[16px] px-4 py-3 text-[15px] font-semibold ${msg.ok ? "bg-live/15 text-live" : "bg-danger/10 text-danger"}`}>{msg.t}</p>
           )}

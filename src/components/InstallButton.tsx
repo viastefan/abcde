@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useInstall, type InstallPlatform } from "@/lib/install";
 import InstallGuide, { type GuidePlatform } from "./InstallGuide";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Der eine „App installieren"-Knopf für Website, Installations-Karte
@@ -43,6 +44,7 @@ export default function InstallButton({
   const { ready, standalone, platform, canPrompt, macSafari, promptInstall } = useInstall();
   const [guideOpen, setGuideOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { t } = useT();
 
   // Vor dem Mount und in der installierten App: kein Knopf.
   if (!ready || standalone) return null;
@@ -56,7 +58,7 @@ export default function InstallButton({
     if (variant === "login" || variant === "nav") return null;
     return (
       <Link href="/app" className={cls}>
-        Web-App öffnen
+        {t("site.install.webapp")}
       </Link>
     );
   }
@@ -77,7 +79,7 @@ export default function InstallButton({
   return (
     <>
       <button type="button" onClick={onClick} disabled={busy} className={cls}>
-        {busy ? "…" : variant === "nav" ? "Downloaden" : "App installieren"}
+        {busy ? "…" : variant === "nav" ? t("site.install.download") : t("site.install.install")}
       </button>
       {needsGuide && (
         <InstallGuide

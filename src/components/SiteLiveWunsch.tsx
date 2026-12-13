@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Live-Anpassung (Stefan, 13.12.2026): „Wenn man eine Änderung wünscht,
@@ -11,13 +12,9 @@ import { useEffect, useRef, useState } from "react";
  * bei „Bewegung reduzieren" steht der fertige Zustand still.
  */
 
-const WISHES = [
-  { text: "Urlaub soll man per Foto vom Antrag einreichen können.", card: "Urlaub per Foto", sub: "Neu in Abwesenheiten" },
-  { text: "Bei Glasreinigung bitte eine eigene Checkliste.", card: "Checkliste Glas", sub: "Neu in Aufgaben" },
-  { text: "Der Kunde soll den Bericht am Monatsende per Mail bekommen.", card: "Monatsbericht an Kunden", sub: "Neu in Berichten" },
-];
+const WISHES = ["site.wunsch.1", "site.wunsch.2", "site.wunsch.3"];
 
-const STEPS = ["Eingegangen", "In Arbeit", "Live"];
+const STEPS = ["site.wunsch.s1", "site.wunsch.s2", "site.wunsch.s3"];
 
 export default function SiteLiveWunsch() {
   const [w, setW] = useState(0);
@@ -25,6 +22,8 @@ export default function SiteLiveWunsch() {
   const [step, setStep] = useState(-1);
   const [seen, setSeen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { t } = useT();
+  const wishOf = (k: string) => ({ text: t(`${k}.text`), card: t(`${k}.card`), sub: t(`${k}.sub`) });
 
   useEffect(() => {
     const el = ref.current;
@@ -37,7 +36,7 @@ export default function SiteLiveWunsch() {
   useEffect(() => {
     if (!seen) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const wish = WISHES[w];
+    const wish = wishOf(WISHES[w]);
     if (reduce) {
       setTyped(wish.text.length);
       setStep(2);
@@ -56,22 +55,22 @@ export default function SiteLiveWunsch() {
       }, 3400);
     }
     return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seen, w, typed, step]);
 
-  const wish = WISHES[w];
+  const wish = wishOf(WISHES[w]);
   const done = step >= 2;
 
   return (
     <section id="live-anpassung" className="scroll-mt-28 py-20 sm:py-32">
       <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <div>
-          <h2 className="max-w-xl">Fehlt dir etwas? Schreib es. Wir bauen es ein.</h2>
+          <h2 className="max-w-xl">{t("site.wunsch.h2")}</h2>
           <p className="mt-5 max-w-lg text-[18px] leading-[1.5] text-soft">
-            Live-Anpassung ist in Plus und Ultra dabei. Du tippst deinen Wunsch direkt in der App ins Feld,
-            wir setzen ihn um, und er erscheint in deiner App. Ohne Aufpreis, ohne Projekt, ohne Lastenheft.
+            {t("site.wunsch.text")}
           </p>
           <ul className="mt-8 space-y-3 text-[17px] font-semibold">
-            {["Ein Satz genügt, die KI macht daraus einen klaren Auftrag.", "Du siehst jederzeit, wo dein Wunsch steht.", "Ultra-Kunden kommen zuerst dran."].map((x) => (
+            {[t("site.wunsch.b1"), t("site.wunsch.b2"), t("site.wunsch.b3")].map((x) => (
               <li key={x} className="flex items-start gap-3">
                 <span className="mt-[3px] grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink text-paper" aria-hidden>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -82,7 +81,7 @@ export default function SiteLiveWunsch() {
           </ul>
         </div>
 
-        <div ref={ref} className="site-keep relative overflow-hidden rounded-[34px] bg-fill p-5 sm:p-8" aria-label="Beispiel: ein Wunsch wird umgesetzt">
+        <div ref={ref} className="site-keep relative overflow-hidden rounded-[34px] bg-fill p-5 sm:p-8" aria-label={t("site.wunsch.example")}>
           <div aria-hidden className="lw-glow pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full" />
 
           {/* Eingabefeld wie in der App */}
@@ -90,7 +89,7 @@ export default function SiteLiveWunsch() {
             <p className="min-w-0 flex-1 text-[17px] font-semibold leading-snug">
               {wish.text.slice(0, typed)}
               {!done && <span className="lw-caret ml-[1px] inline-block h-[1.1em] w-[2px] translate-y-[3px] bg-ink" />}
-              {typed === 0 && <span className="text-soft">Was soll Schifta noch können?</span>}
+              {typed === 0 && <span className="text-soft">{t("site.wunsch.placeholder")}</span>}
             </p>
             <span
               className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition duration-300 ${typed >= wish.text.length ? "bg-ink text-paper" : "bg-fill text-soft"}`}
@@ -112,7 +111,7 @@ export default function SiteLiveWunsch() {
                     live ? "lw-live text-white" : on ? "bg-ink text-paper" : "bg-paper/70 text-soft"
                   }`}
                 >
-                  {s}
+                  {t(s)}
                 </li>
               );
             })}
@@ -131,7 +130,7 @@ export default function SiteLiveWunsch() {
               <p className="text-[18px] font-bold tracking-tight">{wish.card}</p>
               <p className="text-[15px] font-semibold text-soft">{wish.sub}</p>
             </div>
-            <span className="lw-live shrink-0 rounded-full px-3 py-1 text-[14px] font-bold text-white">Live</span>
+            <span className="lw-live shrink-0 rounded-full px-3 py-1 text-[14px] font-bold text-white">{t("site.wunsch.live")}</span>
           </div>
         </div>
       </div>

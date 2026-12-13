@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Beweis (Website-Umbau 13.12.2026): die echte App im Geräte-Rahmen,
@@ -10,6 +11,7 @@ import { useState } from "react";
 export default function DemoPlay() {
   const [started, setStarted] = useState(false);
   const [round, setRound] = useState(0);
+  const { t } = useT();
   const start = () => {
     setStarted(true);
     setRound((r) => r + 1);
@@ -19,16 +21,16 @@ export default function DemoPlay() {
     <section id="demo" className="scroll-mt-28 py-20 sm:py-32">
       <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
         <div>
-          <h2>Nicht anschauen. Ausprobieren.</h2>
+          <h2>{t("site.demo.h2")}</h2>
           <p className="mt-5 max-w-md text-soft">
-            Das ist die echte App. Schicht starten, Bereiche abhaken, der KI schreiben. Ohne Konto, ohne Download.
+            {t("site.demo.text")}
           </p>
           <button
             type="button"
             onClick={start}
             className="site-btn mt-8 inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition"
           >
-            {started ? "Demo neu starten" : "Demo starten"}
+            {started ? t("site.demo.restart") : t("site.demo.start")}
           </button>
         </div>
         <div className="site-keep mx-auto w-full max-w-[330px]">
@@ -38,7 +40,7 @@ export default function DemoPlay() {
                 <iframe
                   key={round}
                   src="/demo-start"
-                  title="Schifta Live-Demo"
+                  title={t("site.demo.frame")}
                   className="h-full w-full border-0"
                   allow="geolocation; camera; fullscreen"
                 />
@@ -47,12 +49,12 @@ export default function DemoPlay() {
                   type="button"
                   onClick={start}
                   className="block h-full w-full"
-                  aria-label="Demo starten"
+                  aria-label={t("site.demo.start")}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/screens/admin-heute.png"
-                    alt="Startseite der Schifta-App für Inhaber"
+                    alt={t("site.demo.imgAlt")}
                     className="h-full w-full object-cover object-top"
                     loading="lazy"
                   />

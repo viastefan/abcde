@@ -11,6 +11,7 @@ import PageAction from "./PageAction";
 import { DEVICE_KINDS } from "@/lib/devices";
 import type { Device, DeviceDueState, JobSite } from "@/lib/types";
 import { EmptyState, ErrorNote, SkeletonRows } from "./UiStates";
+import { DateInput } from "./TimeField";
 
 type DeviceRow = Device & { due: DeviceDueState };
 
@@ -181,7 +182,7 @@ export default function DevicesView() {
             </div>
             <div>
               <label className={labelCls} htmlFor="dv-date">Wartung / Prüfung</label>
-              <input id="dv-date" type="date" value={form.maintenanceDate} onChange={(e) => setForm({ ...form, maintenanceDate: e.target.value })} className={inputCls} />
+              <DateInput id="dv-date"  value={form.maintenanceDate} onChange={(e) => setForm({ ...form, maintenanceDate: e.target.value })} className={inputCls} />
             </div>
             <div>
               <label className={labelCls} htmlFor="dv-note">Notiz</label>
