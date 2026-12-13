@@ -384,7 +384,7 @@ export default function SiteChat() {
                 ) : (
                   <p
                     key={b.id}
-                    className="site-chat__msg ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-primary px-3.5 py-2.5 text-[14.5px] leading-[1.5] text-white"
+                    className="site-chat__msg ml-auto max-w-[85%] rounded-full rounded-br-md bg-ink px-3.5 py-2.5 text-[14.5px] leading-[1.5] text-paper"
                   >
                     {b.text}
                   </p>
@@ -455,7 +455,7 @@ export default function SiteChat() {
                   {topic === "app-testen" && (
                     <Link
                       href="/register"
-                      className="rounded-full bg-primary py-3 text-center text-[15px] font-semibold text-white transition hover:bg-primary/85"
+                      className="rounded-full bg-ink py-3 text-center text-[15px] font-semibold text-paper transition hover:opacity-90"
                     >
                       Direkt kostenlos starten
                     </Link>

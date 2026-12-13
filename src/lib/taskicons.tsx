@@ -42,7 +42,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "dusche",
     label: "Dusche / Bad",
-    color: "#127a4c",
+    color: "#2545d3",
     node: (
       <>
         <path d="M4 3.5h8a5 5 0 0 1 5 5v.5" />

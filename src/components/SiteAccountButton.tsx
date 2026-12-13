@@ -85,7 +85,7 @@ export default function SiteAccountButton({
     return (
       <Link
         href="/register"
-        className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-[5px] pl-3 pr-3.5 text-[13px] font-semibold text-white shadow-[0_2px_14px_rgba(18,122,76,0.35)] transition hover:bg-primary/85"
+        className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-primary py-[5px] pl-3 pr-3.5 text-[13px] font-semibold text-white shadow-[0_2px_14px_rgba(37, 69, 211,0.35)] transition hover:bg-primary/85"
       >
         <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="-mr-0.5 shrink-0">
           <circle cx="13.5" cy="6.4" r="3.1" />

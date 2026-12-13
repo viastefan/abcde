@@ -226,7 +226,7 @@ export default function ExpensesAdmin({ month }: { month: string }) {
           <button
             onClick={() => void save()}
             disabled={busy || !amount || !date}
-            className="rounded-full bg-primary px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+            className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
           >
             {editingId ? "Korrektur speichern" : "Ausgabe speichern"}
           </button>

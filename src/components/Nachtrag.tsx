@@ -258,7 +258,7 @@ export default function Nachtrag({ className = "" }: { className?: string }) {
             type="button"
             onClick={() => void submit()}
             disabled={busy || !canSend}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 text-[16px] font-bold text-paper transition active:scale-[0.98] disabled:opacity-40"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3 text-[16px] font-bold text-paper transition active:scale-[0.98] disabled:opacity-40"
           >
             {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />}
             {busy ? "Die KI prüft …" : "Einreichen"}

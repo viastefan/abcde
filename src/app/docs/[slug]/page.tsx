@@ -121,7 +121,7 @@ export default async function DocSlugPage({
               {next && (
                 <Link
                   href={`/docs/${next.slug}`}
-                  className="rounded-full bg-primary px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-primary/85"
+                  className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-paper transition hover:opacity-90"
                 >
                   {next.title} →
                 </Link>

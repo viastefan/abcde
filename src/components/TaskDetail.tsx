@@ -242,7 +242,7 @@ export default function TaskDetail({
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent("schifta:start-at", { detail: { name: objectName } }))}
-          className="press mt-4 flex h-12 items-center gap-2.5 rounded-full bg-primary pl-4 pr-6 text-[16px] font-semibold text-white transition"
+          className="press mt-4 flex h-11 items-center gap-2.5 rounded-full bg-ink pl-4 pr-6 text-[16px] font-semibold text-paper transition"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />

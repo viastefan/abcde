@@ -155,7 +155,7 @@ export default function ImageEditor({
               setOff((o) => clamp(o));
             }}
             aria-label="Zoom"
-            className="min-w-0 flex-1 accent-[#127a4c]"
+            className="min-w-0 flex-1 accent-[#2545d3]"
           />
           <span className="text-[15px] font-semibold text-faint">+</span>
         </div>
@@ -170,7 +170,7 @@ export default function ImageEditor({
           <button
             onClick={finish}
             disabled={!nat || done}
-            className="flex-1 rounded-full bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
+            className="flex-1 rounded-full bg-ink py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
           >
             {done ? "Einen Moment …" : "Übernehmen"}
           </button>

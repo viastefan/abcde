@@ -97,7 +97,7 @@ export default function LocationConsentPanel({ userEmail }: { userEmail: string 
             type="button"
             disabled={busy}
             onClick={() => void act("request")}
-            className="mt-3.5 rounded-full bg-primary px-5 py-2.5 text-[14px] font-bold text-white transition hover:bg-primary/85 disabled:opacity-50"
+            className="mt-3.5 rounded-full bg-ink px-5 py-2.5 text-[14px] font-bold text-paper transition hover:opacity-90 disabled:opacity-50"
           >
             Freigabe beim Admin anfragen
           </button>

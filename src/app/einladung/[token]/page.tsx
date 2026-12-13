@@ -129,7 +129,7 @@ export default function InviteLandingPage() {
                   </p>
                   <Link
                     href="/app"
-                    className="mt-4 flex w-full items-center justify-center rounded-full bg-ink py-3.5 text-base font-semibold text-white transition hover:bg-ink/70"
+                    className="mt-4 flex w-full items-center justify-center rounded-full bg-ink py-3 text-base font-semibold text-white transition hover:bg-ink/70"
                   >
                     Zur App
                   </Link>
@@ -141,7 +141,7 @@ export default function InviteLandingPage() {
                   </p>
                   <Link
                     href="/app"
-                    className="mt-4 flex w-full items-center justify-center rounded-full bg-ink py-3.5 text-base font-semibold text-white transition hover:bg-ink/70"
+                    className="mt-4 flex w-full items-center justify-center rounded-full bg-ink py-3 text-base font-semibold text-white transition hover:bg-ink/70"
                   >
                     Zur App
                   </Link>
@@ -151,7 +151,7 @@ export default function InviteLandingPage() {
                   <button
                     onClick={accept}
                     disabled={busy}
-                    className="mt-6 w-full rounded-full bg-ink py-3.5 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                    className="mt-6 w-full rounded-full bg-ink py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                   >
                     {busy ? "Einen Moment …" : `„${info.companyName}" beitreten`}
                   </button>
@@ -187,7 +187,7 @@ export default function InviteLandingPage() {
                   </div>
                   <Link
                     href={`/register?invite=${token}`}
-                    className="flex w-full items-center justify-center rounded-full bg-ink py-3.5 text-base font-semibold text-white transition hover:bg-ink/70"
+                    className="flex w-full items-center justify-center rounded-full bg-ink py-3 text-base font-semibold text-white transition hover:bg-ink/70"
                   >
                     Konto erstellen &amp; beitreten
                   </Link>

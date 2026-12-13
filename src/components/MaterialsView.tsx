@@ -269,7 +269,7 @@ export default function MaterialsView() {
         <button
           onClick={submit}
           disabled={busy || !filled.length}
-          className="mt-5 w-full rounded-full bg-ink py-4 text-[17px] font-bold text-paper transition active:scale-[.98] disabled:opacity-40"
+          className="mt-5 w-full rounded-full bg-ink py-3 text-[17px] font-bold text-paper transition active:scale-[.98] disabled:opacity-40"
         >
           {filled.length > 1 ? `${filled.length} Positionen bestellen` : "Bestellen"}
         </button>

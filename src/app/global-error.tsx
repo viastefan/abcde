@@ -59,7 +59,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
               padding: "14px 20px",
               borderRadius: 999,
               border: "none",
-              background: "#127a4c",
+              background: "#2545d3",
               color: "#fff",
               fontSize: 15.5,
               fontWeight: 700,

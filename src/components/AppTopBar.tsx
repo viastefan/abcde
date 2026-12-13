@@ -517,7 +517,7 @@ export default function AppTopBar({
                   setSwitcherOpen(false);
                   window.setTimeout(() => window.dispatchEvent(new Event(CREATE_PROJECT_EVENT)), 90);
                 }}
-                className="flex items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-left text-[15px] font-bold text-paper transition hover:opacity-90 active:scale-[0.99]"
+                className="flex items-center gap-3 rounded-full bg-ink px-4 py-3 text-left text-[15px] font-bold text-paper transition hover:opacity-90 active:scale-[0.99]"
               >
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
                   <path d="M12 5v14M5 12h14" />

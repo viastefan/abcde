@@ -1110,7 +1110,7 @@ export default function HomeView({
           <div className="mt-4 flex flex-col gap-2">
             <button
               onClick={() => setSetupMode("create")}
-              className="w-full rounded-full bg-primary px-5 py-3 text-base font-semibold text-white transition hover:bg-primary/85"
+              className="w-full rounded-full bg-ink px-5 py-3 text-base font-semibold text-paper transition hover:opacity-90"
             >
               Firma anlegen
             </button>
@@ -1417,7 +1417,7 @@ export default function HomeView({
                   )}
                   <button
                     onClick={() => setDetailTask(t)}
-                    className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80"
+                    className="press mt-4 flex h-11 items-center rounded-full bg-ink px-7 text-base font-semibold text-paper shadow-pop transition hover:opacity-90"
                   >
                     Öffnen
                   </button>
@@ -1447,7 +1447,7 @@ export default function HomeView({
                 </span>
                 <button
                   onClick={() => onNavigate("tasks")}
-                  className="press mt-4 flex h-12 items-center rounded-full bg-primary px-7 text-base font-semibold text-white shadow-pop transition hover:bg-primary/80"
+                  className="press mt-4 flex h-11 items-center rounded-full bg-ink px-7 text-base font-semibold text-paper shadow-pop transition hover:opacity-90"
                 >
                   Öffnen
                 </button>
@@ -1656,7 +1656,7 @@ export default function HomeView({
                   setDetailProject(null);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="mt-6 w-full rounded-full bg-primary py-3.5 text-base font-bold text-white transition hover:bg-primary/85 active:scale-[0.99]"
+                className="mt-6 w-full rounded-full bg-ink py-3 text-base font-bold text-paper transition hover:opacity-90 active:scale-[0.99]"
               >
                 Projekt ansehen
               </button>

@@ -15,6 +15,7 @@
  * Abmelden. Textarm, ruhig, eine Ebene pro Thema.
  */
 import AiUsagePanel from "./AiUsagePanel";
+import WagesPanel from "./WagesPanel";
 import AccountDownloads from "./PdfShare";
 import ImportWizard from "./ImportWizard";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -35,7 +36,7 @@ import AvailabilityView from "./AvailabilityView";
 import { ErrorNote } from "./UiStates";
 
 import { IrisLoader } from "./IrisMoments";
-type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen" | "kinutzung";
+type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen" | "kinutzung" | "loehne";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
@@ -179,6 +180,7 @@ const SETTINGS_3D: Record<string, string> = {
   book: "/icons3d/dokumente.png",
   send: "/icons3d/rundgang.png",
   kinutzung: "/icons3d/uhr.png",
+  loehne: "/icons3d/rechnung.png",
 };
 
 function SettingsIcon({ name }: { name: string }) {
@@ -674,7 +676,7 @@ export default function SettingsView({
         <button
           onClick={() => void saveName()}
           disabled={busy || !name.trim() || name.trim() === profile?.name}
-          className="mt-5 w-full rounded-full bg-primary py-3.5 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+          className="mt-5 w-full rounded-full bg-ink py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
         >
           {saved ? "Gespeichert ✓" : busy ? "Speichert …" : "Speichern"}
         </button>
@@ -862,6 +864,15 @@ export default function SettingsView({
     );
   }
 
+  if (panel === "loehne") {
+    return (
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={tarifStand?.isOwner ? "Löhne" : "Einkünfte"} />
+        <WagesPanel className="mt-6" />
+      </div>
+    );
+  }
+
   if (panel === "kinutzung") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
@@ -1022,6 +1033,9 @@ export default function SettingsView({
         <GroupCard>
           <GroupRow icon="profil" title="Profil" first onClick={() => setPanel("profil")} />
           <GroupRow icon="calendar" title="Verfügbarkeit & Pensum" onClick={() => setPanel("verfuegbarkeit")} />
+          {tarifStand?.companyName && (
+            <GroupRow icon="loehne" title={tarifStand.isOwner ? "Löhne" : "Einkünfte"} onClick={() => setPanel("loehne")} />
+          )}
           <GroupRow icon="plug" title="Konnektoren" onClick={() => setPanel("konnektoren")} />
           {tarifStand?.isOwner && (
             <GroupRow icon="kinutzung" title="KI-Nutzung" onClick={() => setPanel("kinutzung")} />

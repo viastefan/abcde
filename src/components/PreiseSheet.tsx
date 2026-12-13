@@ -108,7 +108,7 @@ export default function PreiseSheet({
                     type="button"
                     onClick={() => void wechseln(id)}
                     disabled={busy}
-                    className="mt-3 w-full rounded-full bg-primary py-2.5 text-[14px] font-bold text-white transition hover:bg-primary/85 disabled:opacity-50"
+                    className="mt-3 w-full rounded-full bg-ink py-2.5 text-[14px] font-bold text-paper transition hover:opacity-90 disabled:opacity-50"
                   >
                     {busy ? "Einen Moment …" : `${plan.name} aktivieren`}
                   </button>

@@ -195,7 +195,7 @@ export default function InstallGuide({
         <button
           type="button"
           onClick={onClose}
-          className="w-full rounded-full bg-primary py-3.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
+          className="w-full rounded-full bg-ink py-3 text-[15px] font-semibold text-paper transition hover:opacity-90"
         >
           Verstanden
         </button>

@@ -235,7 +235,7 @@ export default function ProjectCreateSheet({
         <button
           onClick={() => void save()}
           disabled={busy || !complete}
-          className="mt-5 w-full rounded-full bg-primary py-3.5 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
+          className="mt-5 w-full rounded-full bg-ink py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
         >
           {busy ? "Speichert …" : editing ? "Änderungen speichern" : "Projekt speichern"}
         </button>

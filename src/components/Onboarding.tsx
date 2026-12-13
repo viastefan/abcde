@@ -179,7 +179,7 @@ export default function Onboarding({
         <button
           type="button"
           onClick={() => (last ? close() : setStep((s) => s + 1))}
-          className="mt-6 w-full rounded-full bg-ink py-3.5 text-[15.5px] font-semibold text-paper transition hover:opacity-90 active:scale-[0.99]"
+          className="mt-6 w-full rounded-full bg-ink py-3 text-[15.5px] font-semibold text-paper transition hover:opacity-90 active:scale-[0.99]"
         >
           {step === 0 ? "Lass uns loslegen" : last ? "Los geht's" : "Weiter"}
         </button>

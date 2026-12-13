@@ -644,7 +644,7 @@ export default function AuthForm({
 
                     {register && (
                       <div className="au-field">
-                        <label htmlFor="auth-name">Dein Name</label>
+                        <label htmlFor="auth-name" className="sr-only">Dein Name</label>
                         <input
                           id="auth-name"
                           name="name"
@@ -653,7 +653,7 @@ export default function AuthForm({
                           autoComplete="name"
                           autoCapitalize="words"
                           enterKeyHint="next"
-                          placeholder="Vor- und Nachname"
+                          placeholder="Dein Name"
                           aria-invalid={Boolean(error && errorAt === "name")}
                           aria-describedby={error && errorAt === "name" ? "auth-name-error" : undefined}
                         />
@@ -661,10 +661,10 @@ export default function AuthForm({
                       </div>
                     )}
                     <div className="au-field">
-                      <label htmlFor="auth-email">
-                        E-Mail-Adresse
-                        {lastMethod === "email" && hasOauth && <span className="au-last">Zuletzt</span>}
-                      </label>
+                      {/* Kein Wort mehr über dem Feld (Stefan, 14.12.2026): „E-Mail-Adresse"
+                          steht als Platzhalter IM Feld und bleibt beim Tippen ruhig. */}
+                      <label htmlFor="auth-email" className="sr-only">E-Mail-Adresse</label>
+                      {lastMethod === "email" && hasOauth && <span className="au-last self-start">Zuletzt</span>}
                       <input
                         id="auth-email"
                         name="email"
@@ -677,7 +677,7 @@ export default function AuthForm({
                         enterKeyHint="send"
                         data-1p-ignore
                         data-lpignore="true"
-                        placeholder="name@firma.de"
+                        placeholder="E-Mail-Adresse"
                         value={email}
                         onChange={(e) => {
                           setEmail(e.target.value);

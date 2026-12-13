@@ -220,7 +220,7 @@ export default function PushPanel() {
                 type="button"
                 onClick={() => void activate()}
                 disabled={busy || !publicKey}
-                className="rounded-full bg-primary px-6 py-3 text-[14.5px] font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
+                className="rounded-full bg-ink px-6 py-3 text-[14.5px] font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
               >
                 Push aktivieren
               </button>
@@ -230,7 +230,7 @@ export default function PushPanel() {
                   type="button"
                   onClick={() => void testPush()}
                   disabled={busy}
-                  className="rounded-full bg-primary px-6 py-3 text-[14.5px] font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
+                  className="rounded-full bg-ink px-6 py-3 text-[14.5px] font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
                 >
                   Test-Push senden
                 </button>

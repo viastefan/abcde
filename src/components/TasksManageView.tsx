@@ -90,7 +90,7 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
           type="button"
           onClick={create}
           disabled={busy || !canCreate}
-          className="mt-5 w-full rounded-full bg-primary py-3.5 text-[15.5px] font-bold text-white transition active:scale-[0.99] disabled:opacity-50"
+          className="mt-5 w-full rounded-full bg-ink py-3 text-[15.5px] font-bold text-paper transition active:scale-[0.99] disabled:opacity-50"
         >
           {busy ? "Wird angelegt …" : "Anlegen"}
         </button>

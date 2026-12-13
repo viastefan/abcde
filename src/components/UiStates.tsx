@@ -55,7 +55,7 @@ export function EmptyState({
       {actionLabel && onAction && (
         <button
           onClick={onAction}
-          className="press mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary/85"
+          className="press mt-5 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-paper hover:opacity-90"
         >
           {actionLabel}
         </button>

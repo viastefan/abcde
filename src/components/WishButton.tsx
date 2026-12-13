@@ -106,7 +106,7 @@ export default function WishButton() {
             type="button"
             onClick={() => void send()}
             disabled={busy || text.trim().length < 6}
-            className="mt-3 h-12 w-full rounded-full bg-ink text-[16px] font-bold text-paper transition active:scale-[.98] disabled:opacity-40"
+            className="mt-3 h-11 w-full rounded-full bg-ink text-[16px] font-bold text-paper transition active:scale-[.98] disabled:opacity-40"
           >
             {busy ? "Wird gesendet …" : "Wunsch senden"}
           </button>

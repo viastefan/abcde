@@ -291,12 +291,12 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
             rechts oben, Zahl + Label links unten wie bei allen
             Kacheln. Gezählt wird je Zeitpunkt: da ist, wer jetzt
             schon da sein muss. */}
-        <button type="button" onClick={onGoTeam} className="relative min-h-[118px] overflow-hidden rounded-card bg-field p-4 text-left text-inkfix transition hover:brightness-[1.03] active:scale-[0.99]">
+        <button type="button" onClick={onGoTeam} className="tile-blue relative min-h-[118px] overflow-hidden rounded-card p-4 text-left transition hover:brightness-[1.03] active:scale-[0.99]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons3d/team.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
           <div className="absolute bottom-4 left-4">
             <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{presentNow}</p>
-            <p className="mt-1.5 text-[13.5px] font-semibold text-inkfix/70">
+            <p className="tile-sub mt-1.5 text-[14px] font-semibold">
               {expectedNow > 0 ? `von ${expectedNow} gerade da` : "gerade da"}
             </p>
           </div>
@@ -306,21 +306,21 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
           <img src="/icons3d/kalender.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
           <div className="absolute bottom-4 left-4">
             <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{plannedNow}</p>
-            <p className="mt-1.5 text-[13.5px] font-semibold text-soft">heute geplant</p>
+            <p className="mt-1.5 text-[14px] font-semibold text-soft">heute geplant</p>
           </div>
         </div>
         <button
           type="button"
           onClick={() => setOpenTasksOpen((v) => !v)}
           aria-expanded={openTasksOpen}
-          className="relative min-h-[118px] overflow-hidden rounded-card bg-secondary-soft p-4 text-left"
+          className="tile-violet relative min-h-[118px] overflow-hidden rounded-card p-4 text-left"
           title="Offene Aufgaben hier ansehen"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons3d/aufgaben.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
           <div className="absolute bottom-4 left-4">
             <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{openTasksNow}</p>
-            <p className="mt-1.5 flex items-center gap-1 text-[13.5px] font-semibold text-secondary">
+            <p className="tile-sub mt-1.5 flex items-center gap-1 text-[14px] font-semibold">
               Aufgaben offen
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform ${openTasksOpen ? "rotate-180" : ""}`}>
                 <path d="M6 9l6 6 6-6" />
@@ -333,7 +333,7 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
           <img src="/icons3d/freigabe.png" alt="" aria-hidden className="absolute right-3 top-3 h-14 w-14 object-contain" />
           <div className="absolute bottom-4 left-4">
             <p className="text-[26px] font-bold leading-none tabular-nums tracking-tight">{openApprovals}</p>
-            <p className="mt-1.5 text-[13.5px] font-semibold text-soft">Zeiten zur Freigabe</p>
+            <p className="mt-1.5 text-[14px] font-semibold text-soft">Zeiten zur Freigabe</p>
           </div>
         </button>
       </div>

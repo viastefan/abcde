@@ -176,7 +176,7 @@ export default function DocumentsView() {
             <button onClick={() => setShowForm(false)} className="flex-1 rounded-full bg-fill py-3 text-base font-semibold transition hover:bg-line">
               Abbrechen
             </button>
-            <button onClick={() => void upload()} disabled={busy || !fileData || !form.title.trim()} className="flex-1 rounded-full bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50">
+            <button onClick={() => void upload()} disabled={busy || !fileData || !form.title.trim()} className="flex-1 rounded-full bg-ink py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50">
               {busy ? "Lädt hoch …" : "Hochladen"}
             </button>
           </div>

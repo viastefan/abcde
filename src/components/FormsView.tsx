@@ -200,7 +200,7 @@ export default function FormsView() {
         <button
           onClick={submitForm}
           disabled={busy}
-          className="mt-6 w-full rounded-full bg-primary px-6 py-3.5 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+          className="mt-6 w-full rounded-full bg-ink px-6 py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
         >
           Einreichen
         </button>
@@ -338,7 +338,7 @@ export default function FormsView() {
               <button
                 onClick={createTemplate}
                 disabled={busy || !newName.trim() || !newFields.some((f) => f.label.trim())}
-                className="rounded-full bg-primary px-6 py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+                className="rounded-full bg-ink px-6 py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
               >
                 Vorlage anlegen
               </button>

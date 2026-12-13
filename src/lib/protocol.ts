@@ -49,7 +49,14 @@ export type ProtocolKind =
   | "note.edit"
   | "note.delete"
   | "note.hide"
-  | "note.resolve";
+  | "note.resolve"
+  // Löhne (14.12.2026)
+  | "wage.approve"
+  | "wage.paid"
+  | "wage.revoke"
+  | "employment.offer"
+  | "employment.manual"
+  | "employment.sign";
 
 export type ProtocolEntry = {
   id: string;

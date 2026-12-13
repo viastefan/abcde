@@ -29,7 +29,7 @@ export default function SiteHero() {
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/register"
-          className="rounded-full bg-primary px-7 py-3.5 text-[15.5px] font-semibold text-white transition hover:bg-primary/85"
+          className="rounded-full bg-ink px-7 py-3 text-[15.5px] font-semibold text-paper transition hover:opacity-90"
         >
           Kostenlos starten
         </Link>

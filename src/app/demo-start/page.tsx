@@ -51,7 +51,7 @@ export default function DemoStartPage() {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white"
+            className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-paper"
           >
             Nochmal versuchen
           </button>

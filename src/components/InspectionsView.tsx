@@ -345,7 +345,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
             type="button"
             onClick={submit}
             disabled={busy}
-            className="rounded-full bg-ink py-3.5 text-[15px] font-bold text-white transition disabled:opacity-50"
+            className="rounded-full bg-ink py-3 text-[15px] font-bold text-white transition disabled:opacity-50"
           >
             {busy ? "Speichert …" : isOwner ? "Rundgang speichern" : "Kontrolle speichern"}
           </button>

@@ -332,8 +332,8 @@ const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number
  * Erfolgs-Momente bleiben grau wie bisher.
  */
 const FARBEN: [number, number, number][] = [
-  [111, 211, 160], // Field-Mint #6fd3a0
-  [38, 148, 96], // Primär-Grün (aus #127a4c angehoben)
+  [138, 175, 246], // Field-Mint #8aaff6
+  [38, 148, 96], // Primär-Grün (aus #2545d3 angehoben)
   [114, 182, 73], // Logo-Gelbgrün #72b649
   [119, 99, 180], // Sekundär-Violett #7763b4
 ];

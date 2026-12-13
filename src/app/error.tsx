@@ -51,7 +51,7 @@ export default function AppError({
         <button
           type="button"
           onClick={() => reset()}
-          className="w-full rounded-full bg-primary py-3.5 text-[15.5px] font-bold text-white transition hover:bg-primary/85"
+          className="w-full rounded-full bg-ink py-3 text-[15.5px] font-bold text-paper transition hover:opacity-90"
         >
           Erneut versuchen
         </button>

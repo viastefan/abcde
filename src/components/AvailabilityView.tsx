@@ -243,7 +243,7 @@ export default function AvailabilityView() {
         type="button"
         onClick={() => void save()}
         disabled={busy}
-        className="mt-5 rounded-full bg-primary px-7 py-3 text-[15px] font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
+        className="mt-5 rounded-full bg-ink px-7 py-3 text-[15px] font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
       >
         {busy ? "Speichert …" : "Verfügbarkeit speichern"}
       </button>

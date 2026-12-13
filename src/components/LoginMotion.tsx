@@ -145,7 +145,7 @@ function SceneLogin() {
 /* 2 — Start: Begrüßung, Team da, Schicht-Karte. */
 function SceneHome() {
   const team = [
-    ["MK", "#d3eadc"],
+    ["MK", "#cfdbf1"],
     ["JS", "#e6dcc8"],
     ["LT", "#d8e6d3"],
     ["AB", "#ead3d3"],

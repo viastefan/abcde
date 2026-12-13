@@ -98,7 +98,7 @@ export default function MemberAccess() {
         <button
           onClick={create}
           disabled={busy || !name.trim() || !email.trim()}
-          className="shrink-0 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+          className="shrink-0 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
         >
           Anlegen
         </button>
