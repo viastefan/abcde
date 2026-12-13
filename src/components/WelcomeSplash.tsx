@@ -7,10 +7,13 @@ import { IrisLoop } from "./IrisMoments";
  * Lade-Screen (Stefan, 12.12.2026, 11:52 Uhr — ersetzt die Fassung
  * von 22:55 Uhr): NUR die IRIS, KEIN Name daneben/darunter — und
  * lebendig animiert: Die echte Iris-Figur im „generating"-Zustand
- * (die Punkte wirbeln/sammeln sich hochwertig), dezent GRAU wie
- * überall (nie blau). Das ist der Ladezustand der LADE-REGEL: nur
- * das Zeichen, bis der echte Inhalt da ist. Kurze Haltezeit
- * (~1,3 s), Tipp überspringt. Einmal pro Browser-Sitzung.
+ * (die Punkte wirbeln/sammeln sich hochwertig). Farb-Regel neu
+ * (Stefan, 13.12.2026): Als LADE-Zustand laufen die Punkte im Ton
+ * „farben" — unterschiedliche, dezente Farben statt Grau (s.
+ * Iris.tsx, FARBEN); Ruhe-/Kopf-Iris bleibt grau. Das ist der
+ * Ladezustand der LADE-REGEL: nur das Zeichen, bis der echte
+ * Inhalt da ist. Kurze Haltezeit (~1,3 s), Tipp überspringt.
+ * Einmal pro Browser-Sitzung.
  */
 const KEY = "schifta:welcomed";
 

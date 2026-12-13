@@ -344,7 +344,7 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
 
             {step === "busy" ? (
               <div className="flex items-center gap-3 py-2">
-                <Iris size={34} tone="grau" state="thinking" />
+                <Iris size={34} tone="farben" state="thinking" />
                 <span className="text-[15px] font-semibold text-soft">Iris plant …</span>
               </div>
             ) : (
@@ -418,7 +418,7 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
 
             {step === "busy" ? (
               <div className="flex items-center gap-3 py-2">
-                <Iris size={34} tone="grau" state="generating" />
+                <Iris size={34} tone="farben" state="generating" />
                 <span className="text-[15px] font-semibold text-soft">Einsätze werden angelegt …</span>
               </div>
             ) : !draft.slots.length ? (

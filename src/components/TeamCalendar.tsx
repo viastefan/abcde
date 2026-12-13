@@ -272,7 +272,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           <span className="truncate">{view === "monat" ? monthLabel(cursorMonth).split(" ")[0] : fmtDay(selectedDay)}</span>
           {view === "monat" && <span className="hidden text-soft sm:inline">{monthLabel(cursorMonth).split(" ")[1]}</span>}
           <span className={`self-center transition-opacity duration-300 ${busy ? "opacity-100" : "opacity-0"}`} aria-hidden={!busy}>
-            <Iris state="thinking" tone="grau" size={18} />
+            <Iris state="thinking" tone="farben" size={18} />
           </span>
         </h2>
         <div className="flex shrink-0 items-center gap-1.5">

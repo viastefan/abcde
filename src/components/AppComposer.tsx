@@ -105,7 +105,7 @@ function Thinking() {
   }, []);
   return (
     <div className="flex items-center gap-2.5">
-      <Iris size={28} tone="grau" state="thinking" />
+      <Iris size={28} tone="farben" state="thinking" />
       <span key={i} className="kc-shimmer kc-rise text-[17px] font-bold">
         {THOUGHTS[i]}
       </span>
@@ -338,7 +338,7 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
               </svg>
             </RoundKey>
             <span className="flex items-center gap-2 text-[18px] font-extrabold tracking-[-0.03em]">
-              <Iris size={22} tone="grau" state={busy ? "thinking" : "idle"} />
+              <Iris size={22} tone={busy ? "farben" : "grau"} state={busy ? "thinking" : "idle"} />
               Iris
             </span>
             <RoundKey label="Schließen" onClick={() => setChat(false)}>

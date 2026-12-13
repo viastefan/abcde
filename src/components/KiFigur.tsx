@@ -91,7 +91,7 @@ export default function KiFigur({
       style={style}
     >
       {size > 0 && (
-        <Iris state={STATE[zustand]} tone={TONE[variante]} size={size} spell={spell} level={level} />
+        <Iris state={STATE[zustand]} tone={zustand === "denken" ? "farben" : TONE[variante]} size={size} spell={spell} level={level} />
       )}
     </span>
   );

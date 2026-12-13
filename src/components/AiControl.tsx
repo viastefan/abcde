@@ -124,7 +124,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
   return (
     <div>
       <div className="mb-3 flex items-center gap-2.5">
-        <Iris size={30} tone="grau" state={busy ? "thinking" : "idle"} />
+        <Iris size={30} tone={busy ? "farben" : "grau"} state={busy ? "thinking" : "idle"} />
         <p className="text-[15px] font-semibold leading-snug text-soft">
           {busy ? "Iris denkt …" : model === false ? "Ohne Sprachmodell: einfache Befehle wie unten." : "Sag Iris, was passieren soll."}
         </p>

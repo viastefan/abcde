@@ -206,7 +206,7 @@ function AdminBoard({ rel, plus, onChanged }: { rel: AdminRelease; plus: boolean
           onClick={() => void run("suggest", { action: "suggest" })}
           className="inline-flex h-10 items-center gap-2 self-start rounded-full bg-fill pl-2 pr-4 text-[14.5px] font-bold transition hover:bg-line/70 disabled:opacity-50"
         >
-          <Iris size={24} tone="grau" state={busy === "suggest" ? "thinking" : "idle"} />
+          <Iris size={24} tone={busy === "suggest" ? "farben" : "grau"} state={busy === "suggest" ? "thinking" : "idle"} />
           Lücken und Wünsche mit KI lösen
         </button>
       )}
