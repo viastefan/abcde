@@ -329,7 +329,7 @@ export default function AppTopBar({
                 auf den Stand vor der Halo-Runde und vor der
                 40-px-Änderung): wieder das schlichte Profilbild in
                 36 px, KEIN Gradient-Halo, kein Kreis dahinter. */}
-            <RoleHaloAvatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} role={roleKind} animated={roleAnimated} />
+            <RoleHaloAvatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={44} role={roleKind} animated={roleAnimated} />
             {/* Dezenter Menü-Hinweis (Stefan, 22:54 Uhr): ein kleines
                 Linien-Zeichen unten rechts am Profilbild — unauffällig,
                 aber verständlich: Hier tippen öffnet die Sidebar. */}
@@ -360,7 +360,7 @@ export default function AppTopBar({
             type="button"
             onClick={onOpenGroup}
             aria-label="Projekt-Gruppe ansehen"
-            className="relative z-10 -ml-2 flex shrink-0 items-center lg:hidden"
+            className="relative z-10 -ml-3 flex shrink-0 items-center lg:hidden"
           >
             {/* VERSATZ (Stefan, 13.12.2026, 09:57 Uhr): Die Iris
                 sass ihm noch minimal zu weit RECHTS — sie rückt
@@ -394,15 +394,15 @@ export default function AppTopBar({
             {/* MUSE-STAND (Stefan, 13.12.2026, 07:55 Uhr): klein und
                 minimal neben dem Profilbild, organisch verformt statt
                 runder Kugel, feine Punkte (Iris mini). */}
-            <span className="relative block h-8 w-8 shrink-0" style={{ zIndex: 30 }} aria-hidden>
+            <span className="relative block h-11 w-11 shrink-0" style={{ zIndex: 30 }} aria-hidden>
               <span className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
                 {/* Licht statt erkennbarer Iris (13.12.2026): hinter dem
                     Bild leuchtet es nur weich, ab Plus in Bewegung. */}
                 {/* Aven-Iris halb hinter dem Profilbild (Stefan,
                     13.12.2026: „hat schon so gepasst, halb versteckt");
                     arbeitet die KI, übernimmt das Dock. */}
-                <AiSignDock size={32} here={<Iris size={32} tone="grau" mini state="thinking" />}>
-                  <Iris size={32} tone="grau" mini />
+                <AiSignDock size={44} here={<Iris size={44} tone="grau" mini state="thinking" />}>
+                  <Iris size={44} tone="grau" mini />
                 </AiSignDock>
               </span>
             </span>
@@ -428,7 +428,7 @@ export default function AppTopBar({
           type="button"
           onClick={() => setSwitcherOpen(true)}
           aria-label="Projekt wählen"
-          className="ml-1.5 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
+          className="ml-2 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
         >
           <span className="min-w-0">
             <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
