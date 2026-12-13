@@ -75,7 +75,10 @@ async function companyShifts(company: Company): Promise<{ email: string; name: s
   ];
   const out: { email: string; name: string; shifts: Shift[] }[] = [];
   for (const person of people) {
-    const shifts = (await listJson<Shift>(shiftPrefix(person.email))).filter((s) => s.status === "done");
+    const shifts = (await listJson<Shift>(shiftPrefix(person.email))).filter(
+      // Archiv-Zeiten aus einer Daten-Übernahme stehen nicht zur Freigabe.
+      (s) => s.status === "done" && !s.importBatchId,
+    );
     out.push({ email: person.email, name: person.name, shifts });
   }
   return out;

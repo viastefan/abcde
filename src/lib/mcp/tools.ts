@@ -591,6 +591,10 @@ async function planRange(ctx: McpContext, args: Record<string, unknown>, apply: 
   };
 }
 
+// Daten-Übernahme per KI (13.12.2026): dieselbe Prüfung wie der Assistent.
+import { IMPORT_TOOL } from "../import/mcp";
+MCP_TOOLS.push(IMPORT_TOOL);
+
 export const toolByName = (name: string) => MCP_TOOLS.find((t) => t.name === name);
 
 /** Werkzeug ausführen — wirft nie; Fehler kommen als ToolResult zurück. */

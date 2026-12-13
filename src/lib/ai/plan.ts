@@ -27,6 +27,7 @@ const TEAM_TOOLS = [
   "schifta_chat_send",
   "schifta_report_create",
   "schifta_plan_propose",
+  "schifta_import",
 ] as const;
 const ULTRA_TOOLS = ["schifta_plan_auto"] as const;
 

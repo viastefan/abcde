@@ -92,6 +92,12 @@ export type StoredUser = {
   lastLoginAt?: string;
   /** Wann die Einladungs-Mail zuletzt rausging (Admin-Anlage). */
   invitedAt?: string;
+  /** Daten-Übernahme: Telefon, Eintritt, Vertragsstunden (Stammdaten). */
+  phone?: string;
+  startDate?: string;
+  weeklyHours?: number;
+  /** Aus einer Daten-Übernahme angelegt (Charge) — „importiert, noch nicht eingeladen", bis invitedAt gesetzt ist. */
+  importBatchId?: string;
   createdAt: string;
 };
 
@@ -123,6 +129,12 @@ export type JobSite = {
    * Admin) sehen die Kontroll-Historie des Objekts.
    */
   clientEmail?: string;
+  /** Kunde/Auftraggeber dieses Objekts (Daten-Übernahme, lib/customers). */
+  customerId?: string;
+  /** Bereiche des Objekts mit ihrer Checkliste (Daten-Übernahme). */
+  areas?: { label: string; icon: string; checklist?: string[] }[];
+  /** Aus einer Daten-Übernahme angelegt (Charge). */
+  importBatchId?: string;
 };
 
 /** Standard-Radius für neue Einsatzorte, solange der Admin nichts anderes setzt. */
@@ -870,6 +882,9 @@ export type ScheduleEntry = {
       originalDate ist das Soll-Datum der Instanz (für „ab hier"/„Serie"). */
   seriesId?: string;
   originalDate?: string;
+  /** Aus einer Daten-Übernahme (Charge); historic = lag beim Import in der Vergangenheit. */
+  importBatchId?: string;
+  historic?: boolean;
   createdAt: string;
 };
 

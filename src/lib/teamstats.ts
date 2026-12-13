@@ -88,7 +88,7 @@ export async function teamMonthStats(
       .reduce((sum, e) => sum + plannedMinutes(e), 0);
     const monthShifts = shifts.filter((s) => {
       const day = berlinDateStr(s.startAt);
-      return day >= start && day <= end && s.status === "done";
+      return day >= start && day <= end && s.status === "done" && !s.importBatchId;
     });
     // Ersetzte Originale (Korrektur-Vorgang) zählen nicht doppelt.
     const replaced = new Set(

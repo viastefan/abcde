@@ -20,6 +20,8 @@ import LiveShiftTimer from "./LiveShiftTimer";
 import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
 import FirstSetup from "./FirstSetup";
+import FirstSteps from "./FirstSteps";
+import { ImportWizardHost } from "./ImportWizard";
 import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
@@ -995,6 +997,17 @@ export default function HomeView({
           </div>
         </section>
       )}
+      {/* Erste Schritte des Admins (13.12.2026): solange Objekt,
+          Mitarbeiter oder Übernahme fehlen — aus echten Daten erledigt. */}
+      {isLead && company && (
+        <>
+          <FirstSteps
+            sites={companySites.length}
+            workers={companyMembers.filter((m) => (m.memberRole || "worker") !== "client").length}
+          />
+        </>
+      )}
+      <ImportWizardHost />
       {setupStarted && !onboardingLater && (
         <FirstSetup
           userName={userName}
