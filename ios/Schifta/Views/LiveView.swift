@@ -6,11 +6,19 @@ struct LiveView: View {
     @EnvironmentObject private var state: AppState
     @State private var members: [OverviewMember] = []
     @State private var loaded = false
+    @AppStorage("schifta.activeSite") private var activeSite: String = ""
+
+    /// Projekt-Filter: wer dort im Einsatz oder heute eingeteilt ist.
+    private func inSite(_ m: OverviewMember) -> Bool {
+        guard !activeSite.isEmpty else { return true }
+        let names = [m.active?.site?.name, m.active?.label] + (m.todayPlan?.items ?? []).map { $0.label ?? $0.title }
+        return names.contains { ($0 ?? "").trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(activeSite) == .orderedSame }
+    }
 
     private var present: Int { members.filter { $0.active != nil }.count }
 
     private var sorted: [OverviewMember] {
-        members.sorted { a, b in
+        members.filter(inSite).sorted { a, b in
             let ra = rank(a)
             let rb = rank(b)
             if ra != rb { return ra < rb }
@@ -51,6 +59,7 @@ struct LiveView: View {
             .pageBackground()
             .refreshable { await load() }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) { ProjectMenu() }
                 ToolbarItem(placement: .topBarTrailing) { InboxBell() }
             }
             .task {

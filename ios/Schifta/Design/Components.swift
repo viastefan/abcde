@@ -289,3 +289,45 @@ struct SharedFile: Identifiable {
     let url: URL
     var id: String { url.absoluteString }
 }
+
+
+// MARK: - Projekt-Menü
+
+/// Natives Projekt-Menü (Stefan, 14.12.2026): echtes SwiftUI-`Menu`,
+/// ab iOS 26 vom System in Liquid Glass gezeichnet. Gemeinsamer Filter
+/// für „Heute" (Leitung und Team) über `schifta.activeSite`.
+struct ProjectMenu: View {
+    @EnvironmentObject private var state: AppState
+    @AppStorage("schifta.activeSite") private var activeSite: String = ""
+
+    var body: some View {
+        Menu {
+            Picker(T("Projekt"), selection: $activeSite) {
+                Label(T("Alle Projekte"), systemImage: "square.grid.2x2").tag("")
+                ForEach(state.sites) { site in
+                    Text(site.name).tag(site.name)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(state.company?.company?.name ?? "Schifta")
+                        .font(.system(size: 16, weight: .heavy))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                    Text(activeSite.isEmpty ? T("Alle Projekte") : activeSite)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.soft)
+                        .lineLimit(1)
+                }
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Palette.soft)
+            }
+            .fixedSize()
+        }
+        .menuOrder(.fixed)
+        .accessibilityLabel(T("Projekt wählen"))
+    }
+}

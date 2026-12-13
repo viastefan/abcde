@@ -96,7 +96,7 @@ struct HomeView: View {
             .pageBackground()
             .refreshable { await state.refreshAll() }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { projectMenu }
+                ToolbarItem(placement: .topBarLeading) { ProjectMenu() }
                 ToolbarItem(placement: .topBarTrailing) { InboxBell() }
             }
             .task {
@@ -121,40 +121,6 @@ struct HomeView: View {
             Button(T("Schicht beenden")) { act("stop") }
             Button(T("Abbrechen"), role: .cancel) {}
         }
-    }
-
-    /// Natives Projekt-Menü (Stefan, 14.12.2026, 00:33 Uhr): echtes
-    /// SwiftUI-`Menu` — ab iOS 26 zeichnet das System es in Liquid Glass,
-    /// Haken am gewählten Projekt, „Alle Projekte" oben.
-    private var projectMenu: some View {
-        Menu {
-            Picker(T("Projekt"), selection: $activeSite) {
-                Label(T("Alle Projekte"), systemImage: "square.grid.2x2").tag("")
-                ForEach(state.sites) { site in
-                    Text(site.name).tag(site.name)
-                }
-            }
-            .pickerStyle(.inline)
-        } label: {
-            HStack(spacing: 6) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(state.company?.company?.name ?? "Schifta")
-                        .font(.system(size: 16, weight: .heavy))
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                    Text(activeSite.isEmpty ? T("Alle Projekte") : activeSite)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Palette.soft)
-                        .lineLimit(1)
-                }
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(Palette.soft)
-            }
-            .fixedSize()
-        }
-        .menuOrder(.fixed)
-        .accessibilityLabel(T("Projekt wählen"))
     }
 
     /// Start: beim ersten Mal erst erklären, dann fragt das System nach dem Standort.
