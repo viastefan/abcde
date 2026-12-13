@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
 import SiteAccountButton from "@/components/SiteAccountButton";
+import InstallButton from "@/components/InstallButton";
 import { SITE_NAV } from "@/lib/sitenav";
 
 /**
@@ -87,6 +88,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
               Kostenlos starten
             </Link>
             <SiteAccountButton profileOnly />
+            <InstallButton variant="nav" className="sm:hidden" />
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -94,12 +96,9 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
               aria-label={open ? "Menü schließen" : "Menü öffnen"}
               className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-fill transition hover:bg-line"
             >
-              <span
-                aria-hidden
-                className={`relative block h-[13px] w-[13px] transition-transform duration-300 ${open ? "rotate-45" : ""}`}
-              >
-                <span className="absolute left-0 top-1/2 h-[1.8px] w-full -translate-y-1/2 rounded bg-current" />
-                <span className="absolute left-1/2 top-0 h-full w-[1.8px] -translate-x-1/2 rounded bg-current" />
+              <span aria-hidden className="relative block h-[10px] w-[16px]">
+                <span className={`absolute left-0 h-[1.8px] w-full rounded bg-current transition-all duration-300 ${open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"}`} />
+                <span className={`absolute left-0 h-[1.8px] w-full rounded bg-current transition-all duration-300 ${open ? "top-1/2 -translate-y-1/2 -rotate-45" : "bottom-0"}`} />
               </span>
             </button>
           </div>

@@ -16,12 +16,13 @@ import InstallGuide, { type GuidePlatform } from "./InstallGuide";
  *    man ist schon in der Web-App)
  */
 
-type Variant = "website" | "card" | "login";
+type Variant = "website" | "card" | "login" | "nav";
 
 const STYLES: Record<Variant, string> = {
   website:
     "rounded-full bg-ink px-9 py-4 text-base font-semibold text-white transition hover:bg-ink/85",
   card: "rounded-full bg-primary px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-primary/85",
+  nav: "site-dl inline-flex h-7 items-center rounded-full bg-fill px-2.5 text-[14px] font-semibold leading-none text-soft transition active:scale-95",
   login:
     "w-full rounded-full bg-white/15 py-4 text-center text-base font-semibold text-white ring-1 ring-white/50 backdrop-blur transition hover:bg-white/25",
 };
@@ -52,7 +53,7 @@ export default function InstallButton({
   // Desktop ohne nativen Dialog und ohne Dock-Weg: die Web-App ist der
   // Weg — als Link statt als toter Installieren-Knopf.
   if (!canPrompt && !needsGuide) {
-    if (variant === "login") return null;
+    if (variant === "login" || variant === "nav") return null;
     return (
       <Link href="/app" className={cls}>
         Web-App öffnen
@@ -76,7 +77,7 @@ export default function InstallButton({
   return (
     <>
       <button type="button" onClick={onClick} disabled={busy} className={cls}>
-        {busy ? "Wird geöffnet …" : "App installieren"}
+        {busy ? "…" : variant === "nav" ? "Downloaden" : "App installieren"}
       </button>
       {needsGuide && (
         <InstallGuide
