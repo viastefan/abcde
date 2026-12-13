@@ -18,3 +18,30 @@
 .tcr.is-done .tcr-title{color:var(--color-soft)}
 .tcr.is-done .tcr-meta{opacity:.75}
 @media (prefers-reduced-motion:reduce){.tcr-box.is-on{animation:none}}
+
+/* Erfolgs-Siegel aus Punkten (SuccessSeal, 14.12.2026). */
+.ss-dot{fill:var(--color-primary);transform-box:fill-box;transform-origin:center;opacity:0;animation:ss-in .66s cubic-bezier(.22,1,.36,1) both}
+.dark .ss-dot{fill:#5EB0FF}
+@keyframes ss-in{
+  0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}
+  55%{opacity:1;transform:translate(0,0) scale(1.4)}
+  100%{opacity:1;transform:translate(0,0) scale(1.22)}
+}
+.ss-svg{animation:ss-breath .7s cubic-bezier(.32,.72,0,1) .78s both}
+@keyframes ss-breath{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+.ss-cdot{fill:#fff;transform-box:fill-box;transform-origin:center;opacity:0;animation:ss-pop .34s cubic-bezier(.32,1.5,.5,1) both}
+.dark .ss-cdot{fill:#0e0d0b}
+@keyframes ss-pop{0%{opacity:0;transform:scale(0)}70%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
+.ss-cline{stroke:#fff;stroke-dasharray:1;stroke-dashoffset:1;animation:ss-draw .42s cubic-bezier(.65,0,.35,1) 1.32s forwards}
+.dark .ss-cline{stroke:#0e0d0b}
+@keyframes ss-draw{to{stroke-dashoffset:0}}
+.ss-wave{position:absolute;inset:14%;border-radius:999px;box-shadow:0 0 0 2px color-mix(in srgb,var(--color-primary) 55%,transparent);opacity:0;animation:ss-wave 1.3s cubic-bezier(.22,1,.36,1) 1.3s forwards}
+.ss-wave2{animation-delay:1.55s}
+.dark .ss-wave{box-shadow:0 0 0 2px rgba(94,176,255,.5)}
+@keyframes ss-wave{0%{opacity:.7;transform:scale(.8)}100%{opacity:0;transform:scale(1.45)}}
+@media (prefers-reduced-motion:reduce){
+  .ss-dot,.ss-cdot,.ss-svg,.ss-wave{animation:none!important;opacity:1}
+  .ss-dot{transform:scale(1.28)}
+  .ss-wave{opacity:0}
+  .ss-cline{animation:none;stroke-dashoffset:0}
+}
