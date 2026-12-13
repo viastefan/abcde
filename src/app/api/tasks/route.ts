@@ -10,7 +10,7 @@ import { currentUser } from "@/lib/session";
 import { deleteJson, listJson, putFile, putJson, updateJson } from "@/lib/store";
 import { suggestTaskIcon, TASK_ICON_KEYS } from "@/lib/taskicons";
 import { notifyUser } from "@/lib/notify";
-import { taskProgress, type Task, type TaskArea, type TaskIssue } from "@/lib/types";
+import { taskProgress, type AreaNote, type AreaNoteKind, type AreaPhoto, type Task, type TaskArea, type TaskIssue } from "@/lib/types";
 
 const taskPrefix = "tmax/tasks/";
 const taskPath = (id: string) => `${taskPrefix}${id}.json`;
@@ -53,8 +53,11 @@ function cleanAreas(input: unknown, existing: TaskArea[] = []): TaskArea[] | nul
       icon,
       done: prev?.done || false,
       doneAt: prev?.doneAt,
+      doneBy: prev?.doneBy,
       photoUrl: prev?.photoUrl,
       note: prev?.note,
+      photos: prev?.photos,
+      notes: prev?.notes,
     });
   }
   return out;
@@ -71,6 +74,25 @@ async function storeAreaPhoto(taskId: string, dataUrl: unknown): Promise<string 
   const url = await putFile(`tmax/tasks/${taskId}/${randomUUID()}.${ext}`, buffer, match[1]);
   return url ?? dataUrl;
 }
+
+/**
+ * Zeitpunkt einer Erfassung: Server-Zeit — außer ein offline erfasster
+ * Eintrag bringt seine Geräte-Zeit mit (höchstens 72 Std. alt, nie in
+ * der Zukunft). Dann ist er ehrlich als „offline" markiert.
+ */
+function captureTime(raw: unknown): { at: string; offline?: true } {
+  const now = Date.now();
+  if (typeof raw === "string") {
+    const t = Date.parse(raw);
+    if (Number.isFinite(t) && t <= now + 2 * 60_000 && t >= now - 72 * 3600_000 && now - t > 60_000) {
+      return { at: new Date(t).toISOString(), offline: true };
+    }
+  }
+  return { at: new Date(now).toISOString() };
+}
+
+const NOTE_KINDS: AreaNoteKind[] = ["hinweis", "schaden", "uebergabe", "frage"];
+const NOTE_EDIT_MS = 15 * 60_000;
 
 async function allTasks(): Promise<Task[]> {
   const tasks = (await listJson<Task>(taskPrefix)).map(normalizeTask);
@@ -94,11 +116,16 @@ export async function GET() {
     const me = await findUser(user.email);
     const company = me ? await adminCompanyOf(me) : null;
     const visible = company ? tasks.filter((t) => t.companyId === company.id) : [];
-    return NextResponse.json({ tasks: withExplain(visible), scope: "company" });
+    return NextResponse.json({
+      tasks: withExplain(visible),
+      scope: "company",
+      viewer: { email: user.email.toLowerCase(), isLead: true },
+    });
   }
   return NextResponse.json({
     tasks: withExplain(tasks.filter((t) => t.forEmail === user.email.toLowerCase())),
     scope: "own",
+    viewer: { email: user.email.toLowerCase(), isLead: false },
   });
 }
 
@@ -188,6 +215,7 @@ export async function PATCH(req: Request) {
     // sich nicht mehr gegenseitig (Sicherheits-Prüfung, 13.12.2026).
     const photoUrl = await storeAreaPhoto(task.id, body.photo);
     const note = cleanText(body.note, 300);
+    const stamp = captureTime(body.at);
     let wasComplete = false;
     const saved = await updateJson<Task>(taskPath(task.id), (cur) => {
       if (!cur) return undefined;
@@ -197,17 +225,59 @@ export async function PATCH(req: Request) {
       if (!area) return undefined;
       if (typeof body.done === "boolean") {
         area.done = body.done;
-        area.doneAt = body.done ? new Date().toISOString() : undefined;
+        area.doneAt = body.done ? stamp.at : undefined;
         area.doneBy = body.done ? user.name || user.email : undefined;
       }
       if (note !== undefined) area.note = note;
       if (typeof body.note === "string" && !body.note.trim()) area.note = undefined;
-      if (photoUrl) area.photoUrl = photoUrl;
+      if (photoUrl) {
+        area.photoUrl = photoUrl;
+        const photo: AreaPhoto = {
+          id: randomUUID(),
+          url: photoUrl,
+          kind: body.done === true ? "nachweis" : "kontrolle",
+          by: user.name || user.email,
+          byEmail: user.email.toLowerCase(),
+          ...stamp,
+          ...(note && body.done === true ? { note } : {}),
+        };
+        area.photos = [...(area.photos || []), photo].slice(-24);
+      }
       if (body.removePhoto === true) area.photoUrl = undefined;
       next.completedAt = taskProgress(next).complete ? next.completedAt || new Date().toISOString() : undefined;
       return next;
     });
     if (saved) Object.assign(task, saved);
+    // Bereich mit Nachweis-Foto erledigt: kleines Verdien-Ereignis und
+    // ein Eintrag im Protokoll (Objekt-/Schicht-Verlauf liest es mit).
+    if (body.done === true && photoUrl) {
+      const area = task.areas.find((a) => a.id === areaId);
+      await recordAudit({
+        actorEmail: user.email,
+        actorName: user.name,
+        targetEmail: task.forEmail,
+        action: "task.area",
+        summary: `${area?.label || "Bereich"} erledigt mit Foto: „${task.siteName || task.title}"`,
+      }).catch(() => undefined);
+      if (isAssignee) {
+        try {
+          const me = await findUser(user.email);
+          const company = me ? await companyOfUser(me) : null;
+          if (company) {
+            await awardCoins({
+              companyId: company.id,
+              userEmail: user.email,
+              kind: "nachweis",
+              coins: COIN_RULES.nachweis,
+              reason: `${area?.label || "Bereich"} mit Foto belegt`,
+              refId: `${task.id}:${areaId}`,
+            });
+          }
+        } catch {
+          /* nie blockierend */
+        }
+      }
+    }
     // Gamification: Aufgabe selbst komplett abgehakt → Coins an die
     // ausführende Person (serverseitig, idempotent — lib/game.ts).
     if (!wasComplete && task.completedAt && isAssignee) {
@@ -275,24 +345,224 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ task });
   }
 
+  /* Erledigt geben heißt belegen: optional Foto + kurze Notiz. Die
+     meldende Person bekommt die Rückmeldung, der Punkt wandert in den
+     Verlauf, „Problem gelöst" ist ein Verdien-Ereignis. */
   if (action === "resolveIssue") {
     const issueId = String(body.issueId || "");
     const target = (task.issues || []).find((i) => i.id === issueId);
     if (!target) return NextResponse.json({ error: "Meldung nicht gefunden." }, { status: 404 });
-    if (!isAdmin && target.byEmail !== user.email.toLowerCase()) {
-      return NextResponse.json({ error: "Nur der Admin oder wer gemeldet hat." }, { status: 403 });
+    if (!isAdmin && !isAssignee && target.byEmail !== user.email.toLowerCase()) {
+      return NextResponse.json({ error: "Nur der Admin, die Kraft oder wer gemeldet hat." }, { status: 403 });
     }
+    if (target.resolvedAt) return NextResponse.json({ task });
+    const url = await storeAreaPhoto(task.id, body.photo);
+    const rnote = cleanText(body.note, 300);
+    const stamp = captureTime(body.at);
+    const by = user.name || user.email;
     const saved = await updateJson<Task>(taskPath(task.id), (cur) =>
       cur
         ? {
             ...cur,
             issues: (cur.issues || []).map((i) =>
-              i.id === issueId ? { ...i, resolvedAt: new Date().toISOString(), resolvedBy: user.name || user.email } : i,
+              i.id === issueId
+                ? {
+                    ...i,
+                    resolvedAt: stamp.at,
+                    resolvedBy: by,
+                    ...(url ? { resolvedPhotoUrl: url } : {}),
+                    ...(rnote ? { resolvedNote: rnote } : {}),
+                  }
+                : i,
+            ),
+            areas:
+              url && target.areaId
+                ? (cur.areas || []).map((a) =>
+                    a.id === target.areaId
+                      ? {
+                          ...a,
+                          photos: [
+                            ...(a.photos || []),
+                            { id: randomUUID(), url, kind: "nachweis" as const, by, byEmail: user.email.toLowerCase(), ...stamp, note: rnote || target.text },
+                          ].slice(-24),
+                        }
+                      : a,
+                  )
+                : cur.areas,
+          }
+        : undefined,
+    );
+    if (saved) Object.assign(task, saved);
+    if (target.byEmail !== user.email.toLowerCase()) {
+      void notifyUser({
+        userEmail: target.byEmail,
+        companyId: task.companyId,
+        kind: "report",
+        title: `${by.split(" ")[0]} hat „${target.text}" erledigt${url ? ", mit Foto" : ""}`,
+        body: rnote || (task.siteName || task.title),
+      }).catch(() => undefined);
+    }
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: target.byEmail,
+      action: "task.resolve",
+      summary: `Erledigt${url ? " mit Foto" : ""}: „${target.text}" · ${task.siteName || task.title}`,
+    }).catch(() => undefined);
+    let game: unknown;
+    if (isAssignee || target.byEmail !== user.email.toLowerCase()) {
+      try {
+        const meU = await findUser(user.email);
+        const company = meU ? (user.role === "lead" ? await adminCompanyOf(meU) : await companyOfUser(meU)) : null;
+        if (company && user.role !== "lead") {
+          game = await awardCoins({
+            companyId: company.id,
+            userEmail: user.email,
+            kind: "problem",
+            coins: COIN_RULES.problem,
+            reason: `Problem gelöst: ${target.text}`,
+            refId: issueId,
+          });
+        }
+      } catch {
+        /* nie blockierend */
+      }
+    }
+    return NextResponse.json(game ? { task, game } : { task });
+  }
+
+  /* Bereichs-Sheet (13.12.2026): Foto oder Notiz direkt an einen
+     Bereich hängen — dieselbe Aufgabe, keine zweite Datenhaltung. */
+  if (action === "areaPhoto" || action === "areaNote" || action === "editNote") {
+    if (!isAssignee && !isAdmin) return NextResponse.json({ error: "Nicht deine Aufgabe." }, { status: 403 });
+    const areaId = String(body.areaId || "");
+    const area0 = (task.areas || []).find((a) => a.id === areaId);
+    if (!area0) return NextResponse.json({ error: "Bereich nicht gefunden." }, { status: 404 });
+    const stamp = captureTime(body.at);
+    const me = { by: user.name || user.email, byEmail: user.email.toLowerCase() };
+
+    if (action === "editNote") {
+      const noteId = String(body.noteId || "");
+      const text = cleanText(body.text, 400);
+      if (!text) return NextResponse.json({ error: "Text fehlt." }, { status: 400 });
+      const target = (area0.notes || []).find((n) => n.id === noteId);
+      if (!target) return NextResponse.json({ error: "Notiz nicht gefunden." }, { status: 404 });
+      if (target.byEmail !== me.byEmail) return NextResponse.json({ error: "Nur wer sie geschrieben hat." }, { status: 403 });
+      if (Date.now() - Date.parse(target.at) > NOTE_EDIT_MS) {
+        return NextResponse.json({ error: "Nach 15 Minuten lässt sich eine Notiz nicht mehr ändern." }, { status: 409 });
+      }
+      const saved = await updateJson<Task>(taskPath(task.id), (cur) =>
+        cur
+          ? {
+              ...cur,
+              areas: (cur.areas || []).map((a) =>
+                a.id === areaId
+                  ? { ...a, notes: (a.notes || []).map((n) => (n.id === noteId ? { ...n, text, editedAt: new Date().toISOString() } : n)) }
+                  : a,
+              ),
+            }
+          : undefined,
+      );
+      if (saved) Object.assign(task, saved);
+      return NextResponse.json({ task });
+    }
+
+    const url = await storeAreaPhoto(task.id, body.photo);
+    if (action === "areaPhoto") {
+      if (!url) return NextResponse.json({ error: "Das Foto kam nicht an. Bitte nochmal." }, { status: 400 });
+      const kind: AreaPhoto["kind"] = body.kind === "soll" && isAdmin ? "soll" : "kontrolle";
+      const photo: AreaPhoto = { id: randomUUID(), url, kind, ...me, ...stamp };
+      const saved = await updateJson<Task>(taskPath(task.id), (cur) =>
+        cur
+          ? { ...cur, areas: (cur.areas || []).map((a) => (a.id === areaId ? { ...a, photos: [...(a.photos || []), photo].slice(-24) } : a)) }
+          : undefined,
+      );
+      if (saved) Object.assign(task, saved);
+      return NextResponse.json({ task });
+    }
+
+    // areaNote
+    const text = cleanText(body.text, 400);
+    if (!text) return NextResponse.json({ error: "Bitte kurz schreiben, worum es geht." }, { status: 400 });
+    const kind: AreaNoteKind = NOTE_KINDS.includes(body.kind) ? body.kind : "hinweis";
+    const note: AreaNote = { id: randomUUID(), kind, text, ...(url ? { photoUrl: url } : {}), ...me, ...stamp };
+    // Ein Schaden ist immer auch ein offener Punkt (nichts versteckt sich im Verlauf).
+    const issue: TaskIssue | null =
+      kind === "schaden" ? { id: randomUUID(), text, areaId, ...me, at: stamp.at } : null;
+    const saved = await updateJson<Task>(taskPath(task.id), (cur) =>
+      cur
+        ? {
+            ...cur,
+            areas: (cur.areas || []).map((a) =>
+              a.id === areaId
+                ? {
+                    ...a,
+                    notes: [...(a.notes || []), note].slice(-30),
+                    ...(url && kind === "schaden"
+                      ? { photos: [...(a.photos || []), { id: randomUUID(), url, kind: "schaden" as const, ...me, ...stamp, note: text }].slice(-24) }
+                      : {}),
+                  }
+                : a,
+            ),
+            ...(issue ? { issues: [...(cur.issues || []), issue].slice(-20) } : {}),
+          }
+        : undefined,
+    );
+    if (saved) Object.assign(task, saved);
+    // Frage, Übergabe und Schaden gehen an die Gegenseite.
+    const to = me.byEmail === task.forEmail ? task.createdBy : task.forEmail;
+    if (kind !== "hinweis" && to && to !== me.byEmail) {
+      const word = kind === "schaden" ? "Schaden" : kind === "frage" ? "Frage" : "Übergabe";
+      void notifyUser({
+        userEmail: to,
+        companyId: task.companyId,
+        kind: "report",
+        title: `${word}: ${area0.label}, ${task.siteName || task.title}`,
+        body: `${me.by}: ${text}`,
+        mail: kind === "schaden",
+      }).catch(() => undefined);
+    }
+    return NextResponse.json({ task });
+  }
+
+  if (action === "reopenIssue") {
+    if (!isAdmin) return NextResponse.json({ error: "Nur der Admin öffnet wieder." }, { status: 403 });
+    const issueId = String(body.issueId || "");
+    const reason = cleanText(body.reason, 200);
+    if (!reason) return NextResponse.json({ error: "Bitte kurz begründen." }, { status: 400 });
+    const target = (task.issues || []).find((i) => i.id === issueId);
+    if (!target?.resolvedAt) return NextResponse.json({ error: "Dieser Punkt ist offen." }, { status: 409 });
+    const saved = await updateJson<Task>(taskPath(task.id), (cur) =>
+      cur
+        ? {
+            ...cur,
+            issues: (cur.issues || []).map((i) =>
+              i.id === issueId
+                ? {
+                    ...i,
+                    resolvedAt: undefined,
+                    resolvedBy: undefined,
+                    resolvedPhotoUrl: undefined,
+                    resolvedNote: undefined,
+                    reopenedAt: new Date().toISOString(),
+                    reopenedBy: user.name || user.email,
+                    reopenReason: reason,
+                  }
+                : i,
             ),
           }
         : undefined,
     );
     if (saved) Object.assign(task, saved);
+    if (task.forEmail && task.forEmail !== user.email.toLowerCase()) {
+      void notifyUser({
+        userEmail: task.forEmail,
+        companyId: task.companyId,
+        kind: "report",
+        title: `Wieder offen: ${target.text}`,
+        body: reason,
+      }).catch(() => undefined);
+    }
     return NextResponse.json({ task });
   }
 

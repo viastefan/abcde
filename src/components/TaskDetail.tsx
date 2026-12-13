@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import GoogleMap from "./GoogleMap";
 import ObjectIcon from "./ObjectIcon";
 import { TaskCard } from "./TasksView";
+import AreaSheet from "./AreaSheet";
 import { TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 import { taskProgress, type JobSite, type ScheduleEntry, type Shift, type Task } from "@/lib/types";
 
@@ -109,6 +110,11 @@ export default function TaskDetail({
   const [issueArea, setIssueArea] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [sheet, setSheet] = useState<{ areaId: string; issueId?: string } | null>(null);
+  const viewer = { email: myEmail.toLowerCase(), isLead };
+  const lastSheetArea = useRef<string | null>(null);
+  if (sheet) lastSheetArea.current = sheet.areaId;
+  const sheetArea = task.areas.find((a) => a.id === lastSheetArea.current);
 
   async function send(body: Record<string, unknown>) {
     setBusy(true);
@@ -147,7 +153,11 @@ export default function TaskDetail({
     ...issues.map((i) => ({ at: i.at, text: `${first(i.by)} meldet: ${i.text}`, tone: "pin" as const })),
     ...issues
       .filter((i) => i.resolvedAt)
-      .map((i) => ({ at: i.resolvedAt as string, text: `Gelöst: ${i.text}`, tone: "live" as const })),
+      .map((i) => ({
+        at: i.resolvedAt as string,
+        text: `${i.resolvedBy ? `${first(i.resolvedBy)} hat` : "Erledigt:"} „${i.text}"${i.resolvedBy ? " erledigt" : ""}${i.resolvedPhotoUrl ? ", mit Foto" : ""}`,
+        tone: "live" as const,
+      })),
     ...(task.completedAt ? [{ at: task.completedAt, text: "Alle Bereiche erledigt", tone: "live" as const }] : []),
   ]
     .filter((s) => Boolean(s.at))
@@ -258,7 +268,7 @@ export default function TaskDetail({
 
       {/* Checkliste: dieselbe Karte wie in der Liste, aufgeklappt. */}
       <div className="mt-5">
-        <TaskCard task={task} onChanged={onChanged} defaultOpen />
+        <TaskCard task={task} onChanged={onChanged} defaultOpen viewer={viewer} />
       </div>
 
       {/* Offene Probleme: lösbar vom Admin oder von der meldenden Person. */}
@@ -266,7 +276,7 @@ export default function TaskDetail({
         <ul className="detail-glass mt-4 flex flex-col gap-1 rounded-[26px] p-2">
           {openIssues.map((i) => {
             const area = i.areaId ? task.areas.find((a) => a.id === i.areaId) : undefined;
-            const canResolve = isLead || i.byEmail === me;
+            const canResolve = isLead || isMine || i.byEmail === me;
             return (
               <li key={i.id} className="flex items-center gap-3 rounded-[20px] px-2.5 py-2.5">
                 <span
@@ -286,11 +296,14 @@ export default function TaskDetail({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => void send({ action: "resolveIssue", issueId: i.id })}
+                    onClick={() =>
+                      // Mit Bereich: belegen im Bereichs-Sheet (Foto + Notiz).
+                      area ? setSheet({ areaId: area.id, issueId: i.id }) : void send({ action: "resolveIssue", issueId: i.id })
+                    }
                     className="press shrink-0 rounded-full px-3.5 py-2 text-[14.5px] font-semibold transition disabled:opacity-50"
                     style={{ backgroundColor: LIVE_TINT, color: "var(--color-live)" }}
                   >
-                    Gelöst
+                    Erledigt
                   </button>
                 )}
               </li>
@@ -399,6 +412,18 @@ export default function TaskDetail({
             ))}
           </ol>
         </section>
+      )}
+
+      {sheetArea && (
+        <AreaSheet
+          open={Boolean(sheet)}
+          onClose={() => setSheet(null)}
+          task={task}
+          area={sheetArea}
+          viewer={viewer}
+          startIssueId={sheet?.issueId}
+          onChanged={onChanged}
+        />
       )}
     </div>
   );

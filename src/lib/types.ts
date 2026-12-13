@@ -334,6 +334,38 @@ export type TaskArea = {
   note?: string;
   /** Wer den Bereich abgehakt hat (Anzeigename, serverseitig gesetzt). */
   doneBy?: string;
+  /** Alle Fotos zu diesem Bereich (Bereichs-Sheet, 13.12.2026), neueste zuletzt. */
+  photos?: AreaPhoto[];
+  /** Notizen zu diesem Bereich, neueste zuletzt. */
+  notes?: AreaNote[];
+};
+
+/** Foto an einem Bereich: wer, wann, wozu. Serverseitig gespeichert. */
+export type AreaPhoto = {
+  id: string;
+  url: string;
+  /** kontrolle = während der Arbeit · nachweis = beim Erledigen · schaden = mit Meldung · soll = Soll-Zustand vom Admin */
+  kind: "kontrolle" | "nachweis" | "schaden" | "soll";
+  by: string;
+  byEmail: string;
+  at: string;
+  note?: string;
+  /** Offline erfasst: `at` ist die Geräte-Zeit. */
+  offline?: boolean;
+};
+
+export type AreaNoteKind = "hinweis" | "schaden" | "uebergabe" | "frage";
+
+export type AreaNote = {
+  id: string;
+  kind: AreaNoteKind;
+  text: string;
+  photoUrl?: string;
+  by: string;
+  byEmail: string;
+  at: string;
+  editedAt?: string;
+  offline?: boolean;
 };
 
 /** Gemeldetes Problem an einer Aufgabe (Stefan, 13.12.2026): „Seife
@@ -349,6 +381,13 @@ export type TaskIssue = {
   at: string;
   resolvedAt?: string;
   resolvedBy?: string;
+  /** Nachweis beim Erledigen. */
+  resolvedPhotoUrl?: string;
+  resolvedNote?: string;
+  /** Vom Admin wieder geöffnet, mit Begründung. */
+  reopenedAt?: string;
+  reopenedBy?: string;
+  reopenReason?: string;
 };
 
 export type Task = {

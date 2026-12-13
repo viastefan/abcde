@@ -6,31 +6,11 @@ import EmptyState from "./EmptyState";
 import { taskProgress, type Task, type TaskArea } from "@/lib/types";
 import type { TaskExplain } from "@/lib/taskexplain";
 import { TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
+import AreaSheet, { type Viewer } from "./AreaSheet";
 
 function todayStr(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-/** Foto clientseitig verkleinern (max. 1280 px, JPEG) — wie bei der Session-Story. */
-function downscale(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return reject(new Error("canvas"));
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.82));
-    };
-    img.onerror = reject;
-    img.src = url;
-  });
 }
 
 /**
@@ -134,143 +114,87 @@ function AreaRow({
   task,
   area,
   index,
+  viewer,
   onChanged,
 }: {
   task: Task;
   area: TaskArea;
   index: number;
+  viewer?: Viewer;
   onChanged: () => Promise<void> | void;
 }) {
-  const [busy, setBusy] = useState(false);
-  const [optimistic, setOptimistic] = useState<boolean | null>(null);
-  const [editorOpen, setEditorOpen] = useState(false);
-  const [note, setNote] = useState(area.note || "");
-  const [photo, setPhoto] = useState<string | undefined>(undefined);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const done = optimistic ?? area.done;
-
-  async function patch(body: Record<string, unknown>) {
-    setBusy(true);
-    await fetch("/api/tasks", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: task.id, action: "toggle", areaId: area.id, ...body }),
-    }).catch(() => undefined);
-    await onChanged();
-    setOptimistic(null);
-    setBusy(false);
-  }
-
-  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      setPhoto(await downscale(file));
-    } catch {
-      /* Foto optional */
-    }
-  }
+  // Bereichs-Sheet (13.12.2026): die ganze Zeile öffnet den Arbeitsplatz
+  // dieses Bereichs; abhaken, Fotos und Notizen laufen dort.
+  const [open, setOpen] = useState(false);
+  const [flash, setFlash] = useState(false);
+  const done = area.done;
+  const openIssues = (task.issues || []).filter((i) => i.areaId === area.id && !i.resolvedAt).length;
+  const lastPhoto = area.photos?.length ? area.photos[area.photos.length - 1].url : area.photoUrl;
+  const lastNote = area.notes?.length ? area.notes[area.notes.length - 1].text : area.note;
 
   return (
     <li className="task-row-in" style={{ animationDelay: `${index * 55}ms` }}>
-      <div className={`flex items-center gap-3 rounded-[20px] p-2 transition-colors duration-300 ${done ? "" : "task-row"}`}>
-        <button
-          type="button"
-          onClick={() => {
-            if (busy) return;
-            setOptimistic(!done);
-            void patch({ done: !done });
-          }}
-          aria-pressed={done}
-          aria-label={done ? `„${area.label}" wieder öffnen` : `„${area.label}" abhaken`}
-          className="flex min-w-0 flex-1 items-center gap-3.5 text-left transition active:scale-[0.98]"
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-label={`Bereich „${area.label}" öffnen`}
+        className={`area-row flex min-h-[60px] w-full items-center gap-3.5 rounded-[20px] p-2 text-left ${done ? "" : "task-row"} ${flash ? "area-flash" : ""}`}
+      >
+        <span
+          className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full transition-all duration-500 ${done ? "scale-95" : ""}`}
+          style={done ? { backgroundColor: taskIconColor(area.icon), color: "#ffffff" } : { backgroundColor: taskIconTint(area.icon), color: taskIconColor(area.icon) }}
         >
-          <span
-            className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-full transition-all duration-500 ${done ? "scale-95" : ""}`}
-            style={
-              done
-                ? { backgroundColor: taskIconColor(area.icon), color: "#ffffff" }
-                : { backgroundColor: taskIconTint(area.icon), color: taskIconColor(area.icon) }
-            }
-          >
-            <TaskIcon icon={area.icon} size={23} />
-            {done && (
-              <span className="animate-check absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-live text-white ring-2 ring-[var(--task-card)]">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M4 12.5l5 5L20 6.5" className="animate-checkdraw" />
-                </svg>
-              </span>
-            )}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className={`block truncate text-[17px] font-semibold tracking-tight transition-colors duration-300 ${done ? "text-soft" : ""}`}>
-              <span className={`task-strike ${done ? "is-done" : ""}`}>{area.label}</span>
+          <TaskIcon icon={area.icon} size={23} />
+          {done && (
+            <span key={flash ? "f" : "n"} className="animate-check absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-live text-white ring-2 ring-[var(--task-card)]">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M4 12.5l5 5L20 6.5" className="animate-checkdraw" />
+              </svg>
             </span>
-            {(area.photoUrl || area.note) && (
-              <span className="mt-1 flex items-center gap-2">
-                {area.photoUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={area.photoUrl} alt="" className="h-8 w-8 rounded-[10px] object-cover" />
-                )}
-                {area.note && <span className="truncate text-[14px] font-medium text-soft">{area.note}</span>}
-              </span>
-            )}
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={`block truncate text-[17px] font-semibold tracking-tight transition-colors duration-300 ${done ? "text-soft" : ""}`}>
+            <span className={`task-strike ${done ? "is-done" : ""}`}>{area.label}</span>
           </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setEditorOpen((v) => !v)}
-          aria-label={`Foto oder Notiz zu „${area.label}"`}
-          aria-expanded={editorOpen}
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition active:scale-90 ${editorOpen ? "bg-fill text-ink" : "text-faint hover:text-ink"}`}
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h1.6l1.7-2.4A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.8L16.9 7h1.6A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z" />
-            <circle cx="12" cy="12.6" r="3.4" />
-          </svg>
-        </button>
-      </div>
-
-      <div className="grid transition-[grid-template-rows] duration-500" style={{ gridTemplateRows: editorOpen ? "1fr" : "0fr", transitionTimingFunction: "cubic-bezier(.32,.72,0,1)" }}>
-        <div className="min-h-0 overflow-hidden">
-          <div className="flex flex-col gap-2 pb-2 pl-[70px] pr-2 pt-1">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="rounded-full bg-fill px-4 py-2.5 text-[14px] font-semibold transition active:scale-95"
-              >
-                {photo || area.photoUrl ? "Foto ersetzen" : "Foto"}
-              </button>
-              {(photo || area.photoUrl) && (
+          {(lastPhoto || lastNote) && (
+            <span className="mt-1 flex items-center gap-2">
+              {lastPhoto && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={photo || area.photoUrl} alt="" className="h-10 w-10 rounded-xl object-cover" />
+                <img src={lastPhoto} alt="" className="h-8 w-8 rounded-[10px] object-cover" />
               )}
-              <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFile} />
-            </div>
-            <div className="flex gap-2">
-              <input
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder="Notiz"
-                className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-2.5 text-[15px] outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/50"
-              />
-              <button
-                type="button"
-                onClick={async () => {
-                  await patch({ note, ...(photo ? { photo } : {}) });
-                  setPhoto(undefined);
-                  setEditorOpen(false);
-                }}
-                disabled={busy}
-                className="shrink-0 rounded-full bg-primary px-4 py-2.5 text-[14px] font-semibold text-white transition active:scale-95 disabled:opacity-50"
-              >
-                Speichern
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+              {lastNote && <span className="truncate text-[14px] font-medium text-soft">{lastNote}</span>}
+            </span>
+          )}
+        </span>
+        {openIssues > 0 && (
+          <span className="grid h-7 min-w-7 place-items-center rounded-full px-2 text-[14px] font-bold tabular-nums" style={{ backgroundColor: "rgba(229,72,77,.14)", color: "#e5484d" }} aria-label={`${openIssues} offen`}>
+            {openIssues}
+          </span>
+        )}
+        <span className="area-chev grid h-8 w-8 shrink-0 place-items-center rounded-full text-soft" aria-hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </span>
+      </button>
+      <AreaSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        task={task}
+        area={area}
+        viewer={viewer}
+        onChanged={onChanged}
+        onDone={() => {
+          // Draußen setzt sich das Häkchen und die Zeile leuchtet kurz auf,
+          // sobald das Sheet hinausgleitet.
+          window.setTimeout(() => {
+            setFlash(true);
+            window.setTimeout(() => setFlash(false), 900);
+          }, 260);
+        }}
+      />
     </li>
   );
 }
@@ -280,11 +204,13 @@ export function TaskCard({
   onChanged,
   defaultOpen = false,
   index = 0,
+  viewer,
 }: {
   task: Task & { explain?: TaskExplain };
   onChanged: () => Promise<void> | void;
   defaultOpen?: boolean;
   index?: number;
+  viewer?: Viewer;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const progress = taskProgress(task);
@@ -341,7 +267,7 @@ export function TaskCard({
           {open && (
             <ul className="mt-3 flex flex-col gap-1">
               {task.areas.map((area, i) => (
-                <AreaRow key={area.id} task={task} area={area} index={i} onChanged={onChanged} />
+                <AreaRow key={area.id} task={task} area={area} index={i} viewer={viewer} onChanged={onChanged} />
               ))}
             </ul>
           )}
@@ -367,10 +293,15 @@ export default function TasksView({
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [doneOpen, setDoneOpen] = useState(false);
+  const [viewer, setViewer] = useState<Viewer | undefined>();
 
   const load = useCallback(async () => {
     const res = await fetch("/api/tasks", { cache: "no-store" }).catch(() => null);
-    if (res?.ok) setTasks((await res.json()).tasks || []);
+    if (res?.ok) {
+      const d = await res.json();
+      setTasks(d.tasks || []);
+      if (d.viewer) setViewer(d.viewer);
+    }
     setLoaded(true);
   }, []);
 
@@ -446,7 +377,7 @@ export default function TasksView({
       {open.length > 0 && (
         <div className="mt-6 flex flex-col gap-3">
           {open.map((t, i) => (
-            <TaskCard key={t.id} task={t} onChanged={load} index={i} defaultOpen={i === 0} />
+            <TaskCard key={t.id} task={t} onChanged={load} index={i} defaultOpen={i === 0} viewer={viewer} />
           ))}
         </div>
       )}
@@ -470,7 +401,7 @@ export default function TasksView({
           <div className="grid transition-[grid-template-rows] duration-500" style={{ gridTemplateRows: doneOpen ? "1fr" : "0fr", transitionTimingFunction: "cubic-bezier(.32,.72,0,1)" }}>
             <div className="min-h-0 overflow-hidden">
               <div className="flex flex-col gap-3 pt-3">
-                {doneOpen && done.map((t, i) => <TaskCard key={t.id} task={t} onChanged={load} index={i} />)}
+                {doneOpen && done.map((t, i) => <TaskCard key={t.id} task={t} onChanged={load} index={i} viewer={viewer} />)}
               </div>
             </div>
           </div>

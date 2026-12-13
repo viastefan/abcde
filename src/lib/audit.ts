@@ -22,6 +22,8 @@ export type AuditEntry = {
     | "task.create"
     | "task.delete"
     | "task.issue"
+    | "task.resolve"
+    | "task.area"
     | "company.create"
     | "company.join"
     | "company.leave"

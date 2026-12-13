@@ -76,6 +76,24 @@ export default function Sheet({
 
   const vh = () => (typeof window === "undefined" ? 800 : window.innerHeight);
 
+  // Schließen gleitet zu Ende (13.12.2026): das Sheet bleibt gemountet,
+  // bis seine Bewegung angekommen ist, und zeigt dabei den letzten
+  // Inhalt weiter (sonst schrumpft es leer, während es hinausfährt).
+  const [render, setRender] = useState(open);
+  const lastChildren = useRef<ReactNode>(children);
+  if (open) lastChildren.current = children;
+  useEffect(() => {
+    if (open) {
+      setRender(true);
+      return;
+    }
+    setShown(false);
+    setDragY(0);
+    const t = window.setTimeout(() => setRender(false), DUR);
+    return () => window.clearTimeout(t);
+  }, [open]);
+  const body = open ? children : lastChildren.current;
+
   useEffect(() => {
     if (!open) return;
     setFull(false);
@@ -131,7 +149,7 @@ export default function Sheet({
     settle.current = window.setTimeout(() => setH(null), DUR + 40);
   }, []);
 
-  if (!open || typeof document === "undefined" || mobile === null) return null;
+  if (!render || typeof document === "undefined" || mobile === null) return null;
 
   function onGripDown(e: React.PointerEvent) {
     if (!mobile) return;
@@ -223,7 +241,7 @@ export default function Sheet({
   // ── Desktop: mittige Karte ──
   if (!mobile) {
     return createPortal(
-      <div className="fixed inset-0 z-[80] flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-label={label}>
+      <div className="fixed inset-0 z-[80] flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-label={label} style={{ pointerEvents: open ? undefined : "none" }}>
         <button
           type="button"
           aria-label="Schließen"
@@ -240,7 +258,7 @@ export default function Sheet({
           }}
         >
           <div className="absolute right-5 top-5 z-10">{closeBtn}</div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-7 pt-6">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-7 pt-6">{body}</div>
         </div>
       </div>,
       document.body,
@@ -257,7 +275,7 @@ export default function Sheet({
   const safeTop = p > 0.01 ? `calc(env(safe-area-inset-top) * ${p.toFixed(3)})` : "0px";
 
   return createPortal(
-    <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={label}>
+    <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={label} style={{ pointerEvents: open ? undefined : "none" }}>
       <button
         type="button"
         aria-label="Schließen"
@@ -311,7 +329,7 @@ export default function Sheet({
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6"
           style={{ paddingBottom: "max(24px, calc(env(safe-area-inset-bottom) + 8px))" }}
         >
-          {children}
+          {body}
         </div>
       </div>
     </div>,

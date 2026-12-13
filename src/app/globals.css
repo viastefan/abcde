@@ -2203,3 +2203,76 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
   .detail-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fffcf6; }
   .dark .detail-glass { background: #22211e; }
 }
+
+/* ── Bereichs-Sheet (Stefan, 13.12.2026) ────────────────────────────
+   Bereich antippen → Sheet. Ein Bewegungs-System: 150/250/350 ms,
+   nur transform/opacity, Apple-Kurve; reduced-motion → ohne Bewegung. */
+:root { --area-ease: cubic-bezier(.32,.72,0,1); --area-surface: #fcf9f2; }
+.dark { --area-surface: #1f1e1b; }
+.dark .sheet-surface { background-color: #1f1e1b; } /* warmes Desert statt Blaugrau */
+
+.area-row { transition: transform .15s var(--area-ease), background-color .25s ease; -webkit-tap-highlight-color: transparent; }
+.area-row:active { transform: scale(.985); }
+@media (hover: hover) { .area-row:hover { background-color: rgba(40, 30, 10, .04); } .dark .area-row:hover { background-color: rgba(255, 255, 255, .04); } }
+.area-row:hover .area-chev { color: var(--color-ink); transform: translateX(2px); }
+.area-chev { transition: transform .25s var(--area-ease), color .25s ease; }
+.area-flash { animation: area-flash .9s var(--area-ease) both; }
+@keyframes area-flash {
+  0% { background-color: rgba(30, 158, 90, 0); }
+  30% { background-color: rgba(30, 158, 90, .16); }
+  100% { background-color: rgba(30, 158, 90, 0); }
+}
+
+.area-view { animation: area-in-r .25s var(--area-ease) both; }
+.area-view.from-left { animation-name: area-in-l; }
+@keyframes area-in-r { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+@keyframes area-in-l { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+.area-fresh { animation: area-fresh .35s var(--area-ease) both; }
+@keyframes area-fresh { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+
+.area-round { background: rgba(40, 30, 10, .06); color: var(--color-ink); transition: background-color .2s ease, transform .15s var(--area-ease); }
+.area-round:hover { background: rgba(40, 30, 10, .1); }
+.dark .area-round { background: rgba(255, 255, 255, .08); }
+.dark .area-round:hover { background: rgba(255, 255, 255, .13); }
+.area-issue { background: rgba(229, 72, 77, .07); }
+.area-note { background: rgba(40, 30, 10, .04); }
+.dark .area-note { background: rgba(255, 255, 255, .045); }
+.area-add { background: rgba(40, 30, 10, .05); transition: background-color .2s ease, transform .15s var(--area-ease); }
+.area-add:hover { background: rgba(40, 30, 10, .09); color: var(--color-ink); }
+.dark .area-add { background: rgba(255, 255, 255, .06); }
+.dark .area-add:hover { background: rgba(255, 255, 255, .1); }
+.area-carousel { scrollbar-width: none; }
+.area-carousel::-webkit-scrollbar { display: none; }
+.area-proof.is-success > span:first-child { transform: scale(.97); filter: saturate(.7); transition: transform .35s var(--area-ease), filter .35s ease; }
+.area-success { background: rgba(0, 0, 0, .18); animation: area-pop .35s var(--area-ease) both; }
+.area-success > span { animation: area-pop-in .35s var(--area-ease) both; }
+@keyframes area-pop { from { opacity: 0; } to { opacity: 1; } }
+@keyframes area-pop-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
+/* Die eine Aktion bleibt unten verankert, auch über der Tastatur. */
+.area-dock {
+  position: sticky; z-index: 2; margin-top: 18px; padding-top: 14px;
+  /* bis an die Unterkante des Sheets, damit nichts darunter durchscheint */
+  bottom: calc(-1 * max(24px, env(safe-area-inset-bottom) + 8px));
+  padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 8px));
+  margin-bottom: calc(-1 * max(24px, env(safe-area-inset-bottom) + 8px));
+  background: linear-gradient(to bottom, transparent, var(--area-surface) 18px);
+}
+.area-main, .area-ghost {
+  display: flex; width: 100%; height: 50px; align-items: center; justify-content: center; border-radius: 999px;
+  font-size: 16px; font-weight: 600; transition: background-color .2s ease, transform .15s var(--area-ease), opacity .2s ease;
+}
+.area-main { background: #17181c; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+.area-main:hover { background: #2a2c32; }
+.dark .area-main { background: #f4f3ee; color: #17181c; box-shadow: none; }
+.dark .area-main:hover { background: #ffffff; }
+.area-main:disabled { opacity: .45; }
+.area-ghost { background: rgba(40, 30, 10, .06); color: var(--color-ink); }
+.dark .area-ghost { background: rgba(255, 255, 255, .08); }
+.area-ghost:disabled { opacity: .5; }
+@media (min-width: 640px) { .area-main, .area-ghost { height: 46px; } .area-dock { bottom: -28px; padding-bottom: 28px; margin-bottom: -28px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .area-view, .area-fresh, .area-flash, .area-success, .area-success > span { animation: none; }
+  .area-row, .area-chev, .area-proof > span { transition: none; }
+}

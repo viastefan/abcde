@@ -29,7 +29,9 @@ export type CoinKind =
   | "woche"
   | "praemie"
   | "praemie-rueck"
-  | "historie";
+  | "historie"
+  | "problem"
+  | "nachweis";
 
 export type CoinEntry = {
   id: string;
@@ -48,6 +50,10 @@ export const COIN_RULES = {
   aufgabe: 8,
   rundgang: 12,
   woche: 25,
+  /** Problem gelöst (Bereichs-Sheet). */
+  problem: 6,
+  /** Bereich mit Nachweis-Foto erledigt. */
+  nachweis: 2,
 } as const;
 
 export const ledgerPrefix = (companyId: string, email: string) =>
