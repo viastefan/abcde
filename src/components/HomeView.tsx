@@ -34,6 +34,7 @@ import TwoLineHeading from "./TwoLineHeading";
 import TeamLive, { type TeamPerson } from "./TeamLive";
 import InfoChip, { ChipIcon } from "./InfoChip";
 import ObjectIcon from "./ObjectIcon";
+import MyObjects, { myObjects, nextLabel, hm } from "./MyObjects";
 import { runShiftAction, type ShiftActionKind } from "@/lib/shiftaction";
 import { loadQueue, OFFLINE_QUEUE_EVENT } from "@/lib/offlinequeue";
 import { matchSite, osmPointUrl } from "@/lib/geo";
@@ -708,6 +709,18 @@ export default function HomeView({
   // Eigene Schicht heute (für die Admin-Startseiten-Regel 11.12.2026).
   const todayLocal = new Date().toDateString();
   const hasOwnShiftToday = shifts.some((s) => new Date(s.startAt).toDateString() === todayLocal);
+  const myObjectList = useMemo(
+    () =>
+      myObjects({
+        sites: companySites,
+        plan,
+        shifts,
+        taskSites: tasks.map((t) => t.siteName || "").filter(Boolean),
+        userEmail,
+        crewSites: teamToday.map((p) => p.site || "").filter(Boolean),
+      }),
+    [companySites, plan, shifts, tasks, userEmail, teamToday],
+  );
   // Projekt-Filter (Stefan, 22:58 Uhr): Ist ein Projekt gewählt,
   // zählen NUR dessen Aufgaben/Einsätze — Inhalte anderer Projekte
   // (z. B. Praxis Dr. Sommer) erscheinen in der Stadtpark-Ansicht
@@ -1500,6 +1513,13 @@ export default function HomeView({
       </button>
       )}
 
+      {/* ── Deine Objekte (14.12.2026): Slider für Team-Mitglieder ── */}
+      {!isLead && (
+        <div className="bento-full">
+          <MyObjects items={myObjectList} onOpen={(site) => setDetailProject(site)} />
+        </div>
+      )}
+
       {/* ── Schnellzugriffe ──────────────────────────────────────────── */}
       <div className="bento-half">
       <h3 className="mt-10 text-section font-bold tracking-tight">Schnellzugriffe</h3>
@@ -1623,8 +1643,8 @@ export default function HomeView({
               <p className="text-[21px] font-extrabold tracking-tight">{site.name}</p>
               <div className="mt-4 flex flex-col gap-3">
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-[13.5px] font-semibold text-soft">Standort</span>
-                  <span className="text-right text-[14.5px] font-bold">
+                  <span className="text-[14px] font-semibold text-soft">Standort</span>
+                  <span className="text-right text-[15px] font-bold">
                     {site.address || "Adresse hinterlegt"}
                     {" "}
                     <a href={osmPointUrl(site.lat, site.lng)} target="_blank" rel="noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
@@ -1633,20 +1653,36 @@ export default function HomeView({
                   </span>
                 </p>
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-[13.5px] font-semibold text-soft">Auftraggeber</span>
-                  <span className="text-right text-[14.5px] font-bold">{clientLabel}</span>
+                  <span className="text-[14px] font-semibold text-soft">Auftraggeber</span>
+                  <span className="text-right text-[15px] font-bold">{clientLabel}</span>
                 </p>
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-[13.5px] font-semibold text-soft">Radius</span>
-                  <span className="text-right text-[14.5px] font-bold tabular-nums">{site.radiusM} m</span>
+                  <span className="text-[14px] font-semibold text-soft">Radius</span>
+                  <span className="text-right text-[15px] font-bold tabular-nums">{site.radiusM} m</span>
                 </p>
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-[13.5px] font-semibold text-soft">Heute vor Ort</span>
-                  <span className="text-right text-[14.5px] font-bold">{crew.length > 0 ? crew.map((p) => p.name).join(", ") : "Noch niemand"}</span>
+                  <span className="text-[14px] font-semibold text-soft">Heute vor Ort</span>
+                  <span className="text-right text-[15px] font-bold">{crew.length > 0 ? crew.map((p) => p.name).join(", ") : "Noch niemand"}</span>
                 </p>
+                {(() => {
+                  const mine = myObjectList.find((x) => x.site.id === site.id);
+                  if (!mine || isLead) return null;
+                  return (
+                    <>
+                      <p className="flex items-baseline justify-between gap-3">
+                        <span className="text-[14px] font-semibold text-soft">Dein nächster Einsatz</span>
+                        <span className="text-right text-[15px] font-bold">{mine.next ? nextLabel(mine.next) : "keiner geplant"}</span>
+                      </p>
+                      <p className="flex items-baseline justify-between gap-3">
+                        <span className="text-[14px] font-semibold text-soft">Deine Stunden im Monat</span>
+                        <span className="text-right text-[15px] font-bold tabular-nums">{hm(mine.monthMs)}</span>
+                      </p>
+                    </>
+                  );
+                })()}
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="text-[13.5px] font-semibold text-soft">Aufgaben heute</span>
-                  <span className="text-right text-[14.5px] font-bold tabular-nums">{siteTasks.length}</span>
+                  <span className="text-[14px] font-semibold text-soft">Aufgaben heute</span>
+                  <span className="text-right text-[15px] font-bold tabular-nums">{siteTasks.length}</span>
                 </p>
               </div>
               <button

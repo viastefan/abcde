@@ -61,9 +61,12 @@ export default function ObjectIcon({
   className = "",
   imageUrl,
   bare,
+  tile,
 }: {
-  /** Ohne Kachel: Motiv frei in der Primärfarbe (Schicht-Listen). */
+  /** Motiv füllt die ganze Größe (für Listen, die selbst skalieren). */
   bare?: boolean;
+  /** Alte farbige Clay-Kachel (nur noch auf ausdrücklichen Wunsch). */
+  tile?: boolean;
   name: string;
   size?: number;
   className?: string;
@@ -93,6 +96,22 @@ export default function ObjectIcon({
         className={`shrink-0 object-cover ${className}`}
         style={{ width: size, height: size, borderRadius: radius }}
       />
+    );
+  }
+  // Ohne Container (Stefan, 14.12.2026): Standard ist das freie Motiv
+  // in der Primärfarbe; ohne `bare` sitzt es mittig in derselben Box,
+  // damit bestehende Layouts ihre Maße behalten.
+  if (!tile && !bare) {
+    const g = Math.round(size * 0.74);
+    return (
+      <span aria-hidden className={`inline-grid shrink-0 place-items-center ${className}`} style={{ width: size, height: size }}>
+        <svg width={g} height={g} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+          {nodes.map(([tag, attrs], i) => {
+            const { key: _k, ...rest } = attrs as Record<string, string>;
+            return createElement(tag, { key: i, ...rest });
+          })}
+        </svg>
+      </span>
     );
   }
   if (bare) {

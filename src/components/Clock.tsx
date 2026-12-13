@@ -981,7 +981,7 @@ export default function Clock({
             lng: activeSite.lng,
             label: activeSite.name,
             sub: activeSite.address || "Objekt",
-            color: atSite ? "#1e9e5a" : "#2545d3",
+            color: atSite ? "#1a8cff" : "#2545d3",
             href: osmPointUrl(activeSite.lat, activeSite.lng),
           },
         ]

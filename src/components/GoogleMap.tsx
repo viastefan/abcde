@@ -63,7 +63,7 @@ function pinIcon(color: string): string {
 }
 
 function liveIcon(): string {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><circle cx='17' cy='17' r='15' fill='#1d9e62' opacity='0.25'/><circle cx='17' cy='17' r='9' fill='#1d9e62' stroke='white' stroke-width='3'/></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><circle cx='17' cy='17' r='15' fill='#1a8cff' opacity='0.25'/><circle cx='17' cy='17' r='9' fill='#1a8cff' stroke='white' stroke-width='3'/></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 

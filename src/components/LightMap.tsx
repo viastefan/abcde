@@ -39,7 +39,7 @@ function project(lat: number, lng: number, zoom: number) {
 }
 
 /** Ruhige Objekt-Farben (Schifta-Palette, keine Verläufe). */
-const SITE_COLORS = ["#2545d3", "#7763b4", "#0e9594", "#b07d4f", "#1d9e62", "#64748b", "#a16207", "#7c6aa8"];
+const SITE_COLORS = ["#2545d3", "#7763b4", "#0e9594", "#b07d4f", "#1a8cff", "#64748b", "#a16207", "#7c6aa8"];
 export function siteColor(name: string): string {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (Math.imul(h, 31) + name.charCodeAt(i)) | 0;
