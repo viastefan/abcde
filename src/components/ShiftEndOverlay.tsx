@@ -63,8 +63,8 @@ export default function ShiftEndOverlay() {
       onClick={close}
     >
       <div className="animate-rise flex w-full max-w-[340px] flex-col items-center px-6 text-center">
-        <SuccessSeal size={76} />
-        <p className="mt-7 text-balance text-[24px] font-bold leading-[1.2] tracking-[-0.02em] text-ink">{data.satz}</p>
+        <SuccessSeal size={64} />
+        <p className="mt-4 text-balance text-[24px] font-bold leading-[1.2] tracking-[-0.02em] text-ink">{data.satz}</p>
         {/* Vertrauen: ruhige Karte statt Zeilen-Stapel. */}
         <div className="mt-8 flex w-full items-start gap-3.5 rounded-[22px] bg-fill px-4 py-4 text-left">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper text-primary" aria-hidden>

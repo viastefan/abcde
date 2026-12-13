@@ -461,7 +461,14 @@ function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, se
   const key = `${tone}|${dark ? "d" : "l"}|${fq}|${aq}`;
   const hit = colorCache.get(key);
   if (hit) return hit;
-  const [f, b] = tone === "grau" ? GRAU[dark ? "dunkel" : "hell"] : TONES[tone];
+  // Blau im Dunkeln (13.12.2026): Kornblume statt Königsblau, sonst
+  // versinken die Punkte im warmen Dunkel.
+  const [f, b] =
+    tone === "grau"
+      ? GRAU[dark ? "dunkel" : "hell"]
+      : tone === "blau" && dark
+        ? ([[150, 185, 250], [120, 130, 200]] as [[number, number, number], [number, number, number]])
+        : TONES[tone];
   const t = fq / 24;
   const r = Math.round(b[0] + (f[0] - b[0]) * t);
   const g = Math.round(b[1] + (f[1] - b[1]) * t);
