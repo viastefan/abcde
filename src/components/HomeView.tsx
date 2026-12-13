@@ -1548,18 +1548,20 @@ export default function HomeView({
           <div className="mt-3 flex flex-col gap-3">
             {festag.decisions.map((d) => (
               <article key={d.id} className="rounded-card bg-white p-5 card-soft">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[19px] font-bold leading-[1.15] tracking-tight">{d.title}</span>
+                {/* Entscheidung (Stefan, 13.12.2026): nur die Frage, sie
+                    bricht dicht um; darunter Projekt und Frist als
+                    Kapseln, kein kleiner Fließtext. */}
+                <h4 className="text-[19px] font-bold leading-[1.12] tracking-tight">{d.title}</h4>
+                <span className="mt-2.5 flex flex-wrap gap-1.5">
                   {d.dueLabel && (
-                    <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-semibold tg tg-red">
-                      {d.dueLabel}
+                    <span className="rounded-full px-2.5 py-1 text-[14px] font-semibold tg tg-red">{d.dueLabel}</span>
+                  )}
+                  {d.project && (
+                    <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-[14px] font-semibold text-soft dark:bg-white/10">
+                      {d.project}
                     </span>
                   )}
-                </div>
-                <p className="mt-1.5 text-[15px] font-medium text-soft">
-                  {d.project}
-                  {d.context ? ` · ${d.context}` : ""}
-                </p>
+                </span>
                 <a
                   href={d.url}
                   target="_blank"

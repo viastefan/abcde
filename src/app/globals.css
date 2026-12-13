@@ -4756,3 +4756,7 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
    Sidebar-Breite = Versatz der Karte, nichts liegt unter der Karte;
    die Leiste hat links und rechts je 20 px Luft (px-5). */
 :root { --sb-w: min(296px, 78vw); }
+
+/* Eingabeleiste einzeilig (Stefan, 13.12.2026): auch geöffnet startet
+   das Feld mit genau einer Zeile und wächst erst mit dem Text. */
+.kc-dock.is-open .kc-ta { min-height: 0; }

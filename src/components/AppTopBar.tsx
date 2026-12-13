@@ -397,10 +397,16 @@ export default function AppTopBar({
               <span className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
                 {/* Licht statt erkennbarer Iris (13.12.2026): hinter dem
                     Bild leuchtet es nur weich, ab Plus in Bewegung. */}
-                <AiSignDock size={32} collapse={8}>
+                <span className="relative inline-grid h-8 w-2 place-items-center">
                   <span className={`avatar-glow ${roleAnimated ? "is-live" : ""}`} />
-                </AiSignDock>
+                </span>
               </span>
+            </span>
+            {/* Iris sichtbar (Stefan, 13.12.2026, 17:03 Uhr: „wo ist
+                denn Iris?"): ruhend rechts neben dem Profilbild, nicht
+                mehr dahinter versteckt. */}
+            <span className="pointer-events-none absolute left-[calc(100%+11px)] top-1/2 -translate-y-1/2" aria-hidden>
+              <AiSignDock size={28} rest />
             </span>
           </button>
         )}
@@ -422,7 +428,7 @@ export default function AppTopBar({
             type="button"
             onClick={() => setSwitcherOpen(true)}
             aria-label="Unternehmen oder Projekt wechseln"
-            className="ml-5 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
+            className="ml-[54px] flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
           >
             <span className="min-w-0">
               <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
@@ -437,7 +443,7 @@ export default function AppTopBar({
             </svg>
           </button>
         ) : (
-          <div className="ml-5 flex min-w-0 flex-1 items-center gap-2 text-left lg:hidden" aria-label="Dein Projekt">
+          <div className="ml-[54px] flex min-w-0 flex-1 items-center gap-2 text-left lg:hidden" aria-label="Dein Projekt">
             <span className="min-w-0">
               <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
                 {company?.name || "\u00A0"}
