@@ -209,6 +209,7 @@ export const MCP_TOOLS: ToolDef[] = [
         endTime: { type: "string", description: "Ende HH:MM (optional)" },
         title: { type: "string", description: "Was/wo — z. B. Fitnessstudio putzen" },
         label: { type: "string", description: "Objekt/Kunde (optional)" },
+        note: { type: "string", description: "Besonderheiten für die Person: Zugang, Schlüssel, Grund der Schicht (optional)" },
       },
     },
     async run(ctx, args) {
@@ -229,6 +230,7 @@ export const MCP_TOOLS: ToolDef[] = [
         endTime: cleanTime(args.endTime),
         title,
         label: cleanText(args.label, 80),
+        ...(cleanText(args.note, 500) ? { note: cleanText(args.note, 500) } : {}),
         assignedBy:
           target.person.email !== ctx.user.email.toLowerCase()
             ? ctx.user.email.toLowerCase()

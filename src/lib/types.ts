@@ -948,6 +948,8 @@ export type ScheduleEntry = {
   /** Was / wo — z. B. „Fitnessstudio putzen" */
   title: string;
   label?: string;
+  /** Besonderheiten für die Person (Schlüssel, Zugang, Grund) — max. 500 Zeichen. */
+  note?: string;
   /** Gesetzt, wenn ein Admin diesen Einsatz für den Nutzer geplant hat. */
   assignedBy?: string;
   /** Gesetzt, wenn der Einsatz automatisch aus einem Putzplan erzeugt wurde. */

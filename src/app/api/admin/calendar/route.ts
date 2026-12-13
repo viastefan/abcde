@@ -75,6 +75,7 @@ export async function GET(req: Request) {
         endTime: e.endTime,
         title: e.title,
         label: e.label,
+        note: e.note,
         assignedBy: e.assignedBy,
         planId: e.planId,
         seriesId: e.seriesId,

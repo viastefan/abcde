@@ -61,6 +61,7 @@ export async function POST(req: Request) {
     const startTime = cleanTime(body.startTime);
     const endTime = cleanTime(body.endTime);
     const title = cleanText(body.title, 120);
+    const note = cleanText(body.note, 500);
     const dates = Array.isArray(body.dates) ? body.dates.map(cleanDate).filter(Boolean) : [];
     if (!startTime || !title || !dates.length) {
       return NextResponse.json({ error: "Startzeit, Titel und Termine werden gebraucht." }, { status: 400 });
@@ -84,6 +85,7 @@ export async function POST(req: Request) {
         endTime,
         title,
         label: cleanText(body.label, 80),
+        ...(note ? { note } : {}),
         assignedBy: user.email,
         createdAt: now,
       };
@@ -114,7 +116,7 @@ export async function POST(req: Request) {
         companyId: company.id,
         kind: "assignment",
         title: created === 1 ? "Neuer Einsatz für dich" : `${created} neue Einsätze für dich`,
-        body: `„${title}" · ${startTime}${endTime ? `–${endTime}` : ""} Uhr · erster Termin ${dates[0]}${cleanText(body.label, 80) ? ` · ${cleanText(body.label, 80)}` : ""} — geplant von ${user.name}.`,
+        body: `„${title}" · ${startTime}${endTime ? `–${endTime}` : ""} Uhr · erster Termin ${dates[0]}${cleanText(body.label, 80) ? ` · ${cleanText(body.label, 80)}` : ""} — geplant von ${user.name}.${note ? ` Besonderheiten: ${note}` : ""}`,
       });
     }
     return NextResponse.json({ created, warnings: [...new Set(warnings)] }, { status: 201 });

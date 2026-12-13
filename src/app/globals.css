@@ -3405,6 +3405,103 @@ button.cal2-row:active { transform: scale(.985); }
 .cal2-time { min-width: 92px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
 .cal2-cap { width: 4px; height: 30px; border-radius: 999px; flex: none; }
 
+/* Kalender mit KI (13.12.2026): Zeile am Fuß, Halten-Menü, Tag im Sheet.
+   Warmes Glas, keine Linien, Apple-Kurve. */
+.cal2-day { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.cal2-day.is-held { opacity: 0; }
+.cai-held {
+  position: fixed; display: grid; place-items: center; border-radius: 999px;
+  font-size: 17px; font-weight: 800; color: var(--color-ink); background: rgba(255,252,245,.95);
+  box-shadow: 0 12px 30px -10px rgba(30,22,10,.45);
+  animation: cai-lift .34s cubic-bezier(.32,.72,0,1) both;
+}
+.dark .cai-held { background: rgba(58,54,48,.95); color: #f4f3ee; }
+.cai-held.is-today { background: #17181c; color: #f4f3ee; }
+.dark .cai-held.is-today { background: #f4f3ee; color: #17181c; }
+@keyframes cai-lift { from { transform: scale(1); } to { transform: scale(1.22); } }
+.cai-dock {
+  position: sticky; bottom: max(14px, calc(env(safe-area-inset-bottom) + 6px)); z-index: 40;
+  display: flex; flex-direction: column; gap: 8px; margin-top: 18px;
+}
+.cai-dock::before {
+  content: ""; position: absolute; left: -24px; right: -24px; bottom: -24px; height: 110px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, var(--color-paper) 40%, color-mix(in srgb, var(--color-paper) 0%, transparent));
+}
+.cai-bar, .cai-card {
+  background: rgba(255, 252, 245, 0.8);
+  -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 0 0 .5px rgba(40,30,10,.06), 0 18px 40px -20px rgba(40,30,10,.38);
+}
+.dark .cai-bar, .dark .cai-card { background: rgba(38,36,32,.82); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 40px -18px rgba(0,0,0,.85); }
+.cai-bar { display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 4px; border-radius: 30px; transition: box-shadow .3s ease; }
+.cai-bar:focus-within { box-shadow: inset 0 1px 0 rgba(255,255,255,.75), 0 0 0 2px rgba(37,69,211,.22), 0 18px 40px -20px rgba(40,30,10,.38); }
+.dark .cai-bar:focus-within { box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 2px rgba(138,175,246,.28), 0 18px 40px -18px rgba(0,0,0,.85); }
+.cai-send { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); transition: transform .25s cubic-bezier(.32,.72,0,1); }
+.cai-send:active, .cai-auto:active { transform: scale(.9); }
+.cai-auto { height: 40px; flex: none; padding: 0 16px; border-radius: 999px; font-size: 14.5px; font-weight: 700; background: rgba(40,30,10,.06); color: var(--color-ink); transition: transform .25s cubic-bezier(.32,.72,0,1); }
+.dark .cai-auto { background: rgba(255,255,255,.09); }
+.cai-card { border-radius: 26px; padding: 14px 14px 10px; }
+.cai-x { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 999px; background: rgba(40,30,10,.06); color: var(--color-soft); }
+.dark .cai-x { background: rgba(255,255,255,.08); }
+.cai-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 16px; background: rgba(40,30,10,.04); animation: cai-in .42s cubic-bezier(.32,.72,0,1) both; }
+.dark .cai-item { background: rgba(255,255,255,.05); }
+.cai-rise { animation: cai-in .46s cubic-bezier(.32,.72,0,1) both; }
+@keyframes cai-in { from { opacity: 0; transform: translateY(8px) scale(.98); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+.cai-shimmer {
+  background: linear-gradient(90deg, var(--color-soft) 0%, var(--color-ink) 45%, var(--color-soft) 90%);
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: cai-sh 1.6s linear infinite;
+}
+@keyframes cai-sh { from { background-position: 110% 0; } to { background-position: -110% 0; } }
+.cai-scrim {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(30, 24, 14, .18);
+  -webkit-backdrop-filter: blur(10px) saturate(120%); backdrop-filter: blur(10px) saturate(120%);
+  animation: cai-fade .24s ease both;
+}
+.dark .cai-scrim { background: rgba(0,0,0,.4); }
+@keyframes cai-fade { from { opacity: 0; } to { opacity: 1; } }
+.cai-menu {
+  position: fixed; border-radius: 22px; padding-bottom: 6px; overflow: hidden;
+  background: rgba(255, 252, 245, 0.9);
+  -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 30px 60px -24px rgba(30,22,10,.45);
+  transform-origin: top center;
+  animation: cai-pop .38s cubic-bezier(.32,.72,0,1) both;
+}
+.dark .cai-menu { background: rgba(44,41,36,.9); box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 30px 60px -20px rgba(0,0,0,.8); }
+@keyframes cai-pop { from { opacity: 0; transform: scale(.86); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.cai-mi {
+  display: flex; align-items: center; gap: 12px; width: calc(100% - 12px); margin: 0 6px; min-height: 46px; padding: 0 12px;
+  border-radius: 14px; font-size: 16px; font-weight: 600; color: var(--color-ink);
+  animation: cai-in .34s cubic-bezier(.32,.72,0,1) both;
+}
+.cai-mi:hover, .cai-mi:active { background: rgba(40,30,10,.06); }
+.dark .cai-mi:hover, .dark .cai-mi:active { background: rgba(255,255,255,.07); }
+.cai-day-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: rgba(40,30,10,.04); transition: transform .18s cubic-bezier(.32,.72,0,1); }
+.cai-day-row:active { transform: scale(.985); }
+.dark .cai-day-row { background: rgba(255,255,255,.05); }
+.cai-person { display: flex; flex-direction: column; align-items: center; flex: none; width: 76px; padding: 8px 4px; border-radius: 20px; transition: background-color .2s, transform .2s cubic-bezier(.32,.72,0,1); }
+.cai-person:active { transform: scale(.94); }
+.cai-person.is-on { background: rgba(37,69,211,.09); color: #2545d3; }
+.dark .cai-person.is-on { background: rgba(138,175,246,.14); color: #8aaff6; }
+.cai-person.is-off { opacity: .5; }
+.cai-chip {
+  display: inline-flex; align-items: center; gap: 7px; flex: none; height: 38px; padding: 0 14px 0 10px; border-radius: 999px;
+  font-size: 14.5px; font-weight: 600; background: rgba(40,30,10,.05); color: var(--color-ink);
+  transition: background-color .2s, color .2s, transform .2s cubic-bezier(.32,.72,0,1);
+}
+.cai-chip:active { transform: scale(.95); }
+.dark .cai-chip { background: rgba(255,255,255,.07); }
+.cai-chip.is-on { background: var(--color-ink); color: var(--color-paper); }
+.cai-chip.is-on .text-soft { color: inherit; opacity: .7; }
+.cai-sum { padding: 14px 16px; border-radius: 20px; background: rgba(37,69,211,.06); }
+.dark .cai-sum { background: rgba(138,175,246,.1); }
+@media (prefers-reduced-motion: reduce) {
+  .cai-held, .cai-item, .cai-rise, .cai-menu, .cai-mi, .cai-scrim, .cai-shimmer { animation: none; }
+  .cai-shimmer { color: var(--color-ink); background: none; }
+}
+
 /* Verträge (13.12.2026): Überblick-Karte und Vertragszeilen in der
    warmen Fläche der App, ohne Linien. */
 .contract-sum { background: rgba(255, 255, 255, 0.72); box-shadow: 0 1px 2px rgba(20,16,10,.04), 0 18px 40px -28px rgba(20,16,10,.25); }
