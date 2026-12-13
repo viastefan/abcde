@@ -138,7 +138,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
         </div>
       </div>
 
-      <ul className="mt-8 flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-14">
+      <ul className="mt-8 flex flex-col">
         {days.map(({ date, ms, breakMs, count, dayShifts }) => {
           const isToday = sameDay(date, today);
           const key = date.toISOString();
@@ -153,48 +153,57 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
               : dayShifts.length > 0
                 ? "bg-live"
                 : "bg-ink";
+          const wd = date.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
+          const empty = dayShifts.length === 0;
+          const meta = [
+            count === 1 ? "1 Schicht" : count > 1 ? `${count} Schichten` : "",
+            breakMs >= 60000 ? `Pause ${formatDuration(breakMs)}` : "",
+          ].filter(Boolean).join(", ");
           return (
-            <li key={key} className=" py-4">
+            <li key={key} className={empty ? "py-1.5" : "py-2.5"}>
+              {/* Klarer (13.12.2026, Stefan: „besser klarer darstellen"):
+                  links ein fester Datumsblock (Wochentag klein, Tag groß,
+                  heute gefüllt), Mitte Balken und eine kurze Zeile, rechts
+                  die Summe. Nichts bricht um, leere Tage bleiben leise. */}
               <button
-                onClick={() => setOpenDay(isOpen ? null : key)}
-                className="w-full text-left"
-                aria-expanded={isOpen}
+                onClick={() => !empty && setOpenDay(isOpen ? null : key)}
+                className={`flex w-full items-center gap-4 text-left ${empty ? "cursor-default" : ""}`}
+                aria-expanded={empty ? undefined : isOpen}
+                aria-label={`${date.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}${empty ? ", frei" : `, ${formatDuration(ms)}`}`}
               >
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className={`text-[17px] font-semibold tracking-tight ${isToday ? "" : "text-soft"}`}>
-                    {date.toLocaleDateString("de-DE", { weekday: "long" })}
-                    {/* Datum deutlich hervorgehoben (Stefan, 23:56 Uhr). */}
-                    <span className="ml-2 text-[19px] font-bold text-ink">
-                      {date.toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
-                    </span>
-                    {isToday && (
-                      <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle text-[14px] font-bold text-white">
-                        Heute
+                <span
+                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl leading-none ${
+                    isToday ? "bg-primary text-white" : empty ? "text-faint" : "bg-fill text-ink"
+                  }`}
+                >
+                  <span className="flex flex-col items-center gap-0.5">
+                    <span className={`text-[14px] font-semibold ${isToday ? "text-white/85" : empty ? "" : "text-soft"}`}>{wd}</span>
+                    <span className="text-[19px] font-bold tabular-nums tracking-tight">{date.getDate()}</span>
+                  </span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  {empty ? (
+                    <span className="text-[15px] font-medium text-faint">{isToday ? "Heute noch nichts erfasst" : "Frei"}</span>
+                  ) : (
+                    <>
+                      <span className="block h-2 overflow-hidden rounded-full bg-fill">
+                        <span
+                          className={`block h-full rounded-full transition-all ${barClass}`}
+                          style={{ width: `${Math.max(4, Math.round((ms / maxMs) * 100))}%` }}
+                        />
                       </span>
-                    )}
-                  </span>
-                  <span className="text-sm tabular-nums text-soft">
-                    {/* Tages-Summe als stärkste Zahl der Zeile (Bündel 5:
-                        Zahlen-Hierarchie geschärft), Rest bleibt leise.
-                        Pause in Grau (Ansage 11.12.2026). */}
-                    <span className="text-[16px] font-bold tabular-nums text-ink">
-                      {ms > 0 ? formatDuration(ms) : "—"}
-                    </span>
-                    {breakMs > 0 && <span> · Pause {formatDuration(breakMs)}</span>}
-                    {count > 1 ? ` · ${count} Schichten` : ""}
-                  </span>
-                </div>
-                {ms > 0 && (
-                  <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-fill">
-                    <div
-                      className={`h-full rounded-full transition-all ${barClass}`}
-                      style={{ width: `${Math.round((ms / maxMs) * 100)}%` }}
-                    />
-                  </div>
+                      <span className="mt-1.5 block truncate text-[14px] font-medium text-soft">
+                        {isToday ? `Heute${meta ? `, ${meta}` : ""}` : meta}
+                      </span>
+                    </>
+                  )}
+                </span>
+                {!empty && (
+                  <span className="shrink-0 text-[17px] font-bold tabular-nums tracking-tight">{formatDuration(ms)}</span>
                 )}
               </button>
               {isOpen && dayShifts.length > 0 && (
-                <div className="mt-4 flex flex-col gap-5">
+                <div className="mt-3 flex flex-col gap-5 pl-16">
                   {dayShifts.map((s) => (
                     <div key={s.id}>
                       <p className="text-[15px] font-semibold tracking-tight">

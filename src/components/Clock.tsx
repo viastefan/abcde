@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
 import { patchShiftWithRetry } from "@/lib/shiftaction";
 import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
@@ -90,8 +90,15 @@ export async function getGeoForStart(): Promise<Geo | undefined> {
 function clockTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
-function dayLabel(iso: string): string {
-  return new Date(iso).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+/** Tageskopf der Schichtenliste: „Heute", „Gestern" oder „Do., 10. Dez.". */
+function dayHead(iso: string): string {
+  const d = new Date(iso);
+  const t = new Date();
+  const y = new Date(t);
+  y.setDate(t.getDate() - 1);
+  if (d.toDateString() === t.toDateString()) return "Heute";
+  if (d.toDateString() === y.toDateString()) return "Gestern";
+  return d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
 }
 
 /** „02:23:42“ — große Timer-Anzeige. */
@@ -1453,17 +1460,34 @@ export default function Clock({
               Zeilen sind auf eine Hauptzeile verdichtet — Dauer + Tag
               + Zeit, höchstens zwei Status-Chips. */}
           <ul className="shift-list mt-4 flex flex-col gap-1 rounded-[30px] p-2">
-            {done.slice(0, 14).map((s) => (
-              <li key={s.id} className="rounded-[24px]">
+            {done.slice(0, 14).map((s, i, arr) => {
+              const dk = new Date(s.startAt).toDateString();
+              const newDay = i === 0 || new Date(arr[i - 1].startAt).toDateString() !== dk;
+              const daySum = newDay
+                ? arr.filter((x) => new Date(x.startAt).toDateString() === dk).reduce((t, x) => t + netMs(x), 0)
+                : 0;
+              return (
+              <Fragment key={s.id}>
+              {/* Nach Tagen gruppiert (13.12.2026, „besser klarer"): der
+                  Tag steht einmal als Zeile mit Summe, die Schichten
+                  darunter tragen nur noch die Uhrzeit — nichts wird
+                  abgeschnitten. */}
+              {newDay && (
+                <li className={`flex items-baseline justify-between px-3 pb-1 ${i === 0 ? "pt-2" : "pt-5"}`} aria-hidden>
+                  <span className="text-[15px] font-bold tracking-tight">{dayHead(s.startAt)}</span>
+                  <span className="text-[14px] font-semibold tabular-nums text-soft">{formatDuration(daySum)}</span>
+                </li>
+              )}
+              <li className="rounded-[24px]">
                 {/* Eine Zeile je Schicht (13.12.2026): Objekt-Zeichen, Ort und
                     Tag, rechts die Dauer; die ganze Zeile klappt die Details auf. */}
                 <button
                   type="button"
                   onClick={() => setDetailOpenId(detailOpenId === s.id ? null : s.id)}
                   aria-expanded={detailOpenId === s.id}
-                  className="flex w-full items-center gap-3 rounded-[24px] px-3 py-3 text-left transition active:scale-[0.99]"
+                  className="flex w-full items-center gap-2.5 rounded-[24px] px-2.5 py-3 text-left transition active:scale-[0.99]"
                 >
-                  <ObjectIcon name={s.label || "Schicht"} size={44} />
+                  <ObjectIcon name={s.label || "Schicht"} size={36} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="truncate text-[16.5px] font-bold tracking-tight">{s.label || "Schicht"}</span>
@@ -1477,10 +1501,10 @@ export default function Clock({
                       )}
                     </span>
                     <span className="mt-0.5 block truncate text-[14px] font-medium text-soft">
-                      {dayLabel(s.startAt)}, {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
+                      {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "läuft"}{s.endAt ? " Uhr" : ""}
                     </span>
                   </span>
-                  <span className="shrink-0 text-[19px] font-extrabold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
+                  <span className="shrink-0 text-[17px] font-bold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 text-faint transition-transform duration-300 ${detailOpenId === s.id ? "rotate-90" : ""}`}><path d="M9 5l7 7-7 7" /></svg>
                 </button>
                 <div className="px-3">
@@ -1783,7 +1807,9 @@ export default function Clock({
                 )}
                 </div>
               </li>
-            ))}
+              </Fragment>
+              );
+            })}
           </ul>
       </section>
       )}
