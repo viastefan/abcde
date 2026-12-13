@@ -16,6 +16,9 @@ import Iris, { type IrisState } from "./Iris";
  *    für Screenreader im Dokument.
  *  - IrisLoader: kleine, lebendige Iris mit Text — überall, wo etwas
  *    lädt (statt nackter „Einen Moment …"-Zeile oder Grau-Gerüst).
+ *    Lade-Farben (Stefan, 13.12.2026): Loader + Loop laufen im Ton
+ *    „farben" — die Punkte tragen unterschiedliche, dezente Farben
+ *    aus der Marken-Farbwelt statt Grau (s. Iris.tsx, FARBEN).
  */
 
 /** Wörter höchstens 6 Zeichen: die Zeichenfläche der Iris ist 3,4 × Größe breit. */
@@ -143,7 +146,7 @@ export function IrisLoader({
       role="status"
       aria-live="polite"
     >
-      <Iris state="thinking" tone="grau" size={size} />
+      <Iris state="thinking" tone="farben" size={size} />
       <p className="animate-rise text-[13.5px] font-medium text-soft">{text}</p>
     </div>
   );
@@ -191,7 +194,7 @@ export function IrisLoop({ size = 64, className = "" }: { size?: number; classNa
 
   return (
     <div className={`flex flex-col items-center ${className}`} role="status" aria-live="polite">
-      <Iris state={state} tone="grau" size={size} spell={reduced ? null : spell} />
+      <Iris state={state} tone="farben" size={size} spell={reduced ? null : spell} />
       {reduced ? (
         <p className="mt-2 text-[22px] font-extrabold tracking-tight text-ink">{word}</p>
       ) : (

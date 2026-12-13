@@ -287,9 +287,9 @@ function shapeTargets(name: string, count: number, size: number): Goal[] {
   }
 }
 
-export type IrisTone = "blau" | "violett" | "weiss" | "grau";
+export type IrisTone = "blau" | "violett" | "weiss" | "grau" | "farben";
 /** [vorne, hinten] als RGB — Schifta-Blau/Violett statt Festag-Tinte. */
-const TONES: Record<Exclude<IrisTone, "grau">, [[number, number, number], [number, number, number]]> = {
+const TONES: Record<Exclude<IrisTone, "grau" | "farben">, [[number, number, number], [number, number, number]]> = {
   blau: [
     [37, 69, 211],
     [119, 99, 180],
@@ -320,10 +320,47 @@ const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number
   ],
 };
 
+/**
+ * LADE-FARBEN (Stefan, 13.12.2026, 09:30 Uhr): Lade-Punkte tragen
+ * IMMER unterschiedliche Farben — nie mehr einfarbig grau. Die Palette
+ * kommt aus der Farbwelt der App (Field-Mint, Primär-Grün, Logo-
+ * Gelbgrün, Sekundär-Violett), ruhig gebrochen: hinten stark Richtung
+ * Neutral pastelliert, vorne satter. Jeder Punkt behält SEINE Farbe
+ * (stabiler Hash aus seiner Gitter-Position — kein Flackern, kein
+ * Regenbogen-Wechsel), die Tiefe stuft nur die Sättigung. Gilt nur
+ * für Lade-/Arbeits-Zustände (Ton „farben"); Ruhe, Kopf-Iris und
+ * Erfolgs-Momente bleiben grau wie bisher.
+ */
+const FARBEN: [number, number, number][] = [
+  [111, 211, 160], // Field-Mint #6fd3a0
+  [38, 148, 96], // Primär-Grün (aus #127a4c angehoben)
+  [114, 182, 73], // Logo-Gelbgrün #72b649
+  [119, 99, 180], // Sekundär-Violett #7763b4
+];
+
 const colorCache = new Map<string, string>();
-function dotColor(tone: IrisTone, front: number, alpha: number, dark = false): string {
+function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, seed = 0): string {
   const fq = Math.round(front * 24);
   const aq = Math.round(Math.min(1, alpha) * 24);
+  if (tone === "farben") {
+    const idx = Math.abs(Math.trunc(seed)) % FARBEN.length;
+    const key = `farben${idx}|${dark ? "d" : "l"}|${fq}|${aq}`;
+    const hitF = colorCache.get(key);
+    if (hitF) return hitF;
+    const base = FARBEN[idx];
+    const nb: [number, number, number] = dark ? [64, 66, 74] : [233, 231, 221];
+    const mix = (c: [number, number, number], t: [number, number, number], k: number): [number, number, number] => [
+      Math.round(c[0] + (t[0] - c[0]) * k),
+      Math.round(c[1] + (t[1] - c[1]) * k),
+      Math.round(c[2] + (t[2] - c[2]) * k),
+    ];
+    const b = mix(base, nb, dark ? 0.45 : 0.62);
+    const f = dark ? mix(base, [255, 255, 255], 0.16) : base;
+    const t = fq / 24;
+    const s = `rgba(${Math.round(b[0] + (f[0] - b[0]) * t)},${Math.round(b[1] + (f[1] - b[1]) * t)},${Math.round(b[2] + (f[2] - b[2]) * t)},${(aq / 24).toFixed(3)})`;
+    colorCache.set(key, s);
+    return s;
+  }
   const key = `${tone}|${dark ? "d" : "l"}|${fq}|${aq}`;
   const hit = colorCache.get(key);
   if (hit) return hit;
@@ -600,13 +637,21 @@ export default function Iris({
         } else if (tn === "grau") {
           al = Math.min(1, al * 1.15 + 0.05);
           dia = dia * 1.3 + 0.3;
+        } else if (tn === "farben") {
+          // Lade-Farben: mittlere Stufe — satt genug für Creme-Grund,
+          // aber ruhiger als die volle Farb-Stufe unten.
+          al = Math.min(1, al * 1.32 + 0.1);
+          dia = dia * 1.4 + 0.35;
         } else {
           al = Math.min(1, al * 1.55 + 0.16);
           dia = dia * 1.5 + 0.4;
         }
+        // Stabiler Farb-Seed je Punkt aus seiner Gitter-Position:
+        // beim Ton „farben" behält jeder Lade-Punkt seine eigene Farbe.
+        const seed = Math.abs(Math.sin(p[0] * 12.9898 + p[1] * 78.233 + p[2] * 37.719) * 43758.5453) * 997;
         gc.fillStyle = propsRef.current.mini && !dark
           ? `rgba(${Math.round(168 - 92 * front)},${Math.round(164 - 90 * front)},${Math.round(156 - 88 * front)},${Math.min(1, al).toFixed(3)})`
-          : dotColor(tn, front, al, dark);
+          : dotColor(tn, front, al, dark, seed);
         gc.beginPath();
         gc.arc(px, py, dia / 2, 0, Math.PI * 2);
         gc.fill();

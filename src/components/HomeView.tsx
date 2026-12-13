@@ -153,7 +153,7 @@ function CalmRing({ frac, pct }: { frac: number; pct: number | null }) {
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </svg>
-      <span className="absolute text-[11px] font-bold tabular-nums">{pct !== null ? `${pct}%` : ""}</span>
+      <span className="absolute text-[12px] font-bold tabular-nums">{pct !== null ? `${pct}%` : ""}</span>
     </span>
   );
 }
@@ -1545,7 +1545,7 @@ export default function HomeView({
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-section font-bold tracking-tight">Offene Entscheidungen</h3>
             {festag.mode === "demo" && (
-              <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">
+              <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[12px] font-semibold text-soft">
                 Demo
               </span>
             )}
