@@ -55,6 +55,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   }
 
   const state = randomBytes(24).toString("hex");
+  const hintRaw = (url.searchParams.get("hint") || "").trim().slice(0, 120);
+  const hint = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(hintRaw) ? hintRaw : "";
   const base = appBaseUrl(url.origin);
   const redirectUri = callbackUrl(provider, base);
 
@@ -68,6 +70,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
           scope: "openid email profile",
           state,
           prompt: "select_account",
+          // Bekannte Adresse aus dem Formular vorschlagen (nur wenn gültig).
+          ...(hint ? { login_hint: hint } : {}),
         }).toString()
       : "https://appleid.apple.com/auth/authorize?" +
         new URLSearchParams({

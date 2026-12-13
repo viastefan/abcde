@@ -3,7 +3,6 @@ import { Manrope } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import Logo from "@/components/Logo";
 import SiteNav from "@/components/SiteNav";
-import FooterPhrases from "@/components/FooterPhrases";
 import { ConsentOpenButton } from "@/components/CookieBanner";
 import FinaleBand from "@/components/FinaleBand";
 
@@ -94,69 +93,35 @@ export function SiteHeader() {
  */
 export function SiteFooter() {
   return (
-    <footer className="px-6 py-12 text-[14px] text-soft sm:px-10">
-      <div className="grid gap-10 pb-9 lg:grid-cols-[1.4fr_1fr]">
+    <footer className="py-14 text-soft sm:py-20">
+      <div className="flex flex-col gap-12">
         <div>
-          <Logo size={30} animated={false} />
-          <div className="mt-5">
-            <FooterPhrases />
-          </div>
-          <p className="mt-3 max-w-[420px] leading-[1.55]">
-            Zeiterfassung für Reinigungsteams: Schicht starten, Rundgang dokumentieren — Rest läuft von selbst.
-          </p>
-          <p className="mt-3 max-w-[420px] leading-[1.55] text-faint">
-            Verarbeitung in Deutschland, keine US-Tracker.
+          <Logo size={30} animated={false} live />
+          <p className="mt-5 max-w-[380px] leading-[1.5]">
+            Schichtplanung für Reinigungsfirmen. Stefan und Ramon antworten selbst, im Chat unten rechts.
           </p>
         </div>
-        <div>
-          <p className="text-[16px] font-bold tracking-tight text-ink">Persönlich erreichbar — keine Warteschleife.</p>
-          <p className="mt-2 leading-[1.55]">
-            Stefan &amp; Ramon antworten selbst.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link
-              href="/kontakt"
-              className="rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/85"
-            >
-              Kontakt aufnehmen
-            </Link>
-            <Link
-              href="/#demo"
-              className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-ink transition hover:bg-line"
-            >
-              Demo ausprobieren
-            </Link>
-          </div>
+        <div className="grid grid-cols-2 gap-10 lg:grid-cols-4">
+          {SITE_FOOTER_COLS.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <p className="font-bold text-ink">{col.title}</p>
+              <ul className="mt-4 flex flex-col gap-2.5">
+                {col.links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="transition hover:text-ink">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
       </div>
-      <div className="grid gap-10 pt-9 sm:grid-cols-2 lg:grid-cols-4">
-        {SITE_FOOTER_COLS.map((col) => (
-          <nav key={col.title} aria-label={col.title}>
-            <p className="text-[13px] font-bold tracking-tight text-ink">{col.title}</p>
-            <ul className="mt-4 flex flex-col gap-2.5">
-              {col.links.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="transition hover:text-ink">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
-      </div>
-      <div className="mt-10 pt-6">
-        <p className="text-[15px] font-bold tracking-tight text-ink">Fragen zu Schifta?</p>
-        <p className="mt-1.5 max-w-[560px] leading-[1.55]">
-          Schreib uns im Chat unten rechts — Antwort meist am selben Werktag.
-        </p>
-        <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-faint">
-          <span>
-            © {new Date().getFullYear()} {BRAND.name} — Zeiterfassung ohne Zettelwirtschaft.
-          </span>
-          <ConsentOpenButton className="font-medium text-soft underline-offset-2 transition hover:text-ink hover:underline" />
-        </p>
-      </div>
+      <p className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span>© {new Date().getFullYear()} {BRAND.name}</span>
+        <ConsentOpenButton className="font-semibold text-soft transition hover:text-ink" />
+      </p>
     </footer>
   );
 }
@@ -180,10 +145,10 @@ export function PageHero({
   return (
     <section className="pt-16 sm:pt-24">
       {media}
-      <h1 className="max-w-4xl text-[40px] font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+      <h1 className="max-w-4xl">
         {title}
       </h1>
-      <p className="mt-6 max-w-xl text-[17px] leading-[1.55] text-soft">{text}</p>
+      <p className="mt-6 max-w-2xl text-soft">{text}</p>
       {children}
     </section>
   );
@@ -228,9 +193,7 @@ export function PhoneShot({
 export function CtaBand(_props: { title?: string; text?: string }) {
   void _props;
   return (
-    <div className="py-16 sm:py-24">
-      <FinaleBand />
-    </div>
+    <FinaleBand />
   );
 }
 

@@ -7,7 +7,7 @@
 export const BRAND = {
   /** Produktname — an genau einer Stelle gepflegt. */
   name: "Schifta",
-  tagline: "Zeiterfassung ohne Zettelwirtschaft.",
+  tagline: "Schichtplanung ohne Zettelwirtschaft.",
   claim: "Zeit + Standort. Einfach erfasst.",
   description:
     "Schicht starten mit einem Tipp: Zeit und Standort erfasst, Pausen inklusive. Für Reinigung, Handwerk und alle, die unterwegs arbeiten.",

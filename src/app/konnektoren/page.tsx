@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import BrandLogo, { BRAND_NAME } from "@/components/BrandLogo";
 import SiteChat from "@/components/SiteChat";
 
 const SITE_URL = (
@@ -90,6 +91,15 @@ export default function KonnektorenPage() {
           text="Schifta spricht MCP — den offenen Standard, mit dem Claude, ChatGPT und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Schifta aus deiner KI."
         />
 
+        <ul className="site-keep mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
+          {(["claude", "openai", "meta", "cursor"] as const).map((id) => (
+            <li key={id} className="flex items-center gap-3 text-ink">
+              <BrandLogo id={id} size={36} label={BRAND_NAME[id]} />
+              <span className="text-[19px] font-bold">{BRAND_NAME[id]}</span>
+            </li>
+          ))}
+        </ul>
+
         {/* Einrichtung in 3 Schritten */}
         <section className="mt-14 sm:mt-20">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Einrichten in drei Schritten.</h2>
@@ -107,12 +117,12 @@ export default function KonnektorenPage() {
           <div className="mt-6 overflow-hidden rounded-card bg-inkfix text-paperfix">
             <div className="flex flex-wrap items-center justify-between gap-2 px-6 pt-5">
               <h3 className="text-section font-bold tracking-tight">Deine MCP-Konfiguration</h3>
-              <span className="rounded-full bg-paper/10 px-3 py-1 text-[12px] font-bold">Server: {MCP_URL}</span>
+              <span className="rounded-full bg-paper/10 px-3 py-1 text-[14px] font-bold">Server: {MCP_URL}</span>
             </div>
             <pre className="overflow-x-auto px-6 pb-6 pt-4 font-mono text-[13px] leading-[1.6] text-paperfix/85">
               {configSnippet}
             </pre>
-            <p className="border-t border-white/10 px-6 py-4 text-[13.5px] font-medium text-paperfix/60">
+            <p className="border-t border-white/10 px-6 py-4 text-[15px] font-semibold text-paperfix/70">
               Token durch deinen eigenen ersetzen — er steht nur einmal in den Einstellungen.
               Funktioniert mit jedem MCP-fähigen Client (Claude, Muse, ChatGPT u. a.).
             </p>
@@ -138,7 +148,7 @@ export default function KonnektorenPage() {
                 </div>
                 <figcaption className="mt-3 text-center">
                   <span className="block text-[15.5px] font-bold tracking-tight">{r.title}</span>
-                  <span className="mt-0.5 block text-[13.5px] font-medium text-soft">{r.text}</span>
+                  <span className="mt-0.5 block text-[15px] font-semibold text-soft">{r.text}</span>
                 </figcaption>
               </figure>
             ))}

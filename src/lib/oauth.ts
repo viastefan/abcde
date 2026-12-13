@@ -7,6 +7,7 @@
  *
  * Benötigte Variablen:
  *   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+ *   (alternativ GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET)
  *   APPLE_CLIENT_ID (Service-ID), APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY (.p8, \n als \\n erlaubt)
  *   NEXT_PUBLIC_APP_URL (Basis-URL für die Redirect-URIs; ohne sie wird die
  *   Request-Herkunft verwendet)
@@ -39,8 +40,10 @@ export type AppleConfig = {
 };
 
 export function googleConfig(): GoogleConfig | null {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  // Beide Namen gelten: GOOGLE_CLIENT_* (bisher) und GOOGLE_OAUTH_CLIENT_*
+  // (wie in Festag) — so reicht EIN Google-Client für beide Produkte.
+  const clientId = process.env.GOOGLE_CLIENT_ID || process.env.GOOGLE_OAUTH_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET || process.env.GOOGLE_OAUTH_CLIENT_SECRET;
   if (!clientId || !clientSecret) return null;
   return { clientId, clientSecret };
 }

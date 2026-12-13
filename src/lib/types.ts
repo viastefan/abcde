@@ -25,6 +25,8 @@ export type Source = {
   utm_source: string;
   utm_medium: string;
   utm_campaign: string;
+  /** Website-Seite, deren Knopf in die Registrierung führte (?von=…). */
+  cta?: string;
 };
 
 export type StoredUser = {

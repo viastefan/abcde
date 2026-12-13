@@ -31,6 +31,7 @@ const TOPICS = [
   { id: "frage", label: "Frage zur App" },
   { id: "team-firma", label: "Team & Firma" },
   { id: "erstgespraech", label: "Erstgespräch buchen" },
+  { id: "wechsel-check", label: "Wechsel-Check" },
 ] as const;
 
 type TopicId = (typeof TOPICS)[number]["id"];
@@ -366,7 +367,7 @@ export default function SiteChat() {
                   Hauptaussage groß, zweite Zeile ruhig in Grau. */}
               <div className="pb-1 pt-1">
                 <p className="text-[21px] font-bold leading-[1.16] tracking-tight text-ink">
-                  Zeiterfassung ohne Zettelwirtschaft.
+                  Schichtplanung ohne Zettelwirtschaft.
                 </p>
                 <p className="mt-2 text-[14px] leading-[1.5] text-soft">
                   Wähl unten ein Thema — wir melden uns persönlich bei dir.

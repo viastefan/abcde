@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
+import { TEAM_PREIS_EUR_PRO_PERSON as TP, ULTRA_PREIS_EUR_PRO_PERSON as UP, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, STAFFEL_AB, TEAM_MINDEST_EUR, ULTRA_MINDEST_EUR, monatspreis } from "@/lib/tarif";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -11,7 +12,7 @@ const SITE_URL = (
 export const metadata: Metadata = {
   title: `Fragen & Antworten — ${BRAND.name}`,
   description:
-    "Echte Fragen zu Schifta, kurz beantwortet: Installation, Kosten-Einstieg, Prüfsicherheit, Lohnbüro, Wechsel von PlanD, Standort und Offline-Betrieb.",
+    "Echte Fragen zu Schifta, kurz beantwortet: Installation, Preis je Mitarbeiter, KI inklusive, Prüfsicherheit, Lohnbüro, Wechsel von PlanD, Standort und Offline-Betrieb.",
   alternates: { canonical: "/faq" },
   openGraph: {
     type: "website",
@@ -32,7 +33,7 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Was ist Schifta?",
-        a: "Schifta ist eine Zeiterfassungs-App für jeden Beruf: Schicht starten mit einem Tipp am Einsatzort — Zeit und Standort werden erfasst, Pausen inklusive. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
+        a: "Schifta ist Schichtplanung für Reinigungsfirmen und alle, die an wechselnden Einsatzorten arbeiten: Einsätze planen, Schicht mit einem Tipp am Objekt starten, Zeit und Pausen werden festgehalten. Dazu kommen Kalender und Schichtplanung, Aufgaben, Rundgang-Dokumentation mit Foto und KI-Bericht, Verträge und Rechnungen. Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Tablet und Computer.",
       },
       {
         q: "Wie installiere ich die App?",
@@ -53,7 +54,15 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Was kostet Schifta?",
-        a: "Der Start ist kostenlos — direkt im Browser, ohne Kreditkarte und ohne Download. Preise für Team-Funktionen sind noch nicht festgelegt; wir zeigen keine Preise, die nicht gelten. Sobald sie feststehen, stehen sie offen auf der Preis-Seite.",
+        a: `Der Start ist kostenlos. Plus kostet ${TP} € je Mitarbeiter im Monat, Ultra ${UP} € — ab dem ${STAFFEL_AB}. Mitarbeiter ${TEAM_STAFFEL_EUR} € bzw. ${ULTRA_STAFFEL_EUR} €, mindestens ${TEAM_MINDEST_EUR} € bzw. ${ULTRA_MINDEST_EUR} € im Monat, alle Preise netto. Bei 15 Mitarbeitern sind das ${monatspreis("team", 15)} € (Plus) oder ${monatspreis("ultra", 15)} € (Ultra). Den Rechner findest du auf der Preis-Seite.`,
+      },
+      {
+        q: "Wer zählt als Mitarbeiter?",
+        a: "Nur wer im Einsatz arbeitet. Inhaber, Disposition und eingeladene Kunden zählen nie mit — Schifta zählt das selbst, du musst nichts melden.",
+      },
+      {
+        q: "Kostet die KI extra?",
+        a: "Nein. Die KI ist in Plus und Ultra enthalten: Du schreibst einen Satz, sie legt Einsatz, Aufgabe oder Nachricht zur Bestätigung an. Ultra plant zusätzlich selbst ein, wer welchen Einsatz übernimmt, und schlägt Ersatz vor.",
       },
       {
         q: "Muss ich erst eine Demo buchen?",
@@ -71,6 +80,10 @@ const groups: FaqGroup[] = [
       {
         q: "Wird mein Standort dauerhaft überwacht?",
         a: "Nein. Der Standort wird nur in dem Moment erfasst, in dem du deine Schicht startest oder beendest — als Nachweis, dass du am Einsatzort warst. Einen Live-Standort gibt es nur, wenn du ihn für deine laufende Schicht selbst freigibst — und nur, solange deine Schicht läuft.",
+      },
+      {
+        q: "Kann mein Kunde mitsehen?",
+        a: "Ja, wenn du ihn einlädst. Er sieht seine eigenen Objekte und deren Kontrollen und kann selbst eine Kontrolle erfassen — keine Zeiten und keine Team-Daten.",
       },
       {
         q: "Wer sieht meine Zeiten?",
@@ -104,7 +117,7 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Ich nutze PlanD — wie wechsle ich?",
-        a: "Du startest Schifta einfach parallel: kostenlos registrieren, Firma anlegen, Putzpläne und Objekte einrichten, Team einladen. Kein Verkaufsgespräch, keine Wartezeit — und du entscheidest erst, wenn alles läuft.",
+        a: "Eine automatische Übernahme aus PlanD gibt es noch nicht. Darum der Wechsel-Check: Du schickst uns deinen heutigen Plan als Liste, Tabelle oder Foto, wir zeigen dir, wie er in Schifta aussieht, und richten die ersten Objekte mit dir ein — kostenlos. Starten kannst du parallel, ohne Verkaufsgespräch.",
       },
       {
         q: "Brauche ich eine eigene KI für Schifta?",
@@ -145,26 +158,26 @@ export default function FaqPage() {
       />
 
       {groups.map((g) => (
-        <section key={g.title} className="mt-16 border-t border-divider pt-12 sm:mt-20">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{g.title}</h2>
+        <section key={g.title} className="mt-20 sm:mt-28">
+          <h2>{g.title}</h2>
           <div className="mt-10 grid gap-x-10 md:grid-cols-2">
             {g.items.map((f) => (
-              <article key={f.q} className="border-t-2 border-ink py-7">
-                <h3 className="text-section font-bold tracking-tight">{f.q}</h3>
-                <p className="mt-2 text-[15px] leading-[1.55] text-soft">{f.a}</p>
+              <article key={f.q} className="py-6">
+                <h3>{f.q}</h3>
+                <p className="mt-2 text-soft">{f.a}</p>
               </article>
             ))}
           </div>
         </section>
       ))}
 
-      <section className="mt-16 border-t border-divider pt-12 sm:mt-20">
-        <p className="max-w-xl text-[16px] leading-[1.55] text-soft">
+      <section className="mt-20 sm:mt-28">
+        <p className="max-w-xl text-soft">
           Deine Frage fehlt?{" "}
-          <Link href="/kontakt" className="font-semibold text-primary transition hover:text-primary/75">
-            Schreib uns im Chat
-          </Link>{" "}
-          — Stefan und Ramon antworten persönlich.
+          <Link href="/kontakt" className="font-bold text-ink transition hover:opacity-70">
+            Schreib uns
+          </Link>
+          , Stefan und Ramon antworten persönlich.
         </p>
       </section>
 
