@@ -33,15 +33,45 @@ Farb-Historie des Hintergrunds (Stefans Korrekturen):
        Icons: das war #101216 mit Ton-in-Ton-Punkten, also
        unsichtbar; hier steht die weisse Iris mit maximalem
        Kontrast darauf).
-         Variante A (LIVE): Anthrazit #25272D + Iris in WEISS
+         Variante A: Anthrazit #25272D + Iris in WEISS
            (hinten neutrales Hellgrau statt Lavendel/Mint —
            Farbstiche wirken auf Anthrazit schmutzig).
-         Variante B (nur Nachweis-Bild): die UMKEHRUNG —
+         Variante B (damals nur Nachweis-Bild): die UMKEHRUNG —
            Flaeche Marken-Creme #F4F3EE + Iris in dunkler Tinte
-           #171410 (hinten warmes Mittelgrau). Stefan kann mit
-           einem Wort auf B wechseln; dann die A-Werte unten
-           durch die B-Werte ersetzen und neu laufen.
-Darauf die Iris in WEISS — fuer das Icon gegenueber Iris.tsx
+           #171410 (hinten warmes Mittelgrau).
+  v41: Zwischenstand OHNE Icon-Aenderung (Parallel-Zusammen-
+       fuehrung des zweiten Claude, SW v41).
+  v42: VARIANTE B WIRD DAS APP-ICON (Stefan, 13.12.2026,
+       05:27 Uhr: "Nimm das Weise Icon als App Icon" — mit
+       "weiss" ist die helle Creme-Fassung B gemeint).
+       FLACHE Marken-Creme #F4F3EE + Iris in dunkler Tinte
+       #171410 (hinten warmes Mittelgrau #857E74), Schattenwurf
+       in warmem Grau, feine Kontur #C9C2B2. -> ERSETZT durch v43
+  v43: KORREKTUR / DESERT-FASSUNG (Stefan, 13.12.2026,
+       05:29 Uhr — ersetzt die Creme/Tinte-Vorgabe vollstaendig):
+       Moderner, HELLER, WARM-SANDIGER GRUENER Hintergrund —
+       helles Wuesten-/Salbei-Gruen #C8D3AE, warm und sandig
+       im Ton (Desert-Palette), FLACH ohne Verlauf. Darauf die
+       Iris in einer DESERT-FARBE: warmes Terrakotta/Sandbraun,
+       vorne sattes Terrakotta #A44A24, hinten helles Sandbraun
+       #CE9A72 — satt genug fuer klare Lesbarkeit bis 48 px.
+       Schattenwurf in warmem Sand; feine Kontur eine Stufe
+       tieferes Salbei #A9B78E (Abgrenzung auf hellen Wallpapers).
+       Die Creme-Fassung (v42) und Anthrazit (v40) sind damit
+       abgeloest; Anthrazit bleibt Code-Reserve (--proof-a).
+       -> ERSETZT durch v44
+  v44: GIFTGRUEN + DUNKELGRUENE 3D-IRIS (Stefan, 13.12.2026,
+       05:34 Uhr: "Das Gruen viel giftiger, wie das Apple-Gruen
+       auf der Website, und dann Logo in passend dunkelgruen,
+       also dunkler dazu, 3D" — Freigabe zum Ausfuehren nach
+       Sicherheits-Check erteilt 05:35 Uhr):
+       Grund FLACH Apple-Systemgruen #34C759, KEIN Verlauf.
+       Darauf die Iris in DUNKELGRUEN mit 3D-Tiefenstaffelung:
+       vorne sattes Dunkelgruen #0E5A2C, hinten helleres
+       Dunkelgruen #267A40, Schattenwurf in Tiefgruen #083D1E,
+       feine Kontur #219E47. Die Desert-Fassung (v43) ist damit
+       abgeloest; Anthrazit bleibt Code-Reserve (--proof-a).
+Darauf die Iris — fuer das Icon gegenueber Iris.tsx
 VEREINFACHT UND VERSTAERKT (Stefan: "besser einfach", in kleinster
 Home-Screen-Groesse auf einen Blick lesbar): Punkte groesser
 (DOT_BOOST), deckender (Alpha-Boden statt verwaschener Transparenz);
@@ -82,20 +112,27 @@ TARGETS = {
 }
 THINKING = {"thinking", "analyzing", "reasoning", "generating"}
 
-# Hintergrund v40: FLACHES ANTHRAZIT, kein Verlauf (s. Kopf).
-# Variante A geht live; Variante B ist die umgekehrte Reserve.
-BG_FLAT = (37, 39, 45)          # A: #25272D weiches Tief-Anthrazit
-BG_FLAT_B = (244, 243, 238)     # B: #F4F3EE Marken-Creme
-SHADOW = (10, 10, 12)           # A: weiches Fast-Schwarz (Schattenwurf)
-SHADOW_B = (178, 172, 160)      # B: warmes Grau (Schattenwurf auf Creme)
+# Hintergrund v44: FLACHES APPLE-SYSTEMGRUEN #34C759, kein
+# Verlauf (s. Kopf). LIVE ist die Giftgruen-Fassung; Variante A
+# (Anthrazit + Weiss) ist die Reserve (--proof-a).
+BG_FLAT = (52, 199, 89)         # v44: #34C759 Apple-Systemgruen (giftig)
+BG_FLAT_A = (37, 39, 45)        # A: #25272D weiches Tief-Anthrazit
+SHADOW = (8, 61, 30)            # v44: #083D1E Tiefgruen (Schattenwurf)
+SHADOW_A = (10, 10, 12)         # A: weiches Fast-Schwarz (Schattenwurf)
 
-# Punkt-Farben A (Icon-Fassung von Ton "weiss"): vorne reines Weiss,
-# hinten neutrales Hellgrau (kein Farbstich — s. Kopf).
-DOT_FRONT = (255, 255, 255)
-DOT_BACK = (199, 201, 209)
-# Punkt-Farben B: vorne dunkle Tinte, hinten warmes Mittelgrau.
-DOT_FRONT_B = (23, 20, 16)      # #171410
-DOT_BACK_B = (133, 126, 116)
+# Punkt-Farben v44 (LIVE): Iris in DUNKELGRUEN mit 3D-Tiefen-
+# staffelung — vorne sattes Dunkelgruen, hinten helleres
+# Dunkelgruen — klare Lesbarkeit bis 48 px.
+DOT_FRONT = (14, 90, 44)        # #0E5A2C Dunkelgruen (vorne)
+DOT_BACK = (38, 122, 64)        # #267A40 helleres Dunkelgruen (hinten)
+# Punkt-Farben A (Reserve): vorne reines Weiss, hinten neutrales
+# Hellgrau (kein Farbstich — s. Kopf).
+DOT_FRONT_A = (255, 255, 255)
+DOT_BACK_A = (199, 201, 209)
+
+# Feine Kontur (s. Kopf): eine Stufe tieferes Gruen als der
+# Grund, knapp innenliegend.
+EDGE_LINE = (33, 158, 71)       # #219E47
 
 # Icon-Vereinfachung: Punkte etwas groesser + deckender (s. Kopf).
 DOT_BOOST = 1.15
@@ -207,6 +244,11 @@ def render(size, fill=0.80):
         r = d / 2 * k * DOT_BOOST
         dr.ellipse([cx + x * k - r, cy + y * k - r, cx + x * k + r, cy + y * k + r],
                    fill=dot_rgba(f, a))
+    # Feine Kontur knapp innenliegend (seit v42, s. Kopf).
+    inset = max(1, round(S * 0.009))
+    lw = max(1, round(S * 0.0035))
+    dr.rectangle([inset, inset, S - 1 - inset, S - 1 - inset],
+                 outline=EDGE_LINE + (255,), width=lw)
     return img.resize((size, size), Image.LANCZOS).convert("RGB")
 
 
@@ -221,9 +263,11 @@ def svg(fill=0.80, rounded=True):
             f'fill="rgb({r_},{g_},{b_})" fill-opacity="{a_ / 255:.2f}"/>'
         )
     rx = ' rx="22"' if rounded else ""
+    edge = "#%02x%02x%02x" % EDGE_LINE
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n'
-        f'<rect width="100" height="100"{rx} fill="#{"%02x%02x%02x" % BG_FLAT}"/>\n'
+        f'<rect x="0.7" y="0.7" width="98.6" height="98.6"{rx} fill="#{"%02x%02x%02x" % BG_FLAT}" '
+        f'stroke="{edge}" stroke-width="1.4"/>\n'
         + "\n".join(circles)
         + "\n</svg>\n"
     )
@@ -248,15 +292,15 @@ def main():
     import io
     import sys
 
-    # Nur Nachweis-Bild der Reserve-Variante B: python3 gen_app_icon.py
-    # --proof-b <pfad.png>  (schreibt NICHTS ins Repo)
-    if len(sys.argv) == 3 and sys.argv[1] == "--proof-b":
-        globals()["BG_FLAT"] = BG_FLAT_B
-        globals()["DOT_FRONT"] = DOT_FRONT_B
-        globals()["DOT_BACK"] = DOT_BACK_B
-        globals()["SHADOW"] = SHADOW_B
+    # Nur Nachweis-Bild der Reserve-Variante A: python3 gen_app_icon.py
+    # --proof-a <pfad.png>  (schreibt NICHTS ins Repo)
+    if len(sys.argv) == 3 and sys.argv[1] == "--proof-a":
+        globals()["BG_FLAT"] = BG_FLAT_A
+        globals()["DOT_FRONT"] = DOT_FRONT_A
+        globals()["DOT_BACK"] = DOT_BACK_A
+        globals()["SHADOW"] = SHADOW_A
         render(512).save(sys.argv[2])
-        print("OK: Nachweis-Bild Variante B erzeugt (Creme + Tinte).")
+        print("OK: Nachweis-Bild Reserve-Variante A erzeugt (Anthrazit + Weiss).")
         return
 
     (PUB / "icons").mkdir(exist_ok=True)
@@ -278,7 +322,7 @@ def main():
     ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     if ios_icon.parent.exists():
         render(1024).save(ios_icon)
-    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund FLACH Anthrazit A #25272D).")
+    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund FLACH Apple-Systemgruen #34C759, Iris Dunkelgruen #0E5A2C/#267A40 mit 3D-Tiefenstaffelung, Schatten #083D1E, feine Kontur #219E47).")
 
 
 if __name__ == "__main__":
