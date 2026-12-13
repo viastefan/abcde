@@ -751,6 +751,7 @@ function SidebarHead({
   onToggle,
   onBack,
   canBack = false,
+  buttonsOutside = false,
 }: {
   userName: string;
   userEmail: string;
@@ -762,6 +763,8 @@ function SidebarHead({
   /** Ein Schritt zurück im App-Verlauf; ohne Angabe kein Knopf. */
   onBack?: () => void;
   canBack?: boolean;
+  /** Zurück/Einklappen stehen außerhalb (neben der Suche). */
+  buttonsOutside?: boolean;
 }) {
   // Wie mobil (Stefan, 13.12.2026): rundes Profilbild, die Iris direkt
   // daneben eingereiht, rechts der Betrieb fett und darunter leise die
@@ -817,10 +820,12 @@ function SidebarHead({
             <RoleBadge label={badgeLabel} />
           </p>
         </div>
-        <span className="flex shrink-0 items-center gap-1">
-          {backBtn}
-          {toggleBtn}
-        </span>
+        {!buttonsOutside && (
+          <span className="flex shrink-0 items-center gap-1">
+            {backBtn}
+            {toggleBtn}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -2030,16 +2035,19 @@ export default function AppShell({
           onToggle={toggleSidebar}
           onBack={goBack}
           canBack={navDepth > 0}
+          buttonsOutside
         />
 
-        {/* Suche (Desktop): ruhige Zeile unter dem Kopf, ⌘K. */}
+        {/* Suche (Desktop): ruhige Zeile unter dem Kopf, ⌘K. Daneben
+            Zurück und Einklappen, damit der Kopf Platz für den Namen hat. */}
+        <div className={`mt-4 flex items-center gap-1 ${sbCollapsed ? "justify-center" : ""}`}>
         <button
           type="button"
           onClick={() => setSearchOpen(true)}
           aria-label="Suche öffnen"
           title="Suche (⌘K)"
-          className={`side-search mt-4 flex h-10 items-center gap-2.5 rounded-full text-soft transition hover:text-ink ${
-            sbCollapsed ? "mx-auto w-10 justify-center" : "px-4"
+          className={`side-search flex h-10 items-center gap-2.5 rounded-full text-soft transition hover:text-ink ${
+            sbCollapsed ? "w-10 justify-center" : "min-w-0 flex-1 px-4"
           }`}
         >
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden className="shrink-0">
@@ -2049,6 +2057,22 @@ export default function AppShell({
           {!sbCollapsed && <span className="flex-1 text-left text-[15px] font-semibold">Suche</span>}
           {!sbCollapsed && <span className="text-[14px] font-semibold opacity-70">⌘K</span>}
         </button>
+        {!sbCollapsed && (
+          <>
+            <SideHeadBtn label="Zurück" onClick={goBack} disabled={navDepth <= 0}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </SideHeadBtn>
+            <SideHeadBtn label="Seitenleiste einklappen" onClick={toggleSidebar}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <rect x="3.5" y="4.5" width="17" height="15" rx="4" />
+                <path d="M9.5 4.5v15" />
+              </svg>
+            </SideHeadBtn>
+          </>
+        )}
+        </div>
 
         <nav className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto pb-2" aria-label="Hauptnavigation">
           {sideGroups.map((group, gi) => {

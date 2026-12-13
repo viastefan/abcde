@@ -1,5 +1,6 @@
 "use client";
 
+import PlanWithAi from "../PlanWithAi";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../Avatar";
 import ObjectIcon from "../ObjectIcon";
@@ -332,7 +333,7 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
             <span className="text-[15px] font-semibold">Lege fest, wer an welchen Tagen kommt — die Einsätze entstehen dann von selbst.</span>
             <div className="flex flex-wrap gap-2">
               <SoftButton onClick={() => setEdit("team")}>Plan anlegen</SoftButton>
-              {/* slot: PlanWithAi */}
+              <PlanWithAi siteId={site.id} variant="button" />
             </div>
           </div>
         ) : (

@@ -2337,6 +2337,7 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
   .cal-in {
     animation: none;
   }
+}
 
 /* ── Paket „objekte" (13.12.2026): Objekt-Liste, Objekt-Akte, Bearbeiten-
    Sheet. Ton statt Linie, Text ≥ 14 px, warm hell und dunkel. ── */
