@@ -315,7 +315,7 @@ export default function AppTopBar({
             type="button"
             onClick={() => setSwitcherOpen(true)}
             aria-label="Unternehmen oder Projekt wechseln"
-            className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:ml-0 lg:pointer-events-none"
+            className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
           >
             <span className="min-w-0">
               <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
@@ -331,7 +331,7 @@ export default function AppTopBar({
             </svg>
           </button>
         ) : (
-          <div className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left lg:ml-0" aria-label="Dein Projekt">
+          <div className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left lg:hidden" aria-label="Dein Projekt">
             <span className="min-w-0">
               <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
                 {company?.name || BRAND.name}
@@ -357,7 +357,7 @@ export default function AppTopBar({
           onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
           aria-label="Aktionen öffnen"
           title="Aktionen"
-          className="glass-btn ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
+          className="glass-btn ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition active:scale-95 lg:ml-auto"
         >
           {/* Feiner (Stefan, 13.12.2026): kleiner und dünner, wirkt ruhiger. */}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden>

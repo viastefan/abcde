@@ -6,7 +6,7 @@ import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, type TarifId } from "@/lib/tarif";
 import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
-import Logo from "./Logo";
+import { IrisMark } from "./Logo";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import SpellOverlay from "./SpellOverlay";
@@ -701,23 +701,33 @@ function SidebarHead({
   companyName?: string | null;
   collapsed?: boolean;
 }) {
+  // Wie mobil (Stefan, 13.12.2026): rundes Profilbild, die Iris direkt
+  // daneben eingereiht, rechts der Betrieb fett und darunter leise die
+  // Person mit Badge. Keine eigene Wortmarke mehr im Kopf.
+  const marks = (
+    <span className="flex shrink-0 items-center" aria-hidden>
+      <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} />
+      <span className="relative -ml-4 block h-9 w-9 shrink-0">
+        <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
+          <IrisMark size={43} adaptive />
+        </span>
+      </span>
+    </span>
+  );
   if (collapsed) {
     return (
       <div className="flex justify-center" title={companyName || BRAND.name}>
-        <Logo size={30} />
+        <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} />
       </div>
     );
   }
   return (
     <div className="px-2">
       <div className="flex items-center gap-2.5">
-        <Logo size={30} />
+        {marks}
         <div className="min-w-0">
-          {/* Struktur-Regel (Stefan, 23:42 Uhr): Auch in der Sidebar
-              steht das UNTERNEHMEN als Titel — die Person steht leise
-              darunter (mit Rollen-Badge), nie als Überschrift. */}
-          <p className="truncate text-[15px] font-bold leading-tight tracking-tight">{companyName || BRAND.name}</p>
-          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12.5px] text-faint">
+          <p className="truncate text-[15.5px] font-extrabold leading-tight tracking-tight">{companyName || BRAND.name}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[14px] font-medium text-soft">
             <span className="truncate">{userName}</span>
             <RoleBadge label={badgeLabel} />
           </p>
