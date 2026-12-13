@@ -17,7 +17,7 @@ import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
 import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-nav";
 import Avatar from "./Avatar";
-import KiFigur from "./KiFigur";
+import { IrisMark } from "./Logo";
 import Sheet from "./Sheet";
 import { BRAND } from "@/lib/brand";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
@@ -281,20 +281,25 @@ export default function AppTopBar({
           >
             {/* Iris FREI auf dem Grund (Stefan, 12.12.2026, 11:51 Uhr):
                 KEINE weisse Scheibe dahinter — und sichtbar EXAKT so
-                gross wie das Profilbild: Die Kugel füllt nur ~83 %
-                ihrer Canvas-Box, deshalb rendert die Figur in 48 px
+                gross wie das Profilbild: Die Kugel füllt nur ~80 %
+                ihrer Box, deshalb rendert das Zeichen in 48 px
                 im 40-px-Slot (Überstand transparent).
                 MITTIG-REGEL (Stefan, 12.12.2026, 14:23 Uhr): Profilbild
                 und Iris stehen EXAKT auf einer Mittelachse — die Iris
                 ist dafür ABSOLUT auf der Slot-Mitte verankert
-                (translate -50 %/-50 %). */}
+                (translate -50 %/-50 %).
+                LOGO-REGEL (Stefan, 13.12.2026, 06:07 Uhr): Als
+                STEHENDES Zeichen steht hier die statische IrisMark
+                (140 Punkte, Logo-Geometrie, Tinte/Weiss adaptiv) —
+                NICHT mehr die animierte 228-Punkte-Canvas-Iris; die
+                lebt nur als Animation (Denken/Laden). */}
             <span
               className="relative block h-10 w-10 shrink-0"
               style={{ zIndex: 30 }}
               aria-hidden
             >
               <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
-                <KiFigur variante="blau" zustand="ruhig" className="h-[48px] w-[48px] shrink-0" />
+                <IrisMark size={48} adaptive />
               </span>
             </span>
           </button>
