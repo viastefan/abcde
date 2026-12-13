@@ -161,14 +161,14 @@ export default function ReinigungPage() {
           Fläche: Abschnitt folgt dem Theme-Grund. */}
       <section>
         <h2 className="max-w-3xl">
-          Aktuell PlanD im Einsatz?
+          Bisher ein anderes Tool im Einsatz?
         </h2>
         <p className="mt-5 max-w-2xl text-soft">
           Schick uns deinen heutigen Plan. Im Wechsel-Check zeigen wir dir, wie er in Schifta aussieht,
           und richten die ersten Objekte mit dir ein. Kostenlos.
         </p>
-        <Link href="/vergleich" className="site-link mt-7 inline-block text-[18px] font-bold">
-          Schifta und PlanD im Vergleich →
+        <Link href="/wechsel" className="site-link mt-7 inline-block text-[18px] font-bold">
+          So läuft der Wechsel →
         </Link>
       </section>
 

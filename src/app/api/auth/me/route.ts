@@ -11,7 +11,9 @@ import { currentUser } from "@/lib/session";
 export async function GET() {
   const session = await currentUser().catch(() => null);
   if (!session) {
-    return NextResponse.json({ user: null }, { status: 401 });
+    // Gast ist kein Fehler: 200 mit user null, damit Besucher der
+    // Website keinen roten Konsolen-Fehler je Seite erzeugen.
+    return NextResponse.json({ user: null }, { headers: { "Cache-Control": "no-store" } });
   }
   const stored = await findUser(session.email).catch(() => null);
   return NextResponse.json({

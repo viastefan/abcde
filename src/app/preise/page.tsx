@@ -4,7 +4,6 @@ import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/com
 import SiteChat from "@/components/SiteChat";
 import PriceCalculator, { PriceCompareTable } from "@/components/PriceCalculator";
 import {
-  PLAND_SCHAETZUNG,
   STAFFEL_AB,
   TARIFE,
   TEAM_MINDEST_EUR,
@@ -56,8 +55,8 @@ const jsonLd = {
 /**
  * Preis-Seite (Anweisung „Preis pro Mitarbeiter", 13.12.2026). Alle Zahlen
  * kommen aus lib/tarif.ts. Aufbau: eine Zeile „KI inklusive", Rechner (die
- * eine Haupttaste), drei Tarife ohne eigene Tasten, Vergleich mit PlanD
- * als gekennzeichnete Schätzung.
+ * eine Haupttaste), drei Tarife ohne eigene Tasten, Preistabelle bei
+ * 5 / 15 / 50 Mitarbeitern.
  */
 export default async function PreisePage() {
   const { t } = await getServerT();
@@ -119,9 +118,9 @@ export default async function PreisePage() {
         </section>
 
         <section className="mt-20 sm:mt-28">
-          <h2 className="max-w-3xl">{t("site.preise.compareH2")}</h2>
+          <h2 className="max-w-3xl">{t("site.preise.tableH2")}</h2>
           <p className="mt-5 max-w-2xl text-soft">
-            {t("site.preise.compareText", { a: monatspreis("team", 15), b: monatspreis("ultra", 15), c: PLAND_SCHAETZUNG.kiAddonEur, n: STAFFEL_AB })}
+            {t("site.preise.tableText", { a: monatspreis("team", 15), b: monatspreis("ultra", 15), n: STAFFEL_AB })}
           </p>
           <div className="mt-10">
             <PriceCompareTable />

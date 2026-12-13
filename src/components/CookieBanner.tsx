@@ -63,32 +63,32 @@ export default function CookieBanner() {
       }`}
       style={{ WebkitBackdropFilter: "blur(22px) saturate(1.4)", backdropFilter: "blur(22px) saturate(1.4)" }}
     >
-      <strong className="text-[13px] font-bold tracking-tight text-ink sm:text-[14px]">Wir schätzen deine Privatsphäre</strong>
-      <p className="mt-[3px] text-[12px] leading-[1.4] text-soft sm:text-[12.5px]">
+      <strong className="text-[15px] font-bold tracking-tight text-ink">Wir schätzen deine Privatsphäre</strong>
+      <p className="mt-[3px] text-[14px] leading-[1.4] text-soft">
         Keine Werbe-Tracker. Nur mit deiner Zustimmung messen wir anonym, wie die Website genutzt wird.{" "}
         <a href="/datenschutz" className="font-semibold text-primary underline-offset-2 hover:underline">
           Datenschutz
         </a>
       </p>
-      <div className="mt-2 flex flex-nowrap gap-1.5">
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
         <button
           type="button"
           onClick={() => choose(true)}
-          className="flex-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1.5 text-[12px] font-semibold text-white transition hover:bg-primary/85"
+          className="flex-auto whitespace-nowrap rounded-full bg-primary px-3 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/85"
         >
           Alle akzeptieren
         </button>
         <button
           type="button"
           onClick={() => choose(false)}
-          className="flex-1 whitespace-nowrap rounded-full bg-fill px-2.5 py-1.5 text-[12px] font-semibold text-ink transition hover:bg-line"
+          className="flex-auto whitespace-nowrap rounded-full bg-fill px-3 py-2 text-[14px] font-semibold text-ink transition hover:bg-line"
         >
           Nur notwendige
         </button>
         <button
           type="button"
           onClick={() => choose(false)}
-          className="flex-1 whitespace-nowrap rounded-full bg-fill px-2.5 py-1.5 text-[12px] font-semibold text-ink transition hover:bg-line"
+          className="flex-auto whitespace-nowrap rounded-full bg-fill px-3 py-2 text-[14px] font-semibold text-ink transition hover:bg-line"
         >
           Alle ablehnen
         </button>

@@ -47,7 +47,6 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
       { href: "/ablauf", label: "site.footer.ablauf" },
       { href: "/konnektoren", label: "site.footer.konnektoren" },
       { href: "/preise", label: "site.nav.preise" },
-      { href: "/vergleich", label: "site.nav.vergleich" },
       { href: "/wechsel", label: "site.footer.wechsel" },
       { href: "/sicherheit", label: "site.footer.sicherheit" },
     ],

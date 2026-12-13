@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
@@ -43,7 +42,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebPage",
   "@id": `${SITE_URL}/wechsel`,
-  name: `Von PlanD zu ${BRAND.name}`,
+  name: `Zu ${BRAND.name} wechseln`,
   url: `${SITE_URL}/wechsel`,
   inLanguage: "de",
   isPartOf: { "@id": `${SITE_URL}/#website` },
@@ -120,9 +119,6 @@ export default async function WechselPage() {
             ))}
           </div>
           <WechselCta className="mt-12" />
-          <Link href="/vergleich" className="mt-6 inline-block text-[16px] font-bold text-soft transition hover:text-ink">
-            {t("site.wx.compare")}
-          </Link>
         </section>
 
         <CtaBand />

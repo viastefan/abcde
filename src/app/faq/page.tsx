@@ -12,7 +12,7 @@ const SITE_URL = (
 export const metadata: Metadata = {
   title: `Fragen & Antworten — ${BRAND.name}`,
   description:
-    "Echte Fragen zu Schifta, kurz beantwortet: Installation, Preis je Mitarbeiter, KI inklusive, Prüfsicherheit, Lohnbüro, Wechsel von PlanD, Standort und Offline-Betrieb.",
+    "Echte Fragen zu Schifta, kurz beantwortet: Installation, Preis je Mitarbeiter, KI inklusive, Prüfsicherheit, Lohnbüro, Wechsel von einem anderen Tool, Standort und Offline-Betrieb.",
   alternates: { canonical: "/faq" },
   openGraph: {
     type: "website",
@@ -116,8 +116,8 @@ const groups: FaqGroup[] = [
     title: "Wechsel & KI",
     items: [
       {
-        q: "Ich nutze PlanD — wie wechsle ich?",
-        a: "Eine automatische Übernahme aus PlanD gibt es noch nicht. Darum der Wechsel-Check: Du schickst uns deinen heutigen Plan als Liste, Tabelle oder Foto, wir zeigen dir, wie er in Schifta aussieht, und richten die ersten Objekte mit dir ein — kostenlos. Starten kannst du parallel, ohne Verkaufsgespräch.",
+        q: "Ich nutze schon ein anderes Tool — wie wechsle ich?",
+        a: "Eine automatische Übernahme aus anderen Tools gibt es noch nicht. Darum der Wechsel-Check: Du schickst uns deinen heutigen Plan als Liste, Tabelle oder Foto, wir zeigen dir, wie er in Schifta aussieht, und richten die ersten Objekte mit dir ein — kostenlos. Starten kannst du parallel, ohne Verkaufsgespräch.",
       },
       {
         q: "Brauche ich eine eigene KI für Schifta?",
@@ -154,7 +154,7 @@ export default function FaqPage() {
 
       <PageHero
         title="Fragen, kurz beantwortet."
-        text="Echte Fragen aus dem Produkt — Installation, Kosten, Prüfsicherheit, Lohnbüro und der Wechsel von PlanD."
+        text="Echte Fragen aus dem Produkt — Installation, Kosten, Prüfsicherheit, Lohnbüro und der Wechsel von einem anderen Tool."
       />
 
       {groups.map((g) => (

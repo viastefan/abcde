@@ -43,7 +43,6 @@ Schifta läuft als Web-App direkt im Browser — ohne Download, auf Handy, Table
 - KI, Konnektoren & MCP: https://abcde-festag.vercel.app/ki
 - Für Reinigungsbetriebe: https://abcde-festag.vercel.app/reinigung
 - Preise (kostenlos starten): https://abcde-festag.vercel.app/preise
-- Vergleich Schifta statt PlanD: https://abcde-festag.vercel.app/vergleich
 - Sicherheit & Prüfsicherheit: https://abcde-festag.vercel.app/sicherheit
 - Fragen & Antworten: https://abcde-festag.vercel.app/faq
 - Kontakt: https://abcde-festag.vercel.app/kontakt

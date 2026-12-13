@@ -10,13 +10,6 @@ export const GUIDES = [
     date: "Dezember 2026",
   },
   {
-    href: "/vergleich",
-    img: "/screens/pause.png",
-    tag: "Vergleich",
-    title: "Schifta oder Pland? Der ehrliche Vergleich — ohne erfundene Preise",
-    date: "Dezember 2026",
-  },
-  {
     href: "/konnektoren",
     img: "/screens/chat.png",
     tag: "KI & Konnektoren",

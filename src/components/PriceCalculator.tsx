@@ -7,8 +7,6 @@ import {
   monatspreis,
   ULTRA_NEUKUNDEN_RABATT_PROZENT,
   ultraAktionspreis,
-  plandSchaetzung,
-  PLAND_SCHAETZUNG,
   STAFFEL_AB,
   TARIFE,
   TEAM_MINDEST_EUR,
@@ -21,9 +19,8 @@ import { useT } from "@/lib/i18n/client";
 /**
  * Preis-Rechner (Anweisung „Preis pro Mitarbeiter", 13.12.2026):
  * Schieberegler Mitarbeiterzahl → Monatspreis je Tarif, live aus
- * lib/tarif.ts gerechnet (eine Quelle der Wahrheit). Darunter, klar
- * als Schätzung gekennzeichnet, der PlanD-Vergleich aus den öffentlichen
- * Angaben. Keine Werbe-Behauptung ohne Zahl dahinter.
+ * lib/tarif.ts gerechnet (eine Quelle der Wahrheit). Keine
+ * Werbe-Behauptung ohne Zahl dahinter.
  */
 export default function PriceCalculator({ start = 15, compact = false }: { start?: number; compact?: boolean }) {
   const [n, setN] = useState(start);
@@ -31,7 +28,6 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
   const { t } = useT();
   const plus = monatspreis("team", n);
   const ultra = monatspreis("ultra", n, ULTRA_NEUKUNDEN_RABATT_PROZENT || 0);
-  const pland = plandSchaetzung(n, true);
   const pct = ((n - 1) / (80 - 1)) * 100;
 
   return (
@@ -73,11 +69,6 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
           </div>
         ))}
       </div>
-      <p className="site-t mt-6">
-        {t("site.calc.pland", { n, p: euro(pland) })}
-        {ultra < pland ? t("site.calc.spart", { p: euro(pland - ultra) }) : ""}
-        {t("site.calc.schaetz", { d: PLAND_SCHAETZUNG.stand })}
-      </p>
       {!compact && (
         <Link href={`/register?von=preise`} className="site-btn mt-8 inline-flex h-11 items-center rounded-full px-6 text-[15px] font-semibold">
           {t("site.cta.start")}
@@ -87,17 +78,17 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
   );
 }
 
-/** Vergleich bei 5 / 15 / 50 Mitarbeitern (aus lib/tarif.ts, PlanD geschätzt). */
+/** Monatspreise bei 5 / 15 / 50 Mitarbeitern (aus lib/tarif.ts). */
 export function PriceCompareTable() {
   const { t } = useT();
   const rows = [5, 15, 50];
   return (
     <div className="site-keep overflow-x-auto rounded-card bg-fill p-2 sm:p-4">
-      <table className="w-full min-w-[560px] border-separate border-spacing-0 text-left">
+      <table className="w-full min-w-[420px] border-separate border-spacing-0 text-left">
         <thead>
           <tr>
-            {[t("site.calc.thStaff"), "Schifta Plus", "Schifta Ultra", "PlanD*", "PlanD + KI*"].map((h, i) => (
-              <th key={h} className={`px-4 py-4 text-[15px] font-bold ${i < 3 ? "text-ink" : "text-soft"}`}>{h}</th>
+            {[t("site.calc.thStaff"), "Schifta Plus", "Schifta Ultra"].map((h) => (
+              <th key={h} className="px-4 py-4 text-[15px] font-bold text-ink">{h}</th>
             ))}
           </tr>
         </thead>
@@ -106,16 +97,11 @@ export function PriceCompareTable() {
             <tr key={n} className={r % 2 === 0 ? "bg-paper/70" : ""}>
               <td className="rounded-l-2xl px-4 py-4 text-[17px] font-bold tabular-nums">{n}</td>
               <td className="px-4 py-4 text-[17px] font-bold tabular-nums">{euro(monatspreis("team", n))}</td>
-              <td className="px-4 py-4 text-[17px] font-bold tabular-nums">{euro(monatspreis("ultra", n, ULTRA_NEUKUNDEN_RABATT_PROZENT || 0))}</td>
-              <td className="px-4 py-4 text-[17px] font-semibold tabular-nums text-soft">{euro(plandSchaetzung(n, false))}</td>
-              <td className="rounded-r-2xl px-4 py-4 text-[17px] font-semibold tabular-nums text-soft">{euro(plandSchaetzung(n, true))}</td>
+              <td className="rounded-r-2xl px-4 py-4 text-[17px] font-bold tabular-nums">{euro(monatspreis("ultra", n, ULTRA_NEUKUNDEN_RABATT_PROZENT || 0))}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="site-t px-4 pb-3 pt-4">
-        {t("site.calc.foot", { a: PLAND_SCHAETZUNG.eurProMitarbeiter, b: PLAND_SCHAETZUNG.kiAddonEur, d: PLAND_SCHAETZUNG.stand })}
-      </p>
     </div>
   );
 }

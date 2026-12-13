@@ -6,6 +6,5 @@ export const SITE_NAV = [
   { href: "/konnektoren", label: "Konnektoren" },
   { href: "/reinigung", label: "Reinigung" },
   { href: "/preise", label: "Preise" },
-  { href: "/vergleich", label: "Vergleich" },
   { href: "/faq", label: "Fragen" },
 ] as const;

@@ -26,20 +26,6 @@ export const TEAM_MINDEST_EUR = 49;
 export const ULTRA_MINDEST_EUR = 79;
 
 /**
- * Vergleichswerte PlanD (öffentliche Angaben, Stand 13.12.2026):
- * PlanD nennt keine Preise auf der Website; die einzige öffentliche
- * Zahl ist „rund 10 € pro Mitarbeiter und Monat" (Handwerksblatt),
- * die KI-Assistentin „Paula" kostet ab 99 € im Monat zusätzlich.
- * Darum überall als SCHÄTZUNG gekennzeichnet.
- */
-export const PLAND_SCHAETZUNG = {
-  eurProMitarbeiter: 10,
-  kiAddonEur: 99,
-  stand: "13.12.2026",
-  quelle: "Handwerksblatt (rund 10 € je Mitarbeiter); PlanD-Website (Paula ab 99 €)",
-} as const;
-
-/**
  * Aktion (Stefan, 13.12.2026): Ultra für Neukunden −20 %. Gilt auf den
  * Preis je Mitarbeiter (12 € → 9,60 €, Staffel und Mindestpreis ebenso).
  * Wer zum ersten Mal zu Ultra wechselt, behält den Rabatt auch nach der
@@ -150,11 +136,6 @@ export function monatspreis(id: TarifId, mitarbeiter: number, rabattProzent = 0)
   return id === "ultra" && rabattProzent > 0 ? mitRabatt(preis, rabattProzent) : preis;
 }
 
-/** Geschätzter PlanD-Monatspreis (ohne/mit KI-Add-on) — nur zum Vergleich. */
-export function plandSchaetzung(mitarbeiter: number, mitKi: boolean): number {
-  const n = Math.max(0, Math.floor(mitarbeiter));
-  return n * PLAND_SCHAETZUNG.eurProMitarbeiter + (mitKi ? PLAND_SCHAETZUNG.kiAddonEur : 0);
-}
 
 /** Euro-Betrag deutsch formatiert, ohne Nachkommastellen bei glatten Werten. */
 export function euro(wert: number): string {
