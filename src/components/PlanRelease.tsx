@@ -113,6 +113,7 @@ export default function PlanReleaseCard() {
           </span>
         </button>
         <Sheet open={open} onClose={() => setOpen(false)} label="Plan" title={`Plan ${short(rel.from)}–${short(rel.to)}`} size="lg">
+          <h2 className="mb-4 pr-12 text-[24px] font-extrabold leading-[1.08] tracking-tight text-ink">Plan {short(rel.from)}–{short(rel.to)}</h2>
           <AdminBoard rel={rel} plus={Boolean(state.plus)} onChanged={load} />
         </Sheet>
       </>
@@ -139,6 +140,7 @@ export default function PlanReleaseCard() {
         </span>
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} label="Dein Plan" title={`Dein Plan ${short(rel.from)}–${short(rel.to)}`}>
+        <h2 className="mb-4 pr-12 text-[24px] font-extrabold leading-[1.08] tracking-tight text-ink">Dein Plan {short(rel.from)}–{short(rel.to)}</h2>
         <WorkerBoard rel={rel} onChanged={load} />
       </Sheet>
     </>

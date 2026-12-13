@@ -310,11 +310,12 @@ export function draftCandidates(
   return [...base, ...extra.sort((a, b) => b.score - a.score)].slice(0, 4);
 }
 
-function ruleSummary(slots: DraftSlot[], siteCount: number): string {
+function ruleSummary(slots: DraftSlot[], _sites: number): string {
+  const siteCount = new Set(slots.map((s) => s.siteName)).size;
   if (!slots.length) return "Im Zeitraum ist alles besetzt — es gibt nichts zu planen.";
   const open = slots.filter((s) => !s.email).length;
   const people = new Set(slots.filter((s) => s.email).map((s) => s.email)).size;
-  return `${slots.length} Einsätze an ${siteCount} ${siteCount === 1 ? "Objekt" : "Objekten"}, verteilt auf ${people} ${people === 1 ? "Person" : "Personen"}${open ? `. ${open} ohne passende Person` : ""}.`;
+  return `${slots.length} ${slots.length === 1 ? "Einsatz" : "Einsätze"} an ${siteCount} ${siteCount === 1 ? "Objekt" : "Objekten"}, verteilt auf ${people} ${people === 1 ? "Person" : "Personen"}${open ? `. ${open} ohne passende Person` : ""}.`;
 }
 
 /**

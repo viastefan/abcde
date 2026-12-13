@@ -186,6 +186,7 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
   useEffect(() => {
     if (!open) return;
     setStep("setup");
+    setNext(true);
     setError("");
     setDraft(null);
     setChoices({});
@@ -249,13 +250,18 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
     window.dispatchEvent(new Event(PLAN_CHANGED_EVENT));
   }
 
-  async function discard() {
+  async function discard(stay = false) {
     if (draft) {
       await fetch("/api/ai/plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "discard", id: draft.id }),
       }).catch(() => null);
+    }
+    if (stay) {
+      setDraft(null);
+      setStep("setup");
+      return;
     }
     onClose();
   }
@@ -293,6 +299,9 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
   return (
     <Sheet open={open} onClose={onClose} label="Plan mit KI" title="Plan mit KI" size="lg">
       <div className="flex flex-col gap-5 pb-2">
+        {step !== "sent" && (
+          <h2 className="pr-12 text-[24px] font-extrabold leading-[1.08] tracking-tight text-ink">{step === "done" ? "Plan steht" : "Plan mit KI erstellen"}</h2>
+        )}
         {(step === "setup" || step === "busy") && !draft && (
           <>
             <div className="flex flex-wrap gap-2">
@@ -312,7 +321,7 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
                       type="button"
                       aria-pressed={on}
                       onClick={() => setSites((cur) => (on ? cur.filter((x) => x !== s.id) : [...cur, s.id]))}
-                      className={`h-10 rounded-full px-4 text-[14.5px] font-semibold transition ${on ? "bg-primary-faint text-ink ring-1 ring-ink/25" : "bg-fill text-soft"}`}
+                      className={`h-10 rounded-full px-4 text-[14.5px] font-semibold transition ${on ? "bg-primary-faint font-bold text-ink" : "bg-fill text-soft"}`}
                     >
                       {s.name}
                     </button>
@@ -360,7 +369,7 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
                 </svg>
               </button>
               <div className="min-w-0">
-                <p className="text-[16px] font-bold leading-snug">{short(draft.from)} bis {short(draft.to)}</p>
+                <p className="text-[16px] font-bold leading-snug">{draft.from === draft.to ? short(draft.from) : `${short(draft.from)} bis ${short(draft.to)}`}</p>
                 <p className="mt-0.5 text-[15px] font-medium leading-snug text-soft">{draft.summary}</p>
                 {draft.mode === "regeln" && (
                   <p className="mt-1 text-[14px] font-semibold text-soft">{status.model ? "Nach festen Regeln geplant." : "Nach festen Regeln geplant — ohne Sprachmodell."}</p>
@@ -412,6 +421,10 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
                 <Iris size={34} tone="grau" state="generating" />
                 <span className="text-[15px] font-semibold text-soft">Einsätze werden angelegt …</span>
               </div>
+            ) : !draft.slots.length ? (
+              <button type="button" onClick={() => void discard(true)} className="h-11 self-start rounded-full bg-ink px-6 text-[15px] font-bold text-paper transition hover:opacity-90 active:scale-[.97]">
+                Anderen Zeitraum wählen
+              </button>
             ) : (
               <div className="flex flex-wrap gap-2">
                 <button
@@ -420,7 +433,7 @@ function PlanSheet({ open, onClose, status, siteId }: { open: boolean; onClose: 
                   onClick={() => void confirm()}
                   className="h-11 rounded-full bg-ink px-6 text-[15px] font-bold text-paper transition hover:opacity-90 active:scale-[.97] disabled:opacity-40"
                 >
-                  {count ? `${count} ${count === 1 ? "Einsatz" : "Einsätze"} übernehmen` : "Nichts zu übernehmen"}
+                  {count ? `${count} ${count === 1 ? "Einsatz" : "Einsätze"} übernehmen` : "Alle offen gelassen"}
                 </button>
                 <button type="button" onClick={() => void discard()} className="h-11 rounded-full bg-fill px-5 text-[15px] font-bold transition hover:bg-line/70">
                   Verwerfen

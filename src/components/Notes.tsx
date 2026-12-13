@@ -209,7 +209,7 @@ export function NoteComposer({
         maxLength={2000}
         placeholder={kind === "schaden" ? "Was ist kaputt?" : kind === "uebergabe" ? "Was muss die nächste Schicht wissen?" : "Was willst du festhalten?"}
         aria-label="Notiz"
-        className="sheet-tile w-full resize-none rounded-[18px] px-4 py-3 text-base font-medium outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/40"
+        className="sheet-tile w-full resize-none rounded-[18px] px-4 py-3 text-base font-medium outline-none placeholder:text-faint"
       />
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Art">
         {KINDS.map((k) => (
@@ -219,7 +219,7 @@ export function NoteComposer({
             role="radio"
             aria-checked={kind === k.id}
             onClick={() => setKind(k.id)}
-            className={`h-10 rounded-full px-4 text-[14.5px] font-bold transition active:scale-[.97] ${kind === k.id ? `${k.tint} text-ink ring-2 ring-ink/70` : `${k.tint} text-soft`}`}
+            className={`h-10 rounded-full px-4 text-[14.5px] font-bold transition active:scale-[.97] ${kind === k.id ? "bg-ink text-paper" : `${k.tint} text-ink`}`}
           >
             {k.label}
           </button>
@@ -292,6 +292,7 @@ export function NotesList({ siteId, shiftId, taskId, limit = 30 }: { siteId?: st
   const [q, setQ] = useState("");
   const [edit, setEdit] = useState<{ id: string; text: string } | null>(null);
   const [msg, setMsg] = useState("");
+  const [loaded, setLoaded] = useState(false);
 
   const load = useCallback(async () => {
     const p = new URLSearchParams();
@@ -305,6 +306,7 @@ export function NotesList({ siteId, shiftId, taskId, limit = 30 }: { siteId?: st
     if (!res?.ok) return;
     const d = await res.json();
     setNotes(d.notes || []);
+    setLoaded(true);
     setIsAdmin(Boolean(d.isAdmin));
     if (d.sites) setSites(d.sites);
   }, [site, shiftId, taskId, filter, q]);
@@ -350,12 +352,12 @@ export function NotesList({ siteId, shiftId, taskId, limit = 30 }: { siteId?: st
           </select>
         )}
       </div>
-      {notes.length === 0 && <p className="py-3 text-[15px] font-semibold text-soft">Noch keine Notizen.</p>}
+      {loaded && notes.length === 0 && <p className="py-3 text-[15px] font-semibold text-soft">Noch keine Notizen.</p>}
       <ul className="flex flex-col gap-2">
         {notes.slice(0, limit).map((n) => {
           const k = kindOf(n.kind);
           return (
-            <li key={n.id} className={`rounded-2xl px-4 py-3 ${k.tint} ${n.hiddenAt ? "opacity-50" : ""}`}>
+            <li key={n.id} className={`rounded-2xl px-4 py-3 ${n.damage?.status === "behoben" ? "bg-fill" : k.tint} ${n.hiddenAt ? "opacity-50" : ""}`}>
               <div className="flex items-start gap-3">
                 {n.ref.siteName ? <ObjectIcon name={n.ref.siteName} size={34} className="shrink-0" /> : null}
                 <div className="min-w-0 flex-1">
