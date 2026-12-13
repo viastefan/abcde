@@ -42,6 +42,8 @@ export type ApiToken = {
   createdAt: string;
   lastUsedAt?: string;
   revokedAt?: string;
+  /** Zuletzt erkannter KI-Client (MCP clientInfo / User-Agent), z. B. „Claude Code“. */
+  client?: string;
 };
 
 const tokenPath = (id: string) => `tmax/apitokens/${id}.json`;
@@ -176,4 +178,14 @@ export async function resolveAiKey(
   const env = projectKey();
   if (env) return { key: env, source: "projekt" };
   return null;
+}
+
+/** Merkt sich, welcher KI-Client das Token zuletzt benutzt hat. */
+export async function noteTokenClient(id: string, client: string): Promise<void> {
+  const name = client.replace(/\s+/g, " ").trim().slice(0, 80);
+  if (!name) return;
+  const record = await getJson<ApiToken>(tokenPath(id));
+  if (!record || record.client === name) return;
+  record.client = name;
+  await putJson(tokenPath(id), record);
 }

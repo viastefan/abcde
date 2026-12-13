@@ -1,6 +1,7 @@
 "use client";
 
 import PlanWithAi from "./PlanWithAi";
+import KiFeed from "./KiFeed";
 import PlanReleaseCard from "./PlanRelease";
 import { HandoverNotes } from "./Notes";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -1050,6 +1051,7 @@ export default function HomeView({
       {/* ── Paket ki (13.12.2026): Plan mit KI erstellen (Admin, Plus) und
           der verteilte Plan (Admin: Zusagen/Wünsche, Team: „Dein Plan"). */}
       {isLead && company && <PlanWithAi variant="card" className="mt-6" />}
+      {isLead && company && <KiFeed className="mt-8" />}
       {company && <PlanReleaseCard />}
 
       {/* ── Standort-Banner (Stefan, 22:59 Uhr): Ist ein PROJEKT

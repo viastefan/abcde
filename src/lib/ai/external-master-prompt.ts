@@ -9,7 +9,7 @@
  * Änderungen nur an beiden Stellen gleichzeitig.
  */
 
-export const EXTERNAL_MASTER_PROMPT_VERSION = "1.0.0";
+export const EXTERNAL_MASTER_PROMPT_VERSION = "1.1.0";
 
 export const SCHIFTA_EXTERNAL_MASTER_PROMPT = `# Schifta — Master-Prompt für deine KI (v1.0.0)
 
@@ -53,6 +53,16 @@ Kunden-Berichte erzeugen.
 - \`schifta_report_create\` — Kunden-Bericht (PDF) für ein Objekt und einen
   Monat erzeugen; der Bericht landet in den Dokumenten der Firma und trägt
   eine Prüf-ID aus dem fälschungssicheren Protokoll.
+- \`schifta_report\` — Bericht im Dashboard des Admins festhalten: was du
+  umsetzt. Zu Beginn mit status \`laeuft\` und Schritten (items) anlegen,
+  mit derselben \`reportId\` fortschreiben (erledigte Schritte done: true)
+  und am Ende status \`abgeschlossen\` setzen. Der Admin sieht das live.
+
+## Berichtspflicht
+
+Jede Arbeit, die du in Schifta erledigst, hältst du mit \`schifta_report\`
+fest — kurz, sachlich, ohne Geheimnisse. Jede verändernde Aktion erscheint
+zusätzlich automatisch als Meldung.
 
 ## Beispiel
 

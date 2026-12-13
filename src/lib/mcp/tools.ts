@@ -40,6 +40,8 @@ export type McpContext = {
   isAdmin: boolean;
   /** Anzeige-Suffix für Audit/Protokoll, z. B. „ (KI-Verbindung)". */
   viaLabel: string;
+  /** Nur über den MCP-Konnektor: welcher KI-Client spricht (für Berichte). */
+  client?: { key: import("../ai-activity").AiClientKey; name: string; tokenId?: string };
 };
 
 export type ToolResult = {
@@ -628,6 +630,62 @@ async function planRange(ctx: McpContext, args: Record<string, unknown>, apply: 
 import { IMPORT_TOOL } from "../import/mcp";
 MCP_TOOLS.push(IMPORT_TOOL);
 
+/* KI-Bericht (13.12.2026): Die verbundene KI hält fest, was sie
+   umgesetzt hat — erscheint sofort als Meldung im Dashboard des Admins
+   und lässt sich mit reportId live fortschreiben. */
+MCP_TOOLS.push({
+  name: "schifta_report",
+  description:
+    "Bericht im Schifta-Dashboard festhalten: was du umgesetzt hast oder gerade tust. Erst mit status \"laeuft\" anlegen, dann mit derselben reportId fortschreiben und am Ende status \"abgeschlossen\" setzen. Kurz, sachlich, auf Deutsch, ohne Geheimnisse.",
+  inputSchema: {
+    type: "object",
+    required: ["title"],
+    properties: {
+      title: { type: "string", description: "Ein Satz: worum es geht, z. B. „Dienstplan KW 51 angelegt“" },
+      text: { type: "string", description: "Was umgesetzt wurde, Ergebnis, Besonderheiten (optional)" },
+      status: { type: "string", enum: ["laeuft", "abgeschlossen", "hinweis", "fehler"], description: "Stand des Berichts" },
+      items: {
+        type: "array",
+        description: "Einzelschritte als Checkliste (optional)",
+        items: { type: "object", properties: { text: { type: "string" }, done: { type: "boolean" } }, required: ["text"] },
+      },
+      reportId: { type: "string", description: "ID eines früheren Berichts, um ihn fortzuschreiben (optional)" },
+    },
+  },
+  async run(ctx, args) {
+    const { recordActivity, updateReport } = await import("../ai-activity");
+    const statuses = ["laeuft", "abgeschlossen", "hinweis", "fehler"] as const;
+    const status = statuses.find((s) => s === args.status);
+    const items = Array.isArray(args.items)
+      ? (args.items as unknown[])
+          .map((i) => (typeof i === "string" ? { text: i, done: false } : i && typeof i === "object" ? { text: String((i as { text?: unknown }).text || ""), done: Boolean((i as { done?: unknown }).done) } : null))
+          .filter((i): i is { text: string; done: boolean } => Boolean(i && i.text))
+      : undefined;
+    const title = typeof args.title === "string" ? args.title : "";
+    const text = typeof args.text === "string" ? args.text : undefined;
+    if (typeof args.reportId === "string" && args.reportId) {
+      const updated = await updateReport(ctx.company.id, args.reportId, { title, text, items, status });
+      if (!updated) return { ok: false, data: { error: "Bericht nicht gefunden." }, summary: "Bericht nicht gefunden." };
+      return { ok: true, data: { reportId: updated.id, status: updated.status }, summary: `Bericht fortgeschrieben: „${updated.title}"` };
+    }
+    if (!title.trim()) return { ok: false, data: { error: "Titel fehlt." }, summary: "Bericht ohne Titel." };
+    const entry = await recordActivity({
+      companyId: ctx.company.id,
+      kind: "bericht",
+      clientKey: ctx.client?.key || "ki",
+      client: ctx.client?.name || "KI",
+      tokenId: ctx.client?.tokenId,
+      actorEmail: ctx.user.email,
+      actorName: ctx.user.name,
+      title,
+      text,
+      items,
+      status: status || "abgeschlossen",
+    });
+    return { ok: true, data: { reportId: entry.id, status: entry.status }, summary: `Bericht festgehalten: „${entry.title}"` };
+  },
+});
+
 export const toolByName = (name: string) => MCP_TOOLS.find((t) => t.name === name);
 
 /** Werkzeug ausführen — wirft nie; Fehler kommen als ToolResult zurück. */
@@ -641,7 +699,11 @@ export async function runTool(
     return { ok: false, data: { error: `Unbekanntes Werkzeug: ${name}` }, summary: `Unbekanntes Werkzeug: ${name}` };
   }
   // Tarif-Grenze (13.12.2026): Werkzeuge über dem Tarif der Firma laufen nicht.
-  if (!aiPlanOf(ctx.company).tools.includes(name)) {
+  // Berichte festhalten geht in jedem Tarif — aber nur über den Konnektor.
+  if (name === "schifta_report" && !ctx.client) {
+    return { ok: false, data: { error: "Nur über eine KI-Verbindung." }, summary: "Bericht nur über eine KI-Verbindung." };
+  }
+  if (name !== "schifta_report" && !aiPlanOf(ctx.company).tools.includes(name)) {
     const need = TARIFE[tarifForTool(name)].name;
     const error = `Das kann die KI ab dem Tarif ${need}.`;
     return { ok: false, data: { error, upgrade: tarifForTool(name) }, summary: error };

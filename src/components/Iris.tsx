@@ -65,6 +65,8 @@ class IrisSim {
   phase = 0;
   last = 0;
   level = 0;
+  prevState: IrisState = "idle";
+  burstAt = -100;
 
   smooth(raw: number, now: number): number {
     const dt = this.last === 0 ? 0.016 : Math.min(0.1, now - this.last);
@@ -104,6 +106,85 @@ function lattice(n: number): [number, number, number][] {
   }
   lattices.set(n, out);
   return out;
+}
+
+/* ── Verformungen (13.12.2026, „viel mehr und bessere Verformungen,
+   auflösen in Punkte, wieder zusammensetzen“) ─────────────────────────
+   Die Kugel wandert durch Formen und kehrt immer zur Kugel zurück:
+   Staub (löst sich in eine schwebende Punktwolke auf), Ring, Lappen,
+   Doppelhelix, Spiralscheibe. Jeder Punkt startet leicht versetzt, so
+   fließt die Form statt umzuschalten. Beim Denken schneller und öfter,
+   in Ruhe selten und langsam; „complete“ zerstäubt einmal kurz. */
+type Shape = "dust" | "torus" | "lobes" | "helix" | "disk";
+const THINK_SEQ: Shape[] = ["dust", "torus", "lobes", "helix", "dust", "disk"];
+const IDLE_SEQ: Shape[] = ["lobes", "dust", "disk", "torus", "helix"];
+
+const smooth01 = (x: number) => {
+  const k = Math.min(1, Math.max(0, x));
+  return k * k * (3 - 2 * k);
+};
+
+/** Welche Form gerade, und wie weit (0 = Kugel, 1 = ganz die Form). */
+function morphAt(t: number, thinking: boolean): { shape: Shape; w: number } {
+  const hold = thinking ? 1.3 : 9;
+  const go = thinking ? 1.15 : 1.6;
+  const stay = thinking ? 1.5 : 2.6;
+  const cycle = hold + go + stay + go;
+  const seq = thinking ? THINK_SEQ : IDLE_SEQ;
+  const n = Math.floor(t / cycle);
+  const shape = seq[((n % seq.length) + seq.length) % seq.length];
+  const u = t - n * cycle;
+  let w = 0;
+  if (u < hold) w = 0;
+  else if (u < hold + go) w = smooth01((u - hold) / go);
+  else if (u < hold + go + stay) w = 1;
+  else w = 1 - smooth01((u - hold - go - stay) / go);
+  return { shape, w };
+}
+
+const frac = (v: number) => v - Math.floor(v);
+
+/** Zielpunkt der Form im Einheits-Raum (vor Drehung und Radius). */
+function shapeVec(shape: Shape, p: [number, number, number], i: number, t: number): [number, number, number] {
+  const h1 = frac(Math.sin(i * 12.9898) * 43758.5453);
+  const h2 = frac(Math.sin(i * 78.233 + 1.7) * 24634.6345);
+  const h3 = frac(Math.sin(i * 37.719 + 4.1) * 15731.7431);
+  const th = Math.atan2(p[2], p[0]);
+  const ph = Math.asin(Math.max(-1, Math.min(1, p[1])));
+  switch (shape) {
+    case "dust": {
+      // Auflösen: jeder Punkt treibt auf eigener Bahn nach außen und schwebt.
+      const dx = h1 * 2 - 1, dy = h2 * 2 - 1, dz = h3 * 2 - 1;
+      const dl = Math.hypot(dx, dy, dz) + 0.001;
+      const out = 1.18 + 0.62 * h2;
+      const drift = 0.09;
+      return [
+        p[0] * out + (dx / dl) * 0.55 * h3 + drift * Math.sin(t * 0.7 + h1 * 6.3),
+        Math.max(-1.35, Math.min(1.35, p[1] * out * 0.92 + (dy / dl) * 0.45 * h1 + drift * Math.cos(t * 0.6 + h2 * 6.3))),
+        p[2] * out + (dz / dl) * 0.55 * h2 + drift * Math.sin(t * 0.5 + h3 * 6.3),
+      ];
+    }
+    case "torus": {
+      const R = 0.8, rr = 0.3;
+      const a = ph * 2 + Math.PI;
+      return [(R + rr * Math.cos(a)) * Math.cos(th), rr * Math.sin(a) * 0.95, (R + rr * Math.cos(a)) * Math.sin(th)];
+    }
+    case "lobes": {
+      const k = 1 + 0.36 * Math.sin(3 * th + t * 0.6) * Math.cos(2 * ph) + 0.12 * Math.sin(5 * ph - t * 0.4);
+      return [p[0] * k, p[1] * k, p[2] * k];
+    }
+    case "helix": {
+      const strand = h1 < 0.5 ? 0 : Math.PI;
+      const a = p[1] * 3.4 + t * 0.9 + strand;
+      const rad = 0.52 + 0.07 * (h2 - 0.5);
+      return [Math.cos(a) * rad + (h3 - 0.5) * 0.06, p[1] * 1.12, Math.sin(a) * rad + (h2 - 0.5) * 0.06];
+    }
+    case "disk": {
+      const rr = Math.sqrt(h2) * 1.22;
+      const ang = th + rr * 2.6 + t * 0.28;
+      return [Math.cos(ang) * rr, (h1 - 0.5) * 0.14 * (1.3 - rr), Math.sin(ang) * rr];
+    }
+  }
 }
 
 type Goal = { x: number; y: number; z: number };
@@ -578,6 +659,10 @@ export default function Iris({
         st === "thinking" || st === "analyzing" || st === "reasoning" || st === "generating";
       sim.flat += ((st === "listening" ? 1 : 0) - sim.flat) * 0.02;
       sim.twist += ((thinks ? 1 : 0) - sim.twist) * 0.018;
+      if (st !== sim.prevState) {
+        if (st === "complete") sim.burstAt = now;
+        sim.prevState = st;
+      }
       if (sp !== sim.word) {
         if (sp) {
           sim.shown = sp;
@@ -631,6 +716,14 @@ export default function Iris({
       const unit = Math.max(0.62, radius / 44);
       const goals: Goal[] = sim.shown ? targets(sim.shown, count, sz) : [];
       const forming = sim.word !== null;
+      // Verformung: beim Schreiben eines Worts ruht sie, sonst Formenfolge;
+      // „complete“ zerstäubt einmal kurz und setzt sich wieder zusammen.
+      const stNow = propsRef.current.state;
+      const thinkingNow = stNow === "thinking" || stNow === "analyzing" || stNow === "reasoning" || stNow === "generating";
+      const bt = t - sim.burstAt;
+      const burst = bt >= 0 && bt < 1.9 ? Math.sin((bt / 1.9) * Math.PI) : 0;
+      let morph = forming || sim.shown ? { shape: "dust" as Shape, w: 0 } : morphAt(t, thinkingNow);
+      if (burst > morph.w) morph = { shape: "dust", w: burst };
       gc.setTransform(dpr, 0, 0, dpr, 0, 0);
       gc.clearRect(0, 0, cw, ch);
       for (let i = 0; i < pts.length; i++) {
@@ -651,12 +744,25 @@ export default function Iris({
             0.13 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + t * 0.41 + 1.1)
           : 0;
         const r = radius * (1 + (wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe + breath + voice) * (1 + 0.14 * sim.flat);
-        const tw = sim.twist * p[1] * 1.1 * Math.sin(t * 0.7);
-        const px0 = p[0] * Math.cos(tw) - p[2] * Math.sin(tw);
-        const pz0 = p[0] * Math.sin(tw) + p[2] * Math.cos(tw);
+        // Formziel je Punkt, versetzt gestartet (fließt statt umzuschalten).
+        let q0 = p[0], q1 = p[1], q2 = p[2], dust = 0;
+        if (morph.w > 0.001) {
+          const lag = frac(Math.sin(i * 91.17 + 0.3) * 51231.13);
+          const wi = smooth01(morph.w * 1.45 - lag * 0.45);
+          if (wi > 0) {
+            const g = shapeVec(morph.shape, p, i, t);
+            q0 += (g[0] - q0) * wi;
+            q1 += (g[1] - q1) * wi;
+            q2 += (g[2] - q2) * wi;
+            if (morph.shape === "dust") dust = wi;
+          }
+        }
+        const tw = sim.twist * q1 * 1.1 * Math.sin(t * 0.7);
+        const px0 = q0 * Math.cos(tw) - q2 * Math.sin(tw);
+        const pz0 = q0 * Math.sin(tw) + q2 * Math.cos(tw);
         const x = (px0 * cyaw - pz0 * syaw) * r;
         const zr = (px0 * syaw + pz0 * cyaw) * r;
-        const yr = p[1] * r * (1 - 0.8 * sim.flat);
+        const yr = q1 * r * (1 - 0.8 * sim.flat);
         const y = yr * cp - zr * sp2;
         const z = yr * sp2 + zr * cp;
         const scale = focal / (focal - z);
@@ -679,8 +785,9 @@ export default function Iris({
             py += (ddy / dist) * push;
           }
         }
-        let dia = d;
-        let al = alpha;
+        // Staub: feinere, leicht flimmernde Punkte.
+        let dia = d * (1 - 0.32 * dust);
+        let al = alpha * (1 - 0.22 * dust * (0.6 + 0.4 * Math.sin(t * 3 + i)));
         if (i < goals.length) {
           const goal = goals[i];
           const rnd = ((i * 2654435761) % 1000) / 1000;

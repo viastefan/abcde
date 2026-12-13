@@ -3978,3 +3978,50 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
 .trophy-on { filter: drop-shadow(0 6px 10px rgba(20, 16, 10, 0.18)); }
 .trophy-off { filter: grayscale(1) contrast(0.85); opacity: 0.42; }
 .dark .trophy-off { opacity: 0.32; }
+
+/* KI-Meldungen im Dashboard (13.12.2026): Nachrichten von Claude, Codex,
+   Muse & Co. — warme Karten ohne Linien, Laufendes mit leisem Licht. */
+.kif-msg {
+  display: block; padding: 14px 16px; border-radius: 22px;
+  background: rgba(255, 255, 255, 0.75); box-shadow: 0 1px 2px rgba(20,16,10,.04), 0 10px 26px -20px rgba(20,16,10,.3);
+  transition: transform .18s cubic-bezier(.32,.72,0,1); position: relative; overflow: hidden;
+}
+.kif-msg:active { transform: scale(.985); }
+.dark .kif-msg { background: #262420; box-shadow: none; }
+.kif-msg.is-live::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(26,140,255,.08) 50%, transparent 70%);
+  background-size: 250% 100%; animation: kif-sweep 2.8s linear infinite;
+}
+.dark .kif-msg.is-live::after { background-image: linear-gradient(105deg, transparent 30%, rgba(94,176,255,.1) 50%, transparent 70%); }
+@keyframes kif-sweep { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.kif-mark { box-shadow: inset 0 1px 0 rgba(255,255,255,.25); letter-spacing: -0.02em; }
+.dark .kif-mark-codex { background: #f4f3ee !important; color: #17181c; }
+.kif-chip {
+  display: inline-flex; align-items: center; gap: 5px; flex: none; height: 26px; padding: 0 10px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; background: rgba(40,30,10,.06); color: var(--color-soft);
+}
+.dark .kif-chip { background: rgba(255,255,255,.08); }
+.kif-chip.is-live { background: rgba(26,140,255,.1); color: #1A8CFF; }
+.dark .kif-chip.is-live { background: rgba(94,176,255,.14); color: #5EB0FF; }
+.kif-chip.is-done { background: rgba(37,69,211,.08); color: #2545D3; }
+.dark .kif-chip.is-done { background: rgba(138,175,246,.14); color: #8AAFF6; }
+.kif-chip.is-err { background: rgba(200,40,60,.1); color: var(--color-danger, #c8283c); }
+.kif-live-dot { width: 7px; height: 7px; border-radius: 999px; background: currentColor; animation: kif-pulse 1.6s ease-in-out infinite; }
+@keyframes kif-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.7); } }
+.kif-bar { position: relative; flex: 1; height: 5px; border-radius: 999px; background: rgba(40,30,10,.07); overflow: hidden; }
+.dark .kif-bar { background: rgba(255,255,255,.08); }
+.kif-bar > span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: #2545D3; transition: width .6s cubic-bezier(.32,.72,0,1); }
+.dark .kif-bar > span { background: #8AAFF6; }
+.kif-in { animation: cai-in .46s cubic-bezier(.32,.72,0,1) both; }
+.kif-fresh .kif-msg { animation: kif-glow 2.2s ease-out; }
+@keyframes kif-glow { 0% { box-shadow: 0 0 0 3px rgba(26,140,255,.35), 0 10px 26px -20px rgba(20,16,10,.3); } 100% { box-shadow: 0 1px 2px rgba(20,16,10,.04), 0 10px 26px -20px rgba(20,16,10,.3); } }
+.kif-empty { padding: 18px; border-radius: 24px; background: rgba(255,255,255,.6); }
+.dark .kif-empty { background: #262420; }
+.kif-step { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgba(40,30,10,.04); }
+.dark .kif-step { background: rgba(255,255,255,.05); }
+.kif-tick { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 999px; box-shadow: inset 0 0 0 2px rgba(40,30,10,.18); color: #fff; }
+.dark .kif-tick { box-shadow: inset 0 0 0 2px rgba(255,255,255,.2); }
+.kif-tick.is-done { background: #2545D3; box-shadow: none; }
+.dark .kif-tick.is-done { background: #8AAFF6; color: #17181c; }
+@media (prefers-reduced-motion: reduce) { .kif-msg.is-live::after, .kif-live-dot, .kif-in, .kif-fresh .kif-msg { animation: none; } }

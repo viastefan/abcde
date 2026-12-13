@@ -50,6 +50,7 @@ export async function GET(req: Request) {
       lastUsedAt: t.lastUsedAt,
       revokedAt: t.revokedAt,
       active: !t.revokedAt,
+      client: t.client || null,
     })),
     byok,
     aiMode: aiKey ? (aiKey.source === "eigen" ? "eigener-schluessel" : "projekt-schluessel") : "regeln",

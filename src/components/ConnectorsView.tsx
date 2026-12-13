@@ -25,6 +25,7 @@ type TokenInfo = {
   lastUsedAt?: string;
   revokedAt?: string;
   active: boolean;
+  client?: string | null;
 };
 type ConnectorsData = {
   company: { id: string; name: string } | null;
@@ -64,6 +65,7 @@ function Steps() {
       <li>1. Unten ein Zugriffs-Token erzeugen und kopieren.</li>
       <li>2. In deiner KI die MCP-Adresse eintragen und das Token als Bearer-Token hinterlegen.</li>
       <li>3. Den Master-Prompt (unten) einmal in ein neues Gespräch einfügen — fertig.</li>
+      <li>Claude, Codex, Muse, ChatGPT und Cursor werden erkannt. Was sie umsetzen, steht live als Bericht auf deiner Startseite.</li>
     </ol>
   );
 }
@@ -213,8 +215,8 @@ export default function ConnectorsView() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold tracking-tight">{t.label}</span>
                     <span className="block text-[14px] text-faint">
-                      {t.active ? "Aktiv" : "Widerrufen"} · erzeugt {new Date(t.createdAt).toLocaleDateString("de-DE")}
-                      {t.lastUsedAt ? ` · zuletzt genutzt ${new Date(t.lastUsedAt).toLocaleDateString("de-DE")}` : ""}
+                      {t.active ? (t.client ? `Verbunden mit ${t.client}` : "Aktiv") : "Widerrufen"}, erzeugt {new Date(t.createdAt).toLocaleDateString("de-DE")}
+                      {t.lastUsedAt ? `, zuletzt genutzt ${new Date(t.lastUsedAt).toLocaleDateString("de-DE")}` : ""}
                     </span>
                   </span>
                   {t.active && (

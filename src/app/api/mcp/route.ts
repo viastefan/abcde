@@ -9,7 +9,8 @@
  */
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
-import { resolveApiToken } from "@/lib/connectors";
+import { clientOf, READ_ONLY_TOOLS, recordActivity } from "@/lib/ai-activity";
+import { noteTokenClient, resolveApiToken } from "@/lib/connectors";
 import { contextFromToken, MCP_TOOLS, runTool } from "@/lib/mcp/tools";
 import { recordProtocol } from "@/lib/protocol";
 
@@ -61,16 +62,22 @@ export async function POST(req: Request) {
 
   const { id, method, params } = body;
   const isNotification = id === undefined || id === null;
+  // Welcher KI-Client spricht? Name aus initialize, sonst User-Agent/Token.
+  const info = params?.clientInfo as { name?: unknown } | undefined;
+  const infoName = typeof info?.name === "string" ? info.name : "";
+  const client = clientOf(infoName, token.client, req.headers.get("user-agent"), token.label);
+  ctx.client = { ...client, tokenId: token.id };
 
   switch (method) {
     case "initialize": {
+      if (infoName) await noteTokenClient(token.id, infoName).catch(() => undefined);
       const requested = typeof params?.protocolVersion === "string" ? params.protocolVersion : "2025-03-26";
       return rpcResult(id, {
         protocolVersion: requested,
         capabilities: { tools: {} },
         serverInfo: { name: "schifta", version: "1.0.0" },
         instructions:
-          "Schifta: Dienstpläne, Aufgaben, Team-Chat, Zeiten und Kunden-Berichte. Antworte dem Nutzer auf Deutsch, kurz und ohne Erfindungen. Vor Nachrichten und Berichten Rückfrage halten.",
+          "Schifta: Dienstpläne, Aufgaben, Team-Chat, Zeiten und Kunden-Berichte. Antworte dem Nutzer auf Deutsch, kurz und ohne Erfindungen. Vor Nachrichten und Berichten Rückfrage halten. Halte jede Arbeit mit schifta_report im Dashboard fest: zu Beginn status laeuft, mit derselben reportId fortschreiben, am Ende abgeschlossen.",
       });
     }
     case "ping":
@@ -90,6 +97,22 @@ export async function POST(req: Request) {
           ? (params.arguments as Record<string, unknown>)
           : {};
       const result = await runTool(ctx, name, args);
+      // Jede verändernde Aktion erscheint als Meldung im Dashboard
+      // (Berichte legt das Werkzeug selbst an).
+      if (name !== "schifta_report" && !READ_ONLY_TOOLS.has(name)) {
+        await recordActivity({
+          companyId: ctx.company.id,
+          kind: "aktion",
+          clientKey: client.key,
+          client: client.name,
+          tokenId: token.id,
+          actorEmail: token.userEmail,
+          actorName: token.userName,
+          tool: name,
+          title: result.summary,
+          status: result.ok ? "abgeschlossen" : "fehler",
+        }).catch(() => undefined);
+      }
       // Jede Aktion sichtbar machen: Audit-Log + Protokoll-Kette.
       await recordAudit({
         actorEmail: token.userEmail,
