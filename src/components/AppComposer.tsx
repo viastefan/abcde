@@ -29,7 +29,11 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
     setInDetail(hasDetailBack());
     const on = (e: Event) => setInDetail(Boolean((e as CustomEvent<boolean>).detail));
     window.addEventListener(DETAIL_BACK_EVENT, on);
-    return () => window.removeEventListener(DETAIL_BACK_EVENT, on);
+    window.addEventListener("schifta:detail-open", on);
+    return () => {
+      window.removeEventListener(DETAIL_BACK_EVENT, on);
+      window.removeEventListener("schifta:detail-open", on);
+    };
   }, []);
 
   useEffect(() => {

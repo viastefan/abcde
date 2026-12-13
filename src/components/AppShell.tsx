@@ -1204,6 +1204,8 @@ export default function AppShell({
   }, []);
   // Seitenleiste (mobil) + Konto-Sheet (Desktop) — Feinschliff 11.12.2026.
   const [navOpen, setNavOpen] = useState(false);
+  const navOpenRef = useRef(false);
+  navOpenRef.current = navOpen;
 
   // Desktop-Seitenleiste: Breite + Einklapp-Zustand (gespeichert).
   const [sbWidth, setSbWidth] = useState(288);
@@ -1404,7 +1406,59 @@ export default function AppShell({
   function goTab(next: Tab) {
     setSection(null);
     setTab(next);
+    // Ein Tipp in der Seitenleiste führt immer auf die Ebene des
+    // Menüpunkts zurück — offene Details (Aufgabe, Projekt) schließen.
+    window.dispatchEvent(new Event("schifta:nav-reset"));
   }
+
+  // Wisch vom linken Rand öffnet die Seitenleiste, nach links schließt
+  // sie (Stefan, 13.12.2026: „von der Sidebar steuern, mit Gesten
+  // ausfahren"). Nur am Handy; waagerecht scrollende Bereiche bleiben frei.
+  useEffect(() => {
+    let x0 = 0;
+    let y0 = 0;
+    let armed: "open" | "close" | null = null;
+    const start = (e: TouchEvent) => {
+      if (window.innerWidth >= 1024 || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      x0 = t.clientX;
+      y0 = t.clientY;
+      const el = e.target as HTMLElement | null;
+      if (el?.closest("[data-hscroll], input, textarea, .leaflet-container, iframe")) {
+        armed = null;
+        return;
+      }
+      armed = navOpenRef.current ? "close" : x0 < 28 ? "open" : null;
+    };
+    const move = (e: TouchEvent) => {
+      if (!armed) return;
+      const t = e.touches[0];
+      const dx = t.clientX - x0;
+      const dy = Math.abs(t.clientY - y0);
+      if (dy > 40) {
+        armed = null;
+        return;
+      }
+      if (armed === "open" && dx > 56) {
+        armed = null;
+        setNavOpen(true);
+      } else if (armed === "close" && dx < -56) {
+        armed = null;
+        setNavOpen(false);
+      }
+    };
+    const end = () => {
+      armed = null;
+    };
+    window.addEventListener("touchstart", start, { passive: true });
+    window.addEventListener("touchmove", move, { passive: true });
+    window.addEventListener("touchend", end, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", start);
+      window.removeEventListener("touchmove", move);
+      window.removeEventListener("touchend", end);
+    };
+  }, []);
 
   // Aufgaben-Detail → „Schicht hier starten“ (Stefan, 13.12.2026): Objekt
   // merken, in die Schicht-Ansicht wechseln; Clock liest es beim Öffnen.
@@ -1808,18 +1862,9 @@ export default function AppShell({
         >
           {section ? (
             <section>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => goTab("home")}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full ring-1 ring-line transition hover:bg-fill"
-                  aria-label="Zurück zur Home-Ansicht"
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M15 5l-7 7 7 7" />
-                  </svg>
-                </button>
-                <h2 className="text-headline font-bold tracking-tight">{SECTION_TITLES[section]}</h2>
-              </div>
+              {/* Kein Zurück (Stefan, 13.12.2026): gesteuert wird über die
+                  Seitenleiste — am Handy per Profilbild oder Wisch vom Rand. */}
+              <h2 className="text-headline font-bold tracking-tight">{SECTION_TITLES[section]}</h2>
               <div className="mt-6">
                 {section === "tasks" && <TasksManageView myEmail={userEmail} myName={userName} />}
                 {section === "absences" && <AbsencesView />}

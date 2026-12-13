@@ -80,9 +80,9 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
           <button
             type="button"
             onClick={() => setFormOpen(true)}
-            className="flex shrink-0 items-center gap-2 rounded-full bg-primary py-3 pl-4 pr-5 text-[15.5px] font-bold text-white transition active:scale-95"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-primary pl-3.5 pr-4 text-[15px] font-semibold text-white transition active:scale-95"
           >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
               <path d="M12 5v14M5 12h14" />
             </svg>
             Neu

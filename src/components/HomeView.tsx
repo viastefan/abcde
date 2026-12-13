@@ -23,7 +23,6 @@ import FirstSetup from "./FirstSetup";
 import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
-import { setDetailBack } from "@/lib/detail-nav";
 import Sheet from "./Sheet";
 import NativeConfirm from "./NativeConfirm";
 import TwoLineHeading from "./TwoLineHeading";
@@ -362,12 +361,24 @@ export default function HomeView({
     return () => window.removeEventListener(SITE_EVENT, onChange);
   }, []);
 
-  // Detailseite: Zurück-Knopf in der Kopfzeile statt Profilbild.
+  // Detailseite (Stefan, 13.12.2026): kein Zurück-Knopf — die
+  // Seitenleiste führt zurück („Home" schließt das Detail). Das KI-Feld
+  // erfährt per Ereignis, dass ein Detail offen ist.
   useEffect(() => {
-    if (detailTask) setDetailBack(() => setDetailTask(null));
-    else setDetailBack(null);
-    return () => setDetailBack(null);
+    window.dispatchEvent(new CustomEvent("schifta:detail-open", { detail: Boolean(detailTask) }));
+    return () => {
+      window.dispatchEvent(new CustomEvent("schifta:detail-open", { detail: false }));
+    };
   }, [detailTask]);
+  useEffect(() => {
+    const reset = () => {
+      setDetailTask(null);
+      setDetailProject(null);
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener("schifta:nav-reset", reset);
+    return () => window.removeEventListener("schifta:nav-reset", reset);
+  }, []);
 
   useEffect(() => {
     // PERFORMANCE (Stefan, 23:04 Uhr): Zwei Stufen. SOFORT nur das,

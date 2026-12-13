@@ -1860,7 +1860,8 @@ h4,
   --task-card: #ffffff;
 }
 .dark {
-  --task-card: #191c22;
+  /* warm wie die übrigen Glasflächen (Desert, nie Blaugrau) */
+  --task-card: #1f1e1b;
 }
 .task-card {
   background-color: var(--task-card);

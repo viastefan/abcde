@@ -74,7 +74,6 @@ export default function TaskDetail({
   shifts = [],
   isLead = false,
   myEmail = "",
-  onClose,
   onChanged,
 }: {
   task: Task;
@@ -89,7 +88,6 @@ export default function TaskDetail({
 }) {
   const progress = taskProgress(task);
   const objectName = task.siteName || task.title;
-  const showTitle = Boolean(task.siteName && task.title !== task.siteName);
   const mapsUrl = site ? `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}` : null;
   const timeLabel = entry
     ? `${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""} Uhr`
@@ -157,23 +155,12 @@ export default function TaskDetail({
 
   return (
     <div className="task-detail lg:max-w-[760px]">
-      {/* Kopf: Objekt-Zeichen + Name, darunter was zu tun ist. Am Desktop
-          gibt es keinen Kopfzeilen-Zurück-Knopf — dort steht er hier. */}
+      {/* Kopf: Objekt-Zeichen + Name, darunter was zu tun ist. Zurück
+          führt die Seitenleiste (kein eigener Knopf). */}
       <div className="flex items-center gap-3.5">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Zurück"
-          className="press hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fill text-ink transition lg:flex"
-        >
-          <Ico size={20}>
-            <path d="M15 6l-6 6 6 6" />
-          </Ico>
-        </button>
         <ObjectIcon name={objectName} size={56} />
         <div className="min-w-0 flex-1">
           <h2 className="text-[28px] font-bold leading-[1.08] tracking-[-0.03em]">{objectName}</h2>
-          {showTitle && <p className="mt-1 text-[16px] font-medium leading-snug text-soft">{task.title}</p>}
         </div>
       </div>
 
