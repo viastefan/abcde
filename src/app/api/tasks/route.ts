@@ -175,6 +175,13 @@ export async function POST(req: Request) {
     areas,
     createdAt: new Date().toISOString(),
   };
+  // Aufgabe am Objekt (Objekt-Akte, 13.12.2026): nur Objekte der eigenen Firma.
+  const siteName = cleanText(body.siteName, 80);
+  if (siteName) {
+    const site = (company.sites || []).find((s) => s.name.trim().toLowerCase() === siteName.toLowerCase());
+    if (!site) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
+    task.siteName = site.name;
+  }
   await putJson(taskPath(task.id), task);
   await recordAudit({
     actorEmail: user.email,

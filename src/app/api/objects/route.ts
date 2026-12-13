@@ -1,0 +1,457 @@
+import { NextResponse } from "next/server";
+import { recordAudit } from "@/lib/audit";
+import { findUser, saveUser } from "@/lib/auth";
+import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
+import { listDocuments } from "@/lib/documents";
+import { listInspections } from "@/lib/inspections";
+import { notifyUser } from "@/lib/notify";
+import { nextDeadline, type Deadline } from "@/lib/objectdeadline";
+import {
+  BILLING_LABELS,
+  cleanContract,
+  cleanCustomer,
+  cleanHints,
+  loadObjectFile,
+  saveObjectFile,
+  type ObjectFile,
+} from "@/lib/objectfile";
+import { listAbsences, listEntries } from "@/lib/planning";
+import { companyTasks, listPlans, todayStr } from "@/lib/plans";
+import { listReports } from "@/lib/reports";
+import { listSites } from "@/lib/sites";
+import { currentUser } from "@/lib/session";
+import { listJson } from "@/lib/store";
+import {
+  netMs,
+  planDaysLabel,
+  taskProgress,
+  type Absence,
+  type CleaningPlan,
+  type Company,
+  type JobSite,
+  type Shift,
+  type StoredUser,
+  type Task,
+} from "@/lib/types";
+
+/**
+ * Objekte + Objekt-Akte (13.12.2026).
+ *  GET                → Admin: alle Objekte mit Kurzlage (zwei Sätze aus
+ *                       echten Daten), Chips und Fristen.
+ *  GET ?id=<siteId>   → Admin: die komplette Akte eines Objekts.
+ *  GET ?hints=<Name>  → Kraft: Hinweise vor Ort, nur wenn zugeordnet.
+ *  POST action=file.save   → Kunde, Vertrag, Hinweise speichern (Admin).
+ *  POST action=rate.person → Stundenlohn einer Person (Admin).
+ * Name/Adresse, Pläne, Aufgaben, Vertretung und Dokumente laufen über
+ * die bestehenden Routen (company, admin/plans, tasks, admin/cover,
+ * documents) — hier entsteht keine zweite Welt.
+ */
+
+type Ctx = { me: StoredUser; company: Company };
+
+async function adminCtx(): Promise<Ctx | NextResponse> {
+  const session = await currentUser();
+  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  const me = await findUser(session.email);
+  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+  const company = await adminCompanyOf(me);
+  if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+  return { me, company };
+}
+
+const norm = (s: string | undefined) => (s || "").trim().toLowerCase();
+const first = (name: string) => name.trim().split(/\s+/)[0] || name;
+
+function addDays(date: string, n: number): string {
+  const d = new Date(`${date}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function daysAgo(iso: string, today: string): number {
+  const a = new Date(`${iso.slice(0, 10)}T12:00:00`).getTime();
+  const b = new Date(`${today}T12:00:00`).getTime();
+  return Math.round((b - a) / 86400000);
+}
+
+function agoWord(n: number): string {
+  if (n <= 0) return "heute";
+  if (n === 1) return "gestern";
+  return `vor ${n} Tagen`;
+}
+
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] || "";
+  return `${names.slice(0, -1).join(", ")} und ${names[names.length - 1]}`;
+}
+
+/** Bereiche eines Objekts = Vereinigung der Plan-Bereiche (Quelle der Kräfte-Listen). */
+function siteAreas(plans: CleaningPlan[]): string[] {
+  const out: string[] = [];
+  for (const p of plans) for (const a of p.areas) if (!out.includes(a.label)) out.push(a.label);
+  return out;
+}
+
+/**
+ * Zwei Sätze, was an diesem Objekt Sache ist — nur aus echten Daten:
+ * 1. Wer arbeitet hier wann (aktive Pläne) bzw. dass noch niemand fest
+ *    eingeteilt ist. 2. Was gerade offen ist / zuletzt geschah.
+ */
+function summarize(opts: {
+  plans: CleaningPlan[];
+  openTasks: number;
+  lastInspection?: string;
+  absentNames: string[];
+  deadline: Deadline | null;
+  today: string;
+}): string[] {
+  const active = opts.plans.filter((p) => p.active);
+  let s1: string;
+  if (active.length === 0) {
+    s1 = "Noch niemand ist hier fest eingeteilt.";
+  } else {
+    const byPerson = new Map<string, CleaningPlan[]>();
+    for (const p of active) byPerson.set(p.assigneeName, [...(byPerson.get(p.assigneeName) || []), p]);
+    const parts = [...byPerson.entries()].slice(0, 2).map(([name, ps]) => {
+      const p = ps[0];
+      return `${first(name)} ${planDaysLabel(p.weekdays)} ab ${p.startTime}`;
+    });
+    const more = byPerson.size > 2 ? ` und ${byPerson.size - 2} weitere` : "";
+    s1 = `Hier arbeitet ${joinNames(parts)}${more}.`;
+  }
+  let s2: string;
+  if (opts.absentNames.length) {
+    s2 = `${joinNames(opts.absentNames.map(first))} ${opts.absentNames.length === 1 ? "fällt" : "fallen"} demnächst aus — Vertretung klären.`;
+  } else if (opts.deadline?.remind) {
+    s2 = `Die Kündigungsfrist läuft in ${opts.deadline.daysLeft} ${opts.deadline.daysLeft === 1 ? "Tag" : "Tagen"} ab.`;
+  } else if (opts.openTasks > 0) {
+    s2 = `${opts.openTasks} ${opts.openTasks === 1 ? "Aufgabe ist" : "Aufgaben sind"} offen.`;
+  } else if (opts.lastInspection) {
+    s2 = `Alles erledigt, letzte Kontrolle ${agoWord(daysAgo(opts.lastInspection, opts.today))}.`;
+  } else {
+    s2 = active.length ? "Gerade ist nichts offen." : "Lege einen Plan an, dann läuft es von selbst.";
+  }
+  return [s1, s2];
+}
+
+type Shared = {
+  plans: CleaningPlan[];
+  tasks: Task[];
+  inspections: Awaited<ReturnType<typeof listInspections>>;
+  absences: Absence[];
+  people: StoredUser[];
+  images: Map<string, string | undefined>;
+};
+
+async function loadShared(company: Company, me: StoredUser): Promise<Shared> {
+  const [plans, tasks, inspections, absences, members, siteRecords] = await Promise.all([
+    listPlans(company.id),
+    companyTasks(company.id),
+    listInspections(company.id).catch(() => []),
+    listAbsences(company.id).catch(() => []),
+    companyMembers(company.id),
+    listSites(company.id).catch(() => []),
+  ]);
+  const owner = norm(company.ownerEmail) === norm(me.email) ? me : (await findUser(company.ownerEmail)) || me;
+  const people = [owner, ...members.filter((m) => norm(m.email) !== norm(owner.email))];
+  const images = new Map(siteRecords.map((r) => [norm(r.name), r.imageUrl] as const));
+  return { plans, tasks, inspections, absences, people, images };
+}
+
+function siteSlice(site: JobSite, shared: Shared, today: string) {
+  const plans = shared.plans.filter((p) => p.siteId === site.id || norm(p.siteName) === norm(site.name));
+  const tasks = shared.tasks.filter((t) => norm(t.siteName) === norm(site.name));
+  const openTasks = tasks.filter((t) => !taskProgress(t).complete && t.date <= today);
+  const inspections = shared.inspections
+    .filter((i) => norm(i.site) === norm(site.name))
+    .sort((a, b) => b.at.localeCompare(a.at));
+  const assignees = [...new Set(plans.filter((p) => p.active).map((p) => norm(p.assigneeEmail)))];
+  const horizon = addDays(today, 14);
+  const absences = shared.absences.filter(
+    (a) => a.status !== "abgelehnt" && assignees.includes(norm(a.userEmail)) && a.to >= today && a.from <= horizon,
+  );
+  return { plans, tasks, openTasks, inspections, assignees, absences };
+}
+
+function cityOf(site: JobSite): string | undefined {
+  if (site.city) return site.city;
+  const m = /\d{5}\s+(.+)$/.exec(site.address || "");
+  return m ? m[1].trim() : undefined;
+}
+
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const hintsFor = url.searchParams.get("hints");
+  if (hintsFor !== null) return workerHints(hintsFor);
+
+  const ctx = await adminCtx();
+  if (ctx instanceof NextResponse) return ctx;
+  const { me, company } = ctx;
+  const today = todayStr();
+  const shared = await loadShared(company, me);
+  const sites = company.sites || [];
+  const id = url.searchParams.get("id");
+
+  if (!id) {
+    const list = await Promise.all(
+      sites.map(async (site) => {
+        const file = await loadObjectFile(company, site).catch(() => null);
+        const slice = siteSlice(site, shared, today);
+        const deadline = nextDeadline(file?.contract, today);
+        const absentNames = [...new Set(slice.absences.map((a) => a.userName))];
+        const client = shared.people.find((p) => norm(p.email) === norm(site.clientEmail));
+        const areas = siteAreas(slice.plans);
+        const lastActivity = [slice.inspections[0]?.at, ...slice.tasks.map((t) => t.completedAt || t.createdAt)]
+          .filter(Boolean)
+          .sort()
+          .pop();
+        return {
+          id: site.id,
+          name: site.name,
+          city: cityOf(site),
+          address: site.address,
+          imageUrl: shared.images.get(norm(site.name)),
+          customer: file?.customer?.company || client?.name || site.clientEmail || null,
+          summary: summarize({
+            plans: slice.plans,
+            openTasks: slice.openTasks.length,
+            lastInspection: slice.inspections[0]?.at,
+            absentNames,
+            deadline,
+            today,
+          }),
+          areas: areas.length,
+          openTasks: slice.openTasks.length,
+          team: slice.assignees.length,
+          absent: absentNames.length,
+          deadline,
+          hasContract: Boolean(file?.contract),
+          lastActivity: lastActivity || null,
+        };
+      }),
+    );
+    // Fristen-Wächter: einmal je Frist eine Inbox-Erinnerung an den Admin.
+    await Promise.all(
+      list
+        .filter((o) => o.deadline?.remind)
+        .map(async (o) => {
+          const site = sites.find((s) => s.id === o.id)!;
+          const file = await loadObjectFile(company, site);
+          if (!file || file.notifiedDeadline === o.deadline!.deadline) return;
+          await saveObjectFile({ ...file, notifiedDeadline: o.deadline!.deadline });
+          await notifyUser({
+            userEmail: me.email,
+            companyId: company.id,
+            kind: "contract.deadline",
+            title: `Frist am Objekt „${o.name}"`,
+            body:
+              o.deadline!.kind === "auto"
+                ? `Kündigen geht noch bis ${fmtDate(o.deadline!.deadline)}, sonst verlängert sich der Vertrag über den ${fmtDate(o.deadline!.endDate)} hinaus.`
+                : `Der Vertrag endet am ${fmtDate(o.deadline!.endDate)}. Bis ${fmtDate(o.deadline!.deadline)} klären, wie es weitergeht.`,
+          }).catch(() => undefined);
+        }),
+    );
+    return NextResponse.json({ objects: list });
+  }
+
+  const site = sites.find((s) => s.id === id);
+  if (!site) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
+  const file = await loadObjectFile(company, site);
+  const slice = siteSlice(site, shared, today);
+  const deadline = nextDeadline(file?.contract, today);
+  const horizon = addDays(today, 14);
+
+  // Kommende Einsätze am Objekt (aus den Plänen materialisiert).
+  const planIds = new Set(slice.plans.map((p) => p.id));
+  const assigneeEmails = [...new Set(slice.plans.map((p) => norm(p.assigneeEmail)))];
+  const entries = (
+    await Promise.all(assigneeEmails.map((e) => listEntries(e).then((list) => list.map((x) => ({ ...x, userEmail: e })))))
+  )
+    .flat()
+    .filter((e) => e.planId && planIds.has(e.planId) && e.date >= today && e.date <= horizon)
+    .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))
+    .slice(0, 20);
+
+  // Zahlen am Objekt: echte Schichten der letzten 30 Tage mit passendem Ort.
+  const since = addDays(today, -30);
+  const { matchSite } = await import("@/lib/geo");
+  const shiftLists = await Promise.all(
+    shared.people
+      .filter((p) => (p.memberRole || "worker") !== "client")
+      .map((p) => listJson<Shift>(`tmax/shifts/${encodeURIComponent(norm(p.email))}/`).catch(() => [] as Shift[])),
+  );
+  const siteShifts = shiftLists
+    .flat()
+    .filter((s) => s.startAt.slice(0, 10) >= since && matchSite([site], s.label)?.id === site.id);
+  const hoursMs = siteShifts.reduce((sum, s) => sum + netMs(s), 0);
+
+  const [documents, reports] = await Promise.all([
+    listDocuments(company.id).then((d) => d.filter((x) => x.siteId === site.id || norm(x.siteName) === norm(site.name))),
+    listReports(company.id).then((r) => r.filter((x) => x.siteId === site.id)).catch(() => []),
+  ]);
+
+  const client = shared.people.find((p) => norm(p.email) === norm(site.clientEmail));
+  const clientState = !site.clientEmail
+    ? "none"
+    : client && (client.memberRole || "worker") === "client"
+      ? client.lastLoginAt
+        ? "active"
+        : "invited"
+      : "invited";
+
+  const peopleOut = shared.people
+    .filter((p) => (p.memberRole || "worker") !== "client")
+    .map((p) => ({
+      email: norm(p.email),
+      name: p.name,
+      avatarUrl: p.avatarUrl,
+      hourlyRate: p.payroll?.hourlyRate ?? null,
+      assigned: slice.assignees.includes(norm(p.email)),
+    }));
+
+  const absentNames = [...new Set(slice.absences.map((a) => a.userName))];
+  return NextResponse.json({
+    object: {
+      site,
+      imageUrl: shared.images.get(norm(site.name)),
+      city: cityOf(site),
+      file,
+      billingLabels: BILLING_LABELS,
+      deadline,
+      summary: summarize({
+        plans: slice.plans,
+        openTasks: slice.openTasks.length,
+        lastInspection: slice.inspections[0]?.at,
+        absentNames,
+        deadline,
+        today,
+      }),
+      areas: siteAreas(slice.plans),
+      plans: slice.plans,
+      entries,
+      absences: slice.absences,
+      people: peopleOut,
+      tasks: slice.tasks
+        .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+        .slice(0, 30)
+        .map((t) => ({ ...t, progress: taskProgress(t) })),
+      inspections: slice.inspections.slice(0, 20).map((i) => ({ ...i, photo: i.photo ? true : undefined })),
+      reports: reports.slice(0, 10),
+      documents: documents.map((d) => ({
+        id: d.id,
+        title: d.title,
+        fileName: d.fileName,
+        fileUrl: d.fileUrl.startsWith("data:") ? null : d.fileUrl,
+        contentType: d.contentType,
+        createdAt: d.createdAt,
+      })),
+      client: site.clientEmail
+        ? { email: site.clientEmail, name: client?.name || null, state: clientState }
+        : { email: null, name: null, state: "none" },
+      numbers: {
+        shifts: siteShifts.length,
+        hours: Math.round((hoursMs / 3600000) * 10) / 10,
+        since,
+      },
+    },
+  });
+}
+
+function fmtDate(d: string): string {
+  const [y, m, day] = d.split("-");
+  return `${day}.${m}.${y}`;
+}
+
+/** Hinweise vor Ort für Kräfte — nur wenn sie dem Objekt zugeordnet sind. */
+async function workerHints(siteName: string) {
+  const session = await currentUser();
+  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  const me = await findUser(session.email);
+  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  if ((me.memberRole || "worker") === "client") return NextResponse.json({ hints: null });
+  const company = await companyOfUser(me);
+  if (!company) return NextResponse.json({ hints: null });
+  const site = (company.sites || []).find((s) => norm(s.name) === norm(siteName));
+  if (!site) return NextResponse.json({ hints: null });
+  const email = norm(me.email);
+  let assigned = me.role === "lead";
+  if (!assigned) {
+    const [plans, tasks] = await Promise.all([listPlans(company.id), companyTasks(company.id)]);
+    assigned =
+      plans.some((p) => (p.siteId === site.id || norm(p.siteName) === norm(site.name)) && norm(p.assigneeEmail) === email) ||
+      tasks.some((t) => norm(t.siteName) === norm(site.name) && norm(t.forEmail) === email);
+  }
+  if (!assigned) return NextResponse.json({ hints: null });
+  const file = await loadObjectFile(company, site);
+  const h = file?.hints;
+  return NextResponse.json({
+    hints: h ? { access: h.access || null, alarmHint: h.alarmHint || null, materials: h.materials || null } : null,
+  });
+}
+
+export async function POST(req: Request) {
+  const ctx = await adminCtx();
+  if (ctx instanceof NextResponse) return ctx;
+  const { me, company } = ctx;
+  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const action = String(body.action || "");
+
+  if (action === "file.save") {
+    const site = (company.sites || []).find((s) => s.id === String(body.siteId || ""));
+    if (!site) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
+    const prev = (await loadObjectFile(company, site)) || null;
+    const next: ObjectFile = {
+      siteId: site.id,
+      companyId: company.id,
+      customer: "customer" in body ? cleanCustomer(body.customer) : prev?.customer,
+      contract: "contract" in body ? cleanContract(body.contract) : prev?.contract,
+      hints: "hints" in body ? cleanHints(body.hints) : prev?.hints,
+      // Wer die Beispiel-Daten bearbeitet, macht sie zu eigenen.
+      demo: undefined,
+      notifiedDeadline: prev?.notifiedDeadline,
+      updatedAt: new Date().toISOString(),
+      updatedBy: me.email,
+    };
+    if (next.contract?.term === "befristet" && !next.contract.endDate) {
+      return NextResponse.json({ error: "Bei befristeten Verträgen fehlt das Laufzeitende." }, { status: 400 });
+    }
+    await saveObjectFile(next);
+    await recordAudit({
+      actorEmail: me.email,
+      actorName: me.name,
+      targetEmail: me.email,
+      action: "object.file",
+      summary: `Objekt-Akte „${site.name}" gepflegt.`,
+    });
+    return NextResponse.json({ file: next, deadline: nextDeadline(next.contract, todayStr()) });
+  }
+
+  if (action === "rate.person") {
+    const email = norm(String(body.email || ""));
+    const raw = body.hourlyRate;
+    const rate = raw === null || raw === "" ? undefined : Number(String(raw).replace(",", "."));
+    if (rate !== undefined && (!Number.isFinite(rate) || rate < 0 || rate > 10000)) {
+      return NextResponse.json({ error: "Stundenlohn ungültig." }, { status: 400 });
+    }
+    const members = await companyMembers(company.id);
+    const person = norm(me.email) === email ? me : members.find((m) => norm(m.email) === email);
+    if (!person || (person.memberRole || "worker") === "client") {
+      return NextResponse.json({ error: "Diese Person gehört nicht zu deinem Team." }, { status: 404 });
+    }
+    await saveUser({
+      ...person,
+      payroll: { ...(person.payroll || {}), hourlyRate: rate === undefined ? undefined : Math.round(rate * 100) / 100 },
+    });
+    await recordAudit({
+      actorEmail: me.email,
+      actorName: me.name,
+      targetEmail: email,
+      action: "payroll.rate",
+      summary: `Stundenlohn von ${person.name}: ${rate === undefined ? "entfernt" : `${rate.toLocaleString("de-DE")} €`}`,
+    });
+    return NextResponse.json({ email, hourlyRate: rate ?? null });
+  }
+
+  return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
+}

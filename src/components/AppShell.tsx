@@ -40,6 +40,8 @@ import DocumentsView from "./DocumentsView";
 import SettingsView from "./SettingsView";
 import GameView from "./GameView";
 import AssignView from "./AssignView";
+import ObjectsView from "./objects/ObjectsView";
+import ObjectIcon from "./ObjectIcon";
 import Onboarding from "./Onboarding";
 import RoleBadge from "./RoleBadge";
 import { roleBadgeLabel } from "@/lib/rolebadge";
@@ -48,7 +50,7 @@ import { startQueueSync } from "@/lib/offlinequeue";
 import Sheet from "./Sheet";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
-type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents";
+type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects";
 
 const ICONS: Record<string, ReactNode> = {
   home: <path d="M4 11.5L12 4l8 7.5M6 10v9.5h12V10" />,
@@ -171,6 +173,7 @@ const ICON3D: Record<string, string> = {
   fortschritt: "/icons3d/pokal.png",
   assign: "/icons3d/zauber.png",
   settings: "/icons3d/einstellungen.png",
+  objects: "/icons3d/objekte.png",
 };
 
 function icon3d(key: string, size = 27): ReactNode {
@@ -210,6 +213,7 @@ const SECTION_TITLES: Record<Section, string> = {
   settings: "Einstellungen",
   fortschritt: "Fortschritt",
   assign: "Auto-Einteilung",
+  objects: "Objekte",
   more: "Mehr",
 };
 
@@ -219,7 +223,7 @@ function TabIcon({ icon, size = 20 }: { icon: ReactNode; size?: number }) {
   // rendert der Browser mit 0x0 — genau so blieb die Sanduhr in beiden
   // Sidebar-Varianten unsichtbar (Befund + Fix 12.12.2026). Bild-Icons
   // tragen ihre Groesse selbst (h-7 w-7) und laufen unveraendert durch.
-  if (isValidElement(icon) && icon.type === "img") {
+  if (isValidElement(icon) && (icon.type === "img" || icon.type === "span" || typeof icon.type === "function")) {
     return <span className="grid shrink-0 place-items-center">{icon}</span>;
   }
   return (
@@ -1130,6 +1134,19 @@ function DesktopSidebar({
   );
 }
 
+/** Objekt-Wahl in der Adresse spiegeln (?objekt=<id> bzw. ?ansicht=objekte). */
+function syncObjectUrl(id: string | null, inObjects: boolean) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  const before = url.search;
+  url.searchParams.delete("objekt");
+  url.searchParams.delete("ansicht");
+  if (id) url.searchParams.set("objekt", id);
+  else if (inObjects) url.searchParams.set("ansicht", "objekte");
+  if (url.search === before) return;
+  window.history.pushState({}, "", url.pathname + url.search + url.hash);
+}
+
 export default function AppShell({
   userName,
   userEmail,
@@ -1176,6 +1193,11 @@ export default function AppShell({
   }, []);
   const [tab, setTab] = useState<Tab>("home");
   const [section, setSection] = useState<Section | null>(null);
+  // Objekte (13.12.2026): gewähltes Objekt (Akte rechts), Deep-Link ?objekt=<id>.
+  const [objectId, setObjectId] = useState<string | null>(null);
+  const [sbObjects, setSbObjects] = useState<{ id: string; name: string; city?: string }[]>([]);
+  const [sbObjQuery, setSbObjQuery] = useState("");
+  const [recentObjects, setRecentObjects] = useState<string[]>([]);
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
   const [clientView, setClientView] = useState<"inspections" | "documents">("inspections");
   const [shifts, setShifts] = useState<Shift[]>([]);
@@ -1302,6 +1324,15 @@ export default function AppShell({
     if (res?.ok) {
       const data = await res.json();
       setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.tarif, tarifSeit: data.company.tarifSeit } : null);
+      if (data.isOwner && Array.isArray(data.company?.sites)) {
+        setSbObjects(
+          (data.company.sites as { id: string; name: string; city?: string; address?: string }[]).map((x) => ({
+            id: x.id,
+            name: x.name,
+            city: x.city || /\d{5}\s+(.+)$/.exec(x.address || "")?.[1],
+          })),
+        );
+      }
     }
   }, []);
 
@@ -1415,6 +1446,8 @@ export default function AppShell({
 
   function goTab(next: Tab) {
     setSection(null);
+    setObjectId(null);
+    syncObjectUrl(null, false);
     setTab(next);
     // Ein Tipp in der Seitenleiste führt immer auf die Ebene des
     // Menüpunkts zurück — offene Details (Aufgabe, Projekt) schließen.
@@ -1490,7 +1523,60 @@ export default function AppShell({
 
   function openSection(next: Section) {
     setSection(next);
+    if (next !== "objects") {
+      setObjectId(null);
+      syncObjectUrl(null, false);
+    } else {
+      setObjectId(null);
+      syncObjectUrl(null, true);
+    }
   }
+
+  /** Objekt öffnen: Akte im Inhalt, Seitenleiste bleibt, URL führt das Objekt mit. */
+  function openObject(id: string | null) {
+    setSection("objects");
+    setObjectId(id);
+    syncObjectUrl(id, true);
+    if (id) {
+      setRecentObjects((prev) => {
+        const next = [id, ...prev.filter((x) => x !== id)].slice(0, 12);
+        try { localStorage.setItem("schifta-recent-objects", JSON.stringify(next)); } catch { /* egal */ }
+        return next;
+      });
+    }
+    window.scrollTo({ top: 0 });
+  }
+
+  // URL ↔ Objekt (Zurück im Browser, Deep-Link auf ein Objekt).
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("schifta-recent-objects");
+      if (raw) setRecentObjects(JSON.parse(raw));
+    } catch { /* egal */ }
+    const read = () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("objekt") || params.get("ansicht") === "objekte") {
+        setSection("objects");
+        setObjectId(params.get("objekt") || null);
+      } else {
+        setSection((cur) => (cur === "objects" ? null : cur));
+        setObjectId(null);
+      }
+    };
+    if (userRole === "lead") read();
+    const onPop = () => read();
+    const onSel = (e: Event) => {
+      const id = (e as CustomEvent<string | null>).detail ?? null;
+      openObject(id);
+    };
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("schifta:object-select", onSel);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("schifta:object-select", onSel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const isAdmin = userRole === "lead";
   const visibleTabs: Tab[] = isAdmin
@@ -1501,6 +1587,9 @@ export default function AppShell({
     // Aufgaben als eigener, gut sichtbarer Sidebar-Eintrag ganz oben
     // in den Bereichen (Stefan, 23:46 Uhr — er hat ihn nicht gefunden).
     { id: "tasks", label: "Aufgaben", icon: icon3d("tasks"), color: "text-primary", tile: "bg-primary-faint" },
+    ...(isAdmin
+      ? [{ id: "objects" as Section, label: "Objekte", icon: icon3d("objects"), color: "text-primary", tile: "bg-primary-faint" }]
+      : []),
     { id: "contracts", label: "Verträge", icon: icon3d("contracts"), color: "text-secondary", tile: "bg-secondary-soft" },
     { id: "invoices", label: "Rechnungen", icon: icon3d("invoices"), color: "text-primary", tile: "bg-primary-faint" },
     { id: "walk", label: "Rundgang", icon: icon3d("walk"), color: "text-secondary", tile: "bg-secondary-soft" },
@@ -1520,7 +1609,7 @@ export default function AppShell({
   /** Desktop-Navigation (Stefan, 15:24 Uhr): NICHT mehr eine lange
    *  Liste — drei ruhige Gruppen: Haupt (jeden Tag), Betrieb,
    *  Verwaltung. Jeder Punkt steht nur EINMAL in der Leiste. */
-  type SideItem = { key: string; label: string; icon: ReactNode; badge?: number; active: boolean; go: () => void };
+  type SideItem = { key: string; label: string; sub?: string; icon: ReactNode; badge?: number; active: boolean; go: () => void };
   // Stundenzettel steht in der Sidebar GANZ OBEN (Stefan, 22:15 Uhr)
   // und trägt die Sanduhr als 3D-Icon statt der SVG-Uhr.
   const sideOrder: Tab[] = ["timesheet", ...visibleTabs.filter((id) => id !== "timesheet")];
@@ -1543,8 +1632,42 @@ export default function AppShell({
         active: section === item.id,
         go: () => openSection(item.id),
       }));
+  // Objekte als Arbeits-Einstieg (Master-Detail): „Alle Objekte" zuerst,
+  // dann die zuletzt genutzten bzw. alphabetisch, höchstens 7.
+  const objQ = sbObjQuery.trim().toLowerCase();
+  const objSorted = [...sbObjects].sort((a, b) => {
+    const ra = recentObjects.indexOf(a.id);
+    const rb = recentObjects.indexOf(b.id);
+    if (ra !== rb) return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb);
+    return a.name.localeCompare(b.name, "de");
+  });
+  const objMatches = objSorted.filter((o) => !objQ || `${o.name} ${o.city || ""}`.toLowerCase().includes(objQ));
+  const objShown = objMatches.slice(0, 7);
+  const sideObjects: SideItem[] = isAdmin
+    ? [
+        {
+          key: "objects",
+          label: "Alle Objekte",
+          icon: icon3d("objects"),
+          active: section === "objects" && !objectId,
+          go: () => openObject(null),
+        },
+        ...objShown.map((o) => ({
+          key: `obj-${o.id}`,
+          label: o.name,
+          sub: o.city,
+          icon: <ObjectIcon name={o.name} size={26} />,
+          active: section === "objects" && objectId === o.id,
+          go: () => openObject(o.id),
+        })),
+        ...(objMatches.length > objShown.length
+          ? [{ key: "obj-more", label: `Alle ${objMatches.length} ansehen`, icon: null, active: false, go: () => openObject(null) }]
+          : []),
+      ]
+    : [];
   const sideGroups: { title: string; items: SideItem[] }[] = [
     { title: "", items: sideMain },
+    { title: "Objekte", items: sideObjects },
     { title: "Betrieb", items: sideGroup(["tasks", "walk", "inspections", "assign"]) },
     { title: "Verwaltung", items: sideGroup(["contracts", "invoices", "devices", "documents"]) },
     // Belohnungen ganz unten (Stefan, 12.12.2026, 11:40 Uhr) —
@@ -1776,6 +1899,20 @@ export default function AppShell({
                 ))}
               {groupOpen && (
               <div className="flex flex-col gap-1">
+                {group.title === "Objekte" && !sbCollapsed && sbObjects.length > 8 && (
+                  <label className="sb-obj-search mx-1 mb-1 flex h-10 items-center gap-2 rounded-full px-3.5">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden className="shrink-0 opacity-60">
+                      <circle cx="11" cy="11" r="6.5" />
+                      <path d="m20 20-4.2-4.2" />
+                    </svg>
+                    <input
+                      value={sbObjQuery}
+                      onChange={(e) => setSbObjQuery(e.target.value)}
+                      placeholder="Objekt suchen"
+                      className="min-w-0 flex-1 bg-transparent text-[14.5px] font-semibold outline-none placeholder:text-faint"
+                    />
+                  </label>
+                )}
                 {group.items.map((item) => (
                   <button
                     key={item.key}
@@ -1786,8 +1923,13 @@ export default function AppShell({
                       sbCollapsed ? "justify-center px-2" : "px-4"
                     } ${item.active ? "sel-on" : "text-soft hover:bg-fill hover:text-ink"}`}
                   >
-                    <TabIcon icon={item.icon} size={19} />
-                    {!sbCollapsed && <span className="flex-1">{item.label}</span>}
+                    {item.icon ? <TabIcon icon={item.icon} size={19} /> : <span className="w-[26px] shrink-0" aria-hidden />}
+                    {!sbCollapsed && (
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate">{item.label}</span>
+                        {item.sub && <span className={`block truncate text-[14px] font-semibold ${item.active ? "opacity-80" : "opacity-70"}`}>{item.sub}</span>}
+                      </span>
+                    )}
                     {!sbCollapsed && item.badge ? <Badge count={item.badge} /> : null}
                   </button>
                 ))}
@@ -1868,9 +2010,13 @@ export default function AppShell({
 
         <div
           key={section ? `section-${section}` : `tab-${tab}`}
-          className="view-in flex-1 pb-[136px] pt-10 page-w lg:pb-36 lg:pt-14"
+          className={`view-in flex-1 pb-[136px] pt-10 page-w lg:pb-36 lg:pt-14 ${section === "objects" ? "obj-wide" : ""}`}
         >
-          {section ? (
+          {section === "objects" && isAdmin ? (
+            <div key={objectId || "alle"} className="obj-swap">
+              <ObjectsView selectedId={objectId} onSelect={openObject} />
+            </div>
+          ) : section ? (
             <section>
               {/* Kein Zurück (Stefan, 13.12.2026): gesteuert wird über die
                   Seitenleiste — am Handy per Profilbild oder Wisch vom Rand. */}

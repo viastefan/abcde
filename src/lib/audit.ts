@@ -89,7 +89,9 @@ export type AuditEntry = {
     | "import.undo"
     | "game.correct"
     | "game.settings"
-    | "game.redeem";
+    | "game.redeem"
+    | "object.file"
+    | "payroll.rate";
   summary: string;
   /** Firma des Vorgangs (Mandanten-Trennung, Sicherheits-Runde 13.12.2026). */
   companyId?: string;
