@@ -337,7 +337,7 @@ export default function FunktionenPage() {
         </p>
         <Link
           href="#ki-steuerung"
-          className="mt-7 inline-block rounded-full bg-primary px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
+          className="mt-7 inline-block site-btn rounded-full px-6 py-3 text-[16px] font-bold transition"
         >
           So arbeitet die KI →
         </Link>

@@ -94,7 +94,7 @@ export default function AblaufPage() {
         <div className="mt-8 flex flex-wrap items-center gap-2.5">
           <Link
             href="/register"
-            className="rounded-full bg-primary px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
+            className="site-btn rounded-full px-6 py-3 text-[16px] font-bold transition"
           >
             Kostenlos starten
           </Link>

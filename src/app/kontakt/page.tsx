@@ -134,13 +134,10 @@ export default function KontaktPage() {
         </p>
         <Link
           href="/register"
-          className="mt-10 rounded-full bg-primary px-9 py-4 text-base font-semibold text-white transition hover:bg-primary/85"
+          className="mt-10 inline-flex site-btn rounded-full px-6 py-3 text-[16px] font-bold transition"
         >
           Kostenlos starten
         </Link>
-        <p className="mt-5 text-[13px] font-medium text-faint">
-          Kostenlos · Keine Kreditkarte · Direkt im Browser — ohne Download
-        </p>
       </section>
 
       <SiteFooter />

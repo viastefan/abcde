@@ -1,68 +1,23 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import KiFigur from "./KiFigur";
+import { IrisMarkTon } from "./Logo";
 
 /**
- * Animierter Abschluss der Website (Stefan, 11.12.2026, 16:05 Uhr):
- * Statt der statischen CTA-Fläche („Dein Betrieb. Ohne Zettel." ist
- * raus) ein lebendiger Moment — die IRIS in Aktion auf dunkler Bühne,
- * schreibt in Schleife „Los", dazu eine kurze Zeile und die zwei
- * Aktionen. Kein Mikrotext, keine Textwand.
+ * Abschluss (Website-Umbau 13.12.2026): ruhige Iris (grau, nie blau), ein
+ * Satz, eine Taste.
  */
 export default function FinaleBand() {
-  const [spell, setSpell] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Spell-Schleife: Wort formt sich (Original-Timing der Iris),
-    // steht kurz, löst sich wieder auf.
-    let alive = true;
-    let t1: ReturnType<typeof setTimeout>;
-    let t2: ReturnType<typeof setTimeout>;
-    const cycle = () => {
-      if (!alive) return;
-      setSpell("Los");
-      t1 = setTimeout(() => {
-        if (!alive) return;
-        setSpell(null);
-        t2 = setTimeout(cycle, 1500);
-      }, 2700);
-    };
-    const start = setTimeout(cycle, 500);
-    return () => {
-      alive = false;
-      clearTimeout(start);
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, []);
-
   return (
-    <section className="py-16 text-center sm:py-24">
-      <div className="flex justify-center" aria-hidden>
-        <KiFigur variante="blau" zustand="ruhig" spell={spell} className="h-28 w-28" />
+    <section className="py-20 text-center sm:py-32">
+      <div className="flex justify-center text-ink" aria-hidden>
+        <IrisMarkTon size={104} />
       </div>
-      <h2 className="mx-auto mt-8 max-w-2xl text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl">
-        Schichten starten statt Zettel sortieren.
-      </h2>
-      <p className="mx-auto mt-4 max-w-md text-[16px] font-medium leading-[1.5] text-soft">
-        Dein Reinigungsteam ist unterwegs — Schifta hält Zeiten, Rundgänge und Berichte fest.
-      </p>
-      <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-        <Link
-          href="/register"
-          className="rounded-full bg-primary px-8 py-3.5 text-[15.5px] font-semibold text-white transition hover:bg-primary/85"
-        >
-          Kostenlos starten
-        </Link>
-        <Link
-          href="#demo"
-          className="rounded-full bg-fill px-8 py-3.5 text-[15.5px] font-semibold text-ink transition hover:bg-line"
-        >
-          Demo ausprobieren
-        </Link>
-      </div>
+      <h2 className="mx-auto mt-8 max-w-3xl">Morgen früh plant sich die Woche nicht mehr auf Zetteln.</h2>
+      <Link
+        href="/register?von=finale"
+        className="site-btn mt-10 inline-flex h-12 items-center rounded-full px-7 text-[16px] font-bold transition"
+      >
+        Kostenlos starten
+      </Link>
     </section>
   );
 }

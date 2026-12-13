@@ -13,11 +13,9 @@ import { SITE_NAV } from "@/lib/sitenav";
  * floating/eingerückt, sondern sitzt GANZ OBEN in VOLLER BREITE und
  * bleibt beim Scrollen oben stehen, während der Hero-Container
  * darunter wegrollt. Aufbau wie dort: Logo links, Menü in der Mitte
- * (Desktop), rechts die „Anfragen"-Pille + der runde Plus-/Menü-Knopf,
+ * (Desktop), rechts „Kostenlos starten" + der runde Plus-/Menü-Knopf,
  * der das Menü-Panel öffnet (darin: Navigation, Anmelden, Kostenlos
  * starten). Eingeloggt steht rechts das runde Profilbild.
- * Die Info-Leiste gibt es nur auf der Startseite (forma.si-Regel);
- * sie ist in BEIDEN Modi weiß mit dunkler Schrift (wie dort).
  * Farben laufen über die Modus-Tokens (paper/ink) — in beiden Modi
  * immer voll kontrastiert. Keine Linien: Gliederung nur über Fläche
  * und Abstand.
@@ -33,7 +31,10 @@ const MENU_SEARCH = [
   { href: "/register", label: "Kostenlos starten" },
 ];
 
-export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
+// infoBar bleibt als Prop erhalten (alte Aufrufer), zeigt aber nichts mehr:
+// Website-Umbau 13.12.2026 — keine Info-Leiste über dem Kopf.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export default function SiteNav(_props: { infoBar?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const pathname = usePathname();
@@ -59,23 +60,13 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
 
   return (
     <>
-      {infoBar && (
-        <div className="text-inkfix" style={{ backgroundColor: "#ffffff" }}>
-          <div className="flex items-center justify-between gap-4 px-4 py-2 text-[13px] font-semibold sm:px-6 lg:px-10">
-            <span className="min-w-0 leading-snug">Neu: Meilensteine, Coins &amp; Prämien für dein Team</span>
-            <a href="/funktionen#spiel" className="shrink-0 whitespace-nowrap text-primary transition hover:text-primary/75">
-              Ansehen →
-            </a>
-          </div>
-        </div>
-      )}
       <header className="sticky top-0 z-50 w-full bg-paper/95 text-ink backdrop-blur-md">
         <div className="relative flex h-14 items-center justify-between px-4 sm:px-6 lg:px-10">
           <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
             <Logo size={30} animated={false} live className="tracking-[-0.03em]" />
           </Link>
           <nav
-            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-soft lg:flex"
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 text-[15.5px] font-semibold tracking-[-0.01em] text-soft lg:flex"
             aria-label="Hauptmenü"
           >
             {SITE_NAV.map((n) => (
@@ -90,10 +81,10 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
           </nav>
           <div className="flex items-center gap-2.5">
             <Link
-              href="/kontakt"
-              className="rounded-full bg-ink px-5 py-2 text-[14px] font-semibold text-paper transition hover:opacity-85"
+              href="/register?von=kopf"
+              className="site-btn hidden rounded-full px-5 py-2 text-[15px] font-bold transition sm:inline-flex"
             >
-              Anfragen
+              Kostenlos starten
             </Link>
             <SiteAccountButton profileOnly />
             <button
@@ -136,7 +127,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
               className="min-w-0 flex-1 bg-transparent text-[16px] font-medium text-ink outline-none placeholder:text-faint"
             />
             {query && (
-              <button type="button" onClick={() => setQuery("")} aria-label="Suche leeren" className="shrink-0 text-[13px] font-bold text-soft transition hover:text-ink">
+              <button type="button" onClick={() => setQuery("")} aria-label="Suche leeren" className="shrink-0 text-[15px] font-bold text-soft transition hover:text-ink">
                 ✕
               </button>
             )}
@@ -151,7 +142,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
                 <Link
                   key={n.href}
                   href={n.href}
-                  className="rounded-2xl px-2 py-3 text-[19px] font-bold tracking-tight transition hover:bg-fill hover:text-primary"
+                  className="rounded-2xl px-2 py-3 text-[19px] font-bold tracking-tight transition hover:bg-fill hover:bg-fill"
                 >
                   {n.label}
                 </Link>
@@ -159,29 +150,25 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
             </nav>
           ) : (
             <nav className="mt-2 flex flex-col" aria-label="Menü">
-              {SITE_NAV.map((n, i) => (
+              {SITE_NAV.map((n) => (
                 <Link
                   key={n.href}
                   href={n.href}
-                  className="flex items-baseline gap-3 rounded-2xl px-2 py-3 text-[24px] font-bold leading-[1.1] tracking-tight transition hover:bg-fill hover:text-primary"
+                  className="rounded-2xl px-2 py-3 text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] transition hover:bg-fill"
                 >
-                  <span className="text-[13px] font-bold text-faint">{String(i + 1).padStart(2, "0")}</span>
                   {n.label}
                 </Link>
               ))}
             </nav>
           )}
-          <div className="mt-5 flex flex-wrap gap-2.5">
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <Link
-              href="/register"
-              className="rounded-full bg-primary px-5 py-2.5 text-[14.5px] font-semibold text-white transition hover:bg-primary/85"
+              href="/register?von=menue"
+              className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition"
             >
               Kostenlos starten
             </Link>
-            <Link
-              href="/login"
-              className="rounded-full bg-fill px-5 py-2.5 text-[14.5px] font-semibold text-ink transition hover:bg-line"
-            >
+            <Link href="/login" className="px-4 py-3 text-[16px] font-bold text-ink transition hover:text-soft">
               Anmelden
             </Link>
           </div>

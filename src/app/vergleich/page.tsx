@@ -3,18 +3,16 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
-import HashChain from "@/components/HashChain";
-import ProductLoop from "@/components/ProductLoop";
-import { Marker } from "@/components/Garantie";
+import { PLAND_SCHAETZUNG, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON } from "@/lib/tarif";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
 ).replace(/\/$/, "");
 
 export const metadata: Metadata = {
-  title: `Schifta statt PlanD — der Vergleich — ${BRAND.name}`,
+  title: `Schifta vs. PlanD — der Vergleich — ${BRAND.name}`,
   description:
-    "Schifta oder PlanD? Preis, Start, Bedienung und Branchen im sachlichen Vergleich: kostenlos starten und Preis offen — statt Preis nur auf Anfrage nach einer Demo. Mendato startet bei 99 € im Monat.",
+    "Schifta oder PlanD? Preis, Start, Bedienung und Branchen im sachlichen Vergleich: kostenlos starten und Preis offen —, KI inklusive..",
   alternates: { canonical: "/vergleich" },
   openGraph: {
     type: "website",
@@ -23,73 +21,64 @@ export const metadata: Metadata = {
     siteName: BRAND.name,
     title: `Schifta statt PlanD — ${BRAND.name}`,
     description:
-      "Gleiche Arbeit, weniger Verwaltung: der ehrliche Vergleich zwischen Schifta, PlanD und Mendato.",
+      "Gleiche Arbeit, weniger Verwaltung: der ehrliche Vergleich zwischen Schifta und PlanD.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
   },
 };
 
 /**
- * Sachlicher Vergleich (§ 6 UWG: wahr, überprüfbar, nicht irreführend).
- * PlanD veröffentlicht KEINE Preise — der Preis wird nur auf Anfrage
- * nach einer Demo genannt (pland.app, geprüft Dezember 2026). Eine
- * früher kursierende Zahl (78 €/Monat) ist unbestätigt und wird
- * NICHT verwendet. Mendato veröffentlicht Pakete ab 99 €/Monat
- * (bis 15 Reinigungskräfte). Schifta-Spalte: nur der echte Stand —
- * Team-Preise sind noch nicht festgelegt und werden offen gezeigt.
+ * Sachlicher Vergleich (§ 6 UWG: wahr, überprüfbar, nicht irreführend),
+ * Stand siehe PLAND_SCHAETZUNG.stand. PlanD veröffentlicht keine Preise;
+ * die Preis-Zeile ist eine gekennzeichnete Schätzung aus lib/tarif.ts
+ * (Quelle dort). Wo PlanD öffentlich nichts sagt, steht „keine
+ * öffentliche Angabe" — nie eine Vermutung. Schifta-Zeilen nur, was im
+ * Produkt gebaut ist; die fehlende automatische Datenübernahme steht offen da.
  */
-const priceCards = [
+const rows: { label: string; schifta: string; pland: string }[] = [
   {
-    name: "Schifta",
-    price: "Kostenlos starten",
-    text: "Direkt selbst einrichten, ohne Gespräch. Die Team-Preise werden hier offen stehen, sobald sie gelten.",
-    strong: true,
+    label: "Preis",
+    schifta: `Offen: ${TEAM_PREIS_EUR_PRO_PERSON} € je Mitarbeiter (Plus), ${ULTRA_PREIS_EUR_PRO_PERSON} € (Ultra)`,
+    pland: `Nur nach Demo, geschätzt rund ${PLAND_SCHAETZUNG.eurProMitarbeiter} € je Mitarbeiter*`,
   },
   {
-    name: "PlanD",
-    price: "Preis nur auf Anfrage",
-    text: "PlanD veröffentlicht keine Preise — du erfährst ihn erst nach einer Demo, pro Mitarbeiter, mit Jahresvertrag.",
-    strong: false,
+    label: "KI",
+    schifta: "Inklusive in Plus und Ultra",
+    pland: `Assistentin Paula ab ${PLAND_SCHAETZUNG.kiAddonEur} € im Monat extra`,
   },
-  {
-    name: "Mendato",
-    price: "Pakete ab 99 € im Monat",
-    text: "Veröffentlichte Pakete für Reinigungsbetriebe — das Einstiegspaket gilt für bis zu 15 Kräfte.",
-    strong: false,
-  },
-];
-
-const rows: { label: string; pland: string; schifta: string }[] = [
   {
     label: "Start",
-    pland: "Demo buchen, dann Verkaufsgespräch",
-    schifta: "Sofort loslegen: registrieren, Firma anlegen, erster Einsatz läuft — ganz ohne Demo.",
+    schifta: "Sofort selbst, kostenlos",
+    pland: "Demo buchen, dann Angebot",
   },
   {
-    label: "Bedienung",
-    pland: "Umfangreiche Branchensuite für Gebäudedienstleister",
-    schifta: "Fast ohne Text gebaut: ein Tipp zum Schichtstart — in Minuten startklar, ohne Schulung.",
+    label: "Einteilung",
+    schifta: "Ultra teilt aus Verfügbarkeiten selbst ein und schiebt Ersatz nach",
+    pland: "Keine öffentliche Angabe",
   },
   {
-    label: "Branchen",
-    pland: "Nur Gebäudedienste: Reinigung, Hausmeister, Gartenbau, Hausverwaltung",
-    schifta: "Jeder Beruf. Reinigung ist der Schwerpunkt — Handwerk, Pflege, Bau und mehr laufen im selben System.",
-  },
-  {
-    label: "Nachweis beim Kunden",
+    label: "Protokoll",
+    schifta: "Prüfsummen-Kette, jede spätere Änderung nachweisbar",
     pland: "Digitale Arbeitsscheine und Nachweise je Einsatz",
-    schifta:
-      "Foto-Berichte aus den Rundgängen, jeder Bericht mit Prüf-ID — und deine Auftraggeber sehen ihre Objekte und kontrollieren selbst mit.",
   },
   {
-    label: "Lohn",
-    pland: "Lohnabrechnung mit Export ans Lohnbüro",
-    schifta: "Lohn-Export mit Zuschlägen — als Vorbereitung fürs Lohnbüro, ehrlich so benannt.",
+    label: "Standort",
+    schifta: "Nur beim Schichtstart",
+    pland: "Keine öffentliche Angabe",
   },
   {
-    label: "KI-Hilfe",
-    pland: "Assistentin Paula: bearbeitet Anfragen und E-Mails, plant, bereitet Angebote vor",
-    schifta:
-      "Eingebauter Assistent per Sprache und Text — oder du verbindest deine eigene KI (Claude, ChatGPT, Muse) per MCP mit deinen Firmendaten.",
+    label: "Kunde",
+    schifta: "Eigene Kunden-Rolle, sieht seine Objekte und kontrolliert mit",
+    pland: "Nachweise je Einsatz",
+  },
+  {
+    label: "Eigene KI",
+    schifta: "Claude, ChatGPT oder Muse über MCP verbinden",
+    pland: "Keine öffentliche Angabe",
+  },
+  {
+    label: "Wechsel",
+    schifta: "Wechsel-Check von Hand, kostenlos. Ein automatischer Import fehlt noch.",
+    pland: "—",
   },
 ];
 
@@ -115,55 +104,37 @@ export default function VergleichPage() {
       <SiteHeader />
 
       <PageHero
-        title="Schifta statt PlanD."
-        text="Gleiche Arbeit. Weniger Verwaltung. Der Vergleich — ohne Kleingedrucktes und ohne erfundene Zahlen."
+        title="Schifta und PlanD im Vergleich."
+        text="Sachlich, mit Quelle und Datum. Wo PlanD öffentlich nichts sagt, steht das so da."
       />
 
-      {/* Preise im Kontext */}
       <section className="mt-14 sm:mt-20">
-        <div className="grid gap-4 md:grid-cols-3">
-          {priceCards.map((c) => (
-            <article
-              key={c.name}
-              className={
-                c.strong ? "rounded-card bg-primary-faint p-8" : "rounded-card bg-fill p-8"
-              }
-            >
-              <h2 className="text-section font-bold tracking-tight">{c.name}</h2>
-              <p className="mt-3 text-2xl font-bold leading-[1.1] tracking-tight">{c.price}</p>
-              <p className="mt-3 text-[15px] leading-[1.55] text-soft">{c.text}</p>
-            </article>
-          ))}
+        <div className="site-keep overflow-x-auto rounded-card bg-fill p-2 sm:p-4">
+          <table className="w-full min-w-[620px] border-separate border-spacing-0 text-left">
+            <thead>
+              <tr>
+                {["", "Schifta", "PlanD"].map((h) => (
+                  <th key={h || "m"} className="px-4 pb-3 pt-3 text-[18px] font-extrabold tracking-[-0.01em]">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={r.label} className={i % 2 === 0 ? "bg-paper" : ""}>
+                  <td className="rounded-l-2xl px-4 py-4 align-top text-[17px] font-bold">{r.label}</td>
+                  <td className="px-4 py-4 align-top text-[17px] font-semibold leading-[1.4]">{r.schifta}</td>
+                  <td className="rounded-r-2xl px-4 py-4 align-top text-[17px] font-semibold leading-[1.4] text-soft">{r.pland}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="site-t px-4 pb-3 pt-5">
+            Stand {PLAND_SCHAETZUNG.stand}, nach der öffentlichen Website pland.app. * Geschätzt, PlanD nennt keine Preise.
+            Quelle: {PLAND_SCHAETZUNG.quelle}. Beide sind unabhängige Produkte; dies ist der Vergleich aus Schifta-Sicht.
+          </p>
         </div>
-      </section>
-
-      {/* Vergleichstabelle Schifta / PlanD — Karten statt Linien,
-          alle Texte mit Gewicht + Kontrast (Lesbarkeits-Regel) */}
-      <section className="mt-16 sm:mt-24">
-        <div className="flex flex-col gap-3.5">
-          {rows.map((r) => (
-            <article key={r.label} className="rounded-card bg-fill p-6 sm:p-7">
-              <h2 className="text-[13px] font-bold uppercase tracking-[0.02em] text-soft">{r.label}</h2>
-              <div className="mt-3 grid gap-5 md:grid-cols-2 md:gap-8">
-                <div>
-                  <p className="text-[13px] font-bold text-soft">PlanD</p>
-                  <p className="mt-1 text-[15.5px] font-medium leading-[1.55] text-soft">{r.pland}</p>
-                </div>
-                <div className="rounded-2xl bg-primary-faint p-4">
-                  <p className="text-[13px] font-bold text-primary">Schifta</p>
-                  <p className="mt-1 text-[15.5px] font-semibold leading-[1.55] text-ink">{r.schifta}</p>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-        <p className="mt-8 max-w-3xl text-[13.5px] font-medium leading-[1.6] text-soft">
-          Alle Angaben zu PlanD nach der öffentlichen Website pland.app (Funktionen, Branchen,
-          Vertriebsweg und Preismodell „nur auf Anfrage") und zu Mendato nach dessen
-          veröffentlichten Paketen — Stand Dezember 2026. Schifta, PlanD und Mendato sind
-          unabhängige Produkte; diese Seite ist der Vergleich aus Schifta-Sicht, mit offen
-          benannten Grenzen.
-        </p>
       </section>
 
       {/* FÄLSCHUNGSSICHER — der stärkste Abschnitt der Seite:
@@ -172,30 +143,16 @@ export default function VergleichPage() {
           Bühne — Abschnitt folgt dem Theme-Grund. */}
       <section className="relative mt-16 sm:mt-24">
         <div className="relative">
-        <h2 className="text-[44px] font-bold leading-[0.98] tracking-tight sm:text-7xl">
-          FÄLSCHUNGS-
-          <br />
-          SICHER.
-        </h2>
-        <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.5fr_1fr]">
-          <div>
-            <p className="max-w-xl text-[19px] font-semibold leading-[1.5] tracking-tight sm:text-[21px]">
-              Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher —{" "}
-              <Marker>jede nachträgliche Änderung bleibt für immer sichtbar.</Marker>
-            </p>
-            <p className="mt-4 max-w-xl text-[15.5px] font-medium leading-[1.6] text-soft">
+        <h2 className="max-w-3xl">Änderungen bleiben sichtbar.</h2>
+        <div className="mt-6">
+          <p className="max-w-2xl text-soft">
               Jeder Eintrag trägt eine Prüfsumme, die sich aus dem vorherigen Eintrag ableitet.
               Wer später etwas verändert, bricht die Kette — und genau das steht dann im Protokoll,
               auf jedem Bericht, für dich und deine Kunden prüfbar.
             </p>
-            <div className="mt-8">
-              <HashChain />
-            </div>
-          </div>
-          <ProductLoop />
         </div>
-        <p className="mt-10">
-          <Link href="/sicherheit" className="text-[15px] font-semibold text-primary underline decoration-primary/40 underline-offset-8 transition hover:decoration-primary">
+        <p className="mt-8">
+          <Link href="/sicherheit" className="site-link text-[18px] font-bold">
             Die Garantie im Wortlaut — § 1 bis § 4 →
           </Link>
         </p>

@@ -2863,3 +2863,11 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
   .lm-tick { stroke-dashoffset: 0; }
   .lm-dots { display: none; }
 }
+
+/* PAKET WEB (13.12.2026) — Website-Bausteine nach dem Umbau. */
+.site-link { color: var(--color-ink); text-decoration: none; transition: opacity 0.2s ease; }
+.site-link:hover { opacity: 0.7; }
+.dark .book-call-pop { background: rgba(36, 34, 31, 0.94); }
+.site-video::-webkit-media-controls,
+.site-video::-webkit-media-controls-start-playback-button,
+.site-video::-webkit-media-controls-overlay-play-button { display: none !important; opacity: 0 !important; }

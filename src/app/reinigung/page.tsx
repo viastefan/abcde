@@ -58,7 +58,7 @@ const jsonLd = {
     },
     {
       "@type": "Service",
-      name: "Zeiterfassung und Einsatzplanung für Reinigungsbetriebe",
+      name: "Schichtplanung und Zeitnachweis für Reinigungsbetriebe",
       serviceType: "BusinessApplication",
       provider: { "@id": `${SITE_URL}/#organization` },
       areaServed: "DE",
@@ -91,21 +91,12 @@ export default function ReinigungPage() {
         </p>
         <div className="mt-9 flex flex-wrap items-center gap-3">
           <Link
-            href="/register"
-            className="rounded-full bg-primary px-9 py-4 text-base font-semibold text-white transition hover:bg-primary/85"
+            href="/register?von=reinigung"
+            className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition"
           >
             Kostenlos starten
           </Link>
-          <Link
-            href="/vergleich"
-            className="rounded-full bg-fill px-9 py-4 text-base font-semibold transition hover:bg-line"
-          >
-            Schifta statt PlanD
-          </Link>
         </div>
-        <p className="mt-5 text-[13px] font-medium text-faint">
-          Kostenlos · Keine Kreditkarte · Kein Verkaufsgespräch
-        </p>
 
         {/* Bühne OHNE eigene Farbfläche (Abschnitts-Regel, 12.12.2026,
             17:10 Uhr): Die Screens stehen auf dem Seiten-Grund wie auf
@@ -126,9 +117,7 @@ export default function ReinigungPage() {
             />
           </div>
         </div>
-        <p className="mt-24 w-full text-center text-[13px] font-medium text-faint sm:mt-28">
-          Echte Screens aus der App — Monats-Kalender und Heute-Ansicht.
-        </p>
+        <div className="mt-24 sm:mt-28" />
         {/* Foto-Band — echte Fotografie (Pexels, Cafer Caner Şavli) */}
         <figure className="mt-12 overflow-hidden rounded-card">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -171,18 +160,15 @@ export default function ReinigungPage() {
       {/* Wechsel-Band — seit 12.12.2026 (17:10 Uhr) ohne eigene
           Fläche: Abschnitt folgt dem Theme-Grund. */}
       <section>
-        <h2 className="max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
+        <h2 className="max-w-3xl">
           Aktuell PlanD im Einsatz?
         </h2>
-        <p className="mt-3 max-w-xl text-[15px] leading-[1.55] text-soft">
-          Preis nur auf Anfrage, Demo-Termin, Branchensuite. Schifta startet kostenlos, ohne
-          Verkaufsgespräch — und kann alles, was dein Betrieb täglich braucht.
+        <p className="mt-5 max-w-2xl text-soft">
+          Schick uns deinen heutigen Plan. Im Wechsel-Check zeigen wir dir, wie er in Schifta aussieht,
+          und richten die ersten Objekte mit dir ein. Kostenlos.
         </p>
-        <Link
-          href="/vergleich"
-          className="mt-7 inline-block rounded-full bg-primary px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-primary/85"
-        >
-          Den Vergleich ansehen →
+        <Link href="/vergleich" className="site-link mt-7 inline-block text-[18px] font-bold">
+          Schifta und PlanD im Vergleich →
         </Link>
       </section>
 
