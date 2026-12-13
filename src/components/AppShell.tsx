@@ -159,10 +159,10 @@ const ICONS: Record<string, ReactNode> = {
    Schlüssel = ICONS-Schlüssel, damit jede Konstruktionsstelle per
    icon3d() umschalten kann. */
 const ICON3D: Record<string, string> = {
-  home: "/icons3d/objekte.png",
+  home: "/icons3d/sanduhr.png",
   inbox: "/icons3d/glocke.png",
   schedule: "/icons3d/kalender.png",
-  timesheet: "/icons3d/sanduhr.png",
+  timesheet: "/icons3d/uhr.png",
   chat: "/icons3d/chat.png",
   admin: "/icons3d/team.png",
   tasks: "/icons3d/aufgaben.png",
@@ -189,10 +189,10 @@ function icon3d(key: string, size = 27): ReactNode {
 
 /** Zusätzliche Suchwörter je Tab (unsichtbar, nur für die Suche). */
 const TAB_WORDS: Partial<Record<Tab, string>> = {
-  home: "start übersicht dashboard",
+  home: "start übersicht dashboard schicht beginnen neu starten uhr",
   inbox: "hinweise benachrichtigungen meldungen",
   schedule: "kalender plan schichten dienstplan",
-  timesheet: "start zeit uhr schicht beginnen stundenzettel",
+  timesheet: "zeit stunden woche historie stundenzettel",
   chat: "nachrichten schreiben",
   admin: "team mitarbeiter personen einladen",
 };
@@ -212,7 +212,7 @@ const SETTINGS_TARGETS: { key: string; label: string; kind: "settings"; icon: st
 ];
 
 const TAB_LABELS: Record<Tab, string> = {
-  home: "Objekte",
+  home: "Neu starten",
   // „Hinweise" statt „Inbox" (Bündel 10): System-Meldungen hier,
   // Team-Nachrichten im Chat — der Name sagt den Unterschied.
   inbox: "Inbox",
@@ -220,7 +220,7 @@ const TAB_LABELS: Record<Tab, string> = {
   // Sidebar-Eintrag heisst ab jetzt „Neu starten" (Stefan, 23:47 Uhr):
   // Der oberste Platz mit der Sanduhr ist der START — die Bezeichnung
   // folgt der Handlung. (Die Ansicht selbst bleibt der Zeiten-Bereich.)
-  timesheet: "Neu starten",
+  timesheet: "Stundenzettel",
   chat: "Chat",
   admin: "Team",
 };
@@ -1683,9 +1683,9 @@ export default function AppShell({
       } catch {
         /* egal — dann wählt man das Objekt in der Ansicht. */
       }
-      pushPlace({ tab: "timesheet", section: null });
+      pushPlace({ tab: "home", section: null });
       setSection(null);
-      setTab("timesheet");
+      setTab("home");
       window.scrollTo({ top: 0 });
     };
     window.addEventListener("schifta:start-at", go);
@@ -1802,7 +1802,10 @@ export default function AppShell({
   type SideItem = { key: string; label: string; sub?: string; icon: ReactNode; badge?: number; active: boolean; go: () => void };
   // Stundenzettel steht in der Sidebar GANZ OBEN (Stefan, 22:15 Uhr)
   // und trägt die Sanduhr als 3D-Icon statt der SVG-Uhr.
-  const sideOrder: Tab[] = ["timesheet", ...visibleTabs.filter((id) => id !== "timesheet")];
+  // Zusammenlegung (Stefan, 13.12.2026): „Neu starten" ist die Start-
+  // seite (Schicht-Container + Überblick) und steht ganz oben; der
+  // Stundenzettel (Woche + Historie) folgt nach dem Kalender.
+  const sideOrder: Tab[] = visibleTabs;
   const sideMain: SideItem[] = sideOrder.map((id) => ({
     key: id,
     label: TAB_LABELS[id],
@@ -1889,7 +1892,7 @@ export default function AppShell({
 
   // Plus-Menü: „Zur laufenden Schicht" wechselt in die Uhr-Ansicht.
   useEffect(() => {
-    const onGo = () => goTab("timesheet");
+    const onGo = () => goTab("home");
     window.addEventListener(GO_TIMESHEET_EVENT, onGo);
     return () => window.removeEventListener(GO_TIMESHEET_EVENT, onGo);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2327,14 +2330,15 @@ export default function AppShell({
                   onGoTimesheet={() => goTab("timesheet")}
                   onGoTeam={() => goTab(isAdmin ? "admin" : "schedule")}
                   onNavigate={openSection}
+                  startSlot={<Clock shifts={shifts} onChanged={loadShifts} part="start" />}
                 />
               )}
               {tab === "inbox" && <InboxView />}
               {tab === "schedule" && (isAdmin ? <TeamCalendar mode="team" /> : <TeamCalendar mode="personal" />)}
               {tab === "timesheet" && (
                 <div className="flex flex-col gap-10">
-                  <Clock shifts={shifts} onChanged={loadShifts} />
                   <WeekView shifts={shifts} />
+                  <Clock shifts={shifts} onChanged={loadShifts} part="records" />
                 </div>
               )}
               {tab === "chat" && <ChatView myName={userName} />}
@@ -2345,8 +2349,8 @@ export default function AppShell({
         </div>
 
         <LivePill
-          visible={tab !== "timesheet" && section === null}
-          onGo={() => goTab("timesheet")}
+          visible={tab !== "home" && section === null}
+          onGo={() => goTab("home")}
         />
 
         {/* KI-Eingabefeld unten ERSTMAL RAUS (Stefan, 11.12.2026,
@@ -2357,7 +2361,7 @@ export default function AppShell({
             <AiComposer isAdmin={isAdmin} /> */}
         {/* Neues KI-Eingabefeld (13.12.2026, Festag-mobil-Muster): nur auf
             der Startseite, schlank, öffnet die tarifgesteuerte KI im Sheet. */}
-        {tab === "home" && section === null && <AppComposer isAdmin={isAdmin} />}
+        {tab === "home" && section === null && !navOpen && <AppComposer isAdmin={isAdmin} />}
 
         {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
         <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen" tone="paper" onBack={settingsBack ?? undefined}>

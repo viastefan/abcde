@@ -238,6 +238,7 @@ export default function HomeView({
   userRole,
   shifts,
   onGoTimesheet,
+  startSlot,
   onGoTeam,
   onNavigate,
 }: {
@@ -247,6 +248,10 @@ export default function HomeView({
   userRole: UserRole;
   shifts: Shift[];
   onGoTimesheet: () => void;
+  /** Zusammenlegung „Neu starten" + Startseite (Stefan, 13.12.2026):
+   *  der große Schicht-Container steht hier anstelle der kleinen
+   *  Schicht-Karte und der „Nächste Schicht"-Karte. */
+  startSlot?: ReactNode;
   onGoTeam?: () => void;
   onNavigate: (section: HomeSection) => void;
 }) {
@@ -1127,7 +1132,8 @@ export default function HomeView({
           sofort klar ist, was die Aufgabe ist: Objekt + Zeitfenster
           + Kategorie groß lesbar, ruhiger Start-Button mit Schrift
           (keine Play-Blase mehr). ─────────────────────────────────── */}
-      {displayActive && (
+      {startSlot && <div className="mt-6">{startSlot}</div>}
+      {!startSlot && displayActive && (
         <section
           className="person-card mt-6 flex w-full flex-col rounded-card bg-white p-5 text-left card-soft"
           aria-label="Laufende Schicht"
@@ -1256,7 +1262,7 @@ export default function HomeView({
           anstehende — mit Startzeit, Projekt und dem GENAUEN
           Standort des Objekts: Karte + Adresse als ein antippbares
           Element, das Google Maps mit dem Ziel öffnet (Route). */}
-      {!displayActive && nextEntry && (
+      {!startSlot && !displayActive && nextEntry && (
         <section className="person-card mt-6 rounded-card bg-white p-5 card-soft" aria-label="Deine nächste Schicht">
           <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
             <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />

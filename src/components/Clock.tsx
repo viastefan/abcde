@@ -258,9 +258,14 @@ function PinIcon() {
 export default function Clock({
   shifts,
   onChanged,
+  part = "all",
 }: {
   shifts: Shift[];
   onChanged: () => Promise<void> | void;
+  /** Zusammenlegung (Stefan, 13.12.2026): „start" = nur der Schicht-
+   *  Container mit Heute, Abschluss und Momenten (oben auf „Neu
+   *  starten"), „records" = nur die Historie (Stundenzettel). */
+  part?: "all" | "start" | "records";
 }) {
   const [label, setLabel] = useState("");
   // „Schicht hier starten“ aus der Aufgaben-Detailseite: das Objekt steht
@@ -951,6 +956,7 @@ export default function Clock({
 
   return (
     <div className="w-full">
+      {part !== "records" && (<>
       {/* Status-Karte (Bündel 11): Status, Objekt, Standort, Arbeitszeit —
           alles auf einen Blick, ohne Dekor und ohne Erklärtext. */}
       <section>
@@ -1343,9 +1349,10 @@ export default function Clock({
         </section>
       )}
 
+      </>)}
       {/* Historie — nur anzeigen, wenn es Schichten gibt (Stefan,
           15:27 Uhr: keine leeren Abschnitte). */}
-      {done.length > 0 && (
+      {part !== "start" && done.length > 0 && (
       <section className="mt-12">
         <h2 className="text-section font-bold tracking-tight">Deine Schichten</h2>
           {/* Kompakt + Liquid-Glass-Verblassen unten (Auftrag Punkt 3):
