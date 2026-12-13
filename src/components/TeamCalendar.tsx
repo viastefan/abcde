@@ -6,6 +6,7 @@ import Iris from "./Iris";
 import { IrisLoader } from "./IrisMoments";
 import { siteColor } from "./LightMap";
 import ObjectIcon from "./ObjectIcon";
+import Avatar from "./Avatar";
 import Sheet from "./Sheet";
 import { EmptyState } from "./UiStates";
 
@@ -242,18 +243,18 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         onClick={() => pickDay(date)}
         aria-label={`${fmtDay(date)}${count ? `, ${count} ${count === 1 ? "Einsatz" : "Einsätze"}` : ""}`}
         aria-pressed={isSel}
-        className={`flex flex-col items-center justify-start ${tall ? "py-2.5" : "py-1.5"} rounded-2xl transition active:scale-95 ${inMonth ? "" : "opacity-35"}`}
+        className={`cal2-day flex flex-col items-center justify-start ${tall ? "py-2" : "py-1"} ${inMonth ? "" : "opacity-30"}`}
       >
         <span
-          className={`grid place-items-center rounded-full font-bold tabular-nums ${tall ? "h-11 w-11 text-[16px]" : "h-9 w-9 text-[15px]"} ${
-            isSel ? "cal-sel" : isToday ? "text-primary ring-2 ring-primary/50" : "text-ink"
+          className={`grid place-items-center rounded-full tabular-nums transition-colors duration-200 ${tall ? "h-11 w-11 text-[17px]" : "h-10 w-10 text-[16px]"} ${
+            isToday ? "cal2-today font-extrabold" : isSel ? "sel-on font-bold" : "font-semibold text-ink"
           }`}
         >
           {Number(date.slice(8, 10))}
         </span>
-        <span className="mt-1 flex h-[6px] items-center gap-[3px]" aria-hidden>
-          {dots.map((d, i) => (
-            <span key={i} className="h-[6px] w-[6px] rounded-full" style={{ background: d.color, opacity: d.own ? 1 : 0.4 }} />
+        <span className="mt-1 flex h-[5px] w-7 items-center justify-center gap-[2px]" aria-hidden>
+          {dots.slice(0, 3).map((d, i) => (
+            <span key={i} className="h-[5px] flex-1 rounded-full" style={{ background: d.color, opacity: d.own ? 1 : 0.4, maxWidth: 9 }} />
           ))}
         </span>
       </button>
@@ -266,17 +267,48 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
 
   return (
     <section>
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-headline font-bold tracking-tight">{isTeam ? "Team-Kalender" : "Mein Kalender"}</h2>
-        {isTeam && (
-          <button type="button" onClick={() => setSheet({ kind: "new" })} className="inline-flex h-10 items-center rounded-full bg-fill px-4 text-[14.5px] font-semibold text-ink transition active:scale-[0.98]">
-            Einsatz anlegen
+      <div className="flex items-end justify-between gap-3">
+        <h2 className="flex min-w-0 items-baseline gap-2 text-[28px] font-extrabold sm:text-[30px] leading-none tracking-[-0.03em]">
+          <span className="truncate">{view === "monat" ? monthLabel(cursorMonth).split(" ")[0] : fmtDay(selectedDay)}</span>
+          {view === "monat" && <span className="hidden text-soft sm:inline">{monthLabel(cursorMonth).split(" ")[1]}</span>}
+          <span className={`self-center transition-opacity duration-300 ${busy ? "opacity-100" : "opacity-0"}`} aria-hidden={!busy}>
+            <Iris state="thinking" tone="grau" size={18} />
+          </span>
+        </h2>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button type="button" onClick={() => step(-1)} aria-label="Vorheriger Zeitraum" className="cal2-round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
           </button>
-        )}
+          <button type="button" onClick={goToday} className="cal2-round w-auto px-4 text-[14.5px] font-bold">
+            Heute
+          </button>
+          <button type="button" onClick={() => step(1)} aria-label="Weiter" className="cal2-round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div className="cal2-seg mt-5" role="tablist" aria-label="Kalender-Ansicht">
+        {(["tag", "woche", "monat"] as ViewMode[]).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={`flex-1 rounded-full py-2 text-[15px] font-bold transition-colors duration-200 ${view === v ? "cal2-seg-on" : "text-soft"}`}
+          >
+            {v === "tag" ? "Tag" : v === "woche" ? "Woche" : "Monat"}
+          </button>
+        ))}
       </div>
 
       <div
-        className="mt-5 touch-pan-y overflow-hidden rounded-card bg-white card-soft"
+        className="cal2-card mt-3 touch-pan-y overflow-hidden"
         onPointerDown={onSwipeDown}
         onPointerUp={onSwipeUp}
         onClickCapture={(e) => {
@@ -286,42 +318,13 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           }
         }}
       >
-        <div className="px-4 pt-4 sm:px-5">
-          <div className="flex items-center justify-between gap-2">
-            <p className="flex min-w-0 items-center gap-2 text-[17px] font-bold tracking-tight">
-              <span className="truncate">{view === "monat" ? monthLabel(cursorMonth) : fmtDay(selectedDay)}</span>
-              <span className={`transition-opacity duration-300 ${busy ? "opacity-100" : "opacity-0"}`} aria-hidden={!busy}>
-                <Iris state="thinking" tone="grau" size={18} />
-              </span>
-            </p>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => step(-1)}
-                aria-label="Vorheriger Zeitraum"
-                className="grid h-9 w-9 place-items-center rounded-full bg-fill text-soft transition hover:text-ink active:scale-95"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M15 5l-7 7 7 7" />
-                </svg>
-              </button>
-              <button type="button" onClick={goToday} className="h-10 rounded-full bg-fill px-4 text-[14px] font-bold text-ink transition active:scale-95">
-                Heute
-              </button>
-              <button type="button" onClick={() => step(1)} aria-label="Weiter" className="grid h-10 w-10 place-items-center rounded-full bg-fill text-ink transition active:scale-95">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
+        <div className="px-3 pt-2 sm:px-4">
           <div key={`${view}|${view === "monat" ? cursorMonth : selectedDay}`} className="cal-in" style={{ "--cal-x": `${slideDir * 18}px` } as React.CSSProperties}>
             {view === "monat" && (
               <>
                 <div className="mt-3 grid grid-cols-7">
                   {WEEKDAYS.map((d) => (
-                    <p key={d} className="py-1 text-center text-[14px] font-bold text-ink/60">
+                    <p key={d} className="py-1 text-center text-[14px] font-bold text-soft">
                       {d}
                     </p>
                   ))}
@@ -333,7 +336,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
               <div className="grid grid-cols-7 pb-2 pt-3">
                 {weekCells.map((date, i) => (
                   <div key={date}>
-                    <p className="pb-0.5 text-center text-[14px] font-bold text-ink/60">{WEEKDAYS[i]}</p>
+                    <p className="pb-0.5 text-center text-[14px] font-bold text-soft">{WEEKDAYS[i]}</p>
                     {dayCell(date, true, true)}
                   </div>
                 ))}
@@ -343,26 +346,10 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           </div>
         </div>
 
-        <div className="cal-band px-4 py-3">
-          <div className="flex rounded-full bg-white/10 p-1" role="tablist" aria-label="Kalender-Ansicht">
-            {(["tag", "woche", "monat"] as ViewMode[]).map((v) => (
-              <button
-                key={v}
-                type="button"
-                role="tab"
-                aria-selected={view === v}
-                onClick={() => setView(v)}
-                className={`flex-1 rounded-full py-2 text-[14.5px] font-bold transition active:scale-[0.98] ${view === v ? "cal-tab-on bg-white text-ink shadow" : "text-white/70"}`}
-              >
-                {v === "tag" ? "Tag" : v === "woche" ? "Woche" : "Monat"}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       {/* Tages-Detail als Zeitachse: Zeit links, Objekt-Icon, wer wo ist. */}
-      <h3 className="mt-7 text-section font-bold tracking-tight">{fmtDay(selectedDay)}</h3>
+      <h3 className="mt-8 text-[22px] font-extrabold tracking-[-0.02em]">{fmtDay(selectedDay)}</h3>
       {dayEntries.length === 0 && dayAbsences.length === 0 && dayInspections.length === 0 ? (
         <div className="mt-3">
           <EmptyState
@@ -377,19 +364,10 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             const place = entry.label || entry.title;
             const row = (
               <>
-                <span className="w-[58px] shrink-0 text-right tabular-nums">
-                  <span className="block text-[15.5px] font-bold">{entry.startTime}</span>
-                  {entry.endTime && <span className="block text-[14px] font-semibold text-ink/65">{entry.endTime}</span>}
-                </span>
-                <span className="h-10 w-[3px] shrink-0 rounded-full" style={{ background: siteColor(place), opacity: own ? 1 : 0.45 }} aria-hidden />
-                <ObjectIcon name={place} size={40} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[16px] font-bold tracking-tight">{place}</span>
-                  <span className="block truncate text-[14.5px] font-medium text-ink/75">
-                    {isTeam ? (own ? "Du" : member.name) : entry.title !== place ? entry.title : "Dein Einsatz"}
-                    {entry.seriesId ? ", Serie" : ""}
-                  </span>
-                </span>
+                <span className="cal2-time tabular-nums">{entry.startTime}{entry.endTime ? `–${entry.endTime}` : ""}</span>
+                <span className="cal2-cap" style={{ background: siteColor(place), opacity: own ? 1 : 0.45 }} aria-hidden />
+                <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">{place}</h4>
+                {isTeam && <Avatar name={own ? "Du" : member.name} email={member.email} size={30} />}
               </>
             );
             return (
@@ -399,40 +377,33 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
                     type="button"
                     onClick={() => setSheet({ kind: "move", member, entry })}
                     aria-label={`${place}, ${member.name}, ${entry.startTime} Uhr — verschieben`}
-                    className={`flex w-full items-center gap-3 rounded-[22px] p-3 text-left transition active:scale-[0.99] ${own ? "bg-white card-soft" : "cal-quiet"}`}
+                    className={`cal2-row w-full text-left ${own ? "" : "is-quiet"}`}
                   >
                     {row}
                   </button>
                 ) : (
-                  <div className="flex items-center gap-3 rounded-[22px] bg-white p-3 card-soft">{row}</div>
+                  <div className="cal2-row">{row}</div>
                 )}
               </li>
             );
           })}
           {dayAbsences.map((a) => (
-            <li key={a.id} className="flex items-center gap-3 rounded-[22px] bg-white p-3 card-soft">
-              <span className="w-[58px] shrink-0 text-right text-[15px] font-bold">ganztags</span>
-              <span className="h-10 w-[3px] shrink-0 rounded-full bg-[#7763b4]" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[16px] font-bold">{ABSENCE_LABELS[a.kind]}</span>
-                <span className="block truncate text-[14.5px] font-medium text-ink/75">
-                  {isTeam ? `${a.userName}, ` : ""}
-                  {a.status}
-                </span>
-              </span>
+            <li key={a.id} className="cal2-row">
+              <span className="cal2-time">ganztags</span>
+              <span className="cal2-cap bg-[#7763b4]" aria-hidden />
+              <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">
+                {isTeam ? `${a.userName.split(" ")[0]}, ` : ""}
+                {ABSENCE_LABELS[a.kind]}
+              </h4>
             </li>
           ))}
           {dayInspections.map((i) => (
-            <li key={i.id} className="flex items-center gap-3 rounded-[22px] bg-white p-3 card-soft">
-              <span className="w-[58px] shrink-0 text-right text-[15.5px] font-bold tabular-nums">
+            <li key={i.id} className="cal2-row">
+              <span className="cal2-time tabular-nums">
                 {new Date(i.at).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}
               </span>
-              <span className="h-10 w-[3px] shrink-0 rounded-full bg-ink" aria-hidden />
-              <ObjectIcon name={i.site} size={40} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[16px] font-bold">Kontrolle: {i.site}</span>
-                <span className="block truncate text-[14.5px] font-medium text-ink/75">von {i.byName}</span>
-              </span>
+              <span className="cal2-cap bg-ink" aria-hidden />
+              <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">Kontrolle: {i.site}</h4>
             </li>
           ))}
         </ol>

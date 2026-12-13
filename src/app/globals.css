@@ -3310,3 +3310,62 @@ html:not(.dark) { --color-faint: #67635a; }
 }
 .crew-live-text { color: #28b04b; }
 .dark .crew-live-text { color: #30d158; }
+
+/* Zeitstrahl der Schicht (13.12.2026): ein ruhiger Balken, Arbeit grün,
+   Pausen grau; läuft die Schicht, wandert ein Licht über das Ende. */
+.tl-bar {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(90deg, #28b04b, #34c759);
+}
+.dark .tl-bar { background: linear-gradient(90deg, #26a948, #30d158); }
+.tl-pause {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  background: repeating-linear-gradient(135deg, rgba(120, 112, 100, 0.55) 0 4px, rgba(120, 112, 100, 0.3) 4px 8px);
+}
+.tl-bar.is-running::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: tl-sheen 2.6s cubic-bezier(.32, .72, 0, 1) infinite;
+}
+@keyframes tl-sheen { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .tl-bar.is-running::after { animation: none; display: none; } }
+
+/* Kalender, neu (13.12.2026): großer Monatsname, Segment-Umschalter in
+   ruhigem Sand, Heute als gefüllter Kreis, Einsätze als kleine Kapseln,
+   Tagesliste als einzeilige Glas-Zeilen mit Farbkapsel und Gesicht. */
+.cal2-round {
+  display: grid; place-items: center; height: 40px; min-width: 40px; border-radius: 999px;
+  background: rgba(40, 30, 10, 0.06); color: var(--color-ink); transition: background-color .2s, transform .2s;
+}
+.cal2-round:active { transform: scale(.94); }
+.dark .cal2-round { background: rgba(255, 255, 255, 0.08); }
+.cal2-seg { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(40, 30, 10, 0.05); }
+.dark .cal2-seg { background: rgba(255, 255, 255, 0.06); }
+.cal2-seg-on { background: #fff; color: var(--color-ink); box-shadow: 0 1px 2px rgba(20, 16, 10, .08), 0 4px 14px -6px rgba(20, 16, 10, .18); }
+.dark .cal2-seg-on { background: rgba(255, 255, 255, 0.14); color: #f4f3ee; box-shadow: none; }
+.cal2-card { border-radius: 28px; background: rgba(255, 255, 255, 0.7); box-shadow: 0 1px 2px rgba(20,16,10,.04), 0 18px 40px -28px rgba(20,16,10,.25); }
+.dark .cal2-card { background: #262420; box-shadow: none; }
+.cal2-day { border-radius: 16px; transition: transform .18s cubic-bezier(.32,.72,0,1); }
+.cal2-day:active { transform: scale(.92); }
+.cal2-today { background: #17181c; color: #f4f3ee; }
+.dark .cal2-today { background: #f4f3ee; color: #17181c; }
+.cal2-row {
+  display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 16px; border-radius: 22px;
+  background: rgba(255, 255, 255, 0.75); box-shadow: 0 1px 2px rgba(20,16,10,.04), 0 10px 26px -20px rgba(20,16,10,.3);
+  transition: transform .18s cubic-bezier(.32,.72,0,1);
+}
+button.cal2-row:active { transform: scale(.985); }
+.dark .cal2-row { background: #262420; box-shadow: none; }
+.cal2-row.is-quiet { background: rgba(40, 30, 10, 0.035); box-shadow: none; }
+.dark .cal2-row.is-quiet { background: rgba(255, 255, 255, 0.04); }
+.cal2-time { min-width: 92px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.cal2-cap { width: 4px; height: 30px; border-radius: 999px; flex: none; }

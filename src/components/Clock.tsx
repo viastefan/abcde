@@ -1231,20 +1231,36 @@ export default function Clock({
                       {s.status === "running" ? "läuft" : formatDuration(netMs(s))}
                     </span>
                   </header>
-                  <ol className="shift-tl mt-3 ml-[20px]">
-                    {events.map((ev) => (
-                      <li key={ev.key} className="relative pb-3 pl-6 last:pb-0">
-                        <span
-                          aria-hidden
-                          className={`absolute left-[-4.5px] top-[7px] h-[9px] w-[9px] rounded-full ${
-                            ev.key.endsWith("-start") ? "bg-live" : ev.key.includes("-break-") ? "bg-secondary" : "bg-ink dark:bg-white"
-                          }`}
-                        />
-                        <p className="text-[15.5px] font-semibold">{ev.title.replace(/^❚❚ /, "")}</p>
-                        {ev.meta && <p className="text-[14px] font-medium text-soft">{ev.meta}</p>}
-                      </li>
-                    ))}
-                  </ol>
+                  {/* Zeitstrahl (Stefan, 13.12.2026): keine Kleinst-Zeilen mehr —
+                      ein Balken von Start bis Stopp (Arbeit grün, Pausen grau),
+                      darunter genau EINE Zeile in h3-Größe. */}
+                  {(() => {
+                    const t0 = new Date(s.startAt).getTime();
+                    const t1 = s.endAt ? new Date(s.endAt).getTime() : nowMs;
+                    const span = Math.max(1, t1 - t0);
+                    const pct = (t: number) => `${(Math.min(Math.max(t - t0, 0), span) / span) * 100}%`;
+                    return (
+                      <div className="mt-4">
+                        <div className={`tl-bar ${s.status === "running" ? "is-running" : ""}`}>
+                          {(s.breaks || []).map((br) => {
+                            const bs = new Date(br.startAt).getTime();
+                            const be = br.endAt ? new Date(br.endAt).getTime() : t1;
+                            return (
+                              <span
+                                key={br.id}
+                                className="tl-pause"
+                                style={{ left: pct(bs), width: `calc(${pct(be)} - ${pct(bs)})` }}
+                              />
+                            );
+                          })}
+                        </div>
+                        <h3 className="mt-3 text-[17px] font-bold tabular-nums tracking-tight">
+                          {clockTime(s.startAt)} bis {s.endAt ? `${clockTime(s.endAt)} Uhr` : "jetzt"}
+                          {(s.breaks || []).length > 0 ? `, ${s.breaks.length} ${s.breaks.length === 1 ? "Pause" : "Pausen"}` : ""}
+                        </h3>
+                      </div>
+                    );
+                  })()}
                 </article>
               ))}
             </div>
