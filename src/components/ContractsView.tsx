@@ -9,10 +9,12 @@ import {
   type JobSite,
 } from "@/lib/types";
 import { contractHint, contractStatus, dateDe, earliestEnd, monthlyValue, portfolio } from "@/lib/contracts";
+import type { SavedDoc } from "@/lib/templates";
 import ObjectIcon from "./ObjectIcon";
 import Sheet from "./Sheet";
 import { EmptyState } from "./UiStates";
 import { DateInput } from "./TimeField";
+import TemplatesSheet from "./TemplatesSheet";
 
 /**
  * Verträge (Ausbau 13.12.2026): Kundenverträge eines Reinigungsbetriebs —
@@ -109,6 +111,9 @@ export default function ContractsView() {
   const [contracts, setContracts] = useState<Contract[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [sites, setSites] = useState<JobSite[]>([]);
+  const [companyName, setCompanyName] = useState("");
+  const [docs, setDocs] = useState<SavedDoc[]>([]);
+  const [templates, setTemplates] = useState<{ doc: SavedDoc | null } | null>(null);
   const [filter, setFilter] = useState<Filter>("aktiv");
   const [editing, setEditing] = useState<{ id: string | null; draft: Draft } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -122,11 +127,19 @@ export default function ContractsView() {
     if (res?.ok) setContracts((await res.json()).contracts || []);
     setLoaded(true);
   }
+  async function loadDocs() {
+    const r = await fetch("/api/templates/docs", { cache: "no-store" }).catch(() => null);
+    if (r?.ok) setDocs((await r.json()).docs || []);
+  }
   useEffect(() => {
     void load();
+    void loadDocs();
     void (async () => {
       const r = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
-      if (r?.ok) setSites((await r.json()).company?.sites || []);
+      if (!r?.ok) return;
+      const c = (await r.json()).company;
+      setSites(c?.sites || []);
+      setCompanyName(c?.name || "");
     })();
   }, []);
 
@@ -204,6 +217,13 @@ export default function ContractsView() {
         >
           Vertrag anlegen
         </button>
+        <button
+          type="button"
+          onClick={() => setTemplates({ doc: null })}
+          className="mt-2 flex h-12 w-full items-center justify-center rounded-full bg-fill text-[15.5px] font-bold text-ink transition active:opacity-80 sm:ml-2 sm:inline-flex sm:w-auto sm:px-7"
+        >
+          Aus Vorlage erstellen
+        </button>
       </div>
 
       {contracts.length > 0 && (
@@ -267,6 +287,43 @@ export default function ContractsView() {
         </ul>
       )}
 
+      {docs.length > 0 && (
+        <div className="mt-8">
+          <h3 className="px-1 text-[19px] font-bold tracking-tight">Dokumente aus Vorlagen</h3>
+          <ul className="mt-3 flex flex-col gap-2.5 xl:grid xl:grid-cols-2">
+            {docs.map((doc) => (
+              <li key={doc.id}>
+                <button
+                  type="button"
+                  onClick={() => setTemplates({ doc })}
+                  className="docs-row flex w-full items-center gap-3.5 rounded-[24px] p-4 text-left transition active:opacity-80"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[17px] font-bold tracking-tight">{doc.title}</span>
+                    <span className="mt-0.5 block text-[14px] font-medium text-soft">
+                      Gespeichert am{" "}
+                      {new Date(doc.updatedAt || doc.createdAt).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" })}
+                      {doc.contractId ? ", mit Vertrags-Entwurf" : ""}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <TemplatesSheet
+        open={Boolean(templates)}
+        onClose={() => setTemplates(null)}
+        doc={templates?.doc || null}
+        companyName={companyName}
+        sites={sites}
+        onSaved={async () => {
+          await Promise.all([loadDocs(), load()]);
+        }}
+      />
+
       {/* Detail */}
       <Sheet open={Boolean(open)} onClose={() => setOpenId(null)} label={open?.client || "Vertrag"}>
         {open && (
@@ -319,6 +376,23 @@ export default function ContractsView() {
               >
                 Bearbeiten
               </button>
+              <a
+                href={`/api/contracts/pdf?id=${encodeURIComponent(open.id)}`}
+                download
+                className="flex h-12 items-center justify-center rounded-full bg-fill text-[15.5px] font-bold text-ink transition active:opacity-80"
+              >
+                Als PDF laden
+              </a>
+              {contractStatus(open) === "entwurf" && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void call("PATCH", { action: "activate", id: open.id })}
+                  className="flex h-12 items-center justify-center rounded-full bg-fill text-[15.5px] font-bold text-ink transition active:opacity-80"
+                >
+                  Als aktiv markieren
+                </button>
+              )}
               {contractStatus(open) === "aktiv" && (
                 <button
                   type="button"

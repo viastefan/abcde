@@ -35,9 +35,11 @@ const RADIUS_BOTTOM = 47;
 /* Kopf der Karte (14.12.2026): Griff oben mittig, das runde X sitzt mit
    gleichem Rand oben und rechts (16 px) in der runden Ecke — nie mehr
    an den oberen Rand geschoben. */
-const EDGE = 16;
-const BTN = 36;
-const HEAD = EDGE * 2 + BTN; // 68
+const EDGE = 20;
+const BTN = 40;
+/* Stefan, 13.12.2026: Kopf-Tasten größer und mit mehr Luft zum oberen
+   Rand (20 px), Inhalt beginnt knapp darunter. */
+const HEAD = EDGE + BTN + 8; // 68
 
 function useIsMobile() {
   const [m, setM] = useState<boolean | null>(null);
@@ -255,9 +257,9 @@ export default function Sheet({
       type="button"
       onClick={onClose}
       aria-label="Schließen"
-      className="sheet-x grid h-9 w-9 place-items-center rounded-full text-ink transition active:scale-90"
+      className="sheet-x grid h-10 w-10 place-items-center rounded-full text-ink transition active:scale-90"
     >
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
         <path d="M6 6l12 12M18 6L6 18" />
       </svg>
     </button>
@@ -268,7 +270,7 @@ export default function Sheet({
       type="button"
       onClick={onBack}
       aria-label="Eine Ebene zurück"
-      className="sheet-x grid h-9 w-9 place-items-center rounded-full text-ink transition active:scale-90"
+      className="sheet-x grid h-10 w-10 place-items-center rounded-full text-ink transition active:scale-90"
     >
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M15 5l-7 7 7 7" />
@@ -355,7 +357,7 @@ export default function Sheet({
               <span className="sheet-grip-bar" aria-hidden />
             </button>
             <span
-              className="absolute inset-x-16 truncate text-center text-[17px] font-bold leading-9 tracking-tight"
+              className="absolute inset-x-16 truncate text-center text-[17px] font-bold leading-10 tracking-tight"
               style={{ top: EDGE, opacity: p }}
               aria-hidden={p < 0.5}
             >

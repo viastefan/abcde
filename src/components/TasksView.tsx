@@ -7,6 +7,8 @@ import { taskProgress, type Task, type TaskArea } from "@/lib/types";
 import type { TaskExplain } from "@/lib/taskexplain";
 import { TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 import AreaSheet, { type Viewer } from "./AreaSheet";
+import TaskCheckRow, { taskMeta } from "./TaskCheckRow";
+import { useTaskChecks } from "@/lib/taskcheck";
 
 function todayStr(): string {
   const d = new Date();
@@ -278,6 +280,61 @@ export function TaskCard({
 }
 
 /**
+ * Aufgabe als Abhak-Zeile auf der Aufgaben-Seite (14.12.2026): Kreis
+ * hakt alles ab, ein Tipp auf die Zeile klappt die Bereiche auf. Dort
+ * läuft unverändert das Bereichs-Sheet (Fotos, Notizen, Mängel).
+ */
+function TaskListRow({
+  task,
+  today,
+  viewer,
+  onChanged,
+  defaultOpen = false,
+  index = 0,
+}: {
+  task: Task & { explain?: TaskExplain };
+  today: string;
+  viewer?: Viewer;
+  onChanged: () => Promise<void> | void;
+  defaultOpen?: boolean;
+  index?: number;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <li className="task-row-in" style={{ animationDelay: `${index * 45}ms` }}>
+      <TaskCheckRow
+        task={task}
+        meta={taskMeta(task, today)}
+        open={open}
+        onOpen={() => setOpen((v) => !v)}
+        trailing={
+          <svg
+            width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden
+            className={`shrink-0 text-soft transition-transform duration-300 ${open ? "rotate-90" : ""}`}
+          >
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        }
+      />
+      <div className="grid transition-[grid-template-rows] duration-500" style={{ gridTemplateRows: open ? "1fr" : "0fr", transitionTimingFunction: "cubic-bezier(.32,.72,0,1)" }}>
+        <div className="min-h-0 overflow-hidden">
+          {task.explain?.note && (
+            <p className="ml-[52px] mt-1 rounded-[16px] bg-fill px-4 py-3 text-[15px] font-medium leading-snug">{task.explain.note}</p>
+          )}
+          {open && (
+            <ul className="ml-[44px] mt-1 flex flex-col gap-1 pb-2">
+              {task.areas.map((area, i) => (
+                <AreaRow key={area.id} task={task} area={area} index={i} viewer={viewer} onChanged={onChanged} />
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/**
  * Aufgaben des Tages: oben der Tagesstand als große Zahl und eine
  * Leiste, die sich je Bereich füllt; darunter die offenen Aufgaben als
  * Karten, erledigte eingeklappt.
@@ -294,6 +351,8 @@ export default function TasksView({
   const [loaded, setLoaded] = useState(false);
   const [doneOpen, setDoneOpen] = useState(false);
   const [viewer, setViewer] = useState<Viewer | undefined>();
+  const overlay = useTaskChecks();
+  const kept = useRef(new Set<string>());
 
   const load = useCallback(async () => {
     const res = await fetch("/api/tasks", { cache: "no-store" }).catch(() => null);
@@ -313,9 +372,14 @@ export default function TasksView({
   }, [load]);
 
   const today = todayStr();
-  const relevant = tasks.filter((t) => t.date <= today);
-  const open = relevant.filter((t) => !taskProgress(t).complete);
-  const done = relevant.filter((t) => taskProgress(t).complete && t.date === today);
+  const relevant = tasks.filter((t) => t.date <= today).map(overlay);
+  // Überfällige zuerst, dann nach Uhrzeit. Was hier gerade abgehakt
+  // wurde, bleibt ruhig an seinem Platz (zum Zurücknehmen).
+  const open = relevant
+    .filter((t) => !taskProgress(t).complete || kept.current.has(t.id))
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.dueTime || "99").localeCompare(b.dueTime || "99"));
+  for (const t of open) kept.current.add(t.id);
+  const done = relevant.filter((t) => taskProgress(t).complete && t.date === today && !kept.current.has(t.id));
   const todays = relevant.filter((t) => t.date === today);
   const allAreas = todays.flatMap((t) => t.areas);
   const doneAreas = allAreas.filter((a) => a.done).length;
@@ -375,11 +439,11 @@ export default function TasksView({
         </div>
       )}
       {open.length > 0 && (
-        <div className="mt-6 flex flex-col gap-3">
+        <ul className="mt-5 flex flex-col">
           {open.map((t, i) => (
-            <TaskCard key={t.id} task={t} onChanged={load} index={i} defaultOpen={i === 0} viewer={viewer} />
+            <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} />
           ))}
-        </div>
+        </ul>
       )}
       {done.length > 0 && (
         <>
@@ -400,9 +464,9 @@ export default function TasksView({
           </button>
           <div className="grid transition-[grid-template-rows] duration-500" style={{ gridTemplateRows: doneOpen ? "1fr" : "0fr", transitionTimingFunction: "cubic-bezier(.32,.72,0,1)" }}>
             <div className="min-h-0 overflow-hidden">
-              <div className="flex flex-col gap-3 pt-3">
-                {doneOpen && done.map((t, i) => <TaskCard key={t.id} task={t} onChanged={load} index={i} viewer={viewer} />)}
-              </div>
+              <ul className="flex flex-col pt-2">
+                {doneOpen && done.map((t, i) => <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} />)}
+              </ul>
             </div>
           </div>
         </>

@@ -1,0 +1,20 @@
+/* Aufgaben als Abhak-Zeilen (14.12.2026): Kreis links mit 44px
+   Trefferfläche, Titel fett, eine Meta-Zeile. Erledigt = ruhiger,
+   nie durchgestrichen. Keine Linien, kein Grün. */
+.tcr{display:flex;align-items:center;gap:4px;margin:0 -6px;border-radius:18px;transition:background .18s,opacity .3s}
+.tcr:hover{background:rgba(40,30,10,.035)}
+.dark .tcr:hover{background:rgba(255,255,255,.04)}
+.tcr-hit{display:grid;place-items:center;width:48px;height:48px;min-width:44px;flex:none;border-radius:999px;-webkit-tap-highlight-color:transparent}
+.tcr-hit:disabled{cursor:default}
+.tcr-hit:active .tcr-box{transform:scale(.88)}
+.tcr-box{display:grid;place-items:center;width:26px;height:26px;border-radius:999px;box-shadow:inset 0 0 0 2.2px color-mix(in srgb,var(--color-soft) 55%,transparent);color:#fff;transition:background .25s,box-shadow .25s,transform .15s}
+.tcr-hit:disabled .tcr-box{opacity:.35}
+.tcr-box.is-on{background:var(--color-primary);box-shadow:none;animation:qt-pop .42s cubic-bezier(.32,1.4,.5,1) both}
+.dark .tcr-box.is-on{background:#5EB0FF;color:#0e0d0b}
+.tcr-body{display:flex;min-width:0;flex:1;align-items:center;gap:10px;padding:11px 10px 11px 2px;text-align:left}
+.tcr-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:760;letter-spacing:-.01em;transition:color .3s}
+.tcr-meta{display:block;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:560;color:var(--color-soft)}
+.tcr-meta.is-note{color:var(--color-primary)}
+.tcr.is-done .tcr-title{color:var(--color-soft)}
+.tcr.is-done .tcr-meta{opacity:.75}
+@media (prefers-reduced-motion:reduce){.tcr-box.is-on{animation:none}}

@@ -1,0 +1,92 @@
+# Schifta — Regeln für jede KI, die hier baut
+
+Schifta ist Zeiterfassung und Dienstplanung für Reinigungsfirmen (DACH).
+Die App heißt **Schifta**; in Demodaten steht „Shifta". Sprache der Oberfläche:
+Deutsch, dazu Englisch, Polnisch, Russisch (siehe unten). Wer hier Code
+schreibt — Claude, Muse, ein Agent —, hält sich an diese Seite. Sie fasst
+zusammen, was Stefan über viele Runden festgelegt hat.
+
+## Arbeitsweise
+
+- Jede Runde: `rm -rf .next/types; npx tsc --noEmit -p .` und
+  `NODE_OPTIONS=--max-old-space-size=3072 npm run build` grün, Screenshots
+  (hell und dunkel, Handy 390 px und Desktop), kurzer deutscher Bericht.
+- Service-Worker-Version in `public/sw.js` (`schifta-vNNN`) je Auslieferung +1.
+- Push auf `main` geht live (cleum.vercel.app). Vorher
+  `git fetch origin main && git merge origin/main` — es arbeiten mehrere KIs.
+- Neue Dateien mit `git add -A` aufnehmen, sonst bricht der Deploy.
+- Nichts erfinden: keine Zahlen, Kunden, Logos, Bewertungen.
+
+## Das UI in einem Satz
+
+Ruhig, warm, groß, eine Sache pro Bildschirm — Form und Bewegung statt
+Kleintext.
+
+## Feste Regeln
+
+- **Verbotene Wörter:** „Stempel" (auch in Zusammensetzungen), „Macher".
+- **Keine Trennlinien, keine Rahmen.** Gruppen trennt Abstand oder Fläche.
+- **Keine Kicker-Labels** (kleine Wörter über Überschriften).
+- **Eine Hauptaktion pro Bildschirm:** `bg-ink text-paper rounded-full`.
+  Keine toten Tasten — was keine Wirkung hat, fliegt raus.
+- **Schrift mindestens 14 px, nie dünn.** Manrope variabel; Grundgewicht
+  530, Stufen 560/650/740/800 (Tokens in `@theme`, `globals.css`).
+  h1, h2 und €-Beträge kräftig (800).
+- **Farben:** Primär `#2545D3`, Kornblume `#8AAFF6`, Live-Azur `#1A8CFF`
+  (dunkel `#5EB0FF`), Gelb erlaubt (Belohnungen, „wartet").
+  **Kein Grün, kein Orange — nirgends.** Warme Neutraltöne, nie blaugrau.
+- **Icons ohne Container dahinter** (Ausnahme: runde Kopf-Tasten).
+  3D-Icons liegen in `public/icons3d/`.
+- **Keine Zurück-Tasten.** Sheets schließen über den Griff oder das runde X.
+- **Zeiten deutsch, 24 Stunden** („08:00", „Heute, 14:05 Uhr"), nie AM/PM.
+  Zeit- und Datumsfelder: `TimeInput` / `DateInput` aus
+  `src/components/TimeField.tsx`, nie ein nacktes `<input type="time">`.
+- **Auswahl statt Kapsel-Wüste:** Mehr als 3–4 Optionen → native Auswahl
+  des Geräts (`<select>` unsichtbar über einer Zeile, siehe `.ntr` in
+  `Nachtrag.tsx`).
+- **Tasten erscheinen erst, wenn sie wirken:** Senden erst bei Eingabe.
+- **Bewegung:** Kurve `cubic-bezier(.32,.72,0,1)`, 300–600 ms, Dinge
+  setzen sich aus leichtem Versatz; immer `prefers-reduced-motion` beachten.
+- **Darkmode** über die Klasse `.dark` am `<html>`; jede neue Fläche hell
+  und dunkel prüfen.
+- Private Daten (E-Mail des Nutzers) nie in Anfragen an fremde Dienste.
+
+## Bausteine (wiederverwenden, nicht neu erfinden)
+
+| Was | Wo |
+|---|---|
+| Sheet / Pop-up mit Griff und X | `src/components/Sheet.tsx` |
+| Eingabefeld unten | `src/components/AppComposer.tsx` |
+| KI-Bereich (Kacheln, Feld, Antwort) | `src/components/AiControl.tsx` |
+| Iris (die KI als Kugel) | `src/components/Iris.tsx` |
+| Einladen | `src/components/InviteSheet.tsx` (`schifta:invite`) |
+| Zeit / Datum | `src/components/TimeField.tsx` |
+| Sortieren per langem Drücken | `src/lib/useReorder.ts` |
+| Tarife und Preise (eine Stelle) | `src/lib/tarif.ts` |
+| PDF | `pdf-lib`, Muster in `src/app/api/invoices/pdf/route.ts` |
+
+## Was die KI in der App braucht
+
+- **Ein Ort:** „Mit KI steuern" (`AiControl`) — Kacheln für das Häufige,
+  ein Feld für alles andere, Antwort als Karte. Neue KI-Fähigkeiten werden
+  dort eine Kachel, kein neuer Bildschirm.
+- **Server entscheidet**, was der Tarif erlaubt (`src/lib/ai/plan.ts`).
+  Verändernde Schritte laufen nie direkt: erst Vorschlag, dann „Ausführen".
+- **Gemessen wird jeder Aufruf** (KI-Nutzung); ohne Schlüssel antwortet die
+  KI ruhig mit einfachen Regeln, nie mit einem Fehler.
+- Externe KIs (Claude, ChatGPT, Muse) verbinden sich per MCP;
+  Master-Prompt in `docs/master-prompt.md` und
+  `src/lib/ai/external-master-prompt.ts` — nur gemeinsam ändern.
+
+## Sprachen
+
+`src/lib/i18n/` — `core.ts` (Sprachen, Übersetzen), `client.ts` (`useT()`),
+`server.ts` (`getServerT()`), `app.ts` (App-Texte), `site.ts` (Website).
+Neue Texte bekommen einen Schlüssel in **allen vier** Sprachen; Deutsch ist
+die Quelle, Polnisch und Russisch duzen wie das Deutsche.
+
+## CSS
+
+Globale Regeln in `src/app/globals.css` (Tailwind 4; späte Regeln gewinnen).
+Eigene Blöcke großer Bereiche in `src/app/styles/*.css` (oben importiert),
+damit parallel arbeitende KIs sich nicht in die Quere kommen.

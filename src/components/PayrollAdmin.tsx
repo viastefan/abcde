@@ -99,29 +99,36 @@ export default function PayrollAdmin({ month }: { month: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <a
           href={`/api/admin/payroll/export?month=${month}&format=csv`}
-          className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70"
+          className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-paper transition hover:opacity-80"
         >
           Lohn-Export CSV
         </a>
         <a
           href={`/api/admin/payroll/export?month=${month}&format=pdf`}
-          className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+          className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:opacity-80"
         >
           Lohn-Export PDF
         </a>
         <a
+          href={`/api/wages/pdf?month=${month}&all=1`}
+          download
+          className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:opacity-80"
+        >
+          Alle Lohnzettel als PDF
+        </a>
+        <a
           href={`/api/admin/tax-export?month=${month}&format=csv`}
-          className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+          className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:opacity-80"
         >
           Steuer-Vorbereitung CSV
         </a>
         <a
           href={`/api/admin/tax-export?month=${month}&format=pdf`}
-          className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+          className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:opacity-80"
         >
           Steuer-Vorbereitung PDF
         </a>
-        <span className="text-[12px] text-faint">Für das Lohnbüro · nur freigegebene Zeiten · Steuer-Datei: Vorbereitung für den Steuerberater, keine Steuererklärung</span>
+        <span className="text-[14px] font-medium text-soft">Für das Lohnbüro · nur freigegebene Zeiten · Steuer-Datei: Vorbereitung für den Steuerberater, keine Steuererklärung</span>
       </div>
 
       <PayrollTermsLock month={month} members={profiles.map((p) => ({ email: p.email, name: p.name }))} />
@@ -136,7 +143,7 @@ export default function PayrollAdmin({ month }: { month: string }) {
               { key: "holidayPct", label: "Feiertag %" },
             ] as const
           ).map((f) => (
-            <label key={f.key} className="flex flex-col gap-1 text-[12px] font-medium text-soft">
+            <label key={f.key} className="flex flex-col gap-1 text-[14px] font-medium text-soft">
               {f.label}
               <input
                 type="number"
@@ -144,24 +151,24 @@ export default function PayrollAdmin({ month }: { month: string }) {
                 max={1000}
                 value={settings[f.key]}
                 onChange={(e) => setSettings((s) => (s ? { ...s, [f.key]: Number(e.target.value) } : s))}
-                className={`${smallInputCls} w-24 bg-white`}
+                className={`${smallInputCls} w-24 bg-paper`}
               />
             </label>
           ))}
-          <label className="flex flex-col gap-1 text-[12px] font-medium text-soft">
+          <label className="flex flex-col gap-1 text-[14px] font-medium text-soft">
             Nacht von
             <TimeInput
               value={settings.nightFrom}
               onChange={(e) => setSettings((s) => (s ? { ...s, nightFrom: e.target.value } : s))}
-              className={`${smallInputCls} bg-white`}
+              className={`${smallInputCls} bg-paper`}
             />
           </label>
-          <label className="flex flex-col gap-1 text-[12px] font-medium text-soft">
+          <label className="flex flex-col gap-1 text-[14px] font-medium text-soft">
             Nacht bis
             <TimeInput
               value={settings.nightTo}
               onChange={(e) => setSettings((s) => (s ? { ...s, nightTo: e.target.value } : s))}
-              className={`${smallInputCls} bg-white`}
+              className={`${smallInputCls} bg-paper`}
             />
           </label>
         </div>
@@ -169,10 +176,10 @@ export default function PayrollAdmin({ month }: { month: string }) {
         {profiles.length > 0 && (
           <ul className="mt-4 flex flex-col gap-3">
             {profiles.map((p) => (
-              <li key={p.email} className="rounded-2xl bg-white p-3.5 ring-1 ring-line">
+              <li key={p.email} className="rounded-2xl bg-paper p-3.5">
                 <p className="text-[14px] font-semibold">{p.name}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <label className="flex flex-col gap-1 text-[12px] font-medium text-soft">
+                  <label className="flex flex-col gap-1 text-[14px] font-medium text-soft">
                     € / Std.
                     <input
                       type="number"
@@ -187,7 +194,7 @@ export default function PayrollAdmin({ month }: { month: string }) {
                       className={`${smallInputCls} w-24`}
                     />
                   </label>
-                  <label className="flex flex-1 flex-col gap-1 text-[12px] font-medium text-soft">
+                  <label className="flex flex-1 flex-col gap-1 text-[14px] font-medium text-soft">
                     Anstellung
                     <input
                       value={p.payroll.employmentKind || ""}
@@ -197,7 +204,7 @@ export default function PayrollAdmin({ month }: { month: string }) {
                     />
                   </label>
                 </div>
-                <label className="mt-2 flex flex-col gap-1 text-[12px] font-medium text-soft">
+                <label className="mt-2 flex flex-col gap-1 text-[14px] font-medium text-soft">
                   Qualifikationen (für Vertretungen)
                   <input
                     defaultValue={p.qualifications.join(", ")}
@@ -214,11 +221,11 @@ export default function PayrollAdmin({ month }: { month: string }) {
           type="button"
           onClick={() => void save()}
           disabled={busy}
-          className="mt-4 rounded-full bg-ink px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+          className="mt-4 rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-paper transition hover:opacity-80 disabled:opacity-50"
         >
           Speichern
         </button>
-        {note && <p className="mt-2 text-[13px] text-soft">{note}</p>}
+        {note && <p className="mt-2 text-[14px] font-medium text-soft">{note}</p>}
       </div>
     </div>
   );

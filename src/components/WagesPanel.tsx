@@ -153,6 +153,11 @@ function LeadWages({
           {paid > 0 ? `${euro(paid)} ausgezahlt` : "Noch nichts ausgezahlt"}
           {toApprove > 0 ? `, ${toApprove} warten auf Freigabe` : ""}
         </p>
+        {lines.some((l) => l.shifts > 0 || l.record) && (
+          <a href={`/api/wages/pdf?month=${month}&all=1`} download className="docs-link mt-3">
+            Alle Lohnzettel als PDF laden
+          </a>
+        )}
       </div>
 
       <ul className="mt-6 flex flex-col gap-2">
@@ -267,6 +272,15 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
                 Freigabe zurücknehmen
               </button>
             )}
+            {(l.shifts > 0 || l.record) && (
+              <a
+                href={`/api/wages/pdf?month=${month}&email=${encodeURIComponent(l.email)}`}
+                download
+                className="flex w-full items-center justify-center rounded-full bg-fill py-3 text-[16px] font-semibold text-ink"
+              >
+                Lohnzettel als PDF laden
+              </a>
+            )}
             {l.status !== "ohne-vertrag" && (
               <button type="button" onClick={() => setContract(true)} className="w-full py-2 text-[15px] font-semibold text-soft">
                 Vertrag ansehen oder ändern
@@ -317,6 +331,11 @@ function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Pr
     <div className="pb-4">
       <p className="pr-12 text-[16px] font-semibold text-soft">Arbeitsvertrag für {line.name}</p>
       {e && <p className="mt-2 text-[15px] font-semibold">{contractWord(e)}</p>}
+      {e && (
+        <a href={`/api/wages/pdf?kind=employment&email=${encodeURIComponent(line.email)}`} download className="docs-link mt-2">
+          Vertrag als PDF laden
+        </a>
+      )}
       <div className="mt-5 flex flex-col gap-3">
         <input value={rate} onChange={(x) => setRate(x.target.value)} inputMode="decimal" placeholder="Stundenlohn in €" className={field} aria-label="Stundenlohn in Euro" />
         <div className="flex flex-wrap gap-2">
@@ -403,6 +422,11 @@ function MyEarnings({ className, lines, employment, reload }: { className: strin
         <p className="mt-1 text-[15px] font-medium text-soft">
           {employment ? `${euro(employment.hourlyRate)} je Stunde, ${employment.kind}. ${contractWord(employment)}.` : "Noch kein Vertrag in der App. Frag deine Leitung."}
         </p>
+        {employment && (
+          <a href="/api/wages/pdf?kind=employment" download className="docs-link mt-3">
+            Als PDF laden
+          </a>
+        )}
       </div>
       <p className="mt-4 text-[14px] font-medium text-soft">Beträge sind brutto. Deine Lohnabrechnung mit Steuern und Abgaben kommt vom Lohnbüro.</p>
 
@@ -420,6 +444,13 @@ function MyEarnings({ className, lines, employment, reload }: { className: strin
               {open.record && <Row k="Prüfsumme" v={open.record.proofDigest.slice(0, 12)} mono />}
             </div>
             <p className="mt-3 text-[14px] font-medium text-soft">Die Prüfsumme steht auch im Protokoll der Firma. Ändert sich eine Zeit später, passt sie nicht mehr.</p>
+            <a
+              href={`/api/wages/pdf?month=${open.month}`}
+              download
+              className="mt-5 flex w-full items-center justify-center rounded-full bg-ink py-3 text-[16px] font-semibold text-paper"
+            >
+              Lohnzettel als PDF laden
+            </a>
           </div>
         )}
       </Sheet>

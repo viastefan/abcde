@@ -319,8 +319,6 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
     if (res?.ok) window.dispatchEvent(new Event("schifta:shifts-changed"));
   }
 
-  if (inDetail && !chat) return null;
-
   const open = focus || Boolean(text) || atts.length > 0 || chat;
 
   // Öffnen/Schließen weich (13.12.2026): die Höhe des Kastens gleitet
@@ -351,6 +349,9 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
     ro.observe(box);
     return () => ro.disconnect();
   }, []);
+  // Erst NACH allen Hooks zurückkehren (sonst React-Fehler 300 beim
+  // Wechsel in eine Detail-Ansicht, 14.12.2026).
+  if (inDetail && !chat) return null;
   const ready = Boolean(text.trim()) || atts.length > 0;
   // iOS verkleinert in der installierten App manchmal die ganze Seite statt
   // nur den sichtbaren Bereich: dann ist kb 0, der Abstand für den

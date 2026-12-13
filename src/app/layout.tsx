@@ -83,8 +83,9 @@ export const viewport: Viewport = {
    nie in dünnen Schnitten laufen können. Ersetzt Inter Tight komplett
    (App + Website einheitlich). Serif bleibt gestrichen. */
 const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  // Variabel (13.12.2026): feine Gewichte (540, 630 …) statt fester Stufen;
+  // Kyrillisch und Latin-Ext für Russisch und Polnisch.
+  subsets: ["latin", "latin-ext", "cyrillic"],
   variable: "--font-manrope",
   display: "swap",
 });

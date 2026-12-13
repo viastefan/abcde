@@ -1,0 +1,92 @@
+/* inbox — eigener Block (13.12.2026), wird aus globals.css importiert. */
+
+/* Ablagen: gleitende Pille hinter der aktiven Ablage. */
+.inbox-tab-pill {
+  will-change: transform, width;
+}
+.inbox-tab-pill.is-ready {
+  transition:
+    transform 420ms cubic-bezier(.32, .72, 0, 1),
+    width 420ms cubic-bezier(.32, .72, 0, 1);
+}
+.inbox-tab {
+  transition: color 240ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.inbox-tab:active {
+  transform: scale(.97);
+}
+
+/* Zeilen: keine Linien, Abstand trennt. */
+.inbox-row {
+  border-radius: 20px;
+  transition: background-color 300ms cubic-bezier(.32, .72, 0, 1);
+}
+.inbox-row.is-open {
+  background: color-mix(in srgb, var(--color-fill) 70%, transparent);
+}
+.dark .inbox-row.is-open {
+  background: rgba(255, 255, 255, 0.05);
+}
+.inbox-row > div > button:first-child {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Ein Satz, einzeilig; ausgefahren übernimmt der ganze Text. */
+.inbox-excerpt {
+  max-height: 2em;
+  transition:
+    opacity 220ms ease,
+    max-height 420ms cubic-bezier(.32, .72, 0, 1),
+    margin-top 420ms cubic-bezier(.32, .72, 0, 1);
+}
+.inbox-excerpt.is-hidden {
+  opacity: 0;
+  max-height: 0;
+  margin-top: 0;
+}
+
+.inbox-expand {
+  overflow: hidden;
+}
+
+/* Runder Pfeil rechts. */
+.inbox-chev {
+  transition:
+    transform 200ms cubic-bezier(.32, .72, 0, 1),
+    background-color 200ms ease;
+}
+.inbox-chev:hover {
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-fill));
+}
+.inbox-chev:active {
+  transform: scale(.9);
+}
+
+.inbox-act {
+  transition:
+    transform 160ms cubic-bezier(.32, .72, 0, 1),
+    opacity 160ms ease;
+}
+.inbox-act:hover {
+  opacity: .85;
+}
+.inbox-act:active {
+  transform: scale(.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inbox-tab-pill.is-ready,
+  .inbox-row,
+  .inbox-excerpt,
+  .inbox-chev,
+  .inbox-act,
+  .inbox-expand {
+    transition: none !important;
+  }
+  .inbox-tab:active,
+  .inbox-chev:active,
+  .inbox-act:active {
+    transform: none;
+  }
+}

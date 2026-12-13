@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { AppNotification, NotificationBox } from "@/lib/types";
 import { EmptyState, SkeletonRows } from "./UiStates";
+import Sheet from "./Sheet";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -15,12 +16,18 @@ import { useT } from "@/lib/i18n/client";
  * Eingang · Archiv · Gelöscht — nichts geht verloren, alles bleibt auf
  * dem Server gespeichert, jederzeit abrufbar und wiederherstellbar.
  * Tippen markiert als gelesen.
+ *
+ * Neu (13.12.2026): jede Zeile zeigt oben den Titel und darunter genau
+ * einen Satz der Nachricht, einzeilig. Ein Tipp auf die Zeile fährt sie
+ * an Ort und Stelle aus (Höhe animiert, Apples Kurve), der runde Pfeil
+ * rechts öffnet die Nachricht mit allen Details im Sheet. Die Ablagen
+ * oben tragen eine gleitende Pille hinter der aktiven Ablage.
  */
 
 const KIND_DOT: Record<string, string> = {
-  "chat.message": "#8a8f98",
-  "material.request": "#a97b2f",
-  "material.status": "#a97b2f",
+  "chat.message": "#2545d3",
+  "material.request": "#d6a400",
+  "material.status": "#d6a400",
   "form.submitted": "#7763b4",
   "absence.request": "#b84a72",
   "absence.decision": "#b84a72",
@@ -28,7 +35,7 @@ const KIND_DOT: Record<string, string> = {
   "correction.decision": "#8a8f98",
   "device.due": "#7763b4",
   "time.decision": "#8a8f98",
-  inspection: "#0f766e",
+  inspection: "#8aaff6",
   "geo.flag": "#dc2626",
 };
 
@@ -88,6 +95,167 @@ const DONE_TEXT: Partial<Record<Act, string>> = {
   restore: "Wiederhergestellt",
 };
 
+const EASE = "cubic-bezier(.32,.72,0,1)";
+const EXPAND_MS = 420;
+
+/** Erster Satz der Nachricht für die einzeilige Vorschau. */
+function firstSentence(text: string): string {
+  const flat = (text || "").replace(/\s+/g, " ").trim();
+  const m = flat.match(/^.+?[.!?…](?=\s|$)/);
+  return m ? m[0] : flat;
+}
+
+function reducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Fährt seinen Inhalt in der Höhe aus und ein: scrollHeight messen,
+ *  Höhe animieren, danach auf „auto“ (wächst mit dem Inhalt mit). */
+function Expand({ open, children }: { open: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const prev = useRef(open);
+  const [mounted, setMounted] = useState(open);
+
+  useLayoutEffect(() => {
+    if (open && !mounted) setMounted(true);
+  }, [open, mounted]);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (prev.current === open) {
+      // Erster Lauf oder nichts geändert: Endzustand ohne Bewegung.
+      el.style.height = open ? "auto" : "0px";
+      el.style.opacity = open ? "1" : "0";
+      return;
+    }
+    if (open && !mounted) return; // Inhalt erst einhängen, dann messen.
+    prev.current = open;
+    const still = reducedMotion();
+    let done = 0;
+    if (open) {
+      if (still) {
+        el.style.height = "auto";
+        el.style.opacity = "1";
+        return;
+      }
+      el.style.transition = "none";
+      el.style.height = "0px";
+      el.style.opacity = "0";
+      const target = el.scrollHeight;
+      void el.offsetHeight;
+      el.style.transition = `height ${EXPAND_MS}ms ${EASE}, opacity 260ms ease`;
+      el.style.height = `${target}px`;
+      el.style.opacity = "1";
+      done = window.setTimeout(() => {
+        if (ref.current) {
+          ref.current.style.transition = "none";
+          ref.current.style.height = "auto";
+        }
+      }, EXPAND_MS + 20);
+    } else {
+      if (still) {
+        el.style.height = "0px";
+        el.style.opacity = "0";
+        setMounted(false);
+        return;
+      }
+      el.style.transition = "none";
+      el.style.height = `${el.scrollHeight}px`;
+      void el.offsetHeight;
+      el.style.transition = `height ${EXPAND_MS}ms ${EASE}, opacity 200ms ease`;
+      el.style.height = "0px";
+      el.style.opacity = "0";
+      done = window.setTimeout(() => setMounted(false), EXPAND_MS + 20);
+    }
+    return () => window.clearTimeout(done);
+  }, [open, mounted]);
+
+  return (
+    <div ref={ref} className="inbox-expand" aria-hidden={!open} style={{ visibility: open || mounted ? undefined : "hidden" }}>
+      {(open || mounted) && children}
+    </div>
+  );
+}
+
+const BOXES: NotificationBox[] = ["inbox", "archive", "trash"];
+
+/** Ablagen mit gleitender Pille hinter der aktiven Ablage. */
+function FolderTabs({
+  box,
+  onChange,
+  counts,
+  label,
+  name,
+}: {
+  box: NotificationBox;
+  onChange: (b: NotificationBox) => void;
+  counts: Counts;
+  label: string;
+  name: (b: NotificationBox) => string;
+}) {
+  const wrap = useRef<HTMLDivElement | null>(null);
+  const btns = useRef<Partial<Record<NotificationBox, HTMLButtonElement | null>>>({});
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  const [ready, setReady] = useState(false);
+
+  const measure = useCallback(() => {
+    const b = btns.current[box];
+    if (!b) return;
+    setPill({ x: b.offsetLeft, w: b.offsetWidth });
+  }, [box]);
+
+  useLayoutEffect(() => {
+    measure();
+  }, [measure, counts, name]);
+
+  useEffect(() => {
+    const r = requestAnimationFrame(() => setReady(true));
+    const el = wrap.current;
+    if (!el || typeof ResizeObserver === "undefined") return () => cancelAnimationFrame(r);
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(el);
+    return () => {
+      cancelAnimationFrame(r);
+      ro.disconnect();
+    };
+  }, [measure]);
+
+  return (
+    <div ref={wrap} role="tablist" aria-label={label} className="inbox-tabs relative mt-4 inline-flex rounded-full bg-fill p-1">
+      {pill && (
+        <span
+          aria-hidden
+          className={`inbox-tab-pill absolute bottom-1 top-1 rounded-full bg-ink ${ready ? "is-ready" : ""}`}
+          style={{ transform: `translateX(${pill.x}px)`, width: pill.w, left: 0 }}
+        />
+      )}
+      {BOXES.map((b) => {
+        const n = b === "inbox" ? counts.unread : counts[b];
+        const on = box === b;
+        return (
+          <button
+            key={b}
+            ref={(el) => {
+              btns.current[b] = el;
+            }}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(b)}
+            className={`inbox-tab relative z-[1] h-9 rounded-full px-4 text-[14px] font-semibold ${
+              on ? "text-paper" : "text-soft hover:text-ink"
+            } ${on && !pill ? "bg-ink" : ""}`}
+          >
+            {name(b)}
+            {n > 0 && <span className={`ml-1.5 tabular-nums ${on ? "opacity-80" : "text-faint"}`}>{n}</span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function InboxView() {
   const { t: tr } = useT();
   const [box, setBox] = useState<NotificationBox>("inbox");
@@ -97,7 +265,9 @@ export default function InboxView() {
   const [busy, setBusy] = useState(false);
   const [order, setOrder] = useState<ModuleId[]>(DEFAULT_ORDER);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
-
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<AppNotification | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(ORDER_KEY);
@@ -186,7 +356,7 @@ export default function InboxView() {
     }
     const ok = await send(action, [n.id]);
     if (!ok) {
-      setToast({ text: "Hat nicht geklappt — bitte noch einmal." });
+      setToast({ text: tr("inbox.failed") });
       void load(box);
       return;
     }
@@ -212,60 +382,120 @@ export default function InboxView() {
     }))
     .filter((g) => g.entries.length > 0);
 
-  const row = (n: AppNotification) => (
-    <li
-      key={n.id}
-      className={`flex items-start gap-1 px-3 ${n.readAt || box !== "inbox" ? "" : "inbox-unread"}`}
-      style={{ borderRadius: 18 }}
-    >
-      <button
-        onClick={() => box === "inbox" && !n.readAt && void act(n, "read")}
-        className="flex min-w-0 flex-1 items-start gap-3.5 py-3.5 text-left transition hover:opacity-75"
-      >
-        <span
-          className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-          style={{ backgroundColor: KIND_DOT[n.kind] || "#a3a3a3", opacity: box === "inbox" ? 1 : 0.45 }}
-          aria-hidden
-        />
-        <span className="min-w-0 flex-1">
-          <span className={`block text-[15px] leading-snug tracking-tight ${n.readAt || box !== "inbox" ? "font-medium text-soft" : "font-bold"}`}>
-            {n.title}
-          </span>
-          <span className="mt-0.5 block text-sm leading-snug text-soft">{n.body}</span>
-          <span className="mt-1 block text-[14px] text-faint">
-            {whenLabel(n.createdAt)}
-            {box === "trash" && n.deletedAt ? `, gelöscht ${whenLabel(n.deletedAt).replace(/^Heute, /, "heute ")}` : ""}
-          </span>
-        </span>
-        {!n.readAt && <span className="sr-only">{tr("inbox.unread")}</span>}
-      </button>
-      <span className="mt-3 flex shrink-0 gap-1">
+  const liveDetail = detail ? items.find((x) => x.id === detail.id) || detail : null;
+
+  function toggle(n: AppNotification) {
+    setOpenId((cur) => (cur === n.id ? null : n.id));
+    if (box === "inbox" && !n.readAt) void act(n, "read");
+  }
+
+  function openDetail(n: AppNotification) {
+    setDetail(n);
+    setDetailOpen(true);
+    if (box === "inbox" && !n.readAt) void act(n, "read");
+  }
+
+  function switchBox(b: NotificationBox) {
+    setOpenId(null);
+    setBox(b);
+  }
+
+  /** Aktionen einer Nachricht — gleich in der ausgefahrenen Zeile und im Sheet. */
+  const actions = (n: AppNotification, after?: () => void) => {
+    const run = (a: Act) => {
+      after?.();
+      void act(n, a);
+    };
+    return (
+      <div className="flex flex-wrap gap-2">
         {box === "inbox" && (
-          <IconBtn label={tr("inbox.archive")} onClick={() => void act(n, "archive")}>
-            <path d="M4 7h16M5 7l1 12h12l1-12M9.5 11.5h5" />
-          </IconBtn>
+          <ActBtn onClick={() => run(n.readAt ? "unread" : "read")}>
+            {n.readAt ? tr("inbox.markUnread") : tr("inbox.markRead")}
+          </ActBtn>
+        )}
+        {box === "inbox" && (
+          <ActBtn onClick={() => run("archive")} icon={<path d="M4 7h16M5 7l1 12h12l1-12M9.5 11.5h5" />}>
+            {tr("inbox.archive")}
+          </ActBtn>
         )}
         {box === "archive" && (
-          <IconBtn label={tr("inbox.backToInbox")} onClick={() => void act(n, "unarchive")}>
-            <path d="M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-2" />
-          </IconBtn>
+          <ActBtn onClick={() => run("unarchive")} icon={<path d="M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-2" />}>
+            {tr("inbox.backToInbox")}
+          </ActBtn>
         )}
         {box !== "trash" ? (
-          <IconBtn label={tr("common.delete")} onClick={() => void act(n, "delete")}>
-            <path d="M5 7h14M10 4h4M7 7l1 12h8l1-12" />
-          </IconBtn>
+          <ActBtn onClick={() => run("delete")} icon={<path d="M5 7h14M10 4h4M7 7l1 12h8l1-12" />}>
+            {tr("common.delete")}
+          </ActBtn>
         ) : (
+          <ActBtn strong onClick={() => run("restore")} icon={<path d="M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-2" />}>
+            {tr("inbox.restore")}
+          </ActBtn>
+        )}
+      </div>
+    );
+  };
+
+  const when = (n: AppNotification) =>
+    `${whenLabel(n.createdAt)}${
+      box === "trash" && n.deletedAt ? `, ${tr("inbox.deletedAt", { when: whenLabel(n.deletedAt).replace(/^Heute, /, "heute ") })}` : ""
+    }`;
+
+  const row = (n: AppNotification) => {
+    const unreadRow = !n.readAt && box === "inbox";
+    const isOpen = openId === n.id;
+    return (
+      <li key={n.id} className={`inbox-row ${unreadRow ? "inbox-unread" : ""} ${isOpen ? "is-open" : ""}`}>
+        <div className="flex items-center gap-2 pl-3.5 pr-2">
           <button
             type="button"
-            onClick={() => void act(n, "restore")}
-            className="press h-8 rounded-full bg-fill px-3.5 text-[14px] font-semibold text-ink transition hover:opacity-80"
+            onClick={() => toggle(n)}
+            aria-expanded={isOpen}
+            aria-label={`${n.title}. ${isOpen ? tr("inbox.collapse") : tr("inbox.expand")}`}
+            className="flex min-w-0 flex-1 items-start gap-3 py-3 text-left"
           >
-            {tr("inbox.restore")}
+            <span
+              className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: KIND_DOT[n.kind] || "#8a8f98", opacity: box === "inbox" ? 1 : 0.45 }}
+              aria-hidden
+            />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline gap-2">
+                <span className={`min-w-0 flex-1 truncate text-[15px] leading-snug tracking-tight ${unreadRow ? "font-bold text-ink" : "font-semibold text-soft"}`}>
+                  {n.title}
+                </span>
+                <span className="shrink-0 text-[14px] font-medium tabular-nums text-faint">
+                  {whenLabel(n.createdAt).replace(/ Uhr$/, "")}
+                </span>
+              </span>
+              <span className={`inbox-excerpt mt-0.5 block truncate text-[14px] font-medium leading-snug text-soft ${isOpen ? "is-hidden" : ""}`}>
+                {firstSentence(n.body)}
+              </span>
+            </span>
+            {unreadRow && <span className="sr-only">{tr("inbox.unread")}</span>}
           </button>
-        )}
-      </span>
-    </li>
-  );
+          <button
+            type="button"
+            onClick={() => openDetail(n)}
+            aria-label={tr("inbox.details")}
+            title={tr("inbox.details")}
+            className="inbox-chev grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill text-ink"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+        <Expand open={isOpen}>
+          <div className="pb-4 pl-[38px] pr-4">
+            <p className="whitespace-pre-line text-[15px] font-medium leading-relaxed text-ink">{n.body}</p>
+            <p className="mt-2 text-[14px] font-medium text-faint">{when(n)}</p>
+            <div className="mt-3.5">{actions(n, () => setOpenId(null))}</div>
+          </div>
+        </Expand>
+      </li>
+    );
+  };
 
   const empty: Record<NotificationBox, { title: string; sub: string }> = {
     inbox: { title: tr("inbox.emptyInbox"), sub: tr("inbox.emptyInboxSub") },
@@ -288,26 +518,8 @@ export default function InboxView() {
         )}
       </div>
 
-      {/* Ablagen als Schieber: Eingang · Archiv · Gelöscht */}
-      <div role="tablist" aria-label={tr("inbox.folders")} className="mt-4 inline-flex rounded-full bg-fill p-1">
-        {(["inbox", "archive", "trash"] as NotificationBox[]).map((b) => {
-          const n = b === "inbox" ? counts.unread : counts[b];
-          return (
-            <button
-              key={b}
-              role="tab"
-              aria-selected={box === b}
-              onClick={() => setBox(b)}
-              className={`h-9 rounded-full px-4 text-[14px] font-semibold transition ${
-                box === b ? "bg-white text-ink shadow-sm" : "text-soft hover:text-ink"
-              }`}
-            >
-              {tr(`inbox.box.${b}`)}
-              {n > 0 && <span className={`ml-1.5 tabular-nums ${box === b ? "text-soft" : "text-faint"}`}>{n}</span>}
-            </button>
-          );
-        })}
-      </div>
+      {/* Ablagen: Eingang · Archiv · Gelöscht — die aktive trägt die gleitende Pille. */}
+      <FolderTabs box={box} onChange={switchBox} counts={counts} label={tr("inbox.folders")} name={(b) => tr(`inbox.box.${b}`)} />
 
       {!loaded ? (
         <div className="mt-8">
@@ -316,7 +528,7 @@ export default function InboxView() {
       ) : items.length === 0 ? (
         <EmptyState title={empty[box].title} sub={empty[box].sub} />
       ) : box !== "inbox" ? (
-        <ul className="mt-5 flex flex-col">{items.map(row)}</ul>
+        <ul className="mt-5 flex flex-col gap-1.5">{items.map(row)}</ul>
       ) : (
         <div className="mt-6 flex flex-col gap-7">
           {grouped.map(({ module, entries }, gi) => {
@@ -343,12 +555,37 @@ export default function InboxView() {
                     </IconBtn>
                   </span>
                 </div>
-                <ul className="mt-2 flex flex-col">{entries.map(row)}</ul>
+                <ul className="mt-2 flex flex-col gap-1.5">{entries.map(row)}</ul>
               </div>
             );
           })}
         </div>
       )}
+
+      <Sheet
+        open={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        label={tr("inbox.detailTitle")}
+        title={liveDetail?.title || tr("inbox.detailTitle")}
+      >
+        {liveDetail && (
+          <div className="pb-2">
+            <h3 className="pr-10 text-[22px] font-bold leading-tight tracking-tight">{liveDetail.title}</h3>
+            <p className="mt-2 flex items-center gap-2 text-[14px] font-medium text-soft">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: KIND_DOT[liveDetail.kind] || "#8a8f98" }}
+                aria-hidden
+              />
+              <span className="min-w-0">
+                {tr(`inbox.mod.${moduleOf(liveDetail.kind)}`)}, {when(liveDetail)}
+              </span>
+            </p>
+            <p className="mt-5 whitespace-pre-line text-[16px] font-medium leading-relaxed text-ink">{liveDetail.body}</p>
+            <div className="mt-7">{actions(liveDetail, () => setDetailOpen(false))}</div>
+          </div>
+        )}
+      </Sheet>
 
       {toast && (
         <div
@@ -390,6 +627,35 @@ function IconBtn({
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         {children}
       </svg>
+    </button>
+  );
+}
+
+function ActBtn({
+  onClick,
+  icon,
+  strong,
+  children,
+}: {
+  onClick: () => void;
+  icon?: React.ReactNode;
+  strong?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inbox-act inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold ${
+        strong ? "bg-ink text-paper" : "bg-fill text-ink"
+      }`}
+    >
+      {icon && (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          {icon}
+        </svg>
+      )}
+      {children}
     </button>
   );
 }

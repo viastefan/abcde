@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "./styles/inbox.css";
+@import "./styles/docs.css";
+@import "./styles/site-motion.css";
+@import "./styles/tasks.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */
@@ -25,7 +29,13 @@
   /* SCHRIFT-REGEL (Stefan, 11.12.2026, 15:59 Uhr): Nirgends dünn
      schreiben — die Stufe „normal" (400) rendert appweit als 500,
      Fließtexte und Anleitungen stehen damit einen Schritt dicker. */
-  --font-weight-normal: 500;
+  --font-weight-normal: 530;
+  /* Stefan, 13.12.2026: „minimalistisch, dezent dicker das Weight überall".
+     Jede Stufe ein Hauch kräftiger (Manrope ist variabel geladen). */
+  --font-weight-medium: 560;
+  --font-weight-semibold: 650;
+  --font-weight-bold: 740;
+  --font-weight-extrabold: 800;
   /* Fixe Farbwerte, die NIE mit dem Modus kippen (Website-Chrome:
      Kopf/Ankündigung/Abschluss sind in beiden Modi dunkel; Bühnen-
      Flächen der Website sind feste Hex-Werte). Bug-Fix 16:41 Uhr:
@@ -125,7 +135,7 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-weight: 500; /* Schrift-Regel: Grundschrift einen Schritt dicker */
+  font-weight: 530; /* Schrift-Regel: Grundschrift einen Schritt dicker (13.12.2026: 530) */
   letter-spacing: -0.011em;
   line-height: 1.5; /* modern-eng statt Browser-Standard (~1.5–1.6 je nach Schrift) */
 }
@@ -890,7 +900,7 @@ h4,
     /* Abstand rechts = Abstand links (Stefan, 13.12.2026): die Karte
        beginnt erst NACH der Leiste, deren Inhalt rechts dieselben
        12 px Luft hat wie links. */
-    transform: translateX(min(262px, 76vw));
+    transform: translateX(var(--sb-w));
     border-radius: 30px;
     box-shadow: none;
     overflow: clip;
@@ -4710,3 +4720,29 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 .aik-pend { margin-top: 14px; border-radius: 22px; padding: 16px; background: var(--color-fill); animation: aik-in .45s cubic-bezier(.32,.72,0,1) both; }
 .aik-foot { margin-top: 18px; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--color-soft); }
 @media (prefers-reduced-motion: reduce) { .aik-tile, .aik-reply, .aik-pend { animation: none; } }
+
+
+/* Überschriften und Beträge (Stefan, 13.12.2026): h1, h2 und alle
+   €-Beträge fetter — dezent, nicht laut. Website bleibt eigenständig. */
+:where(h1, h2):not(.site-scope *) { font-weight: 800; }
+:where(h3):not(.site-scope *) { font-weight: 760; }
+.tabular-nums:not(.site-scope *), .tc2-price, .gm-pts { font-weight: 800; }
+
+/* Login-Sheet am Handy (Stefan, 13.12.2026): Logo + „Schifta" oben
+   links in der Zeile des X, der Griff höher, darunter alles einen
+   Hauch kleiner. Desktop unverändert. */
+@media (max-width: 1023.98px) {
+  .au-head { padding-top: 8px; }
+  .au-grip { margin-bottom: 6px; }
+  .au-mark { display: flex; align-items: center; gap: 8px; height: 36px; margin-bottom: 14px;
+    font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: var(--au-ink); }
+  .au-x { top: 19px; width: 36px; height: 36px; }
+  .au-title { font-size: 27px; }
+  .au-lead { font-size: 15px; }
+}
+
+
+/* Sidebar-Geometrie (Stefan, 13.12.2026, 10:49 + 11:02 Uhr — Muse-Referenz):
+   Sidebar-Breite = Versatz der Karte, nichts liegt unter der Karte;
+   die Leiste hat links und rechts je 20 px Luft (px-5). */
+:root { --sb-w: min(296px, 78vw); }

@@ -10,6 +10,7 @@ import SiteWechsel from "@/components/SiteWechsel";
 import SiteVertrauen from "@/components/SiteVertrauen";
 import SiteObjekte from "@/components/SiteObjekte";
 import SiteMenschen from "@/components/SiteMenschen";
+import LiveShowcase from "@/components/site/LiveShowcase";
 import { TARIFE, monatspreis } from "@/lib/tarif";
 import PriceBand from "@/components/PriceBand";
 import SiteChat from "@/components/SiteChat";
@@ -85,6 +86,7 @@ export default function Home() {
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <DemoPlay />
           <SiteVorteile />
+          <LiveShowcase />
           <SiteObjekte />
           <SiteMenschen />
           <SiteLiveWunsch />

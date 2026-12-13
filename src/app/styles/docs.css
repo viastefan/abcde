@@ -1,0 +1,48 @@
+/* docs — eigener Block (13.12.2026), wird aus globals.css importiert. */
+
+/* Lohnzettel, Verträge, Vorlagen (13.12.2026). Primär #2545D3, dunkel Cornflower #8AAFF6. */
+.docs-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: #2545d3;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+.docs-link:hover { opacity: 0.75; }
+.dark .docs-link { color: #8aaff6; }
+
+.docs-notice {
+  background-color: rgba(255, 214, 10, 0.2);
+  color: var(--color-ink);
+}
+.dark .docs-notice {
+  background-color: rgba(255, 214, 10, 0.12);
+}
+
+.docs-ai {
+  background-color: rgba(37, 69, 211, 0.07);
+}
+.dark .docs-ai {
+  background-color: rgba(138, 175, 246, 0.1);
+}
+.docs-ai-btn {
+  background-color: rgba(37, 69, 211, 0.14);
+  color: #2545d3;
+  transition: opacity 0.15s ease;
+}
+.docs-ai-btn:active { opacity: 0.8; }
+.dark .docs-ai-btn {
+  background-color: rgba(138, 175, 246, 0.18);
+  color: #8aaff6;
+}
+
+.docs-row {
+  background-color: var(--color-fill);
+}
+
+.docs-text {
+  min-height: 320px;
+  font-family: inherit;
+}

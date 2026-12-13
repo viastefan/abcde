@@ -482,7 +482,7 @@ function SidebarNav({
         Feinschliff 13:14 Uhr). Kein Panel, das von oben drüberfährt. */}
     <aside
       aria-hidden={!open}
-      className={`sb-side fixed inset-y-0 left-0 z-[5] flex w-[min(262px,76vw)] flex-col bg-fill lg:hidden ${
+      className={`sb-side fixed inset-y-0 left-0 z-[5] flex w-[var(--sb-w)] flex-col bg-fill lg:hidden ${
         open ? "" : "sb-closed pointer-events-none"
       }`}
       onTouchStart={(e) => {
@@ -546,7 +546,7 @@ function SidebarNav({
           Innen-Abstand (pr-0): Der Button endet an der
           Leisten-Kante, die 12 px bis zur Karte trägt der
           Karten-Versatz. */}
-      <nav className="flex-1 overflow-y-auto pb-3 pl-3 pr-3 pt-3" aria-label={t("nav.main")}>
+      <nav className="flex-1 overflow-y-auto px-5 pb-3 pt-3" aria-label={t("nav.main")}>
         {/* Gruppen-Text „Navigation" ist raus (Stefan, 12.12.2026,
             11:36 Uhr) — die Einträge stehen ohne Beschriftung. */}
         {navReorder.order("m-main", items, (i) => i.key).map((item) => (
@@ -620,7 +620,7 @@ function SidebarNav({
           Links Preise, Mitte die Erstellen-Pille (Admins), rechts
           Einstellungen + Admin. Kein Abmelde-Knopf (22:01 Uhr). */}
       <div
-        className="flex items-center gap-2 px-3 pt-3"
+        className="flex items-center gap-2 px-5 pt-3"
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) * 0.5 + 0.65rem)" }}
       >
         {/* Preise-Icon (Stefan, 20:37 Uhr — Muster festag.app): Öffnet
@@ -753,6 +753,7 @@ function AccountSheet({
         </button>
       )}
       <div className="my-1.5" />
+      <DemoRows email={userEmail} isAdmin={isAdmin} rowCls={rowCls} />
       <button type="button" className={`${rowCls} text-danger`} onClick={() => { onClose(); onLogout(); }}>
         <TabIcon icon={LOGOUT_ICON} size={21} />
         {t("nav.logout")}
@@ -1040,7 +1041,9 @@ function SidebarAccount({
               </button>
             )}
             <div className="my-1" />
-            <button type="button" role="menuitem" className={`${rowCls} text-danger`} onClick={close(onLogout)}>
+            <DemoRows email={userEmail} isAdmin={isAdmin} rowCls={rowCls} />
+            <DemoRows email={userEmail} isAdmin={isAdmin} rowCls={rowCls} />
+          <button type="button" role="menuitem" className={`${rowCls} text-danger`} onClick={close(onLogout)}>
               <TabIcon icon={LOGOUT_ICON} size={20} />
               {t("nav.logout")}
             </button>
@@ -1131,6 +1134,7 @@ function SidebarAccount({
             </button>
           )}
           <div className="my-1" />
+          <DemoRows email={userEmail} isAdmin={isAdmin} rowCls={rowCls} />
           <button type="button" role="menuitem" className={`${rowCls} text-danger`} onClick={close(onLogout)}>
             <TabIcon icon={LOGOUT_ICON} size={20} />
             {t("nav.logout")}
@@ -1294,6 +1298,23 @@ function syncObjectUrl(id: string | null, inObjects: boolean) {
   else if (inObjects) url.searchParams.set("ansicht", "objekte");
   if (url.search === before) return;
   window.history.pushState({}, "", url.pathname + url.search + url.hash);
+}
+
+/** Demo: Ansicht wechseln im Konto-Menü statt Pille oben (13.12.2026). */
+function DemoRows({ email, isAdmin, rowCls }: { email?: string; isAdmin: boolean; rowCls: string }) {
+  const { t } = useT();
+  if (!email || !email.startsWith("demo-")) return null;
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      className={rowCls}
+      onClick={() => window.dispatchEvent(new CustomEvent("schifta:demo-switch", { detail: isAdmin ? "worker" : "admin" }))}
+    >
+      <TabIcon icon={icon3d("admin", 24)} size={20} />
+      {isAdmin ? t("nav.workerView") : t("nav.adminView")}
+    </button>
+  );
 }
 
 export default function AppShell({
@@ -1613,7 +1634,16 @@ export default function AppShell({
     // die alte Sitzung fest und die Demo-Ansicht wechselte nicht sichtbar
     // (Feinschliff 11.12.2026, per Screenshot-Test nachgewiesen).
     window.location.reload();
-  }
+  }  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<string>).detail;
+      if (d === "admin" || d === "worker") void switchDemo(d);
+    };
+    window.addEventListener("schifta:demo-switch", on);
+    return () => window.removeEventListener("schifta:demo-switch", on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
 
   /* App-eigener Verlauf (Stefan, 13.12.2026, Desktop): Jeder Wechsel
      von Tab oder Unterseite und jedes offene Detail (Aufgabe, Projekt
@@ -2298,29 +2328,8 @@ export default function AppShell({
           className="sb-page flex min-h-dvh flex-1 flex-col px-6 lg:min-h-0 lg:px-0"
           onClickCapture={navOpen ? (e) => { e.stopPropagation(); setNavOpen(false); } : undefined}
         >
-        {demo && (
-          <div className="fixed right-3 top-3 z-[65] flex items-center gap-2.5 rounded-full bg-ink/95 py-1.5 pl-3.5 pr-2 text-[14px] font-semibold text-white shadow-pop backdrop-blur-sm">
-            <span className="flex items-center gap-1.5">
-              <span className="size-1.5 rounded-full bg-live" aria-hidden />
-              Demo
-            </span>
-            {isAdmin ? (
-              <button onClick={() => void switchDemo("worker")} className="text-white/75 underline-offset-2 transition hover:text-white hover:underline">
-                {t("nav.workerView")}
-              </button>
-            ) : (
-              <button onClick={() => void switchDemo("admin")} className="text-white/75 underline-offset-2 transition hover:text-white hover:underline">
-                {t("nav.adminView")}
-              </button>
-            )}
-            <button
-              onClick={() => void logout()}
-              className="rounded-full bg-white/15 px-2.5 py-1 text-[14px] font-bold transition hover:bg-white/25"
-            >
-              {t("nav.leave")}
-            </button>
-          </div>
-        )}
+        {/* Demo-Pille oben entfernt (Stefan, 13.12.2026): Ansicht wechseln
+            und Demo verlassen stehen im Konto-Menü (DemoRows). */}
         {/* ── KEIN Header mehr (Stefan, 19:35 Uhr): Die App-Spitze
             ist jetzt die TopBar — Avatar (öffnet die Seitenleiste,
             mit Nachrichten-Zähler) + neue Benachrichtigungen als
@@ -2331,7 +2340,7 @@ export default function AppShell({
             (fixierte Pille oben rechts) gehört mit in diese Zone. */}
         <div
           className={`glass-header sticky top-0 z-50 -mx-6 px-6 pb-4 lg:mx-0 lg:px-0 ${
-            demo ? "pt-12 lg:pt-14" : ""
+            ""
           }`}
         >
           <div className="page-w-bar"><AppTopBar

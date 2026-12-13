@@ -48,6 +48,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
       { href: "/konnektoren", label: "site.footer.konnektoren" },
       { href: "/preise", label: "site.nav.preise" },
       { href: "/vergleich", label: "site.nav.vergleich" },
+      { href: "/wechsel", label: "site.footer.wechsel" },
       { href: "/sicherheit", label: "site.footer.sicherheit" },
     ],
   },
@@ -55,6 +56,7 @@ export const SITE_FOOTER_COLS: { title: string; links: { href: string; label: st
     title: "site.footer.branchen",
     links: [
       { href: "/reinigung", label: "site.nav.reinigung" },
+      { href: "/gebaeudereinigung", label: "site.footer.gebaeude" },
       { href: "/berufe", label: "site.footer.berufe" },
     ],
   },
