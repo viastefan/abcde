@@ -71,11 +71,34 @@ Farb-Historie des Hintergrunds (Stefans Korrekturen):
        Dunkelgruen #267A40, Schattenwurf in Tiefgruen #083D1E,
        feine Kontur #219E47. Die Desert-Fassung (v43) ist damit
        abgeloest; Anthrazit bleibt Code-Reserve (--proof-a).
+       -> ERSETZT durch v45
+  v45: VORBILD DOKTORABC (Stefan, 13.12.2026, 05:41-05:42 Uhr:
+       "Das Gruen sieht Kacke aus, mach doch einfach ein modernes
+       geiles Grund-Logo in Weiss — wie das Gruen hier unten",
+       mit DoktorABC-Screenshot als Referenz):
+       Grund = das freundliche, satte Gruen der DoktorABC-Kachel,
+       Farbe aus Stefans Screenshot ABGEGRIFFEN und als weicher
+       Verlauf gebaut (oben tieferes Gruen #50A95C, unten
+       frischeres, leicht gelblicheres Gruen #72B649) — dieser
+       Verlauf ist fuer das Icon AUSDRUECKLICH gewuenscht und
+       ersetzt hier die sonstige Flach-Regel.
+       Symbol = die Iris als GRUND-LOGO in REINEM WEISS, mutig
+       verdichtet: Punkte deutlich verdickt (BOLD_DOT_MUL x1,6
+       zzgl. DOT_BOOST — getestet: weniger Punkte erzeugten
+       Streifen/Blob, die Verdichtung laeuft ueber die Dicke),
+       volle Deckkraft, FLACH ohne Schattenwurf und ohne
+       Kontur-Linie — starke Silhouette wie das DoktorABC-
+       Zeichen, kein feines Punkte-Rauschen, bis 32 px klar
+       als weisser Punkte-Ball lesbar. Die verformte reasoning-
+       Form (t = 5,55) bleibt die Basis. Die Giftgruen-Fassung
+       (v44) ist damit abgeloest; Anthrazit bleibt Code-Reserve
+       (--proof-a).
 Darauf die Iris — fuer das Icon gegenueber Iris.tsx
 VEREINFACHT UND VERSTAERKT (Stefan: "besser einfach", in kleinster
 Home-Screen-Groesse auf einen Blick lesbar): Punkte groesser
 (DOT_BOOST), deckender (Alpha-Boden statt verwaschener Transparenz);
 die FORM (verformte reasoning-Iris) bleibt exakt die echte.
+Seit v45 gilt die BOLD-Verdichtung oben (eigene Punktzahl/-dicke).
 
 Erzeugt:
   public/favicon.svg, public/icons/icon-any.svg,
@@ -112,31 +135,35 @@ TARGETS = {
 }
 THINKING = {"thinking", "analyzing", "reasoning", "generating"}
 
-# Hintergrund v44: FLACHES APPLE-SYSTEMGRUEN #34C759, kein
-# Verlauf (s. Kopf). LIVE ist die Giftgruen-Fassung; Variante A
-# (Anthrazit + Weiss) ist die Reserve (--proof-a).
-BG_FLAT = (52, 199, 89)         # v44: #34C759 Apple-Systemgruen (giftig)
+# Hintergrund v45 (LIVE): DoktorABC-Gruen als weicher Verlauf,
+# Farben aus Stefans Referenz-Screenshot abgegriffen (s. Kopf):
+# oben tieferes Gruen, unten frischeres, leicht gelblicheres Gruen.
+BG_TOP = (80, 169, 92)          # #50A95C oben (tiefer)
+BG_BOTTOM = (114, 182, 73)      # #72B649 unten (frisch, gelblicher)
 BG_FLAT_A = (37, 39, 45)        # A: #25272D weiches Tief-Anthrazit
-SHADOW = (8, 61, 30)            # v44: #083D1E Tiefgruen (Schattenwurf)
+SHADOW = (8, 61, 30)            # (v45 ungenutzt — Symbol ist FLACH)
 SHADOW_A = (10, 10, 12)         # A: weiches Fast-Schwarz (Schattenwurf)
+SHADOW_ON = False               # v45: kein Schattenwurf (Vorbild ist flach)
 
-# Punkt-Farben v44 (LIVE): Iris in DUNKELGRUEN mit 3D-Tiefen-
-# staffelung — vorne sattes Dunkelgruen, hinten helleres
-# Dunkelgruen — klare Lesbarkeit bis 48 px.
-DOT_FRONT = (14, 90, 44)        # #0E5A2C Dunkelgruen (vorne)
-DOT_BACK = (38, 122, 64)        # #267A40 helleres Dunkelgruen (hinten)
+# Punkt-Farben v45 (LIVE): REINES WEISS, vorne wie hinten —
+# das Grund-Logo steht als eine klare weisse Marke (s. Kopf).
+DOT_FRONT = (255, 255, 255)
+DOT_BACK = (255, 255, 255)
 # Punkt-Farben A (Reserve): vorne reines Weiss, hinten neutrales
 # Hellgrau (kein Farbstich — s. Kopf).
 DOT_FRONT_A = (255, 255, 255)
 DOT_BACK_A = (199, 201, 209)
 
-# Feine Kontur (s. Kopf): eine Stufe tieferes Gruen als der
-# Grund, knapp innenliegend.
-EDGE_LINE = (33, 158, 71)       # #219E47
+# Feine Kontur: v45 KEINE (das Vorbild hat keine Innen-Linie).
+EDGE_LINE = None
 
 # Icon-Vereinfachung: Punkte etwas groesser + deckender (s. Kopf).
 DOT_BOOST = 1.15
-ALPHA_FLOOR = 0.45  # kein Punkt faellt unter 45 % Deckkraft
+ALPHA_FLOOR = 1.0  # v45: volle Deckkraft — eine satte weisse Marke
+
+# v45-Bold-Verdichtung (s. Kopf): deutlich dickere Punkte,
+# volle Deckkraft — die Verdichtung laeuft ueber die Dicke.
+BOLD_DOT_MUL = 1.6      # Punkt-Dicke x1,6 gegenueber der App-Iris
 
 
 def lattice(n):
@@ -151,14 +178,16 @@ def lattice(n):
     return out
 
 
-def iris_frame(state=STATE, t=T, phase=PHASE, size=SIZE):
+def iris_frame(state=STATE, t=T, phase=PHASE, size=SIZE, count=None):
     """Ein Standbild der echten Iris — 1:1-Port von drawDots (Iris.tsx).
 
     Rueckgabe: Liste (x, y, d, alpha, front) in Iris-Koordinaten,
     Mitte = (0,0); d = Punktdurchmesser, front = Tiefe 0..1.
+    count: optionale Punktzahl-Ueberschreibung (Reserve).
     """
     p = TARGETS[state]
-    count = int(min(900, max(150, size * size * 0.085 + 130)))
+    if count is None:
+        count = int(min(900, max(150, size * size * 0.085 + 130)))
     pts = lattice(count)
     radius = size * 0.46 * p["scale"] * 0.9
     flat = 0.0
@@ -199,7 +228,12 @@ def iris_frame(state=STATE, t=T, phase=PHASE, size=SIZE):
     return out
 
 
-FRAME = iris_frame()
+def _bolden(frame, mul):
+    """v45: Punkte verdicken und auf volle Deckkraft setzen."""
+    return [(x, y, d * mul, 1.0, f) for (x, y, d, a, f) in frame]
+
+
+FRAME = _bolden(iris_frame(), BOLD_DOT_MUL)
 ENV = max(math.hypot(x, y) + d / 2 for (x, y, d, a, f) in FRAME)
 
 
@@ -216,8 +250,15 @@ def dot_rgba(front, alpha):
 
 
 def bg_image(S):
-    """FLACHER Hintergrund (v40): eine einzige Farbe, kein Verlauf."""
-    return Image.new("RGBA", (S, S), BG_FLAT + (255,))
+    """Hintergrund v45: weicher Vertikal-Verlauf DoktorABC-Gruen,
+    oben BG_TOP (tiefer) -> unten BG_BOTTOM (frisch, gelblicher)."""
+    strip = Image.new("RGBA", (1, S))
+    px = strip.load()
+    for yy in range(S):
+        t = yy / max(1, S - 1)
+        px[0, yy] = tuple(round(BG_TOP[i] + (BG_BOTTOM[i] - BG_TOP[i]) * t)
+                          for i in range(3)) + (255,)
+    return strip.resize((S, S))
 
 
 def render(size, fill=0.80):
@@ -227,28 +268,31 @@ def render(size, fill=0.80):
     k = (S * fill / 2) / ENV
     img = bg_image(S)
     cx = cy = S / 2
-    # Weicher Schatten der vorderen Punkte (3D-Anmutung)
-    sh = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sh)
-    for (x, y, d, a, f) in FRAME:
-        if f > 0.45:
-            al = int(70 * (f - 0.45) / 0.55 * a)
-            r = d / 2 * k * DOT_BOOST
-            sd.ellipse([cx + x * k + 0.012 * S - r, cy + y * k + 0.02 * S - r,
-                        cx + x * k + 0.012 * S + r, cy + y * k + 0.02 * S + r],
-                       fill=SHADOW + (al,))
-    sh = sh.filter(ImageFilter.GaussianBlur(0.012 * S))
-    img = Image.alpha_composite(img, sh)
+    if SHADOW_ON:
+        # Weicher Schatten der vorderen Punkte (3D-Anmutung) —
+        # v45 AUS: das DoktorABC-Vorbild ist flach (s. Kopf).
+        sh = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sh)
+        for (x, y, d, a, f) in FRAME:
+            if f > 0.45:
+                al = int(70 * (f - 0.45) / 0.55 * a)
+                r = d / 2 * k * DOT_BOOST
+                sd.ellipse([cx + x * k + 0.012 * S - r, cy + y * k + 0.02 * S - r,
+                            cx + x * k + 0.012 * S + r, cy + y * k + 0.02 * S + r],
+                           fill=SHADOW + (al,))
+        sh = sh.filter(ImageFilter.GaussianBlur(0.012 * S))
+        img = Image.alpha_composite(img, sh)
     dr = ImageDraw.Draw(img)
     for (x, y, d, a, f) in sorted(FRAME, key=lambda p: p[4]):
         r = d / 2 * k * DOT_BOOST
         dr.ellipse([cx + x * k - r, cy + y * k - r, cx + x * k + r, cy + y * k + r],
                    fill=dot_rgba(f, a))
-    # Feine Kontur knapp innenliegend (seit v42, s. Kopf).
-    inset = max(1, round(S * 0.009))
-    lw = max(1, round(S * 0.0035))
-    dr.rectangle([inset, inset, S - 1 - inset, S - 1 - inset],
-                 outline=EDGE_LINE + (255,), width=lw)
+    if EDGE_LINE is not None:
+        # Feine Kontur knapp innenliegend (v42-v44; v45: keine).
+        inset = max(1, round(S * 0.009))
+        lw = max(1, round(S * 0.0035))
+        dr.rectangle([inset, inset, S - 1 - inset, S - 1 - inset],
+                     outline=EDGE_LINE + (255,), width=lw)
     return img.resize((size, size), Image.LANCZOS).convert("RGB")
 
 
@@ -263,11 +307,15 @@ def svg(fill=0.80, rounded=True):
             f'fill="rgb({r_},{g_},{b_})" fill-opacity="{a_ / 255:.2f}"/>'
         )
     rx = ' rx="22"' if rounded else ""
-    edge = "#%02x%02x%02x" % EDGE_LINE
+    top = "#%02x%02x%02x" % BG_TOP
+    bot = "#%02x%02x%02x" % BG_BOTTOM
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n'
-        f'<rect x="0.7" y="0.7" width="98.6" height="98.6"{rx} fill="#{"%02x%02x%02x" % BG_FLAT}" '
-        f'stroke="{edge}" stroke-width="1.4"/>\n'
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="{top}"/>'
+        f'<stop offset="1" stop-color="{bot}"/>'
+        '</linearGradient></defs>\n'
+        f'<rect x="0" y="0" width="100" height="100"{rx} fill="url(#g)"/>\n'
         + "\n".join(circles)
         + "\n</svg>\n"
     )
@@ -295,10 +343,13 @@ def main():
     # Nur Nachweis-Bild der Reserve-Variante A: python3 gen_app_icon.py
     # --proof-a <pfad.png>  (schreibt NICHTS ins Repo)
     if len(sys.argv) == 3 and sys.argv[1] == "--proof-a":
-        globals()["BG_FLAT"] = BG_FLAT_A
+        globals()["BG_TOP"] = BG_FLAT_A
+        globals()["BG_BOTTOM"] = BG_FLAT_A
         globals()["DOT_FRONT"] = DOT_FRONT_A
         globals()["DOT_BACK"] = DOT_BACK_A
         globals()["SHADOW"] = SHADOW_A
+        globals()["SHADOW_ON"] = True
+        globals()["ALPHA_FLOOR"] = 0.45
         render(512).save(sys.argv[2])
         print("OK: Nachweis-Bild Reserve-Variante A erzeugt (Anthrazit + Weiss).")
         return
@@ -322,7 +373,7 @@ def main():
     ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     if ios_icon.parent.exists():
         render(1024).save(ios_icon)
-    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund FLACH Apple-Systemgruen #34C759, Iris Dunkelgruen #0E5A2C/#267A40 mit 3D-Tiefenstaffelung, Schatten #083D1E, feine Kontur #219E47).")
+    print("OK: Icons erzeugt (v45: DoktorABC-Gruen-Verlauf #50A95C -> #72B649 aus Stefans Screenshot abgegriffen; Iris als BOLD-Grund-Logo in reinem Weiss — Punkte x1,6 verdickt, volle Deckkraft, flach, keine Kontur).")
 
 
 if __name__ == "__main__":
