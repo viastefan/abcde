@@ -259,31 +259,6 @@ h4,
   }
 }
 
-/* Rollen-Halo hinter dem Profilbild (Stefan, 13.12.2026, 07:41 Uhr):
-   Der Gradient-Ton dreht sich ganz langsam und atmet dabei minimal —
-   ruhig, nie hektisch. Nur ab Plus/Ultra aktiv (Komponente
-   RoleHalo entscheidet); reduced-motion = statischer Verlauf. */
-@keyframes role-halo-drift {
-  from {
-    transform: rotate(0deg) scale(1);
-  }
-  50% {
-    transform: rotate(180deg) scale(1.045);
-  }
-  to {
-    transform: rotate(360deg) scale(1);
-  }
-}
-.role-halo-anim {
-  animation: role-halo-drift 18s linear infinite;
-  will-change: transform;
-}
-@media (prefers-reduced-motion: reduce) {
-  .role-halo-anim {
-    animation: none;
-  }
-}
-
 /* Logo-Punkte: organisches Schweben auf gekrümmter Bahn — vom Ursprung
    über einen Zwischenpunkt (--mx/--my) zum Endpunkt (--dx/--dy) und
    zurück. Jeder Punkt trägt eigene Werte (Inline-Style); die Bahn

@@ -17,7 +17,7 @@ import { createPortal } from "react-dom";
 import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
 import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-nav";
-import { RoleHaloAvatar } from "./RoleHalo";
+import Avatar from "./Avatar";
 import type { RoleKind } from "@/lib/rolehalo";
 import { IrisMark } from "./Logo";
 import Sheet from "./Sheet";
@@ -74,11 +74,14 @@ export default function AppTopBar({
   onOpenInbox: () => void;
   /** Tipp auf die Mitglieder-Reihe oben (Gruppen-Ansicht öffnen). */
   onOpenGroup?: () => void;
-  /** Eigene Rolle (Admin/Mitarbeiter/Kunde) — steuert den Gradient-
-      Ton hinter dem Profilbild (Stefan, 13.12.2026, 07:41 Uhr).
-      Kommt aus den echten Sitzungs-Daten der Shell. */
+  /** Eigene Rolle (Admin/Mitarbeiter/Kunde) aus den echten
+      Sitzungs-Daten der Shell. Der Gradient-Halo hinter dem
+      Profilbild wurde auf Stefans Ansage (13.12.2026, 08:08 Uhr)
+      wieder entfernt — die Rolle zeigt nur noch die Sidebar-Pille;
+      die Props bleiben für die Shell-Verdrahtung bestehen. */
   roleKind?: RoleKind;
-  /** Volle animierte Halo-Wirkung — nur ab Plus/Ultra (Tarif). */
+  /** Früher: animierte Halo-Wirkung ab Plus/Ultra — mit dem Halo
+      (08:08 Uhr) entfernt, Prop bleibt kompatibel bestehen. */
   roleAnimated?: boolean;
   /** Neue Nachrichten als Hinweis-Karten unter dem Kopf — nur auf dem
       Dashboard (Stefan, 13.12.2026: in der Inbox nicht doppelt). */
@@ -319,20 +322,19 @@ export default function AppTopBar({
             aria-label={unread > 0 ? `Menü öffnen — ${unread} neue Nachrichten` : "Menü öffnen"}
             className="relative z-30 shrink-0 rounded-full transition active:scale-95 lg:hidden"
           >
-            {/* Profilbild minimal kleiner (Stefan, 23:41 Uhr):
-                40 statt 44 px — nur dezent. ROLLEN-ANZEIGE (Stefan,
-                13.12.2026, 07:41 Uhr): Hinter dem Bild liegt der
-                Gradient-Ton in den eigenen Bild-Farben — Admin
-                dunkler als Mitarbeiter, animiert erst ab Plus. */}
-            <RoleHaloAvatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} role={roleKind} animated={roleAnimated} />
+            {/* Profilbild (Stefan, 13.12.2026, 08:08 Uhr — ZURÜCK
+                auf den Stand vor der Halo-Runde und vor der
+                40-px-Änderung): wieder das schlichte Profilbild in
+                36 px, KEIN Gradient-Halo, kein Kreis dahinter. */}
+            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} />
             {/* Dezenter Menü-Hinweis (Stefan, 22:54 Uhr): ein kleines
                 Linien-Zeichen unten rechts am Profilbild — unauffällig,
                 aber verständlich: Hier tippen öffnet die Sidebar. */}
             <span
               aria-hidden
-              className="glass-btn absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full text-ink shadow-[0_2px_6px_rgba(20,16,10,0.25)]"
+              className="glass-btn absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full text-ink"
             >
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
                 <path d="M4 7h16M4 12h16M4 17h10" />
               </svg>
             </span>
@@ -355,7 +357,7 @@ export default function AppTopBar({
             type="button"
             onClick={onOpenGroup}
             aria-label="Projekt-Gruppe ansehen"
-            className="relative z-10 -ml-5 flex shrink-0 items-center lg:hidden"
+            className="relative z-10 ml-1.5 flex shrink-0 items-center lg:hidden"
           >
             {/* Iris FREI auf dem Grund (Stefan, 12.12.2026, 11:51 Uhr):
                 KEINE weisse Scheibe dahinter — und sichtbar EXAKT so
@@ -372,7 +374,7 @@ export default function AppTopBar({
                 NICHT mehr die animierte 228-Punkte-Canvas-Iris; die
                 lebt nur als Animation (Denken/Laden). */}
             <span
-              className="relative block h-10 w-10 shrink-0"
+              className="relative block h-8 w-8 shrink-0"
               style={{ zIndex: 30 }}
               aria-hidden
             >
