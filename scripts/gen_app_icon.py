@@ -15,10 +15,12 @@ Vermessen: Die Silhouette dieses Moments weicht ~14-20 % vom Kreis ab
 Logo-Kugel lag bei 0 %. Virtuelle Iris-Groesse 34 wie im App-Header
 -> 228 Punkte, exakt die Punktzahl/Proportion der echten Iris.
 
-Dazu Stefans Farb-Korrektur (05:02 Uhr): Hintergrund MINIMAL DUNKLER,
-eine Stufe tiefer als bisher:
-  alt: Rand #8AAFF6, Mitte #ABC7FB
-  neu: Rand #7EA6F4, Mitte #9FBEF9   (bleibt hell und freundlich)
+Dazu Stefans Farb-Korrekturen: Hintergrund schrittweise MINIMAL DUNKLER,
+je eine kleine Stufe tiefer (bleibt immer hell und freundlich):
+  v36: Rand #8AAFF6, Mitte #ABC7FB
+  v37: Rand #7EA6F4, Mitte #9FBEF9
+  v38: Rand #729DF2, Mitte #93B5F7   (Feinjustierung 05:12 Uhr: noch ein
+       wenig dunkler/moderner, exakt dieselbe Schrittweite wie zuvor)
 Darauf die Iris in WEISS (Ton "weiss" aus Iris.tsx: vorne
 [255,255,255], hinten [196,181,240]) mit leichter 3D-Tiefenstaffelung
 (hintere Punkte zarter/kleiner, weicher Schattenwurf der vorderen).
@@ -58,9 +60,10 @@ TARGETS = {
 }
 THINKING = {"thinking", "analyzing", "reasoning", "generating"}
 
-# Hintergrund NEU: eine Stufe dunkler als #8AAFF6 (alt in Klammern).
-BG_EDGE = (126, 166, 244)    # #7EA6F4  (alt: #8AAFF6)
-BG_CENTER = (159, 190, 249)  # #9FBEF9  (alt: #ABC7FB)
+# Hintergrund v38: wieder eine kleine Stufe dunkler (gleiche Schrittweite
+# -12/-9/-2 wie der Schritt v36 -> v37; Vorgaenger in Klammern).
+BG_EDGE = (114, 157, 242)    # #729DF2  (v37: #7EA6F4, v36: #8AAFF6)
+BG_CENTER = (147, 181, 247)  # #93B5F7  (v37: #9FBEF9, v36: #ABC7FB)
 SHADOW = (64, 101, 192)      # dezentes Tiefen-Blau fuer den Schattenwurf
 
 # Ton "weiss" aus Iris.tsx: [vorne, hinten]
@@ -142,7 +145,7 @@ def dot_rgba(front, alpha):
 
 
 def bg_image(S):
-    """Radialer Hintergrund: Mitte #9FBEF9 -> Rand #7EA6F4."""
+    """Radialer Hintergrund: Mitte #93B5F7 -> Rand #729DF2."""
     G = 128
     small = Image.new("RGB", (G, G))
     px = small.load()
@@ -244,7 +247,7 @@ def main():
     ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     if ios_icon.parent.exists():
         render(1024).save(ios_icon)
-    print("OK: Icons erzeugt (echte Iris, verformt; Grund #7EA6F4).")
+    print("OK: Icons erzeugt (echte Iris, verformt; Grund #729DF2).")
 
 
 if __name__ == "__main__":
