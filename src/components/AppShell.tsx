@@ -593,8 +593,8 @@ function SidebarNav({
         <button
           type="button"
           onClick={() => setPreiseOpen(true)}
-          aria-label="Preise"
-          title="Preise"
+          aria-label="Tarife"
+          title="Tarife"
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/65 text-ink shadow-sm backdrop-blur-md transition hover:bg-white/90 active:scale-95"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}

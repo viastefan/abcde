@@ -1,0 +1,137 @@
+"use client";
+
+/**
+ * Tarife (Stefan, 13.12.2026: „Tarife statt Preise, viel moderner, viel
+ * weniger Text, in verschiedene Container"). Drei Karten mit eigenem
+ * Charakter: Free als ruhige Fläche, Plus leicht blau, Ultra als tiefe
+ * Farbfläche. Je Karte nur Name, Preis, ein Satz und drei kurze Stichworte.
+ * Preise kommen aus lib/tarif.ts (eine Stelle). Gemeinsam genutzt vom
+ * Tarif-Pop-up (Sidebar) und von Einstellungen › Tarife.
+ */
+import { useCallback, useEffect, useState } from "react";
+import { TARIFE, euro, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
+
+const KURZ: Record<TarifId, { satz: string; punkte: string[] }> = {
+  free: { satz: "Für den Start.", punkte: ["Schichten", "Aufgaben", "Zeiten"] },
+  team: { satz: "Für wachsende Betriebe.", punkte: ["KI", "Planung", "Konnektoren"] },
+  ultra: { satz: "Der Betrieb plant sich selbst.", punkte: ["KI plant", "Auto-Einteilung", "Ersatz"] },
+};
+
+type Stand = { tarif: TarifId; isOwner: boolean; ultraJemals?: boolean; ultraRabattProzent?: number };
+
+const STUFE: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };
+
+export default function TarifCards({ active = true }: { active?: boolean }) {
+  const [stand, setStand] = useState<Stand | null>(null);
+  const [busy, setBusy] = useState<TarifId | null>(null);
+  const [note, setNote] = useState("");
+
+  const load = useCallback(async () => {
+    const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+    if (!res?.ok) return;
+    const d = await res.json().catch(() => null);
+    if (d?.company) {
+      setStand({
+        tarif: tarifIdOf(d.company),
+        isOwner: Boolean(d.isOwner),
+        ultraJemals: d.company.ultraJemals,
+        ultraRabattProzent: d.company.ultraRabattProzent,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (active) {
+      setNote("");
+      void load();
+    }
+  }, [active, load]);
+
+  async function wechseln(ziel: TarifId) {
+    setBusy(ziel);
+    setNote("");
+    const res = await fetch("/api/company/tarif", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tarif: ziel }),
+    }).catch(() => null);
+    const d = res ? await res.json().catch(() => null) : null;
+    setBusy(null);
+    if (res?.ok) {
+      setNote(ziel === "free" ? "Zurück auf Free. Deine Daten bleiben." : `${TARIFE[ziel].name} ist aktiv.`);
+      void load();
+    } else {
+      setNote(d?.error || "Das hat nicht geklappt. Bitte noch einmal.");
+    }
+  }
+
+  const aktuell: TarifId = stand?.tarif ?? "free";
+  const darfWechseln = stand === null || stand.isOwner;
+
+  return (
+    <div>
+      <div className="flex flex-col gap-3">
+        {(Object.keys(TARIFE) as TarifId[]).map((id) => {
+          const aktiv = aktuell === id;
+          const upgrade = STUFE[id] > STUFE[aktuell];
+          const voll = proKopf(id);
+          const rabatt = id === "ultra" && aktuell !== "ultra" ? ultraRabattFuer(stand) : id === "ultra" ? stand?.ultraRabattProzent || 0 : 0;
+          const preis = voll === null ? 0 : rabatt ? Math.round(voll * (100 - rabatt)) / 100 : voll;
+          return (
+            <section key={id} className={`tc tc-${id} ${aktiv ? "is-active" : ""}`}>
+              {id === "ultra" && <span aria-hidden className="tc-glow" />}
+              <div className="relative flex items-center justify-between gap-3">
+                <h3 className="tc-name">{TARIFE[id].name}</h3>
+                {aktiv && (
+                  <span className="tc-badge">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
+                      <path d="M2.5 6.2 5 8.6 9.6 3.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    Aktiv
+                  </span>
+                )}
+              </div>
+              <p className="relative mt-2 flex flex-wrap items-baseline gap-x-2">
+                <span className="tc-price">{euro(preis)}</span>
+                {voll !== null && <span className="tc-unit">pro Kopf im Monat</span>}
+                {rabatt > 0 && voll !== null && aktuell !== "ultra" && (
+                  <span className="tc-was">
+                    <s>{euro(voll)}</s> −{rabatt} %
+                  </span>
+                )}
+              </p>
+              <p className="tc-satz relative mt-1">{KURZ[id].satz}</p>
+              <ul className="relative mt-3 flex flex-wrap gap-1.5">
+                {KURZ[id].punkte.map((p) => (
+                  <li key={p} className="tc-chip">{p}</li>
+                ))}
+              </ul>
+              {upgrade && darfWechseln && (
+                <button
+                  type="button"
+                  onClick={() => void wechseln(id)}
+                  disabled={busy !== null}
+                  className="tc-btn relative mt-4 h-11 w-full rounded-full text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-50"
+                >
+                  {busy === id ? "Einen Moment …" : `Zu ${TARIFE[id].name} wechseln`}
+                </button>
+              )}
+              {upgrade && !darfWechseln && <p className="tc-satz relative mt-4">Den Wechsel macht dein Admin.</p>}
+            </section>
+          );
+        })}
+      </div>
+      {stand?.isOwner && stand.tarif !== "free" && (
+        <button
+          type="button"
+          onClick={() => void wechseln("free")}
+          disabled={busy !== null}
+          className="mx-auto mt-4 block py-2 text-[14px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
+        >
+          {busy === "free" ? "Einen Moment …" : "Zu Free wechseln"}
+        </button>
+      )}
+      {note && <p className="mt-3 text-center text-[15px] font-semibold text-ink">{note}</p>}
+    </div>
+  );
+}

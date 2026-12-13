@@ -16,6 +16,7 @@
  */
 import AiUsagePanel from "./AiUsagePanel";
 import AdminTransferPanel from "./AdminTransferPanel";
+import TarifCards from "./TarifCards";
 import WagesPanel from "./WagesPanel";
 import AccountDownloads from "./PdfShare";
 import ImportWizard from "./ImportWizard";
@@ -815,7 +816,7 @@ export default function SettingsView({
   if (panel === "tarif") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Preise" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Tarife" />
         <TarifPanel />
         <LifecyclePanel userEmail={userEmail} onLogout={onLogout} />
       </div>
@@ -1126,117 +1127,9 @@ export default function SettingsView({
  * nichts abgebucht. Nur der Inhaber kann wechseln.
  */
 function TarifPanel() {
-  const [stand, setStand] = useState<{ tarif: TarifId; tarifSeit?: string; isOwner: boolean } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState("");
-
-  const load = useCallback(async () => {
-    const s = await loadTarifStand();
-    if (s) setStand({ tarif: s.tarif, tarifSeit: s.tarifSeit, isOwner: s.isOwner });
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
-
-  async function wechseln(ziel: TarifId) {
-    setBusy(true);
-    setNote("");
-    const res = await fetch("/api/company/tarif", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tarif: ziel }),
-    }).catch(() => null);
-    const d = res ? await res.json().catch(() => null) : null;
-    setBusy(false);
-    if (res?.ok) {
-      setNote(
-        ziel === "free"
-          ? "Zurück auf Free. Deine Daten bleiben alle erhalten."
-          : `${TARIFE[ziel].name} ist aktiv — alles freigeschaltet. Viel Spaß!`,
-      );
-      void load();
-    } else {
-      setNote(d?.error || "Das hat nicht geklappt — bitte erneut versuchen.");
-    }
-  }
-
-  if (!stand) {
-    return <IrisLoader className="py-10" text="Dein Tarif lädt …" />;
-  }
-  const aktuell = TARIFE[stand.tarif];
-  const stufe: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };
-  const upgrades = (Object.keys(TARIFE) as TarifId[]).filter((id) => stufe[id] > stufe[stand.tarif]);
   return (
     <div className="mt-5">
-      {/* Aktueller Tarif — groß und deutlich */}
-      <section className="rounded-card bg-primary-faint p-5 ring-1 ring-primary/20">
-        <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-primary">Aktueller Tarif</p>
-        <h3 className="mt-1 text-[26px] font-bold leading-[1.05] tracking-tight">Schifta {aktuell.name}</h3>
-        <p className="mt-1 text-[14.5px] font-medium text-soft">
-          {stand.tarif !== "free"
-            ? `Aktiv${stand.tarifSeit ? ` seit ${new Date(stand.tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""} · ${preisLabelFuer(stand.tarif, { tarif: stand.tarif })}`
-            : "Kostenlos — kein Ablauf, keine Kündigung nötig."}
-        </p>
-        <ul className="mt-3.5 flex flex-col gap-1.5">
-          {aktuell.features.map((f) => (
-            <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium leading-snug">
-              <span aria-hidden className="mt-0.5 font-bold text-primary">✓</span>
-              {f}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* Upgrade-Flächen für alle höheren Tarife */}
-      {upgrades.map((id) => {
-        const ziel = TARIFE[id];
-        return (
-          <section key={id} className="mt-4 rounded-card bg-primary p-5 text-white">
-            <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-white/70">Upgrade</p>
-            <h3 className="mt-1 text-[24px] font-bold leading-[1.08] tracking-tight">Schifta {ziel.name}</h3>
-            <p className="mt-1 text-[15px] font-semibold text-white/90">{preisLabelFuer(id)}</p>
-            <ul className="mt-3.5 flex flex-col gap-1.5">
-              {ziel.features.map((f) => (
-                <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium leading-snug text-white/95">
-                  <span aria-hidden className="mt-0.5 font-bold">✓</span>
-                  {f}
-                </li>
-              ))}
-            </ul>
-            {stand.isOwner ? (
-              <button
-                type="button"
-                onClick={() => void wechseln(id)}
-                disabled={busy}
-                className="mt-4 w-full rounded-full bg-white py-3 text-[15px] font-bold text-primary transition hover:bg-white/85 disabled:opacity-50"
-              >
-                {busy ? "Einen Moment …" : `${ziel.name} aktivieren`}
-              </button>
-            ) : (
-              <p className="mt-4 text-[14px] font-medium text-white/80">
-                Das Upgrade aktiviert dein Admin — sprich ihn einfach an.
-              </p>
-            )}
-            <p className="mt-3 text-[14px] font-medium leading-snug text-white/65">
-              Ehrlich: Solange der Preis noch nicht feststeht, wird nichts abgebucht —
-              {` ${ziel.name} läuft bis dahin ohne Abrechnung.`}
-            </p>
-          </section>
-        );
-      })}
-
-      {stand.tarif !== "free" && stand.isOwner && (
-        <button
-          type="button"
-          onClick={() => void wechseln("free")}
-          disabled={busy}
-          className="mt-4 w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-soft transition hover:bg-line disabled:opacity-50"
-        >
-          Zu Free wechseln
-        </button>
-      )}
-      {note && <p className="mt-3 rounded-2xl bg-secondary-soft px-4 py-3 text-[14px] font-medium">{note}</p>}
+      <TarifCards />
     </div>
   );
 }
