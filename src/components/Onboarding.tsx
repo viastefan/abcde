@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Iris, { type IrisState } from "./Iris";
+import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
 
 /**
  * Onboarding (Stefan, 11.12.2026): Beim ersten Betreten der App
@@ -62,15 +63,23 @@ export default function Onboarding({
   const key = `schifta-onboarding-${userEmail.toLowerCase()}`;
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
+  // Erst die Frage nach Hell oder Dunkel (13.12.2026), dann die Karten.
+  const [askTheme, setAskTheme] = useState(true);
+  const [mode, setMode] = useState<ThemeMode>("system");
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem(key)) setOpen(true);
+      if (!localStorage.getItem(key)) {
+        setMode(getThemeMode());
+        setAskTheme(true);
+        setOpen(true);
+      }
     } catch {
       /* Speicher nicht verfügbar — Einführung einfach nicht zeigen. */
     }
     const onOpen = () => {
       setStep(0);
+      setAskTheme(false);
       setOpen(true);
     };
     window.addEventListener("schifta:open-onboarding", onOpen);
@@ -157,11 +166,53 @@ export default function Onboarding({
         },
       ];
 
+  const pick = (m: ThemeMode) => {
+    setMode(m);
+    setThemeMode(m);
+  };
+
+  if (askTheme) {
+    const opts: { m: ThemeMode; label: string }[] = [
+      { m: "hell", label: "Hell" },
+      { m: "dunkel", label: "Dunkel" },
+    ];
+    return (
+      <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Erscheinungsbild wählen">
+        <div className="pop-in w-full max-w-sm rounded-[28px] bg-white p-7 shadow-pop">
+          <h2 className="text-center text-[24px] font-bold leading-[1.08]">Hell oder dunkel?</h2>
+          <p className="mt-2.5 text-center text-[15px] leading-[1.5] text-soft">Such dir aus, wie Schifta für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern.</p>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            {opts.map((o) => (
+              <button key={o.m} type="button" onClick={() => pick(o.m)} className={`thm-opt ${mode === o.m ? "is-on" : ""}`} aria-pressed={mode === o.m}>
+                <span className={`thm-prev is-${o.m}`} aria-hidden>
+                  <span className="thm-bar" />
+                  <span className="thm-card"><i /><i /></span>
+                  <span className="thm-card is-sm"><i /></span>
+                </span>
+                <span className="thm-label">{o.label}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => pick("system")} className={`thm-sys ${mode === "system" ? "is-on" : ""}`}>
+            Wie mein Gerät
+          </button>
+          <button
+            type="button"
+            onClick={() => setAskTheme(false)}
+            className="mt-5 w-full rounded-full bg-ink py-3 text-[15.5px] font-semibold text-paper transition hover:opacity-90 active:scale-[0.99]"
+          >
+            Weiter
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const current = steps[step];
   const last = step === steps.length - 1;
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Einführung">
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Einführung">
       <div className="pop-in w-full max-w-sm rounded-[28px] bg-white p-7 shadow-pop">
         <div className="flex min-h-[104px] items-center justify-center">
           <StepIris state={current.state} spells={current.spells} />

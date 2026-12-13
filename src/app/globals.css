@@ -4247,3 +4247,22 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 .kpi.is-hero .kpi-n{font-size:32px}
 .kpi-l{font-size:14px;color:var(--color-soft)}
 .kpi.is-alert .kpi-n{color:var(--color-danger)}
+
+/* Erst-Start: Hell oder dunkel wählen (13.12.2026) */
+.thm-opt{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 8px 10px;border-radius:22px;background:var(--color-fill);transition:transform .25s cubic-bezier(.32,.72,0,1),box-shadow .25s}
+.thm-opt:active{transform:scale(.97)}
+.thm-opt.is-on{box-shadow:0 0 0 2.5px var(--color-primary,#2545D3)}
+.thm-prev{position:relative;display:flex;flex-direction:column;gap:6px;width:100%;aspect-ratio:4/5;border-radius:16px;padding:10px;overflow:hidden}
+.thm-prev.is-hell{background:#F5F2EC}
+.thm-prev.is-dunkel{background:#161513}
+.thm-bar{height:8px;width:55%;border-radius:999px;background:currentColor;opacity:.85}
+.thm-prev.is-hell{color:#1b1915}.thm-prev.is-dunkel{color:#EFEAE0}
+.thm-card{display:flex;flex-direction:column;gap:5px;border-radius:10px;padding:8px;background:#fff}
+.thm-prev.is-dunkel .thm-card{background:#22201D}
+.thm-card i{display:block;height:6px;border-radius:999px;background:currentColor;opacity:.22}
+.thm-card i:first-child{width:80%;opacity:.5}
+.thm-card.is-sm i{width:60%;background:#2545D3;opacity:1}
+.thm-prev.is-dunkel .thm-card.is-sm i{background:#8AAFF6}
+.thm-label{font-size:15px;font-weight:600}
+.thm-sys{margin:12px auto 0;display:block;height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--color-soft);transition:background .2s,color .2s}
+.thm-sys.is-on{background:var(--color-fill);color:var(--color-ink)}
