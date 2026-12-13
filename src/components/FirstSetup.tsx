@@ -170,17 +170,17 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
             {step !== "choose" && step !== "start" ? (
               <button
                 onClick={back}
-                aria-label="Einen Schritt zurück"
-                className="grid h-10 w-10 place-items-center rounded-full bg-fill text-ink transition active:scale-95"
+                aria-label="Eine Ebene zurück"
+                className="sheet-x grid h-9 w-9 place-items-center rounded-full text-ink transition active:scale-90"
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M15 18l-6-6 6-6" />
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M15 5l-7 7 7 7" />
                 </svg>
               </button>
             ) : (
-              <span />
+              <span aria-hidden />
             )}
-            <button onClick={step === "start" ? finish : later} className="min-h-11 px-2 text-[15px] font-semibold text-ink/70 transition hover:text-ink">
+            <button onClick={step === "start" ? finish : later} className="min-h-11 px-2 text-[15px] font-semibold text-soft transition hover:text-ink">
               Später
             </button>
           </div>

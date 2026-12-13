@@ -204,7 +204,7 @@ export default function AssignView() {
     return (
       <section>
         <div className="rounded-card bg-primary p-6 text-white">
-          <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-white/70">Schifta Ultra</p>
+          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-white/70">Schifta Ultra</p>
           <h3 className="mt-1.5 text-[24px] font-bold leading-[1.08] tracking-tight">
             Der Plan entsteht von selbst.
           </h3>
@@ -225,7 +225,7 @@ export default function AssignView() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[13.5px] font-medium text-white/75">
+          <p className="mt-4 text-[14px] font-medium text-white/75">
             Ultra aktivierst du über das Preise-Symbol in der Seitenleiste.
           </p>
         </div>
@@ -238,15 +238,13 @@ export default function AssignView() {
       {/* Kein eigener Titel hier: Die Shell zeigt „Auto-Einteilung"
           bereits als Abschnitts-Überschrift — nichts doppelt
           (Stefan, 15:24 Uhr: Icon/Titel je Stelle nur einmal). */}
-      <p className="max-w-lg text-[15px] leading-[1.5] text-soft">
-        Shifta mischt die Verfügbarkeiten deines Teams und erstellt den Plan automatisch —
-        geprüft gegen Abwesenheiten, Ruhezeiten, Wochenstunden und das Pensum jeder Person.
-        Bei einem Ausfall wird der Nächste, der kann, automatisch nachgeschoben.
+      <p className="max-w-lg text-[16px] font-semibold leading-[1.45] text-soft">
+        Der Plan entsteht aus Verfügbarkeit und Pensum. Fällt jemand aus, rückt der Nächste nach.
       </p>
 
       {/* Woche + Lauf */}
       <div className="mt-6 flex flex-wrap items-end gap-3 rounded-card bg-white p-4 ring-1 ring-line">
-        <label className="flex flex-col gap-1 text-[13px] font-semibold text-soft">
+        <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
           Woche ab
           <input type="date" value={weekStart} onChange={(e) => setWeekStart(mondayOf(e.target.value || todayStr()))} className={inputCls} />
         </label>
@@ -259,7 +257,7 @@ export default function AssignView() {
         <button type="button" onClick={() => void derive()} disabled={busy} className="rounded-full bg-fill px-5 py-2.5 text-[14.5px] font-semibold text-ink transition hover:bg-line disabled:opacity-50">
           Bedarf aus Putzplänen ableiten
         </button>
-        {hint && <p className="w-full text-[13.5px] font-medium text-soft">{hint}</p>}
+        {hint && <p className="w-full text-[14px] font-medium text-soft">{hint}</p>}
       </div>
 
       {/* Offene Vorschläge */}
@@ -271,7 +269,7 @@ export default function AssignView() {
       ) : (
         openRuns.map((run) => (
           <div key={run.id} className="mt-3 flex flex-col gap-2.5">
-            <p className="text-[13.5px] font-semibold text-soft">
+            <p className="text-[14px] font-semibold text-soft">
               {run.trigger === "absence" ? "Krank-Ersatz" : "Wochenlauf"} · {fmtDate(run.from)} – {fmtDate(run.to)} ·{" "}
               {run.proposals.filter((p) => p.status === "bestaetigt").length}/{run.proposals.length} bestätigt
             </p>
@@ -279,10 +277,10 @@ export default function AssignView() {
               <div key={p.id} className="rounded-card bg-white p-4 ring-1 ring-line">
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                   <span className="text-[15.5px] font-bold tracking-tight">{p.siteName}</span>
-                  <span className="text-[13.5px] font-medium text-soft">
+                  <span className="text-[14px] font-medium text-soft">
                     {fmtDate(p.date)} · {p.startTime}–{p.endTime} Uhr
                   </span>
-                  <span className={`ml-auto rounded-full px-2.5 py-1 text-[12px] font-bold ${p.status === "bestaetigt" ? "bg-live/15 text-live" : p.status === "abgelehnt" ? "bg-danger/10 text-danger" : p.status === "offen-geblieben" ? "bg-fill text-soft" : "bg-primary-faint text-primary"}`}>
+                  <span className={`ml-auto rounded-full px-2.5 py-1 text-[14px] font-bold ${p.status === "bestaetigt" ? "bg-live/15 text-live" : p.status === "abgelehnt" ? "bg-danger/10 text-danger" : p.status === "offen-geblieben" ? "bg-fill text-soft" : "bg-primary-faint text-primary"}`}>
                     {p.status === "bestaetigt" ? "Bestätigt" : p.status === "abgelehnt" ? "Abgelehnt" : p.status === "offen-geblieben" ? "Offen gelassen" : "Vorschlag offen"}
                   </span>
                 </div>
@@ -300,10 +298,10 @@ export default function AssignView() {
                             <span className="text-[14.5px] font-bold">{c.name}</span>
                             <span className="flex flex-wrap gap-1.5">
                               {c.reasons.map((r) => (
-                                <span key={r} className="rounded-full bg-white px-2 py-0.5 text-[12px] font-semibold text-soft ring-1 ring-line">{r}</span>
+                                <span key={r} className="rounded-full bg-white px-2 py-0.5 text-[14px] font-semibold text-soft ring-1 ring-line">{r}</span>
                               ))}
                             </span>
-                            <button type="button" disabled={busy} onClick={() => void decide(run.id, p.id, "bestaetigt", c.email)} className="ml-auto rounded-full bg-primary px-4 py-1.5 text-[13px] font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50">
+                            <button type="button" disabled={busy} onClick={() => void decide(run.id, p.id, "bestaetigt", c.email)} className="ml-auto rounded-full bg-primary px-4 py-1.5 text-[14px] font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50">
                               Übernehmen
                             </button>
                           </div>
@@ -311,17 +309,17 @@ export default function AssignView() {
                       </div>
                     )}
                     <div className="mt-3 flex gap-2">
-                      <button type="button" disabled={busy} onClick={() => void decide(run.id, p.id, "offen-geblieben")} className="rounded-full bg-fill px-4 py-1.5 text-[13px] font-semibold text-ink">
+                      <button type="button" disabled={busy} onClick={() => void decide(run.id, p.id, "offen-geblieben")} className="rounded-full bg-fill px-4 py-1.5 text-[14px] font-semibold text-ink">
                         Offen lassen
                       </button>
-                      <button type="button" disabled={busy} onClick={() => void decide(run.id, p.id, "abgelehnt")} className="rounded-full px-4 py-1.5 text-[13px] font-semibold text-danger">
+                      <button type="button" disabled={busy} onClick={() => void decide(run.id, p.id, "abgelehnt")} className="rounded-full px-4 py-1.5 text-[14px] font-semibold text-danger">
                         Ablehnen
                       </button>
                     </div>
                   </>
                 )}
                 {p.status === "bestaetigt" && p.chosenEmail && (
-                  <p className="mt-1.5 text-[13.5px] font-medium text-soft">
+                  <p className="mt-1.5 text-[14px] font-medium text-soft">
                     Eingeteilt: {members.find((m) => m.email.toLowerCase() === p.chosenEmail?.toLowerCase())?.name || p.chosenEmail} — Einsatz steht im Plan.
                   </p>
                 )}
@@ -342,13 +340,13 @@ export default function AssignView() {
           {demands.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-white px-4 py-3 ring-1 ring-line">
               <span className="text-[15px] font-bold tracking-tight">{d.siteName}</span>
-              <span className="text-[13.5px] font-medium text-soft">
+              <span className="text-[14px] font-medium text-soft">
                 {d.weekdays.map((w) => DAY_NAMES[w]).join(" · ")} · {d.startTime}–{d.endTime} Uhr · {d.headcount} {d.headcount === 1 ? "Person" : "Personen"}
               </span>
-              {!d.active && <span className="rounded-full bg-fill px-2 py-0.5 text-[12px] font-bold text-soft">Pausiert</span>}
+              {!d.active && <span className="rounded-full bg-fill px-2 py-0.5 text-[14px] font-bold text-soft">Pausiert</span>}
               <button
                 type="button"
-                className="ml-auto text-[13px] font-semibold text-danger"
+                className="ml-auto text-[14px] font-semibold text-danger"
                 onClick={async () => {
                   await fetch(`/api/admin/demands?id=${encodeURIComponent(d.id)}`, { method: "DELETE" }).catch(() => null);
                   void load();
@@ -364,7 +362,7 @@ export default function AssignView() {
         <input value={form.siteName} onChange={(e) => setForm((f) => ({ ...f, siteName: e.target.value }))} placeholder="Objekt-Name" className={`${inputCls} min-w-[160px] flex-1`} />
         <input type="time" value={form.startTime} onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))} className={inputCls} aria-label="Von" />
         <input type="time" value={form.endTime} onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))} className={inputCls} aria-label="Bis" />
-        <label className="flex items-center gap-1.5 text-[13px] font-semibold text-soft">
+        <label className="flex items-center gap-1.5 text-[14px] font-semibold text-soft">
           Personen
           <input type="number" min={1} max={20} value={form.headcount} onChange={(e) => setForm((f) => ({ ...f, headcount: Number(e.target.value) || 1 }))} className={`${inputCls} w-20`} />
         </label>
@@ -376,7 +374,7 @@ export default function AssignView() {
               aria-label={label}
               aria-pressed={form.weekdays.includes(i)}
               onClick={() => setForm((f) => ({ ...f, weekdays: f.weekdays.includes(i) ? f.weekdays.filter((x) => x !== i) : [...f.weekdays, i] }))}
-              className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${form.weekdays.includes(i) ? "sel-on" : "bg-fill text-soft"}`}
+              className={`rounded-full px-3 py-1.5 text-[14px] font-semibold ${form.weekdays.includes(i) ? "sel-on" : "bg-fill text-soft"}`}
             >
               {DAY_NAMES[i]}
             </button>
@@ -403,7 +401,7 @@ export default function AssignView() {
                   <div
                     key={d.date}
                     title={`${fmtDate(d.date)}: ${d.status === "abwesend" ? `Abwesend (${d.absenceKind || ""})` : d.status === "verfuegbar" ? d.windows?.map((w) => `${w.from}–${w.to}`).join(", ") : d.status === "off" ? "Nicht verfügbar" : "Nicht hinterlegt"}`}
-                    className={`rounded-lg px-1 py-1.5 text-center text-[11px] font-bold leading-tight ${
+                    className={`rounded-lg px-1 py-1.5 text-center text-[14px] font-bold leading-tight ${
                       d.status === "verfuegbar" ? "bg-live/15 text-live" : d.status === "abwesend" ? "bg-danger/10 text-danger" : d.status === "off" ? "bg-fill text-faint" : "bg-paper text-soft ring-1 ring-line"
                     }`}
                   >
@@ -412,13 +410,13 @@ export default function AssignView() {
                     {new Date(`${d.date}T12:00:00`).getDate()}
                   </div>
                 ))}
-                {!strip && <p className="col-span-full text-[13px] font-medium text-soft">Lädt …</p>}
+                {!strip && <p className="col-span-full text-[14px] font-medium text-soft">Lädt …</p>}
               </div>
             </div>
           );
         })}
       </div>
-      <p className="mt-2.5 text-[12.5px] font-medium text-soft">
+      <p className="mt-2.5 text-[14px] font-medium text-soft">
         Grün = verfügbar · Rot = abwesend · Grau = nicht verfügbar · Hell = noch nichts hinterlegt.
       </p>
 
@@ -427,22 +425,22 @@ export default function AssignView() {
         <>
           <h3 className="mt-10 text-section font-bold tracking-tight">Planungs-Regeln</h3>
           <div className="mt-3 flex flex-wrap items-end gap-3 rounded-card bg-white p-4 ring-1 ring-line">
-            <label className="flex flex-col gap-1 text-[13px] font-semibold text-soft">
+            <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
               Ruhezeit (Stunden)
               <input type="number" min={0} max={24} value={planning.restHours} onChange={(e) => setPlanning({ ...planning, restHours: Number(e.target.value) || 0 })} className={`${inputCls} w-28`} />
             </label>
-            <label className="flex flex-col gap-1 text-[13px] font-semibold text-soft">
+            <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
               Wochen-Cap (Stunden)
               <input type="number" min={0} max={80} value={planning.weeklyCapHours} onChange={(e) => setPlanning({ ...planning, weeklyCapHours: Number(e.target.value) || 0 })} className={`${inputCls} w-28`} />
             </label>
-            <label className="flex flex-col gap-1 text-[13px] font-semibold text-soft">
+            <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
               Fehlzeiten-Modus
               <select value={planning.absenceMode} onChange={(e) => setPlanning({ ...planning, absenceMode: e.target.value as PlanningSettings["absenceMode"] })} className={inputCls}>
                 <option value="reduzieren">Reduzieren (Krank füllt nur auf)</option>
                 <option value="kompensieren">Kompensieren (Fehlzeit = volle Gutschrift)</option>
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-[13px] font-semibold text-soft">
+            <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
               Rundung (Minuten)
               <select value={planning.roundingDurationMinutes} onChange={(e) => setPlanning({ ...planning, roundingDurationMinutes: Number(e.target.value) })} className={inputCls}>
                 {[0, 1, 5, 10, 15].map((n) => (

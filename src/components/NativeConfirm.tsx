@@ -117,7 +117,7 @@ export default function NativeConfirm({
       >
         <div className="px-4 pb-3.5 pt-5">
           <p className="text-[17px] font-bold leading-tight">{title}</p>
-          {message && <p className="mt-1.5 text-[13px] leading-snug text-ink/70">{message}</p>}
+          {message && <p className="mt-1.5 text-[14px] leading-snug text-ink/70">{message}</p>}
         </div>
         <div className="flex border-t border-black/10">
           <button

@@ -17,7 +17,7 @@ import { ErrorNote } from "./UiStates";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
-const labelCls = "mb-1.5 block text-[13px] font-semibold text-soft";
+const labelCls = "mb-1.5 block text-[14px] font-semibold text-soft";
 
 function localDateStr(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -165,9 +165,9 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           <button
             onClick={() => setOffset((o) => o - 1)}
             aria-label="Vorige Woche"
-            className="flex h-10 items-center rounded-full bg-fill px-3.5 text-sm font-medium transition hover:bg-line"
+            className="grid h-10 w-10 place-items-center rounded-full bg-fill transition hover:bg-line active:scale-95"
           >
-            ←
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
           </button>
           <button
             onClick={() => setOffset(0)}
@@ -179,9 +179,9 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           <button
             onClick={() => setOffset((o) => o + 1)}
             aria-label="Nächste Woche"
-            className="flex h-10 items-center rounded-full bg-fill px-3.5 text-sm font-medium transition hover:bg-line"
+            className="grid h-10 w-10 place-items-center rounded-full bg-fill transition hover:bg-line active:scale-95"
           >
-            →
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
       </div>
@@ -234,7 +234,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                       {date.toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
                     </span>
                     {isToday && (
-                      <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle text-[11px] font-bold text-white">
+                      <span className="ml-2 rounded-full bg-primary px-2 py-0.5 align-middle text-[14px] font-bold text-white">
                         Heute
                       </span>
                     )}
@@ -276,7 +276,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                           Start eine Zeile — Objekt/Adresse oder
                           Koordinaten, dazu der Karten-Link. */}
                       {s.startGeo && (
-                        <p className="mt-0.5 text-[13px] text-faint">
+                        <p className="mt-0.5 text-[14px] text-faint">
                           Start · {stampText(s, s.startGeo, sites)}{" "}
                           <a
                             href={osmPointUrl(s.startGeo.lat, s.startGeo.lng)}
@@ -289,7 +289,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                         </p>
                       )}
                       {s.endGeo && (
-                        <p className="mt-0.5 text-[13px] text-faint">
+                        <p className="mt-0.5 text-[14px] text-faint">
                           Stopp · {stampText(s, s.endGeo, sites)}{" "}
                           <a
                             href={osmPointUrl(s.endGeo.lat, s.endGeo.lng)}
@@ -303,7 +303,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                       )}
                       {/* Jede Pause als eigene Zeile im Stundenzettel. */}
                       {(s.breaks || []).map((b) => (
-                        <p key={b.id} className="mt-0.5 text-[13px] font-medium text-soft">
+                        <p key={b.id} className="mt-0.5 text-[14px] font-medium text-soft">
                           ❚❚ Pause {timeLabel(b.startAt)}–{b.endAt ? timeLabel(b.endAt) : "…"} Uhr
                           {b.endAt
                             ? ` · ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}`
@@ -313,23 +313,23 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                       ))}
                       {/* Feste Pausen-Dauer eines Nachtrags (Bündel 10). */}
                       {s.breakMinutesFixed ? (
-                        <p className="mt-0.5 text-[13px] font-medium text-soft">
+                        <p className="mt-0.5 text-[14px] font-medium text-soft">
                           ❚❚ Pause · {formatDuration(s.breakMinutesFixed * 60000)} (Nachtrag)
                         </p>
                       ) : null}
-                      {s.offline && <p className="mt-0.5 text-[13px] text-faint">Offline</p>}
+                      {s.offline && <p className="mt-0.5 text-[14px] text-faint">Offline</p>}
                       {s.approval?.status === "freigegeben" && (
-                        <p className="mt-0.5 text-[13px] font-semibold text-live">
+                        <p className="mt-0.5 text-[14px] font-semibold text-live">
                           Freigegeben{s.approval.byName ? ` von ${s.approval.byName}` : ""}
                         </p>
                       )}
                       {s.approval?.status === "zurueck" && (
-                        <p className="mt-0.5 text-[13px] font-semibold text-warn">
+                        <p className="mt-0.5 text-[14px] font-semibold text-warn">
                           Zurückgeschickt{s.approval.comment ? `: „${s.approval.comment}"` : ""}
                         </p>
                       )}
                       {s.closeout && (
-                        <p className="mt-0.5 text-[13px] text-soft">
+                        <p className="mt-0.5 text-[14px] text-soft">
                           Abschluss: {CONDITION_LABELS[s.closeout.condition]}
                           {s.closeout.note ? ` — „${s.closeout.note}"` : ""}
                         </p>
@@ -423,13 +423,13 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                     {new Date(`${c.date}T12:00:00`).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ·{" "}
                     {c.startTime}–{c.endTime} Uhr{c.label ? ` · ${c.label}` : ""}
                   </span>
-                  <span className="block truncate text-[12px] text-faint">
+                  <span className="block truncate text-[14px] text-faint">
                     „{c.reason}"
                     {c.status === "abgelehnt" && c.decisionNote ? ` — Admin: „${c.decisionNote}"` : ""}
                   </span>
                 </span>
                 <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold ${
                     c.status === "ausstehend"
                       ? "bg-pause/15 text-warn"
                       : c.status === "freigegeben"

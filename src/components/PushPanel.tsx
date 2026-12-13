@@ -247,7 +247,7 @@ export default function PushPanel() {
           </div>
         </>
       )}
-      {note && <p className="mt-3 text-[13.5px] font-semibold text-primary">{note}</p>}
+      {note && <p className="mt-3 text-[14px] font-semibold text-primary">{note}</p>}
 
       <div className="mt-5">
         <div className={rowCls}>
@@ -265,7 +265,7 @@ export default function PushPanel() {
         </div>
         {KIND_GROUPS.map((g) => (
           <div key={g.title} className="mt-2">
-            <p className="pt-3 text-[12.5px] font-bold uppercase tracking-[0.02em] text-faint">{g.title}</p>
+            <p className="pt-3 text-[14px] font-bold uppercase tracking-[0.02em] text-faint">{g.title}</p>
             {g.kinds.map(({ kind, label }) => {
               const on = prefs.enabled && prefs.kinds[kind] !== false;
               return (
@@ -291,7 +291,7 @@ export default function PushPanel() {
         ))}
         <div className="mt-4 grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="text-[13px] font-semibold text-soft">Ruhezeit von</span>
+            <span className="text-[14px] font-semibold text-soft">Ruhezeit von</span>
             <input
               type="time"
               value={prefs.quietFrom || ""}
@@ -300,7 +300,7 @@ export default function PushPanel() {
             />
           </label>
           <label className="block">
-            <span className="text-[13px] font-semibold text-soft">bis</span>
+            <span className="text-[14px] font-semibold text-soft">bis</span>
             <input
               type="time"
               value={prefs.quietTo || ""}
@@ -309,7 +309,7 @@ export default function PushPanel() {
             />
           </label>
         </div>
-        <p className="mt-2 text-[13px] font-medium text-faint">
+        <p className="mt-2 text-[14px] font-medium text-faint">
           In der Ruhezeit bleibt es still — die Nachrichten stehen trotzdem im App-Center.
         </p>
       </div>

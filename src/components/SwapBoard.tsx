@@ -91,7 +91,7 @@ export default function SwapBoard() {
               <li key={e.id} className="flex items-center justify-between gap-3 py-3 last:border-0">
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-semibold">{e.title}</p>
-                  <p className="text-[13px] text-faint">
+                  <p className="text-[14px] text-faint">
                     {dateLabel(e.date)} · {e.startTime}
                     {e.endTime ? `–${e.endTime}` : ""} Uhr
                   </p>
@@ -101,7 +101,7 @@ export default function SwapBoard() {
                     type="button"
                     disabled={busy}
                     onClick={() => act({ action: "withdraw", entryId: e.id }, "Angebot zurückgenommen.")}
-                    className="shrink-0 rounded-full bg-fill px-4 py-2 text-[13px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
+                    className="shrink-0 rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
                   >
                     Zurücknehmen
                   </button>
@@ -110,7 +110,7 @@ export default function SwapBoard() {
                     type="button"
                     disabled={busy}
                     onClick={() => act({ action: "offer", entryId: e.id }, "Angeboten.")}
-                    className="shrink-0 rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                    className="shrink-0 rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                   >
                     Anbieten
                   </button>
@@ -132,14 +132,14 @@ export default function SwapBoard() {
                 <li key={o.id} className="flex items-center justify-between gap-3 py-3 last:border-0">
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-semibold">{o.title}</p>
-                    <p className="text-[13px] text-faint">
+                    <p className="text-[14px] text-faint">
                       {dateLabel(o.date)} · {o.startTime}
                       {o.endTime ? `–${o.endTime}` : ""} Uhr · von {o.ownerName}
                     </p>
                   </div>
                   {!own &&
                     (requested ? (
-                      <span className="shrink-0 rounded-full bg-fill px-4 py-2 text-[13px] font-semibold text-soft">
+                      <span className="shrink-0 rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-soft">
                         Angefragt
                       </span>
                     ) : (
@@ -152,7 +152,7 @@ export default function SwapBoard() {
                             "Übernahme angefragt.",
                           )
                         }
-                        className="shrink-0 rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                        className="shrink-0 rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                       >
                         Übernehmen
                       </button>
@@ -172,7 +172,7 @@ export default function SwapBoard() {
                 „{r.entryTitle}" · {dateLabel(r.entryDate)} — {r.fromName} → {r.toName}
               </p>
               <span
-                className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold ${
+                className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-semibold ${
                   r.status === "genehmigt" ? "bg-ink text-white" : r.status === "abgelehnt" ? "bg-white text-faint ring-1 ring-line" : "bg-fill text-soft"
                 }`}
               >
@@ -183,7 +183,7 @@ export default function SwapBoard() {
         </ul>
       )}
 
-      {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
+      {hint && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
     </div>
   );
 }

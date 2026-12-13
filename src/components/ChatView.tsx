@@ -5,7 +5,7 @@ import type { ChatMessage } from "@/lib/types";
 import Avatar from "./Avatar";
 import { EmptyState } from "./UiStates";
 import { setChatTarget } from "@/lib/chat-context";
-import { setDetailBack } from "@/lib/detail-nav";
+import { useDetailLevel } from "@/lib/detail-nav";
 
 import { IrisLoader } from "./IrisMoments";
 /**
@@ -33,13 +33,27 @@ export default function ChatView({ myName }: { myName: string }) {
   const [myEmail, setMyEmail] = useState("");
   const [openEmail, setOpenEmail] = useState<string | null>(null);
 
-  // Detail-Navigation (Stefan, 20:42 Uhr): Offener Verlauf → Zurück-
-  // Button in der Kopfzeile anstelle des Profilbilds.
+  // Offener Verlauf = Detail-Ebene im App-Verlauf (kein Zurück-Knopf
+  // auf der Seite; Seitenleiste bzw. Desktop-Zurück schließt ihn).
+  useDetailLevel(Boolean(openEmail), () => setOpenEmail(null));
+  // Suche → Person: Gespräch direkt öffnen (sessionStorage-Übergabe,
+  // weil die Ansicht erst nach dem Tab-Wechsel entsteht).
   useEffect(() => {
-    if (openEmail) setDetailBack(() => setOpenEmail(null));
-    else setDetailBack(null);
-    return () => setDetailBack(null);
-  }, [openEmail]);
+    const take = () => {
+      try {
+        const want = sessionStorage.getItem("schifta:open-chat-with");
+        if (want) {
+          sessionStorage.removeItem("schifta:open-chat-with");
+          setOpenEmail(want);
+        }
+      } catch {
+        /* egal */
+      }
+    };
+    take();
+    window.addEventListener("schifta:open-chat-with", take);
+    return () => window.removeEventListener("schifta:open-chat-with", take);
+  }, []);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -120,13 +134,6 @@ export default function ChatView({ myName }: { myName: string }) {
     return (
       <section className="flex min-h-[55dvh] flex-col">
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setOpenEmail(null)}
-            className="hidden text-sm font-medium text-faint transition hover:text-ink lg:block"
-            aria-label="Zurück zur Übersicht"
-          >
-            ← Chats
-          </button>
           <Avatar name={partner.name} email={partner.email} avatarUrl={partner.avatarUrl} size={40} />
           <h2 className="text-section font-bold tracking-tight">{partner.name}</h2>
         </div>
@@ -145,7 +152,7 @@ export default function ChatView({ myName }: { myName: string }) {
                   }`}
                 >
                   <p className="whitespace-pre-wrap text-[15px] leading-[1.45]">{m.body}</p>
-                  <p className={`mt-1 text-right text-[11px] ${mine ? "text-white/70" : "text-faint"}`}>
+                  <p className={`mt-1 text-right text-[14px] ${mine ? "text-white/70" : "text-faint"}`}>
                     {timeLabel(m.createdAt)}
                     {mine && m.readAt ? " · gelesen" : ""}
                   </p>
@@ -156,7 +163,7 @@ export default function ChatView({ myName }: { myName: string }) {
           <div ref={bottomRef} />
         </div>
 
-        <p className="mt-3 text-center text-[13px] font-medium text-soft">
+        <p className="mt-3 text-center text-[14px] font-medium text-soft">
           Schreib unten ins Feld — deine Nachricht geht an {partner.name.split(" ")[0]}.
         </p>
       </section>
@@ -175,7 +182,7 @@ export default function ChatView({ myName }: { myName: string }) {
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-[16px] font-semibold tracking-tight">{c.person.name}</span>
-                  {c.lastMessage && <span className="shrink-0 text-[12px] text-faint">{timeLabel(c.lastMessage.createdAt)}</span>}
+                  {c.lastMessage && <span className="shrink-0 text-[14px] text-faint">{timeLabel(c.lastMessage.createdAt)}</span>}
                 </span>
                 <span className={`mt-0.5 block truncate text-sm ${c.unread > 0 ? "font-semibold text-ink" : "text-soft"}`}>
                   {c.lastMessage
@@ -184,7 +191,7 @@ export default function ChatView({ myName }: { myName: string }) {
                 </span>
               </span>
               {c.unread > 0 && (
-                <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[12px] font-bold text-white">
+                <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[14px] font-bold text-white">
                   {c.unread}
                 </span>
               )}

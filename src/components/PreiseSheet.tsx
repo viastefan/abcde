@@ -87,20 +87,20 @@ export default function PreiseSheet({
               >
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="text-[17px] font-bold tracking-[-0.01em]">Schifta {plan.name}</h3>
-                  <span className="shrink-0 text-[13px] font-bold text-primary">
+                  <span className="shrink-0 text-[14px] font-bold text-primary">
                     {preisLabelFuer(id, stand ? { tarif: stand.tarif, ultraJemals: stand.ultraJemals, ultraRabattProzent: stand.ultraRabattProzent } : null)}
                   </span>
                 </div>
                 <ul className="mt-2.5 flex flex-col gap-1">
                   {plan.features.slice(0, 3).map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-[13.5px] font-medium leading-snug">
+                    <li key={f} className="flex items-start gap-2 text-[14px] font-medium leading-snug">
                       <span aria-hidden className="mt-0.5 font-bold text-primary">✓</span>
                       <span className="min-w-0">{f}</span>
                     </li>
                   ))}
                 </ul>
                 {aktiv ? (
-                  <p className="mt-3 inline-block rounded-full bg-primary px-3 py-1 text-[12px] font-bold text-white">
+                  <p className="mt-3 inline-block rounded-full bg-primary px-3 py-1 text-[14px] font-bold text-white">
                     Dein Plan
                   </p>
                 ) : upgrade && darfWechseln ? (
@@ -113,7 +113,7 @@ export default function PreiseSheet({
                     {busy ? "Einen Moment …" : `${plan.name} aktivieren`}
                   </button>
                 ) : upgrade ? (
-                  <p className="mt-3 text-[12.5px] font-medium text-soft">
+                  <p className="mt-3 text-[14px] font-medium text-soft">
                     Das Upgrade aktiviert dein Admin.
                   </p>
                 ) : null}
@@ -126,13 +126,13 @@ export default function PreiseSheet({
             type="button"
             onClick={() => void wechseln("free")}
             disabled={busy}
-            className="mt-3 w-full rounded-full bg-fill py-2.5 text-[13.5px] font-semibold text-soft transition hover:bg-line disabled:opacity-50"
+            className="mt-3 w-full rounded-full bg-fill py-2.5 text-[14px] font-semibold text-soft transition hover:bg-line disabled:opacity-50"
           >
             Zu Free wechseln
           </button>
         )}
         {note && (
-          <p className="mt-3 rounded-2xl bg-secondary-soft px-4 py-3 text-[13.5px] font-medium">{note}</p>
+          <p className="mt-3 rounded-2xl bg-secondary-soft px-4 py-3 text-[14px] font-medium">{note}</p>
         )}
       </div>
     </Sheet>

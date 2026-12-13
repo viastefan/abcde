@@ -48,7 +48,7 @@ export function EmptyState({
         {title}
       </p>
       {sub && (
-        <p className={`mt-1 max-w-[280px] leading-snug text-soft ${compact ? "text-[13px]" : "text-[13.5px]"}`}>
+        <p className={`mt-1 max-w-[280px] leading-snug text-soft ${compact ? "text-[14px]" : "text-[14px]"}`}>
           {sub}
         </p>
       )}
@@ -79,7 +79,7 @@ export function SkeletonRows({ rows = 3 }: { rows?: number }) {
 export function ErrorNote({ children }: { children: React.ReactNode }) {
   if (!children) return null;
   return (
-    <p role="alert" className="rounded-panel bg-danger/10 px-4 py-3 text-[13px] font-medium leading-[1.5] text-danger">
+    <p role="alert" className="rounded-panel bg-danger/10 px-4 py-3 text-[14px] font-medium leading-[1.5] text-danger">
       {children}
     </p>
   );

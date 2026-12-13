@@ -143,7 +143,7 @@ export default function ImageEditor({
           )}
         </div>
         <div className="mx-auto mt-5 flex max-w-[340px] items-center gap-3">
-          <span className="text-[13px] font-semibold text-faint">−</span>
+          <span className="text-[14px] font-semibold text-faint">−</span>
           <input
             type="range"
             min={1}
@@ -159,7 +159,7 @@ export default function ImageEditor({
           />
           <span className="text-[15px] font-semibold text-faint">+</span>
         </div>
-        <p className="mt-2 text-center text-[13px] text-faint">Ziehen zum Positionieren</p>
+        <p className="mt-2 text-center text-[14px] text-faint">Ziehen zum Positionieren</p>
         <div className="mt-5 flex gap-2">
           <button
             onClick={onClose}

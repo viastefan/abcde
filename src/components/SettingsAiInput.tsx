@@ -167,7 +167,7 @@ export default function SettingsAiInput() {
       )}
       {pending && pending.length > 0 && (
         <div className="mt-3 rounded-panel bg-primary-faint px-4 py-3">
-          <p className="text-[13px] font-bold text-primary">Vorschlag — erst nach deiner Bestätigung:</p>
+          <p className="text-[14px] font-bold text-primary">Vorschlag — erst nach deiner Bestätigung:</p>
           <ul className="mt-1.5 flex flex-col gap-1">
             {pending.map((a, i) => (
               <li key={i} className="text-[14px] font-semibold">
@@ -180,7 +180,7 @@ export default function SettingsAiInput() {
               type="button"
               onClick={() => void confirm()}
               disabled={busy}
-              className="rounded-full bg-primary px-5 py-2 text-[13.5px] font-bold text-white transition hover:bg-primary/85 disabled:opacity-50"
+              className="rounded-full bg-primary px-5 py-2 text-[14px] font-bold text-white transition hover:bg-primary/85 disabled:opacity-50"
             >
               Ausführen
             </button>
@@ -188,7 +188,7 @@ export default function SettingsAiInput() {
               type="button"
               onClick={() => setPending(null)}
               disabled={busy}
-              className="rounded-full bg-white/70 px-5 py-2 text-[13.5px] font-semibold transition hover:bg-white disabled:opacity-50"
+              className="rounded-full bg-white/70 px-5 py-2 text-[14px] font-semibold transition hover:bg-white disabled:opacity-50"
             >
               Abbrechen
             </button>
@@ -196,10 +196,10 @@ export default function SettingsAiInput() {
         </div>
       )}
       {speech.listening && (
-        <p className="mt-2.5 text-[13.5px] font-semibold text-danger">Ich höre zu — sprich jetzt, tippe zum Stoppen noch einmal aufs Mikrofon.</p>
+        <p className="mt-2.5 text-[14px] font-semibold text-danger">Ich höre zu — sprich jetzt, tippe zum Stoppen noch einmal aufs Mikrofon.</p>
       )}
-      {speech.error && <p className="mt-2.5 text-[13.5px] font-semibold text-warn">{speech.error}</p>}
-      {note && <p className="mt-2.5 text-[13.5px] font-semibold text-warn">{note}</p>}
+      {speech.error && <p className="mt-2.5 text-[14px] font-semibold text-warn">{speech.error}</p>}
+      {note && <p className="mt-2.5 text-[14px] font-semibold text-warn">{note}</p>}
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import TasksView from "./TasksView";
 import Sheet from "./Sheet";
+import PageAction from "./PageAction";
 
 function todayStr(): string {
   const d = new Date();
@@ -77,16 +78,7 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
       <TasksView
         heading={false}
         action={
-          <button
-            type="button"
-            onClick={() => setFormOpen(true)}
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-primary pl-3.5 pr-4 text-[15px] font-semibold text-white transition active:scale-95"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-            Neu
-          </button>
+          <PageAction onClick={() => setFormOpen(true)}>Neu</PageAction>
         }
       />
       <Sheet open={formOpen} onClose={() => setFormOpen(false)} label="Neue Aufgabe">

@@ -295,7 +295,12 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
               </span>
             </p>
             <div className="flex items-center gap-1.5">
-              <button type="button" onClick={() => step(-1)} aria-label="Zurück" className="grid h-10 w-10 place-items-center rounded-full bg-fill text-ink transition active:scale-95">
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                aria-label="Vorheriger Zeitraum"
+                className="grid h-9 w-9 place-items-center rounded-full bg-fill text-soft transition hover:text-ink active:scale-95"
+              >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M15 5l-7 7 7 7" />
                 </svg>

@@ -36,52 +36,21 @@ export const SHIFTS_CHANGED_EVENT = "schifta:shifts-changed";
 export const GO_TIMESHEET_EVENT = "schifta:go-timesheet";
 export type CreateKind = "project" | "task" | "shift" | "invite";
 
-const ROWS: { kind: CreateKind; label: string; hint: string; icon: React.ReactNode }[] = [
-  {
-    kind: "project",
-    label: "Neues Projekt",
-    hint: "Mit Objekt in einem Schritt",
-    icon: (
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M3 21h18M5 21V8l7-5 7 5v13" />
-        <path d="M9.5 21v-6h5v6" />
-      </svg>
-    ),
-  },
-  {
-    kind: "task",
-    label: "Neue Aufgabe",
-    hint: "Erstellen und zuweisen",
-    icon: (
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <rect x="5" y="4" width="14" height="17" rx="2.5" />
-        <path d="M9 4.5V3h6v1.5M9 13l2 2 4-4.5" />
-      </svg>
-    ),
-  },
-  {
-    kind: "shift",
-    label: "Schicht planen",
-    hint: "Einsatz eintragen",
-    icon: (
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
-        <path d="M3.5 10h17M8 3v4M16 3v4M12 13v3.5l2.5 1.5" />
-      </svg>
-    ),
-  },
-  {
-    kind: "invite",
-    label: "Einladen",
-    hint: "Per E-Mail ins Team",
-    icon: (
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <circle cx="10" cy="8" r="3.5" />
-        <path d="M4 20c.6-3.2 3-5 6-5 1.5 0 2.9.5 3.9 1.4M18.5 8v6M15.5 11h6" />
-      </svg>
-    ),
-  },
+/** Einträge „Neu erstellen": farbiger Container + farbige Schrift im
+ *  Ton des jeweiligen 3D-Icons (Stefan, 13.12.2026). */
+const ROWS: { kind: CreateKind; label: string; icon: string; tone: Tone }[] = [
+  { kind: "project", label: "Neues Projekt", icon: "/icons3d/home.png", tone: "teal" },
+  { kind: "task", label: "Neue Aufgabe", icon: "/icons3d/aufgaben.png", tone: "green" },
+  { kind: "shift", label: "Schicht planen", icon: "/icons3d/kalender.png", tone: "blue" },
+  { kind: "invite", label: "Einladen", icon: "/icons3d/team.png", tone: "violet" },
 ];
+
+type Tone = "teal" | "green" | "blue" | "violet" | "coral" | "grey";
+
+function Icon3d({ src, size = 34 }: { src: string; size?: number }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" aria-hidden className="shrink-0 object-contain" style={{ width: size, height: size }} />;
+}
 
 function todayStr(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -273,54 +242,38 @@ export default function CreateMenuSheet() {
   })();
 
   const head = (text: string) => (
-    <div className="mb-5 flex items-center gap-3">
-      <button
-        type="button"
-        onClick={() => { setFeedback(""); setView("menu"); }}
-        aria-label="Zurück"
-        className="sheet-x grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-90"
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
-      </button>
-      <h2 className="text-[21px] font-bold tracking-tight">{text}</h2>
-    </div>
+    <h2 className="mb-5 text-[22px] font-bold tracking-tight">{text}</h2>
   );
+  const goMenu = () => {
+    setFeedback("");
+    setView("menu");
+  };
 
-  const tile = (onClick: () => void, icon: React.ReactNode, label: string, hint: string, wide = false) => (
+  const tile = (onClick: () => void, icon: React.ReactNode, label: string, tone: Tone, wide = false) => (
     <button
       key={label}
       type="button"
       onClick={onClick}
-      className={`sheet-tile flex min-w-0 rounded-[22px] text-left transition active:scale-[0.98] ${
-        wide ? "col-span-2 items-center gap-3.5 px-4 py-3.5" : "flex-col items-start gap-3 p-4"
+      className={`tone-${tone} flex min-w-0 items-center gap-3 rounded-[22px] px-4 py-3.5 text-left transition active:scale-[0.98] ${
+        wide ? "col-span-2" : ""
       }`}
     >
-      <span className="sheet-icon grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink">{icon}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[15.5px] font-bold leading-tight tracking-tight">{label}</span>
-        <span className={`mt-1 block text-[13px] font-medium leading-snug text-soft ${wide ? "truncate" : "line-clamp-2"}`}>{hint}</span>
-      </span>
-      {wide && (
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-faint" aria-hidden>
-          <path d="M9 5l7 7-7 7" />
-        </svg>
-      )}
+      {icon}
+      <span className="min-w-0 flex-1 truncate text-[16px] font-bold leading-tight tracking-tight">{label}</span>
     </button>
-  );
-
-  const ic = (d: string) => (
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d={d} />
-    </svg>
   );
 
   const primaryBtn =
     "mt-3 w-full rounded-full bg-primary py-3.5 text-[15.5px] font-bold text-white transition active:scale-[0.99] disabled:opacity-50";
 
   return (
-    <Sheet open={open} onClose={() => setOpen(false)} label="Neu" title={view === "ki" ? "Mit KI steuern" : view === "note" ? "Notiz" : view === "message" ? "Nachricht" : "Neu"}>
+    <Sheet
+      open={open}
+      onClose={() => setOpen(false)}
+      label="Neu"
+      title={view === "ki" ? "Mit KI steuern" : view === "note" ? "Notiz" : view === "message" ? "Nachricht" : "Neu"}
+      onBack={view === "menu" ? undefined : goMenu}
+    >
       <div className="pb-1">
         {view === "ki" ? (
           <>
@@ -371,9 +324,9 @@ export default function CreateMenuSheet() {
             <button type="button" onClick={() => void sendMessage()} disabled={msgBusy || !msgText.trim()} className={primaryBtn}>
               {msgBusy ? "Sendet …" : "Nachricht senden"}
             </button>
-            {feedback && <p className="mt-3 text-[13.5px] font-medium text-soft">{feedback}</p>}
+            {feedback && <p className="mt-3 text-[14px] font-medium text-soft">{feedback}</p>}
             {people.length === 0 && !isAdmin && (
-              <p className="mt-3 text-[13.5px] font-medium text-soft">Noch keine Team-Mitglieder da.</p>
+              <p className="mt-3 text-[14px] font-medium text-soft">Noch keine Team-Mitglieder da.</p>
             )}
           </>
         ) : (
@@ -391,12 +344,12 @@ export default function CreateMenuSheet() {
                 <ObjectIcon name={activeShift.label || "Schicht"} size={44} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[16px] font-bold tracking-tight">{activeShift.label || "Schicht"}</span>
-                  <span className="mt-0.5 flex items-center gap-1.5 text-[13px] font-medium text-soft">
+                  <span className="mt-0.5 flex items-center gap-1.5 text-[14px] font-medium text-soft">
                     <span className={`h-2 w-2 shrink-0 rounded-full ${activeShift.status === "paused" ? "bg-pause" : "bg-live"}`} aria-hidden />
                     {activeShift.status === "paused" ? "Pause" : "Läuft"} seit {timeLabel(activeShift.startAt)} Uhr
                   </span>
                 </span>
-                <span className="shrink-0 rounded-full bg-primary px-4 py-2 text-[13.5px] font-bold text-white">Öffnen</span>
+                <span className="shrink-0 rounded-full bg-primary px-4 py-2 text-[14px] font-bold text-white">Öffnen</span>
               </button>
             ) : upcoming.length > 0 ? (
               <div className="mt-3 flex flex-col gap-2">
@@ -405,7 +358,7 @@ export default function CreateMenuSheet() {
                     <ObjectIcon name={e.label || e.title} size={44} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[16px] font-bold tracking-tight">{e.label || e.title}</span>
-                      <span className="mt-0.5 block truncate text-[13px] font-medium tabular-nums text-soft">
+                      <span className="mt-0.5 block truncate text-[14px] font-medium tabular-nums text-soft">
                         {dayLabel(e.date)}, {e.startTime}{e.endTime ? ` – ${e.endTime}` : ""} Uhr
                       </span>
                     </span>
@@ -413,7 +366,7 @@ export default function CreateMenuSheet() {
                       type="button"
                       onClick={() => void startEntry(e)}
                       disabled={startBusy !== null}
-                      className={`shrink-0 rounded-full px-4 py-2 text-[13.5px] font-bold transition active:scale-95 disabled:opacity-50 ${
+                      className={`shrink-0 rounded-full px-4 py-2 text-[14px] font-bold transition active:scale-95 disabled:opacity-50 ${
                         i === 0 ? "bg-primary text-white" : "sheet-icon text-ink"
                       }`}
                     >
@@ -427,20 +380,20 @@ export default function CreateMenuSheet() {
                 Keine Schicht geplant. Neue Einsätze erscheinen hier von selbst.
               </p>
             )}
-            {feedback && <p className="mt-3 text-[13.5px] font-medium text-danger">{feedback}</p>}
+            {feedback && <p className="mt-3 text-[14px] font-medium text-danger">{feedback}</p>}
 
             <h2 className="mt-8 text-[22px] font-bold tracking-tight">Schreiben</h2>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              {tile(() => { setFeedback(""); setView("ki"); }, <Iris size={30} tone="grau" />, "Mit KI steuern", "In einfachen Sätzen fragen und planen", true)}
-              {tile(() => { setFeedback(""); setView("note"); }, ic("M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"), "Notiz", "Hinweis, Schaden, Übergabe")}
-              {tile(() => { setFeedback(""); setView("message"); }, ic("M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"), "Nachricht", "Direkt ans Team")}
+              {tile(() => { setFeedback(""); setView("ki"); }, <Iris state="idle" tone="grau" size={34} />, "Mit KI steuern", "grey", true)}
+              {tile(() => { setFeedback(""); setView("note"); }, <Icon3d src="/icons3d/dokumente.png" />, "Notiz", "blue")}
+              {tile(() => { setFeedback(""); setView("message"); }, <Icon3d src="/icons3d/chat.png" />, "Nachricht", "coral")}
             </div>
 
             {isAdmin && (
               <>
                 <h2 className="mt-8 text-[22px] font-bold tracking-tight">Neu erstellen</h2>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  {ROWS.map((r) => tile(() => choose(r.kind), r.icon, r.label, r.hint))}
+                  {ROWS.map((r) => tile(() => choose(r.kind), <Icon3d src={r.icon} />, r.label, r.tone))}
                 </div>
               </>
             )}

@@ -1268,7 +1268,7 @@ export default function AdminView() {
                                 disabled={busy}
                                 className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
                               >
-                                Zurück
+                                Zurückschicken
                               </button>
                             </span>
                           </li>

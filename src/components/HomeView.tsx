@@ -401,6 +401,63 @@ export default function HomeView({
     window.addEventListener("schifta:nav-reset", reset);
     return () => window.removeEventListener("schifta:nav-reset", reset);
   }, []);
+  // Suche → Aufgabe öffnen (Stefan, 13.12.2026): Die Suche legt die
+  // gesuchte Aufgaben-ID ab und feuert „schifta:open-task"; sobald die
+  // Aufgabe geladen ist, öffnet sich ihre Detailseite.
+  const [openReq, setOpenReq] = useState(0);
+  useEffect(() => {
+    const on = () => setOpenReq((n) => n + 1);
+    window.addEventListener("schifta:open-task", on);
+    return () => window.removeEventListener("schifta:open-task", on);
+  }, []);
+  useEffect(() => {
+    let want: string | null = null;
+    try {
+      want = sessionStorage.getItem("schifta:open-task");
+    } catch {
+      want = null;
+    }
+    if (!want) return;
+    const hit = tasks.find((t) => t.id === want);
+    if (!hit) return;
+    try {
+      sessionStorage.removeItem("schifta:open-task");
+    } catch {
+      /* egal */
+    }
+    setDetailProject(null);
+    setDetailTask(hit);
+    window.scrollTo({ top: 0 });
+  }, [tasks, openReq]);
+
+  // App-Verlauf (Desktop-Zurück in der Seitenleiste): jedes geöffnete
+  // Detail meldet einen Schritt an; „schifta:nav-back" schließt das
+  // innerste offene Detail.
+  const detailRef = useRef<{ task: boolean; project: boolean }>({ task: false, project: false });
+  useEffect(() => {
+    if (detailTask && !detailRef.current.task) window.dispatchEvent(new Event("schifta:nav-detail"));
+    detailRef.current.task = Boolean(detailTask);
+  }, [detailTask]);
+  useEffect(() => {
+    if (detailProject && !detailRef.current.project) window.dispatchEvent(new Event("schifta:nav-detail"));
+    detailRef.current.project = Boolean(detailProject);
+  }, [detailProject]);
+  useEffect(() => {
+    const back = (e: Event) => {
+      const d = (e as CustomEvent<{ handled: boolean }>).detail;
+      if (!d || d.handled) return;
+      if (detailRef.current.task) {
+        d.handled = true;
+        setDetailTask(null);
+      } else if (detailRef.current.project) {
+        d.handled = true;
+        setDetailProject(null);
+      }
+      if (d.handled) window.scrollTo({ top: 0 });
+    };
+    window.addEventListener("schifta:nav-back", back);
+    return () => window.removeEventListener("schifta:nav-back", back);
+  }, []);
 
   useEffect(() => {
     // PERFORMANCE (Stefan, 23:04 Uhr): Zwei Stufen. SOFORT nur das,

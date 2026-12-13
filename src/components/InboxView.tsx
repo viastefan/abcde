@@ -230,7 +230,7 @@ export default function InboxView() {
             {n.title}
           </span>
           <span className="mt-0.5 block text-sm leading-snug text-soft">{n.body}</span>
-          <span className="mt-1 block text-[12px] text-faint">
+          <span className="mt-1 block text-[14px] text-faint">
             {whenLabel(n.createdAt)}
             {box === "trash" && n.deletedAt ? `, gelöscht ${whenLabel(n.deletedAt).replace(/^Heute, /, "heute ")}` : ""}
           </span>
@@ -256,7 +256,7 @@ export default function InboxView() {
           <button
             type="button"
             onClick={() => void act(n, "restore")}
-            className="press h-8 rounded-full bg-fill px-3.5 text-[13px] font-semibold text-ink transition hover:opacity-80"
+            className="press h-8 rounded-full bg-fill px-3.5 text-[14px] font-semibold text-ink transition hover:opacity-80"
           >
             Wiederherstellen
           </button>
@@ -324,7 +324,7 @@ export default function InboxView() {
                 <div className="flex items-center gap-2">
                   <h3 className="text-[15px] font-bold tracking-tight">{module.title}</h3>
                   {moduleUnread > 0 && (
-                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-bold text-paper">
+                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[14px] font-bold text-paper">
                       {moduleUnread}
                     </span>
                   )}

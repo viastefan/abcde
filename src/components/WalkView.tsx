@@ -202,7 +202,7 @@ export default function WalkView() {
         <div className="mt-6 rounded-card p-5 ring-1 ring-line">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="font-semibold tracking-tight">{active.title}</h3>
-            <span className="text-[13px] text-faint">seit {timeLabel(active.startedAt)} Uhr · {active.entries.length} Einträge</span>
+            <span className="text-[14px] text-faint">seit {timeLabel(active.startedAt)} Uhr · {active.entries.length} Einträge</span>
           </div>
 
           <div className="mt-4 flex flex-col gap-2">
@@ -220,7 +220,7 @@ export default function WalkView() {
                 <button
                   key={cat}
                   onClick={() => setCategory(cat)}
-                  className={`flex-1 rounded-full px-3 py-2 text-[13px] font-semibold transition ${
+                  className={`flex-1 rounded-full px-3 py-2 text-[14px] font-semibold transition ${
                     category === cat ? "sel-on" : "bg-white ring-1 ring-line hover:bg-fill"
                   }`}
                 >
@@ -245,7 +245,7 @@ export default function WalkView() {
                 Speichern
               </button>
             </div>
-            {hint && <p className="text-[13px] text-soft">{hint}</p>}
+            {hint && <p className="text-[14px] text-soft">{hint}</p>}
           </div>
 
           {active.entries.length > 0 && (
@@ -260,11 +260,11 @@ export default function WalkView() {
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{e.note}</p>
-                    <p className="text-[12px] text-faint">
+                    <p className="text-[14px] text-faint">
                       {timeLabel(e.at)} Uhr{e.geo ? " · Standort ✓" : ""}
                     </p>
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${CAT_STYLE[e.category]}`}>
+                  <span className={`rounded-full px-2.5 py-1 text-[14px] font-semibold ${CAT_STYLE[e.category]}`}>
                     {CATEGORY_LABEL[e.category]}
                   </span>
                 </li>
@@ -275,7 +275,7 @@ export default function WalkView() {
           {/* Eigene Unterschrift am Rundgang-Ende (optional, Bündel 8) */}
           <div className="mt-5 pt-4">
             {signImage ? (
-              <p className="flex items-center gap-3 text-[13px] text-soft">
+              <p className="flex items-center gap-3 text-[14px] text-soft">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={signImage} alt="Eigene Unterschrift" className="h-10 rounded-lg bg-white px-2 py-1 ring-1 ring-line" />
                 Unterschrift übernommen
@@ -286,7 +286,7 @@ export default function WalkView() {
             ) : (
               <button
                 onClick={() => setSignOpen((v) => !v)}
-                className="text-[13px] font-semibold text-ink transition hover:opacity-70"
+                className="text-[14px] font-semibold text-ink transition hover:opacity-70"
               >
                 Selbst unterschreiben {signOpen ? "▾" : "▸"}
               </button>
@@ -323,7 +323,7 @@ export default function WalkView() {
               <li key={w.id} className="rounded-card px-5 py-4 ring-1 ring-line">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold tracking-tight">{w.title}</span>
-                  <span className="text-[13px] text-faint">{dateLabel(w.startedAt)}</span>
+                  <span className="text-[14px] text-faint">{dateLabel(w.startedAt)}</span>
                 </div>
                 {w.report && (
                   <>
@@ -332,7 +332,7 @@ export default function WalkView() {
                       {w.report.sentTo ? ` · an ${w.report.sentTo} gesendet` : ""}
                       {w.signature ? ` · Unterschrieben · ${w.signature.name}` : ""}
                     </p>
-                    <pre className="mt-3 whitespace-pre-wrap rounded-2xl bg-white p-4 font-sans text-[13px] leading-[1.5] text-soft ring-1 ring-fill">
+                    <pre className="mt-3 whitespace-pre-wrap rounded-2xl bg-white p-4 font-sans text-[14px] leading-[1.5] text-soft ring-1 ring-fill">
                       {w.report.summary}
                     </pre>
                     <div className="mt-3 flex gap-2">
@@ -356,7 +356,7 @@ export default function WalkView() {
                 <button
                   onClick={() => patch(w.id, "delete")}
                   disabled={busy}
-                  className="mt-2 text-[13px] font-medium text-faint transition hover:text-danger"
+                  className="mt-2 text-[14px] font-medium text-faint transition hover:text-danger"
                 >
                   Löschen
                 </button>
@@ -365,7 +365,7 @@ export default function WalkView() {
           </ul>
         </>
       )}
-      {hint && finished.length > 0 && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
+      {hint && finished.length > 0 && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
     </section>
   );
 }

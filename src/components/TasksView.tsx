@@ -59,7 +59,7 @@ function ProgressRing({ done, total, size = 46 }: { done: number; total: number;
           <path d="M4 12.5l5 5L20 6.5" className="animate-checkdraw" />
         </svg>
       ) : (
-        <span className="absolute text-[13px] font-bold tabular-nums text-ink">
+        <span className="absolute text-[14px] font-bold tabular-nums text-ink">
           {done}/{total}
         </span>
       )}
@@ -243,7 +243,7 @@ export function TaskCard({
               <AreaDot key={a.id} area={a} size={26} delay={index * 70 + i * 60 + 200} />
             ))}
             {(task.dueTime || notToday) && (
-              <span className="ml-1 rounded-full bg-fill px-2.5 py-1 text-[13px] font-semibold tabular-nums text-ink">
+              <span className="ml-1 rounded-full bg-fill px-2.5 py-1 text-[14px] font-semibold tabular-nums text-ink">
                 {notToday ? new Date(`${task.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short" }) : ""}
                 {notToday && task.dueTime ? ", " : ""}
                 {task.dueTime ? `bis ${task.dueTime}` : ""}

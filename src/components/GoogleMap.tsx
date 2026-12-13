@@ -137,7 +137,7 @@ export default function GoogleMap({
         // Eigene runde Glas-Tasten statt der Google-Bedienelemente.
         zoomControl: false,
         styles: document.documentElement.classList.contains("dark") ? NIGHT_STYLES : CALM_STYLES,
-        backgroundColor: document.documentElement.classList.contains("dark") ? "#1b1e24" : "#f2f1ec",
+        backgroundColor: document.documentElement.classList.contains("dark") ? "#1f1e1b" : "#f2f1ec",
         gestureHandling: "cooperative",
       });
       mapRef.current = map;

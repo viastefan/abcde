@@ -7,6 +7,7 @@
  * Textarm: Name, Art, Objekt, Termin — mehr nicht.
  */
 import { useCallback, useEffect, useState } from "react";
+import PageAction from "./PageAction";
 import { DEVICE_KINDS } from "@/lib/devices";
 import type { Device, DeviceDueState, JobSite } from "@/lib/types";
 import { EmptyState, ErrorNote, SkeletonRows } from "./UiStates";
@@ -15,7 +16,7 @@ type DeviceRow = Device & { due: DeviceDueState };
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
-const labelCls = "mb-1.5 block text-[13px] font-semibold text-soft";
+const labelCls = "mb-1.5 block text-[14px] font-semibold text-soft";
 
 function dateLabel(iso?: string): string {
   if (!iso) return "—";
@@ -28,7 +29,7 @@ function DueChip({ due, date }: { due: DeviceDueState; date?: string }) {
     return <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-red">Wartung fällig</span>;
   if (due === "bald")
     return <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-violet">Wartung bald</span>;
-  return <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">Wartung {dateLabel(date)}</span>;
+  return <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[14px] font-semibold text-soft">Wartung {dateLabel(date)}</span>;
 }
 
 export default function DevicesView() {
@@ -127,15 +128,9 @@ export default function DevicesView() {
   return (
     <div>
       {isAdmin && !showForm && (
-        <button
-          onClick={openNew}
-          className="press flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3.5 text-base font-semibold text-white hover:bg-primary/80"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Gerät hinzufügen
-        </button>
+        <PageAction onClick={openNew} icon="plus">
+          Gerät
+        </PageAction>
       )}
 
       {showForm && isAdmin && (
@@ -200,7 +195,7 @@ export default function DevicesView() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[16px] font-semibold tracking-tight">{d.name}</p>
-                <p className="mt-0.5 truncate text-[13px] text-faint">
+                <p className="mt-0.5 truncate text-[14px] text-faint">
                   {d.kind}
                   {d.siteName ? ` · ${d.siteName}` : ""}
                   {d.note ? ` · ${d.note}` : ""}
@@ -210,10 +205,10 @@ export default function DevicesView() {
             </div>
             {isAdmin && (
               <div className="mt-3 flex gap-2">
-                <button onClick={() => openEdit(d)} className="rounded-full bg-fill px-4 py-2 text-[13px] font-semibold transition hover:bg-line">
+                <button onClick={() => openEdit(d)} className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:bg-line">
                   Ändern
                 </button>
-                <button onClick={() => void remove(d)} className="rounded-full bg-fill px-4 py-2 text-[13px] font-semibold text-danger transition hover:bg-danger/10">
+                <button onClick={() => void remove(d)} className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-danger transition hover:bg-danger/10">
                   Entfernen
                 </button>
               </div>

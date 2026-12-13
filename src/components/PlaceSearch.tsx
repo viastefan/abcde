@@ -75,13 +75,13 @@ export default function PlaceSearch({
               >
                 <span className="shrink-0 text-[14px] font-bold tabular-nums">{p.zip}</span>
                 <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{p.place}</span>
-                <span className="shrink-0 text-[12px] font-medium text-faint">{p.state}</span>
+                <span className="shrink-0 text-[14px] font-medium text-faint">{p.state}</span>
               </button>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-1.5 text-[11.5px] font-medium text-faint">
+      <p className="mt-1.5 text-[14px] font-medium text-faint">
         Ortsdaten: GeoNames (CC BY 4.0) — Koordinaten = Ortsmitte, der Radius fängt den Rest ab.
       </p>
     </div>

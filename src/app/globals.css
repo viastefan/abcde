@@ -2457,3 +2457,130 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
 .dark .map-ctrl { color: #f4f3ee; background: rgba(31, 30, 27, .7); box-shadow: 0 4px 14px -6px rgba(0,0,0,.6), inset 0 0 0 .5px rgba(255,255,255,.12); }
 @media (prefers-reduced-transparency: reduce) { .map-ctrl { background: #fffcf6; } .dark .map-ctrl { background: #1f1e1b; } }
 @media (prefers-reduced-motion: reduce) { .map-ctrl, .team-soft, .team-danger { transition: none; } }
+
+/* ═══ Paket „ui" (13.12.2026): Sheets, Lesbarkeit, Design-Feinschliff ═══ */
+/* Runde Kopf-Knöpfe der Seitenleiste (Zurück, Einklappen): ein Stil. */
+.side-head-btn { background-color: rgb(23 24 28 / 0.055); }
+.side-head-btn:not(:disabled):hover { background-color: rgb(23 24 28 / 0.09); }
+.dark .side-head-btn { background-color: rgb(255 255 255 / 0.07); }
+.dark .side-head-btn:not(:disabled):hover { background-color: rgb(255 255 255 / 0.12); }
+/* Ton-Container (Plus-Menü u. a.): Fläche = helle Tönung der Icon-Farbe,
+   Schrift = satte Variante derselben Farbe. Kontrast ≥ 4,5:1 je Modus. */
+.tone-orange { background: #fbe7d8; color: #9a4512; }
+.tone-green  { background: #e2efdc; color: #2e6b2c; }
+.tone-blue   { background: #e1e7fa; color: #2141b8; }
+.tone-violet { background: #e7e5f8; color: #4639a8; }
+.tone-amber  { background: #fbedcd; color: #7e5300; }
+.tone-coral  { background: #fbe2d9; color: #a63a20; }
+.tone-teal   { background: #dcefe9; color: #1b6b5b; }
+.tone-grey   { background: #ebe8dd; color: #3d3b35; }
+.dark .tone-orange { background: rgb(229 139 77 / 0.16); color: #f4b98f; }
+.dark .tone-green  { background: rgb(120 168 102 / 0.17); color: #b3d9a4; }
+.dark .tone-blue   { background: rgb(110 145 235 / 0.17); color: #b4c7f8; }
+.dark .tone-violet { background: rgb(128 120 230 / 0.18); color: #c4bff6; }
+.dark .tone-amber  { background: rgb(235 171 59 / 0.15); color: #f2cd85; }
+.dark .tone-coral  { background: rgb(239 119 88 / 0.16); color: #f6b4a0; }
+.dark .tone-teal   { background: rgb(112 181 156 / 0.16); color: #a6dcc8; }
+.dark .tone-grey   { background: rgb(255 255 255 / 0.07); color: #e6e2d8; }
+:is(.tone-orange, .tone-green, .tone-blue, .tone-violet, .tone-amber, .tone-coral, .tone-teal, .tone-grey):where(button, a):active { filter: brightness(0.97); }
+.side-search { background-color: rgb(23 24 28 / 0.045); }
+.side-search:hover { background-color: rgb(23 24 28 / 0.08); }
+.dark .side-search { background-color: rgb(255 255 255 / 0.06); }
+.dark .side-search:hover { background-color: rgb(255 255 255 / 0.1); }
+/* Such-Treffer: Auswahl als ruhige Tönung, kein Rand. */
+.search-row:hover, .search-row.is-sel { background-color: rgb(23 24 28 / 0.05); }
+.dark .search-row:hover, .dark .search-row.is-sel { background-color: rgb(255 255 255 / 0.07); }
+
+/* Lesbarkeit: die leiseste Text-Stufe erfüllt jetzt AA (gemessen):
+   hell #67635a auf Creme 5,3:1 / auf Karte 5,8:1; dunkel #a29d91 auf
+   Grund 6,7:1. Eine „kaum sichtbar"-Stufe gibt es nicht mehr. */
+html:not(.dark) { --color-faint: #67635a; }
+.dark { --color-faint: #a29d91; }
+
+/* Dunkel = warmes Desert, nie Blaugrau (feste Regel): die kühlen
+   Grundwerte (#101216 / #1b1e24 / #2b2f36) auf die warme Leiter. */
+.dark {
+  --color-paper: #161513;
+  --color-fill: #1f1e1b;
+  --color-line: #2e2c28;
+  --color-divider: #1c1b18;
+  --color-primary-soft: #3a4560;
+  --color-primary-faint: #2b3142;
+}
+.dark .sheet-surface { background-color: #1c1b18; }
+.dark .sheet-tile { background-color: #262420; }
+.dark .sheet-icon { background-color: #302e29; }
+.dark .sheet-glass { background-color: rgba(31, 30, 27, 0.95); }
+.dark :is([class*="bg-white/60"], [class*="bg-white/65"], [class*="bg-white/70"], [class*="bg-white/75"], [class*="bg-white/80"], [class*="bg-white/85"], [class*="bg-white/90"], [class*="bg-white/95"]):not(.auth-stage *) {
+  background-color: rgba(40, 38, 34, 0.92);
+}
+.dark .cal-band { background-color: #0f0e0c; }
+.dark .shift-list { background: rgba(38, 36, 32, 0.6); }
+.dark .book-call-pop { background: rgba(38, 36, 32, 0.92); }
+.dark .app-composer-pill { background: rgba(38, 36, 32, 0.74); }
+.dark .map-ground { background-color: #1f1e1b; }
+.dark .map-pill { background: color-mix(in srgb, #161513 78%, transparent); }
+.dark :is([class~="bg-primary"], [class*="bg-primary/"]):not(.auth-stage *),
+.dark :is([class~="bg-primary"], [class*="bg-primary/"]) :where(.text-white, [class*="text-white/"]):not(.auth-stage *) {
+  color: #161513;
+}
+
+/* Unterseiten einheitlich (Paket „ui"): ein Titel-Stil, eine Karte,
+   ein Feld — ohne Ränder und Linien, warm im Hellen, Desert im Dunkeln. */
+.page-title {
+  font-size: 28px;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+@media (min-width: 1024px) { .page-title { font-size: 32px; } }
+:root { --page-card: #fffcf6; --page-field: #f1eee5; }
+.dark { --page-card: #1f1e1b; --page-field: #2a2824; }
+.page-body :is(.rounded-card, .card-soft) {
+  background-color: var(--page-card);
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgb(40 30 10 / 0.04), 0 12px 30px -18px rgb(40 30 10 / 0.16);
+}
+.dark .page-body :is(.rounded-card, .card-soft) {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 12px 30px -18px rgb(0 0 0 / 0.6);
+}
+.page-body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea):not([class*="bg-transparent"]) {
+  background-color: var(--page-field) !important;
+  box-shadow: none;
+  border: 0;
+  font-weight: 600;
+}
+.page-body :is(input, select, textarea):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-ink) 28%, transparent);
+}
+.page-body :is(input, textarea)::placeholder { color: var(--color-faint); font-weight: 600; }
+/* Neben-Tasten mit Rand → getönt, ohne Rand. */
+.page-body button[class*="ring-line"][class*="rounded-full"]:not([class*="bg-primary"]):not([class*="bg-ink"]):not(.sel-on) {
+  box-shadow: none;
+  background-color: color-mix(in srgb, var(--color-ink) 7%, transparent) !important;
+}
+.page-body button[class*="ring-line"][class*="rounded-full"]:not([class*="bg-primary"]):not([class*="bg-ink"]):not(.sel-on):hover {
+  background-color: color-mix(in srgb, var(--color-ink) 11%, transparent) !important;
+}
+/* Listen-Karten mit Rand (li/div ring-1) → Karte ohne Rand. */
+.page-body :is(li, div, article, button:not([class*="rounded-full"]))[class*="ring-1"][class*="ring-line"] {
+  box-shadow: 0 1px 2px rgb(40 30 10 / 0.04), 0 12px 30px -18px rgb(40 30 10 / 0.16);
+  background-color: var(--page-card) !important;
+}
+/* Verschachtelte Kacheln in einer Karte: Ton statt zweiter Karte. */
+.page-body :is(.rounded-card, .card-soft, [class*="ring-line"]) :is(li, div)[class*="ring-1"][class*="ring-line"] {
+  box-shadow: none;
+  background-color: color-mix(in srgb, var(--color-ink) 4%, transparent) !important;
+}
+.dark .page-body :is(li, div, article, button:not([class*="rounded-full"]))[class*="ring-1"][class*="ring-line"] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+/* Abschnitts-Überschriften in Unterseiten: eine Größe. */
+.page-body h3.text-section, .page-body h4.text-section { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+
+/* Paket „ui": Auswahl-Zustand wie auf main (c960124) — dezent grau, nie schwarz.
+   Gleiche Werte wie dort, damit der Merge nichts verändert. */
+.sel-on { background-color: rgba(40, 30, 10, 0.075); color: var(--color-ink); }
+.dark .sel-on { background-color: rgba(255, 255, 255, 0.09); color: #f4f3ee; }
+@media (hover: hover) { .sel-on:hover { background-color: rgba(40, 30, 10, 0.1); } .dark .sel-on:hover { background-color: rgba(255, 255, 255, 0.12); } }
