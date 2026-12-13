@@ -13,6 +13,7 @@
  * auch dort oben im Inhalt, der Avatar-Knopf nur mobil.
  */
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
 import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-nav";
@@ -212,6 +213,71 @@ export default function AppTopBar({
   // der Firma abgeleitet — der Wechsler ist Admin-Sache.
   const memberProject =
     groupRows.length === 1 ? groupRows[0].name : company?.sites.length === 1 ? company.sites[0] : "";
+
+  // Nachrichten am Desktop UNTER der Begrüßung (Stefan, 13.12.2026):
+  // Die Startseite stellt einen Platz (#home-notices) bereit; ab 1024 px
+  // landen die Hinweis-Karten dort, nie über „Guten Morgen“.
+  const [wide, setWide] = useState(false);
+  const [noticeSlot, setNoticeSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  useEffect(() => {
+    if (!showNotices) {
+      setNoticeSlot(null);
+      return;
+    }
+    const find = () => {
+      const el = document.getElementById("home-notices");
+      setNoticeSlot((cur) => (cur === el ? cur : el));
+    };
+    find();
+    const t = window.setInterval(find, 400);
+    return () => window.clearInterval(t);
+  }, [showNotices]);
+  const noticesEl = (
+        <div className="mt-3 flex flex-col gap-2">
+          {fresh.map((n) => (
+            <div
+              key={n.id}
+              className="animate-rise flex items-start gap-3 rounded-[20px] bg-white/75 p-3.5 pr-2.5 shadow-pop backdrop-blur-xl"
+            >
+              <span
+                className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ background: KIND_DOT[n.kind] || "#8a8f98" }}
+                aria-hidden
+              />
+              <button type="button" onClick={onOpenInbox} className="min-w-0 flex-1 text-left">
+                <span className="block truncate text-[14.5px] font-bold leading-snug tracking-tight">{n.title}</span>
+                {n.body && <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-soft">{n.body}</span>}
+              </button>
+              <button
+                type="button"
+                onClick={() => void dismiss(n.id)}
+                aria-label="Hinweis ausblenden, bleibt in der Inbox"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-faint transition hover:bg-fill hover:text-ink active:scale-95"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+          ))}
+          {unread > fresh.length && (
+            <button
+              type="button"
+              onClick={onOpenInbox}
+              className="self-start rounded-full bg-fill px-3.5 py-1.5 text-[14px] font-semibold text-soft transition hover:text-ink"
+            >
+              + {unread - fresh.length} weitere in der Inbox
+            </button>
+          )}
+        </div>
+  );
 
   return (
     // Abstand zur Infoleiste (Stefan, 23:41 Uhr): Die Kopfzeile sass
@@ -449,45 +515,7 @@ export default function AppTopBar({
         </div>
       </Sheet>
 
-      {showNotices && fresh.length > 0 && (
-        <div className="mt-3 flex flex-col gap-2">
-          {fresh.map((n) => (
-            <div
-              key={n.id}
-              className="animate-rise flex items-start gap-3 rounded-[20px] bg-white/75 p-3.5 pr-2.5 shadow-pop backdrop-blur-xl"
-            >
-              <span
-                className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ background: KIND_DOT[n.kind] || "#8a8f98" }}
-                aria-hidden
-              />
-              <button type="button" onClick={onOpenInbox} className="min-w-0 flex-1 text-left">
-                <span className="block truncate text-[14.5px] font-bold leading-snug tracking-tight">{n.title}</span>
-                {n.body && <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-soft">{n.body}</span>}
-              </button>
-              <button
-                type="button"
-                onClick={() => void dismiss(n.id)}
-                aria-label="Hinweis ausblenden, bleibt in der Inbox"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-faint transition hover:bg-fill hover:text-ink active:scale-95"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </div>
-          ))}
-          {unread > fresh.length && (
-            <button
-              type="button"
-              onClick={onOpenInbox}
-              className="self-start rounded-full bg-fill px-3.5 py-1.5 text-[14px] font-semibold text-soft transition hover:text-ink"
-            >
-              + {unread - fresh.length} weitere in der Inbox
-            </button>
-          )}
-        </div>
-      )}
+      {showNotices && fresh.length > 0 && (wide && noticeSlot ? createPortal(noticesEl, noticeSlot) : noticesEl)}
     </div>
   );
 }

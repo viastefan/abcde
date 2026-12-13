@@ -1003,6 +1003,8 @@ export default function HomeView({
         {/* FINAL (Stefan, 16:38 Uhr): Unter der Begrüßung steht NICHTS —
             kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}
       </div>
+      {/* Desktop: neue Nachrichten stehen hier, unter der Begrüßung. */}
+      <div id="home-notices" className="hidden lg:block lg:[&>div]:mt-6" />
 
       {/* ── Paket ki (13.12.2026): Plan mit KI erstellen (Admin, Plus) und
           der verteilte Plan (Admin: Zusagen/Wünsche, Team: „Dein Plan"). */}

@@ -2680,6 +2680,8 @@ html:not(.dark) { --color-faint: #67635a; }
   gap: 8px;
   transition: opacity 0.35s var(--au-ease), transform 0.5s var(--au-ease);
 }
+.au-start { touch-action: none; }
+.au-start.is-lifting { transition: none; }
 .au-root.is-open .au-start { opacity: 0; transform: translateY(16px); pointer-events: none; }
 .au-start-row { display: flex; justify-content: center; gap: 8px; }
 .au-start-error { color: #fff; font-size: 15px; font-weight: 600; text-align: center; }
@@ -2715,7 +2717,8 @@ html:not(.dark) { --color-faint: #67635a; }
   height: 5px;
   margin: 0 auto 14px;
   border-radius: 999px;
-  background: var(--au-fill-2);
+  /* kein sichtbarer Griff: Ziehen geht trotzdem */
+  background: transparent;
 }
 .au-x {
   position: absolute;

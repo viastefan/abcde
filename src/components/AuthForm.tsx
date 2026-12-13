@@ -305,6 +305,45 @@ export default function AuthForm({
     if (dy > 140 || (dy > 40 && v > 0.6)) closeSheet();
   };
 
+  /* Start-Schirm: die Wege unten sind schon der Fuß des Sheets.
+     Hochziehen öffnet das Formular, ein Tipp auf eine Taste bleibt ein Tipp. */
+  const lift = useRef<{ y: number; t: number; moved: boolean } | null>(null);
+  const [liftY, setLiftY] = useState(0);
+  const liftMovedRef = useRef(false);
+  const onLiftStart = (e: React.PointerEvent) => {
+    if (formOpen || window.matchMedia("(min-width: 1024px)").matches) return;
+    lift.current = { y: e.clientY, t: performance.now(), moved: false };
+  };
+  const onLiftMove = (e: React.PointerEvent) => {
+    const l = lift.current;
+    if (!l) return;
+    const dy = e.clientY - l.y;
+    if (!l.moved && Math.abs(dy) > 8) {
+      l.moved = true;
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    }
+    if (l.moved) setLiftY(dy < 0 ? Math.max(dy, -160) : Math.sqrt(dy) * 2);
+  };
+  const onLiftEnd = (e: React.PointerEvent) => {
+    const l = lift.current;
+    lift.current = null;
+    setLiftY(0);
+    if (!l || !l.moved) return;
+    liftMovedRef.current = true;
+    setTimeout(() => (liftMovedRef.current = false), 350);
+    const dy = e.clientY - l.y;
+    const v = dy / Math.max(1, performance.now() - l.t);
+    if (dy < -60 || (dy < -20 && v < -0.5)) setFormOpen(true);
+  };
+  const onLiftClickCapture = (e: React.MouseEvent) => {
+    // nach einem Zug kein versehentlicher Tipp auf die Taste darunter
+    if (liftMovedRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      liftMovedRef.current = false;
+    }
+  };
+
   const [demoBusy, setDemoBusy] = useState(false);
   const [demoError, setDemoError] = useState("");
   async function startDemo() {
@@ -479,7 +518,16 @@ export default function AuthForm({
 
         <div className="au-side">
           {/* Handy: Start-Schirm — Marke oben, unten die Wege */}
-          <div className="au-start" aria-hidden={formOpen}>
+          <div
+            className={`au-start ${liftY ? "is-lifting" : ""}`}
+            aria-hidden={formOpen}
+            style={liftY ? { transform: `translateY(${liftY}px)` } : undefined}
+            onPointerDown={onLiftStart}
+            onPointerMove={onLiftMove}
+            onPointerUp={onLiftEnd}
+            onPointerCancel={onLiftEnd}
+            onClickCapture={onLiftClickCapture}
+          >
             <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
               {mode === "register" ? "Konto erstellen" : "Anmelden"}
             </button>
