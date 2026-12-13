@@ -3746,3 +3746,7 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
 .site-scope .site-obj-strip { margin-inline: -20px; padding-inline: 20px; scroll-padding-inline: 20px; }
 @media (min-width: 640px) { .site-scope .site-obj-strip { margin-inline: -32px; padding-inline: 32px; scroll-padding-inline: 32px; } }
 @media (min-width: 1024px) { .site-scope .site-obj-strip { margin-inline: 0; padding-inline: 0; } }
+
+/* Menschen-Kugel: Umschalter wie im Vorbild (Pille, weiche Fläche) */
+.site-seg { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.dark .site-seg { background: rgba(255, 255, 255, 0.06); }

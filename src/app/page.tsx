@@ -9,6 +9,7 @@ import SiteLiveWunsch from "@/components/SiteLiveWunsch";
 import SiteWechsel from "@/components/SiteWechsel";
 import SiteVertrauen from "@/components/SiteVertrauen";
 import SiteObjekte from "@/components/SiteObjekte";
+import SiteMenschen from "@/components/SiteMenschen";
 import { TARIFE, monatspreis } from "@/lib/tarif";
 import PriceBand from "@/components/PriceBand";
 import SiteChat from "@/components/SiteChat";
@@ -85,6 +86,7 @@ export default function Home() {
           <DemoPlay />
           <SiteVorteile />
           <SiteObjekte />
+          <SiteMenschen />
           <SiteLiveWunsch />
           <ConnectorsBand />
           <SiteWechsel />
