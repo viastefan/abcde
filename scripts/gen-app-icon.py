@@ -6,6 +6,11 @@ App-Icon (Stefan, 12.12.2026, 20:08 + 20:24 Uhr): dunkler Grund (Darkmode-Paper
 Die Punkte folgen exakt der Rechnung aus src/components/Iris.tsx
 (Ruhezustand, Grau-Ton im Darkmode), nur als Vektor-Standbild.
 
+ABGELOEST (13.12.2026): Dieses Skript erzeugte das ALTE dunkle Icon.
+Aktuelle Quelle fuer alle App-Icons ist scripts/gen_app_icon.py
+(echte Iris, verformt, weiss auf Hellblau #7EA6F4) — bitte nicht mehr
+mit diesem Skript generieren, es wuerde das dunkle Design restaurieren.
+
 Aufruf:  python3 scripts/gen-app-icon.py   (braucht: pip install cairosvg)
 Schreibt: public/favicon.svg, public/icons/*, ios/.../AppIcon/icon-1024.png
 """

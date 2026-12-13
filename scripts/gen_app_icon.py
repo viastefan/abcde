@@ -1,28 +1,40 @@
 #!/usr/bin/env python3
 """
-App-Icon NEU (Stefan, 13.12.2026, 04:54 Uhr): Das alte Icon (fast
-schwarze Flaeche #101216 mit Ton-in-Ton-Punkten) wirkte zu dunkel/hart
-("nicht so boese"). NEU: freundliches HELLBLAU — Kornblumenblau
-#8AAFF6, zur Mitte hin eine Spur aufgehellt — und darauf die
-IRIS-Punktekugel in WEISS mit leichter 3D-Wirkung (hintere Punkte
-zarter/kleiner + leicht blau getoent, vordere voll weiss; dazu ein
-weicher, dezenter Schattenwurf der vorderen Punkte).
+App-Icon KORREKTUR (Stefan, 13.12.2026, 05:02 Uhr): Das Icon aus der
+letzten Runde war "nur eine Kugel" — es nutzte die perfekte, statische
+Fibonacci-Kugel aus Logo.tsx. Das echte Schifta-Zeichen ist aber die
+IRIS aus src/components/Iris.tsx: eine lebendige Punkte-Wolke, die sich
+staendig VERFORMT (Wellen ueber die Oberflaeche, Atem, Drall in den
+Denk-Zustaenden) — organisch und asymmetrisch, nie eine perfekte Kugel.
 
-Geometrie EXAKT wie src/components/Logo.tsx (irisCircles):
-140 Punkte, Fibonacci-Kugel, yaw 0.55, pitch 0.42, Radius
-1.15 + f*1.25 auf der 100er-ViewBox, f = (z2+1)/2 (Tiefe).
+Dieses Skript portiert die Zeichen-Mathematik von Iris.tsx (drawDots)
+1:1 nach Python und friert EINEN charakteristischen verformten Moment
+ein: Zustand "reasoning" (Drall aktiv), t = 5.55 s, Phase 0.
+Vermessen: Die Silhouette dieses Moments weicht ~14-20 % vom Kreis ab
+(Wellen-Harmonische H2+H3 = 14,8 %, Huell-RMS 14,0 %); die alte
+Logo-Kugel lag bei 0 %. Virtuelle Iris-Groesse 34 wie im App-Header
+-> 228 Punkte, exakt die Punktzahl/Proportion der echten Iris.
+
+Dazu Stefans Farb-Korrektur (05:02 Uhr): Hintergrund MINIMAL DUNKLER,
+eine Stufe tiefer als bisher:
+  alt: Rand #8AAFF6, Mitte #ABC7FB
+  neu: Rand #7EA6F4, Mitte #9FBEF9   (bleibt hell und freundlich)
+Darauf die Iris in WEISS (Ton "weiss" aus Iris.tsx: vorne
+[255,255,255], hinten [196,181,240]) mit leichter 3D-Tiefenstaffelung
+(hintere Punkte zarter/kleiner, weicher Schattenwurf der vorderen).
 
 Erzeugt:
   public/favicon.svg, public/icons/icon-any.svg,
-  public/icons/icon-maskable.svg (Kugel auf 86 % = Safe-Zone),
+  public/icons/icon-maskable.svg (Wolke auf 86 % = Safe-Zone),
   public/icons/icon-192.png, icon-512.png, icon-maskable-512.png,
-  apple-touch-icon.png (180), public/favicon-16/32/48.png,
-  public/favicon.ico (16/32/48).
+  public/icons/apple-touch-icon.png (180),
+  public/favicon-16/32/48.png, public/favicon.ico (16/32/48),
+  ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+  (das native iOS-Icon trug noch das alte dunkle Design — gleichgezogen).
 Aufruf: python3 scripts/gen_app_icon.py
 """
 import math
 import struct
-import zlib
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -30,91 +42,155 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 
-N = 140
-GA = math.pi * (3 - math.sqrt(5))
-YAW, PITCH = 0.55, 0.42
+# --- Der eingefrorene Iris-Moment (s. Kopf) -------------------------------
+STATE = "reasoning"
+T = 5.55
+PHASE = 0.0
+SIZE = 34.0  # virtuelle Iris-Groesse wie im App-Header
 
-# Hintergrund: #8AAFF6 am Rand, zur Mitte eine Spur heller.
-BG_EDGE = (138, 175, 246)    # #8AAFF6
-BG_CENTER = (172, 199, 251)  # sanft aufgehellt
-SHADOW = (70, 108, 196)      # dezentes Tiefen-Blau fuer den Schattenwurf
+# TARGETS aus Iris.tsx (nur die zeichnenden Werte)
+TARGETS = {
+    "idle": dict(spread=0.12, bright=0.78, scale=0.94, pulse=0.00),
+    "thinking": dict(spread=0.20, bright=0.92, scale=1.00, pulse=0.04),
+    "analyzing": dict(spread=0.19, bright=0.82, scale=0.94, pulse=0.03),
+    "reasoning": dict(spread=0.27, bright=1.00, scale=0.98, pulse=0.09),
+    "generating": dict(spread=0.15, bright=0.90, scale=1.00, pulse=0.03),
+}
+THINKING = {"thinking", "analyzing", "reasoning", "generating"}
+
+# Hintergrund NEU: eine Stufe dunkler als #8AAFF6 (alt in Klammern).
+BG_EDGE = (126, 166, 244)    # #7EA6F4  (alt: #8AAFF6)
+BG_CENTER = (159, 190, 249)  # #9FBEF9  (alt: #ABC7FB)
+SHADOW = (64, 101, 192)      # dezentes Tiefen-Blau fuer den Schattenwurf
+
+# Ton "weiss" aus Iris.tsx: [vorne, hinten]
+WEISS_FRONT = (255, 255, 255)
+WEISS_BACK = (196, 181, 240)
 
 
-def iris_points(scale=1.0):
-    """(cx, cy, r, f) auf der 100er-ViewBox, Kugel um die Mitte skaliert."""
-    pts = []
-    for i in range(N):
-        y = 1 - (i / (N - 1)) * 2
+def lattice(n):
+    """Fibonacci-Gitter wie Iris.tsx (lattice)."""
+    golden = math.pi * (3 - math.sqrt(5))
+    out = []
+    for k in range(n):
+        y = 1 - (k / max(1, n - 1)) * 2
         r = math.sqrt(max(0.0, 1 - y * y))
-        th = GA * i
-        x, z = math.cos(th) * r, math.sin(th) * r
-        x1 = x * math.cos(YAW) + z * math.sin(YAW)
-        z1 = -x * math.sin(YAW) + z * math.cos(YAW)
-        y2 = y * math.cos(PITCH) - z1 * math.sin(PITCH)
-        z2 = y * math.sin(PITCH) + z1 * math.cos(PITCH)
-        f = (z2 + 1) / 2
-        cx = 50 + (x1 * 40) * scale
-        cy = 50 - (y2 * 40) * scale
-        pts.append((cx, cy, (1.15 + f * 1.25) * (0.6 + 0.4 * scale), f))
-    return pts
+        th = golden * k
+        out.append((math.cos(th) * r, y, math.sin(th) * r))
+    return out
 
 
-def dot_rgba(f):
-    """Weiss mit Tiefenstaffelung: hinten zart + leicht blau getoent."""
-    a = 0.52 + f * 0.48
-    tint = 1.0 - (1.0 - f) * 0.18  # hintere Punkte minimal ins Blau gezogen
-    return (int(255 * tint), int(255 * tint), 255, int(255 * a))
+def iris_frame(state=STATE, t=T, phase=PHASE, size=SIZE):
+    """Ein Standbild der echten Iris — 1:1-Port von drawDots (Iris.tsx).
+
+    Rueckgabe: Liste (x, y, d, alpha, front) in Iris-Koordinaten,
+    Mitte = (0,0); d = Punktdurchmesser, front = Tiefe 0..1.
+    """
+    p = TARGETS[state]
+    count = int(min(900, max(150, size * size * 0.085 + 130)))
+    pts = lattice(count)
+    radius = size * 0.46 * p["scale"] * 0.9
+    flat = 0.0
+    twist = 1.0 if state in THINKING else 0.0
+    yaw = phase * 1.5
+    pitch = 0.32 + 0.62 * flat
+    cyaw, syaw = math.cos(yaw), math.sin(yaw)
+    cp, sp2 = math.cos(pitch), math.sin(pitch)
+    breath = (0.025 + p["pulse"]) * math.sin(t * 1.0)
+    swell = 0.7 + p["spread"] * 2.2
+    focal = radius * 5.6
+    near = radius * 0.75
+    unit = max(0.62, radius / 44)
+    out = []
+    for (x0, y0, z0) in pts:
+        wave = (0.1 * math.sin(x0 * 2.3 + t * 0.55)
+                * math.sin(y0 * 2.9 - t * 0.45 + 1.3)
+                * math.sin(z0 * 2.1 + t * 0.65 + 0.5))
+        ripple = 0.018 * math.sin(x0 * 5.1 - t * 0.8 + y0 * 3.7)
+        r = radius * (1 + (wave + ripple) * swell + breath) * (1 + 0.14 * flat)
+        tw = twist * y0 * 1.1 * math.sin(t * 0.7)
+        px0 = x0 * math.cos(tw) - z0 * math.sin(tw)
+        pz0 = x0 * math.sin(tw) + z0 * math.cos(tw)
+        x = (px0 * cyaw - pz0 * syaw) * r
+        zr = (px0 * syaw + pz0 * cyaw) * r
+        yr = y0 * r * (1 - 0.8 * flat)
+        y = yr * cp - zr * sp2
+        z = yr * sp2 + zr * cp
+        sc = focal / (focal - z)
+        front = min(1.0, max(0.0, (z / radius + 1) / 2))
+        blur = min(1.0, max(0.0, abs(z - near) / (radius * 1.5)))
+        d = unit * (0.55 + 0.38 * front) * sc + blur * blur * unit * 0.5
+        alpha = ((0.14 + 0.86 * front * front) * (1 - blur * 0.3)) / (1 + blur * blur * 0.9) * p["bright"]
+        # Sichtbarkeits-Anhebung, Nicht-Grau-Zweig aus Iris.tsx
+        alpha = min(1.0, alpha * 1.55 + 0.16)
+        d = d * 1.5 + 0.4
+        out.append((x * sc, y * sc, d, alpha, front))
+    return out
 
 
-def render(size, scale=1.0):
-    """Full-Bleed-Icon (OS maskiert selbst) in `size` px, Supersampling x3."""
-    ss = 3
-    S = size * ss
-    # Radialer Hintergrund (klein gerechnet, glatt hochskaliert)
+FRAME = iris_frame()
+ENV = max(math.hypot(x, y) + d / 2 for (x, y, d, a, f) in FRAME)
+
+
+def dot_rgba(front, alpha):
+    """Ton 'weiss' wie dotColor() in Iris.tsx (Tiefe in 24 Stufen)."""
+    fq = round(front * 24) / 24
+    r = round(WEISS_BACK[0] + (WEISS_FRONT[0] - WEISS_BACK[0]) * fq)
+    g = round(WEISS_BACK[1] + (WEISS_FRONT[1] - WEISS_BACK[1]) * fq)
+    b = round(WEISS_BACK[2] + (WEISS_FRONT[2] - WEISS_BACK[2]) * fq)
+    return (r, g, b, int(255 * min(1.0, alpha)))
+
+
+def bg_image(S):
+    """Radialer Hintergrund: Mitte #9FBEF9 -> Rand #7EA6F4."""
     G = 128
-    bg_small = Image.new("RGB", (G, G))
-    px = bg_small.load()
-    cx = cy = G / 2
-    maxd = math.hypot(cx, cy)
+    small = Image.new("RGB", (G, G))
+    px = small.load()
+    c = G / 2
+    maxd = math.hypot(c, c)
     for yy in range(G):
         for xx in range(G):
-            d = math.hypot(xx - cx, yy - cy) / maxd
+            d = math.hypot(xx - c, yy - c) / maxd
             t = min(1.0, d ** 1.4)
-            px[xx, yy] = tuple(
-                round(BG_CENTER[c] + (BG_EDGE[c] - BG_CENTER[c]) * t) for c in range(3)
-            )
-    bg = bg_small.resize((S, S), Image.BICUBIC)
-    img = bg.convert("RGBA")
-    u = S / 100.0  # ViewBox-Einheit in px
-    pts = iris_points(scale)
-    # Weicher Schatten der vorderen Haelfte (3D-Anmutung)
+            px[xx, yy] = tuple(round(BG_CENTER[k] + (BG_EDGE[k] - BG_CENTER[k]) * t) for k in range(3))
+    return small.resize((S, S), Image.BICUBIC).convert("RGBA")
+
+
+def render(size, fill=0.80):
+    """Full-Bleed-Icon (OS maskiert selbst); fill = Huell-Anteil der Breite."""
+    ss = 3
+    S = size * ss
+    k = (S * fill / 2) / ENV
+    img = bg_image(S)
+    cx = cy = S / 2
+    # Weicher Schatten der vorderen Punkte (3D-Anmutung)
     sh = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sh)
-    for cxp, cyp, rp, f in pts:
+    for (x, y, d, a, f) in FRAME:
         if f > 0.45:
-            a = int(70 * (f - 0.45) / 0.55)
-            sd.ellipse(
-                [(cxp + 0.55) * u - rp * u, (cyp + 0.95) * u - rp * u,
-                 (cxp + 0.55) * u + rp * u, (cyp + 0.95) * u + rp * u],
-                fill=SHADOW + (a,),
-            )
-    sh = sh.filter(ImageFilter.GaussianBlur(0.55 * u))
+            al = int(70 * (f - 0.45) / 0.55 * a)
+            r = d / 2 * k
+            sd.ellipse([cx + x * k + 0.012 * S - r, cy + y * k + 0.02 * S - r,
+                        cx + x * k + 0.012 * S + r, cy + y * k + 0.02 * S + r],
+                       fill=SHADOW + (al,))
+    sh = sh.filter(ImageFilter.GaussianBlur(0.012 * S))
     img = Image.alpha_composite(img, sh)
-    d = ImageDraw.Draw(img)
-    for cxp, cyp, rp, f in sorted(pts, key=lambda p: p[3]):
-        d.ellipse(
-            [cxp * u - rp * u, cyp * u - rp * u, cxp * u + rp * u, cyp * u + rp * u],
-            fill=dot_rgba(f),
-        )
+    dr = ImageDraw.Draw(img)
+    for (x, y, d, a, f) in sorted(FRAME, key=lambda p: p[4]):
+        r = d / 2 * k
+        dr.ellipse([cx + x * k - r, cy + y * k - r, cx + x * k + r, cy + y * k + r],
+                   fill=dot_rgba(f, a))
     return img.resize((size, size), Image.LANCZOS).convert("RGB")
 
 
-def svg(scale=1.0, rounded=True):
+def svg(fill=0.80, rounded=True):
+    """Dieselbe Iris-Wolke als Vektor (100er-ViewBox)."""
+    k = (fill * 50) / ENV
     circles = []
-    for cxp, cyp, rp, f in iris_points(scale):
-        r_, g_, b_, a_ = dot_rgba(f)
+    for (x, y, d, a, f) in FRAME:
+        r_, g_, b_, a_ = dot_rgba(f, a)
         circles.append(
-            f'<circle cx="{cxp:.2f}" cy="{cyp:.2f}" r="{rp:.2f}" '
+            f'<circle cx="{50 + x * k:.2f}" cy="{50 + y * k:.2f}" r="{d / 2 * k:.2f}" '
             f'fill="rgb({r_},{g_},{b_})" fill-opacity="{a_ / 255:.2f}"/>'
         )
     rx = ' rx="22"' if rounded else ""
@@ -122,7 +198,7 @@ def svg(scale=1.0, rounded=True):
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n'
         "<defs>\n"
         '<radialGradient id="bg" cx="50%" cy="42%" r="75%">\n'
-        f'<stop offset="0%" stop-color="#{BG_CENTER.hex() if hasattr(BG_CENTER, "hex") else "%02x%02x%02x" % BG_CENTER}"/>\n'
+        f'<stop offset="0%" stop-color="#{"%02x%02x%02x" % BG_CENTER}"/>\n'
         f'<stop offset="100%" stop-color="#{"%02x%02x%02x" % BG_EDGE}"/>\n'
         "</radialGradient>\n</defs>\n"
         f'<rect width="100" height="100"{rx} fill="url(#bg)"/>\n'
@@ -152,7 +228,7 @@ def main():
     (PUB / "icons").mkdir(exist_ok=True)
     render(192).save(PUB / "icons" / "icon-192.png")
     render(512).save(PUB / "icons" / "icon-512.png")
-    render(512, scale=0.86).save(PUB / "icons" / "icon-maskable-512.png")
+    render(512, fill=0.80 * 0.86).save(PUB / "icons" / "icon-maskable-512.png")
     render(180).save(PUB / "icons" / "apple-touch-icon.png")
     ico_imgs = []
     for s in (16, 32, 48):
@@ -164,8 +240,11 @@ def main():
     write_ico(PUB / "favicon.ico", ico_imgs)
     (PUB / "favicon.svg").write_text(svg())
     (PUB / "icons" / "icon-any.svg").write_text(svg())
-    (PUB / "icons" / "icon-maskable.svg").write_text(svg(scale=0.86))
-    print("OK: Icons erzeugt (Hellblau #8AAFF6, Iris weiss).")
+    (PUB / "icons" / "icon-maskable.svg").write_text(svg(fill=0.80 * 0.86))
+    ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
+    if ios_icon.parent.exists():
+        render(1024).save(ios_icon)
+    print("OK: Icons erzeugt (echte Iris, verformt; Grund #7EA6F4).")
 
 
 if __name__ == "__main__":
