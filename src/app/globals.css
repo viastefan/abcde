@@ -2434,9 +2434,16 @@ html:not(.dark) { --color-faint: #67635a; }
 :root { --page-card: #fffcf6; --page-field: #f1eee5; }
 .dark { --page-card: #1f1e1b; --page-field: #2a2824; }
 .page-body :is(.rounded-card, .card-soft) {
-  background-color: var(--page-card);
   border-radius: 24px;
   box-shadow: 0 1px 2px rgb(40 30 10 / 0.04), 0 12px 30px -18px rgb(40 30 10 / 0.16);
+}
+/* Karten-Abflachung NUR für neutrale Karten: Farbige Vollflächen aus
+   den Marken-Tokens (bg-primary / bg-field / bg-ink / bg-secondary)
+   tragen ihre eigene Text-Paarung — mit der Abflachung auf
+   --page-card wurde z. B. der Ultra-Werbe-Block (bg-primary +
+   text-white) zu weißer Schrift auf Fast-Weiß (Bug, 13.12.2026). */
+.page-body :is(.rounded-card, .card-soft):not([class~="bg-primary"]):not([class~="bg-ink"]):not([class~="bg-field"]):not([class~="bg-secondary"]) {
+  background-color: var(--page-card);
 }
 .dark .page-body :is(.rounded-card, .card-soft) {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 12px 30px -18px rgb(0 0 0 / 0.6);

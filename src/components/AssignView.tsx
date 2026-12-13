@@ -203,12 +203,12 @@ export default function AssignView() {
   if (tarif !== null && tarif !== "ultra") {
     return (
       <section>
-        <div className="rounded-card bg-primary p-6 text-white">
-          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-white/70">Schifta Ultra</p>
+        <div className="rounded-card bg-field p-6 text-inkfix">
+          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-inkfix/70">Schifta Ultra</p>
           <h3 className="mt-1.5 text-[24px] font-bold leading-[1.08] tracking-tight">
             Der Plan entsteht von selbst.
           </h3>
-          <p className="mt-2 max-w-md text-[15px] font-medium leading-[1.55] text-white/90">
+          <p className="mt-2 max-w-md text-[15px] font-medium leading-[1.55] text-inkfix/80">
             Die Auto-Einteilung mischt die Verfügbarkeiten deines Teams, erstellt den Einsatzplan
             automatisch und schiebt bei Ausfällen den Nächsten nach, der kann — inklusive
             Nachricht an den Ersatz und Meldung an dich.
@@ -219,13 +219,13 @@ export default function AssignView() {
               "Ausfall-Ersatz automatisch, mit Benachrichtigung",
               "Auto-Switch ins passende Projekt",
             ].map((f) => (
-              <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium leading-snug text-white/95">
+              <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium leading-snug text-inkfix/90">
                 <span aria-hidden className="mt-0.5 font-bold">✓</span>
                 {f}
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-[14px] font-medium text-white/75">
+          <p className="mt-4 text-[14px] font-medium text-inkfix/70">
             Ultra aktivierst du über das Preise-Symbol in der Seitenleiste.
           </p>
         </div>
