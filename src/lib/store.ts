@@ -28,7 +28,7 @@
  * Bestands-Datensätze ohne `_v` erhalten ihre Version lazy beim ersten
  * Schreibzugriff bzw. gesammelt über migrateRecordVersions() (Job-Lauf).
  */
-import { del, list, put } from "@vercel/blob";
+import { del, get, list, put } from "@vercel/blob";
 
 export type DataBackend = "memory" | "blob" | "file";
 
@@ -65,6 +65,32 @@ export function storeStatus(): {
 }
 
 const useBlob = () => activeBackend() === "blob";
+
+/**
+ * Zugriffsart der Blob-Ablage (Sicherheits-Runde, 13.12.2026).
+ * „public" (Bestand) legt jeden Datensatz unter einer festen Adresse in
+ * einem ÖFFENTLICHEN Blob-Store ab — wer die Store-Adresse und einen
+ * Pfad kennt (z. B. tmax/users/<mail>.json), kann ihn ohne Login lesen.
+ * „private" (SCHIFTA_BLOB_ACCESS=private, braucht einen PRIVATEN
+ * Blob-Store in Vercel) liest und schreibt nur noch mit dem Server-
+ * Schlüssel; Dateien kommen dann ausschließlich über /api/files.
+ */
+export function blobAccess(): "public" | "private" {
+  return (process.env.SCHIFTA_BLOB_ACCESS || "").toLowerCase() === "private" ? "private" : "public";
+}
+
+/** Datei/Datensatz aus Blob über den Server-Schlüssel lesen (beide Zugriffsarten). */
+export async function readBlobFile(path: string): Promise<{ data: Buffer; contentType: string } | null> {
+  if (activeBackend() !== "blob") return null;
+  try {
+    const res = await get(path, { access: blobAccess(), useCache: false });
+    if (!res || res.statusCode !== 200 || !res.stream) return null;
+    const buf = Buffer.from(await new Response(res.stream).arrayBuffer());
+    return { data: buf, contentType: res.blob.contentType || "application/octet-stream" };
+  } catch {
+    return null;
+  }
+}
 
 /* ── Roh-Schicht (Strings) je Adapter ──────────────────────────────────── */
 
@@ -213,6 +239,10 @@ async function blobHit(path: string): Promise<{ url: string } | null> {
 
 const blobRaw: RawAdapter = {
   async getRaw(path) {
+    if (blobAccess() === "private") {
+      const file = await readBlobFile(path);
+      return file ? file.data.toString("utf8") : null;
+    }
     const hit = await blobHit(path);
     if (!hit) return null;
     // Cache-Buster gegen die Blob-CDN (BUG-FIX 11.12.2026, Stefan:
@@ -228,7 +258,7 @@ const blobRaw: RawAdapter = {
   },
   async putRaw(path, raw) {
     const blob = await put(path, raw, {
-      access: "public",
+      access: blobAccess(),
       addRandomSuffix: false,
       allowOverwrite: true,
       contentType: "application/json",
@@ -267,12 +297,17 @@ const blobRaw: RawAdapter = {
   },
   async putFile(path, data, contentType) {
     const blob = await put(path, data, {
-      access: "public",
+      access: blobAccess(),
       addRandomSuffix: false,
       allowOverwrite: true,
       contentType,
     });
     if (blob?.url) blobUrlCache.set(path, blob.url);
+    // Privat: nie die Speicher-Adresse herausgeben, nur die login-
+    // geschützte Ausspiel-Route.
+    if (blobAccess() === "private") {
+      return `/api/files/${path.split("/").map(encodeURIComponent).join("/")}`;
+    }
     return blob.url;
   },
 };

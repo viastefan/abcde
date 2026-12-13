@@ -172,6 +172,15 @@ export async function POST(req: Request) {
   const now = new Date().toISOString();
   // Offline erfasster Start (Phase H): Geräte-Zeit zählt, ehrlich markiert.
   const start = clientTime(body);
+  // Keine Überschneidung (Sicherheits-Runde, 13.12.2026): Ein spät
+  // nachgereichter Offline-Start darf nie in eine schon beendete Schicht
+  // derselben Person fallen — sonst zählte dieselbe Zeit doppelt.
+  const lastEnd = existing
+    .map((s) => s.endAt || "")
+    .filter(Boolean)
+    .sort()
+    .pop();
+  if (lastEnd && start.at < lastEnd) start.at = lastEnd;
   const shift: Shift = {
     id: randomUUID(),
     userEmail: user.email,

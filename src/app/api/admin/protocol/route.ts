@@ -8,6 +8,7 @@
  * und die Schicht-Ereignisse selbst stehen in der Kette.
  */
 import { NextResponse } from "next/server";
+import { verifyApproval } from "@/lib/approval";
 import { listAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
@@ -40,7 +41,11 @@ export async function GET(req: Request) {
     berlinDate(new Date().toISOString()).slice(0, 7);
 
   const members = await companyMembers(company.id);
-  const people = [me, ...members.filter((m) => m.email.toLowerCase() !== me.email.toLowerCase())];
+  const owner = company.ownerEmail.toLowerCase() === me.email.toLowerCase() ? me : await findUser(company.ownerEmail);
+  const people = [
+    ...(owner ? [owner] : []),
+    ...members.filter((m) => m.email.toLowerCase() !== company.ownerEmail.toLowerCase()),
+  ];
 
   const shifts: unknown[] = [];
   for (const person of people) {
@@ -69,6 +74,10 @@ export async function GET(req: Request) {
         approval: s.approval
           ? { status: s.approval.status, byName: s.approval.byName || s.approval.by, at: s.approval.at }
           : null,
+        // Freigabe-Prüfung (Sicherheits-Runde): stimmt der Datensatz noch
+        // mit dem freigegebenen Schnappschuss überein?
+        approvalCheck: verifyApproval(s),
+        correctsShiftId: s.correctsShiftId || null,
         employeeSignedAt: s.employeeSignature?.signedAt || null,
         customerSignedAt: s.signature?.signedAt || null,
       });
@@ -78,7 +87,7 @@ export async function GET(req: Request) {
 
   const chain = await verifyProtocol(company.id);
   const entries = await listProtocol(company.id, 60);
-  const audit = (await listAudit(200)).filter((a) => a.at.slice(0, 7) === month).slice(0, 60);
+  const audit = (await listAudit({ companyId: company.id, emails: people.map((p) => p.email) }, 200)).filter((a) => a.at.slice(0, 7) === month).slice(0, 60);
 
   return NextResponse.json({ month, company: { id: company.id, name: company.name }, chain, entries, shifts, audit });
 }

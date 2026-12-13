@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
+import { approvalSnapshot, shiftTimeDigest, verifyApproval } from "@/lib/approval";
 import { notifyUser } from "@/lib/notify";
 import { berlinDateStr } from "@/lib/planist";
 import { logShiftEvent } from "@/lib/protocol";
@@ -50,6 +51,13 @@ export type TimeRow = {
   /** Nachtrag-Markierung (Bündel 10): Schicht aus freigegebenem Zeit-Nachtrag. */
   lateEntry?: boolean;
   approval?: Shift["approval"];
+  /** Prüfung der Freigabe gegen ihren Schnappschuss (lib/approval). */
+  approvalCheck?: ReturnType<typeof verifyApproval>;
+  /** Korrektur-Vorgang: ersetzt die freigegebene Schicht mit dieser ID. */
+  correctsShiftId?: string;
+  correctionReason?: string;
+  /** Plausibilität: ungewöhnlich lange Schicht (über 14 Std. netto). */
+  tooLong?: boolean;
   /** Arbeitsschein-Status (Bündel 8): Mitarbeiter- und Kunden-Unterschrift. */
   signedEmployee?: string;
   signedCustomer?: string;
@@ -109,6 +117,10 @@ export async function GET(req: Request) {
         offline: s.offline || undefined,
         lateEntry: s.lateEntry || undefined,
         approval: s.approval,
+        approvalCheck: verifyApproval(s),
+        correctsShiftId: s.correctsShiftId,
+        correctionReason: s.correctionReason,
+        tooLong: netMs(s) > 14 * 3600_000 || undefined,
         signedEmployee: s.employeeSignature?.signedAt,
         signedCustomer: s.signature?.signedAt,
       });
@@ -148,16 +160,27 @@ export async function PATCH(req: Request) {
   const wanted = new Set(ids);
   const now = new Date().toISOString();
   let decided = 0;
+  let locked = 0;
   const perPerson = new Map<string, { name: string; count: number }>();
   for (const group of groups) {
     for (const shift of group.shifts) {
       if (!wanted.has(shift.id)) continue;
+      // Gesperrt (Sicherheits-Runde): Eine freigegebene Schicht wird nie
+      // neu entschieden — weder zurückgeschickt noch erneut freigegeben.
+      // Änderungen laufen ausschließlich über den Korrektur-Vorgang.
+      if (shift.approval?.status === "freigegeben") {
+        locked += 1;
+        continue;
+      }
       shift.approval = {
         status: decision,
         by: user.email,
         byName: user.name,
         at: now,
         comment,
+        ...(decision === "freigegeben"
+          ? { digest: shiftTimeDigest(shift), snapshot: approvalSnapshot(shift) }
+          : {}),
       };
       await putJson(shiftPath(group.email, shift.id), shift);
       decided += 1;
@@ -165,12 +188,20 @@ export async function PATCH(req: Request) {
         { email: user.email, name: user.name },
         shift,
         "time.decide",
-        `Zeit ${decision === "freigegeben" ? "freigegeben" : "zurückgeschickt"} · ${group.name} · Schicht ${shift.startAt}${comment ? ` · Hinweis: ${comment}` : ""}`,
+        `Zeit ${decision === "freigegeben" ? "freigegeben" : "zurückgeschickt"} · ${group.name} · Schicht ${shift.startAt}${
+          shift.approval.snapshot ? ` · ${shift.approval.snapshot.netMinutes} Min. netto · Prüfsumme ${shift.approval.digest?.slice(0, 16)}` : ""
+        }${comment ? ` · Hinweis: ${comment}` : ""}`,
       );
       const agg = perPerson.get(group.email) || { name: group.name, count: 0 };
       agg.count += 1;
       perPerson.set(group.email, agg);
     }
+  }
+  if (!decided && locked) {
+    return NextResponse.json(
+      { error: "Schon freigegeben und gesperrt. Änderungen bitte als Korrektur anlegen.", locked },
+      { status: 409 },
+    );
   }
   if (!decided) {
     return NextResponse.json({ error: "Keine passenden Schichten in deiner Firma gefunden." }, { status: 404 });
@@ -198,5 +229,121 @@ export async function PATCH(req: Request) {
       });
     }
   }
-  return NextResponse.json({ ok: true, decided });
+  return NextResponse.json({ ok: true, decided, locked });
+}
+
+/**
+ * Korrektur-Vorgang (Sicherheits-Runde, 13.12.2026): Eine FREIGEGEBENE
+ * Schicht wird nie geändert. Der Admin legt stattdessen einen neuen
+ * Eintrag an, der auf das Original verweist — mit Pflicht-Begründung,
+ * Wer + Wann (Server-Zeit). Body:
+ * { shiftId, startAt (ISO), endAt (ISO), breakMinutes, reason }
+ * Der neue Eintrag ist sofort freigegeben (der Admin entscheidet) und
+ * trägt Schnappschuss + Prüfsumme; Lohn und Export zählen ab dann ihn
+ * statt des Originals (lib/approval.effectiveApproved).
+ */
+export async function POST(req: Request) {
+  const gate = await ownCompany();
+  if ("error" in gate) return gate.error;
+  const { user, company } = gate;
+  const body = await req.json().catch(() => ({}));
+  const shiftId = typeof body.shiftId === "string" ? body.shiftId : "";
+  const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 300) : "";
+  const start = typeof body.startAt === "string" ? new Date(body.startAt) : null;
+  const end = typeof body.endAt === "string" ? new Date(body.endAt) : null;
+  const breakRaw = Number(body.breakMinutes);
+  if (!shiftId) return NextResponse.json({ error: "Schicht fehlt." }, { status: 400 });
+  if (reason.length < 3) {
+    return NextResponse.json({ error: "Bitte begründe die Korrektur kurz." }, { status: 400 });
+  }
+  if (!start || !end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+    return NextResponse.json({ error: "Bitte gültige Start- und Endzeit angeben (Ende nach Start)." }, { status: 400 });
+  }
+  if (end.getTime() - start.getTime() > 16 * 3600_000) {
+    return NextResponse.json({ error: "Die Zeit ist zu lang (max. 16 Stunden)." }, { status: 400 });
+  }
+  if (end.getTime() > Date.now() + 60_000) {
+    return NextResponse.json({ error: "Eine Korrektur liegt nie in der Zukunft." }, { status: 400 });
+  }
+  const gross = Math.round((end.getTime() - start.getTime()) / 60000);
+  const breakMinutes = Number.isFinite(breakRaw) && breakRaw >= 0 ? Math.min(Math.round(breakRaw), gross) : 0;
+
+  const groups = await companyShifts(company);
+  let owner: { email: string; name: string } | null = null;
+  let original: Shift | null = null;
+  let all: Shift[] = [];
+  for (const g of groups) {
+    const hit = g.shifts.find((s) => s.id === shiftId);
+    if (hit) {
+      owner = { email: g.email, name: g.name };
+      original = hit;
+      all = g.shifts;
+      break;
+    }
+  }
+  if (!owner || !original) {
+    return NextResponse.json({ error: "Schicht in deiner Firma nicht gefunden." }, { status: 404 });
+  }
+  if (original.approval?.status !== "freigegeben") {
+    return NextResponse.json(
+      { error: "Diese Schicht ist noch nicht freigegeben — eine Korrektur braucht es erst nach der Freigabe." },
+      { status: 409 },
+    );
+  }
+  // Die Kette zeigt immer auf den jüngsten gültigen Stand.
+  const { effectiveApproved } = await import("@/lib/approval");
+  const effective = effectiveApproved(all);
+  const current = effective.find((s) => s.id === original!.id || s.correctsShiftId === original!.id);
+  const target = current && current.correctsShiftId === original.id ? current.id : original.id;
+
+  const now = new Date().toISOString();
+  const fix: Shift = {
+    id: crypto.randomUUID(),
+    userEmail: owner.email.toLowerCase(),
+    status: "done",
+    startAt: start.toISOString(),
+    endAt: end.toISOString(),
+    breaks: [],
+    drives: [],
+    label: original.label,
+    note: `Korrektur: ${reason}`,
+    breakMinutesFixed: breakMinutes > 0 ? breakMinutes : undefined,
+    correctsShiftId: target,
+    correctionReason: reason,
+    correctedBy: user.email.toLowerCase(),
+    createdAt: now,
+  };
+  fix.approval = {
+    status: "freigegeben",
+    by: user.email,
+    byName: user.name,
+    at: now,
+    comment: reason,
+    digest: shiftTimeDigest(fix),
+    snapshot: approvalSnapshot(fix),
+  };
+  await putJson(shiftPath(owner.email, fix.id), fix);
+  await logShiftEvent(
+    { email: user.email, name: user.name },
+    fix,
+    "time.decide",
+    `Korrektur angelegt · ${owner.name} · ersetzt Schicht ${target} · ${fix.approval.snapshot?.netMinutes} Min. netto · Grund: ${reason}`,
+  );
+  await recordAudit({
+    actorEmail: user.email,
+    actorName: user.name,
+    targetEmail: owner.email,
+    action: "time.correct",
+    summary: `Korrektur für ${owner.name}: Schicht vom ${berlinDateStr(original.startAt)} ersetzt — „${reason}". Original bleibt lesbar.`,
+  });
+  if (owner.email.toLowerCase() !== user.email.toLowerCase()) {
+    await notifyUser({
+      userEmail: owner.email,
+      companyId: company.id,
+      kind: "time.decision",
+      title: "Zeit korrigiert",
+      body: `${user.name} hat deine Schicht vom ${berlinDateStr(original.startAt)} korrigiert: „${reason}".`,
+    });
+  }
+  return NextResponse.json({ ok: true, correction: fix }, { status: 201 });
 }

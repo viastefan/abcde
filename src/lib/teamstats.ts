@@ -3,6 +3,7 @@
  * und genehmigte Abwesenheiten je Mitarbeiter und Monat zusammen.
  * Ehrlich eine *Vorbereitung* — kein DATEV-Originalformat, keine Lohnabrechnung.
  */
+import { effectiveApproved } from "./approval";
 import { companyMembers } from "./company";
 import { berlinDateStr } from "./planist";
 import { listAbsences, listEntries } from "./planning";
@@ -89,10 +90,13 @@ export async function teamMonthStats(
       const day = berlinDateStr(s.startAt);
       return day >= start && day <= end && s.status === "done";
     });
-    const worked = monthShifts.reduce((sum, s) => sum + netMs(s), 0) / 60000;
+    // Ersetzte Originale (Korrektur-Vorgang) zählen nicht doppelt.
+    const replaced = new Set(
+      monthShifts.filter((s) => s.correctsShiftId && s.approval?.status === "freigegeben").map((s) => s.correctsShiftId!),
+    );
+    const worked = monthShifts.filter((s) => !replaced.has(s.id)).reduce((sum, s) => sum + netMs(s), 0) / 60000;
     const approved =
-      monthShifts
-        .filter((s) => s.approval?.status === "freigegeben")
+      effectiveApproved(monthShifts)
         .reduce((sum, s) => sum + netMs(s), 0) / 60000;
     const openShifts = monthShifts.filter((s) => !s.approval).length;
     const breaks =

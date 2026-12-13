@@ -1,7 +1,41 @@
 import { NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 import { currentUser } from "@/lib/session";
-import { localFilePath } from "@/lib/store";
+import { findUser } from "@/lib/auth";
+import { companyOfUser } from "@/lib/company";
+import { activeBackend, getJson, localFilePath, readBlobFile } from "@/lib/store";
+import type { Task } from "@/lib/types";
+
+/**
+ * Mandanten-Prüfung je Datei (Sicherheits-Runde, 13.12.2026): Vorher
+ * genügte irgendein Login. Jetzt gehört jede Datei einer Firma bzw.
+ * Person — nur wer dazugehört, bekommt sie ausgespielt.
+ */
+async function mayRead(email: string, rel: string): Promise<boolean> {
+  const seg = rel.split("/");
+  if (seg[0] !== "tmax") return false;
+  const me = await findUser(email);
+  if (!me) return false;
+  const myCompany = await companyOfUser(me);
+  const kind = seg[1];
+  if (kind === "documents" || kind === "sites") return Boolean(myCompany && seg[2] === myCompany.id);
+  if (kind === "shifts" || kind === "walks" || kind === "users") {
+    const owner = decodeURIComponent(seg[2] || "").toLowerCase();
+    if (owner === email.toLowerCase()) return true;
+    const other = await findUser(owner);
+    const theirs = other ? await companyOfUser(other) : null;
+    return Boolean(myCompany && theirs && myCompany.id === theirs.id);
+  }
+  if (kind === "tasks") {
+    const task = await getJson<Task>(`tmax/tasks/${seg[2]}.json`);
+    if (!task) return false;
+    return (
+      (task.forEmail || "").toLowerCase() === email.toLowerCase() ||
+      Boolean(myCompany && task.companyId === myCompany.id)
+    );
+  }
+  return false;
+}
 
 /**
  * Ausspiel-Route für Dateien des File-Backends (12.12.2026):
@@ -36,19 +70,34 @@ export async function GET(
   // lesbar (Sicherheits-Prüfung, 13.12.2026).
   const ext0 = rel.split(".").pop()?.toLowerCase() || "";
   if (!TYPES[ext0]) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
-  const full = localFilePath(rel);
-  if (!full) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
-  let data: Buffer;
-  try {
-    data = await readFile(full);
-  } catch {
+  if (rel.split("/").some((seg) => seg === ".." || seg === "")) {
     return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
+  }
+  if (!(await mayRead(session.email, rel))) {
+    return NextResponse.json({ error: "Kein Zugriff." }, { status: 403 });
+  }
+  let data: Buffer;
+  if (activeBackend() === "blob") {
+    // Private Blob-Ablage (SCHIFTA_BLOB_ACCESS=private): Ausspielen nur
+    // über diese login-geschützte Route mit dem Server-Schlüssel.
+    const file = await readBlobFile(rel);
+    if (!file) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
+    data = file.data;
+  } else {
+    const full = localFilePath(rel);
+    if (!full) return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
+    try {
+      data = await readFile(full);
+    } catch {
+      return NextResponse.json({ error: "Nicht gefunden." }, { status: 404 });
+    }
   }
   const ext = rel.split(".").pop()?.toLowerCase() || "";
   return new NextResponse(new Uint8Array(data), {
     headers: {
       "Content-Type": TYPES[ext] || "application/octet-stream",
       "Cache-Control": "private, max-age=3600",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

@@ -117,7 +117,27 @@ export async function POST(req: Request) {
       ? Math.min(Math.round(breakRaw), gross)
       : 0;
 
+  // Korrektur einer freigegebenen eigenen Schicht (Sicherheits-Runde):
+  // nur auf eigene, freigegebene Schichten; die Kette zeigt immer auf
+  // den jüngsten gültigen Stand.
+  let correctsShiftId: string | undefined;
+  if (typeof body.correctsShiftId === "string" && body.correctsShiftId) {
+    const { listJson } = await import("@/lib/store");
+    const { effectiveApproved } = await import("@/lib/approval");
+    const own = await listJson<import("@/lib/types").Shift>(
+      `tmax/shifts/${encodeURIComponent(me.email.toLowerCase())}/`,
+    );
+    const target = own.find((s) => s.id === body.correctsShiftId);
+    if (!target || target.approval?.status !== "freigegeben") {
+      return NextResponse.json({ error: "Diese Schicht ist nicht freigegeben — ändere sie direkt." }, { status: 400 });
+    }
+    const effective = effectiveApproved(own);
+    const current = effective.find((s) => s.id === target.id || s.correctsShiftId === target.id);
+    correctsShiftId = current?.correctsShiftId === target.id ? current.id : target.id;
+  }
+
   const correction: TimeCorrection = {
+    ...(correctsShiftId ? { correctsShiftId } : {}),
     id: randomUUID(),
     companyId: company.id,
     userEmail: me.email.toLowerCase(),
