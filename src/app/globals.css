@@ -2223,8 +2223,8 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
 .dark .tg-red    { --tg-bg: rgba(238,92,92,.17); --tg-ic: #f17e7e; --tg-fg: #f7b9b8; }
 .dark .tg-teal   { --tg-bg: rgba(60,190,180,.15); --tg-ic: #5ccbc3; --tg-fg: #a9e6e1; }
 .dark .tg-grey   { --tg-bg: rgba(255,248,235,.075); --tg-ic: #b8b1a3; --tg-fg: #ddd8cd; }
-:root { --tg-ic-green: #1a8cff; --tg-ic-blue: #2f5fe0; --tg-ic-violet: #7763b4; --tg-ic-red: #dc3b3f; --tg-ic-teal: #188a86; }
-.dark { --tg-ic-green: #5eb0ff; --tg-ic-blue: #82a7f3; --tg-ic-violet: #ab9be6; --tg-ic-red: #f17e7e; --tg-ic-teal: #5ccbc3; }
+:root { --tg-ic-green: #1a8cff; --tg-ic-blue: #2f5fe0; --tg-ic-violet: #7763b4; --tg-ic-red: #dc3b3f; --tg-ic-teal: #2e86c9; }
+.dark { --tg-ic-green: #5eb0ff; --tg-ic-blue: #82a7f3; --tg-ic-violet: #ab9be6; --tg-ic-red: #f17e7e; --tg-ic-teal: #7fbcec; }
 
 /* ── Paket daten: Kalender (Modernisierung Paket 1, 13.12.2026) ─────────
    Gewählter Tag als gefüllter Kreis, Team-Einsätze ruhig, Band und

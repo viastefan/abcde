@@ -28,6 +28,40 @@ export function PdfRow({ item }: { item: PdfItem }) {
   const [state, setState] = useState<"idle" | "busy" | "ready" | "error">("idle");
   const [file, setFile] = useState<File | null>(null);
 
+  const [saving, setSaving] = useState(false);
+
+  /** Holt das PDF und prüft, dass wirklich eines kam — nie eine
+   *  Fehlermeldung als Datei speichern (13.12.2026). */
+  async function fetchPdf(): Promise<Blob | null> {
+    const res = await fetch(hrefOf(item), { cache: "no-store" }).catch(() => null);
+    if (!res?.ok) return null;
+    const type = res.headers.get("Content-Type") || "";
+    if (!type.includes("pdf")) return null;
+    const blob = await res.blob().catch(() => null);
+    return blob && blob.size > 0 ? blob : null;
+  }
+
+  function failed() {
+    setState("error");
+    window.setTimeout(() => setState("idle"), 2600);
+  }
+
+  async function save() {
+    if (saving) return;
+    setSaving(true);
+    const blob = await fetchPdf();
+    setSaving(false);
+    if (!blob) return failed();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = item.file;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
   async function share() {
     if (state === "busy") return;
     if (state === "ready" && file) {
@@ -39,13 +73,8 @@ export function PdfRow({ item }: { item: PdfItem }) {
       return;
     }
     setState("busy");
-    const res = await fetch(hrefOf(item), { cache: "no-store" }).catch(() => null);
-    if (!res?.ok) {
-      setState("error");
-      window.setTimeout(() => setState("idle"), 2600);
-      return;
-    }
-    const blob = await res.blob();
+    const blob = await fetchPdf();
+    if (!blob) return failed();
     const f = new File([blob], item.file, { type: "application/pdf" });
     const canShare = typeof navigator !== "undefined" && typeof navigator.canShare === "function" && navigator.canShare({ files: [f] });
     if (!canShare) {
@@ -78,16 +107,20 @@ export function PdfRow({ item }: { item: PdfItem }) {
       <span className="min-w-0 flex-1 text-[17px] font-bold leading-[1.2] tracking-[-0.02em] break-words sm:truncate">
         {state === "error" ? "Gerade nicht möglich" : item.title}
       </span>
-      <a
-        href={hrefOf(item)}
-        download={item.file}
+      <button
+        type="button"
+        onClick={() => void save()}
         aria-label={`${item.title} als PDF laden`}
         className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-fill text-ink transition active:scale-90"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14" />
-        </svg>
-      </a>
+        {saving ? (
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12 4v11M7 10.5 12 15.5l5-5M5 20h14" />
+          </svg>
+        )}
+      </button>
       <button
         type="button"
         onClick={() => void share()}

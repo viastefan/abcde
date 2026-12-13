@@ -39,6 +39,7 @@ async function download(title: string, text: string): Promise<string | null> {
     const d = r ? await r.json().catch(() => ({})) : {};
     return d.error || "Das PDF konnte nicht erstellt werden.";
   }
+  if (!(r.headers.get("Content-Type") || "").includes("pdf")) return "Das PDF konnte nicht erstellt werden.";
   const blob = await r.blob();
   const name = /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "")?.[1] || "dokument.pdf";
   const url = URL.createObjectURL(blob);

@@ -13,13 +13,15 @@ import type { ReactNode } from "react";
  * Festag besitzt nur zwei Marken-Icons; diese Bibliothek ist die
  * eine Quelle.)
  */
+// Farben (13.12.2026): kein Grün, kein Orange, kein Braun — Blau, Violett,
+// Rosé, Gelb und warmes Grau.
 export type TaskIconDef = { key: string; label: string; color: string; node: ReactNode };
 
 export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "klo",
     label: "Klo",
-    color: "#0f766e",
+    color: "#3A7BD5",
     node: (
       <>
         <path d="M7 3.5h8V9H7z" />
@@ -76,7 +78,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "kueche",
     label: "Küche",
-    color: "#cc5e1a",
+    color: "#C8467A",
     node: (
       <>
         <path d="M5 10.5h14l-1.1 8.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z" />
@@ -87,7 +89,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "boden",
     label: "Boden",
-    color: "#a97b2f",
+    color: "#C99A06",
     node: (
       <>
         <path d="M15.5 3L9 13" />
@@ -98,7 +100,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "muell",
     label: "Müll",
-    color: "#64748b",
+    color: "#7A736A",
     node: (
       <>
         <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5.5M14 11v5.5" />
@@ -119,7 +121,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "treppe",
     label: "Treppe / Flur",
-    color: "#96684c",
+    color: "#7A6FB0",
     node: <path d="M3 20.5h4.2V16H12v-4.2h4.8V7.5H21" />,
   },
   {
@@ -136,7 +138,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "auto",
     label: "Auto",
-    color: "#b0402c",
+    color: "#B83A4B",
     node: (
       <>
         <path d="M4 16.5l1.6-6A2.5 2.5 0 0 1 8 8.7h8a2.5 2.5 0 0 1 2.4 1.8l1.6 6" />
@@ -149,7 +151,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "garten",
     label: "Garten",
-    color: "#5b8c4e",
+    color: "#1A8CFF",
     node: (
       <>
         <path d="M5.5 18.5C5.5 10.5 11.5 4.8 19.5 4.8c0 7.8-5.3 13.7-14 13.7z" />
@@ -160,7 +162,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "werkzeug",
     label: "Werkzeug / Reparatur",
-    color: "#607080",
+    color: "#6B6660",
     node: (
       <path d="M14.5 6.5a4.2 4.2 0 0 1 5.6-4L17.5 5l1.3 2.7a4.2 4.2 0 0 1-5.5 5.3L7 19.3a2.05 2.05 0 0 1-2.9-2.9l6.3-6.3a4.2 4.2 0 0 1 4.1-3.6z" />
     ),
@@ -179,7 +181,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "einkauf",
     label: "Einkauf",
-    color: "#7d9b3a",
+    color: "#9B5BC4",
     node: (
       <>
         <path d="M3 4h2.4l2.3 11h10.4l2-8H7" />
@@ -191,7 +193,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "staub",
     label: "Staub / Glanz",
-    color: "#c1931b",
+    color: "#B8900A",
     node: (
       <>
         <path d="M11 4.5l1.5 4 4 1.5-4 1.5L11 15.5l-1.5-4-4-1.5 4-1.5z" />
@@ -214,7 +216,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "empfang",
     label: "Empfang",
-    color: "#b07d4f",
+    color: "#8C6FC9",
     node: (
       <>
         <path d="M4 20h16" />
@@ -228,7 +230,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "treppenhaus",
     label: "Treppenhaus",
-    color: "#64748b",
+    color: "#5A6FB8",
     node: (
       <>
         <path d="M3 20h4v-4h4v-4h4V8h6" />
@@ -239,7 +241,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "praxis",
     label: "Praxis",
-    color: "#0e9594",
+    color: "#2E86C9",
     node: (
       <>
         <rect x="4" y="4" width="16" height="16" rx="4" />
@@ -250,7 +252,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "lager",
     label: "Lager",
-    color: "#a16207",
+    color: "#A88A12",
     node: (
       <>
         <path d="M4 8l8-4 8 4v8l-8 4-8-4z" />
@@ -261,7 +263,7 @@ export const TASK_ICONS: TaskIconDef[] = [
   {
     key: "flur",
     label: "Flur",
-    color: "#8a7f72",
+    color: "#8A8178",
     node: (
       <>
         <path d="M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17" />

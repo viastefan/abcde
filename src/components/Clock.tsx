@@ -379,7 +379,7 @@ export default function Clock({
     const url = `/api/shifts/report?id=${encodeURIComponent(s.id)}`;
     try {
       const res = await fetch(url);
-      if (!res.ok) throw new Error("load");
+      if (!res.ok || !(res.headers.get("Content-Type") || "").includes("pdf")) throw new Error("load");
       const blob = await res.blob();
       const file = new File([blob], `arbeitsschein-${s.startAt.slice(0, 10)}.pdf`, { type: "application/pdf" });
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };

@@ -174,8 +174,9 @@ THINKING = {"thinking", "analyzing", "reasoning", "generating"}
 # Hintergrund v45 (LIVE): DoktorABC-Gruen als weicher Verlauf,
 # Farben aus Stefans Referenz-Screenshot abgegriffen (s. Kopf):
 # oben tieferes Gruen, unten frischeres, leicht gelblicheres Gruen.
-BG_TOP = (80, 169, 92)          # #50A95C oben (tiefer)
-BG_BOTTOM = (114, 182, 73)      # #72B649 unten (frisch, gelblicher)
+BG_TOP = (37, 69, 211)          # #2545D3 oben (Schifta-Primaer)
+BG_BOTTOM = (61, 104, 236)      # #3D68EC unten (eine Spur heller)
+# v48 (13.12.2026): Regel „kein Gruen“ — Verlauf im Schifta-Blau statt Gruen.
 BG_FLAT_A = (37, 39, 45)        # A: #25272D weiches Tief-Anthrazit
 SHADOW = (8, 61, 30)            # (v45 ungenutzt — Symbol ist FLACH)
 SHADOW_A = (10, 10, 12)         # A: weiches Fast-Schwarz (Schattenwurf)
