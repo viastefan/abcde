@@ -4370,3 +4370,55 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 .shift-glass::before { animation: shift-glow-soft 14s ease-in-out infinite alternate; }
 @keyframes shift-glow-soft { from { transform: translate(0,0) scale(1); opacity: .8; } to { transform: translate(-8%, 12%) scale(1.05); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .shift-start::before, .shift-glass::before { animation: none; } }
+
+/* Sidebar sortieren (13.12.2026): langes Drücken hebt den Punkt an,
+   die anderen treten leise zurück; kein Wackeln, keine Linie. */
+.sb-item { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform .28s cubic-bezier(.32,.72,0,1), opacity .2s, background .2s; }
+.sb-item.is-lift { transform: scale(1.03); background: var(--color-fill); color: var(--color-ink); box-shadow: 0 10px 24px -14px rgba(20,18,14,.35); position: relative; z-index: 2; }
+.sb-item.is-wobble { opacity: .62; }
+
+/* Abwesenheit neu (13.12.2026): eine große Zahl, ein ruhiger Balken,
+   eine Karte mit Art, Schnellwahl, zwei Datums-Feldern und einer Taste.
+   Keine Ränder, keine Linien. */
+.ab-sum { padding: 4px 2px 0; }
+.ab-big { font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -.02em; }
+.ab-sub { margin-top: 8px; font-size: 15px; font-weight: 500; color: var(--color-soft); }
+.ab-bar { margin-top: 14px; display: flex; gap: 3px; height: 8px; border-radius: 999px; overflow: hidden; background: var(--color-fill); }
+.ab-bar span { display: block; height: 100%; border-radius: 999px; transition: width .6s cubic-bezier(.32,.72,0,1); }
+.ab-bar-used { background: #2545D3; }
+.ab-bar-pend { background: #8AAFF6; }
+.ab-card { margin-top: 22px; padding: 18px; border-radius: 28px; background: var(--color-white, #fff); box-shadow: 0 1px 2px rgba(20,18,14,.04), 0 12px 32px -20px rgba(20,18,14,.18); }
+.dark .ab-card { background: #1d1c1a; box-shadow: none; }
+.ab-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: 999px; background: var(--color-fill); }
+.ab-seg-b { height: 38px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--color-soft); transition: background .3s cubic-bezier(.32,.72,0,1), color .2s; }
+.ab-seg-b.is-on { background: var(--color-white, #fff); color: var(--color-ink); box-shadow: 0 1px 3px rgba(20,18,14,.1); }
+.dark .ab-seg-b.is-on { background: #34322e; box-shadow: none; }
+.ab-quick { margin-top: 14px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.ab-quick::-webkit-scrollbar { display: none; }
+.ab-chip { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--color-soft); background: var(--color-fill); transition: background .2s, color .2s; }
+.ab-chip.is-on { background: var(--color-ink); color: var(--color-paper); }
+.ab-dates { margin-top: 10px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+.ab-date { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border-radius: 18px; background: var(--color-fill); cursor: pointer; }
+.ab-date-l { font-size: 14px; font-weight: 500; color: var(--color-soft); }
+.ab-date-v { font-size: 16px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ab-date-v.is-empty { color: var(--color-faint); font-weight: 550; }
+.ab-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.ab-days { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--color-soft); }
+.ab-note { margin-top: 10px; width: 100%; height: 48px; padding: 0 16px; border-radius: 18px; background: var(--color-fill); font-size: 16px; font-weight: 500; outline: none; }
+.ab-note::placeholder { color: var(--color-faint); }
+
+/* Schnellzugriff-Leiste (13.12.2026): 3D-Icons ohne Kachel dahinter,
+   seitlich wischbar, Zähler als kleiner blauer Punkt mit Zahl. */
+.qk { margin: 22px -24px 0; padding: 4px 24px 6px; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.qk::-webkit-scrollbar { display: none; }
+@media (min-width:1024px) { .qk { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; flex-wrap: wrap; } }
+.qk-b { flex: none; scroll-snap-align: start; min-width: 76px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 6px; border-radius: 20px; transition: transform .25s cubic-bezier(.32,.72,0,1), background .2s; }
+.qk-b:active { transform: scale(.94); background: var(--color-fill); }
+@media (hover:hover) { .qk-b:hover { background: var(--color-fill); } }
+.qk-i { position: relative; display: grid; place-items: center; width: 46px; height: 46px; }
+.qk-i img { width: 42px; height: 42px; object-fit: contain; }
+.qk-n { position: absolute; top: -2px; right: -6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #2545D3; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.qk-t { font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--color-soft); }
+.sb-in { animation: sb-in .34s cubic-bezier(.32,.72,0,1) both; }
+@keyframes sb-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.sb-item img, [data-ro-key] img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }

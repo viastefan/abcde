@@ -4,7 +4,7 @@ import PlanWithAi from "./PlanWithAi";
 import KiFeed from "./KiFeed";
 import PlanReleaseCard from "./PlanRelease";
 import { HandoverNotes } from "./Notes";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { cloneElement, isValidElement, useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import {
   breakMsTotal,
   netMs,
@@ -165,6 +165,7 @@ function CalmRing({ frac, pct }: { frac: number; pct: number | null }) {
 /** Schnellzugriffe tragen dieselben 3D-Icons wie die Seitenleiste
  *  (Stefan, 13.12.2026). Abschnitte ohne eigenes Seitenleisten-Icon
  *  bekommen das nächstpassende aus derselben Familie. */
+const QUICK_SHORT: Record<string, string> = { nachtrag: "Nachtragen", materials: "Material", inspections: "Kontrolle" };
 const QUICK_3D: Record<string, string> = {
   nachtrag: "/icons3d/sanduhr.png",
   absences: "/icons3d/kalender.png",
@@ -1001,6 +1002,37 @@ export default function HomeView({
     );
   }
 
+  // Schnellzugriff (13.12.2026): als ruhige Leiste direkt unter der
+  // Schicht-Karte, damit Abwesenheit, Nachtrag & Co. nicht untergehen.
+  const quickStrip = (
+      <nav className="qk" aria-label="Schnellzugriff" data-hscroll>
+      {quickRows.map((row) => (
+        <button
+          key={row.id}
+          type="button"
+          onClick={() => {
+            if (row.id === "nachtrag") {
+              onGoTimesheet();
+              window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:open-nachtrag")), 320);
+            } else onNavigate(row.id);
+          }}
+          className="qk-b"
+        >
+          <span className="qk-i">
+            {QUICK_3D[row.id] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={QUICK_3D[row.id]} alt="" aria-hidden />
+            ) : (
+              <span className={row.color}><QuickIcon icon={row.icon} /></span>
+            )}
+            {row.count > 0 && <span className="qk-n">{row.count}</span>}
+          </span>
+          <span className="qk-t">{QUICK_SHORT[row.id] || row.title}</span>
+        </button>
+      ))}
+    </nav>
+  );
+
   return (
     <div>
       {/* ── Begrüßung: EIN Satz aus dem 500er-Pool (Stefan,
@@ -1173,7 +1205,7 @@ export default function HomeView({
           sofort klar ist, was die Aufgabe ist: Objekt + Zeitfenster
           + Kategorie groß lesbar, ruhiger Start-Button mit Schrift
           (keine Play-Blase mehr). ─────────────────────────────────── */}
-      {startSlot && <div className="mt-6">{startSlot}</div>}
+      {startSlot && <div className="mt-6">{isValidElement(startSlot) ? cloneElement(startSlot as ReactElement<{ afterCard?: ReactNode }>, { afterCard: quickStrip }) : startSlot}</div>}
       {!startSlot && displayActive && (
         <section
           className="person-card mt-6 flex w-full flex-col rounded-card bg-white p-5 text-left card-soft"
@@ -1298,6 +1330,7 @@ export default function HomeView({
       )}
       {/* Paket ki: Übergabe vom letzten Einsatz am selben Objekt, bis gelesen. */}
       {displayActive?.label && <HandoverNotes site={displayActive.label} />}
+      {!startSlot && quickStrip}
       {/* ── Nächste Schicht (Stefan, 12.12.2026, 14:14/14:15 Uhr):
           Solange keine Schicht läuft, steht hier die nächste
           anstehende — mit Startzeit, Projekt und dem GENAUEN
@@ -1454,47 +1487,6 @@ export default function HomeView({
         </div>
       )}
 
-      {/* ── Schnellzugriffe ──────────────────────────────────────────── */}
-      <div className="bento-half">
-      <h3 className="mt-10 text-section font-bold tracking-tight">Schnellzugriffe</h3>
-      <ul className="mt-2 flex flex-col">
-        {quickRows.map((row, i) => (
-          <li key={row.id} className={i > 0 ? "" : ""}>
-            <button
-              onClick={() => {
-                if (row.id === "nachtrag") {
-                  onGoTimesheet();
-                  window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:open-nachtrag")), 320);
-                } else onNavigate(row.id);
-              }}
-              className="flex w-full items-center gap-4 py-3.5 text-left transition hover:opacity-75">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center">
-                {QUICK_3D[row.id] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={QUICK_3D[row.id]} alt="" aria-hidden className="h-9 w-9 object-contain" />
-                ) : (
-                  <span className={row.color}><QuickIcon icon={row.icon} /></span>
-                )}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[16px] font-semibold tracking-tight">{row.title}</span>
-              </span>
-              {row.count > 0 && (
-                <span className="shrink-0 rounded-full bg-primary px-2.5 py-1 text-[12px] font-bold tabular-nums text-white">
-                  {row.count}
-                </span>
-              )}
-              <span className="shrink-0 text-line" aria-hidden>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-
-      </div>
       </div>
 
       {/* ── Weggeklicktes Standort-Banner (Stefan, 22:59 Uhr): Es

@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
 import { patchShiftWithRetry } from "@/lib/shiftaction";
 import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
@@ -292,7 +293,10 @@ export default function Clock({
   shifts,
   onChanged,
   part = "all",
+  afterCard,
 }: {
+  /** Zwischen Schicht-Karte und „Heute“ (Schnellzugriff-Leiste). */
+  afterCard?: ReactNode;
   shifts: Shift[];
   onChanged: () => Promise<void> | void;
   /** Zusammenlegung (Stefan, 13.12.2026): „start" = nur der Schicht-
@@ -1295,6 +1299,7 @@ export default function Clock({
           </p>
         )}
         {hint && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
+        {afterCard}
 
         {/* Heute-Liste (Bündel 11): die Starts des Tages als ruhige
             Zeilen — Start, Pausen, Stopp, jeder mit Standort-Kurzinfo. */}

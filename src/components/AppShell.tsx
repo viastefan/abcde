@@ -55,6 +55,7 @@ import { roleBadgeLabel } from "@/lib/rolebadge";
 import { noteServerTime } from "@/lib/servertime";
 import { startQueueSync } from "@/lib/offlinequeue";
 import Sheet from "./Sheet";
+import { useReorder } from "@/lib/useReorder";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
 type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects";
@@ -417,6 +418,20 @@ function SidebarNav({
   onSearch?: () => void;
 }) {
   const touchX = useRef<number | null>(null);
+  // Bereiche starten eingeklappt; aufgeklappt bleibt es, bis man es
+  // selbst wieder schließt. Langes Drücken sortiert die Punkte.
+  const navReorder = useReorder("schifta-nav-order");
+  const [areasOpen, setAreasOpen] = useState<boolean | null>(null);
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem("schifta-nav-areas");
+      if (v === "1" || v === "0") setAreasOpen(v === "1");
+    } catch { /* egal */ }
+  }, []);
+  const toggleAreas = (next: boolean) => {
+    setAreasOpen(next);
+    try { localStorage.setItem("schifta-nav-areas", next ? "1" : "0"); } catch { /* egal */ }
+  };
   const [preiseOpen, setPreiseOpen] = useState(false);
   // Belohnungs-Stand für die Karte ganz unten (Stefan, 12.12.2026,
   // 11:40 Uhr): Coins + Level direkt sichtbar, nicht versteckt.
@@ -530,24 +545,52 @@ function SidebarNav({
       <nav className="flex-1 overflow-y-auto pb-3 pl-3 pr-3 pt-3" aria-label="Hauptnavigation">
         {/* Gruppen-Text „Navigation" ist raus (Stefan, 12.12.2026,
             11:36 Uhr) — die Einträge stehen ohne Beschriftung. */}
-        {items.map((item) => (
-          <button key={item.key} type="button" onClick={item.go} aria-current={item.active ? "page" : undefined} className={sbRowCls(item.active)}>
+        {navReorder.order("m-main", items, (i) => i.key).map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            {...navReorder.bind("m-main", item.key, navReorder.order("m-main", items, (i) => i.key).map((i) => i.key))}
+            onClick={() => { if (!navReorder.wasDrag()) item.go(); }}
+            aria-current={item.active ? "page" : undefined}
+            className={`sb-item ${navReorder.isDragging("m-main", item.key) ? "is-lift" : navReorder.active ? "is-wobble" : ""} ${sbRowCls(item.active)}`}
+          >
             <TabIcon icon={item.icon} size={21} />
             <span className="flex-1">{item.label}</span>
             {item.badge ? <Badge count={item.badge} /> : null}
           </button>
         ))}
-        {sections && sections.length > 0 && (
+        {sections && sections.length > 0 && (() => {
+          const secOpen = areasOpen ?? sections.some((i) => i.active);
+          const ordered = navReorder.order("m-areas", sections, (i) => i.key);
+          return (
           <>
-            <p className="px-3 pb-1.5 pt-5 text-[14px] font-semibold text-faint">Bereiche</p>
-            {sections.map((item) => (
-              <button key={item.key} type="button" onClick={item.go} aria-current={item.active ? "page" : undefined} className={sbRowCls(item.active)}>
+            <button
+              type="button"
+              onClick={() => toggleAreas(!secOpen)}
+              aria-expanded={secOpen}
+              className="flex w-full items-center justify-between px-3 pb-1.5 pt-5 text-[14px] font-semibold text-faint transition-colors hover:text-ink"
+            >
+              Bereiche
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-300 ${secOpen ? "rotate-180" : ""}`}>
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            {secOpen && ordered.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                {...navReorder.bind("m-areas", item.key, ordered.map((i) => i.key))}
+                onClick={() => { if (!navReorder.wasDrag()) item.go(); }}
+                aria-current={item.active ? "page" : undefined}
+                className={`sb-item sb-in ${navReorder.isDragging("m-areas", item.key) ? "is-lift" : navReorder.active ? "is-wobble" : ""} ${sbRowCls(item.active)}`}
+              >
                 <TabIcon icon={item.icon} size={21} />
                 <span className="flex-1">{item.label}</span>
               </button>
             ))}
           </>
-        )}
+          );
+        })()}
       </nav>
 
       {/* Belohnungen ganz unten (Stefan, 12.12.2026, 11:40 Uhr):
@@ -1365,20 +1408,23 @@ export default function AppShell({
   const [sbDragging, setSbDragging] = useState(false);
   // Sidebar-Gruppen (Betrieb/Verwaltung) sind Oberpunkte: auf-/zuklappbar,
   // Tiefe bleibt versteckt, bis man sie braucht (Produkt-Prinzip 15:43 Uhr).
-  const [sbGroupsOpen, setSbGroupsOpen] = useState<Record<string, boolean>>({ Betrieb: true });
+  // Stand 13.12.2026: alle Bereiche starten eingeklappt; wer einen
+  // aufklappt, behält ihn offen, bis er ihn selbst wieder schließt.
+  const [sbGroupsOpen, setSbGroupsOpen] = useState<Record<string, boolean>>({});
   useEffect(() => {
     try {
-      const raw = localStorage.getItem("schifta-sb-groups");
-      if (raw) setSbGroupsOpen({ Betrieb: true, ...JSON.parse(raw) });
+      const raw = localStorage.getItem("schifta-sb-groups2");
+      if (raw) setSbGroupsOpen(JSON.parse(raw));
     } catch { /* Standard bleibt */ }
   }, []);
-  const toggleSbGroup = useCallback((title: string) => {
+  const toggleSbGroup = useCallback((title: string, wasOpen: boolean) => {
     setSbGroupsOpen((prev) => {
-      const next = { ...prev, [title]: !prev[title] };
-      try { localStorage.setItem("schifta-sb-groups", JSON.stringify(next)); } catch { /* egal */ }
+      const next = { ...prev, [title]: !wasOpen };
+      try { localStorage.setItem("schifta-sb-groups2", JSON.stringify(next)); } catch { /* egal */ }
       return next;
     });
   }, []);
+  const sbReorder = useReorder("schifta-sb-order");
   const sbWidthRef = useRef(288);
   useEffect(() => {
     try {
@@ -1867,15 +1913,17 @@ export default function AppShell({
           : []),
       ]
     : [];
-  const sideGroups: { title: string; items: SideItem[] }[] = [
-    { title: "", items: sideMain },
-    { title: "", items: sideObjects },
-    { title: "Betrieb", items: sideGroup(["tasks", "walk", "inspections", "assign"]) },
-    { title: "Verwaltung", items: sideGroup(["contracts", "invoices", "devices", "documents"]) },
+  const sideGroups: { id: string; title: string; items: SideItem[]; sortable: boolean }[] = [
+    { id: "main", title: "", items: sideMain, sortable: true },
+    { id: "objects", title: "Objekte", items: sideObjects, sortable: false },
+    { id: "betrieb", title: "Betrieb", items: sideGroup(["tasks", "walk", "inspections", "assign"]), sortable: true },
+    { id: "verwaltung", title: "Verwaltung", items: sideGroup(["contracts", "invoices", "devices", "documents"]), sortable: true },
     // Belohnungen ganz unten (Stefan, 12.12.2026, 11:40 Uhr) —
     // eigene letzte Gruppe statt mitten im Betrieb-Block.
-    { title: "", items: sideGroup(["fortschritt"]) },
-  ].filter((g) => g.items.length > 0);
+    { id: "rewards", title: "", items: sideGroup(["fortschritt"]), sortable: false },
+  ]
+    .filter((g) => g.items.length > 0)
+    .map((g) => (g.sortable ? { ...g, items: sbReorder.order(g.id, g.items, (i) => i.key) } : g));
 
   // Erstellen-Menü (Stefan, 12.12.2026, 11:15 Uhr): Die Wahl aus dem
   // Plus-Menü navigiert hierher und öffnet den jeweiligen Ablauf —
@@ -2159,16 +2207,17 @@ export default function AppShell({
         <nav className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto pb-2" aria-label="Hauptnavigation">
           {sideGroups.map((group, gi) => {
             const hasActive = group.items.some((i) => i.active);
-            const groupOpen = gi === 0 || !group.title || sbCollapsed || hasActive || Boolean(sbGroupsOpen[group.title]);
+            const groupOpen = gi === 0 || !group.title || sbCollapsed || (sbGroupsOpen[group.title] ?? hasActive);
+            const groupKeys = group.items.map((i) => i.key);
             return (
-            <div key={group.title || `haupt-${gi}`} className={gi > 0 ? "mt-4" : ""}>
+            <div key={group.id} className={gi > 0 ? "mt-4" : ""}>
               {gi > 0 &&
                 (sbCollapsed || !group.title ? (
                   <div className="mx-3 mb-3" aria-hidden />
                 ) : (
                   <button
                     type="button"
-                    onClick={() => toggleSbGroup(group.title)}
+                    onClick={() => toggleSbGroup(group.title, groupOpen)}
                     aria-expanded={groupOpen}
                     className="flex w-full items-center justify-between px-4 pb-1.5 pt-1 text-[14px] font-bold text-soft transition-colors duration-75 hover:text-ink"
                   >
@@ -2197,10 +2246,11 @@ export default function AppShell({
                 {group.items.map((item) => (
                   <button
                     key={item.key}
-                    onClick={item.go}
+                    {...(group.sortable && !sbCollapsed ? sbReorder.bind(group.id, item.key, groupKeys) : {})}
+                    onClick={() => { if (!sbReorder.wasDrag()) item.go(); }}
                     aria-current={item.active ? "page" : undefined}
                     title={item.label}
-                    className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-colors duration-75 ${
+                    className={`sb-item ${sbReorder.isDragging(group.id, item.key) ? "is-lift" : ""} ${sbReorder.active && !sbReorder.isDragging(group.id, item.key) ? "is-wobble" : ""} flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-colors duration-75 ${
                       sbCollapsed ? "justify-center px-2" : "px-4"
                     } ${item.active ? "sel-on" : "text-soft hover:bg-fill hover:text-ink"}`}
                   >

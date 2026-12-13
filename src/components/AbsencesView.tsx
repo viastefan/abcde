@@ -3,9 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ABSENCE_LABELS, type Absence, type AbsenceKind } from "@/lib/types";
 
-const inputCls =
-  "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
-
 type Vacation = { entitlement: number; approvedDays: number; pendingDays: number; remaining: number };
 
 function dateLabel(iso: string): string {
@@ -13,8 +10,8 @@ function dateLabel(iso: string): string {
 }
 
 function statusChip(status: Absence["status"]) {
-  if (status === "genehmigt") return "bg-ink text-white";
-  if (status === "abgelehnt") return "bg-white text-faint ring-1 ring-line";
+  if (status === "genehmigt") return "bg-ink text-paper";
+  if (status === "abgelehnt") return "bg-fill text-faint";
   return "bg-fill text-soft";
 }
 
@@ -90,91 +87,176 @@ export default function AbsencesView() {
   }
 
   const mine = absences;
+  const days = workdays(from, to || from);
+  const actionLabel = kind === "urlaub" ? "Urlaub beantragen" : kind === "krank" ? "Krankmeldung senden" : "Antrag senden";
+  const used = vacation ? vacation.approvedDays : 0;
+  const pend = vacation ? vacation.pendingDays : 0;
+  const ent = vacation ? Math.max(1, vacation.entitlement) : 1;
   return (
-    <div className="mt-14">
-      
-
+    <div className="ab mt-6">
       {vacation && (
-        <div className="mt-4 grid grid-cols-4 gap-2">
-          {[
-            { label: "Anspruch", value: vacation.entitlement },
-            { label: "Genehmigt", value: vacation.approvedDays },
-            { label: "Offen", value: vacation.pendingDays },
-            { label: "Übrig", value: vacation.remaining },
-          ].map((cell) => (
-            <div key={cell.label} className="rounded-card bg-white p-3.5 ring-1 ring-line">
-              <p className="text-[24px] font-bold leading-none tracking-tight">{cell.value}</p>
-              <p className="mt-1.5 text-[14px] leading-tight text-faint">{cell.label}</p>
-            </div>
-          ))}
-        </div>
+        <section className="ab-sum">
+          <p className="ab-big">
+            <span className="tabular-nums">{vacation.remaining}</span> Tage
+          </p>
+          <p className="ab-sub">
+            Urlaub übrig von {vacation.entitlement}
+            {used > 0 ? `, ${used} genehmigt` : ""}
+            {pend > 0 ? `, ${pend} offen` : ""}
+          </p>
+          <div className="ab-bar" aria-hidden>
+            <span className="ab-bar-used" style={{ width: `${Math.min(100, (used / ent) * 100)}%` }} />
+            <span className="ab-bar-pend" style={{ width: `${Math.min(100, (pend / ent) * 100)}%` }} />
+          </div>
+        </section>
       )}
 
-      <div className="mt-4 rounded-card bg-white p-5 ring-1 ring-line">
-        <div className="grid grid-cols-3 gap-2">
+      <section className="ab-card">
+        <div className="ab-seg" role="tablist" aria-label="Art">
           {(Object.keys(ABSENCE_LABELS) as AbsenceKind[]).map((k) => (
             <button
               key={k}
               type="button"
+              role="tab"
+              aria-selected={kind === k}
               onClick={() => setKind(k)}
-              className={`rounded-full px-3 py-2.5 text-[15px] font-semibold transition ${
-                kind === k ? "sel-on" : "bg-fill text-soft hover:text-ink"
-              }`}
+              className={`ab-seg-b ${kind === k ? "is-on" : ""}`}
             >
               {ABSENCE_LABELS[k]}
             </button>
           ))}
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={inputCls} aria-label="Von" />
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={inputCls} aria-label="Bis" />
+
+        <div className="ab-quick">
+          {presets(kind).map((p) => (
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => { setFrom(p.from); setTo(p.to); }}
+              className={`ab-chip ${from === p.from && (to || from) === p.to ? "is-on" : ""}`}
+            >
+              {p.label}
+            </button>
+          ))}
         </div>
+
+        <div className="ab-dates">
+          <label className="ab-date">
+            <span className="ab-date-l">Von</span>
+            <span className={`ab-date-v ${from ? "" : "is-empty"}`}>{from ? longDate(from) : "Datum wählen"}</span>
+            <input
+              type="date"
+              value={from}
+              onChange={(e) => { setFrom(e.target.value); if (to && e.target.value > to) setTo(""); }}
+              aria-label="Von"
+            />
+          </label>
+          <label className="ab-date">
+            <span className="ab-date-l">Bis</span>
+            <span className={`ab-date-v ${to || from ? "" : "is-empty"}`}>{to ? longDate(to) : from ? longDate(from) : "Datum wählen"}</span>
+            <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label="Bis" />
+          </label>
+        </div>
+
+        {from && (
+          <p className="ab-days">
+            {days === 1 ? "1 Arbeitstag" : `${days} Arbeitstage`}
+            {kind === "urlaub" && vacation && days > vacation.remaining ? ", mehr als übrig" : ""}
+          </p>
+        )}
+
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Notiz (optional)"
-          className={`${inputCls} mt-2`}
+          placeholder="Notiz, optional"
+          className="ab-note"
         />
         <button
           type="button"
           onClick={submit}
           disabled={busy || !from}
-          className="mt-3 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+          className="mt-4 h-11 w-full rounded-full bg-ink text-[15px] font-semibold text-paper transition active:scale-[.98] disabled:opacity-40"
         >
-          Senden
+          {busy ? "Wird gesendet …" : actionLabel}
         </button>
-        {hint && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
-      </div>
+        {hint && <p className="mt-3 text-center text-[14px] font-medium text-soft">{hint}</p>}
+      </section>
 
       {mine.length > 0 && (
-        <ul className="mt-4 flex flex-col">
-          {mine.map((a) => (
-            <li key={a.id} className="flex items-center justify-between gap-3 py-3.5">
-              <div className="min-w-0">
-                <p className="truncate text-[15px] font-semibold">
-                  {ABSENCE_LABELS[a.kind]} · {dateLabel(a.from)} – {dateLabel(a.to)}
-                </p>
-                {a.note && <p className="truncate text-[14px] text-faint">{a.note}</p>}
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                <span className={`rounded-full px-3 py-1 text-[14px] font-semibold ${statusChip(a.status)}`}>
-                  {a.status === "beantragt" ? "Offen" : a.status === "genehmigt" ? "Genehmigt" : "Abgelehnt"}
-                </span>
-                {a.status === "beantragt" && (
-                  <button
-                    type="button"
-                    onClick={() => cancel(a.id)}
-                    disabled={busy}
-                    className="rounded-full bg-white px-3 py-1 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
-                  >
-                    Zurückziehen
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <section className="mt-8">
+          <h3 className="text-section font-bold tracking-tight">Deine Anträge</h3>
+          <ul className="mt-2 flex flex-col">
+            {mine.map((a) => (
+              <li key={a.id} className="flex items-center justify-between gap-3 py-3.5">
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-semibold">
+                    {ABSENCE_LABELS[a.kind]}, {dateLabel(a.from)}{a.to !== a.from ? ` bis ${dateLabel(a.to)}` : ""}
+                  </p>
+                  {a.note && <p className="truncate text-[14px] font-medium text-soft">{a.note}</p>}
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className={`rounded-full px-3 py-1 text-[14px] font-semibold ${statusChip(a.status)}`}>
+                    {a.status === "beantragt" ? "Offen" : a.status === "genehmigt" ? "Genehmigt" : "Abgelehnt"}
+                  </span>
+                  {a.status === "beantragt" && (
+                    <button
+                      type="button"
+                      onClick={() => cancel(a.id)}
+                      disabled={busy}
+                      className="rounded-full bg-fill px-3 py-1 text-[14px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
+                    >
+                      Zurückziehen
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );
+}
+
+function iso(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function longDate(v: string): string {
+  return new Date(`${v}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+}
+
+/** Werktage (Mo bis Fr) zwischen zwei Daten, beide eingeschlossen. */
+function workdays(a: string, b: string): number {
+  if (!a) return 0;
+  const s = new Date(`${a}T12:00:00`);
+  const e = new Date(`${b || a}T12:00:00`);
+  let n = 0;
+  for (const d = new Date(s); d <= e && n < 400; d.setDate(d.getDate() + 1)) {
+    const w = d.getDay();
+    if (w !== 0 && w !== 6) n++;
+  }
+  return n;
+}
+
+function presets(kind: AbsenceKind): { label: string; from: string; to: string }[] {
+  const t = new Date();
+  const add = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const tomorrow = add(t, 1);
+  const toMon = ((8 - t.getDay()) % 7) || 7;
+  const mon = add(t, toMon);
+  const fri = add(mon, 4);
+  if (kind === "krank") {
+    return [
+      { label: "Heute", from: iso(t), to: iso(t) },
+      { label: "Heute und morgen", from: iso(t), to: iso(tomorrow) },
+      { label: "Bis Freitag", from: iso(t), to: iso(add(t, Math.max(0, 5 - t.getDay()))) },
+    ];
+  }
+  return [
+    { label: "Morgen", from: iso(tomorrow), to: iso(tomorrow) },
+    { label: "Nächste Woche", from: iso(mon), to: iso(fri) },
+    { label: "Zwei Wochen", from: iso(mon), to: iso(add(fri, 7)) },
+  ];
 }
