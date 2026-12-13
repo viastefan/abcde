@@ -6,8 +6,29 @@
  * ist (lib/avatar). Kein grauer Platzhalter mehr, überall gleich.
  */
 import { avatarColor, nameInitials } from "@/lib/avatar";
+import { useIsAdminEmail } from "@/lib/admin-ring";
 
-export default function Avatar({
+export default function Avatar(props: {
+  name: string;
+  email?: string;
+  avatarUrl?: string;
+  size?: number;
+  className?: string;
+}) {
+  const isAdmin = useIsAdminEmail(props.email);
+  const face = <AvatarFace {...props} />;
+  if (!isAdmin) return face;
+  const size = props.size ?? 40;
+  // Admin: ruhig drehender Ring außen herum — liegt absolut, damit
+  // kein Layout springt (Stefan, 13.12.2026).
+  return (
+    <span className={`admin-ring relative inline-flex shrink-0 rounded-full ${size < 28 ? "is-sm" : ""}`} style={{ width: size, height: size }} title="Admin">
+      {face}
+    </span>
+  );
+}
+
+function AvatarFace({
   name,
   email,
   avatarUrl,

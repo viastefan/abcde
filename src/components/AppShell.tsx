@@ -7,6 +7,7 @@ import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import { FarbenPersonSync, RoleHaloAvatar, RoleMark } from "./RoleHalo";
 import WishButton from "./WishButton";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
+import { setAdminEmail } from "@/lib/admin-ring";
 import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import { IrisMark } from "./Logo";
@@ -1438,6 +1439,7 @@ export default function AppShell({
     const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
     if (res?.ok) {
       const data = await res.json();
+      setAdminEmail(data.company?.ownerEmail);
       setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.tarif, tarifSeit: data.company.tarifSeit } : null);
       if (data.isOwner && Array.isArray(data.company?.sites)) {
         setSbObjects(

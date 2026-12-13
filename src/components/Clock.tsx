@@ -12,6 +12,7 @@ import Avatar from "./Avatar";
 import ObjectIcon from "./ObjectIcon";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
+import LabelPicker from "./LabelPicker";
 import InfoChip, { ChipIcon } from "./InfoChip";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
@@ -294,6 +295,15 @@ export default function Clock({
 }) {
   const [label, setLabel] = useState("");
   const [sheetShiftId, setSheetShiftId] = useState<string | null>(null);
+  // Admin/Inhaber sieht das Feld mit Adressen + @Kunde immer; Mitglieder
+  // wählen ihre Objekte (Chips) und tippen nur, wenn es keine gibt.
+  const [isAdminUser, setIsAdminUser] = useState(false);
+  useEffect(() => {
+    void fetch("/api/places?q=", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setIsAdminUser(Boolean(j?.admin)))
+      .catch(() => {});
+  }, []);
   // „Schicht hier starten“ aus der Aufgaben-Detailseite: das Objekt steht
   // dann schon als Ziel oben (Karte + Name), ein Tipp auf Start genügt.
   useEffect(() => {
@@ -1234,15 +1244,7 @@ export default function Clock({
                   ) : (
                     <p className="text-[24px] font-bold leading-[1.12] tracking-[-0.025em]">Bereit für die Schicht</p>
                   )}
-                  {sites.length === 0 && (
-                    <input
-                      value={label}
-                      onChange={(e) => setLabel(e.target.value)}
-                      placeholder="Ort oder Kunde"
-                      aria-label="Ort oder Kunde"
-                      className="shift-input mt-3 w-full rounded-full px-4 py-3 text-base outline-none"
-                    />
-                  )}
+                  {(sites.length === 0 || isAdminUser) && <LabelPicker value={label} onChange={setLabel} sites={sites} />}
                 </div>
                 <button
                   onClick={() => act("start")}

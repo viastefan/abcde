@@ -64,14 +64,12 @@ export interface HaloColors {
  */
 export function haloColors(base: string, second: string, role: RoleKind): HaloColors {
   if (role === "admin") {
+    // Nie dunkel (13.12.2026, zweite Runde): auch der Admin-Schein ist
+    // hell und leise — die Rolle zeigt der animierte Ring ums Bild.
     return {
-      // Tiefes Grund-Ton + ein sichtbar hellerer Schweif, damit die
-      // langsame Drehung des Verlaufs erkennbar bleibt — insgesamt
-      // aber klar die dunkelste der drei Rollen-Fassungen.
-      // Tief, aber farbig — nie ein grauer Schatten (13.12.2026).
-      c1: shade(base, 0.62),
-      c2: shade(second, 0.82),
-      ring: shade(base, 0.74),
+      c1: shade(base, 1.22),
+      c2: shade(second, 1.42),
+      ring: shade(base, 1.32),
       mark: shade(base, 0.48),
     };
   }

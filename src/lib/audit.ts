@@ -28,6 +28,7 @@ export type AuditEntry = {
     | "company.join"
     | "company.leave"
     | "company.member-remove"
+    | "company.owner-transfer"
     | "company.cancel"
     | "company.cancel-undo"
     | "company.workdays"

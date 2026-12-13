@@ -15,6 +15,7 @@
  * Abmelden. Textarm, ruhig, eine Ebene pro Thema.
  */
 import AiUsagePanel from "./AiUsagePanel";
+import AdminTransferPanel from "./AdminTransferPanel";
 import WagesPanel from "./WagesPanel";
 import AccountDownloads from "./PdfShare";
 import ImportWizard from "./ImportWizard";
@@ -36,7 +37,7 @@ import AvailabilityView from "./AvailabilityView";
 import { ErrorNote } from "./UiStates";
 
 import { IrisLoader } from "./IrisMoments";
-type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen" | "kinutzung" | "loehne";
+type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen" | "kinutzung" | "loehne" | "adminwechsel";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
@@ -873,6 +874,15 @@ export default function SettingsView({
     );
   }
 
+  if (panel === "adminwechsel") {
+    return (
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Admin übergeben" />
+        <AdminTransferPanel className="mt-6" />
+      </div>
+    );
+  }
+
   if (panel === "kinutzung") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
@@ -1042,6 +1052,9 @@ export default function SettingsView({
           )}
           {tarifStand?.isOwner && (
             <GroupRow icon="importieren" title="Daten übernehmen" onClick={() => setImportOpen(true)} />
+          )}
+          {tarifStand?.isOwner && (
+            <GroupRow icon="profil" title="Admin übergeben" onClick={() => setPanel("adminwechsel")} />
           )}
           <GroupRow icon="geraete" title="Geräte & Sitzungen" onClick={() => setPanel("geraete")} />
           <GroupRow icon="downloads" title="Downloads" onClick={() => setPanel("downloads")} />

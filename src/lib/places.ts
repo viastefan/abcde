@@ -13,6 +13,9 @@
  * (GeoNames-Genauigkeit) — der Start-Radius des Objekts fängt das ab.
  */
 import rawData from "./places-de.json";
+// Österreich + Schweiz (14.12.2026): Orte mit Koordinaten aus GeoNames
+// (npm-Paket „cities.json", CC BY 4.0), ohne PLZ — DACH ist unser Gebiet.
+import rawAtCh from "./places-atch.json";
 
 export type Place = {
   zip: string;
@@ -20,11 +23,18 @@ export type Place = {
   state: string;
   lat: number;
   lng: number;
+  /** Land (DE, AT, CH). */
+  country?: "DE" | "AT" | "CH";
 };
 
 type Row = [string, string, string, number, number];
 
-const ROWS = rawData as unknown as Row[];
+/* Großkunden-PLZ (Firmen, Ämter, Banken, Kliniken) sind keine Orte —
+   raus. Echte Orte mit solchen Wortteilen bleiben (Liste unten). */
+const NOT_A_PLACE = ["gmbh", "agentur", "amt", "kasse", "versicherung", "bank", "bibliothek", "verlag", "universit", "hochschule", "ministerium", "klinik", "rundfunk", "telekom", "verwaltung", "postfach", "stiftung", "gericht", "kammer", "polizei", "regierung", "landw.", "aufsicht", "&", "verband", "werke", "zentrale", " ag", " kg", "e.v.", "deutsche ", "bundes", "landes"];
+const REAL_TOWNS = new Set(["Amtsberg", "Amtzell", "Freiamt", "Freigericht", "Hohenkammer", "Kammerforst", "Kammerstein", "Kasseburg", "Kasseedorf", "Kassel", "Landesbergen", "Linsengericht", "Maikammer", "Niederkassel", "Samtens"]);
+const isPlace = (name: string) => REAL_TOWNS.has(name) || !NOT_A_PLACE.some((x) => name.toLowerCase().includes(x));
+const ROWS = (rawData as unknown as Row[]).filter((r) => isPlace(r[1]));
 
 /** Suchform: klein, Umlaute aufgelöst (München → munchen), Zeichen weg. */
 function norm(value: string): string {
@@ -42,10 +52,26 @@ function norm(value: string): string {
 }
 
 // Normalisierte Ortsnamen einmalig vorberechnen (23k Einträge, serverseitig).
-const INDEX: { place: Place; normPlace: string }[] = ROWS.map((r) => ({
-  place: { zip: r[0], place: r[1], state: r[2], lat: r[3], lng: r[4] },
-  normPlace: norm(r[1]),
-}));
+const STATE_DE: Record<string, string> = {
+  Bavaria: "Bayern",
+  "Lower Saxony": "Niedersachsen",
+  "Mecklenburg-Western Pomerania": "Mecklenburg-Vorpommern",
+  Saxony: "Sachsen",
+  "Saxony-Anhalt": "Sachsen-Anhalt",
+  Thuringia: "Thüringen",
+  "Land Berlin": "Berlin",
+};
+
+const INDEX: { place: Place; normPlace: string }[] = [
+  ...ROWS.map((r) => ({
+    place: { zip: r[0], place: r[1], state: STATE_DE[r[2]] || r[2], lat: r[3], lng: r[4], country: "DE" as const },
+    normPlace: norm(r[1]),
+  })),
+  ...(rawAtCh as unknown as [string, string, string, number, number, "AT" | "CH"][]).map((r) => ({
+    place: { zip: r[0], place: r[1], state: r[2], lat: r[3], lng: r[4], country: r[5] },
+    normPlace: norm(r[1]),
+  })),
+];
 
 /**
  * Ortssuche: Ziffern → PLZ-Präfix; Text → Ortsname (Präfix-Treffer
@@ -58,7 +84,7 @@ export function searchPlaces(query: string, limit = 8): Place[] {
     const out: Place[] = [];
     for (const row of ROWS) {
       if (row[0].startsWith(q)) {
-        out.push({ zip: row[0], place: row[1], state: row[2], lat: row[3], lng: row[4] });
+        out.push({ zip: row[0], place: row[1], state: STATE_DE[row[2]] || row[2], lat: row[3], lng: row[4], country: "DE" });
         if (out.length >= limit) break;
       }
     }
@@ -66,12 +92,23 @@ export function searchPlaces(query: string, limit = 8): Place[] {
   }
   const nq = norm(q);
   if (nq.length < 2) return [];
+  const exact: Place[] = [];
   const prefix: Place[] = [];
   const contains: Place[] = [];
+  const seen = new Set<string>();
   for (const entry of INDEX) {
-    if (entry.normPlace.startsWith(nq)) prefix.push(entry.place);
-    else if (entry.normPlace.includes(nq)) contains.push(entry.place);
-    if (prefix.length >= limit) break;
+    const k = `${entry.place.country}|${entry.normPlace}`;
+    if (entry.normPlace === nq) {
+      if (!seen.has(k)) exact.push(entry.place);
+      seen.add(k);
+    } else if (entry.normPlace.startsWith(nq)) {
+      if (!seen.has(k)) prefix.push(entry.place);
+      seen.add(k);
+    } else if (contains.length < limit && entry.normPlace.includes(nq)) {
+      if (!seen.has(k)) contains.push(entry.place);
+      seen.add(k);
+    }
   }
-  return [...prefix, ...contains].slice(0, limit);
+  prefix.sort((a, b) => a.place.length - b.place.length);
+  return [...exact, ...prefix, ...contains].slice(0, limit);
 }

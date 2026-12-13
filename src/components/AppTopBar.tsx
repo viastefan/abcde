@@ -40,7 +40,7 @@ const KIND_DOT: Record<string, string> = {
   "correction.decision": "#7763b4",
   inspection: "#0f766e",
   report: "#8a8f98",
-  invite: "#5b8c4e",
+  invite: "#1a73e0",
   "geo.flag": "#b84a72",
   "shift.reminder": "#8a8f98",
   "game.reward": "#7763b4",
