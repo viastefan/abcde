@@ -44,6 +44,17 @@ export default function ThemeSync() {
     let raf = 0;
     const sample = () => {
       raf = 0;
+      // Website (Stefan, 13.12.2026): die Info-Leiste trägt IMMER die
+      // deckende Farbe von Kopf bzw. Seitengrund des Themes — nie eine
+      // halbtransparente Mischfarbe aus dem Glas-Kopf.
+      const site = document.querySelector<HTMLElement>(".site-scope");
+      if (site) {
+        const bg = getComputedStyle(site).backgroundColor;
+        if (bg && bg !== "rgba(0, 0, 0, 0)") {
+          meta!.setAttribute("content", bg);
+          return;
+        }
+      }
       const el = document.elementFromPoint(window.innerWidth / 2, 3);
       let node: Element | null = el;
       while (node && node !== document.body) {

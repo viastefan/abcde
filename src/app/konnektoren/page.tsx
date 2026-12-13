@@ -84,8 +84,8 @@ const reels = [
 export default function KonnektorenPage() {
   return (
     <div className={siteScopeClass}>
+      <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
-        <SiteHeader />
         <PageHero
           title="Deine KI. Deine Firma. Verbunden."
           text="Schifta spricht MCP — den offenen Standard, mit dem Claude, ChatGPT und Muse sicher mit deinen Firmendaten arbeiten. Du verbindest einmal, danach steuerst du Schifta aus deiner KI."

@@ -96,12 +96,12 @@ const jsonLd = {
 export default function VergleichPage() {
   return (
     <div className={siteScopeClass}>
+      <SiteHeader />
     <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <SiteHeader />
 
       <PageHero
         title="Schifta und PlanD im Vergleich."

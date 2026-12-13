@@ -70,12 +70,12 @@ const jsonLd = {
 export default function ReinigungPage() {
   return (
     <div className={siteScopeClass}>
+      <SiteHeader />
     <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <SiteHeader />
 
       {/* Hero — KEIN Kicker/Label über der Headline (Stefans Regel,
           12.12.2026): Die Zielgruppe steht in Titel/Meta und im

@@ -60,7 +60,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-paper/95 text-ink backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full bg-paper text-ink">
         <div className="relative flex h-14 items-center justify-between px-4 sm:px-6 lg:px-10">
           <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
             <Logo size={30} animated={false} className="tracking-[-0.03em]" />
@@ -109,7 +109,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
             Typografie, KEINE Linien. Bleibt montiert, damit das
             Schließen weich ausblenden kann. */}
         <div
-          className={`absolute inset-x-0 top-full max-h-[calc(100dvh-56px)] overflow-y-auto rounded-b-[28px] bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
+          className={`absolute inset-x-0 top-full max-h-[calc(100dvh-56px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
             open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
           }`}
         >
@@ -178,7 +178,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
           Headers (sein backdrop-blur würde fixed sonst verbiegen). */}
       <div
         aria-hidden={!open}
-        className={`fixed inset-0 z-40 bg-ink/45 backdrop-blur-[2px] transition-opacity duration-300 ${
+        className={`fixed inset-0 z-40 bg-black/50 backdrop-blur-[2px] transition-opacity duration-300 ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={() => setOpen(false)}

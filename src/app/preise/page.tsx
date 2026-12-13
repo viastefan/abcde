@@ -57,9 +57,9 @@ const jsonLd = {
 export default function PreisePage() {
   return (
     <div className={siteScopeClass}>
+      <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <SiteHeader />
 
         <PageHero
           title={`${TEAM_PREIS_EUR_PRO_PERSON} € je Mitarbeiter. Die KI inklusive.`}
