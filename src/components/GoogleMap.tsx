@@ -138,7 +138,11 @@ export default function GoogleMap({
         zoomControl: false,
         styles: document.documentElement.classList.contains("dark") ? NIGHT_STYLES : CALM_STYLES,
         backgroundColor: document.documentElement.classList.contains("dark") ? "#1f1e1b" : "#f2f1ec",
+        // Zwei Finger zoomen und schieben, ein Finger scrollt die Seite weiter.
         gestureHandling: "cooperative",
+        clickableIcons: false,
+        keyboardShortcuts: false,
+        isFractionalZoomEnabled: true,
       });
       mapRef.current = map;
       const info = new lib.InfoWindow({});
@@ -179,7 +183,7 @@ export default function GoogleMap({
     const lng = markers.reduce((a, m) => a + m.lng, 0) / markers.length;
     const z = embedZoom ?? (markers.length > 1 ? 13 : 16);
     return (
-      <div style={{ height }} className="gmap-embed relative w-full overflow-hidden bg-fill">
+      <div style={{ height }} className="gmap-embed map-ground relative w-full overflow-hidden">
         {controls && (
           <MapControls
             onZoomIn={() => setEmbedZoom(Math.min(20, z + 1))}
@@ -196,13 +200,19 @@ export default function GoogleMap({
           src={`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&z=${z}&hl=de&output=embed`}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
-          className="pointer-events-none absolute -left-px -top-[60px] h-[calc(100%+120px)] w-[calc(100%+2px)] border-0"
+          allowFullScreen
+          /* Bedienbar (13.12.2026): mit zwei Fingern zoomen und schieben.
+             Googles Ortskarte oben und die Leiste unten liegen außerhalb
+             des sichtbaren Ausschnitts (gleich viel oben wie unten, damit
+             der Punkt in der Mitte bleibt). */
+          className="gmap-frame absolute -left-px -top-[112px] h-[calc(100%+224px)] w-[calc(100%+2px)] border-0"
         />
+        <span aria-hidden className="gmap-top pointer-events-none absolute inset-x-0 top-0 z-[1] h-10" />
       </div>
     );
   }
   return (
-    <div style={{ height }} className="relative w-full overflow-hidden bg-fill">
+    <div style={{ height }} className="map-ground relative w-full overflow-hidden">
       <div ref={elRef} className="absolute inset-0" aria-label="Google-Maps-Karte mit Live-Standorten" />
       {controls && mode === "google" && markers.length > 0 && (
         <MapControls

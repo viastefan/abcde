@@ -1880,8 +1880,9 @@ h4,
   height: 90%;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(120, 140, 200, 0.28), transparent);
+  background: radial-gradient(closest-side, rgba(214, 190, 150, 0.30), transparent);
   filter: blur(30px);
+  pointer-events: none;
   transition: background 0.6s ease;
   animation: shift-glow 12s ease-in-out infinite alternate;
 }
@@ -1892,7 +1893,7 @@ h4,
   to { transform: translate(-30%, 55%) scale(1.15); }
 }
 .dark .shift-glass {
-  background: rgba(34, 36, 42, 0.62);
+  background: rgba(37, 34, 30, 0.66);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.06),
@@ -1900,7 +1901,7 @@ h4,
 }
 @media (prefers-reduced-transparency: reduce) {
   .shift-glass { background: #fbfaf7; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .dark .shift-glass { background: #22252b; }
+  .dark .shift-glass { background: #25221e; }
 }
 
 /* Zustandspunkt: läuft atmet grün, Pause violett. */
@@ -3596,3 +3597,11 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
 .sd-panel{animation:sd-in .32s cubic-bezier(.32,.72,0,1) both}
 @keyframes sd-in{from{opacity:0;transform:translateY(-6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.sd-panel{animation:none}}
+
+/* Google-Standort (13.12.2026): ruhiger Grund oben statt Googles Kante —
+   ein weicher Verlauf in der Kartenfarbe, die Karte selbst bleibt bedienbar
+   (Zwei-Finger-Zoom). */
+.gmap-frame{touch-action:pinch-zoom pan-x pan-y}
+.gmap-top{background:linear-gradient(to bottom,color-mix(in srgb,#f2f1ec 70%,transparent),transparent)}
+.dark .gmap-top{background:linear-gradient(to bottom,color-mix(in srgb,#1f1e1b 70%,transparent),transparent)}
+
