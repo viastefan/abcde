@@ -4266,3 +4266,35 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 .thm-label{font-size:15px;font-weight:600}
 .thm-sys{margin:12px auto 0;display:block;height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--color-soft);transition:background .2s,color .2s}
 .thm-sys.is-on{background:var(--color-fill);color:var(--color-ink)}
+
+/* Eingabefeld offen wie in der Claude-App (13.12.2026): ein ruhiger, runder
+   Kasten dicht über der Tastatur, großer Text, unten runde Tasten mit Fläche,
+   Senden als heller Kreis. */
+.kc-dock.is-open { left: 8px; right: 8px; }
+.kc-dock.is-open .kc-box {
+  padding: 14px 10px 10px; border-radius: 30px;
+  background: #fbf9f5;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px rgba(40,30,10,.10), 0 10px 30px -18px rgba(40,30,10,.35);
+}
+.dark .kc-dock.is-open .kc-box {
+  background: #1f1e1c;
+  box-shadow: inset 0 0 0 1px rgba(255,248,235,.13), 0 10px 30px -16px rgba(0,0,0,.8);
+}
+.kc-dock.is-open .kc-field { padding: 0 6px 8px; }
+.kc-dock.is-open .kc-ta, .kc-dock.is-open .kc-hint { font-size: 20px; line-height: 28px; font-weight: 500; padding: 2px 4px; }
+.kc-dock.is-open .kc-ta { min-height: 56px; }
+.kc-dock.is-open .kc-plusbtn,
+.kc-dock.is-open .kc-mic,
+.kc-dock.is-open .kc-send { width: 42px; height: 42px; }
+.kc-dock.is-open .kc-plusbtn,
+.kc-dock.is-open .kc-mic { background: rgba(40,30,10,.06); color: var(--color-ink); }
+.dark .kc-dock.is-open .kc-plusbtn,
+.dark .kc-dock.is-open .kc-mic { background: rgba(255,248,235,.08); }
+.kc-dock.is-open .kc-mic { margin-right: 8px; }
+.kc-dock.is-open .kc-send { background: rgba(40,30,10,.06); color: var(--color-faint); }
+.dark .kc-dock.is-open .kc-send { background: rgba(255,248,235,.08); }
+.kc-dock.is-open .kc-send.is-ready { background: var(--color-ink); color: var(--color-paper); }
+.dark .kc-dock.is-open .kc-send.is-ready { background: #f4f1ea; color: #161513; }
+/* Mit Tastatur kein Verlauf unter dem Feld: die Tastatur schließt direkt an. */
+.kc-dock.is-open.has-kb::before { display: none; }

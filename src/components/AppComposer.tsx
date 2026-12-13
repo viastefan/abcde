@@ -321,7 +321,7 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
   // Home-Balken (safe-area) bliebe aber stehen und das Feld schwebt mit
   // einer Lücke über der Tastatur. Mit Fokus am Touch-Gerät darum dicht dran.
   const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
-  const bottom = kb > 0 ? kb + 8 : focus && touch ? 8 : undefined;
+  const bottom = kb > 0 ? kb + 6 : focus && touch ? 6 : undefined;
 
   return (
     <>
@@ -417,7 +417,7 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
       )}
 
       {/* Das eine Feld */}
-      <div ref={dockRef} className={`kc-dock ${open ? "is-open" : ""} ${chat ? "in-chat" : ""}`} style={bottom !== undefined ? { bottom } : undefined}>
+      <div ref={dockRef} className={`kc-dock ${open ? "is-open" : ""} ${chat ? "in-chat" : ""} ${bottom !== undefined ? "has-kb" : ""}`} style={bottom !== undefined ? { bottom } : undefined}>
         {plus && (
           <div className="kc-plus kc-rise" role="menu">
             <button type="button" role="menuitem" onClick={() => camRef.current?.click()} className="kc-plus-row">
