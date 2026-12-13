@@ -89,7 +89,7 @@ export default function ContractsView() {
         >
           Anlegen
         </button>
-        {hint && <p className="text-[13px] text-faint">{hint}</p>}
+        {hint && <p className="text-[14px] text-faint">{hint}</p>}
       </div>
 
       {contracts.length === 0 ? (
@@ -112,7 +112,7 @@ export default function ContractsView() {
               <button
                 onClick={() => remove(c.id)}
                 disabled={busy}
-                className="mt-2 text-[13px] font-medium text-faint transition hover:text-danger"
+                className="mt-2 text-[14px] font-medium text-faint transition hover:text-danger"
               >
                 Entfernen
               </button>

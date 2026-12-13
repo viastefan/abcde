@@ -185,14 +185,14 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
               >
                 <p className="text-[17px] font-bold leading-[1.2] tracking-tight">{s.name}</p>
                 {last ? (
-                  <p className="mt-2 text-[13px] leading-[1.45] text-soft">
+                  <p className="mt-2 text-[14px] leading-[1.45] text-soft">
                     Letzte Kontrolle: {dateLabel(last.at)} · {last.byName}
                     {last.byRole === "client" ? " (Auftraggeber)" : " (Rundgang)"}
                   </p>
                 ) : (
-                  <p className="mt-2 text-[13px] leading-[1.45] text-soft">Noch keine Kontrolle.</p>
+                  <p className="mt-2 text-[14px] leading-[1.45] text-soft">Noch keine Kontrolle.</p>
                 )}
-                {due && <p className="mt-2 text-[13px] font-semibold text-warn">Kontrolle fällig</p>}
+                {due && <p className="mt-2 text-[14px] font-semibold text-warn">Kontrolle fällig</p>}
               </button>
             );
           })}
@@ -213,7 +213,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
         <h3 className="text-section font-bold tracking-tight">{isOwner ? "Rundgang eintragen" : "Kontrolle eintragen"}</h3>
         <div className="mt-4 flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-semibold text-soft">Objekt</span>
+            <span className="text-[14px] font-semibold text-soft">Objekt</span>
             {sites.length > 0 ? (
               <select className={inputCls} value={site} onChange={(e) => setSite(e.target.value)}>
                 {sites.map((s) => (
@@ -228,7 +228,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
           </label>
 
           <div className="flex flex-col gap-2">
-            <span className="text-[13px] font-semibold text-soft">Bereiche</span>
+            <span className="text-[14px] font-semibold text-soft">Bereiche</span>
             {areas.map((a, i) => (
               <div key={i} className="rounded-2xl bg-paper p-3 ring-1 ring-line">
                 <div className="flex items-center gap-3">
@@ -271,8 +271,8 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
                           prev.map((x, xi) => (xi === i ? { ...x, condition: x.condition === c ? undefined : c } : x)),
                         )
                       }
-                      className={`rounded-full px-2.5 py-1 text-[12px] font-semibold transition ${
-                        a.condition === c ? "bg-ink text-white" : "bg-white text-soft ring-1 ring-line"
+                      className={`rounded-full px-2.5 py-1 text-[14px] font-semibold transition ${
+                        a.condition === c ? "sel-on" : "bg-white text-soft ring-1 ring-line"
                       }`}
                     >
                       {CONDITION_LABELS[c]}
@@ -309,7 +309,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
           </div>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[13px] font-semibold text-soft">Kommentar (optional)</span>
+            <span className="text-[14px] font-semibold text-soft">Kommentar (optional)</span>
             <textarea
               className={`${inputCls} min-h-20 resize-y`}
               value={note}
@@ -332,7 +332,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
               <>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photo} alt="Kontroll-Foto" className="h-12 w-12 rounded-xl object-cover ring-1 ring-line" />
-                <button type="button" onClick={() => setPhoto(undefined)} className="text-[13px] font-semibold text-soft">
+                <button type="button" onClick={() => setPhoto(undefined)} className="text-[14px] font-semibold text-soft">
                   Entfernen
                 </button>
               </>
@@ -370,11 +370,11 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
             >
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-[16px] font-bold leading-[1.25] tracking-tight">{insp.site}</p>
-                <p className="shrink-0 text-[13px] text-faint">
+                <p className="shrink-0 text-[14px] text-faint">
                   {dateLabel(insp.at)} · {timeLabel(insp.at)} Uhr
                 </p>
               </div>
-              <p className="mt-1 text-[13px] text-soft">
+              <p className="mt-1 text-[14px] text-soft">
                 {insp.byName} · {insp.byRole === "client" ? "Auftraggeber" : "Betreiber"} · {doneCount}/{insp.areas.length}{" "}
                 Bereiche
               </p>
@@ -382,7 +382,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
                 {insp.areas.map((a, i) => (
                   <span
                     key={i}
-                    className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${
+                    className={`rounded-full px-2.5 py-1 text-[14px] font-semibold ${
                       a.done ? "bg-live/10 text-live" : "bg-fill text-soft"
                     }`}
                   >

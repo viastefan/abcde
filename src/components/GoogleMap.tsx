@@ -128,7 +128,7 @@ export default function GoogleMap({
         disableDefaultUI: true,
         zoomControl: !plain,
         styles: document.documentElement.classList.contains("dark") ? NIGHT_STYLES : CALM_STYLES,
-        backgroundColor: document.documentElement.classList.contains("dark") ? "#1b1e24" : "#f2f1ec",
+        backgroundColor: document.documentElement.classList.contains("dark") ? "#1f1e1b" : "#f2f1ec",
         gestureHandling: "cooperative",
       });
       const info = new lib.InfoWindow({});

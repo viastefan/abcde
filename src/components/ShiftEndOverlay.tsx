@@ -72,8 +72,8 @@ export default function ShiftEndOverlay() {
               <path d="M17 28.5 24 35l13-14" stroke="var(--color-live, #2e7d46)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" className="seal-check" />
             </svg>
           </span>
-          <p className="mt-3 text-[13.5px] font-bold tracking-tight text-ink">Fälschungssicher gesichert</p>
-          <p className="mt-0.5 max-w-[240px] text-[12.5px] font-medium leading-snug text-soft">
+          <p className="mt-3 text-[14px] font-bold tracking-tight text-ink">Fälschungssicher gesichert</p>
+          <p className="mt-0.5 max-w-[240px] text-[14px] font-medium leading-snug text-soft">
             {data.offline
               ? "Deine Zeiten werden beim nächsten Sync unveränderbar im Protokoll verankert."
               : "Deine Zeiten sind unveränderbar im Protokoll verankert — jede spätere Änderung bliebe sichtbar."}

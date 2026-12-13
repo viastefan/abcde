@@ -182,6 +182,30 @@ function icon3d(key: string, size = 27): ReactNode {
   );
 }
 
+/** Zusätzliche Suchwörter je Tab (unsichtbar, nur für die Suche). */
+const TAB_WORDS: Partial<Record<Tab, string>> = {
+  home: "start übersicht dashboard",
+  inbox: "hinweise benachrichtigungen meldungen",
+  schedule: "kalender plan schichten dienstplan",
+  timesheet: "start zeit uhr schicht beginnen stundenzettel",
+  chat: "nachrichten schreiben",
+  admin: "team mitarbeiter personen einladen",
+};
+
+/** Einstellungs-Panels als Such-Ziele. */
+const SETTINGS_TARGETS: { key: string; label: string; kind: "settings"; icon: string; words?: string }[] = [
+  { key: "profil", label: "Profil", kind: "settings", icon: "/icons3d/einstellungen.png", words: "name foto bild passwort konto" },
+  { key: "verfuegbarkeit", label: "Verfügbarkeit & Pensum", kind: "settings", icon: "/icons3d/kalender.png", words: "stunden zeiten wann" },
+  { key: "konnektoren", label: "Konnektoren", kind: "settings", icon: "/icons3d/zauber.png", words: "ki claude chatgpt mcp verbinden" },
+  { key: "geraete", label: "Geräte & Sitzungen", kind: "settings", icon: "/icons3d/geraet.png", words: "abmelden handy login" },
+  { key: "datenschutz", label: "Datenschutz", kind: "settings", icon: "/icons3d/kontrolle.png", words: "daten export löschen dsgvo" },
+  { key: "standort", label: "Standort-Freigabe", kind: "settings", icon: "/icons3d/rundgang.png", words: "gps ort live" },
+  { key: "benachrichtigungen", label: "Benachrichtigungen", kind: "settings", icon: "/icons3d/glocke.png", words: "push mitteilungen" },
+  { key: "erscheinungsbild", label: "Erscheinungsbild", kind: "settings", icon: "/icons3d/einstellungen.png", words: "dunkel hell modus theme darkmode" },
+  { key: "sprache", label: "Sprache", kind: "settings", icon: "/icons3d/chat.png", words: "deutsch englisch language" },
+  { key: "tarif", label: "Tarif", kind: "settings", icon: "/icons3d/preise.png", words: "preise abo plus ultra bezahlen" },
+];
+
 const TAB_LABELS: Record<Tab, string> = {
   home: "Home",
   // „Hinweise" statt „Inbox" (Bündel 10): System-Meldungen hier,
@@ -493,7 +517,7 @@ function SidebarNav({
         ))}
         {sections && sections.length > 0 && (
           <>
-            <p className="px-3 pb-1.5 pt-5 text-[12px] font-semibold text-faint">Bereiche</p>
+            <p className="px-3 pb-1.5 pt-5 text-[14px] font-semibold text-faint">Bereiche</p>
             {sections.map((item) => (
               <button key={item.key} type="button" onClick={item.go} aria-current={item.active ? "page" : undefined} className={sbRowCls(item.active)}>
                 <TabIcon icon={item.icon} size={21} />
@@ -518,7 +542,7 @@ function SidebarNav({
           <img src="/icons3d/pokal.png" alt="" aria-hidden className="h-11 w-11 shrink-0 object-contain" />
           <span className="min-w-0 flex-1">
             <span className="block text-[14.5px] font-bold tracking-tight">Belohnungen</span>
-            <span className="block truncate text-[12.5px] font-semibold text-soft">
+            <span className="block truncate text-[14px] font-semibold text-soft">
               {game ? `${game.balance} Coins · Level ${game.level}` : "Coins, Level & Pokale"}
             </span>
             {game && (
@@ -582,7 +606,7 @@ function SidebarNav({
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.8-3.8" />
             </svg>
-            <span className="truncate text-[13.5px] font-semibold">Suche</span>
+            <span className="truncate text-[15px] font-semibold">Suche</span>
           </button>
         )}
         {/* PLUS „Neu erstellen" (Stefan, 12.12.2026, 11:37 Uhr;
@@ -656,7 +680,7 @@ function AccountSheet({
           {/* Struktur-Regel (Stefan, 23:42 Uhr): Unternehmen als
               Titel, Person leise darunter — nie umgekehrt. */}
           <p className="truncate text-[17px] font-bold tracking-tight">{companyName || BRAND.name}</p>
-          <p className="truncate text-[13px] text-faint">
+          <p className="truncate text-[14px] text-faint">
             {userName} · {isAdmin ? "Admin" : "Mitarbeiter"} · {userEmail}
           </p>
         </div>
@@ -882,7 +906,7 @@ function SidebarAccount({
                   <span className="truncate">{userName}</span>
                   <RoleBadge label={badgeLabel} />
                 </p>
-                <p className="mt-0.5 truncate text-[12.5px] text-faint">{userEmail}</p>
+                <p className="mt-0.5 truncate text-[14px] text-faint">{userEmail}</p>
               </div>
             </div>
               <button
@@ -892,19 +916,19 @@ function SidebarAccount({
                             aria-label="Preise ansehen"
                           >
                             <span className="flex items-baseline justify-between gap-2">
-                              <span className="text-[11.5px] font-bold uppercase tracking-[0.02em] text-primary">Dein Plan</span>
-                              <span className="text-[12px] font-semibold text-soft">{preisLabelFuer(tarif)}</span>
+                              <span className="text-[14px] font-bold text-primary">Dein Plan</span>
+                              <span className="text-[14px] font-semibold text-soft">{preisLabelFuer(tarif)}</span>
                             </span>
                             <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
                               Schifta {TARIFE[tarif].name}
                             </span>
-                            <span className="mt-0.5 block text-[13px] font-medium leading-snug text-soft">
+                            <span className="mt-0.5 block text-[14px] font-medium leading-snug text-soft">
                               {tarif === "team"
                                 ? `Aktiv${tarifSeit ? ` seit ${new Date(tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" })}` : ""} — alles freigeschaltet.`
                                 : "Mehr drin mit Ultra: Die Auto-Einteilung plant von selbst."}
                             </span>
                             {tarif === "free" && (
-                              <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[12px] font-bold text-white">
+                              <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[14px] font-bold text-white">
                                 Preise ansehen
                               </span>
                             )}
@@ -949,7 +973,7 @@ function SidebarAccount({
           <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={30} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-semibold leading-tight tracking-tight">{userName}</span>
-            <span className="block truncate text-[12px] font-medium leading-tight text-soft">Schifta {TARIFE[tarif].name}</span>
+            <span className="block truncate text-[14px] font-medium leading-tight text-soft">Schifta {TARIFE[tarif].name}</span>
           </span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft">
             <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
@@ -970,7 +994,7 @@ function SidebarAccount({
                 <span className="truncate">{userName}</span>
                 <RoleBadge label={badgeLabel} />
               </p>
-              <p className="mt-0.5 truncate text-[12.5px] text-faint">{userEmail}</p>
+              <p className="mt-0.5 truncate text-[14px] text-faint">{userEmail}</p>
             </div>
           </div>
             <button
@@ -980,19 +1004,19 @@ function SidebarAccount({
                           aria-label="Preise ansehen"
                         >
                           <span className="flex items-baseline justify-between gap-2">
-                            <span className="text-[11.5px] font-bold uppercase tracking-[0.02em] text-primary">Dein Plan</span>
-                            <span className="text-[12px] font-semibold text-soft">{preisLabelFuer(tarif)}</span>
+                            <span className="text-[14px] font-bold text-primary">Dein Plan</span>
+                            <span className="text-[14px] font-semibold text-soft">{preisLabelFuer(tarif)}</span>
                           </span>
                           <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
                             Schifta {TARIFE[tarif].name}
                           </span>
-                          <span className="mt-0.5 block text-[13px] font-medium leading-snug text-soft">
+                          <span className="mt-0.5 block text-[14px] font-medium leading-snug text-soft">
                             {tarif !== "free"
                               ? `Aktiv${tarifSeit ? ` seit ${new Date(tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" })}` : ""} — alles freigeschaltet.`
                               : "Mehr drin mit Ultra: Die Auto-Einteilung plant von selbst."}
                           </span>
                           {tarif === "free" && (
-                            <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[12px] font-bold text-white">
+                            <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[14px] font-bold text-white">
                               Preise ansehen
                             </span>
                           )}
@@ -1023,7 +1047,7 @@ function SidebarAccount({
 function Badge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold tabular-nums text-white ring-2 ring-white">
+    <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-primary px-1.5 text-[14px] font-bold tabular-nums leading-none text-white">
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -1099,7 +1123,7 @@ function LivePill({ visible, onGo }: { visible: boolean; onGo: () => void }) {
   return (
     <button
       onClick={onGo}
-      className="sb-pill fixed bottom-[92px] left-4 z-40 inline-flex items-center gap-2 rounded-full bg-white/75 py-2 pl-3 pr-3.5 text-[13px] font-semibold shadow-composer ring-1 ring-white/70 backdrop-blur-xl transition hover:bg-white/90"
+      className="sb-pill fixed bottom-[92px] left-4 z-40 inline-flex items-center gap-2 rounded-full bg-white/75 py-2 pl-3 pr-3.5 text-[14px] font-semibold shadow-composer ring-1 ring-white/70 backdrop-blur-xl transition hover:bg-white/90"
     >
       <span className="h-2 w-2 animate-pulse rounded-full bg-live" />
       Live{live.label ? ` · ${live.label}` : ""}
@@ -1214,6 +1238,20 @@ export default function AppShell({
   // Globale Suche (Stefan, 12.12.2026, 12:00 Uhr) — öffnet über
   // die Such-Pille in der Sidebar.
   const [searchOpen, setSearchOpen] = useState(false);
+  // ⌘K / Strg+K öffnet die Suche (Desktop).
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  }, []);
+  // Ebene zurück im Einstellungs-Sheet (runder Pfeil oben links).
+  const [settingsBack, setSettingsBack] = useState<(() => void) | null>(null);
+  const onSettingsBack = useCallback((fn: (() => void) | null) => setSettingsBack(() => fn), []);
   /** Einstellungen direkt auf einem Panel öffnen (z. B. Konnektoren
    *  aus dem Willkommens-Sheet): Panel-Wunsch per sessionStorage an
    *  die SettingsView übergeben, die ihn beim Mount liest. */
@@ -1569,6 +1607,18 @@ export default function AppShell({
     return () => window.removeEventListener("schifta:start-at", go);
   }, []);
 
+  // Ein Ziel per Ereignis öffnen (Suche, Verknüpfungen aus Ansichten):
+  // detail = { tab } oder { section }.
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ tab?: string; section?: string }>).detail || {};
+      if (d.section && d.section in SECTION_TITLES) openSection(d.section as Section);
+      else if (d.tab && d.tab in TAB_LABELS) goTab(d.tab as Tab);
+    };
+    window.addEventListener("schifta:go", on);
+    return () => window.removeEventListener("schifta:go", on);
+  });
+
   function openSection(next: Section) {
     pushPlace({ tab: placeRef.current.tab, section: next });
     setSection(next);
@@ -1708,7 +1758,7 @@ export default function AppShell({
                 title={item.label}
                 className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-colors duration-75 ${
                   sbCollapsed ? "justify-center px-2" : "px-4"
-                } ${clientView === item.id ? "bg-primary text-white" : "text-soft hover:bg-fill hover:text-ink"}`}
+                } ${clientView === item.id ? "sel-on" : "text-soft hover:bg-fill hover:text-ink"}`}
               >
                 <TabIcon icon={item.icon} size={19} />
                 {!sbCollapsed && item.label}
@@ -1758,8 +1808,8 @@ export default function AppShell({
                   role="tab"
                   aria-selected={clientView === item.id}
                   onClick={() => setClientView(item.id)}
-                  className={`flex-1 rounded-full py-2.5 text-[13px] font-semibold transition ${
-                    clientView === item.id ? "bg-primary text-white" : "text-soft"
+                  className={`flex-1 rounded-full py-2.5 text-[14px] font-semibold transition ${
+                    clientView === item.id ? "sel-on" : "text-soft"
                   }`}
                 >
                   {item.label}
@@ -1807,13 +1857,18 @@ export default function AppShell({
       <AppSearchSheet
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
-        isAdmin={isAdmin}
+        myEmail={userEmail}
         targets={[
-          ...sideOrder.map((id) => ({ key: id as string, label: TAB_LABELS[id], kind: "tab" as const })),
-          ...sectionItems.map((item) => ({ key: item.id as string, label: item.label, kind: "section" as const })),
+          ...sideOrder.map((id) => ({ key: id as string, label: TAB_LABELS[id], kind: "tab" as const, icon: ICON3D[id], words: TAB_WORDS[id] })),
+          ...sectionItems.map((item) => ({ key: item.id as string, label: item.label, kind: "section" as const, icon: ICON3D[item.id === "inspections" ? "inspection" : item.id] })),
+          { key: "forms", label: "Formulare", kind: "section" as const, icon: "/icons3d/dokumente.png", words: "formular checkliste vorlage" },
+          { key: "materials", label: "Material", kind: "section" as const, icon: "/icons3d/geraet.png", words: "materialbestellung bestellen putzmittel" },
+          { key: "absences", label: "Abwesenheiten", kind: "section" as const, icon: "/icons3d/kalender.png", words: "urlaub krank abwesenheit frei" },
+          ...SETTINGS_TARGETS,
         ]}
         onGoTab={(key) => goTab(key as Tab)}
         onGoSection={(key) => openSection(key as Section)}
+        onGoSettings={(panel) => openSettingsPanel(panel)}
       />
       <ConnectorWelcomeSheet onConnect={() => openSettingsPanel("konnektoren")} userEmail={userEmail} />
       <Onboarding isAdmin={isAdmin} userEmail={userEmail} />
@@ -1838,6 +1893,24 @@ export default function AppShell({
           canBack={navDepth > 0}
         />
 
+        {/* Suche (Desktop): ruhige Zeile unter dem Kopf, ⌘K. */}
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          aria-label="Suche öffnen"
+          title="Suche (⌘K)"
+          className={`side-search mt-4 flex h-10 items-center gap-2.5 rounded-full text-soft transition hover:text-ink ${
+            sbCollapsed ? "mx-auto w-10 justify-center" : "px-4"
+          }`}
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden className="shrink-0">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.8-3.8" />
+          </svg>
+          {!sbCollapsed && <span className="flex-1 text-left text-[15px] font-semibold">Suche</span>}
+          {!sbCollapsed && <span className="text-[14px] font-semibold opacity-70">⌘K</span>}
+        </button>
+
         <nav className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto pb-2" aria-label="Hauptnavigation">
           {sideGroups.map((group, gi) => {
             const hasActive = group.items.some((i) => i.active);
@@ -1852,7 +1925,7 @@ export default function AppShell({
                     type="button"
                     onClick={() => toggleSbGroup(group.title)}
                     aria-expanded={groupOpen}
-                    className="flex w-full items-center justify-between px-4 pb-1.5 pt-1 text-[11.5px] font-bold uppercase tracking-[0.02em] text-faint transition-colors duration-75 hover:text-ink"
+                    className="flex w-full items-center justify-between px-4 pb-1.5 pt-1 text-[14px] font-bold text-soft transition-colors duration-75 hover:text-ink"
                   >
                     {group.title}
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-200 ${groupOpen ? "rotate-180" : ""}`}>
@@ -1870,7 +1943,7 @@ export default function AppShell({
                     title={item.label}
                     className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-colors duration-75 ${
                       sbCollapsed ? "justify-center px-2" : "px-4"
-                    } ${item.active ? "bg-primary text-white shadow" : "text-soft hover:bg-fill hover:text-ink"}`}
+                    } ${item.active ? "sel-on" : "text-soft hover:bg-fill hover:text-ink"}`}
                   >
                     <TabIcon icon={item.icon} size={19} />
                     {!sbCollapsed && <span className="flex-1">{item.label}</span>}
@@ -1905,7 +1978,7 @@ export default function AppShell({
           onClickCapture={navOpen ? (e) => { e.stopPropagation(); setNavOpen(false); } : undefined}
         >
         {demo && (
-          <div className="fixed right-3 top-3 z-[65] flex items-center gap-2.5 rounded-full bg-ink/95 py-1.5 pl-3.5 pr-2 text-[12px] font-semibold text-white shadow-pop backdrop-blur-sm">
+          <div className="fixed right-3 top-3 z-[65] flex items-center gap-2.5 rounded-full bg-ink/95 py-1.5 pl-3.5 pr-2 text-[14px] font-semibold text-white shadow-pop backdrop-blur-sm">
             <span className="flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-live" aria-hidden />
               Demo
@@ -1921,7 +1994,7 @@ export default function AppShell({
             )}
             <button
               onClick={() => void logout()}
-              className="rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-bold transition hover:bg-white/25"
+              className="rounded-full bg-white/15 px-2.5 py-1 text-[14px] font-bold transition hover:bg-white/25"
             >
               Verlassen
             </button>
@@ -1954,14 +2027,17 @@ export default function AppShell({
 
         <div
           key={section ? `section-${section}` : `tab-${tab}`}
-          className="view-in flex-1 pb-[136px] pt-10 page-w lg:pb-36 lg:pt-14"
+          className={`view-in flex-1 pb-[136px] page-w lg:pb-36 ${section ? "pt-3 lg:pt-6" : "pt-6 lg:pt-10"}`}
         >
           {section ? (
             <section>
               {/* Kein Zurück (Stefan, 13.12.2026): gesteuert wird über die
                   Seitenleiste — am Handy per Profilbild oder Wisch vom Rand. */}
-              <h2 className="text-headline font-bold tracking-tight">{SECTION_TITLES[section]}</h2>
-              <div className="mt-6">
+              <div className="flex min-h-10 items-center justify-between gap-3">
+                <h2 className="page-title min-w-0">{SECTION_TITLES[section]}</h2>
+                <div id="page-action-slot" className="flex shrink-0 items-center gap-2" />
+              </div>
+              <div className="page-body mt-5">
                 {section === "tasks" && <TasksManageView myEmail={userEmail} myName={userName} />}
                 {section === "absences" && <AbsencesView />}
                 {section === "materials" && <MaterialsView />}
@@ -2052,8 +2128,8 @@ export default function AppShell({
         {tab === "home" && section === null && <AppComposer isAdmin={isAdmin} />}
 
         {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
-        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen" tone="paper">
-          <SettingsView userName={liveUserName} userEmail={userEmail} onLogout={logout} />
+        <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen" tone="paper" onBack={settingsBack ?? undefined}>
+          <SettingsView userName={liveUserName} userEmail={userEmail} onLogout={logout} onSheetBack={onSettingsBack} />
         </Sheet>
 
         {/* Seitenleiste (mobil): alle Navigations-Punkte + Bereiche,

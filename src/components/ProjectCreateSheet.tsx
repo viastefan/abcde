@@ -240,11 +240,11 @@ export default function ProjectCreateSheet({
           {busy ? "Speichert …" : editing ? "Änderungen speichern" : "Projekt speichern"}
         </button>
         {!complete && (
-          <p className="mt-3 text-[13px] text-soft">
+          <p className="mt-3 text-[14px] text-soft">
             Bitte vollständig ausfüllen: Name, Straße, PLZ, Ort und Koordinaten — so ist der Standort exakt hinterlegt.
           </p>
         )}
-        {note && <p className="mt-3 text-[13px] text-soft">{note}</p>}
+        {note && <p className="mt-3 text-[14px] text-soft">{note}</p>}
       </div>
     </Sheet>
   );

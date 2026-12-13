@@ -141,8 +141,8 @@ export default function AvailabilityView() {
                   onClick={() =>
                     setDays((prev) => prev.map((x, i) => (i === day ? { ...x, off: !x.off } : x)))
                   }
-                  className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
-                    d.off ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+                  className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
+                    d.off ? "sel-on" : "bg-fill text-soft hover:text-ink"
                   }`}
                   aria-pressed={d.off}
                 >
@@ -155,7 +155,7 @@ export default function AvailabilityView() {
                       prev.includes(day) ? prev.filter((x) => x !== day) : [...prev, day],
                     )
                   }
-                  className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
+                  className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
                     undesired.includes(day) ? "bg-secondary-soft text-secondary" : "bg-fill text-soft hover:text-ink"
                   }`}
                   aria-pressed={undesired.includes(day)}
@@ -208,14 +208,14 @@ export default function AvailabilityView() {
                             ),
                           )
                         }
-                        className="text-[13.5px] font-semibold text-danger"
+                        className="text-[14px] font-semibold text-danger"
                       >
                         Entfernen
                       </button>
                     </div>
                   ))}
                   {d.windows.length === 0 && (
-                    <p className="text-[13.5px] font-medium text-soft">
+                    <p className="text-[14px] font-medium text-soft">
                       Kein Fenster — an dem Tag wirst du nicht automatisch eingeteilt.
                     </p>
                   )}
@@ -228,7 +228,7 @@ export default function AvailabilityView() {
                         ),
                       )
                     }
-                    className="self-start text-[13.5px] font-semibold text-primary"
+                    className="self-start text-[14px] font-semibold text-primary"
                   >
                     + Zeitfenster hinzufügen
                   </button>
@@ -253,7 +253,7 @@ export default function AvailabilityView() {
       <div className="mt-8 flex flex-wrap items-center gap-3 rounded-card bg-white p-4 ring-1 ring-line">
         <div className="min-w-0 flex-1">
           <p className="text-[15.5px] font-bold tracking-tight">Mein Pensum</p>
-          <p className="mt-0.5 text-[13.5px] font-medium leading-snug text-soft">
+          <p className="mt-0.5 text-[14px] font-medium leading-snug text-soft">
             So viele Einsätze im Monat passen für dich — die Auto-Einteilung plant damit.
           </p>
         </div>
@@ -298,27 +298,29 @@ export default function AvailabilityView() {
                   type="button"
                   onClick={() => setMonthOffset((v) => Math.max(0, v - 1))}
                   disabled={monthOffset === 0}
-                  className="rounded-full bg-fill px-4 py-1.5 text-[13.5px] font-semibold text-ink transition hover:bg-line disabled:opacity-40"
+                  aria-label="Voriger Monat"
+                  className="grid h-10 w-10 place-items-center rounded-full bg-fill text-ink transition hover:bg-line active:scale-95 disabled:opacity-40"
                 >
-                  ← Monat zurück
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
                 </button>
                 <button
                   type="button"
                   onClick={() => setMonthOffset((v) => Math.min(2, v + 1))}
                   disabled={monthOffset === 2}
-                  className="rounded-full bg-fill px-4 py-1.5 text-[13.5px] font-semibold text-ink transition hover:bg-line disabled:opacity-40"
+                  aria-label="Nächster Monat"
+                  className="grid h-10 w-10 place-items-center rounded-full bg-fill text-ink transition hover:bg-line active:scale-95 disabled:opacity-40"
                 >
-                  Monat vor →
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg>
                 </button>
               </div>
             </div>
-            <p className="mt-1.5 text-[13.5px] font-medium text-soft">
+            <p className="mt-1.5 text-[14px] font-medium text-soft">
               Tippe Tage an, an denen du nicht kannst — sie werden für die Einteilung gesperrt.
               Nochmal tippen macht den Tag wieder frei.
             </p>
             <div className="mt-4 grid grid-cols-7 gap-1.5">
               {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d) => (
-                <span key={d} className="py-1 text-center text-[12px] font-bold text-soft">
+                <span key={d} className="py-1 text-center text-[14px] font-bold text-soft">
                   {d}
                 </span>
               ))}
@@ -374,13 +376,13 @@ export default function AvailabilityView() {
                     : e.windows?.map((w) => `${w.from}–${w.to} Uhr`).join(", ")}
                 </span>
                 {e.note && (
-                  <span className="mt-0.5 block truncate text-[13px] font-medium text-soft">{e.note}</span>
+                  <span className="mt-0.5 block truncate text-[14px] font-medium text-soft">{e.note}</span>
                 )}
               </span>
               <button
                 type="button"
                 onClick={() => void removeException(e.id)}
-                className="shrink-0 text-[13.5px] font-semibold text-danger"
+                className="shrink-0 text-[14px] font-semibold text-danger"
               >
                 Löschen
               </button>
@@ -389,11 +391,11 @@ export default function AvailabilityView() {
         </ul>
       )}
       <div className="mt-4 flex flex-wrap items-end gap-2 rounded-card bg-white p-4 ring-1 ring-line">
-        <label className="flex flex-col gap-1 text-[13px] font-semibold text-soft">
+        <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
           Datum
           <input type="date" value={exDate} onChange={(e) => setExDate(e.target.value)} className={inputCls} />
         </label>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold text-soft">
+        <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
           Art
           <select value={exKind} onChange={(e) => setExKind(e.target.value as "off" | "window")} className={inputCls}>
             <option value="off">Nicht verfügbar</option>

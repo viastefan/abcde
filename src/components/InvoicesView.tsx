@@ -174,7 +174,7 @@ export default function InvoicesView() {
             </button>
           </>
         )}
-        {hint && <p className="text-[13px] text-soft">{hint}</p>}
+        {hint && <p className="text-[14px] text-soft">{hint}</p>}
       </div>
 
       <div className="mt-4 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line lg:mt-6">
@@ -212,7 +212,7 @@ export default function InvoicesView() {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <a
                   href={`/api/invoices/pdf?id=${inv.id}`}
-                  className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+                  className="rounded-full bg-white px-4 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill"
                 >
                   PDF
                 </a>
@@ -223,7 +223,7 @@ export default function InvoicesView() {
                       key={s}
                       onClick={() => patch(inv.id, { action: "status", status: s })}
                       disabled={busy}
-                      className="rounded-full bg-white px-4 py-2 text-[13px] font-medium ring-1 ring-line transition hover:bg-fill"
+                      className="rounded-full bg-white px-4 py-2 text-[14px] font-medium ring-1 ring-line transition hover:bg-fill"
                     >
                       {STATUS_LABEL[s]}
                     </button>
@@ -231,7 +231,7 @@ export default function InvoicesView() {
                 <button
                   onClick={() => patch(inv.id, { action: "delete" })}
                   disabled={busy}
-                  className="ml-auto px-2 py-2 text-[13px] font-medium text-faint transition hover:text-danger"
+                  className="ml-auto px-2 py-2 text-[14px] font-medium text-faint transition hover:text-danger"
                 >
                   Löschen
                 </button>

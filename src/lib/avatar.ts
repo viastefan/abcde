@@ -6,15 +6,17 @@
  * Palette = gedeckte Farben des Farb-Systems (Primär/Sekundär +
  * Bereichs-Farben aus lib/taskicons), Weiß als Schrift.
  */
+// Ruhiger, seriöser (Paket „ui", 13.12.2026): dieselben Farbfamilien,
+// aber gedeckt — keine grellen Kreise mehr. Weiß darauf ≥ 4,5:1.
 const AVATAR_COLORS = [
-  "#2545d3", // Primär
-  "#7763b4", // Sekundär
-  "#0f766e", // Teal (Bereichs-Familie)
-  "#0284c7", // Himmel
-  "#5b8c4e", // Garten-Grün
-  "#a97b2f", // Ocker
-  "#b84a72", // Beere
-  "#3e6da3", // Stahlblau
+  "#3d4f94", // Blau (gedeckt)
+  "#675d93", // Violett
+  "#2f6b66", // Teal
+  "#3a6a8d", // Himmel
+  "#52744a", // Grün
+  "#86693b", // Ocker
+  "#8c5468", // Beere
+  "#4a6487", // Stahlblau
 ] as const;
 
 /** Stabiler Farb-Index aus einem Seed (E-Mail bevorzugt, sonst Name). */

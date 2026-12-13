@@ -35,7 +35,7 @@ type Panel = "main" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" |
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
-const labelCls = "mb-1.5 block text-[13px] font-semibold text-soft";
+const labelCls = "mb-1.5 block text-[14px] font-semibold text-soft";
 
 type PrivacyInfo = {
   account: { name: string; email: string; createdAt: string };
@@ -151,7 +151,29 @@ const SETTINGS_ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
+/** Farbige 3D-Icons der Seitenleiste auch in den Einstellungen
+ *  (feste Regel: keine Linien-Icons, wo es 3D-Icons gibt). */
+const SETTINGS_3D: Record<string, string> = {
+  profil: "/icons3d/team.png",
+  calendar: "/icons3d/kalender.png",
+  plug: "/icons3d/zauber.png",
+  geraete: "/icons3d/geraet.png",
+  shield: "/icons3d/kontrolle.png",
+  pin: "/icons3d/rundgang.png",
+  bell: "/icons3d/glocke.png",
+  brush: "/icons3d/einstellungen.png",
+  globe: "/icons3d/chat.png",
+  file: "/icons3d/vertrag.png",
+  book: "/icons3d/dokumente.png",
+  send: "/icons3d/rundgang.png",
+};
+
 function SettingsIcon({ name }: { name: string }) {
+  const src = SETTINGS_3D[name];
+  if (src) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt="" aria-hidden className="h-[26px] w-[26px] shrink-0 object-contain" />;
+  }
   return (
     <svg
       width="24"
@@ -196,7 +218,7 @@ function GroupRow({
 }) {
   const inner = (
     <>
-      {!first && <span aria-hidden className="absolute left-[38px] right-0 top-0 h-px bg-ink/10" />}
+      {!first && <span aria-hidden className="absolute left-[40px] right-0 top-0 h-px bg-ink/10" />}
       <SettingsIcon name={icon} />
       <span className={`min-w-0 flex-1 text-[16px] font-semibold tracking-tight ${danger ? "text-danger" : ""}`}>
         {title}
@@ -227,6 +249,15 @@ function GroupRow({
       </li>
     );
   }
+  // Mit eigenem Steuerelement (Schalter) und ohne Ziel: keine Taste um
+  // die Taste (verschachtelte <button> sind ungültig) — eine Zeile.
+  if (control && !onClick) {
+    return (
+      <li>
+        <div className="relative flex w-full items-center gap-3.5 py-4 text-left">{inner}</div>
+      </li>
+    );
+  }
   return (
     <li>
       <button type="button" onClick={onClick} className={cls}>
@@ -241,18 +272,23 @@ function GroupCard({ children }: { children: React.ReactNode }) {
   return <ul className="rounded-card bg-white px-5 card-soft">{children}</ul>;
 }
 
-function BackButton({ onClick, title }: { onClick: () => void; title: string }) {
+function BackButton({ onClick, title, arrow = false }: { onClick: () => void; title: string; arrow?: boolean }) {
+  // Im Sheet sitzt der runde Pfeil oben links im Sheet-Kopf (Sheet
+  // onBack) — hier steht dann nur der Titel. Auf der Seite (Desktop)
+  // derselbe runde Knopf, nur Icon, kein Rand.
   return (
     <div className="flex items-center gap-3">
-      <button
-        onClick={onClick}
-        className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full ring-1 ring-line transition hover:bg-fill lg:flex"
-        aria-label="Zurück zu den Einstellungen"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
-      </button>
+      {arrow && (
+        <button
+          onClick={onClick}
+          className="sheet-x grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-90"
+          aria-label="Eine Ebene zurück"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+      )}
       <h3 className="text-section font-bold tracking-tight">{title}</h3>
     </div>
   );
@@ -287,10 +323,14 @@ export default function SettingsView({
   userEmail,
   onLogout,
   layout = "sheet",
+  onSheetBack,
 }: {
   userName: string;
   userEmail: string;
   onLogout: () => void;
+  /** Im Sheet: meldet die „Ebene zurück"-Aktion an das Sheet (runder
+   *  Pfeil oben links) — null auf der Hauptebene. */
+  onSheetBack?: (fn: (() => void) | null) => void;
   /**
    * "page" (Desktop-Bereich): Karten-Grid in sinnvoller Maximalbreite,
    * zentriert — Spalten nach Inhalt, Karten einer Reihe gleich hoch.
@@ -321,6 +361,11 @@ export default function SettingsView({
     else setDetailBack(null);
     return () => setDetailBack(null);
   }, [panel]);
+  useEffect(() => {
+    if (layout !== "sheet" || !onSheetBack) return;
+    onSheetBack(panel !== "main" ? () => setPanel("main") : null);
+    return () => onSheetBack(null);
+  }, [panel, layout, onSheetBack]);
   // Erscheinungsbild (Hell/Dunkel/System) — gespeichert pro Gerät,
   // gilt sofort appweit (lib/theme.ts).
   const [themeMode, setThemeModeState] = useState<ThemeMode>("system");
@@ -571,7 +616,7 @@ export default function SettingsView({
   if (panel === "profil") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Profil" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Profil" />
         {/* Profilbild-Karte nach Festag-Vorbild: Vorschau links,
             Aktionen daneben (Hochladen/Ersetzen + Entfernen),
             darunter die ehrliche Format-Zeile. */}
@@ -607,7 +652,7 @@ export default function SettingsView({
                   </button>
                 )}
               </div>
-              <p className="mt-2.5 text-[13px] font-medium leading-snug text-soft">
+              <p className="mt-2.5 text-[14px] font-medium leading-snug text-soft">
                 PNG, JPG oder WebP, bis 2 MB. Ohne Bild zeigen wir ruhig deine Initialen.
               </p>
             </div>
@@ -643,7 +688,7 @@ export default function SettingsView({
   if (panel === "verfuegbarkeit") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Verfügbarkeit & Pensum" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Verfügbarkeit & Pensum" />
         <div className="mt-6">
           <AvailabilityView />
         </div>
@@ -654,7 +699,7 @@ export default function SettingsView({
   if (panel === "datenschutz") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Datenschutz" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Datenschutz" />
         <ul className="mt-6 flex flex-col gap-2.5 rounded-card bg-white p-5 text-[15px] leading-[1.5] text-soft card-soft">
           <li>• Arbeitszeiten, Pausen und Fahrten — für deinen Stundenzettel.</li>
           <li>• Standort nur im Moment des Schichtstarts, nie im Hintergrund.</li>
@@ -715,7 +760,7 @@ export default function SettingsView({
   if (panel === "standort") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Standort-Freigabe" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Standort-Freigabe" />
         <LocationConsentPanel userEmail={userEmail} />
       </div>
     );
@@ -724,7 +769,7 @@ export default function SettingsView({
   if (panel === "benachrichtigungen") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Benachrichtigungen" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Benachrichtigungen" />
         <div className="mt-6">
           <PushPanel />
         </div>
@@ -735,7 +780,7 @@ export default function SettingsView({
   if (panel === "konnektoren") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Verbinde deine KI" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Verbinde deine KI" />
         <div className="mt-6">
           <ConnectorsView />
         </div>
@@ -746,20 +791,20 @@ export default function SettingsView({
   if (panel === "lizenzen") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Lizenzen" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Lizenzen" />
         <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
           {LICENSES.map((l, i) => (
             <li key={l.name} className={`flex items-baseline gap-3 py-3.5 ${i > 0 ? "" : ""}`}>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold tracking-tight">{l.name}</span>
-                {l.author && <span className="block truncate text-[13px] text-faint">{l.author}</span>}
+                {l.author && <span className="block truncate text-[14px] text-faint">{l.author}</span>}
               </span>
-              <span className="shrink-0 text-[13px] tabular-nums text-faint">{l.version}</span>
-              <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">{l.license}</span>
+              <span className="shrink-0 text-[14px] tabular-nums text-faint">{l.version}</span>
+              <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[14px] font-semibold text-soft">{l.license}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[13px] text-faint">React und Next.js laufen als Framework mit (MIT).</p>
+        <p className="mt-4 text-[14px] text-faint">React und Next.js laufen als Framework mit (MIT).</p>
       </div>
     );
   }
@@ -767,7 +812,7 @@ export default function SettingsView({
   if (panel === "tarif") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Preise" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Preise" />
         <TarifPanel />
         <LifecyclePanel userEmail={userEmail} onLogout={onLogout} />
       </div>
@@ -782,7 +827,7 @@ export default function SettingsView({
     ];
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Erscheinungsbild" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Erscheinungsbild" />
         <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
           {options.map((o) => (
             <li key={o.id}>
@@ -797,7 +842,7 @@ export default function SettingsView({
               >
                 <span className="flex-1">
                   <span className="block text-[16px] font-semibold tracking-tight">{o.label}</span>
-                  <span className="block text-[13.5px] font-medium text-soft">{o.hint}</span>
+                  <span className="block text-[14px] font-medium text-soft">{o.hint}</span>
                 </span>
                 {themeMode === o.id && (
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white" aria-label="Aktiv">
@@ -820,7 +865,7 @@ export default function SettingsView({
   if (panel === "geraete") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Geräte & Sitzungen" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Geräte & Sitzungen" />
         <p className="mt-4 text-[14.5px] leading-snug text-soft">
           Du bleibst auf deinen Geräten angemeldet. Meldest du ein Gerät hier ab, ist es
           beim nächsten Öffnen ausgeloggt.
@@ -832,12 +877,12 @@ export default function SettingsView({
                 <span className="flex items-center gap-2 text-[15.5px] font-bold tracking-tight">
                   {s2.device}
                   {s2.current && (
-                    <span className="rounded-full bg-primary-faint px-2 py-0.5 text-[11.5px] font-bold text-primary">
+                    <span className="rounded-full bg-primary-faint px-2 py-0.5 text-[14px] font-bold text-primary">
                       Dieses Gerät
                     </span>
                   )}
                 </span>
-                <span className="mt-0.5 block text-[13px] font-medium text-soft">
+                <span className="mt-0.5 block text-[14px] font-medium text-soft">
                   Zuletzt aktiv:{" "}
                   {new Date(s2.lastSeenAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })},{" "}
                   {new Date(s2.lastSeenAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr
@@ -847,7 +892,7 @@ export default function SettingsView({
                 <button
                   type="button"
                   onClick={() => void revokeSession(s2.sid)}
-                  className="shrink-0 rounded-full bg-fill px-4 py-2 text-[13.5px] font-semibold text-danger transition hover:bg-danger/10"
+                  className="shrink-0 rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-danger transition hover:bg-danger/10"
                 >
                   Abmelden
                 </button>
@@ -875,7 +920,7 @@ export default function SettingsView({
   if (panel === "sprache") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Sprache" />
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Sprache" />
         <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
           {LOCALES.map((l) => (
             <li key={l.id} className="flex items-center gap-3 py-4">
@@ -1086,7 +1131,7 @@ function TarifPanel() {
     <div className="mt-5">
       {/* Aktueller Tarif — groß und deutlich */}
       <section className="rounded-card bg-primary-faint p-5 ring-1 ring-primary/20">
-        <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-primary">Aktueller Tarif</p>
+        <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-primary">Aktueller Tarif</p>
         <h3 className="mt-1 text-[26px] font-bold leading-[1.05] tracking-tight">Schifta {aktuell.name}</h3>
         <p className="mt-1 text-[14.5px] font-medium text-soft">
           {stand.tarif !== "free"
@@ -1108,7 +1153,7 @@ function TarifPanel() {
         const ziel = TARIFE[id];
         return (
           <section key={id} className="mt-4 rounded-card bg-primary p-5 text-white">
-            <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-white/70">Upgrade</p>
+            <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-white/70">Upgrade</p>
             <h3 className="mt-1 text-[24px] font-bold leading-[1.08] tracking-tight">Schifta {ziel.name}</h3>
             <p className="mt-1 text-[15px] font-semibold text-white/90">{preisLabelFuer(id)}</p>
             <ul className="mt-3.5 flex flex-col gap-1.5">
@@ -1129,11 +1174,11 @@ function TarifPanel() {
                 {busy ? "Einen Moment …" : `${ziel.name} aktivieren`}
               </button>
             ) : (
-              <p className="mt-4 text-[13.5px] font-medium text-white/80">
+              <p className="mt-4 text-[14px] font-medium text-white/80">
                 Das Upgrade aktiviert dein Admin — sprich ihn einfach an.
               </p>
             )}
-            <p className="mt-3 text-[12.5px] font-medium leading-snug text-white/65">
+            <p className="mt-3 text-[14px] font-medium leading-snug text-white/65">
               Ehrlich: Solange der Preis noch nicht feststeht, wird nichts abgebucht —
               {` ${ziel.name} läuft bis dahin ohne Abrechnung.`}
             </p>
@@ -1232,40 +1277,40 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
     "w-full rounded-full bg-fill py-3 text-[14.5px] font-semibold text-danger transition hover:bg-line disabled:opacity-50";
   const confirmBox = "mt-3 rounded-2xl bg-danger/10 px-4 py-3.5";
   const confirmBtn =
-    "rounded-full bg-danger px-4 py-2 text-[13.5px] font-bold text-white transition disabled:opacity-50";
-  const cancelBtn = "rounded-full bg-white/70 px-4 py-2 text-[13.5px] font-semibold text-soft";
+    "rounded-full bg-danger px-4 py-2 text-[14px] font-bold text-white transition disabled:opacity-50";
+  const cancelBtn = "rounded-full bg-white/70 px-4 py-2 text-[14px] font-semibold text-soft";
 
   return (
     <section className="mt-6 rounded-card bg-white p-5 card-soft">
       <h3 className="text-[17px] font-bold tracking-[-0.01em]">Verwaltung &amp; Recht</h3>
-      <p className="mt-1 text-[13.5px] font-medium leading-snug text-soft">
+      <p className="mt-1 text-[14px] font-medium leading-snug text-soft">
         Jeder Schritt wird im fälschungssicheren Protokoll festgehalten (wer, wann, was).
         Zeiten und Protokolle werden nie gelöscht — nur Zugänge beendet.
       </p>
 
       {stand.isOwner && others.length > 0 && (
         <div className="mt-4">
-          <p className="text-[13px] font-bold uppercase tracking-[0.02em] text-faint">Mitglieder entfernen</p>
+          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-faint">Mitglieder entfernen</p>
           <ul className="mt-2 flex flex-col gap-2">
             {others.map((m) => (
               <li key={m.email} className="rounded-2xl bg-fill px-4 py-3">
                 <div className="flex items-center gap-3">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14.5px] font-semibold">{m.name}</span>
-                    <span className="block truncate text-[12.5px] text-faint">{m.email}</span>
+                    <span className="block truncate text-[14px] text-faint">{m.email}</span>
                   </span>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => setConfirm(confirm === `remove:${m.email}` ? "" : `remove:${m.email}`)}
-                    className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-bold text-danger shadow-sm transition disabled:opacity-50"
+                    className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[14px] font-bold text-danger shadow-sm transition disabled:opacity-50"
                   >
                     Entfernen
                   </button>
                 </div>
                 {confirm === `remove:${m.email}` && (
                   <div className={confirmBox}>
-                    <p className="text-[13.5px] font-medium leading-snug">
+                    <p className="text-[14px] font-medium leading-snug">
                       Zugang von {m.name} sofort beenden? Die Zeiten der Person bleiben dokumentiert und im Protokoll vermerkt.
                     </p>
                     <div className="mt-2.5 flex gap-2">
@@ -1288,7 +1333,7 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
         <div className="mt-4">
           {confirm === "leave" ? (
             <div className={confirmBox}>
-              <p className="text-[13.5px] font-medium leading-snug">
+              <p className="text-[14px] font-medium leading-snug">
                 Wirklich aus „{stand.companyName}" austreten? Dein Zugang endet, deine Zeiten bleiben bei der Firma dokumentiert.
               </p>
               <div className="mt-2.5 flex gap-2">
@@ -1310,10 +1355,10 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
 
       {stand.isOwner && (
         <div className="mt-4">
-          <p className="text-[13px] font-bold uppercase tracking-[0.02em] text-faint">Abo kündigen</p>
+          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-faint">Abo kündigen</p>
           {stand.cancelledAt ? (
             <>
-              <p className="mt-2 rounded-2xl bg-fill px-4 py-3 text-[13.5px] font-medium leading-snug">
+              <p className="mt-2 rounded-2xl bg-fill px-4 py-3 text-[14px] font-medium leading-snug">
                 Gekündigt — wirksam zum{" "}
                 {stand.cancelEffectiveAt ? new Date(stand.cancelEffectiveAt).toLocaleDateString("de-DE") : "Monatsende"}.
                 Bis dahin läuft alles weiter; alle Daten und Zeiten bleiben erhalten.
@@ -1324,7 +1369,7 @@ function LifecyclePanel({ userEmail, onLogout }: { userEmail: string; onLogout: 
             </>
           ) : confirm === "cancel" ? (
             <div className={confirmBox}>
-              <p className="text-[13.5px] font-medium leading-snug">
+              <p className="text-[14px] font-medium leading-snug">
                 Abo für „{stand.companyName}" kündigen? Frist: wirksam zum Monatsende. Es wird nichts gelöscht —
                 alle Zeiten, Protokolle und Daten bleiben erhalten und sind weiter einsehbar.
               </p>

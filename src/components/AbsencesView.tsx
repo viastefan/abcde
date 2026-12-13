@@ -104,7 +104,7 @@ export default function AbsencesView() {
           ].map((cell) => (
             <div key={cell.label} className="rounded-card bg-white p-3.5 ring-1 ring-line">
               <p className="text-[24px] font-bold leading-none tracking-tight">{cell.value}</p>
-              <p className="mt-1.5 text-[12px] leading-tight text-faint">{cell.label}</p>
+              <p className="mt-1.5 text-[14px] leading-tight text-faint">{cell.label}</p>
             </div>
           ))}
         </div>
@@ -118,7 +118,7 @@ export default function AbsencesView() {
               type="button"
               onClick={() => setKind(k)}
               className={`rounded-full px-3 py-2.5 text-[15px] font-semibold transition ${
-                kind === k ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+                kind === k ? "sel-on" : "bg-fill text-soft hover:text-ink"
               }`}
             >
               {ABSENCE_LABELS[k]}
@@ -143,7 +143,7 @@ export default function AbsencesView() {
         >
           Senden
         </button>
-        {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
+        {hint && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
       </div>
 
       {mine.length > 0 && (
@@ -154,10 +154,10 @@ export default function AbsencesView() {
                 <p className="truncate text-[15px] font-semibold">
                   {ABSENCE_LABELS[a.kind]} · {dateLabel(a.from)} – {dateLabel(a.to)}
                 </p>
-                {a.note && <p className="truncate text-[13px] text-faint">{a.note}</p>}
+                {a.note && <p className="truncate text-[14px] text-faint">{a.note}</p>}
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${statusChip(a.status)}`}>
+                <span className={`rounded-full px-3 py-1 text-[14px] font-semibold ${statusChip(a.status)}`}>
                   {a.status === "beantragt" ? "Offen" : a.status === "genehmigt" ? "Genehmigt" : "Abgelehnt"}
                 </span>
                 {a.status === "beantragt" && (
@@ -165,7 +165,7 @@ export default function AbsencesView() {
                     type="button"
                     onClick={() => cancel(a.id)}
                     disabled={busy}
-                    className="rounded-full bg-white px-3 py-1 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                    className="rounded-full bg-white px-3 py-1 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
                   >
                     Zurückziehen
                   </button>

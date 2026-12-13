@@ -115,8 +115,8 @@ export default function MaterialsView() {
               role="radio"
               aria-checked={category === c}
               onClick={() => setCategory(c)}
-              className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
-                category === c ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+              className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
+                category === c ? "sel-on" : "bg-fill text-soft hover:text-ink"
               }`}
             >
               {MATERIAL_CATEGORY_LABELS[c]}
@@ -166,7 +166,7 @@ export default function MaterialsView() {
         >
           Einreichen
         </button>
-        {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
+        {hint && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
       </div>
 
       <h3 className="mt-10 text-section font-bold tracking-tight">{isLead ? "Alle Bestellungen" : "Meine Bestellungen"}</h3>
@@ -179,8 +179,8 @@ export default function MaterialsView() {
               role="tab"
               aria-selected={filter === c}
               onClick={() => setFilter(c)}
-              className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
-                filter === c ? "bg-primary text-white" : "bg-fill text-soft hover:text-ink"
+              className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
+                filter === c ? "sel-on" : "bg-fill text-soft hover:text-ink"
               }`}
             >
               {c === "alle" ? "Alle" : MATERIAL_CATEGORY_LABELS[c]}
@@ -201,16 +201,16 @@ export default function MaterialsView() {
                   <p className="font-semibold leading-snug tracking-tight">
                     {o.items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ")}
                   </p>
-                  <p className="mt-1 text-[13px] text-faint">
+                  <p className="mt-1 text-[14px] text-faint">
                     {isLead ? `${o.userName} · ` : ""}
                     {dateLabel(o.createdAt)}
                     {o.note ? ` · „${o.note}"` : ""}
                   </p>
-                  <span className="mt-2 inline-block rounded-full bg-fill px-2.5 py-0.5 text-[11px] font-semibold text-soft">
+                  <span className="mt-2 inline-block rounded-full bg-fill px-2.5 py-0.5 text-[14px] font-semibold text-soft">
                     {MATERIAL_CATEGORY_LABELS[o.category || "material"]}
                   </span>
                 </div>
-                <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold ${STATUS_CHIP[o.status]}`}>
+                <span className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-semibold ${STATUS_CHIP[o.status]}`}>
                   {MATERIAL_STATUS_LABELS[o.status]}
                 </span>
               </div>
@@ -221,8 +221,8 @@ export default function MaterialsView() {
                       key={s}
                       onClick={() => void setStatus(o.id, s)}
                       disabled={busy || o.status === s}
-                      className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition disabled:opacity-50 ${
-                        o.status === s ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+                      className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition disabled:opacity-50 ${
+                        o.status === s ? "sel-on" : "bg-fill text-soft hover:text-ink"
                       }`}
                     >
                       {MATERIAL_STATUS_LABELS[s]}
@@ -234,7 +234,7 @@ export default function MaterialsView() {
                   <button
                     onClick={() => void cancel(o.id)}
                     disabled={busy}
-                    className="mt-2 text-[13px] font-medium text-faint transition hover:text-danger disabled:opacity-50"
+                    className="mt-2 text-[14px] font-medium text-faint transition hover:text-danger disabled:opacity-50"
                   >
                     Zurückziehen
                   </button>

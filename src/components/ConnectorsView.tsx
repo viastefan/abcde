@@ -38,7 +38,7 @@ type ConnectorsData = {
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
 const smallBtn =
-  "rounded-full bg-fill px-4 py-2 text-[13px] font-semibold transition hover:bg-line disabled:opacity-50";
+  "rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:bg-line disabled:opacity-50";
 
 function CopyButton({ text, label = "Kopieren" }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
@@ -181,7 +181,7 @@ export default function ConnectorsView() {
       <section className="rounded-card bg-white p-5 card-soft">
         <h4 className="text-[15px] font-bold tracking-tight">Deine MCP-Adresse</h4>
         <div className="mt-2 flex items-center gap-2">
-          <code className="min-w-0 flex-1 truncate rounded-xl bg-fill px-3 py-2.5 text-[13px]">{data.mcpUrl}</code>
+          <code className="min-w-0 flex-1 truncate rounded-xl bg-fill px-3 py-2.5 text-[14px]">{data.mcpUrl}</code>
           <CopyButton text={data.mcpUrl} />
         </div>
         {!data.company && (
@@ -203,9 +203,9 @@ export default function ConnectorsView() {
             </div>
             {newToken && (
               <div className="mt-3 rounded-2xl bg-fill p-3">
-                <p className="text-[13px] font-semibold">Nur jetzt sichtbar — gleich kopieren:</p>
+                <p className="text-[14px] font-semibold">Nur jetzt sichtbar — gleich kopieren:</p>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <code className="min-w-0 flex-1 break-all text-[12px]">{newToken}</code>
+                  <code className="min-w-0 flex-1 break-all text-[14px]">{newToken}</code>
                   <CopyButton text={newToken} />
                 </div>
               </div>
@@ -215,13 +215,13 @@ export default function ConnectorsView() {
                 <li key={t.id} className="flex items-center gap-3 py-3">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold tracking-tight">{t.label}</span>
-                    <span className="block text-[12px] text-faint">
+                    <span className="block text-[14px] text-faint">
                       {t.active ? "Aktiv" : "Widerrufen"} · erzeugt {new Date(t.createdAt).toLocaleDateString("de-DE")}
                       {t.lastUsedAt ? ` · zuletzt genutzt ${new Date(t.lastUsedAt).toLocaleDateString("de-DE")}` : ""}
                     </span>
                   </span>
                   {t.active && (
-                    <button onClick={() => void revoke(t.id)} disabled={busy} className="shrink-0 text-[13px] font-semibold text-danger disabled:opacity-50">
+                    <button onClick={() => void revoke(t.id)} disabled={busy} className="shrink-0 text-[14px] font-semibold text-danger disabled:opacity-50">
                       Widerrufen
                     </button>
                   )}
@@ -239,10 +239,10 @@ export default function ConnectorsView() {
           <h4 className="text-[15px] font-bold tracking-tight">Master-Prompt für deine KI</h4>
           <CopyButton text={data.masterPrompt} label="Prompt kopieren" />
         </div>
-        <p className="mt-1 text-[13px] text-faint">Version {data.masterPromptVersion} · liegt auch als docs/master-prompt.md im Projekt.</p>
+        <p className="mt-1 text-[14px] text-faint">Version {data.masterPromptVersion} · liegt auch als docs/master-prompt.md im Projekt.</p>
         <details className="mt-3">
           <summary className="cursor-pointer text-sm font-semibold text-primary">Prompt ansehen</summary>
-          <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-2xl bg-fill p-4 text-[12.5px] leading-[1.55]">{data.masterPrompt}</pre>
+          <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-2xl bg-fill p-4 text-[14px] leading-[1.55]">{data.masterPrompt}</pre>
         </details>
       </section>
 
@@ -253,7 +253,7 @@ export default function ConnectorsView() {
           Optional: Mit deinem eigenen Schlüssel arbeitet die App-KI über dein Anthropic-Konto.
           Er bleibt verschlüsselt auf dem Server, wird nie protokolliert und nur maskiert gezeigt.
         </p>
-        <p className="mt-2 text-[13px] text-faint">
+        <p className="mt-2 text-[14px] text-faint">
           Aktueller Modus:{" "}
           {data.aiMode === "eigener-schluessel"
             ? "Dein eigener Schlüssel ist aktiv."
@@ -263,8 +263,8 @@ export default function ConnectorsView() {
         </p>
         {data.byok.set ? (
           <div className="mt-3 flex items-center gap-3">
-            <code className="rounded-xl bg-fill px-3 py-2 text-[13px]">…{data.byok.hint}</code>
-            <button onClick={() => void deleteByok()} disabled={busy} className="text-[13px] font-semibold text-danger disabled:opacity-50">
+            <code className="rounded-xl bg-fill px-3 py-2 text-[14px]">…{data.byok.hint}</code>
+            <button onClick={() => void deleteByok()} disabled={busy} className="text-[14px] font-semibold text-danger disabled:opacity-50">
               Schlüssel löschen
             </button>
           </div>

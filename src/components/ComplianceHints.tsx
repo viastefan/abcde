@@ -56,11 +56,11 @@ export default function ComplianceHints() {
     <section className="mt-6 rounded-card bg-white p-5 card-soft" aria-label="Arbeitszeit-Hinweise">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-section font-bold tracking-tight">Arbeitszeit-Hinweise</h3>
-        <span className="shrink-0 rounded-full bg-pause/15 px-2.5 py-1 text-[12px] font-bold text-pause">
+        <span className="shrink-0 rounded-full bg-pause/15 px-2.5 py-1 text-[14px] font-bold text-pause">
           {totalDays} {totalDays === 1 ? "Tag" : "Tage"}
         </span>
       </div>
-      <p className="mt-1 text-[13.5px] font-medium leading-snug text-soft">
+      <p className="mt-1 text-[14px] font-medium leading-snug text-soft">
         Automatische Prüfung nach Arbeitszeitgesetz (Pausen, Höchstarbeitszeit, {restHours} Std. Ruhezeit) — Hinweise, keine Rechtsberatung.
       </p>
       <ul className="mt-3 flex flex-col gap-2.5">
@@ -69,7 +69,7 @@ export default function ComplianceHints() {
             <p className="text-[14.5px] font-bold tracking-tight">{p.name}</p>
             <ul className="mt-1.5 flex flex-col gap-1">
               {p.days.slice(0, 6).map((d) => (
-                <li key={d.date} className="flex flex-wrap items-baseline gap-x-2 text-[13.5px] font-medium text-soft">
+                <li key={d.date} className="flex flex-wrap items-baseline gap-x-2 text-[14px] font-medium text-soft">
                   <span className="font-bold tabular-nums text-ink">
                     {new Date(`${d.date}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
                   </span>
@@ -77,7 +77,7 @@ export default function ComplianceHints() {
                 </li>
               ))}
               {p.days.length > 6 && (
-                <li className="text-[13px] font-medium text-faint">+ {p.days.length - 6} weitere Tage</li>
+                <li className="text-[14px] font-medium text-faint">+ {p.days.length - 6} weitere Tage</li>
               )}
             </ul>
           </li>

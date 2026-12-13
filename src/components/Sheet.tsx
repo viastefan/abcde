@@ -49,6 +49,7 @@ export default function Sheet({
   children,
   size,
   tone,
+  onBack,
 }: {
   open: boolean;
   onClose: () => void;
@@ -60,6 +61,8 @@ export default function Sheet({
   size?: "lg";
   /** „paper" = deckender App-Grund (Einstellungen). */
   tone?: "glass" | "paper";
+  /** Eine Ebene zurück im Sheet: runder Pfeil-Knopf oben links (nie Text). */
+  onBack?: () => void;
 }) {
   const mobile = useIsMobile();
   const card = useRef<HTMLDivElement | null>(null);
@@ -220,6 +223,19 @@ export default function Sheet({
     </button>
   );
 
+  const backBtn = onBack ? (
+    <button
+      type="button"
+      onClick={onBack}
+      aria-label="Eine Ebene zurück"
+      className="sheet-x grid h-9 w-9 place-items-center rounded-full text-ink transition active:scale-90"
+    >
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M15 5l-7 7 7 7" />
+      </svg>
+    </button>
+  ) : null;
+
   // ── Desktop: mittige Karte ──
   if (!mobile) {
     return createPortal(
@@ -239,8 +255,9 @@ export default function Sheet({
             transition: `transform ${DUR}ms ${EASE}, opacity 260ms ease`,
           }}
         >
+          {backBtn && <div className="absolute left-5 top-5 z-10">{backBtn}</div>}
           <div className="absolute right-5 top-5 z-10">{closeBtn}</div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-7 pt-6">{children}</div>
+          <div className={`min-h-0 flex-1 overflow-y-auto px-7 pb-7 ${backBtn ? "pt-[68px]" : "pt-6"}`}>{children}</div>
         </div>
       </div>,
       document.body,
@@ -304,6 +321,7 @@ export default function Sheet({
             >
               {heading}
             </span>
+            {backBtn && <div className="absolute bottom-[30px] left-4 z-10 translate-y-1/2">{backBtn}</div>}
             <div className="absolute bottom-[30px] right-4 z-10 translate-y-1/2">{closeBtn}</div>
           </div>
         </div>

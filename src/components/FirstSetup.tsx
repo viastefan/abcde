@@ -134,7 +134,20 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
         {/* Kein Logo im Kopf (Regel 13.12.2026: keine Zusätze); nur
             „Später" rechts, und im Abschluss gar nichts. */}
         {step !== "done" && (
-          <div className="flex justify-end">
+          <div className="flex items-center justify-between">
+            {step !== "choose" && step !== "site" ? (
+              <button
+                onClick={back}
+                aria-label="Eine Ebene zurück"
+                className="sheet-x grid h-9 w-9 place-items-center rounded-full text-ink transition active:scale-90"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M15 5l-7 7 7 7" />
+                </svg>
+              </button>
+            ) : (
+              <span aria-hidden />
+            )}
             <button onClick={later} className="min-h-11 px-2 text-sm font-semibold text-soft transition hover:text-ink">
               Später
             </button>
@@ -194,7 +207,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
                     onClick={() => setIndustry(i)}
                     aria-pressed={industry === i}
                     className={`rounded-full px-5 py-3 text-[15.5px] font-semibold transition ${
-                      industry === i ? "bg-primary text-white" : "bg-fill text-ink hover:bg-line/60"
+                      industry === i ? "sel-on" : "bg-fill text-ink hover:bg-line/60"
                     }`}
                   >
                     {i}
@@ -277,11 +290,6 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
           )}
         </div>
 
-        {step !== "choose" && step !== "site" && step !== "done" && (
-          <button onClick={back} className="min-h-11 self-start text-sm font-semibold text-soft transition hover:text-ink">
-            ← Zurück
-          </button>
-        )}
       </div>
     </div>
   , document.body);

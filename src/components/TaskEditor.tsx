@@ -123,14 +123,14 @@ export default function TaskEditor({
           <button
             key={q}
             onClick={() => addArea(q)}
-            className="rounded-full bg-white px-3.5 py-2 text-[13px] font-medium ring-1 ring-line transition hover:bg-fill"
+            className="rounded-full bg-white px-3.5 py-2 text-[14px] font-medium ring-1 ring-line transition hover:bg-fill"
           >
             + {q}
           </button>
         ))}
         <button
           onClick={() => addArea("")}
-          className="rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+          className="rounded-full bg-white px-3.5 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill"
         >
           + Bereich
         </button>

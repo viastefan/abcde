@@ -137,7 +137,7 @@ export default function NotificationsBell({
           <path d="M10 19a2 2 0 0 0 4 0" />
         </svg>
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+          <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1 text-[14px] font-bold text-white">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -156,7 +156,7 @@ export default function NotificationsBell({
           <div className="flex items-center justify-between px-3 pb-1 pt-2">
             <p className="text-[15px] font-semibold tracking-tight">Hinweise</p>
             {unread > 0 && (
-              <button type="button" onClick={markAllRead} className="text-[13px] font-medium text-accent hover:underline">
+              <button type="button" onClick={markAllRead} className="text-[14px] font-medium text-accent hover:underline">
                 Alle gelesen
               </button>
             )}
@@ -181,9 +181,9 @@ export default function NotificationsBell({
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-semibold tracking-tight">{n.title}</span>
-                      <span className="mt-0.5 line-clamp-2 block text-[13px] leading-snug text-soft">{n.body}</span>
+                      <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-soft">{n.body}</span>
                     </span>
-                    <span className="shrink-0 text-[11px] font-medium text-faint">{timeLabel(n.createdAt)}</span>
+                    <span className="shrink-0 text-[14px] font-medium text-faint">{timeLabel(n.createdAt)}</span>
                   </button>
                 </li>
               ))}

@@ -84,17 +84,17 @@ export default function MoneyOverview() {
       <div className="mt-3 grid grid-cols-3 gap-2">
         <div className="rounded-card bg-white p-3.5 ring-1 ring-line">
           <p className="text-[20px] font-bold leading-none tabular-nums tracking-tight">{formatEuro(t.openSum)}</p>
-          <p className="mt-1.5 text-[12px] text-faint">Offen · {t.openCount}</p>
+          <p className="mt-1.5 text-[14px] text-faint">Offen · {t.openCount}</p>
         </div>
         <div className="rounded-card bg-white p-3.5 ring-1 ring-line">
           <p className={`text-[20px] font-bold leading-none tabular-nums tracking-tight ${t.overdueCount ? "text-danger" : ""}`}>
             {formatEuro(t.overdueSum)}
           </p>
-          <p className="mt-1.5 text-[12px] text-faint">Überfällig · {t.overdueCount}</p>
+          <p className="mt-1.5 text-[14px] text-faint">Überfällig · {t.overdueCount}</p>
         </div>
         <div className="rounded-card bg-white p-3.5 ring-1 ring-line">
           <p className="text-[20px] font-bold leading-none tabular-nums tracking-tight">{formatEuro(t.paidSum)}</p>
-          <p className="mt-1.5 text-[12px] text-faint">Bezahlt · {t.paidCount}</p>
+          <p className="mt-1.5 text-[14px] text-faint">Bezahlt · {t.paidCount}</p>
         </div>
       </div>
 
@@ -106,14 +106,14 @@ export default function MoneyOverview() {
                 <strong>{inv.number}</strong> · {inv.client} · {formatEuro(inv.totalGross)}
                 {inv.overdue && <span className="ml-2 font-semibold text-danger">Überfällig</span>}
               </span>
-              <label className="flex items-center gap-1.5 text-[12px] text-faint">
+              <label className="flex items-center gap-1.5 text-[14px] text-faint">
                 Ziel
                 <input
                   type="date"
                   value={inv.dueDate || ""}
                   disabled={busy}
                   onChange={(e) => void setDueDate(inv.id, e.target.value)}
-                  className="rounded-lg bg-fill px-2 py-1 text-[13px] text-ink outline-none focus:ring-2 focus:ring-ink/70"
+                  className="rounded-lg bg-fill px-2 py-1 text-[14px] text-ink outline-none focus:ring-2 focus:ring-ink/70"
                   aria-label={`Zahlungsziel für ${inv.number}`}
                 />
               </label>
@@ -127,7 +127,7 @@ export default function MoneyOverview() {
           {money.byMonth.slice(0, 6).map((m) => (
             <li key={m.month} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
               <span className="text-[14px] font-semibold">{monthLabel(m.month)}</span>
-              <span className="text-[13px] text-soft">
+              <span className="text-[14px] text-soft">
                 Offen {formatEuro(m.open)} · Bezahlt {formatEuro(m.paid)}
                 {m.overdue > 0 && <span className="font-semibold text-danger"> · Überfällig {formatEuro(m.overdue)}</span>}
               </span>
@@ -141,14 +141,14 @@ export default function MoneyOverview() {
           {money.byClient.slice(0, 8).map((c) => (
             <li key={c.client} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
               <span className="text-[14px]">{c.client}</span>
-              <span className="text-[13px] text-soft">
+              <span className="text-[14px] text-soft">
                 Offen {formatEuro(c.open)} · Bezahlt {formatEuro(c.paid)}
               </span>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-2 text-[12px] text-faint">Je Objekt nicht aufschlüsselbar — Rechnungen führen kein Objekt.</p>
+      <p className="mt-2 text-[14px] text-faint">Je Objekt nicht aufschlüsselbar — Rechnungen führen kein Objekt.</p>
     </div>
   );
 }

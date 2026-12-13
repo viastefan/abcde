@@ -89,15 +89,15 @@ export default function Deviations() {
         <h4 className="text-section font-bold tracking-tight">Plan · Ist</h4>
         <span className="flex items-center gap-1.5">
           <button onClick={() => shift(-1)} aria-label="Voriger Tag" className="grid h-9 w-9 place-items-center rounded-full bg-fill text-[17px] font-bold leading-none transition hover:bg-line active:scale-95">
-            ‹
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
           </button>
-          <span className="min-w-24 text-center text-[13.5px] font-bold tabular-nums text-soft">
+          <span className="min-w-24 text-center text-[14px] font-bold tabular-nums text-soft">
             {isToday
               ? "Heute"
               : new Date(`${date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" })}
           </span>
           <button onClick={() => shift(1)} aria-label="Nächster Tag" className="grid h-9 w-9 place-items-center rounded-full bg-fill text-[17px] font-bold leading-none transition hover:bg-line active:scale-95">
-            ›
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </span>
       </div>
@@ -108,7 +108,7 @@ export default function Deviations() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons3d/kalender.png" alt="" aria-hidden className="h-14 w-14 object-contain" />
           <p className="mt-3 text-[15.5px] font-bold tracking-tight">Keine Einsätze</p>
-          <p className="mt-1 max-w-[240px] text-[13.5px] font-medium leading-snug text-soft">
+          <p className="mt-1 max-w-[240px] text-[14px] font-medium leading-snug text-soft">
             Für diesen Tag ist nichts geplant — neue Einsätze erscheinen hier automatisch.
           </p>
         </div>
@@ -121,7 +121,7 @@ export default function Deviations() {
                 <p className="truncate text-[15px] font-semibold tracking-tight">
                   {r.name} · {r.title}
                 </p>
-                <p className="truncate text-[13px] text-soft">
+                <p className="truncate text-[14px] text-soft">
                   {r.plannedStart
                     ? `Plan ${r.plannedStart}${r.plannedEnd ? `–${r.plannedEnd}` : ""} Uhr`
                     : "Kein Plan"}
@@ -134,7 +134,7 @@ export default function Deviations() {
                 {chips(r).map((c) => (
                   <span
                     key={c}
-                    className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${
+                    className={`rounded-full px-2.5 py-1 text-[14px] font-semibold ${
                       c === "Fehlt"
                         ? "bg-danger/10 text-danger"
                         : "bg-pause/10 text-pause"
@@ -143,8 +143,8 @@ export default function Deviations() {
                     {c}
                   </span>
                 ))}
-                {r.tone === "ok" && <span className="rounded-full bg-live/10 px-2.5 py-1 text-[12px] font-semibold text-live">OK</span>}
-                {r.tone === "live" && <span className="rounded-full bg-live/10 px-2.5 py-1 text-[12px] font-semibold text-live">Läuft</span>}
+                {r.tone === "ok" && <span className="rounded-full bg-live/10 px-2.5 py-1 text-[14px] font-semibold text-live">OK</span>}
+                {r.tone === "live" && <span className="rounded-full bg-live/10 px-2.5 py-1 text-[14px] font-semibold text-live">Läuft</span>}
               </span>
             </li>
           ))}

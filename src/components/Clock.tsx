@@ -899,7 +899,7 @@ export default function Clock({
           alles auf einen Blick, ohne Dekor und ohne Erklärtext. */}
       <section>
         {queue.length > 0 && (
-          <p className="mb-3 text-[13px] font-medium text-warn">
+          <p className="mb-3 text-[14px] font-medium text-warn">
             {queue.length} {queue.length === 1 ? "Start wartet" : "Starts warten"} auf Sync.
           </p>
         )}
@@ -960,7 +960,7 @@ export default function Clock({
                   </>
                 );
                 const cls =
-                  "map-pill absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold";
+                  "map-pill absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full px-3.5 py-2 text-[14px] font-semibold";
                 return point ? (
                   <a href={osmPointUrl(point.lat, point.lng)} target="_blank" rel="noreferrer" className={cls} aria-label={`${text}, in Karten öffnen`}>
                     {inner}
@@ -1086,7 +1086,7 @@ export default function Clock({
             {cheer}
           </p>
         )}
-        {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
+        {hint && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
 
         {/* Heute-Liste (Bündel 11): die Starts des Tages als ruhige
             Zeilen — Start, Pausen, Stopp, jeder mit Standort-Kurzinfo. */}
@@ -1138,8 +1138,8 @@ export default function Clock({
                 key={c}
                 type="button"
                 onClick={() => setCloseoutCondition(c)}
-                className={`flex-1 rounded-full px-2 py-2.5 text-[13px] font-semibold transition ${
-                  closeoutCondition === c ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+                className={`flex-1 rounded-full px-2 py-2.5 text-[14px] font-semibold transition ${
+                  closeoutCondition === c ? "sel-on" : "bg-fill text-soft hover:text-ink"
                 }`}
               >
                 {CONDITION_LABELS[c]}
@@ -1224,7 +1224,7 @@ export default function Clock({
                         </span>
                       )}
                       {s.approval?.status === "zurueck" && (
-                        <span className="shrink-0 rounded-full bg-warn/12 px-2 py-0.5 text-[14px] font-bold text-warn">Zurück</span>
+                        <span className="shrink-0 rounded-full bg-warn/12 px-2 py-0.5 text-[14px] font-bold text-warn">Zurückgeschickt</span>
                       )}
                     </span>
                     <span className="mt-0.5 block truncate text-[14px] font-medium text-soft">
@@ -1244,77 +1244,77 @@ export default function Clock({
                     und die Siegel-Zeile (fälschungssicher gesichert).
                     KEINE Linien (App-Regel): Trennung nur über Luft. */}
                 <div className="overflow-hidden rounded-2xl bg-fill/60 px-4 pb-2 pt-3">
-                  <p className="text-[11.5px] font-bold uppercase tracking-[0.02em] text-faint">Logbuch</p>
+                  <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-faint">Logbuch</p>
                   <div className="flex items-baseline justify-between gap-3 pt-1.5">
-                    <span className="text-[13.5px] font-semibold text-soft">Datum</span>
+                    <span className="text-[14px] font-semibold text-soft">Datum</span>
                     <span className="text-right text-[14.5px] font-bold tabular-nums">
                       {new Date(s.startAt).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                    <span className="text-[13.5px] font-semibold text-soft">Uhrzeit</span>
+                    <span className="text-[14px] font-semibold text-soft">Uhrzeit</span>
                     <span className="flex flex-col items-end">
                       <span className="text-[14.5px] font-bold tabular-nums">
                         {clockTime(s.startAt)} – {s.endAt ? clockTime(s.endAt) : "…"} Uhr
                       </span>
                       {sollFor(s) && (
-                        <span className="text-[12px] font-semibold tabular-nums text-faint">
+                        <span className="text-[14px] font-semibold tabular-nums text-faint">
                           Soll {sollFor(s)!.von}{sollFor(s)!.bis ? ` – ${sollFor(s)!.bis}` : ""} Uhr
                         </span>
                       )}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                    <span className="text-[13.5px] font-semibold text-soft">Erfasste Zeit</span>
+                    <span className="text-[14px] font-semibold text-soft">Erfasste Zeit</span>
                     <span className="flex flex-col items-end">
                       <span className="text-[14.5px] font-bold tabular-nums">{formatDuration(netMs(s))}</span>
                       {sollFor(s)?.dauerMs != null && (
-                        <span className="text-[12px] font-semibold tabular-nums text-faint">
+                        <span className="text-[14px] font-semibold tabular-nums text-faint">
                           Soll {formatDuration(sollFor(s)!.dauerMs!)}
                         </span>
                       )}
                     </span>
                   </div>
                   <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                    <span className="text-[13.5px] font-semibold text-soft">Pausenzeit</span>
+                    <span className="text-[14px] font-semibold text-soft">Pausenzeit</span>
                     <span className="text-[14.5px] font-bold tabular-nums">
                       {formatDuration(breakMsTotal(s))}
-                      {s.breakMinutesFixed ? <span className="ml-1.5 text-[12px] font-semibold text-faint">pauschal</span> : null}
+                      {s.breakMinutesFixed ? <span className="ml-1.5 text-[14px] font-semibold text-faint">pauschal</span> : null}
                     </span>
                   </div>
                   {driveMsTotal(s) > 0 && (
                     <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                      <span className="text-[13.5px] font-semibold text-soft">Fahrzeit</span>
+                      <span className="text-[14px] font-semibold text-soft">Fahrzeit</span>
                       <span className="text-[14.5px] font-bold tabular-nums">{formatDuration(driveMsTotal(s))}</span>
                     </div>
                   )}
                   {s.lateEntry && (
                     <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                      <span className="text-[13.5px] font-semibold text-soft">Erfassung</span>
+                      <span className="text-[14px] font-semibold text-soft">Erfassung</span>
                       <span className="text-[14.5px] font-bold">Nachgetragen</span>
                     </div>
                   )}
                   {s.closeout && (
                     <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                      <span className="text-[13.5px] font-semibold text-soft">Abschluss</span>
+                      <span className="text-[14px] font-semibold text-soft">Abschluss</span>
                       <span className="text-right text-[14.5px] font-bold">
                         {CONDITION_LABELS[s.closeout.condition]}
-                        {s.closeout.note ? <span className="block text-[12.5px] font-semibold text-soft">„{s.closeout.note}"</span> : null}
+                        {s.closeout.note ? <span className="block text-[14px] font-semibold text-soft">„{s.closeout.note}"</span> : null}
                       </span>
                     </div>
                   )}
                   {s.geoFlag && (
-                    <p className="pt-2.5 text-[12.5px] font-semibold leading-snug text-warn">
+                    <p className="pt-2.5 text-[14px] font-semibold leading-snug text-warn">
                       Start {s.geoFlag.distanceM} m von „{s.geoFlag.siteName}" (Radius {s.geoFlag.radiusM} m)
                     </p>
                   )}
                   {s.offline && (
-                    <p className="pt-2.5 text-[12.5px] font-semibold text-soft">
+                    <p className="pt-2.5 text-[14px] font-semibold text-soft">
                       Offline erfasst{s.id.startsWith("offline-") ? " · Sync offen" : ""}
                     </p>
                   )}
                   {s.approval?.status === "zurueck" && s.approval.comment && (
-                    <p className="pt-2.5 text-[12.5px] font-semibold leading-snug text-warn">
+                    <p className="pt-2.5 text-[14px] font-semibold leading-snug text-warn">
                       Zurückgeschickt: „{s.approval.comment}"
                     </p>
                   )}
@@ -1327,7 +1327,7 @@ export default function Clock({
                 {/* Siegel-Zeile (Vertrauens-Moment, Stefan, 11:20 Uhr):
                     Die Sicherung ist im Detail sichtbar, nicht nur im
                     Pop-up. */}
-                <p className="mt-2.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-soft">
+                <p className="mt-2.5 flex items-center gap-1.5 text-[14px] font-semibold text-soft">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-live, #2e7d46)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
                     <path d="M9 12l2 2 4-4.5" />
@@ -1338,7 +1338,7 @@ export default function Clock({
                 {/* Start-Standorte der Schicht (Bündel 11): wo ein- und
                     beendet wurde — Koordinaten + Karten-Link. */}
                 {(s.startGeo || s.endGeo) && (
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-faint">
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-faint">
                     {s.startGeo && (
                       <span className="inline-flex items-center gap-1">
                         <PinIcon /> Start {coordsText(s.startGeo)}{" "}
@@ -1372,7 +1372,7 @@ export default function Clock({
                 {(s.breaks || []).length > 0 && (
                   <ul className="mt-2 flex flex-col gap-1">
                     {(s.breaks || []).map((b) => (
-                      <li key={b.id} className="text-[13px] font-semibold text-pause">
+                      <li key={b.id} className="text-[14px] font-semibold text-pause">
                         ❚❚ Pause {clockTime(b.startAt)}–{b.endAt ? clockTime(b.endAt) : "…"} Uhr
                         {b.endAt
                           ? ` · ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}`
@@ -1388,7 +1388,7 @@ export default function Clock({
                   <>
                     <button
                       onClick={() => setStoryOpenId(storyOpenId === s.id ? null : s.id)}
-                      className="mt-2 text-[13px] font-semibold text-ink transition hover:opacity-70"
+                      className="mt-2 text-[14px] font-semibold text-ink transition hover:opacity-70"
                     >
                       Story · {s.story.length} {s.story.length === 1 ? "Moment" : "Momente"} {storyOpenId === s.id ? "▾" : "▸"}
                     </button>
@@ -1407,17 +1407,17 @@ export default function Clock({
                       href={`/api/shifts/report?id=${s.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70"
+                      className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70"
                     >
                       PDF
                     </a>
                     {s.storyReport ? (
-                      <span className="text-[13px] text-soft">
+                      <span className="text-[14px] text-soft">
                         Gesendet an {s.storyReport.sentTo} ·{" "}
                         {new Date(s.storyReport.sentAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
                       </span>
                     ) : (
-                      <span className="text-[13px] text-faint">Noch nicht gesendet</span>
+                      <span className="text-[14px] text-faint">Noch nicht gesendet</span>
                     )}
                   </div>
                   <div className="mt-3 flex gap-2">
@@ -1437,7 +1437,7 @@ export default function Clock({
                       Senden
                     </button>
                   </div>
-                  {reportNote[s.id] && <p className="mt-2 text-[13px] text-soft">{reportNote[s.id]}</p>}
+                  {reportNote[s.id] && <p className="mt-2 text-[14px] text-soft">{reportNote[s.id]}</p>}
 
                   {/* Eigene Unterschrift (Arbeitsschein, Bündel 8) */}
                   <div className="mt-4 pt-3.5">
@@ -1449,13 +1449,13 @@ export default function Clock({
                           alt={`Unterschrift von ${s.employeeSignature.name}`}
                           className="h-12 rounded-lg bg-white px-2 py-1 ring-1 ring-line"
                         />
-                        <p className="text-[13px] text-soft">
+                        <p className="text-[14px] text-soft">
                           Unterschrieben · <span className="font-semibold text-ink">{s.employeeSignature.name}</span> ·{" "}
                           {new Date(s.employeeSignature.signedAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
                         </p>
                         <button
                           onClick={() => setEmpSignOpenId(empSignOpenId === s.id ? null : s.id)}
-                          className="text-[13px] font-medium text-faint transition hover:text-ink"
+                          className="text-[14px] font-medium text-faint transition hover:text-ink"
                         >
                           Erneut
                         </button>
@@ -1463,7 +1463,7 @@ export default function Clock({
                     ) : (
                       <button
                         onClick={() => setEmpSignOpenId(empSignOpenId === s.id ? null : s.id)}
-                        className="text-[13px] font-semibold text-ink transition hover:opacity-70"
+                        className="text-[14px] font-semibold text-ink transition hover:opacity-70"
                       >
                         Selbst unterschreiben {empSignOpenId === s.id ? "▾" : "▸"}
                       </button>
@@ -1492,13 +1492,13 @@ export default function Clock({
                           alt={`Unterschrift von ${s.signature.name}`}
                           className="h-12 rounded-lg bg-white px-2 py-1 ring-1 ring-line"
                         />
-                        <p className="text-[13px] text-soft">
+                        <p className="text-[14px] text-soft">
                           Kunde · <span className="font-semibold text-ink">{s.signature.name}</span> ·{" "}
                           {new Date(s.signature.signedAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
                         </p>
                         <button
                           onClick={() => setSignOpenId(signOpenId === s.id ? null : s.id)}
-                          className="text-[13px] font-medium text-faint transition hover:text-ink"
+                          className="text-[14px] font-medium text-faint transition hover:text-ink"
                         >
                           Erneut
                         </button>
@@ -1506,7 +1506,7 @@ export default function Clock({
                     ) : (
                       <button
                         onClick={() => setSignOpenId(signOpenId === s.id ? null : s.id)}
-                        className="text-[13px] font-semibold text-ink transition hover:opacity-70"
+                        className="text-[14px] font-semibold text-ink transition hover:opacity-70"
                       >
                         Kunde unterschreiben {signOpenId === s.id ? "▾" : "▸"}
                       </button>
@@ -1523,7 +1523,7 @@ export default function Clock({
                         <SignaturePad onSave={(dataUrl) => saveSignature(s, dataUrl)} busy={busy} />
                       </div>
                     )}
-                    {signNote[s.id] && <p className="mt-2 text-[13px] text-soft">{signNote[s.id]}</p>}
+                    {signNote[s.id] && <p className="mt-2 text-[14px] text-soft">{signNote[s.id]}</p>}
                   </div>
 
                   {/* Fahrzeit nachträglich eintragen */}
@@ -1534,13 +1534,13 @@ export default function Clock({
                         setDriveFrom((prev) => ({ ...prev, [s.id]: prev[s.id] || timeInputValue(s.startAt) }));
                         setDriveTo((prev) => ({ ...prev, [s.id]: prev[s.id] || (s.endAt ? timeInputValue(s.endAt) : "") }));
                       }}
-                      className="text-[13px] font-semibold text-ink transition hover:opacity-70"
+                      className="text-[14px] font-semibold text-ink transition hover:opacity-70"
                     >
                       Fahrzeit nachtragen {driveOpenId === s.id ? "▾" : "▸"}
                     </button>
                     {driveOpenId === s.id && (
                       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                        <label className="flex items-center gap-1.5 text-[13px] text-soft">
+                        <label className="flex items-center gap-1.5 text-[14px] text-soft">
                           Von
                           <input
                             type="time"
@@ -1549,7 +1549,7 @@ export default function Clock({
                             className="rounded-xl bg-white px-2.5 py-2 text-sm outline-none ring-1 ring-line focus:ring-2 focus:ring-ink/70"
                           />
                         </label>
-                        <label className="flex items-center gap-1.5 text-[13px] text-soft">
+                        <label className="flex items-center gap-1.5 text-[14px] text-soft">
                           bis
                           <input
                             type="time"
@@ -1561,13 +1561,13 @@ export default function Clock({
                         <button
                           onClick={() => addDriveRetro(s)}
                           disabled={busy || !driveFrom[s.id] || !driveTo[s.id]}
-                          className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                          className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                         >
                           Eintragen
                         </button>
                       </div>
                     )}
-                    {driveNote[s.id] && <p className="mt-2 text-[13px] text-soft">{driveNote[s.id]}</p>}
+                    {driveNote[s.id] && <p className="mt-2 text-[14px] text-soft">{driveNote[s.id]}</p>}
                   </div>
                 </div>
 
@@ -1601,7 +1601,7 @@ export default function Clock({
                 ) : (
                   <button
                     onClick={() => startEdit(s)}
-                    className="mt-2 text-[13px] font-medium text-faint transition hover:text-ink"
+                    className="mt-2 text-[14px] font-medium text-faint transition hover:text-ink"
                   >
                     Bearbeiten
                   </button>

@@ -231,9 +231,9 @@ export default function AppTopBar({
             type="button"
             onClick={() => getDetailBack()?.()}
             aria-label="Zurück"
-            className="glass-btn grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition active:scale-95 lg:hidden"
+            className="glass-btn grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-95 lg:hidden"
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
@@ -246,20 +246,20 @@ export default function AppTopBar({
           >
             {/* Profilbild minimal kleiner (Stefan, 23:41 Uhr):
                 40 statt 44 px — nur dezent. */}
-            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} />
+            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} />
             {/* Dezenter Menü-Hinweis (Stefan, 22:54 Uhr): ein kleines
                 Linien-Zeichen unten rechts am Profilbild — unauffällig,
                 aber verständlich: Hier tippen öffnet die Sidebar. */}
             <span
               aria-hidden
-              className="glass-btn absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full text-ink shadow-[0_2px_6px_rgba(20,16,10,0.25)]"
+              className="glass-btn absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full text-ink"
             >
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
                 <path d="M4 7h16M4 12h16M4 17h10" />
               </svg>
             </span>
             {unread > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 grid h-[22px] min-w-[22px] place-items-center rounded-full bg-primary px-1 text-[11.5px] font-bold text-white ring-2 ring-paper">
+              <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[14px] font-bold text-white">
                 {unread > 9 ? "9+" : unread}
               </span>
             )}
@@ -277,7 +277,7 @@ export default function AppTopBar({
             type="button"
             onClick={onOpenGroup}
             aria-label="Projekt-Gruppe ansehen"
-            className="relative z-10 -ml-5 flex shrink-0 items-center lg:hidden"
+            className="relative z-10 ml-1.5 flex shrink-0 items-center lg:hidden"
           >
             {/* Iris FREI auf dem Grund (Stefan, 12.12.2026, 11:51 Uhr):
                 KEINE weisse Scheibe dahinter — und sichtbar EXAKT so
@@ -289,12 +289,12 @@ export default function AppTopBar({
                 ist dafür ABSOLUT auf der Slot-Mitte verankert
                 (translate -50 %/-50 %). */}
             <span
-              className="relative block h-10 w-10 shrink-0"
+              className="relative block h-8 w-8 shrink-0"
               style={{ zIndex: 30 }}
               aria-hidden
             >
               <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
-                <KiFigur variante="blau" zustand="ruhig" className="h-[48px] w-[48px] shrink-0" />
+                <KiFigur variante="blau" zustand="ruhig" className="h-[38px] w-[38px] shrink-0" />
               </span>
             </span>
           </button>
@@ -352,10 +352,10 @@ export default function AppTopBar({
           onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
           aria-label="Aktionen öffnen"
           title="Aktionen"
-          className="glass-btn ml-2 grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
+          className="glass-btn ml-2 grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
         >
           {/* Feiner (Stefan, 13.12.2026): kleiner und dünner, wirkt ruhiger. */}
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M12 4.5v15M4.5 12h15" />
           </svg>
         </button>
@@ -365,7 +365,7 @@ export default function AppTopBar({
       <Sheet open={switcherOpen} onClose={() => setSwitcherOpen(false)} label="Unternehmen oder Projekt wechseln">
         <div className="px-1 pb-2">
           <p className="text-[19px] font-bold tracking-tight">{company?.name || BRAND.name}</p>
-          <p className="mt-0.5 text-[13.5px] font-medium text-soft">
+          <p className="mt-0.5 text-[14px] font-medium text-soft">
             Wähle das Projekt, mit dem du gerade arbeitest.
           </p>
           <div className="mt-4 flex flex-col gap-1.5">
@@ -393,7 +393,7 @@ export default function AppTopBar({
               </button>
             ))}
             {(company?.sites || []).length === 0 && !isAdmin && (
-              <p className="rounded-2xl bg-fill px-4 py-3 text-[13.5px] font-medium text-soft">
+              <p className="rounded-2xl bg-fill px-4 py-3 text-[14px] font-medium text-soft">
                 Noch keine Projekte angelegt — sie erscheinen hier, sobald dein Admin Objekte anlegt.
               </p>
             )}
@@ -427,7 +427,7 @@ export default function AppTopBar({
           >
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-bold tracking-tight">Auto-Switch</span>
-              <span className="mt-0.5 block text-[13px] font-medium leading-snug text-soft">
+              <span className="mt-0.5 block text-[14px] font-medium leading-snug text-soft">
                 Wechselt automatisch ins Projekt, sobald dort ein Einsatz für dich beginnt.
                 Von Hand wechseln geht jederzeit.
               </span>
@@ -458,7 +458,7 @@ export default function AppTopBar({
               />
               <button type="button" onClick={onOpenInbox} className="min-w-0 flex-1 text-left">
                 <span className="block truncate text-[14.5px] font-bold leading-snug tracking-tight">{n.title}</span>
-                {n.body && <span className="mt-0.5 line-clamp-2 block text-[13.5px] leading-snug text-soft">{n.body}</span>}
+                {n.body && <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-soft">{n.body}</span>}
               </button>
               <button
                 type="button"
@@ -476,7 +476,7 @@ export default function AppTopBar({
             <button
               type="button"
               onClick={onOpenInbox}
-              className="self-start rounded-full bg-fill px-3.5 py-1.5 text-[12.5px] font-semibold text-soft transition hover:text-ink"
+              className="self-start rounded-full bg-fill px-3.5 py-1.5 text-[14px] font-semibold text-soft transition hover:text-ink"
             >
               + {unread - fresh.length} weitere in der Inbox
             </button>

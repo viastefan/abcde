@@ -271,7 +271,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
               <button
                 type="button"
                 onClick={() => step(-1)}
-                aria-label="Zurück"
+                aria-label="Vorheriger Zeitraum"
                 className="grid h-9 w-9 place-items-center rounded-full bg-fill text-soft transition hover:text-ink active:scale-95"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

@@ -193,7 +193,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
           Prämien & Rangliste entfalten sich mit Team für den ganzen Betrieb. */}
       {isAdmin && tarif === "free" && (
         <section className="mt-4 rounded-[24px] bg-primary p-5 text-white">
-          <p className="text-[13px] font-bold uppercase tracking-[0.02em] text-white/70">Schifta Plus</p>
+          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-white/70">Schifta Plus</p>
           <h3 className="mt-1 text-[21px] font-bold leading-[1.1] tracking-tight">Mehr mit Plus freischalten</h3>
           <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-white/85">
             Eigene Prämien für dein Team und Rangliste auf Wunsch —
@@ -236,7 +236,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
               <span className={`block text-[15px] font-semibold leading-tight ${s.reached || s.current ? "text-ink" : "text-faint"}`}>
                 {s.label}
               </span>
-              <span className="mt-0.5 block text-[13px] text-faint">
+              <span className="mt-0.5 block text-[14px] text-faint">
                 {s.reached ? "Geschafft — stark!" : s.sub}
               </span>
             </span>
@@ -265,7 +265,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
             <p className={`mt-2.5 text-[14.5px] font-bold leading-tight ${t.unlocked ? "text-ink" : "text-soft"}`}>
               {t.title}
             </p>
-            <p className="mt-1 text-[13px] font-medium leading-snug text-soft">
+            <p className="mt-1 text-[14px] font-medium leading-snug text-soft">
               {t.unlocked ? `Geholt · ${t.at ? dateLabel(t.at) : ""}` : t.hint}
             </p>
           </div>
@@ -286,8 +286,8 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
               <div key={r.id} className="flex items-center gap-3 rounded-[18px] bg-white p-4 ring-1 ring-line">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-bold">{r.title}</p>
-                  {r.description && <p className="mt-0.5 truncate text-[13px] text-soft">{r.description}</p>}
-                  <p className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-primary">
+                  {r.description && <p className="mt-0.5 truncate text-[14px] text-soft">{r.description}</p>}
+                  <p className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-primary">
                     <CoinDot size={15} /> {r.cost} Coins
                   </p>
                 </div>
@@ -295,7 +295,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
                   type="button"
                   disabled={!afford || busy === r.id}
                   onClick={() => void redeem(r)}
-                  className={`shrink-0 rounded-full px-4 py-2.5 text-[13.5px] font-semibold transition ${
+                  className={`shrink-0 rounded-full px-4 py-2.5 text-[14px] font-semibold transition ${
                     afford ? "bg-primary text-white hover:bg-primary/85" : "bg-fill text-faint"
                   }`}
                 >
@@ -309,9 +309,9 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
       {me.redemptions.length > 0 && (
         <div className="mt-3 flex flex-col gap-1.5">
           {me.redemptions.map((r) => (
-            <p key={r.id} className="flex items-center justify-between gap-3 rounded-[14px] bg-fill px-4 py-2.5 text-[13.5px]">
+            <p key={r.id} className="flex items-center justify-between gap-3 rounded-[14px] bg-fill px-4 py-2.5 text-[14px]">
               <span className="min-w-0 truncate font-medium">{r.title}</span>
-              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-bold ${STATUS_CLS[r.status]}`}>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold ${STATUS_CLS[r.status]}`}>
                 {STATUS_LABEL[r.status]}
               </span>
             </p>
@@ -333,7 +333,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
               >
                 <span className="w-5 text-center font-bold text-faint">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate">{p.name}{p.me ? " (du)" : ""}</span>
-                <span className="text-[13.5px] font-semibold text-soft">Level {p.level.level}</span>
+                <span className="text-[14px] font-semibold text-soft">Level {p.level.level}</span>
                 <span className="flex items-center gap-1 font-bold tabular-nums">
                   <CoinDot size={14} /> {p.lifetime}
                 </span>
@@ -359,12 +359,12 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
                 {e.coins >= 0 ? `+${e.coins}` : e.coins}
               </span>
               <span className="min-w-0 flex-1 truncate">{e.reason}</span>
-              <span className="shrink-0 text-[13.5px] text-faint">{dateLabel(e.at)}</span>
+              <span className="shrink-0 text-[14px] text-faint">{dateLabel(e.at)}</span>
             </p>
           ))}
         </div>
       )}
-      <p className="mt-3 text-[13.5px] font-medium leading-relaxed text-soft">
+      <p className="mt-3 text-[14px] font-medium leading-relaxed text-soft">
         So gibt&apos;s Coins: Schicht abgeschlossen +10 · pünktlich gestartet +5 · Aufgabe erledigt +8 ·
         Rundgang dokumentiert +12 · starke Woche (5 Schichten) +25.
       </p>
@@ -384,10 +384,10 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
               {admin.team.map((p) => (
                 <p key={p.email} className="flex items-center gap-3 rounded-[14px] bg-fill px-4 py-2.5 text-[14px]">
                   <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
-                  <span className="text-[13.5px] font-semibold text-soft">
+                  <span className="text-[14px] font-semibold text-soft">
                     Level {p.level.level} · {p.level.name}
                   </span>
-                  <span className="text-[13.5px] text-faint">{p.trophies} Pokale</span>
+                  <span className="text-[14px] text-faint">{p.trophies} Pokale</span>
                   <span className="flex items-center gap-1 font-bold tabular-nums">
                     <CoinDot size={14} /> {p.balance}
                   </span>
@@ -398,7 +398,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
 
           <h4 className="mt-7 text-[15px] font-bold tracking-tight">Offene Einlösungen</h4>
           {admin.redemptions.filter((r) => r.status === "angefragt").length === 0 ? (
-            <p className="mt-2 text-[13.5px] text-faint">Gerade nichts offen — alles erledigt.</p>
+            <p className="mt-2 text-[14px] text-faint">Gerade nichts offen — alles erledigt.</p>
           ) : (
             <div className="mt-2 flex flex-col gap-2">
               {admin.redemptions
@@ -418,7 +418,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
                             `„${r.title}" für ${r.userName} als eingelöst markiert.`,
                           )
                         }
-                        className="rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-primary/85"
+                        className="rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/85"
                       >
                         Eingelöst bestätigen
                       </button>
@@ -431,7 +431,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
                             `Abgelehnt — die Coins sind wieder bei ${r.userName}.`,
                           )
                         }
-                        className="rounded-full bg-fill px-4 py-2 text-[13px] font-semibold text-soft transition hover:text-ink"
+                        className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-soft transition hover:text-ink"
                       >
                         Ablehnen
                       </button>
@@ -477,7 +477,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
                   setRDesc("");
                 })
               }
-              className="self-start rounded-full bg-ink px-5 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-ink/85 disabled:opacity-40"
+              className="self-start rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-ink/85 disabled:opacity-40"
             >
               Prämie anlegen
             </button>
@@ -498,7 +498,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
                       r.active ? "Prämie pausiert." : "Prämie ist wieder aktiv.",
                     )
                   }
-                  className="shrink-0 text-[13.5px] font-semibold text-primary"
+                  className="shrink-0 text-[14px] font-semibold text-primary"
                 >
                   {r.active ? "Pausieren" : "Aktivieren"}
                 </button>
@@ -508,7 +508,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
                   onClick={() =>
                     void adminPost({ action: "reward-delete", id: r.id }, "Prämie gelöscht.")
                   }
-                  className="shrink-0 text-[13.5px] font-semibold text-danger"
+                  className="shrink-0 text-[14px] font-semibold text-danger"
                 >
                   Löschen
                 </button>
@@ -519,7 +519,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
           <label className="mt-7 flex cursor-pointer items-center justify-between gap-4 rounded-[16px] bg-fill px-4 py-3.5">
             <span>
               <span className="block text-[14px] font-semibold">Rangliste im Team zeigen</span>
-              <span className="mt-0.5 block text-[13.5px] text-soft">
+              <span className="mt-0.5 block text-[14px] text-soft">
                 Freiwillig: Zeigt verdiente Coins + Level aller — als Ansporn, nicht als Druck.
               </span>
             </span>

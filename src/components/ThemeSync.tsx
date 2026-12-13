@@ -54,9 +54,11 @@ export default function ThemeSync() {
         }
         node = node.parentElement;
       }
+      // Ohne eigene Fläche oben: der Seitengrund (Token --color-paper).
+      const paper = getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim();
       meta!.setAttribute(
         "content",
-        document.documentElement.classList.contains("dark") ? "#101216" : "#ffffff",
+        paper || (document.documentElement.classList.contains("dark") ? "#161513" : "#f4f3ee"),
       );
     };
     const schedule = () => {

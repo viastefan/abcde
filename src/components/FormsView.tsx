@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormFieldType, FormSubmission, FormTemplate } from "@/lib/types";
 import { EmptyState } from "./UiStates";
+import { useDetailLevel } from "@/lib/detail-nav";
 
 /**
  * Formulare (Bündel 3): Admin legt Vorlagen an oder übernimmt die
@@ -39,6 +40,7 @@ export default function FormsView() {
   const [builtins, setBuiltins] = useState<Builtin[]>([]);
   const [submissions, setSubmissions] = useState<FormSubmission[]>([]);
   const [fillTemplate, setFillTemplate] = useState<FormTemplate | null>(null);
+  useDetailLevel(Boolean(fillTemplate), () => setFillTemplate(null));
   const [values, setValues] = useState<Record<string, string | boolean>>({});
   const [site, setSite] = useState("");
   const [filter, setFilter] = useState<string>("all");
@@ -140,10 +142,7 @@ export default function FormsView() {
   if (fillTemplate) {
     return (
       <section>
-        <button onClick={() => setFillTemplate(null)} className="text-sm font-medium text-faint transition hover:text-ink">
-          ← Formulare
-        </button>
-        <h2 className="mt-3 text-headline font-bold tracking-tight">{fillTemplate.name}</h2>
+        <h2 className="text-headline font-bold tracking-tight">{fillTemplate.name}</h2>
         {fillTemplate.description && <p className="mt-1 text-[15px] leading-[1.5] text-soft">{fillTemplate.description}</p>}
         <div className="mt-5 flex flex-col gap-4">
           <label className="block">
@@ -197,7 +196,7 @@ export default function FormsView() {
             </label>
           ))}
         </div>
-        {hint && <p className="mt-3 text-[13px] text-danger">{hint}</p>}
+        {hint && <p className="mt-3 text-[14px] text-danger">{hint}</p>}
         <button
           onClick={submitForm}
           disabled={busy}
@@ -213,7 +212,7 @@ export default function FormsView() {
   const activeTemplates = templates.filter((t) => t.active);
   return (
     <section>
-      {hint && <p className="text-[13px] font-medium text-live">{hint}</p>}
+      {hint && <p className="text-[14px] font-medium text-live">{hint}</p>}
 
       <h3 className="mt-6 text-section font-bold tracking-tight">Ausfüllen</h3>
       {activeTemplates.length === 0 ? (
@@ -249,7 +248,7 @@ export default function FormsView() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[16px] font-semibold tracking-tight">{t.name}</span>
-                  <span className="block truncate text-[13px] text-faint">{t.fields.length} Felder{t.description ? ` · ${t.description}` : ""}</span>
+                  <span className="block truncate text-[14px] text-faint">{t.fields.length} Felder{t.description ? ` · ${t.description}` : ""}</span>
                 </span>
                 <span className="shrink-0 text-line" aria-hidden>›</span>
               </button>
@@ -266,15 +265,15 @@ export default function FormsView() {
               <li key={b.key} className="flex items-center justify-between gap-3 rounded-card bg-white px-5 py-4 ring-1 ring-line">
                 <div className="min-w-0">
                   <p className="font-semibold tracking-tight">{b.name}</p>
-                  <p className="mt-0.5 text-[13px] text-faint">{b.description}</p>
+                  <p className="mt-0.5 text-[14px] text-faint">{b.description}</p>
                 </div>
                 {b.adopted ? (
-                  <span className="shrink-0 rounded-full bg-live/10 px-3 py-1 text-[13px] font-semibold text-live">Übernommen</span>
+                  <span className="shrink-0 rounded-full bg-live/10 px-3 py-1 text-[14px] font-semibold text-live">Übernommen</span>
                 ) : (
                   <button
                     onClick={() => void adopt(b.key)}
                     disabled={busy}
-                    className="shrink-0 rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+                    className="shrink-0 rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
                   >
                     Übernehmen
                   </button>
@@ -315,7 +314,7 @@ export default function FormsView() {
                       aria-label={`Auswahl-Werte ${i + 1}`}
                     />
                   )}
-                  <label className="flex items-center gap-1.5 text-[13px] font-medium text-soft">
+                  <label className="flex items-center gap-1.5 text-[14px] font-medium text-soft">
                     <input
                       type="checkbox"
                       checked={f.required}
@@ -354,12 +353,12 @@ export default function FormsView() {
                   <li key={t.id} className="flex items-center justify-between gap-3 py-3">
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-semibold tracking-tight">{t.name}</span>
-                      <span className="block text-[13px] text-faint">{t.fields.length} Felder · {t.active ? "aktiv" : "deaktiviert"}</span>
+                      <span className="block text-[14px] text-faint">{t.fields.length} Felder · {t.active ? "aktiv" : "deaktiviert"}</span>
                     </span>
                     <button
                       onClick={() => void toggleTemplate(t)}
                       disabled={busy}
-                      className="shrink-0 rounded-full bg-fill px-4 py-2 text-[13px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
+                      className="shrink-0 rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
                     >
                       {t.active ? "Deaktivieren" : "Aktivieren"}
                     </button>
@@ -376,7 +375,7 @@ export default function FormsView() {
         <div className="mt-3 flex flex-wrap gap-1.5">
           <button
             onClick={() => setFilter("all")}
-            className={`rounded-full px-4 py-2 text-[13px] font-semibold transition ${filter === "all" ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"}`}
+            className={`rounded-full px-4 py-2 text-[14px] font-semibold transition ${filter === "all" ? "sel-on" : "bg-fill text-soft hover:text-ink"}`}
           >
             Alle
           </button>
@@ -384,7 +383,7 @@ export default function FormsView() {
             <button
               key={t.id}
               onClick={() => setFilter(t.id)}
-              className={`rounded-full px-4 py-2 text-[13px] font-semibold transition ${filter === t.id ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"}`}
+              className={`rounded-full px-4 py-2 text-[14px] font-semibold transition ${filter === t.id ? "sel-on" : "bg-fill text-soft hover:text-ink"}`}
             >
               {t.name}
             </button>
@@ -401,9 +400,9 @@ export default function FormsView() {
               <li key={s.id} className="rounded-card bg-white px-5 py-4 ring-1 ring-line">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold tracking-tight">{s.templateName}</span>
-                  <span className="shrink-0 text-[13px] text-faint">{dateLabel(s.createdAt)} · {timeLabel(s.createdAt)} Uhr</span>
+                  <span className="shrink-0 text-[14px] text-faint">{dateLabel(s.createdAt)} · {timeLabel(s.createdAt)} Uhr</span>
                 </div>
-                <p className="mt-1 text-[13px] text-faint">
+                <p className="mt-1 text-[14px] text-faint">
                   {isLead ? `${s.byName} · ` : ""}{s.site ? s.site : ""}
                 </p>
                 <dl className="mt-3 flex flex-col gap-1.5">
