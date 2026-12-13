@@ -44,14 +44,21 @@ Farb-Historie des Hintergrunds (Stefans Korrekturen):
   v42: VARIANTE B WIRD DAS APP-ICON (Stefan, 13.12.2026,
        05:27 Uhr: "Nimm das Weise Icon als App Icon" — mit
        "weiss" ist die helle Creme-Fassung B gemeint).
-       LIVE jetzt: FLACHE Marken-Creme #F4F3EE + Iris in dunkler
-       Tinte #171410 (hinten warmes Mittelgrau #857E74), Schatten-
-       wurf in warmem Grau. Die Anthrazit-Fassung A ist ab jetzt
-       die Reserve (Nachweis per --proof-a).
-       NEU: FEINE KONTUR — die Creme-Flaeche wuerde auf weissen/
-       hellen Wallpapers konturlos verschwinden; eine dezente,
-       feine Linie in warmem Grau (#C9C2B2, knapp innenliegend)
-       grenzt das Icon auf jedem Hintergrund sauber ab.
+       FLACHE Marken-Creme #F4F3EE + Iris in dunkler Tinte
+       #171410 (hinten warmes Mittelgrau #857E74), Schattenwurf
+       in warmem Grau, feine Kontur #C9C2B2. -> ERSETZT durch v43
+  v43: KORREKTUR / DESERT-FASSUNG (Stefan, 13.12.2026,
+       05:29 Uhr — ersetzt die Creme/Tinte-Vorgabe vollstaendig):
+       Moderner, HELLER, WARM-SANDIGER GRUENER Hintergrund —
+       helles Wuesten-/Salbei-Gruen #C8D3AE, warm und sandig
+       im Ton (Desert-Palette), FLACH ohne Verlauf. Darauf die
+       Iris in einer DESERT-FARBE: warmes Terrakotta/Sandbraun,
+       vorne sattes Terrakotta #A44A24, hinten helles Sandbraun
+       #CE9A72 — satt genug fuer klare Lesbarkeit bis 48 px.
+       Schattenwurf in warmem Sand; feine Kontur eine Stufe
+       tieferes Salbei #A9B78E (Abgrenzung auf hellen Wallpapers).
+       Die Creme-Fassung (v42) und Anthrazit (v40) sind damit
+       abgeloest; Anthrazit bleibt Code-Reserve (--proof-a).
 Darauf die Iris — fuer das Icon gegenueber Iris.tsx
 VEREINFACHT UND VERSTAERKT (Stefan: "besser einfach", in kleinster
 Home-Screen-Groesse auf einen Blick lesbar): Punkte groesser
@@ -93,25 +100,26 @@ TARGETS = {
 }
 THINKING = {"thinking", "analyzing", "reasoning", "generating"}
 
-# Hintergrund v42: FLACHE MARKEN-CREME, kein Verlauf (s. Kopf).
-# Variante B (Creme + Tinte) ist das LIVE-Icon; Variante A
-# (Anthrazit + Weiss) ist die Reserve (--proof-a).
-BG_FLAT = (244, 243, 238)       # B: #F4F3EE Marken-Creme
+# Hintergrund v43: FLACHES WARM-SANDIGES SALBEI-GRUEN (Desert-
+# Palette), kein Verlauf (s. Kopf). LIVE ist die Desert-Fassung;
+# Variante A (Anthrazit + Weiss) ist die Reserve (--proof-a).
+BG_FLAT = (200, 211, 174)       # Desert: #C8D3AE helles warmes Salbei-Gruen
 BG_FLAT_A = (37, 39, 45)        # A: #25272D weiches Tief-Anthrazit
-SHADOW = (178, 172, 160)        # B: warmes Grau (Schattenwurf auf Creme)
+SHADOW = (168, 150, 118)        # Desert: warmer Sand (Schattenwurf)
 SHADOW_A = (10, 10, 12)         # A: weiches Fast-Schwarz (Schattenwurf)
 
-# Punkt-Farben B (LIVE): vorne dunkle Tinte, hinten warmes Mittelgrau.
-DOT_FRONT = (23, 20, 16)        # #171410
-DOT_BACK = (133, 126, 116)      # #857E74
+# Punkt-Farben Desert (LIVE): vorne sattes warmes Terrakotta,
+# hinten helles Sandbraun — klare Lesbarkeit bis 48 px.
+DOT_FRONT = (164, 74, 36)       # #A44A24 Terrakotta
+DOT_BACK = (206, 154, 114)      # #CE9A72 Sandbraun
 # Punkt-Farben A (Reserve): vorne reines Weiss, hinten neutrales
 # Hellgrau (kein Farbstich — s. Kopf).
 DOT_FRONT_A = (255, 255, 255)
 DOT_BACK_A = (199, 201, 209)
 
-# Feine Kontur (v42, s. Kopf): warmes Grau, knapp innenliegend —
-# grenzt die Creme-Flaeche auf hellen Wallpapers sauber ab.
-EDGE_LINE = (201, 194, 178)     # #C9C2B2
+# Feine Kontur (s. Kopf): eine Stufe tieferes Salbei, knapp
+# innenliegend — grenzt die helle Flaeche auf hellen Wallpapers ab.
+EDGE_LINE = (169, 183, 142)     # #A9B78E
 
 # Icon-Vereinfachung: Punkte etwas groesser + deckender (s. Kopf).
 DOT_BOOST = 1.15
@@ -302,7 +310,7 @@ def main():
     ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     if ios_icon.parent.exists():
         render(1024).save(ios_icon)
-    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund FLACH Marken-Creme B #F4F3EE, Iris dunkle Tinte #171410, feine Kontur #C9C2B2).")
+    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund FLACH warm-sandiges Salbei-Gruen #C8D3AE, Iris Terrakotta #A44A24/Sandbraun #CE9A72, feine Kontur #A9B78E).")
 
 
 if __name__ == "__main__":
