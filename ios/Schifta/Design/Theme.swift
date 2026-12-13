@@ -13,6 +13,11 @@ extension UIColor {
 }
 
 extension Color {
+    /// Feste Farbe aus Hex (z. B. die Kupfer-Fläche der Schicht-Karte).
+    init(hex: UInt32) {
+        self.init(uiColor: UIColor(hex: hex))
+    }
+
     /// Farbe mit hellem und dunklem Wert; folgt dem Modus von selbst.
     init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { traits in
@@ -28,11 +33,11 @@ extension Color {
 enum Palette {
     /// Grund jeder Seite.
     // Schwarz + Kupfer (14.12.2026) — wie Web: Knöpfe schwarz, Kupfer nur für Live.
-    static let paper = Color(light: 0xF3EEE4, dark: 0x121110)
+    static let paper = Color(light: 0xF7F4EE, dark: 0x121110)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFBF8F2, dark: 0x1C1A18)
+    static let surface = Color(light: 0xFDFBF7, dark: 0x1C1A18)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xEBE5D8, dark: 0x2A2622)
+    static let fill = Color(light: 0xEFEAE1, dark: 0x2A2622)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
     static let ink = Color(light: 0x1A1916, dark: 0xF1ECE3)
     static let soft = Color(light: 0x4E4C45, dark: 0xB8B4AA)
@@ -51,7 +56,7 @@ enum Palette {
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// Start-Taste: hell Schifta-Blau (nie schwarz), dunkel hell.
     static let startKey = Color(light: 0x1A1916, dark: 0xF1ECE3)
-    static let startGlyph = Color(light: 0xF3EEE4, dark: 0x121110)
+    static let startGlyph = Color(light: 0xF7F4EE, dark: 0x121110)
 }
 
 /// Schrift: Systemschrift, nie dünn, nie unter 14 Punkt, folgt der

@@ -76,7 +76,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3eee4",
+  // Statusleiste je Theme wie der Header (Stefan, 14.12.2026, 00:40 Uhr);
+  // ThemeSync setzt danach den exakten Seitengrund der gewählten Ansicht.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f4ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#161513" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

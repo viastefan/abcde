@@ -9,6 +9,7 @@ import { SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
 import { TaskIcon, suggestTaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 import { planDaysLabel } from "@/lib/types";
 import ObjectEditSheet, { type EditPanel } from "./ObjectEditSheet";
+import ObjectPhotoSheet from "./ObjectPhotoSheet";
 import {
   Calm,
   EditButton,
@@ -51,6 +52,7 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
   const [data, setData] = useState<ObjectDetail | null>(null);
   const [error, setError] = useState("");
   const [edit, setEdit] = useState<EditPanel | null>(null);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [inviteMail, setInviteMail] = useState("");
   const [inviteNote, setInviteNote] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -151,8 +153,24 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
     <div className="obj-file flex flex-col gap-5">
       {/* 1 · Kopf */}
       <header className="flex flex-col gap-5">
+        {data.imageUrl && (
+          <button type="button" onClick={() => setPhotoOpen(true)} className="obj-cover press" aria-label="Objektbild ändern">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={data.imageUrl} alt={`Bild von ${site.name}`} />
+            <span className="obj-cover-edit" aria-hidden>
+              <CameraGlyph />
+            </span>
+          </button>
+        )}
         <div className="flex items-start gap-4 sm:gap-5">
-          <ObjectIcon name={site.name} imageUrl={data.imageUrl} size={76} />
+          {!data.imageUrl && (
+            <button type="button" onClick={() => setPhotoOpen(true)} className="obj-pic-add press relative shrink-0 rounded-[24px]" aria-label="Bild hinzufügen">
+              <ObjectIcon name={site.name} size={76} />
+              <span className="obj-pic-badge" aria-hidden>
+                <CameraGlyph />
+              </span>
+            </button>
+          )}
           <div className="min-w-0 flex-1 pt-1">
             <h1 className="obj-h1 break-words">{site.name}</h1>
             {(cu?.company || data.client.name) && (
@@ -175,6 +193,17 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
           </svg>
         </a>
       </header>
+      <ObjectPhotoSheet
+        open={photoOpen}
+        onClose={() => setPhotoOpen(false)}
+        name={site.name}
+        address={site.address}
+        imageUrl={data.imageUrl}
+        onChange={(url) => {
+          setData((d) => (d ? { ...d, imageUrl: url || undefined } : d));
+          window.dispatchEvent(new Event(SITES_CHANGED_EVENT));
+        }}
+      />
 
       <div className="obj-flow">
       {/* 2 · Vertrag & Kunde */}
@@ -498,3 +527,11 @@ function Figure({ n, label }: { n: string; label: string }) {
   );
 }
 
+function CameraGlyph() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" />
+      <circle cx="12" cy="12.5" r="3.4" />
+    </svg>
+  );
+}

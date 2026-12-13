@@ -98,3 +98,10 @@ die Quelle, Polnisch und Russisch duzen wie das Deutsche.
 Globale Regeln in `src/app/globals.css` (Tailwind 4; späte Regeln gewinnen).
 Eigene Blöcke großer Bereiche in `src/app/styles/*.css` (oben importiert),
 damit parallel arbeitende KIs sich nicht in die Quere kommen.
+
+## Header & Dashboard (Stefan, 14.12.2026, 00:40 Uhr)
+- Mobiler Header: NUR Liquid Glass (Unschärfe), KEINE Farbe. Oben voll, ab ca. drei Viertel der Header-Höhe auslaufend, unten 0 %. Statusleiste (theme-color) = Seitengrund des aktiven Themes.
+- Rechter Header-Knopf überall gleich: helles Glas mit feinem Rand, gut erkennbar.
+- Dashboard-Reihenfolge: Begrüßung → Schnellzugriff → Erste Schritte (solange offen) → Schicht → Aufgaben → Team → Plan → Objekte → Deine KIs (kompakt, ein Container) → Plan mit KI.
+- Kein KI-Eingabefeld im Dashboard; KI nur dort, wo sie gebraucht wird (Plus-Menü, Kalender).
+- Rollen-Abzeichen: leicht eingefärbte Fläche, Schrift in derselben Farbe, flach.

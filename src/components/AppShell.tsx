@@ -25,7 +25,7 @@ import NotificationsBell from "./NotificationsBell";
 import InspectionsView from "./InspectionsView";
 // AiComposer-Import geparkt (Eingabefeld ausgeblendet, Stefan 19:24 Uhr):
 // import AiComposer from "./AiComposer";
-import AppComposer from "./AppComposer";
+// AppComposer geparkt (14.12.2026): nicht mehr im Dashboard.
 import HomeView, { type HomeSection } from "./HomeView";
 import Clock from "./Clock";
 import WeekView from "./WeekView";
@@ -2495,7 +2495,9 @@ export default function AppShell({
             <AiComposer isAdmin={isAdmin} /> */}
         {/* Neues KI-Eingabefeld (13.12.2026, Festag-mobil-Muster): nur auf
             der Startseite, schlank, öffnet die tarifgesteuerte KI im Sheet. */}
-        {tab === "home" && section === null && !navOpen && <AppComposer isAdmin={isAdmin} />}
+        {/* RAUS aus dem Dashboard (Stefan, 14.12.2026, 00:40 Uhr): die KI
+            steht nur noch dort, wo sie gebraucht wird — im Plus-Menü
+            („KI fragen") und im Kalender („Wer arbeitet wann wo?"). */}
 
         {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
         <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label={t("nav.settings")} tone="paper" onBack={settingsBack ?? undefined}>

@@ -12,7 +12,7 @@
  * Desktop behält seine feste Seitenleiste; die Karten erscheinen
  * auch dort oben im Inhalt, der Avatar-Knopf nur mobil.
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
@@ -479,6 +479,9 @@ export default function AppTopBar({
         <button
           type="button"
           onClick={() => setSwitcherOpen(true)}
+          data-site-trigger
+          aria-haspopup="menu"
+          aria-expanded={switcherOpen}
           aria-label="Projekt wählen"
           className="ml-2 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
         >
@@ -637,54 +640,74 @@ function SitePopover({
   const subOf = (live: number, open: number) =>
     [live ? `${live} vor Ort` : "", open ? `${open} offen` : ""].filter(Boolean).join(" · ") || "Ruhig";
   const shown = q.trim() ? sites.filter((n) => n.toLowerCase().includes(q.trim().toLowerCase())) : sites;
+  // Natives iOS-Menü (Stefan, 14.12.2026, 00:33 Uhr): schwebt direkt
+  // unter dem Projektnamen, Liquid Glass, Haken links, Bild/Symbol
+  // rechts, Abschnitte mit breiter Trennfuge wie in iOS 26.
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  useLayoutEffect(() => {
+    const t = document.querySelector<HTMLElement>("[data-site-trigger]");
+    const r = t?.getBoundingClientRect();
+    if (!r || r.width === 0) return;
+    const w = Math.min(320, window.innerWidth - 24);
+    setAt({ left: Math.max(12, Math.min(r.left - 6, window.innerWidth - w - 12)), top: r.bottom + 8 });
+  }, []);
+  const tick = (on: boolean) => (
+    <span className={`im-tick ${on ? "is-on" : ""}`} aria-hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+    </span>
+  );
   const row = (name: string, label: string, icon: ReactNode, o?: ObjectRow, sub?: string) => (
     <button
       key={name || "__all"}
       type="button"
+      role="menuitemradio"
+      aria-checked={activeSite === name}
       onClick={() => onChoose(name)}
-      className={`sp-row sp2-row ${activeSite === name ? "is-on" : ""}`}
-      aria-pressed={activeSite === name}
+      className="im-row"
     >
-      <span className="sp2-ic" aria-hidden>
+      {tick(activeSite === name)}
+      <span className="min-w-0 flex-1">
+        <span className="im-title">{label}</span>
+        {sub && <span className="im-sub">{sub}</span>}
+      </span>
+      {o?.crew && o.crew.length > 0 && (
+        <span className="sp2-crew" aria-hidden>
+          {o.crew.slice(0, 2).map((c) => (
+            <span key={c.email} className="sp2-av">
+              <Avatar name={c.name} email={c.email} avatarUrl={c.avatarUrl} size={20} noMenu />
+            </span>
+          ))}
+        </span>
+      )}
+      <span className="im-ic" aria-hidden>
         {o?.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={o.imageUrl} alt="" className="h-full w-full rounded-[12px] object-cover" />
+          <img src={o.imageUrl} alt="" />
         ) : (
           icon
         )}
         {(o?.live?.length || 0) > 0 && <i className="sp2-live" />}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[16px] font-extrabold tracking-[-0.01em]">{label}</span>
-        {sub && <span className="block truncate text-[14px] font-semibold text-soft">{sub}</span>}
-      </span>
-      {o?.crew && o.crew.length > 0 && (
-        <span className="sp2-crew" aria-hidden>
-          {o.crew.slice(0, 3).map((c) => (
-            <span key={c.email} className="sp2-av">
-              <Avatar name={c.name} email={c.email} avatarUrl={c.avatarUrl} size={22} noMenu />
-            </span>
-          ))}
-        </span>
-      )}
-      <span className={`sp2-check ${activeSite === name ? "is-on" : ""}`} aria-hidden>
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
-      </span>
     </button>
   );
   return createPortal(
     <>
-      <div className="sp-scrim sp2-scrim" onClick={onClose} aria-hidden />
-      <div className="sp-pop sp2-pop" role="dialog" aria-label="Projekt wählen">
+      <div className="sp-scrim im-scrim" onClick={onClose} aria-hidden />
+      <div
+        className="im-menu"
+        role="menu"
+        aria-label="Projekt wählen"
+        style={at ? { left: at.left, top: at.top } : undefined}
+      >
         {companyName && (
-          <p className="sp2-head">
-            <b>{companyName}.</b> <span>{sites.length === 1 ? "1 Projekt" : `${sites.length} Projekte`}</span>
+          <p className="im-head">
+            {companyName} · {sites.length === 1 ? "1 Projekt" : `${sites.length} Projekte`}
           </p>
         )}
         {sites.length > 5 && (
-          <label className="sp2-search">
+          <label className="im-search">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
               <circle cx="11" cy="11" r="6.5" />
               <path d="m16 16 4 4" />
@@ -692,32 +715,39 @@ function SitePopover({
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Projekt suchen" aria-label="Projekt suchen" autoFocus />
           </label>
         )}
-        <div className="sp-group sp2-list">
+        <div className="im-sec">
           {!q.trim() &&
             row(
               "",
               "Alle Projekte",
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>,
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>,
               undefined,
               isAdmin && all.length ? subOf(liveAll, openAll) : undefined,
             )}
-          {shown.map((name) => row(name, name, <ObjectIcon name={name} size={22} bare />, info[name], info[name] ? subOf(info[name].live?.length || 0, info[name].openTasks || 0) : undefined))}
+          {shown.map((name) => row(name, name, <ObjectIcon name={name} size={20} bare />, info[name], info[name] ? subOf(info[name].live?.length || 0, info[name].openTasks || 0) : undefined))}
           {sites.length === 0 && !isAdmin && (
-            <p className="px-3 py-2 text-[15px] font-semibold text-soft">Noch keine Projekte. Sie erscheinen, sobald dein Admin Objekte anlegt.</p>
+            <p className="im-note">Noch keine Projekte. Sie erscheinen, sobald dein Admin Objekte anlegt.</p>
           )}
-          {q.trim() && shown.length === 0 && <p className="px-3 py-3 text-[15px] font-semibold text-soft">Nichts gefunden.</p>}
+          {q.trim() && shown.length === 0 && <p className="im-note">Nichts gefunden.</p>}
         </div>
-        <div className="sp2-foot">
-          <button type="button" onClick={onToggleAuto} className="sp2-auto" aria-pressed={autoSwitch}>
-            <span className="min-w-0 flex-1 text-left">
-              <b>Automatisch wechseln.</b> <span>Sobald dein Einsatz beginnt.</span>
+        <div className="im-sec">
+          <button type="button" role="menuitemcheckbox" aria-checked={autoSwitch} onClick={onToggleAuto} className="im-row">
+            {tick(autoSwitch)}
+            <span className="min-w-0 flex-1">
+              <span className="im-title">Automatisch wechseln</span>
+              <span className="im-sub">Sobald dein Einsatz beginnt</span>
             </span>
-            <span aria-hidden className={`sp-tog ${autoSwitch ? "is-on" : ""}`}><span /></span>
+            <span className="im-ic" aria-hidden>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3" /><path d="M18 3v4h-4M6 21v-4h4" /></svg>
+            </span>
           </button>
           {isAdmin && (
-            <button type="button" onClick={onCreate} className="sp2-new">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
-              Neues Projekt
+            <button type="button" role="menuitem" onClick={onCreate} className="im-row">
+              {tick(false)}
+              <span className="im-title min-w-0 flex-1">Neues Projekt</span>
+              <span className="im-ic" aria-hidden>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+              </span>
             </button>
           )}
         </div>

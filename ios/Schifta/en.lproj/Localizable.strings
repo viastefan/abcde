@@ -174,3 +174,9 @@
 "Zeit: %@" = "Time: %@";
 "Zeiten und Schichten für dein Team." = "Times and shifts for your team.";
 "Zurückgegeben" = "Returned";
+
+/* Projekt-Menü, Schicht-Karte (14.12.2026) */
+"Bereit für die Schicht" = "Ready for your shift";
+"Alle Projekte" = "All projects";
+"Projekt wählen" = "Choose project";
+"Projekt" = "Project";

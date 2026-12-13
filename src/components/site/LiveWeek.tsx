@@ -41,7 +41,7 @@ const FACE: Record<string, [string, string]> = {
   Ana: ["#1a1916", "#fff"],
   Jonas: ["#f1ece3", "#1c1b19"],
   Marta: ["#c2581f", "#fff"],
-  Ilir: ["#1c1b19", "#f3eee4"],
+  Ilir: ["#1c1b19", "#f7f4ee"],
 };
 
 export default function LiveWeek() {

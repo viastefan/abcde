@@ -1087,13 +1087,12 @@ export default function HomeView({
       </div>
       {/* Desktop: neue Nachrichten stehen hier, unter der Begrüßung. */}
       <div id="home-notices" className="hidden lg:block lg:[&>div]:mt-6" />
+      {/* Schnellzugriff ganz nach oben (Stefan, 14.12.2026, 00:42 Uhr):
+          der wichtigste Weg in Abwesenheit, Nachtrag, Material, Aufgaben. */}
+      {startSlot && <div className="home-qk mt-5">{quickStrip}</div>}
 
       {/* ── Paket ki (13.12.2026): Plan mit KI erstellen (Admin, Plus) und
           der verteilte Plan (Admin: Zusagen/Wünsche, Team: „Dein Plan"). */}
-      {isLead && company && <ObjectBoard className="mt-8 hidden lg:block" />}
-      {isLead && company && <PlanWithAi variant="card" className="mt-6" />}
-      {isLead && company && <KiFeed className="mt-8" />}
-      {company && <PlanReleaseCard />}
 
       {/* ── Standort-Banner (Stefan, 22:59 Uhr): Ist ein PROJEKT
           gewählt, steht ganz oben ein BREITER, FLACHER Container mit
@@ -1211,7 +1210,7 @@ export default function HomeView({
           sofort klar ist, was die Aufgabe ist: Objekt + Zeitfenster
           + Kategorie groß lesbar, ruhiger Start-Button mit Schrift
           (keine Play-Blase mehr). ─────────────────────────────────── */}
-      {startSlot && <div className="mt-6">{isValidElement(startSlot) ? cloneElement(startSlot as ReactElement<{ afterCard?: ReactNode }>, { afterCard: quickStrip }) : startSlot}</div>}
+      {startSlot && <div className="mt-6">{startSlot}</div>}
       {!startSlot && displayActive && (
         <section
           className="person-card mt-6 flex w-full flex-col rounded-card bg-white p-5 text-left card-soft"
@@ -1396,7 +1395,6 @@ export default function HomeView({
           eine klare Aussage, auf = je Person EIN Status; Antippen
           öffnet das Personen-Detail mit Karte (nur wo freigegeben).
           Weiter der EINZIGE Ort für fremde Profilbilder im Dashboard. */}
-      {teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
       {/* ── Aufgaben-Slider (Stefan, 22:58 Uhr): Die heutigen
           Aufgaben stehen oben in einem HORIZONTALEN SLIDE-CONTAINER
           — Karten lassen sich seitlich sliden (Snap), je gewähltem
@@ -1455,6 +1453,17 @@ export default function HomeView({
             ))}
         </div>
       )}
+
+      {/* Reihenfolge Dashboard 2.0 (Stefan, 14.12.2026, 00:33 Uhr):
+          1 Begrüßung · 2 Erste Schritte (nur solange offen) · 3 Schicht
+          als einzige Hauptaktion · 4 heutige Aufgaben · 5 Team live ·
+          6 verteilter Plan · 7 Objekte (Desktop) · 8 Deine KIs ·
+          9 Plan mit KI · danach die Übersicht. */}
+      {teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
+      {company && <PlanReleaseCard />}
+      {isLead && company && <ObjectBoard className="mt-8 hidden lg:block" />}
+      {isLead && company && <KiFeed className="mt-8" />}
+      {isLead && company && <PlanWithAi variant="card" className="mt-6" />}
 
       {/* ── Bento-Grid (Desktop): die Container darunter in einem
           ruhigen Raster statt gleichförmigem Stapel — Inhalte

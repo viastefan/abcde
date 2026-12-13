@@ -1093,7 +1093,7 @@ export default function Clock({
             ist ein Zustand derselben Karte, keine zweite Karte mehr. */}
         <div
           className={`shift-glass relative overflow-hidden rounded-[34px] ${
-            active ? (active.status === "paused" ? "is-paused" : "is-running") : ""
+            active ? (active.status === "paused" ? "is-paused" : "is-running") : "is-idle"
           }`}
         >
           {(active || preSite) && (

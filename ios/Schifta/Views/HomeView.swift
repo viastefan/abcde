@@ -7,11 +7,17 @@ struct HomeView: View {
     @State private var selectedSite: String?
     @State private var showLocationIntro = false
     @State private var confirmEnd = false
+    /// Projekt-Filter wie im Web (Stefan, 14.12.2026): leer = alle Projekte.
+    @AppStorage("schifta.activeSite") private var activeSite: String = ""
+
+    private func inSite(_ name: String?) -> Bool {
+        activeSite.isEmpty || (name ?? "").trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(activeSite) == .orderedSame
+    }
 
     private var todayKey: String { Fmt.dayKey(Date()) }
 
     private var todayPlan: [ScheduleEntry] {
-        state.schedule.filter { $0.date == todayKey }
+        state.schedule.filter { $0.date == todayKey && inSite($0.label ?? $0.title) }
     }
 
     private var todayShifts: [Shift] {
@@ -24,7 +30,7 @@ struct HomeView: View {
     }
 
     private var openTaskCount: Int {
-        state.tasks.filter { !$0.isComplete && ($0.date ?? "") <= todayKey }.count
+        state.tasks.filter { !$0.isComplete && ($0.date ?? "") <= todayKey && inSite($0.siteName) }.count
     }
 
     var body: some View {
@@ -90,6 +96,7 @@ struct HomeView: View {
             .pageBackground()
             .refreshable { await state.refreshAll() }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) { projectMenu }
                 ToolbarItem(placement: .topBarTrailing) { InboxBell() }
             }
             .task {
@@ -114,6 +121,40 @@ struct HomeView: View {
             Button(T("Schicht beenden")) { act("stop") }
             Button(T("Abbrechen"), role: .cancel) {}
         }
+    }
+
+    /// Natives Projekt-Menü (Stefan, 14.12.2026, 00:33 Uhr): echtes
+    /// SwiftUI-`Menu` — ab iOS 26 zeichnet das System es in Liquid Glass,
+    /// Haken am gewählten Projekt, „Alle Projekte" oben.
+    private var projectMenu: some View {
+        Menu {
+            Picker(T("Projekt"), selection: $activeSite) {
+                Label(T("Alle Projekte"), systemImage: "square.grid.2x2").tag("")
+                ForEach(state.sites) { site in
+                    Text(site.name).tag(site.name)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(state.company?.company?.name ?? "Schifta")
+                        .font(.system(size: 16, weight: .heavy))
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                    Text(activeSite.isEmpty ? T("Alle Projekte") : activeSite)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.soft)
+                        .lineLimit(1)
+                }
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Palette.soft)
+            }
+            .fixedSize()
+        }
+        .menuOrder(.fixed)
+        .accessibilityLabel(T("Projekt wählen"))
     }
 
     /// Start: beim ersten Mal erst erklären, dann fragt das System nach dem Standort.
@@ -146,11 +187,18 @@ struct ShiftCard: View {
     @ScaledMetric(relativeTo: .largeTitle) private var timerSize: CGFloat = 54
 
     var body: some View {
-        Card(padding: 24) {
+        Group {
             if let shift {
-                running(shift)
+                Card(padding: 24) { running(shift) }
             } else {
                 idle
+                    .padding(24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                    )
+                    .shadow(color: Color(hex: 0x963C12).opacity(0.35), radius: 22, y: 14)
             }
         }
         .animation(.schifta, value: shift?.status)
@@ -158,9 +206,9 @@ struct ShiftCard: View {
 
     private var idle: some View {
         VStack(spacing: 22) {
-            Text(T("Schicht starten"))
+            Text(T("Bereit für die Schicht"))
                 .font(Typo.title)
-                .foregroundStyle(Palette.ink)
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if !sites.isEmpty {
@@ -173,10 +221,10 @@ struct ShiftCard: View {
                             } label: {
                                 Text(site.name)
                                     .font(Typo.small.weight(.semibold))
-                                    .foregroundStyle(isSelected ? Palette.primary : Palette.ink)
+                                    .foregroundStyle(isSelected ? Color(hex: 0xA3441A) : .white)
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 11)
-                                    .background(isSelected ? Palette.fieldSoft : Palette.fill, in: Capsule())
+                                    .background(isSelected ? Color.white : Color.white.opacity(0.18), in: Capsule())
                             }
                             .buttonStyle(PressStyle())
                             .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -190,13 +238,14 @@ struct ShiftCard: View {
 
             Button(action: onStart) {
                 ZStack {
-                    Circle().fill(Palette.startKey)
+                    Circle().fill(Color.white)
+                        .shadow(color: Color(hex: 0x5A1E06).opacity(0.4), radius: 16, y: 10)
                     if busy {
-                        ProgressView().tint(Palette.startGlyph)
+                        ProgressView().tint(Color(hex: 0xC2581F))
                     } else {
                         Image(systemName: "play.fill")
                             .font(.system(size: 40, weight: .bold))
-                            .foregroundStyle(Palette.startGlyph)
+                            .foregroundStyle(Color(hex: 0xC2581F))
                             .offset(x: 3)
                     }
                 }

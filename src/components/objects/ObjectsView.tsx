@@ -160,9 +160,16 @@ export default function ObjectsView({
  */
 function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void }) {
   return (
-    <button type="button" onClick={onOpen} className="task-card obj-card press flex h-full w-full flex-col rounded-[26px] p-5 text-left">
+    <button type="button" onClick={onOpen} className={`task-card obj-card press flex h-full w-full flex-col overflow-hidden rounded-[26px] text-left ${row.imageUrl ? "has-cover" : "p-5"}`}>
+      {row.imageUrl && (
+        <span className="obj-card-cover" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={row.imageUrl} alt="" loading="lazy" />
+        </span>
+      )}
+      <span className={`flex flex-col ${row.imageUrl ? "px-5 pb-5 pt-4" : ""}`}>
       <span className="flex items-center gap-4">
-        <ObjectIcon name={row.name} imageUrl={row.imageUrl} size={58} />
+        {!row.imageUrl && <ObjectIcon name={row.name} size={58} />}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[20px] font-extrabold tracking-tight">{row.name}</span>
           <span className="mt-0.5 block truncate text-[15px] font-bold text-soft">
@@ -178,6 +185,7 @@ function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void }) {
         <Tag>{row.areas === 1 ? "1 Bereich" : `${row.areas} Bereiche`}</Tag>
         <Tag>{row.team === 1 ? "1 Person" : `${row.team} Personen`}</Tag>
         {!row.hasContract && <Tag>ohne Vertrag</Tag>}
+      </span>
       </span>
     </button>
   );

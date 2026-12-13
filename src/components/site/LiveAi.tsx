@@ -19,7 +19,7 @@ const CREW = [
   { n: "Ana", c: "#1a1916", ink: "#fff" },
   { n: "Jonas", c: "#f1ece3", ink: "#1c1b19" },
   { n: "Marta", c: "#c2581f", ink: "#fff" },
-  { n: "Ilir", c: "#1c1b19", ink: "#f3eee4" },
+  { n: "Ilir", c: "#1c1b19", ink: "#f7f4ee" },
 ];
 
 export default function LiveAi() {

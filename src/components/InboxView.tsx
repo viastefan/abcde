@@ -409,7 +409,7 @@ export default function InboxView() {
     return (
       <div className="flex flex-wrap gap-2">
         {box === "inbox" && (
-          <ActBtn onClick={() => run(n.readAt ? "unread" : "read")}>
+          <ActBtn onClick={() => run(n.readAt ? "unread" : "read")} icon={<circle cx="12" cy="12" r="4.5" />}>
             {n.readAt ? tr("inbox.markUnread") : tr("inbox.markRead")}
           </ActBtn>
         )}
@@ -452,7 +452,7 @@ export default function InboxView() {
             onClick={() => toggle(n)}
             aria-expanded={isOpen}
             aria-label={`${n.title}. ${isOpen ? tr("inbox.collapse") : tr("inbox.expand")}`}
-            className="flex min-w-0 flex-1 items-start gap-3 py-3 text-left"
+            className="flex min-w-0 flex-1 items-start gap-3 py-3.5 text-left"
           >
             <span
               className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full"
@@ -461,14 +461,14 @@ export default function InboxView() {
             />
             <span className="min-w-0 flex-1">
               <span className="flex items-baseline gap-2">
-                <span className={`min-w-0 flex-1 truncate text-[15px] leading-snug tracking-tight ${unreadRow ? "font-bold text-ink" : "font-semibold text-soft"}`}>
+                <span className={`min-w-0 flex-1 truncate text-[16px] leading-snug tracking-tight ${unreadRow ? "font-extrabold text-ink" : "font-bold text-ink/80"}`}>
                   {n.title}
                 </span>
                 <span className="shrink-0 text-[14px] font-medium tabular-nums text-faint">
                   {whenLabel(n.createdAt).replace(/ Uhr$/, "")}
                 </span>
               </span>
-              <span className={`inbox-excerpt mt-0.5 block truncate text-[14px] font-medium leading-snug text-soft ${isOpen ? "is-hidden" : ""}`}>
+              <span className={`inbox-excerpt mt-0.5 block truncate text-[15px] font-medium leading-snug text-soft ${isOpen ? "is-hidden" : ""}`}>
                 {firstSentence(n.body)}
               </span>
             </span>
@@ -488,7 +488,7 @@ export default function InboxView() {
         </div>
         <Expand open={isOpen}>
           <div className="pb-4 pl-[38px] pr-4">
-            <p className="whitespace-pre-line text-[15px] font-medium leading-relaxed text-ink">{n.body}</p>
+            <p className="whitespace-pre-line text-[16px] font-medium leading-relaxed text-ink">{n.body}</p>
             <p className="mt-2 text-[14px] font-medium text-faint">{when(n)}</p>
             <div className="mt-3.5">{actions(n, () => setOpenId(null))}</div>
           </div>
@@ -646,7 +646,7 @@ function ActBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`inbox-act inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold ${
+      className={`inbox-act inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-semibold ${
         strong ? "bg-ink text-paper" : "bg-fill text-ink"
       }`}
     >

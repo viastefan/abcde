@@ -138,7 +138,7 @@ export default function ThemeSync() {
       const paper = getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim();
       meta!.setAttribute(
         "content",
-        paper || (document.documentElement.classList.contains("dark") ? "#161513" : "#f3eee4"),
+        paper || (document.documentElement.classList.contains("dark") ? "#161513" : "#f7f4ee"),
       );
     };
     const schedule = () => {
@@ -151,12 +151,16 @@ export default function ThemeSync() {
       if (last && cur !== last) metaProxy.setAttribute("content", last);
     });
     mo.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] });
+    // Theme-Wechsel (auch vom System) sofort in die Statusleiste.
+    const htmlMo = new MutationObserver(schedule);
+    htmlMo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener(THEME_EVENT, schedule);
     window.addEventListener("schifta:sheet", schedule);
     return () => {
       window.removeEventListener("schifta:sheet", schedule);
+      htmlMo.disconnect();
       clearTimeout(t);
       mo.disconnect();
       if (raf) cancelAnimationFrame(raf);

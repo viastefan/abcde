@@ -336,3 +336,199 @@
 .sp2-auto b { font-weight: 800; }
 .sp2-auto span { font-weight: 560; color: var(--color-soft); }
 .sp2-new { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 99px; font-size: 15px; font-weight: 800; color: var(--color-paper); background: var(--color-ink); }
+
+/* ── Objektbilder (14.12.2026) ─────────────────────────────── */
+.obj-cover.obj-cover {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 7; max-height: 300px;
+  border-radius: 26px; overflow: hidden; background: var(--color-field);
+}
+.obj-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.obj-cover-edit, .obj-pic-badge {
+  position: absolute; display: grid; place-items: center; border-radius: 999px;
+  background: rgb(18 17 16 / .62); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: transform .4s cubic-bezier(.32,.72,0,1);
+}
+.obj-cover-edit { right: 14px; bottom: 14px; width: 38px; height: 38px; }
+.obj-pic-badge { right: -4px; bottom: -4px; width: 30px; height: 30px; box-shadow: 0 0 0 3px var(--color-paper, #f7f4ee); }
+.obj-cover:hover .obj-cover-edit, .obj-pic-add:hover .obj-pic-badge { transform: scale(1.08); }
+.obj-card.has-cover .obj-card-cover { display: block; height: 128px; background: var(--color-field); overflow: hidden; }
+.obj-card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.32,.72,0,1); }
+.obj-card.has-cover:hover .obj-card-cover img { transform: scale(1.03); }
+
+.ophoto-preview {
+  aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; display: grid; place-items: center;
+  background: var(--color-field);
+}
+.ophoto-preview img { width: 100%; height: 100%; object-fit: cover; }
+.ophoto-preview img.ophoto-empty { width: 84px; height: 84px; object-fit: contain; }
+.ophoto-opt {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 16px;
+  border-radius: 20px; background: rgb(255 255 255 / .62); transition: background .3s, opacity .3s;
+}
+.dark .ophoto-opt { background: rgb(255 255 255 / .06); }
+.ophoto-opt:hover:not(:disabled) { background: rgb(255 255 255 / .9); }
+.dark .ophoto-opt:hover:not(:disabled) { background: rgb(255 255 255 / .1); }
+.ophoto-opt:disabled { opacity: .5; cursor: default; }
+.ophoto-link.is-open { border-radius: 20px; background: rgb(255 255 255 / .62); }
+.dark .ophoto-link.is-open { background: rgb(255 255 255 / .06); }
+.ophoto-link.is-open .ophoto-opt { background: transparent; }
+.ophoto-linkrow { display: flex; gap: 8px; padding: 0 12px 12px; animation: ophoto-in .4s cubic-bezier(.32,.72,0,1); }
+.ophoto-input {
+  flex: 1; min-width: 0; height: 46px; padding: 0 14px; border-radius: 14px; font-size: 16px; font-weight: 600;
+  background: var(--color-paper, #f7f4ee); outline: none; border: 1.5px solid transparent;
+}
+.dark .ophoto-input { background: #121110; }
+.ophoto-input:focus { border-color: #1a1916; }
+.dark .ophoto-input:focus { border-color: #f1ece3; }
+.ophoto-go {
+  height: 46px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 700;
+  background: #1a1916; color: #f7f4ee; display: grid; place-items: center; min-width: 112px;
+}
+.dark .ophoto-go { background: #f1ece3; color: #121110; }
+.ophoto-go:disabled { opacity: .35; }
+.ophoto-spin {
+  width: 18px; height: 18px; border-radius: 999px; border: 2.4px solid currentColor; border-right-color: transparent;
+  animation: ophoto-rot .8s linear infinite; opacity: .7;
+}
+@keyframes ophoto-rot { to { transform: rotate(360deg); } }
+@keyframes ophoto-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .ophoto-spin { animation-duration: 2s; }
+  .ophoto-linkrow { animation: none; }
+  .obj-card-cover img, .obj-cover-edit, .obj-pic-badge { transition: none; }
+}
+
+/* ── Projekt-Menü als natives iOS-Menü, Liquid Glass (14.12.2026) ── */
+.im-scrim.im-scrim { background: rgba(20, 16, 10, .10); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dark .im-scrim.im-scrim { background: rgba(0, 0, 0, .3); }
+.im-menu {
+  position: fixed; z-index: 89; left: 16px; top: calc(max(1.5rem, env(safe-area-inset-top) + 1rem) + 52px);
+  width: min(320px, calc(100vw - 24px)); max-height: min(70dvh, 600px); overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 26px; padding: 6px 0;
+  background: rgba(252, 250, 246, .62);
+  -webkit-backdrop-filter: blur(36px) saturate(190%) brightness(1.04); backdrop-filter: blur(36px) saturate(190%) brightness(1.04);
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .75), inset 0 1px 1px rgba(255, 255, 255, .9),
+    0 0 0 .5px rgba(26, 25, 22, .08), 0 22px 60px -16px rgba(30, 22, 10, .34), 0 4px 14px -6px rgba(30, 22, 10, .14);
+  transform-origin: 36px -8px; animation: im-in .42s cubic-bezier(.32, .72, 0, 1) both;
+}
+.dark .im-menu {
+  background: rgba(44, 41, 37, .6);
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .14), inset 0 1px 1px rgba(255, 255, 255, .12), 0 24px 60px -14px rgba(0, 0, 0, .7);
+}
+@media (min-width: 1024px) { .im-menu { top: 76px; left: 20px; } }
+@keyframes im-in { from { opacity: 0; transform: scale(.55) translateY(-6px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.im-head { padding: 8px 16px 6px 44px; font-size: 14px; font-weight: 600; color: var(--color-soft); letter-spacing: -.005em; }
+.im-sec + .im-sec { border-top: 7px solid rgba(26, 25, 22, .055); margin-top: 4px; padding-top: 4px; }
+.dark .im-sec + .im-sec { border-top-color: rgba(0, 0, 0, .28); }
+.im-row {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 7px 16px 7px 12px;
+  text-align: left; transition: background .15s;
+}
+.im-row + .im-row::before { content: ""; position: absolute; left: 44px; right: 0; top: 0; height: .5px; background: rgba(26, 25, 22, .12); }
+.dark .im-row + .im-row::before { background: rgba(255, 255, 255, .1); }
+.im-row:hover, .im-row:active { background: rgba(26, 25, 22, .07); }
+.dark .im-row:hover, .dark .im-row:active { background: rgba(255, 255, 255, .08); }
+.im-row:active + .im-row::before, .im-row:hover + .im-row::before { opacity: 0; }
+.im-tick { display: grid; place-items: center; width: 22px; flex: none; color: transparent; }
+.im-tick.is-on { color: var(--color-ink); }
+.im-title { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.im-sub { display: block; font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--color-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.im-ic { position: relative; display: grid; place-items: center; width: 28px; height: 28px; flex: none; color: var(--color-ink); }
+.im-ic img { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; }
+.im-ic .sp2-live { right: -3px; top: -3px; box-shadow: 0 0 0 2px rgba(252, 250, 246, .9); }
+.im-search { display: flex; align-items: center; gap: 8px; height: 38px; margin: 2px 10px 6px; padding: 0 12px; border-radius: 12px; color: var(--color-soft); background: rgba(26, 25, 22, .06); }
+.dark .im-search { background: rgba(255, 255, 255, .08); }
+.im-search input { flex: 1; min-width: 0; background: transparent; outline: none; font-size: 16px; font-weight: 600; color: var(--color-ink); }
+.im-note { padding: 10px 16px 10px 44px; font-size: 15px; font-weight: 600; color: var(--color-soft); }
+@media (prefers-reduced-motion: reduce) { .im-menu { animation: sp-fade .2s ease both; } }
+
+/* ── „Bereit für die Schicht" kräftig eingefärbt (Stefan, 14.12.2026, 00:33 Uhr) ──
+   Volle Kupfer-Fläche, weiße Schrift, weiße Starttaste mit Kupfer-Pfeil.
+   Das Eingabefeld bleibt hell, damit man gut lesen und tippen kann. */
+.shift-glass.shift-glass.is-idle.is-idle {
+  color: #fff;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 186, 128, .55) 0%, rgba(255, 186, 128, 0) 55%),
+    radial-gradient(90% 80% at 100% 100%, rgba(110, 36, 8, .45) 0%, rgba(110, 36, 8, 0) 60%),
+    linear-gradient(155deg, #d96d2f 0%, #c2581f 48%, #a3441a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 .5px rgba(255, 255, 255, .18), 0 26px 50px -26px rgba(150, 60, 18, .75);
+  border: 0;
+}
+.dark .shift-glass.shift-glass.is-idle.is-idle {
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 160, 100, .38) 0%, rgba(255, 160, 100, 0) 55%),
+    linear-gradient(155deg, #b8521d 0%, #9a4115 55%, #6f2c0d 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 26px 50px -26px rgba(0, 0, 0, .8);
+}
+.shift-glass.is-idle .text-soft, .shift-glass.is-idle .text-faint { color: rgba(255, 255, 255, .8); }
+.shift-glass.is-idle .shift-ready-chip.shift-ready-chip { color: #fff; background: rgba(255, 255, 255, .2); }
+.shift-glass.is-idle .shift-ready-chip i { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .22); }
+.shift-glass.is-idle .shift-chip.shift-chip { color: #fff; background: rgba(255, 255, 255, .17); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .28); }
+.shift-glass.is-idle .shift-chip.shift-chip.is-on { color: #a3441a; background: #fff; box-shadow: none; }
+.shift-glass.is-idle .lp-input.lp-input { color: #1a1916; background: rgba(255, 255, 255, .94); box-shadow: none; }
+.shift-glass.is-idle .lp-input::placeholder { color: rgba(26, 25, 22, .5); }
+.shift-glass.is-idle .lp-pin { color: #a3441a; }
+.shift-glass.is-idle .shift-start.shift-start {
+  color: #c2581f; background: radial-gradient(circle at 35% 30%, #fff 0%, #fbf3ea 70%, #f1e2d2 100%);
+  box-shadow: inset 0 -2px 6px rgba(163, 68, 26, .18), 0 18px 34px -14px rgba(90, 30, 6, .65);
+}
+.shift-glass.is-idle .shift-start::before { color: rgba(255, 255, 255, .55); }
+.dark .shift-glass.is-idle .shift-start.shift-start { color: #9a4115; }
+.home-qk .qk.qk { margin-top: 0; }
+
+/* „Deine KIs" kompakt in EINEM Container (14.12.2026, 00:42 Uhr). */
+.kif-card.kif-card { padding: 16px 16px 14px 18px; border-radius: 26px; background: rgb(255 255 255 / .62); }
+.dark .kif-card.kif-card { background: rgb(255 255 255 / .05); }
+.kif-card .home-x { width: 32px; height: 32px; }
+.kif-compact { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 18px; background: rgb(26 25 22 / .04); transition: background .2s; }
+.dark .kif-compact { background: rgb(255 255 255 / .05); }
+.kif-compact:hover { background: rgb(26 25 22 / .07); }
+.kif-logos.kif-logos-sm { flex-wrap: nowrap; gap: 0; flex: none; }
+.kif-logos-sm .kif-logo.kif-logo { width: 30px; height: 30px; border-radius: 999px; padding: 0; display: grid; place-items: center; background: var(--color-paper); box-shadow: 0 0 0 2px var(--color-paper); }
+.kif-logos-sm .kif-logo + .kif-logo { margin-left: -8px; }
+.dark .kif-logos-sm .kif-logo.kif-logo { background: #26231f; box-shadow: 0 0 0 2px #1c1a18; }
+@media (max-width: 380px) { .kif-logos-sm .kif-logo:nth-child(n+4) { display: none; } }
+
+/* ── Header 2.0: NUR Liquid Glass, KEINE Farbe (Stefan, 14.12.2026, 00:40 Uhr) ──
+   Vorlage Claude-App: oben voll verschwommen, nach unten ausblendend,
+   unten 0 % Glas und 0 % Farbe. Das Glas läuft nicht unter den Header
+   hinaus. Es reicht 60 px über den Bildschirmrand, damit beim Ziehen
+   und Zurückfedern nie ein Spalt oben aufgeht. Eine Ebene ohne
+   will-change, damit iOS beim Scrollen nicht flackert. */
+html { background: var(--color-paper); }
+.glass-header.glass-header::after { display: none; }
+.glass-header.glass-header::before {
+  inset: -60px 0 0 0;
+  background: none;
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(16px + 73%), rgba(0, 0, 0, .55) calc(8px + 87%), rgba(0, 0, 0, .15) calc(3px + 95%), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(16px + 73%), rgba(0, 0, 0, .55) calc(8px + 87%), rgba(0, 0, 0, .15) calc(3px + 95%), transparent 100%);
+  will-change: auto;
+  -webkit-transform: none; transform: none;
+}
+.glass-header.glass-header {
+  -webkit-transform: translateZ(0); transform: translateZ(0);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-header.glass-header::before { display: block; -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--color-paper); }
+}
+
+/* Rechter Header-Knopf (und Avatar-Kreis) überall gleich und klar
+   erkennbar: helles Glas mit feinem Rand, ohne Schatten. */
+.glass-btn.glass-btn-flat {
+  background: rgb(255 255 255 / .78);
+  box-shadow: inset 0 0 0 .5px rgb(26 25 22 / .1), 0 1px 2px rgb(26 25 22 / .06);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+}
+.dark .glass-btn.glass-btn-flat { background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .14); }
+.glass-btn.glass-btn-flat:active { background: rgb(255 255 255 / .95); }
+.dark .glass-btn.glass-btn-flat:active { background: rgb(255 255 255 / .2); }
+
+/* Rolle + Tarif oben (Stefan, 14.12.2026, 00:43 Uhr): leicht eingefärbte
+   Fläche, Schrift in genau dieser Farbe zu 100 %, flach statt 3D. */
+.sb-role.sb-role.sb-role { color: #b04c16; background: rgba(194, 88, 31, .12); box-shadow: none; text-shadow: none; }
+.dark .sb-role.sb-role.sb-role { color: #f08a4b; background: rgba(240, 138, 75, .14); }
+.sb-tarif.sb-tarif { color: #5b574e; background: rgba(91, 87, 78, .1); box-shadow: none; }
+.dark .sb-tarif.sb-tarif { color: #c9c3b6; background: rgba(201, 195, 182, .1); }

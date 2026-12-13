@@ -174,3 +174,9 @@
 "Zeit: %@" = "Время: %@";
 "Zeiten und Schichten für dein Team." = "Время и смены для твоей команды.";
 "Zurückgegeben" = "Возвращено";
+
+/* Projekt-Menü, Schicht-Karte (14.12.2026) */
+"Bereit für die Schicht" = "Готов к смене";
+"Alle Projekte" = "Все проекты";
+"Projekt wählen" = "Выбрать проект";
+"Projekt" = "Проект";
