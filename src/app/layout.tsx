@@ -59,19 +59,24 @@ export const metadata: Metadata = {
   // zeigten Geraete trotz neuer Icon-Dateien weiter eine alte Fassung
   // (Stefans Meldung 13.12.2026, 05:59 Uhr: „Favicon ist wieder nicht
   // das Logo"). Bei jeder kuenftigen Icon-Aenderung die Nummer erhoehen.
+  // Zwei Favicons (Stefan, 13.12.2026, 19:30 Uhr): Website = Iris ohne
+  // Hintergrund, dunkel im hellen und weiß im dunklen Modus des Geräts.
+  // Die App (/app, /login …) setzt ihr leuchtendes Mint-Favicon in
+  // ThemeSync. Versions-Nummer bei jeder Änderung erhöhen (?v=60).
   icons: {
     icon: [
-      { url: "/favicon-16.png?v=51", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32.png?v=51", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-48.png?v=51", sizes: "48x48", type: "image/png" },
-      { url: "/icons/icon-192.png?v=51", sizes: "192x192", type: "image/png" },
+      { url: "/favicon-site.svg?v=60", type: "image/svg+xml" },
+      { url: "/icons/fav-site-light-32.png?v=60", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/fav-site-dark-32.png?v=60", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/icons/fav-site-light-48.png?v=60", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/fav-site-dark-48.png?v=60", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
     ],
     apple: "/icons/apple-touch-icon.png?v=51",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4f3ee",
+  themeColor: "#f3eee4",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

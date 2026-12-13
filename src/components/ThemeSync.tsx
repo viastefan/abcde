@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { applyTheme, getThemeMode, THEME_EVENT } from "@/lib/theme";
+import { applyTheme, getThemeMode, isSitePath, THEME_EVENT } from "@/lib/theme";
 
 /**
  * Hält die Theme-Wahl live: reagiert auf Änderungen aus den
@@ -40,6 +40,23 @@ export default function ThemeSync() {
     applyTheme(getThemeMode());
   }, [pathname]);
 
+  // Favicon je Bereich: In der App leuchtet die Iris in Mint, auf der
+  // Website bleibt das Favicon aus layout.tsx (hell/dunkel nach Gerät).
+  useEffect(() => {
+    const app = !isSitePath(pathname || "/");
+    const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')];
+    for (const l of links) {
+      if (!l.dataset.siteHref) l.dataset.siteHref = l.getAttribute("href") || "";
+      const size = l.getAttribute("sizes")?.split("x")[0];
+      const next = app
+        ? l.type === "image/svg+xml"
+          ? "/favicon-app.svg?v=60"
+          : `/icons/fav-app-${size === "48" ? 48 : size === "16" ? 16 : 32}.png?v=60`
+        : l.dataset.siteHref;
+      if (l.getAttribute("href") !== next) l.setAttribute("href", next);
+    }
+  }, [pathname]);
+
   useEffect(() => {
     // Next legt das theme-color-Meta beim Rendern gelegentlich NEU an
     // (Metadata aus layout.tsx). Darum hier nie ein Element merken,
@@ -63,8 +80,30 @@ export default function ThemeSync() {
     const meta = metaProxy;
     let last = "";
     let raf = 0;
+    /** Seitengrund, abgedunkelt wie der Schleier eines offenen Sheets. */
+    const dimmed = (color: string) => {
+      const a = Number(document.documentElement.dataset.sheetDim || 0);
+      if (!a) return color;
+      const c = document.createElement("canvas").getContext("2d");
+      if (!c) return color;
+      c.fillStyle = color;
+      const hex = c.fillStyle as string;
+      const m = /^#([0-9a-f]{6})$/i.exec(hex);
+      if (!m) return color;
+      const n = parseInt(m[1], 16);
+      const mix = (v: number, s: number) => Math.round(v * (1 - a) + s * a);
+      const r = mix((n >> 16) & 255, 12), g = mix((n >> 8) & 255, 16), b = mix(n & 255, 16);
+      return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
+    };
     const sample = () => {
       raf = 0;
+      if (document.documentElement.dataset.sheetDim !== undefined) {
+        const paper = getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim();
+        if (paper) {
+          meta!.setAttribute("content", dimmed(paper));
+          return;
+        }
+      }
       // App (Stefan, 14.12.2026: „niemals Flackern“): oben steht immer der
       // Seitengrund. Früher wurde beim Scrollen die Farbe unter der
       // Statusleiste gemessen; liefen Karten darunter durch, sprang die
@@ -99,7 +138,7 @@ export default function ThemeSync() {
       const paper = getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim();
       meta!.setAttribute(
         "content",
-        paper || (document.documentElement.classList.contains("dark") ? "#161513" : "#f4f3ee"),
+        paper || (document.documentElement.classList.contains("dark") ? "#161513" : "#f3eee4"),
       );
     };
     const schedule = () => {
@@ -115,7 +154,9 @@ export default function ThemeSync() {
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener(THEME_EVENT, schedule);
+    window.addEventListener("schifta:sheet", schedule);
     return () => {
+      window.removeEventListener("schifta:sheet", schedule);
       clearTimeout(t);
       mo.disconnect();
       if (raf) cancelAnimationFrame(raf);

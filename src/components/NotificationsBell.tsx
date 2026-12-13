@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { AppNotification, NotificationKind } from "@/lib/types";
 import EmptyState from "./EmptyState";
 
@@ -17,24 +18,24 @@ function timeLabel(iso: string): string {
 }
 
 const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
-  "chat.message": "#2545d3",
-  "material.request": "#7763b4",
-  "material.status": "#7763b4",
-  "cover.assigned": "#2545d3",
-  "form.submitted": "#1a73e0",
-  assignment: "#2545d3",
-  "time.decision": "#7763b4",
+  "chat.message": "#1f6b5c",
+  "material.request": "#4f7a71",
+  "material.status": "#4f7a71",
+  "cover.assigned": "#1f6b5c",
+  "form.submitted": "#188a6c",
+  assignment: "#1f6b5c",
+  "time.decision": "#4f7a71",
   inspection: "#0f766e",
-  "absence.request": "#7763b4",
-  "absence.decision": "#7763b4",
-  "swap.request": "#2545d3",
-  "swap.decision": "#2545d3",
-  report: "#2545d3",
-  invite: "#1a73e0",
-  "geo.flag": "#7763b4",
-  "correction.request": "#7763b4",
-  "correction.decision": "#7763b4",
-  "device.due": "#7763b4",
+  "absence.request": "#4f7a71",
+  "absence.decision": "#4f7a71",
+  "swap.request": "#1f6b5c",
+  "swap.decision": "#1f6b5c",
+  report: "#1f6b5c",
+  invite: "#188a6c",
+  "geo.flag": "#4f7a71",
+  "correction.request": "#4f7a71",
+  "correction.decision": "#4f7a71",
+  "device.due": "#4f7a71",
 };
 
 /**
@@ -58,6 +59,8 @@ export default function NotificationsBell({
   const [unread, setUnread] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<React.CSSProperties>({});
 
   const load = useCallback(async () => {
     const res = await fetch("/api/notifications", { cache: "no-store" }).catch(() => null);
@@ -83,7 +86,8 @@ export default function NotificationsBell({
   useEffect(() => {
     if (!open) return;
     const onClick = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      const tg = e.target as Node;
+      if (rootRef.current && !rootRef.current.contains(tg) && !panelRef.current?.contains(tg)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -125,7 +129,18 @@ export default function NotificationsBell({
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        onClick={() => {
+        onClick={(e) => {
+          // Über allem (Stefan, 13.12.2026): Das Pop-up hängt am Seiten-
+          // ende (Portal), steht vor Seitenleiste und Inhalt; dahinter
+          // dunkelt die Seite leicht ab.
+          const r = e.currentTarget.getBoundingClientRect();
+          if (window.innerWidth >= 640) {
+            setPos(
+              placement === "up"
+                ? { left: Math.max(12, r.left), bottom: window.innerHeight - r.top + 10, top: "auto", maxHeight: r.top - 30 }
+                : { right: Math.max(12, window.innerWidth - r.right), top: r.bottom + 10, maxHeight: window.innerHeight - r.bottom - 30 },
+            );
+          } else setPos({});
           setOpen((v) => !v);
           if (!open) void load();
         }}
@@ -143,15 +158,15 @@ export default function NotificationsBell({
         )}
       </button>
 
-      {open && (
+      {open && typeof document !== "undefined" && createPortal(
+        <>
+        <div className="pop-scrim fixed inset-0 z-[95] bg-[#0c1010]/25" aria-hidden onMouseDown={() => setOpen(false)} />
         <div
+          ref={panelRef}
           role="dialog"
           aria-label="Hinweise"
-          className={`pop-in fixed inset-x-3 top-[76px] z-50 rounded-sheet bg-white p-2 shadow-pop ring-1 ring-line sm:absolute sm:inset-x-auto sm:w-[380px] ${
-            placement === "up"
-              ? "sm:bottom-12 sm:left-0 sm:right-auto sm:top-auto"
-              : "sm:right-0 sm:top-12"
-          }`}
+          style={pos}
+          className="pop-in fixed inset-x-3 top-[76px] z-[96] h-auto overflow-y-auto rounded-sheet bg-white p-2 shadow-pop sm:inset-x-auto sm:w-[380px]"
         >
           <div className="flex items-center justify-between px-3 pb-1 pt-2">
             <p className="text-[15px] font-semibold tracking-tight">Hinweise</p>
@@ -176,7 +191,7 @@ export default function NotificationsBell({
                   >
                     <span
                       className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#7763b4" }}
+                      style={{ backgroundColor: KIND_COLOR[n.kind] || "#4f7a71" }}
                       aria-hidden
                     />
                     <span className="min-w-0 flex-1">
@@ -190,6 +205,8 @@ export default function NotificationsBell({
             </ul>
           )}
         </div>
+        </>,
+        document.body,
       )}
     </div>
   );

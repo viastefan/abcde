@@ -11,8 +11,8 @@ import type { ReactNode } from "react";
 /* ---------- Erscheinungsbild: Mini-Bildschirme ---------- */
 
 type Pal = { bg: string; card: string; ink: string; soft: string; dot: string };
-const LIGHT: Pal = { bg: "#F4F3EE", card: "#FFFDF8", ink: "#17181C", soft: "#D9D5CC", dot: "#2545D3" };
-const DARK: Pal = { bg: "#161513", card: "#262420", ink: "#F4F3EE", soft: "#45413A", dot: "#8AAFF6" };
+const LIGHT: Pal = { bg: "#f3eee4", card: "#FFFDF8", ink: "#17181C", soft: "#D9D5CC", dot: "#1f6b5c" };
+const DARK: Pal = { bg: "#161513", card: "#262420", ink: "#f3eee4", soft: "#45413A", dot: "#71d8b7" };
 
 function Screen({ pal }: { pal: Pal }) {
   return (
@@ -123,7 +123,7 @@ export function LangFlag({ lang, size = 36 }: { lang: string; size?: number }) {
     body = (
       <>
         <rect width="36" height="12" fill="#F7F7F5" />
-        <rect y="12" width="36" height="12" fill="#1F4FD1" />
+        <rect y="12" width="36" height="12" fill="#38b892" />
         <rect y="24" width="36" height="12" fill="#D52B1E" />
       </>
     );
@@ -131,7 +131,7 @@ export function LangFlag({ lang, size = 36 }: { lang: string; size?: number }) {
     // Englisch: vereinfachtes Union-Jack-Motiv.
     body = (
       <>
-        <rect width="36" height="36" fill="#1F3C8F" />
+        <rect width="36" height="36" fill="#2f7f67" />
         <path d="M0 0L36 36M36 0L0 36" stroke="#F7F7F5" strokeWidth="7" />
         <path d="M0 0L36 36M36 0L0 36" stroke="#D52B1E" strokeWidth="2.5" />
         <path d="M18 0V36M0 18H36" stroke="#F7F7F5" strokeWidth="10" />

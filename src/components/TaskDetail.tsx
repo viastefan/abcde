@@ -27,7 +27,7 @@ import { taskProgress, type JobSite, type ScheduleEntry, type Shift, type Task }
 
 const PIN_TINT = "rgba(229,72,77,.14)";
 const PIN_COLOR = "#e5484d";
-const LIVE_TINT = "rgba(26, 140, 255,.14)";
+const LIVE_TINT = "rgba(20, 160, 124,.14)";
 
 type Tone = "green" | "blue" | "violet" | "red" | "teal" | "grey";
 function Chip({ tone, label, children }: { tone: Tone; label: string; children: ReactNode }) {

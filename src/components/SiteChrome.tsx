@@ -99,7 +99,7 @@ export function SiteHeader() {
 export async function SiteFooter() {
   const { t } = await getServerT();
   return (
-    <footer className="py-14 text-soft sm:py-20">
+    <footer className="site-foot mx-auto w-full max-w-6xl px-5 py-14 text-soft sm:px-8 sm:py-20 lg:px-10">
       <div className="flex flex-col gap-12">
         <div>
           <Logo size={30} animated={false} live />
@@ -126,10 +126,13 @@ export async function SiteFooter() {
       </div>
       <SiteLangSwitch className="mt-14" />
       <SiteThemeSwitch className="mt-4" />
-      <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+      {/* Kleine Rechtszeile wie bei forma-si.de (Stefan, 13.12.2026). */}
+      <div className="site-foot-legal mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 pt-6 text-[14px] font-medium text-faint">
         <span>© {new Date().getFullYear()} {BRAND.name}</span>
-        <ConsentOpenButton className="font-semibold text-soft transition hover:text-ink" />
-      </p>
+        <Link href="/impressum" className="transition-colors hover:text-ink">{t("site.footer.imprint")}</Link>
+        <Link href="/datenschutz" className="transition-colors hover:text-ink">{t("site.footer.privacy")}</Link>
+        <ConsentOpenButton className="transition-colors hover:text-ink" />
+      </div>
     </footer>
   );
 }

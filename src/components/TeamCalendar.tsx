@@ -239,7 +239,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       if (!out.some((d) => d.color === c)) out.push({ color: c, own });
       if (out.length >= 3) break;
     }
-    if (out.length < 3 && absenceDays.has(date)) out.push({ color: "#7763b4", own: true, kind: "abs" });
+    if (out.length < 3 && absenceDays.has(date)) out.push({ color: "#4f7a71", own: true, kind: "abs" });
     if (out.length < 3 && inspections.some((i) => i.at.slice(0, 10) === date)) out.push({ color: "currentColor", own: true, kind: "insp" });
     return out;
   }

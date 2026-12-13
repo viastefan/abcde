@@ -7,12 +7,12 @@
       und die Woche zeigt alle sieben Tage untereinander.
    3. Das Eingabefeld sitzt fest am unteren Bildrand, so breit wie die
       Inhalts-Spalte. */
-.cal3-ring { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.7px #7763b4; flex: none; display: inline-block; }
-.dark .cal3-ring { box-shadow: inset 0 0 0 1.7px #b3a5e6; }
+.cal3-ring { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.7px #4f7a71; flex: none; display: inline-block; }
+.dark .cal3-ring { box-shadow: inset 0 0 0 1.7px #b8d3cb; }
 .cal3-diamond { width: 6px; height: 6px; transform: rotate(45deg); border-radius: 1.5px; background: var(--color-ink); flex: none; display: inline-block; }
 .cal3-chips { display: none; }
 .cal2-cap.cal3-cap-abs,
-.cal3-pop-bar.cal3-cap-abs { background: repeating-linear-gradient(135deg, #7763b4 0 3px, rgba(119, 99, 180, .3) 3px 6px); }
+.cal3-pop-bar.cal3-cap-abs { background: repeating-linear-gradient(135deg, #4f7a71 0 3px, rgba(79, 122, 113, .3) 3px 6px); }
 .cal3-cap-insp {
   display: grid; place-items: center; width: 22px; height: 22px; margin-inline: -9px; flex: none;
   border-radius: 50%; background: var(--color-ink); color: var(--color-paper);
@@ -22,8 +22,8 @@
   font-size: 14px; font-weight: 600; color: var(--color-soft);
 }
 .cal3-legend span { display: inline-flex; align-items: center; gap: 7px; }
-.cal3-lg-bar { width: 13px; height: 5px; border-radius: 99px; background: #2545d3; display: inline-block; }
-.dark .cal3-lg-bar { background: #8aaff6; }
+.cal3-lg-bar { width: 13px; height: 5px; border-radius: 99px; background: #1f6b5c; display: inline-block; }
+.dark .cal3-lg-bar { background: #71d8b7; }
 .cal3-lg-bar.is-team { opacity: .4; }
 .cal3-dayhead { padding-inline: 6px; font-size: 15px; font-weight: 700; color: var(--color-soft); }
 .cal3-dayhead.is-today { color: var(--color-ink); }
@@ -66,10 +66,10 @@
   .cal3-chip.is-team:hover { background: rgba(40, 30, 10, .05); }
   .dark .cal3-chip.is-team:hover { background: rgba(255, 255, 255, .06); }
   .cal3-chip.is-abs, .dark .cal3-chip.is-abs {
-    --c: #7763b4; color: #54448f;
-    background: repeating-linear-gradient(135deg, rgba(119, 99, 180, .17) 0 6px, rgba(119, 99, 180, .08) 6px 12px);
+    --c: #4f7a71; color: #5a7970;
+    background: repeating-linear-gradient(135deg, rgba(79, 122, 113, .17) 0 6px, rgba(79, 122, 113, .08) 6px 12px);
   }
-  .dark .cal3-chip.is-abs { color: #cbc0f2; background: repeating-linear-gradient(135deg, rgba(150, 132, 214, .3) 0 6px, rgba(150, 132, 214, .16) 6px 12px); }
+  .dark .cal3-chip.is-abs { color: #cee4dd; background: repeating-linear-gradient(135deg, rgba(156, 190, 180, .3) 0 6px, rgba(156, 190, 180, .16) 6px 12px); }
   .cal3-chip.is-insp, .dark .cal3-chip.is-insp { background: var(--color-ink); color: var(--color-paper); padding-left: 7px; }
   .cal3-chip.is-insp::before { display: none; }
   .cal3-more { display: block; height: 20px; padding-left: 10px; font-size: 14px; font-weight: 700; line-height: 20px; color: var(--color-soft); border-radius: 8px; }
@@ -111,9 +111,9 @@
 @keyframes cai-hint { from { opacity: 0; transform: translateY(-15%); } to { opacity: 1; transform: translateY(-50%); } }
 .cai-auto.cai-auto {
   display: inline-flex; align-items: center; gap: 7px; height: 48px; padding: 0 18px 0 15px; font-size: 15px;
-  background: rgba(37, 69, 211, .1); color: #2545d3;
+  background: rgba(31, 107, 92, .1); color: #1f6b5c;
 }
-.dark .cai-auto.cai-auto { background: rgba(138, 175, 246, .16); color: #8aaff6; }
+.dark .cai-auto.cai-auto { background: rgba(113, 216, 183, .16); color: #71d8b7; }
 .cai-send.cai-send { width: 48px; height: 48px; }
 .cai-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .cai-chip2 {
@@ -130,3 +130,29 @@
   .cai-auto-t { display: none; }
   .cai-auto.cai-auto { width: 48px; padding: 0; justify-content: center; }
 }
+
+/* Aufgaben nach Objekt (13.12.2026, 22:32 Uhr) */
+.task-group { margin-top: 22px; padding: 6px 6px 8px; border-radius: 26px; background: var(--color-fill); }
+.task-group-head {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px 6px;
+  font-size: 17px; font-weight: 800; letter-spacing: -.01em;
+}
+.task-group-n {
+  display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 99px;
+  font-size: 14px; font-weight: 800; color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+}
+.task-group ul > li { border-radius: 18px; }
+
+/* Kopf der Desktop-Leiste (13.12.2026, 19:30 Uhr) */
+.sb-headrow { height: 40px; }
+.sb-headrow { gap: 6px !important; }
+.sb-word { flex: 1 0 auto !important; overflow: visible !important; font-size: 20px; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+.sb-role.sb-role, .sb-tarif {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; line-height: 1;
+}
+.sb-role.sb-role { color: var(--color-paper); background: var(--color-primary); }
+.dark .sb-role.sb-role { color: #0e1514; background: var(--color-primary); }
+.sb-tarif { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.dark .sb-tarif { background: rgba(255, 255, 255, .08); }

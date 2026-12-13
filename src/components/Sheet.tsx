@@ -176,6 +176,20 @@ export default function Sheet({
     settle.current = window.setTimeout(() => setH(null), DUR + 40);
   }, [size]);
 
+  // Info-Leiste (Stefan, 13.12.2026, 22:32 Uhr): Kommt ein Sheet, bleibt
+  // die Statusleiste in der Seitenfarbe und wird genauso abgedunkelt wie
+  // die Seite darunter — kein Sprung auf Weiß oder Schwarz.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (shown) root.dataset.sheetDim = String(p > 0.9 ? 0 : 0.42);
+    else delete root.dataset.sheetDim;
+    window.dispatchEvent(new Event("schifta:sheet"));
+    return () => {
+      delete root.dataset.sheetDim;
+      window.dispatchEvent(new Event("schifta:sheet"));
+    };
+  }, [shown, p]);
+
   // Titel beim Scrollen (Stefan, 13.12.2026): Sobald der Inhalt
   // gescrollt ist, steht der Titel klein mittig im Kopf — keine
   // eigene schwebende Pille im Inhalt.
@@ -298,7 +312,7 @@ export default function Sheet({
           type="button"
           aria-label="Schließen"
           onClick={onClose}
-          className="absolute inset-0 bg-[#0b0d11]/40"
+          className="absolute inset-0 bg-[#0c1010]/40"
           style={{ opacity: shown ? 1 : 0, transition: "opacity 300ms ease" }}
         />
         <div
@@ -333,7 +347,7 @@ export default function Sheet({
         type="button"
         aria-label="Schließen"
         onClick={onClose}
-        className="absolute inset-0 bg-[#0b0d11]"
+        className="absolute inset-0 bg-[#0c1010]"
         style={{
           opacity: shown ? Math.max(0, 0.42 + 0.2 * p - dragY / 900) : 0,
           transition: dragging ? "none" : `opacity ${DUR}ms ${EASE}`,

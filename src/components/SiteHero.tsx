@@ -43,7 +43,7 @@ export default function SiteHero() {
 
       {/* Mini-Video-Container: die echte App, stumm in Schleife. */}
       <div className="relative mt-14 w-full max-w-[760px] sm:mt-16">
-        <div className="overflow-hidden rounded-[22px] bg-white p-2 shadow-[0_30px_80px_-40px_rgba(19,23,34,0.45)] sm:rounded-[28px] sm:p-2.5">
+        <div className="overflow-hidden rounded-[22px] bg-white p-2 shadow-[0_30px_80px_-40px_rgba(21, 32, 30,0.45)] sm:rounded-[28px] sm:p-2.5">
           <video
             className="aspect-[16/10] w-full rounded-[16px] bg-fill object-cover sm:rounded-[20px]"
             src="/media/login/app-demo.mp4"

@@ -63,8 +63,8 @@ export default function LiveShift() {
             <>
               <div className="flex items-center gap-3">
                 <span className="lv-faces" aria-hidden>
-                  <span className="lv-face" style={{ background: "#2545D3" }}>A</span>
-                  <span className="lv-face" style={{ background: "#8AAFF6", color: "#131722" }}>J</span>
+                  <span className="lv-face" style={{ background: "#1f6b5c" }}>A</span>
+                  <span className="lv-face" style={{ background: "#71d8b7", color: "#15201e" }}>J</span>
                 </span>
                 <div className="min-w-0 leading-tight">
                   <p className="text-[15px] font-semibold text-ink">{t("site.live.shift.with")}</p>

@@ -26,15 +26,21 @@ Kleintext.
 
 - **Verbotene Wörter:** „Stempel" (auch in Zusammensetzungen), „Macher".
 - **Keine Trennlinien, keine Rahmen.** Gruppen trennt Abstand oder Fläche.
-- **Keine Kicker-Labels** (kleine Wörter über Überschriften).
+- **Keine Kicker-Labels** (kleine Wörter über Überschriften) und **keine
+  kleinen Unterzeilen unter Seiten-Überschriften** (Stefan, 13.12.2026:
+  „tausendmal gesagt"). Braucht ein Pop-up eine Erklärung, steht sie groß
+  in der Überschrift-Schrift, höchstens drei Zeilen, ein Teil davon grau —
+  und bricht vor dem runden X um.
 - **Eine Hauptaktion pro Bildschirm:** `bg-ink text-paper rounded-full`.
   Keine toten Tasten — was keine Wirkung hat, fliegt raus.
 - **Schrift mindestens 14 px, nie dünn.** Manrope variabel; Grundgewicht
   530, Stufen 560/650/740/800 (Tokens in `@theme`, `globals.css`).
   h1, h2 und €-Beträge kräftig (800).
-- **Farben:** Primär `#2545D3`, Kornblume `#8AAFF6`, Live-Azur `#1A8CFF`
-  (dunkel `#5EB0FF`), Gelb erlaubt (Belohnungen, „wartet").
-  **Kein Grün, kein Orange — nirgends.** Warme Neutraltöne, nie blaugrau.
+- **Farben (seit 13.12.2026, 22:23 Uhr — Petrol/Mint statt Blau):**
+  Primär `#1F6B5C` (dunkel: Mint `#71D8B7`), Abschnitte Petrol `#224949`,
+  Farbfläche Mint `#71D8B7`, Live `#14A07C` (dunkel `#6FD8B2`), Grund Creme
+  `#F3EEE4`. Gelb erlaubt (Belohnungen, „wartet"). **Kein Blau, kein Lila
+  (Admin nie lila), kein Orange.** Wenige Farben, immer dezent.
 - **Icons ohne Container dahinter** (Ausnahme: runde Kopf-Tasten).
   3D-Icons liegen in `public/icons3d/`.
 - **Keine Zurück-Tasten.** Sheets schließen über den Griff oder das runde X.

@@ -887,13 +887,14 @@ function SidebarHead({
         <div className="min-w-0 flex-1">
           {buttonsOutside ? (
             <>
-              <Logo size={36} />
-              <span className="mt-2.5 flex min-w-0 items-center gap-2 text-[14px] font-medium leading-tight text-soft">
+              {/* Stefan, 13.12.2026, 19:30 Uhr: kein Iris-Zeichen mehr —
+                  die Wortmarke steht links, Rolle, Tarif und Lampe in
+                  einer Zeile rechts auf derselben Linie, gleiche Abstände. */}
+              <span className="sb-headrow flex min-w-0 items-center gap-2">
+                <span className="sb-word min-w-0 flex-1 truncate">{BRAND.name}</span>
                 <span className="sb-role shrink-0">{badgeLabel}</span>
-                <span className="truncate">{TARIFE[tarif].name}</span>
-                <span className="ml-auto">
-                  <WishButton />
-                </span>
+                <span className="sb-tarif shrink-0">{TARIFE[tarif].name}</span>
+                <WishButton />
               </span>
             </>
           ) : (

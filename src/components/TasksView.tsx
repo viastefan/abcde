@@ -295,6 +295,7 @@ function TaskListRow({
   onChanged,
   defaultOpen = false,
   index = 0,
+  hideSite = false,
 }: {
   task: Task & { explain?: TaskExplain };
   today: string;
@@ -302,6 +303,7 @@ function TaskListRow({
   onChanged: () => Promise<void> | void;
   defaultOpen?: boolean;
   index?: number;
+  hideSite?: boolean;
 }) {
   const { t, locale } = useT();
   const [open, setOpen] = useState(defaultOpen);
@@ -309,7 +311,7 @@ function TaskListRow({
     <li className="task-row-in" style={{ animationDelay: `${index * 45}ms` }}>
       <TaskCheckRow
         task={task}
-        meta={taskMeta(task, today, { t, locale })}
+        meta={taskMeta(task, today, { t, locale, hideSite })}
         open={open}
         onOpen={() => setOpen((v) => !v)}
         trailing={
@@ -337,6 +339,18 @@ function TaskListRow({
       </div>
     </li>
   );
+}
+
+/** Aufgaben je Objekt; Reihenfolge = erstes Auftreten (überfällig zuerst). */
+function groupBySite<T extends Task>(list: T[], none: string): { name: string; tasks: T[] }[] {
+  const map = new Map<string, T[]>();
+  for (const t of list) {
+    const k = (t.siteName || "").trim() || none;
+    const arr = map.get(k);
+    if (arr) arr.push(t);
+    else map.set(k, [t]);
+  }
+  return [...map.entries()].map(([name, tasks]) => ({ name, tasks }));
 }
 
 /**
@@ -444,13 +458,27 @@ export default function TasksView({
           ))}
         </div>
       )}
-      {open.length > 0 && (
-        <ul className="mt-5 flex flex-col">
-          {open.map((t, i) => (
-            <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} />
-          ))}
-        </ul>
-      )}
+      {/* Nach Objekt geordnet (Stefan, 13.12.2026, 22:32 Uhr): Man sieht
+          sofort, welche Aufgabe wohin gehört. Je Objekt ein Block mit
+          Namen und Stand, darin die Aufgaben zum Abhaken. */}
+      {open.length > 0 &&
+        groupBySite(open, tr("tasks.noSite")).map((g, gi) => (
+          <div key={g.name} className="task-group task-row-in" style={{ animationDelay: `${gi * 60}ms` }}>
+            <div className="task-group-head">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-primary">
+                <path d="M12 21s-6.5-5.4-6.5-11a6.5 6.5 0 0 1 13 0c0 5.6-6.5 11-6.5 11z" />
+                <circle cx="12" cy="10" r="2.4" />
+              </svg>
+              <span className="min-w-0 flex-1 truncate">{g.name}</span>
+              <span className="task-group-n tabular-nums">{g.tasks.length}</span>
+            </div>
+            <ul className="flex flex-col">
+              {g.tasks.map((t, i) => (
+                <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} hideSite />
+              ))}
+            </ul>
+          </div>
+        ))}
       {done.length > 0 && (
         <>
           <button

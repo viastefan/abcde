@@ -75,8 +75,8 @@ export default function MiniMap({
         )}
       {has ? (
         <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-          {live && <span className="absolute inset-0 -m-1.5 animate-ping rounded-full bg-[#2545d3]/30" />}
-          <span className="relative block h-3 w-3 rounded-full bg-[#2545d3] ring-[2.5px] ring-white shadow-[0_1px_4px_rgba(0,0,0,0.3)]" />
+          {live && <span className="absolute inset-0 -m-1.5 animate-ping rounded-full bg-[#1f6b5c]/30" />}
+          <span className="relative block h-3 w-3 rounded-full bg-[#1f6b5c] ring-[2.5px] ring-white shadow-[0_1px_4px_rgba(0,0,0,0.3)]" />
         </span>
       ) : (
         <span className="absolute inset-0 grid place-items-center text-faint">

@@ -1,5 +1,7 @@
 "use client";
 
+import PageAction from "../PageAction";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import ObjectIcon from "../ObjectIcon";
 import { IrisLoader } from "../IrisMoments";
@@ -79,21 +81,11 @@ export default function ObjectsView({
 
   return (
     <div>
-      <header className="obj-head flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="obj-h1">Objekte</h1>
-          {info && <p className="mt-1.5 text-[16px] font-bold text-soft">{info}</p>}
-        </div>
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new Event(CREATE_PROJECT_EVENT))}
-          className="press inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-[14.5px] font-bold"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+      <header className="obj-head">
+        <h1 className="obj-h1">Objekte</h1>
+        <PageAction label="Neues Objekt" onClick={() => window.dispatchEvent(new Event(CREATE_PROJECT_EVENT))}>
           Neues Objekt
-        </button>
+        </PageAction>
       </header>
 
       {rows === null ? (

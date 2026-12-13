@@ -1,7 +1,7 @@
 /**
  * Mail-Versand über Resend im Schifta-Look (Stefans Ansage 11.12.2026,
  * 05:38 Uhr: „Mails gleich branden auf Schifta"): Kopf mit Iris-Zeichen
- * + Produktname, Akzent Schifta-Blau (#2545D3), ruhiges einspaltiges
+ * + Produktname, Akzent Schifta-Blau (#1f6b5c), ruhiges einspaltiges
  * Layout, eine Aktion, Fußzeile mit Produktname. Absender steht in der
  * zentralen Marken-Stelle (lib/brand): „Schifta <noreply@festag.app>" —
  * die Festag-Domain ist nur der Übergang im Hintergrund (eigene Domain
@@ -96,15 +96,14 @@ export function mailLayout(opts: {
   // Punkte-Kugel ist das Logo, auch in Mails; Bild vom eigenen Server,
   // Text-Wortmarke bleibt als Fallback daneben stehen).
   const mark = APP_URL
-    ? `<td style="padding-right:10px;"><img src="${APP_URL}/icons/icon-192.png" width="30" height="30" alt="" style="display:block;border-radius:8px;" /></td>`
+    ? `<td style="padding-right:12px;"><img src="${APP_URL}/icons/mail-logo.png?v=2" width="40" height="40" alt="" style="display:block;" /></td>`
     : "";
   return `<!doctype html><html><body style="margin:0;padding:0;background:#f5f5f4;">${preheader}
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:40px 16px;">
-    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:24px;">
-      <tr><td style="padding:36px 40px;">
-        <table role="presentation" cellpadding="0" cellspacing="0"><tr>${mark}<td style="font-family:${FONT};font-size:17px;font-weight:700;color:#111111;">${esc(BRAND.name)}</td></tr></table>
-        <div style="width:34px;height:3px;border-radius:2px;background:${BRAND.accent};margin-top:18px;"></div>
-        <h1 style="font-family:${FONT};font-size:28px;line-height:1.15;font-weight:700;color:#111111;margin:22px 0 12px;">${esc(opts.headline)}</h1>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:24px;">
+      <tr><td style="padding:28px 22px;word-break:break-word;overflow-wrap:anywhere;">
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr>${mark}<td style="font-family:${FONT};font-size:21px;font-weight:800;color:#111111;letter-spacing:-0.02em;">${esc(BRAND.name)}</td></tr></table>
+        <h1 style="font-family:${FONT};font-size:26px;line-height:1.15;font-weight:800;color:#111111;margin:24px 0 12px;">${esc(opts.headline)}</h1>
         ${greeting}${leadHtml}
         ${opts.extra || ""}${more}
         ${cta}${signoff}${securityNote}
@@ -174,7 +173,7 @@ export async function sendLoginCodeMail(email: string, code: string): Promise<vo
       // Code-Design (Stefan, 16:20 Uhr): Der Code als ruhige, große
       // Ziffern-Gruppe in einer weichen Blau-Fläche — auf einen Blick
       // ablesbar und in die App übertragbar (dort 6 Ziffern-Felder).
-      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" style="background:#EEF1FD;border-radius:18px;padding:20px 34px;"><span style="font-family:${FONT};font-size:40px;font-weight:800;letter-spacing:10px;color:#2545D3;">${code}</span></td></tr></table>`,
+      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" style="background:#f0fbf8;border-radius:18px;padding:18px 24px;"><span style="font-family:${FONT};font-size:38px;font-weight:800;letter-spacing:8px;color:#1f6b5c;">${code}</span></td></tr></table>`,
     }),
   });
 }

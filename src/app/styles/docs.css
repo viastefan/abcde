@@ -1,17 +1,17 @@
 /* docs — eigener Block (13.12.2026), wird aus globals.css importiert. */
 
-/* Lohnzettel, Verträge, Vorlagen (13.12.2026). Primär #2545D3, dunkel Cornflower #8AAFF6. */
+/* Lohnzettel, Verträge, Vorlagen (13.12.2026). Primär #1f6b5c, dunkel Cornflower #71d8b7. */
 .docs-link {
   display: inline-flex;
   align-items: center;
   font-size: 15px;
   font-weight: 600;
-  color: #2545d3;
+  color: #1f6b5c;
   text-decoration: none;
   transition: opacity 0.15s ease;
 }
 .docs-link:hover { opacity: 0.75; }
-.dark .docs-link { color: #8aaff6; }
+.dark .docs-link { color: #71d8b7; }
 
 .docs-notice {
   background-color: rgba(255, 214, 10, 0.2);
@@ -22,20 +22,20 @@
 }
 
 .docs-ai {
-  background-color: rgba(37, 69, 211, 0.07);
+  background-color: rgba(31, 107, 92, 0.07);
 }
 .dark .docs-ai {
-  background-color: rgba(138, 175, 246, 0.1);
+  background-color: rgba(113, 216, 183, 0.1);
 }
 .docs-ai-btn {
-  background-color: rgba(37, 69, 211, 0.14);
-  color: #2545d3;
+  background-color: rgba(31, 107, 92, 0.14);
+  color: #1f6b5c;
   transition: opacity 0.15s ease;
 }
 .docs-ai-btn:active { opacity: 0.8; }
 .dark .docs-ai-btn {
-  background-color: rgba(138, 175, 246, 0.18);
-  color: #8aaff6;
+  background-color: rgba(113, 216, 183, 0.18);
+  color: #71d8b7;
 }
 
 .docs-row {

@@ -38,10 +38,10 @@ const WEEK: Shift[][] = [
   [],
 ];
 const FACE: Record<string, [string, string]> = {
-  Ana: ["#2545D3", "#fff"],
-  Jonas: ["#8AAFF6", "#131722"],
-  Marta: ["#1A8CFF", "#fff"],
-  Ilir: ["#131722", "#f4f3ee"],
+  Ana: ["#1f6b5c", "#fff"],
+  Jonas: ["#71d8b7", "#15201e"],
+  Marta: ["#14a07c", "#fff"],
+  Ilir: ["#15201e", "#f3eee4"],
 };
 
 export default function LiveWeek() {

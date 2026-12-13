@@ -3,7 +3,7 @@ import { BRAND } from "@/lib/brand";
 
 /**
  * PWA-Manifest — Name aus der zentralen Marken-Stelle, Icons:
- * Iris WEISS auf Hellblau #8aaff6 (Stefan, 13.12.2026) —
+ * Iris WEISS auf Hellblau #71d8b7 (Stefan, 13.12.2026) —
  * 192/512 „any" + 512 „maskable" (Safe-Zone). Start ist die
  * App-Ansicht; der Splash läuft über background_color + WelcomeSplash.
  */
@@ -16,8 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/app",
     scope: "/",
     display: "standalone",
-    background_color: "#f4f3ee",
-    theme_color: "#f4f3ee",
+    background_color: "#f3eee4",
+    theme_color: "#f3eee4",
     lang: "de",
     icons: [
       { src: "/icons/icon-192.png?v=51", sizes: "192x192", type: "image/png", purpose: "any" },

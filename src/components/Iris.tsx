@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react";
  * beim Sprechen, Bézier-Flug der Punkte beim Schreiben eines Wortes
  * inkl. LCG-verstreuter Zuordnung und Overshoot-Easing).
  * Einzige Abweichungen: die Sprache (Swift → TS), die Farben —
- * Schiftas neues Blau #2545D3 (vorne) und Violett #7763B4 (hinten)
+ * Schiftas neues Blau #1f6b5c (vorne) und Violett #4f7a71 (hinten)
  * statt der Festag-Tinte — und eine Sichtbarkeits-Anhebung der
  * Punkte (Stefan, 11.12.2026, 15:54 Uhr: „deutlich sichtbarer";
  * verschärft 15:58 Uhr: an der Begrüßung praktisch unsichtbar):
@@ -413,10 +413,10 @@ const GRAU: Record<"hell" | "dunkel", [[number, number, number], [number, number
  * Erfolgs-Momente bleiben grau wie bisher.
  */
 const FARBEN: [number, number, number][] = [
-  [138, 175, 246], // Kornblume #8aaff6
-  [37, 69, 211], // Primär-Blau #2545d3
-  [90, 169, 230], // Azur #5aa9e6
-  [119, 99, 180], // Sekundär-Violett #7763b4
+  [138, 175, 246], // Kornblume #71d8b7
+  [37, 69, 211], // Primär-Blau #1f6b5c
+  [90, 169, 230], // Azur #6ed2b4
+  [119, 99, 180], // Sekundär-Violett #4f7a71
 ];
 
 /**

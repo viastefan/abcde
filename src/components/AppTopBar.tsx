@@ -25,27 +25,28 @@ import { AiSignDock } from "./AiSign";
 import Iris from "./Iris";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
 import { CREATE_MENU_EVENT } from "./CreateMenuSheet";
+import { getPageAction, PAGE_ACTION_EVENT, type PageActionDef } from "@/lib/pageAction";
 import { useT } from "@/lib/i18n/client";
 
 const KIND_DOT: Record<string, string> = {
   "chat.message": "#8a8f98",
-  "material.request": "#7763b4",
-  "material.status": "#7763b4",
+  "material.request": "#4f7a71",
+  "material.status": "#4f7a71",
   "cover.assigned": "#8a8f98",
   assignment: "#8a8f98",
-  "absence.request": "#7763b4",
-  "absence.decision": "#7763b4",
+  "absence.request": "#4f7a71",
+  "absence.decision": "#4f7a71",
   "swap.request": "#8a8f98",
   "swap.decision": "#8a8f98",
-  "time.decision": "#7763b4",
-  "correction.request": "#7763b4",
-  "correction.decision": "#7763b4",
+  "time.decision": "#4f7a71",
+  "correction.request": "#4f7a71",
+  "correction.decision": "#4f7a71",
   inspection: "#0f766e",
   report: "#8a8f98",
-  invite: "#1a73e0",
+  invite: "#188a6c",
   "geo.flag": "#b84a72",
   "shift.reminder": "#8a8f98",
-  "game.reward": "#7763b4",
+  "game.reward": "#4f7a71",
 };
 
 type GroupPerson = {
@@ -100,6 +101,13 @@ export default function AppTopBar({
   const [activeSite, setActiveSiteState] = useState("");
   const [autoSwitch, setAutoSwitchState] = useState(true);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [pageAct, setPageAct] = useState<PageActionDef | null>(null);
+  useEffect(() => {
+    const on = () => setPageAct(getPageAction());
+    on();
+    window.addEventListener(PAGE_ACTION_EVENT, on);
+    return () => window.removeEventListener(PAGE_ACTION_EVENT, on);
+  }, []);
   // Der Chevron am Firmennamen in der Sidebar (Stefan, 12.12.2026,
   // 11:59 Uhr) öffnet denselben Wechsler über ein Fenster-Event.
   useEffect(() => {
@@ -500,19 +508,26 @@ export default function AppTopBar({
 <span className="top-plus relative ml-2 shrink-0 lg:ml-auto">
         <button
           type="button"
-          onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
-          aria-label="Aktionen öffnen"
-          title="Aktionen"
+          onClick={() => (pageAct ? pageAct.run() : window.dispatchEvent(new Event(CREATE_MENU_EVENT)))}
+          aria-label={pageAct ? pageAct.label : "Aktionen öffnen"}
+          title={pageAct ? pageAct.label : "Aktionen"}
           className="glass-btn glass-btn-flat grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
         >
           {/* Feiner (Stefan, 13.12.2026): kleiner und dünner, wirkt ruhiger. */}
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden>
-            <path d="M12 4.5v15M4.5 12h15" />
-          </svg>
+          {pageAct?.icon === "upload" ? (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12 16V4.5M6.5 10 12 4.5l5.5 5.5M5 19.5h14" />
+            </svg>
+          ) : (
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden>
+              <path d="M12 4.5v15M4.5 12h15" />
+            </svg>
+          )}
         </button>
         {/* Handy (13.12.2026): das Plus öffnet das NATIVE Menü des Geräts
             (iOS- bzw. Android-Auswahl über ein unsichtbares <select>);
             erst nach der Wahl geht das passende Popup auf. */}
+        {!pageAct && (
         <select
           className="plus-native"
           aria-label="Aktionen"
@@ -537,6 +552,7 @@ export default function AppTopBar({
             </optgroup>
           )}
         </select>
+        )}
         </span>
       </div>
 

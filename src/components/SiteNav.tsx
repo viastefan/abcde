@@ -71,14 +71,14 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
             <Logo size={30} animated={false} className="tracking-[-0.03em]" />
           </Link>
           <nav
-            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-7 text-[15.5px] font-semibold tracking-[-0.01em] text-soft lg:flex"
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-[14.5px] font-[560] tracking-[-0.005em] text-soft lg:flex"
             aria-label={t("site.nav.main")}
           >
             {SITE_NAV.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
-                className="underline-offset-8 transition hover:text-ink hover:underline hover:decoration-primary/50 hover:decoration-2"
+                className="transition-colors duration-200 hover:text-ink"
               >
                 {t(navKey(n.href))}
               </Link>
@@ -87,7 +87,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
           <div className="flex items-center gap-2.5">
             <Link
               href="/register?von=kopf"
-              className="site-btn hidden rounded-full px-5 py-2 text-[15px] font-bold transition sm:inline-flex"
+              className="site-btn hidden h-9 items-center rounded-full px-4 text-[14px] font-bold transition sm:inline-flex"
             >
               {t("site.cta.start")}
             </Link>
@@ -98,7 +98,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? t("site.nav.menuClose") : t("site.nav.menuOpen")}
-              className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-fill transition hover:bg-line"
+              className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-fill transition hover:bg-line lg:hidden"
             >
               <span aria-hidden className="relative block h-[10px] w-[16px]">
                 <span className={`absolute left-0 h-[1.8px] w-full rounded bg-current transition-all duration-300 ${open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"}`} />

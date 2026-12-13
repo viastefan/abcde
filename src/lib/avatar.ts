@@ -8,15 +8,17 @@
  */
 // Ruhiger, seriöser (Paket „ui", 13.12.2026): dieselben Farbfamilien,
 // aber gedeckt — keine grellen Kreise mehr. Weiß darauf ≥ 4,5:1.
+// Petrol/Mint-Umstellung (13.12.2026): wenige, ruhige Töne — Petrol,
+// Salbei und warmes Steingrau. Kein Blau, kein Lila.
 const AVATAR_COLORS = [
-  "#3d4f94", // Blau (gedeckt)
-  "#675d93", // Violett
-  "#2f6b66", // Teal
-  "#3a6a8d", // Himmel
-  "#52744a", // Grün
-  "#86693b", // Ocker
-  "#8c5468", // Beere
-  "#4a6487", // Stahlblau
+  "#2f6b5f",
+  "#4f6f68",
+  "#224949",
+  "#5d7a6e",
+  "#6b675c",
+  "#3e5c55",
+  "#7a6f5e",
+  "#456e66",
 ] as const;
 
 /** Stabiler Farb-Index aus einem Seed (E-Mail bevorzugt, sonst Name). */

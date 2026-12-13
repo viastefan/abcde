@@ -63,7 +63,7 @@ function pinIcon(color: string): string {
 }
 
 function liveIcon(): string {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><circle cx='17' cy='17' r='15' fill='#1a8cff' opacity='0.25'/><circle cx='17' cy='17' r='9' fill='#1a8cff' stroke='white' stroke-width='3'/></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'><circle cx='17' cy='17' r='15' fill='#14a07c' opacity='0.25'/><circle cx='17' cy='17' r='9' fill='#14a07c' stroke='white' stroke-width='3'/></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
@@ -78,7 +78,7 @@ const CALM_STYLES = [
 
 /** Dunkle Karte für den Darkmode: tiefe, ruhige Flächen, helle Namen. */
 const NIGHT_STYLES = [
-  { elementType: "geometry", stylers: [{ color: "#1b1e24" }] },
+  { elementType: "geometry", stylers: [{ color: "#172120" }] },
   { elementType: "labels.text.fill", stylers: [{ color: "#9aa0ab" }] },
   { elementType: "labels.text.stroke", stylers: [{ color: "#14161a" }] },
   { featureType: "poi", stylers: [{ visibility: "off" }] },
@@ -86,7 +86,7 @@ const NIGHT_STYLES = [
   { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "geometry", stylers: [{ color: "#2b2f38" }] },
   { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#363b46" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#10131a" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#111918" }] },
 ];
 
 export default function GoogleMap({
@@ -154,7 +154,7 @@ export default function GoogleMap({
           title: m.label,
           icon: m.live
             ? { url: liveIcon(), scaledSize: { width: 34, height: 34 } }
-            : { url: pinIcon(m.color || "#2545d3"), scaledSize: { width: 30, height: 38 } },
+            : { url: pinIcon(m.color || "#1f6b5c"), scaledSize: { width: 30, height: 38 } },
         });
         bounds.extend({ lat: m.lat, lng: m.lng });
         marker.addListener("click", () => {
