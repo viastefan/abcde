@@ -1,7 +1,7 @@
 "use client";
 
 import { useHomeCard } from "@/lib/homeCards";
-import BrandLogo from "./BrandLogo";
+import BrandLogo, { BRAND_NAME } from "./BrandLogo";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Sheet from "./Sheet";
@@ -151,9 +151,16 @@ export default function KiFeed({ className = "" }: { className?: string }) {
   if (items === null || deniedRef.current) return null;
 
   const openConnectors = () => {
-    sessionStorage.setItem("schifta:settings-panel", "konnektoren");
+    try {
+      sessionStorage.setItem("schifta:settings-panel", "konnektoren");
+    } catch {}
     window.dispatchEvent(new Event("schifta:open-settings"));
+    // Ist die Einstellung schon offen, springt sie trotzdem aufs Panel.
+    window.dispatchEvent(new CustomEvent("schifta:settings-panel", { detail: "konnektoren" }));
   };
+  // „Verbunden" erst, wenn eine KI den Zugang wirklich benutzt hat
+  // (Stefan, 14.12.2026): ein nur angelegter Token ist noch keine Verbindung.
+  const usedConns = conns.filter((c) => c.lastUsedAt);
   const running = items.filter((i) => i.status === "laeuft").length;
   const shown = items.slice(0, 4);
   const names = [...new Set(conns.map((c) => c.client).filter(Boolean))] as string[];
@@ -200,11 +207,11 @@ export default function KiFeed({ className = "" }: { className?: string }) {
         <div className="kif-empty mt-3">
           {/* Noch nicht verbunden: die Konnektoren als ruhige, graue
               Logos — Anregung, was geht (Stefan, 13.12.2026). */}
-          <span className="kif-logos" aria-hidden>
+          <span className="kif-logos">
             {(["claude", "openai", "meta", "cursor", "mcp"] as const).map((id) => (
-              <span key={id} className="kif-logo">
+              <button key={id} type="button" onClick={openConnectors} className="kif-logo" aria-label={`${BRAND_NAME[id]} verbinden`}>
                 <BrandLogo id={id} size={22} />
-              </span>
+              </button>
             ))}
           </span>
           <p className="mt-4 text-[18px] font-bold leading-snug tracking-[-0.01em]">
@@ -216,16 +223,31 @@ export default function KiFeed({ className = "" }: { className?: string }) {
         </div>
       ) : items.length === 0 ? (
         <div className="kif-empty mt-3">
-          <span className="kif-logos" aria-hidden>
+          <span className="kif-logos">
             {(["claude", "openai", "meta", "cursor", "mcp"] as const).map((id) => (
-              <span key={id} className={`kif-logo ${names.some((n) => n.toLowerCase().includes(id === "openai" ? "chatgpt" : id === "meta" ? "muse" : id)) ? "is-on" : ""}`}>
+              <button
+                key={id}
+                type="button"
+                onClick={openConnectors}
+                aria-label={`${BRAND_NAME[id]} verbinden`}
+                className={`kif-logo ${usedConns.some((c) => (c.client || "").toLowerCase().includes(id === "openai" ? "chatgpt" : id === "meta" ? "muse" : id)) ? "is-on" : ""}`}
+              >
                 <BrandLogo id={id} size={22} />
-              </span>
+              </button>
             ))}
           </span>
-          <p className="mt-4 text-[18px] font-bold leading-snug tracking-[-0.01em]">
-            Verbunden. <span className="text-soft">Sobald deine KI etwas umsetzt, steht es hier.</span>
-          </p>
+          {usedConns.length > 0 ? (
+            <p className="mt-4 text-[18px] font-bold leading-snug tracking-[-0.01em]">
+              Verbunden. <span className="text-soft">Sobald deine KI etwas umsetzt, steht es hier.</span>
+            </p>
+          ) : (
+            <p className="mt-4 text-[18px] font-bold leading-snug tracking-[-0.01em]">
+              Fast fertig. <span className="text-soft">Füge den Text aus der Anleitung in deine KI ein. Dann steht hier live, was sie umsetzt.</span>
+            </p>
+          )}
+          <button type="button" onClick={openConnectors} className="mt-4 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-paper transition active:scale-[0.97]">
+            {usedConns.length > 0 ? "Verbindungen verwalten" : "Anleitung öffnen"}
+          </button>
         </div>
       ) : (
         <>

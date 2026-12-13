@@ -27,30 +27,31 @@ extension Color {
 /// Kein Grün, kein Orange.
 enum Palette {
     /// Grund jeder Seite.
-    static let paper = Color(light: 0xF4F3EE, dark: 0x141311)
+    // Schwarz + Kupfer (14.12.2026) — wie Web: Knöpfe schwarz, Kupfer nur für Live.
+    static let paper = Color(light: 0xF3EEE4, dark: 0x121110)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFCFBF8, dark: 0x1F1D1A)
+    static let surface = Color(light: 0xFBF8F2, dark: 0x1C1A18)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xEBE8DD, dark: 0x2A2723)
+    static let fill = Color(light: 0xEBE5D8, dark: 0x2A2622)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
-    static let ink = Color(light: 0x171410, dark: 0xF2F0EB)
+    static let ink = Color(light: 0x1A1916, dark: 0xF1ECE3)
     static let soft = Color(light: 0x4E4C45, dark: 0xB8B4AA)
     static let faint = Color(light: 0x7A776B, dark: 0x9A968B)
     /// Schifta-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
-    static let primary = Color(light: 0x2545D3, dark: 0x8AAFF6)
+    static let primary = Color(light: 0x1A1916, dark: 0xF1ECE3)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0x8AAFF6, dark: 0x8AAFF6)
+    static let field = Color(light: 0xECE3D4, dark: 0x2B211A)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
-    static let fieldSoft = Color(light: 0xDCE5F6, dark: 0x263352)
+    static let fieldSoft = Color(light: 0xF6E3D4, dark: 0x3A2418)
     /// Live-Azur: läuft, im Einsatz, erledigt.
-    static let live = Color(light: 0x1A8CFF, dark: 0x5EB0FF)
+    static let live = Color(light: 0xC2581F, dark: 0xF08A4B)
     /// Gelb, nur klein: wartet, ungelesen.
     static let sun = Color(light: 0xE9B90F, dark: 0xF2C230)
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// Start-Taste: hell Schifta-Blau (nie schwarz), dunkel hell.
-    static let startKey = Color(light: 0x2545D3, dark: 0xF2F0EB)
-    static let startGlyph = Color(light: 0xFFFFFF, dark: 0x171410)
+    static let startKey = Color(light: 0x1A1916, dark: 0xF1ECE3)
+    static let startGlyph = Color(light: 0xF3EEE4, dark: 0x121110)
 }
 
 /// Schrift: Systemschrift, nie dünn, nie unter 14 Punkt, folgt der

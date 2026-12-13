@@ -367,6 +367,19 @@ export default function SettingsView({
   // 12.12.2026, 11:57 Uhr): Die Shell legt ihn in die sessionStorage,
   // hier wird er EINMAL gelesen und das Panel direkt geöffnet.
   useEffect(() => {
+    const on = (e: Event) => {
+      const want = (e as CustomEvent<string>).detail;
+      if (want) {
+        try {
+          sessionStorage.removeItem("schifta:settings-panel");
+        } catch {}
+        setPanel(want as Panel);
+      }
+    };
+    window.addEventListener("schifta:settings-panel", on);
+    return () => window.removeEventListener("schifta:settings-panel", on);
+  }, []);
+  useEffect(() => {
     try {
       const want = sessionStorage.getItem("schifta:settings-panel");
       if (want) {
