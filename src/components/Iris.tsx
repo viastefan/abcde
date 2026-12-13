@@ -344,6 +344,7 @@ export default function Iris({
   spell = null,
   tone = "grau",
   className = "",
+  mini = false,
 }: {
   state?: IrisState;
   size?: number;
@@ -353,13 +354,16 @@ export default function Iris({
   spell?: string | null;
   tone?: IrisTone;
   className?: string;
+  /** Kopf-Iris neben dem Profilbild (Stefan, 13.12.2026, „wie bei Muse"):
+   *  klein, feine Punkte, organisch verformt statt runder Kugel. */
+  mini?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const simRef = useRef<IrisSim | null>(null);
   if (!simRef.current) simRef.current = new IrisSim();
-  const propsRef = useRef({ state, level, spell, tone, size });
-  propsRef.current = { state, level, spell, tone, size };
+  const propsRef = useRef({ state, level, spell, tone, size, mini });
+  propsRef.current = { state, level, spell, tone, size, mini };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -456,7 +460,7 @@ export default function Iris({
       dark: boolean,
     ) => {
       const sz = propsRef.current.size;
-      const count = Math.trunc(Math.min(900, Math.max(150, sz * sz * 0.085 + 130)));
+      const count = propsRef.current.mini ? Math.trunc(Math.min(600, Math.max(140, sz * sz * 0.05))) : Math.trunc(Math.min(900, Math.max(150, sz * sz * 0.085 + 130)));
       const pts = lattice(count);
       // Präsentation (Stefan, 11.12.2026, 16:08 Uhr): Netz etwas
       // kompakter als im Original (Faktor 0.9), Punkte dafür dicker
@@ -499,7 +503,13 @@ export default function Iris({
           Math.sin(p[2] * 2.1 + t * 0.65 + 0.5);
         const ripple = 0.018 * Math.sin(p[0] * 5.1 - t * 0.8 + p[1] * 3.7);
         const voice = levelIn * 0.16 * Math.sin(p[1] * 6.0 - t * 4.2);
-        const r = radius * (1 + (wave + ripple) * swell + breath + voice) * (1 + 0.14 * sim.flat);
+        // Verformung der Kopf-Iris: zwei langsame, nie deckungsgleiche
+        // Wellen ziehen die Wolke zu einer weichen, wandernden Form.
+        const lobe = propsRef.current.mini
+          ? 0.2 * Math.sin(p[0] * 1.7 + t * 0.34) * Math.cos(p[1] * 1.4 - t * 0.27) +
+            0.13 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + t * 0.41 + 1.1)
+          : 0;
+        const r = radius * (1 + (wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe + breath + voice) * (1 + 0.14 * sim.flat);
         const tw = sim.twist * p[1] * 1.1 * Math.sin(t * 0.7);
         const px0 = p[0] * Math.cos(tw) - p[2] * Math.sin(tw);
         const pz0 = p[0] * Math.sin(tw) + p[2] * Math.cos(tw);
@@ -583,14 +593,20 @@ export default function Iris({
         // auf hellem Grund satt Blau/Violett trägt.
         // GRAU-Ausnahme (23:45 Uhr): dezentes Grau bleibt dezent —
         // nur eine leichte Anhebung statt der satten Farb-Stufe.
-        if (tn === "grau") {
+        if (propsRef.current.mini) {
+          // Feine Punkte, leise Rückseite — minimal statt kräftig.
+          al = Math.min(1, dark ? al * 1.75 + 0.22 : al * 1.5 + 0.12);
+          dia = Math.max(0.8, dia * 1.05);
+        } else if (tn === "grau") {
           al = Math.min(1, al * 1.15 + 0.05);
           dia = dia * 1.3 + 0.3;
         } else {
           al = Math.min(1, al * 1.55 + 0.16);
           dia = dia * 1.5 + 0.4;
         }
-        gc.fillStyle = dotColor(tn, front, al, dark);
+        gc.fillStyle = propsRef.current.mini && !dark
+          ? `rgba(${Math.round(168 - 92 * front)},${Math.round(164 - 90 * front)},${Math.round(156 - 88 * front)},${Math.min(1, al).toFixed(3)})`
+          : dotColor(tn, front, al, dark);
         gc.beginPath();
         gc.arc(px, py, dia / 2, 0, Math.PI * 2);
         gc.fill();

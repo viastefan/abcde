@@ -3489,3 +3489,102 @@ html { scrollbar-gutter: stable; }
 .dark .mat-row:focus-within, .dark .mat-row:focus { background: rgba(255, 248, 235, 0.1); }
 .mat-step { background: #fff; box-shadow: 0 1px 2px rgba(20,16,10,.06), 0 4px 12px -6px rgba(20,16,10,.16); }
 .dark .mat-step { background: rgba(255, 248, 235, 0.1); box-shadow: none; }
+
+/* ── KI-Chat (13.12.2026, „wie festag.app"): ein Feld, das über der
+   Tastatur groß ausfährt, Medien per Plus, Gespräch als ganze Seite. ── */
+.kc-dock {
+  position: fixed; z-index: 46;
+  left: 26px; right: 26px;
+  bottom: max(14px, calc(env(safe-area-inset-bottom) + 6px));
+  transition: left .5s cubic-bezier(.32,.72,0,1), right .5s cubic-bezier(.32,.72,0,1), bottom .32s cubic-bezier(.32,.72,0,1);
+}
+.kc-dock.is-open { left: 10px; right: 10px; }
+.kc-dock::before {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 140px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, var(--color-paper) 35%, color-mix(in srgb, var(--color-paper) 0%, transparent));
+}
+.kc-box {
+  display: grid; align-items: center; gap: 2px;
+  grid-template-columns: auto minmax(0,1fr) auto auto;
+  grid-template-areas: "att att att att" "plus field mic send";
+  padding: 5px;
+  border-radius: 30px;
+  background: rgba(255, 252, 245, 0.78);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 0 0 .5px rgba(40,30,10,.06), 0 18px 40px -20px rgba(40,30,10,.38);
+  transition: border-radius .5s cubic-bezier(.32,.72,0,1), padding .5s cubic-bezier(.32,.72,0,1), box-shadow .4s ease;
+}
+.dark .kc-box { background: rgba(38,36,32,.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 40px -18px rgba(0,0,0,.85); }
+.kc-dock.is-open .kc-box {
+  grid-template-areas: "att att att att" "field field field field" "plus . mic send";
+  padding: 10px 8px 8px; border-radius: 28px;
+  animation: kc-grow .46s cubic-bezier(.32,.72,0,1);
+}
+@keyframes kc-grow { from { transform: scale(.97); filter: blur(1.5px); } to { transform: none; filter: none; } }
+.kc-atts { grid-area: att; display: flex; gap: 10px; padding: 4px 6px 10px; overflow-x: auto; }
+.kc-plusbtn { grid-area: plus; color: var(--color-ink); }
+.kc-plusbtn.is-on { background: rgba(40,30,10,.08); transform: rotate(45deg); }
+.dark .kc-plusbtn.is-on { background: rgba(255,248,235,.1); }
+.kc-field { grid-area: field; }
+.kc-dock.is-open .kc-field { padding: 2px 8px 6px; }
+.kc-ta, .kc-hint { font-size: 17px; font-weight: 600; line-height: 24px; padding: 10px 6px; }
+.kc-dock.is-open .kc-ta { min-height: 52px; }
+.kc-hint { color: var(--color-faint); animation: composer-hint .6s cubic-bezier(.32,.72,0,1) both; }
+.kc-mic { grid-area: mic; color: var(--color-soft); }
+.kc-mic.is-on { color: #127a4c; background: rgba(18,122,76,.12); }
+.dark .kc-mic.is-on { color: #6fd3a0; background: rgba(111,211,160,.14); }
+.kc-send {
+  grid-area: send; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+  color: var(--color-faint); background: transparent;
+  transition: background-color .25s ease, color .25s ease, transform .3s cubic-bezier(.32,.72,0,1);
+}
+.kc-send.is-ready { color: var(--color-paper); background: var(--color-ink); }
+.kc-send:active { transform: scale(.88); }
+.kc-plus {
+  position: absolute; left: 4px; bottom: calc(100% + 10px);
+  display: flex; flex-direction: column; padding: 6px; min-width: 190px; border-radius: 24px;
+  background: rgba(255,252,245,.9); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
+  box-shadow: 0 18px 44px -18px rgba(40,30,10,.4);
+}
+.dark .kc-plus { background: rgba(44,42,37,.94); box-shadow: 0 18px 44px -16px rgba(0,0,0,.8); }
+.kc-plus-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; font-size: 17px; font-weight: 700; text-align: left; }
+.kc-plus-row:active { background: rgba(40,30,10,.07); }
+.dark .kc-plus-row:active { background: rgba(255,248,235,.08); }
+
+.kc-chat {
+  position: fixed; inset: 0; z-index: 44; display: flex; flex-direction: column;
+  background: var(--color-paper);
+  animation: kc-in .5s cubic-bezier(.32,.72,0,1) both;
+}
+@keyframes kc-in { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+.kc-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 12px) 16px 10px;
+}
+.kc-key { color: var(--color-ink); background: rgba(40,30,10,.06); }
+.dark .kc-key { background: rgba(255,248,235,.08); }
+.kc-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-top: 18px; scrollbar-width: none; }
+.kc-list::-webkit-scrollbar { display: none; }
+.kc-bubble { background: #ece8dd; color: var(--color-ink); }
+.dark .kc-bubble { background: #2c2a25; }
+.kc-rise { animation: kc-rise .5s cubic-bezier(.32,.72,0,1) both; }
+@keyframes kc-rise { from { opacity: 0; filter: blur(6px); transform: translateY(8px); } to { opacity: 1; filter: none; transform: none; } }
+.kc-shimmer {
+  background: linear-gradient(90deg, var(--color-soft) 0%, var(--color-ink) 45%, var(--color-soft) 70%);
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: kc-rise .5s cubic-bezier(.32,.72,0,1) both, kc-sh 1.8s linear infinite;
+}
+@keyframes kc-sh { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+@media (min-width: 1024px) { .kc-dock { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .kc-rise, .kc-chat, .kc-dock.is-open .kc-box, .kc-hint { animation: none; }
+  .kc-shimmer { animation: none; color: var(--color-soft); }
+}
+
+/* Überschriften dicker, enger (Stefan, 13.12.2026: „alle Header noch
+   dicker mit weniger Letter-Spacing") — gilt überall, zuletzt. */
+h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-section {
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+}

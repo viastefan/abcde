@@ -119,7 +119,35 @@ export async function POST(req: Request) {
     input_schema: t.inputSchema,
   }));
   const system = `${SCHIFTA_MASTER_PROMPT}\n\n${planPrompt(plan)}\n\n${await contextPrompt(ctx)}`;
-  const messages: AnthropicMessage[] = [{ role: "user", content: text }];
+  // Gesprächsverlauf (Chat, 13.12.2026): die letzten Wechsel als reiner
+  // Text — nie Werkzeug-Ergebnisse aus dem Browser. Bilder (bis 3, je
+  // ≤ 3,5 MB base64) hängen nur an der neuen Frage.
+  const history: AnthropicMessage[] = [];
+  if (Array.isArray(body.history)) {
+    for (const h of body.history.slice(-12)) {
+      const role = h?.role === "assistant" ? "assistant" : h?.role === "user" ? "user" : null;
+      const content = typeof h?.text === "string" ? h.text.trim().slice(0, 2000) : "";
+      if (!role || !content) continue;
+      const last = history[history.length - 1];
+      if (last && last.role === role) last.content = `${last.content}\n\n${content}`;
+      else history.push({ role, content });
+    }
+    while (history.length && history[0].role !== "user") history.shift();
+    if (history.length && history[history.length - 1].role === "user") history.pop();
+  }
+  const imageBlocks: unknown[] = [];
+  if (Array.isArray(body.images)) {
+    for (const img of body.images.slice(0, 3)) {
+      const mt = typeof img?.mediaType === "string" ? img.mediaType : "";
+      const data = typeof img?.data === "string" ? img.data : "";
+      if (!/^image\/(png|jpeg|webp|gif)$/.test(mt) || !data || data.length > 3_500_000) continue;
+      imageBlocks.push({ type: "image", source: { type: "base64", media_type: mt, data } });
+    }
+  }
+  const messages: AnthropicMessage[] = [
+    ...history,
+    { role: "user", content: imageBlocks.length ? [...imageBlocks, { type: "text", text }] : text },
+  ];
   const actions: string[] = [];
   for (let round = 0; round < 6; round += 1) {
     const res = await callAnthropic({ key: resolved.key, tier: TASK_TIER.ask, body: { max_tokens: 1024, system, tools, messages } });

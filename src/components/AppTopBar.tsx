@@ -20,7 +20,7 @@ import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-na
 import Avatar from "./Avatar";
 import { RoleHaloAvatar } from "./RoleHalo";
 import type { RoleKind } from "@/lib/rolehalo";
-import KiFigur from "./KiFigur";
+import Iris from "./Iris";
 import Sheet from "./Sheet";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
 import { CREATE_MENU_EVENT } from "./CreateMenuSheet";
@@ -357,7 +357,7 @@ export default function AppTopBar({
             type="button"
             onClick={onOpenGroup}
             aria-label="Projekt-Gruppe ansehen"
-            className="relative z-10 -ml-5 flex shrink-0 items-center lg:hidden"
+            className="relative z-10 -ml-1 flex shrink-0 items-center lg:hidden"
           >
             {/* ORIGINAL-HEADER-IRIS WIEDERHERGESTELLT (Stefan,
                 13.12.2026, 08:28 Uhr — dritte Korrektur an dieser
@@ -381,13 +381,12 @@ export default function AppTopBar({
                 Profilbild und Iris stehen EXAKT auf einer
                 Mittelachse — die Iris ist dafür ABSOLUT auf der
                 Slot-Mitte verankert (translate -50 %/-50 %). */}
-            <span
-              className="relative block h-9 w-9 shrink-0"
-              style={{ zIndex: 30 }}
-              aria-hidden
-            >
-              <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
-                <KiFigur variante="blau" zustand="ruhig" className="h-[44px] w-[44px] shrink-0" />
+            {/* MUSE-STAND (Stefan, 13.12.2026, 07:55 Uhr): klein und
+                minimal neben dem Profilbild, organisch verformt statt
+                runder Kugel, feine Punkte (Iris mini). */}
+            <span className="relative block h-8 w-8 shrink-0" style={{ zIndex: 30 }} aria-hidden>
+              <span className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
+                <Iris size={32} tone="grau" mini />
               </span>
             </span>
           </button>
