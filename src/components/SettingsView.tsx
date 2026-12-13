@@ -934,7 +934,7 @@ export default function SettingsView({
             ? "Einen Moment …"
             : tarifStand.tarif === "free"
               ? "Kostenlos — kein Ablauf, keine Kündigung nötig."
-              : `Aktiv${tarifStand.tarifSeit ? ` seit ${new Date(tarifStand.tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""} · ${preisLabelFuer(tarifStand.tarif)}`}
+              : `Aktiv${tarifStand.tarifSeit ? ` seit ${new Date(tarifStand.tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""} · ${preisLabelFuer(tarifStand.tarif, { tarif: tarifStand.tarif })}`}
         </p>
         {tarifStand?.companyName && (
           <p className="mt-1 text-[15px] font-medium leading-snug text-soft">
@@ -1090,7 +1090,7 @@ function TarifPanel() {
         <h3 className="mt-1 text-[26px] font-bold leading-[1.05] tracking-tight">Schifta {aktuell.name}</h3>
         <p className="mt-1 text-[14.5px] font-medium text-soft">
           {stand.tarif !== "free"
-            ? `Aktiv${stand.tarifSeit ? ` seit ${new Date(stand.tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""} · ${preisLabelFuer(stand.tarif)}`
+            ? `Aktiv${stand.tarifSeit ? ` seit ${new Date(stand.tarifSeit).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" })}` : ""} · ${preisLabelFuer(stand.tarif, { tarif: stand.tarif })}`
             : "Kostenlos — kein Ablauf, keine Kündigung nötig."}
         </p>
         <ul className="mt-3.5 flex flex-col gap-1.5">

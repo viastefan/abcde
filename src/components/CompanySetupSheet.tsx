@@ -176,7 +176,7 @@ export default function CompanySetupSheet({
                     // Aktiver Tab UNMISSVERSTÄNDLICH (Stefan, 23:50 Uhr):
                     // gefülltes Primär-Blau mit weisser Schrift statt
                     // weiss-auf-hellgrau, das kaum zu erkennen war.
-                    active ? "bg-primary text-white shadow-pop" : reachable ? "text-soft hover:text-ink" : "text-faint"
+                    active ? "sel-on" : reachable ? "text-soft hover:text-ink" : "text-faint"
                   }`}
                 >
                   <img src={s.icon} alt="" aria-hidden className="h-5 w-5 object-contain" />

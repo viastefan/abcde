@@ -2276,3 +2276,11 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
   .area-view, .area-fresh, .area-flash, .area-success, .area-success > span { animation: none; }
   .area-row, .area-chev, .area-proof > span { transition: none; }
 }
+
+/* Auswahl statt Schwarz (Stefan, 13.12.2026): Angeklickte Einträge
+   in der Seitenleiste und gewählte Chips/Umschalter sind dezent grau
+   hinterlegt, nie schwarz. Schwarz (hell) bzw. Creme (dunkel) bleibt
+   nur den wenigen Haupttasten einer Ansicht. */
+.sel-on { background-color: rgba(40, 30, 10, 0.075); color: var(--color-ink); }
+.dark .sel-on { background-color: rgba(255, 255, 255, 0.09); color: #f4f3ee; }
+@media (hover: hover) { .sel-on:hover { background-color: rgba(40, 30, 10, 0.1); } .dark .sel-on:hover { background-color: rgba(255, 255, 255, 0.12); } }

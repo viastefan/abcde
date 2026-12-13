@@ -1,3 +1,4 @@
+import { ULTRA_NEUKUNDEN_RABATT_PROZENT } from "./tarif";
 /**
  * Firmenbereich: Ein Admin legt eine Firma an und lädt seine Leute
  * per Einladungs-Code (teilen) oder E-Mail ein. Wer mit dem Code
@@ -97,10 +98,16 @@ export async function saveCompanyTarif(
   tarif: "free" | "team" | "ultra",
 ): Promise<Company> {
   const tarifSeit = new Date().toISOString();
-  const updated = await updateJson<Company>(companyPath(company.id), (current) =>
-    current ? { ...current, tarif, tarifSeit } : { ...company, tarif, tarifSeit },
-  );
-  return updated || { ...company, tarif, tarifSeit };
+  // Neukunden-Aktion Ultra: beim ersten Wechsel den Rabatt an der Firma sichern.
+  const extra = (base: Company): Partial<Company> =>
+    tarif === "ultra" && !base.ultraJemals
+      ? { ultraJemals: true, ...(ULTRA_NEUKUNDEN_RABATT_PROZENT ? { ultraRabattProzent: ULTRA_NEUKUNDEN_RABATT_PROZENT } : {}) }
+      : {};
+  const updated = await updateJson<Company>(companyPath(company.id), (current) => {
+    const base = current || company;
+    return { ...base, tarif, tarifSeit, ...extra(base) };
+  });
+  return updated || { ...company, tarif, tarifSeit, ...extra(company) };
 }
 
 /** Ranglisten-Einstellung der Gamification speichern (nur Admin). */

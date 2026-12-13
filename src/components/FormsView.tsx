@@ -169,7 +169,7 @@ export default function FormsView() {
                   onClick={() => setValues((v) => ({ ...v, [f.id]: !(v[f.id] === true) }))}
                   aria-pressed={values[f.id] === true}
                   className={`flex w-full items-center justify-between rounded-2xl px-4 py-3 ring-1 transition ${
-                    values[f.id] === true ? "bg-primary text-white ring-primary" : "bg-white ring-line"
+                    values[f.id] === true ? "sel-on" : "bg-white ring-line"
                   }`}
                 >
                   <span className="text-base font-medium">{values[f.id] === true ? "Ja" : "Nein"}</span>
@@ -376,7 +376,7 @@ export default function FormsView() {
         <div className="mt-3 flex flex-wrap gap-1.5">
           <button
             onClick={() => setFilter("all")}
-            className={`rounded-full px-4 py-2 text-[13px] font-semibold transition ${filter === "all" ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"}`}
+            className={`rounded-full px-4 py-2 text-[13px] font-semibold transition ${filter === "all" ? "sel-on" : "bg-fill text-soft hover:text-ink"}`}
           >
             Alle
           </button>
@@ -384,7 +384,7 @@ export default function FormsView() {
             <button
               key={t.id}
               onClick={() => setFilter(t.id)}
-              className={`rounded-full px-4 py-2 text-[13px] font-semibold transition ${filter === t.id ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"}`}
+              className={`rounded-full px-4 py-2 text-[13px] font-semibold transition ${filter === t.id ? "sel-on" : "bg-fill text-soft hover:text-ink"}`}
             >
               {t.name}
             </button>

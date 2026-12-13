@@ -13,6 +13,29 @@
 export const TEAM_PREIS_EUR_PRO_PERSON: number | null = 148;
 export const ULTRA_PREIS_EUR_PRO_PERSON: number | null = 899;
 
+/**
+ * Neukunden-Aktion Ultra (Stefan, 13.12.2026): −20 % für Neukunden.
+ * Gilt für jede Firma, die Ultra zum ersten Mal bucht; der Preis wird
+ * beim Wechsel an der Firma festgehalten (`ultraRabattProzent`) und
+ * bleibt, auch wenn die Aktion später endet. `null` = Aktion aus.
+ */
+export const ULTRA_NEUKUNDEN_RABATT_PROZENT: number | null = 20;
+
+/** Ultra-Preis nach Rabatt (auf Cent gerundet). */
+export function ultraAktionspreis(): number | null {
+  if (ULTRA_PREIS_EUR_PRO_PERSON === null || !ULTRA_NEUKUNDEN_RABATT_PROZENT) return ULTRA_PREIS_EUR_PRO_PERSON;
+  return Math.round(ULTRA_PREIS_EUR_PRO_PERSON * (100 - ULTRA_NEUKUNDEN_RABATT_PROZENT)) / 100;
+}
+
+/** Hat diese Firma Anspruch auf den Neukunden-Preis (oder ihn schon gesichert)? */
+export function ultraRabattFuer(
+  company: { tarif?: string; ultraJemals?: boolean; ultraRabattProzent?: number } | null | undefined,
+): number {
+  if (company?.ultraRabattProzent) return company.ultraRabattProzent;
+  if (company?.ultraJemals) return 0;
+  return ULTRA_NEUKUNDEN_RABATT_PROZENT || 0;
+}
+
 export type TarifId = "free" | "team" | "ultra";
 
 export interface TarifDef {
@@ -75,11 +98,13 @@ export function hatAutoEinteilung(company: { tarif?: string } | null | undefined
   return tarifIdOf(company) === "ultra";
 }
 
+export function euro(wert: number): string {
+  return `${wert.toLocaleString("de-DE", { minimumFractionDigits: wert % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })} €`;
+}
+
 function preisLabel(wert: number | null): string {
   if (wert === null) return "Preis folgt in Kürze";
-  return `${wert.toLocaleString("de-DE", {
-    minimumFractionDigits: wert % 1 === 0 ? 0 : 2,
-  })} € im Monat`;
+  return `${euro(wert)} im Monat`;
 }
 
 export function tarifPreisLabel(): string {
@@ -90,8 +115,17 @@ export function ultraPreisLabel(): string {
   return preisLabel(ULTRA_PREIS_EUR_PRO_PERSON);
 }
 
-export function preisLabelFuer(id: TarifId): string {
-  if (id === "ultra") return ultraPreisLabel();
+export function preisLabelFuer(
+  id: TarifId,
+  company?: { tarif?: string; ultraJemals?: boolean; ultraRabattProzent?: number } | null,
+): string {
+  if (id === "ultra") {
+    const rabatt = ultraRabattFuer(company);
+    if (!rabatt || ULTRA_PREIS_EUR_PRO_PERSON === null) return ultraPreisLabel();
+    const neu = Math.round(ULTRA_PREIS_EUR_PRO_PERSON * (100 - rabatt)) / 100;
+    // Schon gebucht: der gesicherte Preis. Noch nicht: der Aktionspreis mit Vergleich.
+    return company?.tarif === "ultra" ? `${euro(neu)} im Monat` : `${euro(neu)} statt ${euro(ULTRA_PREIS_EUR_PRO_PERSON)}, −${rabatt} %`;
+  }
   if (id === "team") return tarifPreisLabel();
   return "Kostenlos";
 }

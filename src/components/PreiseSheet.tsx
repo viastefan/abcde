@@ -23,7 +23,7 @@ export default function PreiseSheet({
   open: boolean;
   onClose: () => void;
 }) {
-  const [stand, setStand] = useState<{ tarif: TarifId; isOwner: boolean } | null>(null);
+  const [stand, setStand] = useState<{ tarif: TarifId; isOwner: boolean; ultraJemals?: boolean; ultraRabattProzent?: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
@@ -31,7 +31,7 @@ export default function PreiseSheet({
     const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
     if (!res?.ok) return;
     const d = await res.json().catch(() => null);
-    if (d?.company) setStand({ tarif: tarifIdOf(d.company), isOwner: Boolean(d.isOwner) });
+    if (d?.company) setStand({ tarif: tarifIdOf(d.company), isOwner: Boolean(d.isOwner), ultraJemals: d.company.ultraJemals, ultraRabattProzent: d.company.ultraRabattProzent });
   }, []);
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export default function PreiseSheet({
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="text-[17px] font-bold tracking-[-0.01em]">Schifta {plan.name}</h3>
                   <span className="shrink-0 text-[13px] font-bold text-primary">
-                    {preisLabelFuer(id)}
+                    {preisLabelFuer(id, stand ? { tarif: stand.tarif, ultraJemals: stand.ultraJemals, ultraRabattProzent: stand.ultraRabattProzent } : null)}
                   </span>
                 </div>
                 <ul className="mt-2.5 flex flex-col gap-1">

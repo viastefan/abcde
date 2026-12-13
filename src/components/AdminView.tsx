@@ -1085,7 +1085,7 @@ export default function AdminView() {
                     key={m.email}
                     onClick={() => setMemberEmail(m.email)}
                     className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${
-                      memberEmail === m.email ? "bg-primary text-white shadow-pop" : "bg-fill text-soft hover:bg-line"
+                      memberEmail === m.email ? "sel-on" : "bg-fill text-soft hover:bg-line"
                     }`}
                   >
                     {m.name}
@@ -1104,7 +1104,7 @@ export default function AdminView() {
                           if (!title.trim()) setTitle(s.name);
                         }}
                         className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${
-                          label === s.name ? "bg-primary text-white shadow-pop" : "bg-fill text-soft hover:bg-line"
+                          label === s.name ? "sel-on" : "bg-fill text-soft hover:bg-line"
                         }`}
                       >
                         {s.name}
@@ -1125,7 +1125,7 @@ export default function AdminView() {
                       key={d}
                       onClick={() => i !== baseDow && setEntryDays((ds) => (ds.includes(i) ? ds.filter((x) => x !== i) : [...ds, i]))}
                       className={`h-11 w-11 rounded-full text-sm font-semibold transition ${
-                        active ? "bg-primary text-white shadow-pop" : "bg-fill text-soft hover:bg-line"
+                        active ? "sel-on" : "bg-fill text-soft hover:bg-line"
                       }`}
                       aria-pressed={active}
                     >
@@ -1147,7 +1147,7 @@ export default function AdminView() {
                       setEndTime(b);
                     }}
                     className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${
-                      startTime === a && endTime === b ? "bg-primary text-white shadow-pop" : "bg-fill text-soft hover:bg-line"
+                      startTime === a && endTime === b ? "sel-on" : "bg-fill text-soft hover:bg-line"
                     }`}
                   >
                     {a}–{b}

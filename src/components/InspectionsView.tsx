@@ -272,7 +272,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
                         )
                       }
                       className={`rounded-full px-2.5 py-1 text-[12px] font-semibold transition ${
-                        a.condition === c ? "bg-ink text-white" : "bg-white text-soft ring-1 ring-line"
+                        a.condition === c ? "sel-on" : "bg-white text-soft ring-1 ring-line"
                       }`}
                     >
                       {CONDITION_LABELS[c]}

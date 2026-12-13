@@ -322,7 +322,7 @@ export default function CleaningPlans({
                       onClick={() => toggleDay(day)}
                       aria-pressed={on}
                       className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${
-                        on ? "bg-ink text-white" : "bg-white ring-1 ring-line hover:bg-fill"
+                        on ? "sel-on" : "bg-white ring-1 ring-line hover:bg-fill"
                       }`}
                     >
                       {label}

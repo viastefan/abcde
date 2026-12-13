@@ -174,6 +174,10 @@ export type Company = {
   tarif?: "free" | "team" | "ultra";
   /** Seit wann der aktuelle Tarif läuft (ISO). */
   tarifSeit?: string;
+  /** Hatte die Firma schon einmal Ultra? (Neukunden-Aktion nur beim ersten Mal) */
+  ultraJemals?: boolean;
+  /** Beim ersten Ultra-Wechsel gesicherter Neukunden-Rabatt in Prozent. */
+  ultraRabattProzent?: number;
   /** Kündigung des Abos (Recht/Lebenszyklus, 11.12.2026): Zeitpunkt der
       Kündigung in der App + Wirksamkeitsdatum (Frist: Monatsende).
       Gesetzt = gekündigt; die Daten bleiben erhalten (Aufbewahrung). */

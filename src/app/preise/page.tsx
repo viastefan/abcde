@@ -4,7 +4,7 @@ import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
 import BookCall from "@/components/BookCall";
-import { TARIFE, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON } from "@/lib/tarif";
+import { TARIFE, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_NEUKUNDEN_RABATT_PROZENT, ULTRA_PREIS_EUR_PRO_PERSON, euro, ultraAktionspreis } from "@/lib/tarif";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -13,7 +13,7 @@ const SITE_URL = (
 export const metadata: Metadata = {
   title: `Preise — kostenlos starten, ohne Demo — ${BRAND.name}`,
   description:
-    "Schifta startet kostenlos — direkt im Browser, ohne Demo-Gespräch und ohne Kreditkarte. Plus 148 € und Ultra 899 € im Monat, offen für alle.",
+    "Schifta startet kostenlos — direkt im Browser, ohne Demo-Gespräch und ohne Kreditkarte. Plus 148 € und Ultra 899 € im Monat, für Neukunden aktuell 20 % günstiger.",
   alternates: { canonical: "/preise" },
   openGraph: {
     type: "website",
@@ -97,12 +97,26 @@ export default function PreisePage() {
           <article key={id} className={`rounded-card p-8 sm:p-10 ${id === "ultra" ? "bg-ink text-white" : "bg-fill"}`}>
             <h2 className="text-3xl font-bold tracking-tight">Schifta {TARIFE[id].name}</h2>
             <p className={`mt-3 text-[16px] leading-[1.55] ${id === "ultra" ? "text-white/75" : "text-soft"}`}>{TARIFE[id].claim}</p>
-            <p className="mt-8 flex items-baseline gap-2">
+            {/* Neukunden-Aktion Ultra (Stefan, 13.12.2026): −20 %, Preis bleibt gesichert. */}
+            {id === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT && ULTRA_PREIS_EUR_PRO_PERSON !== null && (
+              <p className="mt-6 inline-flex h-9 items-center rounded-full bg-white/15 px-3.5 text-[14.5px] font-semibold text-white">
+                −{ULTRA_NEUKUNDEN_RABATT_PROZENT} % für Neukunden
+              </p>
+            )}
+            <p className={`${id === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT ? "mt-4" : "mt-8"} flex flex-wrap items-baseline gap-x-3 gap-y-1`}>
               <span className="text-[52px] font-extrabold leading-none tracking-[-0.04em]">
-                {(id === "ultra" ? ULTRA_PREIS_EUR_PRO_PERSON : TEAM_PREIS_EUR_PRO_PERSON)?.toLocaleString("de-DE")} €
+                {id === "ultra"
+                  ? euro(ultraAktionspreis() ?? 0)
+                  : `${TEAM_PREIS_EUR_PRO_PERSON?.toLocaleString("de-DE")} €`}
               </span>
+              {id === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT && ULTRA_PREIS_EUR_PRO_PERSON !== null && (
+                <span className="text-[22px] font-bold text-white/55 line-through decoration-2">{euro(ULTRA_PREIS_EUR_PRO_PERSON)}</span>
+              )}
               <span className={`text-[16px] font-semibold ${id === "ultra" ? "text-white/75" : "text-soft"}`}>im Monat</span>
             </p>
+            {id === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT && (
+              <p className="mt-2 text-[15px] font-medium text-white/70">Beim ersten Wechsel zu Ultra gesichert, auch nach der Aktion.</p>
+            )}
             <ul className="mt-8 flex flex-col gap-3">
               {TARIFE[id].features.map((f) => (
                 <li key={f} className="flex items-start gap-3 text-[15px] font-medium">
@@ -153,7 +167,7 @@ export default function PreisePage() {
           <article className="rounded-card bg-fill p-7">
             <h3 className="text-section font-bold tracking-tight">Schifta</h3>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Kostenlos starten, Plus für 148 € und Ultra für 899 € im Monat — offen, ohne Verkaufsgespräch.
+              Kostenlos starten, Plus für 148 € und Ultra für 899 € im Monat, für Neukunden aktuell mit 20 % Rabatt — offen, ohne Verkaufsgespräch.
             </p>
           </article>
           <article className="rounded-card bg-fill p-7">

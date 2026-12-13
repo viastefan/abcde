@@ -221,7 +221,7 @@ export default function WalkView() {
                   key={cat}
                   onClick={() => setCategory(cat)}
                   className={`flex-1 rounded-full px-3 py-2 text-[13px] font-semibold transition ${
-                    category === cat ? "bg-ink text-white" : "bg-white ring-1 ring-line hover:bg-fill"
+                    category === cat ? "sel-on" : "bg-white ring-1 ring-line hover:bg-fill"
                   }`}
                 >
                   {CATEGORY_LABEL[cat]}

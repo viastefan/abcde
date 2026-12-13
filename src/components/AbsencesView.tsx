@@ -118,7 +118,7 @@ export default function AbsencesView() {
               type="button"
               onClick={() => setKind(k)}
               className={`rounded-full px-3 py-2.5 text-[15px] font-semibold transition ${
-                kind === k ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+                kind === k ? "sel-on" : "bg-fill text-soft hover:text-ink"
               }`}
             >
               {ABSENCE_LABELS[k]}

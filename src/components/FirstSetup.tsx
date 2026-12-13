@@ -194,7 +194,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
                     onClick={() => setIndustry(i)}
                     aria-pressed={industry === i}
                     className={`rounded-full px-5 py-3 text-[15.5px] font-semibold transition ${
-                      industry === i ? "bg-primary text-white" : "bg-fill text-ink hover:bg-line/60"
+                      industry === i ? "sel-on" : "bg-fill text-ink hover:bg-line/60"
                     }`}
                   >
                     {i}

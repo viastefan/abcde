@@ -1139,7 +1139,7 @@ export default function Clock({
                 type="button"
                 onClick={() => setCloseoutCondition(c)}
                 className={`flex-1 rounded-full px-2 py-2.5 text-[13px] font-semibold transition ${
-                  closeoutCondition === c ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+                  closeoutCondition === c ? "sel-on" : "bg-fill text-soft hover:text-ink"
                 }`}
               >
                 {CONDITION_LABELS[c]}

@@ -376,7 +376,7 @@ export default function AssignView() {
               aria-label={label}
               aria-pressed={form.weekdays.includes(i)}
               onClick={() => setForm((f) => ({ ...f, weekdays: f.weekdays.includes(i) ? f.weekdays.filter((x) => x !== i) : [...f.weekdays, i] }))}
-              className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${form.weekdays.includes(i) ? "bg-ink text-white" : "bg-fill text-soft"}`}
+              className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${form.weekdays.includes(i) ? "sel-on" : "bg-fill text-soft"}`}
             >
               {DAY_NAMES[i]}
             </button>

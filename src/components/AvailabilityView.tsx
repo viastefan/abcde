@@ -142,7 +142,7 @@ export default function AvailabilityView() {
                     setDays((prev) => prev.map((x, i) => (i === day ? { ...x, off: !x.off } : x)))
                   }
                   className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
-                    d.off ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+                    d.off ? "sel-on" : "bg-fill text-soft hover:text-ink"
                   }`}
                   aria-pressed={d.off}
                 >

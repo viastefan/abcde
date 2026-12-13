@@ -1,3 +1,4 @@
+import { tarifIdOf } from "@/lib/tarif";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -79,8 +80,10 @@ export async function GET() {
       ownerEmail: company.ownerEmail,
       sites: company.sites || [],
       industry: company.industry,
-      tarif: company.tarif === "team" ? "team" : "free",
+      tarif: tarifIdOf(company),
       tarifSeit: company.tarifSeit,
+      ultraJemals: company.ultraJemals,
+      ultraRabattProzent: company.ultraRabattProzent,
       cancelledAt: company.cancelledAt,
       cancelEffectiveAt: company.cancelEffectiveAt,
       teamSize: company.teamSize,

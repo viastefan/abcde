@@ -478,7 +478,7 @@ export default function AdminPlanning() {
               type="button"
               onClick={() => setTplDays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort()))}
               className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
-                tplDays.includes(day) ? "bg-ink text-white" : "bg-white text-soft ring-1 ring-line hover:text-ink"
+                tplDays.includes(day) ? "sel-on" : "bg-white text-soft ring-1 ring-line hover:text-ink"
               }`}
             >
               {label}

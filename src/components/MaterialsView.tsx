@@ -116,7 +116,7 @@ export default function MaterialsView() {
               aria-checked={category === c}
               onClick={() => setCategory(c)}
               className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
-                category === c ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+                category === c ? "sel-on" : "bg-fill text-soft hover:text-ink"
               }`}
             >
               {MATERIAL_CATEGORY_LABELS[c]}
@@ -180,7 +180,7 @@ export default function MaterialsView() {
               aria-selected={filter === c}
               onClick={() => setFilter(c)}
               className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
-                filter === c ? "bg-primary text-white" : "bg-fill text-soft hover:text-ink"
+                filter === c ? "sel-on" : "bg-fill text-soft hover:text-ink"
               }`}
             >
               {c === "alle" ? "Alle" : MATERIAL_CATEGORY_LABELS[c]}
@@ -222,7 +222,7 @@ export default function MaterialsView() {
                       onClick={() => void setStatus(o.id, s)}
                       disabled={busy || o.status === s}
                       className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition disabled:opacity-50 ${
-                        o.status === s ? "bg-ink text-white" : "bg-fill text-soft hover:text-ink"
+                        o.status === s ? "sel-on" : "bg-fill text-soft hover:text-ink"
                       }`}
                     >
                       {MATERIAL_STATUS_LABELS[s]}

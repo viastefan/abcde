@@ -325,7 +325,7 @@ const sbRowCls = (active: boolean) =>
   // Zeilen selbst sind ebenfalls pillenförmig angelegt, damit nichts
   // springt; inaktiv bleibt der Grund transparent.
   `flex h-[50px] w-full items-center gap-3.5 rounded-full px-4 text-left text-[16px] font-semibold tracking-tight transition-colors duration-75 ${
-    active ? "bg-primary-soft text-primary" : "text-ink hover:bg-white"
+    active ? "sel-on" : "text-ink hover:bg-white"
   }`;
 
 /**
@@ -838,7 +838,7 @@ function SidebarAccount({
                           >
                             <span className="flex items-baseline justify-between gap-2">
                               <span className="text-[11.5px] font-bold uppercase tracking-[0.02em] text-primary">Dein Plan</span>
-                              <span className="text-[12px] font-semibold text-soft">{preisLabelFuer(tarif)}</span>
+                              <span className="text-[12px] font-semibold text-soft">{preisLabelFuer(tarif, { tarif })}</span>
                             </span>
                             <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
                               Schifta {TARIFE[tarif].name}
@@ -926,7 +926,7 @@ function SidebarAccount({
                         >
                           <span className="flex items-baseline justify-between gap-2">
                             <span className="text-[11.5px] font-bold uppercase tracking-[0.02em] text-primary">Dein Plan</span>
-                            <span className="text-[12px] font-semibold text-soft">{preisLabelFuer(tarif)}</span>
+                            <span className="text-[12px] font-semibold text-soft">{preisLabelFuer(tarif, { tarif })}</span>
                           </span>
                           <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
                             Schifta {TARIFE[tarif].name}
@@ -1615,7 +1615,7 @@ export default function AppShell({
                 title={item.label}
                 className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-colors duration-75 ${
                   sbCollapsed ? "justify-center px-2" : "px-4"
-                } ${clientView === item.id ? "bg-primary text-white" : "text-soft hover:bg-fill hover:text-ink"}`}
+                } ${clientView === item.id ? "sel-on" : "text-soft hover:bg-fill hover:text-ink"}`}
               >
                 <TabIcon icon={item.icon} size={19} />
                 {!sbCollapsed && item.label}
@@ -1666,7 +1666,7 @@ export default function AppShell({
                   aria-selected={clientView === item.id}
                   onClick={() => setClientView(item.id)}
                   className={`flex-1 rounded-full py-2.5 text-[13px] font-semibold transition ${
-                    clientView === item.id ? "bg-primary text-white" : "text-soft"
+                    clientView === item.id ? "sel-on" : "text-soft"
                   }`}
                 >
                   {item.label}
@@ -1774,7 +1774,7 @@ export default function AppShell({
                     title={item.label}
                     className={`flex items-center gap-3 rounded-full py-2.5 text-left text-[15px] font-semibold transition-colors duration-75 ${
                       sbCollapsed ? "justify-center px-2" : "px-4"
-                    } ${item.active ? "bg-primary text-white shadow" : "text-soft hover:bg-fill hover:text-ink"}`}
+                    } ${item.active ? "sel-on" : "text-soft hover:bg-fill hover:text-ink"}`}
                   >
                     <TabIcon icon={item.icon} size={19} />
                     {!sbCollapsed && <span className="flex-1">{item.label}</span>}
