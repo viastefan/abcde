@@ -30,7 +30,7 @@ export default async function KiPage() {
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <SiteKi more={false} />
 
-          <section className="kip-week">
+          <section className="kip-week site-keep">
             <div>
               <h2 className="kip-h2">{t("site.ki.wk.h")}</h2>
               <p className="kip-p">{t("site.ki.wk.p")}</p>
@@ -51,7 +51,7 @@ export default async function KiPage() {
             </div>
           </section>
 
-          <section className="kip-ab">
+          <section className="kip-ab site-keep">
             <h2 className="kip-h2">{t("site.ki.ab.h")}</h2>
             <div className="kip-ab-grid">
               {abilities.map((n) => (
@@ -63,7 +63,7 @@ export default async function KiPage() {
             </div>
           </section>
 
-          <section className="kip-tf">
+          <section className="kip-tf site-keep">
             <h2 className="kip-h2">{t("site.ki.tf.h")}</h2>
             <div className="kip-tf-grid">
               {(["free", "team", "ultra"] as const).map((k) => (

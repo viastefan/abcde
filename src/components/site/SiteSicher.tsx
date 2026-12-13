@@ -11,7 +11,7 @@ import { getServerT } from "@/lib/i18n/server";
 export default async function SiteSicher() {
   const { t } = await getServerT();
   return (
-    <section className="sec-sec" aria-labelledby="sec-h">
+    <section className="sec-sec site-keep" aria-labelledby="sec-h">
       <div className="sec-in">
         <h2 id="sec-h" className="sec-h">{t("site.sec.h")}</h2>
         <p className="sec-lead">{t("site.sec.lead")}</p>

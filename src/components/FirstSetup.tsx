@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { IrisLoop } from "./IrisMoments";
 import LeadHeading from "./LeadHeading";
+import { clearJoin, pendingJoin } from "@/lib/joinCode";
 
 /**
  * Erster Einstieg nach dem Login (Stefan, 13.12.2026): Wer noch keiner
@@ -61,6 +62,15 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   const [how, setHow] = useState<"" | "guide" | "ai">("");
   const [aiPrompt, setAiPrompt] = useState("");
   const [copied, setCopied] = useState(false);
+
+  // Von der Website „Mit Code beitreten": direkt in die Code-Eingabe.
+  useEffect(() => {
+    const p = pendingJoin();
+    if (!p) return;
+    setRole("worker");
+    if (p.code) setCode(p.code);
+    setStep("code");
+  }, []);
 
   // Abschluss: die Iris schreibt ein Erfolgswort, dann geht es ins Dashboard.
   useEffect(() => {
@@ -197,6 +207,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
       setError("Dieser Code gehört zu keiner Firma — bitte prüfe ihn bei deinem Admin.");
       return;
     }
+    clearJoin();
     setStep("done");
   }
 

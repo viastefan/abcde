@@ -47,6 +47,33 @@ export const DOC_GROUPS: DocGroup[] = [
         ],
       },
       {
+        slug: "mit-code-beitreten",
+        title: "Mit Code beitreten",
+        intro: "Dein Admin gibt dir einen Einladungs-Code. Damit bist du in einer Minute im Team.",
+        blocks: [
+          {
+            heading: "Auf der Website",
+            list: [
+              "Oben im Kopf auf „Code“ tippen und den Code eintragen, z. B. K7P2QX.",
+              "Mit dem Pfeil weiter: Du landest beim Anmelden. Neu bei Schifta? Dann legst du dort dein Konto an.",
+              "Nach dem Anmelden steht die Code-Eingabe schon bereit, der Code ist eingetragen.",
+              "„Beitreten“ tippen. Ab jetzt siehst du deine Schichten und Aufgaben in diesem Betrieb.",
+            ],
+          },
+          {
+            heading: "In der App",
+            list: [
+              "Wer schon ein Konto hat: Nach dem Anmelden „Als Mitarbeiter“ wählen und den Code eingeben.",
+              "Hast du einen Einladungs-Link per E-Mail bekommen, genügt ein Tipp darauf. Ein Code ist dann nicht nötig.",
+            ],
+          },
+          {
+            heading: "Code passt nicht?",
+            text: "Codes gehören immer zu genau einem Betrieb. Steht „Dieser Code gehört zu keiner Firma“, frag deinen Admin nach dem aktuellen Code. Er steht in seiner App unter Team.",
+          },
+        ],
+      },
+      {
         slug: "schicht-starten",
         title: "Schicht starten & beenden",
         intro: "Ein Tipp startet die Schicht, ein Tipp beendet sie. Alles andere läuft im Hintergrund.",

@@ -46,6 +46,7 @@ const KIND_GROUPS: { title: string; kinds: { kind: NotificationKind; label: stri
   {
     title: "Betrieb",
     kinds: [
+      { kind: "shift.done", label: "Schicht beendet" },
       { kind: "report", label: "Neue Berichte" },
       { kind: "inspection", label: "Kontrollen & Rundgänge" },
       { kind: "geo.flag", label: "Start außerhalb des Einsatzorts" },

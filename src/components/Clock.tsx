@@ -652,7 +652,9 @@ export default function Clock({
         // „Endlich geschafft!" + immer anderer Abschluss-Satz + Iris
         // + Vertrauens-Siegel (ShiftEndOverlay in der AppShell).
         window.dispatchEvent(
-          new CustomEvent("schifta:schichtende", { detail: { satz: naechsterSchlussSatz(), offline: false } }),
+          new CustomEvent("schifta:schichtende", {
+            detail: { satz: naechsterSchlussSatz(), offline: false, dur: formatDuration(netMs(active)), where: active.label || undefined },
+          }),
         );
         // Spiel-Rückmeldung der Schicht (Coins/Level/Pokale) feiern.
         const data = (await res.clone().json().catch(() => null)) as {
@@ -1230,37 +1232,36 @@ export default function Clock({
                     })()}
                   </div>
                 )}
-                <p className="mt-5 font-display text-[60px] font-extrabold leading-none tabular-nums tracking-[-0.05em]">
-                  {active.status === "paused" && openBreak
-                    ? timerText(serverNow() - new Date(openBreak.startAt).getTime())
-                    : timerText(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}
-                </p>
-                <div className="mt-6 flex items-center gap-3">
-                  <button
-                    onClick={() => act(active.status === "paused" ? "resume" : "pause")}
-                    disabled={busy}
-                    aria-label={active.status === "paused" ? tr("shift.continue") : tr("shift.pause")}
-                    className="shift-round shift-round-glass"
-                  >
-                    {active.status === "paused" ? (
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5.5v13l11-6.5z" /></svg>
-                    ) : (
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                        <rect x="6" y="5" width="4" height="14" rx="1.4" />
-                        <rect x="14" y="5" width="4" height="14" rx="1.4" />
-                      </svg>
-                    )}
-                  </button>
-                  <button
-                    onClick={() => act("stop")}
-                    disabled={busy}
-                    className="shift-end ml-auto"
-                  >
-                    <span className="shift-end-icon" aria-hidden>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3" /></svg>
-                    </span>
-                    {busy ? tr("shift.ending") : tr("shift.end")}
-                  </button>
+                {/* Zeit und Tasten (Stefan, 13.12.2026, 19:30 Uhr): Die Uhr
+                    links, rechts daneben klar beschriftet „Pause" bzw.
+                    „Weiter" und „Beenden" — am Handy darunter. */}
+                <div className="shift-timerow">
+                  <p className="font-display text-[60px] font-extrabold leading-none tabular-nums tracking-[-0.05em]">
+                    {active.status === "paused" && openBreak
+                      ? timerText(serverNow() - new Date(openBreak.startAt).getTime())
+                      : timerText(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}
+                  </p>
+                  <div className="shift-ctrl">
+                    <button
+                      onClick={() => act(active.status === "paused" ? "resume" : "pause")}
+                      disabled={busy}
+                      className={`shift-pill ${active.status === "paused" ? "is-resume" : "is-pause"}`}
+                    >
+                      {active.status === "paused" ? (
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7.5 4.8v14.4L19.5 12z" /></svg>
+                      ) : (
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                          <rect x="5.5" y="4.5" width="4.6" height="15" rx="1.6" />
+                          <rect x="13.9" y="4.5" width="4.6" height="15" rx="1.6" />
+                        </svg>
+                      )}
+                      {active.status === "paused" ? tr("shift.continue") : tr("shift.pause")}
+                    </button>
+                    <button onClick={() => act("stop")} disabled={busy} className="shift-pill is-stop">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="5" y="5" width="14" height="14" rx="3.2" /></svg>
+                      {busy ? tr("shift.ending") : tr("shift.end")}
+                    </button>
+                  </div>
                 </div>
               </>
             ) : (

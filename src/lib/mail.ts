@@ -203,6 +203,26 @@ export async function sendWelcomeMail(name: string, email: string): Promise<void
  * E-Mail schon, läuft es als normale Anmeldung + Beitritt weiter,
  * ganz ohne Code-Eintippen von Hand.
  */
+/**
+ * Schritt-für-Schritt-Block für Einladungs-Mails (Stefan, 13.12.2026,
+ * 19:35 Uhr): drei kleine Karten wie Ausschnitte der App, Nummer links,
+ * darunter ein Link zur Anleitung in den Docs.
+ */
+function mailSteps(steps: { title: string; mock: string }[]): string {
+  const rows = steps
+    .map(
+      (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3eee4;border-radius:16px;"><tr>
+<td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#1f6b5c;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
+<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div style="font-size:15px;font-weight:700;color:#14201f;line-height:1.35;">${esc(st.title)}</div><div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#1f6b5c;">${esc(st.mock)}</div></td>
+</tr></table></td></tr>`,
+    )
+    .join("");
+  const docs = APP_URL
+    ? `<p style="font-family:${FONT};font-size:14px;color:#4a5753;margin:6px 0 0;">Ausführlich mit Bildern: <a href="${APP_URL}/docs/mit-code-beitreten" style="color:#1f6b5c;font-weight:700;">Anleitung in den Docs</a></p>`
+    : "";
+  return `<p style="font-family:${FONT};font-size:17px;font-weight:800;color:#14201f;margin:26px 0 12px;">So geht's</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${docs}`;
+}
+
 export async function sendInviteLinkMail(opts: {
   to: string;
   companyName: string;
@@ -222,6 +242,11 @@ export async function sendInviteLinkMail(opts: {
       securityNote: MAIL_SECURITY_NOTE,
       ctaLabel: "Einladung annehmen",
       ctaHref: opts.url,
+      extra: mailSteps([
+        { title: "Auf „Einladung annehmen“ tippen.", mock: "Einladung annehmen →" },
+        { title: "Mit dieser E-Mail-Adresse anmelden. Den Code schicken wir dir.", mock: "Code: • • • • • •" },
+        { title: "Fertig. Deine Schichten und Aufgaben stehen in der App.", mock: "✓ Willkommen im Team" },
+      ]),
     }),
   });
 }
@@ -250,6 +275,11 @@ export async function sendMemberInviteMail(opts: {
       securityNote: MAIL_SECURITY_NOTE,
       ctaLabel: APP_URL ? `${BRAND.name} öffnen` : undefined,
       ctaHref: APP_URL ? `${APP_URL}/login` : undefined,
+      extra: mailSteps([
+        { title: `${BRAND.name} öffnen und „Anmelden“ wählen.`, mock: "Anmelden" },
+        { title: "Diese E-Mail-Adresse eingeben. Den Code schicken wir dir per Mail.", mock: "Code: • • • • • •" },
+        { title: `Fertig. Du bist im Team von ${opts.companyName}.`, mock: "✓ Willkommen im Team" },
+      ]),
     }),
   });
 }

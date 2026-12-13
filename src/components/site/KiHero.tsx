@@ -36,7 +36,7 @@ export default function KiHero() {
   }, []);
   const chips = [t("site.ki.c.say"), t("site.ki.ab5.q1"), t("site.ki.ab5.q2"), t("site.ki.c.chk3")];
   return (
-    <section className="kih">
+    <section className="kih site-keep">
       <div className="kih-bg" aria-hidden />
       <div ref={stage} className="kih-stage" aria-hidden>
         <div className="kih-orb">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import SuccessSeal from "./SuccessSeal";
+import Iris from "./Iris";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -18,7 +18,7 @@ import { useT } from "@/lib/i18n/client";
  */
 export default function ShiftEndOverlay() {
   const { t } = useT();
-  const [data, setData] = useState<{ satz: string; offline?: boolean } | null>(null);
+  const [data, setData] = useState<{ satz: string; offline?: boolean; dur?: string; where?: string } | null>(null);
   const [gone, setGone] = useState(true);
   const [fading, setFading] = useState(false);
 
@@ -26,7 +26,7 @@ export default function ShiftEndOverlay() {
     let t1 = 0;
     let t2 = 0;
     const on = (e: Event) => {
-      const d = (e as CustomEvent<{ satz: string; offline?: boolean }>).detail;
+      const d = (e as CustomEvent<{ satz: string; offline?: boolean; dur?: string; where?: string }>).detail;
       if (!d?.satz) return;
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -55,36 +55,41 @@ export default function ShiftEndOverlay() {
       setData(null);
     }, 350);
   };
+  // Abschluss (Stefan, 13.12.2026, 19:30 Uhr): Iris-Punkte und Haken
+  // nebeneinander als Stapel — die Punkte ziehen sich zusammen, der
+  // Haken zeichnet sich darüber. Darunter der Satz „fett + grau".
   return (
     <div
-      className={`fixed inset-0 z-[92] grid place-items-center bg-paper/80 backdrop-blur-xl transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[92] grid place-items-center bg-[#0c1010]/40 backdrop-blur-md transition-opacity duration-500 ${
         fading ? "opacity-0" : "opacity-100"
       }`}
       role="status"
       aria-live="polite"
       onClick={close}
     >
-      <div className="animate-rise flex w-full max-w-[340px] flex-col items-center px-6 text-center">
-        <SuccessSeal size={64} />
-        <p className="mt-4 text-balance text-[24px] font-bold leading-[1.2] tracking-[-0.02em] text-ink">{data.satz}</p>
-        {/* Vertrauen: ruhige Karte statt Zeilen-Stapel. */}
-        <div className="mt-8 flex w-full items-start gap-3.5 rounded-[22px] bg-fill px-4 py-4 text-left">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper text-primary" aria-hidden>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <rect x="5" y="10.5" width="14" height="10" rx="3" stroke="currentColor" strokeWidth="2" />
-              <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <div className="se-card animate-rise">
+        <span className="se-stack" aria-hidden>
+          <span className="se-dots">
+            <Iris state="thinking" tone="farben" size={64} />
+          </span>
+          <span className="se-check">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path className="se-check-path" d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
           </span>
-          <span className="min-w-0">
-            <span className="block text-[15px] font-bold tracking-tight text-ink">
-              {data.offline ? t("shiftEnd.securing") : t("shiftEnd.secured")}
-            </span>
-            <span className="mt-0.5 block text-[14px] font-medium leading-snug text-soft">
-              {data.offline ? t("shiftEnd.securingSub") : t("shiftEnd.securedSub")}
-            </span>
-          </span>
-        </div>
-        <span className="mt-8 block h-1 w-16 overflow-hidden rounded-full bg-fill" aria-hidden>
+        </span>
+        <p className="se-text">
+          <b>{data.satz}</b>
+          {data.dur && <span> {data.dur} gearbeitet{data.where ? `, ${data.where}` : ""}.</span>}
+        </p>
+        <p className="se-safe">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <rect x="5" y="10.5" width="14" height="10" rx="3" stroke="currentColor" strokeWidth="2" />
+            <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          {data.offline ? t("shiftEnd.securing") : t("shiftEnd.secured")}
+        </p>
+        <span className="mt-6 block h-1 w-16 overflow-hidden rounded-full bg-fill" aria-hidden>
           <span className="seal2-timer block h-full w-full rounded-full bg-soft/50" />
         </span>
       </div>

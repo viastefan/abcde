@@ -97,7 +97,7 @@ export default function SiteKi({ more = true }: { more?: boolean }) {
   const step = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
   const steps = [1, 2, 3];
   return (
-    <section className="ki-sec" aria-labelledby="ki-h">
+    <section className="ki-sec site-keep" aria-labelledby="ki-h">
       <div ref={wrap} className="ki-wrap">
         <div className="ki-stick">
           <div className={`ki-bg ki-bg-${step}`} aria-hidden />

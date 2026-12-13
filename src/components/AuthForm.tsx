@@ -1,5 +1,7 @@
 "use client";
 
+import { rememberJoin } from "@/lib/joinCode";
+
 import { useT } from "@/lib/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -154,6 +156,14 @@ export default function AuthForm({
   /** Vorgefüllte Adresse (aus dem Login-Link der Zugangs-Mail). */
   initialIdentifier?: string;
 }) {
+  // Mit Code beitreten (13.12.2026): ?code=… bzw. ?rolle=team merken,
+  // damit nach dem Anmelden direkt die Code-Eingabe kommt.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const c = q.get("code");
+    if (c) rememberJoin(c);
+    else if (q.get("rolle") === "team") rememberJoin("");
+  }, []);
   const { t } = useT();
   const NET_ERROR = t("common.tryAgain");
   const ROLE_LABEL: Record<string, string> = { worker: t("role.worker"), client: t("role.client") };

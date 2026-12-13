@@ -1,5 +1,6 @@
 "use client";
 
+import SiteCodeJoin from "./site/SiteCodeJoin";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -85,6 +86,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
             ))}
           </nav>
           <div className="flex items-center gap-2.5">
+            <SiteCodeJoin className="hidden md:inline-flex" />
             <Link
               href="/register?von=kopf"
               className="site-btn hidden h-9 items-center rounded-full px-4 text-[14px] font-bold transition sm:inline-flex"

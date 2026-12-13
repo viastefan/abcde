@@ -24,7 +24,7 @@ const WEGE = {
     label: "site.menschen.team.label",
     text: "site.menschen.team.text",
     cta: "site.menschen.team.cta",
-    href: "/register",
+    href: "/register?von=team&rolle=team",
   },
 } as const;
 

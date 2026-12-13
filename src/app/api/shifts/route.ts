@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { evaluateGeoFlag } from "@/lib/geo";
@@ -13,6 +13,7 @@ import { storePhoto } from "@/lib/photos";
 import { deleteJson, listJson, putJson } from "@/lib/store";
 import { isMonthLocked } from "@/lib/terms";
 import { normalizeShift } from "@/lib/normalize";
+import { formatDuration, netMs } from "@/lib/types";
 import type {
   BreakPeriod,
   Company,
@@ -527,6 +528,28 @@ export async function PATCH(req: Request) {
       ),
       gameFeedbackForStop(user, shift),
     ]);
+    // Abschluss-Meldung (Stefan, 13.12.2026, 19:30 Uhr): Push ans
+    // eigene Handy und an den Admin — je nach Push-Einstellungen. Die
+    // Person selbst bekommt nur den Push, der Admin zusätzlich den
+    // Eintrag in seinen Hinweisen. Fehler blockieren den Stopp nie.
+    after(async () => {
+      const dur = formatDuration(netMs(shift));
+      const where = shift.label ? ` · ${shift.label}` : "";
+      const { pushToUser } = await import("@/lib/push");
+      await pushToUser({ userEmail: user.email, kind: "shift.done", title: "Schicht beendet", body: `${dur} gearbeitet${where}` }).catch(() => 0);
+      const meRec = await findUser(user.email).catch(() => null);
+      const company = meRec ? await companyOfUser(meRec).catch(() => null) : null;
+      const owner = company?.ownerEmail?.toLowerCase();
+      if (owner && owner !== user.email.toLowerCase()) {
+        await notifyUser({
+          userEmail: owner,
+          companyId: company!.id,
+          kind: "shift.done",
+          title: `${(user.name || user.email).split(" ")[0]} hat die Schicht beendet`,
+          body: `${dur}${where}`,
+        }).catch(() => undefined);
+      }
+    });
     return NextResponse.json({ shift, ...(game ? { game } : {}) });
   }
   return NextResponse.json({ shift });
