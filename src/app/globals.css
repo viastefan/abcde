@@ -3588,3 +3588,11 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
   font-weight: 800 !important;
   letter-spacing: -0.035em !important;
 }
+
+/* Schicht-Detail: Kacheln für den Arbeitsschein (13.12.2026). */
+.sd-tile{display:block;border-radius:22px;background:color-mix(in srgb,var(--color-fill,#ece9e3) 60%,transparent);padding:14px 14px 13px;text-align:left;transition:transform .18s cubic-bezier(.32,.72,0,1),background .2s,box-shadow .2s;min-width:0}
+.sd-tile:active{transform:scale(.97)}
+.sd-tile.is-on{background:var(--color-paper,#fff);box-shadow:0 0 0 2px var(--color-ink,#15130f)}
+.sd-panel{animation:sd-in .32s cubic-bezier(.32,.72,0,1) both}
+@keyframes sd-in{from{opacity:0;transform:translateY(-6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.sd-panel{animation:none}}

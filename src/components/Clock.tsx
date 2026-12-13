@@ -255,6 +255,43 @@ function PinIcon() {
   );
 }
 
+function Check() {
+  return (
+    <span aria-label="erledigt" className="grid h-[17px] w-[17px] shrink-0 place-items-center rounded-full bg-live text-white">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+    </span>
+  );
+}
+
+/** Zeitleiste einer Schicht: Arbeit grün, Pausen violett, Anfang und Ende darunter. */
+function ShiftBar({ shift }: { shift: Shift }) {
+  const start = new Date(shift.startAt).getTime();
+  const end = shift.endAt ? new Date(shift.endAt).getTime() : Date.now();
+  const span = Math.max(1, end - start);
+  const pauses = (shift.breaks || [])
+    .map((b) => {
+      const a = Math.max(start, new Date(b.startAt).getTime());
+      const z = Math.min(end, b.endAt ? new Date(b.endAt).getTime() : end);
+      return z > a ? { left: ((a - start) / span) * 100, width: ((z - a) / span) * 100, id: b.id } : null;
+    })
+    .filter(Boolean) as { left: number; width: number; id: string }[];
+  return (
+    <div className="mt-4" aria-hidden>
+      <div className="relative h-2.5 overflow-hidden rounded-full bg-live">
+        {pauses.map((p) => (
+          <span
+            key={p.id}
+            className="absolute inset-y-0"
+            style={{ left: `${p.left}%`, width: `max(4px, ${p.width}%)`, background: "var(--color-pause)" }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Clock({
   shifts,
   onChanged,
@@ -305,6 +342,48 @@ export default function Clock({
   const [signName, setSignName] = useState<Record<string, string>>({});
   const [signNote, setSignNote] = useState<Record<string, string>>({});
   const [driveOpenId, setDriveOpenId] = useState<string | null>(null);
+  const [sendOpenId, setSendOpenId] = useState<string | null>(null);
+
+  /** Genau ein Feld im Schicht-Detail ist offen; erneutes Tippen schließt es. */
+  function openPanel(s: Shift, kind: "send" | "self" | "kunde" | "drive") {
+    const isOpen =
+      (kind === "send" && sendOpenId === s.id) ||
+      (kind === "self" && empSignOpenId === s.id) ||
+      (kind === "kunde" && signOpenId === s.id) ||
+      (kind === "drive" && driveOpenId === s.id);
+    setSendOpenId(!isOpen && kind === "send" ? s.id : null);
+    setEmpSignOpenId(!isOpen && kind === "self" ? s.id : null);
+    setSignOpenId(!isOpen && kind === "kunde" ? s.id : null);
+    setDriveOpenId(!isOpen && kind === "drive" ? s.id : null);
+    if (!isOpen && kind === "drive") {
+      setDriveFrom((prev) => ({ ...prev, [s.id]: prev[s.id] || timeInputValue(s.startAt) }));
+      setDriveTo((prev) => ({ ...prev, [s.id]: prev[s.id] || (s.endAt ? timeInputValue(s.endAt) : "") }));
+    }
+  }
+
+  /** Arbeitsschein als PDF-Datei über das Teilen-Menü des Geräts weitergeben. */
+  async function shareReport(s: Shift) {
+    const url = `/api/shifts/report?id=${encodeURIComponent(s.id)}`;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("load");
+      const blob = await res.blob();
+      const file = new File([blob], `arbeitsschein-${s.startAt.slice(0, 10)}.pdf`, { type: "application/pdf" });
+      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+      if (nav.share && nav.canShare?.({ files: [file] })) {
+        await nav.share({ files: [file], title: "Arbeitsschein" });
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return;
+      setReportNote((prev) => ({ ...prev, [s.id]: "Teilen ging gerade nicht. Über „Arbeitsschein“ öffnen und dort teilen." }));
+    }
+  }
   const [driveFrom, setDriveFrom] = useState<Record<string, string>>({});
   const [driveTo, setDriveTo] = useState<Record<string, string>>({});
   const [driveNote, setDriveNote] = useState<Record<string, string>>({});
@@ -1394,160 +1473,103 @@ export default function Clock({
                 <div className="px-3">
                 {detailOpenId === s.id && (
                 <div className="pb-4">
-                {/* Logbuch (Stefan, 12.12.2026, 11:19 Uhr, nach dem Pland-
-                    Vorbild, in Schiftas cleanem Stil): ruhige Fakten-
-                    Zeilen — IST gross, SOLL klein daneben —, Pausen,
-                    unten die Leiste „Bezahlte Stunden" als Abschluss
-                    und die Siegel-Zeile (fälschungssicher gesichert).
-                    KEINE Linien (App-Regel): Trennung nur über Luft. */}
-                <div className="overflow-hidden rounded-2xl bg-fill/60 px-4 pb-2 pt-3">
-                  <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-faint">Logbuch</p>
-                  <div className="flex items-baseline justify-between gap-3 pt-1.5">
-                    <span className="text-[14px] font-semibold text-soft">Datum</span>
-                    <span className="text-right text-[14.5px] font-bold tabular-nums">
-                      {new Date(s.startAt).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                    <span className="text-[14px] font-semibold text-soft">Uhrzeit</span>
-                    <span className="flex flex-col items-end">
-                      <span className="text-[14.5px] font-bold tabular-nums">
-                        {clockTime(s.startAt)} – {s.endAt ? clockTime(s.endAt) : "…"} Uhr
-                      </span>
-                      {sollFor(s) && (
-                        <span className="text-[14px] font-semibold tabular-nums text-faint">
-                          Soll {sollFor(s)!.von}{sollFor(s)!.bis ? ` – ${sollFor(s)!.bis}` : ""} Uhr
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                    <span className="text-[14px] font-semibold text-soft">Erfasste Zeit</span>
-                    <span className="flex flex-col items-end">
-                      <span className="text-[14.5px] font-bold tabular-nums">{formatDuration(netMs(s))}</span>
-                      {sollFor(s)?.dauerMs != null && (
-                        <span className="text-[14px] font-semibold tabular-nums text-faint">
-                          Soll {formatDuration(sollFor(s)!.dauerMs!)}
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                    <span className="text-[14px] font-semibold text-soft">Pausenzeit</span>
-                    <span className="text-[14.5px] font-bold tabular-nums">
-                      {formatDuration(breakMsTotal(s))}
-                      {s.breakMinutesFixed ? <span className="ml-1.5 text-[14px] font-semibold text-faint">pauschal</span> : null}
-                    </span>
-                  </div>
-                  {driveMsTotal(s) > 0 && (
-                    <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                      <span className="text-[14px] font-semibold text-soft">Fahrzeit</span>
-                      <span className="text-[14.5px] font-bold tabular-nums">{formatDuration(driveMsTotal(s))}</span>
+                {/* Schicht-Detail neu (13.12.2026, Stefan: „ganz anders, besser"):
+                    oben die Zeitspanne groß mit einer Zeitleiste (Arbeit grün,
+                    Pausen violett), drei Kennzahlen, darunter Siegel und
+                    Standort als ruhige Kapseln, dann vier Kacheln für den
+                    Arbeitsschein — genau ein Feld ist offen. Keine Labels
+                    über Gruppen, keine Linien. */}
+                <div className="sd-hero rounded-[22px] bg-fill/60 px-4 pb-4 pt-4">
+                  <p className="text-[27px] font-extrabold leading-none tracking-[-0.035em] tabular-nums">
+                    {clockTime(s.startAt)} – {s.endAt ? clockTime(s.endAt) : "…"}
+                    <span className="ml-1.5 text-[17px] font-bold text-soft">Uhr</span>
+                  </p>
+                  <p className="mt-1.5 text-[15px] font-semibold text-soft">
+                    {new Date(s.startAt).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}
+                    {sollFor(s) ? `, geplant ${sollFor(s)!.von}${sollFor(s)!.bis ? `–${sollFor(s)!.bis}` : ""} Uhr` : ""}
+                  </p>
+                  <ShiftBar shift={s} />
+                  <div className={`mt-4 grid gap-2 ${driveMsTotal(s) > 0 ? "grid-cols-3" : "grid-cols-2"}`}>
+                    <div className="rounded-2xl bg-paper px-3.5 py-3">
+                      <p className="text-[20px] font-extrabold tabular-nums tracking-tight">{formatDuration(netMs(s))}</p>
+                      <p className="mt-0.5 text-[14px] font-semibold text-soft">
+                        Bezahlt{sollFor(s)?.dauerMs != null ? `, Soll ${formatDuration(sollFor(s)!.dauerMs!)}` : ""}
+                      </p>
                     </div>
-                  )}
-                  {s.lateEntry && (
-                    <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                      <span className="text-[14px] font-semibold text-soft">Erfassung</span>
-                      <span className="text-[14.5px] font-bold">Nachgetragen</span>
+                    <div className="rounded-2xl bg-paper px-3.5 py-3">
+                      <p className="text-[20px] font-extrabold tabular-nums tracking-tight">{formatDuration(breakMsTotal(s))}</p>
+                      <p className="mt-0.5 text-[14px] font-semibold text-soft">Pause{s.breakMinutesFixed ? ", pauschal" : ""}</p>
                     </div>
+                    {driveMsTotal(s) > 0 && (
+                      <div className="rounded-2xl bg-paper px-3.5 py-3">
+                        <p className="text-[20px] font-extrabold tabular-nums tracking-tight">{formatDuration(driveMsTotal(s))}</p>
+                        <p className="mt-0.5 text-[14px] font-semibold text-soft">Fahrzeit</p>
+                      </div>
+                    )}
+                  </div>
+                  {(s.breaks || []).length > 0 && (
+                    <ul className="mt-3 flex flex-col gap-1">
+                      {(s.breaks || []).map((b) => (
+                        <li key={b.id} className="flex items-center gap-2 text-[14px] font-semibold text-soft">
+                          <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: "var(--color-pause)" }} aria-hidden />
+                          Pause {clockTime(b.startAt)}–{b.endAt ? clockTime(b.endAt) : "…"} Uhr
+                          {b.endAt ? `, ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}` : ""}
+                        </li>
+                      ))}
+                    </ul>
                   )}
                   {s.closeout && (
-                    <div className="flex items-baseline justify-between gap-3 pt-2.5">
-                      <span className="text-[14px] font-semibold text-soft">Abschluss</span>
-                      <span className="text-right text-[14.5px] font-bold">
-                        {CONDITION_LABELS[s.closeout.condition]}
-                        {s.closeout.note ? <span className="block text-[14px] font-semibold text-soft">„{s.closeout.note}"</span> : null}
-                      </span>
-                    </div>
-                  )}
-                  {s.geoFlag && (
-                    <p className="pt-2.5 text-[14px] font-semibold leading-snug text-warn">
-                      Start {s.geoFlag.distanceM} m von „{s.geoFlag.siteName}" (Radius {s.geoFlag.radiusM} m)
+                    <p className="mt-3 text-[14px] font-semibold text-soft">
+                      Abschluss: <span className="text-ink">{CONDITION_LABELS[s.closeout.condition]}</span>
+                      {s.closeout.note ? ` „${s.closeout.note}"` : ""}
                     </p>
                   )}
-                  {s.offline && (
-                    <p className="pt-2.5 text-[14px] font-semibold text-soft">
-                      Offline erfasst{s.id.startsWith("offline-") ? " · Sync offen" : ""}
+                  {s.geoFlag && (
+                    <p className="mt-2 text-[14px] font-semibold leading-snug text-warn">
+                      Start {s.geoFlag.distanceM} m von „{s.geoFlag.siteName}" entfernt (Radius {s.geoFlag.radiusM} m)
                     </p>
                   )}
                   {s.approval?.status === "zurueck" && s.approval.comment && (
-                    <p className="pt-2.5 text-[14px] font-semibold leading-snug text-warn">
-                      Zurückgeschickt: „{s.approval.comment}"
-                    </p>
+                    <p className="mt-2 text-[14px] font-semibold leading-snug text-warn">Zurückgeschickt: „{s.approval.comment}"</p>
                   )}
                 </div>
-                {/* Abschluss-Leiste des Logbuchs: die bezahlten Stunden. */}
-                <div className="mt-3 flex items-center justify-between rounded-2xl bg-ink px-4 py-3.5">
-                  <span className="text-[14px] font-bold text-white">Bezahlte Stunden</span>
-                  <span className="text-[19px] font-extrabold tabular-nums text-white">{formatDuration(netMs(s))}</span>
+
+                {/* Siegel und Standort als Kapseln statt roher Koordinaten. */}
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-fill/60 px-3 py-1.5 text-[14px] font-semibold">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-live)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4.5" />
+                    </svg>
+                    Fälschungssicher
+                  </span>
+                  {s.startGeo && (
+                    <a href={osmPointUrl(s.startGeo.lat, s.startGeo.lng)} target="_blank" rel="noreferrer" title={coordsText(s.startGeo)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-fill/60 px-3 py-1.5 text-[14px] font-semibold transition active:scale-95">
+                      <PinIcon /> Start-Ort
+                    </a>
+                  )}
+                  {s.endGeo && (
+                    <a href={osmPointUrl(s.endGeo.lat, s.endGeo.lng)} target="_blank" rel="noreferrer" title={coordsText(s.endGeo)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-fill/60 px-3 py-1.5 text-[14px] font-semibold transition active:scale-95">
+                      <PinIcon /> Stopp-Ort
+                    </a>
+                  )}
+                  {s.lateEntry && <span className="rounded-full bg-fill/60 px-3 py-1.5 text-[14px] font-semibold">Nachgetragen</span>}
+                  {s.offline && (
+                    <span className="rounded-full bg-fill/60 px-3 py-1.5 text-[14px] font-semibold">
+                      Offline erfasst{s.id.startsWith("offline-") ? ", wird abgeglichen" : ""}
+                    </span>
+                  )}
                 </div>
-                {/* Siegel-Zeile (Vertrauens-Moment, Stefan, 11:20 Uhr):
-                    Die Sicherung ist im Detail sichtbar, nicht nur im
-                    Pop-up. */}
-                <p className="mt-2.5 flex items-center gap-1.5 text-[14px] font-semibold text-soft">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--color-live, #2e7d46)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
-                    <path d="M9 12l2 2 4-4.5" />
-                  </svg>
-                  Fälschungssicher im Protokoll gesichert
-                  {s.employeeSignature ? " · Unterschrieben" : ""}
-                </p>
-                {/* Start-Standorte der Schicht (Bündel 11): wo ein- und
-                    beendet wurde — Koordinaten + Karten-Link. */}
-                {(s.startGeo || s.endGeo) && (
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-faint">
-                    {s.startGeo && (
-                      <span className="inline-flex items-center gap-1">
-                        <PinIcon /> Start {coordsText(s.startGeo)}{" "}
-                        <a
-                          href={osmPointUrl(s.startGeo.lat, s.startGeo.lng)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
-                        >
-                          Karte
-                        </a>
-                      </span>
-                    )}
-                    {s.endGeo && (
-                      <span className="inline-flex items-center gap-1">
-                        <PinIcon /> Stopp {coordsText(s.endGeo)}{" "}
-                        <a
-                          href={osmPointUrl(s.endGeo.lat, s.endGeo.lng)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
-                        >
-                          Karte
-                        </a>
-                      </span>
-                    )}
-                  </p>
-                )}
-                {/* Jede Pause als eigene, feste Zeile — Von–Bis + Dauer,
-                    getrennt von der Arbeitszeit ausgewiesen. */}
-                {(s.breaks || []).length > 0 && (
-                  <ul className="mt-2 flex flex-col gap-1">
-                    {(s.breaks || []).map((b) => (
-                      <li key={b.id} className="text-[14px] font-semibold text-pause">
-                        ❚❚ Pause {clockTime(b.startAt)}–{b.endAt ? clockTime(b.endAt) : "…"} Uhr
-                        {b.endAt
-                          ? ` · ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}`
-                          : ""}
-                        {b.startGeo ? " · Standort ✓" : ""}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {s.note && <p className="mt-1 text-sm text-soft">{s.note}</p>}
+                {s.note && <p className="mt-3 text-[15px] font-medium text-soft">„{s.note}"</p>}
 
                 {s.story && s.story.length > 0 && (
                   <>
                     <button
                       onClick={() => setStoryOpenId(storyOpenId === s.id ? null : s.id)}
-                      className="mt-2 text-[14px] font-semibold text-ink transition hover:opacity-70"
+                      className="mt-3 text-[14px] font-semibold text-ink transition hover:opacity-70"
                     >
-                      Story · {s.story.length} {s.story.length === 1 ? "Moment" : "Momente"} {storyOpenId === s.id ? "▾" : "▸"}
+                      {s.story.length} {s.story.length === 1 ? "Moment" : "Momente"} {storyOpenId === s.id ? "ausblenden" : "ansehen"}
                     </button>
                     {storyOpenId === s.id && (
                       <div className="mt-4">
@@ -1557,177 +1579,165 @@ export default function Clock({
                   </>
                 )}
 
-                {/* Session-Bericht: PDF ansehen, an die Gegenseite senden, vom Kunden unterschreiben lassen */}
-                <div className="mt-4 rounded-2xl bg-fill/60 px-4 py-3.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <a
-                      href={`/api/shifts/report?id=${s.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70"
-                    >
-                      PDF
-                    </a>
-                    {s.storyReport ? (
-                      <span className="text-[14px] text-soft">
-                        Gesendet an {s.storyReport.sentTo} ·{" "}
-                        {new Date(s.storyReport.sentAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
-                      </span>
-                    ) : (
-                      <span className="text-[14px] text-faint">Noch nicht gesendet</span>
-                    )}
-                  </div>
-                  <div className="mt-3 flex gap-2">
-                    <input
-                      value={reportTo[s.id] || ""}
-                      onChange={(e) => setReportTo((prev) => ({ ...prev, [s.id]: e.target.value }))}
-                      placeholder="E-Mail"
-                      inputMode="email"
-                      className="min-w-0 flex-1 rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
-                      aria-label="Empfänger für den Session-Bericht"
-                    />
-                    <button
-                      onClick={() => sendReport(s)}
-                      disabled={busy || !(reportTo[s.id] || "").trim()}
-                      className="shrink-0 rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
-                    >
-                      Senden
-                    </button>
-                  </div>
-                  {reportNote[s.id] && <p className="mt-2 text-[14px] text-soft">{reportNote[s.id]}</p>}
-
-                  {/* Eigene Unterschrift (Arbeitsschein, Bündel 8) */}
-                  <div className="mt-4 pt-3.5">
-                    {s.employeeSignature ? (
-                      <div className="flex flex-wrap items-center gap-3">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={s.employeeSignature.imageUrl}
-                          alt={`Unterschrift von ${s.employeeSignature.name}`}
-                          className="h-12 rounded-lg bg-white px-2 py-1 ring-1 ring-line"
-                        />
-                        <p className="text-[14px] text-soft">
-                          Unterschrieben · <span className="font-semibold text-ink">{s.employeeSignature.name}</span> ·{" "}
-                          {new Date(s.employeeSignature.signedAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
-                        </p>
-                        <button
-                          onClick={() => setEmpSignOpenId(empSignOpenId === s.id ? null : s.id)}
-                          className="text-[14px] font-medium text-faint transition hover:text-ink"
-                        >
-                          Erneut
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => setEmpSignOpenId(empSignOpenId === s.id ? null : s.id)}
-                        className="text-[14px] font-semibold text-ink transition hover:opacity-70"
-                      >
-                        Selbst unterschreiben {empSignOpenId === s.id ? "▾" : "▸"}
-                      </button>
-                    )}
-                    {empSignOpenId === s.id && (
-                      <div className="mt-3">
-                        <input
-                          value={empSignName[s.id] || ""}
-                          onChange={(e) => setEmpSignName((prev) => ({ ...prev, [s.id]: e.target.value }))}
-                          placeholder="Dein Name"
-                          className="mb-2.5 w-full rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
-                          aria-label="Dein Name"
-                        />
-                        <SignaturePad onSave={(dataUrl) => saveEmployeeSignature(s, dataUrl)} busy={busy} />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Kundenunterschrift auf dem Bericht */}
-                  <div className="mt-3 pt-3.5">
-                    {s.signature ? (
-                      <div className="flex flex-wrap items-center gap-3">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={s.signature.imageUrl}
-                          alt={`Unterschrift von ${s.signature.name}`}
-                          className="h-12 rounded-lg bg-white px-2 py-1 ring-1 ring-line"
-                        />
-                        <p className="text-[14px] text-soft">
-                          Kunde · <span className="font-semibold text-ink">{s.signature.name}</span> ·{" "}
-                          {new Date(s.signature.signedAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })}
-                        </p>
-                        <button
-                          onClick={() => setSignOpenId(signOpenId === s.id ? null : s.id)}
-                          className="text-[14px] font-medium text-faint transition hover:text-ink"
-                        >
-                          Erneut
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => setSignOpenId(signOpenId === s.id ? null : s.id)}
-                        className="text-[14px] font-semibold text-ink transition hover:opacity-70"
-                      >
-                        Kunde unterschreiben {signOpenId === s.id ? "▾" : "▸"}
-                      </button>
-                    )}
-                    {signOpenId === s.id && (
-                      <div className="mt-3">
-                        <input
-                          value={signName[s.id] || ""}
-                          onChange={(e) => setSignName((prev) => ({ ...prev, [s.id]: e.target.value }))}
-                          placeholder="Name des Unterzeichners"
-                          className="mb-2.5 w-full rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
-                          aria-label="Name des Unterzeichners"
-                        />
-                        <SignaturePad onSave={(dataUrl) => saveSignature(s, dataUrl)} busy={busy} />
-                      </div>
-                    )}
-                    {signNote[s.id] && <p className="mt-2 text-[14px] text-soft">{signNote[s.id]}</p>}
-                  </div>
-
-                  {/* Fahrzeit nachträglich eintragen */}
-                  <div className="mt-3 pt-3">
-                    <button
-                      onClick={() => {
-                        setDriveOpenId(driveOpenId === s.id ? null : s.id);
-                        setDriveFrom((prev) => ({ ...prev, [s.id]: prev[s.id] || timeInputValue(s.startAt) }));
-                        setDriveTo((prev) => ({ ...prev, [s.id]: prev[s.id] || (s.endAt ? timeInputValue(s.endAt) : "") }));
-                      }}
-                      className="text-[14px] font-semibold text-ink transition hover:opacity-70"
-                    >
-                      Fahrzeit nachtragen {driveOpenId === s.id ? "▾" : "▸"}
-                    </button>
-                    {driveOpenId === s.id && (
-                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                        <label className="flex items-center gap-1.5 text-[14px] text-soft">
-                          Von
-                          <input
-                            type="time"
-                            value={driveFrom[s.id] || ""}
-                            onChange={(e) => setDriveFrom((prev) => ({ ...prev, [s.id]: e.target.value }))}
-                            className="rounded-xl bg-white px-2.5 py-2 text-sm outline-none ring-1 ring-line focus:ring-2 focus:ring-ink/70"
-                          />
-                        </label>
-                        <label className="flex items-center gap-1.5 text-[14px] text-soft">
-                          bis
-                          <input
-                            type="time"
-                            value={driveTo[s.id] || ""}
-                            onChange={(e) => setDriveTo((prev) => ({ ...prev, [s.id]: e.target.value }))}
-                            className="rounded-xl bg-white px-2.5 py-2 text-sm outline-none ring-1 ring-line focus:ring-2 focus:ring-ink/70"
-                          />
-                        </label>
-                        <button
-                          onClick={() => addDriveRetro(s)}
-                          disabled={busy || !driveFrom[s.id] || !driveTo[s.id]}
-                          className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-                        >
-                          Eintragen
-                        </button>
-                      </div>
-                    )}
-                    {driveNote[s.id] && <p className="mt-2 text-[14px] text-soft">{driveNote[s.id]}</p>}
-                  </div>
+                {/* Arbeitsschein: vier Kacheln, darunter genau ein offenes Feld. */}
+                <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
+                  <a href={`/api/shifts/report?id=${s.id}`} target="_blank" rel="noreferrer" className="sd-tile">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/icons3d/dokumente.png" alt="" className="h-9 w-9 object-contain" />
+                    <span className="mt-2 block text-[16px] font-bold tracking-tight">Arbeitsschein</span>
+                    <span className="block truncate text-[14px] font-semibold text-soft">PDF ansehen</span>
+                  </a>
+                  <button type="button" onClick={() => openPanel(s, "send")} aria-expanded={sendOpenId === s.id} className={`sd-tile ${sendOpenId === s.id ? "is-on" : ""}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/icons3d/chat.png" alt="" className="h-9 w-9 object-contain" />
+                    <span className="mt-2 block text-[16px] font-bold tracking-tight">Senden</span>
+                    <span className="block truncate text-[14px] font-semibold text-soft">
+                      {s.storyReport ? `An ${s.storyReport.sentTo}` : "Mail, Teilen"}
+                    </span>
+                  </button>
+                  <button type="button" onClick={() => openPanel(s, "self")} aria-expanded={empSignOpenId === s.id} className={`sd-tile ${empSignOpenId === s.id ? "is-on" : ""}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/icons3d/vertrag.png" alt="" className="h-9 w-9 object-contain" />
+                    <span className="mt-2 flex items-center gap-1.5 text-[16px] font-bold tracking-tight">
+                      Unterschrift{s.employeeSignature && <Check />}
+                    </span>
+                    <span className="block truncate text-[14px] font-semibold text-soft">
+                      {s.employeeSignature ? s.employeeSignature.name : "Von dir"}
+                    </span>
+                  </button>
+                  <button type="button" onClick={() => openPanel(s, "kunde")} aria-expanded={signOpenId === s.id} className={`sd-tile ${signOpenId === s.id ? "is-on" : ""}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/icons3d/freigabe.png" alt="" className="h-9 w-9 object-contain" />
+                    <span className="mt-2 flex items-center gap-1.5 text-[16px] font-bold tracking-tight">
+                      Kunde{s.signature && <Check />}
+                    </span>
+                    <span className="block truncate text-[14px] font-semibold text-soft">
+                      {s.signature ? s.signature.name : "Vor Ort"}
+                    </span>
+                  </button>
                 </div>
 
+                {sendOpenId === s.id && (
+                  <div className="sd-panel mt-2 rounded-[22px] bg-fill/60 p-3">
+                    <div className="flex gap-2">
+                      <input
+                        value={reportTo[s.id] || ""}
+                        onChange={(e) => setReportTo((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                        onKeyDown={(e) => { if (e.key === "Enter") void sendReport(s); }}
+                        placeholder="E-Mail des Kunden"
+                        inputMode="email"
+                        autoFocus
+                        className="min-w-0 flex-1 rounded-2xl bg-paper px-4 py-3 text-[16px] font-medium outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/40"
+                        aria-label="Empfänger für den Arbeitsschein"
+                      />
+                      <button
+                        onClick={() => sendReport(s)}
+                        disabled={busy || !(reportTo[s.id] || "").trim()}
+                        className="shrink-0 rounded-full bg-ink px-5 py-3 text-[15px] font-bold text-paper transition active:scale-95 disabled:opacity-40"
+                      >
+                        Senden
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void shareReport(s)}
+                      className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-paper py-3 text-[15px] font-bold transition active:scale-[0.98]"
+                    >
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7" />
+                      </svg>
+                      Übers Handy teilen
+                    </button>
+                    {reportNote[s.id] && <p className="mt-2.5 px-1 text-[14px] font-semibold text-soft">{reportNote[s.id]}</p>}
+                    {s.storyReport && !reportNote[s.id] && (
+                      <p className="mt-2.5 px-1 text-[14px] font-semibold text-soft">
+                        Zuletzt an {s.storyReport.sentTo} am{" "}
+                        {new Date(s.storyReport.sentAt).toLocaleDateString("de-DE", { day: "numeric", month: "long" })}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {empSignOpenId === s.id && (
+                  <div className="sd-panel mt-2 rounded-[22px] bg-fill/60 p-3">
+                    {s.employeeSignature && (
+                      <div className="mb-3 flex items-center gap-3 px-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={s.employeeSignature.imageUrl} alt={`Unterschrift von ${s.employeeSignature.name}`} className="h-12 rounded-xl bg-paper px-2 py-1" />
+                        <p className="text-[14px] font-semibold text-soft">
+                          {new Date(s.employeeSignature.signedAt).toLocaleDateString("de-DE", { day: "numeric", month: "long" })}, unten neu unterschreiben
+                        </p>
+                      </div>
+                    )}
+                    <input
+                      value={empSignName[s.id] || ""}
+                      onChange={(e) => setEmpSignName((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                      placeholder="Dein Name"
+                      className="mb-2.5 w-full rounded-2xl bg-paper px-4 py-3 text-[16px] font-medium outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/40"
+                      aria-label="Dein Name"
+                    />
+                    <SignaturePad onSave={(dataUrl) => saveEmployeeSignature(s, dataUrl)} busy={busy} />
+                  </div>
+                )}
+
+                {signOpenId === s.id && (
+                  <div className="sd-panel mt-2 rounded-[22px] bg-fill/60 p-3">
+                    {s.signature && (
+                      <div className="mb-3 flex items-center gap-3 px-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={s.signature.imageUrl} alt={`Unterschrift von ${s.signature.name}`} className="h-12 rounded-xl bg-paper px-2 py-1" />
+                        <p className="text-[14px] font-semibold text-soft">
+                          {new Date(s.signature.signedAt).toLocaleDateString("de-DE", { day: "numeric", month: "long" })}, unten neu unterschreiben
+                        </p>
+                      </div>
+                    )}
+                    <input
+                      value={signName[s.id] || ""}
+                      onChange={(e) => setSignName((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                      placeholder="Name des Kunden"
+                      className="mb-2.5 w-full rounded-2xl bg-paper px-4 py-3 text-[16px] font-medium outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/40"
+                      aria-label="Name des Kunden"
+                    />
+                    <SignaturePad onSave={(dataUrl) => saveSignature(s, dataUrl)} busy={busy} />
+                    {signNote[s.id] && <p className="mt-2 px-1 text-[14px] font-semibold text-soft">{signNote[s.id]}</p>}
+                  </div>
+                )}
+
+                {driveOpenId === s.id && (
+                  <div className="sd-panel mt-2 rounded-[22px] bg-fill/60 p-3">
+                    <div className="flex items-center gap-2">
+                      <input type="time" aria-label="Fahrt von" value={driveFrom[s.id] || ""}
+                        onChange={(e) => setDriveFrom((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                        className="min-w-0 flex-1 rounded-2xl bg-paper px-3 py-3 text-[16px] font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ink/40" />
+                      <span className="text-[15px] font-semibold text-soft">bis</span>
+                      <input type="time" aria-label="Fahrt bis" value={driveTo[s.id] || ""}
+                        onChange={(e) => setDriveTo((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                        className="min-w-0 flex-1 rounded-2xl bg-paper px-3 py-3 text-[16px] font-semibold tabular-nums outline-none focus:ring-2 focus:ring-ink/40" />
+                    </div>
+                    <button
+                      onClick={() => addDriveRetro(s)}
+                      disabled={busy || !driveFrom[s.id] || !driveTo[s.id]}
+                      className="mt-2 w-full rounded-full bg-ink py-3 text-[15px] font-bold text-paper transition active:scale-[0.98] disabled:opacity-40"
+                    >
+                      Fahrzeit eintragen
+                    </button>
+                    {driveNote[s.id] && <p className="mt-2 px-1 text-[14px] font-semibold text-soft">{driveNote[s.id]}</p>}
+                  </div>
+                )}
+
+                {editId !== s.id && (
+                  <div className="mt-3 flex items-center gap-5 px-1">
+                    <button
+                      onClick={() => openPanel(s, "drive")}
+                      className={`text-[14px] font-semibold transition hover:text-ink ${driveOpenId === s.id ? "text-ink" : "text-soft"}`}
+                    >
+                      Fahrzeit nachtragen
+                    </button>
+                    <button onClick={() => startEdit(s)} className="text-[14px] font-semibold text-soft transition hover:text-ink">
+                      Bearbeiten
+                    </button>
+                  </div>
+                )}
                 {editId === s.id ? (
                   <div className="mt-3 flex flex-col gap-2">
                     <input value={editLabel} onChange={(e) => setEditLabel(e.target.value)} placeholder="Ort oder Kunde" className={inputCls} />
@@ -1755,14 +1765,7 @@ export default function Clock({
                       </button>
                     </div>
                   </div>
-                ) : (
-                  <button
-                    onClick={() => startEdit(s)}
-                    className="mt-2 text-[14px] font-medium text-faint transition hover:text-ink"
-                  >
-                    Bearbeiten
-                  </button>
-                )}
+                ) : null}
                 </div>
                 )}
                 </div>
