@@ -9,6 +9,7 @@ const LABELS: Record<keyof AutomationSettings, string> = {
   shiftReminder: "Schicht-Erinnerungen",
   weeklyReport: "Freitags-Wochenberichte",
   invoiceReminder: "Rechnungs-Erinnerungen",
+  correctionAutoCheck: "KI-Prüfung der Nachträge",
 };
 
 /**

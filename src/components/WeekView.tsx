@@ -1,27 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
 import {
   breakMsTotal,
   CONDITION_LABELS,
-  CORRECTION_STATUS_LABELS,
   formatDuration,
   netMs,
   type JobSite,
   type Shift,
-  type TimeCorrection,
 } from "@/lib/types";
 import { StoryTimeline } from "./SessionStory";
 import { ErrorNote } from "./UiStates";
-
-const inputCls =
-  "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
-const labelCls = "mb-1.5 block text-[14px] font-semibold text-soft";
-
-function localDateStr(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+import Nachtrag from "./Nachtrag";
 
 /** Montag 00:00 der Woche, in der `d` liegt. */
 function mondayOf(d: Date): Date {
@@ -52,22 +43,6 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
   const [offset, setOffset] = useState(0); // Wochen relativ zu heute
   const [reportState, setReportState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [openDay, setOpenDay] = useState<string | null>(null);
-  // Zeit-Nachtrag (Bündel 10): eigene Anträge + Einreich-Formular.
-  const [corrections, setCorrections] = useState<TimeCorrection[]>([]);
-  const [showCorrForm, setShowCorrForm] = useState(false);
-  const [corrBusy, setCorrBusy] = useState(false);
-  const [corrError, setCorrError] = useState<string | null>(null);
-  const [corrForm, setCorrForm] = useState(() => {
-    const y = new Date();
-    y.setDate(y.getDate() - 1);
-    return { date: localDateStr(y), label: "", startTime: "08:00", endTime: "16:00", breakMinutes: "30", reason: "" };
-  });
-
-  const loadCorrections = useCallback(async () => {
-    const res = await fetch("/api/corrections", { cache: "no-store" }).catch(() => null);
-    if (res?.ok) setCorrections((await res.json()).corrections || []);
-  }, []);
-
   /* Objekte der Firma für die Standort-Zeilen (Bündel 11). */
   const [sites, setSites] = useState<JobSite[]>([]);
   useEffect(() => {
@@ -80,50 +55,6 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
       alive = false;
     };
   }, []);
-
-  useEffect(() => {
-    void loadCorrections();
-  }, [loadCorrections]);
-
-  // Einstieg oben in der Zeiten-Ansicht (Stefan, 22:12 Uhr): Der
-  // „Nachtrag einreichen"-Knopf in der Uhr-Ansicht feuert dieses
-  // Ereignis — Formular klappt auf und scrollt in den Blick.
-  useEffect(() => {
-    const open = () => {
-      setShowCorrForm(true);
-      window.setTimeout(() => {
-        document.getElementById("nachtrag-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 60);
-    };
-    window.addEventListener("schifta:open-nachtrag", open);
-    return () => window.removeEventListener("schifta:open-nachtrag", open);
-  }, []);
-
-  async function submitCorrection() {
-    if (corrBusy) return;
-    setCorrBusy(true);
-    setCorrError(null);
-    const res = await fetch("/api/corrections", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        date: corrForm.date,
-        label: corrForm.label.trim() || undefined,
-        startTime: corrForm.startTime,
-        endTime: corrForm.endTime,
-        breakMinutes: Number(corrForm.breakMinutes) || 0,
-        reason: corrForm.reason.trim(),
-      }),
-    }).catch(() => null);
-    setCorrBusy(false);
-    if (!res?.ok) {
-      setCorrError((res && (await res.json().catch(() => null))?.error) || "Einreichen ging nicht.");
-      return;
-    }
-    setShowCorrForm(false);
-    setCorrForm((f) => ({ ...f, label: "", reason: "" }));
-    await loadCorrections();
-  }
 
   async function sendWeeklyReport() {
     setReportState("sending");
@@ -186,6 +117,9 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
         </div>
       </div>
       <p className="mt-2 text-[16px] font-semibold tracking-tight text-soft">{rangeLabel}</p>
+
+      {/* Nachtragen steht oben (13.12.2026): man braucht es oft. */}
+      <Nachtrag className="mt-6" />
 
       {/* Arbeitszeit + Pausenzeit: beide GROSS und leicht farbig in
           eigenem Container (Ansage Stefan, 23:56 Uhr). */}
@@ -347,103 +281,6 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           );
         })}
       </ul>
-
-      {/* ── Zeit nachtragen (Bündel 10) ─────────────────────────────── */}
-      <div className="mt-10">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-[17px] font-semibold tracking-tight">Zeit nachtragen</p>
-          {!showCorrForm && (
-            <button
-              onClick={() => setShowCorrForm(true)}
-              className="shrink-0 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80"
-            >
-              Nachtrag einreichen
-            </button>
-          )}
-        </div>
-
-        <div id="nachtrag-form">{showCorrForm && (
-          <div className="mt-4 rounded-card bg-white p-5 card-soft">
-            <div className="flex flex-col gap-3.5">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className={labelCls} htmlFor="nc-date">Datum</label>
-                  <input id="nc-date" type="date" value={corrForm.date} max={localDateStr(new Date())} onChange={(e) => setCorrForm({ ...corrForm, date: e.target.value })} className={inputCls} />
-                </div>
-                <div>
-                  <label className={labelCls} htmlFor="nc-label">Objekt / Einsatz</label>
-                  <input id="nc-label" value={corrForm.label} onChange={(e) => setCorrForm({ ...corrForm, label: e.target.value })} placeholder="Optional" className={inputCls} />
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className={labelCls} htmlFor="nc-start">Start</label>
-                  <input id="nc-start" type="time" value={corrForm.startTime} onChange={(e) => setCorrForm({ ...corrForm, startTime: e.target.value })} className={inputCls} />
-                </div>
-                <div>
-                  <label className={labelCls} htmlFor="nc-end">Ende</label>
-                  <input id="nc-end" type="time" value={corrForm.endTime} onChange={(e) => setCorrForm({ ...corrForm, endTime: e.target.value })} className={inputCls} />
-                </div>
-                <div>
-                  <label className={labelCls} htmlFor="nc-break">Pause (Min.)</label>
-                  <input id="nc-break" type="number" min={0} max={480} value={corrForm.breakMinutes} onChange={(e) => setCorrForm({ ...corrForm, breakMinutes: e.target.value })} className={inputCls} />
-                </div>
-              </div>
-              <div>
-                <label className={labelCls} htmlFor="nc-reason">Grund</label>
-                <input id="nc-reason" value={corrForm.reason} onChange={(e) => setCorrForm({ ...corrForm, reason: e.target.value })} placeholder="z. B. Schichtstart vergessen" className={inputCls} />
-              </div>
-            </div>
-            {corrError && (
-              <div className="mt-3">
-                <ErrorNote>{corrError}</ErrorNote>
-              </div>
-            )}
-            <div className="mt-5 flex gap-2">
-              <button onClick={() => setShowCorrForm(false)} className="flex-1 rounded-full bg-fill py-3 text-base font-semibold transition hover:bg-line">
-                Abbrechen
-              </button>
-              <button
-                onClick={() => void submitCorrection()}
-                disabled={corrBusy || !corrForm.reason.trim()}
-                className="flex-1 rounded-full bg-primary py-3 text-base font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
-              >
-                {corrBusy ? "Sendet …" : "Einreichen"}
-              </button>
-            </div>
-          </div>
-        )}</div>
-
-        {corrections.length > 0 && (
-          <ul className="mt-4 flex flex-col gap-2.5">
-            {corrections.slice(0, 6).map((c) => (
-              <li key={c.id} className="flex items-center gap-3 rounded-panel bg-fill px-4 py-3">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-semibold tracking-tight">
-                    {new Date(`${c.date}T12:00:00`).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })} ·{" "}
-                    {c.startTime}–{c.endTime} Uhr{c.label ? ` · ${c.label}` : ""}
-                  </span>
-                  <span className="block truncate text-[14px] text-faint">
-                    „{c.reason}"
-                    {c.status === "abgelehnt" && c.decisionNote ? ` — Admin: „${c.decisionNote}"` : ""}
-                  </span>
-                </span>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold ${
-                    c.status === "ausstehend"
-                      ? "bg-pause/15 text-warn"
-                      : c.status === "freigegeben"
-                        ? "bg-live/15 text-live"
-                        : "bg-danger/10 text-danger"
-                  }`}
-                >
-                  {CORRECTION_STATUS_LABELS[c.status]}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
 
       {offset === 0 && (
         <div className="mt-8 flex items-center justify-between gap-3">

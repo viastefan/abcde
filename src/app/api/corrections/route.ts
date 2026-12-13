@@ -6,8 +6,16 @@ import { companyOfUser } from "@/lib/company";
 import { correctionGrossMinutes, correctionPath, listCorrections } from "@/lib/corrections";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
-import { putJson } from "@/lib/store";
+import { listJson, putJson, updateJson } from "@/lib/store";
+import { berlinToday, missingFromPlan, ruleCheck, toCheck } from "@/lib/correction-check";
+import { decideCorrection, KI_ACTOR } from "@/lib/correction-decide";
+import { judgeCorrectionReason } from "@/lib/ai/correction-reason";
+import { schedulePrefix } from "@/lib/planning";
+import { companyAutomations, type ScheduleEntry, type Shift } from "@/lib/types";
 import type { TimeCorrection } from "@/lib/types";
+
+const ownShifts = (email: string) => listJson<Shift>(`tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`);
+const ownSchedule = (email: string) => listJson<ScheduleEntry>(schedulePrefix(email));
 
 /**
  * Zeit-Nachtrag (Bündel 10): Arbeitskraft reicht eine vergessene Zeit
@@ -57,10 +65,20 @@ export async function GET() {
     me.role === "lead"
       ? all
       : all.filter((c) => c.userEmail.toLowerCase() === me.email.toLowerCase());
+  const mine = all.filter((c) => c.userEmail.toLowerCase() === me.email.toLowerCase());
+  const [shifts, schedule] = await Promise.all([ownShifts(me.email), ownSchedule(me.email)]);
+  const suggestions = missingFromPlan({ shifts, schedule, corrections: mine }).map((e) => ({
+    date: e.date,
+    startTime: e.startTime,
+    endTime: e.endTime,
+    label: e.label || e.title,
+  }));
   return NextResponse.json({
     company: { id: company.id, name: company.name },
     me: { email: me.email, name: me.name, role: me.role },
     corrections,
+    suggestions,
+    autoCheck: companyAutomations(company).correctionAutoCheck,
   });
 }
 
@@ -159,14 +177,65 @@ export async function POST(req: Request) {
     action: "correction.create",
     summary: `Zeit-Nachtrag eingereicht: ${date} ${startTime}–${endTime} Uhr${correction.label ? ` · ${correction.label}` : ""} — „${reason}"`,
   });
+
+  // Prüfung: Regeln gerechnet, die KI liest nur den Grund (und nur, wenn
+  // die Regeln schon passen — sonst entscheidet ohnehin die Leitung).
+  const autoEnabled = companyAutomations(company).correctionAutoCheck;
+  const [shifts, schedule, allCorr] = await Promise.all([ownShifts(me.email), ownSchedule(me.email), listCorrections(company.id)]);
+  const rules = ruleCheck({
+    correction,
+    shifts,
+    schedule,
+    corrections: allCorr.filter((c) => c.userEmail.toLowerCase() === me.email.toLowerCase()),
+    today: berlinToday(),
+  });
+  const ai =
+    autoEnabled && rules.pass
+      ? await judgeCorrectionReason({ companyId: company.id, reason, label: correction.label, date, startTime, endTime }).catch(() => null)
+      : null;
+  const check = toCheck(rules, ai, autoEnabled);
+  const saved = (await updateJson<TimeCorrection>(correctionPath(company.id, correction.id), (cur) => (cur ? { ...cur, check } : undefined))) || {
+    ...correction,
+    check,
+  };
+
+  if (check.auto) {
+    const decided = await decideCorrection({
+      companyId: company.id,
+      id: correction.id,
+      decision: "freigegeben",
+      note: check.planned ? `Passt zum Plan (${check.planned}).` : undefined,
+      actor: KI_ACTOR,
+    });
+    if (decided.ok) {
+      await recordAudit({
+        actorEmail: KI_ACTOR.email,
+        actorName: KI_ACTOR.name,
+        targetEmail: me.email,
+        action: "correction.decide",
+        summary: `Zeit-Nachtrag von ${me.name} (${date} ${startTime}–${endTime} Uhr) von der KI freigegeben: ${check.reasons.join(" ")}`,
+      });
+      if (company.ownerEmail !== me.email.toLowerCase()) {
+        await notifyUser({
+          userEmail: company.ownerEmail,
+          companyId: company.id,
+          kind: "correction.decision",
+          title: `Nachtrag von ${me.name} freigegeben`,
+          body: `${date}: ${startTime}–${endTime} Uhr${correction.label ? `, ${correction.label}` : ""}. Die KI hat geprüft: ${check.reasons[0] || "passt zum Plan"}`,
+        });
+      }
+      return NextResponse.json({ correction: { ...decided.correction, check }, outcome: "freigegeben" }, { status: 201 });
+    }
+  }
+
   if (company.ownerEmail !== me.email.toLowerCase()) {
     await notifyUser({
       userEmail: company.ownerEmail,
       companyId: company.id,
       kind: "correction.request",
       title: `Zeit-Nachtrag von ${me.name}`,
-      body: `${date}: ${startTime}–${endTime} Uhr${correction.label ? ` · ${correction.label}` : ""} wartet auf deine Freigabe.`,
+      body: `${date}: ${startTime}–${endTime} Uhr${correction.label ? ` · ${correction.label}` : ""} wartet auf deine Freigabe.${check.reasons[0] ? ` ${check.reasons[0]}` : ""}`,
     });
   }
-  return NextResponse.json({ correction }, { status: 201 });
+  return NextResponse.json({ correction: saved, outcome: "pruefung" }, { status: 201 });
 }

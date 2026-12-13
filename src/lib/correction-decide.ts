@@ -1,0 +1,80 @@
+/**
+ * Einen Zeit-Nachtrag entscheiden — EIN Weg für die Leitung und für die
+ * KI-Prüfung (13.12.2026). Erst wird der Antrag atomar entschieden, nur
+ * wer die Entscheidung gewinnt, legt die Schicht an (kein Doppel durch
+ * Doppelklick oder gleichzeitige Prüfung). Die Schicht ist „nachgetragen",
+ * die Pause eine feste Größe, die Freigabe trägt Schnappschuss und
+ * Prüfsumme wie jede andere freigegebene Schicht.
+ */
+import { randomUUID } from "crypto";
+import { approvalSnapshot, shiftTimeDigest } from "./approval";
+import { correctionPath, correctionRange } from "./corrections";
+import { getJson, putJson, updateJson } from "./store";
+import { isMonthLocked } from "./terms";
+import type { Shift, TimeCorrection } from "./types";
+
+const shiftPath = (email: string, id: string) =>
+  `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
+
+export const KI_ACTOR = { email: "ki@schifta", name: "Schifta KI" } as const;
+
+export type DecideResult =
+  | { ok: true; correction: TimeCorrection; shiftId?: string }
+  | { ok: false; status: number; error: string };
+
+export async function decideCorrection(opts: {
+  companyId: string;
+  id: string;
+  decision: "freigegeben" | "abgelehnt";
+  note?: string;
+  actor: { email: string; name: string };
+}): Promise<DecideResult> {
+  const { companyId, id, decision, note, actor } = opts;
+  const correction = await getJson<TimeCorrection>(correctionPath(companyId, id));
+  if (!correction) return { ok: false, status: 404, error: "Nachtrag nicht gefunden." };
+  if (correction.status !== "ausstehend") return { ok: false, status: 409, error: "Dieser Nachtrag ist schon entschieden." };
+  if (decision === "freigegeben" && (await isMonthLocked(companyId, correction.date.slice(0, 7)))) {
+    return { ok: false, status: 409, error: "Der Monat ist abgerechnet und gesperrt." };
+  }
+  const now = new Date().toISOString();
+  const shiftId = decision === "freigegeben" ? randomUUID() : undefined;
+  const updated = await updateJson<TimeCorrection>(correctionPath(companyId, id), (cur) =>
+    !cur || cur.status !== "ausstehend"
+      ? undefined
+      : { ...cur, status: decision, decidedBy: actor.email, decidedByName: actor.name, decidedAt: now, decisionNote: note, shiftId },
+  );
+  if (!updated || updated.decidedAt !== now || updated.shiftId !== shiftId) {
+    return { ok: false, status: 409, error: "Dieser Nachtrag ist schon entschieden." };
+  }
+  if (decision === "freigegeben" && shiftId) {
+    const range = correctionRange(correction);
+    const shift: Shift = {
+      id: shiftId,
+      userEmail: correction.userEmail,
+      status: "done",
+      startAt: range.startAt,
+      endAt: range.endAt,
+      breaks: [],
+      drives: [],
+      label: correction.label,
+      note: `Nachtrag: ${correction.reason}`,
+      breakMinutesFixed: correction.breakMinutes > 0 ? correction.breakMinutes : undefined,
+      lateEntry: true,
+      correctionId: correction.id,
+      ...(correction.correctsShiftId
+        ? { correctsShiftId: correction.correctsShiftId, correctionReason: correction.reason, correctedBy: correction.userEmail }
+        : {}),
+      createdAt: now,
+    };
+    shift.approval = {
+      status: "freigegeben",
+      by: actor.email,
+      byName: actor.name,
+      at: now,
+      digest: shiftTimeDigest(shift),
+      snapshot: approvalSnapshot(shift),
+    };
+    await putJson(shiftPath(correction.userEmail, shift.id), shift);
+  }
+  return { ok: true, correction: updated, shiftId };
+}

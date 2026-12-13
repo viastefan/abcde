@@ -162,6 +162,7 @@ function CalmRing({ frac, pct }: { frac: number; pct: number | null }) {
  *  (Stefan, 13.12.2026). Abschnitte ohne eigenes Seitenleisten-Icon
  *  bekommen das nächstpassende aus derselben Familie. */
 const QUICK_3D: Record<string, string> = {
+  nachtrag: "/icons3d/sanduhr.png",
   absences: "/icons3d/kalender.png",
   materials: "/icons3d/preise.png",
   tasks: "/icons3d/aufgaben.png",
@@ -837,13 +838,22 @@ export default function HomeView({
   }, [companyMembers, teamToday]);
 
   const quickRows: {
-    id: HomeSection;
+    id: HomeSection | "nachtrag";
     title: string;
     icon: ReactNode;
     tile: string;
     color: string;
     count: number;
   }[] = [
+    // Zeit nachtragen ganz oben (13.12.2026): wird oft gebraucht.
+    {
+      id: "nachtrag",
+      title: "Zeit nachtragen",
+      icon: QUICK_ICONS.absences,
+      tile: "bg-primary-faint",
+      color: "text-primary",
+      count: 0,
+    },
     {
       id: "absences",
       title: "Abwesenheit",
@@ -1483,7 +1493,14 @@ export default function HomeView({
       <ul className="mt-2 flex flex-col">
         {quickRows.map((row, i) => (
           <li key={row.id} className={i > 0 ? "" : ""}>
-            <button onClick={() => onNavigate(row.id)} className="flex w-full items-center gap-4 py-3.5 text-left transition hover:opacity-75">
+            <button
+              onClick={() => {
+                if (row.id === "nachtrag") {
+                  onGoTimesheet();
+                  window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:open-nachtrag")), 320);
+                } else onNavigate(row.id);
+              }}
+              className="flex w-full items-center gap-4 py-3.5 text-left transition hover:opacity-75">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center">
                 {QUICK_3D[row.id] ? (
                   // eslint-disable-next-line @next/next/no-img-element

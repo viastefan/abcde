@@ -1,15 +1,12 @@
-import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf } from "@/lib/company";
-import { correctionPath, correctionRange, listCorrections } from "@/lib/corrections";
-import { isMonthLocked } from "@/lib/terms";
+import { listCorrections } from "@/lib/corrections";
+import { decideCorrection } from "@/lib/correction-decide";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
-import { approvalSnapshot, shiftTimeDigest } from "@/lib/approval";
-import { getJson, putJson, updateJson } from "@/lib/store";
-import type { Company, Shift, TimeCorrection } from "@/lib/types";
+import type { Company } from "@/lib/types";
 
 /**
  * Admin-Freigabe der Zeit-Nachträge (Bündel 10): Ausstehende Anträge
@@ -17,9 +14,6 @@ import type { Company, Shift, TimeCorrection } from "@/lib/types";
  * Pausen-Dauer als feste Größe) im Stundenzettel der Kraft, Ablehnung
  * braucht einen kurzen Hinweis und erzeugt nichts.
  */
-
-const shiftPath = (email: string, id: string) =>
-  `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
 
 async function ownCompany(): Promise<
   | { user: NonNullable<Awaited<ReturnType<typeof currentUser>>>; company: Company }
@@ -66,72 +60,11 @@ export async function PATCH(req: Request) {
   if (decision === "abgelehnt" && !note) {
     return NextResponse.json({ error: "Bei Ablehnung bitte einen kurzen Hinweis angeben." }, { status: 400 });
   }
-  const correction = await getJson<TimeCorrection>(correctionPath(company.id, id));
-  if (!correction) return NextResponse.json({ error: "Nachtrag nicht gefunden." }, { status: 404 });
-  if (correction.status !== "ausstehend") {
-    return NextResponse.json({ error: "Dieser Nachtrag ist schon entschieden." }, { status: 409 });
-  }
-
-  if (decision === "freigegeben" && (await isMonthLocked(company.id, correction.date.slice(0, 7)))) {
-    return NextResponse.json({ error: "Der Monat ist abgerechnet und gesperrt." }, { status: 409 });
-  }
-
-  // Erst den Antrag ATOMAR entscheiden, dann die Schicht anlegen — nur
-  // wer die Entscheidung gewonnen hat, schreibt die Schicht. Ein Doppel-
-  // klick auf „Freigeben" erzeugt so keine zweite Schicht mehr
-  // (Sicherheits-Prüfung, 13.12.2026).
-  const now = new Date().toISOString();
-  const shiftId = decision === "freigegeben" ? randomUUID() : undefined;
-  const updated = await updateJson<TimeCorrection>(correctionPath(company.id, id), (cur) =>
-    !cur || cur.status !== "ausstehend"
-      ? undefined
-      : {
-          ...cur,
-          status: decision,
-          decidedBy: user.email,
-          decidedByName: user.name,
-          decidedAt: now,
-          decisionNote: note,
-          shiftId,
-        },
-  );
-  if (!updated || updated.decidedAt !== now || updated.shiftId !== shiftId) {
-    return NextResponse.json({ error: "Dieser Nachtrag ist schon entschieden." }, { status: 409 });
-  }
-  if (decision === "freigegeben" && shiftId) {
-    // Die Schicht entsteht erst jetzt — als „nachgetragen" markiert,
-    // Pausen-Dauer als feste Größe (keine erfundenen Von–Bis-Zeiten).
-    const range = correctionRange(correction);
-    const shift: Shift = {
-      id: shiftId,
-      userEmail: correction.userEmail,
-      status: "done",
-      startAt: range.startAt,
-      endAt: range.endAt,
-      breaks: [],
-      drives: [],
-      label: correction.label,
-      note: `Nachtrag: ${correction.reason}`,
-      breakMinutesFixed: correction.breakMinutes > 0 ? correction.breakMinutes : undefined,
-      lateEntry: true,
-      correctionId: correction.id,
-      ...(correction.correctsShiftId
-        ? { correctsShiftId: correction.correctsShiftId, correctionReason: correction.reason, correctedBy: correction.userEmail }
-        : {}),
-      createdAt: now,
-    };
-    // Freigabe mit Schnappschuss + Prüfsumme (Sicherheits-Runde): auch die
-    // aus einem Nachtrag entstandene Schicht ist ab jetzt gesperrt.
-    shift.approval = {
-      status: "freigegeben",
-      by: user.email,
-      byName: user.name,
-      at: now,
-      digest: shiftTimeDigest(shift),
-      snapshot: approvalSnapshot(shift),
-    };
-    await putJson(shiftPath(correction.userEmail, shift.id), shift);
-  }
+  const result = await decideCorrection({ companyId: company.id, id, decision, note, actor: { email: user.email, name: user.name } });
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+  const correction = result.correction;
+  const updated = result.correction;
+  const shiftId = result.shiftId;
 
   await recordAudit({
     actorEmail: user.email,

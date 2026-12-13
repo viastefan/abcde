@@ -177,20 +177,6 @@ export function SignaturePad({ onSave, busy }: { onSave: (dataUrl: string) => vo
 
   return (
     <div>
-      {/* Nachtrag-Einstieg OBEN (Stefan, 22:12 Uhr): Zeit vergessen?
-          Ein Tipp springt zum Nachtrag-Formular und klappt es auf. */}
-      <div className="mb-5 flex justify-end">
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-nachtrag"))}
-          className="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[14px] font-bold text-ink card-soft transition active:scale-95"
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Nachtrag einreichen
-        </button>
-      </div>
       <div className="relative overflow-hidden rounded-2xl bg-white ring-1 ring-line">
         <canvas
           ref={canvasRef}

@@ -223,6 +223,8 @@ export type AutomationSettings = {
   weeklyReport: boolean;
   /** Hinweis an den Admin bei lange offenen Rechnungen (nie automatisch an Kunden). */
   invoiceReminder: boolean;
+  /** Nachträge prüft die KI; passt alles zum Plan, gibt sie selbst frei. */
+  correctionAutoCheck: boolean;
 };
 
 /** Standardwerte, solange der Admin nichts anderes eingestellt hat. */
@@ -230,6 +232,7 @@ export const DEFAULT_AUTOMATIONS: AutomationSettings = {
   shiftReminder: true,
   weeklyReport: true,
   invoiceReminder: false,
+  correctionAutoCheck: true,
 };
 
 /** Wirksame Automationen einer Firma (mit Standards aufgefüllt). */
@@ -242,6 +245,8 @@ export function companyAutomations(
     weeklyReport: typeof a?.weeklyReport === "boolean" ? a.weeklyReport : DEFAULT_AUTOMATIONS.weeklyReport,
     invoiceReminder:
       typeof a?.invoiceReminder === "boolean" ? a.invoiceReminder : DEFAULT_AUTOMATIONS.invoiceReminder,
+    correctionAutoCheck:
+      typeof a?.correctionAutoCheck === "boolean" ? a.correctionAutoCheck : DEFAULT_AUTOMATIONS.correctionAutoCheck,
   };
 }
 
@@ -632,7 +637,23 @@ export const CORRECTION_STATUS_LABELS: Record<CorrectionStatus, string> = {
  * erzeugt die Schicht (Shift.lateEntry) im Stundenzettel. Ablehnung
  * trägt einen kurzen Hinweis an die Kraft (decisionNote).
  */
+/** Prüfung eines Nachtrags: Regeln gerechnet, die KI liest nur den Grund. */
+export type CorrectionCheck = {
+  verdict: "passt" | "pruefen";
+  /** Von der KI selbst freigegeben (nur wenn jede Regel passt). */
+  auto: boolean;
+  /** Was gepasst hat bzw. was ein Mensch ansehen sollte, in Sätzen. */
+  reasons: string[];
+  /** Geplanter Einsatz, zu dem der Nachtrag passt („09:00–12:00 Uhr, Praxis Dr. Sommer"). */
+  planned?: string;
+  /** Kurze Einschätzung der KI zum Grund, wenn sie gefragt wurde. */
+  ai?: string;
+  checkedAt: string;
+};
+
 export type TimeCorrection = {
+  /** Prüfung durch Regeln und KI beim Einreichen. */
+  check?: CorrectionCheck;
   id: string;
   companyId: string;
   userEmail: string;

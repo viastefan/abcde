@@ -87,7 +87,7 @@ type TimeRowInfo = {
   signedCustomer?: string;
 };
 
-type AutomationInfo = { shiftReminder: boolean; weeklyReport: boolean; invoiceReminder: boolean };
+type AutomationInfo = { shiftReminder: boolean; weeklyReport: boolean; invoiceReminder: boolean; correctionAutoCheck: boolean };
 
 type AuditItem = {
   id: string;
@@ -1097,7 +1097,7 @@ export default function AdminView() {
             {corrections
               .filter((c) => c.status === "ausstehend")
               .map((c) => (
-                <div key={c.id} className="rounded-card p-5 ring-1 ring-secondary/40">
+                <div key={c.id} className="mom-card rounded-[26px] p-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="text-base font-semibold tracking-tight">{c.userName}</p>
                     <span className="rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-violet">
@@ -1115,7 +1115,20 @@ export default function AdminView() {
                       <span className="font-bold text-pause"> · Pause {c.breakMinutes} Min.</span>
                     )}
                   </p>
-                  <p className="mt-0.5 text-sm text-soft">Grund: „{c.reason}"</p>
+                  <p className="mt-0.5 text-[15px] text-soft">Grund: „{c.reason}"</p>
+                  {c.check && (
+                    <div className="mt-3 rounded-2xl bg-fill/60 px-4 py-3">
+                      <p className="flex items-center gap-2 text-[15px] font-bold">
+                        <span className={`h-2 w-2 shrink-0 rounded-full ${c.check.verdict === "passt" ? "bg-live" : "bg-warn"}`} aria-hidden />
+                        {c.check.verdict === "passt" ? "Die KI sieht keine Auffälligkeit" : "Die KI bittet um einen Blick"}
+                      </p>
+                      <ul className="mt-1 flex flex-col gap-0.5">
+                        {c.check.reasons.map((r) => (
+                          <li key={r} className="text-[14px] font-medium leading-snug text-soft">{r}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   <input
                     value={correctionNotes[c.id] || ""}
                     onChange={(e) => setCorrectionNotes((prev) => ({ ...prev, [c.id]: e.target.value }))}
@@ -1126,14 +1139,14 @@ export default function AdminView() {
                     <button
                       onClick={() => void decideCorrection(c, "freigegeben")}
                       disabled={busy}
-                      className="flex-1 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+                      className="flex-1 rounded-full bg-ink px-5 py-3 text-[15px] font-bold text-paper transition active:scale-[0.98] disabled:opacity-50"
                     >
                       Freigeben
                     </button>
                     <button
                       onClick={() => void decideCorrection(c, "abgelehnt")}
                       disabled={busy}
-                      className="flex-1 rounded-full bg-white px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                      className="flex-1 rounded-full bg-fill px-5 py-3 text-[15px] font-bold transition active:scale-[0.98] disabled:opacity-50"
                     >
                       Ablehnen
                     </button>
@@ -1382,6 +1395,7 @@ export default function AdminView() {
               { key: "shiftReminder" as const, title: "Schicht-Erinnerungen" },
               { key: "weeklyReport" as const, title: "Wochenberichte" },
               { key: "invoiceReminder" as const, title: "Rechnungs-Erinnerungen" },
+              { key: "correctionAutoCheck" as const, title: "Nachträge prüft die KI" },
             ]
           ).map((row) => (
             <li key={row.key} className="flex items-center justify-between gap-4 py-4">
