@@ -3402,23 +3402,26 @@ button.cal2-row:active { transform: scale(.985); }
 .dark .contract-row { background: #262420; box-shadow: none; }
 input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 
-/* Rollen-Schein hinter dem Profilbild (Stefan, 13.12.2026, 08:40 Uhr):
-   drei weiche Lichter in den Bild-Farben, kein Ring, keine Fläche.
-   Unter Plus leise und ruhend, ab Plus bewegt. Admin kräftiger
-   (tiefe Töne), Mitarbeiter leichter (helle Töne). */
-.role-aura-glow { position: absolute; pointer-events: none; filter: blur(7px); opacity: 0.32; }
-.role-aura-glow i { position: absolute; width: 62%; height: 62%; border-radius: 50%; }
-.role-aura-glow i:nth-child(1) { left: 2%; top: 6%; }
-.role-aura-glow i:nth-child(2) { right: 2%; top: 24%; }
-.role-aura-glow i:nth-child(3) { left: 22%; bottom: 0; }
-.role-aura.is-live .role-aura-glow { opacity: 0.6; }
-.role-aura.is-live.is-admin .role-aura-glow { opacity: 0.85; }
-.role-aura.is-live .role-aura-glow i:nth-child(1) { animation: role-drift-a 9s ease-in-out infinite alternate; }
-.role-aura.is-live .role-aura-glow i:nth-child(2) { animation: role-drift-b 11s ease-in-out infinite alternate; }
-.role-aura.is-live .role-aura-glow i:nth-child(3) { animation: role-drift-c 13s ease-in-out infinite alternate; }
-@keyframes role-drift-a { to { transform: translate(28%, 14%) scale(1.18); } }
-@keyframes role-drift-b { to { transform: translate(-26%, 18%) scale(0.86); } }
-@keyframes role-drift-c { to { transform: translate(12%, -30%) scale(1.12); } }
+/* Rollen-Schein hinter dem Profilbild (Stefan, 13.12.2026, zweite
+   Runde — „muss man sehen“): drei weiche Lichter in den Bild-Farben,
+   kein Ring, keine Fläche, sie scheinen deutlich über den Rand hinaus.
+   Immer sichtbar und langsam bewegt; ab Plus kräftiger, satter und
+   lebendiger. Admin tief und dunkel, Mitarbeiter hell und leicht. */
+.role-aura-glow { position: absolute; pointer-events: none; filter: blur(9px) saturate(1.3); opacity: 0.62; }
+.role-aura.is-admin .role-aura-glow { opacity: 0.72; }
+.role-aura-glow i { position: absolute; width: 64%; height: 64%; border-radius: 50%; }
+.role-aura-glow i:nth-child(1) { left: 0; top: 4%; animation: role-drift-a 16s ease-in-out infinite alternate; }
+.role-aura-glow i:nth-child(2) { right: 0; top: 22%; animation: role-drift-b 19s ease-in-out infinite alternate; }
+.role-aura-glow i:nth-child(3) { left: 20%; bottom: 0; animation: role-drift-c 22s ease-in-out infinite alternate; }
+.role-aura.is-live .role-aura-glow { opacity: 0.9; filter: blur(10px) saturate(1.6); }
+.role-aura.is-live.is-admin .role-aura-glow { opacity: 1; }
+.role-aura.is-live .role-aura-glow i { width: 72%; height: 72%; }
+.role-aura.is-live .role-aura-glow i:nth-child(1) { animation-duration: 9s; }
+.role-aura.is-live .role-aura-glow i:nth-child(2) { animation-duration: 11s; }
+.role-aura.is-live .role-aura-glow i:nth-child(3) { animation-duration: 13s; }
+@keyframes role-drift-a { to { transform: translate(30%, 16%) scale(1.2); } }
+@keyframes role-drift-b { to { transform: translate(-28%, 20%) scale(0.85); } }
+@keyframes role-drift-c { to { transform: translate(14%, -32%) scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .role-aura-glow i { animation: none !important; } }
 .role-mark { box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
 

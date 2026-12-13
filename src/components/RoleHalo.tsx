@@ -141,7 +141,7 @@ export function RoleHaloAvatar({
   const colors = usePersonColors(avatarUrl, email || name);
   const halo = haloColors(colors.base, colors.second, role);
   const label = role === "admin" ? "Admin" : role === "client" ? "Kunde" : "Mitarbeiter";
-  const spread = Math.round(size * 0.32);
+  const spread = Math.round(size * 0.42);
   return (
     <span
       className={`role-aura relative inline-flex shrink-0 ${animated ? "is-live" : ""} is-${role}`}
@@ -150,7 +150,10 @@ export function RoleHaloAvatar({
       aria-label={`Deine Rolle: ${label}`}
       title={`Rolle: ${label}`}
     >
-      <span aria-hidden className="role-aura-glow" style={{ inset: -spread }}>
+      {/* Links nur wenig Überstand: am Handy sitzt das Bild 24 px vom
+          Rand, und die Seite schneidet dort ab — der Schein fließt darum
+          nach rechts, oben und unten aus. */}
+      <span aria-hidden className="role-aura-glow" style={{ top: -spread, right: -spread * 1.4, bottom: -spread, left: -4 }}>
         <i style={{ background: halo.c1 }} />
         <i style={{ background: halo.c2 }} />
         <i style={{ background: halo.ring }} />

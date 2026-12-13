@@ -68,9 +68,10 @@ export function haloColors(base: string, second: string, role: RoleKind): HaloCo
       // Tiefes Grund-Ton + ein sichtbar hellerer Schweif, damit die
       // langsame Drehung des Verlaufs erkennbar bleibt — insgesamt
       // aber klar die dunkelste der drei Rollen-Fassungen.
-      c1: shade(base, 0.4),
-      c2: shade(second, 0.88),
-      ring: shade(base, 0.5),
+      // Tief, aber farbig — nie ein grauer Schatten (13.12.2026).
+      c1: shade(base, 0.62),
+      c2: shade(second, 0.82),
+      ring: shade(base, 0.74),
       mark: shade(base, 0.48),
     };
   }
@@ -85,9 +86,9 @@ export function haloColors(base: string, second: string, role: RoleKind): HaloCo
     };
   }
   return {
-    c1: shade(base, 1.08),
-    c2: shade(second, 1.62),
-    ring: shade(base, 1.05),
+    c1: shade(base, 1.18),
+    c2: shade(second, 1.5),
+    ring: shade(base, 1.32),
     mark: shade(base, 0.92),
   };
 }
