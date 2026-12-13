@@ -493,6 +493,17 @@ export default function AuthForm({
   };
 
   const title = step === "code" ? "Code eingeben" : register ? "Konto erstellen" : "Willkommen zurück";
+  // Kopf dreiteilig (Stefan, 13.12.2026): eine Schrift, eine Größe, der
+  // mittlere Teil leiser getönt wie bei Apple. Ersetzt die kleine Zeile
+  // darunter — keine kleinen Texte im Kopf.
+  const titleParts: [string, string, string] =
+    step === "code"
+      ? ["Code eingeben.", "Gerade geschickt an", email]
+      : register && !inviteToken
+        ? ["Firma anlegen.", "Ohne Passwort,", "nur mit Code."]
+        : register
+          ? ["Konto erstellen.", "Ohne Passwort,", "nur mit Code."]
+          : ["Willkommen zurück.", "Ohne Passwort,", "nur mit Code."];
   const hasOauth = oauth.google || oauth.apple;
 
   return (
@@ -528,7 +539,17 @@ export default function AuthForm({
             onPointerCancel={onLiftEnd}
             onClickCapture={onLiftClickCapture}
           >
-            <h2 className="au-start-title">{mode === "register" ? "Firma anlegen" : `Willkommen bei ${BRAND.name}`}</h2>
+            <h2 className="au-start-title">
+              {mode === "register" ? (
+                <>
+                  Firma anlegen. <span className="au-title-dim">Schichten und Zeiten</span> an einem Ort.
+                </>
+              ) : (
+                <>
+                  Willkommen <span className="au-title-dim">bei</span> {BRAND.name}.
+                </>
+              )}
+            </h2>
             <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
               {mode === "register" ? "Konto erstellen" : "Anmelden"}
             </button>
@@ -577,18 +598,10 @@ export default function AuthForm({
                 <IrisMarkTon size={30} />
                 <span>{BRAND.name}</span>
               </div>
-              <h1 id="au-title" className="au-title">{title}</h1>
-              <p className="au-lead">
-                {step === "code" ? (
-                  <>
-                    Wir haben ihn an <b className="break-all">{email}</b> geschickt.
-                  </>
-                ) : register && !inviteToken ? (
-                  "Du legst deine Firma an. Wir schicken dir einen Code, kein Passwort nötig."
-                ) : (
-                  "Wir schicken dir einen Code, kein Passwort nötig."
-                )}
-              </p>
+              <h1 id="au-title" className="au-title" aria-label={title}>
+                <span>{titleParts[0]}</span> <span className="au-title-dim">{titleParts[1]}</span>{" "}
+                <span className={step === "code" ? "break-all" : undefined}>{titleParts[2]}</span>
+              </h1>
             </div>
 
             <form onSubmit={submit} noValidate className="au-form" autoComplete="on">

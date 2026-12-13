@@ -150,7 +150,7 @@ export default function GoogleMap({
           title: m.label,
           icon: m.live
             ? { url: liveIcon(), scaledSize: { width: 34, height: 34 } }
-            : { url: pinIcon(m.color || "#2545d3"), scaledSize: { width: 30, height: 38 } },
+            : { url: pinIcon(m.color || "#127a4c"), scaledSize: { width: 30, height: 38 } },
         });
         bounds.extend({ lat: m.lat, lng: m.lng });
         marker.addListener("click", () => {

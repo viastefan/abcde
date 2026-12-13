@@ -1073,6 +1073,45 @@ export type Contract = {
   /** Gesetzt, wenn ein Admin diesen Vertrag für den Nutzer angelegt hat. */
   assignedBy?: string;
   createdAt: string;
+  /* Ausbau 13.12.2026 — alles optional, alte Verträge bleiben gültig. */
+  /** Objekt, für das der Vertrag gilt (Name aus company.sites). */
+  site?: string;
+  /** Leistung, z. B. „Unterhaltsreinigung". */
+  service?: ContractService;
+  /** Abrechnung: nach Stunden (Standard) oder als Monatspauschale. */
+  billing?: "stunden" | "pauschal";
+  /** Monatspauschale in Euro (bei billing = pauschal). */
+  monthlyFee?: number;
+  /** Geplante Stunden je Monat (für den Monatswert bei Stundenabrechnung). */
+  hoursPerMonth?: number;
+  /** Turnus in Worten, z. B. „Mo bis Fr" oder „wöchentlich". */
+  rhythm?: string;
+  /** Kündigungsfrist in Monaten. */
+  noticeMonths?: number;
+  /** Ansprechpartner beim Kunden. */
+  contactName?: string;
+  contactEmail?: string;
+  status?: ContractStatus;
+  /** Datum der Kündigung (YYYY-MM-DD). */
+  cancelledAt?: string;
+  updatedAt?: string;
+};
+
+export type ContractService = "unterhalt" | "glas" | "grund" | "bau" | "treppenhaus" | "sonder";
+export const CONTRACT_SERVICES: Record<ContractService, string> = {
+  unterhalt: "Unterhaltsreinigung",
+  glas: "Glasreinigung",
+  grund: "Grundreinigung",
+  bau: "Bauendreinigung",
+  treppenhaus: "Treppenhaus",
+  sonder: "Sonderreinigung",
+};
+export type ContractStatus = "entwurf" | "aktiv" | "gekuendigt" | "beendet";
+export const CONTRACT_STATUS: Record<ContractStatus, string> = {
+  entwurf: "Entwurf",
+  aktiv: "Aktiv",
+  gekuendigt: "Gekündigt",
+  beendet: "Beendet",
 };
 
 /* ── Festag-Anbindung: offene Entscheidungen (Anzeige + Verlinkung) ────── */

@@ -47,7 +47,7 @@
      Instagram-Vorlage @dachbash/Spring, Post DgNFwNikTZk, Slide 2;
      Farbwerte am Original-Bild GEMESSEN, nicht geraten):
      Grund = warmes Creme #F4F3EE; farbige Flächen = EIN vollflächiges,
-     komplett FLACHES Kornblumen-Blau #8AAFF6 (im Original 100 %
+     komplett FLACHES Kornblumen-Blau #6fd3a0 (im Original 100 %
      einfarbig, kein Verlauf) mit fast schwarzem Text darauf.
      Alle Tönungen sind Mischungen dieser zwei Farben — keine zweite
      Farb-Familie (Violett) mehr in Flächen. Verläufe gibt es im
@@ -59,13 +59,13 @@
   --color-line: #dfdbcc; /* Karten-Ringe, Eingabe-Ränder */
   --color-divider: #e7e4d8; /* feine Trennflächen zwischen Zeilen */
   --color-fill: #ebe8dd; /* Sekundärflächen, Eingabefelder, Chips */
-  --color-accent: #2545d3; /* EIN Akzent — nur funktional (laufende Session, Senden); seit 11. Dez. 2026 = Primär, ersetzt das alte System-Blau #0a84ff */
-  --color-primary: #2545d3; /* PRIMÄR (Farb-Ausbau): Start-Knopf, Fortschritts-Ring, aktive Zustände, Senden */
-  --color-field: #8aaff6; /* DIE Farbfläche der Vorlage (gemessen): flaches Kornblumen-Blau — volle Kacheln/Abschnitte, Text darauf = inkfix */
-  --color-primary-soft: #cfdbf1; /* Tönung der Farbfläche (35 % Field auf Creme) — getönte Karten (Stundenzettel-Karte) */
-  --color-primary-faint: #dfe5f0; /* leiseste Tönung (20 % Field auf Creme) — Kachel-/Chip-Gründe */
+  --color-accent: #127a4c; /* EIN Akzent — nur funktional (laufende Session, Senden); seit 11. Dez. 2026 = Primär, ersetzt das alte System-Blau #0a84ff */
+  --color-primary: #127a4c; /* PRIMÄR (Farb-Ausbau): Start-Knopf, Fortschritts-Ring, aktive Zustände, Senden */
+  --color-field: #6fd3a0; /* DIE Farbfläche der Vorlage (gemessen): flaches Mintgrün (seit 13.12.2026 statt Blau) — volle Kacheln/Abschnitte, Text darauf = inkfix */
+  --color-primary-soft: #d3eadc; /* Tönung der Farbfläche (35 % Field auf Creme) — getönte Karten (Stundenzettel-Karte) */
+  --color-primary-faint: #e3efe7; /* leiseste Tönung (20 % Field auf Creme) — Kachel-/Chip-Gründe */
   --color-secondary: #7763b4; /* SEKUNDÄR: zweite Akzentfamilie (Kacheln, Chips, Plan-Markierung) */
-  --color-secondary-soft: #bfd1f2; /* Flächen-Tönung (50 % Field auf Creme) — ersetzt die alte Violett-Tönung in Flächen */
+  --color-secondary-soft: #c4e3d0; /* Flächen-Tönung (50 % Field auf Creme) — ersetzt die alte Violett-Tönung in Flächen */
   --color-live: #1e9e5a; /* Status: eingestempelt / anwesend / erledigt (gedecktes Grün) */
   --color-pause: #7763b4; /* Status: Pause — ORANGE-VERBOT (11.12.2026): Sekundär-Violett statt Amber */
   --color-danger: #dc2626; /* funktionale Statusfarbe (dringend, Fehler, Löschen) */
@@ -518,7 +518,7 @@ h4,
    Website spricht die Design-Sprache von Myulo — Inter Tight (dort
    per next/font geladen, hier als --font-site im Site-Scope),
    Creme-Wärme statt Reinweiß, große enge Headlines. Schiftas
-   Marken-Farben (Primär #2545D3, Sekundär #7763B4) bleiben.
+   Marken-Farben (Primär #127a4c, Sekundär #7763B4) bleiben.
    Wirkt NUR in .site-scope (Landing + Unterseiten); die App-Ober-
    flächen bleiben unverändert Apple-klar auf Weiß. */
 .site-scope {
@@ -546,9 +546,9 @@ h4,
   --color-line: #2b2f36;
   --color-divider: #1d2026;
   --color-fill: #1b1e24;
-  --color-primary-soft: #415170; /* Field-Familie auf Dunkel (40 %) */
-  --color-primary-faint: #303b50; /* Field-Familie auf Dunkel (26 %) */
-  --color-secondary-soft: #4d6086; /* Field-Familie auf Dunkel (50 %) — kein Violett mehr */
+  --color-primary-soft: #2f5a44; /* Field-Familie auf Dunkel (40 %) */
+  --color-primary-faint: #263d31; /* Field-Familie auf Dunkel (26 %) */
+  --color-secondary-soft: #376b50; /* Field-Familie auf Dunkel (50 %) — kein Violett mehr */
 }
 .dark .bg-white {
   background-color: var(--color-fill);
@@ -570,13 +570,13 @@ h4,
        dort jetzt die Paper-Farbe (dunkel).
    (2) Primär: Das tiefe Blau auf dunklem Grund (Links, aktive Zeilen,
        Auswahl) hatte kaum Kontrast. Im Darkmode ist Primär das helle
-       Field-Blau #8AAFF6; gefüllte Primär-Knöpfe tragen dunkle Schrift.
+       Field-Blau #6fd3a0; gefüllte Primär-Knöpfe tragen dunkle Schrift.
    Der Anmelde-Schirm (.auth-stage) bleibt wie er ist. */
 .dark {
-  --color-primary: #8aaff6;
+  --color-primary: #6fd3a0;
 }
 .auth-stage {
-  --color-primary: #2545d3;
+  --color-primary: #127a4c;
 }
 .dark [class*="bg-ink"]:where(.text-white):not(.auth-stage *),
 .dark [class*="bg-ink"] :where(.text-white, [class*="text-white/"]):not(.auth-stage *) {
@@ -1427,13 +1427,13 @@ h4,
 
 /* ── Kalender (EventCalendar, MIT) im Schifta-Look ─────────────────
    Ruhig und hell: echte Tages-Zellen, Heute klar markiert, lesbare
-   Schrift (Schrift-Regel: nichts dünn), Primär #2545D3. */
+   Schrift (Schrift-Regel: nichts dünn), Primär #127a4c. */
 .schifta-calendar .ec {
   --ec-bg-color: #ffffff;
   --ec-text-color: var(--color-ink);
   --ec-border-color: var(--color-line);
   --ec-today-bg-color: #eef1fd;
-  --ec-highlight-color: rgba(37, 69, 211, 0.08);
+  --ec-highlight-color: rgba(18, 122, 76, 0.08);
   --ec-event-bg-color: var(--color-primary);
   --ec-event-text-color: #ffffff;
   --ec-button-bg-color: #ffffff;
@@ -2586,10 +2586,10 @@ html:not(.dark) { --color-faint: #67635a; }
   --au-ink: #171410;
   --au-soft: #5f5a52;
   --au-faint: #7d776d;
-  --au-primary: #2545d3;
-  --au-primary-press: #1d38b0;
-  --au-link: #2545d3;
-  --au-ring: rgba(37, 69, 211, 0.28);
+  --au-primary: #127a4c;
+  --au-primary-press: #0d6440;
+  --au-link: #127a4c;
+  --au-ring: rgba(18, 122, 76, 0.28);
   --au-err: #b4381c;
   --au-err-soft: #fbe9e3;
   --au-ok: #2f8f5b;
@@ -2614,8 +2614,8 @@ html:not(.dark) { --color-faint: #67635a; }
   --au-ink: #f3f0e8;
   --au-soft: #c9c3b6;
   --au-faint: #a39d90;
-  --au-link: #8aaff6;
-  --au-ring: rgba(138, 175, 246, 0.35);
+  --au-link: #6fd3a0;
+  --au-ring: rgba(111, 211, 160, 0.35);
   --au-err: #f19a7f;
   --au-err-soft: #3a2621;
   --au-ok: #7fcf9f;
@@ -2711,8 +2711,10 @@ html:not(.dark) { --color-faint: #67635a; }
 }
 .au-start-title {
   margin: 0 4px 6px;
-  font-size: 24px;
-  line-height: 1.2;
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+  font-size: 26px;
+  line-height: 1.04;
   font-weight: 700;
   color: var(--au-ink);
 }
@@ -2775,8 +2777,8 @@ html:not(.dark) { --color-faint: #67635a; }
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 30px;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
   color: var(--au-ink);
   padding-right: 40px;
 }
@@ -2787,6 +2789,8 @@ html:not(.dark) { --color-faint: #67635a; }
   line-height: 1.45;
   color: var(--au-soft);
 }
+/* Kopf dreiteilig: der mittlere Teil dieselbe Schrift, nur leiser. */
+.au-title-dim { color: var(--au-faint); }
 .au-lead b { color: var(--au-ink); font-weight: 700; }
 .au-form { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 .au-body {
@@ -3387,3 +3391,11 @@ button.cal2-row:active { transform: scale(.985); }
 .dark .cal2-row.is-quiet { background: rgba(255, 255, 255, 0.04); }
 .cal2-time { min-width: 92px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
 .cal2-cap { width: 4px; height: 30px; border-radius: 999px; flex: none; }
+
+/* Verträge (13.12.2026): Überblick-Karte und Vertragszeilen in der
+   warmen Fläche der App, ohne Linien. */
+.contract-sum { background: rgba(255, 255, 255, 0.72); box-shadow: 0 1px 2px rgba(20,16,10,.04), 0 18px 40px -28px rgba(20,16,10,.25); }
+.dark .contract-sum { background: #262420; box-shadow: none; }
+.contract-row { background: rgba(255, 255, 255, 0.72); box-shadow: 0 1px 2px rgba(20,16,10,.04), 0 10px 26px -20px rgba(20,16,10,.3); }
+.dark .contract-row { background: #262420; box-shadow: none; }
+input[type="date"]::-webkit-date-and-time-value { text-align: left; }

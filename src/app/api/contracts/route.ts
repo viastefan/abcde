@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/session";
 import { deleteJson, listJson, putJson } from "@/lib/store";
-import type { Contract } from "@/lib/types";
+import { CONTRACT_SERVICES, CONTRACT_STATUS, type Contract, type ContractService, type ContractStatus } from "@/lib/types";
 
 const contractPath = (email: string, id: string) =>
   `tmax/contracts/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
@@ -33,15 +33,46 @@ export async function GET() {
   return NextResponse.json({ contracts });
 }
 
+function cleanNum(value: unknown, max: number): number | undefined {
+  const n = typeof value === "string" ? Number(value.replace(",", ".")) : value;
+  if (typeof n !== "number" || !Number.isFinite(n) || n < 0 || n > max) return undefined;
+  return Math.round(n * 100) / 100;
+}
+
+/** Die erweiterten Felder (Ausbau 13.12.2026), alle geprüft und optional. */
+function extraFields(body: Record<string, unknown>): Partial<Contract> {
+  const service = typeof body.service === "string" && body.service in CONTRACT_SERVICES ? (body.service as ContractService) : undefined;
+  const status = typeof body.status === "string" && body.status in CONTRACT_STATUS ? (body.status as ContractStatus) : undefined;
+  const billing = body.billing === "pauschal" ? "pauschal" : body.billing === "stunden" ? "stunden" : undefined;
+  const email = cleanText(body.contactEmail, 160);
+  return {
+    site: cleanText(body.site, 120),
+    service,
+    billing,
+    monthlyFee: cleanNum(body.monthlyFee, 1_000_000),
+    hoursPerMonth: cleanNum(body.hoursPerMonth, 2000),
+    rhythm: cleanText(body.rhythm, 80),
+    noticeMonths: cleanNum(body.noticeMonths, 36),
+    contactName: cleanText(body.contactName, 120),
+    contactEmail: email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : undefined,
+    status,
+  };
+}
+
 /** Vertrag anlegen. */
 export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const client = cleanText(body.client, 120);
-  const hourlyRate = cleanRate(body.hourlyRate);
-  if (!client || hourlyRate === undefined) {
-    return NextResponse.json({ error: "Kunde und Stundensatz werden gebraucht." }, { status: 400 });
+  const extra = extraFields(body);
+  const pauschal = extra.billing === "pauschal";
+  const hourlyRate = cleanRate(body.hourlyRate) ?? (pauschal ? 0 : undefined);
+  if (!client || hourlyRate === undefined || (pauschal && !extra.monthlyFee)) {
+    return NextResponse.json(
+      { error: pauschal ? "Kunde und Monatspauschale werden gebraucht." : "Kunde und Stundensatz werden gebraucht." },
+      { status: 400 },
+    );
   }
   const contract: Contract = {
     id: randomUUID(),
@@ -52,24 +83,55 @@ export async function POST(req: Request) {
     endDate: cleanDate(body.endDate),
     note: cleanText(body.note, 500),
     createdAt: new Date().toISOString(),
+    ...extra,
+    status: extra.status || "aktiv",
   };
   await putJson(contractPath(user.email, contract.id), contract);
   return NextResponse.json({ contract }, { status: 201 });
 }
 
-/** delete */
+/** Ändern, kündigen, wieder aktivieren oder löschen — nur eigene Verträge. */
 export async function PATCH(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "");
-  if (String(body.action || "") !== "delete" || !id) {
+  const action = String(body.action || "");
+  const contracts = await listJson<Contract>(contractPrefix(user.email));
+  const cur = contracts.find((c) => c.id === id);
+  if (!id || !cur) return NextResponse.json({ error: "Vertrag nicht gefunden." }, { status: 404 });
+  if (action === "delete") {
+    await deleteJson(contractPath(user.email, id));
+    return NextResponse.json({ ok: true });
+  }
+  let next: Contract;
+  const now = new Date().toISOString();
+  if (action === "cancel") {
+    const end = cleanDate(body.endDate);
+    if (!end) return NextResponse.json({ error: "Ein Enddatum wird gebraucht." }, { status: 400 });
+    next = { ...cur, status: "gekuendigt", cancelledAt: now.slice(0, 10), endDate: end, updatedAt: now };
+  } else if (action === "activate") {
+    next = { ...cur, status: "aktiv", cancelledAt: undefined, updatedAt: now };
+  } else if (action === "update") {
+    const extra = extraFields(body);
+    const client = cleanText(body.client, 120) || cur.client;
+    const rate = body.hourlyRate === undefined ? cur.hourlyRate : cleanRate(body.hourlyRate) ?? (extra.billing === "pauschal" ? 0 : cur.hourlyRate);
+    next = {
+      ...cur,
+      ...Object.fromEntries(Object.entries(extra).filter(([, v]) => v !== undefined)),
+      client,
+      hourlyRate: rate,
+      startDate: body.startDate === "" ? undefined : cleanDate(body.startDate) ?? cur.startDate,
+      endDate: body.endDate === "" ? undefined : cleanDate(body.endDate) ?? cur.endDate,
+      note: body.note === "" ? undefined : cleanText(body.note, 500) ?? cur.note,
+      updatedAt: now,
+    };
+    if (next.billing === "pauschal" && !next.monthlyFee) {
+      return NextResponse.json({ error: "Die Monatspauschale fehlt." }, { status: 400 });
+    }
+  } else {
     return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
   }
-  const contracts = await listJson<Contract>(contractPrefix(user.email));
-  if (!contracts.some((c) => c.id === id)) {
-    return NextResponse.json({ error: "Vertrag nicht gefunden." }, { status: 404 });
-  }
-  await deleteJson(contractPath(user.email, id));
-  return NextResponse.json({ ok: true });
+  await putJson(contractPath(user.email, id), next);
+  return NextResponse.json({ contract: next });
 }

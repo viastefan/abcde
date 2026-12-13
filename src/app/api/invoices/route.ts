@@ -40,6 +40,29 @@ export async function POST(req: Request) {
   const contract = contracts.find((c) => c.id === contractId);
   if (!contract) return NextResponse.json({ error: "Vertrag nicht gefunden." }, { status: 404 });
 
+  // Monatspauschale (Verträge-Ausbau 13.12.2026): je angebrochenem Monat
+  // im Zeitraum eine Zeile mit der Pauschale, unabhängig von Schichten.
+  const pauschalItems: InvoiceItem[] | null =
+    contract.billing === "pauschal" && contract.monthlyFee
+      ? (() => {
+          const out: InvoiceItem[] = [];
+          const d = new Date(`${from}T12:00:00`);
+          d.setDate(1);
+          const end = new Date(`${to}T12:00:00`);
+          while (d <= end && out.length < 24) {
+            const label = d.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+            out.push({
+              description: `Monatspauschale ${label}${contract.site ? ` — ${contract.site}` : ""}`,
+              hours: 1,
+              rate: contract.monthlyFee!,
+              amount: contract.monthlyFee!,
+            });
+            d.setMonth(d.getMonth() + 1);
+          }
+          return out;
+        })()
+      : null;
+
   const fromMs = new Date(`${from}T00:00:00`).getTime();
   const toMs = new Date(`${to}T23:59:59`).getTime();
   const shifts = (await listJson<Shift>(shiftPrefix(user.email)))
@@ -49,14 +72,14 @@ export async function POST(req: Request) {
       return t >= fromMs && t <= toMs;
     })
     .sort((a, b) => a.startAt.localeCompare(b.startAt));
-  if (!shifts.length) {
+  if (!pauschalItems && !shifts.length) {
     return NextResponse.json(
       { error: "Keine abgeschlossenen Schichten in diesem Zeitraum." },
       { status: 422 },
     );
   }
 
-  const items: InvoiceItem[] = shifts.map((s) => {
+  const items: InvoiceItem[] = pauschalItems ?? shifts.map((s) => {
     const hours = round2(netMs(s) / 3600000);
     const date = new Date(s.startAt).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin",
       day: "2-digit",
