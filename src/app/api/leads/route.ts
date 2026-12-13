@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { classifyContact, isWebsiteChatTopic, saveWebsiteLead } from "@/lib/leads";
+import { classifyContact, isWebsiteChatTopic, listWebsiteLeads, saveWebsiteLead } from "@/lib/leads";
+import { currentUser } from "@/lib/session";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
 import { mailLayout, sendMail } from "@/lib/mail";
 
@@ -50,5 +51,41 @@ export async function POST(req: Request) {
       }),
     }).catch(() => false);
   }
+  // Bestätigung an den Interessenten (Paket 5, 13.12.2026): Wer eine
+  // E-Mail-Adresse hinterlässt, bekommt sofort eine kurze Bestätigung —
+  // die Anfrage landet nie im Nichts. Ohne Mail-Dienst (Resend) wird
+  // nichts vorgetäuscht: sendMail meldet dann nur false.
+  if (lead.contactKind === "email") {
+    await sendMail({
+      to: lead.contact,
+      subject: `Deine Anfrage bei Schifta: ${lead.topicLabel}`,
+      html: mailLayout({
+        headline: "Danke — wir melden uns.",
+        // Bewusst ohne den eingegebenen Namen: Die Bestätigung geht an eine
+        // frei eingetippte Adresse — kein Freitext von außen in der Mail.
+        lead: `Wir haben deine Anfrage „${lead.topicLabel}" bekommen. Stefan oder Ramon melden sich persönlich bei dir, meist am selben Werktag.`,
+        ctaLabel: "Schon mal kostenlos starten",
+        ctaHref: `${(process.env.NEXT_PUBLIC_APP_URL || "https://cleum.vercel.app").replace(/\/$/, "")}/register?von=bestaetigung`,
+      }),
+    }).catch(() => false);
+  }
   return NextResponse.json({ ok: true });
+}
+
+/**
+ * Leads ansehen (nur Schifta-Team): erlaubt sind genau die Adressen aus
+ * SCHIFTA_LEADS_TO (Komma-Liste). Ohne Variable sieht niemand die Leads
+ * über die API — Prüfung serverseitig, nie aus dem Client.
+ */
+export async function GET() {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const team = (process.env.SCHIFTA_LEADS_TO || "")
+    .split(",")
+    .map((m) => m.trim().toLowerCase())
+    .filter(Boolean);
+  if (!team.includes(user.email.toLowerCase())) {
+    return NextResponse.json({ error: "Kein Zugriff." }, { status: 403 });
+  }
+  return NextResponse.json({ leads: await listWebsiteLeads(500) });
 }

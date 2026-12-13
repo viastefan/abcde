@@ -13,7 +13,7 @@ import type { Source } from "./types";
 
 export type { Source };
 
-const CAPS = { referrer: 200, landing: 200, utm_source: 80, utm_medium: 80, utm_campaign: 120 } as const;
+const CAPS = { referrer: 200, landing: 200, utm_source: 80, utm_medium: 80, utm_campaign: 120, cta: 40 } as const;
 
 const EMPTY: Source = { referrer: "", landing: "", utm_source: "", utm_medium: "", utm_campaign: "" };
 
@@ -35,6 +35,8 @@ export function sanitizeSource(input: unknown): Source | undefined {
     utm_medium: clean(raw.utm_medium, CAPS.utm_medium),
     utm_campaign: clean(raw.utm_campaign, CAPS.utm_campaign),
   };
+  const cta = clean(raw.cta, CAPS.cta).replace(/[^a-z0-9-]/gi, "");
+  if (cta) source.cta = cta;
   return Object.values(source).some(Boolean) ? source : undefined;
 }
 
@@ -54,6 +56,7 @@ export function sourceLabel(source: Source | null | undefined): string {
   else if (source.utm_source) parts.push(source.utm_source);
   if (source.utm_campaign) parts.push(`Kampagne: ${source.utm_campaign}`);
   else if (source.utm_medium) parts.push(source.utm_medium);
+  if (source.cta) parts.push(`über ${source.cta}`);
   return parts.join(" · ");
 }
 
@@ -87,6 +90,20 @@ export function captureSource(): Source {
 }
 
 /**
+ * Herkunft plus der Website-Knopf, der in die Registrierung führte
+ * (?von=preise, ?von=start …). Die erste Erfassung bleibt unverändert;
+ * `cta` wird beim Absenden aus der aktuellen Adresse ergänzt — so ist
+ * am Konto sichtbar, welche Seite den Kunden gebracht hat.
+ */
+export function captureSourceWithCta(): Source {
+  const base = captureSource();
+  if (typeof window === "undefined") return base;
+  const von = new URLSearchParams(window.location.search).get("von");
+  const cta = (von || "").replace(/[^a-z0-9-]/gi, "").slice(0, CAPS.cta);
+  return cta ? { ...base, cta } : base;
+}
+
+/**
  * Herkunft als kompakte Query-Parameter (für die Social-Login-Links —
  * der OAuth-Start übernimmt sie ins State-Cookie, weil der Browser die
  * Erfassung über die Anbieter-Weiterleitung verliert).
@@ -98,6 +115,7 @@ export function sourceQueryString(source: Source = captureSource()): string {
   if (source.utm_source) p.set("us", source.utm_source);
   if (source.utm_medium) p.set("um", source.utm_medium);
   if (source.utm_campaign) p.set("uc", source.utm_campaign);
+  if (source.cta) p.set("cta", source.cta);
   return p.toString();
 }
 
@@ -109,6 +127,7 @@ export function sourceFromQuery(params: URLSearchParams): Source | undefined {
     utm_source: params.get("us") ?? "",
     utm_medium: params.get("um") ?? "",
     utm_campaign: params.get("uc") ?? "",
+    cta: params.get("cta") ?? "",
   });
 }
 

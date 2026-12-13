@@ -31,6 +31,7 @@ const TOPICS = [
   { id: "frage", label: "Frage zur App" },
   { id: "team-firma", label: "Team & Firma" },
   { id: "erstgespraech", label: "Erstgespräch buchen" },
+  { id: "wechsel-check", label: "Wechsel-Check" },
 ] as const;
 
 type TopicId = (typeof TOPICS)[number]["id"];

@@ -21,6 +21,7 @@ export const WEBSITE_CHAT_TOPICS = {
   frage: "Frage zur App",
   "team-firma": "Team & Firma",
   erstgespraech: "Erstgespräch buchen",
+  "wechsel-check": "Wechsel-Check",
 } as const;
 
 export type WebsiteChatTopic = keyof typeof WEBSITE_CHAT_TOPICS;

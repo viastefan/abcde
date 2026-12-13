@@ -1,17 +1,43 @@
 /**
- * Tarife (Stefan, 11.12.2026): Free + Team + Ultra.
+ * Tarife (Stefan, 11.12.2026): Free + Plus (intern „team") + Ultra.
  *
- * ⚠️ PREIS-STELLE: Die endgültigen Preise werden von Stefan
- * entschieden — sie stehen AUSSCHLIESSLICH hier in diesen Zeilen.
- * Wert eintragen (EUR pro Person/Monat, netto) und alles andere
- * (Anzeige, Upgrade-Fläche, Einstellungen) zieht automatisch nach.
- * Solange ein Wert `null` ist, zeigt die App ehrlich „Preis folgt"
- * und die Aktivierung läuft ohne Abrechnung (kein Fake-Kauf).
+ * PREIS PRO MITARBEITER (Anweisung Stefan, 13.12.2026 — ersetzt die
+ * Pauschalen 148 €/899 € je Betrieb): Abgerechnet wird je aktiver
+ * Kraft und Monat, netto. DIES IST DIE EINZIGE PREIS-STELLE — Website,
+ * Preis-Rechner, Vergleich, App-Tarifkarte und Doku lesen von hier.
+ * Rechnung, Annahmen und Vergleich: docs/preise.md.
+ *
+ *  - Plus:  8 € je Mitarbeiter, ab dem 26. Mitarbeiter 6 €, mind. 49 €
+ *  - Ultra: 12 € je Mitarbeiter, ab dem 26. Mitarbeiter 9 €, mind. 79 €
+ *  - KI-Eingabe ist in beiden Tarifen enthalten (kein Add-on).
+ *
+ * Wer zählt: aktive Kräfte mit Zugang (Mitglieder der Firma mit Rolle
+ * Mitarbeiter). Der Inhaber/Admin koordiniert und zählt nicht, Kunden
+ * (Rolle client) zählen nicht. Siehe abrechenbareMitarbeiter().
  */
-// Stefan, 13.12.2026: Plus 148 € und Ultra 899 € im Monat — je Betrieb,
-// netto. (Namen der Konstanten bleiben, damit alle Stellen weiterlaufen.)
-export const TEAM_PREIS_EUR_PRO_PERSON: number | null = 148;
-export const ULTRA_PREIS_EUR_PRO_PERSON: number | null = 899;
+export const TEAM_PREIS_EUR_PRO_PERSON: number | null = 8;
+export const ULTRA_PREIS_EUR_PRO_PERSON: number | null = 12;
+/** Ab diesem Mitarbeiter (einschließlich) gilt der Staffelpreis. */
+export const STAFFEL_AB = 26;
+export const TEAM_STAFFEL_EUR = 6;
+export const ULTRA_STAFFEL_EUR = 9;
+/** Mindestpreis je Firma und Monat (deckt Grundkosten, docs/preise.md). */
+export const TEAM_MINDEST_EUR = 49;
+export const ULTRA_MINDEST_EUR = 79;
+
+/**
+ * Vergleichswerte PlanD (öffentliche Angaben, Stand 13.12.2026):
+ * PlanD nennt keine Preise auf der Website; die einzige öffentliche
+ * Zahl ist „rund 10 € pro Mitarbeiter und Monat" (Handwerksblatt),
+ * die KI-Assistentin „Paula" kostet ab 99 € im Monat zusätzlich.
+ * Darum überall als SCHÄTZUNG gekennzeichnet.
+ */
+export const PLAND_SCHAETZUNG = {
+  eurProMitarbeiter: 10,
+  kiAddonEur: 99,
+  stand: "13.12.2026",
+  quelle: "Handwerksblatt (rund 10 € je Mitarbeiter); PlanD-Website (Paula ab 99 €)",
+} as const;
 
 export type TarifId = "free" | "team" | "ultra";
 
@@ -28,7 +54,7 @@ export const TARIFE: Record<TarifId, TarifDef> = {
     name: "Free",
     claim: "Für den Start — kostenlos, für immer.",
     features: [
-      "Zeiterfassung mit Standort am Schichtstart",
+      "Schichtstart mit Standort am Einsatzort",
       "Aufgaben, Rundgänge & Berichte",
       "Stundenzettel & Team-Chat",
       "Coins, Pokale & Meilensteine",
@@ -41,7 +67,7 @@ export const TARIFE: Record<TarifId, TarifDef> = {
     claim: "Alles für wachsende Betriebe.",
     features: [
       "Alles aus Free — ohne Begrenzung",
-      "KI-Eingabe: Einsätze, Aufgaben und Nachrichten in einem Satz anlegen",
+      "KI inklusive: Einsätze, Aufgaben und Nachrichten in einem Satz anlegen",
       "Laufende Updates & Fortentwicklung inklusive",
       "Verfügbarkeiten & Einsatz-Planung",
       "Konnektoren & MCP für deine KI",
@@ -75,11 +101,58 @@ export function hatAutoEinteilung(company: { tarif?: string } | null | undefined
   return tarifIdOf(company) === "ultra";
 }
 
+/** Preis je Mitarbeiter eines Tarifs (null = Free). */
+export function proKopf(id: TarifId): number | null {
+  if (id === "ultra") return ULTRA_PREIS_EUR_PRO_PERSON;
+  if (id === "team") return TEAM_PREIS_EUR_PRO_PERSON;
+  return null;
+}
+
+/**
+ * Monatspreis eines Tarifs für n abrechenbare Mitarbeiter (netto, €).
+ * Staffel: die ersten 25 zum vollen Preis, jeder weitere zum Staffelpreis;
+ * nie unter dem Mindestpreis. Free = 0.
+ */
+export function monatspreis(id: TarifId, mitarbeiter: number): number {
+  const n = Math.max(0, Math.floor(Number.isFinite(mitarbeiter) ? mitarbeiter : 0));
+  if (id === "free") return 0;
+  const voll = id === "ultra" ? ULTRA_PREIS_EUR_PRO_PERSON ?? 0 : TEAM_PREIS_EUR_PRO_PERSON ?? 0;
+  const staffel = id === "ultra" ? ULTRA_STAFFEL_EUR : TEAM_STAFFEL_EUR;
+  const mindest = id === "ultra" ? ULTRA_MINDEST_EUR : TEAM_MINDEST_EUR;
+  const vollAnzahl = Math.min(n, STAFFEL_AB - 1);
+  const rest = Math.max(0, n - (STAFFEL_AB - 1));
+  return Math.max(mindest, vollAnzahl * voll + rest * staffel);
+}
+
+/** Geschätzter PlanD-Monatspreis (ohne/mit KI-Add-on) — nur zum Vergleich. */
+export function plandSchaetzung(mitarbeiter: number, mitKi: boolean): number {
+  const n = Math.max(0, Math.floor(mitarbeiter));
+  return n * PLAND_SCHAETZUNG.eurProMitarbeiter + (mitKi ? PLAND_SCHAETZUNG.kiAddonEur : 0);
+}
+
+/** Euro-Betrag deutsch formatiert, ohne Nachkommastellen bei glatten Werten. */
+export function euro(wert: number): string {
+  return `${wert.toLocaleString("de-DE", { minimumFractionDigits: wert % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })} €`;
+}
+
+/**
+ * Abrechenbare Mitarbeiter einer Firma: aktive Kräfte mit Zugang.
+ * Inhaber/Admins (role „lead" ohne Mitgliedschaft) und Kunden
+ * (memberRole „client") zählen nicht. Wer die Firma verlassen hat bzw.
+ * entfernt wurde, trägt keine companyId mehr und zählt damit nicht.
+ */
+export function abrechenbareMitarbeiter(
+  mitglieder: { companyId?: string; memberRole?: string; role?: string }[],
+  companyId: string,
+): number {
+  return mitglieder.filter(
+    (m) => m.companyId === companyId && (m.memberRole ?? "worker") === "worker",
+  ).length;
+}
+
 function preisLabel(wert: number | null): string {
-  if (wert === null) return "Preis folgt in Kürze";
-  return `${wert.toLocaleString("de-DE", {
-    minimumFractionDigits: wert % 1 === 0 ? 0 : 2,
-  })} € im Monat`;
+  if (wert === null) return "Kostenlos";
+  return `${euro(wert)} je Mitarbeiter im Monat`;
 }
 
 export function tarifPreisLabel(): string {
