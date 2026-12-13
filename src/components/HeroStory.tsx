@@ -1,6 +1,7 @@
 "use client";
 
-import DachMap from "./DachMap";
+import HeroClip from "./HeroClip";
+import HeroDownload from "./HeroDownload";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import BookCall from "./BookCall";
@@ -59,7 +60,7 @@ export default function HeroStory() {
   const line1 = t("site.hero.line1").split(" ");
   return (
     <>
-      <section className="relative mx-auto w-full max-w-6xl px-5 pb-10 pt-12 sm:px-8 sm:pb-14 sm:pt-20 lg:px-10">
+      <section className="hero-top relative mx-auto w-full max-w-6xl px-5 pb-10 pt-12 sm:px-8 sm:pb-14 sm:pt-20 lg:px-10">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10">
         <div className="flex flex-col items-start text-left">
           {/* Headline (Stefan, 13.12.2026): kleiner, IMMER genau zwei
@@ -80,7 +81,8 @@ export default function HeroStory() {
           <p className="mt-5 max-w-xl text-soft">
             {t("site.hero.text")}
           </p>
-          {/* Zwei Tasten immer in EINER Reihe (Handy: 13.12.2026). */}
+          {/* Zwei Tasten immer in EINER Reihe; die zweite lädt die App
+              und trägt ihr Zeichen. Das Gespräch steht leise darunter. */}
           <div className="mt-8 flex items-center gap-2">
             <Link
               href="/register?von=start"
@@ -88,10 +90,11 @@ export default function HeroStory() {
             >
               {t("site.cta.start")}
             </Link>
-            <BookCall label={t("site.hero.book")} className="book-call-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-bold transition sm:h-12 sm:px-6 sm:text-[16px]" />
+            <HeroDownload className="book-call-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-bold transition sm:h-12 sm:px-5 sm:text-[16px]" />
           </div>
+          <BookCall label={t("site.hero.bookLine")} className="hero-book mt-5 inline-flex items-center text-[15px] font-bold transition" />
         </div>
-        <DachMap className="mx-auto w-full max-w-[300px] sm:max-w-[380px] lg:mr-0 lg:max-w-[440px]" />
+        <HeroClip className="mx-auto w-full max-w-[520px] lg:mr-0" />
         </div>
       </section>
       <HeroScrollFilm />

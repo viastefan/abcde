@@ -23,7 +23,7 @@ const STYLES: Record<Variant, string> = {
   website:
     "rounded-full bg-ink px-9 py-4 text-base font-semibold text-white transition hover:bg-ink/85",
   card: "rounded-full bg-primary px-7 py-3.5 text-[15px] font-semibold text-white transition hover:bg-primary/85",
-  nav: "site-dl inline-flex h-7 items-center rounded-full bg-fill px-2.5 text-[14px] font-semibold leading-none text-soft transition active:scale-95",
+  nav: "site-dl inline-flex h-9 items-center gap-1.5 px-1 text-[15px] font-bold leading-none text-ink transition active:scale-95",
   login:
     "w-full rounded-full bg-white/15 py-4 text-center text-base font-semibold text-white ring-1 ring-white/50 backdrop-blur transition hover:bg-white/25",
 };
@@ -79,6 +79,11 @@ export default function InstallButton({
   return (
     <>
       <button type="button" onClick={onClick} disabled={busy} className={cls}>
+        {variant === "nav" && (
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14" />
+          </svg>
+        )}
         {busy ? "…" : variant === "nav" ? t("site.install.download") : t("site.install.install")}
       </button>
       {needsGuide && (

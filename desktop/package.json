@@ -1,0 +1,35 @@
+{
+  "name": "schifta-desktop",
+  "productName": "Schifta",
+  "version": "1.0.0",
+  "description": "Schifta für den Mac",
+  "author": "Schifta",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac dmg --universal"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "de.schifta.desktop",
+    "productName": "Schifta",
+    "files": ["main.js", "offline.html"],
+    "mac": {
+      "category": "public.app-category.business",
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": true,
+      "extendInfo": {
+        "NSLocationUsageDescription": "Schifta erfasst deinen Standort nur beim Start und Ende einer Schicht."
+      }
+    },
+    "dmg": { "title": "Schifta" }
+  }
+}

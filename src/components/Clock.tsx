@@ -107,7 +107,9 @@ function dayHead(iso: string): string {
 
 /** „02:23:42“ — große Timer-Anzeige. */
 function timerText(ms: number): string {
-  const totalSec = Math.floor(ms / 1000);
+  // Nie negativ: direkt nach dem Tipp kann die Serverzeit einen Hauch vor
+  // der lokalen liegen, sonst stand kurz „-1:-1:-1" da (13.12.2026).
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
   const h = Math.floor(totalSec / 3600);
   const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;

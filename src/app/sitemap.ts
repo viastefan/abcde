@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/faq`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/kontakt`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/impressum`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${base}/download`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/konto-loeschen`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/datenschutz`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
