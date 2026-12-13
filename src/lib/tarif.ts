@@ -93,7 +93,7 @@ export const TARIFE: Record<TarifId, TarifDef> = {
     features: [
       "Alles aus Free — ohne Begrenzung",
       "KI inklusive: Einsätze, Aufgaben und Nachrichten in einem Satz anlegen",
-      "Laufende Updates & Fortentwicklung inklusive",
+      "Live-Anpassung: Wunsch in die App schreiben, wir bauen ihn ein",
       "Verfügbarkeiten & Einsatz-Planung",
       "Konnektoren & MCP für deine KI",
       "Prämien verwalten & Rangliste (auf Wunsch)",
@@ -107,7 +107,7 @@ export const TARIFE: Record<TarifId, TarifDef> = {
     features: [
       "Alles aus Plus",
       "KI plant den ganzen Zeitraum und teilt direkt ein",
-      "Laufende Updates & Fortentwicklung inklusive",
+      "Live-Anpassung mit Vorrang: deine Wünsche zuerst",
       "Auto-Einteilung — der Plan entsteht automatisch aus den Verfügbarkeiten",
       "Ausfall-Ersatz automatisch — der Nächste, der kann, wird nachgeschoben",
       "Auto-Switch — die App wechselt automatisch ins passende Projekt",

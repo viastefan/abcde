@@ -334,6 +334,7 @@ async function refineWithModel(draft: PlanDraft, key: string) {
   const res = await callAnthropic({
     key,
     tier: TASK_TIER.planDraft,
+    meter: { companyId: draft.companyId, kind: "plan" },
     timeoutMs: 40_000,
     body: {
       max_tokens: 2400,

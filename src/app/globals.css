@@ -3625,3 +3625,12 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
 .nt-chip.sel-on,.dark .nt-chip.sel-on{background:var(--color-ink);color:var(--color-paper)}
 .nt-field{display:flex;flex-direction:column;gap:2px;border-radius:18px;padding:10px 14px;background:color-mix(in srgb,var(--color-fill) 70%,transparent)}
 .nt-in{animation:sd-in .32s cubic-bezier(.32,.72,0,1) both}
+
+/* Live-Anpassung (Website, 13.12.2026): leuchtendes Grün für „Live",
+   weiches Licht in der Bühne, blinkender Cursor. */
+.site-scope .lw-live { background: linear-gradient(140deg, #34d36b, #149a49); box-shadow: 0 8px 22px -10px rgba(25, 170, 80, .6); }
+.site-scope .lw-glow { background: radial-gradient(closest-side, rgba(60, 210, 120, .22), transparent); }
+.site-scope .lw-caret { animation: lw-blink 1s steps(1) infinite; }
+@keyframes lw-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .site-scope .lw-caret { animation: none; } }
+.wish-live { background: linear-gradient(140deg, #34d36b, #149a49); }

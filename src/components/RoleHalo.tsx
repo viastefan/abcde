@@ -193,10 +193,12 @@ const MARK_LABEL: Record<RoleKind, string> = {
 
 export function RoleMark({
   role,
+  size,
 }: {
   role: RoleKind;
   email?: string;
   name: string;
+  size?: "sm";
 }) {
   // Rollen-Pille (Stefan, 13.12.2026): Wort ohne Punkt, kräftige,
   // leuchtende Farbe je Rolle, vertikal mittig zum Firmennamen und
@@ -204,7 +206,7 @@ export function RoleMark({
   const label = MARK_LABEL[role];
   return (
     <span
-      className={`role-mark role-mark-${role} inline-flex h-8 shrink-0 select-none items-center rounded-full px-3.5 text-[15px] font-extrabold leading-none tracking-tight text-white`}
+      className={`role-mark role-mark-${role} inline-flex ${size === "sm" ? "h-7 px-3 text-[14px]" : "h-8 px-3.5 text-[15px]"} shrink-0 select-none items-center rounded-full font-extrabold leading-none tracking-tight text-white`}
       role="img"
       aria-label={`Deine Rolle: ${role === "worker" ? "Mitarbeiter" : label}`}
       title={`Rolle: ${role === "worker" ? "Mitarbeiter" : label}`}

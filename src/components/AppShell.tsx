@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import { FarbenPersonSync, RoleHaloAvatar, RoleMark } from "./RoleHalo";
+import WishButton from "./WishButton";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
 import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
@@ -493,7 +494,7 @@ function SidebarNav({
             className="flex min-w-0 max-w-full items-center gap-1.5 text-left transition active:opacity-70"
             aria-label="Unternehmen oder Projekt wechseln"
           >
-            <span className="truncate text-[21px] font-extrabold leading-[1.15] tracking-tight">
+            <span className="line-clamp-2 text-[21px] font-extrabold leading-[1.15] tracking-tight [overflow-wrap:anywhere]">
               {companyName || BRAND.name}
             </span>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft">
@@ -509,7 +510,8 @@ function SidebarNav({
             NEUE Ansage, ersetzt die frühere „nur Firmenname"-Regel
             für diese Ecke): kleines farbiges Zeichen, Admin dunkler
             als Mitarbeiter. Der Firmenname bleibt der Titel links. */}
-        <span className="ml-auto flex shrink-0 items-center">
+        <span className="ml-auto flex shrink-0 items-center gap-1.5">
+          <WishButton />
           <RoleMark role={roleKind} email={userEmail} name={userName} />
         </span>
       </div>
@@ -833,17 +835,17 @@ function SidebarHead({
       <div className="flex items-center gap-2.5">
         {marks}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15.5px] font-extrabold leading-tight tracking-tight">{companyName || BRAND.name}</p>
-          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[14px] font-medium text-soft">
-            <span className="truncate">{userName}</span>
-            <RoleBadge label={badgeLabel} />
-          </p>
+          <p className="line-clamp-2 text-[15.5px] font-extrabold leading-tight tracking-tight [overflow-wrap:anywhere]">{companyName || BRAND.name}</p>
+          {/* Desktop (13.12.2026): Rollen-Pille und Wunsch-Taste unter dem
+              Firmennamen — so bleibt der Name lesbar. Wer angemeldet ist,
+              steht unten in der Leiste. */}
+          <span className="mt-1.5 flex items-center gap-1.5" title={`${userName}, ${badgeLabel}`}>
+            <RoleMark role={roleKind} email={userEmail} name={userName} size="sm" />
+            <WishButton />
+          </span>
         </div>
         {/* Rollen-Zeichen oben rechts (Stefan, 13.12.2026, 07:41 Uhr):
             farbige Pille, Admin dunkler als Mitarbeiter. */}
-        <span className="flex shrink-0 items-center">
-          <RoleMark role={roleKind} email={userEmail} name={userName} />
-        </span>
         {!buttonsOutside && (
           <span className="flex shrink-0 items-center gap-1">
             {backBtn}

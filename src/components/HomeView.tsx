@@ -296,26 +296,39 @@ export default function HomeView({
   // Jetzt eigener Loader: neu berechnet bei JEDEM Wechsel des
   // Schicht-Zustands (Start/Pause/Stopp) und bei Rückkehr in die App
   // (Focus/Sichtbarkeit) — die Begrüßung zeigt den echten Stand.
-  const loadGreeting = useCallback(async () => {
-    // Keine Wiederholung in Folge (Stefan, 12.12.2026, 19:22 Uhr):
-    // Die zuletzt gezeigte Begrüßung geht als ?last= ans Backend,
-    // der Pool schließt sie bei der Auswahl aus.
-    let last: string | null = null;
+  // Ruhige Begrüßung (Stefan, 13.12.2026): NICHT bei jedem Öffnen ein
+  // neuer Satz. Der Satz passt zur Tageszeit bzw. Lage und bleibt
+  // stehen; erst beim 3. Öffnen in derselben Lage kommt ein neuer.
+  // Wechselt die Lage (Morgen → Tag, Schicht startet), sofort neu.
+  const greetOpenAt = useRef(0);
+  const loadGreeting = useCallback(async (force = false) => {
+    const KEY = "schifta:greeting:v2";
+    let stored: { text: string; group: string; n: number } | null = null;
     try {
-      last = window.localStorage.getItem("schifta:greeting:last");
+      stored = JSON.parse(window.localStorage.getItem(KEY) || "null");
     } catch { /* ignore */ }
-    const qs = last ? `?last=${encodeURIComponent(last)}` : "";
+    if (stored?.text) setGreetingText(stored.text);
+    const qs = stored?.text ? `?last=${encodeURIComponent(stored.text)}` : "";
     const res = await fetch(`/api/greeting${qs}`, { cache: "no-store" }).catch(() => null);
-    if (res?.ok) {
-      const d = await res.json().catch(() => null);
-      if (d?.text) {
-        setGreetingText(d.text as string);
-        try {
-          window.localStorage.setItem("schifta:greeting:last", d.text as string);
-        } catch { /* ignore */ }
-      }
-    }
+    if (!res?.ok) return;
+    const d = await res.json().catch(() => null);
+    if (!d?.text) return;
+    const group = String(d.group || "");
+    const n = (stored?.n ?? 0) + 1;
+    const keep = !force && stored?.text && stored.group === group && n < 3;
+    const next = keep ? { ...stored!, n } : { text: d.text as string, group, n: 0 };
+    setGreetingText(next.text);
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(next));
+    } catch { /* ignore */ }
   }, []);
+  /** Ein „Öffnen" zählt nur, wenn die App vorher mind. 30 s weg war. */
+  const openGreeting = useCallback(() => {
+    const now = Date.now();
+    if (now - greetOpenAt.current < 30_000) return;
+    greetOpenAt.current = now;
+    void loadGreeting();
+  }, [loadGreeting]);
   const activeShiftKey = (() => {
     const a = shifts.find((s) => s.status === "running" || s.status === "paused");
     return a ? `${a.id}:${a.status}` : "none";
@@ -323,14 +336,14 @@ export default function HomeView({
   const prevShiftKey = useRef<string | null>(null);
   useEffect(() => {
     if (prevShiftKey.current !== null && prevShiftKey.current !== activeShiftKey) {
-      void loadGreeting();
+      void loadGreeting(true);
     }
     prevShiftKey.current = activeShiftKey;
   }, [activeShiftKey, loadGreeting]);
   useEffect(() => {
-    const onFocus = () => void loadGreeting();
+    const onFocus = () => openGreeting();
     const onVis = () => {
-      if (document.visibilityState === "visible") void loadGreeting();
+      if (document.visibilityState === "visible") openGreeting();
     };
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVis);
@@ -338,7 +351,7 @@ export default function HomeView({
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [loadGreeting]);
+  }, [openGreeting]);
   // Spiel-Karte (Gamification): Level + Coins kompakt auf der Home.
   const [gameInfo, setGameInfo] = useState<{
     balance: number;
@@ -519,7 +532,7 @@ export default function HomeView({
           });
         }
       })();
-      void loadGreeting();
+      openGreeting();
       // Crew der laufenden Schicht (Live-Stand je Person + Objekt
       // ihrer Schicht) — speist die Profilbild-Reihe in der Karte.
       void loadTeamToday();

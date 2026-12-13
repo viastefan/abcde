@@ -5,6 +5,7 @@ import DemoPlay from "@/components/DemoPlay";
 import ConnectorsBand from "@/components/ConnectorsBand";
 import FinaleBand from "@/components/FinaleBand";
 import SiteVorteile from "@/components/SiteVorteile";
+import SiteLiveWunsch from "@/components/SiteLiveWunsch";
 import SiteWechsel from "@/components/SiteWechsel";
 import SiteVertrauen from "@/components/SiteVertrauen";
 import { TARIFE, monatspreis } from "@/lib/tarif";
@@ -82,6 +83,7 @@ export default function Home() {
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <DemoPlay />
           <SiteVorteile />
+          <SiteLiveWunsch />
           <ConnectorsBand />
           <SiteWechsel />
           <PriceBand />

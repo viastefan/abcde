@@ -22,6 +22,7 @@ export async function judgeCorrectionReason(opts: {
   const res = await callAnthropic({
     key,
     tier: "leicht",
+    meter: { companyId: opts.companyId, kind: "nachtrag" },
     timeoutMs: 9000,
     body: {
       max_tokens: 120,

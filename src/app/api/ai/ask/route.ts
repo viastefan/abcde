@@ -150,7 +150,7 @@ export async function POST(req: Request) {
   ];
   const actions: string[] = [];
   for (let round = 0; round < 6; round += 1) {
-    const res = await callAnthropic({ key: resolved.key, tier: TASK_TIER.ask, body: { max_tokens: 1024, system, tools, messages } });
+    const res = await callAnthropic({ key: resolved.key, tier: TASK_TIER.ask, meter: { companyId: company.id, kind: "ask" }, body: { max_tokens: 1024, system, tools, messages } });
     if (!res.ok) {
       // Modell nicht erreichbar → Regel-Modus beantwortet die Grund-Befehle.
       if (res.status === 401) {

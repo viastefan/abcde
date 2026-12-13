@@ -14,6 +14,7 @@
  * Cache löschen (lokale Daten zurücksetzen, mit Bestätigung) und
  * Abmelden. Textarm, ruhig, eine Ebene pro Thema.
  */
+import AiUsagePanel from "./AiUsagePanel";
 import AccountDownloads from "./PdfShare";
 import ImportWizard from "./ImportWizard";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -34,7 +35,7 @@ import AvailabilityView from "./AvailabilityView";
 import { ErrorNote } from "./UiStates";
 
 import { IrisLoader } from "./IrisMoments";
-type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen";
+type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen" | "kinutzung";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
@@ -177,6 +178,7 @@ const SETTINGS_3D: Record<string, string> = {
   file: "/icons3d/vertrag.png",
   book: "/icons3d/dokumente.png",
   send: "/icons3d/rundgang.png",
+  kinutzung: "/icons3d/uhr.png",
 };
 
 function SettingsIcon({ name }: { name: string }) {
@@ -860,6 +862,15 @@ export default function SettingsView({
     );
   }
 
+  if (panel === "kinutzung") {
+    return (
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="KI-Nutzung" />
+        <AiUsagePanel className="mt-6" />
+      </div>
+    );
+  }
+
   if (panel === "downloads") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
@@ -1012,6 +1023,9 @@ export default function SettingsView({
           <GroupRow icon="profil" title="Profil" first onClick={() => setPanel("profil")} />
           <GroupRow icon="calendar" title="Verfügbarkeit & Pensum" onClick={() => setPanel("verfuegbarkeit")} />
           <GroupRow icon="plug" title="Konnektoren" onClick={() => setPanel("konnektoren")} />
+          {tarifStand?.isOwner && (
+            <GroupRow icon="kinutzung" title="KI-Nutzung" onClick={() => setPanel("kinutzung")} />
+          )}
           {tarifStand?.isOwner && (
             <GroupRow icon="importieren" title="Daten übernehmen" onClick={() => setImportOpen(true)} />
           )}

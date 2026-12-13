@@ -19,9 +19,74 @@ export async function takeAiCall(companyId: string, limit: number): Promise<bool
     counted = false;
     if ((cur?.count || 0) >= limit) return undefined;
     counted = true;
-    return { count: (cur?.count || 0) + 1 };
+    return { ...(cur || {}), count: (cur?.count || 0) + 1 };
   });
   return counted;
+}
+
+/* ── Messen (wie Festag/Claude): Tokens, Kosten, Aufgabe ──────────── */
+
+export type UsageKind = "ask" | "plan" | "nachtrag" | "wunsch" | "beleg" | "sonst";
+
+export type UsageDay = {
+  count: number;
+  /** Tatsächlich ans Modell gegangene Aufrufe (mit Antwort). */
+  calls?: number;
+  tokensIn?: number;
+  tokensOut?: number;
+  /** Kosten in Hundertstel-Cent (ganzzahlig, damit nichts rundet). */
+  costMilli?: number;
+  byKind?: Partial<Record<UsageKind, number>>;
+};
+
+/** Listenpreise je 1 Mio. Tokens in USD-Cent (Ein-, Ausgabe), Stand 12/2026. */
+const PRICE: Record<string, [number, number]> = {
+  leicht: [100, 500],
+  standard: [300, 1500],
+  tief: [1500, 7500],
+};
+
+/** Zeichnet einen fertigen Modellaufruf auf (nie Inhalt, nur Zahlen). */
+export async function recordUsage(
+  companyId: string,
+  kind: UsageKind,
+  tier: string,
+  usage: { input_tokens?: number; output_tokens?: number } | undefined,
+): Promise<void> {
+  const tin = usage?.input_tokens || 0;
+  const tout = usage?.output_tokens || 0;
+  const [pin, pout] = PRICE[tier] || PRICE.standard;
+  // Cent je Token = Preis/1e6; in Hundertstel-Cent ×100.
+  const milli = Math.round(((tin * pin + tout * pout) / 1_000_000) * 100);
+  await updateJson<UsageDay>(usagePath(companyId), (cur) => {
+    const d: UsageDay = { count: 0, ...(cur || {}) };
+    d.calls = (d.calls || 0) + 1;
+    d.tokensIn = (d.tokensIn || 0) + tin;
+    d.tokensOut = (d.tokensOut || 0) + tout;
+    d.costMilli = (d.costMilli || 0) + milli;
+    d.byKind = { ...(d.byKind || {}), [kind]: ((d.byKind || {})[kind] || 0) + 1 };
+    return d;
+  }).catch(() => undefined);
+}
+
+/** Die letzten `days` Tage (ältester zuerst), Tage ohne Nutzung als 0. */
+export async function usageHistory(companyId: string, days = 30): Promise<{ day: string; data: UsageDay }[]> {
+  const out: { day: string; data: UsageDay }[] = [];
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" });
+  const now = Date.now();
+  const reads: Promise<void>[] = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const day = fmt.format(new Date(now - i * 86_400_000));
+    const slot = { day, data: { count: 0 } as UsageDay };
+    out.push(slot);
+    reads.push(
+      getJson<UsageDay>(`tmax/ai-usage/${companyId}/${day}.json`).then((d) => {
+        if (d) slot.data = d;
+      }).catch(() => undefined),
+    );
+  }
+  await Promise.all(reads);
+  return out;
 }
 
 export async function usedToday(companyId: string): Promise<number> {

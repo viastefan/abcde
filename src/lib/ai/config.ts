@@ -124,6 +124,8 @@ export async function callAnthropic(opts: {
   tier: ModelTier;
   body: Record<string, unknown>;
   timeoutMs?: number;
+  /** Messen: wem und wofür der Aufruf gezählt wird (Tokens, Kosten). */
+  meter?: { companyId: string; kind: import("./usage").UsageKind };
 }): Promise<AnthropicResult> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 45_000);
@@ -151,7 +153,12 @@ export async function callAnthropic(opts: {
               : "Die KI ist gerade nicht erreichbar.",
       };
     }
-    return { ok: true, data: await res.json() };
+    const data = await res.json();
+    if (opts.meter) {
+      const { recordUsage } = await import("./usage");
+      await recordUsage(opts.meter.companyId, opts.meter.kind, opts.tier, data?.usage);
+    }
+    return { ok: true, data };
   } catch {
     return { ok: false, status: 0, error: "Die KI hat nicht rechtzeitig geantwortet." };
   } finally {
