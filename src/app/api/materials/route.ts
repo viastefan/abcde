@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { awardSafe } from "@/lib/game";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -152,6 +153,18 @@ export async function PATCH(req: Request) {
       action: "material.status",
       summary: `Materialbestellung von ${order.userName} auf „${MATERIAL_STATUS_LABELS[status]}" gesetzt (${order.items.map((i) => i.label).join(", ")})`,
     });
+    if (order.userEmail.toLowerCase() !== me.email.toLowerCase() && status !== "offen") {
+      // Hilfe fürs Team: der gemeldete Bedarf war echt (vom Admin angenommen) — einmal je Bestellung, höchstens 2 am Tag.
+      await awardSafe({
+        companyId: company.id,
+        userEmail: order.userEmail,
+        kind: "material",
+        coins: 0,
+        reason: `Materialbedarf gemeldet: ${order.items.map((i) => i.label).join(", ").slice(0, 80)}`,
+        refId: order.id,
+        dailyCap: 2,
+      });
+    }
     if (order.userEmail.toLowerCase() !== me.email.toLowerCase()) {
       await notifyUser({
         userEmail: order.userEmail,

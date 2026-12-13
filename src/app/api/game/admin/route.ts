@@ -1,10 +1,12 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner, saveCompanyLeaderboard , adminCompanyOf } from "@/lib/company";
+import { adminCompanyOf, companyMembers } from "@/lib/company";
 import {
   awardCoins,
   balanceOf,
+  gameSettings,
   getRewardSafe,
   levelFor,
   lifetimeOf,
@@ -13,18 +15,24 @@ import {
   listRewards,
   redemptionPath,
   rewardPath,
+  saveGameSettings,
   trophyDoc,
+  TROPHIES,
+  verifyLedger,
   type GameReward,
+  type GameSettings,
   type Redemption,
 } from "@/lib/game";
+import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
-import { deleteJson, getJson, putJson } from "@/lib/store";
+import { deleteJson, putJson, updateJson } from "@/lib/store";
 
 /**
- * Spiel-Verwaltung (nur Admin/Inhaber): Team-Fortschritt ansehen,
- * Prämien anlegen/ändern/deaktivieren/löschen, Einlösungen
- * bestätigen (als eingelöst markieren) oder ablehnen (Coins werden
- * automatisch zurückgebucht), Ranglisten-Sichtbarkeit schalten.
+ * Belohnungen verwalten (nur Admin/Inhaber, nur eigene Firma):
+ * Einstellungen (an/aus, Punkte je Ereignis, Stufen mit Namen),
+ * Prämien-Katalog, Einlösungen (bestätigen → Punkte werden gebucht,
+ * ablehnen mit Nachricht, als eingelöst markieren), Korrektur mit
+ * Grund (Audit). Keine Rangliste — das Team steht alphabetisch.
  */
 async function adminContext() {
   const session = await currentUser();
@@ -42,36 +50,31 @@ export async function GET() {
   const ctx = await adminContext();
   if ("error" in ctx) return ctx.error;
   const { company } = ctx;
-  const members = await companyMembers(company.id);
+  const settings = await gameSettings(company.id);
+  const members = (await companyMembers(company.id)).filter((m) => (m.memberRole || "worker") !== "client");
   const team = await Promise.all(
     members.map(async (m) => {
-      const [entries, doc] = await Promise.all([
-        listLedger(company.id, m.email),
-        trophyDoc(company.id, m.email),
-      ]);
+      const [entries, doc] = await Promise.all([listLedger(company.id, m.email), trophyDoc(company.id, m.email)]);
       const lifetime = lifetimeOf(entries);
+      const last = [...doc.unlocked].sort((a, b) => b.at.localeCompare(a.at))[0];
       return {
-        email: m.email,
+        email: m.email.toLowerCase(),
         name: m.name,
         balance: balanceOf(entries),
-        lifetime,
-        level: levelFor(lifetime),
-        trophies: doc.unlocked.length,
+        level: levelFor(lifetime, settings.levels),
+        milestone: last ? TROPHIES.find((t) => t.id === last.id)?.title || null : null,
+        chainOk: verifyLedger(entries).ok,
       };
     }),
   );
-  team.sort((a, b) => b.lifetime - a.lifetime);
-  const [rewards, redemptions] = await Promise.all([
-    listRewards(company.id),
-    listRedemptions(company.id),
-  ]);
-  return NextResponse.json({
-    team,
-    rewards,
-    redemptions,
-    leaderboardEnabled: Boolean(company.leaderboardEnabled),
-  });
+  // Alphabetisch — bewusst keine Sortierung nach Punkten (kein Vergleich).
+  team.sort((a, b) => a.name.localeCompare(b.name, "de"));
+  const [rewards, redemptions] = await Promise.all([listRewards(company.id), listRedemptions(company.id)]);
+  return NextResponse.json({ settings, team, rewards, redemptions });
 }
+
+const findRedemption = async (companyId: string, id: unknown) =>
+  typeof id === "string" && /^[\w-]{1,80}$/.test(id) ? updateJson<Redemption>(redemptionPath(companyId, id), () => undefined) : null;
 
 export async function POST(req: Request) {
   const ctx = await adminContext();
@@ -81,10 +84,26 @@ export async function POST(req: Request) {
   if (!body || typeof body.action !== "string") {
     return NextResponse.json({ error: "Aktion fehlt." }, { status: 400 });
   }
+  const audit = (action: "game.settings" | "game.correct" | "game.redeem", summary: string, targetEmail = me.email) =>
+    recordAudit({ actorEmail: me.email, actorName: me.name, targetEmail, companyId: company.id, action, summary }).catch(() => undefined);
 
-  if (body.action === "leaderboard") {
-    const updated = await saveCompanyLeaderboard(company, Boolean(body.enabled));
-    return NextResponse.json({ leaderboardEnabled: Boolean(updated.leaderboardEnabled) });
+  if (body.action === "settings") {
+    const cur = await gameSettings(company.id);
+    const raw = (body.settings || {}) as Partial<GameSettings>;
+    const next = await saveGameSettings(company.id, {
+      ...cur,
+      ...(typeof raw.enabled === "boolean" ? { enabled: raw.enabled } : {}),
+      ...(raw.points && typeof raw.points === "object" ? { points: { ...cur.points, ...raw.points } } : {}),
+      ...(Array.isArray(raw.levels) ? { levels: raw.levels } : {}),
+      ...(typeof raw.inspectionMin === "number" ? { inspectionMin: raw.inspectionMin } : {}),
+      updatedAt: new Date().toISOString(),
+      updatedBy: me.email.toLowerCase(),
+    });
+    await audit(
+      "game.settings",
+      `Belohnungen ${next.enabled ? "an" : "aus"}; Stufen: ${next.levels.map((l) => `${l.name} ab ${l.at}`).join(", ")}`,
+    );
+    return NextResponse.json({ settings: next });
   }
 
   if (body.action === "reward-create" || body.action === "reward-update") {
@@ -92,7 +111,7 @@ export async function POST(req: Request) {
     const cost = Math.round(Number(body.cost));
     if (!title) return NextResponse.json({ error: "Bitte einen Namen für die Prämie angeben." }, { status: 400 });
     if (!Number.isFinite(cost) || cost < 1 || cost > 100000) {
-      return NextResponse.json({ error: "Coin-Preis bitte zwischen 1 und 100.000 angeben." }, { status: 400 });
+      return NextResponse.json({ error: "Punkte bitte zwischen 1 und 100.000 angeben." }, { status: 400 });
     }
     if (body.action === "reward-create") {
       const reward: GameReward = {
@@ -129,33 +148,98 @@ export async function POST(req: Request) {
   }
 
   if (body.action === "decide") {
-    const id = typeof body.redemptionId === "string" ? body.redemptionId : "";
-    const redemption = id ? await getJson<Redemption>(redemptionPath(company.id, id)) : null;
-    if (!redemption) return NextResponse.json({ error: "Einlösung nicht gefunden." }, { status: 404 });
+    const redemption = await findRedemption(company.id, body.redemptionId);
+    if (!redemption || redemption.companyId !== company.id) return NextResponse.json({ error: "Einlösung nicht gefunden." }, { status: 404 });
     if (redemption.status !== "angefragt") {
-      return NextResponse.json({ error: "Diese Einlösung ist bereits entschieden." }, { status: 409 });
+      return NextResponse.json({ error: "Diese Anfrage ist bereits entschieden." }, { status: 409 });
     }
-    const decision = body.decision === "eingeloest" ? "eingeloest" : body.decision === "abgelehnt" ? "abgelehnt" : null;
+    const decision = body.decision === "bestaetigt" || body.decision === "eingeloest" ? "bestaetigt" : body.decision === "abgelehnt" ? "abgelehnt" : null;
     if (!decision) return NextResponse.json({ error: "Entscheidung fehlt." }, { status: 400 });
-    const updated: Redemption = {
-      ...redemption,
-      status: decision,
-      decidedAt: new Date().toISOString(),
-      decidedBy: me.email.toLowerCase(),
-    };
-    await putJson(redemptionPath(company.id, updated.id), updated);
-    if (decision === "abgelehnt") {
-      // Rückbuchung — idempotent über die Einlösungs-ID.
+    const message = typeof body.message === "string" ? body.message.trim().slice(0, 300) || undefined : undefined;
+    const entries = await listLedger(company.id, redemption.userEmail);
+    const charged = entries.some((e) => e.kind === "praemie" && e.refId === redemption.id);
+    if (decision === "bestaetigt") {
+      if (!charged && balanceOf(entries) < redemption.cost) {
+        return NextResponse.json({ error: `${redemption.userName} hat dafür gerade nicht genug Punkte.` }, { status: 409 });
+      }
+      // Punkte jetzt buchen — idempotent über die Einlösung (Alt-Anfragen waren schon gebucht).
+      await awardCoins({
+        companyId: company.id,
+        userEmail: redemption.userEmail,
+        kind: "praemie",
+        coins: -redemption.cost,
+        reason: `Prämie: ${redemption.title}`,
+        refId: redemption.id,
+        byEmail: me.email,
+      });
+    } else if (charged) {
       await awardCoins({
         companyId: company.id,
         userEmail: redemption.userEmail,
         kind: "praemie-rueck",
         coins: redemption.cost,
-        reason: `Coins zurück: ${redemption.title}`,
+        reason: `Punkte zurück: ${redemption.title}`,
         refId: `${redemption.id}:rueck`,
+        byEmail: me.email,
       });
     }
+    const updated: Redemption = {
+      ...redemption,
+      status: decision === "bestaetigt" ? "aktiv" : "abgelehnt",
+      decidedAt: new Date().toISOString(),
+      decidedBy: me.email.toLowerCase(),
+      ...(message ? { message } : {}),
+    };
+    await putJson(redemptionPath(company.id, updated.id), updated);
+    await audit("game.redeem", `Prämie „${redemption.title}" für ${redemption.userName} ${decision === "bestaetigt" ? "bestätigt" : "abgelehnt"}${message ? `: ${message}` : ""}`, redemption.userEmail);
+    await notifyUser({
+      userEmail: redemption.userEmail,
+      companyId: company.id,
+      kind: "game.reward",
+      title: decision === "bestaetigt" ? `„${redemption.title}" ist bestätigt` : `„${redemption.title}" wurde abgelehnt`,
+      body: message || (decision === "bestaetigt" ? "Die Punkte sind gebucht, die Prämie ist aktiv." : "Deine Punkte bleiben dir."),
+    }).catch(() => undefined);
     return NextResponse.json({ redemption: updated });
+  }
+
+  if (body.action === "used") {
+    const redemption = await findRedemption(company.id, body.redemptionId);
+    if (!redemption || redemption.companyId !== company.id) return NextResponse.json({ error: "Einlösung nicht gefunden." }, { status: 404 });
+    if (redemption.status !== "aktiv") return NextResponse.json({ error: "Nur eine aktive Prämie lässt sich als eingelöst markieren." }, { status: 409 });
+    const updated: Redemption = { ...redemption, status: "eingeloest", usedAt: new Date().toISOString() };
+    await putJson(redemptionPath(company.id, updated.id), updated);
+    await audit("game.redeem", `Prämie „${redemption.title}" für ${redemption.userName} als eingelöst markiert`, redemption.userEmail);
+    return NextResponse.json({ redemption: updated });
+  }
+
+  if (body.action === "correct") {
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const coins = Math.round(Number(body.coins));
+    const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 200) : "";
+    const member = (await companyMembers(company.id)).find((m) => m.email.toLowerCase() === email);
+    if (!member) return NextResponse.json({ error: "Die Person gehört nicht zu deiner Firma." }, { status: 404 });
+    if (!Number.isFinite(coins) || coins === 0 || Math.abs(coins) > 10000) {
+      return NextResponse.json({ error: "Bitte eine Punktzahl angeben (nicht 0)." }, { status: 400 });
+    }
+    if (reason.length < 5) return NextResponse.json({ error: "Eine Korrektur braucht einen Grund." }, { status: 400 });
+    const fb = await awardCoins({
+      companyId: company.id,
+      userEmail: email,
+      kind: "korrektur",
+      coins,
+      reason: `Korrektur: ${reason}`,
+      refId: randomUUID(),
+      byEmail: me.email,
+    });
+    await audit("game.correct", `Punkte-Korrektur für ${member.name}: ${coins > 0 ? "+" : ""}${coins} — ${reason}`, email);
+    await notifyUser({
+      userEmail: email,
+      companyId: company.id,
+      kind: "game.reward",
+      title: "Punkte korrigiert",
+      body: `${coins > 0 ? "+" : ""}${coins} Punkte. Grund: ${reason}`,
+    }).catch(() => undefined);
+    return NextResponse.json({ balance: fb.balance });
   }
 
   return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });

@@ -2,11 +2,13 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyOfUser } from "@/lib/company";
+import { companyMembers, companyOfUser } from "@/lib/company";
+import { awardSafe, gameSettings } from "@/lib/game";
+import { listJson } from "@/lib/store";
 import { addInspection, listInspections } from "@/lib/inspections";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
-import type { ConditionLevel, Inspection, InspectionArea, JobSite } from "@/lib/types";
+import type { Company, ConditionLevel, Inspection, InspectionArea, JobSite, Shift } from "@/lib/types";
 
 /**
  * Kontrollen / Rundgänge / Abnahmen.
@@ -127,6 +129,7 @@ export async function POST(req: Request) {
   };
   await addInspection(g.company.id, inspection);
   const doneCount = areas.filter((a) => a.done).length;
+  await rewardGoodInspection(g.company, inspection, doneCount / areas.length).catch(() => undefined);
   await recordAudit({
     actorEmail: g.user!.email,
     actorName: g.user!.name,
@@ -156,4 +159,35 @@ export async function POST(req: Request) {
     }
   }
   return NextResponse.json({ inspection }, { status: 201 });
+}
+
+/**
+ * Belohnung (13.12.2026): Eine gute Kontrolle (Anteil erledigter Bereiche
+ * ≥ Schwelle der Firma) bringt Punkte für alle, die dieses Objekt in den
+ * 24 Stunden davor in einer abgeschlossenen Schicht gereinigt haben.
+ * Vom Admin = „Gute Kontrolle", vom Auftraggeber = „Lob vom Kunden".
+ * Einmal je Kontrolle und Person (idempotent).
+ */
+async function rewardGoodInspection(company: Company, inspection: Inspection, ratio: number) {
+  const settings = await gameSettings(company.id);
+  if (!settings.enabled || ratio < settings.inspectionMin) return;
+  const site = inspection.site.trim().toLowerCase();
+  const until = Date.parse(inspection.at);
+  const from = until - 24 * 3600_000;
+  const members = (await companyMembers(company.id)).filter((m) => (m.memberRole || "worker") !== "client");
+  for (const m of members) {
+    const shifts = await listJson<Shift>(`tmax/shifts/${encodeURIComponent(m.email.toLowerCase())}/`);
+    const worked = shifts.some(
+      (s) => s.status === "done" && s.endAt && (s.label || "").trim().toLowerCase() === site && Date.parse(s.endAt) >= from && Date.parse(s.endAt) <= until,
+    );
+    if (!worked) continue;
+    await awardSafe({
+      companyId: company.id,
+      userEmail: m.email,
+      kind: inspection.byRole === "client" ? "kunde" : "kontrolle",
+      coins: 0,
+      reason: inspection.byRole === "client" ? `Lob vom Kunden: ${inspection.site}` : `Gute Kontrolle: ${inspection.site}`,
+      refId: inspection.id,
+    });
+  }
 }

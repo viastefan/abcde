@@ -885,6 +885,8 @@ export type ScheduleEntry = {
   /** Aus einer Daten-Übernahme (Charge); historic = lag beim Import in der Vergangenheit. */
   importBatchId?: string;
   historic?: boolean;
+  /** Eingesprungen für diese Person (Name) — per Vertretung oder Tausch. */
+  coverFrom?: string;
   createdAt: string;
 };
 

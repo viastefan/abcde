@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { evaluateGeoFlag } from "@/lib/geo";
-import { awardShiftDone, type AwardFeedback } from "@/lib/game";
+import { awardSafe, awardShiftDone, type AwardFeedback } from "@/lib/game";
 import { berlinDateStr } from "@/lib/planist";
 import { listEntries } from "@/lib/planning";
 import { notifyUser } from "@/lib/notify";
@@ -149,13 +149,37 @@ async function gameFeedbackForStop(user: SessionUser, shift: Shift): Promise<Awa
       const plan = ph * 60 + pm;
       onTime = actual <= plan + 5 && actual >= plan - 45;
     }
-    return await awardShiftDone({
+    const done = await awardShiftDone({
       companyId: company.id,
       userEmail: user.email,
       shiftId: shift.id,
       onTime,
       at: shift.endAt || new Date().toISOString(),
     });
+    // Eingesprungen: der heutige Einsatz war eine Vertretung/Übernahme.
+    if (planned?.coverFrom) {
+      await awardSafe({
+        companyId: company.id,
+        userEmail: user.email,
+        kind: "eingesprungen",
+        coins: 0,
+        reason: `Eingesprungen für ${planned.coverFrom}`,
+        refId: `cover:${planned.id}`,
+      });
+    }
+    // Hilfe fürs Team: eine echte Übergabe-Notiz (mind. 20 Zeichen) beim Abschluss.
+    if ((shift.closeout?.note || "").trim().length >= 20) {
+      const extra = await awardSafe({
+        companyId: company.id,
+        userEmail: user.email,
+        kind: "uebergabe",
+        coins: 0,
+        reason: "Übergabe-Notiz geschrieben",
+        refId: shift.id,
+      });
+      if (extra) return { ...extra, coinsAwarded: done.coinsAwarded + extra.coinsAwarded, newTrophies: done.newTrophies, levelUp: done.levelUp || extra.levelUp };
+    }
+    return done;
   } catch {
     return null;
   }

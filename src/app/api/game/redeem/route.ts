@@ -3,21 +3,24 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import {
-  awardCoins,
   balanceOf,
+  gameSettings,
   getRewardSafe,
   listLedger,
+  listRedemptions,
   redemptionPath,
+  reservedOf,
   type Redemption,
 } from "@/lib/game";
-import { getJson, putJson } from "@/lib/store";
+import { notifyUser } from "@/lib/notify";
+import { putJson } from "@/lib/store";
 import { currentUser } from "@/lib/session";
 
 /**
- * Prämie einlösen (Mitarbeiter): Saldo serverseitig prüfen, Coins
- * als Buchung abziehen (idempotent über die Einlösungs-ID) und die
- * Einlösung als „angefragt" anlegen — der Admin bestätigt sie in
- * seiner Spiel-Ansicht (oder lehnt ab → automatische Rückbuchung).
+ * Prämie anfragen (13.12.2026): Es wird noch NICHTS abgebucht. Der
+ * Server prüft, dass die freien Punkte (Saldo minus offene Anfragen)
+ * reichen, und legt die Anfrage an. Erst wenn der Admin bestätigt,
+ * werden die Punkte gebucht und die Prämie ist „aktiv".
  */
 export async function POST(req: Request) {
   const session = await currentUser();
@@ -26,19 +29,21 @@ export async function POST(req: Request) {
   if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ error: "Keine Firma zugeordnet." }, { status: 400 });
+  const settings = await gameSettings(company.id);
+  if (!settings.enabled) return NextResponse.json({ error: "Belohnungen sind in deiner Firma ausgeschaltet." }, { status: 409 });
 
   const body = (await req.json().catch(() => null)) as { rewardId?: string } | null;
   const reward = body?.rewardId ? await getRewardSafe(company.id, body.rewardId) : null;
   if (!reward || !reward.active) {
     return NextResponse.json({ error: "Diese Prämie gibt es nicht (mehr)." }, { status: 404 });
   }
-  const entries = await listLedger(company.id, me.email);
-  const balance = balanceOf(entries);
-  if (balance < reward.cost) {
-    return NextResponse.json(
-      { error: `Noch ${reward.cost - balance} Coins bis zu dieser Prämie — du schaffst das!` },
-      { status: 400 },
-    );
+  const [entries, redemptions] = await Promise.all([listLedger(company.id, me.email), listRedemptions(company.id)]);
+  if (redemptions.some((r) => r.userEmail === me.email.toLowerCase() && r.rewardId === reward.id && r.status === "angefragt")) {
+    return NextResponse.json({ error: "Diese Prämie hast du schon angefragt." }, { status: 409 });
+  }
+  const free = balanceOf(entries) - reservedOf(redemptions, entries, me.email);
+  if (free < reward.cost) {
+    return NextResponse.json({ error: `Noch ${reward.cost - free} Punkte bis zu dieser Prämie.` }, { status: 400 });
   }
   const redemption: Redemption = {
     id: randomUUID(),
@@ -52,14 +57,14 @@ export async function POST(req: Request) {
     createdAt: new Date().toISOString(),
   };
   await putJson(redemptionPath(company.id, redemption.id), redemption);
-  const feedback = await awardCoins({
-    companyId: company.id,
-    userEmail: me.email,
-    kind: "praemie",
-    coins: -reward.cost,
-    reason: `Prämie eingelöst: ${reward.title}`,
-    refId: redemption.id,
-  });
-  const check = await getJson<Redemption>(redemptionPath(company.id, redemption.id));
-  return NextResponse.json({ redemption: check || redemption, balance: feedback.balance });
+  if (company.ownerEmail !== me.email.toLowerCase()) {
+    await notifyUser({
+      userEmail: company.ownerEmail,
+      companyId: company.id,
+      kind: "game.reward",
+      title: "Prämie angefragt",
+      body: `${me.name} möchte „${reward.title}" (${reward.cost} Punkte).`,
+    }).catch(() => undefined);
+  }
+  return NextResponse.json({ redemption, available: free - reward.cost });
 }

@@ -169,8 +169,9 @@ export async function confirmCover(opts: {
   entry: ScheduleEntry;
   taskId?: string;
   toEmail: string;
+  coverFrom?: string;
 }): Promise<{ entry: ScheduleEntry; taskMoved: boolean }> {
-  const moved = await moveEntry(opts.entry, opts.toEmail);
+  const moved = await moveEntry(opts.entry, opts.toEmail, opts.coverFrom);
   let taskMoved = false;
   if (opts.taskId) {
     const task = await getJson<Task>(planTaskPath(opts.taskId));
