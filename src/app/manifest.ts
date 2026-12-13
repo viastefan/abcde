@@ -3,8 +3,8 @@ import { BRAND } from "@/lib/brand";
 
 /**
  * PWA-Manifest — Name aus der zentralen Marken-Stelle, Icons:
- * Blau auf Weiß (Stefan, 11.12.2026) — „S" in #2545D3 auf weißem
- * Grund, 192/512 „any" + 512 „maskable" (Safe-Zone). Start ist die
+ * Iris WEISS auf Hellblau #8AAFF6 (Stefan, 13.12.2026) —
+ * 192/512 „any" + 512 „maskable" (Safe-Zone). Start ist die
  * App-Ansicht; der Splash läuft über background_color + WelcomeSplash.
  */
 export default function manifest(): MetadataRoute.Manifest {

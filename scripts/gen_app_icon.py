@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""
+App-Icon KORREKTUR (Stefan, 13.12.2026, 05:02 Uhr): Das Icon aus der
+letzten Runde war "nur eine Kugel" — es nutzte die perfekte, statische
+Fibonacci-Kugel aus Logo.tsx. Das echte Schifta-Zeichen ist aber die
+IRIS aus src/components/Iris.tsx: eine lebendige Punkte-Wolke, die sich
+staendig VERFORMT (Wellen ueber die Oberflaeche, Atem, Drall in den
+Denk-Zustaenden) — organisch und asymmetrisch, nie eine perfekte Kugel.
+
+Dieses Skript portiert die Zeichen-Mathematik von Iris.tsx (drawDots)
+1:1 nach Python und friert EINEN charakteristischen verformten Moment
+ein: Zustand "reasoning" (Drall aktiv), t = 5.55 s, Phase 0.
+Vermessen: Die Silhouette dieses Moments weicht ~14-20 % vom Kreis ab
+(Wellen-Harmonische H2+H3 = 14,8 %, Huell-RMS 14,0 %); die alte
+Logo-Kugel lag bei 0 %. Virtuelle Iris-Groesse 34 wie im App-Header
+-> 228 Punkte, exakt die Punktzahl/Proportion der echten Iris.
+
+Farb-Historie des Hintergrunds (Stefans Korrekturen):
+  v36: Hellblau — Rand #8AAFF6, Mitte #ABC7FB        -> VERWORFEN
+  v37: Rand #7EA6F4, Mitte #9FBEF9 (minimal dunkler) -> VERWORFEN
+  v38: Rand #729DF2, Mitte #93B5F7 (noch eine Stufe) -> VERWORFEN
+       (die ganze helle Blau-Richtung wirkte zu schwach/zu "boese"
+       im Wechsel der Ansagen; Stefan, 13.12.2026, 05:18 Uhr:
+       "Das sieht Kacke aus")
+  v39: Tiefes Smaragd-Gruen — Rand #065C42, Mitte #0D8562
+       (B-Reserve: #0A7454/#149E74)                   -> VERWORFEN
+       (Stefan, 13.12.2026, 05:23 Uhr: "Das Gruen gefaellt mir
+       nicht, und auch kein Gradient-Hintergrund, und moderner")
+  v40: RICHTUNGSWECHSEL (Stefan, 13.12.2026, 05:23 Uhr):
+       FLACHER Grund — KEIN Verlauf/Gradient mehr, EINE satte
+       Flaeche. Modernes, weiches TIEFES ANTHRAZIT #25272D (fast
+       schwarz, aber weich — NICHT der Fehler des allerersten
+       Icons: das war #101216 mit Ton-in-Ton-Punkten, also
+       unsichtbar; hier steht die weisse Iris mit maximalem
+       Kontrast darauf).
+         Variante A (LIVE): Anthrazit #25272D + Iris in WEISS
+           (hinten neutrales Hellgrau statt Lavendel/Mint —
+           Farbstiche wirken auf Anthrazit schmutzig).
+         Variante B (nur Nachweis-Bild): die UMKEHRUNG —
+           Flaeche Marken-Creme #F4F3EE + Iris in dunkler Tinte
+           #171410 (hinten warmes Mittelgrau). Stefan kann mit
+           einem Wort auf B wechseln; dann die A-Werte unten
+           durch die B-Werte ersetzen und neu laufen.
+Darauf die Iris in WEISS — fuer das Icon gegenueber Iris.tsx
+VEREINFACHT UND VERSTAERKT (Stefan: "besser einfach", in kleinster
+Home-Screen-Groesse auf einen Blick lesbar): Punkte groesser
+(DOT_BOOST), deckender (Alpha-Boden statt verwaschener Transparenz);
+die FORM (verformte reasoning-Iris) bleibt exakt die echte.
+
+Erzeugt:
+  public/favicon.svg, public/icons/icon-any.svg,
+  public/icons/icon-maskable.svg (Wolke auf 86 % = Safe-Zone),
+  public/icons/icon-192.png, icon-512.png, icon-maskable-512.png,
+  public/icons/apple-touch-icon.png (180),
+  public/favicon-16/32/48.png, public/favicon.ico (16/32/48),
+  ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+  (das native iOS-Icon trug noch das alte dunkle Design — gleichgezogen).
+Aufruf: python3 scripts/gen_app_icon.py
+"""
+import math
+import struct
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+PUB = ROOT / "public"
+
+# --- Der eingefrorene Iris-Moment (s. Kopf) -------------------------------
+STATE = "reasoning"
+T = 5.55
+PHASE = 0.0
+SIZE = 34.0  # virtuelle Iris-Groesse wie im App-Header
+
+# TARGETS aus Iris.tsx (nur die zeichnenden Werte)
+TARGETS = {
+    "idle": dict(spread=0.12, bright=0.78, scale=0.94, pulse=0.00),
+    "thinking": dict(spread=0.20, bright=0.92, scale=1.00, pulse=0.04),
+    "analyzing": dict(spread=0.19, bright=0.82, scale=0.94, pulse=0.03),
+    "reasoning": dict(spread=0.27, bright=1.00, scale=0.98, pulse=0.09),
+    "generating": dict(spread=0.15, bright=0.90, scale=1.00, pulse=0.03),
+}
+THINKING = {"thinking", "analyzing", "reasoning", "generating"}
+
+# Hintergrund v40: FLACHES ANTHRAZIT, kein Verlauf (s. Kopf).
+# Variante A geht live; Variante B ist die umgekehrte Reserve.
+BG_FLAT = (37, 39, 45)          # A: #25272D weiches Tief-Anthrazit
+BG_FLAT_B = (244, 243, 238)     # B: #F4F3EE Marken-Creme
+SHADOW = (10, 10, 12)           # A: weiches Fast-Schwarz (Schattenwurf)
+SHADOW_B = (178, 172, 160)      # B: warmes Grau (Schattenwurf auf Creme)
+
+# Punkt-Farben A (Icon-Fassung von Ton "weiss"): vorne reines Weiss,
+# hinten neutrales Hellgrau (kein Farbstich — s. Kopf).
+DOT_FRONT = (255, 255, 255)
+DOT_BACK = (199, 201, 209)
+# Punkt-Farben B: vorne dunkle Tinte, hinten warmes Mittelgrau.
+DOT_FRONT_B = (23, 20, 16)      # #171410
+DOT_BACK_B = (133, 126, 116)
+
+# Icon-Vereinfachung: Punkte etwas groesser + deckender (s. Kopf).
+DOT_BOOST = 1.15
+ALPHA_FLOOR = 0.45  # kein Punkt faellt unter 45 % Deckkraft
+
+
+def lattice(n):
+    """Fibonacci-Gitter wie Iris.tsx (lattice)."""
+    golden = math.pi * (3 - math.sqrt(5))
+    out = []
+    for k in range(n):
+        y = 1 - (k / max(1, n - 1)) * 2
+        r = math.sqrt(max(0.0, 1 - y * y))
+        th = golden * k
+        out.append((math.cos(th) * r, y, math.sin(th) * r))
+    return out
+
+
+def iris_frame(state=STATE, t=T, phase=PHASE, size=SIZE):
+    """Ein Standbild der echten Iris — 1:1-Port von drawDots (Iris.tsx).
+
+    Rueckgabe: Liste (x, y, d, alpha, front) in Iris-Koordinaten,
+    Mitte = (0,0); d = Punktdurchmesser, front = Tiefe 0..1.
+    """
+    p = TARGETS[state]
+    count = int(min(900, max(150, size * size * 0.085 + 130)))
+    pts = lattice(count)
+    radius = size * 0.46 * p["scale"] * 0.9
+    flat = 0.0
+    twist = 1.0 if state in THINKING else 0.0
+    yaw = phase * 1.5
+    pitch = 0.32 + 0.62 * flat
+    cyaw, syaw = math.cos(yaw), math.sin(yaw)
+    cp, sp2 = math.cos(pitch), math.sin(pitch)
+    breath = (0.025 + p["pulse"]) * math.sin(t * 1.0)
+    swell = 0.7 + p["spread"] * 2.2
+    focal = radius * 5.6
+    near = radius * 0.75
+    unit = max(0.62, radius / 44)
+    out = []
+    for (x0, y0, z0) in pts:
+        wave = (0.1 * math.sin(x0 * 2.3 + t * 0.55)
+                * math.sin(y0 * 2.9 - t * 0.45 + 1.3)
+                * math.sin(z0 * 2.1 + t * 0.65 + 0.5))
+        ripple = 0.018 * math.sin(x0 * 5.1 - t * 0.8 + y0 * 3.7)
+        r = radius * (1 + (wave + ripple) * swell + breath) * (1 + 0.14 * flat)
+        tw = twist * y0 * 1.1 * math.sin(t * 0.7)
+        px0 = x0 * math.cos(tw) - z0 * math.sin(tw)
+        pz0 = x0 * math.sin(tw) + z0 * math.cos(tw)
+        x = (px0 * cyaw - pz0 * syaw) * r
+        zr = (px0 * syaw + pz0 * cyaw) * r
+        yr = y0 * r * (1 - 0.8 * flat)
+        y = yr * cp - zr * sp2
+        z = yr * sp2 + zr * cp
+        sc = focal / (focal - z)
+        front = min(1.0, max(0.0, (z / radius + 1) / 2))
+        blur = min(1.0, max(0.0, abs(z - near) / (radius * 1.5)))
+        d = unit * (0.55 + 0.38 * front) * sc + blur * blur * unit * 0.5
+        alpha = ((0.14 + 0.86 * front * front) * (1 - blur * 0.3)) / (1 + blur * blur * 0.9) * p["bright"]
+        # Sichtbarkeits-Anhebung, Nicht-Grau-Zweig aus Iris.tsx
+        alpha = min(1.0, alpha * 1.55 + 0.16)
+        d = d * 1.5 + 0.4
+        out.append((x * sc, y * sc, d, alpha, front))
+    return out
+
+
+FRAME = iris_frame()
+ENV = max(math.hypot(x, y) + d / 2 for (x, y, d, a, f) in FRAME)
+
+
+def dot_rgba(front, alpha):
+    """Ton 'weiss', Icon-Fassung: Tiefe in 24 Stufen wie dotColor() in
+    Iris.tsx, aber mit Alpha-Boden — kein verwaschenes Verblassen, damit
+    das Zeichen auch klein klar lesbar bleibt."""
+    fq = round(front * 24) / 24
+    r = round(DOT_BACK[0] + (DOT_FRONT[0] - DOT_BACK[0]) * fq)
+    g = round(DOT_BACK[1] + (DOT_FRONT[1] - DOT_BACK[1]) * fq)
+    b = round(DOT_BACK[2] + (DOT_FRONT[2] - DOT_BACK[2]) * fq)
+    a = ALPHA_FLOOR + (1 - ALPHA_FLOOR) * min(1.0, alpha)
+    return (r, g, b, int(255 * a))
+
+
+def bg_image(S):
+    """FLACHER Hintergrund (v40): eine einzige Farbe, kein Verlauf."""
+    return Image.new("RGBA", (S, S), BG_FLAT + (255,))
+
+
+def render(size, fill=0.80):
+    """Full-Bleed-Icon (OS maskiert selbst); fill = Huell-Anteil der Breite."""
+    ss = 3
+    S = size * ss
+    k = (S * fill / 2) / ENV
+    img = bg_image(S)
+    cx = cy = S / 2
+    # Weicher Schatten der vorderen Punkte (3D-Anmutung)
+    sh = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    for (x, y, d, a, f) in FRAME:
+        if f > 0.45:
+            al = int(70 * (f - 0.45) / 0.55 * a)
+            r = d / 2 * k * DOT_BOOST
+            sd.ellipse([cx + x * k + 0.012 * S - r, cy + y * k + 0.02 * S - r,
+                        cx + x * k + 0.012 * S + r, cy + y * k + 0.02 * S + r],
+                       fill=SHADOW + (al,))
+    sh = sh.filter(ImageFilter.GaussianBlur(0.012 * S))
+    img = Image.alpha_composite(img, sh)
+    dr = ImageDraw.Draw(img)
+    for (x, y, d, a, f) in sorted(FRAME, key=lambda p: p[4]):
+        r = d / 2 * k * DOT_BOOST
+        dr.ellipse([cx + x * k - r, cy + y * k - r, cx + x * k + r, cy + y * k + r],
+                   fill=dot_rgba(f, a))
+    return img.resize((size, size), Image.LANCZOS).convert("RGB")
+
+
+def svg(fill=0.80, rounded=True):
+    """Dieselbe Iris-Wolke als Vektor (100er-ViewBox)."""
+    k = (fill * 50) / ENV
+    circles = []
+    for (x, y, d, a, f) in FRAME:
+        r_, g_, b_, a_ = dot_rgba(f, a)
+        circles.append(
+            f'<circle cx="{50 + x * k:.2f}" cy="{50 + y * k:.2f}" r="{d / 2 * k * DOT_BOOST:.2f}" '
+            f'fill="rgb({r_},{g_},{b_})" fill-opacity="{a_ / 255:.2f}"/>'
+        )
+    rx = ' rx="22"' if rounded else ""
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n'
+        f'<rect width="100" height="100"{rx} fill="#{"%02x%02x%02x" % BG_FLAT}"/>\n'
+        + "\n".join(circles)
+        + "\n</svg>\n"
+    )
+
+
+def write_ico(path, images):
+    """Minimaler ICO-Writer (PNG-codierte Eintraege)."""
+    entries, data = [], b""
+    offset = 6 + 16 * len(images)
+    for size, blob in images:
+        entries.append(
+            struct.pack("<BBBBHHII", size if size < 256 else 0, size if size < 256 else 0,
+                        0, 0, 1, 32, len(blob), offset)
+        )
+        data += blob
+        offset += len(blob)
+    head = struct.pack("<HHH", 0, 1, len(images))
+    path.write_bytes(head + b"".join(entries) + data)
+
+
+def main():
+    import io
+    import sys
+
+    # Nur Nachweis-Bild der Reserve-Variante B: python3 gen_app_icon.py
+    # --proof-b <pfad.png>  (schreibt NICHTS ins Repo)
+    if len(sys.argv) == 3 and sys.argv[1] == "--proof-b":
+        globals()["BG_FLAT"] = BG_FLAT_B
+        globals()["DOT_FRONT"] = DOT_FRONT_B
+        globals()["DOT_BACK"] = DOT_BACK_B
+        globals()["SHADOW"] = SHADOW_B
+        render(512).save(sys.argv[2])
+        print("OK: Nachweis-Bild Variante B erzeugt (Creme + Tinte).")
+        return
+
+    (PUB / "icons").mkdir(exist_ok=True)
+    render(192).save(PUB / "icons" / "icon-192.png")
+    render(512).save(PUB / "icons" / "icon-512.png")
+    render(512, fill=0.80 * 0.86).save(PUB / "icons" / "icon-maskable-512.png")
+    render(180).save(PUB / "icons" / "apple-touch-icon.png")
+    ico_imgs = []
+    for s in (16, 32, 48):
+        p = PUB / f"favicon-{s}.png"
+        render(s).save(p)
+        buf = io.BytesIO()
+        render(s).save(buf, format="PNG")
+        ico_imgs.append((s, buf.getvalue()))
+    write_ico(PUB / "favicon.ico", ico_imgs)
+    (PUB / "favicon.svg").write_text(svg())
+    (PUB / "icons" / "icon-any.svg").write_text(svg())
+    (PUB / "icons" / "icon-maskable.svg").write_text(svg(fill=0.80 * 0.86))
+    ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
+    if ios_icon.parent.exists():
+        render(1024).save(ios_icon)
+    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund FLACH Anthrazit A #25272D).")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
- * PWA-/Apple-Icons (Entscheid Stefan, 11.12.2026, 15:45 Uhr):
- * Blau auf Weiß — das „S" in Inter Tight Bold, #2545D3 auf weißem
- * Grund (any + maskable mit Safe-Zone + Apple Touch + Favicon-SVG).
- * Erzeugt mit PIL (Python) — dieses Skript dokumentiert das Design;
- * die maßgebliche SVG-Quelle ist public/favicon.svg.
- * PNGs: public/icons/icon-192.png, icon-512.png,
- * icon-maskable-512.png (S kleiner = Safe-Zone), apple-touch-icon.png.
+ * PWA-/Apple-Icons (KORREKTUR: Stefan, 13.12.2026, 05:02 Uhr):
+ * Die ECHTE Iris aus Iris.tsx als eingefrorener, verformter Moment
+ * (Wellen + Drall — keine perfekte Kugel) in WEISS auf Hellblau,
+ * eine Stufe dunkler als zuvor: Rand #7EA6F4, Mitte #9FBEF9.
+ * Erzeugt mit PIL: scripts/gen_app_icon.py (Mathematik = Iris.tsx).
+ * Dateien: public/favicon.svg + favicon.ico + favicon-16/32/48.png,
+ * public/icons/icon-192.png, icon-512.png, icon-maskable-512.png
+ * (Safe-Zone), icon-any.svg, icon-maskable.svg, apple-touch-icon.png,
+ * ios/.../AppIcon.appiconset/icon-1024.png.
  */
-console.log("Design: S in #2545D3 auf #FFFFFF — Quelle: public/favicon.svg");
+console.log("Design: echte Iris (verformt) weiss auf Hellblau #7EA6F4 — Quelle: scripts/gen_app_icon.py");

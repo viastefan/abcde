@@ -1,66 +1,141 @@
 "use client";
 
+import type { ReactNode } from "react";
 import GoogleMap from "./GoogleMap";
 import { TaskCard } from "./TasksView";
+import { suggestTaskIcon, TaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 import { taskProgress, type JobSite, type ScheduleEntry, type Task } from "@/lib/types";
 
 /**
  * Aufgaben-Detailseite (Stefan, 22:59 Uhr): Die Aufgabe bekommt eine
  * GRÖSSERE EIGENE SEITE — Platz für alles zum Projekt, u. a. den
  * GOOGLE-STANDORT (in „Alle Projekte" erkennt man sonst nicht, was
- * das Projekt ist). Zurück läuft über die Kopfzeile (detail-nav) und
- * den ruhigen Zurück-Knopf oben.
+ * das Projekt ist).
+ *
+ * Aufräum-Runde (Stefan, 13.12.2026, 04:13 Uhr, Geräte-Screenshot):
+ * (1) Das doppelte Zurück ist weg — die „‹ Zurück"-Textzeile stand
+ *     unter dem runden Zurück-Knopf der Kopfzeile (detail-nav); hier
+ *     bleibt nur der Kopfzeilen-Knopf.
+ * (2) Die blaue Kategorie-Zeile („Aufgabe · Heute") über der Headline
+ *     ist entfernt — keine Labels über Headlines.
+ * (3) Dadurch rückt alles höher; die Meta-Angaben stehen als farbige
+ *     Container mit Icon unter der Headline (AreaTag-Sprache) statt
+ *     als lose graue Zeilen.
+ * (4) Das Objekt trägt SEIN Icon (Icon-Bibliothek, Heuristik wie bei
+ *     den Bereichen) in einer farbigen Kachel an der Standort-Zeile —
+ *     statt des generischen Pins; die Standort-Zeile ist damit farbig.
  */
+
+/** Farbiger Meta-Container mit Icon (gleiche Sprache wie AreaTag). */
+function MetaChip({
+  tint,
+  color,
+  label,
+  children,
+}: {
+  tint: string;
+  color: string;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold text-ink"
+      style={{ backgroundColor: tint }}
+    >
+      <span style={{ color }} className="flex shrink-0" aria-hidden>
+        {children}
+      </span>
+      {label}
+    </span>
+  );
+}
+
+function ChipIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {children}
+    </svg>
+  );
+}
+
 export default function TaskDetail({
   task,
   site,
   entry,
-  onClose,
   onChanged,
 }: {
   task: Task;
   site?: JobSite;
   entry?: ScheduleEntry;
+  /** Weiterhin verdrahtet (Kopfzeilen-Zurück per detail-nav in der
+   *  HomeView) — in dieser Ansicht selbst gibt es keinen zweiten
+   *  Zurück-Knopf mehr. */
   onClose: () => void;
   onChanged: () => void;
 }) {
   const progress = taskProgress(task);
   const objectName = task.siteName || task.title;
-  const category = task.planId ? "Reinigung · Putzplan" : "Aufgabe";
+  const showTitle = Boolean(task.siteName && task.title !== task.siteName);
   const mapsUrl = site
     ? `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}`
     : null;
+  // Objekt-Icon aus der zentralen Bibliothek (dieselbe Heuristik,
+  // die auch Bereichs-Icons vergibt) — „Praxis Dr. Sommer" → Praxis.
+  const objectIcon = suggestTaskIcon(site?.name || objectName);
+  const timeLabel = entry
+    ? `${entry.startTime}–${entry.endTime} Uhr`
+    : task.dueTime
+      ? `bis ${task.dueTime} Uhr`
+      : "Heute";
+  const progressLabel =
+    progress.total > 0
+      ? progress.complete
+        ? "Alle Bereiche erledigt"
+        : `${progress.done} von ${progress.total} ${progress.total === 1 ? "Bereich" : "Bereichen"} erledigt`
+      : null;
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={onClose}
-        className="flex items-center gap-1.5 text-[14px] font-semibold text-soft transition hover:text-ink"
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
-        Zurück
-      </button>
+      <h2 className="text-[30px] font-bold leading-[1.05] tracking-[-0.03em]">{objectName}</h2>
 
-      <p className="mt-5 text-[13px] font-semibold tracking-tight text-primary">
-        {category} · {progress.complete ? "Erledigt" : "Heute"}
-      </p>
-      <h2 className="mt-1 text-[30px] font-bold leading-[1.05] tracking-tight">{objectName}</h2>
-      {task.siteName && task.title !== task.siteName && (
-        <p className="mt-1.5 text-[17px] font-medium text-soft">{task.title}</p>
-      )}
-      <p className="mt-2 text-[15px] font-medium tabular-nums text-soft">
-        {entry
-          ? `${entry.startTime}–${entry.endTime} Uhr`
-          : task.dueTime
-            ? `bis ${task.dueTime} Uhr`
-            : "Heute"}
-        {progress.total > 0
-          ? ` · ${progress.done} von ${progress.total} ${progress.total === 1 ? "Bereich" : "Bereichen"} erledigt`
-          : ""}
-      </p>
+      {/* Meta-Angaben als farbige Container mit Icon statt loser
+          grauer Zeilen (Stefan, 13.12.2026). */}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {showTitle && (
+          <MetaChip tint="var(--color-primary-faint)" color="var(--color-primary)" label={task.title}>
+            <ChipIcon>
+              <rect x="5.5" y="4.5" width="13" height="16" rx="2.5" />
+              <path d="M9.5 4.8a2.5 2.5 0 0 1 5 0" />
+              <path d="M9 11h6M9 14.5h4" />
+            </ChipIcon>
+          </MetaChip>
+        )}
+        <MetaChip tint="var(--color-secondary-soft)" color="var(--color-secondary)" label={timeLabel}>
+          <ChipIcon>
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 7.5V12l3 2" />
+          </ChipIcon>
+        </MetaChip>
+        {progressLabel && (
+          <MetaChip tint="#1e9e5a1f" color="var(--color-live)" label={progressLabel}>
+            <ChipIcon>
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M8.5 12.5l2.5 2.5 4.5-5.5" />
+            </ChipIcon>
+          </MetaChip>
+        )}
+      </div>
 
       {/* ── Google-Standort: grosse Karte mit Adresse + Route ── */}
       {site && (
@@ -70,10 +145,15 @@ export default function TaskDetail({
             height={230}
           />
           <div className="flex items-center gap-3 px-4 py-3">
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden className="shrink-0">
-              <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z" fill="#EA4335" />
-              <circle cx="12" cy="9" r="2.6" fill="#fff" />
-            </svg>
+            {/* Objekt mit SEINEM Icon in farbiger Kachel — die
+                Standort-Zeile ist damit farbig statt generischem Pin. */}
+            <span
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+              style={{ backgroundColor: taskIconTint(objectIcon), color: taskIconColor(objectIcon) }}
+              aria-hidden
+            >
+              <TaskIcon icon={objectIcon} size={21} />
+            </span>
             <p className="min-w-0 flex-1">
               <span className="block truncate text-[15px] font-bold tracking-tight">{site.name}</span>
               {site.address && <span className="block truncate text-[13.5px] font-medium text-soft">{site.address}</span>}
