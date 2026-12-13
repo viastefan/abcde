@@ -46,11 +46,14 @@ function rightLine(ctx: Ctx, text: string, size: number, font: PDFFont, color = 
 }
 
 function columns(ctx: Ctx, left: string, right: string, size: number, font: PDFFont, color = INK, gapAfter = size * 0.55) {
-  line(ctx, left, size, font, color, 0);
-  // y wurde schon verringert — rechte Spalte auf dieselbe Zeile setzen:
-  ctx.y += size;
+  if (ctx.y < MARGIN + 40) {
+    ctx.page = ctx.doc.addPage([PAGE_W, PAGE_H]);
+    ctx.y = PAGE_H - MARGIN;
+  }
+  // Beide Spalten auf derselben Grundlinie, danach eine volle Zeile weiter.
+  ctx.page.drawText(left, { x: MARGIN, y: ctx.y - size, size, font, color });
   rightLine(ctx, right, size, font, color);
-  ctx.y -= gapAfter;
+  ctx.y -= size + gapAfter;
 }
 
 function header(ctx: Ctx) {
@@ -75,7 +78,7 @@ function timeDe(iso: string): string {
     Messgenauigkeit und ein Karten-Link (OpenStreetMap, ohne Schlüssel). */
 function stampGeoText(geo: { lat: number; lng: number; accuracy?: number }): string {
   const acc = geo.accuracy ? ` (± ${geo.accuracy} m)` : "";
-  return `${coordsText(geo)}${acc} · Karte: openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lng}`;
+  return `${coordsText(geo)}${acc} · Karte: openstreetmap.org/?mlat=${geo.lat.toFixed(5)}&mlon=${geo.lng.toFixed(5)}`;
 }
 
 /** Rechnungs-PDF. */
@@ -126,10 +129,11 @@ function wrapText(text: string, maxChars: number): string[] {
 }
 
 /** Zeiten-Export als PDF (Liste der Schichten eines Zeitraums). */
-export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string): Promise<Buffer> {
+export async function shiftsPdf(shifts: Shift[], fromIso: string, toIso: string, opts?: { title?: string; account?: string }): Promise<Buffer> {
   const ctx = await newDoc();
   header(ctx);
-  line(ctx, "Zeiten-Export", 24, ctx.bold, INK, 10);
+  line(ctx, pdfSafe(opts?.title || "Zeiten-Export"), 24, ctx.bold, INK, opts?.account ? 6 : 10);
+  if (opts?.account) line(ctx, pdfSafe(opts.account), 11, ctx.regular, GREY, 6);
   line(ctx, `Zeitraum: ${dateDe(fromIso)} – ${dateDe(toIso)}`, 12, ctx.regular, INK, 22);
 
   let total = 0;
@@ -534,4 +538,79 @@ export async function clientReportPdf(input: {
   ctx.y -= 10;
   line(ctx, `Erstellt mit ${BRAND.name} von ${input.companyName}.`, 10, ctx.regular, GREY);
   return finish(ctx);
+}
+
+/* ── Allgemeiner Listen-Bericht (Downloads im Konto, 13.12.2026) ─────── */
+
+/** Helvetica (WinAnsi) kennt nur Latin-1 + wenige Zeichen — Rest ersetzen. */
+function pdfSafe(text: string): string {
+  return text
+    .replace(/[→⇒➜]/g, "->")
+    .replace(/[←]/g, "<-")
+    .replace(/[✓✔]/g, "OK")
+    .replace(/[×]/g, "x")
+    .replace(/[^\x20-\x7E -ÿ€„“”‚‘’–—…•·]/g, "");
+}
+
+export type ListPdfRow = { left: string; right?: string; sub?: string };
+export type ListPdfGroup = { heading?: string; rows: ListPdfRow[] };
+
+/** Ruhiger Listen-Bericht: Titel, Konto, Zeitraum, Gruppen mit Zeilen. */
+export async function listPdf(input: {
+  title: string;
+  account: string;
+  period?: string;
+  intro?: string;
+  groups: ListPdfGroup[];
+  notice?: string;
+}): Promise<Buffer> {
+  const ctx = await newDoc();
+  header(ctx);
+  line(ctx, pdfSafe(input.title), 20, ctx.bold, INK, 8);
+  line(ctx, pdfSafe(input.account), 11, ctx.regular, GREY, 4);
+  if (input.period) line(ctx, pdfSafe(input.period), 11, ctx.regular, GREY, 4);
+  line(ctx, pdfSafe(`Erstellt am ${dateDe(new Date().toISOString())} um ${timeDe(new Date().toISOString())} Uhr`), 10, ctx.regular, GREY, 18);
+  if (input.intro) for (const l of wrapLong(pdfSafe(input.intro), 92)) line(ctx, l, 10.5, ctx.regular, INK, 3);
+  if (input.intro) ctx.y -= 12;
+  for (const g of input.groups) {
+    if (g.heading) {
+      ctx.y -= 6;
+      line(ctx, pdfSafe(g.heading), 13, ctx.bold, INK, 8);
+    }
+    if (!g.rows.length) line(ctx, "Keine Einträge.", 10.5, ctx.regular, GREY, 8);
+    for (const r of g.rows) {
+      const left = pdfSafe(r.left);
+      const right = r.right ? pdfSafe(r.right) : "";
+      const maxLeft = right ? 54 : 92;
+      const parts = wrapLong(left, maxLeft);
+      parts.forEach((p, i) => {
+        if (i === 0 && right) columns(ctx, p, right, 10.5, ctx.bold, INK, 2);
+        else line(ctx, p, 10.5, i === 0 ? ctx.bold : ctx.regular, INK, 2);
+      });
+      if (r.sub) for (const s of wrapLong(pdfSafe(r.sub), 100)) line(ctx, s, 9.5, ctx.regular, GREY, 1.5);
+      ctx.y -= 7;
+    }
+  }
+  if (input.notice) {
+    ctx.y -= 10;
+    for (const l of wrapLong(pdfSafe(input.notice), 100)) line(ctx, l, 9, ctx.regular, GREY, 2);
+  }
+  return finish(ctx);
+}
+
+/** Umbruch ohne Zeilen-Grenze (lange Protokoll-Texte). */
+function wrapLong(text: string, maxChars: number): string[] {
+  const out: string[] = [];
+  for (const para of text.split("\n")) {
+    const words = para.split(/\s+/).filter(Boolean);
+    let cur = "";
+    for (const w of words) {
+      if ((cur + " " + w).trim().length > maxChars && cur) {
+        out.push(cur);
+        cur = w;
+      } else cur = (cur + " " + w).trim();
+    }
+    if (cur) out.push(cur);
+  }
+  return out.length ? out : [""];
 }

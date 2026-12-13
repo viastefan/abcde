@@ -14,6 +14,7 @@
  * Cache löschen (lokale Daten zurücksetzen, mit Bestätigung) und
  * Abmelden. Textarm, ruhig, eine Ebene pro Thema.
  */
+import AccountDownloads from "./PdfShare";
 import ImportWizard from "./ImportWizard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LOCALES } from "@/lib/i18n";
@@ -33,7 +34,7 @@ import AvailabilityView from "./AvailabilityView";
 import { ErrorNote } from "./UiStates";
 
 import { IrisLoader } from "./IrisMoments";
-type Panel = "main" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen";
+type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen";
 
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
@@ -167,6 +168,7 @@ const SETTINGS_3D: Record<string, string> = {
   calendar: "/icons3d/kalender.png",
   plug: "/icons3d/zauber.png",
   geraete: "/icons3d/geraet.png",
+  downloads: "/icons3d/dokumente.png",
   shield: "/icons3d/kontrolle.png",
   pin: "/icons3d/rundgang.png",
   bell: "/icons3d/glocke.png",
@@ -858,6 +860,15 @@ export default function SettingsView({
     );
   }
 
+  if (panel === "downloads") {
+    return (
+      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+        <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title="Downloads" />
+        <AccountDownloads className="mt-6" />
+      </div>
+    );
+  }
+
   if (panel === "geraete") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
@@ -900,6 +911,7 @@ export default function SettingsView({
             <li className="text-sm text-soft">Keine gespeicherten Sitzungen.</li>
           )}
         </ul>
+        <AccountDownloads only={["security"]} className="mt-5" />
         {deviceSessions && deviceSessions.length > 1 && (
           <button
             type="button"
@@ -1004,6 +1016,7 @@ export default function SettingsView({
             <GroupRow icon="importieren" title="Daten übernehmen" onClick={() => setImportOpen(true)} />
           )}
           <GroupRow icon="geraete" title="Geräte & Sitzungen" onClick={() => setPanel("geraete")} />
+          <GroupRow icon="downloads" title="Downloads" onClick={() => setPanel("downloads")} />
           <GroupRow icon="shield" title="Datenschutz" onClick={() => setPanel("datenschutz")} />
           <GroupRow icon="pin" title="Standort" onClick={() => setPanel("standort")} />
         </GroupCard>

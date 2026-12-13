@@ -36,6 +36,7 @@ import ChatView from "./ChatView";
 import TasksManageView from "./TasksManageView";
 import AbsencesView from "./AbsencesView";
 import MaterialsView from "./MaterialsView";
+import AccountDownloads from "./PdfShare";
 import FormsView from "./FormsView";
 import DevicesView from "./DevicesView";
 import DocumentsView from "./DocumentsView";
@@ -2339,6 +2340,10 @@ export default function AppShell({
                 <div className="flex flex-col gap-10">
                   <WeekView shifts={shifts} />
                   <Clock shifts={shifts} onChanged={loadShifts} part="records" />
+                  <section>
+                    <h3 className="text-section">Als PDF</h3>
+                    <AccountDownloads only={["times", "history"]} className="mt-4" />
+                  </section>
                 </div>
               )}
               {tab === "chat" && <ChatView myName={userName} />}

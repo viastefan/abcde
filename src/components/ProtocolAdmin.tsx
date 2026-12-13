@@ -8,6 +8,7 @@
  * Ehrlich: eine Prüfsummen-Kette — kein Siegel, keine Blockchain.
  */
 import { useCallback, useEffect, useState } from "react";
+import AccountDownloads from "./PdfShare";
 
 const GARANTIE_LINE =
   "Unsere Garantie: Dein Arbeitsprotokoll ist fälschungssicher — jede nachträgliche Änderung bleibt für immer sichtbar.";
@@ -160,6 +161,7 @@ export default function ProtocolAdmin({ month }: { month: string }) {
         ))}
         {!entries.length && <li className="py-3 text-sm text-faint">Noch keine Einträge — die Kette startet mit der ersten Aktion.</li>}
       </ul>
+      <AccountDownloads only={["protocol"]} className="mt-4" />
     </section>
   );
 }
