@@ -169,7 +169,7 @@ function AreaRow({
           )}
         </span>
         {openIssues > 0 && (
-          <span className="grid h-7 min-w-7 place-items-center rounded-full px-2 text-[14px] font-bold tabular-nums" style={{ backgroundColor: "rgba(229,72,77,.14)", color: "#e5484d" }} aria-label={`${openIssues} offen`}>
+          <span className="tg tg-red grid h-7 min-w-7 place-items-center rounded-full px-2 text-[14px] font-bold tabular-nums" aria-label={`${openIssues} offen`}>
             {openIssues}
           </span>
         )}
@@ -390,7 +390,7 @@ export default function TasksView({
             className="mt-8 flex w-full items-center gap-2.5 text-left text-[19px] font-bold tracking-tight transition active:opacity-70"
           >
             Erledigt
-            <span className="grid h-7 min-w-7 place-items-center rounded-full bg-live/15 px-2 text-[14px] font-bold tabular-nums text-live">{done.length}</span>
+            <span className="grid h-7 min-w-7 place-items-center rounded-full px-2 text-[14px] font-bold tabular-nums tg tg-green">{done.length}</span>
             <svg
               width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden
               className={`ml-auto shrink-0 text-soft transition-transform duration-300 ${doneOpen ? "rotate-90" : ""}`}

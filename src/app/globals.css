@@ -2284,3 +2284,23 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
 .sel-on { background-color: rgba(40, 30, 10, 0.075); color: var(--color-ink); }
 .dark .sel-on { background-color: rgba(255, 255, 255, 0.09); color: #f4f3ee; }
 @media (hover: hover) { .sel-on:hover { background-color: rgba(40, 30, 10, 0.1); } .dark .sel-on:hover { background-color: rgba(255, 255, 255, 0.12); } }
+
+/* ── Tags: ein Farbton je Tag (13.12.2026) ─────────────────────────────
+   Grund, Zeichen und Schrift kommen aus derselben Farbe: heller Grund,
+   kräftiges Zeichen, tiefe Schrift. Hell warm, dunkel Wüste. Kein Orange. */
+.tg { background: var(--tg-bg); color: var(--tg-fg); }
+.tg .tg-ic, .tg-ic { color: var(--tg-ic); }
+.tg-green  { --tg-bg: #e2f3e8; --tg-ic: #1e9e5a; --tg-fg: #146a3c; }
+.tg-blue   { --tg-bg: #e3eafb; --tg-ic: #2f5fe0; --tg-fg: #1c3f9e; }
+.tg-violet { --tg-bg: #ece8f7; --tg-ic: #7763b4; --tg-fg: #4c3b8c; }
+.tg-red    { --tg-bg: #fbe5e4; --tg-ic: #dc3b3f; --tg-fg: #9e2328; }
+.tg-teal   { --tg-bg: #dff1f0; --tg-ic: #188a86; --tg-fg: #0f5f5c; }
+.tg-grey   { --tg-bg: rgba(40,30,10,.065); --tg-ic: #77715f; --tg-fg: #3e3a32; }
+.dark .tg-green  { --tg-bg: rgba(52,190,112,.16); --tg-ic: #4fcb86; --tg-fg: #9fe3bb; }
+.dark .tg-blue   { --tg-bg: rgba(110,150,240,.17); --tg-ic: #82a7f3; --tg-fg: #bfd2f8; }
+.dark .tg-violet { --tg-bg: rgba(150,128,220,.19); --tg-ic: #ab9be6; --tg-fg: #d4cbf4; }
+.dark .tg-red    { --tg-bg: rgba(238,92,92,.17); --tg-ic: #f17e7e; --tg-fg: #f7b9b8; }
+.dark .tg-teal   { --tg-bg: rgba(60,190,180,.15); --tg-ic: #5ccbc3; --tg-fg: #a9e6e1; }
+.dark .tg-grey   { --tg-bg: rgba(255,248,235,.075); --tg-ic: #b8b1a3; --tg-fg: #ddd8cd; }
+:root { --tg-ic-green: #1e9e5a; --tg-ic-blue: #2f5fe0; --tg-ic-violet: #7763b4; --tg-ic-red: #dc3b3f; --tg-ic-teal: #188a86; }
+.dark { --tg-ic-green: #4fcb86; --tg-ic-blue: #82a7f3; --tg-ic-violet: #ab9be6; --tg-ic-red: #f17e7e; --tg-ic-teal: #5ccbc3; }

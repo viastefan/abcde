@@ -267,7 +267,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                         {s.label || "Schicht"} · {timeLabel(s.startAt)}–{s.endAt ? timeLabel(s.endAt) : "…"} Uhr ·{" "}
                         {formatDuration(netMs(s))}
                         {s.lateEntry && (
-                          <span className="ml-2 rounded-full bg-secondary-soft px-2 py-0.5 align-middle text-[11px] font-bold text-secondary">
+                          <span className="ml-2 rounded-full px-2 py-0.5 align-middle text-[14px] font-bold tg tg-violet">
                             Nachtrag
                           </span>
                         )}

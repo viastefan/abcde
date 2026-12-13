@@ -143,8 +143,8 @@ export default function Deviations() {
                     {c}
                   </span>
                 ))}
-                {r.tone === "ok" && <span className="rounded-full bg-live/10 px-2.5 py-1 text-[12px] font-semibold text-live">OK</span>}
-                {r.tone === "live" && <span className="rounded-full bg-live/10 px-2.5 py-1 text-[12px] font-semibold text-live">Läuft</span>}
+                {r.tone === "ok" && <span className="rounded-full px-2.5 py-1 text-[14px] font-semibold tg tg-green">OK</span>}
+                {r.tone === "live" && <span className="rounded-full px-2.5 py-1 text-[14px] font-semibold tg tg-green">Läuft</span>}
               </span>
             </li>
           ))}

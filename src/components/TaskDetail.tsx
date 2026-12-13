@@ -28,13 +28,11 @@ const PIN_TINT = "rgba(229,72,77,.14)";
 const PIN_COLOR = "#e5484d";
 const LIVE_TINT = "rgba(30,158,90,.14)";
 
-function Chip({ tint, color, label, children }: { tint: string; color: string; label: string; children: ReactNode }) {
+type Tone = "green" | "blue" | "violet" | "red" | "teal" | "grey";
+function Chip({ tone, label, children }: { tone: Tone; label: string; children: ReactNode }) {
   return (
-    <span
-      className="inline-flex h-9 items-center gap-2 rounded-full pl-2.5 pr-3.5 text-[14.5px] font-semibold tabular-nums text-ink"
-      style={{ backgroundColor: tint }}
-    >
-      <span style={{ color }} className="flex shrink-0" aria-hidden>
+    <span className={`tg tg-${tone} inline-flex h-9 items-center gap-2 rounded-full pl-2.5 pr-3.5 text-[14.5px] font-semibold tabular-nums`}>
+      <span className="tg-ic flex shrink-0" aria-hidden>
         {children}
       </span>
       {label}
@@ -176,11 +174,11 @@ export default function TaskDetail({
 
       <div className="mt-4 flex flex-wrap gap-2">
         {activeHere && (
-          <Chip tint={LIVE_TINT} color="var(--color-live)" label={active?.status === "paused" ? "Pause hier" : "Schicht läuft hier"}>
-            <span className="shift-dot block h-2.5 w-2.5 rounded-full bg-live" />
+          <Chip tone="green" label={active?.status === "paused" ? "Pause hier" : "Schicht läuft hier"}>
+            <span className="shift-dot block h-2.5 w-2.5 rounded-full bg-current" />
           </Chip>
         )}
-        <Chip tint="var(--color-secondary-soft)" color="var(--color-secondary)" label={timeLabel}>
+        <Chip tone="violet" label={timeLabel}>
           <Ico>
             <circle cx="12" cy="12" r="8.5" />
             <path d="M12 7.5V12l3 2" />
@@ -188,8 +186,7 @@ export default function TaskDetail({
         </Chip>
         {progress.total > 0 && (
           <Chip
-            tint={progress.complete ? LIVE_TINT : "var(--color-primary-faint)"}
-            color={progress.complete ? "var(--color-live)" : "var(--color-primary)"}
+            tone={progress.complete ? "green" : "blue"}
             label={progress.complete ? "Alles erledigt" : `${progress.done} von ${progress.total} erledigt`}
           >
             <Ico>
@@ -199,7 +196,7 @@ export default function TaskDetail({
           </Chip>
         )}
         {openIssues.length > 0 && (
-          <Chip tint={PIN_TINT} color={PIN_COLOR} label={openIssues.length === 1 ? "1 Problem offen" : `${openIssues.length} Probleme offen`}>
+          <Chip tone="red" label={openIssues.length === 1 ? "1 Problem offen" : `${openIssues.length} Probleme offen`}>
             <Ico>{WARN}</Ico>
           </Chip>
         )}
@@ -256,7 +253,7 @@ export default function TaskDetail({
 
       {task.note && (
         <section className="detail-glass mt-4 flex gap-3 rounded-[26px] p-4">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: "rgba(214,140,30,.15)", color: "#c27a12" }} aria-hidden>
+          <span className="tg tg-teal flex h-10 w-10 shrink-0 items-center justify-center rounded-full" aria-hidden>
             <Ico size={19}>
               <path d="M9 18h6M10 21h4" />
               <path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3Z" />

@@ -269,7 +269,7 @@ export default function FormsView() {
                   <p className="mt-0.5 text-[13px] text-faint">{b.description}</p>
                 </div>
                 {b.adopted ? (
-                  <span className="shrink-0 rounded-full bg-live/10 px-3 py-1 text-[13px] font-semibold text-live">Übernommen</span>
+                  <span className="shrink-0 rounded-full px-3 py-1 text-[14px] font-semibold tg tg-green">Übernommen</span>
                 ) : (
                   <button
                     onClick={() => void adopt(b.key)}

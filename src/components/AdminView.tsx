@@ -982,7 +982,7 @@ export default function AdminView() {
               )}
               {m.todayShifts.some((s) => s.geoFlag) && (
                 <p className="mt-1.5">
-                  <span className="rounded-full bg-warn/10 px-2.5 py-0.5 text-[12px] font-semibold text-warn">
+                  <span className="rounded-full px-2.5 py-0.5 text-[14px] font-semibold tg tg-violet">
                     Standort-Hinweis:{" "}
                     {m.todayShifts
                       .filter((s) => s.geoFlag)
@@ -1204,7 +1204,7 @@ export default function AdminView() {
                 <div key={c.id} className="rounded-card p-5 ring-1 ring-secondary/40">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="text-base font-semibold tracking-tight">{c.userName}</p>
-                    <span className="rounded-full bg-secondary-soft px-2.5 py-1 text-[11px] font-bold text-secondary">
+                    <span className="rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-violet">
                       Nachtrag
                     </span>
                   </div>

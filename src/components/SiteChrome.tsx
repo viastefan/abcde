@@ -237,7 +237,7 @@ export function CtaBand(_props: { title?: string; text?: string }) {
 /** Kleine ehrliche Kennzeichnung für Stücke, die gebaut sind, aber erst mit dem nächsten Update live gehen (Bündel 7/8). */
 export function UpdateChip() {
   return (
-    <span className="inline-flex items-center rounded-full bg-secondary-soft px-3 py-1 text-[12px] font-bold text-secondary">
+    <span className="inline-flex items-center rounded-full px-3 py-1 text-[14px] font-bold tg tg-violet">
       Kommt mit dem nächsten Update
     </span>
   );

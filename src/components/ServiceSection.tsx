@@ -42,7 +42,7 @@ export default function ServiceSection() {
             className="mx-auto h-36 w-36 shrink-0 sm:h-44 sm:w-44"
           />
           <div>
-            <p className="inline-flex rounded-full bg-primary-faint px-3 py-1 text-[12px] font-bold text-primary">
+            <p className="inline-flex rounded-full px-3 py-1 text-[14px] font-bold tg tg-blue">
               Kundenservice
             </p>
             <h2 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">

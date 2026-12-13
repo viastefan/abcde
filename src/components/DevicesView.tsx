@@ -25,9 +25,9 @@ function dateLabel(iso?: string): string {
 function DueChip({ due, date }: { due: DeviceDueState; date?: string }) {
   if (!date) return null;
   if (due === "faellig")
-    return <span className="shrink-0 rounded-full bg-danger/10 px-2.5 py-1 text-[11px] font-bold text-danger">Wartung fällig</span>;
+    return <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-red">Wartung fällig</span>;
   if (due === "bald")
-    return <span className="shrink-0 rounded-full bg-pause/15 px-2.5 py-1 text-[11px] font-bold text-warn">Wartung bald</span>;
+    return <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-violet">Wartung bald</span>;
   return <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">Wartung {dateLabel(date)}</span>;
 }
 

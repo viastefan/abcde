@@ -56,7 +56,7 @@ export default function ComplianceHints() {
     <section className="mt-6 rounded-card bg-white p-5 card-soft" aria-label="Arbeitszeit-Hinweise">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-section font-bold tracking-tight">Arbeitszeit-Hinweise</h3>
-        <span className="shrink-0 rounded-full bg-pause/15 px-2.5 py-1 text-[12px] font-bold text-pause">
+        <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-violet">
           {totalDays} {totalDays === 1 ? "Tag" : "Tage"}
         </span>
       </div>

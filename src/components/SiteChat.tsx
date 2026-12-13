@@ -391,7 +391,7 @@ export default function SiteChat() {
               )}
               {step === "done" && (
                 <div className="site-chat__msg flex items-center gap-3 pt-1">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-live/15 text-live">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full tg tg-green">
                     <IconCheck />
                   </span>
                   <p className="text-[14.5px] font-medium leading-[1.45] text-ink">

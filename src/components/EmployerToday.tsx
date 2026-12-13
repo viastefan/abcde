@@ -440,7 +440,7 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
                 >
                   <span className="min-w-0 flex-1 truncate text-[15.5px] font-bold tracking-tight">{group.name}</span>
                   {liveCount > 0 && (
-                    <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-live/10 px-2.5 py-1 text-[12px] font-bold text-live">
+                    <span className="flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-green">
                       <LiveDot />
                       {liveCount} im Einsatz
                     </span>

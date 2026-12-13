@@ -1148,7 +1148,7 @@ export default function HomeView({
           <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
             <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
             Deine nächste Schicht
-            <span className="ml-auto shrink-0 rounded-full bg-primary-faint px-2.5 py-1 text-[12px] font-bold text-primary">
+            <span className="ml-auto shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-blue">
               {dayLabelFor(nextEntry.date)}
             </span>
           </span>
@@ -1494,7 +1494,7 @@ export default function HomeView({
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold tracking-tight">{d.title}</span>
                   {d.dueLabel && (
-                    <span className="shrink-0 rounded-full bg-danger/10 px-2.5 py-1 text-[11px] font-semibold text-danger">
+                    <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-semibold tg tg-red">
                       {d.dueLabel}
                     </span>
                   )}

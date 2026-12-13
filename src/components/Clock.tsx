@@ -1224,7 +1224,7 @@ export default function Clock({
                         </span>
                       )}
                       {s.approval?.status === "zurueck" && (
-                        <span className="shrink-0 rounded-full bg-warn/12 px-2 py-0.5 text-[14px] font-bold text-warn">Zurück</span>
+                        <span className="shrink-0 rounded-full px-2 py-0.5 text-[14px] font-bold tg tg-violet">Zurück</span>
                       )}
                     </span>
                     <span className="mt-0.5 block truncate text-[14px] font-medium text-soft">

@@ -34,11 +34,11 @@ const RED = "#e5484d";
 const RED_TINT = "rgba(229,72,77,.14)";
 const LIVE_TINT = "rgba(30,158,90,.14)";
 
-const NOTE_KINDS: { key: AreaNoteKind; label: string; color: string }[] = [
-  { key: "hinweis", label: "Hinweis", color: "#c27a12" },
-  { key: "uebergabe", label: "Übergabe", color: "#7c5cd6" },
-  { key: "frage", label: "Frage", color: "#2f7fd1" },
-  { key: "schaden", label: "Schaden", color: RED },
+const NOTE_KINDS: { key: AreaNoteKind; label: string; tone: string }[] = [
+  { key: "hinweis", label: "Hinweis", tone: "teal" },
+  { key: "uebergabe", label: "Übergabe", tone: "violet" },
+  { key: "frage", label: "Frage", tone: "blue" },
+  { key: "schaden", label: "Schaden", tone: "red" },
 ];
 const kindOf = (k: AreaNoteKind) => NOTE_KINDS.find((n) => n.key === k) || NOTE_KINDS[0];
 
@@ -283,23 +283,16 @@ export default function AreaSheet({
 
   const statusChip = (
     <span
-      className="inline-flex h-9 items-center gap-1.5 rounded-full pl-2.5 pr-3.5 text-[14.5px] font-semibold"
-      style={
-        area.done || success
-          ? { backgroundColor: LIVE_TINT, color: "var(--color-live)" }
-          : openIssues.length
-            ? { backgroundColor: RED_TINT, color: RED }
-            : { backgroundColor: "var(--color-fill)", color: "var(--color-ink)" }
-      }
+      className={`tg ${area.done || success ? "tg-green" : openIssues.length ? "tg-red" : "tg-grey"} inline-flex h-9 items-center gap-1.5 rounded-full pl-2.5 pr-3.5 text-[14.5px] font-semibold`}
     >
       {area.done || success ? (
-        <svg key={success ? "s" : "d"} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg key={success ? "s" : "d"} className="tg-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M4 12.5l5 5L20 6.5" className="animate-checkdraw" />
         </svg>
       ) : openIssues.length ? (
-        <Ico size={16}>{WARN}</Ico>
+        <span className="tg-ic flex"><Ico size={16}>{WARN}</Ico></span>
       ) : (
-        <span className="block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: taskIconColor(area.icon) }} />
+        <span className="tg-ic block h-2.5 w-2.5 rounded-full bg-current" />
       )}
       {area.done || success ? "Erledigt" : openIssues.length ? (openIssues.length === 1 ? "1 offen" : `${openIssues.length} offen`) : "Offen"}
     </span>
@@ -343,7 +336,7 @@ export default function AreaSheet({
             <figure key={p.id} className="w-full shrink-0 snap-center">
               <Shot src={p.url} icon={area.icon} className="aspect-[3/4] max-h-[58dvh] w-full rounded-[24px]" alt={`${PHOTO_WORD[p.kind]} ${area.label}`} />
               <figcaption className="mt-3 flex flex-wrap items-center gap-2 text-[15px] font-semibold">
-                <span className="rounded-full px-3 py-1.5" style={{ backgroundColor: p.kind === "schaden" ? RED_TINT : p.kind === "nachweis" ? LIVE_TINT : "var(--color-fill)", color: p.kind === "schaden" ? RED : p.kind === "nachweis" ? "var(--color-live)" : "var(--color-ink)" }}>
+                <span className={`tg ${p.kind === "schaden" ? "tg-red" : p.kind === "nachweis" ? "tg-green" : p.kind === "soll" ? "tg-blue" : "tg-grey"} rounded-full px-3 py-1.5`}>
                   {PHOTO_WORD[p.kind]}
                 </span>
                 <span className="text-soft">
@@ -372,10 +365,9 @@ export default function AreaSheet({
                 key={k.key}
                 type="button"
                 onClick={() => setNoteKind(k.key)}
-                className="press inline-flex h-9 items-center gap-2 rounded-full pl-3 pr-3.5 text-[14.5px] font-semibold transition"
-                style={noteKind === k.key ? { backgroundColor: `${k.color}24`, color: k.color } : { backgroundColor: "var(--color-fill)", color: "var(--color-soft)" }}
+                className={`press inline-flex h-9 items-center gap-2 rounded-full pl-3 pr-3.5 text-[14.5px] font-semibold transition tg-${k.tone} ${noteKind === k.key ? "tg" : "bg-fill text-soft"}`}
               >
-                <span className="block h-2 w-2 rounded-full" style={{ backgroundColor: k.color }} />
+                <span className="tg-ic block h-2 w-2 rounded-full bg-current" />
                 {k.label}
               </button>
             ))}
@@ -601,7 +593,7 @@ export default function AreaSheet({
                 const editable = n.byEmail === me && Date.now() - Date.parse(n.at) < 15 * 60_000;
                 return (
                   <li key={n.id} className={`area-note flex gap-3 rounded-[22px] p-3 ${fresh.has(n.id) ? "area-fresh" : ""}`}>
-                    <span className="mt-0.5 inline-flex h-7 shrink-0 items-center rounded-full px-2.5 text-[14px] font-semibold" style={{ backgroundColor: `${k.color}22`, color: k.color }}>
+                    <span className={`tg tg-${k.tone} mt-0.5 inline-flex h-7 shrink-0 items-center rounded-full px-2.5 text-[14px] font-semibold`}>
                       {k.label}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -731,7 +723,7 @@ function AreaHistory({
     ...(area.photos || [])
       .filter((p) => !issues.some((i) => i.resolvedPhotoUrl === p.url) && !(p.kind === "nachweis" && p.at === area.doneAt))
       .map((p) => ({ at: p.at, text: `${PHOTO_WORD[p.kind]}-Foto von ${first(p.by)}`, color: "var(--color-soft)" })),
-    ...(area.notes || []).map((n) => ({ at: n.at, text: `${kindOf(n.kind).label} von ${first(n.by)}`, color: kindOf(n.kind).color })),
+    ...(area.notes || []).map((n) => ({ at: n.at, text: `${kindOf(n.kind).label} von ${first(n.by)}`, color: `var(--tg-ic-${kindOf(n.kind).tone})` })),
     ...(area.done && area.doneAt
       ? [{ at: area.doneAt, text: `${area.label} erledigt${area.doneBy ? ` von ${first(area.doneBy)}` : ""}${(area.photos || []).some((p) => p.kind === "nachweis" && p.at === area.doneAt) ? ", mit Foto" : ""}`, color: "var(--color-ink)" }]
       : []),

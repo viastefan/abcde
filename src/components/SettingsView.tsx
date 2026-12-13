@@ -832,7 +832,7 @@ export default function SettingsView({
                 <span className="flex items-center gap-2 text-[15.5px] font-bold tracking-tight">
                   {s2.device}
                   {s2.current && (
-                    <span className="rounded-full bg-primary-faint px-2 py-0.5 text-[11.5px] font-bold text-primary">
+                    <span className="rounded-full px-2 py-0.5 text-[14px] font-bold tg tg-blue">
                       Dieses Gerät
                     </span>
                   )}
