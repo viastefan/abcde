@@ -113,7 +113,7 @@ export default function PlanWithAi({
       <Iris size={24} tone="grau" />
       Plan mit KI erstellen
       {!status.eligible && (
-        <span className={`ml-0.5 rounded-full px-2 py-0.5 text-[12.5px] font-bold ${variant === "card" ? "bg-paper/20" : "bg-primary-faint text-ink"}`}>
+        <span className={`ml-0.5 rounded-full px-2 py-0.5 text-[14px] font-bold ${variant === "card" ? "bg-paper/20" : "bg-primary-faint text-ink"}`}>
           {status.needs?.name || "Plus"}
         </span>
       )}

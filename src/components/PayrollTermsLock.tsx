@@ -88,23 +88,23 @@ export default function PayrollTermsLock({ month, members }: { month: string; me
     <div className="mt-6 rounded-card bg-white p-4 ring-1 ring-line">
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-[15px] font-bold tracking-tight">Monatsabschluss &amp; Vertrags-Soll</p>
-        <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${locked ? "bg-ink text-white" : "bg-live/15 text-live"}`}>
+        <span className={`rounded-full px-2.5 py-1 text-[14px] font-bold ${locked ? "bg-ink text-white" : "bg-live/15 text-live"}`}>
           {locked ? "Monat abgeschlossen" : "Monat offen"}
         </span>
         <button
           type="button"
           onClick={() => void toggleLock()}
           disabled={busy}
-          className="ml-auto rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/75 disabled:opacity-50"
+          className="ml-auto rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/75 disabled:opacity-50"
         >
           {locked ? "Monat wieder öffnen" : "Monat abschließen"}
         </button>
       </div>
-      <p className="mt-1.5 text-[13.5px] font-medium text-soft">
+      <p className="mt-1.5 text-[14px] font-medium text-soft">
         Abgeschlossen heißt: Zeiten, Nachträge und der Export-Stand für {month} bleiben unverändert.
         Korrekturen laufen danach als Gegenbuchung im Folgemonat.
       </p>
-      {note && <p className="mt-2 text-[13px] font-semibold text-soft">{note}</p>}
+      {note && <p className="mt-2 text-[14px] font-semibold text-soft">{note}</p>}
 
       <div className="mt-4 flex flex-col gap-3">
         {members.map((m) => {
@@ -114,11 +114,11 @@ export default function PayrollTermsLock({ month, members }: { month: string; me
             <div key={m.email} className="rounded-2xl bg-paper p-3.5 ring-1 ring-line">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[14.5px] font-bold">{m.name}</span>
-                <span className="text-[12.5px] font-medium text-soft">Soll-Stunden je Wochentag</span>
+                <span className="text-[14px] font-medium text-soft">Soll-Stunden je Wochentag</span>
               </div>
               <div className="mt-2.5 flex flex-wrap items-end gap-2">
                 {DAY_NAMES.map((label, day) => (
-                  <label key={label} className="flex flex-col gap-1 text-[12px] font-semibold text-soft">
+                  <label key={label} className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
                     {label}
                     <input
                       type="number"
@@ -140,7 +140,7 @@ export default function PayrollTermsLock({ month, members }: { month: string; me
                     />
                   </label>
                 ))}
-                <label className="flex flex-col gap-1 text-[12px] font-semibold text-soft">
+                <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
                   Urlaubstage/Jahr
                   <input
                     type="number"
@@ -157,7 +157,7 @@ export default function PayrollTermsLock({ month, members }: { month: string; me
                   type="button"
                   disabled={busy}
                   onClick={() => void saveTerms(m.email)}
-                  className="rounded-full bg-primary px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
+                  className="rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
                 >
                   Soll speichern
                 </button>
@@ -165,7 +165,7 @@ export default function PayrollTermsLock({ month, members }: { month: string; me
             </div>
           );
         })}
-        {members.length === 0 && <p className="text-[13.5px] font-medium text-soft">Keine Mitarbeiter gefunden.</p>}
+        {members.length === 0 && <p className="text-[14px] font-medium text-soft">Keine Mitarbeiter gefunden.</p>}
       </div>
     </div>
   );

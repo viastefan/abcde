@@ -71,10 +71,12 @@ export default function WalkView() {
   }
   useEffect(() => {
     void load();
-    fetch("/api/objects", { cache: "no-store" })
+    // Objekt-Namen aus der Firma (für alle Mitglieder lesbar;
+    // /api/objects ist Admins vorbehalten und lieferte Mitarbeitern 403).
+    fetch("/api/company", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        const names = ((d?.objects || []) as { name?: string }[]).map((o) => o.name || "").filter(Boolean);
+        const names = ((d?.company?.sites || []) as { name?: string }[]).map((o) => o.name || "").filter(Boolean);
         setSites(names.slice(0, 8));
       })
       .catch(() => undefined);

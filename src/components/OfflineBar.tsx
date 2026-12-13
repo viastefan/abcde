@@ -34,7 +34,7 @@ export default function OfflineBar() {
   if (online && pending === 0) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 top-[max(0.6rem,env(safe-area-inset-top))] z-50 flex justify-center px-4">
-      <p className="flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-white shadow-pop">
+      <p className="flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-white shadow-pop">
         <span className={`h-2 w-2 shrink-0 rounded-full ${online ? "bg-live" : "bg-pause"}`} aria-hidden />
         {online
           ? `${pending} warten auf Sync.`

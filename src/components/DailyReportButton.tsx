@@ -137,7 +137,7 @@ export default function DailyReportButton() {
         type="button"
         onClick={() => void toggle()}
         aria-label={speaking ? "Tagesbericht stoppen" : "Tagesbericht anhören"}
-        className="inline-flex items-center gap-2 rounded-full bg-fill px-4 py-2 text-[13.5px] font-semibold transition hover:bg-line"
+        className="inline-flex items-center gap-2 rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:bg-line"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M11 5 6 9H2v6h4l5 4V5Z" fill="currentColor" stroke="none" />

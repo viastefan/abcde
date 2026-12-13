@@ -120,7 +120,7 @@ export default function ClientReports({ sites }: { sites: SiteLite[] }) {
             >
               {busy ? "Wird erstellt …" : "An Kunden senden"}
             </button>
-            {note && <p className="text-[13px] text-soft">{note}</p>}
+            {note && <p className="text-[14px] text-soft">{note}</p>}
           </div>
           {reports.length > 0 && (
             <ul className="mt-5 flex flex-col">
@@ -129,7 +129,7 @@ export default function ClientReports({ sites }: { sites: SiteLite[] }) {
                   <p className="text-[15px] font-medium">
                     {r.siteName} · {dateLabel(r.from)} – {dateLabel(r.to)}
                   </p>
-                  <p className="mt-0.5 text-[13px] text-faint">
+                  <p className="mt-0.5 text-[14px] text-faint">
                     An {r.clientEmail} ·{" "}
                     {new Date(r.createdAt).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })},{" "}
                     {new Date(r.createdAt).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr ·{" "}

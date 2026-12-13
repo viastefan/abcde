@@ -1496,7 +1496,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 </div>
               </>
             )}
-            <p className="mt-3 text-[11px] text-faint">{HONEST}</p>
+            <p className="mt-3 text-[14px] text-faint">{HONEST}</p>
           </div>
         )}
 
@@ -1522,7 +1522,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 Verwerfen
               </button>
             </div>
-            <p className="mt-3 text-[11px] text-faint">{HONEST}</p>
+            <p className="mt-3 text-[14px] text-faint">{HONEST}</p>
           </div>
         )}
 
@@ -1606,7 +1606,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 </div>
               </>
             )}
-            <p className="mt-3 text-[11px] text-faint">{HONEST}</p>
+            <p className="mt-3 text-[14px] text-faint">{HONEST}</p>
           </div>
         )}
 
@@ -1639,7 +1639,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 Verwerfen
               </button>
             </div>
-            <p className="mt-3 text-[11px] text-faint">{HONEST}</p>
+            <p className="mt-3 text-[14px] text-faint">{HONEST}</p>
           </div>
         )}
 
@@ -1734,7 +1734,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 </div>
               </>
             )}
-            <p className="mt-3 text-[11px] text-faint">{HONEST}</p>
+            <p className="mt-3 text-[14px] text-faint">{HONEST}</p>
           </div>
         )}
 
@@ -1801,7 +1801,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 </div>
               </>
             )}
-            <p className="mt-3 text-[11px] text-faint">{HONEST}</p>
+            <p className="mt-3 text-[14px] text-faint">{HONEST}</p>
           </div>
         )}
 
@@ -1861,7 +1861,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 </div>
               </>
             )}
-            <p className="mt-3 text-[11px] text-faint">{HONEST}</p>
+            <p className="mt-3 text-[14px] text-faint">{HONEST}</p>
           </div>
         )}
 
@@ -1940,7 +1940,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 </div>
               </>
             )}
-            <p className="mt-3 text-[11px] text-faint">{HONEST}</p>
+            <p className="mt-3 text-[14px] text-faint">{HONEST}</p>
           </div>
         )}
 
@@ -2001,7 +2001,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 </div>
               </>
             )}
-            <p className="mt-3 text-[11px] text-faint">{HONEST}</p>
+            <p className="mt-3 text-[14px] text-faint">{HONEST}</p>
           </div>
         )}
 
@@ -2010,7 +2010,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
           <div className="mb-2 rounded-sheet bg-white p-5 shadow-pop ring-1 ring-line">
             <h3 className="text-base font-semibold tracking-tight">Offene Entscheidungen</h3>
             {decisions.mode === "demo" && (
-              <p className="mt-1 text-[13px] font-medium text-warn">
+              <p className="mt-1 text-[14px] font-medium text-warn">
                 Beispiel-Daten — noch nicht live verbunden.
               </p>
             )}
@@ -2102,7 +2102,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                 className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-2.5 text-sm outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
               />
             </div>
-            <p className="mt-2 text-[13px] text-faint">Standort für den Start-Bereich (Radius 200 m).</p>
+            <p className="mt-2 text-[14px] text-faint">Standort für den Start-Bereich (Radius 200 m).</p>
             <div className="mt-4 flex gap-2">
               <button onClick={confirmSite} disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50">
                 Anlegen
@@ -2172,7 +2172,7 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
                   setText(chip);
                   areaRef.current?.focus();
                 }}
-                className="rounded-full bg-white/85 px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-white/70 backdrop-blur transition hover:bg-white"
+                className="rounded-full bg-white/85 px-3.5 py-1.5 text-[14px] font-medium ring-1 ring-white/70 backdrop-blur transition hover:bg-white"
               >
                 {chip}
               </button>

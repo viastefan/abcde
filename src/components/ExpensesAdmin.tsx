@@ -38,7 +38,7 @@ const CATEGORIES = [
 ];
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
-const labelCls = "mb-1.5 block text-[13px] font-semibold text-soft";
+const labelCls = "mb-1.5 block text-[14px] font-semibold text-soft";
 const eur = (v: number) => `${v.toFixed(2).replace(".", ",")} €`;
 
 export default function ExpensesAdmin({ month }: { month: string }) {
@@ -168,7 +168,7 @@ export default function ExpensesAdmin({ month }: { month: string }) {
     <section className="mt-8">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-section font-bold tracking-tight">Ausgaben</h3>
-        <span className="text-[12px] text-faint">Fließen in die Steuer-Vorbereitung ein · Belege bleiben gespeichert</span>
+        <span className="text-[14px] text-faint">Fließen in die Steuer-Vorbereitung ein · Belege bleiben gespeichert</span>
       </div>
 
       <input
@@ -184,14 +184,14 @@ export default function ExpensesAdmin({ month }: { month: string }) {
           <button
             onClick={() => fileRef.current?.click()}
             disabled={busy}
-            className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+            className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
           >
             Kassenbon scannen
           </button>
-          <span className="text-[12px] text-faint">Foto aufnehmen oder wählen — Werte werden vorgeschlagen, du prüfst sie.</span>
+          <span className="text-[14px] text-faint">Foto aufnehmen oder wählen — Werte werden vorgeschlagen, du prüfst sie.</span>
         </div>
-        {scanNote && <p className="mt-2 text-[13px] font-semibold text-primary">{scanNote}</p>}
-        {receiptUrl && <p className="mt-1 text-[12px] text-faint">Beleg ist an dieser Ausgabe gespeichert.</p>}
+        {scanNote && <p className="mt-2 text-[14px] font-semibold text-primary">{scanNote}</p>}
+        {receiptUrl && <p className="mt-1 text-[14px] text-faint">Beleg ist an dieser Ausgabe gespeichert.</p>}
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           <label className="block">
             <span className={labelCls}>Betrag (€)</span>
@@ -244,11 +244,11 @@ export default function ExpensesAdmin({ month }: { month: string }) {
           {totals.byCategory
             .filter((c) => c.count > 0)
             .map((c) => (
-              <span key={c.category} className="rounded-full bg-fill px-3 py-1.5 text-[12px] font-semibold">
+              <span key={c.category} className="rounded-full bg-fill px-3 py-1.5 text-[14px] font-semibold">
                 {c.label}: {eur(c.total)}
               </span>
             ))}
-          <span className="rounded-full bg-ink px-3 py-1.5 text-[12px] font-semibold text-white">
+          <span className="rounded-full bg-ink px-3 py-1.5 text-[14px] font-semibold text-white">
             Gesamt: {eur(totals.total)}
           </span>
         </div>
@@ -262,17 +262,17 @@ export default function ExpensesAdmin({ month }: { month: string }) {
                 {eur(e.amount)} · {CATEGORIES.find((c) => c.id === e.category)?.label || e.category}
                 {e.merchant ? ` · ${e.merchant}` : ""}
               </span>
-              <span className="block truncate text-[12px] text-faint">
+              <span className="block truncate text-[14px] text-faint">
                 {e.date}
                 {e.siteName ? ` · ${e.siteName}` : ""}
                 {e.note ? ` · ${e.note}` : ""}
                 {e.receiptUrl ? " · Beleg ✓" : ""}
               </span>
             </span>
-            <button onClick={() => startEdit(e)} className="shrink-0 text-[13px] font-semibold text-primary">
+            <button onClick={() => startEdit(e)} className="shrink-0 text-[14px] font-semibold text-primary">
               Ändern
             </button>
-            <button onClick={() => void remove(e.id)} disabled={busy} className="shrink-0 text-[13px] font-semibold text-danger disabled:opacity-50">
+            <button onClick={() => void remove(e.id)} disabled={busy} className="shrink-0 text-[14px] font-semibold text-danger disabled:opacity-50">
               Löschen
             </button>
           </li>

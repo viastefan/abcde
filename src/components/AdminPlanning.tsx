@@ -265,14 +265,14 @@ export default function AdminPlanning() {
         <button
           type="button"
           onClick={() => void loadCover(absence)}
-          className="mt-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+          className="mt-2 rounded-full bg-white px-4 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill"
         >
           Vertretung ansehen
         </button>
       );
     }
     if (occurrences.length === 0) {
-      return <p className="mt-1 text-[13px] text-soft">Keine Einsätze im Zeitraum.</p>;
+      return <p className="mt-1 text-[14px] text-soft">Keine Einsätze im Zeitraum.</p>;
     }
     return (
       <ul className="mt-2 flex flex-col gap-2">
@@ -287,7 +287,7 @@ export default function AdminPlanning() {
                 {occ.siteName ? ` · ${occ.siteName}` : ""}
               </span>
               {occ.suggestions.length === 0 ? (
-                <span className="text-[13px] text-faint">Niemand frei</span>
+                <span className="text-[14px] text-faint">Niemand frei</span>
               ) : (
                 <>
                   <select
@@ -306,7 +306,7 @@ export default function AdminPlanning() {
                     type="button"
                     disabled={busy}
                     onClick={() => void confirmCover(absence, occ, pick)}
-                    className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                    className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                   >
                     Übernehmen
                   </button>
@@ -325,7 +325,7 @@ export default function AdminPlanning() {
   return (
     <div>
       <h3 className="mt-12 text-section font-bold tracking-tight">Planung & Team</h3>
-      {hint && <p className="mt-2 text-[13px] text-soft">{hint}</p>}
+      {hint && <p className="mt-2 text-[14px] text-soft">{hint}</p>}
 
       {/* Offene Anträge — Vertretung VOR der Genehmigung regeln (Bündel 8) */}
       <p className="mt-6 text-[15px] font-semibold">Offene Anträge</p>
@@ -340,7 +340,7 @@ export default function AdminPlanning() {
                   <p className="text-[15px] font-semibold">
                     {ABSENCE_LABELS[a.kind]} · {a.userName}
                   </p>
-                  <p className="text-[13px] text-faint">
+                  <p className="text-[14px] text-faint">
                     {dateLabel(a.from)} – {dateLabel(a.to)}
                     {a.note ? ` · ${a.note}` : ""}
                   </p>
@@ -350,7 +350,7 @@ export default function AdminPlanning() {
                     type="button"
                     disabled={busy}
                     onClick={() => decideAbsence(a.id, "genehmigt")}
-                    className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                    className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                   >
                     Genehmigen
                   </button>
@@ -358,7 +358,7 @@ export default function AdminPlanning() {
                     type="button"
                     disabled={busy}
                     onClick={() => decideAbsence(a.id, "abgelehnt")}
-                    className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                    className="rounded-full bg-white px-4 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
                   >
                     Ablehnen
                   </button>
@@ -396,7 +396,7 @@ export default function AdminPlanning() {
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold">„{s.entryTitle}"</p>
-                  <p className="text-[13px] text-faint">
+                  <p className="text-[14px] text-faint">
                     {dateLabel(s.entryDate)} · {s.entryStartTime} Uhr · {s.fromName} → {s.toName}
                   </p>
                 </div>
@@ -405,7 +405,7 @@ export default function AdminPlanning() {
                     type="button"
                     disabled={busy}
                     onClick={() => decideSwap(s.id, "genehmigt")}
-                    className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                    className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                   >
                     Freigeben
                   </button>
@@ -413,7 +413,7 @@ export default function AdminPlanning() {
                     type="button"
                     disabled={busy}
                     onClick={() => decideSwap(s.id, "abgelehnt")}
-                    className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                    className="rounded-full bg-white px-4 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
                   >
                     Ablehnen
                   </button>
@@ -433,7 +433,7 @@ export default function AdminPlanning() {
               <li key={b.email} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold">{b.name}</p>
-                  <p className="text-[13px] text-faint">
+                  <p className="text-[14px] text-faint">
                     {b.approvedDays} genehmigt · {b.pendingDays} offen · {b.remaining} übrig
                   </p>
                 </div>
@@ -447,12 +447,12 @@ export default function AdminPlanning() {
                     className={`${smallInputCls} w-20`}
                     aria-label={`Urlaubsanspruch für ${b.name}`}
                   />
-                  <span className="text-[13px] text-faint">Tage</span>
+                  <span className="text-[14px] text-faint">Tage</span>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => setVacationDays(b.email)}
-                    className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                    className="rounded-full bg-white px-4 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
                   >
                     Setzen
                   </button>
@@ -478,7 +478,7 @@ export default function AdminPlanning() {
               key={label}
               type="button"
               onClick={() => setTplDays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort()))}
-              className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition ${
+              className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
                 tplDays.includes(day) ? "sel-on" : "bg-white text-soft ring-1 ring-line hover:text-ink"
               }`}
             >
@@ -503,7 +503,7 @@ export default function AdminPlanning() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-semibold">{t.title}</p>
-                  <p className="text-[13px] text-faint">
+                  <p className="text-[14px] text-faint">
                     {t.weekdays.map((d) => WEEKDAYS[d]).join(", ")} · {t.startTime}
                     {t.endTime ? `–${t.endTime}` : ""} Uhr
                     {t.label ? ` · ${t.label}` : ""}
@@ -513,7 +513,7 @@ export default function AdminPlanning() {
                   type="button"
                   disabled={busy}
                   onClick={() => deleteTemplate(t.id)}
-                  className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                  className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
                 >
                   Löschen
                 </button>
@@ -537,7 +537,7 @@ export default function AdminPlanning() {
                   type="button"
                   disabled={busy || members.length === 0}
                   onClick={() => applyTemplate(t)}
-                  className="rounded-full bg-ink px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
+                  className="rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
                 >
                   Anwenden
                 </button>
@@ -546,7 +546,7 @@ export default function AdminPlanning() {
           ))}
         </ul>
       )}
-      {applyResult && <p className="mt-2 text-[13px] text-soft">{applyResult}</p>}
+      {applyResult && <p className="mt-2 text-[14px] text-soft">{applyResult}</p>}
 
       {/* Auswertung + Lohn (Bündel 8: Export mit Zuschlägen + Geld) */}
       <p className="mt-8 text-[15px] font-semibold">Auswertung & Lohn</p>
@@ -563,7 +563,7 @@ export default function AdminPlanning() {
         />
         <a
           href={`/api/admin/payroll?month=${month}`}
-          className="rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+          className="rounded-full bg-white px-4 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill"
         >
           Lohn-CSV (einfach)
         </a>
@@ -573,7 +573,7 @@ export default function AdminPlanning() {
           {report.rows.map((r) => (
             <li key={r.email} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
               <span className="text-[15px] font-semibold">{r.name}</span>
-              <span className="text-[13px] text-soft">
+              <span className="text-[14px] text-soft">
                 Ist {hours(r.workedMinutes)} · Soll {hours(r.plannedMinutes)} · Fahrzeit {hours(r.driveMinutes)} · {r.workDays} Tage · Urlaub {r.vacationDays} · Krank {r.sickDays}
               </span>
             </li>

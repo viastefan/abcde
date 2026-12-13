@@ -732,7 +732,7 @@ export default function AdminView() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={company.logoUrl} alt="Firmen-Logo" className="h-11 w-11 rounded-full object-cover ring-1 ring-line" />
               ) : (
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-[13px] font-bold text-soft">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-[14px] font-bold text-soft">
                   {company.name.slice(0, 1).toUpperCase()}
                 </span>
               )}
@@ -771,10 +771,10 @@ export default function AdminView() {
                 {copied ? "Kopiert ✓" : "Code kopieren"}
               </button>
             </div>
-            <p className="mt-2 text-[13px] text-faint">Beitritts-Code</p>
+            <p className="mt-2 text-[14px] text-faint">Beitritts-Code</p>
           </>
         )}
-        {hint && !company && <p className="mt-2 text-[13px] text-danger">{hint}</p>}
+        {hint && !company && <p className="mt-2 text-[14px] text-danger">{hint}</p>}
       </div>
 
 
@@ -797,13 +797,13 @@ export default function AdminView() {
                   <div className="flex items-center justify-between gap-3">
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-semibold">{s.name}</span>
-                      {s.address && <span className="block truncate text-[13px] text-soft">{s.address}</span>}
+                      {s.address && <span className="block truncate text-[14px] text-soft">{s.address}</span>}
                       {!s.address && (
-                        <span className="block text-[13px] font-semibold text-danger">
+                        <span className="block text-[14px] font-semibold text-danger">
                           Adresse fehlt — über „Bearbeiten" vervollständigen
                         </span>
                       )}
-                      <span className="block text-[12px] text-faint">
+                      <span className="block text-[14px] text-faint">
                         {s.lat.toFixed(5)}, {s.lng.toFixed(5)} · Radius {s.radiusM} m
                       </span>
                     </span>
@@ -811,26 +811,26 @@ export default function AdminView() {
                       <button
                         onClick={() => setEditSite(s)}
                         disabled={busy}
-                        className="rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                        className="rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
                       >
                         Bearbeiten
                       </button>
                       <button
                         onClick={() => removeSite(s.id)}
                         disabled={busy}
-                        className="rounded-full px-3 py-1.5 text-[13px] font-medium text-danger transition hover:bg-danger/10 disabled:opacity-50"
+                        className="rounded-full px-3 py-1.5 text-[14px] font-medium text-danger transition hover:bg-danger/10 disabled:opacity-50"
                       >
                         Entfernen
                       </button>
                     </span>
                   </div>
-                  <label className="mt-2.5 flex items-center gap-2 text-[13px] text-soft">
+                  <label className="mt-2.5 flex items-center gap-2 text-[14px] text-soft">
                     <span className="shrink-0 font-medium">Auftraggeber:</span>
                     <select
                       value={s.clientEmail || ""}
                       onChange={(e) => setSiteClient(s.id, e.target.value)}
                       disabled={busy}
-                      className="min-w-0 flex-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-line outline-none disabled:opacity-50"
+                      className="min-w-0 flex-1 rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-line outline-none disabled:opacity-50"
                       aria-label={`Auftraggeber für ${s.name}`}
                     >
                       <option value="">Keiner zugeordnet</option>
@@ -842,7 +842,7 @@ export default function AdminView() {
                     </select>
                   </label>
                   {clientMembers.length === 0 && (
-                    <p className="mt-1.5 text-[12px] text-faint">Noch keine Clients.</p>
+                    <p className="mt-1.5 text-[14px] text-faint">Noch keine Clients.</p>
                   )}
                 </li>
               ))}
@@ -900,7 +900,7 @@ export default function AdminView() {
               Einladen
             </button>
           </div>
-          {clientNote && <p className="mt-2 text-[13px] leading-[1.5] text-soft">{clientNote}</p>}
+          {clientNote && <p className="mt-2 text-[14px] leading-[1.5] text-soft">{clientNote}</p>}
           {members.filter((m) => m.email !== company.ownerEmail).length > 0 && (
             <ul className="mt-4 flex flex-col gap-2">
               {members
@@ -909,14 +909,14 @@ export default function AdminView() {
                   <li key={m.email} className="flex items-center justify-between gap-3 rounded-2xl bg-fill px-4 py-3">
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-semibold">{m.name}</span>
-                      <span className="block text-[12px] text-faint">
+                      <span className="block text-[14px] text-faint">
                         {m.email} · {m.memberRole === "client" ? "Client (Auftraggeber)" : "Mitarbeiter"}
                       </span>
                     </span>
                     <button
                       onClick={() => setMemberRole(m.email, m.memberRole === "client" ? "worker" : "client")}
                       disabled={busy}
-                      className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-paper disabled:opacity-50"
+                      className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-line transition hover:bg-paper disabled:opacity-50"
                     >
                       {m.memberRole === "client" ? "Als Mitarbeiter" : "Als Client"}
                     </button>
@@ -953,7 +953,7 @@ export default function AdminView() {
             >
               Erstellen
             </button>
-            {taskHint && <p className="mt-2 text-[13px] text-soft">{taskHint}</p>}
+            {taskHint && <p className="mt-2 text-[14px] text-soft">{taskHint}</p>}
           </div>
 
           {/* ── Aufgaben der Firma ────────────────────────────────── */}
@@ -967,7 +967,7 @@ export default function AdminView() {
                     <li key={t.id} className="rounded-card px-5 py-4 ring-1 ring-line">
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="font-semibold tracking-tight">{t.title}</span>
-                        <span className="shrink-0 text-[13px] tabular-nums text-faint">
+                        <span className="shrink-0 text-[14px] tabular-nums text-faint">
                           {p.done}/{p.total} Bereiche
                         </span>
                       </div>
@@ -982,7 +982,7 @@ export default function AdminView() {
                       <button
                         onClick={() => deleteTask(t.id)}
                         disabled={busy}
-                        className="mt-2 text-[13px] font-medium text-faint transition hover:text-danger"
+                        className="mt-2 text-[14px] font-medium text-faint transition hover:text-danger"
                       >
                         Löschen
                       </button>
@@ -1006,12 +1006,12 @@ export default function AdminView() {
                 Schicht eintragen
               </button>
             </div>
-            {hint && <p className="mt-3 text-[13px] text-soft">{hint}</p>}
+            {hint && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
           </div>
           <Sheet open={entryOpen} onClose={() => setEntryOpen(false)} label="Schicht eintragen" size="lg">
             <div className="px-1 pb-2 pt-1">
               <h3 className="text-headline font-bold tracking-tight">Schicht eintragen</h3>
-              <p className="mt-4 text-[13px] font-semibold uppercase tracking-[0.02em] text-faint">Für wen?</p>
+              <p className="mt-4 text-[14px] font-semibold uppercase tracking-[0.02em] text-faint">Für wen?</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {members.map((m) => (
                   <button
@@ -1027,7 +1027,7 @@ export default function AdminView() {
               </div>
               {(company?.sites || []).length > 0 && (
                 <>
-                  <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.02em] text-faint">Wo?</p>
+                  <p className="mt-5 text-[14px] font-semibold uppercase tracking-[0.02em] text-faint">Wo?</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {(company?.sites || []).map((s) => (
                       <button
@@ -1047,7 +1047,7 @@ export default function AdminView() {
                 </>
               )}
               <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Einsatz, z. B. Fitnessstudio putzen" className={`${inputCls} mt-5`} aria-label="Einsatz" />
-              <p className="mt-5 text-[13px] font-semibold uppercase tracking-[0.02em] text-faint">Wann?</p>
+              <p className="mt-5 text-[14px] font-semibold uppercase tracking-[0.02em] text-faint">Wann?</p>
               <DateInput value={date} onChange={(e) => setDate(e.target.value)} className={`${inputCls} mt-2`} aria-label="Datum" />
               <div className="mt-2 flex flex-wrap gap-2">
                 {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((d, i) => {
@@ -1194,11 +1194,11 @@ export default function AdminView() {
                 </div>
               ))}
           </div>
-          {correctionNote && <p className="mt-3 text-[13px] text-soft">{correctionNote}</p>}
+          {correctionNote && <p className="mt-3 text-[14px] text-soft">{correctionNote}</p>}
         </>
       )}
       {corrections.every((c) => c.status !== "ausstehend") && correctionNote && (
-        <p className="mt-12 text-[13px] text-soft">{correctionNote}</p>
+        <p className="mt-12 text-[14px] text-soft">{correctionNote}</p>
       )}
 
       {/* ── Zeit-Freigaben (9.4) ─────────────────────────────────────── */}
@@ -1263,7 +1263,7 @@ export default function AdminView() {
                               )}
                               {row.signedCustomer && <span className="text-soft"> · Kunde ✓</span>}
                               {(row.breaks || []).length > 0 && (
-                                <span className="block text-[13px] font-medium text-pause">
+                                <span className="block text-[14px] font-medium text-pause">
                                   {(row.breaks || [])
                                     .map(
                                       (b) =>
@@ -1273,7 +1273,7 @@ export default function AdminView() {
                                 </span>
                               )}
                               {(row.startGeo || row.endGeo) && (
-                                <span className="block text-[13px] text-faint">
+                                <span className="block text-[14px] text-faint">
                                   {row.startGeo && (
                                     <>
                                       Start: {coordsText(row.startGeo)}{" "}
@@ -1308,7 +1308,7 @@ export default function AdminView() {
                               <button
                                 onClick={() => void decideTimes([row.id], "freigegeben")}
                                 disabled={busy}
-                                className="rounded-full bg-primary px-3.5 py-1.5 text-[13px] font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
+                                className="rounded-full bg-primary px-3.5 py-1.5 text-[14px] font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
                               >
                                 Freigeben
                               </button>
@@ -1319,7 +1319,7 @@ export default function AdminView() {
                                     : setTimesNote("Kommentar fehlt.")
                                 }
                                 disabled={busy}
-                                className="rounded-full bg-white px-3.5 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                                className="rounded-full bg-white px-3.5 py-1.5 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
                               >
                                 Zurückschicken
                               </button>
@@ -1361,7 +1361,7 @@ export default function AdminView() {
                 })}
               </div>
             )}
-            {timesNote && <p className="mt-3 text-[13px] text-soft">{timesNote}</p>}
+            {timesNote && <p className="mt-3 text-[14px] text-soft">{timesNote}</p>}
             {decided.length > 0 && (
               <ul className="mt-4 flex flex-col">
                 {decided.map((row) => (
@@ -1477,7 +1477,7 @@ export default function AdminView() {
           {audit.map((e) => (
             <li key={e.id} className=" py-3.5">
               <p className="text-[15px] leading-snug">{e.summary}</p>
-              <p className="mt-0.5 text-[13px] text-faint">
+              <p className="mt-0.5 text-[14px] text-faint">
                 {e.actorName} → {e.targetEmail} · {dateTimeLabel(e.at)}
               </p>
             </li>

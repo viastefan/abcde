@@ -107,13 +107,13 @@ export function SitePin({
             <SiteCircle site={site} name={name} size={36} />
             <span className="min-w-0">
               <span className="block truncate text-[15px] font-bold tracking-tight text-ink">{name}</span>
-              <span className="block text-[12.5px] font-medium text-soft">Objekt</span>
+              <span className="block text-[14px] font-medium text-soft">Objekt</span>
             </span>
           </span>
-          <span className="mt-3 block text-[13.5px] font-medium leading-snug text-soft">
+          <span className="mt-3 block text-[14px] font-medium leading-snug text-soft">
             {site?.address || (isAdmin ? "Noch keine Adresse hinterlegt — im Objekt-Bereich der Pläne ergänzen." : "Adresse beim Admin hinterlegt, sobald sie gepflegt ist.")}
           </span>
-          {site?.note && <span className="mt-1.5 block text-[13.5px] font-medium leading-snug text-soft">{site.note}</span>}
+          {site?.note && <span className="mt-1.5 block text-[14px] font-medium leading-snug text-soft">{site.note}</span>}
         </span>
       )}
     </span>

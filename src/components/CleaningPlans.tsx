@@ -232,7 +232,7 @@ export default function CleaningPlans({
                   <div className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-semibold">{p.title}</span>
-                      <span className="mt-0.5 block text-[13px] leading-[1.45] text-soft">
+                      <span className="mt-0.5 block text-[14px] leading-[1.45] text-soft">
                         {p.siteName} · {planDaysLabel(p.weekdays)} · {p.startTime}
                         {p.endTime ? `–${p.endTime}` : ""} Uhr · {p.assigneeName} · {p.areas.length}{" "}
                         {p.areas.length === 1 ? "Bereich" : "Bereiche"}
@@ -249,21 +249,21 @@ export default function CleaningPlans({
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     <button
                       onClick={() => startEdit(p)}
-                      className="rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-paper"
+                      className="rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-line transition hover:bg-paper"
                     >
                       Bearbeiten
                     </button>
                     <button
                       onClick={() => void togglePlan(p)}
                       disabled={busy}
-                      className="rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-paper disabled:opacity-50"
+                      className="rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-line transition hover:bg-paper disabled:opacity-50"
                     >
                       {p.active ? "Pausieren" : "Aktivieren"}
                     </button>
                     <button
                       onClick={() => void deletePlan(p)}
                       disabled={busy}
-                      className="rounded-full px-3 py-1.5 text-[13px] font-medium text-danger transition hover:bg-danger/10 disabled:opacity-50"
+                      className="rounded-full px-3 py-1.5 text-[14px] font-medium text-danger transition hover:bg-danger/10 disabled:opacity-50"
                     >
                       Löschen
                     </button>
@@ -334,7 +334,7 @@ export default function CleaningPlans({
 
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <label className="block">
-                  <span className="mb-1 block text-[13px] font-medium text-soft">Von</span>
+                  <span className="mb-1 block text-[14px] font-medium text-soft">Von</span>
                   <TimeInput
                     value={draft.startTime}
                     onChange={(e) => setDraft((d) => ({ ...d, startTime: e.target.value }))}
@@ -343,7 +343,7 @@ export default function CleaningPlans({
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-[13px] font-medium text-soft">Bis</span>
+                  <span className="mb-1 block text-[14px] font-medium text-soft">Bis</span>
                   <TimeInput
                     value={draft.endTime}
                     onChange={(e) => setDraft((d) => ({ ...d, endTime: e.target.value }))}
@@ -352,7 +352,7 @@ export default function CleaningPlans({
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-[13px] font-medium text-soft">Ab Tag</span>
+                  <span className="mb-1 block text-[14px] font-medium text-soft">Ab Tag</span>
                   <DateInput
                     value={draft.startsOn}
                     onChange={(e) => setDraft((d) => ({ ...d, startsOn: e.target.value }))}
@@ -361,7 +361,7 @@ export default function CleaningPlans({
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-[13px] font-medium text-soft">Bis Tag</span>
+                  <span className="mb-1 block text-[14px] font-medium text-soft">Bis Tag</span>
                   <DateInput
                     value={draft.endsOn}
                     onChange={(e) => setDraft((d) => ({ ...d, endsOn: e.target.value }))}
@@ -422,7 +422,7 @@ export default function CleaningPlans({
                     <button
                       key={q}
                       onClick={() => addArea(q)}
-                      className="rounded-full bg-white px-3.5 py-2 text-[13px] font-medium ring-1 ring-line transition hover:bg-fill"
+                      className="rounded-full bg-white px-3.5 py-2 text-[14px] font-medium ring-1 ring-line transition hover:bg-fill"
                     >
                       + {q}
                     </button>
@@ -430,7 +430,7 @@ export default function CleaningPlans({
                 )}
                 <button
                   onClick={() => addArea("")}
-                  className="rounded-full bg-white px-3.5 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill"
+                  className="rounded-full bg-white px-3.5 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill"
                 >
                   + Bereich
                 </button>
@@ -461,7 +461,7 @@ export default function CleaningPlans({
                   </button>
                 )}
               </div>
-              {note && <p className="text-[13px] text-soft">{note}</p>}
+              {note && <p className="text-[14px] text-soft">{note}</p>}
             </div>
           </div>
         </>

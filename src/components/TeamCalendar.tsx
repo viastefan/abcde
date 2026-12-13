@@ -980,7 +980,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
             >
               <Avatar name={p.email.toLowerCase() === me ? tr("task.you") : p.name} email={p.email} size={44} />
               <span className="mt-1.5 max-w-[68px] truncate text-[14px] font-semibold">{p.email.toLowerCase() === me ? tr("task.you") : p.name.split(" ")[0]}</span>
-              {off && <span className="text-[12.5px] font-semibold text-soft">{tr("cal.off")}</span>}
+              {off && <span className="text-[14px] font-semibold text-soft">{tr("cal.off")}</span>}
             </button>
           );
         })}

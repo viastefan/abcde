@@ -169,7 +169,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
     <div className="mt-6 rounded-card p-5 ring-1 ring-line">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-base font-semibold tracking-tight">Live — wer ist da</h3>
-        <span className="shrink-0 text-[13px] font-semibold text-soft">
+        <span className="shrink-0 text-[14px] font-semibold text-soft">
           {live.length} {live.length === 1 ? "Person" : "Personen"} im Einsatz
         </span>
       </div>
@@ -206,7 +206,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
                         industry: data.company?.industry,
                       })}
                     />
-                    <span className="shrink-0 text-[13px] font-semibold tabular-nums text-soft">
+                    <span className="shrink-0 text-[14px] font-semibold tabular-nums text-soft">
                       {formatDuration(runningMs)}
                     </span>
                   </div>
@@ -217,7 +217,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
                     {e.site ? ` · ${e.site.name}` : e.label ? ` · ${e.label}` : ""}
                     {e.site?.address ? ` · ${e.site.address}` : ""}
                   </p>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[14px]">
                     {e.startGeo ? (
                       <>
                         <span className={e.site && !e.site.within ? "font-semibold text-warn" : "text-faint"}>
@@ -240,7 +240,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
                     )}
                   </p>
                   {e.livePos && (
-                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[14px]">
                       <span className="inline-flex items-center gap-1.5 font-semibold text-live">
                         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-live" />
                         Live-Standort {coordsText(e.livePos)} · {timeLabel(e.livePos.at)} Uhr
@@ -266,7 +266,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
           Stundenzettel/Lohn (heute / Woche / Monat, Berliner Tag). */}
       {data.hours && data.hours.length > 0 && (
         <div className="mt-6 pt-4">
-          <h4 className="text-[13px] font-semibold uppercase tracking-[0.02em] text-faint">Stunden · live</h4>
+          <h4 className="text-[14px] font-semibold uppercase tracking-[0.02em] text-faint">Stunden · live</h4>
           <div className="mt-3 flex flex-col gap-2.5">
             {data.hours.map((h, i) => {
               const isLive = live.some((e) => e.email === h.email);
@@ -287,7 +287,7 @@ export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolea
                       })}
                     />
                   </div>
-                  <p className="mt-1 text-[13px] tabular-nums text-soft">
+                  <p className="mt-1 text-[14px] tabular-nums text-soft">
                     Heute <strong className="font-semibold text-ink">{hoursText(h.todayMinutes)}</strong>
                     {" · "}Woche <strong className="font-semibold text-ink">{hoursText(h.weekMinutes)}</strong>
                     {" · "}Monat <strong className="font-semibold text-ink">{hoursText(h.monthMinutes)}</strong>

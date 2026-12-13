@@ -72,7 +72,7 @@ export default function OperatorStart({
     <div className="mt-6 rounded-card p-5 ring-1 ring-line">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-base font-semibold tracking-tight">Start</h3>
-        <span className="shrink-0 text-[13px] font-semibold tabular-nums text-faint">
+        <span className="shrink-0 text-[14px] font-semibold tabular-nums text-faint">
           {doneCount} von {steps.length}
         </span>
       </div>
@@ -110,7 +110,7 @@ export default function OperatorStart({
                 </span>
               </span>
               {!s.done && (
-                <span className="ml-auto shrink-0 text-[13px] font-semibold text-soft">›</span>
+                <span className="ml-auto shrink-0 text-[14px] font-semibold text-soft">›</span>
               )}
             </button>
           </li>

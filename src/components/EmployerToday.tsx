@@ -363,7 +363,7 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
             <li key={task.id} className="flex items-center gap-3 rounded-card bg-white px-4 py-3 card-soft">
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-bold tracking-tight">{task.title}</span>
-                <span className="mt-0.5 block truncate text-[13px] font-medium text-soft">
+                <span className="mt-0.5 block truncate text-[14px] font-medium text-soft">
                   {member.name} · {task.date === today ? "Heute" : dateLabel(task.date)}
                   {task.dueTime ? ` · bis ${task.dueTime} Uhr` : ""} · {task.done}/{task.total} Bereiche
                 </span>
@@ -393,12 +393,12 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
                       style={{ width: `${c.needed ? Math.min(100, (c.filled / c.needed) * 100) : 0}%` }}
                     />
                   </span>
-                  <span className="shrink-0 text-[13px] font-bold tabular-nums">
+                  <span className="shrink-0 text-[14px] font-bold tabular-nums">
                     {c.filled}/{c.needed}
                   </span>
                 </div>
               ))}
-              <p className="mt-1.5 text-[12.5px] font-medium text-soft">Besetzung je Bedarf — Soll rechts, Ist als Balken.</p>
+              <p className="mt-1.5 text-[14px] font-medium text-soft">Besetzung je Bedarf — Soll rechts, Ist als Balken.</p>
             </div>
           </div>
         </div>
@@ -479,7 +479,7 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
                   <button
                     type="button"
                     onClick={onOpenTasks}
-                    className="ml-auto shrink-0 rounded-full bg-fill px-3 py-1 text-[13px] font-semibold text-soft transition hover:bg-line hover:text-ink"
+                    className="ml-auto shrink-0 rounded-full bg-fill px-3 py-1 text-[14px] font-semibold text-soft transition hover:bg-line hover:text-ink"
                     aria-label={`${fTasksOf(m).length} offene Aufgaben von ${m.name} ansehen`}
                   >
                     {fTasksOf(m).length} offen
@@ -518,7 +518,7 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
                     {av.days.map((d) => (
                       <span
                         key={d.date}
-                        className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${
+                        className={`rounded-full px-2.5 py-1 text-[14px] font-bold ${
                           d.status === "verfuegbar"
                             ? "bg-live/15 text-live"
                             : d.status === "abwesend"
@@ -576,7 +576,7 @@ export default function EmployerToday({ onGoTeam, onOpenTasks }: { onGoTeam?: ()
               <li key={p.planId} className="rounded-card px-5 py-4 card-soft">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="font-semibold tracking-tight">{p.siteName}</span>
-                  <span className="shrink-0 text-[13px] tabular-nums text-faint">
+                  <span className="shrink-0 text-[14px] tabular-nums text-faint">
                     {p.done}/{p.total} Bereiche
                   </span>
                 </div>

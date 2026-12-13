@@ -103,7 +103,7 @@ export default function MemberAccess() {
           Anlegen
         </button>
       </div>
-      {note && <p className="mt-2 text-[13px] text-soft">{note}</p>}
+      {note && <p className="mt-2 text-[14px] text-soft">{note}</p>}
 
       {issued && (
         <div className="mt-4 rounded-2xl bg-primary-faint p-4 ring-1 ring-primary/25">
@@ -123,14 +123,14 @@ export default function MemberAccess() {
             <li key={m.email} className="flex flex-wrap items-center justify-between gap-2 py-3 last:border-0">
               <span className="min-w-0">
                 <span className="block truncate text-[15px] font-semibold tracking-tight">{m.name}</span>
-                <span className="block text-[13px] font-medium text-soft">
+                <span className="block text-[14px] font-medium text-soft">
                   {m.accessState === "aktiv" ? "Aktiv — meldet sich per E-Mail-Code an" : "Ausstehend — noch nicht angemeldet"}
                 </span>
               </span>
               <button
                 onClick={() => void reset(m.email)}
                 disabled={busy}
-                className="shrink-0 rounded-full bg-white px-4 py-2 text-[13px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
+                className="shrink-0 rounded-full bg-white px-4 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
               >
                 Neu senden
               </button>

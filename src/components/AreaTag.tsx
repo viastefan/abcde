@@ -26,7 +26,7 @@ export default function AreaTag({
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full font-semibold text-ink ${
-        size === "sm" ? "px-2.5 py-1 text-[12.5px]" : "px-3 py-1.5 text-[13px]"
+        size === "sm" ? "px-2.5 py-1 text-[14px]" : "px-3 py-1.5 text-[14px]"
       }`}
       style={{ backgroundColor: taskIconTint(icon) }}
     >

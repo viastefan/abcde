@@ -365,7 +365,7 @@ export function NotesList({ siteId, shiftId, taskId, limit = 30 }: { siteId?: st
                     <span>{k.label}</span>
                     {n.ref.siteName && <span className="truncate">{n.ref.siteName}</span>}
                     {n.damage && (
-                      <span className={`rounded-full px-2 py-0.5 text-[13.5px] font-bold ${n.damage.status === "offen" ? "bg-danger text-white" : "bg-live/15 text-live"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-[14px] font-bold ${n.damage.status === "offen" ? "bg-danger text-white" : "bg-live/15 text-live"}`}>
                         {n.damage.status === "offen" ? "Offen" : "Behoben"}
                       </span>
                     )}

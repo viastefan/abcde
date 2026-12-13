@@ -104,16 +104,16 @@ export default function ProtocolAdmin({ month }: { month: string }) {
           <p className="mt-1 text-[14px] font-semibold leading-[1.5]">{GARANTIE_LINE}</p>
           {chain &&
             (chain.valid ? (
-              <p className="mt-1 text-[13px] font-semibold text-primary">
+              <p className="mt-1 text-[14px] font-semibold text-primary">
                 Kette geprüft ✓ — lückenlos{chain.since ? ` seit ${new Date(chain.since).toLocaleDateString("de-DE")}` : ""} · {chain.count} Einträge
               </p>
             ) : (
-              <p className="mt-1 text-[13px] font-semibold text-danger">
+              <p className="mt-1 text-[14px] font-semibold text-danger">
                 Kette gebrochen bei Eintrag Nr. {chain.brokenSeq}
                 {chain.reason ? ` — ${chain.reason}` : ""}. Eine nachträgliche Änderung ist damit nachweisbar.
               </p>
             ))}
-          <p className="mt-1 text-[12px] leading-[1.5] text-faint">
+          <p className="mt-1 text-[14px] leading-[1.5] text-faint">
             Prüfsummen-Kette (SHA-256): Jeder Eintrag enthält die Prüfsumme des vorherigen. Das beweist
             Änderungen — es ist kein amtliches Siegel und keine Blockchain.
           </p>
@@ -127,11 +127,11 @@ export default function ProtocolAdmin({ month }: { month: string }) {
               <span className="text-[15px] font-semibold tracking-tight">
                 {s.userName} · {s.label || "Ohne Objekt"}
               </span>
-              <span className="text-[12px] tabular-nums text-faint">
+              <span className="text-[14px] tabular-nums text-faint">
                 v{s.version} · Prüfsumme {s.digest}
               </span>
             </div>
-            <p className="mt-0.5 text-[13px] leading-[1.5] text-soft">
+            <p className="mt-0.5 text-[14px] leading-[1.5] text-soft">
               {fmt(s.startAt)} ({geoText(s.startGeo)}) → {fmt(s.endAt)} ({geoText(s.endGeo)})
               {s.lateEntry ? " · Nachtrag" : ""}
               {s.approval ? ` · ${s.approval.status === "approved" ? "freigegeben" : "abgelehnt"} von ${s.approval.byName}` : " · ohne Freigabe"}
@@ -147,14 +147,14 @@ export default function ProtocolAdmin({ month }: { month: string }) {
       <ul className="mt-1 flex flex-col">
         {entries.map((e) => (
           <li key={e.seq} className="flex items-baseline gap-3 py-2.5">
-            <span className="shrink-0 text-[12px] tabular-nums text-faint">#{e.seq}</span>
+            <span className="shrink-0 text-[14px] tabular-nums text-faint">#{e.seq}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-semibold tracking-tight">
                 {KIND_LABEL[e.kind] || e.kind} · {e.actorName}
               </span>
-              <span className="block truncate text-[12px] text-faint">{e.summary}</span>
+              <span className="block truncate text-[14px] text-faint">{e.summary}</span>
             </span>
-            <span className="shrink-0 text-[12px] tabular-nums text-faint">
+            <span className="shrink-0 text-[14px] tabular-nums text-faint">
               {fmt(e.at)} · {e.checksum.slice(0, 8)}
             </span>
           </li>

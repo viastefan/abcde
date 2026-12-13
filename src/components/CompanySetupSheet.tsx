@@ -173,7 +173,7 @@ export default function CompanySetupSheet({
                   aria-selected={active}
                   disabled={!reachable && !active}
                   onClick={() => reachable && setStep(i)}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-[13.5px] font-bold tracking-[-0.01em] transition ${
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-[14px] font-bold tracking-[-0.01em] transition ${
                     // Aktiver Tab UNMISSVERSTÄNDLICH (Stefan, 23:50 Uhr):
                     // gefülltes Primär-Blau mit weisser Schrift statt
                     // weiss-auf-hellgrau, das kaum zu erkennen war.

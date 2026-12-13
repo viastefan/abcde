@@ -162,7 +162,7 @@ function CalmRing({ frac, pct }: { frac: number; pct: number | null }) {
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </svg>
-      <span className="absolute text-[12px] font-bold tabular-nums">{pct !== null ? `${pct}%` : ""}</span>
+      <span className="absolute text-[14px] font-bold tabular-nums">{pct !== null ? `${pct}%` : ""}</span>
     </span>
   );
 }
@@ -1121,7 +1121,7 @@ export default function HomeView({
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
-          <p className="flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-semibold">
+          <p className="flex items-center gap-2 px-4 py-2.5 text-[14px] font-semibold">
             <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden className="shrink-0">
               <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z" fill="#EA4335" />
               <circle cx="12" cy="9" r="2.6" fill="#fff" />
@@ -1154,7 +1154,7 @@ export default function HomeView({
               {inviteBusy === inv.token ? tr("settings.oneMoment") : tr("home.join", { company: inv.companyName })}
             </button>
             {inviteError && (
-              <p role="alert" className="mt-3 text-[13.5px] font-medium leading-snug text-danger">
+              <p role="alert" className="mt-3 text-[14px] font-medium leading-snug text-danger">
                 {inviteError}
               </p>
             )}
@@ -1224,7 +1224,7 @@ export default function HomeView({
                 öffnen. Beenden öffnet erst den nativen Bestätigungs-
                 Dialog (NativeConfirm); Abbruch lässt die Schicht
                 unverändert weiterlaufen. */}
-            <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
+            <span className="flex items-center gap-2 text-[14px] font-semibold tracking-tight text-soft">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${displayActive.status === "paused" ? "bg-pause" : "animate-pulse bg-live"}`} aria-hidden />
               {displayActive.status === "paused" ? tr("shift.onBreak") : tr("shift.running")}
               <span className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -1234,7 +1234,7 @@ export default function HomeView({
                     onClick={() => void cardAct("pause")}
                     disabled={cardBusy !== null}
                     aria-label={tr("shift.pause")}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[12.5px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[14px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
                   >
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                       <rect x="6" y="5" width="4" height="14" rx="1.4" />
@@ -1248,7 +1248,7 @@ export default function HomeView({
                     onClick={() => void cardAct("resume")}
                     disabled={cardBusy !== null}
                     aria-label={tr("shift.resumeAria")}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[12.5px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[14px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
                   >
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                       <path d="M8 5.5v13a1 1 0 0 0 1.52.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" />
@@ -1261,7 +1261,7 @@ export default function HomeView({
                   onClick={() => setConfirmStop(true)}
                   disabled={cardBusy !== null}
                   aria-label={tr("shift.endShift")}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[12.5px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-fill px-3 py-1.5 text-[14px] font-bold text-ink transition hover:bg-line/60 active:scale-95 disabled:opacity-50"
                 >
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     <rect x="6" y="6" width="12" height="12" rx="2" />
@@ -1297,7 +1297,7 @@ export default function HomeView({
             <span className="mt-3.5 flex w-full items-center justify-between gap-3">
             {shiftCrew.length > 0 && (
               <span
-                className="min-w-0 truncate text-[13.5px] font-semibold text-soft"
+                className="min-w-0 truncate text-[14px] font-semibold text-soft"
                 title={tr("home.crewTitle", { names: shiftCrew.map((p) => p.name).join(", ") })}
               >
                 {shiftCrew.length === 1 ? tr("home.onlyYou") : tr("home.nInShift", { n: shiftCrew.length })}
@@ -1306,7 +1306,7 @@ export default function HomeView({
             <button
               type="button"
               onClick={onGoTimesheet}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[13.5px] font-bold text-white transition active:scale-95"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-[14px] font-bold text-white transition active:scale-95"
             >
               Öffnen
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -1315,7 +1315,7 @@ export default function HomeView({
             </button>
             </span>
             {cardHint && (
-              <span className="mt-3 block text-[13px] font-semibold text-[#c81e1e]">{cardHint}</span>
+              <span className="mt-3 block text-[14px] font-semibold text-[#c81e1e]">{cardHint}</span>
             )}
           </span>
           <NativeConfirm
@@ -1344,7 +1344,7 @@ export default function HomeView({
           Element, das Google Maps mit dem Ziel öffnet (Route). */}
       {!startSlot && !displayActive && nextEntry && (
         <section className="person-card mt-6 rounded-card bg-white p-5 card-soft" aria-label={tr("home.nextShift")}>
-          <span className="flex items-center gap-2 text-[13px] font-semibold tracking-tight text-soft">
+          <span className="flex items-center gap-2 text-[14px] font-semibold tracking-tight text-soft">
             <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden />
             {tr("home.nextShift")}
             <span className="ml-auto shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-blue">
@@ -1530,7 +1530,7 @@ export default function HomeView({
             {tr("home.siteName", { name: activeSiteRecord.name })}
             {activeSiteRecord.address ? <span className="font-medium text-soft"> · {activeSiteRecord.address}</span> : null}
           </span>
-          <span className="shrink-0 text-[13px] font-semibold text-primary">{tr("home.show")}</span>
+          <span className="shrink-0 text-[14px] font-semibold text-primary">{tr("home.show")}</span>
         </button>
       )}
 
@@ -1540,7 +1540,7 @@ export default function HomeView({
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-section font-bold tracking-tight">{tr("home.openDecisions")}</h3>
             {festag.mode === "demo" && (
-              <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[12px] font-semibold text-soft">
+              <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[14px] font-semibold text-soft">
                 Demo
               </span>
             )}

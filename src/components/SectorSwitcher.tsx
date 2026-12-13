@@ -105,7 +105,7 @@ export default function SectorSwitcher() {
             >
               <Image src={x.img} alt={isFront ? x.alt : ""} width={1120} height={840} className="h-full w-full object-cover" />
               {isFront && (
-                <figcaption className="absolute bottom-4 left-4 rounded-full bg-inkfix/80 px-4 py-2 text-[13.5px] font-bold text-paperfix">
+                <figcaption className="absolute bottom-4 left-4 rounded-full bg-inkfix/80 px-4 py-2 text-[14px] font-bold text-paperfix">
                   {x.label}
                 </figcaption>
               )}
