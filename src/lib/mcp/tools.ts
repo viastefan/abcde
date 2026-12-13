@@ -518,7 +518,7 @@ export const MCP_TOOLS: ToolDef[] = [
   {
     name: "schifta_plan_propose",
     description:
-      "Plan-Vorschläge für einen Zeitraum aus Bedarf und Verfügbarkeiten erstellen (nur Admin, Tarif Team). Es wird noch nichts gebucht — der Admin bestätigt die Vorschläge in der Planung.",
+      "Plan-Vorschläge für einen Zeitraum aus Bedarf und Verfügbarkeiten erstellen (nur Admin, Tarif Plus). Es wird noch nichts gebucht — der Admin bestätigt die Vorschläge in der Planung.",
     inputSchema: {
       type: "object",
       required: ["from", "to"],

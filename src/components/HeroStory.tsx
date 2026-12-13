@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
+import BookCall from "./BookCall";
 import AppShowcase from "@/components/AppShowcase";
 import { PhoneShot } from "@/components/SiteChrome";
 
@@ -139,35 +140,13 @@ function HandStageText() {
 }
 
 export default function HeroStory() {
+  // Stefan, 13.12.2026: Hero wie vorher, darunter groß das Video —
+  // sonst nichts (Geräte-Mockup, schwebende Karten und Telefon-Bilder raus).
   return (
-    <>
-      <section className="relative overflow-hidden px-5 pb-10 pt-12 sm:px-8 sm:pt-16">
-        <HeroHeadline />
-        <div className="relative mt-10">
-          <AppShowcase />
-          <FloatingCards />
-        </div>
-      </section>
-      {STAGE_CONTENT.map((c, i) => (
-        <section
-          key={c.kicker}
-          className="grid items-center gap-8 px-5 py-12 sm:px-8 md:grid-cols-2"
-        >
-          <div className={c.side === "left" ? "md:order-2" : ""}>
-            <StageText idx={i} />
-          </div>
-          <div className={`mx-auto w-full max-w-[280px] ${c.side === "left" ? "md:order-1" : ""}`}>
-            <PhoneShot src={c.img} alt={c.alt} />
-          </div>
-        </section>
-      ))}
-      <section
-        className="grid items-center gap-8 px-5 py-12 sm:px-8 md:grid-cols-2"
-      >
-        <HandStageText />
-        <HandShot />
-      </section>
-    </>
+    <section className="relative overflow-hidden px-5 pb-10 pt-12 sm:px-8 sm:pt-16">
+      <HeroHeadline />
+      <HeroVideo />
+    </section>
   );
 }
 
@@ -305,7 +284,7 @@ function HeroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   return (
-    <div className="relative mt-8 aspect-video w-full max-w-md overflow-hidden rounded-[20px] bg-ink">
+    <div className="relative mt-10 aspect-video w-full overflow-hidden rounded-[24px] bg-ink sm:mt-14 sm:rounded-[32px]">
       <video
         ref={ref}
         src="/media/loop/loop.mp4"
@@ -368,18 +347,12 @@ function HeroHeadline() {
       <div className="mt-6 flex flex-wrap items-center gap-2.5">
         <Link
           href="/register"
-          className="rounded-full bg-primary px-5 py-2.5 text-[15px] font-semibold text-white transition hover:opacity-90"
+          className="site-btn rounded-full px-5 py-2.5 text-[15px] font-semibold transition"
         >
           Kostenlos starten
         </Link>
-        <Link
-          href="#demo"
-          className="rounded-full bg-fill px-5 py-2.5 text-[15px] font-semibold text-ink transition hover:bg-line"
-        >
-          Demo ausprobieren
-        </Link>
+        <BookCall label="Demo oder Gespräch buchen" />
       </div>
-      <HeroVideo />
       <HeroPrompt />
       {/* Menschen-Kreise im Hero (15:37 Uhr): echte Porträts als
           Kreis-Cluster (Credits: public/kugel/CREDITS.md). */}

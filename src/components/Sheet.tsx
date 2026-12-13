@@ -284,7 +284,9 @@ export default function Sheet({
       >
         {/* Kopf: Griff (Karte) und normaler Kopf (Vollbild) blenden ineinander. */}
         <div className="relative shrink-0 select-none" onPointerDown={onGripDown} style={{ paddingTop: safeTop, touchAction: "none" }}>
-          <div className="relative h-[60px]">
+          {/* Etwas mehr Luft zwischen Griff und Kopfzeile (Stefan, 13.12.2026):
+              Griff oben, Titel und Kreuz 8 px tiefer als zuvor. */}
+          <div className="relative transition-[height] duration-300" style={{ height: 60 + 10 * (1 - p) }}>
             <button
               type="button"
               data-grip
@@ -296,13 +298,13 @@ export default function Sheet({
               <span className="sheet-grip-bar" aria-hidden />
             </button>
             <span
-              className="absolute inset-x-16 top-1/2 -translate-y-1/2 truncate text-center text-[17px] font-bold tracking-tight"
+              className="absolute inset-x-16 bottom-[30px] translate-y-1/2 truncate text-center text-[17px] font-bold tracking-tight"
               style={{ opacity: p }}
               aria-hidden={p < 0.5}
             >
               {heading}
             </span>
-            <div className="absolute right-4 top-1/2 z-10 -translate-y-1/2">{closeBtn}</div>
+            <div className="absolute bottom-[30px] right-4 z-10 translate-y-1/2">{closeBtn}</div>
           </div>
         </div>
         <div

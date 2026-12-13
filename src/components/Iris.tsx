@@ -297,6 +297,46 @@ export default function Iris({
     let visible = true;
     let pageVisible = !document.hidden;
 
+    // Zeiger-Gefühl aus der Festag-Iris (IrisOrb, Web): die Kugel neigt
+    // sich zum Zeiger, Punkte weichen ihm aus, ab 60 px lässt sie sich
+    // mit Schwung drehen. Bei „Bewegung reduzieren“ bleibt sie still.
+    let tiltX = 0, tiltY = 0, hov = 0, mx = 0, my = 0, hover = false;
+    let spinYaw = 0, spinV = 0, spinPitch = 0, lastNow = 0;
+    let drag: { x: number; y: number; t: number } | null = null;
+    const canDrag = size >= 60;
+    const local = (e: PointerEvent) => {
+      const b = wrap.getBoundingClientRect();
+      return [e.clientX - b.left - b.width / 2 + cw / 2, e.clientY - b.top - b.height / 2 + ch / 2];
+    };
+    const onMove = (e: PointerEvent) => {
+      const [x, y] = local(e);
+      mx = x; my = y;
+      if (e.pointerType === "mouse") hover = true;
+      if (!drag) return;
+      const now = performance.now() / 1000;
+      const dx = x - drag.x, dtp = Math.max(1 / 240, now - drag.t);
+      spinYaw += dx * 0.012;
+      spinV = spinV * 0.5 + ((dx * 0.012) / dtp) * 0.5;
+      spinPitch = Math.max(-0.6, Math.min(0.8, spinPitch + (y - drag.y) * 0.006));
+      drag = { x, y, t: now };
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!canDrag) return;
+      wrap.setPointerCapture?.(e.pointerId);
+      const [x, y] = local(e);
+      drag = { x, y, t: performance.now() / 1000 };
+      hover = true;
+    };
+    const onUp = () => { drag = null; };
+    const onLeave = () => { hover = false; };
+    if (!reduced) {
+      wrap.addEventListener("pointermove", onMove);
+      wrap.addEventListener("pointerdown", onDown);
+      wrap.addEventListener("pointerup", onUp);
+      wrap.addEventListener("pointercancel", onUp);
+      wrap.addEventListener("pointerleave", onLeave);
+    }
+
     const draw = (now: number) => {
       const { state: st, level: lv0, spell: sp, tone: tn } = propsRef.current;
       let target: IrisParams = { ...TARGETS[st] };
@@ -340,8 +380,19 @@ export default function Iris({
       // kompakter als im Original (Faktor 0.9), Punkte dafür dicker
       // (s. Sichtbarkeits-Anhebung unten) — Kugel wirkt dichter.
       const radius = sz * 0.46 * sim.p.scale * 0.9;
-      const yaw = sim.phase * 1.5;
-      const pitch = 0.32 + 0.62 * sim.flat;
+      const dtI = lastNow ? Math.min(0.05, t - lastNow) : 0.016;
+      lastNow = t;
+      if (!drag) {
+        spinYaw += spinV * dtI;
+        spinV *= Math.exp(-dtI * 1.6);
+        spinPitch *= Math.exp(-dtI * 0.8);
+      }
+      const ccx = cw / 2, ccy = ch / 2;
+      hov += ((hover && !drag ? 1 : 0) - hov) * (1 - Math.exp(-dtI * 8));
+      tiltX += ((hover ? Math.max(-0.5, Math.min(0.5, (mx - ccx) / sz)) : 0) - tiltX) * (1 - Math.exp(-dtI * 6));
+      tiltY += ((hover ? Math.max(-0.5, Math.min(0.5, (my - ccy) / sz)) : 0) - tiltY) * (1 - Math.exp(-dtI * 6));
+      const yaw = sim.phase * 1.5 + spinYaw + tiltX * 0.5;
+      const pitch = 0.32 + 0.62 * sim.flat + spinPitch + tiltY * 0.4;
       const cyaw = Math.cos(yaw);
       const syaw = Math.sin(yaw);
       const cp = Math.cos(pitch);
@@ -387,6 +438,14 @@ export default function Iris({
           sim.p.bright;
         let px = cx + x * scale;
         let py = cy + y * scale;
+        if (hov > 0.01 && !forming) {
+          const ddx = px - mx, ddy = py - my, dist = Math.hypot(ddx, ddy) + 0.001, reach = radius * 0.7;
+          if (dist < reach) {
+            const push = (1 - dist / reach) ** 2 * radius * 0.2 * hov * (0.3 + 0.7 * front);
+            px += (ddx / dist) * push;
+            py += (ddy / dist) * push;
+          }
+        }
         let dia = d;
         let al = alpha;
         if (i < goals.length) {
@@ -482,6 +541,11 @@ export default function Iris({
       cancelAnimationFrame(raf);
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
+      wrap.removeEventListener("pointermove", onMove);
+      wrap.removeEventListener("pointerdown", onDown);
+      wrap.removeEventListener("pointerup", onUp);
+      wrap.removeEventListener("pointercancel", onUp);
+      wrap.removeEventListener("pointerleave", onLeave);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size]);
@@ -490,7 +554,7 @@ export default function Iris({
     <span
       ref={wrapRef}
       className={`relative inline-block shrink-0 ${className}`}
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, touchAction: size >= 60 ? "none" : undefined, cursor: size >= 60 ? "grab" : undefined }}
       aria-hidden
     >
       <canvas
@@ -502,6 +566,7 @@ export default function Iris({
           left: "50%",
           top: "50%",
           transform: "translate(-50%, -50%)",
+          pointerEvents: "none",
         }}
       />
     </span>

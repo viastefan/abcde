@@ -20,6 +20,7 @@ import NotificationsBell from "./NotificationsBell";
 import InspectionsView from "./InspectionsView";
 // AiComposer-Import geparkt (Eingabefeld ausgeblendet, Stefan 19:24 Uhr):
 // import AiComposer from "./AiComposer";
+import AppComposer from "./AppComposer";
 import HomeView, { type HomeSection } from "./HomeView";
 import Clock from "./Clock";
 import WeekView from "./WeekView";
@@ -1887,6 +1888,9 @@ export default function AppShell({
             /api/ai/ask, MCP), nur nichts wird mehr angezeigt. Zum
             Reaktivieren diese Zeile wieder einkommentieren:
             <AiComposer isAdmin={isAdmin} /> */}
+        {/* Neues KI-Eingabefeld (13.12.2026, Festag-mobil-Muster): nur auf
+            der Startseite, schlank, öffnet die tarifgesteuerte KI im Sheet. */}
+        {tab === "home" && section === null && <AppComposer isAdmin={isAdmin} />}
 
         {/* Profil-Einstellungen als schwebendes Bottom-Sheet (Festag-Muster). */}
         <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} label="Einstellungen" tone="paper">

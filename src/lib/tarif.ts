@@ -8,8 +8,10 @@
  * Solange ein Wert `null` ist, zeigt die App ehrlich „Preis folgt"
  * und die Aktivierung läuft ohne Abrechnung (kein Fake-Kauf).
  */
-export const TEAM_PREIS_EUR_PRO_PERSON: number | null = null;
-export const ULTRA_PREIS_EUR_PRO_PERSON: number | null = null;
+// Stefan, 13.12.2026: Plus 148 € und Ultra 899 € im Monat — je Betrieb,
+// netto. (Namen der Konstanten bleiben, damit alle Stellen weiterlaufen.)
+export const TEAM_PREIS_EUR_PRO_PERSON: number | null = 148;
+export const ULTRA_PREIS_EUR_PRO_PERSON: number | null = 899;
 
 export type TarifId = "free" | "team" | "ultra";
 
@@ -35,10 +37,11 @@ export const TARIFE: Record<TarifId, TarifDef> = {
   },
   team: {
     id: "team",
-    name: "Team",
+    name: "Plus",
     claim: "Alles für wachsende Betriebe.",
     features: [
       "Alles aus Free — ohne Begrenzung",
+      "KI-Eingabe: Einsätze, Aufgaben und Nachrichten in einem Satz anlegen",
       "Laufende Updates & Fortentwicklung inklusive",
       "Verfügbarkeiten & Einsatz-Planung",
       "Konnektoren & MCP für deine KI",
@@ -51,7 +54,8 @@ export const TARIFE: Record<TarifId, TarifDef> = {
     name: "Ultra",
     claim: "Der Betrieb plant sich selbst.",
     features: [
-      "Alles aus Team",
+      "Alles aus Plus",
+      "KI plant den ganzen Zeitraum und teilt direkt ein",
       "Laufende Updates & Fortentwicklung inklusive",
       "Auto-Einteilung — der Plan entsteht automatisch aus den Verfügbarkeiten",
       "Ausfall-Ersatz automatisch — der Nächste, der kann, wird nachgeschoben",
@@ -75,7 +79,7 @@ function preisLabel(wert: number | null): string {
   if (wert === null) return "Preis folgt in Kürze";
   return `${wert.toLocaleString("de-DE", {
     minimumFractionDigits: wert % 1 === 0 ? 0 : 2,
-  })} € pro Person / Monat`;
+  })} € im Monat`;
 }
 
 export function tarifPreisLabel(): string {

@@ -1190,15 +1190,15 @@ export default function HomeView({
               {teamAll.slice(0, 6).map((p, i) => (
                 <span
                   key={p.email}
-                  className={`relative block rounded-full ring-2 ring-white ${i > 0 ? "-ml-[13px]" : ""}`}
+                  className={`avatar-stack-item relative block rounded-full ${i > 0 ? "-ml-[13px]" : ""}`}
                   style={{ zIndex: 6 - i }}
                 >
                   <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={44} />
-                  {p.live && <span className="absolute -bottom-0.5 -right-0.5 z-10 h-3 w-3 rounded-full bg-live ring-2 ring-white" aria-hidden />}
+                  {p.live && <span className="absolute -bottom-0.5 -right-0.5 z-10 h-3 w-3 rounded-full bg-live" aria-hidden />}
                 </span>
               ))}
               {teamAll.length > 6 && (
-                <span className="relative z-0 -ml-[13px] grid h-11 w-11 shrink-0 place-items-center rounded-full bg-fill text-[12.5px] font-bold text-soft ring-2 ring-white" aria-hidden>
+                <span className="relative z-0 -ml-[13px] grid h-11 w-11 shrink-0 place-items-center rounded-full bg-fill text-[14px] font-bold text-soft avatar-stack-item" aria-hidden>
                   +{teamAll.length - 6}
                 </span>
               )}
@@ -1251,7 +1251,7 @@ export default function HomeView({
                 <div key={p.email} className="flex min-w-0 flex-col items-center text-center">
                   <span className="relative block rounded-full">
                     <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={52} />
-                    {p.live && <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-live ring-2 ring-white" aria-hidden />}
+                    {p.live && <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-live" aria-hidden />}
                   </span>
                   <span className="mt-1.5 w-full truncate text-[13px] font-bold tracking-tight">{p.name.split(" ")[0]}</span>
                   <span className="w-full truncate text-[11.5px] font-medium text-soft">

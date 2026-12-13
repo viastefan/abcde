@@ -160,7 +160,25 @@ export default function GoogleMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (mode === "fallback") return <LightMap markers={markers} height={height} plain={plain} />;
+  if (mode === "fallback") {
+    // Ohne Maps-Schlüssel (oder wenn die API nicht lädt) trotzdem die
+    // echte Google-Karte: die schlüssellose Einbettung, ruhig und ohne
+    // Bedienelemente-Gewusel. Nur ohne jeden Punkt die helle Ersatzkarte.
+    if (!markers.length) return <LightMap markers={markers} height={height} plain={plain} />;
+    const lat = markers.reduce((a, m) => a + m.lat, 0) / markers.length;
+    const lng = markers.reduce((a, m) => a + m.lng, 0) / markers.length;
+    return (
+      <div style={{ height }} className="gmap-embed relative w-full overflow-hidden bg-fill">
+        <iframe
+          title="Google Maps"
+          src={`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&z=${markers.length > 1 ? 13 : 16}&hl=de&output=embed`}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="pointer-events-none absolute -left-px -top-[60px] h-[calc(100%+120px)] w-[calc(100%+2px)] border-0"
+        />
+      </div>
+    );
+  }
   return (
     <div style={{ height }} className="relative w-full overflow-hidden bg-fill">
       <div ref={elRef} className="absolute inset-0" aria-label="Google-Maps-Karte mit Live-Standorten" />

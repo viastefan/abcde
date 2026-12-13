@@ -1955,3 +1955,232 @@ h4,
   }
   .auth-stage form button[type="submit"]:hover { background: linear-gradient(180deg, #2c2f36 0%, #17181d 100%); }
 }
+
+/* Google-Einbettung im Darkmode (13.12.2026): die Karte dunkel getönt,
+   damit sie nicht als helle Fläche im dunklen Screen steht. */
+.dark .gmap-embed iframe { filter: invert(0.92) hue-rotate(180deg) saturate(0.55) brightness(0.92); }
+
+/* ── Schicht-Container als Liquid Glass (Stefan, 13.12.2026) ──────────
+   Durchscheinend mit Unschärfe und Sättigung, Lichtkante oben, weicher
+   Schatten. Hinter dem Glas liegt ein ruhiges Farblicht nach Zustand
+   (bereit: kühl, läuft: Grün, Pause: Violett), das durch das Glas
+   schimmert — die Form sagt den Zustand, nicht ein Etikett. */
+.shift-glass {
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.6),
+    0 1px 2px rgba(40, 30, 10, 0.05),
+    0 24px 60px -28px rgba(40, 30, 10, 0.32);
+}
+.shift-glass::before {
+  content: "";
+  position: absolute;
+  inset: -30% -20% auto auto;
+  width: 75%;
+  height: 90%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(120, 140, 200, 0.28), transparent);
+  filter: blur(30px);
+  transition: background 0.6s ease;
+  animation: shift-glow 12s ease-in-out infinite alternate;
+}
+.shift-glass.is-running::before { background: radial-gradient(closest-side, rgba(30, 158, 90, 0.32), transparent); }
+.shift-glass.is-paused::before { background: radial-gradient(closest-side, rgba(119, 99, 180, 0.34), transparent); }
+@keyframes shift-glow {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-30%, 55%) scale(1.15); }
+}
+.dark .shift-glass {
+  background: rgba(34, 36, 42, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.06),
+    0 24px 60px -28px rgba(0, 0, 0, 0.7);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .shift-glass { background: #fbfaf7; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dark .shift-glass { background: #22252b; }
+}
+
+/* Zustandspunkt: läuft atmet grün, Pause violett. */
+.shift-dot { position: relative; width: 10px; height: 10px; border-radius: 999px; background: var(--color-live); }
+.shift-dot.is-paused { background: var(--color-secondary); }
+.shift-dot.is-running::after {
+  content: ""; position: absolute; inset: -5px; border-radius: inherit;
+  background: inherit; opacity: 0.35; animation: shift-breathe 2.4s cubic-bezier(.32,.72,0,1) infinite;
+}
+@keyframes shift-breathe { 0% { transform: scale(0.6); opacity: 0.45; } 100% { transform: scale(1.8); opacity: 0; } }
+
+/* Runde Tasten: hell Tinte, dunkel Weiß — wenige, klar, ohne Farbe. */
+.shift-start {
+  position: relative;
+  display: grid; place-items: center;
+  width: 84px; height: 84px; flex: none;
+  border-radius: 999px;
+  color: #fff; background: #17181c;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 16px 32px -14px rgba(20,22,30,.55);
+  transition: transform .35s cubic-bezier(.32,.72,0,1), box-shadow .3s ease;
+}
+.shift-start svg { margin-left: 4px; }
+.shift-start::before {
+  content: ""; position: absolute; inset: -7px; border-radius: inherit;
+  border: 1.5px solid currentColor; color: rgba(23,24,28,.18);
+  animation: shift-ring 2.8s cubic-bezier(.32,.72,0,1) infinite;
+}
+@keyframes shift-ring { 0% { transform: scale(.94); opacity: 1; } 100% { transform: scale(1.14); opacity: 0; } }
+.shift-start:active { transform: scale(.92); }
+.shift-start:disabled { opacity: .6; }
+.dark .shift-start { color: #17181c; background: #f4f3ee; box-shadow: 0 16px 32px -16px rgba(0,0,0,.8); }
+.dark .shift-start::before { color: rgba(244,243,238,.22); }
+.shift-start-spin {
+  width: 26px; height: 26px; border-radius: 999px;
+  border: 2.5px solid currentColor; border-right-color: transparent;
+  animation: shift-spin .8s linear infinite;
+}
+
+.shift-round {
+  display: grid; place-items: center;
+  width: 58px; height: 58px; flex: none; border-radius: 999px;
+  transition: transform .35s cubic-bezier(.32,.72,0,1), background-color .2s ease;
+}
+.shift-round:active { transform: scale(.9); }
+.shift-round:disabled, .shift-end:disabled { opacity: .5; }
+.shift-round-glass {
+  color: var(--color-ink);
+  background: rgba(255,255,255,.7);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 0 0 .5px rgba(40,30,10,.08), 0 8px 20px -12px rgba(40,30,10,.35);
+}
+.dark .shift-round-glass { background: rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+
+.shift-end {
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 58px; padding: 0 22px 0 8px; border-radius: 999px;
+  font-size: 16px; font-weight: 700;
+  color: #fff; background: #17181c;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 14px 28px -14px rgba(20,22,30,.55);
+  transition: transform .35s cubic-bezier(.32,.72,0,1);
+}
+.shift-end:active { transform: scale(.95); }
+.shift-end-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 999px; background: rgba(255,255,255,.14); }
+.dark .shift-end { color: #17181c; background: #f4f3ee; }
+.dark .shift-end-icon { background: rgba(23,24,28,.08); }
+
+.shift-chip { color: var(--color-soft); background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 .5px rgba(40,30,10,.08); }
+.shift-chip.is-on { color: #fff; background: #17181c; box-shadow: none; }
+.dark .shift-chip { background: rgba(255,255,255,.08); box-shadow: none; }
+.dark .shift-chip.is-on { color: #17181c; background: #f4f3ee; }
+.shift-input { background: rgba(255,255,255,.7); color: var(--color-ink); }
+.dark .shift-input { background: rgba(255,255,255,.08); }
+@media (prefers-reduced-motion: reduce) {
+  .shift-glass::before, .shift-dot::after, .shift-start::before { animation: none; }
+}
+@keyframes shift-spin { to { transform: rotate(360deg); } }
+
+/* Schicht-Listen (Heute, Deine Schichten): ein ruhiger Glas-Container,
+   Zeilen ohne Linien, nur Luft; Zeitleiste als feine Spur. */
+.shift-list {
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 44px -30px rgba(40, 30, 10, 0.3);
+}
+.shift-list > li > button:hover, .shift-list > li:has(> button[aria-expanded="true"]) { background: rgba(40, 30, 10, 0.035); }
+.dark .shift-list { background: rgba(34, 36, 42, 0.6); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+.dark .shift-list > li > button:hover, .dark .shift-list > li:has(> button[aria-expanded="true"]) { background: rgba(255, 255, 255, 0.04); }
+.shift-tl { border-left: 1.5px solid rgba(40, 30, 10, 0.1); }
+.dark .shift-tl { border-left-color: rgba(255, 255, 255, 0.1); }
+
+/* Tasten (Stefan, 13.12.2026: „alle Buttons Darkmode weiß, Lightmode
+   schwarz, wenige und kleiner, professioneller"): Jede gefüllte
+   Primär-Taste in der App ist im Hellen Tinte mit weißer Schrift, im
+   Dunkeln Creme-Weiß mit dunkler Schrift — kein Blau mehr auf Tasten.
+   Blau bleibt nur für Zustände (Ringe, Auswahl, Fortschritt). Die
+   Website und die Anmeldung behalten ihre eigenen Tasten. */
+:is(button, a)[class~="bg-primary"]:not(.site-scope *):not(.auth-stage *) {
+  background-color: #17181c;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+:is(button, a)[class~="bg-primary"]:not(.site-scope *):not(.auth-stage *):hover { background-color: #2a2c32; }
+.dark :is(button, a)[class~="bg-primary"]:not(.site-scope *):not(.auth-stage *) {
+  background-color: #f4f3ee;
+  color: #17181c;
+  box-shadow: none;
+}
+.dark :is(button, a)[class~="bg-primary"]:not(.site-scope *):not(.auth-stage *):hover { background-color: #ffffff; }
+:is(button, a)[class~="bg-primary"]:not(.site-scope *):not(.auth-stage *) :where(svg) { color: inherit; }
+
+/* Website-Tasten: hell Tinte, dunkel Weiß (Hero, Buchen). */
+.site-btn { background: #17181c; color: #fff; }
+.site-btn:hover { background: #2a2c32; }
+.dark .site-btn { background: #f4f3ee; color: #17181c; }
+.book-call-btn { background: rgba(23, 24, 28, 0.06); color: var(--color-ink); }
+.book-call-btn:hover { background: rgba(23, 24, 28, 0.1); }
+.dark .book-call-btn { background: rgba(255, 255, 255, 0.1); }
+.book-call-pop {
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  box-shadow: inset 0 1px 0 #fff, 0 24px 60px -24px rgba(40, 30, 10, 0.35);
+  animation: book-pop 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+  transform-origin: top left;
+}
+.dark .book-call-pop { background: rgba(34, 36, 42, 0.9); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 24px 60px -24px rgba(0,0,0,.7); }
+.book-call-row:hover { background: rgba(23, 24, 28, 0.05); }
+.dark .book-call-row:hover { background: rgba(255, 255, 255, 0.06); }
+@keyframes book-pop { from { opacity: 0; transform: scale(0.94) translateY(-4px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Wärmerer Lightmode (Stefan, 13.12.2026: „wie die alte Website"):
+   Karten sind kein kühles Reinweiß mehr, sondern ein warmes Papier auf
+   dem Creme-Grund; Glas trägt denselben warmen Ton. */
+html:not(.dark) [class~="bg-white"]:not(.site-scope *):not(.auth-stage *):not(.auth-stage) { background-color: #fffcf6; }
+html:not(.dark) .task-card { background: #fffcf6; }
+html:not(.dark) .sheet-surface { background: #fcf9f2; }
+html:not(.dark) .shift-glass { background: rgba(255, 251, 243, 0.62); }
+html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
+
+/* Profilkreise ohne weiße Linien (Stefan, 13.12.2026): Überlappende
+   Gesichter trennt ein weicher Schatten nach links, keine Kante. */
+.avatar-stack-item + .avatar-stack-item { box-shadow: -4px 0 10px -3px rgba(20, 16, 10, 0.35); }
+.dark .avatar-stack-item + .avatar-stack-item { box-shadow: -4px 0 10px -3px rgba(0, 0, 0, 0.7); }
+
+/* KI-Eingabefeld unten (Festag-mobil-Muster, 13.12.2026): Glas-Pille
+   mit Lichtkante, über dem Home-Indikator; offen fast volle Breite.
+   Darunter ein weicher Verlauf, damit Inhalt ins Glas verschwindet. */
+.app-composer {
+  position: fixed; z-index: 45;
+  left: 30px; right: 30px;
+  bottom: max(14px, calc(env(safe-area-inset-bottom) + 6px));
+  transition: left .45s cubic-bezier(.32,.72,0,1), right .45s cubic-bezier(.32,.72,0,1);
+}
+.app-composer.is-open { left: 10px; right: 10px; }
+.app-composer::before {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 120px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, var(--color-paper) 30%, color-mix(in srgb, var(--color-paper) 0%, transparent));
+}
+.app-composer-pill {
+  display: flex; align-items: center; gap: 2px; padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 252, 245, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 .5px rgba(40,30,10,.08), 0 14px 36px -18px rgba(40,30,10,.4);
+}
+.dark .app-composer-pill { background: rgba(34,36,42,.72); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 14px 36px -18px rgba(0,0,0,.8); }
+.app-composer-send {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 999px;
+  color: var(--color-faint); background: transparent;
+  transition: background-color .25s ease, color .25s ease, transform .3s cubic-bezier(.32,.72,0,1);
+}
+.app-composer-send.is-ready { color: #fff; background: #17181c; }
+.dark .app-composer-send.is-ready { color: #17181c; background: #f4f3ee; }
+.app-composer-send:active { transform: scale(.88); }
+.app-composer-hint { animation: composer-hint .6s cubic-bezier(.32,.72,0,1) both; }
+@keyframes composer-hint { from { opacity: 0; filter: blur(6px); transform: translateY(4px); } to { opacity: 1; filter: none; transform: none; } }
+@media (min-width: 1024px) { .app-composer { display: none; } }
+@media (prefers-reduced-motion: reduce) { .app-composer-hint { animation: none; } }

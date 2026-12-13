@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { classifyContact, isWebsiteChatTopic, saveWebsiteLead } from "@/lib/leads";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
+import { mailLayout, sendMail } from "@/lib/mail";
 
 /**
  * Lead aus dem Website-Chat entgegennehmen (öffentlich, ohne Konto).
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  await saveWebsiteLead({
+  const lead = await saveWebsiteLead({
     topic,
     name: cleanName,
     contact: contact.contact,
@@ -34,5 +35,20 @@ export async function POST(req: Request) {
     page,
     source,
   });
+  // Erstgespräch (Stefan, 13.12.2026): Die Anfrage geht zusätzlich per
+  // Mail an das Team, wenn SCHIFTA_LEADS_TO gesetzt ist. Ohne Adresse
+  // bleibt sie gespeichert (Auswertung über listWebsiteLeads).
+  const to = (process.env.SCHIFTA_LEADS_TO || "").trim();
+  if (to) {
+    await sendMail({
+      to,
+      subject: `${lead.topicLabel}: ${lead.name}`,
+      html: mailLayout({
+        headline: lead.topicLabel,
+        lead: `${lead.name} möchte: ${lead.topicLabel}.`,
+        more: [`Kontakt: ${lead.contact}`, `Seite: ${lead.page || "—"}`],
+      }),
+    }).catch(() => false);
+  }
   return NextResponse.json({ ok: true });
 }

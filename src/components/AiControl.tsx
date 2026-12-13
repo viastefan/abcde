@@ -52,7 +52,7 @@ function describeAction(a: PendingAction): string {
   return bits.length ? `${label}: ${bits.join(", ")}` : label;
 }
 
-export default function AiControl({ isAdmin }: { isAdmin: boolean }) {
+export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** Satz aus dem Eingabefeld unten — wird gleich gefragt. */ initial?: string }) {
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [model, setModel] = useState<boolean | null>(null);
   const [text, setText] = useState("");
@@ -71,6 +71,16 @@ export default function AiControl({ isAdmin }: { isAdmin: boolean }) {
       })
       .catch(() => setModel(false));
   }, []);
+
+  // Satz aus dem Eingabefeld unten (AppComposer): sofort fragen.
+  const askedInitial = useRef(false);
+  useEffect(() => {
+    if (!initial || askedInitial.current || model === null) return;
+    askedInitial.current = true;
+    setText(initial);
+    if (model) void ask(initial);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial, model]);
 
   const speechBase = useRef("");
   const join = (base: string, add: string) => (base.trim() ? `${base.replace(/\s+$/, "")} ${add}` : add);

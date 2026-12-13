@@ -30,6 +30,7 @@ const TOPICS = [
   { id: "app-testen", label: "App testen" },
   { id: "frage", label: "Frage zur App" },
   { id: "team-firma", label: "Team & Firma" },
+  { id: "erstgespraech", label: "Erstgespräch buchen" },
 ] as const;
 
 type TopicId = (typeof TOPICS)[number]["id"];
@@ -194,11 +195,19 @@ export default function SiteChat() {
   // Externe Öffnung: Die Service-Sektion feuert „schifta:open-chat"
   // (Knopf „Im Chat fragen") — der Chat lauscht hier darauf.
   useEffect(() => {
-    const onOpenChat = () => setOpen(true);
+    // Mit detail.topic öffnet der Chat direkt im Anliegen (z. B. der
+    // Hero-Knopf „Erstgespräch buchen").
+    const onOpenChat = (e: Event) => {
+      setOpen(true);
+      const id = (e as CustomEvent<{ topic?: string }>).detail?.topic;
+      const t = TOPICS.find((x) => x.id === id);
+      if (t) window.setTimeout(() => chooseTopicRef.current?.(t), 60);
+    };
     window.addEventListener("schifta:open-chat", onOpenChat);
     return () => window.removeEventListener("schifta:open-chat", onOpenChat);
   }, []);
 
+  const chooseTopicRef = useRef<((t: (typeof TOPICS)[number]) => void) | null>(null);
   const chooseTopic = (t: (typeof TOPICS)[number]) => {
     setTopic(t.id);
     addBubbles(
@@ -209,6 +218,8 @@ export default function SiteChat() {
     setHint("");
     setDraft("");
   };
+
+  chooseTopicRef.current = chooseTopic;
 
   const submitName = () => {
     const clean = draft.trim();

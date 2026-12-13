@@ -252,7 +252,7 @@ export default function AppTopBar({
                 aber verständlich: Hier tippen öffnet die Sidebar. */}
             <span
               aria-hidden
-              className="glass-btn absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full text-ink ring-2 ring-paper"
+              className="glass-btn absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full text-ink shadow-[0_2px_6px_rgba(20,16,10,0.25)]"
             >
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
                 <path d="M4 7h16M4 12h16M4 17h10" />

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
+import BookCall from "@/components/BookCall";
+import { TARIFE, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON } from "@/lib/tarif";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -11,7 +13,7 @@ const SITE_URL = (
 export const metadata: Metadata = {
   title: `Preise — kostenlos starten, ohne Demo — ${BRAND.name}`,
   description:
-    "Schifta startet kostenlos — direkt im Browser, ohne Demo-Gespräch und ohne Kreditkarte. Die Team-Preise werden hier offen stehen, sobald sie gelten.",
+    "Schifta startet kostenlos — direkt im Browser, ohne Demo-Gespräch und ohne Kreditkarte. Plus 148 € und Ultra 899 € im Monat, offen für alle.",
   alternates: { canonical: "/preise" },
   openGraph: {
     type: "website",
@@ -63,7 +65,7 @@ export default function PreisePage() {
         text="Bei anderen buchst du erst eine Demo und erfährst den Preis im Verkaufsgespräch. Bei Schifta legst du direkt los — und der Preis steht hier, offen für alle."
       />
 
-      <section className="mt-16 grid gap-4 sm:mt-20 lg:grid-cols-2">
+      <section className="mt-16 grid gap-4 sm:mt-20 lg:grid-cols-3">
         {/* Kostenlos starten */}
         <article className="rounded-card bg-primary-faint p-8 sm:p-10">
           <h2 className="text-3xl font-bold tracking-tight">Kostenlos</h2>
@@ -90,43 +92,44 @@ export default function PreisePage() {
           </Link>
         </article>
 
-        {/* Team-Preis — offene Lücke, ehrlich markiert (Preis-Entscheidung steht noch aus) */}
-        <article className="rounded-card bg-fill p-8 sm:p-10">
-          <h2 className="text-3xl font-bold tracking-tight">Für Teams</h2>
-          <p className="mt-3 text-[16px] leading-[1.55] text-soft">
-            Die Team-Preise sind noch nicht festgelegt. Sobald sie gelten, stehen sie genau hier —
-            offen, ohne dass du dafür ein Gespräch führen musst.
-          </p>
-          <p className="mt-8 rounded-card bg-paper p-6 text-[15px] font-medium leading-[1.55]">
-            Wir zeigen keine Preise, die nicht gelten. Bis dahin gilt: kostenlos starten und alles
-            in Ruhe testen.
-          </p>
-          <p className="mt-8">
-            <Link
-              href="/faq"
-              className="text-[15px] font-semibold text-primary transition hover:text-primary/75"
-            >
-              Fragen zu Kosten & Einstieg →
-            </Link>
-          </p>
-        </article>
-
-        {/* Ultra — Auto-Einteilung, ehrlich ohne Preis (Entscheidung
-            offen). Karte im Theme-Fill wie die übrigen Tarif-Karten.
-            Spannt auf großen Screens beide Spalten — sonst stünde sie
-            verwaist in einer halben Zeile (Audit 12.12.2026). */}
-        <article className="rounded-card bg-fill p-8 sm:p-10 lg:col-span-2">
-          <h2 className="text-3xl font-bold tracking-tight">Schifta Ultra</h2>
-          <p className="mt-3 text-[16px] leading-[1.55] text-soft">
-            Der Plan entsteht von selbst: Die Auto-Einteilung mischt die Verfügbarkeiten deines
-            Teams, erstellt die Einsätze automatisch und schiebt bei Ausfällen den Nächsten nach,
-            der kann.
-          </p>
-          <p className="mt-8 rounded-card bg-paper p-6 text-[15px] font-medium leading-[1.55]">
-            Auch der Ultra-Preis ist noch nicht festgelegt — er steht hier, sobald er gilt.
-            Keine erfundenen Zahlen.
-          </p>
-        </article>
+        {/* Plus und Ultra — Preise aus lib/tarif.ts (Stefan, 13.12.2026). */}
+        {(["team", "ultra"] as const).map((id) => (
+          <article key={id} className={`rounded-card p-8 sm:p-10 ${id === "ultra" ? "bg-ink text-white" : "bg-fill"}`}>
+            <h2 className="text-3xl font-bold tracking-tight">Schifta {TARIFE[id].name}</h2>
+            <p className={`mt-3 text-[16px] leading-[1.55] ${id === "ultra" ? "text-white/75" : "text-soft"}`}>{TARIFE[id].claim}</p>
+            <p className="mt-8 flex items-baseline gap-2">
+              <span className="text-[52px] font-extrabold leading-none tracking-[-0.04em]">
+                {(id === "ultra" ? ULTRA_PREIS_EUR_PRO_PERSON : TEAM_PREIS_EUR_PRO_PERSON)?.toLocaleString("de-DE")} €
+              </span>
+              <span className={`text-[16px] font-semibold ${id === "ultra" ? "text-white/75" : "text-soft"}`}>im Monat</span>
+            </p>
+            <ul className="mt-8 flex flex-col gap-3">
+              {TARIFE[id].features.map((f) => (
+                <li key={f} className="flex items-start gap-3 text-[15px] font-medium">
+                  <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${id === "ultra" ? "bg-white text-ink" : "bg-ink text-white"}`}>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M4 12.5l5 5L20 6.5" />
+                    </svg>
+                  </span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <Link
+                href="/register"
+                className={`rounded-full px-7 py-3 text-[15px] font-semibold transition ${id === "ultra" ? "bg-white text-ink hover:bg-white/85" : "bg-ink text-white hover:bg-ink/85"}`}
+              >
+                Kostenlos starten
+              </Link>
+              <BookCall
+                direct
+                label="Erstgespräch buchen"
+                className={`rounded-full px-7 py-3 text-[15px] font-semibold transition ${id === "ultra" ? "bg-white/10 text-white hover:bg-white/20" : "bg-paper text-ink hover:bg-paper/70"}`}
+              />
+            </div>
+          </article>
+        ))}
       </section>
 
       {/* Updates & Fortentwicklung — eigenes grosses Verkaufs-Thema
@@ -150,7 +153,7 @@ export default function PreisePage() {
           <article className="rounded-card bg-fill p-7">
             <h3 className="text-section font-bold tracking-tight">Schifta</h3>
             <p className="mt-2 text-[15px] leading-[1.55] text-soft">
-              Kostenlos starten, direkt selbst einrichten — der Team-Preis wird hier offen gezeigt.
+              Kostenlos starten, Plus für 148 € und Ultra für 899 € im Monat — offen, ohne Verkaufsgespräch.
             </p>
           </article>
           <article className="rounded-card bg-fill p-7">

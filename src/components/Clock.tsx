@@ -8,6 +8,7 @@ import { getActiveSite, getAutoSwitch, setActiveSite as setActiveSiteContext } f
 import { naechsteMotivation } from "@/lib/motivation";
 import { naechsterSchlussSatz } from "@/lib/schichtende";
 import GoogleMap from "./GoogleMap";
+import ObjectIcon from "./ObjectIcon";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
 
@@ -894,242 +895,179 @@ export default function Clock({
             erfassten Standort (dann ehrlicher Platzhalter statt
             Verschwinden). Google-Karte mit Key, sonst die eingebaute
             helle Fallback-Karte (GoogleMap fällt selbst zurück). */}
-        {(active || preSite) && (
-          // Runde Karte mit Zustand als Glas-Pille darauf (Stefan,
-          // 13.12.2026; ersetzt „randlos" vom 11.12.): Die Karte hält den
-          // Seitenrand der Seite, alle vier Ecken sind rund, darunter
-          // gibt es keinen eigenen Streifen mehr. Die Pille sagt, was
-          // die Karte zeigt, und öffnet den Punkt in der Karten-App.
-          <div className="relative mb-4 overflow-hidden rounded-card">
-            {mapMarkers.length > 0 ? (
-              <GoogleMap markers={mapMarkers} height={220} plain />
-            ) : (
-              <div className="map-ground grid h-[220px] place-items-center px-6 text-center">
-                <p className="text-[14px] font-semibold text-soft">Kein Standort an dieser Schicht</p>
-              </div>
-            )}
-            {(() => {
-              const point = active ? ownPos : preSite;
-              const text = active
-                ? liveOptIn && livePos
-                  ? `Live-Standort${activeObjectName ? `, ${activeObjectName}` : ""}`
-                  : !active.startGeo
-                    ? ""
-                    : activeMatch
-                      ? activeMatch.within
-                        ? `Am Objekt, ${distanceText(activeMatch.distanceM)} entfernt`
-                        : `${distanceText(activeMatch.distanceM)} vom Objekt entfernt`
-                      : `Standort erfasst, ± ${active.startGeo.accuracy ?? "?"} m`
-                : preSite
-                  ? preSite.name
-                  : "";
-              if (!text) return null;
-              const dot =
-                active && liveOptIn && livePos
-                  ? "animate-pulse bg-live"
-                  : active && activeMatch && !activeMatch.within
-                    ? "bg-warn"
-                    : active
-                      ? "bg-live"
-                      : "bg-primary";
-              const inner = (
-                <>
-                  <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
-                  <span className="truncate">{text}</span>
-                </>
-              );
-              const cls =
-                "map-pill absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold";
-              return point ? (
-                <a href={osmPointUrl(point.lat, point.lng)} target="_blank" rel="noreferrer" className={cls} aria-label={`${text}, in Karten öffnen`}>
-                  {inner}
-                </a>
-              ) : (
-                <p className={cls}>{inner}</p>
-              );
-            })()}
-          </div>
-        )}
-        {/* Zeiterfassungs-Container (Ansage Stefan, 11.12.2026):
-            THEME-ABHÄNGIG hervorgehoben — im Lightmode ein dunkler
-            Container (Fast-Schwarz, helle Schrift), im Darkmode
-            (prefers-color-scheme) ein heller Container mit dunkler
-            Schrift. Die laufende Zeit fällt sofort ins Auge; alle
-            Elemente der Karte sind in beiden Themes sauber lesbar. */}
+        {/* Schicht-Container (Stefan, 13.12.2026: „Start rund, kombiniert
+            mit dem Schicht-Container, Liquid Glass wie das neueste iOS"):
+            EIN Glas-Container — oben die echte Karte, darunter Objekt und
+            Zeit, unten die runden Tasten (Start, Pause, Beenden). Pause
+            ist ein Zustand derselben Karte, keine zweite Karte mehr. */}
         <div
-          className={`clock-card rounded-card px-6 py-7 ${
+          className={`shift-glass relative overflow-hidden rounded-[34px] ${
             active ? (active.status === "paused" ? "is-paused" : "is-running") : ""
           }`}
         >
-          {active ? (
-            <>
-              <p className="flex items-center gap-2 text-[15px] font-semibold">
-                {active.status === "paused"
-                  ? `In Pause seit ${clockTime(openBreak?.startAt ?? active.startAt)} Uhr`
-                  : `Schicht läuft seit ${clockTime(active.startAt)} Uhr`}
-                {/* Laufende Schicht deutlich kennzeichnen (Stefan, 22:15 Uhr). */}
-                <span
-                  className={`ml-auto shrink-0 rounded-full px-3 py-1 text-[13px] font-bold text-white ${
-                    active.status === "paused" ? "bg-pause" : "bg-live"
-                  }`}
-                >
-                  {active.status === "paused" ? "Pause" : "Läuft"}
-                </span>
-              </p>
-              {activeObjectName && (
-                <p className="mt-3 text-headline font-bold leading-[1.12] tracking-tight">{activeObjectName}</p>
+          {(active || preSite) && (
+            <div className="relative overflow-hidden rounded-[26px] m-2 mb-0">
+              {mapMarkers.length > 0 ? (
+                <GoogleMap markers={mapMarkers} height={190} plain />
+              ) : (
+                <div className="map-ground grid h-[190px] place-items-center px-6 text-center">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" className="text-faint" aria-label="Kein Standort an dieser Schicht">
+                    <path d="M12 21.7S5.3 15.9 5.3 10.6a6.7 6.7 0 1 1 13.4 0c0 5.3-6.7 11.1-6.7 11.1Zm0-9a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z" />
+                  </svg>
+                </div>
               )}
-              {activeSite?.address && <p className="mt-1 text-sm text-paper/60 dark:text-soft">{activeSite.address}</p>}
-              {!active.startGeo && (
-                <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-paper/50 dark:text-faint">
-                  <PinIcon />
-                  {stampLocationText(active, sites, active.startGeo)}
-                </p>
-              )}
-              {/* Haupt-Uhr (Bug-Fix, Stefan, 12.12.2026, 11:38 Uhr):
-                  Sie zeigte die NETTO-Zeit (abzgl. Fahrzeit) — lief
-                  eine Fahrt seit Schichtstart, stand sie ewig auf
-                  00:00:00, während „Gesamt" weiterzählte. Jetzt zählt
-                  sie die echte Arbeitszeit: Brutto minus Pausen —
-                  Fahrzeit IST Arbeitszeit und zählt mit. Die Mini-
-                  Zeile darunter („Arbeitszeit · Gesamt … · Fahrt …")
-                  ist auf Stefans Ansage komplett raus. */}
-              {/* Schrift + Laufweite wie in der Home-Karte/im Header:
-                  Display-Schrift (Manrope), ExtraBold, eng gesetzt,
-                  tabellarische Ziffern (Timer-Regel 12.12.2026). */}
-              <p className="mt-7 font-display text-[58px] font-extrabold leading-none tabular-nums tracking-[-0.05em]">
-                {timerText(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="flex items-center gap-2 text-[15px] font-semibold text-paper/60 dark:text-soft">
-                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-paper/30 dark:bg-line" />
-                Nicht im Einsatz
-              </p>
-              {/* Start-Ablauf NEU (Stefan, 23:47 Uhr — „Neu starten",
-                  cleaner): Kein Freitext-Feld mehr, wenn die Firma
-                  Objekte hat — das Objekt wird per Chip gewählt (s. u.),
-                  sein Name steht gross in der Karte wie bei laufender
-                  Schicht. Nur ohne hinterlegte Objekte bleibt das
-                  Eingabefeld als einzige Möglichkeit. */}
-              {preSite ? (
-                <>
-                  <p className="mt-3 text-headline font-bold leading-[1.12] tracking-tight">{preSite.name}</p>
-                  {preSite.address && <p className="mt-1 text-sm text-paper/60 dark:text-soft">{preSite.address}</p>}
-                </>
-              ) : todayMs > 0 ? (
-                <>
-                  <p className="mt-4 text-hero font-bold leading-none tabular-nums tracking-tight">
-                    {timerText(todayMs)}
-                  </p>
-                  <p className="mt-2 text-sm text-paper/60 dark:text-soft">heute gearbeitet</p>
-                </>
-              ) : null}
-              {sites.length === 0 && (
-                <input
-                  value={label}
-                  onChange={(e) => setLabel(e.target.value)}
-                  placeholder="Ort oder Kunde"
-                  aria-label="Ort oder Kunde"
-                  className="mt-4 w-full rounded-full bg-white/10 px-5 py-3.5 text-base text-paper outline-none placeholder:text-paper/40 focus:ring-2 focus:ring-primary/60 dark:bg-fill dark:text-ink dark:placeholder:text-faint"
-                />
-              )}
-            </>
+              {(() => {
+                const point = active ? ownPos : preSite;
+                const text = active
+                  ? liveOptIn && livePos
+                    ? `Live-Standort${activeObjectName ? `, ${activeObjectName}` : ""}`
+                    : !active.startGeo
+                      ? ""
+                      : activeMatch
+                        ? activeMatch.within
+                          ? `Am Objekt, ${distanceText(activeMatch.distanceM)} entfernt`
+                          : `${distanceText(activeMatch.distanceM)} vom Objekt entfernt`
+                        : `Standort erfasst, ± ${active.startGeo.accuracy ?? "?"} m`
+                  : preSite
+                    ? preSite.name
+                    : "";
+                if (!text) return null;
+                const dot =
+                  active && liveOptIn && livePos
+                    ? "animate-pulse bg-live"
+                    : active && activeMatch && !activeMatch.within
+                      ? "bg-warn"
+                      : active
+                        ? "bg-live"
+                        : "bg-primary";
+                const inner = (
+                  <>
+                    <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
+                    <span className="truncate">{text}</span>
+                  </>
+                );
+                const cls =
+                  "map-pill absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold";
+                return point ? (
+                  <a href={osmPointUrl(point.lat, point.lng)} target="_blank" rel="noreferrer" className={cls} aria-label={`${text}, in Karten öffnen`}>
+                    {inner}
+                  </a>
+                ) : (
+                  <p className={cls}>{inner}</p>
+                );
+              })()}
+            </div>
           )}
-        </div>
-        {/* Pausen-Karte: Läuft eine Pause, ist sie ein eigener, unübersehbarer
-            Zustand — große laufende Dauer statt nur eines kleinen Toggles. */}
-        {active?.status === "paused" && openBreak && (
-          <div className="mt-4 rounded-card bg-secondary px-6 py-6 text-center text-white ring-1 ring-secondary">
-            <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-white/70">❚❚ Pause läuft</p>
-            <p className="mt-2 font-display text-[44px] font-extrabold leading-none tabular-nums tracking-[-0.05em] text-white">
-              {timerText(serverNow() - new Date(openBreak.startAt).getTime())}
-            </p>
-            <p className="mt-2 text-sm font-medium text-white/70">
-              seit {clockTime(openBreak.startAt)} Uhr
-            </p>
-            <button
-              onClick={() => act("resume")}
-              disabled={busy}
-              className="mt-4 w-full rounded-full bg-white px-6 py-3 text-base font-semibold text-secondary transition hover:bg-white/85 disabled:opacity-50"
-            >
-              Pause beenden
-            </button>
-          </div>
-        )}
-        {/* Objekt-Wahl vor dem Start (Stefan, 23:47 Uhr): ruhige
-            Chips statt Eingabefeld — ein Tipp wählt das Objekt, ein
-            zweiter nimmt die Wahl zurück. Ohne Wahl startet die
-            Schicht einfach ohne Objekt. */}
-        {!active && sites.length > 0 && (
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Objekt wählen">
-            {sites.map((s) => {
-              const sel = label.trim().toLowerCase() === s.name.toLowerCase();
-              return (
+
+          <div className="px-6 pb-6 pt-5">
+            {active ? (
+              <>
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden className={`shift-dot ${active.status === "paused" ? "is-paused" : "is-running"}`} />
+                  <span className="text-[15px] font-semibold text-soft">
+                    {active.status === "paused"
+                      ? `Pause seit ${clockTime(openBreak?.startAt ?? active.startAt)} Uhr`
+                      : `Seit ${clockTime(active.startAt)} Uhr`}
+                  </span>
+                </div>
+                {activeObjectName && (
+                  <p className="mt-2 text-[26px] font-bold leading-[1.1] tracking-[-0.025em]">{activeObjectName}</p>
+                )}
+                <p className="mt-5 font-display text-[60px] font-extrabold leading-none tabular-nums tracking-[-0.05em]">
+                  {active.status === "paused" && openBreak
+                    ? timerText(serverNow() - new Date(openBreak.startAt).getTime())
+                    : timerText(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}
+                </p>
+                <div className="mt-6 flex items-center gap-3">
+                  <button
+                    onClick={() => act(active.status === "paused" ? "resume" : "pause")}
+                    disabled={busy}
+                    aria-label={active.status === "paused" ? "Weiter" : "Pause"}
+                    className="shift-round shift-round-glass"
+                  >
+                    {active.status === "paused" ? (
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5.5v13l11-6.5z" /></svg>
+                    ) : (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                        <rect x="6" y="5" width="4" height="14" rx="1.4" />
+                        <rect x="14" y="5" width="4" height="14" rx="1.4" />
+                      </svg>
+                    )}
+                  </button>
+                  <button
+                    onClick={() => act("stop")}
+                    disabled={busy}
+                    className="shift-end ml-auto"
+                  >
+                    <span className="shift-end-icon" aria-hidden>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3" /></svg>
+                    </span>
+                    {busy ? "Wird beendet …" : "Beenden"}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center gap-4">
+                <div className="min-w-0 flex-1">
+                  {preSite ? (
+                    <>
+                      <p className="text-[24px] font-bold leading-[1.12] tracking-[-0.025em]">{preSite.name}</p>
+                      {preSite.address && <p className="mt-1 truncate text-[15px] font-medium text-soft">{preSite.address}</p>}
+                    </>
+                  ) : todayMs > 0 ? (
+                    <>
+                      <p className="font-display text-[40px] font-extrabold leading-none tabular-nums tracking-[-0.04em]">{timerText(todayMs)}</p>
+                      <p className="mt-1.5 text-[15px] font-medium text-soft">heute gearbeitet</p>
+                    </>
+                  ) : (
+                    <p className="text-[24px] font-bold leading-[1.12] tracking-[-0.025em]">Bereit für die Schicht</p>
+                  )}
+                  {sites.length === 0 && (
+                    <input
+                      value={label}
+                      onChange={(e) => setLabel(e.target.value)}
+                      placeholder="Ort oder Kunde"
+                      aria-label="Ort oder Kunde"
+                      className="shift-input mt-3 w-full rounded-full px-4 py-3 text-base outline-none"
+                    />
+                  )}
+                </div>
                 <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setLabel(sel ? "" : s.name)}
-                  aria-pressed={sel}
-                  className={`shrink-0 rounded-full px-4 py-2.5 text-[14px] font-semibold transition active:scale-[0.98] ${
-                    sel ? "bg-primary text-white shadow-pop" : "bg-white text-soft ring-1 ring-line hover:text-ink"
-                  }`}
+                  onClick={() => act("start")}
+                  disabled={busy}
+                  aria-label="Schicht starten"
+                  className="shift-start"
                 >
-                  {s.name}
+                  {busy ? (
+                    <span className="shift-start-spin" aria-hidden />
+                  ) : (
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8.5 5.2v13.6L19.5 12z" /></svg>
+                  )}
                 </button>
-              );
-            })}
-          </div>
-        )}
-        {/* Aktionen (Bündel 11): EIN großer Stopp-Knopf, Pause daneben —
-            keine Knopf-Galerie mehr. Fahrzeit bleibt als runder
-            Icon-Knopf am Rand erreichbar. */}
-        {active ? (
-          /* Aktionen OHNE gemeinsame Leiste dahinter (Stefan, 20:33 Uhr):
-             Die drei Knöpfe stehen frei; Pause ist nur noch das Icon. */
-          <div className="mt-4 flex items-center gap-2">
-            {active.status === "running" && (
-              <button
-                onClick={() => act("pause")}
-                disabled={busy}
-                aria-label="Pause"
-                title="Pause"
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white text-ink ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                  <rect x="6" y="5" width="4" height="14" rx="1.4" />
-                  <rect x="14" y="5" width="4" height="14" rx="1.4" />
-                </svg>
-              </button>
+              </div>
             )}
-            <button
-              onClick={() => act("stop")}
-              disabled={busy}
-              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-primary text-base font-bold text-white shadow-pop transition hover:bg-primary/85 active:scale-[0.99] disabled:opacity-50"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <rect x="6" y="6" width="12" height="12" rx="2" />
-              </svg>
-              {busy ? "Wird beendet …" : "Schicht beenden"}
-            </button>
-            {/* Der runde Auto-/Fahrzeit-Button rechts neben „Schicht
-                beenden" ist RAUS (Stefan, 12.12.2026, 11:38 Uhr) —
-                Fahrzeit wird im Schicht-Detail nachgetragen, die
-                Haupt-Uhr zählt sie als Arbeitszeit mit. */}
+            {!active && sites.length > 0 && (
+              <div className="-mx-6 mt-5 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Objekt wählen">
+                {sites.map((s) => {
+                  const sel = label.trim().toLowerCase() === s.name.toLowerCase();
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setLabel(sel ? "" : s.name)}
+                      aria-pressed={sel}
+                      className={`shrink-0 rounded-full px-4 py-2.5 text-[14.5px] font-semibold transition active:scale-[0.97] ${
+                        sel ? "shift-chip is-on" : "shift-chip"
+                      }`}
+                    >
+                      {s.name}
+                    </button>
+                  );
+                })}
+              </div>
+              )}
           </div>
-        ) : (
-          <button
-            onClick={() => act("start")}
-            disabled={busy}
-            className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary text-lg font-bold text-white shadow-pop transition hover:bg-primary/85 active:scale-[0.99] disabled:opacity-50"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-              <path d="M8 5.5v13l11-6.5z" />
-            </svg>
-            {busy ? "Einen Moment …" : "Schicht starten"}
-          </button>
-        )}
+        </div>
         {cheer && (
           <p className="mt-3 rounded-2xl bg-primary-faint px-4 py-3 text-[14px] font-semibold text-primary">
             {cheer}
@@ -1142,31 +1080,34 @@ export default function Clock({
         {todayCards.length > 0 && (
           <div className="mt-10">
             <h2 className="text-section font-bold tracking-tight">Heute</h2>
-            <div className="mt-3 flex flex-col gap-3">
+            <div className="shift-list mt-3 flex flex-col gap-1 rounded-[30px] p-2">
               {todayCards.map(({ shift: s, events }) => (
-                <article key={s.id} className="rounded-card bg-white p-5 card-soft">
-                  <header className="flex items-baseline justify-between gap-3">
-                    <h3 className="min-w-0 text-[16px] font-bold tracking-tight">
-                      {s.label || "Schicht"}
-                    </h3>
+                <article key={s.id} className="rounded-[24px] px-4 py-4">
+                  <header className="flex items-center gap-3">
+                    <ObjectIcon name={s.label || "Schicht"} size={42} />
+                    <h3 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">{s.label || "Schicht"}</h3>
                     <span
-                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
-                        s.status === "running"
-                          ? "bg-live/10 text-live"
-                          : "bg-fill text-soft"
+                      className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-bold tabular-nums ${
+                        s.status === "running" ? "bg-live/12 text-live" : "bg-ink/[0.06] text-ink dark:bg-white/10"
                       }`}
                     >
                       {s.status === "running" ? "läuft" : formatDuration(netMs(s))}
                     </span>
                   </header>
-                  <ul className="mt-2.5 flex flex-col gap-2">
+                  <ol className="shift-tl mt-3 ml-[20px]">
                     {events.map((ev) => (
-                      <li key={ev.key} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                        <span className="text-[15px] font-medium">{ev.title}</span>
-                        <span className="text-[13px] font-medium text-soft">{ev.meta}</span>
+                      <li key={ev.key} className="relative pb-3 pl-6 last:pb-0">
+                        <span
+                          aria-hidden
+                          className={`absolute left-[-4.5px] top-[7px] h-[9px] w-[9px] rounded-full ${
+                            ev.key.endsWith("-start") ? "bg-live" : ev.key.includes("-break-") ? "bg-secondary" : "bg-ink dark:bg-white"
+                          }`}
+                        />
+                        <p className="text-[15.5px] font-semibold">{ev.title.replace(/^❚❚ /, "")}</p>
+                        {ev.meta && <p className="text-[14px] font-medium text-soft">{ev.meta}</p>}
                       </li>
                     ))}
-                  </ul>
+                  </ol>
                 </article>
               ))}
             </div>
@@ -1249,36 +1190,40 @@ export default function Clock({
               unteren Rand weich aus (Maske), statt hart abzuschneiden.
               Zeilen sind auf eine Hauptzeile verdichtet — Dauer + Tag
               + Zeit, höchstens zwei Status-Chips. */}
-          <ul className="mt-4 flex flex-col gap-3">
+          <ul className="shift-list mt-4 flex flex-col gap-1 rounded-[30px] p-2">
             {done.slice(0, 14).map((s) => (
-              <li key={s.id} className="rounded-card bg-white p-5 card-soft">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="shrink-0 whitespace-nowrap text-[24px] font-extrabold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
-                  <span className="min-w-0 text-right text-[14px] font-semibold text-soft">
-                    {dayLabel(s.startAt)} · {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
+              <li key={s.id} className="rounded-[24px]">
+                {/* Eine Zeile je Schicht (13.12.2026): Objekt-Zeichen, Ort und
+                    Tag, rechts die Dauer; die ganze Zeile klappt die Details auf. */}
+                <button
+                  type="button"
+                  onClick={() => setDetailOpenId(detailOpenId === s.id ? null : s.id)}
+                  aria-expanded={detailOpenId === s.id}
+                  className="flex w-full items-center gap-3 rounded-[24px] px-3 py-3 text-left transition active:scale-[0.99]"
+                >
+                  <ObjectIcon name={s.label || "Schicht"} size={44} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="truncate text-[16.5px] font-bold tracking-tight">{s.label || "Schicht"}</span>
+                      {s.approval?.status === "freigegeben" && (
+                        <span aria-label="Freigegeben" className="grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-live text-white">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                        </span>
+                      )}
+                      {s.approval?.status === "zurueck" && (
+                        <span className="shrink-0 rounded-full bg-warn/12 px-2 py-0.5 text-[14px] font-bold text-warn">Zurück</span>
+                      )}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[14px] font-medium text-soft">
+                      {dayLabel(s.startAt)}, {clockTime(s.startAt)}–{s.endAt ? clockTime(s.endAt) : "…"} Uhr
+                    </span>
                   </span>
-                </div>
-                {/* Kopfzeile der Karte: Ort + Freigabe-Status + Details-Knopf.
-                    Alles Weitere steckt in den aufklappbaren Details. */}
-                <div className="mt-1 flex items-center gap-2.5">
-                  {s.label && <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{s.label}</span>}
-                  {s.approval?.status === "freigegeben" && (
-                    <span className="shrink-0 rounded-full bg-live/10 px-2.5 py-0.5 text-[12.5px] font-bold text-live">Freigegeben</span>
-                  )}
-                  {s.approval?.status === "zurueck" && (
-                    <span className="shrink-0 rounded-full bg-warn/10 px-2.5 py-0.5 text-[12.5px] font-bold text-warn">Zurückgeschickt</span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setDetailOpenId(detailOpenId === s.id ? null : s.id)}
-                    aria-expanded={detailOpenId === s.id}
-                    className="ml-auto shrink-0 text-[14px] font-bold text-primary transition active:opacity-60"
-                  >
-                    Details {detailOpenId === s.id ? "▾" : "▸"}
-                  </button>
-                </div>
+                  <span className="shrink-0 text-[19px] font-extrabold tabular-nums tracking-tight">{formatDuration(netMs(s))}</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 text-faint transition-transform duration-300 ${detailOpenId === s.id ? "rotate-90" : ""}`}><path d="M9 5l7 7-7 7" /></svg>
+                </button>
+                <div className="px-3">
                 {detailOpenId === s.id && (
-                <div className="mt-3">
+                <div className="pb-4">
                 {/* Logbuch (Stefan, 12.12.2026, 11:19 Uhr, nach dem Pland-
                     Vorbild, in Schiftas cleanem Stil): ruhige Fakten-
                     Zeilen — IST gross, SOLL klein daneben —, Pausen,
@@ -1650,6 +1595,7 @@ export default function Clock({
                 )}
                 </div>
                 )}
+                </div>
               </li>
             ))}
           </ul>
