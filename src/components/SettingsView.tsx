@@ -302,7 +302,7 @@ function BackButton({ onClick, title, arrow = false }: { onClick: () => void; ti
       {arrow && (
         <button
           onClick={onClick}
-          className="sheet-x grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-90"
+          className="sheet-x grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition active:scale-90"
           aria-label={t("nav.back")}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

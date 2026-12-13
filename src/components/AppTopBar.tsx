@@ -311,7 +311,7 @@ export default function AppTopBar({
             type="button"
             onClick={() => getDetailBack()?.()}
             aria-label="Zurück"
-            className="glass-btn grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-95 lg:hidden"
+            className="glass-btn grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition active:scale-95 lg:hidden"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M15 5l-7 7 7 7" />
@@ -393,11 +393,11 @@ export default function AppTopBar({
             {/* MUSE-STAND (Stefan, 13.12.2026, 07:55 Uhr): klein und
                 minimal neben dem Profilbild, organisch verformt statt
                 runder Kugel, feine Punkte (Iris mini). */}
-            <span className="relative block h-8 w-8 shrink-0" style={{ zIndex: 30 }} aria-hidden>
+            <span className="relative block h-8 shrink-0" style={{ zIndex: 30 }} aria-hidden>
               <span className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
                 {/* Licht statt erkennbarer Iris (13.12.2026): hinter dem
                     Bild leuchtet es nur weich, ab Plus in Bewegung. */}
-                <AiSignDock size={32}>
+                <AiSignDock size={32} collapse={8}>
                   <span className={`avatar-glow ${roleAnimated ? "is-live" : ""}`} />
                 </AiSignDock>
               </span>
@@ -422,7 +422,7 @@ export default function AppTopBar({
             type="button"
             onClick={() => setSwitcherOpen(true)}
             aria-label="Unternehmen oder Projekt wechseln"
-            className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
+            className="ml-5 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
           >
             <span className="min-w-0">
               <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
@@ -437,7 +437,7 @@ export default function AppTopBar({
             </svg>
           </button>
         ) : (
-          <div className="ml-3 flex min-w-0 flex-1 items-center gap-2 text-left lg:hidden" aria-label="Dein Projekt">
+          <div className="ml-5 flex min-w-0 flex-1 items-center gap-2 text-left lg:hidden" aria-label="Dein Projekt">
             <span className="min-w-0">
               <span className="block truncate text-[17px] font-extrabold leading-[1.12] tracking-[-0.03em]">
                 {company?.name || "\u00A0"}
@@ -466,10 +466,10 @@ export default function AppTopBar({
           onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
           aria-label="Aktionen öffnen"
           title="Aktionen"
-          className="glass-btn glass-btn-flat grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
+          className="glass-btn glass-btn-flat grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
         >
           {/* Feiner (Stefan, 13.12.2026): kleiner und dünner, wirkt ruhiger. */}
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden>
             <path d="M12 4.5v15M4.5 12h15" />
           </svg>
         </button>

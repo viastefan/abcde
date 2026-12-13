@@ -171,7 +171,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
               <button
                 onClick={back}
                 aria-label="Eine Ebene zurück"
-                className="sheet-x grid h-9 w-9 place-items-center rounded-full text-ink transition active:scale-90"
+                className="sheet-x grid h-11 w-11 place-items-center rounded-full text-ink transition active:scale-90"
               >
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M15 5l-7 7 7 7" />

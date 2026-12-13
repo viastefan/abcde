@@ -222,7 +222,7 @@ export function AiSignHost({ paid }: { paid: boolean }) {
 }
 
 /** Platz neben dem Profilbild: zeigt das Zeichen, solange die KI greift. */
-export function AiSignDock({ size = 32, children }: { size?: number; children?: ReactNode }) {
+export function AiSignDock({ size = 32, children, collapse }: { size?: number; children?: ReactNode; /** Ohne Iris nur so viel Breite belegen (Header) — sonst immer size. */ collapse?: number }) {
   const [state, setState] = useState<"none" | "here" | "leave">("none");
   useEffect(() => {
     let t = 0;
@@ -241,7 +241,15 @@ export function AiSignDock({ size = 32, children }: { size?: number; children?: 
     };
   }, []);
   return (
-    <span data-ai-anchor className="relative inline-grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+    <span
+      data-ai-anchor
+      className="relative inline-grid shrink-0 place-items-center"
+      style={{
+        width: collapse !== undefined && state === "none" ? collapse : size,
+        height: size,
+        transition: collapse !== undefined ? "width 360ms cubic-bezier(.32,.72,0,1)" : undefined,
+      }}
+    >
       {state === "none" ? children : <DotsLogo size={size} mode={state === "leave" ? "scatter" : "idle"} />}
     </span>
   );
