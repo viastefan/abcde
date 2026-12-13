@@ -72,7 +72,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean }) {
       <header className="sticky top-0 z-50 w-full bg-paper/95 text-ink backdrop-blur-md">
         <div className="relative flex h-14 items-center justify-between px-4 sm:px-6 lg:px-10">
           <Link href="/" aria-label="Schifta — Startseite" className="shrink-0">
-            <Logo size={30} animated={false} live className="tracking-[-0.03em]" />
+            <Logo size={30} animated={false} className="tracking-[-0.03em]" />
           </Link>
           <nav
             className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 text-[15.5px] font-medium tracking-[-0.01em] text-soft lg:flex"
