@@ -20,6 +20,8 @@
  *
  * Öffnen per window-Event „schifta:create-menu".
  */
+import Iris from "./Iris";
+import { NoteComposer, NotesList } from "./Notes";
 import { useCallback, useEffect, useState } from "react";
 import type { ScheduleEntry, Shift, UserNote } from "@/lib/types";
 import { naechsteMotivation } from "@/lib/motivation";
@@ -328,44 +330,18 @@ export default function CreateMenuSheet() {
         ) : view === "note" ? (
           <>
             {head("Notiz schreiben")}
-            <textarea
-              value={noteText}
-              onChange={(e) => setNoteText(e.target.value)}
-              rows={4}
-              placeholder="Was willst du festhalten?"
-              className={`${inputCls} resize-none`}
-              aria-label="Notiz"
+            {/* Paket ki (13.12.2026): Notizen als System — Art, Bezug, Foto,
+                offline mit Original-Zeit; darunter die Übersicht mit Filtern. */}
+            <NoteComposer
+              preset={
+                activeShift
+                  ? { type: "schicht", id: activeShift.id, siteName: activeShift.label, label: activeShift.label ? `Laufender Einsatz: ${activeShift.label}` : "Laufender Einsatz" }
+                  : undefined
+              }
             />
-            <button type="button" onClick={() => void saveNote()} disabled={noteBusy || !noteText.trim()} className={primaryBtn}>
-              {noteBusy ? "Speichert …" : "Notiz speichern"}
-            </button>
-            {feedback && <p className="mt-3 text-[13.5px] font-medium text-soft">{feedback}</p>}
-            {notes.length > 0 && (
-              <div className="mt-7">
-                <h3 className="text-[17px] font-bold tracking-tight">Deine Notizen</h3>
-                <ul className="mt-3 flex flex-col gap-2">
-                  {notes.slice(0, 5).map((n) => (
-                    <li key={n.id} className="sheet-tile flex items-start gap-3 rounded-[20px] px-4 py-3.5">
-                      <span className="min-w-0 flex-1">
-                        <span className="block whitespace-pre-wrap text-[15px] font-medium leading-snug">{n.text}</span>
-                        <span className="mt-1 block text-[12.5px] font-medium text-faint">
-                          {new Date(n.createdAt).toLocaleDateString("de-DE", { day: "numeric", month: "short" })},{" "}
-                          {timeLabel(n.createdAt)} Uhr
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => void deleteNote(n.id)}
-                        aria-label="Notiz löschen"
-                        className="shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold text-danger transition active:scale-95"
-                      >
-                        Löschen
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <div className="mt-8">
+              <NotesList limit={12} />
+            </div>
           </>
         ) : view === "message" ? (
           <>
@@ -455,8 +431,8 @@ export default function CreateMenuSheet() {
 
             <h2 className="mt-8 text-[22px] font-bold tracking-tight">Schreiben</h2>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              {tile(() => { setFeedback(""); setView("ki"); }, ic("M4 6h10M4 12h7M4 18h10M17 9l3 3-3 3"), "Mit KI steuern", "In einfachen Sätzen fragen und planen", true)}
-              {tile(() => { setFeedback(""); setView("note"); }, ic("M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"), "Notiz", "Für dich festhalten")}
+              {tile(() => { setFeedback(""); setView("ki"); }, <Iris size={30} tone="grau" />, "Mit KI steuern", "In einfachen Sätzen fragen und planen", true)}
+              {tile(() => { setFeedback(""); setView("note"); }, ic("M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"), "Notiz", "Hinweis, Schaden, Übergabe")}
               {tile(() => { setFeedback(""); setView("message"); }, ic("M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"), "Nachricht", "Direkt ans Team")}
             </div>
 

@@ -41,7 +41,15 @@ export type ProtocolKind =
   | "connector.token.create"
   | "connector.token.revoke"
   | "connector.byok.set"
-  | "connector.byok.delete";
+  | "connector.byok.delete"
+  // Paket ki (13.12.2026)
+  | "ai.plan.confirm"
+  | "plan.release"
+  | "note.create"
+  | "note.edit"
+  | "note.delete"
+  | "note.hide"
+  | "note.resolve";
 
 export type ProtocolEntry = {
   id: string;

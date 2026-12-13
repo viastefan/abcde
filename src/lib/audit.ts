@@ -80,7 +80,17 @@ export type AuditEntry = {
     | "export.tax"
     | "expense.create"
     | "expense.update"
-    | "expense.delete";
+    | "expense.delete"
+    // Paket ki (13.12.2026): KI-Planung, Plan-Verteilung, Notizen
+    | "ai.plan.confirm"
+    | "plan.release"
+    | "plan.release.respond"
+    | "plan.release.decide"
+    | "note.create"
+    | "note.edit"
+    | "note.delete"
+    | "note.hide"
+    | "note.resolve";
   summary: string;
 };
 

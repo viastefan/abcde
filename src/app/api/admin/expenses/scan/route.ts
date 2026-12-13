@@ -10,6 +10,7 @@
  * Die Kategorie wird regelbasiert aus dem Händler vorgeschlagen.
  */
 import { NextResponse } from "next/server";
+import { modelFor, TASK_TIER } from "@/lib/ai/config";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { resolveAiKey } from "@/lib/connectors";
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5",
+        model: modelFor(TASK_TIER.receipt),
         max_tokens: 300,
         messages: [
           {
