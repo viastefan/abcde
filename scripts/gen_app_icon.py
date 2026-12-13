@@ -59,6 +59,18 @@ Farb-Historie des Hintergrunds (Stefans Korrekturen):
        tieferes Salbei #A9B78E (Abgrenzung auf hellen Wallpapers).
        Die Creme-Fassung (v42) und Anthrazit (v40) sind damit
        abgeloest; Anthrazit bleibt Code-Reserve (--proof-a).
+       -> ERSETZT durch v44
+  v44: GIFTGRUEN + DUNKELGRUENE 3D-IRIS (Stefan, 13.12.2026,
+       05:34 Uhr: "Das Gruen viel giftiger, wie das Apple-Gruen
+       auf der Website, und dann Logo in passend dunkelgruen,
+       also dunkler dazu, 3D" — Freigabe zum Ausfuehren nach
+       Sicherheits-Check erteilt 05:35 Uhr):
+       Grund FLACH Apple-Systemgruen #34C759, KEIN Verlauf.
+       Darauf die Iris in DUNKELGRUEN mit 3D-Tiefenstaffelung:
+       vorne sattes Dunkelgruen #0E5A2C, hinten helleres
+       Dunkelgruen #267A40, Schattenwurf in Tiefgruen #083D1E,
+       feine Kontur #219E47. Die Desert-Fassung (v43) ist damit
+       abgeloest; Anthrazit bleibt Code-Reserve (--proof-a).
 Darauf die Iris — fuer das Icon gegenueber Iris.tsx
 VEREINFACHT UND VERSTAERKT (Stefan: "besser einfach", in kleinster
 Home-Screen-Groesse auf einen Blick lesbar): Punkte groesser
@@ -100,26 +112,27 @@ TARGETS = {
 }
 THINKING = {"thinking", "analyzing", "reasoning", "generating"}
 
-# Hintergrund v43: FLACHES WARM-SANDIGES SALBEI-GRUEN (Desert-
-# Palette), kein Verlauf (s. Kopf). LIVE ist die Desert-Fassung;
-# Variante A (Anthrazit + Weiss) ist die Reserve (--proof-a).
-BG_FLAT = (200, 211, 174)       # Desert: #C8D3AE helles warmes Salbei-Gruen
+# Hintergrund v44: FLACHES APPLE-SYSTEMGRUEN #34C759, kein
+# Verlauf (s. Kopf). LIVE ist die Giftgruen-Fassung; Variante A
+# (Anthrazit + Weiss) ist die Reserve (--proof-a).
+BG_FLAT = (52, 199, 89)         # v44: #34C759 Apple-Systemgruen (giftig)
 BG_FLAT_A = (37, 39, 45)        # A: #25272D weiches Tief-Anthrazit
-SHADOW = (168, 150, 118)        # Desert: warmer Sand (Schattenwurf)
+SHADOW = (8, 61, 30)            # v44: #083D1E Tiefgruen (Schattenwurf)
 SHADOW_A = (10, 10, 12)         # A: weiches Fast-Schwarz (Schattenwurf)
 
-# Punkt-Farben Desert (LIVE): vorne sattes warmes Terrakotta,
-# hinten helles Sandbraun — klare Lesbarkeit bis 48 px.
-DOT_FRONT = (164, 74, 36)       # #A44A24 Terrakotta
-DOT_BACK = (206, 154, 114)      # #CE9A72 Sandbraun
+# Punkt-Farben v44 (LIVE): Iris in DUNKELGRUEN mit 3D-Tiefen-
+# staffelung — vorne sattes Dunkelgruen, hinten helleres
+# Dunkelgruen — klare Lesbarkeit bis 48 px.
+DOT_FRONT = (14, 90, 44)        # #0E5A2C Dunkelgruen (vorne)
+DOT_BACK = (38, 122, 64)        # #267A40 helleres Dunkelgruen (hinten)
 # Punkt-Farben A (Reserve): vorne reines Weiss, hinten neutrales
 # Hellgrau (kein Farbstich — s. Kopf).
 DOT_FRONT_A = (255, 255, 255)
 DOT_BACK_A = (199, 201, 209)
 
-# Feine Kontur (s. Kopf): eine Stufe tieferes Salbei, knapp
-# innenliegend — grenzt die helle Flaeche auf hellen Wallpapers ab.
-EDGE_LINE = (169, 183, 142)     # #A9B78E
+# Feine Kontur (s. Kopf): eine Stufe tieferes Gruen als der
+# Grund, knapp innenliegend.
+EDGE_LINE = (33, 158, 71)       # #219E47
 
 # Icon-Vereinfachung: Punkte etwas groesser + deckender (s. Kopf).
 DOT_BOOST = 1.15
@@ -231,8 +244,7 @@ def render(size, fill=0.80):
         r = d / 2 * k * DOT_BOOST
         dr.ellipse([cx + x * k - r, cy + y * k - r, cx + x * k + r, cy + y * k + r],
                    fill=dot_rgba(f, a))
-    # Feine Kontur knapp innenliegend (v42, s. Kopf): grenzt die
-    # helle Creme-Flaeche auf weissen/hellen Wallpapers sauber ab.
+    # Feine Kontur knapp innenliegend (seit v42, s. Kopf).
     inset = max(1, round(S * 0.009))
     lw = max(1, round(S * 0.0035))
     dr.rectangle([inset, inset, S - 1 - inset, S - 1 - inset],
@@ -310,7 +322,7 @@ def main():
     ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     if ios_icon.parent.exists():
         render(1024).save(ios_icon)
-    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund FLACH warm-sandiges Salbei-Gruen #C8D3AE, Iris Terrakotta #A44A24/Sandbraun #CE9A72, feine Kontur #A9B78E).")
+    print("OK: Icons erzeugt (echte Iris, verformt, vereinfacht; Grund FLACH Apple-Systemgruen #34C759, Iris Dunkelgruen #0E5A2C/#267A40 mit 3D-Tiefenstaffelung, Schatten #083D1E, feine Kontur #219E47).")
 
 
 if __name__ == "__main__":
