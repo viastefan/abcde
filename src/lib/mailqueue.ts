@@ -45,6 +45,27 @@ const MAX_ATTEMPTS = 5;
 const BACKOFF_MS = [60_000, 15 * 60_000, 60 * 60_000, 6 * 60 * 60_000];
 const SENT_RETENTION_MS = 30 * 24 * 60 * 60_000;
 
+/** Klartext-Fassung aus dem HTML (Mail-Regeln: jede Mail auch als
+ *  Text — besser lesbar in einfachen Postfächern, weniger Spam-Verdacht). */
+export function mailText(html: string): string {
+  return html
+    .replace(/<div style="display:none[^>]*>[\s\S]*?<\/div>/i, "")
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, "$2: $1")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/(p|h1|h2|div|tr|table)>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n[ \t]+/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export function mailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY);
 }
@@ -65,6 +86,7 @@ async function deliverNow(job: MailJob): Promise<{ ok: boolean; error?: string }
         to: [job.to],
         subject: job.subject,
         html: job.html,
+        text: mailText(job.html),
         attachments: job.attachments?.map((a) => ({ filename: a.filename, content: a.contentBase64 })),
       }),
     });

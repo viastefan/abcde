@@ -141,18 +141,16 @@ export async function POST(req: Request) {
     ? false
     : await enqueueMail({
     to: clientEmail,
-    subject: `Bericht ${site.name} · ${dateLabel(from)} – ${dateLabel(to)}`,
+    subject: `Bericht ${site.name}, ${dateLabel(from)} bis ${dateLabel(to)}`,
     // Kunden-Bericht im Schifta-Layout wie alle anderen Mails (vorher
     // nacktes HTML ohne Marken-Rahmen). Alle Werte laufen durch esc()
     // im Layout — keine ungesicherten Firmen-/Objektnamen im HTML.
     html: mailLayout({
       headline: `Ihr Bericht für ${site.name}.`,
-      preheader: `Einsatzzeiten, Rundgang-Dokumentation und Kontrollen für ${site.name} — als PDF im Anhang.`,
-      lead: `Guten Tag, im Anhang finden Sie den Bericht für ${site.name} (${dateLabel(from)} – ${dateLabel(to)}) von ${company.name}: Einsatzzeiten, Rundgang-Dokumentation und Kontrollen.`,
-      more: [
-        `Der Bericht liegt auch jederzeit in Ihrem ${BRAND.name}-Zugang unter „Dokumente" bereit.`,
-        `Mit freundlichen Grüßen, ${company.name}`,
-      ],
+      preheader: `Bericht für ${site.name}, ${dateLabel(from)} bis ${dateLabel(to)}, als PDF im Anhang.`,
+      lead: `Guten Tag, im Anhang finden Sie den Bericht für ${site.name} vom ${dateLabel(from)} bis ${dateLabel(to)}: Einsatzzeiten, Rundgänge und Kontrollen.`,
+      more: [`Sie finden ihn auch in Ihrem ${BRAND.name}-Zugang unter „Dokumente".`],
+      signoff: company.name,
     }),
     attachments: [{ filename: doc.fileName, contentBase64: pdfBase64 }],
   });

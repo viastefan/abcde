@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile, adminCompanyOf, mergeCompany } from "@/lib/company";
-import { createInvite, inviteByToken, listCompanyInvites, revokeInvite, pendingInvitesFor } from "@/lib/invites";
+import { createInvite, inviteByToken, listCompanyInvites, markInviteSent, renewInvite, revokeInvite, pendingInvitesFor } from "@/lib/invites";
+import { mailConfigured } from "@/lib/mailqueue";
 import { sendInviteLinkMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { clientIp, rateLimitOk } from "@/lib/ratelimit";
@@ -69,6 +70,11 @@ export async function GET() {
         revokedAt: i.revokedAt,
         status: inviteStatus(i),
         usedBy: i.usedBy,
+        invitedEmail: i.invitedEmail,
+        // Angenommen = die eingeladene Adresse ist über diesen Link beigetreten.
+        accepted: Boolean(i.invitedEmail && i.usedBy.some((u) => u.email === i.invitedEmail)),
+        lastSentAt: i.lastSentAt,
+        mailSent: i.mailSent,
       }))
     : [];
   return NextResponse.json({
@@ -87,6 +93,9 @@ export async function GET() {
       logoUrl: company.logoUrl,
     },
     invites,
+    // Ehrlich: Ohne Resend-Schlüssel geht keine Mail raus — die
+    // Oberfläche zeigt dann den Link zum Kopieren statt „verschickt".
+    mailReady: isOwner ? mailConfigured() : undefined,
     isOwner,
     myMemberRole: me.memberRole || "worker",
     clientEmails: company.clientEmails || [],
@@ -364,6 +373,14 @@ export async function POST(req: Request) {
       companyName: company.name,
       inviterName: user.name,
       url: `${appUrl}/einladung/${linkInvite.token}`,
+    }).catch(() => false);
+    await markInviteSent(linkInvite.token, sent);
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: to,
+      action: "company.invite-mail",
+      summary: `${to} als ${asClient ? "Auftraggeber" : "Mitarbeiter"} zu „${company.name}" eingeladen — Mail ${sent ? "verschickt" : "nicht verschickt (Link zum Weitergeben)"}.`,
     });
     // Hat die eingeladene Person schon ein Konto, erfährt sie es auch in der App.
     const invited = await findUser(to);
@@ -383,7 +400,7 @@ export async function POST(req: Request) {
           : `${user.name} lädt dich ein — tippe auf „Beitreten" auf deiner Startseite oder öffne den Link in deiner E-Mail.`,
       });
     }
-    return NextResponse.json({ mailSent: sent, inviteCode: company.inviteCode, client: asClient, invitePath: `/einladung/${linkInvite.token}` });
+    return NextResponse.json({ mailSent: sent, inviteCode: company.inviteCode, client: asClient, token: linkInvite.token, invitePath: `/einladung/${linkInvite.token}` });
   }
 
   if (action === "invite.link") {
@@ -406,6 +423,44 @@ export async function POST(req: Request) {
       { token: invite.token, role: invite.role, expiresAt: invite.expiresAt, path: `/einladung/${invite.token}` },
       { status: 201 },
     );
+  }
+
+  if (action === "invite.resend") {
+    if (user.role !== "lead") {
+      return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
+    }
+    const company = await adminCompanyOf(me);
+    if (!company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    const invite = await inviteByToken(String(body.token || ""));
+    if (!invite || invite.companyId !== company.id || !invite.invitedEmail) {
+      return NextResponse.json({ error: "Einladung nicht gefunden." }, { status: 404 });
+    }
+    if (invite.revokedAt) {
+      return NextResponse.json({ error: "Diese Einladung ist zurückgezogen. Lade die Person neu ein." }, { status: 410 });
+    }
+    if (invite.usedBy.some((u) => u.email === invite.invitedEmail)) {
+      return NextResponse.json({ error: "Die Einladung ist schon angenommen." }, { status: 409 });
+    }
+    if (!(await rateLimitOk(`invite-resend:${invite.token}`, 5, 60 * 60 * 1000))) {
+      return NextResponse.json({ error: "Diese Einladung wurde gerade mehrfach gesendet. Bitte später noch einmal." }, { status: 429 });
+    }
+    const renewed = await renewInvite(invite);
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+    const sent = await sendInviteLinkMail({
+      to: invite.invitedEmail,
+      companyName: company.name,
+      inviterName: user.name,
+      url: `${appUrl}/einladung/${invite.token}`,
+    }).catch(() => false);
+    await markInviteSent(invite.token, sent);
+    await recordAudit({
+      actorEmail: user.email,
+      actorName: user.name,
+      targetEmail: invite.invitedEmail,
+      action: "company.invite-resend",
+      summary: `Einladung an ${invite.invitedEmail} erneut ${sent ? "verschickt" : "bereitgestellt (Mail nicht verschickt)"} — gültig bis ${new Date(renewed.expiresAt).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })}.`,
+    });
+    return NextResponse.json({ token: invite.token, mailSent: sent, expiresAt: renewed.expiresAt, invitePath: `/einladung/${invite.token}` });
   }
 
   if (action === "invite.revoke") {

@@ -33,6 +33,12 @@ export type StoredUser = {
   sessionEpoch?: number;
   /** Live-Standort während der Schicht teilen (Opt-in, Standard AUS). */
   liveLocationOptIn?: boolean;
+  /** Wer meinen Standort in der Schicht sieht (lib/location-visibility):
+   *  „team" | „admin" | „none". Fehlt = Firmen-Voreinstellung. Nur die
+   *  Person selbst ändert das (Team-Paket, 13.12.2026). */
+  locationVisibility?: "team" | "admin" | "none";
+  /** Zeitpunkt der letzten eigenen Änderung der Sichtbarkeit. */
+  locationVisibilityAt?: string;
   name: string;
   email: string;
   /** Optional seit dem passwortlosen Zugang (11.12.2026) — Altbestand behält seinen Hash, neue Konten haben keinen. */
@@ -166,6 +172,9 @@ export type Company = {
    * (positiver Ton, Stefan 11.12.2026).
    */
   leaderboardEnabled?: boolean;
+  /** Voreinstellung der Standort-Sichtbarkeit für Mitglieder ohne eigene
+   *  Wahl (Team-Paket, 13.12.2026) — die persönliche Wahl geht vor. */
+  defaultLocationVisibility?: "team" | "admin" | "none";
   /** Zeitpunkt des letzten vollständigen Demo-Seeds (nur Demo-Firma) —
       Schnellpfad in lib/demo.ts, damit der Demo-Start nicht bei jedem
       Aufruf den ganzen Seed-Scan bezahlt. */
@@ -299,6 +308,10 @@ export type CompanyInvite = {
   /** Adresse, an die die Einladung ging (nur bei Einladung per E-Mail).
    *  Damit findet die App offene Einladungen eines Kontos von selbst. */
   invitedEmail?: string;
+  /** Letzter Versuch, die Einladung per Mail zu schicken (Team-Paket). */
+  lastSentAt?: string;
+  /** Ging die letzte Einladungs-Mail wirklich raus? */
+  mailSent?: boolean;
   usedBy: { email: string; name: string; at: string; source?: Source }[];
 };
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import LiveDot from "./LiveDot";
+import MapControls from "./MapControls";
 
 /**
  * Helle Karte im Apple-Maps-Stil (Stefan, 11.12.2026): ruhige,
@@ -49,12 +50,16 @@ export default function LightMap({
   markers,
   height = 260,
   plain = false,
+  controls = true,
 }: {
   markers: LightMapMarker[];
   height?: number;
   /** Ohne eigene Rundung und Kante: die Hülle außen gibt die Form. */
   plain?: boolean;
+  /** Zoom-Tasten + Google-Maps-Zeichen (Team-Paket, Standard an). */
+  controls?: boolean;
 }) {
+  const [zoomDelta, setZoomDelta] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 840, h: height });
   const [selected, setSelected] = useState<string | null>(null);
@@ -107,7 +112,12 @@ export default function LightMap({
   }, [markers, size]);
 
   if (!view || markers.length === 0) return null;
-  const { zoom, center } = view;
+  const zoom = Math.min(19, Math.max(3, view.zoom + zoomDelta));
+  // Mitte bleibt dieselbe geografische Stelle, nur die Stufe wechselt.
+  const scaleF = Math.pow(2, zoom - view.zoom);
+  const center = { x: view.center.x * scaleF, y: view.center.y * scaleF };
+  const midLat = markers.reduce((a, m) => a + m.lat, 0) / markers.length;
+  const midLng = markers.reduce((a, m) => a + m.lng, 0) / markers.length;
   const originX = center.x - size.w / 2;
   const originY = center.y - size.h / 2;
   const tx0 = Math.floor(originX / TILE);
@@ -226,7 +236,17 @@ export default function LightMap({
         </div>
       )}
 
-      <span className="absolute bottom-1.5 right-2 z-10 text-[10px] font-medium text-ink/45 dark:text-ink/40">
+      {controls && (
+        <MapControls
+          onZoomIn={() => setZoomDelta((d) => d + 1)}
+          onZoomOut={() => setZoomDelta((d) => d - 1)}
+          canIn={zoom < 19}
+          canOut={zoom > 3}
+          lat={midLat}
+          lng={midLng}
+        />
+      )}
+      <span className={`absolute bottom-1.5 z-10 text-[10px] font-medium text-ink/45 dark:text-ink/40 ${controls ? "left-2.5" : "right-2"}`}>
         © OpenStreetMap
       </span>
     </div>

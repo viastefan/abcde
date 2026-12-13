@@ -9,7 +9,8 @@ import ComplianceHints from "./ComplianceHints";
 import CleaningPlans from "./CleaningPlans";
 import LiveOverview from "./LiveOverview";
 import ClientReports from "./ClientReports";
-import MemberAccess from "./MemberAccess";
+import TeamLive from "./TeamLive";
+import TeamInvites from "./TeamInvites";
 import OperatorStart from "./OperatorStart";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
 import TeamCalendar from "./TeamCalendar";
@@ -600,11 +601,11 @@ export default function AdminView() {
           jedem Bereich (Stefan, 23:48 Uhr: viel übersichtlicher). */}
       <nav aria-label="Team-Bereiche" className="mt-4 flex flex-wrap gap-2">
         {[
+          ["Einladen", "#team-einladen"],
           ["Firma", "#start-firma"],
           ["Projekte", "#start-objekte"],
           ["Pläne", "#start-plaene"],
           ["Kalender", "#team-kalender"],
-          ["Mitglieder", "#team-liste"],
         ].map(([label, href]) => (
           <a
             key={href}
@@ -616,8 +617,15 @@ export default function AdminView() {
         ))}
       </nav>
 
-      {/* ── Live-Übersicht (Bündel 11): wer ist gerade wo im Einsatz ── */}
-      <LiveOverview />
+      {/* ── Live-Tafel (Team-Paket, 13.12.2026): derselbe Stil wie der
+          Team-Container im Dashboard, hier offen und mit Karte. ── */}
+      <TeamLive variant="page" />
+
+      {/* ── Einladen + Einladungen (ein Ort statt drei Kästen) ── */}
+      <TeamInvites />
+
+      {/* ── Stunden je Person (live, aus der bisherigen Live-Übersicht) ── */}
+      <LiveOverview hoursOnly />
 
       {/* ── ArbZG-Hinweise (Pausen/Ruhezeit, laufender Monat) ── */}
       <ComplianceHints />
@@ -702,93 +710,11 @@ export default function AdminView() {
               </button>
             </div>
             <p className="mt-2 text-[13px] text-faint">Beitritts-Code</p>
-            <div className="mt-4 flex gap-2">
-              <input
-                value={inviteEmail}
-                onChange={(e) => setInviteEmail(e.target.value)}
-                placeholder="E-Mail"
-                inputMode="email"
-                className="min-w-0 flex-1 rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70"
-                aria-label="E-Mail für die Einladung"
-              />
-              <button
-                onClick={inviteByEmail}
-                disabled={busy || !inviteEmail.trim()}
-                className="shrink-0 rounded-full bg-white px-5 py-3 text-sm font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
-              >
-                Einladen
-              </button>
-            </div>
-            {inviteNote && <p className="mt-2 text-[13px] text-soft">{inviteNote}</p>}
-
-            {/* Einladungslinks: teilen statt Code eintippen lassen */}
-            <div className="mt-5 pt-5">
-              <h4 className="text-[15px] font-semibold tracking-tight">Einladungslink</h4>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  onClick={() => createInviteLink("worker")}
-                  disabled={busy}
-                  className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-                >
-                  Mitarbeiter-Link
-                </button>
-                <button
-                  onClick={() => createInviteLink("client")}
-                  disabled={busy}
-                  className="rounded-full bg-white px-5 py-3 text-sm font-semibold ring-1 ring-line transition hover:bg-fill disabled:opacity-50"
-                >
-                  Auftraggeber-Link
-                </button>
-              </div>
-              {invites.length > 0 && (
-                <ul className="mt-4 flex flex-col gap-2">
-                  {invites.map((inv) => (
-                    <li key={inv.token} className="rounded-2xl bg-fill px-4 py-3">
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="min-w-0">
-                          <span className="block truncate text-[15px] font-semibold">
-                            {inv.role === "client" ? "Auftraggeber-Link" : "Mitarbeiter-Link"}
-                          </span>
-                          <span className="block text-[12px] text-faint">
-                            {inv.status === "revoked"
-                              ? "Widerrufen"
-                              : inv.status === "expired"
-                                ? "Abgelaufen"
-                                : `Aktiv bis ${new Date(inv.expiresAt).toLocaleDateString("de-DE")}`}
-                            {inv.usedBy.length > 0 &&
-                              ` · ${inv.usedBy.length}× beigetreten (${inv.usedBy.map((u) => u.name).join(", ")})`}
-                          </span>
-                        </span>
-                        {inv.status === "ok" && (
-                          <span className="flex shrink-0 gap-1.5">
-                            <button
-                              onClick={() => copyInviteLink(inv.token)}
-                              className="rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold ring-1 ring-line transition hover:bg-paper"
-                            >
-                              {copiedLink === inv.token ? "Kopiert ✓" : "Kopieren"}
-                            </button>
-                            <button
-                              onClick={() => revokeInviteLink(inv.token)}
-                              disabled={busy}
-                              className="rounded-full px-3 py-1.5 text-[13px] font-medium text-danger transition hover:bg-danger/10 disabled:opacity-50"
-                            >
-                              Widerrufen
-                            </button>
-                          </span>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
           </>
         )}
         {hint && !company && <p className="mt-2 text-[13px] text-danger">{hint}</p>}
       </div>
 
-      {/* ── Mitarbeiter-Zugang (Anlegen + vorläufige Passwörter) ────── */}
-      {company && <MemberAccess />}
 
       {/* ── Einsatzorte mit Start-Radius ─────────────────────────── */}
       {company && (
@@ -940,70 +866,6 @@ export default function AdminView() {
           <TeamCalendar mode="team" />
         </div>
       )}
-
-      {/* ── Team ──────────────────────────────────────────────────── */}
-      {company && members.length <= 1 ? (
-        <EmptyState title="Noch keine Teammitglieder." />
-      ) : company ? (
-        <ul id="team-liste" className="mt-6 flex scroll-mt-24 flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
-          {members.map((m) => (
-            <li key={m.email} className="rounded-card px-5 py-4 ring-1 ring-line">
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2 font-semibold tracking-tight">
-                  <span
-                    className={`h-2.5 w-2.5 rounded-full ${
-                      m.active ? (m.active.status === "paused" ? "bg-pause" : "animate-pulse bg-live") : "bg-line"
-                    }`}
-                  />
-                  {m.name}
-                </span>
-                <span className="rounded-full bg-fill px-2.5 py-1 text-[11px] font-semibold text-soft">
-                  {m.role === "lead" ? "Admin" : "Mitarbeiter"}
-                </span>
-              </div>
-              <p className="mt-1.5 text-sm text-soft">
-                {m.active
-                  ? `Schicht läuft seit ${timeLabel(m.active.startAt)} Uhr${m.active.label ? ` · ${m.active.label}` : ""}${m.active.status === "paused" ? " (Pause)" : ""}`
-                  : "Nicht im Einsatz"}
-              </p>
-              {m.todayPlan.length > 0 && (
-                <p className="mt-1 text-sm text-soft">
-                  Plan:{" "}
-                  {m.todayPlan.map((p) => `${p.startTime}${p.endTime ? `–${p.endTime}` : ""} Uhr ${p.title}`).join(" · ")}
-                </p>
-              )}
-              {m.todayShifts.length > 0 && (
-                <p className="mt-1 text-sm text-soft">
-                  Gestartet:{" "}
-                  {m.todayShifts
-                    .map((s) => `${timeLabel(s.startAt)}${s.endAt ? `–${timeLabel(s.endAt)}` : "–…"} Uhr`)
-                    .join(" · ")}
-                </p>
-              )}
-              {m.todayShifts.some((s) => s.geoFlag) && (
-                <p className="mt-1.5">
-                  <span className="rounded-full bg-warn/10 px-2.5 py-0.5 text-[12px] font-semibold text-warn">
-                    Standort-Hinweis:{" "}
-                    {m.todayShifts
-                      .filter((s) => s.geoFlag)
-                      .map((s) => `${s.geoFlag!.distanceM} m von „${s.geoFlag!.siteName}"`)
-                      .join(" · ")}
-                  </span>
-                </p>
-              )}
-              {m.tasksToday.length > 0 && (
-                <p className="mt-1 text-sm text-soft">
-                  Aufgaben:{" "}
-                  {m.tasksToday.map((t) => `„${t.title}“ ${t.done}/${t.total}`).join(" · ")}
-                </p>
-              )}
-              {sourceLabel(m.source) && (
-                <p className="mt-1 text-[12px] text-faint">Quelle: {sourceLabel(m.source)}</p>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : null}
 
       {company && (
         <>

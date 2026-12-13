@@ -24,6 +24,7 @@ import Avatar from "./Avatar";
 import ImageEditor from "./ImageEditor";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
+import LocationVisibilityPanel from "./LocationVisibilityPanel";
 import PushPanel from "./PushPanel";
 import AvailabilityView from "./AvailabilityView";
 // SettingsAiInput ist geparkt (Stefan, 12.12.2026): Das KI-Feld
@@ -327,23 +328,6 @@ export default function SettingsView({
   useEffect(() => {
     setThemeModeState(getThemeMode());
   }, []);
-  const [liveOptIn, setLiveOptIn] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/profile")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (alive && d?.me) setLiveOptIn(Boolean(d.me.liveLocationOptIn)); })
-      .catch(() => undefined);
-    return () => { alive = false; };
-  }, []);
-  const toggleLive = (next: boolean) => {
-    setLiveOptIn(next);
-    void fetch("/api/profile", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ liveLocationOptIn: next }),
-    }).catch(() => undefined);
-  };
   const [profile, setProfile] = useState<{ name: string; avatarUrl?: string } | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -658,7 +642,7 @@ export default function SettingsView({
         <ul className="mt-6 flex flex-col gap-2.5 rounded-card bg-white p-5 text-[15px] leading-[1.5] text-soft card-soft">
           <li>• Arbeitszeiten, Pausen und Fahrten — für deinen Stundenzettel.</li>
           <li>• Standort nur im Moment des Schichtstarts, nie im Hintergrund.</li>
-          <li>• Live-Standort nur mit beidem: Freigabe deines Admins und deinem eigenen Opt-in — und nur, solange deine Schicht läuft. Beim Schicht beenden endet er von selbst.</li>
+          <li>• Live-Standort nur mit beidem: Freigabe deines Admins und deinem eigenen Opt-in — und nur, solange deine Schicht läuft. Sehen dürfen ihn nur die, die du unter „Standort“ wählst (Team, nur Admin oder niemand). Beim Schichtende endet er von selbst.</li>
           <li>• Fotos nur in Rundgängen und der Session-Story.</li>
           <li>• Keine Werbung, kein Verkauf deiner Daten.</li>
           <li>• KI-Verbindung nur, wenn du sie selbst aktivierst: Deine verbundene KI (z. B. Claude) sieht dann Pläne, Aufgaben und Zeiten deiner Firma — Widerruf jederzeit in „Verbinde deine KI".</li>
@@ -715,7 +699,10 @@ export default function SettingsView({
   if (panel === "standort") {
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
-        <BackButton onClick={() => setPanel("main")} title="Standort-Freigabe" />
+        <BackButton onClick={() => setPanel("main")} title="Standort" />
+        {/* Team-Paket (13.12.2026): eigene Wahl zuerst — Live an/aus und
+            wer es sehen darf; darunter die Freigabe durch den Admin. */}
+        <LocationVisibilityPanel />
         <LocationConsentPanel userEmail={userEmail} />
       </div>
     );
@@ -961,7 +948,7 @@ export default function SettingsView({
           <GroupRow icon="plug" title="Konnektoren" onClick={() => setPanel("konnektoren")} />
           <GroupRow icon="geraete" title="Geräte & Sitzungen" onClick={() => setPanel("geraete")} />
           <GroupRow icon="shield" title="Datenschutz" onClick={() => setPanel("datenschutz")} />
-          <GroupRow icon="pin" title="Standort-Freigabe" onClick={() => setPanel("standort")} />
+          <GroupRow icon="pin" title="Standort" onClick={() => setPanel("standort")} />
         </GroupCard>
       </div>
 
@@ -971,21 +958,6 @@ export default function SettingsView({
           <GroupRow icon="bell" title="Benachrichtigungen" first onClick={() => setPanel("benachrichtigungen")} />
           <GroupRow icon="brush" title="Erscheinungsbild" onClick={() => setPanel("erscheinungsbild")} />
           <GroupRow icon="globe" title="Sprache" onClick={() => setPanel("sprache")} />
-          <GroupRow
-            icon="send"
-            title="Live-Standort in der Schicht"
-            control={
-              <button
-                role="switch"
-                aria-checked={liveOptIn}
-                aria-label="Live-Standort während der Schicht teilen"
-                onClick={() => toggleLive(!liveOptIn)}
-                className={`relative h-8 w-[52px] shrink-0 rounded-full transition ${liveOptIn ? "bg-live" : "bg-line"}`}
-              >
-                <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${liveOptIn ? "left-6" : "left-1"}`} />
-              </button>
-            }
-          />
           <GroupRow icon="file" title="Lizenzen" onClick={() => setPanel("lizenzen")} />
           {/* Docs-Zugang: die Schifta-Docs auf der Website. */}
           <GroupRow icon="book" title="Docs & Hilfe" href="/docs" />

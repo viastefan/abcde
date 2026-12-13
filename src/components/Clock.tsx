@@ -9,6 +9,7 @@ import { naechsteMotivation } from "@/lib/motivation";
 import { naechsterSchlussSatz } from "@/lib/schichtende";
 import GoogleMap from "./GoogleMap";
 import ObjectIcon from "./ObjectIcon";
+import InfoChip, { ChipIcon } from "./InfoChip";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
 
@@ -975,13 +976,31 @@ export default function Clock({
           <div className="px-6 pb-6 pt-5">
             {active ? (
               <>
-                <div className="flex items-center gap-2.5">
-                  <span aria-hidden className={`shift-dot ${active.status === "paused" ? "is-paused" : "is-running"}`} />
-                  <span className="text-[15px] font-semibold text-soft">
-                    {active.status === "paused"
-                      ? `Pause seit ${clockTime(openBreak?.startAt ?? active.startAt)} Uhr`
-                      : `Seit ${clockTime(active.startAt)} Uhr`}
-                  </span>
+                {/* Farbige Chips statt Punkt + grauer Zeile (Stefan,
+                    13.12.2026): der grüne Live-Punkt sitzt schon an der
+                    Standort-Pille oben — hier stehen Beginn bzw. Pause
+                    als getönte Chips mit Icon, daneben echte Pausen. */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {active.status === "paused" ? (
+                    <InfoChip tone="pause" icon={ChipIcon.pause}>
+                      Pause seit {clockTime(openBreak?.startAt ?? active.startAt)} Uhr
+                    </InfoChip>
+                  ) : (
+                    <InfoChip tone="live" icon={ChipIcon.play}>
+                      Seit {clockTime(active.startAt)} Uhr
+                    </InfoChip>
+                  )}
+                  {active.status === "paused" ? (
+                    <InfoChip tone="neutral" icon={ChipIcon.clock}>
+                      Beginn {clockTime(active.startAt)} Uhr
+                    </InfoChip>
+                  ) : (
+                    breakMsTotal(active, nowMs) > 0 && (
+                      <InfoChip tone="pause" icon={ChipIcon.coffee}>
+                        Pausen {formatDuration(breakMsTotal(active, nowMs))}
+                      </InfoChip>
+                    )
+                  )}
                 </div>
                 {activeObjectName && (
                   <p className="mt-2 text-[26px] font-bold leading-[1.1] tracking-[-0.025em]">{activeObjectName}</p>

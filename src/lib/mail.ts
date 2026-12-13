@@ -19,6 +19,17 @@
  * sofort; schlägt das fehl (oder fehlt der Schlüssel), bleibt sie
  * „pending" und der Hintergrund-Job versucht es erneut. Die Rückgabe
  * bleibt ehrlich: true heißt wirklich versendet.
+ *
+ * Mail-Regeln (Stefan, 13.12.2026 — gelten für JEDE Mail aus Schifta):
+ *  - Absender fest „Schifta <noreply@festag.app>", nie eine
+ *    @schifta.app-Adresse (Domain bei Resend nicht verifiziert).
+ *  - Wenig Text, kurze Sätze, ehrlicher Betreff, keine erfundenen
+ *    Fakten, korrekte Umlaute (ä, ö, ü, ß — kein ae/oe/ue).
+ *  - Schlichte Anrede („Hallo Kerstin,") und schlichter Gruß
+ *    („Viele Grüße" + Absender) — kein Formalismus.
+ *  - Keine Passwörter, Schlüssel oder Beitritts-Codes in Mails; einzige
+ *    Ausnahme ist der Anmelde-Code selbst, den die Person angefordert hat.
+ *  - Jede Mail hat zusätzlich eine Klartext-Fassung (lib/mailqueue).
  */
 import { BRAND, mailFrom } from "./brand";
 import { enqueueMail } from "./mailqueue";
@@ -36,6 +47,11 @@ export function esc(s: string): string {
 
 export function mailLayout(opts: {
   headline: string;
+  /** Schlichte Anrede über dem Text — der Vorname, z. B. „Kerstin". */
+  greetName?: string;
+  /** Gruß am Ende (Mail-Regeln: „Viele Grüße" + Absender). Standard:
+   *  der Produktname; Kunden-Mails setzen den Firmennamen. */
+  signoff?: string;
   /** Vorschau-Zeile im Postfach (unsichtbar im Mail-Text selbst). */
   preheader?: string;
   /** Klartext-Lead — wird escaped. Entweder lead oder leadHtml setzen. */
@@ -69,6 +85,10 @@ export function mailLayout(opts: {
   const leadHtml = opts.leadHtml
     ? `<div style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0;">${opts.leadHtml}</div>`
     : `<p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0;">${esc(opts.lead || "")}</p>`;
+  const greeting = opts.greetName
+    ? `<p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:0 0 14px;">Hallo ${esc(opts.greetName)},</p>`
+    : "";
+  const signoff = `<p style="font-family:${FONT};font-size:16px;line-height:1.55;color:#444444;margin:28px 0 0;">Viele Grüße<br>${esc(opts.signoff || BRAND.name)}</p>`;
   const securityNote = opts.securityNote
     ? `<p style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#999999;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
     : "";
@@ -85,9 +105,9 @@ export function mailLayout(opts: {
         <table role="presentation" cellpadding="0" cellspacing="0"><tr>${mark}<td style="font-family:${FONT};font-size:17px;font-weight:700;color:#111111;">${esc(BRAND.name)}</td></tr></table>
         <div style="width:34px;height:3px;border-radius:2px;background:${BRAND.accent};margin-top:18px;"></div>
         <h1 style="font-family:${FONT};font-size:28px;line-height:1.15;font-weight:700;color:#111111;margin:22px 0 12px;">${esc(opts.headline)}</h1>
-        ${leadHtml}
+        ${greeting}${leadHtml}
         ${opts.extra || ""}${more}
-        ${cta}${securityNote}
+        ${cta}${signoff}${securityNote}
         <p style="font-family:${FONT};font-size:12.5px;color:#999999;margin:36px 0 0;">${esc(BRAND.name)} — ${esc(BRAND.tagline)}</p>
       </td></tr>
     </table>
@@ -147,14 +167,14 @@ export async function sendLoginCodeMail(email: string, code: string): Promise<vo
     html: mailLayout({
       headline: "Dein Anmelde-Code",
       preheader: "Dein Code ist 10 Minuten gültig und funktioniert nur einmal.",
-      lead: "Gib diesen Code in der App ein — er ist 10 Minuten gültig und funktioniert nur einmal. Du hast keinen Code angefordert? Dann ignoriere diese Mail einfach.",
+      lead: "Gib diesen Code in der App ein. Er gilt 10 Minuten und nur einmal. Du hast keinen Code angefordert? Dann ignoriere diese Mail.",
       securityNote: MAIL_SECURITY_NOTE,
       ctaLabel: undefined,
       ctaHref: undefined,
       // Code-Design (Stefan, 16:20 Uhr): Der Code als ruhige, große
       // Ziffern-Gruppe in einer weichen Blau-Fläche — auf einen Blick
       // ablesbar und in die App übertragbar (dort 6 Ziffern-Felder).
-      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" style="background:#EEF1FD;border-radius:18px;padding:20px 34px;"><span style="font-family:${FONT};font-size:40px;font-weight:800;letter-spacing:10px;color:#2545D3;">${code}</span></td></tr></table><p style="font-family:${FONT};font-size:13.5px;font-weight:600;color:#67635c;margin:8px 0 0;">Einfach in der App eintippen oder einfügen — der Code füllt alle Felder.</p>`,
+      extra: `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px;"><tr><td align="center" style="background:#EEF1FD;border-radius:18px;padding:20px 34px;"><span style="font-family:${FONT};font-size:40px;font-weight:800;letter-spacing:10px;color:#2545D3;">${code}</span></td></tr></table>`,
     }),
   });
 }
@@ -166,35 +186,12 @@ export async function sendWelcomeMail(name: string, email: string): Promise<void
     to: email,
     subject: `Willkommen bei ${BRAND.name}`,
     html: mailLayout({
-      headline: `Hallo ${first}, dein Konto ist bereit.`,
-      preheader: "Dein Konto ist bereit — Arbeitszeiten mit einem Tipp erfassen.",
-      lead: "Ab jetzt erfasst du deine Arbeitszeiten mit einem Tipp — Start, Pause, Stopp, inklusive Standort. Kein Zettel, kein Nachtragen am Abend.",
+      headline: "Dein Konto ist bereit.",
+      greetName: first,
+      preheader: "Dein Konto ist bereit.",
+      lead: "Ab jetzt erfasst du deine Arbeitszeit mit einem Tipp: Start, Pause, Ende.",
       ctaLabel: APP_URL ? `${BRAND.name} öffnen` : undefined,
       ctaHref: APP_URL ? `${APP_URL}/app` : undefined,
-    }),
-  });
-}
-
-/**
- * Firmen-Einladung per Mail. Gibt ehrlich zurück, ob die Mail wirklich
- * rausging (false = kein RESEND_API_KEY gesetzt → „Versand ausstehend").
- */
-export async function sendInviteMail(opts: {
-  to: string;
-  companyName: string;
-  inviterName: string;
-  code: string;
-}): Promise<boolean> {
-  return sendMail({
-    to: opts.to,
-    subject: `Einladung: ${opts.companyName} auf ${BRAND.name}`,
-    html: mailLayout({
-      headline: `${opts.inviterName} lädt dich zu ${opts.companyName} ein.`,
-      preheader: `${opts.inviterName} lädt dich zu ${opts.companyName} ein — mit dem Code in dieser Mail.`,
-      lead: `Erstelle ein kostenloses Konto und tritt der Firma mit diesem Code bei: ${opts.code}. Den Code gibst du nach der Anmeldung unter „Heute" bzw. im Team-Bereich ein.`,
-      securityNote: MAIL_SECURITY_NOTE,
-      ctaLabel: APP_URL ? `${BRAND.name} öffnen` : undefined,
-      ctaHref: APP_URL ? `${APP_URL}/register` : undefined,
     }),
   });
 }
@@ -212,14 +209,17 @@ export async function sendInviteLinkMail(opts: {
   companyName: string;
   inviterName: string;
   url: string;
+  /** Vorname für die Anrede, wenn bekannt. */
+  greetName?: string;
 }): Promise<boolean> {
   return sendMail({
     to: opts.to,
-    subject: `Einladung: ${opts.companyName} auf ${BRAND.name}`,
+    subject: `Einladung zu ${opts.companyName}`,
     html: mailLayout({
       headline: `${opts.inviterName} lädt dich zu ${opts.companyName} ein.`,
-      preheader: `${opts.inviterName} lädt dich zu ${opts.companyName} ein — die App erkennt deine Einladung automatisch.`,
-      lead: `Tippe auf den Button — deine Einladung wird in der App automatisch erkannt. Du meldest dich nur kurz mit deiner E-Mail an (Code per Mail, kein Passwort), und dein Konto ist dabei.`,
+      greetName: opts.greetName,
+      preheader: `Einladung zu ${opts.companyName} auf ${BRAND.name}.`,
+      lead: `Tippe auf „Einladung annehmen". Du meldest dich mit deiner E-Mail-Adresse an, ein Passwort brauchst du nicht. Der Link gilt 14 Tage.`,
       securityNote: MAIL_SECURITY_NOTE,
       ctaLabel: "Einladung annehmen",
       ctaHref: opts.url,
@@ -242,11 +242,12 @@ export async function sendMemberInviteMail(opts: {
   const first = opts.name.split(" ")[0] || opts.name;
   return sendMail({
     to: opts.to,
-    subject: `Dein Zugang zu ${opts.companyName} auf ${BRAND.name}`,
+    subject: `Dein Zugang zu ${opts.companyName}`,
     html: mailLayout({
-      headline: `Hallo ${first}, dein Zugang ist bereit.`,
-      preheader: `${opts.companyName} hat dir einen Zugang angelegt — Anmeldung nur mit deiner E-Mail, ohne Passwort.`,
-      lead: `${opts.companyName} hat dir einen Zugang zu ${BRAND.name} angelegt. So kommst du rein: ${BRAND.name} öffnen, deine E-Mail-Adresse eingeben und den Anmelde-Code anfordern — der Code kommt per Mail zu dir, ganz ohne Passwort.`,
+      headline: "Dein Zugang ist bereit.",
+      greetName: first,
+      preheader: `${opts.companyName} hat dir einen Zugang zu ${BRAND.name} angelegt.`,
+      lead: `${opts.companyName} hat dir einen Zugang zu ${BRAND.name} angelegt. Öffne ${BRAND.name} und melde dich mit dieser E-Mail-Adresse an. Den Anmelde-Code schicken wir dir dann per Mail, ein Passwort brauchst du nicht.`,
       securityNote: MAIL_SECURITY_NOTE,
       ctaLabel: APP_URL ? `${BRAND.name} öffnen` : undefined,
       ctaHref: APP_URL ? `${APP_URL}/login` : undefined,

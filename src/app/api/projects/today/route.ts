@@ -6,6 +6,7 @@ import { berlinDateStr } from "@/lib/planist";
 import { currentUser } from "@/lib/session";
 import { matchSite } from "@/lib/geo";
 import { locationApproved } from "@/lib/location-consent";
+import { effectiveVisibility, visibleLocation } from "@/lib/location-visibility";
 import { getJson, listJson } from "@/lib/store";
 import type { LivePosition, ScheduleEntry, Shift, Task } from "@/lib/types";
 
@@ -40,7 +41,11 @@ type PersonLite = {
   /** Wo gearbeitet wird — NUR für den Admin (wie in der Live-Ansicht):
    *  Live-Position bei Freigabe und frischer Übertragung, sonst der
    *  Start-Ort der Schicht, sonst die Adresse des Objekts. */
-  geo?: { lat: number; lng: number; kind: "live" | "start" | "site" };
+  geo?: { lat: number; lng: number; kind: "live" | "start" | "site"; at?: string };
+  /** Nächster geplanter Beginn heute („HH:MM"), solange nichts läuft. */
+  nextStart?: string;
+  /** Hat heute einen Einsatz im Plan (sonst „Heute frei"). */
+  plannedToday?: boolean;
 };
 type ProjectRow = {
   key: string;
@@ -128,36 +133,53 @@ export async function GET() {
         listJson<Shift>(shiftPrefix(p.email)),
       ]);
       const entries = entriesAll.filter((e) => e.date === today);
+      const nowHm = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
+      let plannedSite: string | undefined;
       for (const e of entries) {
         const name = (e.planId && siteByPlanId.get(e.planId)) || e.label || e.title;
         addTo(name, p.email, e.startTime);
-        if (!p.site && name) p.site = name;
+        if (!plannedSite && name) plannedSite = name;
+        p.plannedToday = true;
+        if (e.startTime && e.startTime > nowHm && (!p.nextStart || e.startTime < p.nextStart)) p.nextStart = e.startTime;
       }
+      const isSelf = p.email.toLowerCase() === me.email.toLowerCase();
+      const stored = isSelf
+        ? me
+        : memberUsers.find((m) => m.email.toLowerCase() === p.email.toLowerCase()) ||
+          (ownerUser?.email.toLowerCase() === p.email.toLowerCase() ? ownerUser : null);
+      const visibility = effectiveVisibility(stored?.locationVisibility, company.defaultLocationVisibility);
       for (const s of shifts) {
         const isActive = s.status === "running" || s.status === "paused";
         if (!isActive && !sameBerlinDay(s.startAt, today)) continue;
-        if (s.label) addTo(s.label, p.email);
-        // Live-Stand: laufende Schicht gewinnt — ihr Objekt ist der
-        // aktuelle Arbeitsort der Person (Projekt-Reihen, Stefan 14:21).
-        if (isActive) {
-          p.live = true;
-          p.since = s.startAt;
-          p.paused = s.status === "paused";
-          if (s.label) p.site = s.label;
-          if (isAdmin) {
-            const stored = p.email.toLowerCase() === me.email.toLowerCase() ? me : memberUsers.find((m) => m.email.toLowerCase() === p.email.toLowerCase()) || (ownerUser?.email.toLowerCase() === p.email.toLowerCase() ? ownerUser : null);
-            let pos: LivePosition | null = null;
-            if (stored?.liveLocationOptIn && (await locationApproved(company.id, p.email))) {
-              pos = await getJson<LivePosition>(`tmax/livepos/${encodeURIComponent(p.email.toLowerCase())}.json`).catch(() => null);
-              if (pos && Date.now() - new Date(pos.at).getTime() > 5 * 60 * 1000) pos = null;
-            }
-            const site = matchSite(company.sites, s.label);
-            if (pos) p.geo = { lat: pos.lat, lng: pos.lng, kind: "live" };
-            else if (s.startGeo) p.geo = { lat: s.startGeo.lat, lng: s.startGeo.lng, kind: "start" };
-            else if (site) p.geo = { lat: site.lat, lng: site.lng, kind: "site" };
-          }
+        // Wo jemand eine Schicht gestartet hat, ist Standort-Wissen:
+        // Kolleginnen sehen es nur bei der Stufe „Mein Team".
+        if (s.label && (isAdmin || isSelf || visibility === "team")) addTo(s.label, p.email);
+        if (!isActive) continue;
+        // Live-Stand: laufende Schicht. Ort und Punkt laufen durch die
+        // Sichtbarkeits-Regel der Person (lib/location-visibility) —
+        // serverseitig, nicht nur in der Oberfläche versteckt.
+        p.live = true;
+        p.since = s.startAt;
+        p.paused = s.status === "paused";
+        let pos: LivePosition | null = null;
+        if (stored?.liveLocationOptIn && visibility !== "none" && (await locationApproved(company.id, p.email))) {
+          pos = await getJson<LivePosition>(`tmax/livepos/${encodeURIComponent(p.email.toLowerCase())}.json`).catch(() => null);
+          if (pos && Date.now() - new Date(pos.at).getTime() > 5 * 60 * 1000) pos = null;
         }
+        const site = matchSite(company.sites, s.label);
+        const seen = visibleLocation(isSelf ? "self" : isAdmin ? "admin" : "worker", {
+          visibility,
+          site: s.label || plannedSite,
+          start: s.startGeo ? { lat: s.startGeo.lat, lng: s.startGeo.lng, at: s.startAt } : undefined,
+          live: pos ? { lat: pos.lat, lng: pos.lng, at: pos.at } : undefined,
+          sitePoint: site ? { lat: site.lat, lng: site.lng } : undefined,
+        });
+        p.site = seen.site;
+        p.geo = seen.geo;
       }
+      // Ohne laufende Schicht: geplantes Objekt nur für Admin und die
+      // Person selbst (Planung ist kein Standort, aber auch kein Klatsch).
+      if (!p.live && (isAdmin || p.email.toLowerCase() === me.email.toLowerCase())) p.site = plannedSite;
     }),
   );
 

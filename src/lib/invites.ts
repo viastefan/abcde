@@ -100,6 +100,24 @@ export async function listCompanyInvites(companyId: string): Promise<CompanyInvi
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+/** Einladung erneut senden (Team-Paket): Laufzeit beginnt von vorn —
+ *  ein abgelaufener Link wird wieder gültig, ein widerrufener nie. */
+export async function renewInvite(invite: CompanyInvite): Promise<CompanyInvite> {
+  const updated: CompanyInvite = {
+    ...invite,
+    expiresAt: new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+  };
+  await putJson(invitePath(invite.token), updated);
+  return updated;
+}
+
+/** Versand-Stand festhalten (ehrlich: nur true, wenn die Mail wirklich raus ist). */
+export async function markInviteSent(token: string, mailSent: boolean): Promise<void> {
+  const invite = await inviteByToken(token);
+  if (!invite) return;
+  await putJson(invitePath(token), { ...invite, mailSent, lastSentAt: new Date().toISOString() });
+}
+
 /** Link widerrufen — ab sofort tritt damit niemand mehr bei. */
 export async function revokeInvite(invite: CompanyInvite): Promise<CompanyInvite> {
   const updated: CompanyInvite = { ...invite, revokedAt: new Date().toISOString() };

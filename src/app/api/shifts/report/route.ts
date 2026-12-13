@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
-import { BRAND } from "@/lib/brand";
 import { companyOfUser } from "@/lib/company";
-import { esc, mailLayout, sendMail } from "@/lib/mail";
+import { mailLayout, sendMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { storyReportPdf } from "@/lib/pdf";
 import { berlinDateStr } from "@/lib/planist";
@@ -73,8 +72,9 @@ export async function POST(req: Request) {
       headline: `Session-Bericht: ${shift.label || "Schicht"}`,
       preheader: `${formatDuration(netMs(shift))} am ${dateDe(shift.startAt)} — der vollständige Bericht liegt als PDF bei.`,
       lead: `Am ${dateDe(shift.startAt)} wurden ${formatDuration(netMs(shift))} gearbeitet${
-        moments ? ` und ${moments} ${moments === 1 ? "Moment" : "Momente"} in der Session-Story festgehalten` : ""
-      }. Der vollständige Bericht liegt als PDF bei. Erstellt von ${esc(user.name)} mit ${esc(BRAND.name)}.`,
+        moments ? `, ${moments} ${moments === 1 ? "Moment ist" : "Momente sind"} festgehalten` : ""
+      }. Den ganzen Bericht finden Sie im PDF im Anhang.`,
+      signoff: user.name,
     }),
     attachments: [{ filename: `session-bericht-${day}.pdf`, contentBase64: pdf.toString("base64") }],
   });

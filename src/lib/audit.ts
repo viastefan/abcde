@@ -80,7 +80,12 @@ export type AuditEntry = {
     | "export.tax"
     | "expense.create"
     | "expense.update"
-    | "expense.delete";
+    | "expense.delete"
+    // Team-Paket (13.12.2026): Standort-Sichtbarkeit + Einladungen.
+    | "location.visibility"
+    | "location.default"
+    | "company.invite-resend"
+    | "company.invite-mail";
   summary: string;
 };
 

@@ -10,6 +10,7 @@ import { coordsText, osmPointUrl } from "@/lib/geo";
 import { roleBadgeLabel } from "@/lib/rolebadge";
 import { formatDuration } from "@/lib/types";
 import RoleBadge from "./RoleBadge";
+import InfoChip, { ChipIcon } from "./InfoChip";
 
 /**
  * Admin-Live-Übersicht (Bündel 11): Wer ist gerade im Einsatz — an
@@ -67,7 +68,7 @@ function distanceText(m: number): string {
   return `${(m / 1000).toLocaleString("de-DE", { maximumFractionDigits: 1 })} km`;
 }
 
-export default function LiveOverview() {
+export default function LiveOverview({ hoursOnly = false }: { hoursOnly?: boolean } = {}) {
   const [data, setData] = useState<LiveData | null>(null);
   const [, setTick] = useState(0);
 
@@ -90,6 +91,34 @@ export default function LiveOverview() {
 
   if (!data?.company) return null;
   const { live, sites } = data;
+  if (hoursOnly) {
+    // Team-Unterseite (Team-Paket): nur die Stunden je Person, im Stil der
+    // Live-Tafel — die Live-Liste selbst zeigt TeamLive darüber.
+    if (!data.hours?.length) return null;
+    return (
+      <section className="team-live person-card mt-6 rounded-card bg-white p-5 card-soft sm:p-6" aria-label="Stunden">
+        <h3 className="text-[21px] font-bold leading-tight tracking-tight">Stunden</h3>
+        <ul className="mt-4 flex flex-col gap-1">
+          {data.hours.map((h) => {
+            const isLive = live.some((e) => e.email === h.email);
+            return (
+              <li key={h.email} className="team-row rounded-[20px] px-2 py-3">
+                <span className="flex items-center gap-2 text-[16px] font-bold tracking-tight">
+                  {isLive && <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-live" />}
+                  <span className="truncate">{h.name}</span>
+                </span>
+                <span className="mt-2 flex flex-wrap gap-1.5">
+                  <InfoChip tone={isLive ? "live" : "neutral"} icon={ChipIcon.clock}>Heute {hoursText(h.todayMinutes)}</InfoChip>
+                  <InfoChip tone="primary" icon={ChipIcon.calendar}>Woche {hoursText(h.weekMinutes)}</InfoChip>
+                  <InfoChip tone="neutral" icon={ChipIcon.calendar}>Monat {hoursText(h.monthMinutes)}</InfoChip>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
+  }
   // Helle Karte (Apple-Stil, LightMap): Personen-Marker mit dickem
   // Live-Puls + Objekt-Pins in Objektfarben; Tipp öffnet die kleine
   // Detail-Karte am Marker. Standort nur im bestehenden Rahmen

@@ -26,7 +26,8 @@ import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import Sheet from "./Sheet";
 import NativeConfirm from "./NativeConfirm";
 import TwoLineHeading from "./TwoLineHeading";
-import MiniMap from "./MiniMap";
+import TeamLive, { type TeamPerson } from "./TeamLive";
+import InfoChip, { ChipIcon } from "./InfoChip";
 import ObjectIcon from "./ObjectIcon";
 import { runShiftAction, type ShiftActionKind } from "@/lib/shiftaction";
 import { loadQueue, OFFLINE_QUEUE_EVENT } from "@/lib/offlinequeue";
@@ -63,8 +64,10 @@ type ShiftCrewPerson = {
   /** Beginn der laufenden Schicht (ISO). */
   since?: string;
   paused?: boolean;
-  /** Arbeitsort (nur für Admins geliefert). */
-  geo?: { lat: number; lng: number; kind: "live" | "start" | "site" };
+  /** Arbeitsort — nur soweit die Sichtbarkeits-Regel es erlaubt. */
+  geo?: { lat: number; lng: number; kind: "live" | "start" | "site"; at?: string };
+  nextStart?: string;
+  plannedToday?: boolean;
 };
 
 function todayStr(d = new Date()): string {
@@ -248,6 +251,20 @@ export default function HomeView({
   // in einer Schicht — für die Crew-Reihe in der Schicht-Karte
   // (Stefan, 12.12.2026, 11:08 Uhr).
   const [teamToday, setTeamToday] = useState<ShiftCrewPerson[]>([]);
+  const [teamIndustry, setTeamIndustry] = useState<string | undefined>(undefined);
+  // Team-Stand ruhig nachladen (Live-Tafel + Live-Markierung an den
+  // Objekten): einmal beim Start, dann jede Minute — kein Flackern.
+  const loadTeamToday = useCallback(async () => {
+    const res = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
+    if (!res?.ok) return;
+    const d = await res.json().catch(() => null);
+    if (d && Array.isArray(d.team)) setTeamToday(d.team as ShiftCrewPerson[]);
+    if (d?.company?.industry) setTeamIndustry(String(d.company.industry));
+  }, []);
+  useEffect(() => {
+    const t = setInterval(() => void loadTeamToday(), 60_000);
+    return () => clearInterval(t);
+  }, [loadTeamToday]);
   const [festag, setFestag] = useState<{ mode: "demo" | "live"; decisions: FestagDecision[] } | null>(null);
   const [company, setCompany] = useState<{ name: string } | null | undefined>(undefined);
   const [counts, setCounts] = useState({ absences: 0, materials: 0, forms: 0 });
@@ -436,13 +453,7 @@ export default function HomeView({
       void loadGreeting();
       // Crew der laufenden Schicht (Live-Stand je Person + Objekt
       // ihrer Schicht) — speist die Profilbild-Reihe in der Karte.
-      void (async () => {
-        const res = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
-        if (res?.ok) {
-          const d = await res.json();
-          if (Array.isArray(d.team)) setTeamToday(d.team as ShiftCrewPerson[]);
-        }
-      })();
+      void loadTeamToday();
       // Offene Zähler für die Schnellzugriffe (je Rolle die passende
       // Sicht: die APIs liefern Admins alles, Mitgliedern nur ihre
       // eigenen).
@@ -668,6 +679,23 @@ export default function HomeView({
   // ── Slide-Container (Stefan, 22:58 Uhr): Mehrere Aufgaben oben
   // stehen in einem HORIZONTALEN Slide-Container (Repeater) — die
   // Karten lassen sich seitlich sliden, je gewähltem Projekt. ──────
+  // Live-Besetzung je Objekt (Team-Paket, 13.12.2026): wer GERADE an
+  // diesem Objekt im Einsatz ist — nur Personen, deren Objekt der Server
+  // diesem Betrachter zeigt (Sichtbarkeits-Regel serverseitig).
+  const liveAt = (objectName: string): ShiftCrewPerson[] => {
+    const key = objectName.trim().toLowerCase();
+    if (!key) return [];
+    return teamToday.filter((p) => p.live && (p.site || "").trim().toLowerCase() === key);
+  };
+  const liveLine = (people: ShiftCrewPerson[]): string => {
+    const me = (userEmail || "").toLowerCase();
+    const names = people.map((p) => (p.email.toLowerCase() === me ? "Du" : p.name.split(" ")[0] || p.name));
+    const verbOne = /reinig|clean|putz/i.test(teamIndustry || "reinigung") ? "putzt" : "arbeitet";
+    const verbMany = verbOne === "putzt" ? "putzen" : "arbeiten";
+    if (names.length === 1) return names[0] === "Du" ? `Live: Du bist gerade hier` : `Live: ${names[0]} ${verbOne} gerade hier`;
+    const list = names.length > 2 ? `${names.slice(0, 2).join(", ")} und ${names.length - 2} weitere` : names.join(" und ");
+    return `Live: ${list} ${verbMany} gerade hier`;
+  };
   const sliderTasks = todaysTasks;
   const sliderEntries = bareEntries;
   const sliderCount = sliderTasks.length + sliderEntries.length;
@@ -717,7 +745,7 @@ export default function HomeView({
   // Liste = Firmen-Mitglieder, angereichert mit Live-Stand von heute.
   const [teamOpen, setTeamOpen] = useState(false);
   const teamAll = useMemo(() => {
-    const byEmail = new Map<string, { name: string; email: string; avatarUrl?: string; memberRole?: string; live?: boolean; site?: string; since?: string; paused?: boolean; geo?: ShiftCrewPerson["geo"] }>();
+    const byEmail = new Map<string, TeamPerson>();
     for (const m of companyMembers) {
       byEmail.set(m.email.toLowerCase(), { name: m.name, email: m.email, avatarUrl: m.avatarUrl, memberRole: m.memberRole });
     }
@@ -733,6 +761,8 @@ export default function HomeView({
         since: p.since,
         paused: p.paused,
         geo: p.geo,
+        nextStart: p.nextStart,
+        plannedToday: p.plannedToday,
       });
     }
     return [...byEmail.values()].filter((p) => p.memberRole !== "client");
@@ -931,7 +961,7 @@ export default function HomeView({
                 window.localStorage.setItem(`schifta:site-banner:${siteFilter}`, "hide");
               } catch { /* ignore */ }
             }}
-            className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-soft shadow-pop backdrop-blur transition hover:text-ink active:scale-95"
+            className="map-ctrl absolute left-2.5 top-2.5 z-20"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
               <path d="M6 6l12 12M18 6L6 18" />
@@ -1160,123 +1190,38 @@ export default function HomeView({
             {nextEntry.label && nextEntry.title !== nextEntry.label ? ` · ${nextEntry.title}` : ""}
           </p>
           {nextSite && (
-            <a
-              href={mapsRouteUrl(nextSite)}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 block overflow-hidden rounded-2xl bg-fill transition active:scale-[0.99]"
-              aria-label={`Route zu ${nextSite.name} in Google Maps öffnen`}
-            >
-              <span className="pointer-events-none block">
-                <GoogleMap
-                  markers={[{ id: nextSite.id, lat: nextSite.lat, lng: nextSite.lng, label: nextSite.name, sub: nextSite.address }]}
-                  height={110}
-                />
-              </span>
-              <span className="flex items-center gap-2 px-4 py-3">
+            <div className="mt-4 overflow-hidden rounded-2xl bg-fill">
+              {/* Karte bedienbar (Zoom, Google-Zeichen); die Route-Zeile
+                  darunter öffnet die Route — kein Link um die Karte mehr. */}
+              <GoogleMap
+                markers={[{ id: nextSite.id, lat: nextSite.lat, lng: nextSite.lng, label: nextSite.name, sub: nextSite.address }]}
+                height={130}
+              />
+              <a
+                href={mapsRouteUrl(nextSite)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 px-4 py-3 transition active:opacity-70"
+                aria-label={`Route zu ${nextSite.name} in Google Maps öffnen`}
+              >
                 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden className="shrink-0">
                   <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Z" fill="#EA4335" />
                   <circle cx="12" cy="9" r="2.6" fill="#fff" />
                 </svg>
-                <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">
+                <span className="min-w-0 flex-1 truncate text-[14.5px] font-semibold">
                   {nextSite.address || nextSite.name}
                 </span>
-                <span className="shrink-0 text-[13.5px] font-bold text-primary">Route →</span>
-              </span>
-            </a>
-          )}
-        </section>
-      )}
-      {/* ── Team-Container (Stefan, 12.12.2026, 11:45 Uhr): Das
-          ganze Team als überlappendes Avatar-Cluster wie auf der
-          Website; Tipp klappt alle geordnet nebeneinander auf.
-          Seit 17:59 Uhr (Stefan) der EINZIGE Ort für fremde
-          Profilbilder im Dashboard. */}
-      {teamAll.length > 0 && (
-        <section className="person-card mt-6 rounded-card bg-white p-5 card-soft" aria-label="Team">
-          <button
-            type="button"
-            onClick={() => setTeamOpen((v) => !v)}
-            aria-expanded={teamOpen}
-            className="flex w-full items-center gap-4 text-left"
-          >
-            <span className="flex items-center" aria-hidden>
-              {teamAll.slice(0, 6).map((p, i) => (
-                <span
-                  key={p.email}
-                  className={`avatar-stack-item relative block rounded-full ${i > 0 ? "-ml-[13px]" : ""}`}
-                  style={{ zIndex: 6 - i }}
-                >
-                  <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={44} />
-                  {p.live && <span className="absolute -bottom-0.5 -right-0.5 z-10 h-3 w-3 rounded-full bg-live" aria-hidden />}
-                </span>
-              ))}
-              {teamAll.length > 6 && (
-                <span className="relative z-0 -ml-[13px] grid h-11 w-11 shrink-0 place-items-center rounded-full bg-fill text-[14px] font-bold text-soft avatar-stack-item" aria-hidden>
-                  +{teamAll.length - 6}
-                </span>
-              )}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[17px] font-bold tracking-tight">Team</span>
-              <span className="block truncate text-[13px] font-medium text-soft">
-                {teamAll.length} {teamAll.length === 1 ? "Person" : "Personen"}
-                {teamAll.some((p) => p.live) ? ` · ${teamAll.filter((p) => p.live).length} gerade in der Schicht` : ""}
-              </span>
-            </span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 text-faint transition-transform ${teamOpen ? "rotate-180" : ""}`}>
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </button>
-          {/* Wer arbeitet gerade (Stefan, 13.12.2026): je Person
-              Profilbild, seit wann, Beginn und Ort — dazu eine kleine
-              quadratische Karte (Ort nur für Admins, wie in der
-              Live-Ansicht). Immer sichtbar, ohne Aufklappen. */}
-          {teamAll.some((p) => p.live) && (
-            <ul className="mt-4 flex flex-col gap-2">
-              {teamAll
-                .filter((p) => p.live)
-                .sort((a, b) => (a.since || "").localeCompare(b.since || ""))
-                .map((p) => (
-                  <li key={p.email} className="worker-row flex items-center gap-3 rounded-[20px] p-2 pr-3">
-                    <MiniMap lat={p.geo?.lat} lng={p.geo?.lng} live={p.geo?.kind === "live"} size={64} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
-                        <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={22} />
-                        <span className="truncate text-[15px] font-bold tracking-tight">{p.name}</span>
-                      </span>
-                      <span className="mt-1 block truncate text-[13px] font-semibold tabular-nums text-ink">
-                        {p.paused ? "In der Pause" : "Arbeitet"}
-                        {p.since ? ` seit ${sinceLabel(p.since)}` : ""}
-                      </span>
-                      <span className="block truncate text-[13px] font-medium tabular-nums text-soft">
-                        {[p.since ? `Beginn ${clockLabel(p.since)} Uhr` : "", p.site || (p.geo?.kind === "start" ? "Start-Ort erfasst" : "")]
-                          .filter(Boolean)
-                          .join(", ")}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-            </ul>
-          )}
-          {teamOpen && (
-            <div className="mt-5 grid grid-cols-3 gap-x-2 gap-y-4">
-              {teamAll.map((p) => (
-                <div key={p.email} className="flex min-w-0 flex-col items-center text-center">
-                  <span className="relative block rounded-full">
-                    <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={52} />
-                    {p.live && <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-live" aria-hidden />}
-                  </span>
-                  <span className="mt-1.5 w-full truncate text-[13px] font-bold tracking-tight">{p.name.split(" ")[0]}</span>
-                  <span className="w-full truncate text-[11.5px] font-medium text-soft">
-                    {p.live ? (p.site ? `In Schicht · ${p.site}` : "In der Schicht") : p.memberRole === "lead" ? "Admin" : "Team"}
-                  </span>
-                </div>
-              ))}
+                <span className="shrink-0 text-[14.5px] font-bold text-primary">Route →</span>
+              </a>
             </div>
           )}
         </section>
       )}
+      {/* ── Team-Live-Tafel (Team-Paket, 13.12.2026): zu = Cluster +
+          eine klare Aussage, auf = je Person EIN Status; Antippen
+          öffnet das Personen-Detail mit Karte (nur wo freigegeben).
+          Weiter der EINZIGE Ort für fremde Profilbilder im Dashboard. */}
+      {teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
       {/* ── Aufgaben-Slider (Stefan, 22:58 Uhr): Die heutigen
           Aufgaben stehen oben in einem HORIZONTALEN SLIDE-CONTAINER
           — Karten lassen sich seitlich sliden (Snap), je gewähltem
@@ -1304,7 +1249,6 @@ export default function HomeView({
               const objectName = t.siteName || t.title;
               const site = companySites.find((x) => x.name === t.siteName) || null;
               const when = entry ? windowLabel(entry) : t.dueTime ? `bis ${t.dueTime} Uhr` : "";
-              const sub = [when, t.siteName && t.title !== t.siteName ? t.title : ""].filter(Boolean).join(", ");
               return (
                 <article
                   key={t.id}
@@ -1324,10 +1268,32 @@ export default function HomeView({
                     <ObjectIcon name={objectName} size={46} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[22px] font-bold leading-[1.1] tracking-tight">{objectName}</span>
-                      {sub && <span className="mt-0.5 block truncate text-[14.5px] font-medium tabular-nums text-soft">{sub}</span>}
                     </span>
-                    {progress.complete && <span className="shrink-0 text-[13px] font-bold text-live">Erledigt</span>}
                   </button>
+                  {/* Heutiger Zustand als Chips statt grauer Kleinst-Zeile
+                      (Team-Paket): Zeitfenster, Live-Besetzung, erledigt. */}
+                  {(() => {
+                    const here = liveAt(objectName);
+                    return (
+                      <span className="mt-3.5 flex flex-wrap gap-1.5">
+                        {here.length > 0 && (
+                          <InfoChip tone="live" icon={ChipIcon.dot}>
+                            {liveLine(here)}
+                          </InfoChip>
+                        )}
+                        {when && (
+                          <InfoChip tone="primary" icon={ChipIcon.clock}>
+                            {when}
+                          </InfoChip>
+                        )}
+                        {progress.complete && (
+                          <InfoChip tone="live" icon={ChipIcon.check}>
+                            Erledigt
+                          </InfoChip>
+                        )}
+                      </span>
+                    );
+                  })()}
                   {progress.total > 0 && (
                     <>
                       <span className="mt-3.5 flex flex-wrap gap-1.5">
@@ -1355,10 +1321,17 @@ export default function HomeView({
                   <ObjectIcon name={e.label || e.title} size={46} />
                   <span className="min-w-0 flex-1">
                     <h3 className="truncate text-[22px] font-bold leading-[1.1] tracking-tight">{e.label || e.title}</h3>
-                    <span className="mt-0.5 block truncate text-[14.5px] font-medium tabular-nums text-soft">
-                      {[windowLabel(e), e.label && e.title !== e.label ? e.title : ""].filter(Boolean).join(", ")}
-                    </span>
                   </span>
+                </span>
+                <span className="mt-3.5 flex flex-wrap gap-1.5">
+                  {liveAt(e.label || e.title).length > 0 && (
+                    <InfoChip tone="live" icon={ChipIcon.dot}>
+                      {liveLine(liveAt(e.label || e.title))}
+                    </InfoChip>
+                  )}
+                  <InfoChip tone="primary" icon={ChipIcon.clock}>
+                    {windowLabel(e)}
+                  </InfoChip>
                 </span>
                 <button
                   onClick={() => onNavigate("tasks")}
