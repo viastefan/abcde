@@ -93,12 +93,30 @@ Farb-Historie des Hintergrunds (Stefans Korrekturen):
        Form (t = 5,55) bleibt die Basis. Die Giftgruen-Fassung
        (v44) ist damit abgeloest; Anthrazit bleibt Code-Reserve
        (--proof-a).
+  v46: PUNKTE WIEDER DUENNER (Stefan, 13.12.2026, 05:46 Uhr:
+       "Hier sind jetzt die Punkte zu dick?"):
+       Einzige Aenderung gegenueber v45: die Punkt-Dicke geht
+       von der v45-Verdickung (BOLD_DOT_MUL x1,6 zzgl. DOT_BOOST
+       x1,15 = effektiv x1,84) zurueck auf eine nur LEICHTE
+       Verstaerkung (BOLD_DOT_MUL x1,05 zzgl. DOT_BOOST x1,15 =
+       effektiv x1,21 — etwa das Niveau der v44-Fassung x1,15,
+       minimal darueber). Ergebnis: klar erkennbare EINZELNE
+       Punkte mit sichtbarer Luft dazwischen — die Iris atmet
+       wieder, statt als dichter Klecks zu wirken. Deckkraft
+       bleibt volles Weiss (ALPHA_FLOOR 1,0). Der Hintergrund
+       bleibt auf Stefans ausdrueckliche Ergaenzung (05:46 Uhr)
+       PRAKTISCH UNVERAENDERT: der DoktorABC-Gruen-Verlauf
+       #50A95C -> #72B649 aus v45, keine neue Farb-Idee.
+       (SW-Version dieser Runde: v47 — v46 war durch die
+       Parallel-Zusammenfuehrung des zweiten Claude bereits
+       als SW-Stand vergeben.)
 Darauf die Iris — fuer das Icon gegenueber Iris.tsx
 VEREINFACHT UND VERSTAERKT (Stefan: "besser einfach", in kleinster
 Home-Screen-Groesse auf einen Blick lesbar): Punkte groesser
 (DOT_BOOST), deckender (Alpha-Boden statt verwaschener Transparenz);
 die FORM (verformte reasoning-Iris) bleibt exakt die echte.
-Seit v45 gilt die BOLD-Verdichtung oben (eigene Punktzahl/-dicke).
+Seit v45 gilt die Verdichtung oben; seit v46 ist die Dicke
+wieder auf eine leichte Verstaerkung zurueckgefahren (s. Kopf).
 
 Erzeugt:
   public/favicon.svg, public/icons/icon-any.svg,
@@ -163,7 +181,9 @@ ALPHA_FLOOR = 1.0  # v45: volle Deckkraft — eine satte weisse Marke
 
 # v45-Bold-Verdichtung (s. Kopf): deutlich dickere Punkte,
 # volle Deckkraft — die Verdichtung laeuft ueber die Dicke.
-BOLD_DOT_MUL = 1.6      # Punkt-Dicke x1,6 gegenueber der App-Iris
+# v46: Dicke wieder zurueckgefahren (s. Kopf) — der Multiplikator
+# unten ist dafuer der einzige Regler.
+BOLD_DOT_MUL = 1.05     # v46: nur noch minimale Verstaerkung (s. Kopf)
 
 
 def lattice(n):
@@ -373,7 +393,7 @@ def main():
     ios_icon = ROOT / "ios" / "Schifta" / "Assets.xcassets" / "AppIcon.appiconset" / "icon-1024.png"
     if ios_icon.parent.exists():
         render(1024).save(ios_icon)
-    print("OK: Icons erzeugt (v45: DoktorABC-Gruen-Verlauf #50A95C -> #72B649 aus Stefans Screenshot abgegriffen; Iris als BOLD-Grund-Logo in reinem Weiss — Punkte x1,6 verdickt, volle Deckkraft, flach, keine Kontur).")
+    print("OK: Icons erzeugt (v46: DoktorABC-Gruen-Verlauf #50A95C -> #72B649 wie v45 praktisch unveraendert; Iris in reinem Weiss — Punkt-Dicke von x1,84 auf x1,21 zurueckgefahren, einzelne Punkte mit Luft dazwischen, volle Deckkraft, flach, keine Kontur).")
 
 
 if __name__ == "__main__":
