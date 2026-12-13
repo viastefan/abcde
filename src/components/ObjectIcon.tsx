@@ -2,10 +2,14 @@
 import { createElement, useEffect, useState } from "react";
 
 /**
- * Objekt-Zeichen (Stefan, 13.12.2026): Linien-Icon aus Tabler Icons
- * (MIT), passend zur Objekt-Bezeichnung des Admins. Die Wahl trifft der
- * Server (/api/object-icon); hier wird nur gezeichnet. Bis das Icon da
- * ist, steht das neutrale Gebäude — nie eine leere Kachel.
+ * Objekt-Zeichen (Stefan, 13.12.2026): Das passende Motiv zur Objekt-
+ * Bezeichnung kommt aus Tabler Icons (MIT, Wahl auf dem Server über
+ * /api/object-icon). Gezeichnet wird es NICHT mehr als graue Linie,
+ * sondern als farbige Clay-Kachel im Stil der 3D-Icons der Seitenleiste:
+ * satte Farbe je Objekt (fest aus dem Namen abgeleitet, überall gleich),
+ * weißes kräftiges Motiv, weiche Wölbung über Licht- und Schattenkante.
+ * Hat das Objekt ein Foto (imageUrl), steht das Foto. Bis das Motiv da
+ * ist, steht das Gebäude — nie eine leere Kachel.
  */
 type Node = [string, Record<string, string>][];
 const cache = new Map<string, Node>();
@@ -42,14 +46,25 @@ function fetchIcon(name: string): Promise<Node | null> {
   return pending.get(key)!;
 }
 
+/** Warme, satte Objekt-Farben (keine Verläufe, kein Blaugrau). */
+const TONES = ["#EE8A63", "#E7A93B", "#6FAE7B", "#3E9C94", "#7E9FEA", "#A283D6", "#E07D9E", "#C9744F"];
+
+export function objectTone(name: string): string {
+  let h = 0;
+  for (const ch of name.trim().toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TONES[h % TONES.length];
+}
+
 export default function ObjectIcon({
   name,
   size = 44,
   className = "",
+  imageUrl,
 }: {
   name: string;
   size?: number;
   className?: string;
+  imageUrl?: string;
 }) {
   const key = name.trim().toLowerCase();
   const [nodes, setNodes] = useState<Node>(() => cache.get(key) || BUILDING);
@@ -63,12 +78,33 @@ export default function ObjectIcon({
       live = false;
     };
   }, [key]);
-  const glyph = Math.round(size * 0.5);
+  const glyph = Math.round(size * 0.54);
+  const radius = Math.round(size * 0.32);
+  if (imageUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={imageUrl}
+        alt=""
+        aria-hidden
+        className={`shrink-0 object-cover ${className}`}
+        style={{ width: size, height: size, borderRadius: radius }}
+      />
+    );
+  }
+  const tone = objectTone(name || "Objekt");
+  const edge = Math.max(1.5, size / 22);
   return (
     <span
       aria-hidden
-      className={`object-icon inline-flex shrink-0 items-center justify-center rounded-[14px] text-ink ${className}`}
-      style={{ width: size, height: size }}
+      className={`object-mark inline-flex shrink-0 items-center justify-center text-white ${className}`}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: radius,
+        backgroundColor: tone,
+        boxShadow: `inset 0 ${edge}px 0 rgba(255,255,255,.34), inset 0 -${edge * 1.6}px 0 rgba(0,0,0,.14), 0 ${edge}px ${edge * 3}px -${edge}px color-mix(in srgb, ${tone} 70%, transparent)`,
+      }}
     >
       <svg
         width={glyph}
@@ -76,7 +112,8 @@ export default function ObjectIcon({
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth={1.7}
+        strokeWidth={size >= 40 ? 2.1 : 2.3}
+        style={{ filter: "drop-shadow(0 1px 0 rgba(0,0,0,.12))" }}
         strokeLinecap="round"
         strokeLinejoin="round"
       >

@@ -1062,7 +1062,8 @@ export type NotificationKind =
   | "location.request" // Standort-Freigabe angefragt (an den Admin bzw. das Mitglied)
   | "location.decision" // Standort-Freigabe entschieden (an den Mitarbeiter)
   | "shift.reminder" // Schicht-Erinnerung (an den Mitarbeiter)
-  | "game.reward"; // Coins/Prämien-Ereignis (an den Mitarbeiter)
+  | "game.reward" // Coins/Prämien-Ereignis (an den Mitarbeiter)
+  | "contract.deadline"; // Kündigungsfrist am Objekt naht (Objekt-Akte, an den Admin)
 
 export type AppNotification = {
   id: string;

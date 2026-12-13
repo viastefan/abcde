@@ -80,7 +80,9 @@ export type AuditEntry = {
     | "export.tax"
     | "expense.create"
     | "expense.update"
-    | "expense.delete";
+    | "expense.delete"
+    | "object.file"
+    | "payroll.rate";
   summary: string;
 };
 

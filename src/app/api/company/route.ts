@@ -346,7 +346,10 @@ export async function POST(req: Request) {
     if (asClient) {
       // Client-Einladung merken: Beim Beitritt gilt die Client-Rolle.
       const clientEmails = [...new Set([...(company.clientEmails || []), to])];
-      await mergeCompany(company, { ...company, clientEmails });
+      // Aus der Objekt-Akte: das Objekt gleich diesem Auftraggeber zuordnen.
+      const siteId = typeof body.siteId === "string" ? body.siteId : "";
+      const sites = siteId ? (company.sites || []).map((s) => (s.id === siteId ? { ...s, clientEmail: to } : s)) : company.sites;
+      await mergeCompany(company, { ...company, clientEmails, ...(siteId ? { sites } : {}) });
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,

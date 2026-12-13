@@ -56,7 +56,7 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
     kinds: ["assignment", "cover.assigned", "shift.reminder", "geo.flag", "inspection"],
   },
   { id: "team", title: "Team & Chat", kinds: ["chat.message", "invite"] },
-  { id: "system", title: "Berichte & System", kinds: ["report", "device.due", "game.reward"] },
+  { id: "system", title: "Berichte & System", kinds: ["report", "device.due", "game.reward", "contract.deadline"] },
 ];
 
 const ORDER_KEY = "schifta-inbox-order-v1";
