@@ -2203,3 +2203,37 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
   .detail-glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fffcf6; }
   .dark .detail-glass { background: #22211e; }
 }
+
+/* ── Paket daten: Kalender (Modernisierung Paket 1, 13.12.2026) ─────────
+   Gewählter Tag als gefüllter Kreis, Team-Einsätze ruhig, Band und
+   Auswahl im Dunkeln warm (nie blaugrau), Wechsel auf der Apple-Kurve. */
+.cal-sel {
+  background-color: var(--color-primary);
+  color: #fff;
+}
+.dark .cal-sel {
+  background-color: #f4f3ee;
+  color: #1f1e1b;
+}
+.cal-quiet {
+  background-color: rgba(255, 252, 246, 0.55);
+}
+.dark .cal-quiet {
+  background-color: rgba(255, 245, 225, 0.035);
+}
+.dark .cal-band {
+  background-color: #161513;
+}
+.dark .cal-band .cal-tab-on {
+  background-color: #f4f3ee;
+  color: #1f1e1b;
+}
+.cal-in {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-in {
+    animation: none;
+  }
+}

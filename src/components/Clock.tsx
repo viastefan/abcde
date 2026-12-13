@@ -538,7 +538,7 @@ export default function Clock({
           game?: { coinsAwarded: number; levelUp: boolean; level: { name: string }; newTrophies: { title: string }[] };
         } | null;
         if (data?.game && (data.game.coinsAwarded > 0 || data.game.newTrophies.length)) {
-          const parts = [`Feierabend — starke Arbeit! +${data.game.coinsAwarded} Coins`];
+          const parts = [`Feierabend — starke Arbeit! +${data.game.coinsAwarded} Punkte`];
           if (data.game.levelUp) parts.push(`Neues Level: ${data.game.level.name}!`);
           for (const t of data.game.newTrophies) parts.push(`Neuer Pokal: ${t.title}`);
           setCheer(parts.join(" · "));

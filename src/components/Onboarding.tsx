@@ -99,8 +99,8 @@ export default function Onboarding({
           state: "thinking",
         },
         {
-          title: "Coins, Pokale & Prämien",
-          text: "Dein Team sammelt Coins für echte Leistung. Lege Prämien an und bestätige Einlösungen — im Bereich Fortschritt.",
+          title: "Punkte und Prämien",
+          text: "Dein Team sammelt Punkte für echte Leistung. Lege Prämien an und bestätige Einlösungen — im Bereich Fortschritt.",
           state: "reasoning",
         },
         {
@@ -127,8 +127,8 @@ export default function Onboarding({
           state: "thinking",
         },
         {
-          title: "Coins & Pokale sammeln",
-          text: "Für Schichten, Aufgaben und Rundgänge gibt es Coins. Steig im Level auf und löse Prämien ein — unter Fortschritt.",
+          title: "Punkte sammeln",
+          text: "Für Schichten, Checklisten und Rundgänge gibt es Punkte. Steig eine Stufe auf und löse Prämien ein — unter Fortschritt.",
           state: "reasoning",
         },
         {
