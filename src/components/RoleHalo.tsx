@@ -19,6 +19,7 @@
  */
 import { useEffect, useState } from "react";
 import Avatar from "./Avatar";
+import { buildPersonFarbenPalette, setFarbenPalette } from "./Iris";
 import { haloColors, seedColors, type RoleKind } from "@/lib/rolehalo";
 
 /* ---------- Foto-Farben: dominante Farben aus dem Profilbild ---------- */
@@ -81,7 +82,7 @@ function extractPhotoColors(url: string): Promise<{ base: string; second: string
   });
 }
 
-function usePersonColors(avatarUrl: string | undefined, seed: string) {
+export function usePersonColors(avatarUrl: string | undefined, seed: string) {
   const fallback = seedColors(seed);
   const [photo, setPhoto] = useState<{ base: string; second: string } | null>(
     avatarUrl ? photoCache.get(avatarUrl) || null : null,
@@ -107,6 +108,23 @@ function usePersonColors(avatarUrl: string | undefined, seed: string) {
     };
   }, [avatarUrl]);
   return photo || fallback;
+}
+
+/**
+ * Lade-Farben-Sync (Stefan, 13.12.2026, 10:02 Uhr): Die Lade-Punkte
+ * der Iris (Ton „farben") übernehmen die Farben der angemeldeten
+ * Person — aus ihrem echten Profilbild (Extraktion oben) bzw. ihrer
+ * Avatar-Farbgebung, gemischt mit der App-Palette (Aufbereitung in
+ * Iris.tsx: buildPersonFarbenPalette). Einmal in der Shell gemountet;
+ * rendert nichts. Beim Abmelden/Verlassen zurück auf die App-Palette.
+ */
+export function FarbenPersonSync({ avatarUrl, seed }: { avatarUrl?: string; seed: string }) {
+  const colors = usePersonColors(avatarUrl, seed);
+  useEffect(() => {
+    setFarbenPalette(buildPersonFarbenPalette(colors.base, colors.second));
+    return () => setFarbenPalette(null);
+  }, [colors.base, colors.second]);
+  return null;
 }
 
 /* ---------- 1. Profilbild mit Rollen-Schein (Header, Sidebar) ---------- */

@@ -4,7 +4,7 @@ import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
-import { RoleHaloAvatar, RoleMark } from "./RoleHalo";
+import { FarbenPersonSync, RoleHaloAvatar, RoleMark } from "./RoleHalo";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
 import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
@@ -1908,6 +1908,7 @@ export default function AppShell({
     ];
     return (
       <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
+        <FarbenPersonSync avatarUrl={liveAvatarUrl} seed={userEmail || liveUserName} />
         <WelcomeSplash />
         <SpellOverlay />
         <ShiftEndOverlay />
@@ -2039,6 +2040,7 @@ export default function AppShell({
 
   return (
     <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
+      <FarbenPersonSync avatarUrl={liveAvatarUrl} seed={userEmail || liveUserName} />
       <WelcomeSplash />
       <SpellOverlay />
       <ShiftEndOverlay />

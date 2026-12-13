@@ -338,16 +338,113 @@ const FARBEN: [number, number, number][] = [
   [119, 99, 180], // Sekundär-Violett #7763b4
 ];
 
+/**
+ * PERSÖNLICHE LADE-FARBEN (Stefan, 13.12.2026, 10:02 Uhr): „Lade-
+ * Punkte nehmen irgendwann dann, wenn Profilbild drin ist, auch die
+ * Farbe davon — kann auch gemixt sein." Hat die angemeldete Person
+ * ein echtes Profilbild, stammen die Lade-Farben aus DIESEM Bild
+ * (dominante + lebendigste Farbe, Extraktion in RoleHalo.tsx) —
+ * gemischt mit der App-Palette oben, damit es immer stimmig und
+ * dezent bleibt: Foto-Farben werden per HSL-Klemme ruhig gebrochen
+ * (Sättigung/Helligkeit begrenzt, keine schrillen Foto-Farben 1:1).
+ * Ohne Foto liefert die Sync die Avatar-Farbgebung (Initialen), sonst
+ * bleibt die App-Palette der Fallback. Die Shell (AppShell) setzt die
+ * Palette über FarbenPersonSync (RoleHalo.tsx); ohne Sync gilt FARBEN.
+ */
+let farbenPalette: [number, number, number][] = FARBEN;
+let farbenPaletteId = 0;
+
+/** Persönliche Palette setzen (null = zurück auf die App-Palette). */
+export function setFarbenPalette(palette: [number, number, number][] | null) {
+  farbenPalette = palette && palette.length >= 2 ? palette : FARBEN;
+  farbenPaletteId += 1;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.replace("#", "");
+  const v = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+  return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
+}
+
+function rgbToHsl([r, g, b]: [number, number, number]): [number, number, number] {
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const mx = Math.max(rn, gn, bn), mn = Math.min(rn, gn, bn);
+  const l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const d = mx - mn;
+  const s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  let h = 0;
+  if (mx === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+  else if (mx === gn) h = ((bn - rn) / d + 2) / 6;
+  else h = ((rn - gn) / d + 4) / 6;
+  return [h, s, l];
+}
+
+function hslToRgb([h, s, l]: [number, number, number]): [number, number, number] {
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return [v, v, v];
+  }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const chan = (t: number) => {
+    let tt = t;
+    if (tt < 0) tt += 1;
+    if (tt > 1) tt -= 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  return [Math.round(chan(h + 1 / 3) * 255), Math.round(chan(h) * 255), Math.round(chan(h - 1 / 3) * 255)];
+}
+
+/** Foto-Farbe ruhig brechen: Sättigung/Helligkeit in den ruhigen Bereich klemmen. */
+function toneColor(rgb: [number, number, number]): [number, number, number] {
+  const [h, s, l] = rgbToHsl(rgb);
+  const sc = Math.max(0.3, Math.min(0.66, s));
+  const lc = Math.max(0.38, Math.min(0.6, l));
+  return hslToRgb([h, sc, lc]);
+}
+
+function mixRgb(a: [number, number, number], b: [number, number, number], t: number): [number, number, number] {
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * t),
+    Math.round(a[1] + (b[1] - a[1]) * t),
+    Math.round(a[2] + (b[2] - a[2]) * t),
+  ];
+}
+
+/**
+ * Aus den zwei Personen-Farben (Foto bzw. Avatar) die Lade-Palette
+ * bauen: die zwei gebrochenen Bild-Farben pur, dazu Mischungen mit
+ * der App-Palette (Mint, Gelbgrün, Violett) und eine Mischung der
+ * beiden Bild-Farben — so bleibt die persönliche Note sichtbar und
+ * das Ganze trotzdem ruhig und marken-stimmig.
+ */
+export function buildPersonFarbenPalette(baseHex: string, secondHex: string): [number, number, number][] {
+  const base = toneColor(hexToRgb(baseHex));
+  const second = toneColor(hexToRgb(secondHex));
+  return [
+    base,
+    second,
+    toneColor(mixRgb(base, FARBEN[0], 0.45)),
+    toneColor(mixRgb(second, FARBEN[2], 0.45)),
+    toneColor(mixRgb(base, FARBEN[3], 0.4)),
+    toneColor(mixRgb(base, second, 0.5)),
+  ];
+}
+
 const colorCache = new Map<string, string>();
 function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, seed = 0): string {
   const fq = Math.round(front * 24);
   const aq = Math.round(Math.min(1, alpha) * 24);
   if (tone === "farben") {
-    const idx = Math.abs(Math.trunc(seed)) % FARBEN.length;
-    const key = `farben${idx}|${dark ? "d" : "l"}|${fq}|${aq}`;
+    const idx = Math.abs(Math.trunc(seed)) % farbenPalette.length;
+    const key = `farben${farbenPaletteId}:${idx}|${dark ? "d" : "l"}|${fq}|${aq}`;
     const hitF = colorCache.get(key);
     if (hitF) return hitF;
-    const base = FARBEN[idx];
+    const base = farbenPalette[idx];
     const nb: [number, number, number] = dark ? [64, 66, 74] : [233, 231, 221];
     const mix = (c: [number, number, number], t: [number, number, number], k: number): [number, number, number] => [
       Math.round(c[0] + (t[0] - c[0]) * k),
