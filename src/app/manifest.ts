@@ -20,9 +20,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#f7f4ee",
     lang: "de",
     icons: [
-      { src: "/icons/icon-192.png?v=51", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-512.png?v=51", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/icon-maskable-512.png?v=51", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icons/icon-192.png?v=52", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png?v=52", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-512.png?v=52", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }
