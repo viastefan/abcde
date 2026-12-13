@@ -1,37 +1,67 @@
 import SwiftUI
 
-/// Hauptgerüst: fünf ruhige Tabs. Auf iOS 26 wird die Tab-Bar vom System
-/// automatisch als Liquid Glass gerendert; darunter bleibt sie Standard —
-/// keine eigene Glas-Nachbildung (siehe Design/Glass.swift).
-/// Die Linse steuert die Tabs: Clients stempeln nicht, sie kontrollieren.
+/// Tab-Leiste je Sicht. Die Rolle kommt vom Server; die App zeigt nur,
+/// was die Rolle dort auch darf.
 struct MainTabView: View {
     @EnvironmentObject private var state: AppState
-    @State private var selection = 0
 
     var body: some View {
-        TabView(selection: $selection) {
-            TodayView()
-                .tabItem { Label("Heute", systemImage: "house") }
-                .tag(0)
-
-            if state.lens != .client {
-                SessionView()
-                    .tabItem { Label("Session", systemImage: "timer") }
-                    .tag(1)
-
+        TabView {
+            switch state.lens {
+            case .worker:
+                HomeView()
+                    .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }
                 TasksView()
-                    .tabItem { Label("Aufgaben", systemImage: "checklist") }
-                    .tag(2)
+                    .tabItem { Label(T("Aufgaben"), systemImage: "checklist") }
+                PlanView()
+                    .tabItem { Label(T("Plan"), systemImage: "calendar") }
+                ChatListView()
+                    .tabItem { Label(T("Chat"), systemImage: "bubble.left.and.bubble.right.fill") }
+                    .badge(state.chatUnread)
+                SettingsView()
+                    .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
+            case .admin:
+                LiveView()
+                    .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }
+                TeamView()
+                    .tabItem { Label(T("Team"), systemImage: "person.2.fill") }
+                SitesView()
+                    .tabItem { Label(T("Objekte"), systemImage: "building.2.fill") }
+                ChatListView()
+                    .tabItem { Label(T("Chat"), systemImage: "bubble.left.and.bubble.right.fill") }
+                    .badge(state.chatUnread)
+                SettingsView()
+                    .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
+            case .client:
+                SitesView()
+                    .tabItem { Label(T("Objekte"), systemImage: "building.2.fill") }
+                NavigationStack { InboxView() }
+                    .tabItem { Label(T("Eingang"), systemImage: "tray.fill") }
+                    .badge(state.inboxUnread)
+                SettingsView()
+                    .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
             }
-
-            InspectionsView()
-                .tabItem { Label("Kontrolle", systemImage: "clipboard") }
-                .tag(3)
-
-            SettingsView()
-                .tabItem { Label("Mehr", systemImage: "person.crop.circle") }
-                .tag(4)
         }
-        .task { await state.reload() }
+    }
+}
+
+/// Glocke oben rechts: führt in den Eingang, mit Punkt bei Ungelesenem.
+struct InboxBell: View {
+    @EnvironmentObject private var state: AppState
+
+    var body: some View {
+        NavigationLink {
+            InboxView()
+        } label: {
+            Image(systemName: "bell.fill")
+                .font(Typo.body)
+                .foregroundStyle(Palette.ink)
+                .overlay(alignment: .topTrailing) {
+                    if state.inboxUnread > 0 {
+                        StatusDot(color: Palette.sun, size: 9).offset(x: 4, y: -3)
+                    }
+                }
+        }
+        .accessibilityLabel(state.inboxUnread > 0 ? T("Eingang, %d ungelesen", state.inboxUnread) : T("Eingang"))
     }
 }

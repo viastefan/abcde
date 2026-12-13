@@ -1,65 +1,88 @@
 import CoreLocation
 import Foundation
 
-/// Einmal-Standort für Stempel und Momente — wie im Web: Der Standort wird
-/// nur auf ausdrückliche Aktion gelesen (Start/Stopp/Moment), nie im
-/// Hintergrund getrackt. Die gemessene Genauigkeit reist ehrlich mit.
+/// Einmal-Standort für Schichtstart und Schichtende. Nur „Beim Verwenden
+/// der App“, nie im Hintergrund, kein Verlauf. Lehnt die Person ab oder kommt
+/// kein Fix, läuft die Schicht ohne Standort.
+@MainActor
 final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
-    private var continuation: CheckedContinuation<GeoPoint?, Never>?
+    private var fixContinuation: CheckedContinuation<[String: Any]?, Never>?
+    private var authContinuation: CheckedContinuation<Void, Never>?
+    private var fixGeneration = 0
+
+    @Published private(set) var status: CLAuthorizationStatus = .notDetermined
 
     override init() {
         super.init()
+        status = manager.authorizationStatus
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
     }
 
-    /// Aktuellen Standort holen (fragt die Berechtigung an, falls nötig).
-    /// Liefert `nil`, wenn der Nutzer ablehnt oder kein Fix kommt — die
-    /// Schicht läuft dann ohne Standort weiter (wie im Web: Markierung
-    /// statt Blockade).
-    func requestPoint() async -> GeoPoint? {
-        switch manager.authorizationStatus {
-        case .notDetermined:
+    var isAllowed: Bool { status == .authorizedWhenInUse || status == .authorizedAlways }
+    var isUndecided: Bool { status == .notDetermined }
+
+    /// Zeigt die System-Frage und wartet auf die Antwort.
+    func requestAuthorization() async {
+        guard status == .notDetermined, authContinuation == nil else { return }
+        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+            authContinuation = cont
             manager.requestWhenInUseAuthorization()
-            // Die Antwort kommt über den Delegate; danach Fix anfordern.
-            return await withCheckedContinuation { cont in
-                self.continuation = cont
-                // Kurze Wartezeit auf die Berechtigungs-Antwort, dann Fix versuchen.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                    if self.manager.authorizationStatus == .authorizedWhenInUse
-                        || self.manager.authorizationStatus == .authorizedAlways {
-                        self.manager.requestLocation()
-                    } else if let c = self.continuation {
-                        self.continuation = nil
-                        c.resume(returning: nil)
-                    }
-                }
-            }
-        case .authorizedWhenInUse, .authorizedAlways:
-            return await withCheckedContinuation { cont in
-                self.continuation = cont
-                self.manager.requestLocation()
-            }
-        default:
-            return nil
         }
     }
 
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.last, let cont = continuation else { return }
-        continuation = nil
-        cont.resume(returning: GeoPoint(
-            lat: location.coordinate.latitude,
-            lng: location.coordinate.longitude,
-            accuracy: location.horizontalAccuracy >= 0 ? location.horizontalAccuracy : nil,
-            at: ISODate.string(location.timestamp)
-        ))
+    /// Aktueller Punkt als Body für die API (`lat`, `lng`, `accuracy`),
+    /// oder `nil` ohne Erlaubnis bzw. ohne Fix nach acht Sekunden.
+    func currentPoint() async -> [String: Any]? {
+        guard isAllowed, fixContinuation == nil else { return nil }
+        return await withCheckedContinuation { (cont: CheckedContinuation<[String: Any]?, Never>) in
+            fixContinuation = cont
+            fixGeneration += 1
+            let generation = fixGeneration
+            manager.requestLocation()
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                guard let self, self.fixGeneration == generation else { return }
+                self.finishFix(lat: nil, lng: nil, accuracy: nil)
+            }
+        }
     }
 
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        guard let cont = continuation else { return }
-        continuation = nil
-        cont.resume(returning: nil)
+    private func finishFix(lat: Double?, lng: Double?, accuracy: Double?) {
+        guard let cont = fixContinuation else { return }
+        fixContinuation = nil
+        guard let lat, let lng else {
+            cont.resume(returning: nil)
+            return
+        }
+        var point: [String: Any] = ["lat": lat, "lng": lng]
+        if let accuracy, accuracy >= 0 { point["accuracy"] = accuracy }
+        cont.resume(returning: point)
+    }
+
+    private func authorizationChanged(_ current: CLAuthorizationStatus) {
+        status = current
+        if current != .notDetermined, let cont = authContinuation {
+            authContinuation = nil
+            cont.resume()
+        }
+    }
+
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let current = manager.authorizationStatus
+        Task { @MainActor in self.authorizationChanged(current) }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let location = locations.last else { return }
+        let lat = location.coordinate.latitude
+        let lng = location.coordinate.longitude
+        let accuracy = location.horizontalAccuracy
+        Task { @MainActor in self.finishFix(lat: lat, lng: lng, accuracy: accuracy) }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        Task { @MainActor in self.finishFix(lat: nil, lng: nil, accuracy: nil) }
     }
 }

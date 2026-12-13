@@ -1,72 +1,191 @@
 import SwiftUI
 
-/// Anmeldung mit demselben Konto wie in der Web-App (Sitzungs-Cookie).
-/// Darunter der ehrliche Vorschau-Einstieg ohne Konto (Beispiel-Daten).
+/// Anmelden mit E-Mail-Code (ohne Passwort). Für ein neues Konto fragt
+/// der Server zusätzlich nach dem Namen.
 struct LoginView: View {
+    private enum Step {
+        case email
+        case code
+    }
+
+    private enum Field {
+        case email
+        case code
+        case name
+    }
+
     @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    @State private var step: Step = .email
     @State private var email = ""
-    @State private var password = ""
+    @State private var code = ""
+    @State private var name = ""
+    @State private var needName = false
+    @State private var loading = false
+    @State private var error: String?
+    @State private var hint: String?
+    @FocusState private var focus: Field?
+
+    private var cleanEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
+    private var cleanCode: String { code.filter { $0.isNumber } }
+
+    private var canSubmit: Bool {
+        switch step {
+        case .email:
+            return cleanEmail.contains("@") && cleanEmail.contains(".")
+        case .code:
+            return cleanCode.count == 6 && (!needName || !name.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+    }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 28) {
-                VStack(spacing: 16) {
-                    LogoRing().frame(width: 84, height: 84)
-                    Text("Anmelden")
-                        .schiftaHeadline()
-                        .foregroundStyle(SchiftaTheme.ink)
-                }
-                .padding(.top, 48)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(step == .email ? T("Mit E-Mail anmelden") : T("Code eingeben"))
+                        .font(Typo.largeTitle)
+                        .foregroundStyle(Palette.ink)
+                    Text(step == .email
+                         ? T("Wir schicken dir einen Code mit sechs Ziffern. Ein Passwort brauchst du nicht.")
+                         : T("Der Code ist unterwegs an %@.", cleanEmail))
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.soft)
 
-                VStack(spacing: 12) {
-                    TextField("E-Mail", text: $email)
-                        .textContentType(.emailAddress)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .fieldStyle()
-                    SecureField("Passwort", text: $password)
-                        .textContentType(.password)
-                        .fieldStyle()
-                }
-
-                SchiftaPrimaryButton(title: "Anmelden", isLoading: state.isBusy) {
-                    Task { await state.login(email: email.trimmingCharacters(in: .whitespaces), password: password) }
-                }
-                .disabled(email.isEmpty || password.isEmpty)
-
-                VStack(spacing: 14) {
-                    Button {
-                        state.enterPreview()
-                    } label: {
-                        Text("Vorschau ohne Konto ansehen")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(SchiftaTheme.ink)
+                    if step == .email {
+                        TextField(T("E-Mail"), text: $email)
+                            .keyboardType(.emailAddress)
+                            .textContentType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .submitLabel(.send)
+                            .focused($focus, equals: .email)
+                            .onSubmit { submit() }
+                            .fieldStyle()
+                    } else {
+                        TextField(T("Code"), text: $code)
+                            .keyboardType(.numberPad)
+                            .textContentType(.oneTimeCode)
+                            .focused($focus, equals: .code)
+                            .fieldStyle()
+                        if needName {
+                            TextField(T("Dein Name"), text: $name)
+                                .textContentType(.name)
+                                .submitLabel(.done)
+                                .focused($focus, equals: .name)
+                                .onSubmit { submit() }
+                                .fieldStyle()
+                        }
                     }
-                    Text("Noch kein Konto? Die Registrierung läuft in der Web-App.")
-                        .schiftaCaption()
-                        .foregroundStyle(SchiftaTheme.faint)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.top, 6)
-            }
-            .padding(.horizontal, 24)
-        }
-        .background(SchiftaTheme.paper)
-    }
-}
 
-private extension View {
-    /// Eingabefeld im Schifta-System: Fill-Fläche, Composer-Radius, Haarlinie.
-    func fieldStyle() -> some View {
-        self
-            .font(.system(size: 17))
-            .padding(.horizontal, 18)
-            .frame(height: 56)
-            .background(SchiftaTheme.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(SchiftaTheme.line, lineWidth: 1)
-            )
+                    if let error {
+                        Text(error)
+                            .font(Typo.small.weight(.semibold))
+                            .foregroundStyle(Palette.danger)
+                    } else if let hint {
+                        Text(hint)
+                            .font(Typo.small)
+                            .foregroundStyle(Palette.soft)
+                    }
+
+                    PrimaryButton(
+                        title: step == .email ? T("Code senden") : T("Anmelden"),
+                        isLoading: loading,
+                        isEnabled: canSubmit
+                    ) { submit() }
+                    .padding(.top, 4)
+
+                    if step == .code {
+                        HStack(spacing: 24) {
+                            Button(T("Neuen Code senden")) { resend() }
+                            Button(T("Andere E-Mail")) {
+                                step = .email
+                                code = ""
+                                needName = false
+                                error = nil
+                                hint = nil
+                                focus = .email
+                            }
+                        }
+                        .font(Typo.small.weight(.semibold))
+                        .foregroundStyle(Palette.ink)
+                        .disabled(loading)
+                    }
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("Mit der Anmeldung gelten unsere Hinweise zum Datenschutz."))
+                            .font(Typo.small)
+                            .foregroundStyle(Palette.soft)
+                        Link(T("Datenschutz lesen"), destination: AppConfig.privacyURL)
+                            .font(Typo.small.weight(.semibold))
+                            .foregroundStyle(Palette.primary)
+                    }
+                    .padding(.top, 10)
+                }
+                .padding(.horizontal, Metrics.pagePadding)
+                .padding(.top, 12)
+                .padding(.bottom, 32)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .pageBackground()
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(Typo.small.weight(.bold))
+                            .foregroundStyle(Palette.ink)
+                    }
+                    .accessibilityLabel(T("Schließen"))
+                }
+            }
+            .onAppear { focus = .email }
+        }
+    }
+
+    private func submit() {
+        guard canSubmit, !loading else { return }
+        loading = true
+        error = nil
+        Task {
+            do {
+                switch step {
+                case .email:
+                    try await state.requestCode(email: cleanEmail)
+                    step = .code
+                    hint = nil
+                    focus = .code
+                case .code:
+                    try await state.verifyCode(email: cleanEmail, code: cleanCode, name: name)
+                }
+            } catch let apiError as APIError {
+                if apiError.reason == "name" {
+                    needName = true
+                    hint = apiError.localizedDescription
+                    focus = .name
+                } else {
+                    error = apiError.localizedDescription
+                }
+            } catch {
+                self.error = error.localizedDescription
+            }
+            loading = false
+        }
+    }
+
+    private func resend() {
+        guard !loading else { return }
+        loading = true
+        error = nil
+        Task {
+            do {
+                try await state.requestCode(email: cleanEmail)
+                code = ""
+                hint = T("Ein neuer Code ist unterwegs.")
+            } catch {
+                self.error = error.localizedDescription
+            }
+            loading = false
+        }
     }
 }

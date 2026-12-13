@@ -1,0 +1,161 @@
+package de.schifta.app.ui.home
+
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import de.schifta.app.R
+import de.schifta.app.ui.Intents
+import de.schifta.app.ui.MainViewModel
+import de.schifta.app.ui.components.PrimaryButton
+import de.schifta.app.ui.components.RoundKey
+import de.schifta.app.ui.components.ScreenPadding
+import de.schifta.app.ui.components.TextKey
+import de.schifta.app.ui.components.VSpace
+import de.schifta.app.ui.theme.Schifta
+
+/**
+ * Entscheidet vor Schichtstart und Schichtende, ob ein Standort mitgeht.
+ *
+ * Reihenfolge (Google Play „Prominent Disclosure"): erst die eigene
+ * Erklär-Seite der App, dann — nur nach Zustimmung — der System-Dialog.
+ * Wer ablehnt, arbeitet ohne Standort weiter; nichts wird blockiert.
+ */
+class LocationGate internal constructor(
+    private val vm: MainViewModel,
+    private val ask: ((Boolean) -> Unit) -> Unit,
+) {
+    /** Führt `action(mitStandort)` aus — sofort oder nach der Erklär-Seite. */
+    fun run(action: (Boolean) -> Unit) {
+        when {
+            vm.location.hasPermission() -> action(true)
+            vm.settings.locationChoice == "unset" -> ask(action)
+            else -> action(false)
+        }
+    }
+
+    /** Erklär-Seite ausdrücklich öffnen (aus den Einstellungen). */
+    fun explain(after: (Boolean) -> Unit) = ask(after)
+}
+
+@Composable
+fun rememberLocationGate(vm: MainViewModel): LocationGate {
+    var pending by remember { mutableStateOf<((Boolean) -> Unit)?>(null) }
+    var disclosure by remember { mutableStateOf(false) }
+
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        val granted = result.values.any { it }
+        val action = pending
+        pending = null
+        action?.invoke(granted)
+    }
+
+    if (disclosure) {
+        LocationDisclosure(
+            onAllow = {
+                disclosure = false
+                vm.settings.locationChoice = "yes"
+                launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            },
+            onDecline = {
+                disclosure = false
+                vm.settings.locationChoice = "no"
+                val action = pending
+                pending = null
+                action?.invoke(false)
+            },
+            onClose = {
+                // Geschlossen ohne Entscheidung: nichts passiert, beim nächsten Mal wird wieder gefragt.
+                disclosure = false
+                pending = null
+            },
+        )
+    }
+
+    return remember(vm) {
+        LocationGate(vm) { action ->
+            pending = action
+            disclosure = true
+        }
+    }
+}
+
+/** Die Erklär-Seite: was erfasst wird, wann, wozu, wer es sieht — vor dem System-Dialog. */
+@Composable
+private fun LocationDisclosure(onAllow: () -> Unit, onDecline: () -> Unit, onClose: () -> Unit) {
+    val c = Schifta.colors
+    val context = LocalContext.current
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Surface(color = c.paper, contentColor = c.ink, modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = ScreenPadding, vertical = 16.dp),
+            ) {
+                RoundKey(Icons.Filled.Close, stringResource(R.string.close), onClose, Modifier.align(Alignment.End))
+                VSpace(20.dp)
+                Icon(Icons.Filled.LocationOn, contentDescription = null, tint = c.accent, modifier = Modifier.size(56.dp))
+                VSpace(16.dp)
+                Text(
+                    stringResource(R.string.location_title),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = c.ink,
+                    modifier = Modifier.semantics { heading() },
+                )
+                VSpace(16.dp)
+                Text(stringResource(R.string.location_what), style = MaterialTheme.typography.bodyLarge, color = c.ink)
+                VSpace(14.dp)
+                Text(stringResource(R.string.location_why), style = MaterialTheme.typography.bodyLarge, color = c.ink)
+                VSpace(14.dp)
+                Text(stringResource(R.string.location_never), style = MaterialTheme.typography.bodyLarge, color = c.ink)
+                VSpace(14.dp)
+                Text(stringResource(R.string.location_optional), style = MaterialTheme.typography.bodyLarge, color = c.soft)
+                VSpace(28.dp)
+                PrimaryButton(stringResource(R.string.location_allow), onAllow)
+                VSpace(4.dp)
+                TextKey(stringResource(R.string.location_decline), onDecline, Modifier.fillMaxWidth())
+                TextKey(
+                    stringResource(R.string.privacy),
+                    { Intents.openUrl(context, Intents.PRIVACY_URL) },
+                    Modifier.fillMaxWidth(),
+                    color = c.soft,
+                )
+            }
+        }
+    }
+}

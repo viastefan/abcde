@@ -1,0 +1,2 @@
+"CFBundleDisplayName" = "Schifta";
+"NSLocationWhenInUseUsageDescription" = "Schifta records your location only at the moment you start or end a shift, so the place of work is noted with your working time. There is no location tracking in the background.";

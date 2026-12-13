@@ -22,9 +22,6 @@ export default function DemoPlay() {
       <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
         <div>
           <h2>{t("site.demo.h2")}</h2>
-          <p className="mt-5 max-w-md text-soft">
-            {t("site.demo.text")}
-          </p>
           <button
             type="button"
             onClick={start}

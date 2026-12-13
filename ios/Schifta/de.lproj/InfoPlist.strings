@@ -1,0 +1,2 @@
+"CFBundleDisplayName" = "Schifta";
+"NSLocationWhenInUseUsageDescription" = "Schifta erfasst deinen Standort nur in dem Moment, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund.";

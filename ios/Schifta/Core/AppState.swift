@@ -1,309 +1,342 @@
-import Foundation
+import SwiftUI
 
-/// Zentraler App-Zustand. Daten kommen aus den bestehenden API-Routen;
-/// im Vorschau-Modus (Demo) aus `DemoData` — dann trägt die App sichtbar
-/// ein Banner und schreibt nichts an den Server.
+enum AppPhase {
+    case launching
+    case signedOut
+    case signedIn
+}
+
+/// Sicht auf die App: folgt der Rolle, die der Server liefert.
+enum Lens {
+    case worker
+    case admin
+    case client
+}
+
+enum AppTheme: String, CaseIterable {
+    case system
+    case light
+    case dark
+
+    var scheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .system: return T("System")
+        case .light: return T("Hell")
+        case .dark: return T("Dunkel")
+        }
+    }
+}
+
+/// Zustand der App: Sitzung, Konto, Firma und die Daten, die mehrere
+/// Ansichten teilen (Schichten, Aufgaben, Plan). Jede Liste zeigt zuerst
+/// den gemerkten Stand und wird dann frisch geladen.
 @MainActor
 final class AppState: ObservableObject {
-    enum Phase { case welcome, login, main }
-    /// Rollen-Linse des Heute-Dashboards: dieselbe App, drei Inhalte.
-    enum Lens { case worker, admin, client }
-
-    @Published var phase: Phase = .welcome
-    @Published var lens: Lens = .worker
-    @Published var isPreview = false
-    @Published var userName = ""
-    @Published var userEmail = ""
-    @Published var companyName: String?
-
+    @Published var phase: AppPhase = .launching
+    @Published var me: MeUser?
+    @Published var company: CompanyResponse?
     @Published var shifts: [Shift] = []
     @Published var tasks: [SchiftaTask] = []
-    @Published var inspections: [Inspection] = []
-    @Published var sites: [JobSite] = []
-    @Published var overview: AdminOverview?
+    @Published var schedule: [ScheduleEntry] = []
+    @Published var inboxUnread: Int = 0
+    @Published var chatUnread: Int = 0
+    @Published var isDemo: Bool
+    @Published var theme: AppTheme
+    @Published var busyShift: Bool = false
+    /// Kurze Meldung für die Person (Fehler der API im Wortlaut).
+    @Published var notice: String?
 
-    @Published var errorMessage: String?
-    @Published var isBusy = false
+    let api = APIClient.shared
+    let location: LocationManager
 
-    private let api = APIClient.shared
-    private let emailKey = "schifta.userEmail"
+    private static let demoKey = "schifta.demo"
+    private static let themeKey = "schifta.darstellung"
 
+    init() {
+        location = LocationManager()
+        isDemo = UserDefaults.standard.bool(forKey: AppState.demoKey)
+        theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: AppState.themeKey) ?? "") ?? .system
+    }
+
+    // MARK: Abgeleitetes
+
+    var lens: Lens {
+        if me?.role == "lead", company?.company != nil { return .admin }
+        if company?.myMemberRole == "client" { return .client }
+        return .worker
+    }
+
+    var firstName: String {
+        let full = (me?.name ?? "").trimmingCharacters(in: .whitespaces)
+        return full.split(separator: " ").first.map(String.init) ?? ""
+    }
+
+    var sites: [JobSite] { company?.company?.sites?.items ?? [] }
     var activeShift: Shift? { shifts.first { $0.isActive } }
 
-    var todayShifts: [Shift] {
-        shifts.filter { shift in
-            guard let d = ISODate.parse(shift.startAt) else { return false }
-            return Calendar.current.isDateInToday(d)
-        }
+    func setTheme(_ value: AppTheme) {
+        theme = value
+        UserDefaults.standard.set(value.rawValue, forKey: AppState.themeKey)
     }
 
-    var todayTasks: [SchiftaTask] {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        let today = f.string(from: Date())
-        return tasks.filter { $0.date == today }
+    private func setDemo(_ value: Bool) {
+        isDemo = value
+        UserDefaults.standard.set(value, forKey: AppState.demoKey)
     }
 
-    // MARK: Start / Anmeldung
+    // MARK: Start
 
-    /// Nach dem Welcome-Screen: Besteht eine Sitzung (Cookie), geht es
-    /// direkt in die App — sonst zur Anmeldung.
+    /// Beim Öffnen: Sitzung prüfen. Mit gemerktem Stand steht die App sofort.
     func bootstrap() async {
+        guard api.hasSessionCookie else {
+            phase = .signedOut
+            return
+        }
+        if let cachedUser = api.cached(MeResponse.self, key: "me")?.user {
+            me = cachedUser
+            loadCached()
+            phase = .signedIn
+        }
         do {
-            let company = try await api.fetchCompany()
-            apply(company: company)
-            await reload()
-            phase = .main
+            let res: MeResponse = try await api.get("api/auth/me", cacheKey: "me")
+            if let user = res.user {
+                me = user
+                if phase != .signedIn {
+                    await refreshCompany()
+                    phase = .signedIn
+                }
+                await refreshAll()
+            } else {
+                clearLocal()
+                phase = .signedOut
+            }
         } catch {
-            phase = .login
+            if phase != .signedIn {
+                notice = error.localizedDescription
+                phase = .signedOut
+            }
         }
     }
 
-    func login(email: String, password: String) async {
-        isBusy = true
-        defer { isBusy = false }
-        do {
-            try await api.login(email: email, password: password)
-            UserDefaults.standard.set(email.lowercased(), forKey: emailKey)
-            let company = try await api.fetchCompany()
-            apply(company: company)
-            await reload()
-            isPreview = false
-            phase = .main
-        } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? "Anmeldung fehlgeschlagen."
-        }
+    private func loadCached() {
+        company = api.cached(CompanyResponse.self, key: "company")
+        shifts = api.cached(ShiftsResponse.self, key: "shifts")?.shifts?.items ?? []
+        tasks = api.cached(TasksResponse.self, key: "tasks")?.tasks?.items ?? []
+        schedule = api.cached(ScheduleResponse.self, key: "schedule")?.entries?.items ?? []
     }
 
-    func enterPreview() {
-        isPreview = true
-        userName = "Beispiel Nutzer"
-        userEmail = "demo@beispiel.de"
-        let company = DemoData.company
-        apply(company: company)
-        shifts = DemoData.shifts
-        tasks = DemoData.tasks
-        inspections = DemoData.inspections
-        overview = DemoData.overview
-        phase = .main
-    }
-
-    func logout() async {
-        if !isPreview { await api.logout() }
-        isPreview = false
+    private func clearLocal() {
+        api.clearCookies()
+        ResponseCache.clear()
+        setDemo(false)
+        me = nil
+        company = nil
         shifts = []
         tasks = []
-        inspections = []
-        overview = nil
-        companyName = nil
-        lens = .worker
-        phase = .login
+        schedule = []
+        inboxUnread = 0
+        chatUnread = 0
     }
 
-    private func apply(company: CompanyResponse) {
-        companyName = company.company?.name
-        sites = company.company?.sites ?? []
-        if company.isOwner {
-            lens = .admin
-        } else if company.myMemberRole == "client" {
-            lens = .client
-        } else {
-            lens = .worker
+    // MARK: Anmelden und Abmelden
+
+    /// Demo-Zugang: `POST /api/auth/demo` mit `{ "as": "admin" | "worker" }`.
+    func signInDemo(asWorker: Bool) async throws {
+        let _: OKResponse = try await api.request("POST", "api/auth/demo", body: ["as": asWorker ? "worker" : "admin"])
+        try await enter(demo: true)
+    }
+
+    /// Code anfordern: `POST /api/auth/code/request`.
+    func requestCode(email: String) async throws {
+        let _: OKResponse = try await api.request("POST", "api/auth/code/request", body: ["email": email])
+    }
+
+    /// Code prüfen und anmelden: `POST /api/auth/code/verify`.
+    /// Für ein neues Konto verlangt der Server den Namen (Grund „name“).
+    func verifyCode(email: String, code: String, name: String) async throws {
+        var body: [String: Any] = ["email": email, "code": code]
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        if !trimmed.isEmpty { body["name"] = trimmed }
+        let _: OKResponse = try await api.request("POST", "api/auth/code/verify", body: body)
+        try await enter(demo: false)
+    }
+
+    private func enter(demo: Bool) async throws {
+        ResponseCache.clear()
+        let res: MeResponse = try await api.get("api/auth/me", cacheKey: "me")
+        guard let user = res.user else {
+            throw APIError.unauthorized(message: T("Die Anmeldung hat nicht geklappt. Bitte versuch es noch einmal."))
         }
-        let myEmail = UserDefaults.standard.string(forKey: emailKey) ?? userEmail
-        if let me = company.members.first(where: { $0.email.lowercased() == myEmail.lowercased() }) {
-            userName = me.name
-            userEmail = me.email
-        } else if company.isOwner, let owner = company.members.first(where: { $0.memberRole == "admin" }) {
-            userName = owner.name
-            userEmail = owner.email
+        setDemo(demo)
+        me = user
+        notice = nil
+        await refreshCompany()
+        phase = .signedIn
+        await refreshAll()
+    }
+
+    /// Abmelden: `POST /api/auth/logout`, danach alles Lokale entfernen.
+    func signOut() async {
+        _ = try? await api.raw("POST", "api/auth/logout")
+        clearLocal()
+        phase = .signedOut
+    }
+
+    /// Nach einer Konto-Löschung: nur lokal aufräumen, der Server hat die Sitzung beendet.
+    func leaveAfterDeletion() {
+        clearLocal()
+        phase = .signedOut
+    }
+
+    /// Fehler einordnen: Bei abgelaufener Sitzung geht es zurück zur Anmeldung.
+    @discardableResult
+    func handle(_ error: Error) -> String {
+        if let apiError = error as? APIError, apiError.isUnauthorized, phase == .signedIn {
+            clearLocal()
+            notice = T("Deine Sitzung ist abgelaufen. Bitte melde dich neu an.")
+            phase = .signedOut
         }
+        return error.localizedDescription
     }
 
     // MARK: Laden
 
-    func reload() async {
-        if isPreview { return }
+    func refreshAll() async {
+        async let a: Void = refreshCompany()
+        async let b: Void = refreshShifts()
+        async let c: Void = refreshTasks()
+        async let d: Void = refreshSchedule()
+        async let e: Void = refreshBadges()
+        _ = await (a, b, c, d, e)
+    }
+
+    /// `GET /api/company`
+    func refreshCompany() async {
         do {
-            shifts = try await api.fetchShifts()
-            tasks = (try? await api.fetchTasks()) ?? tasks
-            if let insp = try? await api.fetchInspections() {
-                inspections = insp.inspections
-                if !insp.sites.isEmpty { sites = insp.sites }
-            }
-            if lens == .admin {
-                overview = try? await api.fetchOverview()
-            }
+            let res: CompanyResponse = try await api.get("api/company", cacheKey: "company")
+            company = res
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? "Laden fehlgeschlagen."
+            handle(error)
         }
     }
 
-    // MARK: Schicht-Aktionen
-
-    func startShift(label: String?, geo: GeoPoint?) async {
-        if isPreview {
-            let now = ISODate.string(Date())
-            shifts.insert(Shift(
-                id: UUID().uuidString, userEmail: userEmail, status: "running",
-                startAt: now, endAt: nil, startGeo: geo, endGeo: nil,
-                breaks: [], drives: [], label: label, note: nil, geoFlag: nil,
-                story: [], closeout: nil, offline: nil, createdAt: now
-            ), at: 0)
-            return
-        }
-        await run {
-            let shift = try await self.api.startShift(label: label, geo: geo)
-            self.shifts.insert(shift, at: 0)
-        }
-    }
-
-    func pauseShift() async { await patchActive(action: "pause") }
-    func resumeShift() async { await patchActive(action: "resume") }
-
-    private func patchActive(action: String) async {
-        guard let active = activeShift else { return }
-        if isPreview {
-            updateLocal(id: active.id) { shift in
-                let now = ISODate.string(Date())
-                if action == "pause" {
-                    shift.status = "paused"
-                    shift.breaks.append(BreakPeriod(id: UUID().uuidString, startAt: now, endAt: nil))
-                } else if action == "resume" {
-                    shift.status = "running"
-                    if let idx = shift.breaks.lastIndex(where: { $0.endAt == nil }) {
-                        shift.breaks[idx].endAt = now
-                    }
-                }
-            }
-            return
-        }
-        await run {
-            let updated = try await self.api.patchShift(id: active.id, action: action)
-            self.replace(updated)
-        }
-    }
-
-    func stopShift(geo: GeoPoint?, closeout: (condition: ConditionLevel, note: String?)?) async {
-        guard let active = activeShift else { return }
-        if isPreview {
-            updateLocal(id: active.id) { shift in
-                let now = ISODate.string(Date())
-                if let idx = shift.breaks.lastIndex(where: { $0.endAt == nil }) {
-                    shift.breaks[idx].endAt = now
-                }
-                shift.status = "done"
-                shift.endAt = now
-                shift.endGeo = geo
-                if let closeout {
-                    shift.closeout = ShiftCloseout(
-                        condition: closeout.condition, note: closeout.note,
-                        byEmail: userEmail, byName: userName, at: now
-                    )
-                }
-            }
-            return
-        }
-        await run {
-            let updated = try await self.api.stopShift(id: active.id, geo: geo, closeout: closeout)
-            self.replace(updated)
-        }
-    }
-
-    func addMoment(note: String?, photoDataURL: String?, geo: GeoPoint?) async {
-        guard let active = activeShift else { return }
-        if isPreview {
-            updateLocal(id: active.id) { shift in
-                var story = shift.story ?? []
-                story.append(StoryMoment(
-                    id: UUID().uuidString, note: note, photoUrl: photoDataURL,
-                    geo: geo, at: ISODate.string(Date())
-                ))
-                shift.story = story
-            }
-            return
-        }
-        await run {
-            let updated = try await self.api.addMoment(shiftId: active.id, note: note, photoDataURL: photoDataURL, geo: geo)
-            self.replace(updated)
-        }
-    }
-
-    func saveCloseout(shiftId: String, condition: ConditionLevel, note: String?) async {
-        if isPreview {
-            updateLocal(id: shiftId) { shift in
-                shift.closeout = ShiftCloseout(
-                    condition: condition, note: note,
-                    byEmail: userEmail, byName: userName, at: ISODate.string(Date())
-                )
-            }
-            return
-        }
-        await run {
-            let updated = try await self.api.saveCloseout(shiftId: shiftId, condition: condition, note: note)
-            self.replace(updated)
-        }
-    }
-
-    // MARK: Aufgaben + Kontrollen
-
-    func toggleArea(task: SchiftaTask, area: TaskArea) async {
-        let newDone = !area.done
-        if isPreview {
-            if let ti = tasks.firstIndex(where: { $0.id == task.id }),
-               let ai = tasks[ti].areas.firstIndex(where: { $0.id == area.id }) {
-                tasks[ti].areas[ai].done = newDone
-                tasks[ti].areas[ai].doneAt = newDone ? ISODate.string(Date()) : nil
-            }
-            return
-        }
-        await run {
-            let updated = try await self.api.toggleArea(taskId: task.id, areaId: area.id, done: newDone)
-            if let idx = self.tasks.firstIndex(where: { $0.id == updated.id }) {
-                self.tasks[idx] = updated
-            }
-        }
-    }
-
-    func createInspection(site: String, areas: [InspectionArea], note: String?, photoDataURL: String?) async {
-        if isPreview {
-            inspections.insert(Inspection(
-                id: UUID().uuidString, companyId: "demo-company", byEmail: userEmail,
-                byName: userName, byRole: lens == .client ? "client" : "admin",
-                site: site, at: ISODate.string(Date()), areas: areas, note: note, photo: photoDataURL
-            ), at: 0)
-            return
-        }
-        await run {
-            let created = try await self.api.createInspection(site: site, areas: areas, note: note, photoDataURL: photoDataURL)
-            self.inspections.insert(created, at: 0)
-        }
-    }
-
-    // MARK: Helfer
-
-    private func run(_ work: @escaping @MainActor () async throws -> Void) async {
-        isBusy = true
-        defer { isBusy = false }
+    /// `GET /api/shifts`
+    func refreshShifts() async {
         do {
-            try await work()
+            let res: ShiftsResponse = try await api.get("api/shifts", cacheKey: "shifts")
+            let fresh = res.shifts?.items ?? []
+            if fresh != shifts { shifts = fresh }
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? "Das hat nicht geklappt."
+            handle(error)
         }
     }
 
-    private func replace(_ shift: Shift) {
-        if let idx = shifts.firstIndex(where: { $0.id == shift.id }) {
-            shifts[idx] = shift
+    /// `GET /api/tasks`
+    func refreshTasks() async {
+        do {
+            let res: TasksResponse = try await api.get("api/tasks", cacheKey: "tasks")
+            let fresh = res.tasks?.items ?? []
+            if fresh != tasks { tasks = fresh }
+        } catch {
+            handle(error)
+        }
+    }
+
+    /// `GET /api/schedule`
+    func refreshSchedule() async {
+        do {
+            let res: ScheduleResponse = try await api.get("api/schedule", cacheKey: "schedule")
+            let fresh = res.entries?.items ?? []
+            if fresh != schedule { schedule = fresh }
+        } catch {
+            handle(error)
+        }
+    }
+
+    /// Ungelesenes für die Zeichen an Eingang und Chat.
+    func refreshBadges() async {
+        if let res: NotificationsResponse = try? await api.get("api/notifications", query: ["box": "inbox", "limit": "1"]) {
+            inboxUnread = res.unread ?? 0
+        }
+        if lens != .client, let res: ChatOverview = try? await api.get("api/chat") {
+            chatUnread = res.totalUnread ?? 0
+        }
+    }
+
+    // MARK: Schicht
+
+    private func upsert(_ shift: Shift) {
+        if let index = shifts.firstIndex(where: { $0.id == shift.id }) {
+            shifts[index] = shift
         } else {
             shifts.insert(shift, at: 0)
         }
     }
 
-    private func updateLocal(id: String, _ mutate: (inout Shift) -> Void) {
-        guard let idx = shifts.firstIndex(where: { $0.id == id }) else { return }
-        var copy = shifts[idx]
-        mutate(&copy)
-        shifts[idx] = copy
+    /// Schicht starten: `POST /api/shifts` mit Objekt und, falls erlaubt, Standort.
+    func startShift(label: String?) async {
+        guard !busyShift else { return }
+        busyShift = true
+        defer { busyShift = false }
+        let geo = await location.currentPoint()
+        var body: [String: Any] = [:]
+        if let label, !label.isEmpty { body["label"] = label }
+        if let geo { body["geo"] = geo }
+        do {
+            let res: ShiftResponse = try await api.request("POST", "api/shifts", body: body)
+            if let shift = res.shift { upsert(shift) }
+        } catch {
+            notice = handle(error)
+            await refreshShifts()
+        }
+    }
+
+    /// Pause, Weiter, Beenden: `PATCH /api/shifts` mit `action`.
+    /// Standort geht nur beim Beenden mit.
+    func shiftAction(_ action: String, shift: Shift) async {
+        guard !busyShift else { return }
+        busyShift = true
+        defer { busyShift = false }
+        var body: [String: Any] = ["id": shift.id, "action": action]
+        if action == "stop", let geo = await location.currentPoint() {
+            body["geo"] = geo
+        }
+        do {
+            let res: ShiftResponse = try await api.request("PATCH", "api/shifts", body: body)
+            if let updated = res.shift { upsert(updated) }
+        } catch {
+            notice = handle(error)
+            await refreshShifts()
+        }
+    }
+
+    // MARK: Aufgaben
+
+    /// Bereich abhaken: `PATCH /api/tasks` mit `action: "toggle"`, `areaId`, `done`.
+    func toggleArea(taskId: String, areaId: String) async {
+        guard let ti = tasks.firstIndex(where: { $0.id == taskId }),
+              let ai = tasks[ti].areas?.items.firstIndex(where: { $0.id == areaId }) else { return }
+        let before = tasks[ti]
+        let newValue = !(before.areas?.items[ai].isDone ?? false)
+        tasks[ti].areas?.items[ai].done = newValue
+        do {
+            let res: TaskResponse = try await api.request("PATCH", "api/tasks", body: [
+                "id": taskId, "action": "toggle", "areaId": areaId, "done": newValue,
+            ])
+            if let updated = res.task, let index = tasks.firstIndex(where: { $0.id == taskId }) {
+                tasks[index] = updated
+            }
+        } catch {
+            if let index = tasks.firstIndex(where: { $0.id == taskId }) { tasks[index] = before }
+            notice = handle(error)
+        }
     }
 }

@@ -1,0 +1,53 @@
+package de.schifta.app.core
+
+import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
+
+/**
+ * Kleine Geräte-Einstellungen (keine persönlichen Daten): Darstellung,
+ * Standort-Entscheidung, Demo-Kennzeichen. Bewusst SharedPreferences —
+ * synchron lesbar, damit beim Start nichts umspringt.
+ */
+class Settings(context: Context) {
+    private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    /** "system" | "light" | "dark" */
+    var theme: String
+        get() = prefs.getString("theme", "system") ?: "system"
+        set(v) {
+            prefs.edit().putString("theme", v).apply()
+            applyTheme()
+        }
+
+    fun applyTheme() {
+        AppCompatDelegate.setDefaultNightMode(
+            when (theme) {
+                "light" -> AppCompatDelegate.MODE_NIGHT_NO
+                "dark" -> AppCompatDelegate.MODE_NIGHT_YES
+                else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            },
+        )
+    }
+
+    /**
+     * Standort-Entscheidung in der App (vor dem System-Dialog):
+     * "unset" = noch nie gefragt · "yes" = einverstanden · "no" = ohne Standort.
+     */
+    var locationChoice: String
+        get() = prefs.getString("location", "unset") ?: "unset"
+        set(v) = prefs.edit().putString("location", v).apply()
+
+    /** Sitzung stammt aus „Demo ansehen" (Beispieldaten). */
+    var demo: Boolean
+        get() = prefs.getBoolean("demo", false)
+        set(v) = prefs.edit().putBoolean("demo", v).apply()
+
+    /** Zuletzt gewähltes Objekt für den Start. */
+    var lastLabel: String?
+        get() = prefs.getString("label", null)
+        set(v) = prefs.edit().putString("label", v).apply()
+
+    fun clearAccount() {
+        prefs.edit().remove("demo").remove("label").apply()
+    }
+}

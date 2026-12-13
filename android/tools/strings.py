@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""Quelle aller App-Texte in vier Sprachen. Deutsch ist die Vorlage.
+
+Aufruf (im Ordner android/):  python3 tools/strings.py
+Schreibt app/src/main/res/values{,-en,-pl,-ru}/strings.xml und bricht ab,
+wenn einer Sprache ein Schluessel fehlt. Neue Texte: hier eintragen, dann
+das Skript laufen lassen — nie eine strings.xml von Hand aendern.
+Polnisch und Russisch duzen wie das Deutsche.
+"""
+from pathlib import Path
+
+LANGS = ["de", "en", "pl", "ru"]
+
+S = {
+    # ── Allgemein ───────────────────────────────────────────────────────
+    "close": ["Schließen", "Close", "Zamknij", "Закрыть"],
+    "retry": ["Nochmal versuchen", "Try again", "Spróbuj ponownie", "Повторить"],
+    "loading": ["Lädt …", "Loading …", "Ładowanie …", "Загрузка …"],
+    "today": ["Heute", "Today", "Dzisiaj", "Сегодня"],
+    "tomorrow": ["Morgen", "Tomorrow", "Jutro", "Завтра"],
+    "on": ["Ein", "On", "Wł.", "Вкл."],
+    "off": ["Aus", "Off", "Wył.", "Выкл."],
+    "done": ["Erledigt", "Done", "Zrobione", "Готово"],
+    "open_state": ["Offen", "Open", "Do zrobienia", "Не сделано"],
+    "selected": ["Gewählt", "Selected", "Wybrano", "Выбрано"],
+    "expand": ["Aufklappen", "Expand", "Rozwiń", "Развернуть"],
+    "collapse": ["Zuklappen", "Collapse", "Zwiń", "Свернуть"],
+    "email": ["E-Mail-Adresse", "Email address", "Adres e-mail", "Адрес эл. почты"],
+    "send": ["Senden", "Send", "Wyślij", "Отправить"],
+    "error_network": [
+        "Keine Verbindung. Prüfe dein Internet und versuch es nochmal.",
+        "No connection. Check your internet and try again.",
+        "Brak połączenia. Sprawdź internet i spróbuj ponownie.",
+        "Нет соединения. Проверь интернет и попробуй ещё раз.",
+    ],
+    "error_generic": [
+        "Das hat nicht geklappt. Bitte versuch es nochmal.",
+        "That did not work. Please try again.",
+        "Nie udało się. Spróbuj ponownie.",
+        "Не получилось. Попробуй ещё раз.",
+    ],
+    "session_expired": [
+        "Du wurdest abgemeldet. Bitte melde dich neu an.",
+        "You were signed out. Please sign in again.",
+        "Wylogowano cię. Zaloguj się ponownie.",
+        "Ты вышел из аккаунта. Войди снова.",
+    ],
+    "unreachable_title": ["Keine Verbindung", "No connection", "Brak połączenia", "Нет соединения"],
+    "unreachable_text": [
+        "Schifta erreicht den Server gerade nicht. Deine Anmeldung bleibt erhalten.",
+        "Schifta cannot reach the server right now. You stay signed in.",
+        "Schifta nie może teraz połączyć się z serwerem. Pozostajesz zalogowany.",
+        "Schifta сейчас не может связаться с сервером. Ты остаёшься в аккаунте.",
+    ],
+    "time_range": ["%1$s – %2$s Uhr", "%1$s – %2$s", "%1$s – %2$s", "%1$s – %2$s"],
+    "time_from": ["Ab %1$s Uhr", "From %1$s", "Od %1$s", "С %1$s"],
+
+    # ── Willkommen und Anmeldung ────────────────────────────────────────
+    "welcome_title": [
+        "Zeit erfassen und den Dienstplan sehen.",
+        "Track your time and see your rota.",
+        "Rejestruj czas i sprawdzaj grafik.",
+        "Учёт времени и график смен.",
+    ],
+    "welcome_text": [
+        "Für Reinigungsfirmen und ihre Teams. Schicht mit einem Tipp starten, Aufgaben abhaken, mit dem Team schreiben.",
+        "For cleaning companies and their teams. Start a shift with one tap, tick off tasks, message your team.",
+        "Dla firm sprzątających i ich zespołów. Zacznij zmianę jednym dotknięciem, odhaczaj zadania, pisz z zespołem.",
+        "Для клининговых компаний и их команд. Начни смену одним касанием, отмечай задачи, пиши команде.",
+    ],
+    "login_with_email": ["Mit E-Mail anmelden", "Sign in with email", "Zaloguj się e-mailem", "Войти по эл. почте"],
+    "demo_view": ["Demo ansehen", "View demo", "Zobacz demo", "Посмотреть демо"],
+    "demo_text": [
+        "Sieh dir Schifta mit Beispieldaten an. Nichts davon ist echt, du brauchst kein Konto.",
+        "Look at Schifta with sample data. None of it is real and you need no account.",
+        "Zobacz Schiftę z przykładowymi danymi. Nic z tego nie jest prawdziwe, nie potrzebujesz konta.",
+        "Посмотри Schifta на примерах. Данные не настоящие, аккаунт не нужен.",
+    ],
+    "demo_as_worker": ["Als Mitarbeiter ansehen", "View as employee", "Zobacz jako pracownik", "Смотреть как сотрудник"],
+    "demo_as_lead": ["Als Leitung ansehen", "View as manager", "Zobacz jako kierownik", "Смотреть как руководитель"],
+    "demo_badge": ["Demo mit Beispieldaten", "Demo with sample data", "Demo z przykładowymi danymi", "Демо с примерами данных"],
+    "demo_end": ["Demo beenden", "Leave demo", "Zakończ demo", "Выйти из демо"],
+    "welcome_privacy_note": [
+        "Mit der Anmeldung gelten unsere Datenschutzhinweise.",
+        "By signing in you accept our privacy policy.",
+        "Logując się, akceptujesz naszą politykę prywatności.",
+        "Входя, ты принимаешь нашу политику конфиденциальности.",
+    ],
+    "privacy": ["Datenschutz", "Privacy policy", "Prywatność", "Конфиденциальность"],
+    "imprint": ["Impressum", "Legal notice", "Dane firmy", "Выходные данные"],
+    "login_title": ["Anmelden", "Sign in", "Logowanie", "Вход"],
+    "login_text": [
+        "Gib deine E-Mail-Adresse ein. Wir schicken dir einen Code mit 6 Ziffern, ein Passwort brauchst du nicht.",
+        "Enter your email address. We send you a 6-digit code, you need no password.",
+        "Wpisz swój adres e-mail. Wyślemy ci 6-cyfrowy kod, hasło nie jest potrzebne.",
+        "Введи адрес эл. почты. Мы пришлём код из 6 цифр, пароль не нужен.",
+    ],
+    "send_code": ["Code senden", "Send code", "Wyślij kod", "Отправить код"],
+    "code_sent": [
+        "Der Code ist unterwegs an %1$s. Er gilt 10 Minuten.",
+        "The code is on its way to %1$s. It is valid for 10 minutes.",
+        "Kod jest w drodze na %1$s. Jest ważny 10 minut.",
+        "Код отправлен на %1$s. Он действует 10 минут.",
+    ],
+    "code_label": ["Code mit 6 Ziffern", "6-digit code", "6-cyfrowy kod", "Код из 6 цифр"],
+    "your_name": ["Dein Name", "Your name", "Twoje imię i nazwisko", "Твоё имя"],
+    "need_name": [
+        "Zu dieser Adresse gibt es noch kein Konto. Gib deinen Namen an, dann schicken wir dir einen neuen Code.",
+        "There is no account for this address yet. Add your name and we send you a new code.",
+        "Dla tego adresu nie ma jeszcze konta. Podaj imię i nazwisko, a wyślemy nowy kod.",
+        "Для этого адреса ещё нет аккаунта. Укажи имя, и мы пришлём новый код.",
+    ],
+    "sign_in": ["Anmelden", "Sign in", "Zaloguj się", "Войти"],
+    "resend_code": ["Neuen Code senden", "Send a new code", "Wyślij nowy kod", "Отправить новый код"],
+    "other_email": ["Andere E-Mail-Adresse", "Use another email", "Inny adres e-mail", "Другой адрес"],
+    "sign_out": ["Abmelden", "Sign out", "Wyloguj się", "Выйти"],
+
+    # ── Leiste unten ────────────────────────────────────────────────────
+    "tab_today": ["Heute", "Today", "Dzisiaj", "Сегодня"],
+    "tab_tasks": ["Aufgaben", "Tasks", "Zadania", "Задачи"],
+    "tab_plan": ["Plan", "Rota", "Grafik", "График"],
+    "tab_chat": ["Chat", "Chat", "Czat", "Чат"],
+    "tab_inbox": ["Eingang", "Inbox", "Skrzynka", "Входящие"],
+
+    # ── Heute und Schicht ───────────────────────────────────────────────
+    "hello_name": ["Hallo, %1$s", "Hello, %1$s", "Cześć, %1$s", "Привет, %1$s"],
+    "where_today": ["Wo arbeitest du?", "Where are you working?", "Gdzie pracujesz?", "Где ты работаешь?"],
+    "start_shift": ["Schicht starten", "Start shift", "Zacznij zmianę", "Начать смену"],
+    "start_hint": [
+        "Ein Tipp, und die Zeit läuft.",
+        "One tap and the clock runs.",
+        "Jedno dotknięcie i czas biegnie.",
+        "Одно касание, и время пошло.",
+    ],
+    "running_since": ["Läuft seit %1$s Uhr", "Running since %1$s", "Trwa od %1$s", "Идёт с %1$s"],
+    "paused_since": ["Pause seit %1$s Uhr", "On break since %1$s", "Przerwa od %1$s", "Перерыв с %1$s"],
+    "break_total": ["Pause %1$s", "Break %1$s", "Przerwa %1$s", "Перерыв %1$s"],
+    "pause": ["Pause", "Break", "Przerwa", "Перерыв"],
+    "resume": ["Weiter", "Continue", "Dalej", "Продолжить"],
+    "end_shift": ["Beenden", "End", "Zakończ", "Закончить"],
+    "end_shift_title": ["Schicht beenden?", "End the shift?", "Zakończyć zmianę?", "Закончить смену?"],
+    "worked_so_far": ["Gearbeitet: %1$s", "Worked: %1$s", "Przepracowano: %1$s", "Отработано: %1$s"],
+    "condition_question": [
+        "Wie war der Zustand vor Ort?",
+        "How was the condition on site?",
+        "Jaki był stan na miejscu?",
+        "Каким было состояние на месте?",
+    ],
+    "condition_light": ["Leicht verschmutzt", "Lightly soiled", "Lekko zabrudzone", "Слегка загрязнено"],
+    "condition_normal": ["Normal", "Normal", "Normalnie", "Обычно"],
+    "condition_heavy": ["Stark verschmutzt", "Heavily soiled", "Mocno zabrudzone", "Сильно загрязнено"],
+    "note_optional": ["Notiz für die Leitung, wenn du magst", "Note for your manager, if you like", "Notatka dla kierownika, jeśli chcesz", "Заметка для руководителя, если хочешь"],
+    "end_now": ["Jetzt beenden", "End now", "Zakończ teraz", "Закончить сейчас"],
+    "today_shifts": ["Heute gearbeitet", "Worked today", "Dzisiaj przepracowane", "Отработано сегодня"],
+    "today_plan": ["Heute geplant", "Planned today", "Zaplanowane na dziś", "Запланировано на сегодня"],
+    "my_shift": ["Meine Schicht", "My shift", "Moja zmiana", "Моя смена"],
+    "location_none": [
+        "Kein Standort gefunden. Die Schicht wird ohne Standort erfasst.",
+        "No location found. The shift is recorded without location.",
+        "Nie znaleziono lokalizacji. Zmiana zostanie zapisana bez lokalizacji.",
+        "Местоположение не найдено. Смена записана без него.",
+    ],
+
+    # ── Standort: Erklär-Seite vor dem System-Dialog ────────────────────
+    "location_title": [
+        "Standort bei Start und Ende",
+        "Location at start and end",
+        "Lokalizacja na początku i na końcu",
+        "Местоположение в начале и в конце",
+    ],
+    "location_what": [
+        "Schifta erfasst deinen Standort genau zweimal: in dem Moment, in dem du eine Schicht startest, und in dem Moment, in dem du sie beendest.",
+        "Schifta records your location exactly twice: at the moment you start a shift and at the moment you end it.",
+        "Schifta zapisuje twoją lokalizację dokładnie dwa razy: w chwili rozpoczęcia zmiany i w chwili jej zakończenia.",
+        "Schifta записывает твоё местоположение ровно два раза: в момент начала смены и в момент её окончания.",
+    ],
+    "location_why": [
+        "Wozu: Der Standort wird mit der Schicht gespeichert. So sieht die Leitung deiner Firma, dass Start und Ende am Einsatzort waren. Sichtbar ist er für dich und für die Leitung deiner Firma.",
+        "Why: The location is stored with the shift. Your company’s management can see that start and end were on site. It is visible to you and to your company’s management.",
+        "Po co: Lokalizacja jest zapisywana razem ze zmianą. Kierownictwo twojej firmy widzi, że początek i koniec były na miejscu pracy. Widzisz ją ty i kierownictwo twojej firmy.",
+        "Зачем: местоположение сохраняется вместе со сменой. Руководство твоей компании видит, что начало и конец были на объекте. Его видишь ты и руководство твоей компании.",
+    ],
+    "location_never": [
+        "Nie im Hintergrund, nie bei geschlossener App, kein Bewegungsverlauf. Keine Werbung, kein Verkauf an Dritte.",
+        "Never in the background, never while the app is closed, no movement history. No advertising, no sale to third parties.",
+        "Nigdy w tle, nigdy przy zamkniętej aplikacji, bez historii przemieszczania. Bez reklam, bez sprzedaży osobom trzecim.",
+        "Никогда в фоне, никогда при закрытом приложении, без истории перемещений. Без рекламы, без продажи третьим лицам.",
+    ],
+    "location_optional": [
+        "Du kannst ablehnen. Dann wird deine Schicht ohne Standort erfasst, alles andere funktioniert wie gewohnt. Ändern kannst du das jederzeit unter Mehr, Standort.",
+        "You can decline. Your shift is then recorded without location and everything else works as usual. You can change this any time under More, Location.",
+        "Możesz odmówić. Wtedy zmiana zostanie zapisana bez lokalizacji, a wszystko inne działa jak zwykle. Możesz to zmienić w każdej chwili w Więcej, Lokalizacja.",
+        "Ты можешь отказаться. Тогда смена запишется без местоположения, всё остальное работает как обычно. Изменить это можно в любой момент: Ещё, Местоположение.",
+    ],
+    "location_allow": ["Standort erlauben", "Allow location", "Zezwól na lokalizację", "Разрешить местоположение"],
+    "location_decline": ["Ohne Standort fortfahren", "Continue without location", "Kontynuuj bez lokalizacji", "Продолжить без местоположения"],
+    "location_setting": ["Standort", "Location", "Lokalizacja", "Местоположение"],
+    "location_setting_hint": [
+        "Der Standort wird nur beim Start und beim Ende einer Schicht erfasst, nie im Hintergrund.",
+        "Location is only recorded when a shift starts and ends, never in the background.",
+        "Lokalizacja jest zapisywana tylko na początku i na końcu zmiany, nigdy w tle.",
+        "Местоположение записывается только в начале и в конце смены, никогда в фоне.",
+    ],
+
+    # ── Aufgaben ────────────────────────────────────────────────────────
+    "tasks_empty_title": ["Keine Aufgaben", "No tasks", "Brak zadań", "Задач нет"],
+    "tasks_empty_text": [
+        "Sobald dir die Leitung etwas zuteilt, steht es hier.",
+        "As soon as your manager assigns something, it shows up here.",
+        "Gdy kierownik coś ci przydzieli, pojawi się tutaj.",
+        "Когда руководитель что-то назначит, это появится здесь.",
+    ],
+    "tasks_earlier": ["Offen von früher", "Still open", "Zaległe", "Осталось с прошлых дней"],
+    "tasks_upcoming": ["Demnächst", "Coming up", "Wkrótce", "Скоро"],
+    "tasks_progress": ["%1$d von %2$d erledigt", "%1$d of %2$d done", "Zrobione: %1$d z %2$d", "Готово: %1$d из %2$d"],
+    "due_at": ["bis %1$s Uhr", "by %1$s", "do %1$s", "до %1$s"],
+
+    # ── Plan ────────────────────────────────────────────────────────────
+    "plan_title": ["Mein Plan", "My rota", "Mój grafik", "Мой график"],
+    "plan_empty_title": ["Nichts geplant", "Nothing planned", "Nic nie zaplanowano", "Ничего не запланировано"],
+    "plan_empty_text": [
+        "Deine kommenden Einsätze erscheinen hier, sobald die Leitung sie plant.",
+        "Your upcoming shifts appear here as soon as your manager plans them.",
+        "Twoje najbliższe zmiany pojawią się tutaj, gdy kierownik je zaplanuje.",
+        "Твои ближайшие смены появятся здесь, когда руководитель их запланирует.",
+    ],
+
+    # ── Chat ────────────────────────────────────────────────────────────
+    "chat_empty_title": ["Noch niemand da", "Nobody here yet", "Nikogo tu jeszcze nie ma", "Пока никого нет"],
+    "chat_empty_text": [
+        "Sobald dein Team in Schifta ist, kannst du hier schreiben.",
+        "As soon as your team is in Schifta you can write here.",
+        "Gdy twój zespół dołączy do Schifty, będziesz mógł tu pisać.",
+        "Когда твоя команда появится в Schifta, здесь можно будет писать.",
+    ],
+    "chat_no_company": [
+        "Der Chat läuft über deine Firma. Tritt zuerst einer Firma bei.",
+        "Chat runs through your company. Join a company first.",
+        "Czat działa w ramach firmy. Najpierw dołącz do firmy.",
+        "Чат работает внутри компании. Сначала присоединись к компании.",
+    ],
+    "chat_no_messages": ["Noch keine Nachricht", "No message yet", "Brak wiadomości", "Сообщений пока нет"],
+    "chat_start_title": ["Schreib die erste Nachricht", "Write the first message", "Napisz pierwszą wiadomość", "Напиши первое сообщение"],
+    "chat_start_text": [
+        "Nachrichten sehen nur ihr beide.",
+        "Only the two of you see these messages.",
+        "Te wiadomości widzicie tylko wy dwoje.",
+        "Эти сообщения видите только вы двое.",
+    ],
+    "chat_placeholder": ["Nachricht", "Message", "Wiadomość", "Сообщение"],
+    "message_options": ["Nachricht", "Message", "Wiadomość", "Сообщение"],
+    "report_message": ["Nachricht melden", "Report message", "Zgłoś wiadomość", "Пожаловаться на сообщение"],
+    "copy_text": ["Text kopieren", "Copy text", "Kopiuj tekst", "Копировать текст"],
+    "report_hint": [
+        "Melden öffnet eine vorbereitete E-Mail an Schifta. Wir prüfen jede Meldung.",
+        "Reporting opens a prepared email to Schifta. We review every report.",
+        "Zgłoszenie otwiera przygotowany e-mail do Schifty. Sprawdzamy każde zgłoszenie.",
+        "Жалоба открывает готовое письмо в Schifta. Мы проверяем каждую жалобу.",
+    ],
+    "report_subject": ["Schifta: Nachricht melden", "Schifta: report a message", "Schifta: zgłoszenie wiadomości", "Schifta: жалоба на сообщение"],
+    "report_body": [
+        "Ich melde diese Nachricht aus dem Schifta-Chat.\n\nVon: %1$s\nZeit: %2$s\nKennung: %3$s\n\nText:\n%4$s\n\nMein Grund:\n",
+        "I am reporting this message from the Schifta chat.\n\nFrom: %1$s\nTime: %2$s\nID: %3$s\n\nText:\n%4$s\n\nMy reason:\n",
+        "Zgłaszam tę wiadomość z czatu Schifta.\n\nOd: %1$s\nCzas: %2$s\nIdentyfikator: %3$s\n\nTreść:\n%4$s\n\nPowód:\n",
+        "Я жалуюсь на это сообщение из чата Schifta.\n\nОт: %1$s\nВремя: %2$s\nИдентификатор: %3$s\n\nТекст:\n%4$s\n\nПричина:\n",
+    ],
+    "report_no_mail": [
+        "Keine Mail-App gefunden. Schreib bitte an %1$s.",
+        "No mail app found. Please write to %1$s.",
+        "Nie znaleziono aplikacji pocztowej. Napisz na %1$s.",
+        "Почтовое приложение не найдено. Напиши на %1$s.",
+    ],
+
+    # ── Eingang ─────────────────────────────────────────────────────────
+    "inbox_empty_title": ["Nichts Neues", "Nothing new", "Nic nowego", "Ничего нового"],
+    "inbox_empty_text": [
+        "Hinweise zu Schichten, Aufgaben und Nachrichten landen hier.",
+        "Notices about shifts, tasks and messages land here.",
+        "Tu trafiają informacje o zmianach, zadaniach i wiadomościach.",
+        "Сюда приходят уведомления о сменах, задачах и сообщениях.",
+    ],
+    "mark_all_read": ["Alle gelesen", "Mark all read", "Wszystkie przeczytane", "Прочитать все"],
+    "archive": ["Archivieren", "Archive", "Archiwizuj", "В архив"],
+
+    # ── Stundenzettel ───────────────────────────────────────────────────
+    "timesheet_title": ["Stundenzettel", "Timesheet", "Karta czasu pracy", "Табель"],
+    "timesheet_empty": ["Keine Schichten in diesem Monat", "No shifts this month", "Brak zmian w tym miesiącu", "В этом месяце смен нет"],
+    "open_pdf": ["PDF öffnen", "Open PDF", "Otwórz PDF", "Открыть PDF"],
+    "share_pdf": ["PDF teilen", "Share PDF", "Udostępnij PDF", "Поделиться PDF"],
+    "month_prev": ["Monat davor", "Previous month", "Poprzedni miesiąc", "Предыдущий месяц"],
+    "month_next": ["Monat danach", "Next month", "Następny miesiąc", "Следующий месяц"],
+
+    # ── Leitung ─────────────────────────────────────────────────────────
+    "overview_present": ["%1$d von %2$d arbeiten gerade", "%1$d of %2$d working now", "Teraz pracuje %1$d z %2$d", "Сейчас работают %1$d из %2$d"],
+    "overview_hint": ["Stand von eben. Zieh nach unten zum Neuladen.", "As of just now. Pull down to refresh.", "Stan sprzed chwili. Przeciągnij w dół, aby odświeżyć.", "Данные на сейчас. Потяни вниз, чтобы обновить."],
+    "working_since": ["Arbeitet seit %1$s Uhr", "Working since %1$s", "Pracuje od %1$s", "Работает с %1$s"],
+    "finished_at": ["Fertig seit %1$s Uhr", "Finished at %1$s", "Skończone o %1$s", "Закончено в %1$s"],
+    "planned_range": ["Geplant %1$s – %2$s Uhr", "Planned %1$s – %2$s", "Plan: %1$s – %2$s", "По графику %1$s – %2$s"],
+    "planned_from": ["Geplant ab %1$s Uhr", "Planned from %1$s", "Plan: od %1$s", "По графику с %1$s"],
+    "not_working": ["Heute nicht im Einsatz", "Not working today", "Dziś nie pracuje", "Сегодня не работает"],
+    "team_title": ["Team", "Team", "Zespół", "Команда"],
+    "team_empty_title": ["Noch kein Team", "No team yet", "Jeszcze brak zespołu", "Команды пока нет"],
+    "team_empty_text": [
+        "Lade dein Team in der Web-Ansicht von Schifta ein.",
+        "Invite your team in the web view of Schifta.",
+        "Zaproś zespół w wersji przeglądarkowej Schifty.",
+        "Пригласи команду в веб-версии Schifta.",
+    ],
+    "role_lead": ["Leitung", "Manager", "Kierownik", "Руководитель"],
+    "role_worker": ["Mitarbeit", "Employee", "Pracownik", "Сотрудник"],
+    "role_client": ["Auftraggeber", "Client", "Zleceniodawca", "Заказчик"],
+    "sites_title": ["Objekte", "Sites", "Obiekty", "Объекты"],
+    "sites_empty_title": ["Noch keine Objekte", "No sites yet", "Jeszcze brak obiektów", "Объектов пока нет"],
+    "sites_empty_text": [
+        "Objekte legst du in der Web-Ansicht von Schifta an.",
+        "You add sites in the web view of Schifta.",
+        "Obiekty dodasz w wersji przeglądarkowej Schifty.",
+        "Объекты добавляются в веб-версии Schifta.",
+    ],
+    "site_radius": ["Umkreis %1$d m", "Radius %1$d m", "Promień %1$d m", "Радиус %1$d м"],
+
+    # ── Mehr ────────────────────────────────────────────────────────────
+    "settings_title": ["Mehr", "More", "Więcej", "Ещё"],
+    "language": ["Sprache", "Language", "Język", "Язык"],
+    "language_system": ["Gerätesprache", "Device language", "Język urządzenia", "Язык устройства"],
+    "appearance": ["Darstellung", "Appearance", "Wygląd", "Оформление"],
+    "theme_system": ["Wie das Gerät", "Same as device", "Jak urządzenie", "Как на устройстве"],
+    "theme_light": ["Hell", "Light", "Jasny", "Светлое"],
+    "theme_dark": ["Dunkel", "Dark", "Ciemny", "Тёмное"],
+    "export_data": ["Meine Daten exportieren", "Export my data", "Eksportuj moje dane", "Экспорт моих данных"],
+    "plan_managed": [
+        "Der Tarif deiner Firma wird von der Firmenleitung verwaltet.",
+        "Your company’s plan is managed by the company owner.",
+        "Planem twojej firmy zarządza właściciel firmy.",
+        "Тарифом компании управляет её владелец.",
+    ],
+    "version": ["Schifta %1$s", "Schifta %1$s", "Schifta %1$s", "Schifta %1$s"],
+    "delete_account": ["Konto löschen", "Delete account", "Usuń konto", "Удалить аккаунт"],
+    "delete_what": [
+        "Dein Konto wird sofort und endgültig gelöscht: dein Zugang, dein Profil, deine Hinweise und deine Verträge in Schifta.",
+        "Your account is deleted immediately and permanently: your access, your profile, your notices and your contracts in Schifta.",
+        "Twoje konto zostanie usunięte natychmiast i na stałe: dostęp, profil, powiadomienia i umowy w Schifcie.",
+        "Аккаунт удаляется сразу и навсегда: доступ, профиль, уведомления и договоры в Schifta.",
+    ],
+    "delete_kept": [
+        "Arbeitszeiten, die du für eine Firma erfasst hast, bleiben bei dieser Firma. Sie muss sie nach dem Gesetz aufbewahren (Mindestlohngesetz § 17, Steuerrecht). Ohne Firma werden auch deine Zeiten gelöscht.",
+        "Working times you recorded for a company stay with that company. It is legally required to keep them (German Minimum Wage Act § 17, tax law). Without a company your times are deleted too.",
+        "Czas pracy zapisany dla firmy pozostaje w tej firmie. Musi go przechowywać zgodnie z prawem (niemiecka ustawa o płacy minimalnej § 17, prawo podatkowe). Bez firmy usuwane są także twoje czasy.",
+        "Рабочее время, записанное для компании, остаётся у неё. Она обязана хранить его по закону (немецкий закон о минимальной оплате труда § 17, налоговое право). Без компании удаляется и твоё время.",
+    ],
+    "delete_confirm_hint": [
+        "Tippe zur Bestätigung deine E-Mail-Adresse ein: %1$s",
+        "Type your email address to confirm: %1$s",
+        "Aby potwierdzić, wpisz swój adres e-mail: %1$s",
+        "Для подтверждения введи свой адрес эл. почты: %1$s",
+    ],
+    "delete_now": ["Konto endgültig löschen", "Delete account permanently", "Usuń konto na stałe", "Удалить аккаунт навсегда"],
+    "delete_on_web": ["Lieber im Browser löschen", "Delete in the browser instead", "Usuń w przeglądarce", "Удалить в браузере"],
+    "delete_demo": [
+        "Das hier ist das Demo-Konto mit Beispieldaten. Es wird nicht gelöscht. In einem echten Konto gibst du an dieser Stelle deine E-Mail-Adresse ein und löschst dein Konto sofort.",
+        "This is the demo account with sample data. It is not deleted. In a real account you type your email address here and delete your account right away.",
+        "To jest konto demo z przykładowymi danymi. Nie zostanie usunięte. W prawdziwym koncie wpisujesz tutaj swój adres e-mail i od razu usuwasz konto.",
+        "Это демо-аккаунт с примерами данных. Он не удаляется. В настоящем аккаунте здесь вводится адрес эл. почты, и аккаунт удаляется сразу.",
+    ],
+    "account_deleted": ["Dein Konto ist gelöscht.", "Your account is deleted.", "Twoje konto zostało usunięte.", "Твой аккаунт удалён."],
+}
+
+# Mengen-Texte: (one, few, many, other) je Sprache; Deutsch/Englisch nutzen nur one/other.
+P = {
+    "shift_count": {
+        "de": {"one": "%d Schicht", "other": "%d Schichten"},
+        "en": {"one": "%d shift", "other": "%d shifts"},
+        "pl": {"one": "%d zmiana", "few": "%d zmiany", "many": "%d zmian", "other": "%d zmiany"},
+        "ru": {"one": "%d смена", "few": "%d смены", "many": "%d смен", "other": "%d смены"},
+    },
+}
+
+BANNED = ["stempel", "macher"]
+
+
+def esc(text: str) -> str:
+    text = text.replace("\\", "\\\\").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    text = text.replace("'", "\\'").replace('"', '\\"').replace("\n", "\\n")
+    if text[:1] in ("?", "@"):
+        text = "\\" + text
+    return text
+
+
+def main() -> None:
+    res = Path(__file__).resolve().parents[1] / "app/src/main/res"
+    for i, lang in enumerate(LANGS):
+        lines = ['<?xml version="1.0" encoding="utf-8"?>', "<!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->", "<resources>"]
+        if lang == "de":
+            lines.append('    <string name="app_name" translatable="false">Schifta</string>')
+        for key, values in S.items():
+            assert len(values) == len(LANGS), f"{key}: {len(values)} statt {len(LANGS)} Sprachen"
+            value = values[i]
+            assert value.strip(), f"{key}/{lang} ist leer"
+            for word in BANNED:
+                assert word not in value.lower(), f"verbotenes Wort in {key}/{lang}"
+            lines.append(f'    <string name="{key}">{esc(value)}</string>')
+        for key, per_lang in P.items():
+            lines.append(f'    <plurals name="{key}">')
+            for quantity, value in per_lang[lang].items():
+                lines.append(f'        <item quantity="{quantity}">{esc(value)}</item>')
+            lines.append("    </plurals>")
+        lines.append("</resources>")
+        folder = res / ("values" if lang == "de" else f"values-{lang}")
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "strings.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print(lang, len(S), "Texte")
+
+
+if __name__ == "__main__":
+    main()

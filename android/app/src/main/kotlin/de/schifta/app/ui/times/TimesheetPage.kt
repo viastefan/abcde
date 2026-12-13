@@ -1,0 +1,137 @@
+package de.schifta.app.ui.times
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.schifta.app.R
+import de.schifta.app.core.Fmt
+import de.schifta.app.ui.Intents
+import de.schifta.app.ui.MainViewModel
+import de.schifta.app.ui.UiText
+import de.schifta.app.ui.components.EmptyState
+import de.schifta.app.ui.components.LoadingBox
+import de.schifta.app.ui.components.Page
+import de.schifta.app.ui.components.PrimaryButton
+import de.schifta.app.ui.components.RoundKey
+import de.schifta.app.ui.components.SoftCard
+import de.schifta.app.ui.components.TextKey
+import de.schifta.app.ui.components.VSpace
+import de.schifta.app.ui.home.ShiftCard
+import de.schifta.app.ui.home.appLocale
+import de.schifta.app.ui.theme.Schifta
+import de.schifta.app.ui.toUiText
+import kotlinx.coroutines.launch
+import java.time.YearMonth
+
+private const val PDF = "application/pdf"
+
+/**
+ * Stundenzettel: Schichten eines Monats (GET /api/shifts) mit Summe;
+ * das PDF kommt vom Server (GET /api/export/pdf?kind=times) und lässt sich
+ * öffnen oder teilen (FileProvider, keine Speicher-Rechte).
+ */
+@Composable
+fun TimesheetPage(vm: MainViewModel, onClose: () -> Unit) {
+    val c = Schifta.colors
+    val context = LocalContext.current
+    val locale = appLocale()
+    val scope = rememberCoroutineScope()
+    val shifts by vm.shifts.data.collectAsStateWithLifecycle()
+    var back by rememberSaveable { mutableIntStateOf(0) }
+    var busy by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { vm.shifts.refresh() }
+
+    val month = YearMonth.now().minusMonths(back.toLong())
+    val from = month.atDay(1)
+    val to = if (back == 0) Fmt.today() else month.atEndOfMonth()
+    val inMonth = shifts.orEmpty()
+        .filter { !it.isActive }
+        .filter { s -> Fmt.localDate(s.startAt)?.let { YearMonth.from(it) == month } == true }
+        .sortedByDescending { it.startAt }
+    val total = inMonth.sumOf { it.netMs() }
+
+    val pdf: (Boolean) -> Unit = { share ->
+        if (!busy) {
+            busy = true
+            scope.launch {
+                val result = vm.timesheetPdf(from, to)
+                busy = false
+                val file = result.getOrNull()
+                if (file == null) {
+                    vm.say(result.exceptionOrNull()?.toUiText() ?: UiText.Res(R.string.error_generic))
+                } else if (share) {
+                    Intents.shareFile(context, file, PDF, context.getString(R.string.share_pdf))
+                } else if (!Intents.openFile(context, file, PDF)) {
+                    // Keine PDF-App auf dem Gerät: dann über das Teilen-Menü.
+                    Intents.shareFile(context, file, PDF, context.getString(R.string.share_pdf))
+                }
+            }
+        }
+    }
+
+    Page(stringResource(R.string.timesheet_title), onClose = onClose) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            RoundKey(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(R.string.month_prev), { if (back < 24) back += 1 })
+            Text(
+                Fmt.month(from, locale),
+                style = MaterialTheme.typography.titleLarge,
+                color = c.ink,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f),
+            )
+            if (back > 0) {
+                RoundKey(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.month_next), { back -= 1 })
+            } else {
+                Spacer(Modifier.size(48.dp))
+            }
+        }
+        VSpace(16.dp)
+        SoftCard(color = c.accentSoft) {
+            Text(Fmt.duration(total), style = MaterialTheme.typography.displaySmall, color = c.ink)
+            Text(
+                pluralStringResource(R.plurals.shift_count, inMonth.size, inMonth.size),
+                style = MaterialTheme.typography.bodyLarge,
+                color = c.soft,
+            )
+        }
+        VSpace(16.dp)
+        PrimaryButton(stringResource(R.string.open_pdf), { pdf(false) }, loading = busy)
+        TextKey(stringResource(R.string.share_pdf), { pdf(true) }, Modifier.fillMaxWidth())
+        VSpace(12.dp)
+        when {
+            shifts == null -> LoadingBox()
+            inMonth.isEmpty() -> EmptyState(stringResource(R.string.timesheet_empty))
+            else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                inMonth.forEach { s ->
+                    ShiftCard(s, showDay = Fmt.localDate(s.startAt)?.let { Fmt.dayShort(it, locale) })
+                }
+            }
+        }
+    }
+}
