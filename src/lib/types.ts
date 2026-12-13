@@ -92,6 +92,12 @@ export type StoredUser = {
   lastLoginAt?: string;
   /** Wann die Einladungs-Mail zuletzt rausging (Admin-Anlage). */
   invitedAt?: string;
+  /** Daten-Übernahme: Telefon, Eintritt, Vertragsstunden (Stammdaten). */
+  phone?: string;
+  startDate?: string;
+  weeklyHours?: number;
+  /** Aus einer Daten-Übernahme angelegt (Charge) — „importiert, noch nicht eingeladen", bis invitedAt gesetzt ist. */
+  importBatchId?: string;
   createdAt: string;
 };
 
@@ -123,6 +129,12 @@ export type JobSite = {
    * Admin) sehen die Kontroll-Historie des Objekts.
    */
   clientEmail?: string;
+  /** Kunde/Auftraggeber dieses Objekts (Daten-Übernahme, lib/customers). */
+  customerId?: string;
+  /** Bereiche des Objekts mit ihrer Checkliste (Daten-Übernahme). */
+  areas?: { label: string; icon: string; checklist?: string[] }[];
+  /** Aus einer Daten-Übernahme angelegt (Charge). */
+  importBatchId?: string;
 };
 
 /** Standard-Radius für neue Einsatzorte, solange der Admin nichts anderes setzt. */
@@ -484,17 +496,29 @@ export type ShiftStatus = "running" | "paused" | "done";
  * erfasste Zeiten frei oder schickt sie mit einem Kommentar zurück.
  * Fehlt das Feld, ist die Schicht „offen" (noch nicht entschieden).
  * Freigegebene Zeiten sind die Grundlage für Rechnungen und die
- * Lohn-Vorbereitung; eine Änderung an einer freigegebenen Schicht
- * löscht die Freigabe (neue Freigabe nötig).
+ * Lohn-Vorbereitung. Seit der Sicherheits-Runde (13.12.2026) ist eine
+ * freigegebene Schicht GESPERRT (lib/approval): Korrekturen nur als
+ * neuer, verweisender Datensatz (Shift.correctsShiftId).
  */
 export type ShiftApproval = {
   status: "freigegeben" | "zurueck";
   /** E-Mail + Name des entscheidenden Admins. */
   by: string;
   byName?: string;
+  /** Server-Zeit der Entscheidung. */
   at: string;
   /** Kurzer Kommentar — Pflicht beim Zurückschicken, sonst optional. */
   comment?: string;
+  /** Prüfsumme der freigegebenen Werte (lib/approval.shiftTimeDigest). */
+  digest?: string;
+  /** Die exakt freigegebenen Werte (lesbarer Schnappschuss). */
+  snapshot?: {
+    startAt: string;
+    endAt: string | null;
+    netMinutes: number;
+    breakMinutes: number;
+    driveMinutes: number;
+  };
 };
 
 /** Ein festgehaltener Moment der Session-Story (Foto/Notiz, Standort + Zeit automatisch). */
@@ -561,6 +585,18 @@ export type Shift = {
   offline?: boolean;
   /** Schicht-Abschluss der Arbeitskraft (Zustand + optionaler Kurztext). */
   closeout?: ShiftCloseout;
+  /**
+   * Korrektur-Vorgang (Sicherheits-Runde): Diese Schicht ersetzt für
+   * Lohn und Export die freigegebene Schicht mit dieser ID. Das Original
+   * bleibt unverändert lesbar.
+   */
+  correctsShiftId?: string;
+  /** Pflicht-Begründung der Korrektur. */
+  correctionReason?: string;
+  /** Wer die Korrektur angelegt hat (E-Mail). */
+  correctedBy?: string;
+  /** Herkunft aus einer Daten-Übernahme (Import-Charge) — Archiv-Zeit. */
+  importBatchId?: string;
   createdAt: string;
 };
 
@@ -605,6 +641,12 @@ export type TimeCorrection = {
   decisionNote?: string;
   /** Bei Freigabe: die erzeugte Schicht. */
   shiftId?: string;
+  /**
+   * Korrektur einer FREIGEGEBENEN Schicht (Sicherheits-Runde): Der
+   * Nachtrag ersetzt bei Freigabe diese Schicht für Lohn und Export;
+   * das Original bleibt unverändert lesbar.
+   */
+  correctsShiftId?: string;
   createdAt: string;
 };
 
@@ -883,6 +925,11 @@ export type ScheduleEntry = {
       originalDate ist das Soll-Datum der Instanz (für „ab hier"/„Serie"). */
   seriesId?: string;
   originalDate?: string;
+  /** Aus einer Daten-Übernahme (Charge); historic = lag beim Import in der Vergangenheit. */
+  importBatchId?: string;
+  historic?: boolean;
+  /** Eingesprungen für diese Person (Name) — per Vertretung oder Tausch. */
+  coverFrom?: string;
   createdAt: string;
 };
 

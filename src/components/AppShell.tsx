@@ -393,7 +393,7 @@ function SidebarNav({
       const res = await fetch("/api/game/me", { cache: "no-store" }).catch(() => null);
       if (!res?.ok) return;
       const d = await res.json().catch(() => null);
-      if (!d) return;
+      if (!d || d.enabled === false) return;
       setGame({
         balance: d.balance || 0,
         level: d.level?.level || 1,
@@ -518,8 +518,8 @@ function SidebarNav({
           <img src="/icons3d/pokal.png" alt="" aria-hidden className="h-11 w-11 shrink-0 object-contain" />
           <span className="min-w-0 flex-1">
             <span className="block text-[14.5px] font-bold tracking-tight">Belohnungen</span>
-            <span className="block truncate text-[12.5px] font-semibold text-soft">
-              {game ? `${game.balance} Coins · Level ${game.level}` : "Coins, Level & Pokale"}
+            <span className="block truncate text-[14px] font-semibold">
+              {game ? `${game.balance} Punkte, ${game.levelName}` : "Punkte, Stufen und Prämien"}
             </span>
             {game && (
               <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-fill">

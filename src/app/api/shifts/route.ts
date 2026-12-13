@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { evaluateGeoFlag } from "@/lib/geo";
-import { awardShiftDone, type AwardFeedback } from "@/lib/game";
+import { awardSafe, awardShiftDone, type AwardFeedback } from "@/lib/game";
 import { berlinDateStr } from "@/lib/planist";
 import { listEntries } from "@/lib/planning";
 import { notifyUser } from "@/lib/notify";
@@ -149,13 +149,37 @@ async function gameFeedbackForStop(user: SessionUser, shift: Shift): Promise<Awa
       const plan = ph * 60 + pm;
       onTime = actual <= plan + 5 && actual >= plan - 45;
     }
-    return await awardShiftDone({
+    const done = await awardShiftDone({
       companyId: company.id,
       userEmail: user.email,
       shiftId: shift.id,
       onTime,
       at: shift.endAt || new Date().toISOString(),
     });
+    // Eingesprungen: der heutige Einsatz war eine Vertretung/Übernahme.
+    if (planned?.coverFrom) {
+      await awardSafe({
+        companyId: company.id,
+        userEmail: user.email,
+        kind: "eingesprungen",
+        coins: 0,
+        reason: `Eingesprungen für ${planned.coverFrom}`,
+        refId: `cover:${planned.id}`,
+      });
+    }
+    // Hilfe fürs Team: eine echte Übergabe-Notiz (mind. 20 Zeichen) beim Abschluss.
+    if ((shift.closeout?.note || "").trim().length >= 20) {
+      const extra = await awardSafe({
+        companyId: company.id,
+        userEmail: user.email,
+        kind: "uebergabe",
+        coins: 0,
+        reason: "Übergabe-Notiz geschrieben",
+        refId: shift.id,
+      });
+      if (extra) return { ...extra, coinsAwarded: done.coinsAwarded + extra.coinsAwarded, newTrophies: done.newTrophies, levelUp: done.levelUp || extra.levelUp };
+    }
+    return done;
   } catch {
     return null;
   }
@@ -172,6 +196,15 @@ export async function POST(req: Request) {
   const now = new Date().toISOString();
   // Offline erfasster Start (Phase H): Geräte-Zeit zählt, ehrlich markiert.
   const start = clientTime(body);
+  // Keine Überschneidung (Sicherheits-Runde, 13.12.2026): Ein spät
+  // nachgereichter Offline-Start darf nie in eine schon beendete Schicht
+  // derselben Person fallen — sonst zählte dieselbe Zeit doppelt.
+  const lastEnd = existing
+    .map((s) => s.endAt || "")
+    .filter(Boolean)
+    .sort()
+    .pop();
+  if (lastEnd && start.at < lastEnd) start.at = lastEnd;
   const shift: Shift = {
     id: randomUUID(),
     userEmail: user.email,

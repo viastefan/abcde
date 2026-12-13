@@ -14,6 +14,7 @@
  * Cache löschen (lokale Daten zurücksetzen, mit Bestätigung) und
  * Abmelden. Textarm, ruhig, eine Ebene pro Thema.
  */
+import ImportWizard from "./ImportWizard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LOCALES } from "@/lib/i18n";
 import { LICENSES } from "@/lib/licenses-data";
@@ -51,6 +52,13 @@ type PrivacyInfo = {
  * Einstellungen, die Ruhe der Vorlage zählt.
  */
 const SETTINGS_ICONS: Record<string, React.ReactNode> = {
+  importieren: (
+    <>
+      <path d="M12 4v10" />
+      <path d="M8 10l4 4 4-4" />
+      <path d="M5 16v2.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V16" />
+    </>
+  ),
   profil: (
     <>
       <circle cx="12" cy="8" r="3.6" />
@@ -360,6 +368,7 @@ export default function SettingsView({
   // Tarif-Karte der Hauptansicht (Muse-Vorlage: die grosse Karte
   // direkt unter dem Titel zeigt den aktuellen Plan + Status).
   const [tarifStand, setTarifStand] = useState<TarifStand | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
   useEffect(() => {
     let alive = true;
     void loadTarifStand().then((s) => {
@@ -959,6 +968,9 @@ export default function SettingsView({
           <GroupRow icon="profil" title="Profil" first onClick={() => setPanel("profil")} />
           <GroupRow icon="calendar" title="Verfügbarkeit & Pensum" onClick={() => setPanel("verfuegbarkeit")} />
           <GroupRow icon="plug" title="Konnektoren" onClick={() => setPanel("konnektoren")} />
+          {tarifStand?.isOwner && (
+            <GroupRow icon="importieren" title="Daten übernehmen" onClick={() => setImportOpen(true)} />
+          )}
           <GroupRow icon="geraete" title="Geräte & Sitzungen" onClick={() => setPanel("geraete")} />
           <GroupRow icon="shield" title="Datenschutz" onClick={() => setPanel("datenschutz")} />
           <GroupRow icon="pin" title="Standort-Freigabe" onClick={() => setPanel("standort")} />
@@ -1024,6 +1036,8 @@ export default function SettingsView({
           </div>
         </div>
       )}
+
+      <ImportWizard open={importOpen} onClose={() => setImportOpen(false)} />
 
       {/* KI-Eingabefeld unten ist RAUS (Stefan, 12.12.2026,
           11:15 Uhr): Die Einstellungen enden sauber mit den

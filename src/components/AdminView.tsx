@@ -77,6 +77,10 @@ type TimeRowInfo = {
   /** Nachtrag (Bündel 10): Schicht aus freigegebenem Zeit-Nachtrag. */
   lateEntry?: boolean;
   approval?: { status: "freigegeben" | "zurueck"; byName?: string; at: string; comment?: string };
+  /** Freigabe-Prüfung gegen den Schnappschuss (Sicherheits-Runde). */
+  approvalCheck?: "ok" | "abweichung" | "ohne-pruefsumme" | "offen";
+  correctsShiftId?: string;
+  correctionReason?: string;
   /** Arbeitsschein (Bündel 8): Zeitstempel der Unterschriften, falls vorhanden. */
   signedEmployee?: string;
   signedCustomer?: string;
@@ -156,6 +160,9 @@ export default function AdminView() {
   const [times, setTimes] = useState<TimeRowInfo[]>([]);
   const [backComments, setBackComments] = useState<Record<string, string>>({});
   const [timesNote, setTimesNote] = useState("");
+  // Korrektur-Vorgang für freigegebene (gesperrte) Schichten.
+  const [fixRow, setFixRow] = useState<string | null>(null);
+  const [fixForm, setFixForm] = useState({ start: "", end: "", pause: "0", reason: "" });
   const [automations, setAutomations] = useState<AutomationInfo | null>(null);
 
   // Zeit-Nachträge (Bündel 10): ausstehende Anträge über den Zeiten.
@@ -477,6 +484,33 @@ export default function AdminView() {
       const data = res ? await res.json().catch(() => ({})) : {};
       setTimesNote(data.error || "Fehlgeschlagen.");
     }
+    setBusy(false);
+  }
+
+  /** Korrektur einer freigegebenen Schicht als neuer, verweisender Eintrag. */
+  async function submitFix(row: TimeRowInfo) {
+    const day = row.startAt.slice(0, 10);
+    const toIso = (t: string) => new Date(`${day}T${t}:00`).toISOString();
+    let endIso = toIso(fixForm.end);
+    if (fixForm.end <= fixForm.start) endIso = new Date(new Date(endIso).getTime() + 86400000).toISOString();
+    setBusy(true);
+    const res = await fetch("/api/admin/times", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        shiftId: row.id,
+        startAt: toIso(fixForm.start),
+        endAt: endIso,
+        breakMinutes: Number(fixForm.pause) || 0,
+        reason: fixForm.reason,
+      }),
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    if (res?.ok) {
+      setTimesNote("Korrektur angelegt. Das Original bleibt lesbar.");
+      setFixRow(null);
+      await load();
+    } else setTimesNote(data.error || "Fehlgeschlagen.");
     setBusy(false);
   }
 
@@ -1428,7 +1462,42 @@ export default function AdminView() {
                     )}{" "}
                     —{" "}
                     {row.approval?.status === "freigegeben" ? (
-                      <span className="font-semibold text-live">freigegeben</span>
+                      <>
+                        <span className="font-semibold text-live">
+                          {row.correctsShiftId ? "korrigiert und gesperrt" : "freigegeben und gesperrt"}
+                        </span>
+                        {row.approvalCheck === "abweichung" && (
+                          <span className="font-semibold text-warn"> · weicht vom freigegebenen Stand ab</span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const hm = (iso?: string) =>
+                              iso ? new Date(iso).toTimeString().slice(0, 5) : "";
+                            setFixForm({ start: hm(row.startAt), end: hm(row.endAt), pause: String(row.breakMinutes || 0), reason: "" });
+                            setFixRow(fixRow === row.id ? null : row.id);
+                          }}
+                          className="ml-2 rounded-full bg-fill px-3 py-1 text-sm font-semibold text-ink"
+                        >
+                          Korrigieren
+                        </button>
+                        {fixRow === row.id && (
+                          <span className="mt-3 flex flex-wrap items-center gap-2">
+                            <input type="time" value={fixForm.start} onChange={(e) => setFixForm({ ...fixForm, start: e.target.value })} className="h-10 rounded-xl bg-fill px-3 text-[15px] text-ink" aria-label="Start" />
+                            <input type="time" value={fixForm.end} onChange={(e) => setFixForm({ ...fixForm, end: e.target.value })} className="h-10 rounded-xl bg-fill px-3 text-[15px] text-ink" aria-label="Ende" />
+                            <input type="number" min={0} value={fixForm.pause} onChange={(e) => setFixForm({ ...fixForm, pause: e.target.value })} className="h-10 w-24 rounded-xl bg-fill px-3 text-[15px] text-ink" aria-label="Pause in Minuten" />
+                            <input value={fixForm.reason} onChange={(e) => setFixForm({ ...fixForm, reason: e.target.value })} placeholder="Grund der Korrektur" className="h-10 min-w-[200px] flex-1 rounded-xl bg-fill px-3 text-[15px] text-ink" />
+                            <button
+                              type="button"
+                              disabled={busy || fixForm.reason.trim().length < 3 || !fixForm.start || !fixForm.end}
+                              onClick={() => void submitFix(row)}
+                              className="h-10 rounded-full bg-ink px-4 text-sm font-semibold text-white disabled:opacity-40"
+                            >
+                              Korrektur anlegen
+                            </button>
+                          </span>
+                        )}
+                      </>
                     ) : (
                       <span className="font-semibold text-warn">
                         zurückgeschickt{row.approval?.comment ? `: „${row.approval.comment}"` : ""}

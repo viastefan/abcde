@@ -59,7 +59,7 @@ const KIND_GROUPS: { title: string; kinds: { kind: NotificationKind; label: stri
     title: "Team & Motivation",
     kinds: [
       { kind: "chat.message", label: "Chat-Nachrichten" },
-      { kind: "game.reward", label: "Coins & Prämien" },
+      { kind: "game.reward", label: "Punkte und Prämien" },
     ],
   },
 ];

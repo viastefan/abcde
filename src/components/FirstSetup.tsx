@@ -10,6 +10,9 @@ import { IrisLoop } from "./IrisMoments";
  *  - Unternehmen: Firmenname → Branche → ERSTES OBJEKT → Dashboard
  *    (das Objekt steht danach als Karte auf der Home des Admins).
  *  - Mitarbeiter: Einladungs-Code → Beitritt.
+ * Danach (13.12.2026): „Womit fängst du an?" — erstes Objekt, erster
+ * Mitarbeiter oder Daten übernehmen; was offen bleibt, steht auf der
+ * Home als „Erste Schritte".
  * „Später" legt den Einstieg nur für diese Sitzung beiseite; die
  * „Los geht's"-Karte auf der Home bleibt als zweiter Weg bestehen.
  * Alle Aufrufe laufen über dieselben Server-Routen wie bisher
@@ -36,7 +39,7 @@ async function call(url: string, body: unknown): Promise<{ ok: boolean; error?: 
   }
 }
 
-type Step = "choose" | "name" | "industry" | "site" | "code" | "done";
+type Step = "choose" | "name" | "industry" | "start" | "site" | "person" | "code" | "done";
 
 export default function FirstSetup({ userName, onDone }: { userName: string; onDone: () => void }) {
   const [step, setStep] = useState<Step>("choose");
@@ -45,6 +48,8 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   const [siteName, setSiteName] = useState("");
   const [address, setAddress] = useState("");
   const [code, setCode] = useState("");
+  const [personName, setPersonName] = useState("");
+  const [personEmail, setPersonEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState(false);
@@ -52,8 +57,9 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   const first = userName.trim().split(/\s+/)[0] || "";
   const input =
     "w-full rounded-2xl bg-fill px-4 py-3.5 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
+  // Haupttaste nach den Gestaltungs-Regeln: hell schwarz, dunkel hell, h-11.
   const primary =
-    "w-full rounded-full bg-primary px-5 py-3.5 text-base font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50";
+    "h-11 w-full rounded-full bg-ink px-5 text-[15.5px] font-semibold text-paper transition active:scale-[0.99] disabled:opacity-40";
   const card =
     "flex w-full flex-col gap-1 rounded-card bg-fill px-5 py-5 text-left transition hover:bg-line/60 active:scale-[0.99]";
 
@@ -80,7 +86,9 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   }
   function back() {
     setError("");
-    setStep(step === "industry" ? "name" : step === "code" || step === "name" ? "choose" : step);
+    setStep(
+      step === "industry" ? "name" : step === "code" || step === "name" ? "choose" : step === "site" || step === "person" ? "start" : step,
+    );
   }
 
   async function createCompany() {
@@ -99,7 +107,31 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
       window.dispatchEvent(new Event("schifta:company-changed"));
     }
     setBusy(false);
-    setStep("site");
+    setStep("start");
+  }
+
+  async function addPerson() {
+    if (busy || !personName.trim() || !personEmail.trim()) return;
+    setBusy(true);
+    setError("");
+    const r = await call("/api/admin/members", { name: personName.trim(), email: personEmail.trim() });
+    setBusy(false);
+    if (!r.ok) {
+      setError(r.error || "Die Einladung hat nicht geklappt — bitte noch einmal versuchen.");
+      return;
+    }
+    setStep("done");
+  }
+
+  /** Daten übernehmen: Einstieg schließen, Assistent über die Home öffnen. */
+  function openImport() {
+    try {
+      sessionStorage.setItem("schifta:open-import", "1");
+    } catch {
+      /* ignorieren */
+    }
+    finish();
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:open-import")), 120);
   }
 
   async function addSite() {
@@ -134,8 +166,21 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
         {/* Kein Logo im Kopf (Regel 13.12.2026: keine Zusätze); nur
             „Später" rechts, und im Abschluss gar nichts. */}
         {step !== "done" && (
-          <div className="flex justify-end">
-            <button onClick={later} className="min-h-11 px-2 text-sm font-semibold text-soft transition hover:text-ink">
+          <div className="flex items-center justify-between">
+            {step !== "choose" && step !== "start" ? (
+              <button
+                onClick={back}
+                aria-label="Einen Schritt zurück"
+                className="grid h-10 w-10 place-items-center rounded-full bg-fill text-ink transition active:scale-95"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+            ) : (
+              <span />
+            )}
+            <button onClick={step === "start" ? finish : later} className="min-h-11 px-2 text-[15px] font-semibold text-ink/70 transition hover:text-ink">
               Später
             </button>
           </div>
@@ -147,15 +192,15 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
               <h1 className="text-[30px] font-bold leading-[1.1] tracking-[-0.03em]">
                 {first ? `Willkommen, ${first}.` : "Willkommen."}
               </h1>
-              <p className="mt-2 text-[16px] text-soft">Wie nutzt du Schifta?</p>
+              <p className="mt-2 text-[16px] font-medium text-ink/80">Wie nutzt du Schifta?</p>
               <div className="mt-8 flex flex-col gap-3">
                 <button className={card} onClick={() => setStep("name")}>
                   <span className="text-[18px] font-bold tracking-[-0.01em]">Unternehmen</span>
-                  <span className="text-[14.5px] text-soft">Ich leite einen Betrieb und plane mein Team.</span>
+                  <span className="text-[15px] font-medium text-ink/75">Ich leite einen Betrieb und plane mein Team.</span>
                 </button>
                 <button className={card} onClick={() => setStep("code")}>
                   <span className="text-[18px] font-bold tracking-[-0.01em]">Mitarbeiter</span>
-                  <span className="text-[14.5px] text-soft">Ich habe einen Einladungs-Code von meinem Admin.</span>
+                  <span className="text-[15px] font-medium text-ink/75">Ich habe einen Einladungs-Code von meinem Admin.</span>
                 </button>
               </div>
             </div>
@@ -201,11 +246,68 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
                   </button>
                 ))}
               </div>
-              {error && <p role="alert" className="mt-4 text-sm font-medium text-danger">{error}</p>}
+              {error && <p role="alert" className="mt-4 text-[15px] font-semibold text-danger">{error}</p>}
               <button onClick={() => void createCompany()} disabled={!industry || busy} className={`${primary} mt-8`}>
                 {busy ? "Wird angelegt …" : "Weiter"}
               </button>
             </div>
+          )}
+
+          {step === "start" && (
+            <div className="animate-rise">
+              <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">Womit fängst du an?</h1>
+              <div className="mt-7 flex flex-col gap-3">
+                {(
+                  [
+                    ["/icons3d/home.png", "Erstes Objekt", () => setStep("site")],
+                    ["/icons3d/team.png", "Ersten Mitarbeiter einladen", () => setStep("person")],
+                    ["/icons3d/dokumente.png", "Daten übernehmen", openImport],
+                  ] as const
+                ).map(([icon, label, go]) => (
+                  <button key={label} className={`${card} flex-row items-center gap-4`} onClick={go}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={icon} alt="" aria-hidden className="h-10 w-10 shrink-0 object-contain" />
+                    <span className="text-[17px] font-bold tracking-[-0.01em]">{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === "person" && (
+            <form
+              className="animate-rise"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void addPerson();
+              }}
+            >
+              <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">Wer arbeitet mit?</h1>
+              <p className="mt-2 text-[15.5px] font-medium text-ink/80">Die Einladung kommt per E-Mail. Angemeldet wird mit einem Code.</p>
+              <input
+                className={`${input} mt-7`}
+                placeholder="Name"
+                aria-label="Name"
+                value={personName}
+                onChange={(e) => setPersonName(e.target.value)}
+                autoComplete="off"
+                autoFocus
+              />
+              <input
+                className={`${input} mt-3`}
+                placeholder="E-Mail"
+                aria-label="E-Mail"
+                type="email"
+                inputMode="email"
+                value={personEmail}
+                onChange={(e) => setPersonEmail(e.target.value)}
+                autoComplete="off"
+              />
+              {error && <p role="alert" className="mt-4 text-[15px] font-semibold text-danger">{error}</p>}
+              <button type="submit" disabled={!personName.trim() || !personEmail.trim() || busy} className={`${primary} mt-5`}>
+                {busy ? "Einen Moment …" : "Einladen"}
+              </button>
+            </form>
           )}
 
           {step === "site" && (
@@ -217,7 +319,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
               }}
             >
               <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">Dein erstes Objekt</h1>
-              <p className="mt-2 text-[15.5px] text-soft">
+              <p className="mt-2 text-[15.5px] font-medium text-ink/80">
                 Wo arbeitet dein Team? Das Objekt erscheint danach auf deinem Dashboard.
               </p>
               <input
@@ -236,12 +338,9 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
                 onChange={(e) => setAddress(e.target.value)}
                 autoComplete="street-address"
               />
-              {error && <p role="alert" className="mt-4 text-sm font-medium text-danger">{error}</p>}
+              {error && <p role="alert" className="mt-4 text-[15px] font-semibold text-danger">{error}</p>}
               <button type="submit" disabled={!siteName.trim() || busy} className={`${primary} mt-5`}>
                 {busy ? "Einen Moment …" : "Objekt hinzufügen"}
-              </button>
-              <button type="button" onClick={finish} className="mt-3 w-full py-2 text-sm font-semibold text-soft transition hover:text-ink">
-                Objekt später hinzufügen
               </button>
             </form>
           )}
@@ -259,7 +358,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
               }}
             >
               <h1 className="text-[28px] font-bold leading-[1.1] tracking-[-0.03em]">Dein Einladungs-Code</h1>
-              <p className="mt-2 text-[15.5px] text-soft">Den Code bekommst du von deinem Admin.</p>
+              <p className="mt-2 text-[15.5px] font-medium text-ink/80">Den Code bekommst du von deinem Admin.</p>
               <input
                 className={`${input} mt-7 uppercase placeholder:normal-case`}
                 placeholder="Code, z. B. K7P2QX"
@@ -269,7 +368,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
                 autoFocus
               />
-              {error && <p role="alert" className="mt-3 text-sm font-medium text-danger">{error}</p>}
+              {error && <p role="alert" className="mt-3 text-[15px] font-semibold text-danger">{error}</p>}
               <button type="submit" disabled={!code.trim() || busy} className={`${primary} mt-5`}>
                 {busy ? "Einen Moment …" : "Beitreten"}
               </button>
@@ -277,11 +376,6 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
           )}
         </div>
 
-        {step !== "choose" && step !== "site" && step !== "done" && (
-          <button onClick={back} className="min-h-11 self-start text-sm font-semibold text-soft transition hover:text-ink">
-            ← Zurück
-          </button>
-        )}
       </div>
     </div>
   , document.body);

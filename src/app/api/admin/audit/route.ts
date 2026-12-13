@@ -1,13 +1,23 @@
 import { NextResponse } from "next/server";
 import { listAudit } from "@/lib/audit";
+import { findUser } from "@/lib/auth";
+import { adminCompanyOf, companyMembers } from "@/lib/company";
 import { currentUser } from "@/lib/session";
 
-/** Audit-Log — nur für Admins: wer hat wann was für wen angelegt? */
+/**
+ * Audit-Log — nur für Admins, nur die EIGENE Firma (Sicherheits-Runde,
+ * 13.12.2026: vorher sah jeder Admin die letzten Einträge aller Firmen).
+ */
 export async function GET() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   if (user.role !== "lead") {
     return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
   }
-  return NextResponse.json({ entries: await listAudit(60) });
+  const me = await findUser(user.email);
+  const company = me ? await adminCompanyOf(me) : null;
+  if (!company) return NextResponse.json({ entries: [] });
+  const members = await companyMembers(company.id);
+  const emails = [company.ownerEmail, ...members.map((m) => m.email)];
+  return NextResponse.json({ entries: await listAudit({ companyId: company.id, emails }, 60) });
 }

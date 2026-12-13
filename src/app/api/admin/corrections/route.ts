@@ -7,6 +7,7 @@ import { correctionPath, correctionRange, listCorrections } from "@/lib/correcti
 import { isMonthLocked } from "@/lib/terms";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
+import { approvalSnapshot, shiftTimeDigest } from "@/lib/approval";
 import { getJson, putJson, updateJson } from "@/lib/store";
 import type { Company, Shift, TimeCorrection } from "@/lib/types";
 
@@ -114,8 +115,20 @@ export async function PATCH(req: Request) {
       breakMinutesFixed: correction.breakMinutes > 0 ? correction.breakMinutes : undefined,
       lateEntry: true,
       correctionId: correction.id,
-      approval: { status: "freigegeben", by: user.email, byName: user.name, at: now },
+      ...(correction.correctsShiftId
+        ? { correctsShiftId: correction.correctsShiftId, correctionReason: correction.reason, correctedBy: correction.userEmail }
+        : {}),
       createdAt: now,
+    };
+    // Freigabe mit Schnappschuss + Prüfsumme (Sicherheits-Runde): auch die
+    // aus einem Nachtrag entstandene Schicht ist ab jetzt gesperrt.
+    shift.approval = {
+      status: "freigegeben",
+      by: user.email,
+      byName: user.name,
+      at: now,
+      digest: shiftTimeDigest(shift),
+      snapshot: approvalSnapshot(shift),
     };
     await putJson(shiftPath(correction.userEmail, shift.id), shift);
   }

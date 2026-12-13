@@ -151,7 +151,7 @@ export async function POST(req: Request) {
     if (decision === "genehmigt") {
       const entry = await getJson<ScheduleEntry>(schedulePath(swap.fromEmail, swap.entryId));
       if (!entry) return NextResponse.json({ error: "Der Einsatz existiert nicht mehr." }, { status: 404 });
-      await moveEntry(entry, swap.toEmail);
+      await moveEntry(entry, swap.toEmail, swap.fromName);
       // Weitere offene Anfragen zu diesem Einsatz sind damit erledigt.
       const swaps = await listSwaps(company.id);
       for (const s of swaps.filter((x) => x.entryId === swap.entryId && x.status === "offen" && x.id !== swap.id)) {

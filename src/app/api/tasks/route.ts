@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
-import { awardCoins, COIN_RULES } from "@/lib/game";
+import { awardCoins, awardSafe, COIN_RULES } from "@/lib/game";
 import { explainTask } from "@/lib/taskexplain";
 import { normalizeTask } from "@/lib/normalize";
 import { currentUser } from "@/lib/session";
@@ -290,7 +290,7 @@ export async function PATCH(req: Request) {
             userEmail: user.email,
             kind: "aufgabe",
             coins: COIN_RULES.aufgabe,
-            reason: `Aufgabe erledigt: ${task.title}`,
+            reason: `Checkliste vollständig: ${task.title}`,
             refId: task.id,
           });
           return NextResponse.json({ task, game });
@@ -334,6 +334,20 @@ export async function PATCH(req: Request) {
         body: `${issue.by}: ${area ? `${area.label}, ` : ""}${text}`,
         mail: true,
       }).catch(() => undefined);
+    }
+    // Belohnung „Hilfe fürs Team": Schaden gemeldet MIT Foto-Beleg am
+    // Bereich, von der ausführenden Person — höchstens 3 am Tag.
+    const issueArea = areaId ? task.areas.find((a) => a.id === areaId) : undefined;
+    if (isAssignee && issueArea?.photoUrl) {
+      await awardSafe({
+        companyId: task.companyId,
+        userEmail: user.email,
+        kind: "schaden",
+        coins: 0,
+        reason: `Schaden mit Foto gemeldet: ${task.siteName || task.title}`,
+        refId: issue.id,
+        dailyCap: 3,
+      });
     }
     await recordAudit({
       actorEmail: user.email,

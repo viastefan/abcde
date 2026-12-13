@@ -77,7 +77,7 @@ export async function POST(req: Request) {
   const entry = await getJson<ScheduleEntry>(schedulePath(fromEmail, entryId));
   if (!entry) return NextResponse.json({ error: "Einsatz nicht gefunden." }, { status: 404 });
 
-  const { entry: moved, taskMoved } = await confirmCover({ entry, taskId, toEmail });
+  const { entry: moved, taskMoved } = await confirmCover({ entry, taskId, toEmail, coverFrom: from.name });
   await recordAudit({
     actorEmail: ctx.me.email,
     actorName: ctx.me.name,

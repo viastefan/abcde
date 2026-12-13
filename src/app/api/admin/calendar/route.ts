@@ -102,6 +102,7 @@ export async function GET(req: Request) {
     to,
     workdays: companyWorkdays(company),
     company: { id: company.id, name: company.name },
+    me: user.email.toLowerCase(),
     members,
   });
 }
@@ -136,8 +137,9 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   const ctx = await ownCompany();
   if ("error" in ctx) return ctx.error;
-  const { company } = ctx;
+  const { user, company } = ctx;
   const body = await req.json().catch(() => ({}));
+  const dryRun = body.dryRun === true;
   const email = String(body.email || "").toLowerCase();
   const id = String(body.id || "");
   const date = cleanDate(body.date);
@@ -163,14 +165,46 @@ export async function PATCH(req: Request) {
       { ...person, entries: person.entries.filter((e) => e.id !== id) },
       moved,
       planningSettings(company),
-    ).filter((c) => c.severity === "block");
-    if (conflicts.length) {
+    );
+    // Fehlende Verfügbarkeit blockiert nur die Auto-Einteilung — von Hand
+    // darf der Admin mit Warnung einteilen (so sagt es die Meldung selbst).
+    for (const c of conflicts) if (c.type === "availability") c.severity = "warn";
+    const blocks = conflicts.filter((c) => c.severity === "block");
+    if (blocks.length) {
       return NextResponse.json(
-        { error: conflicts.map((c) => c.message).join(" "), conflicts },
+        { error: blocks.map((c) => c.message).join(" "), conflicts: blocks },
         { status: 409 },
       );
     }
+    // Probelauf (Kalender, 13.12.2026): erst die Folgen zeigen —
+    // Hinweise und wer benachrichtigt wird —, dann bestätigen lassen.
+    const notifies = email !== user.email.toLowerCase();
+    if (dryRun) {
+      return NextResponse.json({
+        ok: true,
+        warnings: conflicts.filter((c) => c.severity !== "block").map((c) => c.message),
+        notifies: notifies ? person.user.name : null,
+      });
+    }
   }
   await putJson(path, moved);
+  const when = (e: ScheduleEntry) => `${e.date} · ${e.startTime}${e.endTime ? `–${e.endTime}` : ""} Uhr`;
+  const { notifyUser } = await import("@/lib/notify");
+  await recordAudit({
+    actorEmail: user.email,
+    actorName: user.name,
+    targetEmail: email,
+    action: "schedule.update",
+    summary: `Einsatz verschoben: „${entry.title}" von ${when(entry)} auf ${when(moved)}`,
+  });
+  if (email !== user.email.toLowerCase()) {
+    await notifyUser({
+      userEmail: email,
+      companyId: company.id,
+      kind: "assignment",
+      title: "Einsatz verschoben",
+      body: `„${entry.title}": neu am ${when(moved)} (vorher ${when(entry)}) — geändert von ${user.name}.`,
+    });
+  }
   return NextResponse.json({ entry: moved });
 }

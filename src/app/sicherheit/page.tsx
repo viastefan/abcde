@@ -12,7 +12,7 @@ const SITE_URL = (
 export const metadata: Metadata = {
   title: `Sicherheit & Prüfsicherheit — ${BRAND.name}`,
   description:
-    "Schiftas Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Bericht, Änderungen für immer sichtbar. Dazu DSGVO, Standort nur beim Schichtstart und Daten-Hosting in Frankfurt.",
+    "Schiftas Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Lohn- und Steuer-Export, Änderungen für immer sichtbar. Dazu gesperrte Freigaben, Zugriff nach Rollen und Standort nur beim Schichtstart.",
   alternates: { canonical: "/sicherheit" },
   openGraph: {
     type: "website",
@@ -46,8 +46,8 @@ const chain = [
 
 const points = [
   {
-    title: "Prüf-ID auf jedem Bericht",
-    text: "Jeder Kunden-Bericht trägt seine Prüf-ID — dein Auftraggeber kann den Nachweis jederzeit zuordnen.",
+    title: "Prüf-ID auf jedem Export",
+    text: "Jeder Lohn- und Steuer-Export trägt seine Prüf-ID und steht selbst im Protokoll — so lässt er sich jederzeit zuordnen.",
   },
   {
     title: "Änderungs-Historie offen",
@@ -58,8 +58,8 @@ const points = [
     text: "Der Ort wird im Moment des Schichtstarts erfasst, als Nachweis. Live-Standort gibt es nur, wenn eine Kraft ihn für ihre Schicht selbst freigibt — und nur, solange ihre Schicht läuft.",
   },
   {
-    title: "Daten in Frankfurt",
-    text: "Dateien und Exporte werden in Frankfurt am Main gespeichert — in der EU, unter DSGVO.",
+    title: "Freigaben sind gesperrt",
+    text: "Freigegebene Zeiten lassen sich nicht still ändern. Eine Korrektur ist ein eigener Vorgang mit Grund — der alte Stand bleibt sichtbar.",
   },
   {
     title: "Deine Daten gehören dir",

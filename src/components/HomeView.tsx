@@ -20,6 +20,8 @@ import LiveShiftTimer from "./LiveShiftTimer";
 import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
 import FirstSetup from "./FirstSetup";
+import FirstSteps from "./FirstSteps";
+import { ImportWizardHost } from "./ImportWizard";
 import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
@@ -423,6 +425,7 @@ export default function HomeView({
         const res = await fetch("/api/game/me", { cache: "no-store" }).catch(() => null);
         if (res?.ok) {
           const d = await res.json();
+          if (d.enabled === false) return;
           setGameInfo({
             balance: d.balance || 0,
             level: d.level?.level || 1,
@@ -995,6 +998,17 @@ export default function HomeView({
           </div>
         </section>
       )}
+      {/* Erste Schritte des Admins (13.12.2026): solange Objekt,
+          Mitarbeiter oder Übernahme fehlen — aus echten Daten erledigt. */}
+      {isLead && company && (
+        <>
+          <FirstSteps
+            sites={companySites.length}
+            workers={companyMembers.filter((m) => (m.memberRole || "worker") !== "client").length}
+          />
+        </>
+      )}
+      <ImportWizardHost />
       {setupStarted && !onboardingLater && (
         <FirstSetup
           userName={userName}
@@ -1586,22 +1600,18 @@ export default function HomeView({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons3d/pokal.png" alt="" aria-hidden className="h-14 w-14 shrink-0 object-contain" />
           <span className="min-w-0 flex-1">
-            <span className="block text-[13px] font-bold text-secondary">
-              Belohnungen · Level {gameInfo.level} · {gameInfo.levelName}
-            </span>
-            <span className="mt-1 block text-[24px] font-extrabold leading-none tracking-tight">
-              {gameInfo.balance} Coins
+            <span className="block text-[22px] font-bold leading-tight tracking-tight">{gameInfo.levelName}</span>
+            <span className="mt-0.5 block text-[15px] font-semibold">
+              {gameInfo.balance} {gameInfo.balance === 1 ? "Punkt" : "Punkte"}
             </span>
             <span className="mt-2.5 block h-2.5 overflow-hidden rounded-full bg-white">
               <span
-                className="block h-full rounded-full bg-secondary transition-all duration-700"
-                style={{ width: `${Math.round(gameInfo.progress * 100)}%` }}
+                className="block h-full w-full origin-left rounded-full bg-secondary transition-transform duration-700"
+                style={{ transform: `scaleX(${gameInfo.progress})` }}
               />
             </span>
-            <span className="mt-1.5 block text-[12.5px] font-medium text-soft">
-              {gameInfo.nextName
-                ? `Noch ${gameInfo.toGo} Coins bis ${gameInfo.nextName} — du schaffst das!`
-                : "Höchstes Level — Legenden-Status!"}
+            <span className="mt-1.5 block text-[14.5px] font-medium">
+              {gameInfo.nextName ? `Noch ${gameInfo.toGo} Punkte bis ${gameInfo.nextName}` : "Höchste Stufe erreicht"}
             </span>
           </span>
           <span aria-hidden className="shrink-0 text-[20px] text-secondary">›</span>

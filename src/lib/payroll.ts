@@ -16,6 +16,7 @@
  * Feiertage Bayerns (Standort der Betreiber im Raum Landshut) —
  * als berechnete Liste gekennzeichnet, ohne Gewähr.
  */
+import { effectiveApproved } from "./approval";
 import { companyMembers } from "./company";
 import { listAbsences } from "./planning";
 import { listJson } from "./store";
@@ -254,6 +255,8 @@ export type PayrollRow = {
   vacationDays: number;
   sickDays: number;
   otherDays: number;
+  /** Davon Korrektur-Vorgänge (ersetzen freigegebene Originale). */
+  corrections?: number;
 };
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
@@ -267,7 +270,17 @@ export async function payrollMonth(
   const { start, end } = monthBounds(month);
   const workdays = companyWorkdays(company);
   const members = await companyMembers(company.id);
-  const people = [owner, ...members.filter((m) => m.email.toLowerCase() !== owner.email.toLowerCase())];
+  // Inhaber immer aus der Firma lesen (Sicherheits-Runde): exportierte
+  // ein beigetretener Admin, fehlte sonst der echte Inhaber im Lohn-Export.
+  const { findUser } = await import("./auth");
+  const realOwner =
+    owner.email.toLowerCase() === company.ownerEmail.toLowerCase()
+      ? owner
+      : (await findUser(company.ownerEmail)) || owner;
+  const people = [
+    realOwner,
+    ...members.filter((m) => m.email.toLowerCase() !== realOwner.email.toLowerCase()),
+  ];
   const absences = await listAbsences(company.id);
 
   const rows: PayrollRow[] = [];
@@ -277,7 +290,9 @@ export async function payrollMonth(
       const day = berlinParts(new Date(s.startAt).getTime()).dateStr;
       return day >= start && day <= end && s.status === "done";
     });
-    const approved = monthShifts.filter((s) => s.approval?.status === "freigegeben");
+    // Nur freigegebene Zeiten — eine freigegebene Korrektur ersetzt ihr
+    // Original (Sicherheits-Runde, lib/approval.effectiveApproved).
+    const approved = effectiveApproved(monthShifts);
     const split = categorizeIntervals(approved.flatMap(workedIntervals), settings);
     const breakMinutes = Math.round(approved.reduce((sum, s) => sum + breakMsTotal(s), 0) / 60000);
     const driveMinutes = Math.round(approved.reduce((sum, s) => sum + driveMsTotal(s), 0) / 60000);
@@ -320,7 +335,8 @@ export async function payrollMonth(
       employmentKind: person.payroll?.employmentKind,
       hourlyRate: hasRate ? rate : undefined,
       shiftsApproved: approved.length,
-      shiftsOpen: monthShifts.length - approved.length,
+      shiftsOpen: monthShifts.filter((s) => s.approval?.status !== "freigegeben").length,
+      corrections: approved.filter((s) => s.correction).length,
       totalMinutes: split.total,
       breakMinutes,
       driveMinutes,

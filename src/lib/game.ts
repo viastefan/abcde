@@ -1,37 +1,72 @@
 /**
- * Gamification (große Funktion, Stefan 11.12.2026): Coins, Level,
- * Pokale, Meilenstein-Strecke und Prämien für Mitarbeiter — wie in
- * einem echten Spiel, aber ehrlich: Coins gibt es NUR für echte,
- * serverseitig geprüfte Leistungen (Schicht beendet, pünktlicher
- * Start, Aufgabe erledigt, Rundgang dokumentiert, starke Woche).
- * Jede Buchung steht einzeln im Coin-Konto (append-only Ledger,
- * idempotent über kind+refId — kein Doppel-Gutschreiben, kein
- * Fake-Zähler). Ton durchgehend positiv: Es gibt keine Minuspunkte
- * für Fehler, nur Plus für Leistung; die einzige negative Buchung
- * ist die selbst gewählte Prämien-Einlösung.
+ * Belohnungs-System (Stefan 11.12.2026, ausgebaut 13.12.2026).
+ *
+ * Gesetze:
+ *  - Punkte gibt es NUR für echte, serverseitig geprüfte Ereignisse
+ *    (Schicht abgeschlossen, pünktlich, Checkliste vollständig, gute
+ *    Kontrolle, eingesprungen, Lob vom Kunden, Hilfe fürs Team:
+ *    Schaden mit Foto, Übergabe-Notiz, Materialbedarf gemeldet).
+ *  - Jede Buchung steht einzeln im Konto, idempotent über (Art, Bezug)
+ *    und in einer Prüfsummen-Kette (sha256 über die vorige Buchung) —
+ *    nachträgliches Ändern oder Löschen fällt auf.
+ *  - Keine Abzüge — außer der Korrektur durch den Admin mit Grund (Audit)
+ *    und der selbst gewählten, bestätigten Prämie.
+ *  - Keine Rangliste, kein Vergleich. Punkte zählen Taten, keine Stunden.
+ *  - Punkte verfallen nicht.
  *
  * Daten:
- *   tmax/game/ledger/<companyId>/<email>/<id>.json     Coin-Buchungen
- *   tmax/game/trophies/<companyId>/<email>.json        freigeschaltete Pokale
- *   tmax/game/rewards/<companyId>/<id>.json            Prämien (Admin)
- *   tmax/game/redemptions/<companyId>/<id>.json        Einlösungen
+ *   tmax/game/ledger/<companyId>/<email>/<id>.json   Buchungen
+ *   tmax/game/head/<companyId>/<email>.json          Ketten-Kopf (seq, hash, Schlüssel)
+ *   tmax/game/trophies/<companyId>/<email>.json      erreichte Meilensteine
+ *   tmax/game/settings/<companyId>.json              Einstellungen der Firma
+ *   tmax/game/rewards/<companyId>/<id>.json          Prämien-Katalog
+ *   tmax/game/redemptions/<companyId>/<id>.json      Einlösungen
  */
-import { randomUUID } from "crypto";
-import { getJson, listJson, putJson } from "./store";
+import { createHash, randomUUID } from "crypto";
+import { getJson, listJson, putJson, updateJson } from "./store";
 
 const enc = (email: string) => encodeURIComponent(email.toLowerCase());
 
+/** Arten, deren Punkte der Admin einstellt (echte Ereignisse). */
+export const EVENT_KINDS = [
+  "schicht",
+  "puenktlich",
+  "checkliste",
+  "kontrolle",
+  "eingesprungen",
+  "kunde",
+  "schaden",
+  "uebergabe",
+  "material",
+  "rundgang",
+] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+
 export type CoinKind =
-  | "schicht"
-  | "puenktlich"
-  | "aufgabe"
-  | "rundgang"
-  | "woche"
+  | EventKind
+  | "korrektur"
   | "praemie"
   | "praemie-rueck"
+  // Alt-Buchungen (vor 13.12.2026) bleiben lesbar:
+  | "aufgabe"
+  | "woche"
   | "historie"
+  // Bereichs-Sheet: Problem gelöst, Bereich mit Nachweis-Foto erledigt.
   | "problem"
   | "nachweis";
+
+export const KIND_LABEL: Record<EventKind, string> = {
+  schicht: "Schicht abgeschlossen",
+  puenktlich: "Pünktlich gestartet",
+  checkliste: "Checkliste vollständig",
+  kontrolle: "Gute Kontrolle",
+  eingesprungen: "Eingesprungen",
+  kunde: "Lob vom Kunden",
+  schaden: "Schaden mit Foto gemeldet",
+  uebergabe: "Übergabe-Notiz geschrieben",
+  material: "Materialbedarf gemeldet",
+  rundgang: "Rundgang dokumentiert",
+};
 
 export type CoinEntry = {
   id: string;
@@ -42,24 +77,105 @@ export type CoinEntry = {
   reason: string;
   refId?: string;
   at: string;
+  /** Laufende Nummer in der Kette (ab 13.12.2026). */
+  seq?: number;
+  prevHash?: string;
+  hash?: string;
+  /** Bei Korrekturen: wer korrigiert hat. */
+  byEmail?: string;
 };
 
-export const COIN_RULES = {
+/* ── Einstellungen ─────────────────────────────────────────────── */
+
+export type LevelDef = { at: number; name: string };
+
+export type GameSettings = {
+  enabled: boolean;
+  points: Record<EventKind, number>;
+  levels: LevelDef[];
+  /** Anteil erledigter Bereiche, ab dem eine Kontrolle „gut" ist (0.5–1). */
+  inspectionMin: number;
+  updatedAt?: string;
+  updatedBy?: string;
+};
+
+export const DEFAULT_POINTS: Record<EventKind, number> = {
   schicht: 10,
   puenktlich: 5,
-  aufgabe: 8,
+  checkliste: 8,
+  kontrolle: 15,
+  eingesprungen: 20,
+  kunde: 15,
+  schaden: 5,
+  uebergabe: 3,
+  material: 3,
   rundgang: 12,
-  woche: 25,
+};
+
+export const DEFAULT_LEVELS: LevelDef[] = [
+  { at: 0, name: "Starter" },
+  { at: 150, name: "Verlässlich" },
+  { at: 400, name: "Stütze des Teams" },
+  { at: 900, name: "Objekt-Profi" },
+  { at: 1800, name: "Team-Star" },
+];
+
+/** Alt-Export für bestehende Aufrufer (Aufgaben, Rundgänge). */
+export const COIN_RULES = {
+  schicht: DEFAULT_POINTS.schicht,
+  puenktlich: DEFAULT_POINTS.puenktlich,
+  aufgabe: DEFAULT_POINTS.checkliste,
+  rundgang: DEFAULT_POINTS.rundgang,
   /** Problem gelöst (Bereichs-Sheet). */
   problem: 6,
   /** Bereich mit Nachweis-Foto erledigt. */
   nachweis: 2,
 } as const;
 
+const settingsPath = (companyId: string) => `tmax/game/settings/${companyId}.json`;
+
+export async function gameSettings(companyId: string): Promise<GameSettings> {
+  const raw = await getJson<Partial<GameSettings>>(settingsPath(companyId));
+  return normalizeSettings(raw || {});
+}
+
+export function normalizeSettings(raw: Partial<GameSettings>): GameSettings {
+  const points = { ...DEFAULT_POINTS };
+  for (const k of EVENT_KINDS) {
+    const v = Number(raw.points?.[k]);
+    if (raw.points && k in raw.points && Number.isFinite(v) && v >= 0 && v <= 1000) points[k] = Math.round(v);
+  }
+  let levels = Array.isArray(raw.levels) ? raw.levels : DEFAULT_LEVELS;
+  levels = levels
+    .map((l) => ({ at: Math.max(0, Math.round(Number(l.at) || 0)), name: String(l.name || "").trim().slice(0, 40) }))
+    .filter((l) => l.name);
+  if (levels.length < 2) levels = DEFAULT_LEVELS;
+  levels = [...levels].sort((a, b) => a.at - b.at);
+  levels[0] = { ...levels[0], at: 0 };
+  const min = Number(raw.inspectionMin);
+  return {
+    enabled: raw.enabled !== false,
+    points,
+    levels: levels.slice(0, 8),
+    inspectionMin: Number.isFinite(min) && min >= 0.5 && min <= 1 ? min : 0.9,
+    updatedAt: raw.updatedAt,
+    updatedBy: raw.updatedBy,
+  };
+}
+
+export async function saveGameSettings(companyId: string, next: Partial<GameSettings>): Promise<GameSettings> {
+  const clean = normalizeSettings(next);
+  await putJson(settingsPath(companyId), clean);
+  return clean;
+}
+
+/* ── Pfade ─────────────────────────────────────────────────────── */
+
 export const ledgerPrefix = (companyId: string, email: string) =>
   `tmax/game/ledger/${companyId}/${enc(email)}/`;
 export const ledgerPath = (companyId: string, email: string, id: string) =>
   `${ledgerPrefix(companyId, email)}${id}.json`;
+const headPath = (companyId: string, email: string) => `tmax/game/head/${companyId}/${enc(email)}.json`;
 export const trophyPath = (companyId: string, email: string) =>
   `tmax/game/trophies/${companyId}/${enc(email)}.json`;
 export const rewardPrefix = (companyId: string) => `tmax/game/rewards/${companyId}/`;
@@ -70,31 +186,65 @@ export const redemptionPath = (companyId: string, id: string) =>
 
 export async function listLedger(companyId: string, email: string): Promise<CoinEntry[]> {
   const all = await listJson<CoinEntry>(ledgerPrefix(companyId, email));
-  return all.sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
+  return all.sort((a, b) => b.at.localeCompare(a.at) || (b.seq || 0) - (a.seq || 0) || b.id.localeCompare(a.id));
 }
 
 export function balanceOf(entries: CoinEntry[]): number {
   return entries.reduce((sum, e) => sum + e.coins, 0);
 }
 
+/** Verdiente Punkte (fürs Level): Ereignisse + Korrekturen, ohne Prämien. */
 export function lifetimeOf(entries: CoinEntry[]): number {
-  return entries.reduce((sum, e) => sum + (e.coins > 0 ? e.coins : 0), 0);
+  return entries.reduce((sum, e) => (e.kind === "praemie" || e.kind === "praemie-rueck" ? sum : sum + e.coins), 0);
+}
+
+/* ── Prüfsummen-Kette ──────────────────────────────────────────── */
+
+function entryHash(e: CoinEntry, prevHash: string): string {
+  const canon = JSON.stringify([e.id, e.companyId, e.userEmail, e.kind, e.coins, e.reason, e.refId || "", e.at, e.seq, prevHash]);
+  return createHash("sha256").update(canon).digest("hex");
+}
+
+export type ChainCheck = { ok: boolean; checked: number; legacy: number; broken: number };
+
+/** Kette prüfen: jede Buchung mit Prüfsumme muss zu ihrer Vorgängerin passen, ohne Lücke. */
+export function verifyLedger(entries: CoinEntry[]): ChainCheck {
+  const chained = entries.filter((e) => typeof e.seq === "number" && e.hash).sort((a, b) => a.seq! - b.seq!);
+  let prev = "";
+  let broken = 0;
+  chained.forEach((e, i) => {
+    if (e.seq !== i + 1 || e.prevHash !== prev || entryHash(e, prev) !== e.hash) broken++;
+    prev = e.hash!;
+  });
+  return { ok: broken === 0, checked: chained.length, legacy: entries.length - chained.length, broken };
+}
+
+type Head = { seq: number; hash: string; keys: string[] };
+
+/**
+ * EINE Buchung anhängen — atomar über den Ketten-Kopf: dieselbe
+ * (Art, Bezug)-Kombination wird nie zweimal gebucht, auch nicht bei
+ * zwei gleichzeitigen Anfragen. Gibt null zurück, wenn es sie schon gab.
+ */
+async function appendEntry(base: CoinEntry, existing: CoinEntry[]): Promise<CoinEntry | null> {
+  const key = base.refId ? `${base.kind}|${base.refId}` : "";
+  // Alt-Buchungen ohne Kopf: ihre Schlüssel einmalig übernehmen.
+  const legacyKeys = existing.filter((e) => e.refId).map((e) => `${e.kind === "aufgabe" ? "checkliste" : e.kind}|${e.refId}`);
+  let entry: CoinEntry | null = null;
+  await updateJson<Head>(headPath(base.companyId, base.userEmail), (cur) => {
+    const head: Head = cur || { seq: 0, hash: "", keys: legacyKeys };
+    if (key && head.keys.includes(key)) return undefined;
+    const draft: CoinEntry = { ...base, seq: head.seq + 1, prevHash: head.hash };
+    draft.hash = entryHash(draft, head.hash);
+    entry = draft;
+    return { seq: draft.seq!, hash: draft.hash, keys: key ? [...head.keys, key] : head.keys };
+  });
+  const done = entry as CoinEntry | null;
+  if (done) await putJson(ledgerPath(base.companyId, base.userEmail, done.id), done);
+  return done;
 }
 
 /* ── Level ─────────────────────────────────────────────────────── */
-
-export const LEVELS: { at: number; name: string }[] = [
-  { at: 0, name: "Neuling" },
-  { at: 100, name: "Anpacker" },
-  { at: 250, name: "Routinier" },
-  { at: 500, name: "Zuverlässige Kraft" },
-  { at: 900, name: "Profi" },
-  { at: 1500, name: "Experte" },
-  { at: 2400, name: "Meister" },
-  { at: 3600, name: "Top-Kraft" },
-  { at: 5200, name: "Champion" },
-  { at: 7500, name: "Legende" },
-];
 
 export type LevelInfo = {
   level: number;
@@ -107,11 +257,11 @@ export type LevelInfo = {
   toGo: number;
 };
 
-export function levelFor(lifetime: number): LevelInfo {
+export function levelFor(lifetime: number, levels: LevelDef[] = DEFAULT_LEVELS): LevelInfo {
   let idx = 0;
-  for (let i = 0; i < LEVELS.length; i++) if (lifetime >= LEVELS[i].at) idx = i;
-  const cur = LEVELS[idx];
-  const next = LEVELS[idx + 1] || null;
+  for (let i = 0; i < levels.length; i++) if (lifetime >= levels[i].at) idx = i;
+  const cur = levels[idx];
+  const next = levels[idx + 1] || null;
   return {
     level: idx + 1,
     name: cur.name,
@@ -123,71 +273,38 @@ export function levelFor(lifetime: number): LevelInfo {
   };
 }
 
-/* ── Pokale ────────────────────────────────────────────────────── */
+/* ── Meilensteine ──────────────────────────────────────────────── */
+
+export type GameStats = { schichten: number; firstShiftAt: string | null; lifetime: number };
 
 export type TrophyDef = {
   id: string;
   title: string;
   hint: string;
-  /** Glyphe (reines Text-/SVG-freies Zeichen aus der Pokal-Familie). */
   glyph: string;
   check: (s: GameStats) => boolean;
 };
 
-export type GameStats = {
-  schichten: number;
-  aufgaben: number;
-  rundgaenge: number;
-  puenktlich: number;
-  lifetime: number;
-  starkeWoche: boolean;
-};
-
-function isoWeekKey(iso: string): string {
-  const d = new Date(iso);
-  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const day = date.getUTCDay() || 7;
-  date.setUTCDate(date.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  const week = Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  return `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
-}
-
 export function statsOf(entries: CoinEntry[]): GameStats {
-  const byWeek = new Map<string, number>();
-  let schichten = 0;
-  let aufgaben = 0;
-  let rundgaenge = 0;
-  let puenktlich = 0;
-  for (const e of entries) {
-    if (e.kind === "schicht") {
-      schichten++;
-      const k = isoWeekKey(e.at);
-      byWeek.set(k, (byWeek.get(k) || 0) + 1);
-    } else if (e.kind === "aufgabe") aufgaben++;
-    else if (e.kind === "rundgang") rundgaenge++;
-    else if (e.kind === "puenktlich") puenktlich++;
-  }
-  return {
-    schichten,
-    aufgaben,
-    rundgaenge,
-    puenktlich,
-    lifetime: lifetimeOf(entries),
-    starkeWoche: [...byWeek.values()].some((n) => n >= 5),
-  };
+  const shifts = entries.filter((e) => e.kind === "schicht");
+  const first = shifts.map((e) => e.at).sort()[0] || null;
+  return { schichten: shifts.length, firstShiftAt: first, lifetime: lifetimeOf(entries) };
 }
+
+const YEAR = 365 * 86400_000;
 
 export const TROPHIES: TrophyDef[] = [
-  { id: "erste-schicht", title: "Erste Schicht", hint: "Schließe deine erste Schicht ab.", glyph: "★", check: (s) => s.schichten >= 1 },
-  { id: "zehn-schichten", title: "10 Schichten", hint: "Schließe 10 Schichten ab.", glyph: "✦", check: (s) => s.schichten >= 10 },
-  { id: "fuenfzig-schichten", title: "50 Schichten", hint: "Schließe 50 Schichten ab.", glyph: "✶", check: (s) => s.schichten >= 50 },
-  { id: "erste-aufgabe", title: "Erste Aufgabe", hint: "Erledige deine erste Aufgabe.", glyph: "✓", check: (s) => s.aufgaben >= 1 },
-  { id: "hundert-aufgaben", title: "100 Aufgaben", hint: "Erledige 100 Aufgaben.", glyph: "⬢", check: (s) => s.aufgaben >= 100 },
-  { id: "rundgang-profi", title: "Rundgang-Profi", hint: "Dokumentiere 10 Rundgänge.", glyph: "◎", check: (s) => s.rundgaenge >= 10 },
-  { id: "starke-woche", title: "Starke Woche", hint: "5 Schichten in einer Woche.", glyph: "♦", check: (s) => s.starkeWoche },
-  { id: "puenktlichkeits-star", title: "Pünktlichkeits-Star", hint: "10× pünktlich gestartet.", glyph: "✚", check: (s) => s.puenktlich >= 10 },
-  { id: "muenzsammler", title: "Münzsammler", hint: "Verdiene insgesamt 1.000 Coins.", glyph: "⬣", check: (s) => s.lifetime >= 1000 },
+  { id: "erste-schicht", title: "Erste Schicht", hint: "Deine erste abgeschlossene Schicht.", glyph: "1", check: (s) => s.schichten >= 1 },
+  { id: "zehn-schichten", title: "10 Schichten", hint: "Zehn abgeschlossene Schichten.", glyph: "10", check: (s) => s.schichten >= 10 },
+  { id: "fuenfzig-schichten", title: "50 Schichten", hint: "Fünfzig abgeschlossene Schichten.", glyph: "50", check: (s) => s.schichten >= 50 },
+  { id: "hundert-schichten", title: "100 Schichten", hint: "Hundert abgeschlossene Schichten.", glyph: "100", check: (s) => s.schichten >= 100 },
+  {
+    id: "ein-jahr",
+    title: "Ein Jahr dabei",
+    hint: "Ein Jahr seit deiner ersten Schicht.",
+    glyph: "1J",
+    check: (s) => Boolean(s.firstShiftAt && Date.now() - Date.parse(s.firstShiftAt) >= YEAR),
+  },
 ];
 
 type TrophyDoc = { unlocked: { id: string; at: string }[] };
@@ -196,27 +313,25 @@ export async function trophyDoc(companyId: string, email: string): Promise<Troph
   return (await getJson<TrophyDoc>(trophyPath(companyId, email))) || { unlocked: [] };
 }
 
-/** Prüft alle Pokale gegen die aktuellen Stats; speichert neue und gibt sie zurück. */
-export async function refreshTrophies(
-  companyId: string,
-  email: string,
-  entries: CoinEntry[],
-): Promise<TrophyDef[]> {
-  const doc = await trophyDoc(companyId, email);
-  const have = new Set(doc.unlocked.map((u) => u.id));
+/** Meilensteine gegen den aktuellen Stand prüfen; neue speichern und zurückgeben. */
+export async function refreshTrophies(companyId: string, email: string, entries: CoinEntry[]): Promise<TrophyDef[]> {
   const stats = statsOf(entries);
   const fresh: TrophyDef[] = [];
-  for (const t of TROPHIES) {
-    if (!have.has(t.id) && t.check(stats)) {
-      doc.unlocked.push({ id: t.id, at: new Date().toISOString() });
-      fresh.push(t);
+  await updateJson<TrophyDoc>(trophyPath(companyId, email), (cur) => {
+    const doc = cur || { unlocked: [] };
+    const have = new Set(doc.unlocked.map((u) => u.id));
+    for (const t of TROPHIES) {
+      if (!have.has(t.id) && t.check(stats)) {
+        doc.unlocked.push({ id: t.id, at: new Date().toISOString() });
+        fresh.push(t);
+      }
     }
-  }
-  if (fresh.length) await putJson(trophyPath(companyId, email), doc);
+    return fresh.length ? doc : undefined;
+  });
   return fresh;
 }
 
-/* ── Coins vergeben ────────────────────────────────────────────── */
+/* ── Punkte vergeben ───────────────────────────────────────────── */
 
 export type AwardFeedback = {
   coinsAwarded: number;
@@ -228,10 +343,10 @@ export type AwardFeedback = {
 };
 
 /**
- * Schreibt EINE Coin-Buchung — idempotent über (kind, refId):
- * dieselbe Leistung wird nie zweimal gutgeschrieben. Aktualisiert
- * danach die Pokale und meldet Level-Aufstiege zurück (für die
- * positive Rückmeldung direkt in der App).
+ * Schreibt EINE Buchung — idempotent über (kind, refId). Für echte
+ * Ereignisse gilt der Punktwert aus den Firmen-Einstellungen (der
+ * übergebene Wert ist nur für Korrektur und Prämie maßgeblich); ist das
+ * System ausgeschaltet, wird für Ereignisse nichts gebucht.
  */
 export async function awardCoins(opts: {
   companyId: string;
@@ -241,32 +356,39 @@ export async function awardCoins(opts: {
   reason: string;
   refId?: string;
   at?: string;
+  byEmail?: string;
 }): Promise<AwardFeedback> {
   const email = opts.userEmail.toLowerCase();
+  const settings = await gameSettings(opts.companyId);
   let entries = await listLedger(opts.companyId, email);
-  const before = levelFor(lifetimeOf(entries));
-  const dupe = opts.refId
-    ? entries.find((e) => e.kind === opts.kind && e.refId === opts.refId)
-    : undefined;
+  const before = levelFor(lifetimeOf(entries), settings.levels);
+  const kind: CoinKind = opts.kind === "aufgabe" ? "checkliste" : opts.kind;
+  const isEvent = (EVENT_KINDS as readonly string[]).includes(kind);
+  const coins = isEvent ? (settings.enabled ? settings.points[kind as EventKind] : 0) : Math.round(opts.coins);
   let awarded = 0;
-  if (!dupe && opts.coins !== 0) {
-    const entry: CoinEntry = {
-      id: randomUUID(),
-      companyId: opts.companyId,
-      userEmail: email,
-      kind: opts.kind,
-      coins: opts.coins,
-      reason: opts.reason,
-      refId: opts.refId,
-      at: opts.at || new Date().toISOString(),
-    };
-    await putJson(ledgerPath(opts.companyId, email, entry.id), entry);
-    entries = [entry, ...entries];
-    awarded = opts.coins;
+  if (coins !== 0) {
+    const entry = await appendEntry(
+      {
+        id: randomUUID(),
+        companyId: opts.companyId,
+        userEmail: email,
+        kind,
+        coins,
+        reason: opts.reason.slice(0, 200),
+        refId: opts.refId,
+        at: opts.at || new Date().toISOString(),
+        ...(opts.byEmail ? { byEmail: opts.byEmail.toLowerCase() } : {}),
+      },
+      entries,
+    );
+    if (entry) {
+      entries = [entry, ...entries];
+      awarded = coins;
+    }
   }
   const fresh = await refreshTrophies(opts.companyId, email, entries);
   const lifetime = lifetimeOf(entries);
-  const level = levelFor(lifetime);
+  const level = levelFor(lifetime, settings.levels);
   return {
     coinsAwarded: awarded,
     balance: balanceOf(entries),
@@ -277,11 +399,7 @@ export async function awardCoins(opts: {
   };
 }
 
-/**
- * Ereignis-Bündel zum Schichtende: Schicht-Coins + ggf. Pünktlichkeits-
- * Bonus + ggf. Wochen-Bonus (5. Schicht der Woche). Gibt das summierte
- * Feedback zurück.
- */
+/** Schichtende: Punkte für die Schicht und, wenn pünktlich, für den Start. */
 export async function awardShiftDone(opts: {
   companyId: string;
   userEmail: string;
@@ -293,45 +411,43 @@ export async function awardShiftDone(opts: {
     companyId: opts.companyId,
     userEmail: opts.userEmail,
     kind: "schicht",
-    coins: COIN_RULES.schicht,
-    reason: "Schicht abgeschlossen — starke Arbeit!",
+    coins: DEFAULT_POINTS.schicht,
+    reason: "Schicht abgeschlossen",
     refId: opts.shiftId,
     at: opts.at,
   });
-  let total = first.coinsAwarded;
-  let last = first;
-  if (opts.onTime) {
-    last = await awardCoins({
-      companyId: opts.companyId,
-      userEmail: opts.userEmail,
-      kind: "puenktlich",
-      coins: COIN_RULES.puenktlich,
-      reason: "Pünktlich gestartet — weiter so!",
-      refId: opts.shiftId,
-      at: opts.at,
-    });
-    total += last.coinsAwarded;
+  if (!opts.onTime) return first;
+  const second = await awardCoins({
+    companyId: opts.companyId,
+    userEmail: opts.userEmail,
+    kind: "puenktlich",
+    coins: DEFAULT_POINTS.puenktlich,
+    reason: "Pünktlich gestartet",
+    refId: opts.shiftId,
+    at: opts.at,
+  });
+  return {
+    ...second,
+    coinsAwarded: first.coinsAwarded + second.coinsAwarded,
+    levelUp: first.levelUp || second.levelUp,
+    newTrophies: [...first.newTrophies, ...second.newTrophies.filter((t) => !first.newTrophies.some((f) => f.id === t.id))],
+  };
+}
+
+/** Ereignis vergeben, ohne den aufrufenden Ablauf je zu blockieren (mit Tages-Deckel). */
+export async function awardSafe(
+  opts: Parameters<typeof awardCoins>[0] & { dailyCap?: number },
+): Promise<AwardFeedback | null> {
+  try {
+    if (opts.dailyCap) {
+      const today = new Date().toISOString().slice(0, 10);
+      const n = (await listLedger(opts.companyId, opts.userEmail)).filter((e) => e.kind === opts.kind && e.at.slice(0, 10) === today).length;
+      if (n >= opts.dailyCap) return null;
+    }
+    return await awardCoins(opts);
+  } catch {
+    return null;
   }
-  // Wochen-Bonus: steht nach dieser Buchung die 5. Schicht der Woche?
-  const entries = await listLedger(opts.companyId, opts.userEmail);
-  const weekKey = isoWeekKey(opts.at || new Date().toISOString());
-  const inWeek = entries.filter((e) => e.kind === "schicht" && isoWeekKey(e.at) === weekKey).length;
-  if (inWeek >= 5) {
-    last = await awardCoins({
-      companyId: opts.companyId,
-      userEmail: opts.userEmail,
-      kind: "woche",
-      coins: COIN_RULES.woche,
-      reason: "Starke Woche — 5 Schichten geschafft!",
-      refId: `woche:${weekKey}`,
-      at: opts.at,
-    });
-    total += last.coinsAwarded;
-  }
-  const trophies = [...first.newTrophies, ...last.newTrophies.filter(
-    (t) => !first.newTrophies.some((f) => f.id === t.id),
-  )];
-  return { ...last, coinsAwarded: total, newTrophies: trophies, levelUp: last.levelUp || first.levelUp };
 }
 
 /* ── Prämien & Einlösungen ─────────────────────────────────────── */
@@ -347,6 +463,10 @@ export type GameReward = {
   createdAt: string;
 };
 
+/**
+ * Ablauf: angefragt → (Admin bestätigt: Punkte werden gebucht) aktiv →
+ * (Admin markiert) eingelöst. Oder: angefragt → abgelehnt (mit Nachricht).
+ */
 export type Redemption = {
   id: string;
   companyId: string;
@@ -355,10 +475,12 @@ export type Redemption = {
   cost: number;
   userEmail: string;
   userName: string;
-  status: "angefragt" | "eingeloest" | "abgelehnt";
+  status: "angefragt" | "aktiv" | "eingeloest" | "abgelehnt";
   createdAt: string;
   decidedAt?: string;
   decidedBy?: string;
+  message?: string;
+  usedAt?: string;
 };
 
 export async function listRewards(companyId: string): Promise<GameReward[]> {
@@ -371,41 +493,33 @@ export async function listRedemptions(companyId: string): Promise<Redemption[]> 
   return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-/** Meilenstein-Strecke: Stationen aus Level-Schwellen + Pokalen. */
-export type PathStation = {
-  key: string;
-  label: string;
-  sub: string;
-  reached: boolean;
-  current: boolean;
-};
-
-export function pathStations(lifetime: number, unlockedIds: Set<string>): PathStation[] {
-  const stations: PathStation[] = LEVELS.slice(1).map((l, i) => ({
-    key: `level-${i + 2}`,
-    label: `Level ${i + 2} · ${l.name}`,
-    sub: `${l.at} Coins`,
-    reached: lifetime >= l.at,
-    current: false,
-  }));
-  for (const t of TROPHIES) {
-    stations.push({
-      key: `pokal-${t.id}`,
-      label: `Pokal · ${t.title}`,
-      sub: t.hint,
-      reached: unlockedIds.has(t.id),
-      current: false,
-    });
-  }
-  // Reihenfolge: Level-Stationen nach Schwelle, Pokale ans Ende —
-  // „aktuell" ist die erste nicht erreichte Station.
-  const firstOpen = stations.findIndex((s) => !s.reached);
-  if (firstOpen >= 0) stations[firstOpen].current = true;
-  return stations;
+/** Punkte, die in offenen Anfragen stecken und noch nicht gebucht sind. */
+export function reservedOf(redemptions: Redemption[], entries: CoinEntry[], email: string): number {
+  const charged = new Set(entries.filter((e) => e.kind === "praemie").map((e) => e.refId));
+  return redemptions
+    .filter((r) => r.userEmail === email.toLowerCase() && r.status === "angefragt" && !charged.has(r.id))
+    .reduce((s, r) => s + r.cost, 0);
 }
 
 /** Eine Prämie laden (oder null). */
 export async function getRewardSafe(companyId: string, id: string): Promise<GameReward | null> {
   if (!id || id.includes("/") || id.includes("..")) return null;
   return getJson<GameReward>(rewardPath(companyId, id));
+}
+
+/* ── Weg (Level-Stationen) ─────────────────────────────────────── */
+
+export type PathStation = { key: string; label: string; sub: string; reached: boolean; current: boolean };
+
+export function pathStations(lifetime: number, levels: LevelDef[] = DEFAULT_LEVELS): PathStation[] {
+  const stations = levels.map((l, i) => ({
+    key: `level-${i + 1}`,
+    label: l.name,
+    sub: `${l.at} Punkte`,
+    reached: lifetime >= l.at,
+    current: false,
+  }));
+  const firstOpen = stations.findIndex((s) => !s.reached);
+  if (firstOpen >= 0) stations[firstOpen].current = true;
+  return stations;
 }

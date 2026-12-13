@@ -48,6 +48,16 @@ export async function GET(req: Request) {
     ),
   }).catch(() => null);
   const pruefId = entry ? shortChecksum(entry.checksum) : null;
+  // Export im Audit vermerken (wer, wann, welcher Zeitraum) — Sicherheits-Runde.
+  const { recordAudit } = await import("@/lib/audit");
+  await recordAudit({
+    actorEmail: me.email,
+    actorName: me.name,
+    targetEmail: me.email,
+    action: "export.payroll",
+    companyId: company.id,
+    summary: `Lohn-Export ${month} (${format.toUpperCase()}) erstellt — nur freigegebene Zeiten${pruefId ? `, Prüf-ID ${pruefId}` : ""}.`,
+  }).catch(() => undefined);
   const vermerk = `${PRUEF_NOTICE}${pruefId ? ` Prüf-ID: ${pruefId}` : ""}`;
 
   if (format === "pdf") {
@@ -66,6 +76,7 @@ export async function GET(req: Request) {
     "Beschäftigungsart",
     "Stundenlohn (EUR)",
     "Freigegebene Schichten",
+    "Davon Korrekturen",
     "Offene Schichten (nicht enthalten)",
     "Arbeitszeit netto (Std.)",
     "Nacht (Std.)",
@@ -92,6 +103,7 @@ export async function GET(req: Request) {
       r.employmentKind || "",
       r.hourlyRate !== undefined ? dec(r.hourlyRate) : "",
       String(r.shiftsApproved),
+      String(r.corrections || 0),
       String(r.shiftsOpen),
       hours(r.totalMinutes),
       hours(r.nightMinutes),
