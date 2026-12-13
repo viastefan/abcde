@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { locationApproved } from "@/lib/location-consent";
+import { effectiveVisibility } from "@/lib/location-visibility";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
 import type { LivePosition, Shift } from "@/lib/types";
@@ -28,8 +29,11 @@ export async function GET() {
   const approved = await locationApproved(company?.id ?? null, user.email);
   const active = await activeShift(user.email);
   const position = active && approved ? await getJson<LivePosition>(posPath(user.email)) : null;
+  // Stufe „Niemand" schaltet Live praktisch ab — die App sendet dann nichts.
+  const visibleTo = effectiveVisibility(me?.locationVisibility, company?.defaultLocationVisibility);
   return NextResponse.json({
-    optIn: Boolean(me?.liveLocationOptIn),
+    optIn: Boolean(me?.liveLocationOptIn) && visibleTo !== "none",
+    visibility: visibleTo,
     approved,
     active: active ? { label: active.label, startAt: active.startAt, status: active.status } : null,
     position,
@@ -51,6 +55,10 @@ export async function POST(req: Request) {
       { error: "Standort-Freigabe des Admins fehlt — Live-Standort bleibt aus." },
       { status: 403 },
     );
+  }
+  // Stufe „Niemand" (eigene Wahl): keine Live-Position annehmen.
+  if (effectiveVisibility(me.locationVisibility, company?.defaultLocationVisibility) === "none") {
+    return NextResponse.json({ error: "Dein Standort ist auf „Niemand“ gestellt — Live-Standort bleibt aus." }, { status: 403 });
   }
   const active = await activeShift(user.email);
   if (!active) {

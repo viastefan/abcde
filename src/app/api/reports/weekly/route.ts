@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { BRAND } from "@/lib/brand";
 import { companyOfUser } from "@/lib/company";
-import { esc, mailLayout, sendMail } from "@/lib/mail";
+import { mailLayout, sendMail } from "@/lib/mail";
 import { currentUser } from "@/lib/session";
 import { listJson } from "@/lib/store";
 import { companyAutomations, formatDuration, netMs, type Shift } from "@/lib/types";
@@ -46,7 +46,8 @@ export async function POST() {
     html: mailLayout({
       headline: `${formatDuration(total)} diese Woche.`,
       preheader: `Dein Wochenbericht: ${shifts.length} abgeschlossene Schichten, ${formatDuration(total)} gesamt.`,
-      lead: `Du hast an ${days} ${days === 1 ? "Tag" : "Tagen"} gearbeitet — ${shifts.length} abgeschlossene Schichten vom ${esc(fmt(monday))} bis ${esc(fmt(lastDay))}. Weiter so.`,
+      greetName: (user.name || "").split(" ")[0] || undefined,
+      lead: `Vom ${fmt(monday)} bis ${fmt(lastDay)} hast du an ${days} ${days === 1 ? "Tag" : "Tagen"} gearbeitet, ${shifts.length} ${shifts.length === 1 ? "Schicht" : "Schichten"} insgesamt.`,
       ctaLabel: `${BRAND.name} öffnen`,
       ctaHref: process.env.NEXT_PUBLIC_APP_URL ? `${process.env.NEXT_PUBLIC_APP_URL}/app` : undefined,
     }),

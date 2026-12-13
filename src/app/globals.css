@@ -2428,3 +2428,32 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
   .obj-flow { display: block; columns: 2; column-gap: 20px; }
   .obj-flow > .obj-section { break-inside: avoid; margin-bottom: 20px; }
 }
+
+/* ── Paket „team" (13.12.2026): Team-Live-Tafel, Einladungen, Karten ──
+   Haupttaste hell schwarz / dunkel creme, Nebentasten getönt, keine
+   Linien. Karten-Bedienung (Zoom, Google-Zeichen) als runde Glas-Knöpfe. */
+.team-live { --team-ring: #ffffff; }
+.dark .team-live { --team-ring: var(--color-fill); }
+.team-row { background: transparent; }
+@media (hover: hover) { .team-row:hover { background: color-mix(in srgb, var(--color-ink) 4%, transparent); } }
+.team-main { color: #fff; background: #17181c; }
+.dark .team-main { color: #17181c; background: #f4f3ee; }
+.team-soft { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); transition: transform .2s cubic-bezier(.32,.72,0,1); }
+.team-soft:active { transform: scale(.96); }
+.team-danger { color: #c4373b; background: rgba(229, 72, 77, .12); transition: transform .2s cubic-bezier(.32,.72,0,1); }
+.dark .team-danger { color: #ff8a8d; background: rgba(229, 72, 77, .18); }
+.team-danger:active { transform: scale(.96); }
+.team-seg-on { color: var(--color-ink); background: #fffcf6; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.dark .team-seg-on { background: color-mix(in srgb, var(--color-ink) 14%, transparent); box-shadow: none; }
+.map-ctrl {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px;
+  color: #17181c; background: rgba(255, 255, 255, .72);
+  -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .35), inset 0 0 0 .5px rgba(255, 255, 255, .6);
+  transition: transform .2s cubic-bezier(.32,.72,0,1), opacity .2s cubic-bezier(.32,.72,0,1);
+}
+.map-ctrl:active { transform: scale(.9); }
+.map-ctrl:disabled { opacity: .45; }
+.dark .map-ctrl { color: #f4f3ee; background: rgba(31, 30, 27, .7); box-shadow: 0 4px 14px -6px rgba(0,0,0,.6), inset 0 0 0 .5px rgba(255,255,255,.12); }
+@media (prefers-reduced-transparency: reduce) { .map-ctrl { background: #fffcf6; } .dark .map-ctrl { background: #1f1e1b; } }
+@media (prefers-reduced-motion: reduce) { .map-ctrl, .team-soft, .team-danger { transition: none; } }

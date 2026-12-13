@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { BRAND } from "@/lib/brand";
-import { esc, mailLayout, sendMail } from "@/lib/mail";
+import { mailLayout, sendMail } from "@/lib/mail";
 import { invoicePdf } from "@/lib/pdf";
 import { currentUser } from "@/lib/session";
 import { listJson, putJson } from "@/lib/store";
@@ -31,9 +30,13 @@ export async function POST(req: Request) {
     html: mailLayout({
       headline: `Rechnung ${invoice.number}`,
       preheader: `Rechnung über ${formatEuro(invoice.totalGross)} — als PDF im Anhang.`,
-      lead: `Im Anhang findest du die Rechnung über ${esc(formatEuro(invoice.totalGross))} (Zeitraum ${esc(
-        new Date(invoice.periodFrom).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" }),
-      )} – ${esc(new Date(invoice.periodTo).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" }))}). Ausgestellt von ${esc(user.name)} über ${esc(BRAND.name)}.`,
+      // Klartext-Lead: mailLayout escaped selbst (vorher doppelt escaped).
+      lead: `Im Anhang finden Sie die Rechnung über ${formatEuro(invoice.totalGross)} für den Zeitraum ${new Date(
+        invoice.periodFrom,
+      ).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" })} bis ${new Date(invoice.periodTo).toLocaleDateString("de-DE", {
+        timeZone: "Europe/Berlin",
+      })}.`,
+      signoff: user.name,
     }),
     attachments: [{ filename: `${invoice.number}.pdf`, contentBase64: pdf.toString("base64") }],
   });

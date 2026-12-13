@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { BRAND } from "@/lib/brand";
 import { esc, mailLayout, sendMail } from "@/lib/mail";
 import { currentUser } from "@/lib/session";
 import { listJson, putJson } from "@/lib/store";
@@ -37,7 +36,8 @@ export async function POST(req: Request) {
       // und trägt <br>-Umbrüche — über den Klartext-Lead würde das
       // Layout sie ein zweites Mal escapen und der Empfänger sähe
       // rohe Tags statt des Berichts (Fix, Nr. 125).
-      leadHtml: `${summaryHtml}<br><br>Erstellt von ${esc(user.name)} mit ${esc(BRAND.name)}.`,
+      leadHtml: summaryHtml,
+      signoff: user.name,
     }),
   });
   if (!sent) {

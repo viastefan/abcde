@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { breakMsTotal, formatDuration, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
+import InfoChip, { ChipIcon } from "./InfoChip";
 
 /** „1:04:09" — Stunden:Minuten:Sekunden, Sekunden immer zweistellig. */
 function formatHMS(ms: number): string {
@@ -86,22 +87,29 @@ export default function LiveShiftTimer({ shift }: { shift: Shift }) {
           sofort als Startzeit erkennbar. Pausen bekommen denselben
           Chip-Stil, die bisherige Arbeitszeit (Pause) eine ruhige
           Textzeile darüber. */}
-      {paused && (
-        <span className="mt-2.5 block text-[14px] font-semibold tabular-nums text-soft">
-          Arbeitszeit bisher {formatDuration(net)}
-        </span>
-      )}
+      {/* Chips statt grauer Nebenzeilen (Team-Paket, 13.12.2026):
+          dieselbe Chip-Sprache wie die Aufgaben-Detailseite — Beginn
+          grün mit Play-Zeichen, Pause violett, bisherige Arbeitszeit
+          bei laufender Pause neutral. */}
       <span className="mt-3 flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-faint px-3 py-1.5 text-[13px] font-bold tabular-nums tracking-tight text-ink">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="shrink-0 text-primary">
-            <path d="M8 5.5v13a1 1 0 0 0 1.52.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z" />
-          </svg>
-          Beginn {timeLabel(shift.startAt)} Uhr
-        </span>
-        {breaks > 0 && (
-          <span className="inline-flex items-center rounded-full bg-fill px-3 py-1.5 text-[13px] font-bold tabular-nums tracking-tight text-soft">
+        {paused ? (
+          <InfoChip tone="pause" icon={ChipIcon.pause}>
+            Pause seit {timeLabel(openBreak?.startAt ?? shift.startAt)} Uhr
+          </InfoChip>
+        ) : (
+          <InfoChip tone="live" icon={ChipIcon.play}>
+            Beginn {timeLabel(shift.startAt)} Uhr
+          </InfoChip>
+        )}
+        {paused && (
+          <InfoChip tone="neutral" icon={ChipIcon.clock}>
+            Gearbeitet {formatDuration(net)}
+          </InfoChip>
+        )}
+        {!paused && breaks > 0 && (
+          <InfoChip tone="pause" icon={ChipIcon.coffee}>
             Pausen {formatDuration(breaks)}
-          </span>
+          </InfoChip>
         )}
       </span>
     </span>

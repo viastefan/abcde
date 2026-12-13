@@ -91,7 +91,12 @@ export type AuditEntry = {
     | "game.settings"
     | "game.redeem"
     | "object.file"
-    | "payroll.rate";
+    | "payroll.rate"
+    // Team-Paket (13.12.2026): Standort-Sichtbarkeit + Einladungen.
+    | "location.visibility"
+    | "location.default"
+    | "company.invite-resend"
+    | "company.invite-mail";
   summary: string;
   /** Firma des Vorgangs (Mandanten-Trennung, Sicherheits-Runde 13.12.2026). */
   companyId?: string;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import LightMap, { type LightMapMarker } from "./LightMap";
+import MapControls from "./MapControls";
 
 import { IrisLoader } from "./IrisMoments";
 /**
@@ -17,6 +18,8 @@ import { IrisLoader } from "./IrisMoments";
 
 type GMap = {
   setCenter: (c: { lat: number; lng: number }) => void;
+  getZoom: () => number | undefined;
+  setZoom: (z: number) => void;
   fitBounds: (b: unknown, pad?: number) => void;
 };
 type GMarker = { setMap: (m: GMap | null) => void; addListener: (ev: string, fn: () => void) => void };
@@ -90,13 +93,18 @@ export default function GoogleMap({
   markers,
   height = 260,
   plain = false,
+  controls = true,
 }: {
   markers: LightMapMarker[];
   height?: number;
   /** Ohne eigene Rundung und Kante: die Hülle außen gibt die Form. */
   plain?: boolean;
+  /** Zoom-Tasten + Google-Maps-Zeichen (Team-Paket, Standard an). */
+  controls?: boolean;
 }) {
   const elRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<GMap | null>(null);
+  const [embedZoom, setEmbedZoom] = useState<number | null>(null);
   const [mode, setMode] = useState<"pruefen" | "google" | "fallback">("pruefen");
   const markersRef = useRef(markers);
   markersRef.current = markers;
@@ -126,11 +134,13 @@ export default function GoogleMap({
         center,
         zoom: list.length > 1 ? 12 : 15,
         disableDefaultUI: true,
-        zoomControl: !plain,
+        // Eigene runde Glas-Tasten statt der Google-Bedienelemente.
+        zoomControl: false,
         styles: document.documentElement.classList.contains("dark") ? NIGHT_STYLES : CALM_STYLES,
         backgroundColor: document.documentElement.classList.contains("dark") ? "#1b1e24" : "#f2f1ec",
         gestureHandling: "cooperative",
       });
+      mapRef.current = map;
       const info = new lib.InfoWindow({});
       const bounds = new lib.LatLngBounds();
       for (const m of list) {
@@ -164,14 +174,26 @@ export default function GoogleMap({
     // Ohne Maps-Schlüssel (oder wenn die API nicht lädt) trotzdem die
     // echte Google-Karte: die schlüssellose Einbettung, ruhig und ohne
     // Bedienelemente-Gewusel. Nur ohne jeden Punkt die helle Ersatzkarte.
-    if (!markers.length) return <LightMap markers={markers} height={height} plain={plain} />;
+    if (!markers.length) return <LightMap markers={markers} height={height} plain={plain} controls={controls} />;
     const lat = markers.reduce((a, m) => a + m.lat, 0) / markers.length;
     const lng = markers.reduce((a, m) => a + m.lng, 0) / markers.length;
+    const z = embedZoom ?? (markers.length > 1 ? 13 : 16);
     return (
       <div style={{ height }} className="gmap-embed relative w-full overflow-hidden bg-fill">
+        {controls && (
+          <MapControls
+            onZoomIn={() => setEmbedZoom(Math.min(20, z + 1))}
+            onZoomOut={() => setEmbedZoom(Math.max(3, z - 1))}
+            canIn={z < 20}
+            canOut={z > 3}
+            lat={lat}
+            lng={lng}
+          />
+        )}
         <iframe
+          key={z}
           title="Google Maps"
-          src={`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&z=${markers.length > 1 ? 13 : 16}&hl=de&output=embed`}
+          src={`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}&z=${z}&hl=de&output=embed`}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           className="pointer-events-none absolute -left-px -top-[60px] h-[calc(100%+120px)] w-[calc(100%+2px)] border-0"
@@ -182,6 +204,20 @@ export default function GoogleMap({
   return (
     <div style={{ height }} className="relative w-full overflow-hidden bg-fill">
       <div ref={elRef} className="absolute inset-0" aria-label="Google-Maps-Karte mit Live-Standorten" />
+      {controls && mode === "google" && markers.length > 0 && (
+        <MapControls
+          onZoomIn={() => {
+            const m = mapRef.current;
+            if (m) m.setZoom(Math.min(21, (m.getZoom() ?? 14) + 1));
+          }}
+          onZoomOut={() => {
+            const m = mapRef.current;
+            if (m) m.setZoom(Math.max(3, (m.getZoom() ?? 14) - 1));
+          }}
+          lat={markers.reduce((a, m) => a + m.lat, 0) / markers.length}
+          lng={markers.reduce((a, m) => a + m.lng, 0) / markers.length}
+        />
+      )}
       {mode === "pruefen" && (
         <div className="absolute inset-0 grid place-items-center">
           <IrisLoader size={26} text="Karte lädt …" />

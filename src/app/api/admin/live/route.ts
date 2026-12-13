@@ -3,6 +3,7 @@ import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
 import { siteMatchFor } from "@/lib/geo";
 import { locationApproved } from "@/lib/location-consent";
+import { effectiveVisibility } from "@/lib/location-visibility";
 import { currentUser } from "@/lib/session";
 import { getJson, listJson } from "@/lib/store";
 import { berlinDateStr } from "@/lib/planist";
@@ -92,7 +93,9 @@ export async function GET() {
     // Live-Position nur bei Opt-in + Admin-Freigabe + frischer Übertragung (≤ 5 Min).
     const storedUser = person.email === me?.email ? me : memberUsers.find((m) => m.email === person.email);
     let livePos = undefined;
-    if (storedUser?.liveLocationOptIn && (await locationApproved(company.id, person.email))) {
+    // Stufe „Niemand": der Admin sieht nur den Start-Standort (Team-Paket).
+    const visibility = effectiveVisibility(storedUser?.locationVisibility, company.defaultLocationVisibility);
+    if (storedUser?.liveLocationOptIn && visibility !== "none" && (await locationApproved(company.id, person.email))) {
       const pos = await getJson<LivePosition>(`tmax/livepos/${encodeURIComponent(person.email.toLowerCase())}.json`);
       if (pos && now.getTime() - new Date(pos.at).getTime() <= 5 * 60 * 1000) livePos = pos;
     }
