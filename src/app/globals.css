@@ -3275,3 +3275,38 @@ html:not(.dark) { --color-faint: #67635a; }
 .site-video::-webkit-media-controls,
 .site-video::-webkit-media-controls-start-playback-button,
 .site-video::-webkit-media-controls-overlay-play-button { display: none !important; opacity: 0 !important; }
+
+/* Mitwirkende im Schicht-Container (13.12.2026): Live-Punkt in Apple-Grün,
+   das eigene Bild atmet leicht, solange die Schicht läuft. */
+.crew-face { box-shadow: 0 0 0 2.5px var(--crew-ring, #fbf9f5); transition: box-shadow 0.4s ease; }
+.dark .crew-face { --crew-ring: #24221f; }
+.crew-face.is-live { box-shadow: 0 0 0 2.5px var(--crew-ring, #fbf9f5), 0 0 0 4.5px rgba(40, 176, 75, 0.55); }
+.dark .crew-face.is-live { box-shadow: 0 0 0 2.5px var(--crew-ring), 0 0 0 4.5px rgba(48, 209, 88, 0.55); }
+.crew-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #28b04b;
+  box-shadow: 0 0 0 2.5px var(--crew-ring, #fbf9f5);
+}
+.dark .crew-dot { background: #30d158; }
+.crew-face.is-paused .crew-dot { background: var(--color-pause, #8a8f98); }
+.crew-face.is-me { animation: crew-breathe 2.8s cubic-bezier(.45, 0, .55, 1) infinite; }
+.crew-face.is-me .crew-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: crew-ping 2.2s cubic-bezier(0, 0, .2, 1) infinite;
+}
+@keyframes crew-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes crew-ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .crew-face.is-me, .crew-face.is-me .crew-dot::after { animation: none; }
+}
+.crew-live-text { color: #28b04b; }
+.dark .crew-live-text { color: #30d158; }

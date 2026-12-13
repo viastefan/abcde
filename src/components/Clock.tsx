@@ -8,6 +8,7 @@ import { getActiveSite, getAutoSwitch, setActiveSite as setActiveSiteContext } f
 import { naechsteMotivation } from "@/lib/motivation";
 import { naechsterSchlussSatz } from "@/lib/schichtende";
 import GoogleMap from "./GoogleMap";
+import Avatar from "./Avatar";
 import ObjectIcon from "./ObjectIcon";
 import InfoChip, { ChipIcon } from "./InfoChip";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
@@ -786,6 +787,60 @@ export default function Clock({
     };
   }, [active?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* Mitwirkende im Objekt (Stefan, 13.12.2026): Der laufende Container
+     nennt Schicht, Objekt und wer dort mitwirkt (Admin + Team). Wer gerade
+     arbeitet, trägt einen grünen Live-Punkt; das eigene Bild atmet leicht.
+     Die Liste kommt aus /api/projects/today — dort prüft der Server je
+     Betrachter, wer welches Objekt sehen darf (Standort-Sichtbarkeit). */
+  type Crew = { name: string; email: string; avatarUrl?: string; isOwner?: boolean; memberRole?: string; live?: boolean; paused?: boolean };
+  const [crewData, setCrewData] = useState<{ projects: { name: string; members: Crew[] }[]; team: Crew[] } | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    let alive = true;
+    const load = async () => {
+      const r = await fetch("/api/projects/today", { cache: "no-store" }).catch(() => null);
+      const d = r?.ok ? await r.json().catch(() => null) : null;
+      if (alive && d) setCrewData({ projects: d.projects || [], team: d.team || [] });
+    };
+    void load();
+    const iv = setInterval(() => void load(), 30000);
+    return () => {
+      alive = false;
+      clearInterval(iv);
+    };
+  }, [active?.id, active?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  const crew: Crew[] = (() => {
+    if (!active || !crewData) return [];
+    const me = active.userEmail.toLowerCase();
+    const liveBy = new Map(crewData.team.map((t) => [t.email.toLowerCase(), t]));
+    const key = (activeObjectName || "").trim().toLowerCase();
+    const row = crewData.projects.find((p) => p.name.trim().toLowerCase() === key);
+    const list: Crew[] = [...(row?.members || [])];
+    const owner = crewData.team.find((t) => t.isOwner);
+    if (owner && !list.some((m) => m.email.toLowerCase() === owner.email.toLowerCase())) list.unshift(owner);
+    const self = liveBy.get(me);
+    if (self && !list.some((m) => m.email.toLowerCase() === me)) list.push(self);
+    return list
+      .map((m) => {
+        const t = liveBy.get(m.email.toLowerCase());
+        const isMe = m.email.toLowerCase() === me;
+        return {
+          ...m,
+          live: isMe ? true : Boolean(t?.live),
+          paused: isMe ? active.status === "paused" : Boolean(t?.paused),
+        };
+      })
+      .sort((a, b) => Number(b.email.toLowerCase() === me) - Number(a.email.toLowerCase() === me) || Number(b.live) - Number(a.live) || Number(b.isOwner) - Number(a.isOwner));
+  })();
+  const activePlan = active ? sollFor(active) : null;
+  const activeEntry = (() => {
+    if (!active) return null;
+    const d = new Date(active.startAt);
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const same = planEntries.filter((p) => p.date === k);
+    return same.find((p) => active.label && p.label === active.label) || same[0] || null;
+  })();
+
   /* „Heute"-Verlauf als Schicht-Karten (Stefan, 11.12.2026, Nr. 156):
      Pro Schicht EINE klare Karte — Objekt + Status oben, darin kompakt
      Start → Pause(n) → Stopp mit Standort-Kurzinfo. Keine flache
@@ -1004,6 +1059,56 @@ export default function Clock({
                 </div>
                 {activeObjectName && (
                   <p className="mt-2 text-[26px] font-bold leading-[1.1] tracking-[-0.025em]">{activeObjectName}</p>
+                )}
+                <p className="mt-1 text-[15px] font-semibold text-soft">
+                  {activePlan
+                    ? `${activeEntry?.title && activeEntry.title !== activeObjectName ? `${activeEntry.title}, ` : "Schicht "}${activePlan.von}${activePlan.bis ? `–${activePlan.bis}` : ""} Uhr`
+                    : "Schicht ohne Plan gestartet"}
+                </p>
+                {crew.length > 0 && (
+                  <div className="mt-4 flex items-center gap-3">
+                    <div className="flex shrink-0 items-center">
+                      {crew.slice(0, 5).map((m, i) => {
+                        const isMe = m.email.toLowerCase() === active.userEmail.toLowerCase();
+                        return (
+                          <span
+                            key={m.email}
+                            className={`crew-face relative block rounded-full ${i ? "-ml-2.5" : ""} ${
+                              m.live && !m.paused ? "is-live" : m.live ? "is-paused" : ""
+                            } ${isMe && active.status !== "paused" ? "is-me" : ""}`}
+                            style={{ zIndex: 10 - i }}
+                            title={`${isMe ? "Du" : m.name}${m.isOwner ? " (Admin)" : ""}${m.live ? (m.paused ? ", Pause" : ", arbeitet gerade") : ""}`}
+                          >
+                            <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={36} />
+                            {m.live && <span aria-hidden className="crew-dot" />}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    {(() => {
+                      const meMail = active.userEmail.toLowerCase();
+                      const others = crew.filter((m) => m.email.toLowerCase() !== meMail);
+                      const liveOthers = others.filter((m) => m.live && !m.paused).length;
+                      const names = others.slice(0, 3).map((m) => `${m.name.split(" ")[0]}${m.isOwner ? " (Admin)" : ""}`);
+                      const more = others.length > 3 ? ` und ${others.length - 3} weitere` : "";
+                      return (
+                        <div className="min-w-0 leading-tight">
+                          {others.length > 0 && (
+                            <p className="text-[15px] font-semibold text-ink">Mit {names.join(", ")}{more}</p>
+                          )}
+                          <p className="crew-live-text mt-0.5 text-[14px] font-semibold">
+                            {active.status === "paused"
+                              ? "Du machst Pause"
+                              : liveOthers === 1
+                                ? `Du und ${others.find((m) => m.live && !m.paused)?.name.split(" ")[0]} arbeiten gerade`
+                                : liveOthers > 1
+                                  ? `Du und ${liveOthers} weitere arbeiten gerade`
+                                  : "Du arbeitest gerade"}
+                          </p>
+                        </div>
+                      );
+                    })()}
+                  </div>
                 )}
                 <p className="mt-5 font-display text-[60px] font-extrabold leading-none tabular-nums tracking-[-0.05em]">
                   {active.status === "paused" && openBreak
