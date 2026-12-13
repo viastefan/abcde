@@ -11,33 +11,44 @@ import Iris, { type IrisState } from "./Iris";
  * Einstellungen erneut aufrufbar (Event „schifta:open-onboarding").
  * Wenig Text, positive Sprache, keine Punkte-Menüs.
  */
-type Step = { title: string; text: string; state: IrisState; spell?: string };
+type Step = { title: string; text: string; state: IrisState; spells: string[] };
 
 /**
- * Iris oben auf jeder Karte (Stefan, 13.12.2026): statt der blauen
- * Einzel-Grafiken eine einzige, ruhig animierte Iris. Auf der ersten
- * Karte schreibt sie „Los" — passend zu „Lass uns loslegen".
+ * Iris oben auf jeder Karte (Stefan, 13.12.2026): Sie zeigt je Karte eine
+ * eigene Folge aus Wörtern und Formen („icon:…" — Uhr, Haken, Ring, eine
+ * kleine App-Oberfläche …), nie immer dasselbe. Wort oder Form steht kurz,
+ * dann wird sie wieder Kugel, dann kommt das Nächste.
  */
-function StepIris({ state, spell }: { state: IrisState; spell?: string }) {
+function StepIris({ state, spells }: { state: IrisState; spells: string[] }) {
   const [word, setWord] = useState<string | null>(null);
+  const seq = spells.join("|");
   useEffect(() => {
-    if (!spell || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!seq || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setWord(null);
       return;
     }
+    const list = seq.split("|");
     let alive = true;
+    let i = 0;
     const timers: number[] = [];
-    const loop = () => {
-      timers.push(window.setTimeout(() => alive && setWord(spell), 700));
-      timers.push(window.setTimeout(() => alive && setWord(null), 3600));
-      timers.push(window.setTimeout(() => alive && loop(), 6200));
+    const next = (delay: number) => {
+      timers.push(
+        window.setTimeout(() => {
+          if (!alive) return;
+          setWord(list[i % list.length]);
+          i += 1;
+          timers.push(window.setTimeout(() => alive && setWord(null), 2500));
+          next(3500);
+        }, delay),
+      );
     };
-    loop();
+    setWord(null);
+    next(450);
     return () => {
       alive = false;
       timers.forEach((t) => window.clearTimeout(t));
     };
-  }, [spell]);
+  }, [seq]);
   return <Iris state={word ? "generating" : state} spell={word} size={96} />;
 }
 
@@ -86,27 +97,31 @@ export default function Onboarding({
           title: "Alles im Blick",
           text: "Du siehst live, wer wo arbeitet — Schichten, Aufgaben und Zeiten deines Teams an einem Ort.",
           state: "speaking",
-          spell: "Los",
+          spells: ["Hallo", "icon:pin", "Live", "icon:team", "Los"]
         },
         {
           title: "Aufgaben & Bereiche",
           text: "Jeder Einsatz hat Bereiche als Tags — dein Team hakt sie ab, mit Foto, wenn etwas auffällt. Die KI erklärt jede Aufgabe.",
           state: "analyzing",
+          spells: ["icon:list", "Bereiche", "icon:check", "icon:camera", "Erledigt"]
         },
         {
           title: "Stundenzettel ohne Rätsel",
           text: "Der Ring zeigt Ist von Soll im Monat, Pausen sind schon abgezogen. Berichte und Rechnungen entstehen daraus per Tipp.",
           state: "thinking",
+          spells: ["icon:ring", "Ist / Soll", "icon:ui", "icon:clock", "Bericht"]
         },
         {
           title: "Punkte und Prämien",
           text: "Dein Team sammelt Punkte für echte Leistung. Lege Prämien an und bestätige Einlösungen — im Bereich Fortschritt.",
           state: "reasoning",
+          spells: ["icon:star", "Punkte", "Prämie", "icon:bolt"]
         },
         {
           title: "Frag die KI",
           text: "Unten einfach hinschreiben — „Anna morgen 8 bis 16 Uhr“ — die KI plant, trägt ein und fragt nur kurz nach.",
           state: "listening",
+          spells: ["icon:chat", "Frag mich", "icon:calendar", "8 – 16 Uhr", "Fertig"]
         },
       ]
     : [
@@ -114,27 +129,31 @@ export default function Onboarding({
           title: "Schicht starten",
           text: "Ein Tipp am Einsatzort — Zeit und Standort laufen, Pausen per Tipp. Am Ende: Feierabend, alles ist dokumentiert.",
           state: "speaking",
-          spell: "Los",
+          spells: ["Hallo", "icon:pin", "Start", "icon:clock", "Los"]
         },
         {
           title: "Aufgaben & Bereiche",
           text: "Deine Aufgaben zeigen ihre Bereiche als Tags. Hake sie der Reihe nach ab — die KI erklärt dir jede Aufgabe kurz.",
           state: "analyzing",
+          spells: ["icon:list", "Bereiche", "icon:check", "icon:camera", "Erledigt"]
         },
         {
           title: "Dein Stundenzettel",
           text: "Der Ring zeigt, wie viel du im Monat schon geschafft hast — Ist von Soll, Pausen schon abgezogen.",
           state: "thinking",
+          spells: ["icon:ring", "Ist / Soll", "icon:ui", "icon:clock", "Pause"]
         },
         {
           title: "Punkte sammeln",
           text: "Für Schichten, Checklisten und Rundgänge gibt es Punkte. Steig eine Stufe auf und löse Prämien ein — unter Fortschritt.",
           state: "reasoning",
+          spells: ["icon:star", "Punkte", "Stufe", "icon:bolt"]
         },
         {
           title: "Frag die KI",
           text: "Unten einfach hinschreiben, was du brauchst — die KI trägt ein, plant und hilft dir sofort.",
           state: "listening",
+          spells: ["icon:chat", "Frag mich", "icon:calendar", "Hilfe", "Fertig"]
         },
       ];
 
@@ -145,7 +164,7 @@ export default function Onboarding({
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label="Einführung">
       <div className="pop-in w-full max-w-sm rounded-[28px] bg-white p-7 shadow-pop">
         <div className="flex min-h-[104px] items-center justify-center">
-          <StepIris state={current.state} spell={current.spell} />
+          <StepIris state={current.state} spells={current.spells} />
         </div>
         <h2 className="mt-4 text-center text-[24px] font-bold leading-[1.08] tracking-tight">{current.title}</h2>
         <p className="mt-2.5 text-center text-[15px] leading-[1.5] text-soft">{current.text}</p>

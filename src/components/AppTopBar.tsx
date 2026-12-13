@@ -312,15 +312,15 @@ export default function AppTopBar({
           >
             {/* Profilbild minimal kleiner (Stefan, 23:41 Uhr):
                 40 statt 44 px — nur dezent. */}
-            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} />
+            <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} />
             {/* Dezenter Menü-Hinweis (Stefan, 22:54 Uhr): ein kleines
                 Linien-Zeichen unten rechts am Profilbild — unauffällig,
                 aber verständlich: Hier tippen öffnet die Sidebar. */}
             <span
               aria-hidden
-              className="glass-btn absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full text-ink"
+              className="glass-btn absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full text-ink shadow-[0_2px_6px_rgba(20,16,10,0.25)]"
             >
-              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
                 <path d="M4 7h16M4 12h16M4 17h10" />
               </svg>
             </span>
@@ -343,7 +343,7 @@ export default function AppTopBar({
             type="button"
             onClick={onOpenGroup}
             aria-label="Projekt-Gruppe ansehen"
-            className="relative z-10 ml-1.5 flex shrink-0 items-center lg:hidden"
+            className="relative z-10 -ml-5 flex shrink-0 items-center lg:hidden"
           >
             {/* Iris FREI auf dem Grund (Stefan, 12.12.2026, 11:51 Uhr):
                 KEINE weisse Scheibe dahinter — und sichtbar EXAKT so
@@ -360,7 +360,7 @@ export default function AppTopBar({
                 NICHT mehr die animierte 228-Punkte-Canvas-Iris; die
                 lebt nur als Animation (Denken/Laden). */}
             <span
-              className="relative block h-8 w-8 shrink-0"
+              className="relative block h-10 w-10 shrink-0"
               style={{ zIndex: 30 }}
               aria-hidden
             >

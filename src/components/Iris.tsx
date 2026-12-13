@@ -122,6 +122,11 @@ function targets(word: string, count: number, size: number): Goal[] {
   if (hit) return hit;
   const fs = size * 0.86;
   let out: Goal[] = [];
+  if (word.startsWith("icon:")) {
+    out = shapeTargets(word.slice(5), count, size);
+    spellings.set(key, out);
+    return out;
+  }
   try {
     const off = document.createElement("canvas");
     const mctx = off.getContext("2d");
@@ -201,8 +206,85 @@ function targets(word: string, count: number, size: number): Goal[] {
   } catch {
     out = [];
   }
+  out = fitGoals(out, size);
   spellings.set(key, out);
   return out;
+}
+
+/** Lange Wörter passen sich in die Breite ein (nie über ~2,2 × Größe). */
+function fitGoals(list: Goal[], size: number): Goal[] {
+  let m = 0;
+  for (const g of list) m = Math.max(m, Math.abs(g.x));
+  const max = size * 1.1;
+  if (m <= max || m === 0) return list;
+  const k = max / m;
+  return list.map((g) => ({ x: g.x * k, y: g.y * k, z: g.z }));
+}
+
+/**
+ * Formen statt Wörter (Stefan, 13.12.2026): „icon:<name>" lässt die Iris
+ * zu einem Zeichen werden — Uhr, Haken, Ring, eine kleine App-Oberfläche …
+ * Pfade im 24er-Raster, gefüllt und gestrichen, dann wie ein Wort abgetastet.
+ */
+const SHAPES: Record<string, { stroke?: string; fill?: string }> = {
+  pin: { fill: "M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 4a3 3 0 1 1 0 6a3 3 0 0 1 0-6z" },
+  check: { stroke: "M4 12.5l5 5L20 6.5" },
+  clock: { stroke: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3.5 2" },
+  ring: { stroke: "M12 3a9 9 0 1 1-8.5 6" },
+  list: { stroke: "M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5" },
+  star: { fill: "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" },
+  chat: { stroke: "M4 5h16v11H9l-5 4z" },
+  team: { fill: "M8 4a3.5 3.5 0 1 1 0 7a3.5 3.5 0 0 1 0-7zM16.5 6a3 3 0 1 1 0 6a3 3 0 0 1 0-6zM1.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5zM15.5 20c0-2.3-.6-4.2-1.8-5.5c.9-.6 1.8-.9 2.8-.9c3 0 5.5 2.2 5.5 6.4z" },
+  ui: { stroke: "M7 2.5h10a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM8.5 7h7M8.5 10.5h4.5M8.5 14.5h7M8.5 18h3" },
+  camera: { stroke: "M3 8h4l2-2.5h6L17 8h4v11H3zM12 10.5a3 3 0 1 0 0 6a3 3 0 0 0 0-6z" },
+  bolt: { fill: "M13 2L4 14h7l-1 8 9-12h-7z" },
+  calendar: { stroke: "M4 5.5h16v14.5H4zM4 10h16M8.5 3v4M15.5 3v4" },
+};
+
+function shapeTargets(name: string, count: number, size: number): Goal[] {
+  const shape = SHAPES[name];
+  if (!shape) return [];
+  try {
+    const px = Math.max(48, Math.round(size * 2.1));
+    const off = document.createElement("canvas");
+    off.width = px;
+    off.height = px;
+    const ctx = off.getContext("2d");
+    if (!ctx || typeof Path2D === "undefined") return [];
+    const k = px / 24;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.fillStyle = "#fff";
+    ctx.strokeStyle = "#fff";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 2.6;
+    if (shape.fill) ctx.fill(new Path2D(shape.fill), "evenodd");
+    if (shape.stroke) ctx.stroke(new Path2D(shape.stroke));
+    const img = ctx.getImageData(0, 0, px, px).data;
+    let list: [number, number][] = [];
+    let g = 1.2;
+    while (g < 20) {
+      list = [];
+      for (let y = 0; y < px; y += g) {
+        for (let x = 0; x < px; x += g) {
+          if (img[(Math.trunc(y) * px + Math.trunc(x)) * 4 + 3] > 140) list.push([x, y]);
+        }
+      }
+      if (list.length <= count) break;
+      g += 0.12;
+    }
+    if (!list.length) return [];
+    const scale = (size * 1.05) / px;
+    const out: Goal[] = [];
+    for (let i = 0; i < count; i++) {
+      // gleichmäßig verteilt statt zufällig: jede Form bleibt vollständig
+      const q = list[Math.floor((i * list.length) / count) % list.length];
+      out.push({ x: (q[0] - px / 2) * scale, y: (q[1] - px / 2) * scale, z: q[1] / px });
+    }
+    return out;
+  } catch {
+    return [];
+  }
 }
 
 export type IrisTone = "blau" | "violett" | "weiss" | "grau";
