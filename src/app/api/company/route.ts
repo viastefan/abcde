@@ -79,13 +79,16 @@ export async function GET() {
         mailSent: i.mailSent,
       }))
     : [];
+  // Datensparsam (13.12.2026): Einladungscode und Kunden-Adressen sieht
+  // nur, wer die Firma führt — nie ein Mitarbeiter oder Kunde.
+  const leads = isOwner || (await adminCompanyOf(me))?.id === company.id;
   return NextResponse.json({
     company: {
       id: company.id,
       name: company.name,
-      inviteCode: company.inviteCode,
+      inviteCode: leads ? company.inviteCode : "",
       ownerEmail: company.ownerEmail,
-      sites: company.sites || [],
+      sites: leads ? company.sites || [] : (company.sites || []).map(({ clientEmail: _c, ...rest }) => rest),
       industry: company.industry,
       tarif: tarifIdOf(company),
       tarifSeit: company.tarifSeit,
@@ -102,7 +105,7 @@ export async function GET() {
     mailReady: isOwner ? mailConfigured() : undefined,
     isOwner,
     myMemberRole: me.memberRole || "worker",
-    clientEmails: company.clientEmails || [],
+    clientEmails: leads ? company.clientEmails || [] : [],
     members: [
       ...(owner
         ? [{ name: owner.name, email: owner.email, role: owner.role, memberRole: "admin" as const, avatarUrl: owner.avatarUrl, source: owner.source }]

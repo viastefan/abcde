@@ -3,7 +3,8 @@ import { recordAudit } from "@/lib/audit";
 import { clearCookieHeader, findUser } from "@/lib/auth";
 import { companyOfOwner } from "@/lib/company";
 import { currentUser } from "@/lib/session";
-import { deleteJson, listJson } from "@/lib/store";
+import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
+import { esc, sendMail } from "@/lib/mail";
 import type {
   Absence,
   ChatMessage,
@@ -17,10 +18,17 @@ import type {
 /**
  * Datenschutz (Bündel 10, Einstellungen): Der Nutzer sieht, was über
  * ihn gespeichert ist (Zähler), lädt seine Daten als JSON herunter
- * und kann sein Konto löschen. Firmen-Inhaber werden ehrlich
- * gestoppt: Ihr Konto trägt die Firma — erst Firma auflösen
- * (noch kein Ablauf dafür), dann löschen.
+ * und kann sein Konto löschen. Firmen-Inhaber stellen die Löschung
+ * von Konto und Firma in der App (13.12.2026, App-Store- und
+ * Play-Vorgabe: jede Person muss die Löschung selbst anstoßen können):
+ * der Antrag wird gespeichert und binnen 30 Tagen von Hand erledigt,
+ * weil Arbeitszeiten der Mitarbeiter Aufbewahrungsfristen haben. Bis
+ * dahin lässt er sich zurücknehmen.
  */
+
+type DeletionRequest = { email: string; name: string; companyId: string; companyName: string; requestedAt: string; dueBy: string };
+const DELETION_DAYS = 30;
+const deletionPath = (email: string) => `tmax/deletion-requests/${enc(email)}.json`;
 
 const enc = (email: string) => encodeURIComponent(email.toLowerCase());
 const userPath = (email: string) => `tmax/users/${enc(email)}.json`;
@@ -43,7 +51,9 @@ export async function GET() {
   const { user, shifts, tasks, notifications } = await ownData(session.email);
   if (!user) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
   const company = await companyOfOwner(session.email);
+  const deletion = company ? await getJson<DeletionRequest>(deletionPath(session.email)).catch(() => null) : null;
   return NextResponse.json({
+    deletionDueBy: deletion?.dueBy,
     account: { name: user.name, email: user.email, createdAt: user.createdAt },
     counts: {
       shifts: shifts.length,
@@ -103,6 +113,11 @@ export async function POST(req: Request) {
     });
   }
 
+  if (action === "cancelDeletion") {
+    await deleteJson(deletionPath(me.email)).catch(() => undefined);
+    return NextResponse.json({ ok: true });
+  }
+
   if (action === "deleteAccount") {
     if (String(body.confirm || "").trim().toLowerCase() !== lower) {
       return NextResponse.json(
@@ -112,13 +127,29 @@ export async function POST(req: Request) {
     }
     const company = await companyOfOwner(me.email);
     if (company) {
-      return NextResponse.json(
-        {
-          error:
-            "Dein Konto trägt deine Firma. Lösche zuerst die Firma (dafür gibt es noch keinen Ablauf) — schreib uns an, wir erledigen das.",
-        },
-        { status: 400 },
-      );
+      const now = new Date();
+      const request: DeletionRequest = {
+        email: me.email,
+        name: me.name,
+        companyId: company.id,
+        companyName: company.name,
+        requestedAt: now.toISOString(),
+        dueBy: new Date(now.getTime() + DELETION_DAYS * 86400000).toISOString(),
+      };
+      await putJson(deletionPath(me.email), request);
+      await recordAudit({
+        actorEmail: me.email,
+        actorName: me.name,
+        targetEmail: me.email,
+        action: "account.delete",
+        summary: `Löschung von Konto und Firma „${company.name}" beantragt, Frist ${DELETION_DAYS} Tage.`,
+      });
+      await sendMail({
+        to: me.email,
+        subject: "Deine Löschung ist beantragt",
+        html: `<p>Hallo ${esc(me.name || "")},</p><p>du hast die Löschung deines Kontos und deiner Firma „${esc(company.name)}" beantragt. Wir erledigen das innerhalb von ${DELETION_DAYS} Tagen. Bis dahin kannst du den Antrag in den Einstellungen unter Datenschutz zurücknehmen.</p>`,
+      }).catch(() => false);
+      return NextResponse.json({ ok: true, pending: true, dueBy: request.dueBy });
     }
     // Eigene Datensätze entfernen: Schichten, Benachrichtigungen,
     // Verträge, Konto. Firmen-Daten anderer (Aufgaben an Kollegen,

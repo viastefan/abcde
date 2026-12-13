@@ -51,6 +51,7 @@ type PrivacyInfo = {
   account: { name: string; email: string; createdAt: string };
   counts: { shifts: number; tasks: number; notifications: number };
   isCompanyOwner: boolean;
+  deletionDueBy?: string;
   storage: string;
 } | null;
 
@@ -579,7 +580,25 @@ export default function SettingsView({
       setError((res && (await res.json().catch(() => null))?.error) || t("st.deleteFailed"));
       return;
     }
+    const data = await res.json().catch(() => null);
+    if (data?.pending) {
+      setDeleteConfirm("");
+      setPrivacy((p) => (p ? { ...p, deletionDueBy: data.dueBy } : p));
+      return;
+    }
     window.location.href = "/";
+  }
+
+  async function cancelDeletion() {
+    if (busy) return;
+    setBusy(true);
+    const res = await fetch("/api/privacy", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "cancelDeletion" }),
+    }).catch(() => null);
+    setBusy(false);
+    if (res?.ok) setPrivacy((p) => (p ? { ...p, deletionDueBy: undefined } : p));
   }
 
   /** Cache löschen: lokale App-Daten (Browser-Speicher + Caches) zurücksetzen. */
@@ -707,13 +726,24 @@ export default function SettingsView({
         </button>
         <section className="mt-8 rounded-card bg-danger/5 p-5 card-soft">
           <h4 className="text-[15px] font-bold tracking-tight text-danger">{t("st.deleteAccount")}</h4>
-          {privacy?.isCompanyOwner ? (
-            <p className="mt-2 text-sm leading-[1.5] text-soft">
-              {t("st.ownerCantDelete")}
-            </p>
+          {privacy?.deletionDueBy ? (
+            <>
+              <p className="mt-2 text-[15px] leading-[1.5] text-soft">
+                {t("st.deletePending").replace("{date}", new Date(privacy.deletionDueBy).toLocaleDateString("de-DE"))}
+              </p>
+              <button
+                onClick={() => void cancelDeletion()}
+                disabled={busy}
+                className="mt-4 w-full rounded-full bg-ink py-3 text-base font-semibold text-paper transition disabled:opacity-40"
+              >
+                {t("st.deleteCancel")}
+              </button>
+            </>
           ) : (
             <>
-              <p className="mt-2 text-sm text-soft">{t("st.enterEmail")}</p>
+              <p className="mt-2 text-[15px] leading-[1.5] text-soft">
+                {privacy?.isCompanyOwner ? t("st.ownerDeleteInfo") : t("st.enterEmail")}
+              </p>
               <input
                 value={deleteConfirm}
                 onChange={(e) => setDeleteConfirm(e.target.value)}
@@ -728,7 +758,7 @@ export default function SettingsView({
                 disabled={busy || deleteConfirm.trim().toLowerCase() !== userEmail.toLowerCase()}
                 className="mt-4 w-full rounded-full bg-danger py-3 text-base font-semibold text-white transition disabled:opacity-40"
               >
-                {t("st.deleteForever")}
+                {privacy?.isCompanyOwner ? t("st.ownerDeleteBtn") : t("st.deleteForever")}
               </button>
             </>
           )}

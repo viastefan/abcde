@@ -69,6 +69,7 @@ export const config = {
     "/faq",
     "/kontakt",
     "/impressum",
+    "/konto-loeschen",
     "/datenschutz",
     "/login",
     "/register",
