@@ -5,8 +5,6 @@ import { CATEGORY_LABEL, suggestCategory } from "@/lib/summary";
 import type { WalkCategory, Walkthrough } from "@/lib/types";
 import { SignaturePad } from "./Clock";
 
-const inputCls =
-  "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
 
 type Geo = { lat: number; lng: number; accuracy?: number };
 
@@ -49,11 +47,6 @@ function dateLabel(iso: string): string {
   return new Date(iso).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
 }
 
-const CAT_STYLE: Record<WalkCategory, string> = {
-  ok: "bg-live/10 text-live",
-  mangel: "bg-warn/10 text-warn",
-  dringend: "bg-danger/10 text-danger",
-};
 
 export default function WalkView() {
   const [walks, setWalks] = useState<Walkthrough[]>([]);
@@ -68,6 +61,9 @@ export default function WalkView() {
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const [sites, setSites] = useState<string[]>([]);
+  const [now, setNow] = useState(() => Date.now());
+  const [openReport, setOpenReport] = useState<string | null>(null);
 
   async function load() {
     const res = await fetch("/api/walkthroughs", { cache: "no-store" }).catch(() => null);
@@ -75,10 +71,26 @@ export default function WalkView() {
   }
   useEffect(() => {
     void load();
+    fetch("/api/objects", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const names = ((d?.objects || []) as { name?: string }[]).map((o) => o.name || "").filter(Boolean);
+        setSites(names.slice(0, 8));
+      })
+      .catch(() => undefined);
   }, []);
 
   const active = walks.find((w) => w.status === "running");
   const finished = walks.filter((w) => w.status === "done");
+
+  useEffect(() => {
+    if (!active) return;
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [active]);
+
+  const counts = { ok: 0, mangel: 0, dringend: 0 } as Record<WalkCategory, number>;
+  for (const e of active?.entries || []) counts[e.category] += 1;
 
   async function start() {
     if (!title.trim()) return;
@@ -182,182 +194,180 @@ export default function WalkView() {
   }
 
   return (
-    <section>
-      
-
+    <section className="walk">
       {!active && (
-        <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Objekt" className={inputCls} />
-          <button
-            onClick={start}
-            disabled={busy || !title.trim()}
-            className="rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-          >
-            Starten
+        <div className="walk-start">
+          <h2 className="walk-h">Rundgang starten</h2>
+          <p className="walk-sub">Gehe durch das Objekt, halte jeden Punkt mit Foto fest. Am Ende entsteht der Bericht von selbst.</p>
+          {sites.length > 0 && (
+            <div className="walk-chips">
+              {sites.map((n) => (
+                <button key={n} onClick={() => setTitle(n)} className={`walk-chip ${title === n ? "is-on" : ""}`}>
+                  {n}
+                </button>
+              ))}
+            </div>
+          )}
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Objekt" className="walk-in" />
+          <button onClick={start} disabled={busy || !title.trim()} className="walk-go">
+            Live starten
           </button>
         </div>
       )}
 
       {active && (
-        <div className="mt-6 rounded-card p-5 ring-1 ring-line">
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 className="font-semibold tracking-tight">{active.title}</h3>
-            <span className="text-[14px] text-faint">seit {timeLabel(active.startedAt)} Uhr · {active.entries.length} Einträge</span>
+        <div className="walk-live">
+          <div className="walk-live-top">
+            <span className="walk-pulse" aria-hidden />
+            <span className="walk-live-word">Live</span>
+            <span className="walk-clock">{elapsed(active.startedAt, now)}</span>
+          </div>
+          <h2 className="walk-h">{active.title}</h2>
+          <p className="walk-sub">seit {timeLabel(active.startedAt)} Uhr, {active.entries.length} {active.entries.length === 1 ? "Punkt" : "Punkte"}</p>
+
+          <div className="walk-tiles">
+            {(Object.keys(CATEGORY_LABEL) as WalkCategory[]).map((cat) => (
+              <div key={cat} className={`walk-tile is-${cat}`}>
+                <span className="walk-tile-n">{counts[cat]}</span>
+                <span className="walk-tile-l">{CATEGORY_LABEL[cat]}</span>
+              </div>
+            ))}
           </div>
 
-          <div className="mt-4 flex flex-col gap-2">
-            <input
+          <div className="walk-cap">
+            <label className={`walk-cam ${photo ? "has-photo" : ""}`}>
+              {photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photo} alt="Rundgang-Foto" />
+              ) : (
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M4 8h3l2-2.5h6L17 8h3v11H4z" />
+                  <circle cx="12" cy="13" r="3.6" />
+                </svg>
+              )}
+              <span>{photo ? "Neu" : "Foto"}</span>
+              <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto} />
+            </label>
+            <textarea
               value={note}
               onChange={(e) => {
                 setNote(e.target.value);
                 setCategory(suggestCategory(e.target.value));
               }}
               placeholder="Was fällt auf?"
-              className={inputCls}
+              rows={3}
+              className="walk-note"
             />
-            <div className="flex gap-2">
-              {(Object.keys(CATEGORY_LABEL) as WalkCategory[]).map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setCategory(cat)}
-                  className={`flex-1 rounded-full px-3 py-2 text-[14px] font-semibold transition ${
-                    category === cat ? "sel-on" : "bg-white ring-1 ring-line hover:bg-fill"
-                  }`}
-                >
-                  {CATEGORY_LABEL[cat]}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="flex-1 cursor-pointer rounded-full bg-white px-5 py-2.5 text-center text-sm font-semibold ring-1 ring-line transition hover:bg-fill">
-                {photo ? "Foto ersetzen" : "Foto aufnehmen"}
-                <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto} />
-              </label>
-              {photo && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={photo} alt="Rundgang-Foto" className="h-11 w-11 rounded-xl object-cover" />
-              )}
-              <button
-                onClick={addEntry}
-                disabled={busy || !note.trim()}
-                className="flex-1 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-              >
-                Speichern
-              </button>
-            </div>
-            {hint && <p className="text-[14px] text-soft">{hint}</p>}
           </div>
+          <div className="walk-seg">
+            {(Object.keys(CATEGORY_LABEL) as WalkCategory[]).map((cat) => (
+              <button key={cat} onClick={() => setCategory(cat)} className={`walk-seg-b is-${cat} ${category === cat ? "is-on" : ""}`}>
+                {CATEGORY_LABEL[cat]}
+              </button>
+            ))}
+          </div>
+          <button onClick={addEntry} disabled={busy || !note.trim()} className="walk-go">
+            Punkt festhalten
+          </button>
+          {hint && <p className="walk-hint">{hint}</p>}
 
           {active.entries.length > 0 && (
-            <ul className="mt-5 flex flex-col gap-2">
+            <ol className="walk-line">
               {[...active.entries].reverse().map((e) => (
-                <li key={e.id} className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3 ring-1 ring-fill">
-                  {e.photoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={e.photoUrl} alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
-                  ) : (
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-fill text-faint">•</span>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{e.note}</p>
-                    <p className="text-[14px] text-faint">
-                      {timeLabel(e.at)} Uhr{e.geo ? " · Standort ✓" : ""}
+                <li key={e.id} className={`walk-li is-${e.category}`}>
+                  <span className="walk-li-t">{timeLabel(e.at)}</span>
+                  <span className="walk-li-dot" aria-hidden />
+                  <div className="walk-li-c">
+                    <p className="walk-li-n">{e.note}</p>
+                    <p className="walk-li-m">
+                      {CATEGORY_LABEL[e.category]}
+                      {e.geo ? ", Standort erfasst" : ""}
                     </p>
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-[14px] font-semibold ${CAT_STYLE[e.category]}`}>
-                    {CATEGORY_LABEL[e.category]}
-                  </span>
+                  {e.photoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={e.photoUrl} alt="" className="walk-li-img" />
+                  )}
                 </li>
               ))}
-            </ul>
+            </ol>
           )}
 
-          {/* Eigene Unterschrift am Rundgang-Ende (optional, Bündel 8) */}
-          <div className="mt-5 pt-4">
+          <div className="walk-sign">
             {signImage ? (
               <p className="flex items-center gap-3 text-[14px] text-soft">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={signImage} alt="Eigene Unterschrift" className="h-10 rounded-lg bg-white px-2 py-1 ring-1 ring-line" />
+                <img src={signImage} alt="Eigene Unterschrift" className="h-10 rounded-lg bg-white px-2 py-1" />
                 Unterschrift übernommen
                 <button onClick={() => setSignImage(undefined)} className="font-medium text-faint transition hover:text-ink">
                   Entfernen
                 </button>
               </p>
             ) : (
-              <button
-                onClick={() => setSignOpen((v) => !v)}
-                className="text-[14px] font-semibold text-ink transition hover:opacity-70"
-              >
-                Selbst unterschreiben {signOpen ? "▾" : "▸"}
+              <button onClick={() => setSignOpen((v) => !v)} className="text-[14px] font-semibold text-soft transition hover:text-ink">
+                Selbst unterschreiben
               </button>
             )}
             {signOpen && !signImage && (
               <div className="mt-3">
-                <input
-                  value={signName}
-                  onChange={(e) => setSignName(e.target.value)}
-                  placeholder="Dein Name"
-                  className="mb-2.5 w-full rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
-                  aria-label="Dein Name"
-                />
+                <input value={signName} onChange={(e) => setSignName(e.target.value)} placeholder="Dein Name" className="walk-in mb-2.5" aria-label="Dein Name" />
                 <SignaturePad onSave={(dataUrl) => setSignImage(dataUrl)} busy={busy} />
               </div>
             )}
           </div>
 
-          <button
-            onClick={() => void finishWalk()}
-            disabled={busy || active.entries.length === 0}
-            className="mt-4 w-full rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-          >
-            Abschließen
+          <button onClick={() => void finishWalk()} disabled={busy || active.entries.length === 0} className="walk-end">
+            Rundgang abschließen
           </button>
         </div>
       )}
 
       {finished.length > 0 && (
         <>
-          <h3 className="mt-8 text-base font-semibold tracking-tight">Fertig</h3>
-          <ul className="mt-3 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
+          <h3 className="walk-fh">Abgeschlossen</h3>
+          <ul className="walk-done">
             {finished.map((w) => (
-              <li key={w.id} className="rounded-card px-5 py-4 ring-1 ring-line">
+              <li key={w.id} className="walk-dc">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-semibold tracking-tight">{w.title}</span>
+                  <span className="walk-dc-t">{w.title}</span>
                   <span className="text-[14px] text-faint">{dateLabel(w.startedAt)}</span>
                 </div>
                 {w.report && (
                   <>
-                    <p className="mt-1 text-sm text-soft">
-                      {w.report.counts.dringend}× dringend · {w.report.counts.mangel}× zu verbessern · {w.report.counts.ok}× in Ordnung
-                      {w.report.sentTo ? ` · an ${w.report.sentTo} gesendet` : ""}
-                      {w.signature ? ` · Unterschrieben · ${w.signature.name}` : ""}
-                    </p>
-                    <pre className="mt-3 whitespace-pre-wrap rounded-2xl bg-white p-4 font-sans text-[14px] leading-[1.5] text-soft ring-1 ring-fill">
-                      {w.report.summary}
-                    </pre>
+                    <div className="walk-tiles is-sm">
+                      {(["dringend", "mangel", "ok"] as WalkCategory[]).map((cat) => (
+                        <div key={cat} className={`walk-tile is-${cat}`}>
+                          <span className="walk-tile-n">{w.report!.counts[cat]}</span>
+                          <span className="walk-tile-l">{CATEGORY_LABEL[cat]}</span>
+                        </div>
+                      ))}
+                    </div>
+                    {(w.report.sentTo || w.signature) && (
+                      <p className="mt-2 text-[14px] text-soft">
+                        {w.report.sentTo ? `An ${w.report.sentTo} gesendet` : ""}
+                        {w.report.sentTo && w.signature ? ", " : ""}
+                        {w.signature ? `unterschrieben von ${w.signature.name}` : ""}
+                      </p>
+                    )}
+                    <button onClick={() => setOpenReport(openReport === w.id ? null : w.id)} className="walk-more">
+                      {openReport === w.id ? "Bericht ausblenden" : "Bericht zeigen"}
+                    </button>
+                    {openReport === w.id && <pre className="walk-rep">{w.report.summary}</pre>}
                     <div className="mt-3 flex gap-2">
                       <input
                         value={sendTo[w.id] || ""}
                         onChange={(e) => setSendTo((prev) => ({ ...prev, [w.id]: e.target.value }))}
-                        placeholder="E-Mail"
+                        placeholder="E-Mail des Kunden"
                         inputMode="email"
-                        className="min-w-0 flex-1 rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
+                        className="walk-in min-w-0 flex-1"
                       />
-                      <button
-                        onClick={() => send(w.id)}
-                        disabled={busy || !(sendTo[w.id] || "").trim()}
-                        className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-                      >
+                      <button onClick={() => send(w.id)} disabled={busy || !(sendTo[w.id] || "").trim()} className="walk-send">
                         Senden
                       </button>
                     </div>
                   </>
                 )}
-                <button
-                  onClick={() => patch(w.id, "delete")}
-                  disabled={busy}
-                  className="mt-2 text-[14px] font-medium text-faint transition hover:text-danger"
-                >
+                <button onClick={() => patch(w.id, "delete")} disabled={busy} className="mt-3 text-[14px] font-medium text-faint transition hover:text-danger">
                   Löschen
                 </button>
               </li>
@@ -365,7 +375,16 @@ export default function WalkView() {
           </ul>
         </>
       )}
-      {hint && finished.length > 0 && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
+      {hint && finished.length > 0 && <p className="walk-hint">{hint}</p>}
     </section>
   );
+}
+
+function elapsed(startIso: string, now: number): string {
+  const s = Math.max(0, Math.floor((now - new Date(startIso).getTime()) / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const two = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${two(m)}:${two(sec)}` : `${two(m)}:${two(sec)}`;
 }

@@ -28,6 +28,8 @@ import FirstSteps from "./FirstSteps";
 import { ImportWizardHost } from "./ImportWizard";
 import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
+import ObjectBoard from "./ObjectBoard";
+import TasksBoard from "./TasksBoard";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import Sheet from "./Sheet";
 import NativeConfirm from "./NativeConfirm";
@@ -513,6 +515,7 @@ export default function HomeView({
     };
     loadCore();
     window.addEventListener("schifta:live-tick", loadCore);
+    window.addEventListener("schifta:tasks-changed", loadCore);
     window.addEventListener("schifta:company-changed", loadCore);
     const deferred = window.setTimeout(() => {
       void (async () => {
@@ -569,6 +572,7 @@ export default function HomeView({
     return () => {
       window.clearTimeout(deferred);
       window.removeEventListener("schifta:live-tick", loadCore);
+      window.removeEventListener("schifta:tasks-changed", loadCore);
       window.removeEventListener("schifta:company-changed", loadCore);
     };
   }, []);
@@ -792,9 +796,7 @@ export default function HomeView({
     const list = names.length > 2 ? `${names.slice(0, 2).join(", ")} und ${names.length - 2} weitere` : names.join(" und ");
     return `Live: ${list} ${verbMany} gerade hier`;
   };
-  const sliderTasks = todaysTasks;
   const sliderEntries = bareEntries;
-  const sliderCount = sliderTasks.length + sliderEntries.length;
   const activeSiteRecord = siteFilter ? companySites.find((s) => s.name === siteFilter) : undefined;
 
   // Crew der laufenden Schicht (Stefan, 12.12.2026, 11:08 Uhr;
@@ -1050,6 +1052,7 @@ export default function HomeView({
 
       {/* ── Paket ki (13.12.2026): Plan mit KI erstellen (Admin, Plus) und
           der verteilte Plan (Admin: Zusagen/Wünsche, Team: „Dein Plan"). */}
+      {isLead && company && <ObjectBoard className="mt-8 hidden lg:block" />}
       {isLead && company && <PlanWithAi variant="card" className="mt-6" />}
       {isLead && company && <KiFeed className="mt-8" />}
       {company && <PlanReleaseCard />}
@@ -1354,91 +1357,21 @@ export default function HomeView({
           — Karten lassen sich seitlich sliden (Snap), je gewähltem
           Projekt gefiltert. Die Kopfzeile („Projekt · N Aufgaben")
           führt per Tipp DIREKT zur Aufgabenliste (Stefan, 22:58). */}
-      {sliderCount > 0 && (
-        <section className="mt-6" aria-label="Heutige Aufgaben">
-          <button
-            type="button"
-            onClick={() => onNavigate("tasks")}
-            className="flex w-full items-baseline justify-between gap-3 text-left"
-            aria-label="Zur Aufgabenliste"
-          >
-            <span className="text-section font-bold tracking-tight">
-              {siteFilter || "Alle Projekte"}
-            </span>
-            <span className="shrink-0 text-[14px] font-semibold text-primary">
-              {sliderCount} {sliderCount === 1 ? "Aufgabe" : "Aufgaben"} →
-            </span>
-          </button>
-          <div className="-mx-6 mt-3 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:scroll-px-0 lg:px-0">
-            {sliderTasks.map((t) => {
-              const progress = taskProgress(t);
-              const entry = entryFor(t);
-              const objectName = t.siteName || t.title;
-              const site = companySites.find((x) => x.name === t.siteName) || null;
-              const when = entry ? windowLabel(entry) : t.dueTime ? `bis ${t.dueTime} Uhr` : "";
-              return (
-                <article
-                  key={t.id}
-                  className="w-[86%] min-w-[86%] snap-start rounded-card bg-white p-5 card-soft sm:w-[420px] sm:min-w-[420px]"
-                >
-                  {/* Objekt-Kopf (Stefan, 13.12.2026, IMG_3031): kein
-                      Etikett mehr darüber — das Objekt trägt sein Zeichen
-                      (Tabler-Icon passend zur Bezeichnung). Ein Tipp auf
-                      Zeichen und Namen öffnet die Projekt-Details, die
-                      früher im doppelten „Projekte"-Raster standen. */}
-                  <button
-                    type="button"
-                    onClick={() => (site ? setDetailProject(site) : setDetailTask(t))}
-                    className="flex w-full items-center gap-3 text-left"
-                    aria-label={site ? `Projekt ${objectName} ansehen` : `${objectName} öffnen`}
-                  >
-                    <ObjectIcon name={objectName} size={46} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[22px] font-bold leading-[1.1] tracking-tight">{objectName}</span>
-                    </span>
-                  </button>
-                  {/* Heutiger Zustand als Chips statt grauer Kleinst-Zeile
-                      (Team-Paket): Zeitfenster, Live-Besetzung, erledigt. */}
-                  {(() => {
-                    const here = liveAt(objectName);
-                    return (
-                      <span className="mt-3.5 flex flex-wrap gap-1.5">
-                        {here.length > 0 && (
-                          <InfoChip tone="live" icon={ChipIcon.dot}>
-                            {liveLine(here)}
-                          </InfoChip>
-                        )}
-                        {when && (
-                          <InfoChip tone="primary" icon={ChipIcon.clock}>
-                            {when}
-                          </InfoChip>
-                        )}
-                        {progress.complete && (
-                          <InfoChip tone="live" icon={ChipIcon.check}>
-                            Erledigt
-                          </InfoChip>
-                        )}
-                      </span>
-                    );
-                  })()}
-                  {progress.total > 0 && (
-                    <>
-                      <span className="mt-3.5 flex flex-wrap gap-1.5">
-                        {(t.areas || []).map((a) => (
-                          <AreaTag key={a.id} icon={a.icon} label={a.label} done={a.done} size="sm" />
-                        ))}
-                      </span>
-                    </>
-                  )}
-                  <button
-                    onClick={() => setDetailTask(t)}
-                    className="press mt-4 flex h-11 items-center rounded-full bg-ink px-7 text-base font-semibold text-paper shadow-pop transition hover:opacity-90"
-                  >
-                    Öffnen
-                  </button>
-                </article>
-              );
-            })}
+      {company && (
+        <TasksBoard
+          className="mt-6"
+          tasks={tasks}
+          today={today}
+          siteFilter={siteFilter}
+          isLead={isLead}
+          myEmail={userEmail || ""}
+          members={companyMembers}
+          onOpen={(t) => setDetailTask(t)}
+          onAll={() => onNavigate("tasks")}
+        />
+      )}
+      {sliderEntries.length > 0 && (
+        <div className="-mx-6 mt-3 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:scroll-px-0 lg:px-0">
             {sliderEntries.map((e) => (
               <article
                 key={e.id}
@@ -1468,8 +1401,7 @@ export default function HomeView({
                 </button>
               </article>
             ))}
-          </div>
-        </section>
+        </div>
       )}
 
       {/* ── Bento-Grid (Desktop): die Container darunter in einem

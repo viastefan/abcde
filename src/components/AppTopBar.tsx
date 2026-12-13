@@ -12,7 +12,7 @@
  * Desktop behält seine feste Seitenleiste; die Karten erscheinen
  * auch dort oben im Inhalt, der Avatar-Knopf nur mobil.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
@@ -20,8 +20,8 @@ import { DETAIL_BACK_EVENT, getDetailBack, hasDetailBack } from "@/lib/detail-na
 import Avatar from "./Avatar";
 import { RoleHaloAvatar } from "./RoleHalo";
 import type { RoleKind } from "@/lib/rolehalo";
-import Iris from "./Iris";
-import Sheet from "./Sheet";
+import ObjectIcon from "./ObjectIcon";
+import { AiSignDock } from "./AiSign";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
 import { CREATE_MENU_EVENT } from "./CreateMenuSheet";
 
@@ -393,7 +393,11 @@ export default function AppTopBar({
                 runder Kugel, feine Punkte (Iris mini). */}
             <span className="relative block h-8 w-8 shrink-0" style={{ zIndex: 30 }} aria-hidden>
               <span className="pointer-events-none absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
-                <Iris size={32} tone="grau" mini />
+                {/* Licht statt erkennbarer Iris (13.12.2026): hinter dem
+                    Bild leuchtet es nur weich, ab Plus in Bewegung. */}
+                <AiSignDock size={32}>
+                  <span className={`avatar-glow ${roleAnimated ? "is-live" : ""}`} />
+                </AiSignDock>
               </span>
             </span>
           </button>
@@ -424,7 +428,6 @@ export default function AppTopBar({
               </span>
               <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
                 {activeSite || "Alle Projekte"}
-                {showCount && unread > 0 ? ` · ${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""}
               </span>
             </span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft lg:hidden">
@@ -438,9 +441,7 @@ export default function AppTopBar({
                 {company?.name || "\u00A0"}
               </span>
               <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
-                {[activeSite || memberProject, showCount && unread > 0 ? `${unread} neue ${unread === 1 ? "Nachricht" : "Nachrichten"}` : ""]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {activeSite || memberProject || "\u00A0"}
               </span>
             </span>
           </div>
@@ -471,90 +472,116 @@ export default function AppTopBar({
         </button>
       </div>
 
-      {/* Unternehmens-/Projekt-Wechsler */}
-      <Sheet open={switcherOpen} onClose={() => setSwitcherOpen(false)} label="Unternehmen oder Projekt wechseln">
-        <div className="px-1 pb-2">
-          <p className="text-[19px] font-bold tracking-tight">{company?.name || "\u00A0"}</p>
-          <p className="mt-0.5 text-[14px] font-medium text-soft">
-            Wähle das Projekt, mit dem du gerade arbeitest.
-          </p>
-          <div className="mt-4 flex flex-col gap-1.5">
-            <button
-              type="button"
-              onClick={() => chooseSite("")}
-              className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left text-[15px] font-semibold transition ${
-                activeSite === "" ? "bg-primary-faint text-primary" : "bg-fill text-ink hover:bg-line"
-              }`}
-            >
-              Alle Projekte
-              {activeSite === "" && <span aria-hidden className="font-bold">✓</span>}
-            </button>
-            {(company?.sites || []).map((site) => (
-              <button
-                key={site}
-                type="button"
-                onClick={() => chooseSite(site)}
-                className={`flex items-center justify-between rounded-2xl px-4 py-3 text-left text-[15px] font-semibold transition ${
-                  activeSite === site ? "bg-primary-faint text-primary" : "bg-fill text-ink hover:bg-line"
-                }`}
-              >
-                {site}
-                {activeSite === site && <span aria-hidden className="font-bold">✓</span>}
-              </button>
-            ))}
-            {(company?.sites || []).length === 0 && !isAdmin && (
-              <p className="rounded-2xl bg-fill px-4 py-3 text-[14px] font-medium text-soft">
-                Noch keine Projekte angelegt — sie erscheinen hier, sobald dein Admin Objekte anlegt.
-              </p>
-            )}
-            {/* Direkt aus dem Wechsler anlegen (Stefan, 12.12.2026,
-                11:15 Uhr): Admins sehen hier IMMER den Anlegen-Weg —
-                er öffnet das grosse Projekt+Objekt-Sheet. */}
-            {isAdmin && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSwitcherOpen(false);
-                  window.setTimeout(() => window.dispatchEvent(new Event(CREATE_PROJECT_EVENT)), 90);
-                }}
-                className="flex items-center gap-3 rounded-full bg-ink px-4 py-3 text-left text-[15px] font-bold text-paper transition hover:opacity-90 active:scale-[0.99]"
-              >
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                Neues Projekt anlegen
-              </button>
-            )}
-          </div>
+      {/* Projekt-Filter als natives Popup (13.12.2026, Stefan: „dort oben
+          wie davor mit Muse nativ per Pop-up sein Projekt filtern"):
+          klappt direkt unter dem Kopf auf, kein Sheet, keine Linien. */}
+      {switcherOpen && (
+        <SitePopover
+          companyName={company?.name || ""}
+          sites={company?.sites || []}
+          activeSite={activeSite}
+          isAdmin={isAdmin}
+          autoSwitch={autoSwitch}
+          onChoose={chooseSite}
+          onToggleAuto={toggleAutoSwitch}
+          onCreate={() => {
+            setSwitcherOpen(false);
+            window.setTimeout(() => window.dispatchEvent(new Event(CREATE_PROJECT_EVENT)), 90);
+          }}
+          onClose={() => setSwitcherOpen(false)}
+        />
+      )}
 
-          {/* Auto-Switch (Stefan, 20:27 Uhr): einstellbar, manuell
-              wechseln bleibt jederzeit möglich. */}
-          <button
-            type="button"
-            onClick={toggleAutoSwitch}
-            aria-pressed={autoSwitch}
-            className="mt-4 flex w-full items-center gap-3 rounded-2xl bg-fill px-4 py-3.5 text-left transition hover:bg-line"
-          >
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-bold tracking-tight">Auto-Switch</span>
-              <span className="mt-0.5 block text-[14px] font-medium leading-snug text-soft">
-                Wechselt automatisch ins Projekt, sobald dort ein Einsatz für dich beginnt.
-                Von Hand wechseln geht jederzeit.
+      {/* Handy: oben keine Nachrichten-Karten mehr (13.12.2026, Stefan:
+          „nicht neue Nachrichten da schreiben") — die Zahl am Profilbild
+          reicht, die Inbox liegt im Menü. Desktop: unter der Begrüßung. */}
+      {showNotices && fresh.length > 0 && wide && noticeSlot ? createPortal(noticesEl, noticeSlot) : null}
+    </div>
+  );
+}
+
+
+function SitePopover({
+  companyName,
+  sites,
+  activeSite,
+  isAdmin,
+  autoSwitch,
+  onChoose,
+  onToggleAuto,
+  onCreate,
+  onClose,
+}: {
+  companyName: string;
+  sites: string[];
+  activeSite: string;
+  isAdmin: boolean;
+  autoSwitch: boolean;
+  onChoose: (name: string) => void;
+  onToggleAuto: () => void;
+  onCreate: () => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const row = (name: string, label: string, icon: ReactNode) => (
+    <button
+      key={name || "__all"}
+      type="button"
+      onClick={() => onChoose(name)}
+      className={`sp-row ${activeSite === name ? "is-on" : ""}`}
+      aria-pressed={activeSite === name}
+    >
+      <span className="sp-ic" aria-hidden>{icon}</span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {activeSite === name && (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-primary">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      )}
+    </button>
+  );
+  return createPortal(
+    <>
+      <div className="sp-scrim" onClick={onClose} aria-hidden />
+      <div className="sp-pop" role="dialog" aria-label="Projekt wählen">
+        {companyName && <p className="sp-head">{companyName}</p>}
+        <div className="sp-group">
+          {row(
+            "",
+            "Alle Projekte",
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>,
+          )}
+          {sites.map((name) => row(name, name, <ObjectIcon name={name} size={22} bare />))}
+          {sites.length === 0 && !isAdmin && (
+            <p className="px-3 py-2 text-[14px] font-medium text-soft">Noch keine Projekte — sie erscheinen, sobald dein Admin Objekte anlegt.</p>
+          )}
+        </div>
+        <div className="sp-group">
+          {isAdmin && (
+            <button type="button" onClick={onCreate} className="sp-row">
+              <span className="sp-ic" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
               </span>
+              <span className="flex-1">Neues Projekt</span>
+            </button>
+          )}
+          <button type="button" onClick={onToggleAuto} className="sp-row" aria-pressed={autoSwitch}>
+            <span className="sp-ic" aria-hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9h13l-3-3M20 15H7l3 3" /></svg>
             </span>
-            <span
-              aria-hidden
-              className={`relative h-7 w-12 shrink-0 rounded-full transition ${autoSwitch ? "bg-primary" : "bg-line"}`}
-            >
-              <span
-                className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${autoSwitch ? "left-[22px]" : "left-0.5"}`}
-              />
+            <span className="min-w-0 flex-1">
+              Auto-Switch
+              <span className="block text-[14px] font-medium leading-snug text-soft">Wechselt, sobald dein Einsatz beginnt</span>
             </span>
+            <span aria-hidden className={`sp-tog ${autoSwitch ? "is-on" : ""}`}><span /></span>
           </button>
         </div>
-      </Sheet>
-
-      {showNotices && fresh.length > 0 && (wide && noticeSlot ? createPortal(noticesEl, noticeSlot) : noticesEl)}
-    </div>
+      </div>
+    </>,
+    document.body,
   );
 }

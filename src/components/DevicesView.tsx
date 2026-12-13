@@ -125,8 +125,27 @@ export default function DevicesView() {
     return <EmptyState title="Noch keine Firma. Geräte gehören zu deiner Firma." />;
   }
 
+  const dueN = (devices || []).filter((d) => d.due === "faellig").length;
+  const soonN = (devices || []).filter((d) => d.due === "bald").length;
+
   return (
     <div>
+      {devices && devices.length > 0 && (
+        <div className="kpi-row">
+          <div className="kpi is-hero">
+            <span className="kpi-n">{devices.length}</span>
+            <span className="kpi-l">{devices.length === 1 ? "Gerät im Einsatz" : "Geräte im Einsatz"}</span>
+          </div>
+          <div className={`kpi ${dueN ? "is-alert" : ""}`}>
+            <span className="kpi-n">{dueN}</span>
+            <span className="kpi-l">Wartung fällig</span>
+          </div>
+          <div className="kpi">
+            <span className="kpi-n">{soonN}</span>
+            <span className="kpi-l">Wartung bald</span>
+          </div>
+        </div>
+      )}
       {isAdmin && !showForm && (
         <PageAction onClick={openNew} icon="plus">
           Gerät

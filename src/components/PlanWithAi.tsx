@@ -143,22 +143,22 @@ export default function PlanWithAi({
   }
 
   const without = status.withoutPlan;
+  const names = without.map((s) => s.name);
+  const sentence = without.length
+    ? `${without.length === 1 ? names[0] : `${without.length} Objekte`} noch ohne Plan.`
+    : "Die nächste Woche mit KI planen.";
+  // Klein und niedrig (Stefan, 13.12.2026: „2 Objekte ist gut der
+  // Hinweis, viel kleiner, niedriger, nur ein Satz und der Pfeil,
+  // leicht gelb"): eine Zeile, ein Satz, rechts der runde Pfeil.
   return (
-    <section className={`rounded-card bg-white p-5 card-soft ${className}`} aria-label="Plan mit KI erstellen">
-      <div className="flex items-start gap-3">
-        <Iris size={40} tone="grau" />
-        <div className="min-w-0 flex-1">
-          <h3 className="text-section font-bold tracking-tight">
-            {without.length
-              ? `${without.length} ${without.length === 1 ? "Objekt hat" : "Objekte haben"} noch keinen Plan`
-              : "Die nächste Woche planen"}
-          </h3>
-          {without.length > 0 && (
-            <p className="mt-1 truncate text-[15px] font-semibold text-soft">{without.map((s) => s.name).join(", ")}</p>
-          )}
-        </div>
-      </div>
-      <div className="mt-4">{button}</div>
+    <section className={className} aria-label="Plan mit KI erstellen">
+      <button type="button" onClick={tap} className="plan-hint" title={names.join(", ")}>
+        <span className="min-w-0 flex-1 truncate">{sentence}</span>
+        {!status.eligible && <span className="plan-hint-tag">{status.needs?.name || "Plus"}</span>}
+        <span className="plan-hint-go" aria-hidden>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+        </span>
+      </button>
       {sheets}
     </section>
   );

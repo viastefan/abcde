@@ -10,7 +10,6 @@ import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
 import { setAdminEmail } from "@/lib/admin-ring";
 import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
-import { IrisMark } from "./Logo";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import SpellOverlay from "./SpellOverlay";
@@ -28,6 +27,8 @@ import AppComposer from "./AppComposer";
 import HomeView, { type HomeSection } from "./HomeView";
 import Clock from "./Clock";
 import WeekView from "./WeekView";
+import QuickTaskHost, { QUICK_TASK_EVENT } from "./QuickTask";
+import { AiSignDock, AiSignHost } from "./AiSign";
 import TeamCalendar from "./TeamCalendar";
 import ContractsView from "./ContractsView";
 import InvoicesView from "./InvoicesView";
@@ -797,7 +798,9 @@ function SidebarHead({
       <RoleHaloAvatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={36} role={roleKind} animated={roleAnimated} />
       <span className="relative -ml-4 block h-9 w-9 shrink-0">
         <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2">
-          <IrisMark size={43} adaptive />
+          <AiSignDock size={34}>
+            <span className={`avatar-glow ${roleAnimated ? "is-live" : ""}`} />
+          </AiSignDock>
         </span>
       </span>
     </span>
@@ -1884,14 +1887,24 @@ export default function AppShell({
       if (kind === "project") {
         window.dispatchEvent(new Event(CREATE_PROJECT_EVENT));
       } else if (kind === "task") {
-        openSection("tasks");
-        window.setTimeout(() => window.dispatchEvent(new Event("schifta:open-task-form")), 120);
+        window.dispatchEvent(new CustomEvent(QUICK_TASK_EVENT, { detail: {} }));
       } else if (kind === "shift" || kind === "invite") {
         goTab("admin");
       }
     };
     window.addEventListener(CREATE_EVENT, onCreate);
     return () => window.removeEventListener(CREATE_EVENT, onCreate);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Objekt-Akte aus der Dashboard-Übersicht öffnen (13.12.2026).
+  useEffect(() => {
+    const on = (e: Event) => {
+      const id = String((e as CustomEvent<string>).detail || "");
+      if (id) openObject(id);
+    };
+    window.addEventListener("schifta:open-object", on);
+    return () => window.removeEventListener("schifta:open-object", on);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -2050,6 +2063,8 @@ export default function AppShell({
       <ShiftEndOverlay />
       <CreateMenuSheet />
       <GlobalProjectCreateSheet />
+      <QuickTaskHost />
+      <AiSignHost paid={roleAnimated} />
       <AppSearchSheet
         open={searchOpen}
         onClose={() => setSearchOpen(false)}

@@ -21,6 +21,12 @@ export type ObjectRow = {
   deadline: Deadline | null;
   hasContract: boolean;
   lastActivity: string | null;
+  /** Netto-Arbeitszeit dieser Woche am Objekt (ms). */
+  weekMs?: number;
+  /** Vornamen, die gerade vor Ort arbeiten. */
+  live?: string[];
+  todayTasks?: number;
+  todayDone?: number;
 };
 
 /** Die komplette Akte (GET /api/objects?id=). */

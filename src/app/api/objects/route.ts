@@ -194,8 +194,30 @@ export async function GET(req: Request) {
   const id = url.searchParams.get("id");
 
   if (!id) {
+    // Woche und Live je Objekt (13.12.2026, Desktop-Übersicht im Dashboard):
+    // Schichten aller Personen der Firma, zugeordnet über das Objekt-Label.
+    const weekStart = (() => {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return d.getTime();
+    })();
+    const allShifts = (
+      await Promise.all(
+        shared.people.map((p) =>
+          listJson<Shift>(`tmax/shifts/${encodeURIComponent(p.email.toLowerCase())}/`)
+            .catch(() => [] as Shift[])
+            .then((l) => l.map((sh) => ({ sh, who: first(p.name || p.email) }))),
+        ),
+      )
+    ).flat();
     const list = await Promise.all(
       sites.map(async (site) => {
+        const mine = allShifts.filter(({ sh }) => norm(sh.label) === norm(site.name));
+        const weekMs = mine
+          .filter(({ sh }) => new Date(sh.startAt).getTime() >= weekStart)
+          .reduce((t, { sh }) => t + netMs(sh), 0);
+        const live = [...new Set(mine.filter(({ sh }) => sh.status === "running" || sh.status === "paused").map(({ who }) => who))];
         const file = await loadObjectFile(company, site).catch(() => null);
         const slice = siteSlice(site, shared, today);
         const deadline = nextDeadline(file?.contract, today);
@@ -228,6 +250,10 @@ export async function GET(req: Request) {
           deadline,
           hasContract: Boolean(file?.contract),
           lastActivity: lastActivity || null,
+          weekMs,
+          live,
+          todayTasks: slice.tasks.filter((t) => t.date === today).length,
+          todayDone: slice.tasks.filter((t) => t.date === today && taskProgress(t).complete).length,
         };
       }),
     );

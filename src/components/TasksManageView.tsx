@@ -78,7 +78,7 @@ export default function TasksManageView({ myEmail, myName }: { myEmail: string; 
       <TasksView
         heading={false}
         action={
-          <PageAction onClick={() => setFormOpen(true)}>Neu</PageAction>
+          <PageAction onClick={() => window.dispatchEvent(new CustomEvent("schifta:quick-task", { detail: {} }))}>Neu</PageAction>
         }
       />
       <Sheet open={formOpen} onClose={() => setFormOpen(false)} label="Neue Aufgabe">

@@ -61,6 +61,7 @@ export default function InvoicesView() {
 
   const openInvoices = useMemo(() => invoices.filter((i) => i.status === "open"), [invoices]);
   const openTotal = openInvoices.reduce((sum, i) => sum + i.totalGross, 0);
+  const paidTotal = invoices.filter((i) => i.status === "paid").reduce((sum, i) => sum + i.totalGross, 0);
 
   // Rechnungs-Erinnerung (Automation 9.5): Hinweis an den Admin bei
   // Rechnungen, die seit über 14 Tagen offen sind — nur in der App,
@@ -135,10 +136,21 @@ export default function InvoicesView() {
     <section>
       
 
-      {openInvoices.length > 0 && (
-        <p className="mt-6 rounded-card px-5 py-4 text-sm font-semibold ring-1 ring-ink">
-          {openInvoices.length} offen · {formatEuro(openTotal)}
-        </p>
+      {invoices.length > 0 && (
+        <div className="kpi-row">
+          <div className="kpi is-hero">
+            <span className="kpi-n">{formatEuro(openTotal)}</span>
+            <span className="kpi-l">{openInvoices.length === 1 ? "1 Rechnung offen" : `${openInvoices.length} Rechnungen offen`}</span>
+          </div>
+          <div className="kpi">
+            <span className="kpi-n">{formatEuro(paidTotal)}</span>
+            <span className="kpi-l">bezahlt</span>
+          </div>
+          <div className={`kpi ${overdueInvoices.length ? "is-alert" : ""}`}>
+            <span className="kpi-n">{overdueInvoices.length}</span>
+            <span className="kpi-l">über 14 Tage offen</span>
+          </div>
+        </div>
       )}
 
       {overdueInvoices.length > 0 && (
