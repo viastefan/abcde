@@ -32,6 +32,12 @@ const RADIUS = 40; // runder wie bei Apple (Stefan, 13.12.2026)
    Radius minus 8 pt Abstand): die Ecken des Sheets laufen parallel zum
    Bildschirmrand, nichts wird angeschnitten. */
 const RADIUS_BOTTOM = 47;
+/* Kopf der Karte (14.12.2026): Griff oben mittig, das runde X sitzt mit
+   gleichem Rand oben und rechts (16 px) in der runden Ecke — nie mehr
+   an den oberen Rand geschoben. */
+const EDGE = 16;
+const BTN = 36;
+const HEAD = EDGE * 2 + BTN; // 68
 
 function useIsMobile() {
   const [m, setM] = useState<boolean | null>(null);
@@ -83,6 +89,11 @@ export default function Sheet({
   const settle = useRef<number | null>(null);
 
   const vh = () => (typeof window === "undefined" ? 800 : window.innerHeight);
+  // Flacker-Fix (14.12.2026): onClose kommt oft als neue Funktion pro
+  // Render (z. B. jede Sekunde aus der Uhr). Hing der Öffnen-Effekt daran,
+  // fuhr das Sheet bei jedem Render raus und wieder rein.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   // Schließen gleitet zu Ende (13.12.2026): das Sheet bleibt gemountet,
   // bis seine Bewegung angekommen ist, und zeigt dabei den letzten
@@ -112,7 +123,7 @@ export default function Sheet({
     setShown(false);
     const r = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") closeRef.current();
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -122,7 +133,7 @@ export default function Sheet({
       document.body.style.overflow = "";
       if (settle.current) window.clearTimeout(settle.current);
     };
-  }, [open, onClose]);
+  }, [open]);
 
   // Vollbild folgt der Fensterhöhe (Drehen, Tastatur).
   useLayoutEffect(() => {
@@ -153,7 +164,7 @@ export default function Sheet({
     // zur Höchsthöhe). So landet die Fahrt genau dort, wo die Karte nach
     // dem Umschalten auf „auto“ ohnehin steht — kein Nachzucken mehr.
     const maxH = (vh() * (size === "lg" ? 0.94 : 0.88)) - INSET;
-    const natural = bodyRef.current ? 52 + bodyRef.current.scrollHeight : 0;
+    const natural = bodyRef.current ? HEAD + bodyRef.current.scrollHeight : 0;
     const target = natural > 0 ? Math.min(maxH, natural) : cardH.current || Math.round(vh() * 0.6);
     setH(Math.round(target));
     setP(0);
@@ -332,26 +343,26 @@ export default function Sheet({
         <div className="relative shrink-0 select-none" onPointerDown={onGripDown} style={{ paddingTop: safeTop, touchAction: "none" }}>
           {/* Etwas mehr Luft zwischen Griff und Kopfzeile (Stefan, 13.12.2026):
               Griff oben, Titel und Kreuz 8 px tiefer als zuvor. */}
-          <div className="relative" style={{ height: 60 - 8 * (1 - p), transition: dragging ? "none" : `height ${DUR}ms ${EASE}` }}>
+          <div className="relative" style={{ height: HEAD }}>
             <button
               type="button"
               data-grip
               aria-label="Auf ganze Höhe ziehen"
-              className="absolute inset-x-0 top-0 flex h-7 items-start justify-center pt-2"
+              className="absolute left-1/2 top-0 flex h-7 w-24 -translate-x-1/2 items-start justify-center pt-2"
               style={{ opacity: 1 - p }}
               tabIndex={p > 0.5 ? -1 : 0}
             >
               <span className="sheet-grip-bar" aria-hidden />
             </button>
             <span
-              className="absolute inset-x-16 bottom-[30px] translate-y-1/2 truncate text-center text-[17px] font-bold tracking-tight"
-              style={{ opacity: p }}
+              className="absolute inset-x-16 truncate text-center text-[17px] font-bold leading-9 tracking-tight"
+              style={{ top: EDGE, opacity: p }}
               aria-hidden={p < 0.5}
             >
               {heading}
             </span>
-            {backBtn && <div className="absolute bottom-[30px] left-4 z-10 translate-y-1/2">{backBtn}</div>}
-            <div className="absolute bottom-[30px] right-4 z-10 translate-y-1/2">{closeBtn}</div>
+            {backBtn && <div className="absolute z-10" style={{ top: EDGE, left: EDGE }}>{backBtn}</div>}
+            <div className="absolute z-10" style={{ top: EDGE, right: EDGE }}>{closeBtn}</div>
           </div>
         </div>
         <div
