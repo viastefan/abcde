@@ -96,7 +96,17 @@ export type AuditEntry = {
     | "location.visibility"
     | "location.default"
     | "company.invite-resend"
-    | "company.invite-mail";
+    | "company.invite-mail"
+    // Paket ki (13.12.2026): KI-Planung, Plan-Verteilung, Notizen
+    | "ai.plan.confirm"
+    | "plan.release"
+    | "plan.release.respond"
+    | "plan.release.decide"
+    | "note.create"
+    | "note.edit"
+    | "note.delete"
+    | "note.hide"
+    | "note.resolve";
   summary: string;
   /** Firma des Vorgangs (Mandanten-Trennung, Sicherheits-Runde 13.12.2026). */
   companyId?: string;

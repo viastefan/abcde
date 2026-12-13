@@ -516,6 +516,37 @@ export const MCP_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "schifta_note_create",
+    description:
+      "Eine Notiz mit Bezug anlegen (Hinweis, Schaden, Übergabe oder Frage) — z. B. „Notiz an Praxis Sommer: Fenster im Wartezimmer hat einen Sprung“. Ein Schaden öffnet einen Punkt am Objekt und benachrichtigt den Admin; eine Übergabe sieht die nächste Schicht am Objekt.",
+    inputSchema: {
+      type: "object",
+      required: ["text"],
+      properties: {
+        text: { type: "string", description: "Inhalt der Notiz" },
+        kind: { type: "string", enum: ["hinweis", "schaden", "uebergabe", "frage"], description: "Art (Standard: hinweis)" },
+        siteName: { type: "string", description: "Objekt der Firma (Name), falls die Notiz dazu gehört" },
+      },
+    },
+    async run(ctx, args) {
+      const { afterNoteCreate, cleanInput, saveNewNote } = await import("../notes");
+      const siteName = cleanText(args.siteName, 120);
+      const result = cleanInput(
+        { text: args.text, kind: args.kind, ref: siteName ? { type: "objekt", siteName } : { type: "allgemein" } },
+        (ctx.company.sites || []).map((s) => ({ id: s.id, name: s.name })),
+      );
+      if ("error" in result) return { ok: false, data: { error: result.error }, summary: result.error };
+      const note = await saveNewNote(ctx.company.id, { email: ctx.user.email, name: ctx.user.name }, result.value, true);
+      await afterNoteCreate(ctx.company, { email: ctx.user.email, name: ctx.user.name }, note);
+      const kind = { hinweis: "Notiz", schaden: "Schaden", uebergabe: "Übergabe", frage: "Frage" }[note.kind];
+      return {
+        ok: true,
+        data: { noteId: note.id, kind: note.kind, site: note.ref.siteName || null },
+        summary: `${kind} angelegt${note.ref.siteName ? ` an ${note.ref.siteName}` : ""}: „${note.text.slice(0, 80)}"`,
+      };
+    },
+  },
+  {
     name: "schifta_plan_propose",
     description:
       "Plan-Vorschläge für einen Zeitraum aus Bedarf und Verfügbarkeiten erstellen (nur Admin, Tarif Plus). Es wird noch nichts gebucht — der Admin bestätigt die Vorschläge in der Planung.",

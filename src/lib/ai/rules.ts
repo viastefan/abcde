@@ -1,0 +1,184 @@
+/**
+ * Regel-Modus der KI (Master-Prompt §4 Fallbacks): Ohne Schlüssel oder
+ * wenn das Modell nicht antwortet, bleibt das Feld nicht tot — die
+ * Grund-Befehle werden per Muster erkannt und laufen über DIESELBE
+ * Werkzeug-Schicht mit derselben Bestätigung:
+ *
+ *   „Plane Kerstin morgen 8–12 Uhr Praxis Sommer"   → Einsatz
+ *   „Schreib dem Team: morgen 15 Minuten früher"    → Nachrichten
+ *   „Notiz an Praxis Sommer: Fenster hat Sprung"    → Notiz/Schaden
+ *   „Mach Plan-Vorschläge für nächste Woche"        → Plan-Vorschläge
+ *   „Wer arbeitet heute?"                           → Antwort aus dem Plan
+ *
+ * Reine Mustererkennung, keine Modellaufrufe.
+ */
+import { addDays } from "../assignment";
+import { weekdayOf } from "../types";
+
+export type RulePerson = { name: string; email: string };
+export type RuleSite = { id: string; name: string };
+export type PendingAction = { tool: string; input: Record<string, unknown> };
+export type RuleResult =
+  | { kind: "actions"; reply: string; actions: PendingAction[] }
+  | { kind: "read"; question: "who" ; date: string }
+  | { kind: "read"; question: "tasks" }
+  | { kind: "none"; reply: string };
+
+const DAYS: Record<string, number> = {
+  montag: 0, mo: 0, dienstag: 1, di: 1, mittwoch: 2, mi: 2, donnerstag: 3, do: 3, freitag: 4, fr: 4, samstag: 5, sa: 5, sonntag: 6, so: 6,
+};
+
+function pad(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+export function dateFromText(text: string, today: string): string | null {
+  const t = text.toLowerCase();
+  if (/\bübermorgen\b/.test(t)) return addDays(today, 2);
+  if (/\bmorgen\b/.test(t)) return addDays(today, 1);
+  if (/\bheute\b/.test(t)) return today;
+  const dm = /\b(\d{1,2})\.(\d{1,2})\.(\d{4})?/.exec(t);
+  if (dm) {
+    const y = dm[3] ? Number(dm[3]) : Number(today.slice(0, 4));
+    let d = `${y}-${pad(Number(dm[2]))}-${pad(Number(dm[1]))}`;
+    if (!dm[3] && d < today) d = `${y + 1}-${pad(Number(dm[2]))}-${pad(Number(dm[1]))}`;
+    return /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d) ? d : null;
+  }
+  for (const [word, wd] of Object.entries(DAYS)) {
+    if (new RegExp(`\\b(am\\s+)?${word}\\b`).test(t) && word.length > 2) {
+      const diff = (wd - weekdayOf(today) + 7) % 7 || 7;
+      return addDays(today, /\bnächste[nm]?\b/.test(t) && diff < 7 ? diff + 7 : diff);
+    }
+  }
+  return null;
+}
+
+function time(tok: string): string | null {
+  const m = /^(\d{1,2})(?:[:.](\d{2}))?$/.exec(tok);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2] || 0);
+  if (h > 23 || min > 59) return null;
+  return `${pad(h)}:${pad(min)}`;
+}
+
+export function timeRange(text: string): { start: string; end: string } | null {
+  const m = /(?:von\s+)?(\d{1,2}(?:[:.]\d{2})?)\s*(?:uhr\s*)?(?:bis|–|-)\s*(\d{1,2}(?:[:.]\d{2})?)/i.exec(text);
+  if (!m) return null;
+  const start = time(m[1]);
+  const end = time(m[2]);
+  return start && end && end > start ? { start, end } : null;
+}
+
+function findPerson(text: string, people: RulePerson[]): RulePerson | null {
+  const t = ` ${text.toLowerCase()} `;
+  for (const p of people) {
+    const first = p.name.split(" ")[0].toLowerCase();
+    if (first.length >= 2 && new RegExp(`[\\s,:](${first})[\\s,:.!?]`).test(t)) return p;
+  }
+  return null;
+}
+
+function findSite(text: string, sites: RuleSite[]): RuleSite | null {
+  const t = text.toLowerCase();
+  return [...sites].sort((a, b) => b.name.length - a.name.length).find((s) => t.includes(s.name.toLowerCase())) || null;
+}
+
+const after = (text: string) => {
+  const i = text.indexOf(":");
+  return i >= 0 ? text.slice(i + 1).trim() : "";
+};
+
+export function parseRules(opts: {
+  text: string;
+  today: string;
+  me: RulePerson;
+  people: RulePerson[];
+  sites: RuleSite[];
+  isAdmin: boolean;
+}): RuleResult {
+  const { text, today, people, sites } = opts;
+  const t = text.toLowerCase().trim();
+
+  // Fragen an den Plan
+  if (/^wer\b.*\b(arbeitet|ist|hat).*(heute|morgen|übermorgen|\d{1,2}\.\d{1,2}\.)/.test(t) || /^wer arbeitet/.test(t)) {
+    return { kind: "read", question: "who", date: dateFromText(t, today) || today };
+  }
+  if (/(offene|offen)\b.*aufgaben|aufgaben.*offen/.test(t)) return { kind: "read", question: "tasks" };
+
+  // Notiz / Schaden / Übergabe
+  if (/^(notiz|notiere|schaden|übergabe|mangel)\b/.test(t)) {
+    const body = after(text) || text.replace(/^\s*(notiz|notiere|schaden|übergabe|mangel)\b\s*/i, "");
+    const site = findSite(text.split(":")[0] || text, sites) || findSite(text, sites);
+    const kind = /^(schaden|mangel)|kaputt|defekt|sprung|beschädigt|undicht/.test(t) ? "schaden" : /^übergabe/.test(t) ? "uebergabe" : /\?$/.test(t) ? "frage" : "hinweis";
+    if (!body.trim()) return { kind: "none", reply: "Was soll in der Notiz stehen? Zum Beispiel: „Notiz an Praxis Sommer: Seife fehlt“." };
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: ${kind === "schaden" ? "Schaden" : kind === "uebergabe" ? "Übergabe" : "Notiz"}${site ? ` an ${site.name}` : ""} festhalten.`,
+      actions: [{ tool: "schifta_note_create", input: { text: body.trim(), kind, siteName: site?.name } }],
+    };
+  }
+
+  // Nachricht
+  if (/^(schreib|schreibe|sag|sage|nachricht|teile)\b/.test(t)) {
+    const body = after(text);
+    if (!body) return { kind: "none", reply: "Was soll in der Nachricht stehen? Zum Beispiel: „Schreib dem Team: morgen bitte 15 Minuten früher“." };
+    const head = text.split(":")[0];
+    const toTeam = /\b(team|allen|alle)\b/i.test(head);
+    const person = toTeam ? null : findPerson(head, people);
+    const targets = toTeam ? people.filter((p) => p.email !== opts.me.email.toLowerCase()) : person ? [person] : [];
+    if (!targets.length) return { kind: "none", reply: "An wen soll die Nachricht gehen? Nenne den Vornamen oder „dem Team“." };
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: Nachricht an ${toTeam ? `das Team (${targets.length})` : targets[0].name} senden.`,
+      actions: targets.slice(0, 20).map((p) => ({ tool: "schifta_chat_send", input: { toEmail: p.email, body } })),
+    };
+  }
+
+  // Plan-Vorschläge für einen Zeitraum
+  if (/(plan|einteil)/.test(t) && /(woche|monat)/.test(t) && !timeRange(text)) {
+    const monday = addDays(today, -weekdayOf(today));
+    let from = /nächste/.test(t) ? addDays(monday, 7) : today;
+    let to = /nächste/.test(t) ? addDays(monday, 13) : addDays(monday, 6);
+    if (/monat/.test(t)) {
+      const [y, m] = today.split("-").map(Number);
+      const nm = /nächste/.test(t) ? m + 1 : m;
+      const yy = nm > 12 ? y + 1 : y;
+      const mm = nm > 12 ? 1 : nm;
+      const last = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+      from = /nächste/.test(t) ? `${yy}-${pad(mm)}-01` : today;
+      to = `${yy}-${pad(mm)}-${pad(last)}`;
+    }
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: Plan-Vorschläge für ${from} bis ${to} erstellen.`,
+      actions: [{ tool: "schifta_plan_propose", input: { from, to } }],
+    };
+  }
+
+  // Einsatz anlegen
+  const range = timeRange(text);
+  if (range && /(plan|einsatz|schicht|trag|arbeitet|soll|bucht?)/.test(t)) {
+    const person = findPerson(text, people) || (opts.isAdmin ? null : opts.me);
+    const date = dateFromText(text, today);
+    const site = findSite(text, sites);
+    if (!person) return { kind: "none", reply: "Für wen ist der Einsatz? Nenne den Vornamen." };
+    if (!date) return { kind: "none", reply: "Für welchen Tag? Zum Beispiel „morgen“ oder „am 18.12.“." };
+    return {
+      kind: "actions",
+      reply: `Das werde ich tun: ${person.name.split(" ")[0]} am ${date.slice(8, 10)}.${date.slice(5, 7)}. von ${range.start} bis ${range.end} Uhr${site ? ` in ${site.name}` : ""} einplanen.`,
+      actions: [
+        {
+          tool: "schifta_schedule_create",
+          input: { forEmail: person.email, date, startTime: range.start, endTime: range.end, title: site?.name || "Einsatz", label: site?.name },
+        },
+      ],
+    };
+  }
+
+  return {
+    kind: "none",
+    reply:
+      "Das verstehe ich ohne Sprachmodell noch nicht. Es geht zum Beispiel: „Plane Kerstin morgen 8–12 Uhr Praxis Sommer“, „Schreib dem Team: …“, „Notiz an Praxis Sommer: …“ oder „Wer arbeitet heute?“.",
+  };
+}

@@ -1,5 +1,8 @@
 "use client";
 
+import PlanWithAi from "./PlanWithAi";
+import PlanReleaseCard from "./PlanRelease";
+import { HandoverNotes } from "./Notes";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   breakMsTotal,
@@ -944,6 +947,11 @@ export default function HomeView({
             kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}
       </div>
 
+      {/* ── Paket ki (13.12.2026): Plan mit KI erstellen (Admin, Plus) und
+          der verteilte Plan (Admin: Zusagen/Wünsche, Team: „Dein Plan"). */}
+      {isLead && company && <PlanWithAi variant="card" className="mt-6" />}
+      {company && <PlanReleaseCard />}
+
       {/* ── Standort-Banner (Stefan, 22:59 Uhr): Ist ein PROJEKT
           gewählt, steht ganz oben ein BREITER, FLACHER Container mit
           dem Standort (Google-Karte) — für Mitarbeiter wie Admin
@@ -1182,6 +1190,8 @@ export default function HomeView({
           />
         </section>
       )}
+      {/* Paket ki: Übergabe vom letzten Einsatz am selben Objekt, bis gelesen. */}
+      {displayActive?.label && <HandoverNotes site={displayActive.label} />}
       {/* ── Nächste Schicht (Stefan, 12.12.2026, 14:14/14:15 Uhr):
           Solange keine Schicht läuft, steht hier die nächste
           anstehende — mit Startzeit, Projekt und dem GENAUEN

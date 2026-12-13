@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Sheet from "./Sheet";
 import AiControl from "./AiControl";
+import Iris from "./Iris";
 import { useSpeechInput } from "@/lib/useSpeechInput";
 import { DETAIL_BACK_EVENT, hasDetailBack } from "@/lib/detail-nav";
 
@@ -76,6 +77,9 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
           }}
           className="app-composer-pill"
         >
+          <span aria-hidden className="grid shrink-0 place-items-center pl-3">
+            <Iris size={26} tone="grau" />
+          </span>
           <span className="relative min-w-0 flex-1">
             <input
               ref={inputRef}
@@ -85,10 +89,10 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
               onBlur={() => setFocus(false)}
               aria-label="KI fragen oder steuern"
               enterKeyHint="send"
-              className="w-full bg-transparent py-3 pl-5 text-[16px] font-medium outline-none"
+              className="w-full bg-transparent py-3 pl-2.5 text-[16px] font-medium outline-none"
             />
             {!text && (
-              <span key={hint} className="app-composer-hint pointer-events-none absolute inset-y-0 left-5 right-1 block truncate text-[16px] font-medium leading-[48px] text-faint">
+              <span key={hint} className="app-composer-hint pointer-events-none absolute inset-y-0 left-2.5 right-1 block truncate text-[16px] font-medium leading-[48px] text-faint">
                 {HINTS[hint]}
               </span>
             )}
@@ -119,8 +123,8 @@ export default function AppComposer({ isAdmin }: { isAdmin: boolean }) {
           </button>
         </form>
       </div>
-      <Sheet open={asked !== null} onClose={() => setAsked(null)} label="KI" title="KI">
-        <h2 className="mb-4 text-[24px] font-bold tracking-[-0.02em]">KI</h2>
+      <Sheet open={asked !== null} onClose={() => setAsked(null)} label="Mit KI steuern" title="Mit KI steuern">
+        <h2 className="mb-4 text-[24px] font-bold tracking-[-0.02em]">Mit KI steuern</h2>
         {asked !== null && <AiControl key={asked} isAdmin={isAdmin} initial={asked} />}
       </Sheet>
     </>

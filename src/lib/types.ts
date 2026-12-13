@@ -1166,7 +1166,10 @@ export type NotificationKind =
   | "location.decision" // Standort-Freigabe entschieden (an den Mitarbeiter)
   | "shift.reminder" // Schicht-Erinnerung (an den Mitarbeiter)
   | "game.reward" // Coins/Prämien-Ereignis (an den Mitarbeiter)
-  | "contract.deadline"; // Kündigungsfrist am Objekt naht (Objekt-Akte, an den Admin)
+  | "contract.deadline" // Kündigungsfrist am Objekt naht (Objekt-Akte, an den Admin)
+  | "plan.release" // Plan für einen Zeitraum verteilt (an die Mitarbeitenden)
+  | "plan.response" // Zusage/Änderungswunsch zum Plan (an den Admin)
+  | "note.damage"; // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
 
 export type AppNotification = {
   id: string;

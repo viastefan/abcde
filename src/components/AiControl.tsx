@@ -12,23 +12,15 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useSpeechInput } from "@/lib/useSpeechInput";
+import Iris from "./Iris";
 
-type PendingAction = { tool: string; input: Record<string, unknown> };
+type Pending = { id: string; items: { label: string; warnings: string[] }[] };
 type PlanInfo = {
   tarif: "free" | "team" | "ultra";
   name: string;
   abilities: string[];
   dailyLimit: number;
   next: { tarif: string; name: string; abilities: string[] } | null;
-};
-
-const TOOL_LABEL: Record<string, string> = {
-  schifta_schedule_create: "Einsatz anlegen",
-  schifta_task_create: "Aufgabe anlegen",
-  schifta_chat_send: "Nachricht senden",
-  schifta_report_create: "Bericht erstellen",
-  schifta_plan_propose: "Plan-Vorschläge erstellen",
-  schifta_plan_auto: "Plan automatisch einteilen",
 };
 
 const EXAMPLES: Record<PlanInfo["tarif"], string[]> = {
@@ -41,24 +33,13 @@ const EXAMPLES: Record<PlanInfo["tarif"], string[]> = {
   ultra: ["Teile nächste Woche automatisch ein", "Wer arbeitet heute?", "Plane den Rest des Monats"],
 };
 
-function describeAction(a: PendingAction): string {
-  const label = TOOL_LABEL[a.tool] || a.tool.replace(/^schifta_/, "").replaceAll("_", " ");
-  const inp = a.input || {};
-  const bits: string[] = [];
-  for (const key of ["title", "forEmail", "date", "startTime", "from", "to", "text", "message"]) {
-    const v = inp[key];
-    if (typeof v === "string" && v.trim()) bits.push(v.length > 42 ? `${v.slice(0, 42)}…` : v);
-  }
-  return bits.length ? `${label}: ${bits.join(", ")}` : label;
-}
-
 export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** Satz aus dem Eingabefeld unten — wird gleich gefragt. */ initial?: string }) {
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [model, setModel] = useState<boolean | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [reply, setReply] = useState("");
-  const [pending, setPending] = useState<PendingAction[] | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
   const [note, setNote] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -78,7 +59,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
     if (!initial || askedInitial.current || model === null) return;
     askedInitial.current = true;
     setText(initial);
-    if (model) void ask(initial);
+    void ask(initial);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initial, model]);
 
@@ -111,13 +92,11 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
       setNote(data?.error || "Das hat nicht geklappt — bitte noch einmal.");
       return;
     }
-    if (data.mode === "regeln") {
-      setModel(false);
-      return;
-    }
+    if (data.mode === "regeln") setModel(false);
     setReply(typeof data.reply === "string" ? data.reply : "");
-    if (Array.isArray(data.pendingActions) && data.pendingActions.length) setPending(data.pendingActions);
-    else setText("");
+    if (typeof data.pendingId === "string" && Array.isArray(data.pending) && data.pending.length) {
+      setPending({ id: data.pendingId, items: data.pending });
+    } else setText("");
   }
 
   async function confirm() {
@@ -126,7 +105,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
     const res = await fetch("/api/ai/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ confirm: true, pendingActions: pending }),
+      body: JSON.stringify({ confirm: true, pendingId: pending.id }),
     }).catch(() => null);
     const data = res ? await res.json().catch(() => null) : null;
     setBusy(false);
@@ -142,21 +121,14 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
   const tarif = plan?.tarif || "free";
   const examples = (isAdmin ? EXAMPLES[tarif] : EXAMPLES.free).slice(0, 3);
 
-  if (model === false) {
-    return (
-      <div className="rounded-2xl bg-fill px-4 py-4">
-        <p className="text-[15.5px] font-bold tracking-tight">KI noch nicht verbunden</p>
-        <p className="mt-1 text-[14px] font-medium leading-snug text-soft">
-          {isAdmin
-            ? "Hinterlege in den Einstellungen unter „Verbinde deine KI“ einen Schlüssel — dann steuerst du hier Plan, Aufgaben und Team in einfachen Sätzen."
-            : "Sobald deine Firma die KI verbunden hat, kannst du hier in einfachen Sätzen fragen."}
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div>
+      <div className="mb-3 flex items-center gap-2.5">
+        <Iris size={30} tone="grau" state={busy ? "thinking" : "idle"} />
+        <p className="text-[15px] font-semibold leading-snug text-soft">
+          {busy ? "Iris denkt …" : model === false ? "Ohne Sprachmodell: einfache Befehle wie unten." : "Sag Iris, was passieren soll."}
+        </p>
+      </div>
       <div className="rounded-[22px] bg-fill p-2 pl-4 focus-within:ring-1 focus-within:ring-ink/25">
         <textarea
           ref={inputRef}
@@ -234,12 +206,17 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
         <p className="mt-3 whitespace-pre-wrap rounded-2xl bg-fill px-4 py-3 text-[15px] font-medium leading-[1.5]">{reply}</p>
       )}
 
-      {pending && pending.length > 0 && (
+      {pending && pending.items.length > 0 && (
         <div className="mt-3 rounded-2xl bg-fill px-4 py-3.5">
-          <ul className="flex flex-col gap-1">
-            {pending.map((a, i) => (
+          <ul className="flex flex-col gap-1.5">
+            {pending.items.map((a, i) => (
               <li key={i} className="text-[14.5px] font-semibold leading-snug">
-                {describeAction(a)}
+                {a.label}
+                {a.warnings.map((w) => (
+                  <span key={w} className="mt-1 block rounded-xl bg-primary-faint px-2.5 py-1.5 text-[14px] font-semibold text-ink">
+                    {w}
+                  </span>
+                ))}
               </li>
             ))}
           </ul>
@@ -254,7 +231,10 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
             </button>
             <button
               type="button"
-              onClick={() => setPending(null)}
+              onClick={() => {
+                void fetch("/api/ai/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cancel: true, pendingId: pending.id }) }).catch(() => null);
+                setPending(null);
+              }}
               disabled={busy}
               className="h-10 rounded-full px-4 text-[14px] font-semibold text-soft transition hover:text-ink disabled:opacity-50"
             >
@@ -267,7 +247,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
       {note && <p className="mt-3 text-[13.5px] font-semibold text-danger">{note}</p>}
 
       {plan && isAdmin && (
-        <p className="mt-5 text-[13px] font-medium leading-snug text-faint">
+        <p className="mt-5 text-[14px] font-medium leading-snug text-soft">
           {plan.name}: {plan.abilities.join(", ")}.
           {plan.next ? ` Mit ${plan.next.name}: ${plan.next.abilities.join(", ").replace(/^./, (c) => c.toLowerCase())}.` : ""}
         </p>

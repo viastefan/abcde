@@ -28,6 +28,7 @@ const TEAM_TOOLS = [
   "schifta_report_create",
   "schifta_plan_propose",
   "schifta_import",
+  "schifta_note_create",
 ] as const;
 const ULTRA_TOOLS = ["schifta_plan_auto"] as const;
 
@@ -48,6 +49,7 @@ const ABILITIES: Record<TarifId, string[]> = {
     "Einsätze und Aufgaben anlegen",
     "Nachrichten ans Team schicken",
     "Berichte erstellen",
+    "Notizen und Schäden an Objekten festhalten",
     "Plan-Vorschläge aus den Verfügbarkeiten machen",
   ],
   ultra: ["Den Plan für einen Zeitraum automatisch einteilen"],
