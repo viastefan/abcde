@@ -12,7 +12,7 @@
  * Desktop behält seine feste Seitenleiste; die Karten erscheinen
  * auch dort oben im Inhalt, der Avatar-Knopf nur mobil.
  */
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AppNotification } from "@/lib/types";
 import { getActiveSite, getAutoSwitch, setActiveSite, setAutoSwitch, SITE_EVENT } from "@/lib/site-context";
@@ -294,6 +294,49 @@ export default function AppTopBar({
         </div>
   );
 
+  // Desktop (Stefan, 13.12.2026, 18:40 Uhr): Das Plus sitzt exakt mittig
+  // auf der ersten Überschriften-Zeile der Ansicht. Gemessen wird die
+  // erste Überschrift im Inhalt; die Höhe geht als --plus-top an die
+  // Kopfzeile (styles/desk.css). Neu gemessen bei Ansichts-Wechsel,
+  // Größen-Änderung und wenn Inhalt nachlädt.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || typeof window === "undefined") return;
+    const header = wrap.closest(".glass-header") as HTMLElement | null;
+    const page = wrap.closest(".sb-page") as HTMLElement | null;
+    if (!header || !page) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      if (window.innerWidth < 1024) return;
+      const view = page.querySelector(".view-in") as HTMLElement | null;
+      const h = view?.querySelector("h1, h2") as HTMLElement | null;
+      if (!view || !h) return;
+      const hr = h.getBoundingClientRect();
+      const vr = view.getBoundingClientRect();
+      const cs = getComputedStyle(h);
+      const line = parseFloat(cs.lineHeight) || hr.height;
+      const top = header.offsetHeight + (hr.top - vr.top) + parseFloat(cs.paddingTop || "0") + line / 2;
+      wrap.style.setProperty("--plus-top", `${Math.round(top)}px`);
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+    queue();
+    const ro = new ResizeObserver(queue);
+    ro.observe(page);
+    const mo = new MutationObserver(queue);
+    mo.observe(page, { childList: true, subtree: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      ro.disconnect();
+      mo.disconnect();
+      window.removeEventListener("resize", queue);
+    };
+  }, []);
+
   return (
     // Abstand zur Infoleiste (Stefan, 23:41 Uhr): Die Kopfzeile sass
     // zu nah an der Statusleiste — 20 px mehr Luft oben. Präzisierung
@@ -301,12 +344,12 @@ export default function AppTopBar({
     // KLEINER/kompakter (etwas weniger Höhe), dafür DICKER/kräftiger
     // (extrabold Schrift, stärkere Striche) — Basis 24 px bzw.
     // Safe-Area + 16 px statt 28/+20.
-    <div className="pt-[max(1.5rem,calc(env(safe-area-inset-top)+1rem))]">
+    <div ref={wrapRef} className="top-wrap pt-[max(1.5rem,calc(env(safe-area-inset-top)+1rem))]">
       {/* Kopfzeile (Stefan, 20:26 + 20:34 + 20:35 Uhr): Rundes
           Profilfoto eingereiht, daneben der Name — Unternehmen bzw.
           Profilname. Tipp auf den Namen öffnet den Wechsler. Alles
           sitzt weit oben, der Inhalt beginnt direkt darunter. */}
-      <div className="flex items-center">
+      <div className="top-row flex items-center">
         {detailBack ? (
           <button
             type="button"
@@ -454,7 +497,7 @@ export default function AppTopBar({
             mehr — das Plus tritt in den Hintergrund, dezent wie ins
             Glas eingelassen (glass-btn-flat); Funktion und Größe
             bleiben unverändert. */}
-<span className="relative ml-2 shrink-0 lg:ml-auto">
+<span className="top-plus relative ml-2 shrink-0 lg:ml-auto">
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}

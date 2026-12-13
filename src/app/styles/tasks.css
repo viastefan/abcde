@@ -97,3 +97,20 @@
 .opt-check { animation: opt-pop .32s cubic-bezier(.32,.72,0,1) both; }
 @keyframes opt-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .opt-check { animation: none; } }
+
+/* ── Neue Aufgabe, übersichtlich (Stefan, 13.12.2026, 18:40 Uhr) ──
+   Titel groß und ohne harten Ring, darunter eine Zeilen-Gruppe
+   (Frage links, Antwort rechts), Bereiche als Kapseln mit Luft,
+   Hinweis erst auf Wunsch. */
+.qt .qt-title{margin-top:16px;padding:18px 20px;border-radius:22px;font-size:21px;font-weight:740;transition:background .2s}
+.qt .qt-title:focus{box-shadow:none;background:color-mix(in srgb,var(--color-ink) 9%,var(--color-fill))}
+.qt-rows{margin-top:12px;border-radius:22px}
+.qt-rows .ntr-row{min-height:56px;padding:0 20px}
+.qt-rows .ntr-k{color:var(--color-soft);font-weight:560}
+.qt-val{display:inline-flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.qt-label{margin:22px 4px 0;font-size:15px;font-weight:650;color:var(--color-soft)}
+.qt .qt-areas{margin-top:10px;gap:8px}
+.qt .qt-areas .qt-chip,.qt .qt-areas .qt-add{height:40px}
+.qt-notebtn{margin-top:14px;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 14px;border-radius:999px;background:var(--color-fill);font-size:15px;font-weight:600;color:var(--color-soft)}
+.qt .qt-note{margin-top:14px;border-radius:22px;padding:14px 20px;font-size:16px}
+.qt .qt-go{margin-top:20px;height:52px}

@@ -6,6 +6,7 @@ import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import { FarbenPersonSync, RoleHaloAvatar, RoleMark } from "./RoleHalo";
 import WishButton from "./WishButton";
+import Logo from "./Logo";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
 import { setAdminEmail } from "@/lib/admin-ring";
 import PreiseSheet from "./PreiseSheet";
@@ -808,6 +809,7 @@ function SidebarHead({
   onBack,
   canBack = false,
   buttonsOutside = false,
+  tarif = "free",
 }: {
   userName: string;
   userEmail: string;
@@ -815,6 +817,8 @@ function SidebarHead({
   badgeLabel: string;
   companyName?: string | null;
   collapsed?: boolean;
+  /** Tarif des Betriebs — steht im Kopf neben dem Rollen-Abzeichen. */
+  tarif?: TarifId;
   /** Eigene Rolle für das Zeichen oben rechts (Stefan, 13.12.2026, 07:41 Uhr). */
   roleKind?: RoleKind;
   /** Bewegter Rollen-Schein hinter dem Profilbild — ab Plus. */
@@ -874,9 +878,26 @@ function SidebarHead({
   }
   return (
     <div className="pl-2">
+      {/* Kopf der Desktop-Leiste (Stefan, 13.12.2026, 18:41 Uhr): Das
+          Profilbild stand zweimal da (oben und unten). Oben steht jetzt
+          die Schifta-Wortmarke, darunter Rollen-Abzeichen und Tarif; die
+          Person mit Bild und Betrieb steht nur noch unten. */}
       <div className="flex items-center gap-2.5">
-        {marks}
+        {buttonsOutside ? null : marks}
         <div className="min-w-0 flex-1">
+          {buttonsOutside ? (
+            <>
+              <Logo size={36} />
+              <span className="mt-2.5 flex min-w-0 items-center gap-2 text-[14px] font-medium leading-tight text-soft">
+                <span className="sb-role shrink-0">{badgeLabel}</span>
+                <span className="truncate">{TARIFE[tarif].name}</span>
+                <span className="ml-auto">
+                  <WishButton />
+                </span>
+              </span>
+            </>
+          ) : (
+            <>
           <p className="truncate whitespace-nowrap text-[15.5px] font-extrabold leading-tight tracking-tight">{companyName || BRAND.name}</p>
           {/* Desktop (13.12.2026): Rollen-Pille und Wunsch-Taste unter dem
               Firmennamen — so bleibt der Name lesbar. Wer angemeldet ist,
@@ -886,6 +907,8 @@ function SidebarHead({
           <span className="mt-1.5 flex items-center gap-1.5">
             <WishButton />
           </span>
+            </>
+          )}
         </div>
         {/* Rollen-Zeichen oben rechts (Stefan, 13.12.2026, 07:41 Uhr):
             farbige Pille, Admin dunkler als Mitarbeiter. */}
@@ -917,6 +940,7 @@ function SidebarAccount({
   collapsed = false,
   tarif = "free",
   tarifSeit,
+  companyName,
   onSettings,
   onAdmin,
   onLogout,
@@ -931,6 +955,8 @@ function SidebarAccount({
   /** Aktueller Tarif der Firma — wird im Pop-up groß gezeigt. */
   tarif?: TarifId;
   tarifSeit?: string;
+  /** Betrieb — steht im Fuß unter dem Namen der Person. */
+  companyName?: string | null;
   onSettings: () => void;
   onAdmin?: () => void;
   onLogout: () => void;
@@ -1071,9 +1097,8 @@ function SidebarAccount({
           <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={30} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-semibold leading-tight tracking-tight">{userName}</span>
-            <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[14px] font-medium leading-tight text-soft">
-              <span className="sb-role shrink-0">{badgeLabel}</span>
-              <span className="truncate">Schifta {TARIFE[tarif].name}</span>
+            <span className="mt-0.5 block truncate text-[14px] font-medium leading-tight text-soft">
+              {companyName || `Schifta ${TARIFE[tarif].name}`}
             </span>
           </span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft">
@@ -2056,6 +2081,7 @@ export default function AppShell({
             ))}
           </nav>
           <SidebarAccount
+            companyName={companyName}
             userName={liveUserName}
             userEmail={userEmail}
             userAvatarUrl={liveAvatarUrl}
@@ -2203,6 +2229,7 @@ export default function AppShell({
           onBack={goBack}
           canBack={navDepth > 0}
           buttonsOutside
+          tarif={(companyInfo?.tarif as TarifId) || "free"}
         />
 
         {/* Suche (Desktop): ruhige Zeile unter dem Kopf, ⌘K. Daneben
@@ -2309,6 +2336,7 @@ export default function AppShell({
         </nav>
 
         <SidebarAccount
+          companyName={companyName}
           userName={liveUserName}
           userEmail={userEmail}
           userAvatarUrl={liveAvatarUrl}

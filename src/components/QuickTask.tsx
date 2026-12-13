@@ -27,6 +27,14 @@ function ymd(offset: number): string {
 }
 const first = (name: string) => name.trim().split(/\s+/)[0] || name;
 
+function Chev() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden className="ntr-chev">
+      <path d="M4 5.5 7 8.5 10 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function QuickTaskHost() {
   const [open, setOpen] = useState(false);
   const [preset, setPreset] = useState<{ siteName?: string; forEmail?: string }>({});
@@ -58,6 +66,7 @@ function QuickTaskSheet({ open, onClose, presetSite, presetEmail }: { open: bool
   const [areas, setAreas] = useState<string[]>([]);
   const [custom, setCustom] = useState("");
   const [note, setNote] = useState("");
+  const [noteOpen, setNoteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<string | null>(null);
@@ -71,6 +80,7 @@ function QuickTaskSheet({ open, onClose, presetSite, presetEmail }: { open: bool
     setAreas([]);
     setCustom("");
     setNote("");
+    setNoteOpen(false);
     setError("");
     setDone(null);
     void (async () => {
@@ -185,45 +195,74 @@ function QuickTaskSheet({ open, onClose, presetSite, presetEmail }: { open: bool
             className="qt-title"
           />
 
-          {sites.length > 0 && (
-            <div className="qt-row" role="group" aria-label={tr("nachtrag.site")}>
-              {sites.map((n) => (
-                <button key={n} type="button" onClick={() => setSite(site === n ? "" : n)} className={`qt-chip ${site === n ? "is-on" : ""}`}>
-                  <ObjectIcon name={n} size={18} bare />
-                  {n}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {isLead && members.length > 0 && (
-            <div className="qt-row" role="group" aria-label={tr("qt.forWhom")}>
-              {members.map((m) => (
-                <button key={m.email} type="button" onClick={() => setForEmail(m.email)} className={`qt-chip ${forEmail === m.email ? "is-on" : ""}`}>
-                  <span className="qt-av" aria-hidden>{first(m.name).slice(0, 1).toUpperCase()}</span>
-                  {m.email === me?.email ? tr("qt.me") : first(m.name)}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <div className="qt-row" role="group" aria-label={tr("qt.when")}>
-            {[tr("common.today"), tr("common.tomorrow"), tr("qt.dayAfterCap")].map((w, i) => (
-              <button key={w} type="button" onClick={() => setDay(i)} className={`qt-chip ${day === i ? "is-on" : ""}`}>
-                {w}
-              </button>
-            ))}
-            <span className="qt-gap" aria-hidden />
-            {times.map((t) => (
-              <button key={t || "frei"} type="button" onClick={() => setDue(t)} className={`qt-chip ${due === t ? "is-on" : ""}`}>
-                {t ? tr("qt.untilT", { time: t }) : tr("qt.noTime")}
-              </button>
-            ))}
+          {/* Übersicht statt Kapsel-Wüste (Stefan, 13.12.2026, 18:40 Uhr):
+              Objekt, Person, Tag und Uhrzeit stehen als ruhige Zeilen mit
+              Frage links und Antwort rechts — jede öffnet die Auswahl des
+              Geräts. Nur die Bereiche bleiben Kapseln (Mehrfach-Auswahl). */}
+          <div className="ntr qt-rows">
+            {sites.length > 0 && (
+              <label className="ntr-row">
+                <span className="ntr-k">{tr("nachtrag.site")}</span>
+                <span className={`ntr-v qt-val ${site ? "" : "is-ph"}`}>
+                  {site ? (
+                    <>
+                      <ObjectIcon name={site} size={20} bare />
+                      {site}
+                    </>
+                  ) : (
+                    "–"
+                  )}
+                </span>
+                <Chev />
+                <select className="ntr-sel" value={site} onChange={(e) => setSite(e.target.value)} aria-label={tr("nachtrag.site")}>
+                  <option value="">–</option>
+                  {sites.map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {isLead && members.length > 0 && (
+              <label className="ntr-row">
+                <span className="ntr-k">{tr("qt.forWhom")}</span>
+                <span className="ntr-v qt-val">
+                  <span className="qt-av" aria-hidden>{first(target?.name || me?.name || "").slice(0, 1).toUpperCase()}</span>
+                  {target && target.email !== me?.email ? first(target.name) : tr("qt.me")}
+                </span>
+                <Chev />
+                <select className="ntr-sel" value={forEmail} onChange={(e) => setForEmail(e.target.value)} aria-label={tr("qt.forWhom")}>
+                  {members.map((m) => (
+                    <option key={m.email} value={m.email}>{m.email === me?.email ? tr("qt.me") : m.name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="ntr-row">
+              <span className="ntr-k">{tr("qt.when")}</span>
+              <span className="ntr-v">{[tr("common.today"), tr("common.tomorrow"), tr("qt.dayAfterCap")][day]}</span>
+              <Chev />
+              <select className="ntr-sel" value={day} onChange={(e) => setDay(Number(e.target.value))} aria-label={tr("qt.when")}>
+                {[tr("common.today"), tr("common.tomorrow"), tr("qt.dayAfterCap")].map((w, i) => (
+                  <option key={w} value={i}>{w}</option>
+                ))}
+              </select>
+            </label>
+            <label className="ntr-row">
+              <span className="ntr-k">{tr("qt.untilWhen")}</span>
+              <span className={`ntr-v ${due ? "" : "is-ph"}`}>{due ? tr("qt.untilT", { time: due }) : tr("qt.noTime")}</span>
+              <Chev />
+              <select className="ntr-sel" value={due} onChange={(e) => setDue(e.target.value)} aria-label={tr("qt.untilWhen")}>
+                {times.map((t) => (
+                  <option key={t || "frei"} value={t}>{t ? tr("qt.untilT", { time: t }) : tr("qt.noTime")}</option>
+                ))}
+              </select>
+            </label>
           </div>
 
-          <div className="qt-row" role="group" aria-label={tr("qt.areas")}>
+          <p className="qt-label">{tr("qt.areas")}</p>
+          <div className="qt-row qt-areas" role="group" aria-label={tr("qt.areas")}>
             {[...quickAreas, ...areas.filter((a) => !quickAreas.includes(a))].map((a) => (
-              <button key={a} type="button" onClick={() => toggleArea(a)} className={`qt-chip ${areas.includes(a) ? "is-on" : ""}`}>
+              <button key={a} type="button" onClick={() => toggleArea(a)} aria-pressed={areas.includes(a)} className={`qt-chip ${areas.includes(a) ? "is-on" : ""}`}>
                 {areas.includes(a) && (
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                 )}
@@ -247,15 +286,23 @@ function QuickTaskSheet({ open, onClose, presetSite, presetEmail }: { open: bool
             </span>
           </div>
 
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder={tr("qt.notePh")}
-            aria-label={tr("qt.note")}
-            maxLength={300}
-            rows={2}
-            className="qt-note"
-          />
+          {noteOpen || note ? (
+            <textarea
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder={tr("qt.notePh")}
+              aria-label={tr("qt.note")}
+              maxLength={300}
+              rows={2}
+              autoFocus={noteOpen && !note}
+              className="qt-note"
+            />
+          ) : (
+            <button type="button" onClick={() => setNoteOpen(true)} className="qt-notebtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+              {tr("qt.note")}
+            </button>
+          )}
 
           {summary && <p className="qt-sum">{summary}</p>}
           {error && <p className="mt-3 text-[14px] font-semibold text-danger">{error}</p>}

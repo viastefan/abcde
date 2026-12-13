@@ -1,0 +1,45 @@
+/* ── Desktop-Spalte, Plus auf Überschriften-Höhe, Pop-ups
+   (Stefan, 13.12.2026, 18:40–18:43 Uhr) ──────────────────────────────
+   1. Inhalts-Spalte am Desktop schmaler (62 rem statt 70 rem).
+   2. Die Kopfzeile trägt am Desktop nur noch das Plus. Sie belegt
+      darum keine eigene Zeile mehr: der Inhalt rückt ein Stück höher,
+      und das Plus sitzt rechts an der Inhalts-Kante — exakt mittig
+      auf der ersten Überschriften-Zeile (Höhe misst AppTopBar und
+      gibt sie als --plus-top herein).
+   3. „Fehlt dir etwas?": Feld als ruhige Fläche statt Rahmen. */
+@media (min-width: 1024px) {
+  .sb-page .page-w,
+  .sb-page .page-w-bar { max-width: 62rem; padding-inline: 3rem; }
+  .sb-page .page-w.obj-wide { max-width: 74rem; }
+
+  .sb-page .glass-header { padding-bottom: 0; }
+  .sb-page .glass-header::before,
+  .sb-page .glass-header::after { display: none; }
+  .sb-page .page-w-bar { position: relative; }
+  .sb-page .top-wrap { padding-top: 0; }
+  .sb-page .top-row { height: 0; }
+  .sb-page .top-plus {
+    position: absolute;
+    right: 3rem;
+    top: var(--plus-top, 112px);
+    margin: 0;
+    transform: translateY(-50%);
+    transition: top .3s cubic-bezier(.32,.72,0,1);
+  }
+  .sb-page .top-plus > button { width: 40px; height: 40px; }
+  /* Der Inhalt beginnt ein wenig höher als bisher (vorher 108–124 px). */
+  .sb-page .view-in.page-w { padding-top: 5.75rem; }
+  /* Die Überschrift läuft nie unter das Plus. */
+  .sb-page .view-in h1 { padding-right: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-page .top-plus { transition: none; }
+}
+
+/* Wunsch-Pop-up: Feld als Fläche, kein Rahmen, weniger Leerraum.
+   (Doppelte Klasse = gewinnt gegen die älteren Regeln in globals.css.) */
+.wsh-box.wsh-box { background: color-mix(in srgb, var(--color-ink) 7%, transparent); border-radius: 22px; }
+.wsh-box.wsh-box:focus-within,
+.dark .wsh-box.wsh-box:focus-within { box-shadow: none; background: color-mix(in srgb, var(--color-ink) 11%, transparent); }
+.wsh-ta.wsh-ta { min-height: 76px; padding: 14px 16px 10px; }
+.wsh-ta.wsh-ta:focus, .wsh-ta.wsh-ta:focus-visible { outline: none; box-shadow: none; }
