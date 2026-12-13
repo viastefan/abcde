@@ -251,7 +251,7 @@ export function TaskCard({ task, onChanged, defaultOpen = false }: { task: Task 
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden
-          className={`mt-1.5 shrink-0 text-line transition-transform ${open ? "rotate-90" : ""}`}
+          className={`mt-1.5 shrink-0 text-faint transition-transform ${open ? "rotate-90" : ""}`}
         >
           <path d="M9 5l7 7-7 7" />
         </svg>
