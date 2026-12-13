@@ -3350,9 +3350,9 @@ html:not(.dark) { --color-faint: #67635a; }
   height: 12px;
   border-radius: 999px;
   overflow: hidden;
-  background: linear-gradient(90deg, #28b04b, #34c759);
+  background: linear-gradient(90deg, #2545d3, #5b7ff0);
 }
-.dark .tl-bar { background: linear-gradient(90deg, #26a948, #30d158); }
+.dark .tl-bar { background: linear-gradient(90deg, #6f95ee, #a6c2fa); }
 .tl-pause {
   position: absolute;
   top: 0;

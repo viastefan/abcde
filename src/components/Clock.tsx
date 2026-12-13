@@ -10,6 +10,8 @@ import { naechsterSchlussSatz } from "@/lib/schichtende";
 import GoogleMap from "./GoogleMap";
 import Avatar from "./Avatar";
 import ObjectIcon from "./ObjectIcon";
+import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
+import ShiftSheet from "./ShiftSheet";
 import InfoChip, { ChipIcon } from "./InfoChip";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
@@ -291,6 +293,7 @@ export default function Clock({
   part?: "all" | "start" | "records";
 }) {
   const [label, setLabel] = useState("");
+  const [sheetShiftId, setSheetShiftId] = useState<string | null>(null);
   // „Schicht hier starten“ aus der Aufgaben-Detailseite: das Objekt steht
   // dann schon als Ziel oben (Karte + Name), ein Tipp auf Start genügt.
   useEffect(() => {
@@ -512,10 +515,10 @@ export default function Clock({
   }, [allShifts]);
 
   /** Start in die Offline-Schlange legen (Netzfehler) und ehrlich melden. */
-  function queueOffline(kind: "start" | "pause" | "resume" | "stop", geo: Geo | undefined) {
+  function queueOffline(kind: "start" | "pause" | "resume" | "stop", geo: Geo | undefined, startLabel?: string) {
     const at = new Date().toISOString();
     if (kind === "start") {
-      enqueueStamp({ kind, at, label: label || undefined, geo });
+      enqueueStamp({ kind, at, label: (startLabel ?? label) || undefined, geo });
       setLabel("");
     } else if (active) {
       enqueueStamp({
@@ -543,7 +546,8 @@ export default function Clock({
     }
   }
 
-  async function act(kind: "start" | "pause" | "resume" | "stop") {
+  async function act(kind: "start" | "pause" | "resume" | "stop", startLabel?: string) {
+    const useLabel = startLabel !== undefined ? startLabel : label;
     setBusy(true);
     setHint("");
     // Bug-Fix (Stefan, 22:12 Uhr: „Schicht beenden geht nicht"): Die
@@ -570,12 +574,12 @@ export default function Clock({
           res = await fetch("/api/shifts", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ geo, label }),
+            body: JSON.stringify({ geo, label: useLabel }),
           });
         } else if (active) {
           if (active.id.startsWith("offline-")) {
             // Schicht existiert nur auf dem Gerät — direkt in die Schlange.
-            queueOffline(kind, geo);
+            queueOffline(kind, geo, useLabel);
             return;
           }
           res = await patchShiftWithRetry({ id: active.id, action: kind, geo });
@@ -585,7 +589,7 @@ export default function Clock({
         networkFail = true;
       }
       if (networkFail) {
-        queueOffline(kind, geo);
+        queueOffline(kind, geo, useLabel);
       } else if (res && !res.ok) {
         const errData = (await res.json().catch(() => null)) as { error?: string } | null;
         setHint(errData?.error || "Fehlgeschlagen — bitte erneut versuchen.");
@@ -1290,13 +1294,18 @@ export default function Clock({
             <h2 className="text-section font-bold tracking-tight">Heute</h2>
             <div className="shift-list mt-3 flex flex-col gap-1 rounded-[30px] p-2">
               {todayCards.map(({ shift: s, events }) => (
-                <article key={s.id} className="rounded-[24px] px-4 py-4">
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSheetShiftId(s.id)}
+                  className="block w-full rounded-[24px] px-4 py-4 text-left transition hover:bg-ink/[0.03] active:scale-[0.99] dark:hover:bg-white/[0.03]"
+                >
                   <header className="flex items-center gap-3">
-                    <ObjectIcon name={s.label || "Schicht"} size={42} />
-                    <h3 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">{s.label || "Schicht"}</h3>
+                    {s.label ? <ObjectIcon name={s.label} size={30} bare /> : <ShiftGlyph part={shiftPart(s.startAt)} size={34} />}
+                    <h3 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">{shiftTitle(s)}</h3>
                     <span
                       className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-bold tabular-nums ${
-                        s.status === "running" ? "bg-live/12 text-live" : "bg-ink/[0.06] text-ink dark:bg-white/10"
+                        s.status === "running" ? "bg-primary-faint text-primary" : "bg-ink/[0.06] text-ink dark:bg-white/10"
                       }`}
                     >
                       {s.status === "running" ? "läuft" : formatDuration(netMs(s))}
@@ -1332,12 +1341,28 @@ export default function Clock({
                       </div>
                     );
                   })()}
-                </article>
+                </button>
               ))}
             </div>
           </div>
         )}
       </section>
+
+      <ShiftSheet
+        shift={allShifts.find((x) => x.id === sheetShiftId) || null}
+        onClose={() => setSheetShiftId(null)}
+        locText={(sh, geo) => stampLocationText(sh, sites, geo)}
+        activeId={active?.id}
+        busy={busy}
+        onStart={(l) => {
+          setSheetShiftId(null);
+          void act("start", l || "");
+        }}
+        onStop={() => {
+          setSheetShiftId(null);
+          void act("stop");
+        }}
+      />
 
       {/* Schicht-Abschluss: direkt nach dem Schichtende — Zustand + Kurztext */}
       {closeoutFor && (

@@ -60,7 +60,10 @@ export default function ObjectIcon({
   size = 44,
   className = "",
   imageUrl,
+  bare,
 }: {
+  /** Ohne Kachel: Motiv frei in der Primärfarbe (Schicht-Listen). */
+  bare?: boolean;
   name: string;
   size?: number;
   className?: string;
@@ -90,6 +93,16 @@ export default function ObjectIcon({
         className={`shrink-0 object-cover ${className}`}
         style={{ width: size, height: size, borderRadius: radius }}
       />
+    );
+  }
+  if (bare) {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 text-primary ${className}`}>
+        {nodes.map(([tag, attrs], i) => {
+          const { key: _k, ...rest } = attrs as Record<string, string>;
+          return createElement(tag, { key: i, ...rest });
+        })}
+      </svg>
     );
   }
   const tone = objectTone(name || "Objekt");
