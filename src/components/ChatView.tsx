@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
 import Avatar from "./Avatar";
 import { EmptyState } from "./UiStates";
@@ -8,6 +8,7 @@ import { setChatTarget } from "@/lib/chat-context";
 import { useDetailLevel } from "@/lib/detail-nav";
 
 import { IrisLoader } from "./IrisMoments";
+import ChatThread from "./ChatThread";
 /**
  * Team-Chat (Bündel 3): Konversationsliste mit Ungelesen-Markierung,
  * Verlauf je Person. Geschrieben wird über das EINE globale
@@ -55,7 +56,6 @@ export default function ChatView({ myName }: { myName: string }) {
     return () => window.removeEventListener("schifta:open-chat-with", take);
   }, []);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const loadOverview = useCallback(async () => {
     const res = await fetch("/api/chat", { cache: "no-store" }).catch(() => null);
@@ -79,6 +79,7 @@ export default function ChatView({ myName }: { myName: string }) {
 
   useEffect(() => {
     if (!openEmail) return;
+    setMessages([]);
     void loadThread(openEmail);
     // Öffnen = gelesen markieren.
     void fetch("/api/chat", {
@@ -90,9 +91,6 @@ export default function ChatView({ myName }: { myName: string }) {
     return () => clearInterval(t);
   }, [openEmail, loadThread, loadOverview]);
 
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages.length, openEmail]);
 
   // Das EINE Eingabefeld unten bekommt den Chat-Kontext (Stefan,
   // 11.12.2026): Geschriebenes geht an die offene Unterhaltung.
@@ -132,41 +130,15 @@ export default function ChatView({ myName }: { myName: string }) {
 
   if (openEmail && partner) {
     return (
-      <section className="flex min-h-[55dvh] flex-col">
-        <div className="flex items-center gap-3">
-          <Avatar name={partner.name} email={partner.email} avatarUrl={partner.avatarUrl} size={40} />
-          <h2 className="text-section font-bold tracking-tight">{partner.name}</h2>
-        </div>
-
-        <div className="mt-5 flex flex-1 flex-col gap-2 overflow-y-auto pb-2">
-          {messages.length === 0 && (
-            <EmptyState title="Noch keine Nachrichten — schreib die erste." />
-          )}
-          {messages.map((m) => {
-            const mine = m.fromEmail === myEmail;
-            return (
-              <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                <div
-                  className={`max-w-[80%] rounded-3xl px-4 py-2.5 ${
-                    mine ? "rounded-br-lg bg-primary text-white" : "rounded-bl-lg bg-fill text-ink"
-                  }`}
-                >
-                  <p className="whitespace-pre-wrap text-[15px] leading-[1.45]">{m.body}</p>
-                  <p className={`mt-1 text-right text-[14px] ${mine ? "text-white/70" : "text-faint"}`}>
-                    {timeLabel(m.createdAt)}
-                    {mine && m.readAt ? " · gelesen" : ""}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-          <div ref={bottomRef} />
-        </div>
-
-        <p className="mt-3 text-center text-[14px] font-medium text-soft">
-          Schreib unten ins Feld — deine Nachricht geht an {partner.name.split(" ")[0]}.
-        </p>
-      </section>
+      <ChatThread
+        partner={partner}
+        myEmail={myEmail}
+        messages={messages}
+        onSent={async () => {
+          await loadThread(partner.email);
+          void loadOverview();
+        }}
+      />
     );
   }
 

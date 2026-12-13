@@ -3605,3 +3605,13 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
 .gmap-top{background:linear-gradient(to bottom,color-mix(in srgb,#f2f1ec 70%,transparent),transparent)}
 .dark .gmap-top{background:linear-gradient(to bottom,color-mix(in srgb,#1f1e1b 70%,transparent),transparent)}
 
+
+/* Chat-Verlauf (13.12.2026): eigenes Feld als Liquid Glass, Blasen setzen
+   sich weich aus leichter Unschärfe. */
+.ct-bar{background:linear-gradient(to top,var(--color-paper) 55%,transparent)}
+.ct-field{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(40,30,10,.05),0 14px 36px -18px rgba(40,30,10,.28)}
+.dark .ct-field{background:rgba(42,39,34,.78);box-shadow:inset 0 1px 0 rgba(255,240,215,.07),0 14px 36px -18px rgba(0,0,0,.6)}
+.ct-msg{animation:ct-in .34s cubic-bezier(.32,.72,0,1) both}
+@keyframes ct-in{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.ct-msg{animation:none}}
+@media (prefers-reduced-transparency:reduce){.ct-field{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}.dark .ct-field{background:#2a2722}}

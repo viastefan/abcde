@@ -1,0 +1,277 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ChatMessage } from "@/lib/types";
+import Avatar from "./Avatar";
+
+/**
+ * Verlauf mit einer Person (13.12.2026, Stefan: „Wo kann ich schreiben?
+ * Alles ausarbeiten"). Der Chat hat jetzt sein EIGENES Feld unten — es
+ * sitzt über der Tastatur (visualViewport), wächst mit dem Text, sendet
+ * sofort sichtbar (die Nachricht steht gleich im Verlauf, bei Fehler mit
+ * „Erneut senden"). Verlauf nach Tagen, Blasen derselben Person
+ * zusammengefasst, „Gelesen" nur unter der letzten eigenen Nachricht.
+ * Leer: Schnellantworten zum Antippen.
+ */
+
+type Person = { name: string; email: string; role: string; avatarUrl?: string };
+type Pending = { tempId: string; body: string; createdAt: string; failed?: boolean };
+
+const QUICK = ["Bin vor Ort.", "Komme 10 Minuten später.", "Material fehlt, kannst du helfen?", "Alles erledigt, danke!"];
+
+function dayLabel(iso: string): string {
+  const d = new Date(iso);
+  const now = new Date();
+  const y = new Date(now);
+  y.setDate(now.getDate() - 1);
+  if (d.toDateString() === now.toDateString()) return "Heute";
+  if (d.toDateString() === y.toDateString()) return "Gestern";
+  return d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+}
+
+function clock(iso: string): string {
+  return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+}
+
+export default function ChatThread({
+  partner,
+  myEmail,
+  messages,
+  onSent,
+}: {
+  partner: Person;
+  myEmail: string;
+  messages: ChatMessage[];
+  onSent: () => Promise<void>;
+}) {
+  const [text, setText] = useState("");
+  const [pending, setPending] = useState<Pending[]>([]);
+  const [kb, setKb] = useState(0);
+  const [box, setBox] = useState<{ left: number; width: number } | null>(null);
+  const [barH, setBarH] = useState(76);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const barRef = useRef<HTMLFormElement | null>(null);
+  const taRef = useRef<HTMLTextAreaElement | null>(null);
+  const endRef = useRef<HTMLDivElement | null>(null);
+  const first = partner.name.split(" ")[0];
+
+  // Feld über der Tastatur halten.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const on = () => setKb(Math.max(0, window.innerHeight - vv.height - vv.offsetTop));
+    on();
+    vv.addEventListener("resize", on);
+    vv.addEventListener("scroll", on);
+    return () => {
+      vv.removeEventListener("resize", on);
+      vv.removeEventListener("scroll", on);
+    };
+  }, []);
+
+  // Feld genau so breit wie die Inhaltsspalte (Desktop mit Seitenleiste).
+  useLayoutEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      setBox({ left: r.left, width: r.width });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBarH(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Textfeld wächst mit (bis 140 px).
+  useLayoutEffect(() => {
+    const ta = taRef.current;
+    if (!ta) return;
+    ta.style.height = "0px";
+    ta.style.height = `${Math.min(140, ta.scrollHeight)}px`;
+  }, [text]);
+
+  // Angekommene Nachrichten ersetzen die vorläufigen.
+  useEffect(() => {
+    setPending((list) => list.filter((p) => p.failed || !messages.some((m) => m.fromEmail === myEmail && m.body === p.body)));
+  }, [messages, myEmail]);
+
+  const total = messages.length + pending.length;
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: total > 0 ? "smooth" : "auto", block: "end" });
+  }, [total, kb]);
+
+  async function send(body: string, retryOf?: string) {
+    const clean = body.trim().slice(0, 2000);
+    if (!clean) return;
+    const tempId = retryOf || `tmp-${Date.now()}`;
+    setPending((list) =>
+      retryOf
+        ? list.map((p) => (p.tempId === retryOf ? { ...p, failed: false } : p))
+        : [...list, { tempId, body: clean, createdAt: new Date().toISOString() }],
+    );
+    if (!retryOf) setText("");
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ toEmail: partner.email, body: clean }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      setPending((list) => list.map((p) => (p.tempId === tempId ? { ...p, failed: true } : p)));
+      return;
+    }
+    await onSent();
+  }
+
+  const items = useMemo(() => {
+    const all = [
+      ...messages.map((m) => ({ key: m.id, body: m.body, at: m.createdAt, mine: m.fromEmail === myEmail, readAt: m.readAt, state: "ok" as const })),
+      ...pending.map((p) => ({ key: p.tempId, body: p.body, at: p.createdAt, mine: true, readAt: undefined, state: p.failed ? ("failed" as const) : ("sending" as const) })),
+    ].sort((a, b) => a.at.localeCompare(b.at));
+    return all;
+  }, [messages, pending, myEmail]);
+
+  const lastMineOk = [...items].reverse().find((i) => i.mine && i.state === "ok")?.key;
+  const coarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+
+  return (
+    <section ref={sectionRef} className="ct flex min-h-[60dvh] flex-col">
+      <div className="flex items-center gap-3">
+        <Avatar name={partner.name} email={partner.email} avatarUrl={partner.avatarUrl} size={44} />
+        <div className="min-w-0">
+          <h2 className="truncate text-[22px] font-extrabold tracking-[-0.035em]">{partner.name}</h2>
+          <p className="text-[14px] font-semibold text-soft">{partner.role === "lead" ? "Leitung" : "Team"}</p>
+        </div>
+      </div>
+
+      <div className="mt-5 flex flex-1 flex-col">
+        {items.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
+            <Avatar name={partner.name} email={partner.email} avatarUrl={partner.avatarUrl} size={72} />
+            <p className="mt-4 text-[19px] font-extrabold tracking-[-0.03em]">Schreib {first} die erste Nachricht</p>
+            <p className="mt-1 text-[15px] font-medium text-soft">Unten ins Feld tippen oder eine Antwort wählen.</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {QUICK.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => void send(q)}
+                  className="rounded-full bg-fill px-4 py-2.5 text-[15px] font-semibold transition active:scale-95"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <ol className="flex flex-col">
+            {items.map((m, i) => {
+              const prev = items[i - 1];
+              const next = items[i + 1];
+              const newDay = !prev || new Date(prev.at).toDateString() !== new Date(m.at).toDateString();
+              const joinPrev = !newDay && prev && prev.mine === m.mine && new Date(m.at).getTime() - new Date(prev.at).getTime() < 5 * 60_000;
+              const joinNext =
+                next &&
+                next.mine === m.mine &&
+                new Date(next.at).toDateString() === new Date(m.at).toDateString() &&
+                new Date(next.at).getTime() - new Date(m.at).getTime() < 5 * 60_000;
+              const r = m.mine
+                ? `rounded-[22px] ${joinPrev ? "rounded-tr-[8px]" : ""} ${joinNext ? "rounded-br-[8px]" : ""}`
+                : `rounded-[22px] ${joinPrev ? "rounded-tl-[8px]" : ""} ${joinNext ? "rounded-bl-[8px]" : ""}`;
+              return (
+                <li key={m.key} className={newDay ? "pt-4 first:pt-0" : joinPrev ? "pt-[3px]" : "pt-2.5"}>
+                  {newDay && <p className="pb-3 text-center text-[14px] font-semibold text-faint">{dayLabel(m.at)}</p>}
+                  <div className={`ct-msg flex ${m.mine ? "justify-end" : "justify-start"}`}>
+                    <div
+                      className={`max-w-[80%] px-4 py-2.5 ${r} ${
+                        m.mine ? "bg-ink text-paper" : "bg-fill text-ink"
+                      } ${m.state === "sending" ? "opacity-70" : ""}`}
+                    >
+                      <p className="whitespace-pre-wrap break-words text-[16px] font-medium leading-[1.4]">{m.body}</p>
+                      {!joinNext && (
+                        <p className={`mt-0.5 text-right text-[14px] font-medium tabular-nums ${m.mine ? "text-paper/60" : "text-faint"}`}>
+                          {clock(m.at)}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {m.state === "failed" && (
+                    <div className="flex justify-end pt-1">
+                      <button
+                        type="button"
+                        onClick={() => void send(m.body, m.key)}
+                        className="text-[14px] font-semibold text-danger"
+                      >
+                        Nicht gesendet, erneut senden
+                      </button>
+                    </div>
+                  )}
+                  {m.key === lastMineOk && m.readAt && (
+                    <p className="pt-1 text-right text-[14px] font-semibold text-faint">Gelesen {clock(m.readAt)}</p>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        <div ref={endRef} style={{ height: barH + 24 }} aria-hidden />
+      </div>
+
+      <form
+        ref={barRef}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send(text);
+        }}
+        className="ct-bar fixed z-40 px-0 pb-[max(12px,env(safe-area-inset-bottom))] pt-2"
+        style={{
+          bottom: kb,
+          left: box ? box.left : 16,
+          width: box ? box.width : "calc(100% - 32px)",
+          paddingBottom: kb > 0 ? 8 : undefined,
+        }}
+      >
+        <div className="ct-field flex items-end gap-2 rounded-[26px] p-1.5 pl-4">
+          <textarea
+            ref={taRef}
+            rows={1}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !coarse) {
+                e.preventDefault();
+                void send(text);
+              }
+            }}
+            placeholder={`Nachricht an ${first}`}
+            aria-label={`Nachricht an ${partner.name}`}
+            enterKeyHint="send"
+            className="max-h-[140px] min-h-[40px] flex-1 resize-none bg-transparent py-[9px] text-[16px] font-medium leading-[1.4] outline-none placeholder:text-faint"
+          />
+          <button
+            type="submit"
+            disabled={!text.trim()}
+            aria-label="Senden"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper transition active:scale-90 disabled:opacity-30"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
