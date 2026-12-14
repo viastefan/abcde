@@ -1,5 +1,6 @@
 "use client";
 
+import { splitLead } from "@/lib/splitLead";
 import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
 
@@ -21,7 +22,7 @@ export default function DemoPlay() {
     <section id="demo" className="scroll-mt-28 py-20 sm:py-32">
       <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
         <div>
-          <h2>{t("site.demo.h2")}</h2>
+          <h2>{splitLead(t("site.demo.h2"))}</h2>
           <button
             type="button"
             onClick={start}

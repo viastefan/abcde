@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 
@@ -10,11 +11,11 @@ import { useT } from "@/lib/i18n/client";
  * erst beim Tipp und halten an, sobald sie aus dem Bild laufen.
  */
 const SZENEN = [
-  { id: "schicht", ton: "blau" },
-  { id: "aufgaben", ton: "hell" },
-  { id: "material", ton: "gelb" },
-  { id: "live", ton: "blau" },
-  { id: "zettel", ton: "hell" },
+  { id: "schicht", ton: "blau", doc: "schicht-starten" },
+  { id: "aufgaben", ton: "hell", doc: "aufgaben-rundgaenge" },
+  { id: "material", ton: "gelb", doc: "" },
+  { id: "live", ton: "blau", doc: "standort" },
+  { id: "zettel", ton: "hell", doc: "stundenzettel" },
 ] as const;
 
 function Clip({ id, label }: { id: string; label: string }) {
@@ -110,7 +111,18 @@ export default function SiteSzenen() {
           key={s.id}
           className={`szene grid items-center gap-10 py-16 sm:py-24 md:grid-cols-2 md:gap-16 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}
         >
-          <h2 className="szene-h2">{t(`site.szene.${s.id}`)}</h2>
+          {/* Apple-Muster (Stefan, 13.12.2026, 19:33 Uhr): neben dem Mockup
+              die Überschrift, ein längerer Text und ein farbiger Text-Link. */}
+          <div className="szene-copy">
+            <h2 className="szene-h2">{t(`site.szene.${s.id}`)}</h2>
+            <p className="szene-p">{t(`site.szene.${s.id}.p`)}</p>
+            {s.doc && (
+              <Link href={`/docs/${s.doc}`} className="site-arrow-link">
+                {t("site.szene.more")}
+                <span aria-hidden>→</span>
+              </Link>
+            )}
+          </div>
           <div className={`szene-stage szene-${s.ton} relative mx-auto w-full max-w-[420px] rounded-[44px] px-10 pt-10 sm:px-14 sm:pt-14`}>
             <Clip id={s.id} label={`${t("site.szene.play")}: ${t(`site.szene.${s.id}`)}`} />
           </div>

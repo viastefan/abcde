@@ -58,7 +58,7 @@ struct InboxBell: View {
                 .foregroundStyle(Palette.ink)
                 .overlay(alignment: .topTrailing) {
                     if state.inboxUnread > 0 {
-                        StatusDot(color: Palette.sun, size: 9).offset(x: 4, y: -3)
+                        StatusDot(color: Palette.live, size: 9).offset(x: 4, y: -3)
                     }
                 }
         }

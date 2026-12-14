@@ -1,5 +1,6 @@
 "use client";
 
+import { splitLead } from "@/lib/splitLead";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 
@@ -65,7 +66,7 @@ export default function SiteLiveWunsch() {
     <section id="live-anpassung" className="scroll-mt-28 py-20 sm:py-32">
       <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <div>
-          <h2 className="max-w-xl">{t("site.wunsch.h2")}</h2>
+          <h2 className="max-w-xl">{splitLead(t("site.wunsch.h2"))}</h2>
           <p className="mt-5 max-w-lg text-[18px] leading-[1.5] text-soft">
             {t("site.wunsch.text")}
           </p>

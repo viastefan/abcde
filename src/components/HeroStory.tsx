@@ -60,27 +60,22 @@ export default function HeroStory() {
   const line1 = t("site.hero.line1").split(" ");
   return (
     <>
-      <section className="hero-top relative mx-auto w-full max-w-6xl px-5 pb-10 pt-12 sm:px-8 sm:pb-14 sm:pt-20 lg:px-10">
+      <section className="hero-top relative mx-auto w-full max-w-6xl px-5 pb-10 pt-20 sm:px-8 sm:pb-16 sm:pt-32 lg:px-10 lg:pt-36">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10">
         <div className="flex flex-col items-start text-left">
-          {/* Headline (Stefan, 13.12.2026): kleiner, IMMER genau zwei
-              Zeilen, nie bis an den rechten Rand. */}
-          <h1 className="text-ink" style={{ fontSize: "clamp(26px, 7.4vw, 66px)", lineHeight: 1.04, maxWidth: "none" }}>
-            <span className="block whitespace-nowrap">
-              {line1.map((w, i) => (
-                <span key={i}>
-                  {i > 0 && " "}
-                  <span className="word-in" style={{ animationDelay: `${i * 110}ms` }}>{w}</span>
-                </span>
-              ))}
-            </span>
-            <span className="block whitespace-nowrap">
-              <span className="word-in" style={{ animationDelay: `${line1.length * 110}ms` }}>{t("site.hero.line2")}</span>
-            </span>
+          {/* Headline 2.0 (Stefan, 14.12.2026, 00:59 Uhr): kleiner, mehr
+              Zeilen, EIN Satzbild — der Anspruch kräftig, die Erklärung
+              im selben Satz grau weiter, gleiche Schrift. */}
+          <h1 className="hero-h1 text-ink">
+            {line1.map((w, i) => (
+              <span key={i}>
+                {i > 0 && " "}
+                <span className="word-in" style={{ animationDelay: `${i * 90}ms` }}>{w}</span>
+              </span>
+            ))}{" "}
+            <span className="word-in" style={{ animationDelay: `${line1.length * 90}ms` }}>{t("site.hero.line2")}</span>{" "}
+            <span className="lead-soft word-in" style={{ animationDelay: `${(line1.length + 1) * 90}ms` }}>{t("site.hero.text")}</span>
           </h1>
-          <p className="mt-5 max-w-xl text-soft">
-            {t("site.hero.text")}
-          </p>
           {/* Zwei Tasten immer in EINER Reihe; die zweite lädt die App
               und trägt ihr Zeichen. Das Gespräch steht leise darunter. */}
           <div className="mt-8 flex flex-wrap items-center gap-2">

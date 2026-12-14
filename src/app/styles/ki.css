@@ -243,3 +243,100 @@
 .scj-go { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--color-paper); background: var(--color-primary); transition: opacity .2s; }
 .dark .scj-go { color: #121110; }
 .scj-go:disabled { opacity: .35; }
+
+/* ── Website-Typo 2.0 (Stefan, 14.12.2026, 00:59 Uhr) ─────────────
+   Alles kleiner, mehr Zeilen, eine Schrift. Überschriften dürfen
+   umbrechen; der zweite Satz läuft grau in derselben Schrift weiter. */
+.site-scope.site-scope {
+  --site-h1: clamp(32px, 4.6vw, 56px);
+  --site-h2: clamp(26px, 2.9vw, 40px);
+  --site-h3: clamp(19px, 1.45vw, 22px);
+  --site-t: clamp(17px, 1.25vw, 19px);
+}
+.site-scope main h2:not(.site-keep *) { line-height: 1.12; max-width: 24ch; text-wrap: balance; }
+.site-scope main h1:not(.site-keep *) { line-height: 1.06; text-wrap: balance; }
+.site-scope .lead-soft { color: var(--site-soft); }
+.site-scope main .hero-h1.hero-h1 { font-size: clamp(27px, 4.4vw, 54px); line-height: 1.1; letter-spacing: -0.035em; max-width: 19ch; text-wrap: pretty; }
+.site-scope .hero-h1 .lead-soft { font-weight: 800; }
+
+/* Szenen: Text + farbiger Pfeil-Link neben dem Mockup. */
+.szene-copy { max-width: 30rem; }
+.site-scope main .szene-p.szene-p { margin-top: 16px; color: var(--site-soft); }
+.site-arrow-link {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 18px;
+  font-size: 17px; font-weight: 700; color: #b04c16; transition: gap .3s cubic-bezier(.32,.72,0,1), color .2s;
+}
+.dark .site-arrow-link { color: #f08a4b; }
+.site-arrow-link:hover { gap: 10px; }
+.hero-book.hero-book { color: #b04c16; }
+.dark .hero-book.hero-book { color: #f08a4b; }
+.ki-more.ki-more { color: #b04c16; }
+.dark .ki-more.ki-more { color: #f08a4b; }
+.site-scope.site-scope .szene-h2 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.1; max-width: 16ch; }
+
+/* Mockup-Bühnen mit Muster (Stefan, 13.12.2026, 19:34 Uhr) in den neuen
+   Markenfarben: Kupfer mit Punktraster, Sand mit feinem Gitter, Apricot. */
+.szene-stage.szene-blau {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .28) 1px, transparent 1.6px) 0 0 / 18px 18px,
+    radial-gradient(120% 90% at 0% 0%, #e48a4f 0%, rgba(228, 138, 79, 0) 60%),
+    linear-gradient(160deg, #d0662a 0%, #b04c16 60%, #8f3b10 100%);
+}
+.szene-stage.szene-hell {
+  background:
+    linear-gradient(rgba(26, 25, 22, .05) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(26, 25, 22, .05) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(160deg, #efe7da 0%, #e6dccb 100%);
+}
+.szene-stage.szene-gelb {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(176, 76, 22, .16) 1px, transparent 1.6px) 0 0 / 16px 16px,
+    linear-gradient(160deg, #f8e3d0 0%, #f1cfb2 100%);
+}
+.dark .szene-stage.szene-blau {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .14) 1px, transparent 1.6px) 0 0 / 18px 18px,
+    linear-gradient(160deg, #8f3b10 0%, #5e270b 100%);
+}
+.dark .szene-stage.szene-hell {
+  background:
+    linear-gradient(rgba(255, 255, 255, .04) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(255, 255, 255, .04) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(160deg, #24211d 0%, #1b1916 100%);
+}
+.dark .szene-stage.szene-gelb {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(240, 138, 75, .18) 1px, transparent 1.6px) 0 0 / 16px 16px,
+    linear-gradient(160deg, #3a2418 0%, #2a1a11 100%);
+}
+
+/* ── Iris als Charakter (14.12.2026) ───────────────────────────── */
+.irc { display: grid; gap: 28px; align-items: center; padding: 72px 0; }
+@media (min-width: 900px) { .irc { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 56px; padding: 120px 0; } }
+.irc-stage {
+  position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; max-width: 440px; width: 100%; margin: 0 auto;
+  border-radius: 48px; overflow: hidden;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(26, 25, 22, .08) 1px, transparent 1.6px) 0 0 / 18px 18px,
+    radial-gradient(70% 60% at 50% 45%, #fff 0%, #f3ebdf 70%, #eadfcd 100%);
+}
+.dark .irc-stage {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .06) 1px, transparent 1.6px) 0 0 / 18px 18px,
+    radial-gradient(70% 60% at 50% 45%, #2b2520 0%, #1c1916 75%, #151311 100%);
+}
+.irc-glow { position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle, rgba(228, 115, 58, .35), rgba(228, 115, 58, 0) 70%); filter: blur(24px); animation: irc-breathe 5s ease-in-out infinite; }
+@keyframes irc-breathe { 50% { transform: scale(1.12); opacity: .75; } }
+.site-scope main .irc-h { font-size: clamp(26px, 2.9vw, 40px); font-weight: 800; line-height: 1.12; letter-spacing: -0.035em; max-width: 22ch; }
+.site-scope main .irc-p { margin-top: 18px; max-width: 34rem; min-height: 4.4em; font-size: clamp(17px, 1.25vw, 19px); font-weight: 600; line-height: 1.45; color: var(--site-soft); }
+.irc-moods { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.irc-mood {
+  height: 40px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 700;
+  color: var(--color-ink); background: rgba(26, 25, 22, .06); transition: background .3s cubic-bezier(.32,.72,0,1), color .3s, transform .3s cubic-bezier(.32,.72,0,1);
+}
+.dark .irc-mood { background: rgba(255, 255, 255, .08); }
+.irc-mood:hover { background: rgba(26, 25, 22, .1); }
+.irc-mood:active { transform: scale(.96); }
+.irc-mood.is-on { color: #fff; background: #b04c16; }
+.dark .irc-mood.is-on { color: #121110; background: #f08a4b; }
+@media (prefers-reduced-motion: reduce) { .irc-glow { animation: none; } }

@@ -42,61 +42,124 @@ extension View {
 
 // MARK: - Tasten
 
-/// Die eine Hauptaktion einer Seite: Tinte auf Papier, ganz rund.
+/// Die eine Hauptaktion einer Seite. Ab iOS 26 echtes Liquid Glass
+/// (`.glassProminent`, getönt in Tinte), davor Tinte auf Papier.
 struct PrimaryButton: View {
     let title: String
     var isLoading: Bool = false
     var isEnabled: Bool = true
     let action: () -> Void
 
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                if isLoading {
-                    ProgressView().tint(Palette.paper)
-                }
-                Text(title)
-                    .font(Typo.strong)
-                    .multilineTextAlignment(.center)
+    private var label: some View {
+        HStack(spacing: 10) {
+            if isLoading {
+                ProgressView().tint(Palette.paper)
             }
-            .foregroundStyle(Palette.paper)
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Palette.ink.opacity(isEnabled ? 1 : 0.35), in: Capsule())
+            Text(title)
+                .font(Typo.strong)
+                .multilineTextAlignment(.center)
         }
-        .buttonStyle(PressStyle())
+        .foregroundStyle(Palette.paper)
+        .frame(maxWidth: .infinity, minHeight: 30)
+    }
+
+    var body: some View {
+        Group {
+            if #available(iOS 26.0, *) {
+                Button(action: action) { label }
+                    .buttonStyle(.glassProminent)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.extraLarge)
+                    .tint(Palette.ink)
+            } else {
+                Button(action: action) {
+                    label
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 12)
+                        .frame(minHeight: 54)
+                        .background(Palette.ink, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        .opacity(isEnabled ? 1 : 0.4)
         .disabled(isLoading || !isEnabled)
     }
 }
 
-/// Nebentaste: ruhige Fläche, ganz rund.
+/// Nebentaste: ab iOS 26 klares Liquid Glass (`.glass`), davor ruhige Fläche.
 struct QuietButton: View {
     let title: String
     var systemImage: String? = nil
     var isLoading: Bool = false
     let action: () -> Void
 
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                if isLoading {
-                    ProgressView().tint(Palette.ink)
-                } else if let systemImage {
-                    Image(systemName: systemImage).font(Typo.strong)
-                }
-                Text(title)
-                    .font(Typo.strong)
-                    .multilineTextAlignment(.center)
+    private var label: some View {
+        HStack(spacing: 8) {
+            if isLoading {
+                ProgressView().tint(Palette.ink)
+            } else if let systemImage {
+                Image(systemName: systemImage).font(Typo.strong)
             }
-            .foregroundStyle(Palette.ink)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 16)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Palette.fill, in: Capsule())
+            Text(title)
+                .font(Typo.strong)
+                .multilineTextAlignment(.center)
         }
-        .buttonStyle(PressStyle())
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity, minHeight: 30)
+    }
+
+    var body: some View {
+        Group {
+            if #available(iOS 26.0, *) {
+                Button(action: action) { label }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.capsule)
+                    .controlSize(.extraLarge)
+            } else {
+                Button(action: action) {
+                    label
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 12)
+                        .frame(minHeight: 54)
+                        .background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
         .disabled(isLoading)
+    }
+}
+
+/// Runde Glas-Taste mit Zeichen (z. B. Glocke, Plus) — wie die
+/// Systemtasten in iOS 26.
+struct GlassIconButton: View {
+    let systemImage: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            Button(action: action) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: 30, height: 30)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel(label)
+        } else {
+            Button(action: action) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: 44, height: 44)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityLabel(label)
+        }
     }
 }
 

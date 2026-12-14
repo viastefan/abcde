@@ -489,7 +489,7 @@ export default function AppTopBar({
             <span className="block truncate pb-[2px] text-[17px] font-extrabold leading-[1.25] tracking-[-0.03em]">
               {company?.name || "\u00A0"}
             </span>
-            <span className="block truncate text-[15px] font-bold leading-tight tracking-[-0.01em] text-soft">
+            <span className="block truncate text-[14.5px] font-semibold leading-tight tracking-[-0.005em] text-soft">
               {activeSite || (isAdmin ? "" : memberProject) || "Alle Projekte"}
             </span>
           </span>

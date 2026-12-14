@@ -14,34 +14,21 @@ struct WelcomeView: View {
             Image("BrandMark")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 112, height: 112)
+                .frame(width: 96, height: 96)
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .shadow(color: Color.black.opacity(0.18), radius: 18, y: 10)
                 .accessibilityHidden(true)
-            Text(AppConfig.brandName)
-                .font(Typo.largeTitle)
-                .foregroundStyle(Palette.ink)
-                .padding(.top, 24)
-            Text(T("Zeiten und Schichten für dein Team."))
-                .font(Typo.body)
-                .foregroundStyle(Palette.soft)
+            // Überschrift „fett + grau im selben Satz" wie im Web.
+            (Text(AppConfig.brandName + ". ").foregroundStyle(Palette.ink)
+                + Text(T("Zeiten und Schichten für dein Team.")).foregroundStyle(Palette.soft))
+                .font(.system(size: 30, weight: .heavy))
+                .tracking(-0.6)
                 .multilineTextAlignment(.center)
-                .padding(.top, 8)
+                .padding(.top, 28)
             Spacer(minLength: 24)
             VStack(spacing: 14) {
                 PrimaryButton(title: T("Anmelden")) { showLogin = true }
-                Button {
-                    showDemoChoice = true
-                } label: {
-                    HStack(spacing: 10) {
-                        if demoLoading { ProgressView().tint(Palette.ink) }
-                        Text(T("Demo ansehen"))
-                            .font(Typo.strong)
-                            .foregroundStyle(Palette.ink)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PressStyle())
-                .disabled(demoLoading)
+                QuietButton(title: T("Demo ansehen"), isLoading: demoLoading) { showDemoChoice = true }
                 HStack(spacing: 24) {
                     Link(T("Datenschutz"), destination: AppConfig.privacyURL)
                     Link(T("Impressum"), destination: AppConfig.imprintURL)

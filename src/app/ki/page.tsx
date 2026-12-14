@@ -7,6 +7,7 @@ import SiteChat from "@/components/SiteChat";
 import SiteKi from "@/components/site/SiteKi";
 import SiteSicher from "@/components/site/SiteSicher";
 import KiHero from "@/components/site/KiHero";
+import IrisCharacter from "@/components/site/IrisCharacter";
 import { getServerT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,6 +29,7 @@ export default async function KiPage() {
       <main className="w-full">
         <KiHero />
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
+          <IrisCharacter />
           <SiteKi more={false} />
 
           <section className="kip-week site-keep">
