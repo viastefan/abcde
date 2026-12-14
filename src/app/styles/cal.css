@@ -544,3 +544,6 @@ html { background: var(--color-paper); }
   .im-menu.im-anchored { width: 300px; border-radius: 22px; }
   .im-anchored .im-row { min-height: 44px; }
 }
+/* Im Website-Kopf deckender, damit darunter nichts durchscheint (Kopf ist eigener Glas-Kontext). */
+.im-menu.im-anchored { background: rgba(252, 250, 246, .94); }
+.dark .im-menu.im-anchored { background: rgba(30, 28, 26, .94); }
