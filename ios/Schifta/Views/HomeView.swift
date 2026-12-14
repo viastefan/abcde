@@ -132,7 +132,7 @@ struct HomeView: View {
         let soft: String = openTasks.isEmpty
             ? T("Heute ist alles erledigt.")
             : (openTasks.count == 1 ? T("1 offen, du packst das.") : T("%d offen, du packst das.", openTasks.count))
-        return (Text("👋 ") + Text(strong).foregroundStyle(Palette.ink) + Text(" " + soft).foregroundStyle(Palette.soft))
+        return (Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun) + Text(" ") + Text(strong).foregroundStyle(Palette.ink) + Text(" " + soft).foregroundStyle(Palette.soft))
             .font(.system(size: 30, weight: .heavy))
             .tracking(-0.8)
             .lineSpacing(-2)
@@ -366,26 +366,67 @@ struct ShiftCard: View {
         .animation(.schifta, value: shift?.status)
     }
 
+    /// Bereit-Zustand wie im Web: Chip „Bereit", Titel links, runde
+    /// Start-Taste rechts, darunter die Objekte zum Antippen.
     private var idle: some View {
-        VStack(spacing: 22) {
-            Text(T("Bereit für die Schicht"))
-                .font(Typo.title)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .center, spacing: 14) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 7) {
+                        Circle().fill(Color.white).frame(width: 7, height: 7)
+                        Text(T("Bereit"))
+                            .font(.system(size: 14, weight: .heavy))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 6)
+                    .background(Color.white.opacity(0.2), in: Capsule())
+                    Text(T("Bereit für die Schicht"))
+                        .font(.system(size: 28, weight: .heavy))
+                        .tracking(-0.7)
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let selectedSite {
+                        Label(selectedSite, systemImage: "mappin.and.ellipse")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 0)
+                Button(action: onStart) {
+                    ZStack {
+                        Circle().fill(Color.white)
+                            .shadow(color: Color(hex: 0x5A1E06).opacity(0.4), radius: 16, y: 10)
+                        if busy {
+                            ProgressView().tint(Color(hex: 0xC2581F))
+                        } else {
+                            Image(systemName: "play.fill")
+                                .font(.system(size: 30, weight: .bold))
+                                .foregroundStyle(Color(hex: 0xC2581F))
+                                .offset(x: 2)
+                        }
+                    }
+                    .frame(width: 84, height: 84)
+                }
+                .buttonStyle(PressStyle())
+                .disabled(busy)
+                .accessibilityLabel(T("Schicht starten"))
+            }
 
             if !sites.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         ForEach(sites) { site in
                             let isSelected = selectedSite == site.name
                             Button {
-                                selectedSite = isSelected ? nil : site.name
+                                withAnimation(.schifta) { selectedSite = isSelected ? nil : site.name }
                             } label: {
                                 Text(site.name)
-                                    .font(Typo.small.weight(.semibold))
+                                    .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(isSelected ? Color(hex: 0xA3441A) : .white)
                                     .padding(.horizontal, 16)
-                                    .padding(.vertical, 11)
+                                    .padding(.vertical, 10)
                                     .background(isSelected ? Color.white : Color.white.opacity(0.18), in: Capsule())
                             }
                             .buttonStyle(PressStyle())
@@ -397,26 +438,6 @@ struct ShiftCard: View {
                 .padding(.horizontal, -24)
                 .accessibilityLabel(T("Objekt wählen"))
             }
-
-            Button(action: onStart) {
-                ZStack {
-                    Circle().fill(Color.white)
-                        .shadow(color: Color(hex: 0x5A1E06).opacity(0.4), radius: 16, y: 10)
-                    if busy {
-                        ProgressView().tint(Color(hex: 0xC2581F))
-                    } else {
-                        Image(systemName: "play.fill")
-                            .font(.system(size: 40, weight: .bold))
-                            .foregroundStyle(Color(hex: 0xC2581F))
-                            .offset(x: 3)
-                    }
-                }
-                .frame(width: 116, height: 116)
-            }
-            .buttonStyle(PressStyle())
-            .disabled(busy)
-            .accessibilityLabel(T("Schicht starten"))
-            .padding(.vertical, 4)
         }
     }
 
