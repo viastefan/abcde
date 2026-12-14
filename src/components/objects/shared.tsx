@@ -128,11 +128,13 @@ export function Icon3d({ name, size = 30 }: { name: string; size?: number }) {
 /** Abschnitts-Karte der Akte: 3D-Icon + Überschrift, Inhalt darunter. */
 export function Section({
   icon,
+  iconNode,
   title,
   action,
   children,
 }: {
   icon: string;
+  iconNode?: ReactNode;
   title: string;
   action?: ReactNode;
   children: ReactNode;
@@ -140,7 +142,7 @@ export function Section({
   return (
     <section className="task-card obj-section rounded-[24px] p-4 sm:p-5">
       <div className="flex items-center gap-2.5">
-        <Icon3d name={icon} size={24} />
+        {iconNode ?? <Icon3d name={icon} size={24} />}
         <h3 className="min-w-0 flex-1 truncate text-[18px] font-extrabold tracking-tight">{title}</h3>
         {action}
       </div>

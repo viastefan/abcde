@@ -7,6 +7,7 @@ import ObjectIcon from "../ObjectIcon";
 import { IrisLoader } from "../IrisMoments";
 import { SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
 import { INVITE_EVENT } from "../InviteSheet";
+import KeysPanel, { KeyIcon } from "../KeysPanel";
 import { TaskIcon, suggestTaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 import { planDaysLabel } from "@/lib/types";
 import ObjectEditSheet, { type EditPanel } from "./ObjectEditSheet";
@@ -232,6 +233,11 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
             ))}
           </ul>
         )}
+      </Section>
+
+      {/* 1c · Schlüssel: Anzahl und wer sie hat */}
+      <Section icon="geraet" iconNode={<span className="text-primary"><KeyIcon size={24} /></span>} title="Schlüssel">
+        <KeysPanel site={data.site.name} />
       </Section>
 
       {/* 2 · Vertrag & Kunde */}

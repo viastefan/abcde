@@ -16,6 +16,7 @@ import WelcomeSplash from "./WelcomeSplash";
 import SpellOverlay from "./SpellOverlay";
 import ShiftEndOverlay from "./ShiftEndOverlay";
 import InviteSheetHost, { INVITE_EVENT } from "./InviteSheet";
+import { KeysSheetHost } from "./KeysPanel";
 import CreateMenuSheet, { CREATE_EVENT, GO_TIMESHEET_EVENT, type CreateKind } from "./CreateMenuSheet";
 import AppSearchSheet from "./AppSearchSheet";
 import ConnectorWelcomeSheet from "./ConnectorWelcomeSheet";
@@ -2188,6 +2189,7 @@ export default function AppShell({
       <ShiftEndOverlay />
       <CreateMenuSheet />
       <InviteSheetHost />
+      <KeysSheetHost />
       <GlobalProjectCreateSheet />
       <QuickTaskHost />
       <PersonMenuHost

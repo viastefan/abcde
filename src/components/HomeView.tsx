@@ -1,6 +1,7 @@
 "use client";
 
 import EarningsCard from "./EarningsCard";
+import { KeyIcon, KEYS_EVENT } from "./KeysPanel";
 import { rangeTimes as rangeTimes, formatDuration as formatDuration } from "@/lib/types";
 import { InviteCard } from "./InviteSheet";
 import PlanWithAi from "./PlanWithAi";
@@ -1088,6 +1089,10 @@ export default function HomeView({
           <span className="qk-t">{QUICK_SHORT[row.id] ? tr(`home.qs.${row.id}`) : row.title}</span>
         </button>
       ))}
+      <button type="button" onClick={() => window.dispatchEvent(new Event(KEYS_EVENT))} className="qk-b">
+        <span className="qk-i"><span className="text-primary"><KeyIcon size={30} /></span></span>
+        <span className="qk-t">Schlüssel</span>
+      </button>
     </nav>
   );
 
@@ -1174,7 +1179,7 @@ export default function HomeView({
           dem Standort (Google-Karte) — für Mitarbeiter wie Admin
           jederzeit sichtbar. Per X wegklickbar; weggeklickt wandert
           er als schmale Zeile ans ENDE des Orchestrierungs-Panels. */}
-      {siteFilter && activeSiteRecord && !bannerHidden && (
+      {siteFilter && activeSiteRecord && !bannerHidden && !(startSlot && displayActive) && (
         <section className="relative mt-6 overflow-hidden rounded-card bg-white card-soft" aria-label={tr("home.siteName", { name: activeSiteRecord.name })}>
           <GoogleMap
             markers={[{ id: activeSiteRecord.id, lat: activeSiteRecord.lat, lng: activeSiteRecord.lng, label: activeSiteRecord.name, sub: activeSiteRecord.address }]}

@@ -4705,14 +4705,14 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 .dark .aik-lock { background: rgba(0,0,0,.25); }
 .aik-blue   { --t-bg: #f3f2f0; --t-fg: #675e53; }
 .aik-sky    { --t-bg: #f3f1ef; --t-fg: #6c6053; }
-.aik-yellow { --t-bg: #FFF3C4; --t-fg: #6B5300; }
-.aik-coral  { --t-bg: #FCE6EF; --t-fg: #9A2552; }
+.aik-yellow { --t-bg: #f2efec; --t-fg: #675e53; }
+.aik-coral  { --t-bg: #f3f1ef; --t-fg: #6c6053; }
 .aik-violet { --t-bg: #f4f3f2; --t-fg: #706b65; }
 .aik-sand   { --t-bg: #F3ECE0; --t-fg: #5C4A2E; }
 .dark .aik-blue   { --t-bg: rgba(185, 176, 165,.16); --t-fg: #e4e0db; }
 .dark .aik-sky    { --t-bg: rgba(240, 138, 75,.15); --t-fg: #e4dfda; }
-.dark .aik-yellow { --t-bg: rgba(245,197,24,.15); --t-fg: #FFE38A; }
-.dark .aik-coral  { --t-bg: rgba(240,110,160,.14); --t-fg: #FBC6DA; }
+.dark .aik-yellow { --t-bg: rgba(185,176,165,.16); --t-fg: #e4e0db; }
+.dark .aik-coral  { --t-bg: rgba(240,138,75,.15); --t-fg: #e4dfda; }
 .dark .aik-violet { --t-bg: rgba(198, 193, 187,.15); --t-fg: #e8e6e3; }
 .dark .aik-sand   { --t-bg: rgba(255,235,200,.08); --t-fg: #EADCC4; }
 @keyframes aik-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
