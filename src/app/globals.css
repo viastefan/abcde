@@ -5020,3 +5020,10 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 @media (prefers-reduced-motion: reduce) { .ivm-tile { animation: none; opacity: 1; } }
 
 .ivs-hero { padding-top: 34px; }
+
+/* Start-Schirm Handy: Hintergrund folgt dem Theme (Hell/Dunkel), Marke lesbar */
+.au-root .au-bg-dim { background: linear-gradient(180deg, var(--au-ground) 0%, color-mix(in srgb, var(--au-ground) 72%, transparent) 26%, color-mix(in srgb, var(--au-ground) 52%, transparent) 58%, color-mix(in srgb, var(--au-ground) 88%, transparent) 100%); }
+.au-root .au-brand { color: var(--au-ink); }
+.au-root .au-start-title .au-title-dim { color: var(--au-faint); }
+.au-root .au-start-title { font-size: 30px; line-height: 1.1; }
+.dark .au-root .au-bg-dim { background: linear-gradient(180deg, var(--au-ground) 0%, color-mix(in srgb, var(--au-ground) 86%, transparent) 30%, color-mix(in srgb, var(--au-ground) 78%, transparent) 60%, color-mix(in srgb, var(--au-ground) 94%, transparent) 100%); }

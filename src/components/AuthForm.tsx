@@ -72,23 +72,12 @@ function LoginVideo() {
   useEffect(() => {
     const v = ref.current;
     if (!v || blocked) return;
-    const cv = document.createElement("canvas");
-    cv.width = 8;
-    cv.height = 2;
-    const ctx = cv.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return;
     const tick = () => {
-      try {
-        ctx.drawImage(v, 0, 0, v.videoWidth, Math.max(2, v.videoHeight * 0.03), 0, 0, 8, 2);
-        const d = ctx.getImageData(0, 0, 8, 2).data;
-        let r = 0, g = 0, b = 0;
-        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
-        const n = d.length / 4;
-        const k = 0.62; // der Abdunkel-Verlauf oben (~38 %)
-        const hex = [r, g, b].map((c) => Math.round((c / n) * k).toString(16).padStart(2, "0")).join("");
-        document.documentElement.dataset.authColor = `#${hex}`;
-        window.dispatchEvent(new Event("schifta:sheet"));
-      } catch {}
+      const root = document.querySelector<HTMLElement>(".au-root");
+      const ground = root ? getComputedStyle(root).getPropertyValue("--au-ground").trim() : "";
+      if (!ground) return;
+      document.documentElement.dataset.authColor = ground;
+      window.dispatchEvent(new Event("schifta:sheet"));
     };
     tick();
     const t = window.setInterval(tick, 700);
@@ -654,15 +643,8 @@ export default function AuthForm({
           >
             <span className="au-start-grip" aria-hidden />
             <h2 className="au-start-title">
-              {mode === "register" ? (
-                <>
-                  {t("auth.startReg1")} <span className="au-title-dim">{t("auth.startReg2")}</span> {t("auth.startReg3")}
-                </>
-              ) : (
-                <>
-                  {t("auth.startLogin1")} <span className="au-title-dim">{t("auth.startLogin2")}</span> {t("auth.startLogin3", { brand: BRAND.name })}
-                </>
-              )}
+              {mode === "register" ? t("auth.startRegA") : t("auth.startLoginA", { brand: BRAND.name })}{" "}
+              <span className="au-title-dim">{t("auth.startSub")}</span>
             </h2>
             <div className="au-start-btns">
               <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
@@ -679,7 +661,7 @@ export default function AuthForm({
               disabled={demoBusy}
               tabIndex={formOpen ? -1 : 0}
             >
-              {demoBusy ? t("auth.demoLoading") : t("auth.demo")}
+              {demoBusy ? t("auth.demoLoading") : t("auth.demoNoAccount")}
             </button>
             <p className="au-start-legal">
               <Link href="/datenschutz" tabIndex={formOpen ? -1 : 0}>{t("auth.privacy")}</Link>
