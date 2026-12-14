@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { taskProgress, type Task } from "@/lib/types";
 import { QUICK_TASK_EVENT } from "./QuickTask";
 import TaskCheckRow, { taskMeta } from "./TaskCheckRow";
@@ -8,8 +8,8 @@ import { useTaskChecks } from "@/lib/taskcheck";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Aufgaben im Dashboard (14.12.2026): NICHT alle, nur die nächsten drei
- * offenen, Überfällige zuerst, jede direkt abhakbar. Was hier gerade
+ * Aufgaben im Dashboard (14.12.2026): bis zu fünf offene sichtbar, der Rest
+ * über Mehr anzeigen (Stefan, 14:13 Uhr), Überfällige zuerst, jede direkt abhakbar. Was hier gerade
  * abgehakt wurde, bleibt ruhig stehen, bis man die Seite verlässt (zum
  * Zurücknehmen). Dieselbe Quelle wie die Aufgaben-Seite (lib/taskcheck).
  */
@@ -37,6 +37,8 @@ export default function TasksBoard({
   const { t: tr, locale } = useT();
   const overlay = useTaskChecks();
   const kept = useRef(new Set<string>());
+  const [more, setMore] = useState(false);
+  const LIMIT = 5;
   const atSite = (t: Task) => !siteFilter || t.siteName === siteFilter || t.title === siteFilter;
   const scoped = tasks.filter(atSite).map(overlay);
   const todays = scoped.filter((t) => t.date === today);
@@ -50,9 +52,10 @@ export default function TasksBoard({
   // Drei offene; hier Abgehaktes bleibt an seinem Platz stehen.
   const shown: Task[] = [];
   let openN = 0;
+  let hidden = 0;
   for (const t of next) {
     if (isOpen(t)) {
-      if (openN >= 3) continue;
+      if (!more && openN >= LIMIT) { hidden++; continue; }
       openN++;
       kept.current.add(t.id);
     }
@@ -104,6 +107,12 @@ export default function TasksBoard({
             </li>
           ))}
         </ul>
+      )}
+      {(hidden > 0 || more) && (
+        <button type="button" onClick={() => setMore((v) => !v)} className="tb-more" aria-expanded={more}>
+          {more ? tr("tasks.less") : `${tr("tasks.more")} (${hidden})`}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ transform: more ? "rotate(180deg)" : undefined, transition: "transform .3s cubic-bezier(.32,.72,0,1)" }}><path d="M6 9l6 6 6-6" /></svg>
+        </button>
       )}
       <button type="button" onClick={onAll} className="tb-all">
         {tr("tasks.all")}

@@ -185,7 +185,9 @@ function QuickTaskSheet({ open, onClose, presetSite, presetEmail }: { open: bool
         </div>
       ) : (
         <div className="qt">
-          <h2 className="text-[24px] font-extrabold">{tr("plus.task")}</h2>
+          <h2 className="pcs-h">
+            {tr("plus.task")}. <span className="pcs-h2">{tr("qt.lead")}</span>
+          </h2>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}

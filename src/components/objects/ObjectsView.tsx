@@ -162,7 +162,7 @@ function hm(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
-function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void }) {
+export function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void }) {
   const live = row.liveNow || [];
   const done = row.todayDone ?? 0;
   const today = row.todayTasks ?? 0;

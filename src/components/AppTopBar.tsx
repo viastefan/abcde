@@ -476,26 +476,28 @@ export default function AppTopBar({
         {/* Projekt-Filter für alle (Stefan, 13.12.2026): unter dem
             Firmennamen steht immer das Projekt oder „Alle Projekte";
             ein Tipp öffnet den Wechsler. Anlegen bleibt Admins. */}
+        {/* Projektwechsler raus (Stefan, 14.12.2026, 14:12 Uhr): oben steht nur die
+            Firma; ein gewähltes Projekt erscheint als Zeile und lässt sich antippen. */}
         <button
           type="button"
-          onClick={() => setSwitcherOpen(true)}
+          onClick={() => activeSite && setSwitcherOpen(true)}
           data-site-trigger
-          aria-haspopup="menu"
-          aria-expanded={switcherOpen}
-          aria-label="Projekt wählen"
+          aria-label={activeSite ? "Projekt wählen" : company?.name || "Firma"}
           className="ml-2 flex min-w-0 flex-1 items-center gap-2 text-left transition active:opacity-70 lg:hidden"
         >
           <span className="min-w-0">
-            <span className="block truncate pb-[2px] text-[17px] font-extrabold leading-[1.25] tracking-[-0.03em]">
+            <span className="block truncate pb-[2px] text-[19px] font-extrabold leading-[1.25] tracking-[-0.03em]">
               {company?.name || "\u00A0"}
             </span>
-            <span className="block truncate text-[14.5px] font-semibold leading-tight tracking-[-0.005em] text-soft">
-              {activeSite || (isAdmin ? "" : memberProject) || "Alle Projekte"}
-            </span>
+            {activeSite && (
+              <span className="block truncate text-[14.5px] font-semibold leading-tight tracking-[-0.005em] text-soft">{activeSite}</span>
+            )}
           </span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft lg:hidden">
-            <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
-          </svg>
+          {activeSite && (
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-soft lg:hidden">
+              <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
+            </svg>
+          )}
         </button>
         {/* Aktions-Plus (Stefan, 12.12.2026, 11:15 Uhr; seit
             14:14 Uhr für ALLE Rollen): Rechts oben im Header —

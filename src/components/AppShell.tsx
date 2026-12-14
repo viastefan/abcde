@@ -2024,7 +2024,7 @@ export default function AppShell({
   useEffect(() => {
     const on = (e: Event) => {
       const id = String((e as CustomEvent<string>).detail || "");
-      if (id) openObject(id);
+      openObject(id || null);
     };
     window.addEventListener("schifta:open-object", on);
     return () => window.removeEventListener("schifta:open-object", on);

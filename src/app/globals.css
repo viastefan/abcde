@@ -4943,3 +4943,29 @@ html:not(.dark) .shift-start::before {
   .au-root .au-otp-box { transform-origin: center; }
 }
 html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: #5a5a5a; --au-faint: #8a8a8a; --au-ink: #171717; }
+
+/* ── Dashboard 3.0 (14.12.2026): Objekte + Aufgaben ── */
+.hob { margin-top: 28px; }
+.hob-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.hob-h { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.hob-h span { color: var(--color-faint); font-weight: 700; }
+.hob-new { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--color-fill); transition: transform .18s, background .2s; }
+.hob-new:active { transform: scale(.92); }
+.hob-more { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 12px; border-radius: 999px; background: var(--color-fill); font-size: 15px; font-weight: 700; }
+.hob-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 28px 16px; border-radius: 28px; background: var(--page-card, #fff); font-size: 17px; }
+.tb { padding: 22px 18px 12px 20px; border-radius: 32px; }
+.tb-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 46px; margin-top: 8px; border-radius: 999px; background: var(--color-fill); font-size: 15px; font-weight: 700; color: var(--color-ink); }
+.tb-all { justify-content: center; }
+
+/* Header wackelt nicht mehr (Stefan, 14.12.2026, 14:14 Uhr): Kein Blur mehr
+   unter der Kopfzeile — iOS zeichnet Blur + Maske bei jedem Scroll-Schritt
+   neu und der Kopf zuckt. Stattdessen eine ruhige, deckende Seitenfarbe,
+   die nach unten ausläuft (kein Transform, keine Filter-Ebene). */
+.glass-header.glass-header { -webkit-transform: none; transform: none; -webkit-backface-visibility: visible; backface-visibility: visible; will-change: auto; }
+.glass-header.glass-header::before { display: none; }
+.glass-header.glass-header::after {
+  display: block;
+  inset: -80px 0 -22px 0;
+  -webkit-transform: none; transform: none; will-change: auto;
+  background: linear-gradient(to bottom, var(--color-paper) 0, var(--color-paper) calc(80px + 78%), color-mix(in srgb, var(--color-paper) 0%, transparent) 100%);
+}

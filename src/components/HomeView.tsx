@@ -31,6 +31,7 @@ import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
 import ObjectBoard from "./ObjectBoard";
 import TasksBoard from "./TasksBoard";
+import HomeObjects from "./HomeObjects";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import Sheet from "./Sheet";
 import NativeConfirm from "./NativeConfirm";
@@ -39,7 +40,7 @@ import TeamLive, { type TeamPerson } from "./TeamLive";
 import InfoChip, { ChipIcon } from "./InfoChip";
 import ObjectIcon from "./ObjectIcon";
 import ObjectHead from "./ObjectHead";
-import MyObjects, { myObjects, nextLabel, hm } from "./MyObjects";
+import { myObjects, nextLabel, hm } from "./MyObjects";
 import { runShiftAction, type ShiftActionKind } from "@/lib/shiftaction";
 import { loadQueue, OFFLINE_QUEUE_EVENT } from "@/lib/offlinequeue";
 import { matchSite, osmPointUrl } from "@/lib/geo";
@@ -1441,6 +1442,22 @@ export default function HomeView({
         />
       )}
       {/* Aufgaben-Slider entfernt (Stefan, 14.12.2026, 12:20 Uhr): doppelt zur Aufgaben-Karte. */}
+      {/* Objekte direkt im Dashboard (Stefan, 14.12.2026, 14:12 Uhr): große Container statt Projektwechsler oben. */}
+      {company && (
+        <HomeObjects
+          isLead={isLead}
+          mine={myObjectList}
+          onOpenSite={(id) => {
+            if (isLead) window.dispatchEvent(new CustomEvent("schifta:open-object", { detail: id }));
+            else {
+              const site = companySites.find((x) => x.id === id);
+              if (site) setDetailProject(site);
+            }
+          }}
+          onAll={() => window.dispatchEvent(new CustomEvent("schifta:open-object", { detail: "" }))}
+        />
+      )}
+
 
       {/* Reihenfolge Dashboard 2.0 (Stefan, 14.12.2026, 00:33 Uhr):
           1 Begrüßung · 2 Erste Schritte (nur solange offen) · 3 Schicht
@@ -1492,13 +1509,6 @@ export default function HomeView({
           </svg>
         </span>
       </button>
-      )}
-
-      {/* ── Deine Objekte (14.12.2026): Slider für Team-Mitglieder ── */}
-      {!isLead && (
-        <div className="bento-full">
-          <MyObjects items={myObjectList} onOpen={(site) => setDetailProject(site)} />
-        </div>
       )}
 
       </div>
