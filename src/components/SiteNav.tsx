@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
 import SiteAccountButton from "@/components/SiteAccountButton";
 import InstallButton from "@/components/InstallButton";
+import HeroDownload from "@/components/HeroDownload";
 import { SITE_NAV } from "@/lib/sitenav";
 import { useT } from "@/lib/i18n/client";
 import { navKey } from "@/lib/i18n/site";
@@ -91,12 +92,10 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
           </nav>
           <div className="flex items-center gap-2.5">
             <SiteCodeJoin className="hidden md:inline-flex" />
-            <Link
-              href="/register?von=kopf"
-              className="site-btn hidden h-9 items-center rounded-full px-4 text-[14px] font-bold transition sm:inline-flex"
-            >
-              {t("site.cta.start")}
+            <Link href="/login" className="hidden px-2 text-[15px] font-semibold text-soft transition-colors hover:text-ink lg:inline-flex">
+              {t("site.cta.login")}
             </Link>
+            <HeroDownload className="site-btn hidden h-9 items-center rounded-full px-4 text-[14px] font-bold transition sm:inline-flex" />
             <SiteAccountButton profileOnly />
             <InstallButton variant="nav" className="sm:hidden" />
             <button

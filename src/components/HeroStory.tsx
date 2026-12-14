@@ -45,13 +45,14 @@ export default function HeroStory() {
           {/* Zwei Tasten immer in EINER Reihe; die zweite lädt die App
               und trägt ihr Zeichen. Das Gespräch steht leise darunter. */}
           <div className="mt-9 flex flex-wrap items-center justify-center gap-2">
+            <HeroDownload className="site-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-bold transition sm:h-12 sm:px-6 sm:text-[16px]" />
             <Link
               href="/register?von=start"
-              className="site-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-bold transition sm:h-12 sm:px-6 sm:text-[16px]"
+              className="book-call-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-bold transition sm:h-12 sm:px-5 sm:text-[16px]"
             >
               {t("site.cta.start")}
+              <span aria-hidden className="ml-1.5">→</span>
             </Link>
-            <HeroDownload className="book-call-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-4 text-[15px] font-bold transition sm:h-12 sm:px-5 sm:text-[16px]" />
           </div>
           <BookCall label={t("site.hero.bookLine")} className="hero-book mt-5 inline-flex items-center text-[15px] font-bold transition" />
         </div>
