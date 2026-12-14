@@ -80,8 +80,11 @@ export default function TasksBoard({
           <span>{todays.length ? `${doneN}/${todays.length}` : "0"}</span>
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-section font-bold">{siteFilter ? tr("tasks.titleIn", { site: siteFilter }) : tr("section.tasks")}</h2>
-          <p className="mt-0.5 text-[15px] font-semibold text-soft">{headline}</p>
+          {/* Eine Zeile fett + grau statt Unterzeile (Regel 13.12.2026). */}
+          <h2 className="text-[19px] font-extrabold leading-[1.25] tracking-[-0.02em]">
+            {siteFilter ? tr("tasks.titleIn", { site: siteFilter }) : tr("section.tasks")}.{" "}
+            <span className="font-semibold text-soft">{headline}</span>
+          </h2>
         </div>
         <button
           type="button"

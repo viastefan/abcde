@@ -147,7 +147,6 @@ export default function ChatView({ myName }: { myName: string }) {
   return (
     <section>
       <h2 className="text-headline font-bold tracking-tight">{tr("tab.chat")}</h2>
-      <p className="mt-1 text-sm text-soft">{tr("chat.toTeam")}</p>
       <ul className="mt-5 flex flex-col">
         {conversations.map((c) => (
           <li key={c.person.email} className="">

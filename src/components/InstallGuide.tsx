@@ -1,5 +1,6 @@
 "use client";
 
+import LeadHeading from "./LeadHeading";
 import Image from "next/image";
 import Link from "next/link";
 import Sheet from "./Sheet";
@@ -173,10 +174,7 @@ export default function InstallGuide({
           className="rounded-[14px] ring-1 ring-line"
         />
         <div>
-          <h2 className="text-headline font-bold tracking-tight">{BRAND.name} als App</h2>
-          <p className="mt-0.5 text-sm text-soft">
-            Auf den Startbildschirm — startet ohne Browser-Leiste.
-          </p>
+          <LeadHeading as="h2" size="md" strong={`${BRAND.name} als App.`} soft="Auf den Startbildschirm, startet ohne Browser-Leiste." />
         </div>
       </div>
 

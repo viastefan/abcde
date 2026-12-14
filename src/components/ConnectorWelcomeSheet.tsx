@@ -1,5 +1,6 @@
 "use client";
 
+import LeadHeading from "./LeadHeading";
 import { useEffect, useState } from "react";
 import Sheet from "./Sheet";
 import BrandLogo from "./BrandLogo";
@@ -114,10 +115,7 @@ export default function ConnectorWelcomeSheet({ onConnect, userEmail }: { onConn
   return (
     <Sheet open={open} onClose={dismiss} label="Konnektor wählen">
       <div className="pb-1">
-        <h2 className="-mt-1 pr-12 text-[24px] font-extrabold leading-[1.08] tracking-tight text-ink">Konnektor wählen</h2>
-        <p className="mt-1.5 text-[14.5px] font-medium leading-snug text-soft">
-          Verbinde deine KI — sie arbeitet mit deinen Zeiten.
-        </p>
+        <LeadHeading as="h2" className="-mt-1 pr-12" strong="Konnektor wählen." soft="Verbinde deine KI, sie arbeitet mit deinen Zeiten." />
 
         <div className="mt-5 flex flex-col gap-2.5" role="radiogroup" aria-label="Konnektor wählen">
           {CHOICES.map((c) => {
