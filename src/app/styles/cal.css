@@ -818,3 +818,21 @@ html { background: var(--color-paper); }
 .se-done { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px; font-size: 15px; font-weight: 700; color: var(--color-ink); }
 .se-done svg { flex: none; padding: 3px; width: 22px; height: 22px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); }
 .se-done span { flex-basis: 100%; padding-left: 30px; font-weight: 600; color: var(--color-faint); }
+
+/* Projekt anlegen: Titelbild + Einladen (14.12.2026) */
+.pcs-photo { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 12px; border-radius: 18px; background: var(--color-fill); }
+.pcs-photo-btn { flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 16px; overflow: hidden; background: var(--page-card, #fff); color: var(--color-soft); box-shadow: 0 0 0 1px var(--color-line); }
+.pcs-photo-img { width: 100%; height: 100%; object-fit: cover; }
+.pcs-photo-t { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.pcs-photo-t strong { font-size: 17px; font-weight: 750; }
+.pcs-photo-t button { font-size: 15px; font-weight: 700; color: #c2581f; }
+.dark .pcs-photo-t button { color: #f08a4b; }
+.pcs-sub { margin: 22px 0 0; font-size: 17px; font-weight: 750; letter-spacing: -.01em; }
+.pcs-inv { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pcs-inv li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 16px; background: var(--color-fill); }
+.pcs-inv li span { min-width: 0; display: flex; flex-direction: column; font-size: 14px; font-weight: 600; color: var(--color-soft); overflow: hidden; text-overflow: ellipsis; }
+.pcs-inv li strong { font-size: 16px; font-weight: 750; color: var(--color-ink); }
+.pcs-inv li button { flex: none; width: 32px; height: 32px; font-size: 22px; line-height: 1; color: var(--color-soft); }
+.pcs-invrow { display: flex; align-items: center; }
+.pcs-invadd { flex: none; margin-right: 10px; padding: 0 14px; height: 38px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; font-weight: 700; }
+.pcs-invadd:disabled { opacity: .35; }

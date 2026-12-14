@@ -19,7 +19,8 @@
  * ihn im Dashboard inkl. Navigation). Die Ortssuche füllt PLZ/Ort +
  * Koordinaten, die Straße wird von Hand ergänzt.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { downscale } from "@/lib/photo";
 import type { JobSite } from "@/lib/types";
 import Sheet from "./Sheet";
 import AddressSearch, { type Addr } from "./AddressSearch";
@@ -62,6 +63,13 @@ export default function ProjectCreateSheet({
   const [radius, setRadius] = useState("200");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  // Runde 1 „Projekt als Master" (Stefan, 14.12.2026): Titelbild (Foto oder
+  // automatisch Straßenansicht) und Einladungen direkt beim Anlegen.
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [invites, setInvites] = useState<{ name: string; email: string }[]>([]);
+  const [inName, setInName] = useState("");
+  const [inMail, setInMail] = useState("");
+  const fileRef = useRef<HTMLInputElement | null>(null);
 
   // Beim Öffnen vorbefüllen (Bearbeiten) bzw. leeren (Anlegen).
   useEffect(() => {
@@ -88,6 +96,10 @@ export default function ProjectCreateSheet({
       setLng("");
       setRadius("200");
     }
+    setPhoto(null);
+    setInvites([]);
+    setInName("");
+    setInMail("");
     setNote("");
   }, [open, site]);
 
@@ -132,6 +144,22 @@ export default function ProjectCreateSheet({
     const data = res ? await res.json().catch(() => ({})) : {};
     setBusy(false);
     if (res?.ok) {
+      if (!editing) {
+        const addr = `${street.trim()}, ${zip.trim()} ${city.trim()}`;
+        // Titelbild: eigenes Foto, sonst automatisch Straßenansicht zur Adresse.
+        await fetch("/api/sites/image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(photo ? { name: name.trim(), mode: "upload", dataUrl: photo } : { name: name.trim(), mode: "street", address: addr }),
+        }).catch(() => null);
+        for (const p of invites) {
+          await fetch("/api/admin/members", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(p),
+          }).catch(() => null);
+        }
+      }
       window.dispatchEvent(new Event(SITES_CHANGED_EVENT));
       onCreated?.();
       onClose();
@@ -148,6 +176,24 @@ export default function ProjectCreateSheet({
     !(lat.trim() && lng.trim()) && "Standort",
   ].filter(Boolean) as string[];
   const located = Boolean(lat.trim() && lng.trim());
+  const mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(inMail.trim());
+  function addInvite() {
+    if (!inName.trim() || !mailOk) return;
+    if (invites.some((i) => i.email === inMail.trim().toLowerCase())) return;
+    setInvites([...invites, { name: inName.trim(), email: inMail.trim().toLowerCase() }]);
+    setInName("");
+    setInMail("");
+  }
+  async function pickPhoto(f: File | undefined) {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) {
+      setNote("Bitte ein Foto wählen (JPG, PNG oder HEIC).");
+      return;
+    }
+    const d = await downscale(f, 1600, 0.84).catch(() => null);
+    if (!d) setNote("Dieses Foto ließ sich nicht lesen.");
+    else setPhoto(d);
+  }
 
   return (
     <Sheet open={open} onClose={onClose} label={editing ? "Projekt bearbeiten" : "Projekt anlegen"} size="lg">
@@ -209,6 +255,12 @@ export default function ProjectCreateSheet({
               setLng(String(a.lng));
               setNote("");
             }}
+            onPickPlace={(p) => {
+              setZip(p.zip);
+              setCity(p.place);
+              setLat(String(p.lat));
+              setLng(String(p.lng));
+            }}
           />
           <div className="pcs-row pcs-split">
             <input
@@ -238,6 +290,53 @@ export default function ProjectCreateSheet({
           <span className="pcs-loc-t">{located ? "Standort gesetzt" : "Mein Standort verwenden"}</span>
           {located && <span className="pcs-loc-s">Neu setzen</span>}
         </button>
+
+        {!editing && (
+          <>
+            <div className="pcs-photo">
+              <button type="button" className="pcs-photo-btn" onClick={() => fileRef.current?.click()}>
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photo} alt="" className="pcs-photo-img" />
+                ) : (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <rect x="3" y="5" width="18" height="14" rx="3" />
+                    <circle cx="9" cy="11" r="1.8" />
+                    <path d="m21 16-5-5-8 8" />
+                  </svg>
+                )}
+              </button>
+              <div className="pcs-photo-t">
+                <strong>{photo ? "Eigenes Foto" : "Bild automatisch"}</strong>
+                <button type="button" onClick={() => (photo ? setPhoto(null) : fileRef.current?.click())}>
+                  {photo ? "Entfernen" : "Eigenes Foto wählen"}
+                </button>
+              </div>
+              <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+            </div>
+
+            <h4 className="pcs-sub">Mitwirkende einladen</h4>
+            {invites.length > 0 && (
+              <ul className="pcs-inv">
+                {invites.map((i) => (
+                  <li key={i.email}>
+                    <span><strong>{i.name}</strong>{i.email}</span>
+                    <button type="button" onClick={() => setInvites(invites.filter((x) => x.email !== i.email))} aria-label={`${i.name} entfernen`}>×</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="pcs-group">
+              <div className="pcs-row">
+                <input value={inName} onChange={(e) => setInName(e.target.value)} placeholder="Name" className="pcs-in" aria-label="Name der Person" autoComplete="off" />
+              </div>
+              <div className="pcs-row pcs-invrow">
+                <input value={inMail} onChange={(e) => setInMail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addInvite(); } }} placeholder="E-Mail" inputMode="email" className="pcs-in" aria-label="E-Mail der Person" autoComplete="off" />
+                <button type="button" className="pcs-invadd" disabled={!inName.trim() || !mailOk} onClick={addInvite}>Hinzufügen</button>
+              </div>
+            </div>
+          </>
+        )}
 
         <details className="pcs-adv">
           <summary>Koordinaten und Radius</summary>
