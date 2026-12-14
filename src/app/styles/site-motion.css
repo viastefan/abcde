@@ -52,7 +52,7 @@
   background: rgba(255, 255, 255, 0.86);
   -webkit-backdrop-filter: blur(26px) saturate(170%);
   backdrop-filter: blur(26px) saturate(170%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 1px 2px rgba(40,30,10,.05), 0 30px 70px -34px rgba(40,30,10,.42);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 1px 2px rgba(0, 0, 0,.05), 0 30px 70px -34px rgba(0, 0, 0,.42);
 }
 .dark .lv-card { background: rgba(37, 34, 30, 0.86); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 30px 70px -34px rgba(0,0,0,.75); }
 .lv-phone .shift-glass { background: rgba(255, 255, 255, 0.8); }
@@ -101,7 +101,7 @@
 .lv-ring { position: relative; display: grid; place-items: center; width: 48px; height: 48px; flex: none; }
 .lv-ring svg { transform: rotate(-90deg); }
 .lv-ring-track { fill: none; stroke: color-mix(in srgb, var(--color-ink) 8%, transparent); stroke-width: 5; }
-.lv-ring-fill { fill: none; stroke: #1a1916; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .7s cubic-bezier(.32,.72,0,1); }
+.lv-ring-fill { fill: none; stroke: #171717; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .7s cubic-bezier(.32,.72,0,1); }
 .dark .lv-ring-fill { stroke: #f1ece3; }
 .lv-ring-n { position: absolute; font-size: 15px; font-weight: 800; }
 .lv-task { display: flex; width: 100%; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 18px; text-align: left; transition: background .2s ease, transform .3s cubic-bezier(.32,.72,0,1); }
@@ -109,7 +109,7 @@
 .lv-task:active { transform: scale(.98); }
 .lv-box { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 999px; color: transparent; background: color-mix(in srgb, var(--color-ink) 7%, transparent); transition: background .35s cubic-bezier(.32,.72,0,1), color .2s ease, transform .45s cubic-bezier(.34,1.56,.64,1); }
 .lv-box svg path { stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .4s cubic-bezier(.32,.72,0,1) .05s; }
-.lv-task.is-done .lv-box { background: #1a1916; color: #fff; transform: scale(1.06); }
+.lv-task.is-done .lv-box { background: #171717; color: #fff; transform: scale(1.06); }
 .dark .lv-task.is-done .lv-box { background: #f1ece3; color: #1c1b19; }
 .lv-task.is-done .lv-box svg path { stroke-dashoffset: 0; }
 .lv-task-t { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; transition: color .3s ease; }
@@ -123,7 +123,7 @@
 .lv-take { padding: 7px 14px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); }
 
 /* KI */
-.lv-orb { width: 44px; height: 44px; flex: none; border-radius: 999px; background: radial-gradient(circle at 32% 28%, #fff 0%, #f1ece3 32%, #1a1916 72%, #645a4f 100%); box-shadow: inset 0 -4px 10px rgba(51, 45, 40,.35), 0 10px 22px -10px rgba(26, 25, 22,.6); animation: lv-orb 6s ease-in-out infinite; }
+.lv-orb { width: 44px; height: 44px; flex: none; border-radius: 999px; background: radial-gradient(circle at 32% 28%, #fff 0%, #f1ece3 32%, #171717 72%, #645a4f 100%); box-shadow: inset 0 -4px 10px rgba(51, 45, 40,.35), 0 10px 22px -10px rgba(26, 25, 22,.6); animation: lv-orb 6s ease-in-out infinite; }
 .lv-orb.is-think { animation: lv-orb-think 1.1s cubic-bezier(.32,.72,0,1) infinite; }
 @keyframes lv-orb { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @keyframes lv-orb-think { 0%,100% { transform: scale(.94); filter: saturate(1); } 50% { transform: scale(1.08); filter: saturate(1.4) brightness(1.08); } }
@@ -184,10 +184,10 @@
 .li-row.is-wait { opacity: .55; }
 .li-row.is-now { background: color-mix(in srgb, #f1ece3 22%, transparent); transform: translateX(4px); }
 .li-mark { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: #fff; font-size: 14px; transition: background .3s ease, transform .45s cubic-bezier(.34,1.56,.64,1); }
-.li-row.is-ok .li-mark { background: #1a1916; transform: scale(1.05); }
+.li-row.is-ok .li-mark { background: #171717; transform: scale(1.05); }
 .dark .li-row.is-ok .li-mark { background: #f1ece3; color: #1c1b19; }
 .li-row.is-dup .li-mark { background: #f5c518; color: #1c1b19; }
-.li-row.is-now .li-mark { background: transparent; border: 2.5px solid #1a1916; border-right-color: transparent; animation: shift-spin .8s linear infinite; }
+.li-row.is-now .li-mark { background: transparent; border: 2.5px solid #171717; border-right-color: transparent; animation: shift-spin .8s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .li-row, .li-row.is-now .li-mark { animation: none; transition: none; transform: none; } }
 
 /* Wechsel- und Branchen-Seiten: Schritte und Karten ohne Linien */

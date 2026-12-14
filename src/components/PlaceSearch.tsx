@@ -12,9 +12,15 @@ import type { Place } from "@/lib/places";
 export default function PlaceSearch({
   onSelect,
   inputCls,
+  wrapCls = "relative mt-2",
+  placeholder = "Ort oder PLZ suchen — füllt Adresse + Koordinaten",
+  credit = true,
 }: {
   onSelect: (place: Place) => void;
   inputCls: string;
+  wrapCls?: string;
+  placeholder?: string;
+  credit?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Place[]>([]);
@@ -50,12 +56,12 @@ export default function PlaceSearch({
   }
 
   return (
-    <div ref={boxRef} className="relative mt-2">
+    <div ref={boxRef} className={wrapCls}>
       <input
         value={query}
         onChange={(e) => onChange(e.target.value)}
         onFocus={() => results.length > 0 && setOpen(true)}
-        placeholder="Ort oder PLZ suchen — füllt Adresse + Koordinaten"
+        placeholder={placeholder}
         className={inputCls}
         aria-label="Ort oder Postleitzahl suchen"
         autoComplete="off"
@@ -81,9 +87,11 @@ export default function PlaceSearch({
           ))}
         </ul>
       )}
-      <p className="mt-1.5 text-[14px] font-medium text-faint">
-        Ortsdaten: GeoNames (CC BY 4.0) — Koordinaten = Ortsmitte, der Radius fängt den Rest ab.
-      </p>
+      {credit && (
+        <p className="mt-1.5 text-[14px] font-medium text-faint">
+          Ortsdaten: GeoNames (CC BY 4.0) — Koordinaten = Ortsmitte, der Radius fängt den Rest ab.
+        </p>
+      )}
     </div>
   );
 }

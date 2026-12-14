@@ -2,7 +2,7 @@
    Trefferfläche, Titel fett, eine Meta-Zeile. Erledigt = ruhiger,
    nie durchgestrichen. Keine Linien, kein Grün. */
 .tcr{display:flex;align-items:center;gap:4px;margin:0 -6px;border-radius:18px;transition:background .18s,opacity .3s}
-.tcr:hover{background:rgba(40,30,10,.035)}
+.tcr:hover{background:rgba(0, 0, 0,.035)}
 .dark .tcr:hover{background:rgba(255,255,255,.04)}
 .tcr-hit{display:grid;place-items:center;width:48px;height:48px;min-width:44px;flex:none;border-radius:999px;-webkit-tap-highlight-color:transparent}
 .tcr-hit:disabled{cursor:default}
@@ -89,10 +89,10 @@
 
 /* Auswahl-Kacheln mit Grafik (13.12.2026): Mini-Bildschirm im Rahmen,
    gewählt = feiner Primär-Ring, ohne Fläche dahinter. */
-.opt-tile-frame { box-shadow: 0 0 0 1.5px rgba(40, 30, 10, 0.08), 0 10px 24px -16px rgba(20, 16, 10, 0.35); transition: box-shadow .25s cubic-bezier(.32,.72,0,1), transform .25s cubic-bezier(.32,.72,0,1); }
+.opt-tile-frame { box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.08), 0 10px 24px -16px rgba(20, 16, 10, 0.35); transition: box-shadow .25s cubic-bezier(.32,.72,0,1), transform .25s cubic-bezier(.32,.72,0,1); }
 .dark .opt-tile-frame { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.08); }
 .opt-tile:active .opt-tile-frame { transform: scale(.96); }
-.opt-tile-frame.is-on, .dark .opt-tile-frame.is-on { box-shadow: 0 0 0 2.5px #1a1916, 0 10px 24px -14px rgba(26, 25, 22, .45); }
+.opt-tile-frame.is-on, .dark .opt-tile-frame.is-on { box-shadow: 0 0 0 2.5px #171717, 0 10px 24px -14px rgba(26, 25, 22, .45); }
 .dark .opt-tile-frame.is-on { box-shadow: 0 0 0 2.5px #f1ece3; }
 .opt-check { animation: opt-pop .32s cubic-bezier(.32,.72,0,1) both; }
 @keyframes opt-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }

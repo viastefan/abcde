@@ -24,9 +24,6 @@ import type { JobSite } from "@/lib/types";
 import Sheet from "./Sheet";
 import PlaceSearch from "./PlaceSearch";
 
-const inputCls =
-  "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
-
 export const CREATE_PROJECT_EVENT = "schifta:create-project";
 export const SITES_CHANGED_EVENT = "schifta:sites-changed";
 
@@ -142,109 +139,99 @@ export default function ProjectCreateSheet({
     }
   }
 
+  const missing = [
+    !name.trim() && "Name",
+    !street.trim() && "Straße",
+    !zip.trim() && "PLZ",
+    !city.trim() && "Ort",
+    !(lat.trim() && lng.trim()) && "Standort",
+  ].filter(Boolean) as string[];
+  const located = Boolean(lat.trim() && lng.trim());
+
   return (
     <Sheet open={open} onClose={onClose} label={editing ? "Projekt bearbeiten" : "Projekt anlegen"} size="lg">
-      <div className="px-1 pb-2 pt-1">
-        <h3 className="text-headline font-bold tracking-tight">
-          {editing ? "Projekt bearbeiten" : "Projekt anlegen"}
+      <div className="pcs">
+        <h3 className="pcs-h">
+          {editing ? "Projekt bearbeiten." : "Projekt anlegen."}{" "}
+          <span className="pcs-h2">{editing ? "Adresse und Standort pflegen." : "Name, Adresse, Standort."}</span>
         </h3>
-        <p className="mt-1.5 text-[15px] text-soft">
-          {editing
-            ? "Adresse und Standort des Objekts pflegen — das Team sieht den genauen Standort im Dashboard."
-            : "Projekt und Objekt entstehen in einem Schritt — mit vollständiger Adresse und genauem Standort."}
-        </p>
-        <div className="mt-5 grid gap-2 sm:grid-cols-[1fr_auto]">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Name des Projekts / Objekts"
-            className={inputCls}
-            aria-label="Name des Projekts"
-          />
-          <button
-            onClick={useMyLocation}
-            className="rounded-full bg-white px-5 py-3 text-sm font-semibold ring-1 ring-line transition hover:bg-fill"
-          >
-            Mein Standort
-          </button>
-        </div>
+
         <input
-          value={street}
-          onChange={(e) => setStreet(e.target.value)}
-          placeholder="Straße + Hausnummer"
-          className={`${inputCls} mt-2`}
-          aria-label="Straße und Hausnummer des Einsatzorts"
-          autoComplete="street-address"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Name des Objekts"
+          className="pcs-name"
+          aria-label="Name des Projekts"
         />
-        <div className="mt-2 grid grid-cols-[110px_1fr] gap-2">
-          <input
-            value={zip}
-            onChange={(e) => setZip(e.target.value)}
-            placeholder="PLZ"
-            inputMode="numeric"
-            className={inputCls}
-            aria-label="Postleitzahl des Einsatzorts"
-            autoComplete="postal-code"
+
+        <div className="pcs-group">
+          <PlaceSearch
+            inputCls="pcs-in"
+            wrapCls="relative pcs-row"
+            placeholder="Ort oder PLZ suchen"
+            credit={false}
+            onSelect={(p) => {
+              setZip(p.zip);
+              setCity(p.place);
+              setLat(String(p.lat));
+              setLng(String(p.lng));
+              if (!name.trim()) setName(p.place);
+              setNote(`${p.zip} ${p.place} übernommen. Straße und Hausnummer fehlen noch.`);
+            }}
           />
-          <input
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            placeholder="Ort"
-            className={inputCls}
-            aria-label="Ort des Einsatzorts"
-            autoComplete="address-level2"
-          />
+          <div className="pcs-row">
+            <input
+              value={street}
+              onChange={(e) => setStreet(e.target.value)}
+              placeholder="Straße und Hausnummer"
+              className="pcs-in"
+              aria-label="Straße und Hausnummer des Einsatzorts"
+              autoComplete="street-address"
+            />
+          </div>
+          <div className="pcs-row pcs-split">
+            <input
+              value={zip}
+              onChange={(e) => setZip(e.target.value)}
+              placeholder="PLZ"
+              inputMode="numeric"
+              className="pcs-in"
+              aria-label="Postleitzahl des Einsatzorts"
+              autoComplete="postal-code"
+            />
+            <input
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              placeholder="Ort"
+              className="pcs-in"
+              aria-label="Ort des Einsatzorts"
+              autoComplete="address-level2"
+            />
+          </div>
         </div>
-        <PlaceSearch
-          inputCls={inputCls}
-          onSelect={(p) => {
-            setZip(p.zip);
-            setCity(p.place);
-            setLat(String(p.lat));
-            setLng(String(p.lng));
-            if (!name.trim()) setName(p.place);
-            setNote(`„${p.place}" übernommen — PLZ, Ort und Koordinaten sind gesetzt. Bitte noch Straße + Hausnummer eintragen.`);
-          }}
-        />
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          <input
-            value={lat}
-            onChange={(e) => setLat(e.target.value)}
-            placeholder="Breitengrad"
-            inputMode="decimal"
-            className={inputCls}
-            aria-label="Breitengrad"
-          />
-          <input
-            value={lng}
-            onChange={(e) => setLng(e.target.value)}
-            placeholder="Längengrad"
-            inputMode="decimal"
-            className={inputCls}
-            aria-label="Längengrad"
-          />
-          <input
-            value={radius}
-            onChange={(e) => setRadius(e.target.value)}
-            placeholder="Radius (m)"
-            inputMode="numeric"
-            className={inputCls}
-            aria-label="Radius in Metern"
-          />
-        </div>
-        <button
-          onClick={() => void save()}
-          disabled={busy || !complete}
-          className="mt-5 w-full rounded-full bg-ink py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
-        >
+
+        <button type="button" onClick={useMyLocation} className={`pcs-loc ${located ? "is-set" : ""}`}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            {located ? <path d="m5 12.5 4.5 4.5L19 7.5" /> : (<><path d="M12 21s-7-6.2-7-11.2A7 7 0 0 1 19 9.8C19 14.8 12 21 12 21Z" /><circle cx="12" cy="10" r="2.5" /></>)}
+          </svg>
+          <span className="pcs-loc-t">{located ? "Standort gesetzt" : "Mein Standort verwenden"}</span>
+          {located && <span className="pcs-loc-s">Neu setzen</span>}
+        </button>
+
+        <details className="pcs-adv">
+          <summary>Koordinaten und Radius</summary>
+          <div className="pcs-adv-grid">
+            <input value={lat} onChange={(e) => setLat(e.target.value)} placeholder="Breitengrad" inputMode="decimal" className="pcs-in pcs-box" aria-label="Breitengrad" />
+            <input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="Längengrad" inputMode="decimal" className="pcs-in pcs-box" aria-label="Längengrad" />
+            <input value={radius} onChange={(e) => setRadius(e.target.value)} placeholder="Radius in m" inputMode="numeric" className="pcs-in pcs-box" aria-label="Radius in Metern" />
+          </div>
+        </details>
+
+        <button onClick={() => void save()} disabled={busy || !complete} className="pcs-save">
           {busy ? "Speichert …" : editing ? "Änderungen speichern" : "Projekt speichern"}
         </button>
-        {!complete && (
-          <p className="mt-3 text-[14px] text-soft">
-            Bitte vollständig ausfüllen: Name, Straße, PLZ, Ort und Koordinaten — so ist der Standort exakt hinterlegt.
-          </p>
-        )}
-        {note && <p className="mt-3 text-[14px] text-soft">{note}</p>}
+        {!complete && <p className="pcs-note">Es fehlt noch: {missing.join(", ")}.</p>}
+        {note && <p className="pcs-note">{note}</p>}
       </div>
     </Sheet>
   );

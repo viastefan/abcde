@@ -1,12 +1,12 @@
 /* docs — eigener Block (13.12.2026), wird aus globals.css importiert. */
 
-/* Lohnzettel, Verträge, Vorlagen (13.12.2026). Primär #1a1916, dunkel Cornflower #f1ece3. */
+/* Lohnzettel, Verträge, Vorlagen (13.12.2026). Primär #171717, dunkel Cornflower #f1ece3. */
 .docs-link {
   display: inline-flex;
   align-items: center;
   font-size: 15px;
   font-weight: 600;
-  color: #1a1916;
+  color: #171717;
   text-decoration: none;
   transition: opacity 0.15s ease;
 }
@@ -29,7 +29,7 @@
 }
 .docs-ai-btn {
   background-color: rgba(26, 25, 22, 0.14);
-  color: #1a1916;
+  color: #171717;
   transition: opacity 0.15s ease;
 }
 .docs-ai-btn:active { opacity: 0.8; }

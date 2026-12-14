@@ -138,7 +138,7 @@ export default function ThemeSync() {
       const paper = getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim();
       meta!.setAttribute(
         "content",
-        paper || (document.documentElement.classList.contains("dark") ? "#161513" : "#f4f3ef"),
+        paper || (document.documentElement.classList.contains("dark") ? "#161513" : "#fafafa"),
       );
     };
     const schedule = () => {
