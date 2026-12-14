@@ -140,13 +140,13 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
       {/* KI-Space (Stefan, 13.12.2026): alles, was Iris kann, an einem
           Ort — farbige Kacheln mit echten Icons, ein Feld, klare Tasten. */}
       <div className="aik-hero">
-        <Iris size={52} tone="farben" state={busy ? "thinking" : "idle"} />
-        <div className="min-w-0 flex-1">
-          <h2 className="aik-h2">{busy ? "Iris denkt …" : "Was soll Iris tun?"}</h2>
-          <p className="aik-sub">{model === false ? "Kurze, klare Befehle funktionieren am besten." : "Fragen, planen, schreiben. Du gibst frei."}</p>
-        </div>
+        <Iris size={reply ? 56 : 84} tone="farben" state={busy ? "thinking" : "idle"} />
         {plan && <span className={`aik-plan aik-plan-${tarif}`}>{plan.name}</span>}
       </div>
+      <h2 className="aik-h2">
+        {busy ? "Iris denkt …" : "Was soll Iris tun?"}{" "}
+        <span className="aik-h2-dim">{model === false ? "Kurze, klare Befehle." : "Fragen, planen, schreiben."}</span>
+      </h2>
 
       {!reply && !pending && (
         <div className="aik-grid">
@@ -183,7 +183,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
         <textarea
           ref={inputRef}
           value={text}
-          rows={2}
+          rows={1}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -191,7 +191,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
               void ask();
             }
           }}
-          placeholder={examples[0] ? `Zum Beispiel: ${examples[0]}` : "Was soll passieren?"}
+          placeholder={examples[0] ? examples[0] : "Was soll passieren?"}
           aria-label="KI fragen oder steuern"
           className="aik-ta"
         />
@@ -274,7 +274,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
 
       {note && <p className="mt-3 text-[14px] font-semibold text-danger">{note}</p>}
 
-      {plan && isAdmin && (
+      {plan && isAdmin && !reply && !pending && (
         <p className="aik-foot">
           {plan.name}: {plan.abilities.join(", ")}.
           {plan.next ? ` Mit ${plan.next.name}: ${plan.next.abilities.join(", ").replace(/^./, (c) => c.toLowerCase())}.` : ""}

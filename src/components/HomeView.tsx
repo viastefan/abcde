@@ -1464,7 +1464,7 @@ export default function HomeView({
           als einzige Hauptaktion · 4 heutige Aufgaben · 5 Team live ·
           6 verteilter Plan · 7 Objekte (Desktop) · 8 Deine KIs ·
           9 Plan mit KI · danach die Übersicht. */}
-      {teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
+      {isLead && teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
       {company && <PlanReleaseCard />}
       {isLead && company && <KiFeed className="mt-8" />}
       {/* Objekt-Tafel und „Plan mit KI"-Karte raus (Stefan, 14.12.2026, 12:20 Uhr):
@@ -1540,7 +1540,7 @@ export default function HomeView({
       )}
 
       {/* ── Festag-Entscheidungen ────────────────────────────────────── */}
-      {festag && festag.decisions.length > 0 && (
+      {isLead && festag && festag.decisions.length > 0 && (
         <section className="mt-10">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-section font-bold tracking-tight">{tr("home.openDecisions")}</h3>
@@ -1657,7 +1657,7 @@ export default function HomeView({
           Belohnungssystem steht WEIT UNTEN im Dashboard — dafür
           präsenter als vorher: grosse Karte mit Pokal-Icon, Coins
           gross und fett, Level + Fortschritt klar lesbar. */}
-      {gameInfo && (
+      {isLead && gameInfo && (
         <button
           type="button"
           onClick={() => onNavigate("fortschritt")}

@@ -2380,7 +2380,7 @@ export default function AppShell({
             Glass, der Inhalt läuft darunter durch. Die Demo-Infoleiste
             (fixierte Pille oben rechts) gehört mit in diese Zone. */}
         <div
-          className={`glass-header sticky top-0 z-50 -mx-6 px-6 pb-4 lg:mx-0 lg:px-0 ${
+          className={`glass-header sticky top-0 z-50 -mx-6 px-6 pb-2 lg:mx-0 lg:px-0 ${
             ""
           }`}
         >

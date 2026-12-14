@@ -786,3 +786,35 @@ html { background: var(--color-paper); }
 .av-ex b { display: block; font-size: 15.5px; font-weight: 700; }
 .av-ex em { display: block; font-style: normal; font-size: 14.5px; font-weight: 600; color: var(--color-soft); }
 .av-form { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
+
+/* ── Schichtende 2.0 (14.12.2026, 16:59 Uhr): ruhiger, nicht markierbar ── */
+.se-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; padding: 34px 26px 28px; background: var(--color-paper); }
+.se-text { margin-top: 20px; font-size: 26px; line-height: 1.16; letter-spacing: -.03em; }
+.se-text b { display: block; }
+.se-text .se-dur { display: block; margin-top: 6px; color: var(--color-faint); font-weight: 800; }
+.se-safe { margin-top: 22px; height: 38px; padding: 0 16px 0 13px; border-radius: 999px; background: var(--color-fill); color: var(--color-soft); font-size: 14.5px; }
+
+/* ── KI-Space 2.0: Iris groß, Überschrift mit grauem Zusatz, Feld einzeilig ── */
+.aik-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 56px; min-height: 84px; }
+.aik .aik-h2 { margin-top: 14px; font-size: clamp(28px, 7.4vw, 34px); line-height: 1.08; font-weight: 800; letter-spacing: -.035em; }
+.aik .aik-h2-dim { color: var(--color-faint); }
+.aik .aik-box { margin-top: 18px; align-items: center; min-height: 60px; padding: 8px 8px 8px 18px; border-radius: 999px; }
+.aik .aik-ta { padding: 6px 0; font-size: 17px; max-height: 120px; }
+.aik .aik-ta::placeholder { font-weight: 600; }
+.aik .aik-reply { margin-top: 16px; padding: 18px; border-radius: 26px; }
+.aik .aik-reply > p { flex: 1 1 0; }
+.aik .aik-again { margin-left: 0; margin-top: 4px; }
+.aik .aik-foot { font-size: 14px; }
+
+/* Adress-Vorschläge (14.12.2026) */
+.as-list { position: absolute; left: -2px; right: -2px; top: calc(100% + 6px); z-index: 40; max-height: 280px; overflow-y: auto; border-radius: 20px; background: var(--page-card, #fff); box-shadow: 0 18px 40px -12px rgba(0,0,0,.28), 0 0 0 1px var(--color-line); padding: 6px; animation: aik-in .25s cubic-bezier(.32,.72,0,1) both; }
+.as-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 12px; border-radius: 14px; text-align: left; font-size: 16px; font-weight: 650; color: var(--color-ink); }
+.as-item:active, .as-item:hover { background: var(--color-fill); }
+.as-item svg { flex: none; color: #c2581f; }
+.dark .as-item svg { color: #f08a4b; }
+.as-t { min-width: 0; flex: 1; line-height: 1.25; }
+.as-z { flex: none; font-variant-numeric: tabular-nums; font-weight: 800; }
+.as-c { flex: none; font-size: 14px; font-weight: 650; color: var(--color-faint); }
+.se-done { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px; font-size: 15px; font-weight: 700; color: var(--color-ink); }
+.se-done svg { flex: none; padding: 3px; width: 22px; height: 22px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); }
+.se-done span { flex-basis: 100%; padding-left: 30px; font-weight: 600; color: var(--color-faint); }

@@ -136,9 +136,14 @@ export default function ShiftSheet({
           ) : otherRunning ? (
             <p className="mt-7 text-center text-[15px] font-medium text-soft">Es läuft gerade eine andere Schicht. Beende sie oben, dann kannst du diese neu starten.</p>
           ) : (
-            <button type="button" disabled={busy} onClick={() => onStart(s.label)} className="mt-7 h-11 w-full rounded-full bg-ink text-[16px] font-semibold text-paper transition hover:opacity-90 active:scale-[0.99] disabled:opacity-50">
+            <>
+            <button type="button" onClick={() => { onClose(); window.dispatchEvent(new Event("schifta:open-nachtrag")); }} className="mt-7 h-11 w-full rounded-full bg-fill text-[16px] font-semibold transition active:scale-[0.99]">
+              Änderung anfragen
+            </button>
+            <button type="button" disabled={busy} onClick={() => onStart(s.label)} className="mt-2.5 h-11 w-full rounded-full bg-ink text-[16px] font-semibold text-paper transition hover:opacity-90 active:scale-[0.99] disabled:opacity-50">
               {s.label ? `${s.label} jetzt starten` : "Neue Schicht starten"}
             </button>
+            </>
           )}
         </div>
       )}

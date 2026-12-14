@@ -353,7 +353,7 @@ export default function AppTopBar({
     // KLEINER/kompakter (etwas weniger Höhe), dafür DICKER/kräftiger
     // (extrabold Schrift, stärkere Striche) — Basis 24 px bzw.
     // Safe-Area + 16 px statt 28/+20.
-    <div ref={wrapRef} className="top-wrap pt-[max(1.5rem,calc(env(safe-area-inset-top)+1rem))]">
+    <div ref={wrapRef} className="top-wrap pt-[max(1rem,calc(env(safe-area-inset-top)+0.25rem))]">
       {/* Kopfzeile (Stefan, 20:26 + 20:34 + 20:35 Uhr): Rundes
           Profilfoto eingereiht, daneben der Name — Unternehmen bzw.
           Profilname. Tipp auf den Namen öffnet den Wechsler. Alles

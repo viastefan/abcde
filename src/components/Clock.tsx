@@ -534,6 +534,27 @@ export default function Clock({
   );
   const done = useMemo(() => allShifts.filter((s) => s.status === "done"), [allShifts]);
 
+  // Automatisch beendete Schicht (Stefan, 14.12.2026, 17:00 Uhr): Endet eine
+  // Schicht ohne Tipp auf „Beenden" (Auto-Ende, anderes Gerät), kommt
+  // trotzdem das Sicherungs-Pop-up — nie still.
+  const prevActiveRef = useRef<{ id: string; label?: string | null } | null>(null);
+  const manualStopAt = useRef(0);
+  useEffect(() => {
+    const prev = prevActiveRef.current;
+    if (prev && !active) {
+      const ended = allShifts.find((x) => x.id === prev.id && x.status === "done");
+      if (ended && Date.now() - manualStopAt.current > 20000) {
+        window.dispatchEvent(
+          new CustomEvent("schifta:schichtende", {
+            detail: { satz: naechsterSchlussSatz(), offline: false, dur: formatDuration(netMs(ended)), where: ended.label || undefined },
+          }),
+        );
+      }
+    }
+    prevActiveRef.current = active ? { id: active.id, label: active.label } : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.id, allShifts]);
+
   const todayMs = useMemo(() => {
     const today = new Date().toDateString();
     return allShifts
@@ -651,6 +672,7 @@ export default function Clock({
         if (useLabel) window.dispatchEvent(new CustomEvent("schifta:shift-started", { detail: { label: useLabel } }));
       }
       if (kind === "stop" && active) {
+        manualStopAt.current = Date.now();
         // Feierabend-Pop-up (Stefan, 12.12.2026, 11:17/11:20 Uhr):
         // „Endlich geschafft!" + immer anderer Abschluss-Satz + Iris
         // + Vertrauens-Siegel (ShiftEndOverlay in der AppShell).
@@ -1379,25 +1401,35 @@ export default function Clock({
                     const t1 = s.endAt ? new Date(s.endAt).getTime() : nowMs;
                     const span = Math.max(1, t1 - t0);
                     const pct = (t: number) => `${(Math.min(Math.max(t - t0, 0), span) / span) * 100}%`;
+                    const ended = s.status !== "running";
                     return (
                       <div className="mt-4">
-                        <div className={`tl-bar ${s.status === "running" ? "is-running" : ""}`}>
-                          {(s.breaks || []).map((br) => {
-                            const bs = new Date(br.startAt).getTime();
-                            const be = br.endAt ? new Date(br.endAt).getTime() : t1;
-                            return (
-                              <span
-                                key={br.id}
-                                className="tl-pause"
-                                style={{ left: pct(bs), width: `calc(${pct(be)} - ${pct(bs)})` }}
-                              />
-                            );
-                          })}
-                        </div>
-                        <h3 className="mt-3 text-[17px] font-bold tabular-nums tracking-tight">
+                        {!ended && (
+                          <div className="tl-bar is-running">
+                            {(s.breaks || []).map((br) => {
+                              const bs = new Date(br.startAt).getTime();
+                              const be = br.endAt ? new Date(br.endAt).getTime() : t1;
+                              return (
+                                <span
+                                  key={br.id}
+                                  className="tl-pause"
+                                  style={{ left: pct(bs), width: `calc(${pct(be)} - ${pct(bs)})` }}
+                                />
+                              );
+                            })}
+                          </div>
+                        )}
+                        <h3 className={`${ended ? "" : "mt-3 "}text-[17px] font-bold tabular-nums tracking-tight`}>
                           {clockTime(s.startAt)} {tr("absence.until")} {s.endAt ? tr("shift.clock", { time: clockTime(s.endAt) }) : tr("shift.now")}
                           {(s.breaks || []).length > 0 ? `, ${s.breaks.length === 1 ? tr("shift.oneBreak") : tr("shift.nBreaks", { n: s.breaks.length })}` : ""}
                         </h3>
+                        {ended && (
+                          <p className="se-done">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                            Beendet und gesichert
+                            <span>Antippen: ändern oder neu starten</span>
+                          </p>
+                        )}
                       </div>
                     );
                   })()}

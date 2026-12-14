@@ -80,7 +80,7 @@ export default function ShiftEndOverlay() {
         </span>
         <p className="se-text">
           <b>{data.satz}</b>
-          {data.dur && <span> {data.dur} gearbeitet{data.where ? `, ${data.where}` : ""}.</span>}
+          {data.dur && <span className="se-dur">{data.dur} gearbeitet{data.where ? `, ${data.where}` : ""}.</span>}
         </p>
         <p className="se-safe">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -89,9 +89,6 @@ export default function ShiftEndOverlay() {
           </svg>
           {data.offline ? t("shiftEnd.securing") : t("shiftEnd.secured")}
         </p>
-        <span className="mt-6 block h-1 w-16 overflow-hidden rounded-full bg-fill" aria-hidden>
-          <span className="seal2-timer block h-full w-full rounded-full bg-soft/50" />
-        </span>
       </div>
     </div>
   );

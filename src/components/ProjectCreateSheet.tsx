@@ -22,7 +22,7 @@
 import { useEffect, useState } from "react";
 import type { JobSite } from "@/lib/types";
 import Sheet from "./Sheet";
-import PlaceSearch from "./PlaceSearch";
+import AddressSearch, { type Addr } from "./AddressSearch";
 
 export const CREATE_PROJECT_EVENT = "schifta:create-project";
 export const SITES_CHANGED_EVENT = "schifta:sites-changed";
@@ -53,6 +53,7 @@ export default function ProjectCreateSheet({
 }) {
   const editing = Boolean(site);
   const [name, setName] = useState("");
+  const [search, setSearch] = useState("");
   const [street, setStreet] = useState("");
   const [zip, setZip] = useState("");
   const [city, setCity] = useState("");
@@ -165,12 +166,24 @@ export default function ProjectCreateSheet({
         />
 
         <div className="pcs-group">
-          <PlaceSearch
-            inputCls="pcs-in"
-            wrapCls="relative pcs-row"
-            placeholder="Ort oder PLZ suchen"
-            credit={false}
-            onSelect={(p) => {
+          <AddressSearch
+            value={search}
+            onChange={setSearch}
+            placeholder="Adresse, Ort oder PLZ suchen"
+            className="pcs-in"
+            ariaLabel="Adresse, Ort oder Postleitzahl suchen"
+            onPickAddress={(a: Addr) => {
+              setSearch("");
+              if (a.street) setStreet(a.street);
+              if (a.zip) setZip(a.zip);
+              if (a.city) setCity(a.city);
+              setLat(String(a.lat));
+              setLng(String(a.lng));
+              if (!name.trim() && a.city) setName(a.street ? `${a.street}` : a.city);
+              setNote("");
+            }}
+            onPickPlace={(p) => {
+              setSearch("");
               setZip(p.zip);
               setCity(p.place);
               setLat(String(p.lat));
@@ -179,16 +192,24 @@ export default function ProjectCreateSheet({
               setNote(`${p.zip} ${p.place} übernommen. Straße und Hausnummer fehlen noch.`);
             }}
           />
-          <div className="pcs-row">
-            <input
-              value={street}
-              onChange={(e) => setStreet(e.target.value)}
-              placeholder="Straße und Hausnummer"
-              className="pcs-in"
-              aria-label="Straße und Hausnummer des Einsatzorts"
-              autoComplete="street-address"
-            />
-          </div>
+          <AddressSearch
+            value={street}
+            onChange={setStreet}
+            context={[zip, city].filter(Boolean).join(" ")}
+            placeholder="Straße und Hausnummer"
+            className="pcs-in"
+            ariaLabel="Straße und Hausnummer des Einsatzorts"
+            autoComplete="street-address"
+            minChars={3}
+            onPickAddress={(a: Addr) => {
+              if (a.street) setStreet(a.street);
+              if (a.zip) setZip(a.zip);
+              if (a.city) setCity(a.city);
+              setLat(String(a.lat));
+              setLng(String(a.lng));
+              setNote("");
+            }}
+          />
           <div className="pcs-row pcs-split">
             <input
               value={zip}
