@@ -197,6 +197,17 @@ struct Avatar: View {
 
 /// Zeile mit Zeichen (ohne Fläche dahinter), Titel und optionalem Wert.
 struct RowLabel: View {
+    /// System-Symbol → 3D-Zeichen aus dem Web (Assets „i3d-…").
+    static let image3D: [String: String] = [
+        "tray.fill": "i3d-glocke",
+        "clock.fill": "i3d-uhr",
+        "checklist": "i3d-aufgaben",
+        "calendar": "i3d-kalender",
+        "building.2.fill": "i3d-objekte",
+        "doc.text.fill": "i3d-dokumente",
+        "hand.raised.fill": "i3d-kontrolle",
+        "envelope.fill": "i3d-chat",
+    ]
     let symbol: String
     let title: String
     var value: String? = nil
@@ -206,10 +217,19 @@ struct RowLabel: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(.title3, design: .default, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 30)
+            // 3D-Zeichen wie im Web, wo es eines gibt (14.12.2026);
+            // sonst das System-Symbol.
+            if let image = RowLabel.image3D[symbol] {
+                Image(image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 30, height: 30)
+            } else {
+                Image(systemName: symbol)
+                    .font(.system(.title3, design: .default, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .frame(width: 30)
+            }
             Text(title)
                 .font(Typo.body)
                 .foregroundStyle(tint)
