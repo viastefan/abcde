@@ -344,6 +344,15 @@ export default function AdminPlanning() {
                     {dateLabel(a.from)} – {dateLabel(a.to)}
                     {a.note ? ` · ${a.note}` : ""}
                   </p>
+                  {a.kind === "krank" && (
+                    a.attachment ? (
+                      <a href={a.attachment.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[14px] font-semibold text-primary">
+                        Krankmeldung ansehen
+                      </a>
+                    ) : (
+                      <p className="mt-1 text-[14px] text-soft">Noch keine Krankmeldung hochgeladen.</p>
+                    )
+                  )}
                 </div>
                 <div className="flex gap-2">
                   <button

@@ -1060,6 +1060,8 @@ export type Absence = {
   /** YYYY-MM-DD */
   to: string;
   note?: string;
+  /** Krankmeldung (Foto oder PDF), von der Person hochgeladen. */
+  attachment?: { url: string; name: string; mime: string; uploadedAt: string };
   status: AbsenceStatus;
   decidedBy?: string;
   decidedAt?: string;

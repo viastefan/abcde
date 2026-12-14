@@ -26,6 +26,13 @@ async function mayRead(email: string, rel: string): Promise<boolean> {
     const theirs = other ? await companyOfUser(other) : null;
     return Boolean(myCompany && theirs && myCompany.id === theirs.id);
   }
+  if (kind === "absences") {
+    // tmax/absences/<Firma>/<E-Mail der Person>/<Datei>: nur die Person selbst
+    // und die Leitung derselben Firma sehen Krankmeldungen.
+    if (!myCompany || seg[2] !== myCompany.id) return false;
+    const owner = decodeURIComponent(seg[3] || "").toLowerCase();
+    return owner === email.toLowerCase() || me.role === "lead";
+  }
   if (kind === "tasks") {
     const task = await getJson<Task>(`tmax/tasks/${seg[2]}.json`);
     if (!task) return false;

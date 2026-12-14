@@ -80,6 +80,45 @@ export default function AbsencesView() {
     void load();
   }
 
+  async function attach(id: string, file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    setHint("");
+    try {
+      let dataUrl: string = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result));
+        r.onerror = () => rej(new Error("lesen"));
+        r.readAsDataURL(file);
+      });
+      if (file.type.startsWith("image/") && dataUrl.length > 1_500_000) {
+        const img = await new Promise<HTMLImageElement>((res, rej) => {
+          const i = new Image();
+          i.onload = () => res(i);
+          i.onerror = () => rej(new Error("bild"));
+          i.src = dataUrl;
+        });
+        const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k);
+        c.height = Math.round(img.height * k);
+        c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+        dataUrl = c.toDataURL("image/jpeg", 0.82);
+      }
+      const res = await fetch("/api/absences/attach", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, dataUrl, name: file.name }),
+      });
+      const d = await res.json().catch(() => ({}));
+      setHint(res.ok ? "Krankmeldung gespeichert." : d.error || "Der Upload hat nicht geklappt.");
+    } catch {
+      setHint("Der Upload hat nicht geklappt.");
+    }
+    setBusy(false);
+    void load();
+  }
+
   async function cancel(id: string) {
     setBusy(true);
     await fetch("/api/absences", {
@@ -198,6 +237,18 @@ export default function AbsencesView() {
                     {kindLabel(a.kind)}, {dateLabel(a.from, locale)}{a.to !== a.from ? ` ${tr("absence.until")} ${dateLabel(a.to, locale)}` : ""}
                   </p>
                   {a.note && <p className="truncate text-[14px] font-medium text-soft">{a.note}</p>}
+                  {a.kind === "krank" && (
+                    a.attachment ? (
+                      <a href={a.attachment.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[14px] font-semibold text-primary">
+                        Krankmeldung ansehen
+                      </a>
+                    ) : (
+                      <label className="mt-1 inline-block cursor-pointer text-[14px] font-semibold text-primary">
+                        Krankmeldung hochladen
+                        <input type="file" accept="image/*,application/pdf" className="sr-only" disabled={busy} onChange={(e) => void attach(a.id, e.target.files?.[0])} />
+                      </label>
+                    )
+                  )}
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   <span className={`rounded-full px-3 py-1 text-[14px] font-semibold ${statusChip(a.status)}`}>
