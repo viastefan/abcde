@@ -1289,6 +1289,7 @@ export type NotificationKind =
   | "contract.deadline" // Kündigungsfrist am Objekt naht (Objekt-Akte, an den Admin)
   | "plan.release" // Plan für einen Zeitraum verteilt (an die Mitarbeitenden)
   | "plan.response" // Zusage/Änderungswunsch zum Plan (an den Admin)
+  | "shift.start" // Schicht gestartet (an den Admin, 14.12.2026)
   | "shift.done" // Schicht beendet (an die Person selbst und den Admin, 13.12.2026)
   | "note.damage"; // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
 

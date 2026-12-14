@@ -4981,3 +4981,42 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 .au-start-legal { display: flex; justify-content: center; gap: 18px; margin: 4px 0 0; padding-bottom: 6px; font-size: 14px; font-weight: 600; }
 .au-start-legal a { color: var(--au-faint, var(--color-faint)); text-decoration: none; padding: 8px 4px; }
 @media (min-width: 1024px) { .au-start-legal { display: none; } }
+
+/* Anmelden: Zurück in jedem Schritt (14.12.2026) */
+.au-back { position: absolute; top: 14px; left: 18px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px; font-size: 16px; font-weight: 700; color: var(--au-ink, var(--color-ink)); }
+.au-back:active { opacity: .6; }
+.au-head:has(.au-back) .au-grip { margin-bottom: 14px; }
+.au-head:has(.au-back) .au-title { margin-top: 18px; }
+@media (min-width: 1024px) {
+  .au-root .au-back { position: static; margin: 0 0 22px -6px; }
+  .au-head:has(.au-back) .au-title { margin-top: 0; }
+}
+.au-steps { display: flex; gap: 6px; width: 96px; margin: 0 0 0 auto; padding-top: 8px; }
+.au-steps i { flex: 1; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--au-ink, var(--color-ink)) 14%, transparent); transition: background-color .5s cubic-bezier(.32,.72,0,1); }
+.au-steps i.is-on { background: var(--au-ink, var(--color-ink)); }
+.au-swap { animation: au-swap .45s cubic-bezier(.32,.72,0,1) both; }
+@keyframes au-swap { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .au-swap { animation: none; } }
+/* Handy: Fortschritt neben dem Zurück statt unter dem Griff */
+@media (max-width: 1023px) { .au-steps { position: absolute; top: 28px; left: 50%; transform: translateX(-50%); width: 64px; margin: 0; padding: 0; } .au-grip { display: none; } }
+@media (min-width: 1024px) { .au-root .au-head { display: flex; flex-wrap: wrap; align-items: center; } .au-root .au-head .au-back { margin-bottom: 22px; } .au-root .au-head .au-steps { margin-bottom: 22px; padding-top: 0; margin-left: auto; } .au-root .au-head .au-title { flex: 0 0 100%; } }
+@media (max-width: 1023px) { .au-head:has(.au-back) .au-title { margin-top: 52px; } .au-head:has(.au-back) .au-x { top: 12px; } }
+/* Einladen: Foto-Kacheln wie auf der Website */
+.ivm { position: relative; border-radius: 26px; overflow: hidden; background: var(--color-fill); isolation: isolate; }
+.ivm-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 5px; padding: 5px; }
+.ivm-tile { border-radius: 16px; background-size: cover; background-position: center; filter: saturate(.85); opacity: 0; animation: ivm-in .7s cubic-bezier(.32,.72,0,1) calc(var(--i) * 55ms) both; }
+.ivm::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, #0c0b0a 46%, transparent); z-index: 0; }
+.ivm-front { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; }
+.ivm .ivc-face { box-shadow: 0 0 0 3px rgba(255,255,255,.92), 0 10px 24px -8px rgba(0,0,0,.5); }
+.ivm .ivc-ghost { color: rgba(255,255,255,.7); background: rgba(255,255,255,.18); backdrop-filter: blur(8px); box-shadow: 0 0 0 2px rgba(255,255,255,.4); }
+.ivm .ivc-core { background: #fff; color: #171717; box-shadow: 0 12px 30px -10px rgba(0,0,0,.55); }
+@keyframes ivm-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.ivs-hero { padding: 4px 0 16px; min-height: 0; display: block; }
+.ivs-title { font-size: 26px; line-height: 1.16; font-weight: 700; letter-spacing: -.025em; text-align: left; }
+.ivs-title-soft { color: var(--color-faint); }
+.ivk { text-align: left; }
+.ivk .ivm { margin-bottom: 16px; }
+.ivk-title { margin-top: 0; margin-bottom: 18px; font-size: 22px; line-height: 1.2; }
+@media (prefers-reduced-motion: reduce) { .ivm-tile { animation: none; opacity: 1; } }
+
+.ivs-hero { padding-top: 34px; }

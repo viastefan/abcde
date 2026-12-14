@@ -1,6 +1,7 @@
 "use client";
 
 
+import { createPortal } from "react-dom";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { enqueueStamp, flushQueue, loadQueue, type QueuedStamp } from "@/lib/offlinequeue";
 import { patchShiftWithRetry } from "@/lib/shiftaction";
@@ -335,6 +336,12 @@ export default function Clock({
     }
   }, []);
   const [busy, setBusy] = useState(false);
+  // Schwebende Steuerung (Stefan, 14.12.2026): Liegt die Uhr mit Pause/Beenden
+  // außerhalb des Bildschirms, steht sie unten als Leiste — Beenden ist immer erreichbar.
+  const timerRowRef = useRef<HTMLDivElement | null>(null);
+  const [rowVisible, setRowVisible] = useState(true);
+  const [dockOn, setDockOn] = useState(false);
+
   const [hint, setHint] = useState("");
   // Positive Spiel-Rückmeldung zum Schichtende (Gamification).
   const [cheer, setCheer] = useState<string | null>(null);
@@ -1095,8 +1102,44 @@ export default function Clock({
     if (getActiveSite() !== activeObjectName) setActiveSiteContext(activeObjectName);
   }, [activeId, activeObjectName]);
 
+  const hasActive = Boolean(active);
+  useEffect(() => {
+    setDockOn(true);
+  }, []);
+  useEffect(() => {
+    const el = timerRowRef.current;
+    if (!el || !hasActive || typeof IntersectionObserver === "undefined") {
+      setRowVisible(true);
+      return;
+    }
+    const io = new IntersectionObserver(([e]) => setRowVisible(e.isIntersecting && e.intersectionRatio > 0.9), { threshold: [0, 0.9, 1] });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasActive, part]);
+  const dock =
+    dockOn && active && !rowVisible && part !== "records"
+      ? createPortal(
+          <div className="shift-dock" role="group" aria-label={tr("shift.endShift")}>
+            <span className={`shift-dock-dot ${active.status === "paused" ? "is-paused" : ""}`} aria-hidden />
+            <span className="shift-dock-time tabular-nums">
+              {active.status === "paused" && openBreak
+                ? timerText(serverNow() - new Date(openBreak.startAt).getTime())
+                : timerText(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}
+            </span>
+            <button onClick={() => act(active.status === "paused" ? "resume" : "pause")} disabled={busy} className={`shift-pill ${active.status === "paused" ? "is-resume" : "is-pause"}`}>
+              {active.status === "paused" ? tr("shift.continue") : tr("shift.pause")}
+            </button>
+            <button onClick={() => act("stop")} disabled={busy} className="shift-pill is-stop">
+              {busy ? tr("shift.ending") : tr("shift.end")}
+            </button>
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
     <div className="w-full">
+      {dock}
       {part !== "records" && (<>
       {/* Status-Karte (Bündel 11): Status, Objekt, Standort, Arbeitszeit —
           alles auf einen Blick, ohne Dekor und ohne Erklärtext. */}
@@ -1260,7 +1303,7 @@ export default function Clock({
                 {/* Zeit und Tasten (Stefan, 13.12.2026, 19:30 Uhr): Die Uhr
                     links, rechts daneben klar beschriftet „Pause" bzw.
                     „Weiter" und „Beenden" — am Handy darunter. */}
-                <div className="shift-timerow">
+                <div className="shift-timerow" ref={timerRowRef}>
                   <p className="font-display text-[60px] font-extrabold leading-none tabular-nums tracking-[-0.05em]">
                     {active.status === "paused" && openBreak
                       ? timerText(serverNow() - new Date(openBreak.startAt).getTime())

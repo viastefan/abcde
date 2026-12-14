@@ -86,7 +86,15 @@ export default function InviteLandingPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-6 pb-16">
-      <div className="flex flex-1 flex-col justify-center py-12">
+      <div className="pt-[max(1.25rem,env(safe-area-inset-top))]">
+        <a href="/login" className="inline-flex h-11 items-center gap-1.5 text-[16px] font-bold text-ink">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+          Zurück
+        </a>
+      </div>
+      <div className="flex flex-1 flex-col justify-center py-6">
         <div className="animate-rise flex flex-col items-center text-center">
           <Logo size={88} />
           <p className="mt-4 text-[30px] font-bold tracking-tight">{BRAND.name}</p>

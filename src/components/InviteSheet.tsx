@@ -71,6 +71,33 @@ export function InviteCloud({ members, size = 168 }: { members: Member[]; size?:
   );
 }
 
+const MOSAIC = [
+  "/photos/portrait-kraft-1.jpg",
+  "/photos/hotel-reinigung-2.jpg",
+  "/photos/team-einsatz-2.jpg",
+  "/photos/einsatz-anfahrt-1.jpg",
+  "/photos/boden-reinigung-1.jpg",
+  "/photos/sanitaer-detail-1.jpg",
+  "/photos/praxis-raum-1.jpg",
+  "/photos/reinigungswagen-1.jpg",
+];
+
+/** Foto-Kacheln wie auf der Website, davor die Gesichter des Teams. */
+export function InviteMosaic({ members, height = 200 }: { members: Member[]; height?: number }) {
+  return (
+    <div className="ivm" style={{ height }}>
+      <div className="ivm-grid" aria-hidden>
+        {MOSAIC.map((src, i) => (
+          <span key={src} className="ivm-tile" style={{ backgroundImage: `url(${src})`, ["--i" as string]: i }} />
+        ))}
+      </div>
+      <div className="ivm-front">
+        <InviteCloud members={members} size={Math.round(height * 0.74)} />
+      </div>
+    </div>
+  );
+}
+
 export default function InviteSheetHost() {
   const [open, setOpen] = useState(false);
   const [members, setMembers] = useState<Member[]>([]);
@@ -168,15 +195,17 @@ export default function InviteSheetHost() {
   return (
     <Sheet open={open} onClose={() => setOpen(false)} label="Einladen">
       <div className="ivs">
-        <div className="ivs-hero">{open && <InviteCloud members={members} />}</div>
-        <h2 className="ivs-title">{done ? (done.sent ? "Einladung ist raus" : "Link zum Weitergeben") : "Team einladen"}</h2>
-        <p className="ivs-sub">
-          {done
-            ? done.sent
-              ? `${done.email} bekommt gleich eine Mail und ist nach dem Anmelden dabei.`
-              : `Die Mail an ${done.email} ging nicht raus. Teile den Link direkt.`
-            : "Wer dazukommt, sieht seine Schichten, Aufgaben und den Team-Chat sofort."}
-        </p>
+        <div className="ivs-hero">{open && <InviteMosaic members={members} />}</div>
+        <h2 className="ivs-title">
+          {done ? (done.sent ? "Einladung ist raus. " : "Link zum Weitergeben. ") : "Team einladen. "}
+          <span className="ivs-title-soft">
+            {done
+              ? done.sent
+                ? `${done.email} bekommt gleich eine Mail und ist nach dem Anmelden dabei.`
+                : `Die Mail an ${done.email} ging nicht raus, teile den Link direkt.`
+              : "Wer dazukommt, sieht Schichten, Aufgaben und den Team-Chat sofort."}
+          </span>
+        </h2>
 
         {done ? (
           <div className="ivs-form">
@@ -187,6 +216,11 @@ export default function InviteSheetHost() {
             ) : (
               <button type="button" onClick={() => setDone(null)} className="ivs-main">
                 Weitere Person einladen
+              </button>
+            )}
+            {done.sent && done.path && (
+              <button type="button" onClick={() => void shareLink(done.path)} className="ivs-quiet">
+                {copied ? "Link kopiert" : "Mail nicht angekommen? Link teilen"}
               </button>
             )}
             <button type="button" onClick={() => setOpen(false)} className="ivs-quiet">
@@ -254,9 +288,10 @@ export default function InviteSheetHost() {
 export function InviteCard({ members }: { members: Member[] }) {
   return (
     <section className="ivk" aria-label="Team einladen">
-      <InviteCloud members={members} size={120} />
-      <h3 className="ivk-title">Hol dein Team dazu</h3>
-      <p className="ivk-sub">Schichten planen, Zeiten sehen, Aufgaben verteilen: mit deinem Team geht das erst richtig los.</p>
+      <InviteMosaic members={members} height={170} />
+      <h3 className="ivk-title">
+        Hol dein Team dazu. <span className="ivs-title-soft">Schichten planen, Zeiten sehen, Aufgaben verteilen.</span>
+      </h3>
       <button type="button" onClick={() => window.dispatchEvent(new Event(INVITE_EVENT))} className="ivs-main">
         Einladen
       </button>

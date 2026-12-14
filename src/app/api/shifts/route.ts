@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import { NextResponse, after } from "next/server";
+import { after as runAfter } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { evaluateGeoFlag } from "@/lib/geo";
@@ -243,6 +244,20 @@ export async function POST(req: Request) {
     `Schicht gestartet · ${shift.label || "Ohne Objekt"} · Start ${shift.startAt}${shift.startGeo ? " · Start-Ort erfasst" : ""}${shift.offline ? " · offline erfasst" : ""}`,
   );
   if (flag) await flagAdmin({ me: user, company, flag });
+  // Start-Meldung an den Admin (Stefan, 14.12.2026): Wer startet, erscheint
+  // live bei der Leitung — als Eintrag in den Hinweisen und als Push.
+  const ownerMail = company?.ownerEmail?.toLowerCase();
+  if (company && ownerMail && ownerMail !== user.email.toLowerCase()) {
+    runAfter(async () => {
+      await notifyUser({
+        userEmail: ownerMail,
+        companyId: company.id,
+        kind: "shift.start",
+        title: `${(user.name || user.email).split(" ")[0]} hat die Schicht gestartet`,
+        body: shift.label ? shift.label : "Ohne Objekt",
+      }).catch(() => undefined);
+    });
+  }
   return NextResponse.json({ shift }, { status: 201 });
 }
 

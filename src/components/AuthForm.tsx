@@ -707,6 +707,27 @@ export default function AuthForm({
               onPointerCancel={onDragEnd}
             >
               <span className="au-grip" aria-hidden />
+              <button
+                type="button"
+                className="au-back"
+                onClick={() => {
+                  if (step === "code") {
+                    setStep("email");
+                    setCode("");
+                    setError("");
+                  } else if (window.matchMedia("(min-width: 1024px)").matches) router.push("/");
+                  else closeSheet();
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+                </svg>
+                {t("auth.back")}
+              </button>
+              <span className="au-steps" role="progressbar" aria-valuemin={1} aria-valuemax={2} aria-valuenow={step === "code" ? 2 : 1}>
+                <i className="is-on" />
+                <i className={step === "code" ? "is-on" : ""} />
+              </span>
               <button type="button" className="au-x" aria-label={t("cal.close")} onClick={closeSheet}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" aria-hidden>
                   <path d="M6 6l12 12M18 6L6 18" />
@@ -719,7 +740,7 @@ export default function AuthForm({
             </div>
 
             <form onSubmit={submit} noValidate className="au-form" autoComplete="on">
-              <div className="au-body">
+              <div className="au-body au-swap" key={step}>
                 {oauthNotice && <p className="au-note">{oauthNotice}</p>}
                 {inviteToken && step === "email" && (
                   <p className="au-note">

@@ -893,9 +893,10 @@ function SidebarHead({
                   einer Zeile rechts auf derselben Linie, gleiche Abstände. */}
               <span className="sb-headrow flex min-w-0 items-center gap-2">
                 <span className="sb-word min-w-0 flex-1 truncate">{BRAND.name}</span>
-                <span className="sb-role shrink-0">{badgeLabel}</span>
                 <span className="sb-tarif shrink-0">{TARIFE[tarif].name}</span>
                 <WishButton />
+                {backBtn}
+                {toggleBtn}
               </span>
             </>
           ) : (
@@ -2264,21 +2265,6 @@ export default function AppShell({
           {!sbCollapsed && <span className="flex-1 text-left text-[15px] font-semibold">{t("nav.search")}</span>}
           {!sbCollapsed && <span className="text-[14px] font-semibold opacity-70">⌘K</span>}
         </button>
-        {!sbCollapsed && (
-          <>
-            <SideHeadBtn label={t("nav.back")} onClick={goBack} disabled={navDepth <= 0}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M15 5l-7 7 7 7" />
-              </svg>
-            </SideHeadBtn>
-            <SideHeadBtn label={t("nav.collapseSidebar")} onClick={toggleSidebar}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <rect x="3.5" y="4.5" width="17" height="15" rx="4" />
-                <path d="M9.5 4.5v15" />
-              </svg>
-            </SideHeadBtn>
-          </>
-        )}
         </div>
 
         <nav className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto pb-2" aria-label={t("nav.main")}>
