@@ -45,13 +45,9 @@ function AppleIcon() {
   );
 }
 
-const LOGIN_SLIDES = [
-  "/media/login/slide-1.mp4",
-  "/media/login/slide-2.mp4",
-  "/media/login/slide-3.mp4",
-  "/media/login/slide-4.mp4",
-];
-const POSTER = "/media/login/poster.jpg";
+// EIN ruhiger Loop aus den Szenen der App (14.12.2026) statt Stock-Filmen.
+const LOGIN_SLIDES = ["/media/login/loop.mp4"];
+const POSTER = "/media/login/loop-poster.jpg";
 const LAST_KEY = "schifta:last-login";
 
 /**
@@ -61,27 +57,46 @@ const LAST_KEY = "schifta:last-login";
  * <img> stehen — ein Bild kann keinen Knopf zeigen.
  */
 function LoginVideo() {
-  const [idx, setIdx] = useState(0);
+  const idx = 0;
   const [playing, setPlaying] = useState(false);
   const [blocked, setBlocked] = useState(false);
-  const [fade, setFade] = useState(true);
+  const fade = true;
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setBlocked(true);
-      return;
-    }
-    const t = window.setInterval(() => {
-      if (document.hidden) return;
-      setFade(false);
-      window.setTimeout(() => {
-        setIdx((i) => (i + 1) % LOGIN_SLIDES.length);
-        setFade(true);
-      }, 600);
-    }, 4200);
-    return () => window.clearInterval(t);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setBlocked(true);
   }, []);
+
+  // Statusleiste = Farbe des Videos (14.12.2026): oberer Streifen des
+  // aktuellen Bildes, mit dem Abdunkel-Verlauf gemischt, als Theme-Farbe.
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || blocked) return;
+    const cv = document.createElement("canvas");
+    cv.width = 8;
+    cv.height = 2;
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    const tick = () => {
+      try {
+        ctx.drawImage(v, 0, 0, v.videoWidth, Math.max(2, v.videoHeight * 0.03), 0, 0, 8, 2);
+        const d = ctx.getImageData(0, 0, 8, 2).data;
+        let r = 0, g = 0, b = 0;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+        const n = d.length / 4;
+        const k = 0.62; // der Abdunkel-Verlauf oben (~38 %)
+        const hex = [r, g, b].map((c) => Math.round((c / n) * k).toString(16).padStart(2, "0")).join("");
+        document.documentElement.dataset.authColor = `#${hex}`;
+        window.dispatchEvent(new Event("schifta:sheet"));
+      } catch {}
+    };
+    tick();
+    const t = window.setInterval(tick, 700);
+    return () => {
+      window.clearInterval(t);
+      delete document.documentElement.dataset.authColor;
+    };
+  }, [blocked, playing]);
 
   useEffect(() => {
     const v = ref.current;
@@ -261,6 +276,43 @@ export default function AuthForm({
       vv.removeEventListener("scroll", update);
     };
   }, []);
+
+  // Das Formular scrollt nie (Stefan, 14.12.2026): passt der Inhalt nicht
+  // über die Tastatur, schrumpft alles gleichmäßig (--au-s), statt zu scrollen.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.setProperty("--au-s", "1");
+      const head = el.querySelector<HTMLElement>(".au-head");
+      const body = el.querySelector<HTMLElement>(".au-body");
+      const foot = el.querySelector<HTMLElement>(".au-foot");
+      const glass = el.querySelector<HTMLElement>(".au-statusglass");
+      if (!head || !body || !foot) return;
+      const vv = window.visualViewport;
+      const vh = vv ? vv.height : window.innerHeight;
+      const avail = vh - (glass?.offsetHeight || 0) - 8;
+      const natural = head.offsetHeight + body.scrollHeight + foot.offsetHeight;
+      const k = Math.max(0.6, Math.min(1, avail / natural));
+      el.style.setProperty("--au-s", k.toFixed(3));
+    };
+    let raf = 0;
+    const run = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(fit);
+    };
+    run();
+    const t = window.setTimeout(run, 380);
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", run);
+    window.addEventListener("resize", run);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+      vv?.removeEventListener("resize", run);
+      window.removeEventListener("resize", run);
+    };
+  }, [formOpen, step, mode, error, oauth.google, oauth.apple, invite]);
 
   useEffect(() => {
     if (!inviteToken) return;
@@ -600,6 +652,7 @@ export default function AuthForm({
             onPointerCancel={onLiftEnd}
             onClickCapture={onLiftClickCapture}
           >
+            <span className="au-start-grip" aria-hidden />
             <h2 className="au-start-title">
               {mode === "register" ? (
                 <>
@@ -611,23 +664,23 @@ export default function AuthForm({
                 </>
               )}
             </h2>
-            <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
-              {mode === "register" ? t("auth.createAccount") : t("auth.signIn")}
-            </button>
-            <div className="au-start-row">
-              <Link href={switchHref} className="au-text-btn au-on-media" tabIndex={formOpen ? -1 : 0}>
+            <div className="au-start-btns">
+              <button type="button" className="au-primary" onClick={() => setFormOpen(true)} tabIndex={formOpen ? -1 : 0}>
+                {mode === "register" ? t("auth.createAccount") : t("auth.signIn")}
+              </button>
+              <Link href={switchHref} className="au-secondary" tabIndex={formOpen ? -1 : 0}>
                 {mode === "register" ? t("auth.signIn") : t("auth.createAccount")}
               </Link>
-              <button
-                type="button"
-                className="au-text-btn au-on-media"
-                onClick={() => void startDemo()}
-                disabled={demoBusy}
-                tabIndex={formOpen ? -1 : 0}
-              >
-                {demoBusy ? t("auth.demoLoading") : t("auth.demo")}
-              </button>
             </div>
+            <button
+              type="button"
+              className="au-demo-link"
+              onClick={() => void startDemo()}
+              disabled={demoBusy}
+              tabIndex={formOpen ? -1 : 0}
+            >
+              {demoBusy ? t("auth.demoLoading") : t("auth.demo")}
+            </button>
             {demoError && <p className="au-start-error" role="alert">{demoError}</p>}
             <div className="au-install empty:hidden">
               <InstallButton variant="login" />
@@ -655,10 +708,6 @@ export default function AuthForm({
                   <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
               </button>
-              <div className="au-mark">
-                <IrisMarkTon size={30} />
-                <span>{BRAND.name}</span>
-              </div>
               <h1 id="au-title" className="au-title" aria-label={title}>
                 <span>{titleParts[0]}</span> <span className="au-title-dim">{titleParts[1]}</span>{" "}
                 <span className={step === "code" ? "break-all" : undefined}>{titleParts[2]}</span>

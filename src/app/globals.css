@@ -4889,3 +4889,57 @@ html:not(.dark) .shift-start::before {
 .shift-ready-chip i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px rgba(194, 88, 31, .16); animation: ready-pulse 2.4s ease-in-out infinite; }
 @keyframes ready-pulse { 50% { box-shadow: 0 0 0 7px rgba(194, 88, 31, 0); } }
 @media (prefers-reduced-motion: reduce) { .shift-ready-chip i { animation: none; } }
+
+/* ── Anmelden 3.0 (14.12.2026): Bottom-Pop-up wie Typeform/Stripe ───
+   Logo oben links, Video bis unter die Statusleiste, unten EIN Pop-up
+   mit zwei echten Tasten. Kein Logo im Pop-up. ── */
+.au-root .au-statusglass { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.au-root.is-open .au-statusglass { background: var(--au-card); }
+.au-root .au-brand {
+  justify-content: flex-start; left: 22px; right: auto; top: calc(var(--au-safe-top) + 18px);
+  gap: 9px; font-size: 22px; font-weight: 800; letter-spacing: -0.03em;
+}
+.au-root .au-bg-dim { background: linear-gradient(180deg, rgba(10, 9, 8, 0.38) 0%, rgba(10, 9, 8, 0.0) 30%, rgba(10, 9, 8, 0.0) 62%, rgba(10, 9, 8, 0.38) 100%); }
+.au-root .au-start {
+  padding: 12px 20px calc(var(--au-safe-bottom) + 16px); gap: 0; border-radius: 32px 32px 0 0;
+  box-shadow: 0 -20px 48px -20px rgba(0, 0, 0, 0.4);
+}
+.au-start-grip { display: block; width: 40px; height: 5px; margin: 0 auto 18px; border-radius: 999px; background: var(--au-fill-2); }
+.au-root .au-start-title { margin: 0 2px 20px; font-size: 32px; line-height: 1.04; font-weight: 800; letter-spacing: -0.035em; }
+.au-start-btns { display: flex; flex-direction: column; gap: 10px; }
+.au-root .au-primary { min-height: 56px; border-radius: 999px; font-size: 17px; font-weight: 750; }
+.au-secondary {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; border-radius: 999px;
+  background: var(--au-fill); color: var(--au-ink); font-size: 17px; font-weight: 750; letter-spacing: -0.005em;
+  transition: transform 0.18s var(--au-ease), background-color 0.2s ease;
+}
+.au-secondary:hover { background: var(--au-fill-2); }
+.au-secondary:active { transform: scale(0.98); }
+.au-demo-link {
+  align-self: center; margin-top: 6px; min-height: 46px; padding: 0 16px; font-size: 15.5px; font-weight: 700; color: var(--au-soft);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--au-fill-2);
+}
+.au-demo-link:disabled { opacity: .5; }
+/* Formular-Pop-up: Griff sichtbar, Titel kräftig, große Felder. */
+.au-root .au-grip { background: var(--au-fill-2); margin: 0 auto 18px; }
+.au-root .au-head { padding: 12px 24px 4px; }
+.au-root .au-x { top: 24px; }
+.au-root .au-title { font-size: 30px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.04; }
+.au-root .au-field input { height: 60px; border-radius: 18px; font-size: 18px; font-weight: 650; padding: 0 20px; }
+.au-root .au-social { min-height: 56px; border-radius: 999px; }
+@media (min-width: 1024px) { .au-start-grip { display: none; } }
+
+/* Skalierung statt Scrollen: --au-s (0.6–1) setzt AuthForm je nach Platz. */
+.au-root { --au-s: 1; }
+@media (max-width: 1023px) {
+  .au-root .au-body { overflow: hidden; padding: calc(16px * var(--au-s)) 24px calc(6px * var(--au-s)); gap: calc(12px * var(--au-s)); }
+  .au-root .au-head { padding-top: calc(12px * var(--au-s)); }
+  .au-root .au-grip { margin-bottom: calc(14px * var(--au-s)); }
+  .au-root .au-title { font-size: calc(30px * var(--au-s)); }
+  .au-root .au-field input { height: calc(60px * var(--au-s)); font-size: max(16px, calc(18px * var(--au-s))); border-radius: 999px; }
+  .au-root .au-social, .au-root .au-foot .au-primary { min-height: calc(56px * var(--au-s)); }
+  .au-root .au-foot { padding-top: calc(8px * var(--au-s)); }
+  .au-root .au-foot .au-text-btn { min-height: calc(44px * var(--au-s)); }
+  .au-root .au-otp-box { transform-origin: center; }
+}
+html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: #5a5a5a; --au-faint: #8a8a8a; --au-ink: #171717; }

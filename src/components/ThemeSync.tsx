@@ -97,6 +97,12 @@ export default function ThemeSync() {
     };
     const sample = () => {
       raf = 0;
+      // Anmelde-Schirm: Statusleiste in der Farbe des Videos.
+      const authColor = document.documentElement.dataset.authColor;
+      if (authColor && document.querySelector(".au-root") && !document.querySelector(".au-root.is-open")) {
+        meta!.setAttribute("content", authColor);
+        return;
+      }
       if (document.documentElement.dataset.sheetDim !== undefined) {
         const paper = getComputedStyle(document.documentElement).getPropertyValue("--color-paper").trim();
         if (paper) {
