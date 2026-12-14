@@ -39,7 +39,9 @@ function project(lat: number, lng: number, zoom: number) {
 }
 
 /** Ruhige Objekt-Farben (Schifta-Palette, keine Verläufe). */
-const SITE_COLORS = ["#1a1916", "#6b6560", "#887c6f", "#c8467a", "#c2581f", "#7a736a", "#c99a06", "#7c968e"];
+// Objektfarben nur aus der Marke (14.12.2026): Tinte, Kupfer, warme Grau-
+// und Sandtöne — kein Gelb, kein Grün, kein Pink mehr.
+const SITE_COLORS = ["#1a1916", "#c2581f", "#8a7f72", "#5e5850", "#d98b5a", "#a89b8b", "#7a3a14", "#b8a58c"];
 export function siteColor(name: string): string {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (Math.imul(h, 31) + name.charCodeAt(i)) | 0;

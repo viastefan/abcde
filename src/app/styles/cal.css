@@ -532,3 +532,15 @@ html { background: var(--color-paper); }
 .dark .sb-role.sb-role.sb-role { color: #f08a4b; background: rgba(240, 138, 75, .14); }
 .sb-tarif.sb-tarif { color: #5b574e; background: rgba(91, 87, 78, .1); box-shadow: none; }
 .dark .sb-tarif.sb-tarif { color: #c9c3b6; background: rgba(201, 195, 182, .1); }
+
+/* Konto-Menü der Website als natives Glas-Menü (14.12.2026, 02:00 Uhr). */
+.im-menu.im-anchored { position: absolute; left: auto; right: -6px; top: calc(100% + 10px); width: 280px; transform-origin: calc(100% - 22px) -6px; z-index: 60; display: block; }
+.im-who { display: block; padding: 10px 16px 10px; }
+.im-anchored .im-row { padding-left: 16px; }
+.im-anchored .im-row + .im-row::before { left: 16px; }
+.im-row.im-danger .im-title, .im-row.im-danger .im-ic { color: #c62020; }
+.dark .im-row.im-danger .im-title, .dark .im-row.im-danger .im-ic { color: #f28b82; }
+@media (min-width: 1024px) {
+  .im-menu.im-anchored { width: 300px; border-radius: 22px; }
+  .im-anchored .im-row { min-height: 44px; }
+}

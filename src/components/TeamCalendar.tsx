@@ -32,6 +32,21 @@ type Window = { members: Member[]; me: string | null };
 function fmtDay(d: string, locale = "de-DE") {
   return new Date(`${d}T12:00:00`).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 }
+
+/** Wochen-Titel kurz: „14.–20. Dez." (über Monatsgrenze „28. Dez.–3. Jan."). */
+function weekTitle(d: string, locale: string) {
+  const base = new Date(`${d}T12:00:00`);
+  const mo = new Date(base);
+  mo.setDate(base.getDate() - ((base.getDay() + 6) % 7));
+  const su = new Date(mo);
+  su.setDate(mo.getDate() + 6);
+  const m = (x: Date) => x.toLocaleDateString(locale, { month: "short" });
+  return mo.getMonth() === su.getMonth() ? `${mo.getDate()}.–${su.getDate()}. ${m(su)}` : `${mo.getDate()}. ${m(mo)}–${su.getDate()}. ${m(su)}`;
+}
+/** Tages-Titel kurz: „Mo., 14. Dez.". */
+function shortDay(d: string, locale: string) {
+  return new Date(`${d}T12:00:00`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
+}
 function addDaysStr(dateStr: string, n: number) {
   const d = new Date(`${dateStr}T12:00:00`);
   d.setDate(d.getDate() + n);
@@ -546,7 +561,9 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     <section>
       <div className="cal3-top flex items-end justify-between gap-3">
         <h2 className="flex min-w-0 items-baseline gap-2 text-[28px] font-extrabold sm:text-[30px] leading-none tracking-[-0.03em]">
-          <span className="truncate">{view === "monat" ? monthLabel(cursorMonth, locale).split(" ")[0] : fmtDay(selectedDay, locale)}</span>
+          {/* Kurzer Titel, nie abgeschnitten (14.12.2026): Woche „14.–20. Dez.",
+              Tag „Mo., 14. Dez.". */}
+          <span className="truncate">{view === "monat" ? monthLabel(cursorMonth, locale).split(" ")[0] : view === "woche" ? weekTitle(selectedDay, locale) : shortDay(selectedDay, locale)}</span>
           {view === "monat" && <span className="hidden text-soft sm:inline">{monthLabel(cursorMonth, locale).split(" ")[1]}</span>}
           <span className={`self-center transition-opacity duration-300 ${busy ? "opacity-100" : "opacity-0"}`} aria-hidden={!busy}>
             <Iris state="thinking" tone="farben" size={18} />

@@ -559,3 +559,78 @@
 .pc-num { display: inline-block; font-size: 40px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; animation: pc-roll .5s cubic-bezier(.32,.72,0,1) both; }
 @keyframes pc-roll { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
 @media (prefers-reduced-motion: reduce) { .pc-thumb { transition: none; } .pc-num { animation: none; } }
+
+/* Iris 2.0: kreisende Logo-Punkte, Puls, Neigung zum Zeiger (14.12.2026). */
+.irc-stage { --rx: 0deg; --ry: 0deg; perspective: 900px; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .6s cubic-bezier(.32,.72,0,1); }
+.irc-core { position: relative; z-index: 2; display: grid; place-items: center; transform: translateZ(40px); }
+.irc-orbit { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.irc-dot { position: absolute; left: 50%; top: 50%; border-radius: 50%; animation: irc-spin 14s linear infinite; }
+.irc-dot.irc-r0 { --r: 34%; animation-duration: 12s; }
+.irc-dot.irc-r1 { --r: 41%; animation-duration: 18s; animation-direction: reverse; }
+.irc-dot.irc-r2 { --r: 47%; animation-duration: 26s; }
+.irc-dot.irc-tc { background: #c2581f; box-shadow: 0 0 10px rgba(194, 88, 31, .55); }
+.irc-dot.irc-ti { background: #1a1916; opacity: .55; }
+.irc-dot.irc-ts { background: #b8a58c; opacity: .8; }
+.dark .irc-dot.irc-ti { background: #f1ece3; opacity: .5; }
+@keyframes irc-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg) translateX(var(--r, 40%)) scale(1); }
+  50% { transform: translate(-50%, -50%) rotate(180deg) translateX(var(--r, 40%)) scale(1.35); }
+  to { transform: translate(-50%, -50%) rotate(360deg) translateX(var(--r, 40%)) scale(1); }
+}
+/* translateX in % bezieht sich auf den Punkt selbst — daher Bahnen in px über Containergröße: */
+.irc-orbit { container-type: inline-size; }
+.irc-dot.irc-r0 { --r: 30cqw; } .irc-dot.irc-r1 { --r: 37cqw; } .irc-dot.irc-r2 { --r: 43cqw; }
+.irc-pulse { position: absolute; z-index: 1; width: 46%; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid rgba(194, 88, 31, .35); animation: irc-ring 3.6s cubic-bezier(.32,.72,0,1) infinite; }
+@keyframes irc-ring { from { transform: scale(.7); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+/* Stimmung färbt den Schimmer: denkt = schneller, fertig = ruhig. */
+.irc-m-denkt .irc-dot { animation-duration: 5s !important; }
+.irc-m-denkt .irc-pulse { animation-duration: 1.6s; }
+.irc-m-fertig .irc-dot { animation-play-state: paused; }
+.irc-m-hoert .irc-glow { animation-duration: 1.8s; }
+@media (prefers-reduced-motion: reduce) { .irc-dot, .irc-pulse { animation: none; } .irc-stage { transform: none; } }
+
+/* ── KI-Abschnitt 2.0: breit, echte Bilder (14.12.2026, 01:59 Uhr) ── */
+.kx { margin: 40px 0; }
+.kx-in { position: relative; overflow: hidden; border-radius: 44px; padding: 64px 0 56px; color: #f7f4ee;
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .07) 1px, transparent 1.6px) 0 0 / 20px 20px,
+    radial-gradient(60% 55% at 15% 0%, rgba(194, 88, 31, .38) 0%, rgba(194, 88, 31, 0) 70%),
+    radial-gradient(50% 50% at 100% 100%, rgba(194, 88, 31, .18) 0%, rgba(194, 88, 31, 0) 70%),
+    #121110; }
+.dark .kx-in { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.kx-head { display: flex; align-items: flex-start; gap: 16px; padding: 0 28px; max-width: 64rem; margin: 0 auto; }
+.kx-iris { flex: none; margin-top: 4px; }
+.site-scope.site-scope main .kx-h { font-size: clamp(28px, 3.4vw, 46px); font-weight: 800; line-height: 1.1; letter-spacing: -0.035em; max-width: 24ch; color: #f7f4ee; }
+.kx-soft { color: rgba(247, 244, 238, .56); }
+.kx-track { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 14px; margin-top: 40px; padding: 0 28px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 28px; scrollbar-width: none; }
+.kx-track::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) {
+  .kx-track { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; max-width: 76rem; margin-inline: auto; gap: 22px; padding: 0 40px; }
+  .kx-dots { display: none !important; }
+}
+.kx-card { scroll-snap-align: start; display: flex; flex-direction: column; border-radius: 32px; padding: 18px 18px 22px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+  opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.32,.72,0,1), transform .8s cubic-bezier(.32,.72,0,1); }
+.kx.is-shown .kx-card { opacity: 1; transform: none; }
+.kx-phone { position: relative; aspect-ratio: 600 / 820; overflow: hidden; border-radius: 26px; background: #f7f4ee; box-shadow: 0 0 0 6px #1f1d1a, 0 30px 60px -30px rgba(0, 0, 0, .8); margin: 6px; }
+.kx-phone img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.32,.72,0,1); }
+.kx-card:hover .kx-phone img { transform: scale(1.03); }
+.kx-copy { padding: 20px 6px 0; }
+.kx-step { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: #f08a4b; }
+.kx-step b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; font-size: 14px; color: #121110; background: #f08a4b; }
+.site-scope.site-scope main .kx-ch { margin-top: 10px; font-size: clamp(20px, 1.7vw, 24px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: #f7f4ee; }
+.site-scope.site-scope main .kx-cp { margin-top: 8px; font-size: 16.5px; font-weight: 550; line-height: 1.5; color: rgba(247, 244, 238, .66); }
+.kx-dots { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
+.kx-dots button { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .25); transition: width .4s cubic-bezier(.32,.72,0,1), background .3s; }
+.kx-dots button.is-on { width: 26px; background: #f08a4b; }
+.kx-more.kx-more { display: flex; width: max-content; margin: 30px auto 0; color: #f08a4b; }
+@media (max-width: 639px) {
+  .site-scope .kx.kx { margin-inline: -12px; }
+  .kx-in { border-radius: 36px; padding: 48px 0 40px; }
+  .kx-head { padding: 0 24px; }
+  .kx-track { padding: 0 24px; scroll-padding: 0 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .kx-card { opacity: 1; transform: none; transition: none; } }
+/* KI-Abschnitt am Desktop fast randlos breit (16 px Rand, höchstens 1440 px). */
+@media (min-width: 640px) {
+  .site-scope .kx.kx { width: min(1440px, calc(100vw - 32px)); margin-inline: calc((100% - min(1440px, calc(100vw - 32px))) / 2); }
+}

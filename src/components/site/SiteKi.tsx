@@ -13,121 +13,95 @@ import Iris from "../Iris";
  * Alles hier ist gebaut: Satz-Eingabe im Kalender, Prüfung auf
  * Abwesenheit/Doppel-Buchung/Ruhezeit, Einteilen erst nach Bestätigung.
  */
-function useStep(ref: React.RefObject<HTMLElement | null>) {
-  const [p, setP] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let raf = 0;
-    const on = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const total = r.height - window.innerHeight;
-      setP(total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0);
-    };
-    const sched = () => {
-      if (!raf) raf = requestAnimationFrame(on);
-    };
-    on();
-    window.addEventListener("scroll", sched, { passive: true });
-    window.addEventListener("resize", sched);
-    return () => {
-      window.removeEventListener("scroll", sched);
-      window.removeEventListener("resize", sched);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [ref]);
-  return p;
-}
-
-function Scene({ step }: { step: number }) {
-  const { t } = useT();
-  return (
-    <div className="ki-phone" data-step={step}>
-      <div className="ki-say">
-        <span className="ki-say-lbl">{t("site.ki.c.you")}</span>
-        <span className="ki-say-txt">
-          {t("site.ki.c.say")}
-          <i className="ki-caret" aria-hidden />
-        </span>
-      </div>
-      <div className="ki-card">
-        <div className="ki-card-head">
-          <Iris state={step === 1 ? "thinking" : "idle"} tone="farben" size={26} />
-          <span>{t("site.ki.c.iris")}</span>
-        </div>
-        <div className="ki-shift">
-          <span className="ki-bar" />
-          <div>
-            <b>{t("site.ki.c.place")}</b>
-            <span>
-              {t("site.ki.c.who")} · {t("site.ki.c.time")}
-            </span>
-          </div>
-        </div>
-        <ul className="ki-checks">
-          {[1, 2, 3, 4].map((n) => (
-            <li key={n} style={{ transitionDelay: `${n * 110}ms` }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-              {t(`site.ki.c.chk${n}`)}
-            </li>
-          ))}
-        </ul>
-        <span className="ki-confirm">{t("site.ki.c.confirm")}</span>
-      </div>
-      <div className="ki-push">
-        <span className="ki-push-dot" />
-        <div>
-          <b>{t("site.ki.c.newShift")}</b>
-          <span>
-            {t("site.ki.c.place")} · {t("site.ki.c.tomorrow")}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
+/**
+ * KI-Abschnitt 2.0 (Stefan, 14.12.2026, 01:59 Uhr): breiter, mit echten
+ * Bildern aus der App statt Textkarten. Drei Schritte, je ein Telefon mit
+ * der echten Ansicht (Satz im Kalender, Iris zeigt vorher, was sie tut,
+ * fertiger Wochenplan beim Team). Handy: Karussell zum Wischen mit
+ * Punkten; Desktop: drei Spalten, die beim Sichtbarwerden aufsteigen.
+ */
+const SHOTS = ["/media/ki/sagen.jpg", "/media/ki/pruefen.jpg", "/media/ki/fertig.jpg"];
+/** Welcher Teil der Aufnahme im Rahmen steht: Eingabe unten, Rückfrage unten, Plan oben. */
+const FOCUS = ["50% 100%", "50% 92%", "50% 0%"];
 
 export default function SiteKi({ more = true }: { more?: boolean }) {
   const { t } = useT();
-  const wrap = useRef<HTMLDivElement>(null);
-  const p = useStep(wrap);
-  const step = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
-  const steps = [1, 2, 3];
+  const track = useRef<HTMLOListElement>(null);
+  const sec = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const el = sec.current;
+    if (!el || !("IntersectionObserver" in window)) {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && setShown(true), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const on = () => {
+      const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth || el.clientWidth;
+      setActive(Math.max(0, Math.min(2, Math.round(el.scrollLeft / (w + 14)))));
+    };
+    el.addEventListener("scroll", on, { passive: true });
+    return () => el.removeEventListener("scroll", on);
+  }, []);
+
+  const go = (i: number) => {
+    const el = track.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (el && card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft, behavior: "smooth" });
+  };
+
   return (
-    <section className="ki-sec site-keep" aria-labelledby="ki-h">
-      <div ref={wrap} className="ki-wrap">
-        <div className="ki-stick">
-          <div className={`ki-bg ki-bg-${step}`} aria-hidden />
-          <div className="ki-grid">
-            <div className="ki-text">
-              <h2 id="ki-h" className="ki-title">
-                <Iris state="idle" tone="farben" size={40} />
-                {t("site.ki.title")}
-              </h2>
-              <ol className="ki-steps">
-                {steps.map((n, i) => (
-                  <li key={n} className={i === step ? "is-on" : i < step ? "is-past" : ""}>
-                    <span className="ki-steps-n">{t(`site.ki.step${n}`)}</span>
-                    <h3>{t(`site.ki.s${n}.h`)}</h3>
-                    <p>{t(`site.ki.s${n}.p`)}</p>
-                  </li>
-                ))}
-              </ol>
-              {more && (
-                <Link href="/ki" className="ki-more">
-                  {t("site.ki.more")}
-                  <span aria-hidden>→</span>
-                </Link>
-              )}
-            </div>
-            <div className="ki-stage">
-              <Scene step={step} />
-            </div>
-          </div>
+    <section ref={sec} className={`kx site-keep ${shown ? "is-shown" : ""}`} aria-labelledby="ki-h">
+      <div className="kx-in">
+        <div className="kx-head">
+          <span className="kx-iris" aria-hidden>
+            <Iris state={shown ? "generating" : "idle"} tone="farben" size={44} />
+          </span>
+          <h2 id="ki-h" className="kx-h">
+            Schifta <span className="serif-i">KI.</span>{" "}
+            <span className="kx-soft">{t("site.ki.lead")}</span>
+          </h2>
         </div>
+
+        <ol ref={track} className="kx-track">
+          {[1, 2, 3].map((n, i) => (
+            <li key={n} className="kx-card" style={{ transitionDelay: `${i * 120}ms` }}>
+              <div className="kx-phone">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={SHOTS[i]} alt={t(`site.ki.s${n}.h`)} loading="lazy" width={600} height={1298} style={{ objectPosition: FOCUS[i] }} />
+              </div>
+              <div className="kx-copy">
+                <span className="kx-step">
+                  <b>{n}</b>
+                  {t(`site.ki.step${n}`)}
+                </span>
+                <h3 className="kx-ch">{t(`site.ki.s${n}.h`)}</h3>
+                <p className="kx-cp">{t(`site.ki.s${n}.p`)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="kx-dots" role="tablist" aria-label={t("site.ki.title")}>
+          {[0, 1, 2].map((i) => (
+            <button key={i} type="button" role="tab" aria-selected={active === i} aria-label={t(`site.ki.step${i + 1}`)} onClick={() => go(i)} className={active === i ? "is-on" : ""} />
+          ))}
+        </div>
+
+        {more && (
+          <Link href="/ki" className="site-arrow-link kx-more">
+            {t("site.ki.more")} <span aria-hidden>→</span>
+          </Link>
+        )}
       </div>
     </section>
   );

@@ -106,39 +106,56 @@ export default function SiteAccountButton({
         onClick={() => setOpen((v) => !v)}
         aria-label={t("site.account.open")}
         aria-expanded={open}
-        className="block h-[34px] w-[34px] overflow-hidden rounded-full shadow-card transition hover:opacity-90"
+        className="block h-[34px] w-[34px] overflow-hidden rounded-full transition active:scale-95 hover:opacity-90"
       >
         {me.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={me.avatarUrl} alt="" className="h-full w-full object-cover" />
         ) : (
-          <span className="grid h-full w-full place-items-center bg-primary text-[12px] font-bold text-white">
+          <span className="grid h-full w-full place-items-center bg-ink text-[14px] font-bold text-paper">
             {initials(me.name)}
           </span>
         )}
       </button>
+      {/* Konto-Menü wie das native iOS-Menü (Stefan, 14.12.2026, 02:00 Uhr):
+          Liquid Glass, Zeilen mit Zeichen rechts, Trennfuge vor Abmelden;
+          am Desktop dasselbe als weiches Popover. */}
       {open && (
-        <span className="absolute right-0 top-[calc(100%+10px)] z-50 block w-60 rounded-2xl bg-white p-2 text-left shadow-2xl ring-1 ring-black/10">
-          <span className="block px-3 pb-2 pt-2">
-            <span className="block truncate text-[14px] font-bold text-[#171410]">{me.name}</span>
-            <span className="block truncate text-[12.5px] font-medium text-[#67635c]">{me.email}</span>
+        <span className="im-menu im-anchored" role="menu" aria-label={t("site.account.open")}>
+          <span className="im-who">
+            <span className="block truncate text-[16px] font-extrabold tracking-[-0.01em]">{me.name}</span>
+            <span className="block truncate text-[14px] font-semibold text-soft">{me.email}</span>
           </span>
-          <Link href="/app" className="block rounded-xl px-3 py-2 text-[14px] font-semibold text-[#171410] transition hover:bg-[#f4f2ed]">
-            {t("site.account.app")}
-          </Link>
-          <Link href="/app?settings=1" className="block rounded-xl px-3 py-2 text-[14px] font-semibold text-[#171410] transition hover:bg-[#f4f2ed]">
-            {t("site.account.settings")}
-          </Link>
-          <button
-            type="button"
-            onClick={async () => {
-              await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
-              window.location.reload();
-            }}
-            className="block w-full rounded-xl px-3 py-2 text-left text-[14px] font-semibold text-[#171410] transition hover:bg-[#f4f2ed]"
-          >
-            {t("site.account.logout")}
-          </button>
+          <span className="im-sec block">
+            <Link href="/app" role="menuitem" className="im-row" onClick={() => setOpen(false)}>
+              <span className="im-title min-w-0 flex-1">{t("site.account.app")}</span>
+              <span className="im-ic" aria-hidden>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>
+              </span>
+            </Link>
+            <Link href="/app?settings=1" role="menuitem" className="im-row" onClick={() => setOpen(false)}>
+              <span className="im-title min-w-0 flex-1">{t("site.account.settings")}</span>
+              <span className="im-ic" aria-hidden>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>
+              </span>
+            </Link>
+          </span>
+          <span className="im-sec block">
+            <button
+              type="button"
+              role="menuitem"
+              className="im-row im-danger"
+              onClick={async () => {
+                await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+                window.location.reload();
+              }}
+            >
+              <span className="im-title min-w-0 flex-1 text-left">{t("site.account.logout")}</span>
+              <span className="im-ic" aria-hidden>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+              </span>
+            </button>
+          </span>
         </span>
       )}
     </span>
