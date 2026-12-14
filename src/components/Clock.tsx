@@ -1305,7 +1305,7 @@ export default function Clock({
                     links, rechts daneben klar beschriftet „Pause" bzw.
                     „Weiter" und „Beenden" — am Handy darunter. */}
                 <div className="shift-timerow" ref={timerRowRef}>
-                  <p className="font-display text-[60px] font-extrabold leading-none tabular-nums tracking-[-0.05em]">
+                  <p className={`font-display text-[60px] font-extrabold leading-none tabular-nums tracking-[-0.05em] ${active.status === "paused" ? "shift-paused-t" : ""}`}>
                     {active.status === "paused" && openBreak
                       ? timerText(serverNow() - new Date(openBreak.startAt).getTime())
                       : timerText(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}
@@ -1332,6 +1332,11 @@ export default function Clock({
                     </button>
                   </div>
                 </div>
+                {active.status === "paused" && (
+                  <p className="mt-3 text-[15px] font-semibold text-soft">
+                    Arbeitspause läuft. Gearbeitet hast du bisher {formatDuration(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}.
+                  </p>
+                )}
               </>
             ) : (
               <div className="flex items-center gap-4">

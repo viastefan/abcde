@@ -5214,3 +5214,17 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 .sb-write button { height: 44px; padding: 0 18px; border-radius: 99px; font-size: 15px; font-weight: 700; background: var(--color-ink, #1a1916); color: var(--color-paper, #f6f4ef); }
 .sb-write button:disabled { opacity: .4; }
 .sb-err { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--color-danger, #b3402a); }
+
+/* Dunkelmodus mit mehr Farbe (14.12.2026): Kupfer als ruhiger Akzent an
+   den Stellen, die im Dunkeln sonst grau-in-grau wirken. */
+.shift-paused-t { color: #c2581f; }
+.dark .shift-paused-t { color: #f08a4b; }
+.dark .wk-n { color: #f08a4b; }
+.dark .shift-dock-dot { background: #f08a4b; }
+.dark .shift-dock-dot.is-paused { background: #a29d91; }
+.dark .sb-h span { color: #f08a4b; }
+.dark .sb-copy, .dark .sb-write button { background: #f08a4b; color: #1a1209; }
+.dark .shift-pill.is-resume { background: #f08a4b; color: #1a1209; }
+.dark .home-qk button svg, .dark .home-qk a svg { color: #f08a4b; }
+.dark .ab-bar-used { background: #f08a4b; }
+.dark .oc2-live { color: #f08a4b; }

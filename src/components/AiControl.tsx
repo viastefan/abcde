@@ -36,8 +36,10 @@ const EXAMPLES: Record<PlanInfo["tarif"], string[]> = {
 type Action = { label: string; prompt: string; icon: string; tone: string; min: PlanInfo["tarif"]; fill?: boolean; admin?: boolean; worker?: boolean };
 const ACTIONS: Action[] = [
   { label: "Wer arbeitet heute?", prompt: "Wer arbeitet heute?", icon: "team", tone: "blue", min: "free" },
-  { label: "Offene Aufgaben", prompt: "Welche Aufgaben sind noch offen?", icon: "aufgaben", tone: "yellow", min: "free" },
-  { label: "Stunden im Monat", prompt: "Wie viele Stunden hat das Team diesen Monat?", icon: "uhr", tone: "sky", min: "free" },
+  { label: "Offene Aufgaben", prompt: "Welche Aufgaben sind noch offen?", icon: "aufgaben", tone: "yellow", min: "free", admin: true },
+  { label: "Stunden im Monat", prompt: "Wie viele Stunden hat das Team diesen Monat?", icon: "uhr", tone: "sky", min: "free", admin: true },
+  { label: "Meine Aufgaben heute", prompt: "Welche Aufgaben habe ich heute?", icon: "aufgaben", tone: "yellow", min: "free", worker: true },
+  { label: "Meine Stunden", prompt: "Wie viele Stunden habe ich diese Woche gearbeitet?", icon: "uhr", tone: "sky", min: "free", worker: true },
   { label: "Einsatz planen", prompt: "Plane ", icon: "kalender", tone: "coral", min: "team", fill: true, admin: true },
   { label: "Team schreiben", prompt: "Schreib dem Team: ", icon: "chat", tone: "violet", min: "team", fill: true, admin: true },
   { label: "Plan-Vorschläge", prompt: "Mach Plan-Vorschläge für nächste Woche", icon: "zauber", tone: "sand", min: "team", admin: true },
@@ -133,7 +135,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
   const tarif = plan?.tarif || "free";
   const rank = { free: 0, team: 1, ultra: 2 } as const;
   const actions = ACTIONS.filter((a) => (isAdmin ? !a.worker : !a.admin));
-  const examples = (isAdmin ? EXAMPLES[tarif] : EXAMPLES.free).slice(0, 3);
+  const examples = (isAdmin ? EXAMPLES[tarif] : ["Wann ist meine nächste Schicht?", "Welche Aufgaben habe ich heute?", "Wie viele Stunden habe ich diese Woche gearbeitet?"]).slice(0, 3);
 
   return (
     <div className="aik">
