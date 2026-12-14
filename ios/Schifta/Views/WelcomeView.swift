@@ -11,12 +11,11 @@ struct WelcomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 24)
-            Image("BrandMark")
+            // Iris-Punkte wie im Web statt Kachel (Stefan, 14.12.2026).
+            Image("LaunchLogo")
                 .resizable()
                 .scaledToFit()
-                .frame(width: 96, height: 96)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .shadow(color: Color.black.opacity(0.18), radius: 18, y: 10)
+                .frame(width: 120, height: 120)
                 .accessibilityHidden(true)
             // Überschrift „fett + grau im selben Satz" wie im Web.
             (Text(AppConfig.brandName + ". ").foregroundStyle(Palette.ink)

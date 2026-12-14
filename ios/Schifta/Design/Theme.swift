@@ -35,7 +35,7 @@ enum Palette {
     // Schwarz + Kupfer (14.12.2026) — wie Web: Knöpfe schwarz, Kupfer nur für Live.
     static let paper = Color(light: 0xF7F4EE, dark: 0x121110)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFDFBF7, dark: 0x1C1A18)
+    static let surface = Color(light: 0xFFFCF6, dark: 0x1C1A18)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
     static let fill = Color(light: 0xEFEAE1, dark: 0x2A2622)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).

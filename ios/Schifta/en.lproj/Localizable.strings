@@ -180,3 +180,19 @@
 "Alle Projekte" = "All projects";
 "Projekt wählen" = "Choose project";
 "Projekt" = "Project";
+
+/* Dashboard 2.0 (14.12.2026) */
+"Hallo." = "Hello.";
+"Hallo %@." = "Hello %@.";
+"Heute ist alles erledigt." = "Everything is done today.";
+"1 offen, du packst das." = "1 open, you've got this.";
+"%d offen, du packst das." = "%d open, you've got this.";
+"Stunden" = "Hours";
+"Aufgaben." = "Tasks.";
+"Heute steht nichts an." = "Nothing due today.";
+"1 ist offen." = "1 is open.";
+"%d sind offen." = "%d are open.";
+"%d von %d Bereichen" = "%d of %d areas";
+"Alle Aufgaben" = "All tasks";
+"Niemand live" = "Nobody live";
+"%d von %d live" = "%d of %d live";

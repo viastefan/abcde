@@ -180,3 +180,19 @@
 "Alle Projekte" = "Все проекты";
 "Projekt wählen" = "Выбрать проект";
 "Projekt" = "Проект";
+
+/* Dashboard 2.0 (14.12.2026) */
+"Hallo." = "Привет.";
+"Hallo %@." = "Привет, %@.";
+"Heute ist alles erledigt." = "Сегодня всё сделано.";
+"1 offen, du packst das." = "1 открыта, ты справишься.";
+"%d offen, du packst das." = "Открыто: %d, ты справишься.";
+"Stunden" = "Часы";
+"Aufgaben." = "Задачи.";
+"Heute steht nichts an." = "Сегодня ничего нет.";
+"1 ist offen." = "1 открыта.";
+"%d sind offen." = "Открыто: %d.";
+"%d von %d Bereichen" = "%d из %d зон";
+"Alle Aufgaben" = "Все задачи";
+"Niemand live" = "Никого онлайн";
+"%d von %d live" = "%d из %d онлайн";

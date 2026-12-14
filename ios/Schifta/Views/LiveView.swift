@@ -6,6 +6,8 @@ struct LiveView: View {
     @EnvironmentObject private var state: AppState
     @State private var members: [OverviewMember] = []
     @State private var loaded = false
+    /// In einem fremden NavigationStack (Dashboard) ohne eigenen Stack.
+    var embedded: Bool = false
     @AppStorage("schifta.activeSite") private var activeSite: String = ""
 
     /// Projekt-Filter: wer dort im Einsatz oder heute eingeteilt ist.
@@ -32,7 +34,14 @@ struct LiveView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        if embedded {
+            content.navigationTitle(T("Team"))
+        } else {
+            NavigationStack { content }
+        }
+    }
+
+    private var content: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -72,7 +81,6 @@ struct LiveView: View {
                     try? await Task.sleep(nanoseconds: 20_000_000_000)
                 }
             }
-        }
     }
 
     private var headline: String {

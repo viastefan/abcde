@@ -180,3 +180,19 @@
 "Alle Projekte" = "Wszystkie projekty";
 "Projekt wählen" = "Wybierz projekt";
 "Projekt" = "Projekt";
+
+/* Dashboard 2.0 (14.12.2026) */
+"Hallo." = "Cześć.";
+"Hallo %@." = "Cześć %@.";
+"Heute ist alles erledigt." = "Dziś wszystko zrobione.";
+"1 offen, du packst das." = "1 otwarte, dasz radę.";
+"%d offen, du packst das." = "%d otwartych, dasz radę.";
+"Stunden" = "Godziny";
+"Aufgaben." = "Zadania.";
+"Heute steht nichts an." = "Dziś nic nie ma.";
+"1 ist offen." = "1 otwarte.";
+"%d sind offen." = "%d otwartych.";
+"%d von %d Bereichen" = "%d z %d stref";
+"Alle Aufgaben" = "Wszystkie zadania";
+"Niemand live" = "Nikt na żywo";
+"%d von %d live" = "%d z %d na żywo";

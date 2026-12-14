@@ -1,12 +1,15 @@
 import SwiftUI
 
-/// Heute, für alle, die arbeiten: die Schicht-Karte mit der runden
-/// Start-Taste, darunter was heute geplant und gearbeitet ist.
+/// „Heute" für alle Rollen — Dashboard 2.0 wie die Web-App (Stefan,
+/// 14.12.2026): Begrüßung fett + grau, Schnellzugriff mit 3D-Zeichen,
+/// Schicht-Karte in Kupfer, Aufgaben mit Ring, für die Leitung das Team
+/// live. Reihenfolge wie im Web (AGENTS.md).
 struct HomeView: View {
     @EnvironmentObject private var state: AppState
     @State private var selectedSite: String?
     @State private var showLocationIntro = false
     @State private var confirmEnd = false
+    @State private var overview: [OverviewMember] = []
     /// Projekt-Filter wie im Web (Stefan, 14.12.2026): leer = alle Projekte.
     @AppStorage("schifta.activeSite") private var activeSite: String = ""
 
@@ -29,22 +32,21 @@ struct HomeView: View {
             .sorted { $0.startAt < $1.startAt }
     }
 
-    private var openTaskCount: Int {
-        state.tasks.filter { !$0.isComplete && ($0.date ?? "") <= todayKey && inSite($0.siteName) }.count
+    /// Heute fällige und überfällige Aufgaben im gewählten Projekt.
+    private var dueTasks: [SchiftaTask] {
+        state.tasks.filter { ($0.date ?? "") <= todayKey && inSite($0.siteName) }
     }
+    private var openTasks: [SchiftaTask] { dueTasks.filter { !$0.isComplete } }
+
+    private var isLead: Bool { state.lens == .admin }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(state.firstName.isEmpty ? T("Hallo") : T("Hallo %@", state.firstName))
-                            .font(Typo.largeTitle)
-                            .foregroundStyle(Palette.ink)
-                        Text(Fmt.dayLong(Date()))
-                            .font(Typo.body)
-                            .foregroundStyle(Palette.soft)
-                    }
+                VStack(alignment: .leading, spacing: 22) {
+                    greeting
+                    QuickStrip(isLead: isLead)
+                        .padding(.horizontal, -Metrics.pagePadding)
 
                     ShiftCard(
                         shift: state.activeShift,
@@ -57,22 +59,14 @@ struct HomeView: View {
                         onEnd: { confirmEnd = true }
                     )
 
-                    if openTaskCount > 0 {
-                        Card(padding: 18) {
-                            HStack(spacing: 14) {
-                                Image(systemName: "checklist")
-                                    .font(.system(.title3, design: .default, weight: .semibold))
-                                    .foregroundStyle(Palette.primary)
-                                Text(openTaskCount == 1 ? T("1 Aufgabe ist offen") : T("%d Aufgaben sind offen", openTaskCount))
-                                    .font(Typo.strong)
-                                    .foregroundStyle(Palette.ink)
-                                Spacer(minLength: 0)
-                            }
-                        }
+                    TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
+
+                    if isLead && !overview.isEmpty {
+                        TeamCard(members: overview)
                     }
 
                     if !todayPlan.isEmpty {
-                        VStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 12) {
                             SectionTitle(text: T("Heute geplant"))
                             ForEach(todayPlan) { entry in
                                 PlanCard(entry: entry)
@@ -81,7 +75,7 @@ struct HomeView: View {
                     }
 
                     if !todayShifts.isEmpty {
-                        VStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 12) {
                             SectionTitle(text: T("Heute gearbeitet"))
                             ForEach(todayShifts) { shift in
                                 ShiftRowCard(shift: shift)
@@ -90,21 +84,29 @@ struct HomeView: View {
                     }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
-                .padding(.top, 8)
+                .padding(.top, 6)
                 .padding(.bottom, 32)
             }
             .pageBackground()
-            .refreshable { await state.refreshAll() }
+            .refreshable {
+                await state.refreshAll()
+                await loadOverview()
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { ProjectMenu() }
                 ToolbarItem(placement: .topBarTrailing) { InboxBell() }
             }
             .task {
+                if let cached = state.api.cached(AdminOverview.self, key: "overview") {
+                    overview = cached.members?.items ?? []
+                }
+                await loadOverview()
                 // Solange die Seite sichtbar ist: alle 20 Sekunden den Stand holen.
                 while !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: 20_000_000_000)
                     if Task.isCancelled { break }
                     await state.refreshShifts()
+                    await loadOverview()
                 }
             }
         }
@@ -123,6 +125,28 @@ struct HomeView: View {
         }
     }
 
+    /// „👋 Hallo Kerstin. 3 offen, du packst das." — fett + grau im selben Satz.
+    private var greeting: some View {
+        let name = state.firstName
+        let strong = name.isEmpty ? T("Hallo.") : T("Hallo %@.", name)
+        let soft: String = openTasks.isEmpty
+            ? T("Heute ist alles erledigt.")
+            : (openTasks.count == 1 ? T("1 offen, du packst das.") : T("%d offen, du packst das.", openTasks.count))
+        return (Text("👋 ") + Text(strong).foregroundStyle(Palette.ink) + Text(" " + soft).foregroundStyle(Palette.soft))
+            .font(.system(size: 30, weight: .heavy))
+            .tracking(-0.8)
+            .lineSpacing(-2)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4)
+    }
+
+    private func loadOverview() async {
+        guard isLead else { return }
+        if let res: AdminOverview = try? await state.api.get("api/admin/overview", cacheKey: "overview") {
+            overview = res.members?.items ?? []
+        }
+    }
+
     /// Start: beim ersten Mal erst erklären, dann fragt das System nach dem Standort.
     private func startTapped() {
         if state.location.isUndecided {
@@ -135,6 +159,178 @@ struct HomeView: View {
     private func act(_ action: String) {
         guard let shift = state.activeShift else { return }
         Task { await state.shiftAction(action, shift: shift) }
+    }
+}
+
+// MARK: - Schnellzugriff
+
+/// Leiste mit 3D-Zeichen wie im Web: der schnelle Weg in die Bereiche.
+struct QuickStrip: View {
+    let isLead: Bool
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 4) {
+                item("i3d-aufgaben", T("Aufgaben")) { TasksView(embedded: true) }
+                item("i3d-kalender", T("Plan")) { PlanView(embedded: true) }
+                item("i3d-sanduhr", T("Stunden")) { TimesheetView() }
+                item("i3d-glocke", T("Eingang")) { InboxView() }
+                if isLead {
+                    item("i3d-objekte", T("Objekte")) { SitesView(embedded: true) }
+                    item("i3d-team", T("Team")) { LiveView(embedded: true) }
+                }
+            }
+            .padding(.horizontal, Metrics.pagePadding - 6)
+        }
+    }
+
+    private func item<D: View>(_ image: String, _ title: String, @ViewBuilder destination: @escaping () -> D) -> some View {
+        NavigationLink {
+            destination()
+        } label: {
+            VStack(spacing: 6) {
+                Image(image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 44, height: 44)
+                Text(title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Palette.soft)
+                    .lineLimit(1)
+            }
+            .frame(minWidth: 72)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+    }
+}
+
+// MARK: - Aufgaben-Karte
+
+/// Ring mit erledigt/gesamt, Satz fett + grau, die nächsten offenen
+/// Aufgaben zum Antippen, „Alle Aufgaben".
+struct TasksCard: View {
+    let due: [SchiftaTask]
+    let open: [SchiftaTask]
+    let isLead: Bool
+
+    private var done: Int { due.count - open.count }
+    private var frac: Double { due.isEmpty ? 0 : Double(done) / Double(due.count) }
+
+    var body: some View {
+        Card(padding: 20) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle().stroke(Palette.fill, lineWidth: 5)
+                        Circle()
+                            .trim(from: 0, to: frac)
+                            .stroke(Palette.live, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .animation(.schifta, value: frac)
+                        Text(due.isEmpty ? "0" : "\(done)/\(due.count)")
+                            .font(.system(size: 14, weight: .heavy))
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.ink)
+                    }
+                    .frame(width: 54, height: 54)
+                    (Text(T("Aufgaben.") + " ").foregroundStyle(Palette.ink)
+                        + Text(open.isEmpty ? T("Heute steht nichts an.") : (open.count == 1 ? T("1 ist offen.") : T("%d sind offen.", open.count))).foregroundStyle(Palette.soft))
+                        .font(.system(size: 19, weight: .heavy))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                ForEach(open.prefix(4)) { task in
+                    NavigationLink {
+                        TaskDetailView(taskId: task.id)
+                    } label: {
+                        HStack(spacing: 12) {
+                            Circle()
+                                .strokeBorder(Palette.faint, lineWidth: 2)
+                                .frame(width: 24, height: 24)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(task.title ?? T("Aufgabe"))
+                                    .font(Typo.strong)
+                                    .foregroundStyle(Palette.ink)
+                                    .lineLimit(1)
+                                Text([task.siteName, task.totalCount > 0 ? T("%d von %d Bereichen", task.doneCount, task.totalCount) : nil].compactMap { $0 }.joined(separator: " · "))
+                                    .font(Typo.small)
+                                    .foregroundStyle(Palette.soft)
+                                    .lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(Palette.faint)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+                NavigationLink {
+                    TasksView(embedded: true)
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(T("Alle Aufgaben"))
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
+                    }
+                    .font(Typo.strong)
+                    .foregroundStyle(Palette.ink)
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+    }
+}
+
+// MARK: - Team live (Leitung)
+
+struct TeamCard: View {
+    let members: [OverviewMember]
+    private var live: [OverviewMember] { members.filter { $0.active != nil } }
+
+    var body: some View {
+        NavigationLink {
+            LiveView(embedded: true)
+        } label: {
+            Card(padding: 20) {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack {
+                        Text(T("Team"))
+                            .font(.system(size: 22, weight: .heavy))
+                            .foregroundStyle(Palette.ink)
+                        Spacer()
+                        HStack(spacing: 6) {
+                            StatusDot(color: live.isEmpty ? Palette.faint : Palette.live, size: 8)
+                            Text(live.isEmpty ? T("Niemand live") : T("%d von %d live", live.count, members.count))
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(live.isEmpty ? Palette.soft : Palette.live)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background((live.isEmpty ? Palette.fill : Palette.live.opacity(0.12)), in: Capsule())
+                    }
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 14) {
+                            ForEach(members.sorted { ($0.active != nil ? 0 : 1) < ($1.active != nil ? 0 : 1) }) { m in
+                                VStack(spacing: 6) {
+                                    Avatar(name: m.displayName, size: 50)
+                                        .overlay(Circle().strokeBorder(m.active != nil ? Palette.live : .clear, lineWidth: 2.5).padding(-3))
+                                    Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
+                                        .font(.system(size: 14, weight: .semibold))
+                                        .foregroundStyle(Palette.soft)
+                                        .lineLimit(1)
+                                }
+                                .frame(width: 62)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+            }
+        }
+        .buttonStyle(PressStyle())
     }
 }
 
