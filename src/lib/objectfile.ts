@@ -45,6 +45,13 @@ export type ObjectHints = {
   /** Alarm-Hinweis (nie der Code selbst gefordert) — nur für zugeordnete Kräfte. */
   alarmHint?: string;
   materials?: string;
+  /** Was vor Ort zu tun ist — die Kurzfassung für die Kraft. */
+  todo?: string;
+  wifiName?: string;
+  wifiPassword?: string;
+  parking?: string;
+  /** Ansprechperson vor Ort (Name und Nummer). */
+  onSite?: string;
 };
 
 export type ObjectFile = {
@@ -190,5 +197,10 @@ export function cleanHints(raw: unknown): ObjectHints | undefined {
     access: text(r.access, 400),
     alarmHint: text(r.alarmHint, 200),
     materials: text(r.materials, 400),
+    todo: text(r.todo, 600),
+    wifiName: text(r.wifiName, 80),
+    wifiPassword: text(r.wifiPassword, 120),
+    parking: text(r.parking, 200),
+    onSite: text(r.onSite, 200),
   });
 }

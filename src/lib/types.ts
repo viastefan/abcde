@@ -1296,6 +1296,7 @@ export type NotificationKind =
   | "plan.response" // Zusage/Änderungswunsch zum Plan (an den Admin)
   | "shift.start" // Schicht gestartet (an den Admin, 14.12.2026)
   | "shift.done" // Schicht beendet (an die Person selbst und den Admin, 13.12.2026)
+  | "handover.note" // Übergabe-Notiz am Objekt (an die Kolleginnen und Kollegen)
   | "note.damage"; // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
 
 export type AppNotification = {

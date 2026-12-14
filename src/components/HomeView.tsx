@@ -1,6 +1,7 @@
 "use client";
 
 import EarningsCard from "./EarningsCard";
+import SiteBriefing from "./SiteBriefing";
 import { KeyIcon, KEYS_EVENT } from "./KeysPanel";
 import { rangeTimes as rangeTimes, formatDuration as formatDuration } from "@/lib/types";
 import { InviteCard } from "./InviteSheet";
@@ -1293,6 +1294,10 @@ export default function HomeView({
           (keine Play-Blase mehr). ─────────────────────────────────── */}
       {startSlot && <div className="mt-4">{startSlot}</div>}
       {startSlot && <div className="home-qk mt-4">{quickStrip}</div>}
+      {startSlot && !isLead && (() => {
+        const briefSite = siteFilter || todaysTasks.find((t) => t.siteName)?.siteName || todaysEntries.find((e) => e.label)?.label || "";
+        return briefSite ? <SiteBriefing site={briefSite} /> : null;
+      })()}
       {startSlot && <EarningsCard />}
       {!startSlot && displayActive && (
         <section

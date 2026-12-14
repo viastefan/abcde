@@ -764,7 +764,16 @@ function HintsPanel({ data, onDone }: { data: ObjectDetail; onDone: () => void }
   );
   return (
     <div className="flex flex-col gap-4">
+      {area("todo", "Was ist hier zu tun? (sieht die Kraft zuerst)", "z. B. Büros saugen, Küche wischen, Müll raus")}
+      <Field label="WLAN-Name">
+        <input value={h.wifiName || ""} onChange={(e) => setH({ ...h, wifiName: e.target.value })} placeholder="z. B. Gast-Netz" className="obj-input w-full rounded-[14px] px-3.5 py-3 text-[16px] font-semibold" />
+      </Field>
+      <Field label="WLAN-Passwort">
+        <input value={h.wifiPassword || ""} onChange={(e) => setH({ ...h, wifiPassword: e.target.value })} placeholder="Passwort" autoCapitalize="off" autoCorrect="off" className="obj-input w-full rounded-[14px] px-3.5 py-3 text-[16px] font-semibold" />
+      </Field>
       {area("access", "Zugang und Schlüssel", "z. B. Schlüssel im Tresor am Empfang")}
+      {area("parking", "Parken", "z. B. Hof hinten, Besucherplatz 3")}
+      {area("onSite", "Ansprechperson vor Ort", "z. B. Frau Meier, 0151 1234567")}
       {area("alarmHint", "Alarm (nur eingeteilte Kräfte sehen das)", "z. B. Anlage links neben der Tür, Code beim Inhaber")}
       {area("materials", "Material vor Ort", "z. B. Reinigungsmittel im Abstellraum")}
       <Save busy={busy} onClick={() => void save()} note={note} />

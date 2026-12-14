@@ -430,7 +430,18 @@ async function workerHints(siteName: string) {
   const file = await loadObjectFile(company, site);
   const h = file?.hints;
   return NextResponse.json({
-    hints: h ? { access: h.access || null, alarmHint: h.alarmHint || null, materials: h.materials || null } : null,
+    hints: h
+      ? {
+          access: h.access || null,
+          alarmHint: h.alarmHint || null,
+          materials: h.materials || null,
+          todo: h.todo || null,
+          wifiName: h.wifiName || null,
+          wifiPassword: h.wifiPassword || null,
+          parking: h.parking || null,
+          onSite: h.onSite || null,
+        }
+      : null,
   });
 }
 

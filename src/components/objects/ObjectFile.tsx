@@ -519,7 +519,11 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
           <Calm action={<SoftButton onClick={() => setEdit("hints")}>Hinweise ergänzen</SoftButton>}>Zugang, Alarm, Material vor Ort.</Calm>
         ) : (
           <div className="obj-kv">
+            {h.todo && <Row k="Zu tun" v={h.todo} />}
+            {h.wifiName && <Row k="WLAN" v={h.wifiPassword ? `${h.wifiName}, Passwort ${h.wifiPassword}` : h.wifiName} />}
             {h.access && <Row k="Zugang" v={h.access} />}
+            {h.parking && <Row k="Parken" v={h.parking} />}
+            {h.onSite && <Row k="Vor Ort" v={h.onSite} />}
             {h.alarmHint && <Row k="Alarm" v={h.alarmHint} />}
             {h.materials && <Row k="Material" v={h.materials} />}
           </div>
