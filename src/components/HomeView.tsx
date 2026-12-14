@@ -1,5 +1,7 @@
 "use client";
 
+import EarningsCard from "./EarningsCard";
+import { rangeTimes as rangeTimes, formatDuration as formatDuration } from "@/lib/types";
 import { InviteCard } from "./InviteSheet";
 import PlanWithAi from "./PlanWithAi";
 import KiFeed from "./KiFeed";
@@ -1139,7 +1141,30 @@ export default function HomeView({
       <div id="home-notices" className="hidden lg:block lg:[&>div]:mt-6" />
       {/* Schnellzugriff ganz nach oben (Stefan, 14.12.2026, 00:42 Uhr):
           der wichtigste Weg in Abwesenheit, Nachtrag, Material, Aufgaben. */}
-      {startSlot && <div className="home-qk mt-5">{quickStrip}</div>}
+      {/* Gearbeitete Zeit ganz oben (Stefan, 14.12.2026, 22:13 Uhr):
+          Heute und Woche groß, danach Schicht, Aufgaben, Schnellzugriffe. */}
+      {startSlot && (() => {
+        const now = Date.now();
+        const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+        const dayFrom = d0.getTime();
+        const wd = (d0.getDay() + 6) % 7;
+        const weekFrom = dayFrom - wd * 86400000;
+        const mine = shifts.filter((s) => !s.userEmail || !userEmail || s.userEmail.toLowerCase() === userEmail.toLowerCase());
+        const today = rangeTimes(mine, dayFrom, dayFrom + 86400000, now).net;
+        const week = rangeTimes(mine, weekFrom, weekFrom + 7 * 86400000, now).net;
+        return (
+          <div className="wk-sum mt-5" aria-label="Gearbeitete Zeit">
+            <div>
+              <p className="wk-n">{formatDuration(today)}</p>
+              <p className="wk-l">Heute</p>
+            </div>
+            <div>
+              <p className="wk-n">{formatDuration(week)}</p>
+              <p className="wk-l">Diese Woche</p>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ── Paket ki (13.12.2026): Plan mit KI erstellen (Admin, Plus) und
           der verteilte Plan (Admin: Zusagen/Wünsche, Team: „Dein Plan"). */}
@@ -1261,7 +1286,9 @@ export default function HomeView({
           sofort klar ist, was die Aufgabe ist: Objekt + Zeitfenster
           + Kategorie groß lesbar, ruhiger Start-Button mit Schrift
           (keine Play-Blase mehr). ─────────────────────────────────── */}
-      {startSlot && <div className="mt-6">{startSlot}</div>}
+      {startSlot && <div className="mt-4">{startSlot}</div>}
+      {startSlot && <div className="home-qk mt-4">{quickStrip}</div>}
+      {startSlot && <EarningsCard />}
       {!startSlot && displayActive && (
         <section
           className="person-card mt-6 flex w-full flex-col rounded-card bg-white p-5 text-left card-soft"

@@ -864,8 +864,9 @@ html { background: var(--color-paper); }
 .shift-dock .shift-pill { height: 44px; padding: 0 18px; }
 @keyframes dock-in { from { opacity: 0; transform: translate(-50%, 24px) scale(.96); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes dock-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
-@media (max-width: 1023px) { .shift-dock { left: 12px; right: 12px; transform: none; bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px)); justify-content: space-between; animation-name: dock-in-m; } .shift-dock .shift-pill { flex: 0 0 auto; } }
+@media (max-width: 1023px) { .shift-dock { left: 12px; right: 12px; transform: none; bottom: max(14px, calc(env(safe-area-inset-bottom) + 4px)); justify-content: space-between; animation-name: dock-in-m; } .shift-dock .shift-pill { flex: 0 0 auto; } }
 @keyframes dock-in-m { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (max-width: 1023px) { body:has(.fbar) .shift-dock { bottom: max(84px, calc(env(safe-area-inset-bottom) + 76px)); } }
 @media (prefers-reduced-motion: reduce) { .shift-dock, .shift-dock-dot { animation: none; } }
 /* Kalender Desktop: Monat ruhiger und vollständig sichtbar */
 @media (min-width: 1024px) {
@@ -877,3 +878,6 @@ html { background: var(--color-paper); }
   .dark .cal3-grid .cal3-cell.is-sel { background: color-mix(in srgb, var(--color-primary) 16%, transparent); }
   .cal3-grid .cal3-num { margin-left: 0; }
 }
+
+.shift-dock-lbl { font-size: 14px; font-weight: 700; color: var(--color-soft); }
+.shift-dock-time { min-width: 0; }

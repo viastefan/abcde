@@ -1121,6 +1121,7 @@ export default function Clock({
       ? createPortal(
           <div className="shift-dock" role="group" aria-label={tr("shift.endShift")}>
             <span className={`shift-dock-dot ${active.status === "paused" ? "is-paused" : ""}`} aria-hidden />
+            {active.status === "paused" && <span className="shift-dock-lbl">Pause</span>}
             <span className="shift-dock-time tabular-nums">
               {active.status === "paused" && openBreak
                 ? timerText(serverNow() - new Date(openBreak.startAt).getTime())
