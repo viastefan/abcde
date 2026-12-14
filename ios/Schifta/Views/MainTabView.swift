@@ -21,7 +21,9 @@ struct MainTabView: View {
                 SettingsView()
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
             case .admin:
-                LiveView()
+                // Dashboard 2.0 auch für die Leitung (14.12.2026); die Live-Liste
+                // liegt im Team-Container und im Schnellzugriff.
+                HomeView()
                     .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }
                 TeamView()
                     .tabItem { Label(T("Team"), systemImage: "person.2.fill") }
