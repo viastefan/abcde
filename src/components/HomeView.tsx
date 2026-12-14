@@ -383,6 +383,24 @@ export default function HomeView({
   // und das geöffnete Projekt-Detail (Stefan, 12.12.2026, 11:42 Uhr).
   const [companyMembers, setCompanyMembers] = useState<{ name: string; email: string; memberRole?: string; avatarUrl?: string }[]>([]);
   const [detailProject, setDetailProject] = useState<JobSite | null>(null);
+  // Nach dem Schichtstart direkt zur Seite des Objekts (12:20 Uhr):
+  // Leitung → Objekt-Akte, Team → Projekt-Details mit Team und Aufgaben.
+  const sitesRef = useRef<JobSite[]>([]);
+  const isLeadRef = useRef(false);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const label = (e as CustomEvent<{ label?: string }>).detail?.label;
+      if (!label) return;
+      const site = matchSite(sitesRef.current, label);
+      if (!site) return;
+      window.setTimeout(() => {
+        if (isLeadRef.current) window.dispatchEvent(new CustomEvent("schifta:object-select", { detail: site.id }));
+        else setDetailProject(site);
+      }, 1400);
+    };
+    window.addEventListener("schifta:shift-started", on);
+    return () => window.removeEventListener("schifta:shift-started", on);
+  }, []);
   // Aufgaben-Detailseite (Stefan, 22:59 Uhr): geöffnete Aufgabe —
   // ersetzt die Dashboard-Ansicht, Zurück über die Kopfzeile.
   const [detailTask, setDetailTask] = useState<Task | null>(null);
@@ -623,6 +641,8 @@ export default function HomeView({
   const today = todayStr();
   const monthPrefix = today.slice(0, 7);
   const isLead = userRole === "lead";
+  isLeadRef.current = isLead;
+  sitesRef.current = companySites;
 
   // Stundenzettel des Monats: Ist (netto gestartet) gegen Soll (geplant).
   const monthIstMs = useMemo(
@@ -1420,39 +1440,7 @@ export default function HomeView({
           onAll={() => onNavigate("tasks")}
         />
       )}
-      {sliderEntries.length > 0 && (
-        <div className="-mx-6 mt-3 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:scroll-px-0 lg:px-0">
-            {sliderEntries.map((e) => (
-              <article
-                key={e.id}
-                className="w-[86%] min-w-[86%] snap-start rounded-card bg-white p-5 card-soft sm:w-[420px] sm:min-w-[420px]"
-              >
-                <ObjectHead
-                  name={e.label || e.title}
-                  size={60}
-                  titleClass="text-[22px]"
-                  alt={e.label && e.title !== e.label ? e.title : undefined}
-                />
-                <span className="mt-3.5 flex flex-wrap gap-1.5">
-                  {liveAt(e.label || e.title).length > 0 && (
-                    <InfoChip tone="live" icon={ChipIcon.dot}>
-                      {liveLine(liveAt(e.label || e.title))}
-                    </InfoChip>
-                  )}
-                  <InfoChip tone="primary" icon={ChipIcon.clock}>
-                    {windowLabel(e, tr)}
-                  </InfoChip>
-                </span>
-                <button
-                  onClick={() => onNavigate("tasks")}
-                  className="press mt-4 flex h-11 items-center rounded-full bg-ink px-7 text-base font-semibold text-paper shadow-pop transition hover:opacity-90"
-                >
-                  {tr("common.open")}
-                </button>
-              </article>
-            ))}
-        </div>
-      )}
+      {/* Aufgaben-Slider entfernt (Stefan, 14.12.2026, 12:20 Uhr): doppelt zur Aufgaben-Karte. */}
 
       {/* Reihenfolge Dashboard 2.0 (Stefan, 14.12.2026, 00:33 Uhr):
           1 Begrüßung · 2 Erste Schritte (nur solange offen) · 3 Schicht
@@ -1461,20 +1449,18 @@ export default function HomeView({
           9 Plan mit KI · danach die Übersicht. */}
       {teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
       {company && <PlanReleaseCard />}
-      {isLead && company && <ObjectBoard className="mt-8 hidden lg:block" />}
       {isLead && company && <KiFeed className="mt-8" />}
-      {isLead && company && <PlanWithAi variant="card" className="mt-6" />}
+      {/* Objekt-Tafel und „Plan mit KI"-Karte raus (Stefan, 14.12.2026, 12:20 Uhr):
+          Objekte stehen unter „Objekte", die KI im Plus-Menü und im Kalender. */}
 
       {/* ── Bento-Grid (Desktop): die Container darunter in einem
           ruhigen Raster statt gleichförmigem Stapel — Inhalte
           bestimmen die Kachelgrößen (globals.css .bento). ─────────── */}
       <div className="bento">
       {/* ── Admin: Betriebs-Übersicht (11.12.2026) ───────────────────── */}
-      {isLead && (
-        <div className="bento-full">
-          <EmployerToday onGoTeam={onGoTeam} onOpenTasks={() => onNavigate("tasks")} />
-        </div>
-      )}
+      {/* Betriebs-Übersicht mit den vier Schnellzugriff-Kacheln raus
+          (Stefan, 14.12.2026, 12:20 Uhr): der Schnellzugriff ist die
+          Icon-Leiste oben. */}
 
       {/* ── Stundenzettel-Karte (getönt, Ring in Primär) — beim Admin nur,
           wenn er selbst im Einsatz ist oder heute eine eigene

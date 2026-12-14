@@ -646,6 +646,9 @@ export default function Clock({
         // Wiederholung), eingeblendet mit den Iris-Punkten —
         // Overlay in der AppShell (SpellOverlay).
         window.dispatchEvent(new CustomEvent("schifta:motivation", { detail: naechsteMotivation() }));
+        // Play startet UND führt auf die Seite des Einsatzes (Stefan,
+        // 14.12.2026, 12:20 Uhr): Gebäude, Team, Aufgaben, Karte.
+        if (useLabel) window.dispatchEvent(new CustomEvent("schifta:shift-started", { detail: { label: useLabel } }));
       }
       if (kind === "stop" && active) {
         // Feierabend-Pop-up (Stefan, 12.12.2026, 11:17/11:20 Uhr):

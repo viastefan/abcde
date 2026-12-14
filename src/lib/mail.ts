@@ -211,7 +211,7 @@ export async function sendWelcomeMail(name: string, email: string): Promise<void
 function mailSteps(steps: { title: string; mock: string }[]): string {
   const rows = steps
     .map(
-      (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f4ee;border-radius:16px;"><tr>
+      (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f3ef;border-radius:16px;"><tr>
 <td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#1a1916;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
 <td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div style="font-size:15px;font-weight:700;color:#1a1916;line-height:1.35;">${esc(st.title)}</div><div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#1a1916;">${esc(st.mock)}</div></td>
 </tr></table></td></tr>`,

@@ -33,9 +33,9 @@ extension Color {
 enum Palette {
     /// Grund jeder Seite.
     // Schwarz + Kupfer (14.12.2026) — wie Web: Knöpfe schwarz, Kupfer nur für Live.
-    static let paper = Color(light: 0xF7F4EE, dark: 0x121110)
+    static let paper = Color(light: 0xF4F3EF, dark: 0x121110)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFFFCF6, dark: 0x1C1A18)
+    static let surface = Color(light: 0xFFFFFF, dark: 0x1C1A18)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
     static let fill = Color(light: 0xEFEAE1, dark: 0x2A2622)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
@@ -61,19 +61,21 @@ enum Palette {
 
 /// Schrift: Systemschrift, nie dünn, nie unter 14 Punkt, folgt der
 /// Textgröße des Geräts (Dynamic Type).
+/// Schriften kräftiger im Apple-Stil (Stefan, 14.12.2026, 12:20 Uhr):
+/// Titel black, Abschnitte heavy, Text semibold, Tasten bold.
 enum Typo {
     /// 34: Begrüßung.
-    static let largeTitle = Font.system(.largeTitle, design: .default, weight: .heavy)
+    static let largeTitle = Font.system(.largeTitle, design: .default, weight: .black)
     /// 22: Überschrift einer Seite oder Karte.
-    static let title = Font.system(.title2, design: .default, weight: .heavy)
+    static let title = Font.system(.title2, design: .default, weight: .black)
     /// 20: Abschnitt.
-    static let section = Font.system(.title3, design: .default, weight: .bold)
+    static let section = Font.system(.title3, design: .default, weight: .heavy)
     /// 17: Text.
-    static let body = Font.system(.body, design: .default, weight: .medium)
+    static let body = Font.system(.body, design: .default, weight: .semibold)
     /// 17: betonter Text, Tasten.
-    static let strong = Font.system(.body, design: .default, weight: .semibold)
+    static let strong = Font.system(.body, design: .default, weight: .bold)
     /// 15: Nebenzeile (kleinste Stufe).
-    static let small = Font.system(.subheadline, design: .default, weight: .medium)
+    static let small = Font.system(.subheadline, design: .default, weight: .semibold)
 }
 
 enum Metrics {

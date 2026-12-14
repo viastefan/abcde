@@ -133,7 +133,7 @@ struct HomeView: View {
             ? T("Heute ist alles erledigt.")
             : (openTasks.count == 1 ? T("1 offen, du packst das.") : T("%d offen, du packst das.", openTasks.count))
         return (Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun) + Text(" ") + Text(strong).foregroundStyle(Palette.ink) + Text(" " + soft).foregroundStyle(Palette.soft))
-            .font(.system(size: 30, weight: .heavy))
+            .font(.system(size: 30, weight: .black))
             .tracking(-0.8)
             .lineSpacing(-2)
             .fixedSize(horizontal: false, vertical: true)
@@ -356,11 +356,8 @@ struct ShiftCard: View {
                 idle
                     .padding(24)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-                    )
-                    .shadow(color: Color(hex: 0x963C12).opacity(0.35), radius: 22, y: 14)
+                    // Flach, ohne Verlauf (Stefan, 14.12.2026, 12:22 Uhr).
+                    .background(Color(hex: 0xC2581F), in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             }
         }
         .animation(.schifta, value: shift?.status)

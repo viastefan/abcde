@@ -80,7 +80,7 @@ export const viewport: Viewport = {
   // Statusleiste je Theme wie der Header (Stefan, 14.12.2026, 00:40 Uhr);
   // ThemeSync setzt danach den exakten Seitengrund der gewählten Ansicht.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f4ee" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f3ef" },
     { media: "(prefers-color-scheme: dark)", color: "#161513" },
   ],
   width: "device-width",

@@ -349,7 +349,7 @@
   transition: transform .4s cubic-bezier(.32,.72,0,1);
 }
 .obj-cover-edit { right: 14px; bottom: 14px; width: 38px; height: 38px; }
-.obj-pic-badge { right: -4px; bottom: -4px; width: 30px; height: 30px; box-shadow: 0 0 0 3px var(--color-paper, #f7f4ee); }
+.obj-pic-badge { right: -4px; bottom: -4px; width: 30px; height: 30px; box-shadow: 0 0 0 3px var(--color-paper, #f4f3ef); }
 .obj-cover:hover .obj-cover-edit, .obj-pic-add:hover .obj-pic-badge { transform: scale(1.08); }
 .obj-card.has-cover .obj-card-cover { display: block; height: 128px; background: var(--color-field); overflow: hidden; }
 .obj-card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.32,.72,0,1); }
@@ -375,14 +375,14 @@
 .ophoto-linkrow { display: flex; gap: 8px; padding: 0 12px 12px; animation: ophoto-in .4s cubic-bezier(.32,.72,0,1); }
 .ophoto-input {
   flex: 1; min-width: 0; height: 46px; padding: 0 14px; border-radius: 14px; font-size: 16px; font-weight: 600;
-  background: var(--color-paper, #f7f4ee); outline: none; border: 1.5px solid transparent;
+  background: var(--color-paper, #f4f3ef); outline: none; border: 1.5px solid transparent;
 }
 .dark .ophoto-input { background: #121110; }
 .ophoto-input:focus { border-color: #1a1916; }
 .dark .ophoto-input:focus { border-color: #f1ece3; }
 .ophoto-go {
   height: 46px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 700;
-  background: #1a1916; color: #f7f4ee; display: grid; place-items: center; min-width: 112px;
+  background: #1a1916; color: #f4f3ef; display: grid; place-items: center; min-width: 112px;
 }
 .dark .ophoto-go { background: #f1ece3; color: #121110; }
 .ophoto-go:disabled { opacity: .35; }
@@ -547,3 +547,34 @@ html { background: var(--color-paper); }
 /* Im Website-Kopf deckender, damit darunter nichts durchscheint (Kopf ist eigener Glas-Kontext). */
 .im-menu.im-anchored { background: rgba(252, 250, 246, .94); }
 .dark .im-menu.im-anchored { background: rgba(30, 28, 26, .94); }
+
+/* ── Light-Mode 2.0, flach und modern (Stefan, 14.12.2026, 12:22 Uhr) ──
+   Grund #f4f3ef, Karten reines Weiß mit Haarlinie und kaum Schatten.
+   KEINE Verlaufs-Container: die Schicht-Karte ist eine ruhige, flache
+   Kupfer-Fläche, die Start-Taste flaches Weiß. */
+.card-soft.card-soft {
+  background-color: #fff;
+  box-shadow: 0 0 0 1px rgba(26, 25, 22, .05), 0 1px 2px rgba(26, 25, 22, .04), 0 10px 26px -20px rgba(26, 25, 22, .18);
+}
+.dark .card-soft.card-soft { background-color: var(--color-fill); box-shadow: 0 0 0 1px rgba(255, 255, 255, .05); }
+.shift-glass.shift-glass.is-idle.is-idle { background: #c2581f; box-shadow: 0 1px 2px rgba(120, 45, 10, .18), 0 16px 34px -24px rgba(120, 45, 10, .55); }
+.dark .shift-glass.shift-glass.is-idle.is-idle { background: #a64817; box-shadow: none; }
+.shift-glass.is-idle .shift-start.shift-start { background: #fff; box-shadow: 0 1px 2px rgba(60, 20, 4, .2), 0 10px 22px -12px rgba(60, 20, 4, .45); }
+.shift-glass.shift-glass::before { display: none; }
+.shift-glass.shift-glass:not(.is-idle) { background: #fff; box-shadow: 0 0 0 1px rgba(26, 25, 22, .05), 0 10px 26px -20px rgba(26, 25, 22, .18); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.dark .shift-glass.shift-glass:not(.is-idle) { background: var(--color-fill); box-shadow: 0 0 0 1px rgba(255, 255, 255, .05); }
+
+/* Aufgaben-Akkordeon je Projekt (14.12.2026, 12:22 Uhr): kompakt,
+   eingefahren, einer offen. Kein Wackeln beim Scrollen: Druck-Effekte
+   (scale) innerhalb der Liste aus, keine Höhen-Animation beim Laden. */
+.task-group.task-group { margin-top: 10px; padding: 0; background: #fff; box-shadow: 0 0 0 1px rgba(26, 25, 22, .05), 0 8px 22px -18px rgba(26, 25, 22, .18); overflow: hidden; }
+.dark .task-group.task-group { background: var(--color-fill); box-shadow: 0 0 0 1px rgba(255, 255, 255, .05); }
+.task-group .task-group-head { width: 100%; min-height: 56px; padding: 10px 16px; font-size: 16.5px; }
+.task-group-chev { transition: transform .45s cubic-bezier(.32,.72,0,1); }
+.task-group.is-open .task-group-chev { transform: rotate(180deg); }
+.task-group-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.32,.72,0,1); }
+.task-group.is-open .task-group-body { grid-template-rows: 1fr; }
+.task-group.is-open .task-group-body > div { padding: 0 6px 8px; }
+.task-group .press:active, .task-group .task-card:active, .task-group li:active { transform: none !important; }
+@media (hover: none) { .task-group * { -webkit-tap-highlight-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .task-group-body, .task-group-chev { transition: none; } }
