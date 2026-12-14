@@ -531,10 +531,18 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
             <li key={a.id} className="cal2-row">
               <span className="cal2-time">{tr("cal.allDay")}</span>
               <span className="cal2-cap cal3-cap-abs" aria-hidden />
-              <h4 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">
-                {isTeam ? `${a.userName.split(" ")[0]}, ` : ""}
-                {tr(`absence.kind.${a.kind}`)}
-              </h4>
+              <span className="min-w-0 flex-1">
+                <h4 className="truncate text-[17px] font-bold tracking-tight">
+                  {isTeam ? `${a.userName.split(" ")[0]}, ` : ""}
+                  {tr(`absence.kind.${a.kind}`)}
+                </h4>
+                {(() => {
+                  // Wo fehlt die Person? Die Objekte, an denen sie an dem Tag eingeplant war.
+                  const places = Array.from(new Set(rows.filter((r) => r.member.email.toLowerCase() === a.userEmail.toLowerCase()).map((r) => r.entry.label || r.entry.title).filter(Boolean)));
+                  const sub = [places.length ? `fehlt bei ${places.join(", ")}` : "", a.kind === "krank" && a.attachment ? "Krankmeldung liegt vor" : ""].filter(Boolean).join(" · ");
+                  return sub ? <p className="truncate text-[14px] font-medium text-soft">{sub}</p> : null;
+                })()}
+              </span>
             </li>
           ))}
           {insp.map((i) => (
