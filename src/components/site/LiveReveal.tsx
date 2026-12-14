@@ -10,9 +10,9 @@ import { useInView } from "./useInView";
  * opacity auf der Apple-Kurve, bei Reduce Motion ohne Bewegung.
  */
 export default function LiveReveal({ children, className = "", side = "left" }: { children: ReactNode; className?: string; side?: "left" | "right" }) {
-  const { ref, seen } = useInView<HTMLDivElement>(0.18);
+  const { ref } = useInView<HTMLDivElement>(0.18);
   return (
-    <div ref={ref} className={`lv-row ${className}`} data-side={side} data-in={seen ? "" : undefined}>
+    <div ref={ref} className={`lv-row ${className}`} data-side={side} data-in="">
       {children}
     </div>
   );

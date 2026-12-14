@@ -2,51 +2,17 @@
 
 import HeroClip from "./HeroClip";
 import HeroDownload from "./HeroDownload";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import BookCall from "./BookCall";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Erster Container der Startseite (wie forma.si): startet eingerückt mit
- * runden Ecken und wird beim Scrollen ganz breit.
+ * Erster Container der Startseite: fest, ohne Scroll-Effekt.
  */
 export function HeroGrow({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const p = Math.min(1, Math.max(0, window.scrollY / 260));
-      ref.current?.style.setProperty("--hg-p", p.toFixed(3));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-  return (
-    <div
-      ref={ref}
-      className="bg-paper text-ink"
-      style={
-        {
-          "--hg-p": 0,
-          marginTop: "calc(12px * (1 - var(--hg-p)))",
-          marginInline: "calc(10px * (1 - var(--hg-p)))",
-          borderRadius: "calc(24px * (1 - var(--hg-p)))",
-          overflow: "clip",
-        } as CSSProperties
-      }
-    >
-      {children}
-    </div>
-  );
+  // Kein Scroll-Effekt mehr (Stefan, 14.12.2026): fester, ruhiger Container.
+  return <div className="bg-paper text-ink">{children}</div>;
 }
 
 /**
