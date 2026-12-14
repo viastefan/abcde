@@ -33,6 +33,18 @@ export const ULTRA_MINDEST_EUR = 79;
  */
 export const ULTRA_NEUKUNDEN_RABATT_PROZENT: number | null = 20;
 
+/**
+ * Jährliche Zahlung (Stefan, 14.12.2026, 01:35 Uhr): 12 Monate nutzen,
+ * 10 bezahlen („2 Monate gratis"). Gilt auf den regulären Preis je
+ * Mitarbeiter und den Mindestpreis; nicht zusätzlich zur Neukunden-Aktion.
+ * Einzige Stelle für den Jahrespreis — hier anpassen.
+ */
+export const JAHR_BEZAHLTE_MONATE = 10;
+/** Monatlicher Gegenwert bei jährlicher Zahlung (auf Cent gerundet). */
+export function jahresProMonat(wert: number): number {
+  return Math.round((wert * JAHR_BEZAHLTE_MONATE * 100) / 12) / 100;
+}
+
 const mitRabatt = (wert: number, prozent: number) => Math.round(wert * (100 - prozent)) / 100;
 
 /** Ultra-Preis je Mitarbeiter nach Rabatt. */

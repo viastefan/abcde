@@ -14,7 +14,7 @@
  * + VAPID_PRIVATE_KEY + VAPID_SUBJECT auf dem Vercel-Projekt). Fehlen
  * sie, meldet pushConfigured() ehrlich false — behauptet wird nichts.
  */
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { createHash } from "crypto";
 import { deleteJson, getJson, listJson, putJson } from "./store";
 import type { NotificationKind } from "./types";

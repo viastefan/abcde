@@ -19,12 +19,12 @@ export default function HeroClip({ className = "" }: { className?: string }) {
     if (!open) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", esc);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
     void video.current?.play().catch(() => undefined);
     return () => {
       window.removeEventListener("keydown", esc);
-      document.body.style.overflow = prev;
+      document.documentElement.style.overflow = prev;
     };
   }, [open]);
 

@@ -105,3 +105,10 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Dashboard-Reihenfolge: Begrüßung → Schnellzugriff → Erste Schritte (solange offen) → Schicht → Aufgaben → Team → Plan → Objekte → Deine KIs (kompakt, ein Container) → Plan mit KI.
 - Kein KI-Eingabefeld im Dashboard; KI nur dort, wo sie gebraucht wird (Plus-Menü, Kalender).
 - Rollen-Abzeichen: leicht eingefärbte Fläche, Schrift in derselben Farbe, flach.
+
+## Website-Typo & Schriften (14.12.2026, 01:29 Uhr)
+- Überschriften kleiner, mehr Zeilen; zweiter Satz grau in derselben Schrift (`splitLead`, `.lead-soft`).
+- Serif-Akzent sparsam: einzelne Worte in großen Website-Überschriften als Instrument-Serif-Kursive (`serifLast`, `.serif-i`). Nicht in der App-Oberfläche.
+- Website-Dunkelmodus fast schwarz (#0b0b0a), feine Kanten, Kupfer-Schimmer im Hero.
+- Scroll-Sperre immer am Wurzelelement (document.documentElement), nie am body (sonst springt der klebende Kopf).
+- Preise: Monat/Jahr-Schalter; Jahrespreis = 12 Monate nutzen, JAHR_BEZAHLTE_MONATE (lib/tarif.ts) bezahlen.

@@ -1,4 +1,5 @@
 "use client";
+import { serifLast } from "@/lib/splitLead";
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -49,7 +50,7 @@ export default function KiHero() {
         ))}
       </div>
       <div className="kih-text">
-        <h1>{t("site.ki.h1")}</h1>
+        <h1>{serifLast(t("site.ki.h1"))}</h1>
         <p>{t("site.ki.lead")}</p>
         <Link href="/register?von=ki" className="kih-cta">
           {t("site.ki.cta")}

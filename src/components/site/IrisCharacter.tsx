@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Iris, { type IrisState } from "@/components/Iris";
 import { useT } from "@/lib/i18n/client";
 import { useInView } from "./useInView";
+import { serifLast } from "@/lib/splitLead";
 
 /**
  * Iris als Charakter (Stefan, 14.12.2026, 00:59 Uhr): die KI von Schifta
@@ -41,7 +42,7 @@ export default function IrisCharacter() {
       </div>
       <div className="irc-copy">
         <h2 id="irc-h" className="irc-h">
-          {t("site.iris.h")} <span className="lead-soft">{t("site.iris.soft")}</span>
+          {serifLast(t("site.iris.h"))} <span className="lead-soft">{t("site.iris.soft")}</span>
         </h2>
         <p className="irc-p">{t(`site.iris.m.${m.id}.p`)}</p>
         <div className="irc-moods" role="group" aria-label={t("site.iris.moods")}>

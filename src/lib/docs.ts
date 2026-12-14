@@ -308,3 +308,9 @@ export const ALL_DOC_PAGES: (DocPage & { group: DocGroup })[] = DOC_GROUPS.flatM
 export function docPageBySlug(slug: string) {
   return ALL_DOC_PAGES.find((p) => p.slug === slug) || null;
 }
+
+/** Lesezeit in Minuten (rund 180 Wörter je Minute, mindestens 1). */
+export function readMinutes(p: DocPage): number {
+  const text = [p.intro, ...p.blocks.flatMap((b) => [b.heading || "", b.text || "", ...(b.list || [])])].join(" ");
+  return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 180));
+}

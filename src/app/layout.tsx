@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import ThemeSync from "@/components/ThemeSync";
 import OfflineBar from "@/components/OfflineBar";
@@ -100,6 +101,18 @@ const manrope = Manrope({
   display: "swap",
 });
 
+/* Serif-Akzent (Stefan, 14.12.2026, 01:29 Uhr): elegante Serif-Kursive
+   für einzelne Worte in Website-Überschriften (Vorlage ohmo.ai) —
+   Instrument Serif, lokal aus @fontsource, nur 400 normal/kursiv. */
+const serif = localFont({
+  src: [
+    { path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-serif",
+  display: "swap",
+});
+
 /* Theme vor dem ersten Paint setzen (Hell/Dunkel/System aus
    localStorage) — kein Aufblitzen des falschen Modus (Lade-Regel). */
 // Website = hell als Standard (dunkel nur über die eigene Wahl dort,
@@ -110,7 +123,7 @@ const THEME_INIT = `(function(){try{var app=/^\\/(app|login|register|einladung|d
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getServerLang();
   return (
-    <html lang={lang} className={manrope.variable} suppressHydrationWarning>
+    <html lang={lang} className={`${manrope.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>

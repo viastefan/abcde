@@ -53,10 +53,14 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    // Scroll-Sperre am Wurzelelement, NICHT am body (14.12.2026): body mit
+    // overflow:hidden wird zum Scroll-Container, der klebende Kopf springt
+    // dann an den Seitenanfang — gescrollt war das Menü unsichtbar.
+    const root = document.documentElement;
+    root.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      root.style.overflow = "";
     };
   }, [open ]);
 

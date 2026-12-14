@@ -217,10 +217,10 @@ export default function AiComposer({ isAdmin }: { isAdmin: boolean }) {
       if (e.key === "Escape") setSheetOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
   }, [sheetOpen]);
   const onHandlePointerDown = (e: React.PointerEvent) => {

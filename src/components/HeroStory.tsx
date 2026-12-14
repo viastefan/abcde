@@ -73,7 +73,7 @@ export default function HeroStory() {
                 <span className="word-in" style={{ animationDelay: `${i * 90}ms` }}>{w}</span>
               </span>
             ))}{" "}
-            <span className="word-in" style={{ animationDelay: `${line1.length * 90}ms` }}>{t("site.hero.line2")}</span>{" "}
+            <span className="word-in serif-i" style={{ animationDelay: `${line1.length * 90}ms` }}>{t("site.hero.line2")}</span>{" "}
             <span className="lead-soft word-in" style={{ animationDelay: `${(line1.length + 1) * 90}ms` }}>{t("site.hero.text")}</span>
           </h1>
           {/* Zwei Tasten immer in EINER Reihe; die zweite lädt die App

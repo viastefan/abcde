@@ -1,3 +1,4 @@
+import { serifLast } from "@/lib/splitLead";
 import { getServerT } from "@/lib/i18n/server";
 
 /**
@@ -13,7 +14,7 @@ export default async function SiteSicher() {
   return (
     <section className="sec-sec site-keep" aria-labelledby="sec-h">
       <div className="sec-in">
-        <h2 id="sec-h" className="sec-h">{t("site.sec.h")}</h2>
+        <h2 id="sec-h" className="sec-h">{serifLast(t("site.sec.h"))}</h2>
         <p className="sec-lead">{t("site.sec.lead")}</p>
         <div className="sec-grid">
           <article>

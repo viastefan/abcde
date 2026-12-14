@@ -128,11 +128,11 @@ export default function Sheet({
       if (e.key === "Escape") closeRef.current();
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     return () => {
       cancelAnimationFrame(r);
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
       if (settle.current) window.clearTimeout(settle.current);
     };
   }, [open]);

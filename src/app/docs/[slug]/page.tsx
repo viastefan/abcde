@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
-import { ALL_DOC_PAGES, DOC_GROUPS, docPageBySlug } from "@/lib/docs";
+import { ALL_DOC_PAGES, DOC_GROUPS, docPageBySlug, readMinutes } from "@/lib/docs";
+import DocsAsk from "@/components/site/DocsAsk";
 
 export function generateStaticParams() {
   return ALL_DOC_PAGES.map((p) => ({ slug: p.slug }));
@@ -46,29 +47,16 @@ export default async function DocSlugPage({
     <div className={siteScopeClass}>
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-5 pb-24 sm:px-8">
-        <div className="grid gap-10 pt-14 sm:pt-20 lg:grid-cols-[240px_1fr]">
-          {/* Navigation */}
-          <nav aria-label="Docs" className="lg:sticky lg:top-24 lg:self-start">
-            <Link href="/docs" className="text-[13.5px] font-bold text-primary">
-              ← Alle Docs
-            </Link>
+        <div className="docs-main grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-14">
+          {/* Navigation: Gruppen und Seiten, aktive Seite markiert. */}
+          <nav aria-label="Docs" className="docs-side lg:sticky lg:top-24 lg:self-start">
             {DOC_GROUPS.map((group) => (
-              <div key={group.id} className="mt-6">
-                <p className="text-[12px] font-bold uppercase tracking-[0.02em] text-faint">
-                  {group.title}
-                </p>
-                <ul className="mt-2 flex flex-col gap-1">
+              <div key={group.id} className="docs-side-g">
+                <p className="docs-side-h">{group.title}</p>
+                <ul>
                   {group.pages.map((p) => (
                     <li key={p.slug}>
-                      <Link
-                        href={`/docs/${p.slug}`}
-                        aria-current={p.slug === slug ? "page" : undefined}
-                        className={`block rounded-xl px-3 py-1.5 text-[14.5px] font-semibold transition ${
-                          p.slug === slug
-                            ? "bg-primary-faint text-primary"
-                            : "text-soft hover:bg-fill hover:text-ink"
-                        }`}
-                      >
+                      <Link href={`/docs/${p.slug}`} aria-current={p.slug === slug ? "page" : undefined} className={`docs-side-a ${p.slug === slug ? "is-on" : ""}`}>
                         {p.title}
                       </Link>
                     </li>
@@ -79,25 +67,32 @@ export default async function DocSlugPage({
           </nav>
 
           {/* Artikel */}
-          <article className="min-w-0 max-w-3xl">
-            <p className="text-[13px] font-bold text-primary">{page.group.title}</p>
-            <h1 className="mt-2 text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
-              {page.title}
-            </h1>
-            <p className="mt-4 text-[17px] leading-[1.6] text-soft">{page.intro}</p>
+          <article className="docs-art min-w-0 max-w-3xl">
+            <nav aria-label="Brotkrümel" className="docs-crumb !pt-0">
+              <Link href="/">Start</Link>
+              <span aria-hidden>/</span>
+              <Link href="/docs">Docs</Link>
+              <span aria-hidden>/</span>
+              <Link href={`/docs#${page.group.id}`}>{page.group.title}</Link>
+            </nav>
+            <h1 className="docs-a-h1">{page.title}</h1>
+            <p className="docs-meta mt-3">
+              {page.group.title} · {readMinutes(page)} Min. Lesezeit
+            </p>
+            <p className="docs-lead">{page.intro}</p>
             {page.blocks.map((block, i) => (
-              <section key={i} className="mt-9">
-                {block.heading && (
-                  <h2 className="text-[22px] font-bold tracking-tight">{block.heading}</h2>
-                )}
-                {block.text && (
-                  <p className="mt-3 text-[16px] leading-[1.65] text-soft">{block.text}</p>
-                )}
+              <section key={i} className="docs-block">
+                {block.heading && <h2 className="docs-bh">{block.heading}</h2>}
+                {block.text && <p className="docs-bt">{block.text}</p>}
                 {block.list && (
-                  <ul className="mt-3 flex flex-col gap-2.5">
+                  <ul className="docs-bl">
                     {block.list.map((item) => (
-                      <li key={item} className="flex items-start gap-2.5 text-[16px] leading-[1.6]">
-                        <span aria-hidden className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                      <li key={item}>
+                        <span aria-hidden className="docs-tick">
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M4 12.5l5 5L20 6.5" />
+                          </svg>
+                        </span>
                         <span className="min-w-0">{item}</span>
                       </li>
                     ))}
@@ -106,30 +101,24 @@ export default async function DocSlugPage({
               </section>
             ))}
 
-            {/* Weiter / Zurück */}
-            <div className="mt-14 flex items-center justify-between gap-3">
+            {/* Weiter / Zurück als Karten. */}
+            <div className="docs-pn">
               {prev ? (
-                <Link
-                  href={`/docs/${prev.slug}`}
-                  className="rounded-full bg-fill px-5 py-2.5 text-[14px] font-semibold transition hover:bg-line"
-                >
-                  ← {prev.title}
+                <Link href={`/docs/${prev.slug}`} className="docs-pn-a">
+                  <span className="docs-meta">← Zurück</span>
+                  <span className="docs-pn-t">{prev.title}</span>
                 </Link>
               ) : (
                 <span />
               )}
               {next && (
-                <Link
-                  href={`/docs/${next.slug}`}
-                  className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-paper transition hover:opacity-90"
-                >
-                  {next.title} →
+                <Link href={`/docs/${next.slug}`} className="docs-pn-a is-next">
+                  <span className="docs-meta">Weiter →</span>
+                  <span className="docs-pn-t">{next.title}</span>
                 </Link>
               )}
             </div>
-            <p className="mt-10 text-[13px] font-medium text-faint">
-              Schifta Docs · {page.group.title}
-            </p>
+            <DocsAsk />
           </article>
         </div>
       </main>
