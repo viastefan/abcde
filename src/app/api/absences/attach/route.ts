@@ -9,6 +9,8 @@ import { currentUser } from "@/lib/session";
 import { getJson, putFile, putJson } from "@/lib/store";
 import type { Absence } from "@/lib/types";
 
+const d = (v: string) => v.split("-").reverse().join(".");
+
 /**
  * Krankmeldung hochladen (14.12.2026): Foto oder PDF zu einer
  * Krank-Abwesenheit. Nur die Person selbst (oder die Leitung) hängt etwas
@@ -35,7 +37,7 @@ export async function POST(req: Request) {
   if (buffer.length > 3_500_000) return NextResponse.json({ error: "Die Datei ist zu groß (höchstens 3,5 MB)." }, { status: 413 });
   const ext = m[1] === "application/pdf" ? "pdf" : m[1].includes("png") ? "png" : m[1].includes("webp") ? "webp" : "jpg";
   const url = await putFile(
-    `tmax/absences/${company.id}/${encodeURIComponent(absence.userEmail)}/${randomUUID()}.${ext}`,
+    `tmax/absfiles/${company.id}/${encodeURIComponent(absence.userEmail)}/${randomUUID()}.${ext}`,
     buffer,
     m[1],
   );
@@ -50,7 +52,7 @@ export async function POST(req: Request) {
     actorName: me.name,
     targetEmail: absence.userEmail,
     action: "absence.create",
-    summary: `Krankmeldung hochgeladen: ${absence.userName} · ${absence.from} bis ${absence.to}`,
+    summary: `Krankmeldung hochgeladen: ${absence.userName} · ${d(absence.from)} bis ${d(absence.to)}`,
   });
   if (absence.userEmail.toLowerCase() === me.email.toLowerCase() && company.ownerEmail.toLowerCase() !== me.email.toLowerCase()) {
     await notifyUser({
@@ -58,7 +60,7 @@ export async function POST(req: Request) {
       companyId: company.id,
       kind: "absence.request",
       title: `Krankmeldung von ${me.name}`,
-      body: `${absence.from} bis ${absence.to}: die Krankmeldung liegt jetzt im Antrag.`,
+      body: `${d(absence.from)} bis ${d(absence.to)}: die Krankmeldung liegt jetzt im Antrag.`,
     });
   }
   return NextResponse.json({ absence: updated });

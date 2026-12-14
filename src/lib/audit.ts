@@ -91,6 +91,7 @@ export type AuditEntry = {
     | "game.correct"
     | "game.settings"
     | "game.redeem"
+    | "game.bonus"
     | "object.file"
     | "payroll.rate"
     // Team-Paket (13.12.2026): Standort-Sichtbarkeit + Einladungen.

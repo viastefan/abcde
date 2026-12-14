@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
+import { listBonuses } from "@/lib/game";
 import {
   balanceOf,
   EVENT_KINDS,
@@ -79,5 +80,6 @@ export async function GET() {
     rules,
     rewards: settings.enabled ? rewards.filter((r) => r.active) : [],
     redemptions: mine,
+    bonuses: (await listBonuses(company.id)).filter((b) => b.userEmail === me.email.toLowerCase()).slice(0, 12),
   });
 }

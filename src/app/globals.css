@@ -5144,3 +5144,45 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 .wk-sum > div { background: var(--color-fill); border-radius: 22px; padding: 16px 18px; }
 .wk-n { font-size: clamp(22px, 6.4vw, 28px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .wk-l { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--color-soft); }
+
+/* Profil-Ring (14.12.2026): echter, konzentrischer Ring um das Bild —
+   in jeder Größe gleich sauber. Breite/Abstand kommen als --ra-w/--ra-gap
+   aus der Bildgröße. Ultra: drehender Lichtbogen + atmender Schein. */
+.ra { --ra-off: calc(var(--ra-w) + var(--ra-gap)); }
+.ra-ring {
+  position: absolute; pointer-events: none; border-radius: 50%;
+  inset: calc(var(--ra-off) * -1);
+  background: conic-gradient(from 0deg, var(--ra-c1), var(--ra-c2), var(--ra-c3), var(--ra-c1));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ra-w) - .5px), #000 calc(100% - var(--ra-w)));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--ra-w) - .5px), #000 calc(100% - var(--ra-w)));
+  opacity: .55;
+}
+.dark .ra-ring { opacity: .7; }
+.ra.is-admin .ra-ring { opacity: .8; }
+.ra-glow { display: none; }
+.ra.is-ultra .ra-ring {
+  opacity: 1;
+  background:
+    conic-gradient(from 0deg, transparent 0 62%, rgba(255,255,255,.95) 80%, transparent 100%),
+    conic-gradient(from 0deg, var(--ra-c1), var(--ra-c2), var(--ra-c3), #f08a4b, var(--ra-c1));
+  animation: ra-spin 5.5s linear infinite;
+}
+.ra.is-ultra .ra-glow {
+  display: block; position: absolute; pointer-events: none; border-radius: 50%;
+  inset: calc(var(--ra-off) * -1);
+  background: conic-gradient(from 0deg, var(--ra-c1), var(--ra-c2), var(--ra-c3), #f08a4b, var(--ra-c1));
+  filter: blur(calc(var(--ra-off) * 1.6)); opacity: .5;
+  animation: ra-spin 5.5s linear infinite, ra-breathe 4s ease-in-out infinite alternate;
+}
+.dark .ra.is-ultra .ra-glow { opacity: .6; }
+@keyframes ra-spin { to { transform: rotate(360deg); } }
+@keyframes ra-breathe { from { opacity: .32; } to { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { .ra.is-ultra .ra-ring, .ra.is-ultra .ra-glow { animation: none; } }
+
+/* Mitwirkende am Objekt: immer als Profilbilder sichtbar (14.12.2026) */
+.obj-crewstack { display: flex; align-items: center; margin-top: 14px; }
+.obj-crewstack > * + * { margin-left: -9px; }
+.obj-crewstack > * { box-shadow: 0 0 0 2.5px var(--color-paper, #f6f4ef); border-radius: 99px; }
+.dark .obj-crewstack > * { box-shadow: 0 0 0 2.5px #1c1a18; }
+.obj-crewmore { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 9px; font-size: 14px; font-weight: 700; background: rgb(0 0 0 / .07); }
+.dark .obj-crewmore { background: rgb(255 245 225 / .1); }

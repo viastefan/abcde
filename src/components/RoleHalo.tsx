@@ -17,7 +17,7 @@
  *    der Sidebar (Admin dunkler als Mitarbeiter, Kunde neutral).
  *    Ersetzt die alte Idee vom blauen Admin-Ring.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Avatar from "./Avatar";
 import { buildPersonFarbenPalette, setFarbenPalette } from "./Iris";
 import { haloColors, seedColors, type RoleKind } from "@/lib/rolehalo";
@@ -159,26 +159,32 @@ export function RoleHaloAvatar({
   const colors = usePersonColors(avatarUrl, email || name);
   const halo = haloColors(colors.base, colors.second, role);
   const label = role === "admin" ? "Admin" : role === "client" ? "Kunde" : "Mitarbeiter";
-  // Dritte Fassung (Stefan, 13.12.2026): ganz minimal. Nur ein feiner,
-  // weicher Verlauf knapp hinter dem Bildrand, der sich langsam
-  // verformt — man erkennt ihn, mehr nicht.
-  const spread = Math.max(3, Math.round(size * 0.12));
+  // Vierte Fassung (Stefan, 14.12.2026): ein echter Ring, immer exakt
+  // konzentrisch um das Bild — in jeder Größe. Breite und Abstand wachsen
+  // mit der Bildgröße. Ab Ultra dreht sich ein Lichtbogen im Ring und ein
+  // weicher Schein atmet dahinter; darunter bleibt ein ruhiger, dünner Ring.
+  const ringW = Math.max(1.5, Math.round(size * 0.055 * 10) / 10);
+  const gap = Math.max(1.5, Math.round(size * 0.05 * 10) / 10);
   return (
     <span
-      className={`role-aura relative inline-flex shrink-0 ${animated ? "is-live" : ""} is-${role}`}
-      style={{ width: size, height: size }}
+      className={`ra relative inline-flex shrink-0 ${animated ? "is-ultra" : ""} is-${role}`}
+      style={
+        {
+          width: size,
+          height: size,
+          "--ra-w": `${ringW}px`,
+          "--ra-gap": `${gap}px`,
+          "--ra-c1": halo.c1,
+          "--ra-c2": halo.c2,
+          "--ra-c3": halo.ring,
+        } as CSSProperties
+      }
       role="img"
       aria-label={`Deine Rolle: ${label}`}
       title={`Rolle: ${label}`}
     >
-      <span
-        aria-hidden
-        className="role-aura-glow"
-        style={{
-          inset: -spread,
-          background: `conic-gradient(from 0deg, ${halo.c1}, ${halo.c2}, ${halo.ring}, ${halo.c1})`,
-        }}
-      />
+      <span aria-hidden className="ra-glow" />
+      <span aria-hidden className="ra-ring" />
       <span className="relative">
         {/* Liegt immer in einer eigenen Taste (Menü, Profil) — kein
             Personen-Menü, sonst schluckt es den Tipp. */}

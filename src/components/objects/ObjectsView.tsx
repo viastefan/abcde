@@ -201,7 +201,8 @@ export function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void
             ))}
             {live.length > 3 && <span className="oc2-since">+{live.length - 3} weitere</span>}
           </span>
-        ) : (row.crew || []).length > 0 ? (
+        ) : null}
+        {(row.crew || []).length > 0 ? (
           <span className="oc2-stack">
             {(row.crew || []).slice(0, 4).map((p) => (
               <Avatar key={p.email} name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={30} noMenu />

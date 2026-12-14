@@ -32,6 +32,7 @@ type MeState = {
   trophies: Trophy[];
   stations: Station[];
   rules: Rule[];
+  bonuses?: BonusRow[];
   rewards: Reward[];
   redemptions: Redemption[];
 };
@@ -42,7 +43,14 @@ type AdminState = {
   team: { email: string; name: string; balance: number; level: LevelInfo; milestone: string | null; chainOk: boolean }[];
   rewards: Reward[];
   redemptions: Redemption[];
+  reliability?: { email: string; name: string; shifts: number; sickDays: number; suggest: boolean; given: boolean }[];
+  bonuses?: BonusRow[];
+  month?: string;
 };
+type BonusRow = { id: string; userEmail: string; userName: string; month: string; kind: "prozent" | "freier-tag" | "punkte"; value: number; reason: string; at: string };
+const bonusText = (b: Pick<BonusRow, "kind" | "value">) =>
+  b.kind === "prozent" ? `${String(b.value).replace(".", ",")} % Bonus` : b.kind === "freier-tag" ? "Ein freier Tag" : `${b.value} Punkte`;
+const monthName = (m: string) => new Date(`${m}-15T12:00:00`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
 type Mate = { email: string; name: string; moment: { title: string; at: string } | null };
 
 const TROPHY_ICON: Record<string, string> = {
@@ -99,6 +107,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
   const [fix, setFix] = useState<{ email: string; coins: string; reason: string } | null>(null);
   const [draft, setDraft] = useState<Settings | null>(null);
   const [openStation, setOpenStation] = useState<string | null>(null);
+  const [bon, setBon] = useState<{ email: string; kind: "prozent" | "freier-tag" | "punkte"; value: string; reason: string } | null>(null);
 
   const load = useCallback(async () => {
     const [meRes, teamRes] = await Promise.all([
@@ -229,6 +238,20 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
               );
             })}
           </ol>
+
+          {(me.bonuses || []).length > 0 && (
+            <>
+              <H>Deine Boni</H>
+              <ul className="mt-3 flex flex-col gap-2">
+                {(me.bonuses || []).map((b) => (
+                  <li key={b.id} className={`${card} px-4 py-3`}>
+                    <p className="text-[16px] font-semibold">{bonusText(b)}, {monthName(b.month)}</p>
+                    <p className="text-[15px] font-medium text-ink/75">{b.reason}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           <H>Meilensteine</H>
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
@@ -423,6 +446,67 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
                 ))}
               </ul>
             </>
+          )}
+
+          <H>Zuverlässigkeit {admin.month ? monthName(admin.month) : ""}</H>
+          <p className="mt-2 text-[15px] font-medium text-ink/75">Wer im Monat nie krank war und regelmäßig da ist, kann einen Bonus bekommen.</p>
+          {(admin.reliability || []).length === 0 ? (
+            <p className={`${card} mt-3 px-4 py-4 text-[15px] font-medium`}>Noch keine Schichten in diesem Monat.</p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-2">
+              {(admin.reliability || []).map((r) => (
+                <li key={r.email} className={`${card} px-4 py-3`}>
+                  <div className="flex items-center gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[16px] font-semibold">{r.name}</p>
+                      <p className="truncate text-[15px] font-medium text-ink/75">
+                        {r.shifts} Schichten, {r.sickDays === 0 ? "nie krank" : `${r.sickDays} Krankheitstage`}
+                        {r.given ? ", Bonus vergeben" : r.suggest ? ", Vorschlag: Bonus" : ""}
+                      </p>
+                    </div>
+                    <button className={r.suggest && !r.given ? primary : secondary} onClick={() => setBon(bon?.email === r.email ? null : { email: r.email, kind: "prozent", value: "10", reason: r.sickDays === 0 ? "Im Monat nie krank, zuverlässig da" : "" })}>
+                      Bonus
+                    </button>
+                  </div>
+                  {bon?.email === r.email && (
+                    <div className="mt-3 flex flex-col gap-2">
+                      <div className="flex gap-2">
+                        <select className={`${field} min-w-0 flex-1`} value={bon.kind} onChange={(e) => setBon({ ...bon, kind: e.target.value as typeof bon.kind, value: e.target.value === "prozent" ? "10" : e.target.value === "punkte" ? "100" : "1" })} aria-label="Art des Bonus">
+                          <option value="prozent">Prozent auf den Lohn</option>
+                          <option value="freier-tag">Ein freier Tag</option>
+                          <option value="punkte">Punkte</option>
+                        </select>
+                        {bon.kind !== "freier-tag" && (
+                          <input className={`${field} w-24`} value={bon.value} onChange={(e) => setBon({ ...bon, value: e.target.value.replace(/[^0-9.,]/g, "").replace(",", ".") })} inputMode="decimal" aria-label="Wert" />
+                        )}
+                      </div>
+                      <input className={`${field} w-full`} value={bon.reason} onChange={(e) => setBon({ ...bon, reason: e.target.value })} placeholder="Grund" aria-label="Grund" />
+                      <button
+                        className={`${primary} self-end`}
+                        disabled={busy === "b" || bon.reason.trim().length < 3}
+                        onClick={() =>
+                          void send("/api/game/admin", { action: "bonus", email: r.email, kind: bon.kind, value: Number(bon.value), reason: bon.reason }, `Bonus für ${r.name} vergeben.`, "b").then((ok) => {
+                            if (ok) setBon(null);
+                          })
+                        }
+                      >
+                        Bonus vergeben
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {(admin.bonuses || []).length > 0 && (
+            <ul className="mt-3 flex flex-col gap-2">
+              {(admin.bonuses || []).slice(0, 8).map((b) => (
+                <li key={b.id} className={`${card} px-4 py-3`}>
+                  <p className="text-[16px] font-semibold">{b.userName}: {bonusText(b)}, {monthName(b.month)}</p>
+                  <p className="text-[15px] font-medium text-ink/75">{b.reason}</p>
+                </li>
+              ))}
+            </ul>
           )}
 
           <H>Team</H>

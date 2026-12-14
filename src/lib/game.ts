@@ -523,3 +523,36 @@ export function pathStations(lifetime: number, levels: LevelDef[] = DEFAULT_LEVE
   if (firstOpen >= 0) stations[firstOpen].current = true;
   return stations;
 }
+
+
+/* ── Zuverlässigkeits-Bonus (14.12.2026) ─────────────────────────────────
+   Der Admin würdigt Verlässlichkeit (z. B. „im Monat nie krank, jeden Tag
+   da“) mit einem Bonus: Prozent auf den Lohn, ein freier Tag oder Punkte.
+   Jeder Bonus ist ein eigener Datensatz und steht im Verlauf (Audit) und
+   bei der Person. */
+export type BonusKind = "prozent" | "freier-tag" | "punkte";
+export type GameBonus = {
+  id: string;
+  companyId: string;
+  userEmail: string;
+  userName: string;
+  /** Monat, für den der Bonus gilt (YYYY-MM). */
+  month: string;
+  kind: BonusKind;
+  /** Prozent (bei „prozent“), Punkte (bei „punkte“), sonst 1. */
+  value: number;
+  reason: string;
+  byEmail: string;
+  at: string;
+};
+export const bonusPrefix = (companyId: string) => `tmax/game/bonus/${companyId}/`;
+export const bonusPath = (companyId: string, id: string) => `${bonusPrefix(companyId)}${id}.json`;
+export async function listBonuses(companyId: string): Promise<GameBonus[]> {
+  const all = await listJson<GameBonus>(bonusPrefix(companyId));
+  return all.sort((a, b) => b.at.localeCompare(a.at));
+}
+export function bonusLabel(b: Pick<GameBonus, "kind" | "value">): string {
+  if (b.kind === "prozent") return `${String(b.value).replace(".", ",")} % Bonus`;
+  if (b.kind === "freier-tag") return "Ein freier Tag";
+  return `${b.value} Punkte`;
+}

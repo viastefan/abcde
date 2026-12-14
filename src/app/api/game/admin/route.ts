@@ -5,6 +5,11 @@ import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers } from "@/lib/company";
 import {
   awardCoins,
+  bonusLabel,
+  bonusPath,
+  listBonuses,
+  type BonusKind,
+  type GameBonus,
   balanceOf,
   gameSettings,
   getRewardSafe,
@@ -26,6 +31,7 @@ import {
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
 import { deleteJson, putJson, updateJson } from "@/lib/store";
+import { payrollMonth } from "@/lib/payroll";
 
 /**
  * Belohnungen verwalten (nur Admin/Inhaber, nur eigene Firma):
@@ -70,7 +76,27 @@ export async function GET() {
   // Alphabetisch — bewusst keine Sortierung nach Punkten (kein Vergleich).
   team.sort((a, b) => a.name.localeCompare(b.name, "de"));
   const [rewards, redemptions] = await Promise.all([listRewards(company.id), listRedemptions(company.id)]);
-  return NextResponse.json({ settings, team, rewards, redemptions });
+  // Zuverlässigkeit im laufenden Monat: nie krank + Schichten → Vorschlag für einen Bonus.
+  const month = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }).slice(0, 7);
+  const bonuses = await listBonuses(company.id);
+  let reliability: { email: string; name: string; shifts: number; sickDays: number; suggest: boolean; given: boolean }[] = [];
+  try {
+    const { rows } = await payrollMonth(company, ctx.me, month);
+    reliability = rows
+      .filter((r) => members.some((m) => m.email.toLowerCase() === r.email.toLowerCase()))
+      .map((r) => ({
+        email: r.email.toLowerCase(),
+        name: r.name,
+        shifts: r.shiftsApproved + r.shiftsOpen,
+        sickDays: r.sickDays,
+        suggest: r.sickDays === 0 && r.shiftsApproved + r.shiftsOpen >= 8,
+        given: bonuses.some((b) => b.month === month && b.userEmail === r.email.toLowerCase()),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, "de"));
+  } catch {
+    reliability = [];
+  }
+  return NextResponse.json({ settings, team, rewards, redemptions, reliability, bonuses: bonuses.slice(0, 30), month });
 }
 
 const findRedemption = async (companyId: string, id: unknown) =>
@@ -84,7 +110,7 @@ export async function POST(req: Request) {
   if (!body || typeof body.action !== "string") {
     return NextResponse.json({ error: "Aktion fehlt." }, { status: 400 });
   }
-  const audit = (action: "game.settings" | "game.correct" | "game.redeem", summary: string, targetEmail = me.email) =>
+  const audit = (action: "game.settings" | "game.correct" | "game.redeem" | "game.bonus", summary: string, targetEmail = me.email) =>
     recordAudit({ actorEmail: me.email, actorName: me.name, targetEmail, companyId: company.id, action, summary }).catch(() => undefined);
 
   if (body.action === "settings") {
@@ -240,6 +266,46 @@ export async function POST(req: Request) {
       body: `${coins > 0 ? "+" : ""}${coins} Punkte. Grund: ${reason}`,
     }).catch(() => undefined);
     return NextResponse.json({ balance: fb.balance });
+  }
+
+  if (body.action === "bonus") {
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const kind = body.kind as BonusKind;
+    const member = (await companyMembers(company.id)).find((m) => m.email.toLowerCase() === email);
+    if (!member) return NextResponse.json({ error: "Die Person gehört nicht zu deiner Firma." }, { status: 404 });
+    if (!["prozent", "freier-tag", "punkte"].includes(kind)) return NextResponse.json({ error: "Bonus-Art fehlt." }, { status: 400 });
+    const value = kind === "freier-tag" ? 1 : Math.round(Number(body.value) * 10) / 10;
+    if (!Number.isFinite(value) || value <= 0 || (kind === "prozent" && value > 50) || (kind === "punkte" && value > 10000)) {
+      return NextResponse.json({ error: kind === "prozent" ? "Prozent bitte zwischen 1 und 50." : "Bitte einen gültigen Wert angeben." }, { status: 400 });
+    }
+    const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 200) : "";
+    if (reason.length < 3) return NextResponse.json({ error: "Bitte einen kurzen Grund angeben." }, { status: 400 });
+    const month = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }).slice(0, 7);
+    const bonus: GameBonus = {
+      id: randomUUID(),
+      companyId: company.id,
+      userEmail: email,
+      userName: member.name,
+      month,
+      kind,
+      value,
+      reason,
+      byEmail: me.email.toLowerCase(),
+      at: new Date().toISOString(),
+    };
+    await putJson(bonusPath(company.id, bonus.id), bonus);
+    if (kind === "punkte") {
+      await awardCoins({ companyId: company.id, userEmail: email, kind: "korrektur", coins: Math.round(value), reason: `Bonus: ${reason}`, refId: bonus.id, byEmail: me.email });
+    }
+    await audit("game.bonus", `Bonus für ${member.name}: ${bonusLabel(bonus)} (${month}) — ${reason}`, email);
+    await notifyUser({
+      userEmail: email,
+      companyId: company.id,
+      kind: "game.reward",
+      title: `Bonus: ${bonusLabel(bonus)}`,
+      body: reason,
+    }).catch(() => undefined);
+    return NextResponse.json({ bonus });
   }
 
   return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });

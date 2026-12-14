@@ -178,6 +178,16 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
           </div>
           <EditButton size={38} onClick={() => setEdit("root")} label="Objekt bearbeiten" />
         </div>
+        {data.people.filter((x) => x.assigned).length > 0 && (
+          <div className="obj-crewstack" aria-label="Wer hier mitwirkt">
+            {data.people.filter((x) => x.assigned).slice(0, 6).map((x) => (
+              <Avatar key={x.email} name={x.name} email={x.email} avatarUrl={x.avatarUrl} size={34} noMenu />
+            ))}
+            {data.people.filter((x) => x.assigned).length > 6 && (
+              <span className="obj-crewmore">+{data.people.filter((x) => x.assigned).length - 6}</span>
+            )}
+          </div>
+        )}
         <p className="obj-summary obj-summary-lg">{data.summary.join(" ")}</p>
         <div className="obj-tags">{tags}</div>
         <a href={mapsRoute(site)} target="_blank" rel="noreferrer" className="task-card obj-card obj-addr press flex items-center gap-3 rounded-[20px] px-4 py-3">
