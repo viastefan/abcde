@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import InfoChip, { ChipIcon } from "./InfoChip";
-import { INVITE_EVENT, INVITES_CHANGED_EVENT, InviteCloud } from "./InviteSheet";
+import { INVITE_EVENT, INVITES_CHANGED_EVENT } from "./InviteSheet";
 
 /**
  * Einladen und Einladungen (Team-Paket, 13.12.2026) — EIN Ort auf der
@@ -64,6 +63,7 @@ export default function TeamInvites() {
   const [result, setResult] = useState<{ email: string; sent: boolean; path: string } | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
@@ -210,158 +210,89 @@ export default function TeamInvites() {
   const shown = rows.filter((r) => r.state !== "zurückgezogen").slice(0, 20);
   const links = invites.filter((i) => !i.invitedEmail && i.status === "ok");
 
-  const stateChip = (r: Row) =>
-    r.state === "angenommen" ? (
-      <InfoChip tone="live" icon={ChipIcon.check}>Angenommen</InfoChip>
-    ) : r.state === "offen" ? (
-      <InfoChip tone="primary" icon={ChipIcon.clock}>{r.account ? "Noch nicht angemeldet" : "Offen"}</InfoChip>
-    ) : (
-      <InfoChip tone="neutral" icon={ChipIcon.clock}>Abgelaufen</InfoChip>
-    );
+  const stateWord = (r: Row) =>
+    r.state === "angenommen" ? "Angenommen" : r.state === "offen" ? (r.account ? "Noch nicht angemeldet" : r.mailSent === false ? "Nicht verschickt" : `Gesendet ${r.at ? dateDe(r.at) : ""}`.trim()) : "Abgelaufen";
+  const items = [
+    ...shown.map((r) => ({
+      key: r.key,
+      title: r.name || r.email,
+      sub: `${r.role === "client" ? "Auftraggeber" : "Mitarbeiter"} · ${stateWord(r)}`,
+      tone: r.state === "angenommen" ? "ok" : r.state === "offen" ? "open" : "old",
+      row: r as Row | null,
+      link: null as Invite | null,
+    })),
+    ...links.map((l) => ({
+      key: l.token,
+      title: l.role === "client" ? "Link für Auftraggeber" : "Link für Mitarbeiter",
+      sub: `bis ${dateDe(l.expiresAt)}${l.usedBy.length ? ` · ${l.usedBy.length}× beigetreten` : ""}`,
+      tone: "open",
+      row: null as Row | null,
+      link: l as Invite | null,
+    })),
+  ];
 
   return (
-    <section id="team-einladen" className="team-live person-card mt-6 scroll-mt-24 rounded-card bg-white p-5 card-soft sm:p-6" aria-label="Einladen">
-      {/* 13.12.2026: Einladen läuft im Popup mit Griff (InviteSheet);
-          hier oben nur die schwebenden Profilbilder und EINE große Taste. */}
-      <div className="flex flex-col items-center text-center">
-        <InviteCloud members={members.map((m) => ({ name: m.name, email: m.email }))} size={120} />
-        <h3 className="mt-2 text-[22px] font-bold leading-tight tracking-tight">Team einladen</h3>
-        <p className="mt-1.5 max-w-[320px] text-[15px] font-medium leading-snug text-soft">
-          Mitarbeiter und Auftraggeber per Mail oder Link dazuholen.
-        </p>
-        <button type="button" onClick={() => window.dispatchEvent(new Event(INVITE_EVENT))} className="ivs-main mt-4">
+    <section id="team-einladen" className="tp-card mt-4 scroll-mt-24" aria-label="Einladungen">
+      <div className="tp-head">
+        <h3 className="tp-title">Einladungen</h3>
+        <button type="button" onClick={() => window.dispatchEvent(new Event(INVITE_EVENT))} className="tp-add">
           Einladen
         </button>
       </div>
 
       {error && <p className="mt-3 text-[15px] font-semibold text-danger">{error}</p>}
-
       {result && (
-        <div
-          className="mt-4 rounded-[20px] p-4"
-          style={{ background: `color-mix(in srgb, var(--color-${result.sent ? "live" : "primary"}) 11%, transparent)` }}
-          role="status"
-        >
-          <p className="text-[15.5px] font-bold tracking-tight">
-            {result.sent ? `Einladung an ${result.email} ist verschickt.` : `Die Mail an ${result.email} ist nicht verschickt.`}
-          </p>
+        <p className="tp-note" role="status">
+          {result.sent ? `Einladung an ${result.email} ist raus.` : `Mail an ${result.email} nicht verschickt.`}
           {!result.sent && result.path && (
-            <div className="mt-3 flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate rounded-xl bg-white/70 px-3 py-2 text-[14.5px] font-semibold dark:bg-black/20">
-                {linkOf(result.path)}
-              </span>
-              <button
-                type="button"
-                onClick={() => void copy(result.path, "result")}
-                className="team-soft h-10 shrink-0 rounded-full px-4 text-[14.5px] font-bold"
-              >
-                {copied === "result" ? "Kopiert" : "Link kopieren"}
-              </button>
-            </div>
+            <button type="button" onClick={() => void copy(result.path, "result")} className="tp-link">
+              {copied === "result" ? "Kopiert" : "Link kopieren"}
+            </button>
           )}
-          {!result.sent && !result.path && (
-            <p className="mt-1 text-[15px] font-semibold text-soft">Die Person meldet sich einfach mit ihrer E-Mail-Adresse an.</p>
-          )}
-        </div>
+        </p>
       )}
 
-      {shown.length > 0 && (
-        <ul className="mt-5 flex flex-col gap-1">
-          {shown.map((r) => (
-            <li key={r.key} className="team-row rounded-[20px] px-2 py-3">
-              <div className="flex items-center gap-3">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[16px] font-bold tracking-tight">{r.name || r.email}</span>
-                  <span className="mt-1.5 flex flex-wrap gap-1.5">
-                    {stateChip(r)}
-                    <InfoChip tone="neutral" icon={r.role === "client" ? ChipIcon.building : ChipIcon.dot}>
-                      {r.role === "client" ? "Auftraggeber" : "Mitarbeiter"}
-                    </InfoChip>
-                    {r.state === "offen" && r.at && (
-                      <InfoChip tone="neutral" icon={ChipIcon.calendar}>
-                        {r.mailSent === false ? "Nicht verschickt" : `Gesendet ${dateDe(r.at)}`}
-                      </InfoChip>
-                    )}
+      {items.length === 0 ? (
+        <p className="tp-empty">Noch keine offenen Einladungen.</p>
+      ) : (
+        <ul className="tp-list">
+          {items.map((it) => {
+            const open = openKey === it.key;
+            const token = it.row?.token || it.link?.token;
+            return (
+              <li key={it.key}>
+                <button type="button" className="tp-row" aria-expanded={open} onClick={() => setOpenKey(open ? null : it.key)}>
+                  <span className={`tp-dot is-${it.tone}`} aria-hidden />
+                  <span className="tp-text">
+                    <span className="tp-name">{it.title}</span>
+                    <span className="tp-sub">{it.sub}</span>
                   </span>
-                </span>
-              </div>
-              {(r.state === "offen" || r.state === "abgelaufen") && (
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void resend(r)}
-                    disabled={busy !== null}
-                    className="team-soft h-10 rounded-full px-4 text-[14.5px] font-bold disabled:opacity-50"
-                  >
-                    {busy === r.key ? "Sende …" : "Erneut senden"}
-                  </button>
-                  {r.token && (
-                    <button
-                      type="button"
-                      onClick={() => void copy(`/einladung/${r.token}`, r.key)}
-                      className="team-soft h-10 rounded-full px-4 text-[14.5px] font-bold"
-                    >
-                      {copied === r.key ? "Kopiert" : "Link kopieren"}
-                    </button>
-                  )}
-                  {r.token && r.state === "offen" && (
-                    <button
-                      type="button"
-                      onClick={() => void revoke(r.token!, r.key)}
-                      disabled={busy !== null}
-                      className="team-danger h-10 rounded-full px-4 text-[14.5px] font-bold disabled:opacity-50"
-                    >
-                      Zurückziehen
-                    </button>
-                  )}
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {/* Teilbare Links ohne Adresse (z. B. für den Gruppen-Chat). */}
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => void makeLink("worker")}
-          disabled={busy !== null}
-          className="team-soft h-10 rounded-full px-4 text-[14.5px] font-bold disabled:opacity-50"
-        >
-          {copied === "new-worker" ? "Link kopiert" : "Link für Mitarbeiter"}
-        </button>
-        <button
-          type="button"
-          onClick={() => void makeLink("client")}
-          disabled={busy !== null}
-          className="team-soft h-10 rounded-full px-4 text-[14.5px] font-bold disabled:opacity-50"
-        >
-          {copied === "new-client" ? "Link kopiert" : "Link für Auftraggeber"}
-        </button>
-      </div>
-      {links.length > 0 && (
-        <ul className="mt-3 flex flex-col gap-1">
-          {links.map((l) => (
-            <li key={l.token} className="team-row flex flex-wrap items-center gap-2 rounded-[20px] px-2 py-2.5">
-              <InfoChip tone="primary" icon={ChipIcon.clock}>
-                {l.role === "client" ? "Auftraggeber-Link" : "Mitarbeiter-Link"} bis {dateDe(l.expiresAt)}
-              </InfoChip>
-              {l.usedBy.length > 0 && (
-                <InfoChip tone="live" icon={ChipIcon.check}>
-                  {l.usedBy.length}× beigetreten
-                </InfoChip>
-              )}
-              <span className="ml-auto flex gap-2">
-                <button type="button" onClick={() => void copy(`/einladung/${l.token}`, l.token)} className="team-soft h-10 rounded-full px-4 text-[14.5px] font-bold">
-                  {copied === l.token ? "Kopiert" : "Kopieren"}
+                  <svg className={`tp-chev ${open ? "is-open" : ""}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
                 </button>
-                <button type="button" onClick={() => void revoke(l.token, l.token)} disabled={busy !== null} className="team-danger h-10 rounded-full px-4 text-[14.5px] font-bold disabled:opacity-50">
-                  Zurückziehen
-                </button>
-              </span>
-            </li>
-          ))}
+                {open && (
+                  <div className="tp-actions">
+                    {it.row && (it.row.state === "offen" || it.row.state === "abgelaufen") && (
+                      <button type="button" onClick={() => void resend(it.row!)} disabled={busy !== null} className="team-soft">
+                        {busy === it.key ? "Sende …" : "Erneut senden"}
+                      </button>
+                    )}
+                    {token && (
+                      <button type="button" onClick={() => void copy(`/einladung/${token}`, it.key)} className="team-soft">
+                        {copied === it.key ? "Kopiert" : "Link kopieren"}
+                      </button>
+                    )}
+                    {token && (it.link || it.row?.state === "offen") && (
+                      <button type="button" onClick={() => void revoke(token, it.key)} disabled={busy !== null} className="team-danger">
+                        Zurückziehen
+                      </button>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

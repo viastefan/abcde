@@ -104,6 +104,7 @@ export default function TeamLive({
   const [loaded, setLoaded] = useState<{ team: TeamPerson[]; isAdmin: boolean } | null>(null);
   const [open, setOpen] = useState(variant === "page");
   const [detail, setDetail] = useState<TeamPerson | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -279,24 +280,46 @@ export default function TeamLive({
   }
 
   return (
-    <section className="team-live person-card mt-6 rounded-card bg-white p-5 card-soft sm:p-6" aria-label="Team">
-      <div className="flex items-center gap-3">
-        <span className="min-w-0 flex-1">
-          <span className="block text-[21px] font-bold leading-tight tracking-tight">Gerade im Einsatz</span>
-          <span className="mt-1 flex items-center gap-2 text-[15px] font-semibold text-ink">
-            {people.some((p) => p.live) && <LiveMark />}
-            {summary}
+    <section className="team-live tp-card mt-6" aria-label="Team">
+      <div className="tp-head">
+        <h3 className="tp-title">Team</h3>
+        <span className="tp-caps">
+          {isAdmin && mapMarkers.length > 0 && (
+            <button type="button" onClick={() => setMapOpen((v) => !v)} className={`tp-cap ${mapOpen ? "is-on" : ""}`} aria-pressed={mapOpen}>
+              Karte
+            </button>
+          )}
+          <span className={`tp-cap ${liveCount ? "is-live" : ""}`}>
+            {liveCount > 0 && <i aria-hidden />}
+            {liveCount > 0 ? `${liveCount} live` : "Niemand live"}
           </span>
         </span>
       </div>
 
-      {isAdmin && mapMarkers.length > 0 && (
-        <div className="mt-4 overflow-hidden rounded-[22px]">
-          <GoogleMap markers={mapMarkers} height={220} plain />
+      {isAdmin && mapOpen && mapMarkers.length > 0 && (
+        <div className="tp-map">
+          <GoogleMap markers={mapMarkers} height={200} plain />
         </div>
       )}
 
-      {open && rows}
+      <ul className="tp-list">
+        {people.map((p) => (
+          <li key={p.email}>
+            <button type="button" onClick={() => setDetail(p)} className="tp-row" aria-label={`${p.name}: ${statusText(p)}`}>
+              <span className={`tp-face ${p.live ? (p.paused ? "is-paused" : "is-live") : ""}`}>
+                <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={44} noMenu />
+              </span>
+              <span className="tp-text">
+                <span className="tp-name">{p.name}</span>
+                <span className={`tp-sub ${p.live ? "is-live" : ""}`}>
+                  {p.live ? (p.paused ? "Pause" : p.site || "Im Einsatz") : p.nextStart ? `Startet ${p.nextStart}` : p.plannedToday ? "Heute eingeplant" : "Heute frei"}
+                </span>
+              </span>
+              {p.live && p.since && <span className="tp-time">{runLabel(p.since)}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
       {sheet}
     </section>
   );

@@ -4,6 +4,7 @@ import PageAction from "../PageAction";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import ObjectIcon from "../ObjectIcon";
+import Avatar from "../Avatar";
 import { IrisLoader } from "../IrisMoments";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
 import ObjectFileView from "./ObjectFile";
@@ -139,9 +140,9 @@ export default function ObjectsView({
           {shown.length === 0 ? (
             <p className="mt-8 text-[16px] font-bold">Kein Objekt passt zu „{query}“.</p>
           ) : (
-            <ul className="mt-6 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            <ul className="oc2-grid mt-6">
               {shown.map((o) => (
-                <li key={o.id}>
+                <li key={o.id} className="min-w-0">
                   <ObjectCard row={o} onOpen={() => onSelect(o.id)} />
                 </li>
               ))}
@@ -154,38 +155,85 @@ export default function ObjectsView({
 }
 
 /**
- * Objekt-Container (Stefans Wunsch): großes farbiges Objekt-Zeichen,
- * Name, darunter zwei kräftige Sätze, was hier Sache ist (aus echten
- * Daten), Tags einzeilig.
+ * Objekt-Container (14.12.2026): Bild oben, Name, wer gerade vor Ort ist
+ * (mit Startzeit), drei Zahlen. Alles zu einem Objekt in einem Container.
  */
+function hm(iso: string): string {
+  return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
 function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void }) {
+  const live = row.liveNow || [];
+  const done = row.todayDone ?? 0;
+  const today = row.todayTasks ?? 0;
+  const week = Math.round(((row.weekMs || 0) / 36e5) * 10) / 10;
+  const warn = [
+    row.absent > 0 ? (row.absent === 1 ? "1 fällt aus" : `${row.absent} fallen aus`) : "",
+    row.deadline?.remind ? `Frist in ${row.deadline.daysLeft} T.` : "",
+  ].filter(Boolean);
   return (
-    <button type="button" onClick={onOpen} className={`task-card obj-card press flex h-full w-full flex-col overflow-hidden rounded-[26px] text-left ${row.imageUrl ? "has-cover" : "p-5"}`}>
-      {row.imageUrl && (
-        <span className="obj-card-cover" aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+    <button type="button" onClick={onOpen} className="obj-card obj-card2 press">
+      <span className="oc2-cover" aria-hidden>
+        {row.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img src={row.imageUrl} alt="" loading="lazy" />
-        </span>
-      )}
-      <span className={`flex flex-col ${row.imageUrl ? "px-5 pb-5 pt-4" : ""}`}>
-      <span className="flex items-center gap-4">
-        {!row.imageUrl && <ObjectIcon name={row.name} size={58} />}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[20px] font-extrabold tracking-tight">{row.name}</span>
-          <span className="mt-0.5 block truncate text-[15px] font-bold text-soft">
-            {[row.city, row.customer].filter(Boolean).join(", ") || "Adresse ergänzen"}
+        ) : (
+          <ObjectIcon name={row.name} size={64} />
+        )}
+        {live.length > 0 && (
+          <span className="oc2-live">
+            <i /> {live.length} live
+          </span>
+        )}
+      </span>
+      <span className="oc2-body">
+        <span className="oc2-name">{row.name}</span>
+        <span className="oc2-sub">{[row.city, row.customer].filter(Boolean).join(", ") || "Adresse ergänzen"}</span>
+
+        {live.length > 0 ? (
+          <span className="oc2-people">
+            {live.slice(0, 3).map((p) => (
+              <span key={p.email} className="oc2-person">
+                <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={34} noMenu />
+                <span className="oc2-pname">{p.name.split(" ")[0]}</span>
+                <span className="oc2-since">{p.paused ? "Pause" : `seit ${hm(p.startAt)}`}</span>
+              </span>
+            ))}
+            {live.length > 3 && <span className="oc2-since">+{live.length - 3} weitere</span>}
+          </span>
+        ) : (row.crew || []).length > 0 ? (
+          <span className="oc2-stack">
+            {(row.crew || []).slice(0, 4).map((p) => (
+              <Avatar key={p.email} name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={30} noMenu />
+            ))}
+            {row.team > 4 && <span className="oc2-more">+{row.team - 4}</span>}
+          </span>
+        ) : null}
+
+        <span className="oc2-facts">
+          <span>
+            <b>{today ? `${done}/${today}` : "–"}</b>
+            <em>Heute</em>
+          </span>
+          <span>
+            <b>{week ? String(week).replace(".", ",") + " h" : "–"}</b>
+            <em>Woche</em>
+          </span>
+          <span>
+            <b>{row.openTasks || "–"}</b>
+            <em>Offen</em>
           </span>
         </span>
-      </span>
-      <span className="obj-summary mt-4 block">{row.summary.join(" ")}</span>
-      <span className="obj-tags mt-4">
-        {row.absent > 0 && <Tag tone="warn">{row.absent === 1 ? "1 fällt aus" : `${row.absent} fallen aus`}</Tag>}
-        {row.deadline?.remind && <Tag tone="warn">Frist in {row.deadline.daysLeft} T.</Tag>}
-        {row.openTasks > 0 && <Tag tone="info">{row.openTasks} offen</Tag>}
-        <Tag>{row.areas === 1 ? "1 Bereich" : `${row.areas} Bereiche`}</Tag>
-        <Tag>{row.team === 1 ? "1 Person" : `${row.team} Personen`}</Tag>
-        {!row.hasContract && <Tag>ohne Vertrag</Tag>}
-      </span>
+
+        {warn.length > 0 && (
+          <span className="obj-tags oc2-warn">
+            {warn.map((w) => (
+              <Tag key={w} tone="warn">
+                {w}
+              </Tag>
+            ))}
+          </span>
+        )}
       </span>
     </button>
   );

@@ -218,6 +218,13 @@ export async function GET(req: Request) {
           .filter(({ sh }) => new Date(sh.startAt).getTime() >= weekStart)
           .reduce((t, { sh }) => t + netMs(sh), 0);
         const live = [...new Set(mine.filter(({ sh }) => sh.status === "running" || sh.status === "paused").map(({ who }) => who))];
+        // Wer gerade vor Ort ist — mit Bild und Startzeit (14.12.2026).
+        const liveNow = mine
+          .filter(({ sh }) => sh.status === "running" || sh.status === "paused")
+          .map(({ sh, email }) => {
+            const u = shared.people.find((p) => norm(p.email) === email);
+            return { name: u?.name || email, email: u?.email || email, avatarUrl: u?.avatarUrl, startAt: sh.startAt, paused: sh.status === "paused" };
+          });
         // Wer am Objekt mitarbeitet (Stefan, 13.12.2026, 19:30 Uhr): fest
         // eingeteilt (Putzplan) oder in den letzten 30 Tagen dort gewesen.
         const since = Date.now() - 30 * 864e5;
@@ -262,6 +269,7 @@ export async function GET(req: Request) {
           lastActivity: lastActivity || null,
           weekMs,
           live,
+          liveNow,
           todayTasks: slice.tasks.filter((t) => t.date === today).length,
           todayDone: slice.tasks.filter((t) => t.date === today && taskProgress(t).complete).length,
         };

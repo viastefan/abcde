@@ -21,6 +21,7 @@ import AppSearchSheet from "./AppSearchSheet";
 import ConnectorWelcomeSheet from "./ConnectorWelcomeSheet";
 import { GlobalProjectCreateSheet, CREATE_PROJECT_EVENT } from "./ProjectCreateSheet";
 import AppTopBar from "./AppTopBar";
+import FloatingTabBar from "./FloatingTabBar";
 import NotificationsBell from "./NotificationsBell";
 import InspectionsView from "./InspectionsView";
 // AiComposer-Import geparkt (Eingabefeld ausgeblendet, Stefan 19:24 Uhr):
@@ -1450,6 +1451,17 @@ export default function AppShell({
   }, []);
   // Seitenleiste (mobil) + Konto-Sheet (Desktop) — Feinschliff 11.12.2026.
   const [navOpen, setNavOpen] = useState(false);
+  // Test-Link: ?menu=leiste blendet unten die schwebende Leiste ein,
+  // ?menu=sidebar schaltet zurück. Die Wahl bleibt in dieser Sitzung.
+  const [floatBar, setFloatBar] = useState(false);
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get("menu");
+      if (q === "leiste") sessionStorage.setItem("schifta.bar", "1");
+      if (q === "sidebar") sessionStorage.removeItem("schifta.bar");
+      setFloatBar(sessionStorage.getItem("schifta.bar") === "1");
+    } catch {}
+  }, []);
   const navOpenRef = useRef(false);
   navOpenRef.current = navOpen;
 
@@ -2168,7 +2180,7 @@ export default function AppShell({
   }
 
   return (
-    <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
+    <div className={`lg:flex ${navOpen ? "sb-open" : ""} ${floatBar ? "has-fbar" : ""}`}>
       <FarbenPersonSync avatarUrl={liveAvatarUrl} seed={userEmail || liveUserName} />
       <WelcomeSplash />
       <SpellOverlay />
@@ -2574,6 +2586,13 @@ export default function AppShell({
           onLogout={logout}
         />
       </main>
+      {floatBar && (
+        <FloatingTabBar
+          items={sideMain
+            .filter((i) => i.key !== "inbox")
+            .map((i) => ({ ...i, icon: ICONS[i.key] }))}
+        />
+      )}
     </div>
   );
 }

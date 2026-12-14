@@ -27,6 +27,8 @@ export type ObjectRow = {
   weekMs?: number;
   /** Vornamen, die gerade vor Ort arbeiten. */
   live?: string[];
+  /** Wer gerade vor Ort ist, mit Startzeit. */
+  liveNow?: { name: string; email: string; avatarUrl?: string; startAt: string; paused: boolean }[];
   todayTasks?: number;
   todayDone?: number;
 };

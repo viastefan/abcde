@@ -677,12 +677,12 @@ export default function AdminView() {
       {/* ── Einladen + Einladungen (ein Ort statt drei Kästen) ── */}
       <TeamInvites />
 
-      {/* ── Stunden je Person (live, aus der bisherigen Live-Übersicht) ── */}
-      <LiveOverview hoursOnly />
-
       </>)}
 
       {view === "zeiten" && (<>
+      {/* ── Stunden je Person (live) ── */}
+      <LiveOverview hoursOnly />
+
       {/* ── ArbZG-Hinweise (Pausen/Ruhezeit, laufender Monat) ── */}
       <ComplianceHints />
 
