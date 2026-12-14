@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ObjectCard } from "./objects/ObjectsView";
 import ObjectIcon from "./ObjectIcon";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
-import { nextLabel, hm, type MyObjectInfo } from "./MyObjects";
+import { nextLabel, type MyObjectInfo } from "./MyObjects";
 import type { ObjectRow } from "./objects/shared";
 
 /**
@@ -46,7 +46,6 @@ export default function HomeObjects({
     };
   }, [load]);
 
-  const month = new Date().toLocaleDateString("de-DE", { month: "long" });
   const count = isLead ? rows?.length ?? 0 : mine.length;
   if (!isLead && !mine.length) return null;
   if (isLead && rows === null) return null;
@@ -81,36 +80,19 @@ export default function HomeObjects({
           </button>
         )
       ) : (
-        <ul className="oc2-grid">
+        <ul className="hob-list">
           {(all ? mine : mine.slice(0, LIMIT)).map((it) => (
-            <li key={it.site.id} className="min-w-0">
-              <button type="button" className="obj-card obj-card2 press" onClick={() => onOpenSite(it.site.id)}>
-                <span className="oc2-cover" aria-hidden>
-                  <ObjectIcon name={it.site.name} size={64} />
-                  {it.crewNow > 0 && (
-                    <span className="oc2-live">
-                      <i /> {it.crewNow} live
-                    </span>
-                  )}
-                </span>
-                <span className="oc2-body">
-                  <span className="oc2-name">{it.site.name}</span>
-                  <span className="oc2-sub">{it.site.address || [it.site.street, it.site.zip, it.site.city].filter(Boolean).join(", ") || "Adresse folgt"}</span>
-                  <span className="oc2-facts">
-                    <span>
-                      <b>{it.next ? nextLabel(it.next) : "–"}</b>
-                      <em>Nächster Einsatz</em>
-                    </span>
-                    <span>
-                      <b>{it.monthMs > 0 ? hm(it.monthMs) : "–"}</b>
-                      <em>Im {month}</em>
-                    </span>
-                    <span>
-                      <b>{it.crewNow || "–"}</b>
-                      <em>Vor Ort</em>
-                    </span>
+            <li key={it.site.id}>
+              <button type="button" className="hob-row press" onClick={() => onOpenSite(it.site.id)}>
+                <ObjectIcon name={it.site.name} size={48} />
+                <span className="hob-row-t">
+                  <b>{it.site.name}</b>
+                  <span>
+                    {it.crewNow > 0 ? `${it.crewNow} live · ` : ""}
+                    {it.next ? nextLabel(it.next) : it.site.address || [it.site.street, it.site.zip, it.site.city].filter(Boolean).join(", ") || "Kein Einsatz geplant"}
                   </span>
                 </span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
               </button>
             </li>
           ))}

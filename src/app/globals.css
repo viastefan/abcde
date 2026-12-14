@@ -4962,3 +4962,6 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
    Ebene ohne Transform, damit iOS nicht zuckt. */
 .glass-header.glass-header { -webkit-transform: none; transform: none; -webkit-backface-visibility: visible; backface-visibility: visible; }
 .glass-header.glass-header::before { -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7); background: color-mix(in srgb, var(--color-paper) 38%, transparent); }
+
+/* Header: Glas deckender, damit Text darunter nicht durchscheint (14.12.2026) */
+.glass-header.glass-header::before { backdrop-filter: blur(26px) saturate(1.8); -webkit-backdrop-filter: blur(26px) saturate(1.8); background: color-mix(in srgb, var(--color-paper) 66%, transparent); }

@@ -836,3 +836,12 @@ html { background: var(--color-paper); }
 .pcs-invrow { display: flex; align-items: center; }
 .pcs-invadd { flex: none; margin-right: 10px; padding: 0 14px; height: 38px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper); font-size: 14px; font-weight: 700; }
 .pcs-invadd:disabled { opacity: .35; }
+
+/* Mitarbeiter: Objekte als ruhige Liste statt großer Container (14.12.2026) */
+.hob-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.hob-list li + li { border-top: 1px solid var(--color-line); }
+.hob-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 2px; text-align: left; color: var(--color-ink); }
+.hob-row > svg { flex: none; color: var(--color-faint); }
+.hob-row-t { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.hob-row-t b { font-size: 17px; font-weight: 750; letter-spacing: -.01em; }
+.hob-row-t span { font-size: 15px; font-weight: 600; color: var(--color-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

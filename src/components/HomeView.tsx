@@ -243,6 +243,10 @@ function QuickIcon({ icon, size = 22 }: { icon: ReactNode; size?: number }) {
  * Schnellzugriffe als farbige Kachel-Zeilen mit offenen Zählern.
  * Admins sehen darunter ihre Betreiber-Heute-Ansicht im selben Aufbau.
  */
+/** Dashboard ohne unnötige Container (Stefan, 14.12.2026): Starter-Karte aus, Demo-Entscheidungen aus. */
+const SHOW_STARTER = false as boolean;
+const SHOW_DEMO_DECISIONS_OR_LIVE = (mode: string) => mode !== "demo";
+
 export default function HomeView({
   userName,
   userEmail,
@@ -1466,7 +1470,7 @@ export default function HomeView({
           9 Plan mit KI · danach die Übersicht. */}
       {isLead && teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
       {company && <PlanReleaseCard />}
-      {isLead && company && <KiFeed className="mt-8" />}
+      {/* „Deine KIs"-Karte aus dem Dashboard genommen (Stefan, 14.12.2026: keine unnötigen Container) */}
       {/* Objekt-Tafel und „Plan mit KI"-Karte raus (Stefan, 14.12.2026, 12:20 Uhr):
           Objekte stehen unter „Objekte", die KI im Plus-Menü und im Kalender. */}
 
@@ -1540,7 +1544,7 @@ export default function HomeView({
       )}
 
       {/* ── Festag-Entscheidungen ────────────────────────────────────── */}
-      {isLead && festag && festag.decisions.length > 0 && (
+      {isLead && festag && SHOW_DEMO_DECISIONS_OR_LIVE(festag.mode) && festag.decisions.length > 0 && (
         <section className="mt-10">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-section font-bold tracking-tight">{tr("home.openDecisions")}</h3>
@@ -1657,7 +1661,7 @@ export default function HomeView({
           Belohnungssystem steht WEIT UNTEN im Dashboard — dafür
           präsenter als vorher: grosse Karte mit Pokal-Icon, Coins
           gross und fett, Level + Fortschritt klar lesbar. */}
-      {isLead && gameInfo && (
+      {isLead && gameInfo && SHOW_STARTER && (
         <button
           type="button"
           onClick={() => onNavigate("fortschritt")}
