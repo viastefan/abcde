@@ -43,6 +43,9 @@ export type WebsiteLead = {
   page: string;
   /** Bereinigte Besucher-Herkunft (Lead-Messung, darf fehlen). */
   source?: Source;
+  /** Gesprächs-Buchung (14.12.2026): Wunschtermin (ISO, Europe/Berlin
+   *  gewählt), Teamgröße, Anliegen und Firma — alles optional. */
+  booking?: { slot?: string; team?: string; needs?: string[]; company?: string };
   createdAt: string;
 };
 
@@ -77,6 +80,7 @@ export async function saveWebsiteLead(input: {
   contactKind: "email" | "phone";
   page: unknown;
   source: unknown;
+  booking?: unknown;
 }): Promise<WebsiteLead> {
   const lead: WebsiteLead = {
     id: randomUUID(),
@@ -91,10 +95,35 @@ export async function saveWebsiteLead(input: {
         ? input.page.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 200)
         : "",
     source: sanitizeSource(input.source),
+    ...(cleanBooking(input.booking) ? { booking: cleanBooking(input.booking) } : {}),
     createdAt: new Date().toISOString(),
   };
   await putJson(leadPath(lead.id), lead);
   return lead;
+}
+
+const TEAM_SIZES = ["1-5", "6-20", "21-50", "50+"];
+const NEEDS = ["planung", "zeiten", "kontrollen", "lohn", "wechsel", "ki"];
+const clean = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, n) : "");
+
+/** Buchungsangaben streng bereinigen: nur bekannte Werte, Termin nur in
+ *  der Zukunft (höchstens 60 Tage), Firma als kurzer Freitext. */
+export function cleanBooking(raw: unknown): WebsiteLead["booking"] | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const b = raw as Record<string, unknown>;
+  const out: NonNullable<WebsiteLead["booking"]> = {};
+  if (typeof b.slot === "string") {
+    const t = Date.parse(b.slot);
+    if (Number.isFinite(t) && t > Date.now() && t < Date.now() + 60 * 864e5) out.slot = new Date(t).toISOString();
+  }
+  if (typeof b.team === "string" && TEAM_SIZES.includes(b.team)) out.team = b.team;
+  if (Array.isArray(b.needs)) {
+    const needs = b.needs.filter((x): x is string => typeof x === "string" && NEEDS.includes(x)).slice(0, NEEDS.length);
+    if (needs.length) out.needs = needs;
+  }
+  const company = clean(b.company, 80);
+  if (company) out.company = company;
+  return Object.keys(out).length ? out : undefined;
 }
 
 /** Alle Website-Leads, neueste zuerst (Admin-/Auswertungs-Grundlage). */

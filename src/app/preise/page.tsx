@@ -75,13 +75,18 @@ export default async function PreisePage() {
           <PriceCalculator />
         </section>
 
-        <section className="mt-20 grid gap-4 sm:mt-28 lg:grid-cols-3">
+        {/* Tarife 2.0 (Stefan, 13.12.2026, 22:24 Uhr: „moderner"): Team als
+            empfohlene, dunkle Karte, Ultra mit Kupfer-Kante, Free hell. */}
+        <section className="mt-20 grid gap-4 sm:mt-28 lg:grid-cols-3 lg:items-stretch">
           {(["free", "team", "ultra"] as const).map((id) => (
-            <article key={id} className="site-keep rounded-card bg-fill p-8 sm:p-10">
-              <p className="site-h3">{id === "free" ? "Free" : `Schifta ${TARIFE[id].name}`}</p>
+            <article key={id} className={`pc-card pc-${id} site-keep`}>
+              <div className="flex items-center justify-between gap-3">
+                <p className="site-h3">{id === "free" ? "Free" : `Schifta ${TARIFE[id].name}`}</p>
+                {id === "team" && <span className="pc-pop">{t("site.preise.popular")}</span>}
+              </div>
               {id === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT ? (
                 <>
-                  <p className="tg tg-green mt-4 inline-flex h-8 items-center rounded-full px-3 text-[14px] font-bold">
+                  <p className="pc-deal mt-4 inline-flex h-8 items-center rounded-full px-3 text-[14px] font-bold">
                     {t("site.preise.neukunden", { p: ULTRA_NEUKUNDEN_RABATT_PROZENT })}
                   </p>
                   <p className="mt-3 flex items-baseline gap-2.5">
@@ -104,7 +109,7 @@ export default async function PreisePage() {
               <ul className="mt-8 flex flex-col gap-3">
                 {TARIFE[id].features.map((f, i) => (
                   <li key={f} className="flex items-start gap-3 text-[17px] font-semibold leading-[1.4]">
-                    <span className="mt-[3px] flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-ink text-paper">
+                    <span className="pc-tick mt-[3px] flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full">
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                         <path d="M4 12.5l5 5L20 6.5" />
                       </svg>

@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     );
   }
   const body = await req.json().catch(() => ({}));
-  const { topic, name, page, source } = body as Record<string, unknown>;
+  const { topic, name, page, source, booking } = body as Record<string, unknown>;
   const cleanName = typeof name === "string" ? name.trim().slice(0, 80) : "";
   const contact = classifyContact((body as Record<string, unknown>).contact);
   if (!isWebsiteChatTopic(topic) || !cleanName || !contact) {
@@ -35,7 +35,13 @@ export async function POST(req: Request) {
     contactKind: contact.kind,
     page,
     source,
+    booking,
   });
+  const b = lead.booking;
+  const slotText = b?.slot
+    ? new Date(b.slot).toLocaleString("de-DE", { timeZone: "Europe/Berlin", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + " Uhr"
+    : "";
+  const NEED_DE: Record<string, string> = { planung: "Schichtplanung", zeiten: "Zeiterfassung", kontrollen: "Kontrollen & Aufgaben", lohn: "Lohn & Export", wechsel: "Wechsel von anderem Tool", ki: "KI & Automatik" };
   // Erstgespräch (Stefan, 13.12.2026): Die Anfrage geht zusätzlich per
   // Mail an das Team, wenn SCHIFTA_LEADS_TO gesetzt ist. Ohne Adresse
   // bleibt sie gespeichert (Auswertung über listWebsiteLeads).
@@ -47,7 +53,14 @@ export async function POST(req: Request) {
       html: mailLayout({
         headline: lead.topicLabel,
         lead: `${lead.name} möchte: ${lead.topicLabel}.`,
-        more: [`Kontakt: ${lead.contact}`, `Seite: ${lead.page || "—"}`],
+        more: [
+          `Kontakt: ${lead.contact}`,
+          ...(slotText ? [`Wunschtermin: ${slotText}`] : []),
+          ...(b?.company ? [`Firma: ${b.company}`] : []),
+          ...(b?.team ? [`Teamgröße: ${b.team}`] : []),
+          ...(b?.needs?.length ? [`Anliegen: ${b.needs.map((n) => NEED_DE[n] || n).join(", ")}`] : []),
+          `Seite: ${lead.page || "—"}`,
+        ],
       }),
     }).catch(() => false);
   }
@@ -63,7 +76,9 @@ export async function POST(req: Request) {
         headline: "Danke — wir melden uns.",
         // Bewusst ohne den eingegebenen Namen: Die Bestätigung geht an eine
         // frei eingetippte Adresse — kein Freitext von außen in der Mail.
-        lead: `Wir haben deine Anfrage „${lead.topicLabel}" bekommen. Stefan oder Ramon melden sich persönlich bei dir, meist am selben Werktag.`,
+        lead: slotText
+          ? `Dein Wunschtermin: ${slotText}, 20 Minuten per Video oder Telefon. Wir bestätigen ihn dir persönlich, meist am selben Werktag. Passt er nicht, schlagen wir dir einen anderen vor.`
+          : `Wir haben deine Anfrage „${lead.topicLabel}" bekommen. Stefan oder Ramon melden sich persönlich bei dir, meist am selben Werktag.`,
         ctaLabel: "Schon mal kostenlos starten",
         ctaHref: `${(process.env.NEXT_PUBLIC_APP_URL || "https://cleum.vercel.app").replace(/\/$/, "")}/register?von=bestaetigung`,
       }),

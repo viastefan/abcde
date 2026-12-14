@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/client";
+import BookingFlow from "./site/BookingFlow";
 
 /**
  * „Demo oder Erstgespräch buchen“ (Stefan, 13.12.2026): ein Knopf, zwei
@@ -12,6 +13,7 @@ import { useT } from "@/lib/i18n/client";
  */
 export default function BookCall({ className = "", label, direct = false }: { className?: string; label?: string; direct?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [flow, setFlow] = useState(false);
   const { t } = useT();
   const box = useRef<HTMLDivElement>(null);
 
@@ -31,7 +33,8 @@ export default function BookCall({ className = "", label, direct = false }: { cl
 
   const call = () => {
     setOpen(false);
-    window.dispatchEvent(new CustomEvent("schifta:open-chat", { detail: { topic: "erstgespraech" } }));
+    // Typeform-Ablauf mit Kalender (14.12.2026) statt Chat.
+    setFlow(true);
   };
 
   return (
@@ -56,6 +59,7 @@ export default function BookCall({ className = "", label, direct = false }: { cl
           </button>
         </div>
       )}
+      <BookingFlow open={flow} onClose={() => setFlow(false)} />
     </div>
   );
 }
