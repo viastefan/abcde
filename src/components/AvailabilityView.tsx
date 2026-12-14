@@ -2,11 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { AvailabilityException, AvailabilityV2, AvailabilityWindow } from "@/lib/types";
-import { EmptyState } from "./UiStates";
 import { DateInput, TimeInput } from "./TimeField";
 
-const inputCls =
-  "rounded-xl bg-white px-3 py-2 text-[15px] outline-none ring-1 ring-line focus:ring-2 focus:ring-ink/70";
 const DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 
 type DayState = { off: boolean; windows: AvailabilityWindow[] };
@@ -31,6 +28,7 @@ export default function AvailabilityView() {
   const [exNote, setExNote] = useState("");
   const [pensum, setPensum] = useState("");
   const [monthOffset, setMonthOffset] = useState(0);
+  const [openDay, setOpenDay] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/availability", { cache: "no-store" }).catch(() => null);
@@ -126,149 +124,108 @@ export default function AvailabilityView() {
 
   if (!loaded) return null;
 
-  return (
-    <div className="mt-14">
-      <h2 className="text-section font-bold tracking-tight">Meine Verfügbarkeit</h2>
+  const patchDay = (day: number, fn: (x: DayState) => DayState) =>
+    setDays((prev) => prev.map((x, i) => (i === day ? fn(x) : x)));
+  const summary = (d: DayState, day: number) =>
+    d.off ? "Nicht verfügbar" : d.windows.length ? d.windows.map((w) => `${w.from}–${w.to}`).join(", ") : undesired.includes(day) ? "Lieber nicht" : "Frei";
+  const pensumN = pensum.trim() === "" ? 0 : Number(pensum);
 
-      <div className="mt-5 flex flex-col gap-2.5">
+  return (
+    <div className="av">
+      <h2 className="pcs-h">
+        Verfügbarkeit. <span className="pcs-h2">Wann du kannst.</span>
+      </h2>
+
+      <section className="av-card av-pensum" aria-label="Pensum">
+        <div className="min-w-0 flex-1">
+          <p className="av-t">Mein Pensum</p>
+          <p className="av-s">Einsätze pro Monat</p>
+        </div>
+        <div className="av-step">
+          <button type="button" aria-label="Weniger" onClick={() => setPensum(String(Math.max(0, pensumN - 1)))}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M5 12h14" /></svg>
+          </button>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={31}
+            value={pensum}
+            onChange={(e) => setPensum(e.target.value)}
+            placeholder="0"
+            aria-label="Einsätze pro Monat"
+          />
+          <button type="button" aria-label="Mehr" onClick={() => setPensum(String(Math.min(31, pensumN + 1)))}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+          </button>
+        </div>
+      </section>
+
+      <section className="av-card av-week" aria-label="Woche">
         {DAYS.map((label, day) => {
           const d = days[day];
+          const open = openDay === day;
           return (
-            <div key={label} className="rounded-card bg-white p-4 ring-1 ring-line">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="w-28 shrink-0 text-[15.5px] font-bold tracking-tight">{label}</span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDays((prev) => prev.map((x, i) => (i === day ? { ...x, off: !x.off } : x)))
-                  }
-                  className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
-                    d.off ? "sel-on" : "bg-fill text-soft hover:text-ink"
-                  }`}
-                  aria-pressed={d.off}
-                >
-                  Nicht verfügbar
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setUndesired((prev) =>
-                      prev.includes(day) ? prev.filter((x) => x !== day) : [...prev, day],
-                    )
-                  }
-                  className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
-                    undesired.includes(day) ? "bg-secondary-soft text-secondary" : "bg-fill text-soft hover:text-ink"
-                  }`}
-                  aria-pressed={undesired.includes(day)}
-                  title="Weicher Wunsch: Die Einteilung meidet den Tag, wenn es geht."
-                >
-                  Lieber nicht
-                </button>
-              </div>
-              {!d.off && (
-                <div className="mt-3 flex flex-col gap-2">
-                  {d.windows.map((w, wi) => (
-                    <div key={wi} className="flex flex-wrap items-center gap-2">
-                      <TimeInput
-                        value={w.from}
-                        onChange={(e) =>
-                          setDays((prev) =>
-                            prev.map((x, i) =>
-                              i === day
-                                ? { ...x, windows: x.windows.map((y, j) => (j === wi ? { ...y, from: e.target.value } : y)) }
-                                : x,
-                            ),
-                          )
-                        }
-                        className={inputCls}
-                        aria-label={`${label} von`}
-                      />
-                      <span className="text-soft">bis</span>
-                      <TimeInput
-                        value={w.to}
-                        onChange={(e) =>
-                          setDays((prev) =>
-                            prev.map((x, i) =>
-                              i === day
-                                ? { ...x, windows: x.windows.map((y, j) => (j === wi ? { ...y, to: e.target.value } : y)) }
-                                : x,
-                            ),
-                          )
-                        }
-                        className={inputCls}
-                        aria-label={`${label} bis`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDays((prev) =>
-                            prev.map((x, i) =>
-                              i === day ? { ...x, windows: x.windows.filter((_, j) => j !== wi) } : x,
-                            ),
-                          )
-                        }
-                        className="text-[14px] font-semibold text-danger"
-                      >
-                        Entfernen
+            <div key={label} className={`av-day ${open ? "is-open" : ""}`}>
+              <button type="button" className="av-day-h" aria-expanded={open} onClick={() => setOpenDay(open ? null : day)}>
+                <span className="av-dn">{label}</span>
+                <span className={`av-ds ${d.off ? "is-off" : d.windows.length ? "is-on" : ""}`}>{summary(d, day)}</span>
+                <svg className="av-chev" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M4 5.5 7 8.5 10 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+              {open && (
+                <div className="av-day-b">
+                  <div className="av-chips">
+                    <button type="button" aria-pressed={d.off} className={`av-chip ${d.off ? "is-on" : ""}`} onClick={() => patchDay(day, (x) => ({ ...x, off: !x.off }))}>
+                      Nicht verfügbar
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={undesired.includes(day)}
+                      className={`av-chip ${undesired.includes(day) ? "is-on" : ""}`}
+                      onClick={() => setUndesired((prev) => (prev.includes(day) ? prev.filter((x) => x !== day) : [...prev, day]))}
+                    >
+                      Lieber nicht
+                    </button>
+                  </div>
+                  {!d.off && (
+                    <>
+                      {d.windows.map((w, wi) => (
+                        <div key={wi} className="av-win">
+                          <TimeInput
+                            value={w.from}
+                            onChange={(e) => patchDay(day, (x) => ({ ...x, windows: x.windows.map((y, j) => (j === wi ? { ...y, from: e.target.value } : y)) }))}
+                            className="av-time"
+                            aria-label={`${label} von`}
+                          />
+                          <span className="av-bis">bis</span>
+                          <TimeInput
+                            value={w.to}
+                            onChange={(e) => patchDay(day, (x) => ({ ...x, windows: x.windows.map((y, j) => (j === wi ? { ...y, to: e.target.value } : y)) }))}
+                            className="av-time"
+                            aria-label={`${label} bis`}
+                          />
+                          <button type="button" className="av-rm" aria-label="Fenster entfernen" onClick={() => patchDay(day, (x) => ({ ...x, windows: x.windows.filter((_, j) => j !== wi) }))}>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                          </button>
+                        </div>
+                      ))}
+                      <button type="button" className="av-add" onClick={() => patchDay(day, (x) => ({ ...x, windows: [...x.windows, { from: "08:00", to: "16:00" }] }))}>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                        Zeitfenster
                       </button>
-                    </div>
-                  ))}
-                  {d.windows.length === 0 && (
-                    <p className="text-[14px] font-medium text-soft">
-                      Kein Fenster — an dem Tag wirst du nicht automatisch eingeteilt.
-                    </p>
+                    </>
                   )}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDays((prev) =>
-                        prev.map((x, i) =>
-                          i === day ? { ...x, windows: [...x.windows, { from: "08:00", to: "16:00" }] } : x,
-                        ),
-                      )
-                    }
-                    className="self-start text-[14px] font-semibold text-primary"
-                  >
-                    + Zeitfenster hinzufügen
-                  </button>
                 </div>
               )}
             </div>
           );
         })}
-      </div>
+      </section>
 
-      <button
-        type="button"
-        onClick={() => void save()}
-        disabled={busy}
-        className="mt-5 rounded-full bg-ink px-7 py-3 text-[15px] font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
-      >
+      <button type="button" onClick={() => void save()} disabled={busy} className="pcs-save">
         {busy ? "Speichert …" : "Verfügbarkeit speichern"}
       </button>
-      {hint && <p className="mt-2.5 text-sm font-medium text-soft">{hint}</p>}
-
-      {/* Pensum — wie viele Einsätze im Monat (Auto-Einteilung, Ultra) */}
-      <div className="mt-8 flex flex-wrap items-center gap-3 rounded-card bg-white p-4 ring-1 ring-line">
-        <div className="min-w-0 flex-1">
-          <p className="text-[15.5px] font-bold tracking-tight">Mein Pensum</p>
-          <p className="mt-0.5 text-[14px] font-medium leading-snug text-soft">
-            So viele Einsätze im Monat passen für dich — die Auto-Einteilung plant damit.
-          </p>
-        </div>
-        <label className="flex items-center gap-2 text-[14px] font-semibold text-soft">
-          <input
-            type="number"
-            min={0}
-            max={31}
-            value={pensum}
-            onChange={(e) => setPensum(e.target.value)}
-            placeholder="z. B. 15"
-            className="w-24 rounded-xl bg-white px-3 py-2 text-[15px] font-semibold text-ink outline-none ring-1 ring-line focus:ring-2 focus:ring-ink/70"
-          />
-          Einsätze / Monat
-        </label>
-      </div>
+      {hint && <p className="pcs-note">{hint}</p>}
 
       {/* Tage antippen — Kalender des Monats (Stefan, 20:28 Uhr) */}
       {(() => {
@@ -287,7 +244,7 @@ export default function AvailabilityView() {
           }),
         ];
         return (
-          <div className="mt-8">
+          <div className="av-card">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-section font-bold tracking-tight">
                 {base.toLocaleDateString("de-DE", { month: "long", year: "numeric" })}
@@ -353,75 +310,52 @@ export default function AvailabilityView() {
         );
       })()}
 
-      <h3 className="mt-10 text-section font-bold tracking-tight">Ausnahmen</h3>
-      {exceptions.length === 0 ? (
-        <div className="mt-4">
-          <EmptyState title="Keine Ausnahmen." sub="Deine Wochenregel gilt an jedem Tag." compact />
-        </div>
-      ) : (
-        <ul className="mt-4 flex flex-col gap-2">
-          {exceptions.map((e) => (
-            <li key={e.id} className="flex items-center gap-3 rounded-card bg-white px-4 py-3 ring-1 ring-line">
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold tracking-tight">
-                  {new Date(`${e.date}T12:00:00`).toLocaleDateString("de-DE", {
-                    weekday: "short",
-                    day: "numeric",
-                    month: "short",
-                  })}
-                  {" · "}
-                  {e.kind === "off"
-                    ? "Nicht verfügbar"
-                    : e.windows?.map((w) => `${w.from}–${w.to} Uhr`).join(", ")}
+
+      <section className="av-card" aria-label="Ausnahmen">
+        <p className="av-t">Ausnahmen</p>
+        {exceptions.length === 0 ? (
+          <p className="av-s mt-1">Keine. Deine Wochenregel gilt an jedem Tag.</p>
+        ) : (
+          <ul className="av-ex">
+            {exceptions.map((e) => (
+              <li key={e.id}>
+                <span className="min-w-0 flex-1">
+                  <b>
+                    {new Date(`${e.date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" })}
+                    {" · "}
+                    {e.kind === "off" ? "Nicht verfügbar" : e.windows?.map((w) => `${w.from}–${w.to} Uhr`).join(", ")}
+                  </b>
+                  {e.note && <em>{e.note}</em>}
                 </span>
-                {e.note && (
-                  <span className="mt-0.5 block truncate text-[14px] font-medium text-soft">{e.note}</span>
-                )}
-              </span>
-              <button
-                type="button"
-                onClick={() => void removeException(e.id)}
-                className="shrink-0 text-[14px] font-semibold text-danger"
-              >
-                Löschen
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="mt-4 flex flex-wrap items-end gap-2 rounded-card bg-white p-4 ring-1 ring-line">
-        <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
-          Datum
-          <DateInput value={exDate} onChange={(e) => setExDate(e.target.value)} className={inputCls} />
-        </label>
-        <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
-          Art
-          <select value={exKind} onChange={(e) => setExKind(e.target.value as "off" | "window")} className={inputCls}>
-            <option value="off">Nicht verfügbar</option>
-            <option value="window">Andere Zeit</option>
-          </select>
-        </label>
-        {exKind === "window" && (
-          <>
-            <TimeInput value={exFrom} onChange={(e) => setExFrom(e.target.value)} className={inputCls} aria-label="Von" />
-            <TimeInput value={exTo} onChange={(e) => setExTo(e.target.value)} className={inputCls} aria-label="Bis" />
-          </>
+                <button type="button" className="av-rm" aria-label="Löschen" onClick={() => void removeException(e.id)}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
-        <input
-          value={exNote}
-          onChange={(e) => setExNote(e.target.value)}
-          placeholder="Notiz (optional)"
-          className={`${inputCls} min-w-[140px] flex-1`}
-        />
-        <button
-          type="button"
-          onClick={() => void addException()}
-          disabled={busy || !exDate}
-          className="rounded-full bg-ink px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-ink/75 disabled:opacity-50"
-        >
-          Ausnahme hinzufügen
-        </button>
-      </div>
+        <details className="pcs-adv">
+          <summary>Ausnahme hinzufügen</summary>
+          <div className="av-form">
+            <DateInput value={exDate} onChange={(e) => setExDate(e.target.value)} className="av-time av-wide" />
+            <div className="av-chips">
+              <button type="button" className={`av-chip ${exKind === "off" ? "is-on" : ""}`} onClick={() => setExKind("off")}>Nicht verfügbar</button>
+              <button type="button" className={`av-chip ${exKind === "window" ? "is-on" : ""}`} onClick={() => setExKind("window")}>Andere Zeit</button>
+            </div>
+            {exKind === "window" && (
+              <div className="av-win">
+                <TimeInput value={exFrom} onChange={(e) => setExFrom(e.target.value)} className="av-time" aria-label="Von" />
+                <span className="av-bis">bis</span>
+                <TimeInput value={exTo} onChange={(e) => setExTo(e.target.value)} className="av-time" aria-label="Bis" />
+              </div>
+            )}
+            <input value={exNote} onChange={(e) => setExNote(e.target.value)} placeholder="Notiz (optional)" className="av-time av-wide" />
+            <button type="button" onClick={() => void addException()} disabled={busy || !exDate} className="pcs-save">
+              Hinzufügen
+            </button>
+          </div>
+        </details>
+      </section>
     </div>
   );
 }

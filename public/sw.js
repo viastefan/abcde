@@ -6,7 +6,7 @@
    Abrufs fest (Geräte zeigten Alt-Stände trotz neuer Deployments).
    Cache-first gilt nur noch fuer wirklich unveraenderliche Dateien
    (Next-Static mit Hash, Icons, Manifest, Favicon). */
-const CACHE = "schifta-v147";
+const CACHE = "schifta-v148";
 const CORE = [
   "/",
   "/manifest.webmanifest",
