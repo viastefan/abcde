@@ -26,9 +26,9 @@ export default function HeroStory() {
   const line1 = t("site.hero.line1").split(" ");
   return (
     <>
-      <section className="hero-top relative mx-auto w-full max-w-6xl px-5 pb-10 pt-20 sm:px-8 sm:pb-16 sm:pt-32 lg:px-10 lg:pt-36">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10">
-        <div className="flex flex-col items-start text-left">
+      <section className="hero-top hero-center relative mx-auto w-full max-w-6xl px-5 pb-14 pt-24 sm:px-8 sm:pb-20 sm:pt-28 lg:px-10 lg:pt-32">
+        <div className="flex flex-col items-center gap-12 sm:gap-16">
+        <div className="flex flex-col items-center text-center">
           {/* Headline 2.0 (Stefan, 14.12.2026, 00:59 Uhr): kleiner, mehr
               Zeilen, EIN Satzbild — der Anspruch kräftig, die Erklärung
               im selben Satz grau weiter, gleiche Schrift. */}
@@ -44,7 +44,7 @@ export default function HeroStory() {
           </h1>
           {/* Zwei Tasten immer in EINER Reihe; die zweite lädt die App
               und trägt ihr Zeichen. Das Gespräch steht leise darunter. */}
-          <div className="mt-8 flex flex-wrap items-center gap-2">
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-2">
             <Link
               href="/register?von=start"
               className="site-btn inline-flex h-11 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-bold transition sm:h-12 sm:px-6 sm:text-[16px]"
@@ -55,7 +55,7 @@ export default function HeroStory() {
           </div>
           <BookCall label={t("site.hero.bookLine")} className="hero-book mt-5 inline-flex items-center text-[15px] font-bold transition" />
         </div>
-        <HeroClip className="mx-auto w-full max-w-[520px] lg:mr-0" />
+        <HeroClip className="mx-auto w-full max-w-[920px]" />
         </div>
       </section>
     </>

@@ -45,12 +45,10 @@ export default function HeroClip({ className = "" }: { className?: string }) {
           height={720}
           className="block aspect-video w-full object-cover"
         />
-        <span className="hero-clip-play absolute left-[57%] top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full transition duration-300 group-hover:scale-110 group-active:scale-95" aria-hidden>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" className="ml-1">
-            <path d="M8 5.5v13l11-6.5z" />
-          </svg>
-        </span>
-        <span className="hero-clip-cap absolute bottom-3 left-3 rounded-full px-3.5 py-1.5 text-[14px] font-bold">
+        <span className="hero-clip-cap absolute bottom-3 left-3 inline-flex items-center gap-2.5 rounded-full py-2 pl-2.5 pr-5 text-[16px] font-bold sm:bottom-5 sm:left-5 sm:text-[17px]">
+          <span className="hero-clip-play grid h-9 w-9 place-items-center rounded-full" aria-hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5"><path d="M8 5.5v13l11-6.5z" /></svg>
+          </span>
           {t("site.hero.clip")}
         </span>
       </button>
