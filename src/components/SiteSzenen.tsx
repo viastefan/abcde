@@ -109,13 +109,14 @@ export default function SiteSzenen() {
       {SZENEN.map((s, i) => (
         <section
           key={s.id}
-          className={`szene grid items-center gap-10 py-16 sm:py-24 md:grid-cols-2 md:gap-16 ${i % 2 ? "md:[&>*:first-child]:order-2" : ""}`}
+          className={`szene grid items-center gap-10 py-16 sm:py-24 md:gap-14 lg:gap-20 ${i % 2 ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] md:[&>*:first-child]:order-2" : "md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]"}`}
         >
           {/* Apple-Muster (Stefan, 13.12.2026, 19:33 Uhr): neben dem Mockup
               die Überschrift, ein längerer Text und ein farbiger Text-Link. */}
           <div className="szene-copy">
-            <h2 className="szene-h2">{t(`site.szene.${s.id}`)}</h2>
-            <p className="szene-p">{t(`site.szene.${s.id}.p`)}</p>
+            <h2 className="szene-h2">
+              {t(`site.szene.${s.id}`)} <span className="lead-soft">{t(`site.szene.${s.id}.p`)}</span>
+            </h2>
             {s.doc && (
               <Link href={`/docs/${s.doc}`} className="site-arrow-link">
                 {t("site.szene.more")}
@@ -123,7 +124,7 @@ export default function SiteSzenen() {
               </Link>
             )}
           </div>
-          <div className={`szene-stage szene-${s.ton} relative mx-auto w-full max-w-[420px] rounded-[44px] px-10 pt-10 sm:px-14 sm:pt-14`}>
+          <div className={`szene-stage szene-${s.ton} relative mx-auto w-full max-w-[480px] rounded-[44px] px-10 pt-10 sm:px-14 sm:pt-14`}>
             <Clip id={s.id} label={`${t("site.szene.play")}: ${t(`site.szene.${s.id}`)}`} />
           </div>
         </section>

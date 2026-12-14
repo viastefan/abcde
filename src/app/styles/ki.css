@@ -653,3 +653,9 @@
 .site-scope main .hero-center .hero-h1.hero-h1 .lead-soft { display: block; margin: 22px auto 0; max-width: 34ch; font-size: clamp(18px, 1.9vw, 24px); line-height: 1.4; letter-spacing: -0.012em; font-weight: 600; color: var(--color-soft); text-wrap: balance; }
 .site-scope .hero-center::before, .dark .site-scope .hero-center::before { display: none; }
 @media (max-width: 640px) { .site-scope .hero-center .hero-clip-cap { bottom: 8px; left: 8px; padding: 5px 14px 5px 5px; font-size: 14px; gap: 8px; } .site-scope .hero-center .hero-clip-play { width: 30px; height: 30px; } }
+
+/* Szenen: Überschrift trägt die Erklärung (fett + grau, gleiche Schrift), breit und groß */
+.szene-copy { max-width: 48rem; }
+.site-scope.site-scope .szene-h2 { font-size: clamp(27px, 3.1vw, 44px); line-height: 1.12; letter-spacing: -.035em; max-width: none; font-weight: 700; text-wrap: balance; }
+.site-scope.site-scope .szene-h2 .lead-soft { font-weight: 700; }
+.szene-copy .site-arrow-link { margin-top: 28px; font-size: 18px; }
