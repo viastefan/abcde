@@ -13,6 +13,7 @@ import PreiseSheet from "./PreiseSheet";
 import LabelPicker from "./LabelPicker";
 import { EmptyState } from "./UiStates";
 import { DateInput, TimeInput } from "./TimeField";
+import { dayNote } from "@/lib/holidays";
 
 type CalEntry = {
   id: string;
@@ -427,7 +428,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
       >
         <span
           className={`cal3-num grid place-items-center rounded-full tabular-nums transition-colors duration-200 ${tall ? "h-11 w-11 text-[17px]" : "h-10 w-10 text-[16px]"} ${
-            isToday ? "cal2-today font-extrabold" : isSel ? "sel-on font-bold" : "font-semibold text-ink"
+            isToday ? "cal2-today font-extrabold" : isSel ? "sel-on font-bold" : dayNote(date)?.holiday ? "cal3-holnum font-extrabold" : "font-semibold text-ink"
           }`}
         >
           {Number(date.slice(8, 10))}
@@ -649,6 +650,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
           <span><i className="cal3-lg-bar is-team" />{tr("cal.legendTeam")}</span>
           <span><i className="cal3-ring" />{tr("cal.legendAbsence")}</span>
           <span><i className="cal3-diamond" />{tr("cal.legendCheck")}</span>
+          <span><i className="cal3-hol" />{locale.startsWith("de") ? "Feiertag" : "Holiday"}</span>
         </p>
       )}
 
@@ -680,7 +682,10 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         </>
       ) : (
         <>
-          <h3 className="mt-7 text-[22px] font-extrabold tracking-[-0.02em]">{fmtDay(selectedDay, locale)}</h3>
+          <h3 className="mt-7 text-[22px] font-extrabold tracking-[-0.02em]">
+            {fmtDay(selectedDay, locale)}
+            {dayNote(selectedDay) && <span className={`ml-2 ${dayNote(selectedDay)!.holiday ? "text-primary" : "text-faint"}`}>{dayNote(selectedDay)!.name}</span>}
+          </h3>
           {itemsFor(selectedDay).length === 0 ? (
             <div className="mt-3">
               <EmptyState

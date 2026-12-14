@@ -693,6 +693,31 @@ export default function HomeView({
       setOnboardingLater(false);
     }
   }, []);
+  // Kein Dashboard-Aufblitzen vor der Einrichtung (Stefan, 14.12.2026): solange
+  // unbekannt ist, ob es schon eine Firma gibt, deckt ein leerer Grund die Seite
+  // ab — aber nur, wenn dieses Gerät noch nie eine Firma gesehen hat.
+  const [knownCompany, setKnownCompany] = useState(true);
+  useEffect(() => {
+    let t = 0;
+    try {
+      const known = localStorage.getItem("schifta:has-company") === "1";
+      setKnownCompany(known);
+      // Sicherung: nie länger als 5 s leer, auch wenn das Laden hängt.
+      if (!known) t = window.setTimeout(() => setKnownCompany(true), 5000);
+    } catch {
+      setKnownCompany(true);
+    }
+    return () => window.clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (company === undefined) return;
+    try {
+      if (company) localStorage.setItem("schifta:has-company", "1");
+      else localStorage.removeItem("schifta:has-company");
+    } catch {
+      /* ignorieren */
+    }
+  }, [company]);
 
   /* ── Direkte Aktionen in der Schicht-Karte (Stefan, 12.12.2026,
      19:46 Uhr): Pause/Fortsetzen + Schicht beenden sitzen oben rechts
@@ -1214,6 +1239,7 @@ export default function HomeView({
         </>
       )}
       <ImportWizardHost />
+      {company === undefined && !knownCompany && !onboardingLater && <div className="fs-root fs-wait" aria-hidden />}
       {setupStarted && !onboardingLater && (
         <FirstSetup
           userName={userName}

@@ -96,7 +96,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   function back() {
     setError("");
     setStep(
-      step === "industry" ? "name" : step === "code" || step === "name" ? "choose" : step === "site" || step === "person" ? "start" : step === "start" || step === "ai" ? "how" : step,
+      step === "industry" ? "name" : step === "how" ? "industry" : step === "code" || step === "name" ? "choose" : step === "site" || step === "person" ? "start" : step === "start" || step === "ai" ? "how" : step,
     );
   }
 
@@ -248,7 +248,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
     else if (step === "code") void join();
   }
   const skip = () => (created ? finish() : later());
-  const canBack = step !== "choose" && step !== "how" && step !== "done";
+  const canBack = step !== "choose" && step !== "done";
   const nextLabel =
     busy ? "Einen Moment …"
     : step === "site" ? "Objekt anlegen"
@@ -448,7 +448,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
             )}
             {step !== "ai" && (
               <button type="button" onClick={skip} className="fs-skip">
-                Überspringen
+                Später
               </button>
             )}
             <button type="button" onClick={next} disabled={!canNext || busy} className="fs-next">

@@ -221,7 +221,7 @@
   display: flex; align-items: center; gap: 10px; max-width: 34rem; width: 100%; margin: 0 auto;
   padding: 14px 24px max(18px, env(safe-area-inset-bottom));
 }
-.fs-bar-wrap { box-shadow: 0 -1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent); background: var(--color-paper); }
+.fs-bar-wrap { background: var(--color-paper); }
 .fs-back { display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 6px; margin-right: auto; font-size: 16px; font-weight: 700; color: var(--color-primary); }
 .fs-skip { height: 48px; padding: 0 18px; border-radius: 14px; font-size: 16px; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--color-line); }
 .fs-skip:hover { box-shadow: inset 0 0 0 1.5px var(--color-soft); }
@@ -845,3 +845,14 @@ html { background: var(--color-paper); }
 .hob-row-t { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .hob-row-t b { font-size: 17px; font-weight: 750; letter-spacing: -.01em; }
 .hob-row-t span { font-size: 15px; font-weight: 600; color: var(--color-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Einrichtung: Inhalt mittig statt oben, keine Linie über der Leiste (14.12.2026) */
+.fs-body { display: flex; }
+.fs-in { margin: auto; width: 100%; padding-top: 24px; padding-bottom: 24px; }
+.fs-wait { z-index: 94; }
+
+/* Feiertage im Kalender (14.12.2026) */
+.cal3-num.cal3-holnum, .cal3-cell .cal3-num.cal3-holnum { color: #c2581f !important; }
+.dark .cal3-cell .cal3-num.cal3-holnum { color: #f08a4b !important; }
+.cal3-hol { display: inline-block; width: 8px; height: 8px; border-radius: 99px; background: #c2581f; }
+.dark .cal3-hol { background: #f08a4b; }

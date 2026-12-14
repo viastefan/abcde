@@ -681,6 +681,10 @@ export default function AuthForm({
             >
               {demoBusy ? t("auth.demoLoading") : t("auth.demo")}
             </button>
+            <p className="au-start-legal">
+              <Link href="/datenschutz" tabIndex={formOpen ? -1 : 0}>{t("auth.privacy")}</Link>
+              <Link href="/impressum" tabIndex={formOpen ? -1 : 0}>{t("auth.imprint")}</Link>
+            </p>
             {demoError && <p className="au-start-error" role="alert">{demoError}</p>}
             <div className="au-install empty:hidden">
               <InstallButton variant="login" />
