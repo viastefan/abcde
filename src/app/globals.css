@@ -4965,3 +4965,12 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 
 /* Header: Glas deckender, damit Text darunter nicht durchscheint (14.12.2026) */
 .glass-header.glass-header::before { backdrop-filter: blur(26px) saturate(1.8); -webkit-backdrop-filter: blur(26px) saturate(1.8); background: color-mix(in srgb, var(--color-paper) 66%, transparent); }
+
+/* Anmelden Desktop (14.12.2026): rechts KEIN Container — das Formular steht frei
+   auf dem Hintergrund, nur der Video-Container links bleibt. */
+@media (min-width: 1024px) {
+  .au-root .au-sheet { background: transparent !important; box-shadow: none !important; border: 0 !important; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 0; max-width: 460px; width: 100%; margin-inline: auto; }
+  .au-root .au-head, .au-root .au-body, .au-root .au-foot { padding-left: 0; padding-right: 0; }
+  .au-root .au-head { padding-top: 0; }
+}
+@media (min-width: 1024px) { .au-root .au-foot, .au-root .au-body, .au-root .au-head { background: transparent !important; box-shadow: none !important; } .au-root .au-foot { margin-top: 4px; } }
