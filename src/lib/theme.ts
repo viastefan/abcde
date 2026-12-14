@@ -49,13 +49,28 @@ export function setSiteDark(dark: boolean): void {
   } catch {
     /* ohne Speicher gilt die Wahl nur für diese Seite */
   }
-  document.documentElement.classList.toggle("dark", dark);
+  setSchemeNow(dark);
   window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: dark ? "dunkel" : "hell" }));
 }
 
 export function applyTheme(mode: ThemeMode): void {
   const dark = isSitePath(window.location.pathname) ? isSiteDark() : isDarkActive(mode);
-  document.documentElement.classList.toggle("dark", dark);
+  setSchemeNow(dark);
+}
+
+/** Klasse, color-scheme und Meta-Tag zusammen setzen: Android/Samsung dunkelt
+ *  sonst eine helle Seite selbst ab („Weiß wird schwarz"). */
+function setSchemeNow(dark: boolean): void {
+  const h = document.documentElement;
+  h.classList.toggle("dark", dark);
+  h.style.colorScheme = dark ? "dark" : "light";
+  let cs = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (!cs) {
+    cs = document.createElement("meta");
+    cs.name = "color-scheme";
+    document.head.appendChild(cs);
+  }
+  cs.content = dark ? "dark" : "light";
 }
 
 export function setThemeMode(mode: ThemeMode): void {

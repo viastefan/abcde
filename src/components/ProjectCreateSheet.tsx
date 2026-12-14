@@ -24,6 +24,7 @@ import { downscale } from "@/lib/photo";
 import type { JobSite } from "@/lib/types";
 import Sheet from "./Sheet";
 import AddressSearch, { type Addr } from "./AddressSearch";
+import { InviteMosaic } from "./InviteSheet";
 
 export const CREATE_PROJECT_EVENT = "schifta:create-project";
 export const SITES_CHANGED_EVENT = "schifta:sites-changed";
@@ -66,9 +67,19 @@ export default function ProjectCreateSheet({
   // Runde 1 „Projekt als Master" (Stefan, 14.12.2026): Titelbild (Foto oder
   // automatisch Straßenansicht) und Einladungen direkt beim Anlegen.
   const [photo, setPhoto] = useState<string | null>(null);
-  const [invites, setInvites] = useState<{ name: string; email: string }[]>([]);
-  const [inName, setInName] = useState("");
-  const [inMail, setInMail] = useState("");
+  type Role = "worker" | "admin" | "client";
+  type Person = { email: string; role: Role };
+  type Result = { email: string; role: Role; ok: boolean; sent: boolean; path?: string; error?: string };
+  const [people, setPeople] = useState<Person[]>([]);
+  const [mailIn, setMailIn] = useState("");
+  const [role, setRole] = useState<Role>("worker");
+  const [hint, setHint] = useState<{ bad: string; fix: string } | null>(null);
+  const [members, setMembers] = useState<{ name: string; email: string; avatarUrl?: string }[]>([]);
+  const [isOwner, setIsOwner] = useState(false);
+  const [results, setResults] = useState<Result[] | null>(null);
+  const [demo, setDemo] = useState(false);
+  const [copied, setCopied] = useState("");
+  const [bias, setBias] = useState<{ lat: number; lng: number } | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   // Beim Öffnen vorbefüllen (Bearbeiten) bzw. leeren (Anlegen).
@@ -97,11 +108,44 @@ export default function ProjectCreateSheet({
       setRadius("200");
     }
     setPhoto(null);
-    setInvites([]);
-    setInName("");
-    setInMail("");
+    setPeople([]);
+    setMailIn("");
+    setRole("worker");
+    setHint(null);
+    setResults(null);
+    setCopied("");
     setNote("");
   }, [open, site]);
+
+  // Team für das Mosaik und Rolle des Admins (nur der Inhaber vergibt Admin-Zugang).
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    void fetch("/api/company", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!alive || !d) return;
+        setMembers(Array.isArray(d.members) ? d.members : []);
+        setIsOwner(Boolean(d.isOwner));
+      })
+      .catch(() => undefined);
+    // Suche in der Nähe: nur, wenn der Standort schon freigegeben ist (keine neue Abfrage).
+    try {
+      void navigator.permissions?.query({ name: "geolocation" as PermissionName }).then((st) => {
+        if (st.state !== "granted" || !alive) return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => alive && setBias({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+          () => undefined,
+          { maximumAge: 600000, timeout: 4000 },
+        );
+      });
+    } catch {
+      /* ältere Browser: ohne Nähe-Suche */
+    }
+    return () => {
+      alive = false;
+    };
+  }, [open]);
 
   function useMyLocation() {
     if (!("geolocation" in navigator)) {
@@ -152,12 +196,26 @@ export default function ProjectCreateSheet({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(photo ? { name: name.trim(), mode: "upload", dataUrl: photo } : { name: name.trim(), mode: "street", address: addr }),
         }).catch(() => null);
-        for (const p of invites) {
-          await fetch("/api/admin/members", {
+        const out: Result[] = [];
+        for (const p of people) {
+          const r = await fetch("/api/company", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(p),
+            body: JSON.stringify({ action: "invite", email: p.email, role: p.role }),
           }).catch(() => null);
+          const d = r ? await r.json().catch(() => ({})) : {};
+          if (r?.ok) {
+            if (d.demo) setDemo(true);
+            out.push({ email: p.email, role: p.role, ok: true, sent: Boolean(d.mailSent), path: d.invitePath });
+          } else {
+            out.push({ email: p.email, role: p.role, ok: false, sent: false, error: (d as { error?: string }).error || "Einladung fehlgeschlagen." });
+          }
+        }
+        if (out.length) {
+          window.dispatchEvent(new Event(SITES_CHANGED_EVENT));
+          onCreated?.();
+          setResults(out);
+          return;
         }
       }
       window.dispatchEvent(new Event(SITES_CHANGED_EVENT));
@@ -176,13 +234,46 @@ export default function ProjectCreateSheet({
     !(lat.trim() && lng.trim()) && "Standort",
   ].filter(Boolean) as string[];
   const located = Boolean(lat.trim() && lng.trim());
-  const mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(inMail.trim());
-  function addInvite() {
-    if (!inName.trim() || !mailOk) return;
-    if (invites.some((i) => i.email === inMail.trim().toLowerCase())) return;
-    setInvites([...invites, { name: inName.trim(), email: inMail.trim().toLowerCase() }]);
-    setInName("");
-    setInMail("");
+  const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  /** Häufige Tippfehler erkennen („gmail.con", „gmial.com") und die korrigierte Adresse vorschlagen. */
+  function typoFix(mail: string): string | null {
+    const [local, domain = ""] = mail.split("@");
+    const map: Record<string, string> = {
+      "gmail.con": "gmail.com", "gmail.co": "gmail.com", "gmial.com": "gmail.com", "gmal.com": "gmail.com", "gamil.com": "gmail.com", "gmai.com": "gmail.com", "gmail.de": "gmail.com",
+      "gmx.con": "gmx.de", "web.con": "web.de", "web.dee": "web.de", "outlook.con": "outlook.com", "hotmail.con": "hotmail.com", "yahoo.con": "yahoo.com", "icloud.con": "icloud.com",
+    };
+    const fix = map[domain];
+    return fix ? `${local}@${fix}` : domain.endsWith(".con") ? `${local}@${domain.slice(0, -1)}m` : null;
+  }
+  /** Eine oder mehrere Adressen (Komma, Leerzeichen, Zeilenumbruch) in die Liste aufnehmen. */
+  function addPeople(raw?: string, force = false) {
+    const parts = (raw ?? mailIn).split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
+    if (!parts.length) return;
+    const next = [...people];
+    let bad = "";
+    for (const m of parts) {
+      if (!EMAIL_OK.test(m)) { bad = m; continue; }
+      const fix = force ? null : typoFix(m);
+      if (fix) { setHint({ bad: m, fix }); setMailIn(m); return; }
+      if (!next.some((p) => p.email === m)) next.push({ email: m, role: !isOwner && role === "admin" ? "worker" : role });
+    }
+    setPeople(next);
+    setHint(null);
+    setMailIn(bad);
+    if (bad) setNote(`„${bad}" ist keine gültige E-Mail-Adresse.`);
+    else setNote("");
+  }
+  const ROLE_LABEL: Record<Role, string> = { worker: "Mitarbeiter", admin: "Admin", client: "Auftraggeber" };
+  const ROLES: Role[] = isOwner ? ["worker", "admin", "client"] : ["worker", "client"];
+  function cycleRole(email: string) {
+    setPeople(people.map((p) => (p.email === email ? { ...p, role: ROLES[(ROLES.indexOf(p.role) + 1) % ROLES.length] } : p)));
+  }
+  async function shareLink(path: string) {
+    const url = `${window.location.origin}${path}`;
+    try {
+      if (navigator.share) await navigator.share({ title: "Einladung zu Schifta", url });
+      else { await navigator.clipboard.writeText(url); setCopied(path); }
+    } catch { /* abgebrochen */ }
   }
   async function pickPhoto(f: File | undefined) {
     if (!f) return;
@@ -198,50 +289,78 @@ export default function ProjectCreateSheet({
   return (
     <Sheet open={open} onClose={onClose} label={editing ? "Projekt bearbeiten" : "Projekt anlegen"} size="lg">
       <div className="pcs">
+        {results ? (
+          <div className="pcs-done">
+            <div className="pcs-hero">{open && <InviteMosaic members={members} height={150} />}</div>
+            <h3 className="pcs-h">
+              Projekt gespeichert.{" "}
+              <span className="pcs-h2">
+                {results.every((r) => r.ok && r.sent)
+                  ? "Alle Einladungen sind per Mail raus."
+                  : demo
+                    ? "Im Demo-Konto gehen keine echten Mails raus."
+                    : "Bei manchen ging die Mail nicht raus, teile den Link direkt."}
+              </span>
+            </h3>
+            <ul className="pcs-res">
+              {results.map((r) => (
+                <li key={r.email} className={r.ok ? (r.sent ? "is-ok" : "is-link") : "is-err"}>
+                  <span className="pcs-av" aria-hidden>{r.email.slice(0, 1).toUpperCase()}</span>
+                  <span className="pcs-res-t">
+                    <strong>{r.email}</strong>
+                    <em>
+                      {ROLE_LABEL[r.role]} ·{" "}
+                      {!r.ok ? r.error : r.sent ? "Mail verschickt" : demo ? "Demo: keine Mail" : "Mail nicht verschickt"}
+                    </em>
+                  </span>
+                  {r.ok && !r.sent && r.path && (
+                    <button type="button" className="pcs-res-b" onClick={() => void shareLink(r.path!)}>
+                      {copied === r.path ? "Kopiert" : "Link teilen"}
+                    </button>
+                  )}
+                  {r.ok && r.sent && (
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="pcs-res-ok"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="pcs-save" onClick={onClose}>Fertig</button>
+          </div>
+        ) : (
+        <>
+        <div className="pcs-hero">{open && <InviteMosaic members={members} height={150} />}</div>
         <h3 className="pcs-h">
           {editing ? "Projekt bearbeiten." : "Projekt anlegen."}{" "}
-          <span className="pcs-h2">{editing ? "Adresse und Standort pflegen." : "Name, Adresse, Standort."}</span>
+          <span className="pcs-h2">{editing ? "Adresse und Standort pflegen." : "Name eintippen, der Rest füllt sich selbst."}</span>
         </h3>
 
-        <input
+        <AddressSearch
           value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Name des Objekts"
+          onChange={setName}
+          bias={bias}
+          showPlaces={false}
+          minChars={3}
+          wrapCls="relative pcs-namewrap"
+          placeholder="Name des Objekts oder Adresse"
           className="pcs-name"
-          aria-label="Name des Projekts"
+          ariaLabel="Name des Projekts"
+          onPickAddress={(a: Addr) => {
+            setName(a.name || a.street || a.label.split(",")[0]);
+            setStreet(a.street || "");
+            if (a.zip) setZip(a.zip);
+            if (a.city) setCity(a.city);
+            setLat(String(a.lat));
+            setLng(String(a.lng));
+            setNote("");
+          }}
         />
 
         <div className="pcs-group">
           <AddressSearch
-            value={search}
-            onChange={setSearch}
-            placeholder="Adresse, Ort oder PLZ suchen"
-            className="pcs-in"
-            ariaLabel="Adresse, Ort oder Postleitzahl suchen"
-            onPickAddress={(a: Addr) => {
-              setSearch("");
-              if (a.street) setStreet(a.street);
-              if (a.zip) setZip(a.zip);
-              if (a.city) setCity(a.city);
-              setLat(String(a.lat));
-              setLng(String(a.lng));
-              if (!name.trim() && a.city) setName(a.street ? `${a.street}` : a.city);
-              setNote("");
-            }}
-            onPickPlace={(p) => {
-              setSearch("");
-              setZip(p.zip);
-              setCity(p.place);
-              setLat(String(p.lat));
-              setLng(String(p.lng));
-              if (!name.trim()) setName(p.place);
-              setNote(`${p.zip} ${p.place} übernommen. Straße und Hausnummer fehlen noch.`);
-            }}
-          />
-          <AddressSearch
             value={street}
             onChange={setStreet}
             context={[zip, city].filter(Boolean).join(" ")}
+            bias={bias}
             placeholder="Straße und Hausnummer"
             className="pcs-in"
             ariaLabel="Straße und Hausnummer des Einsatzorts"
@@ -315,25 +434,63 @@ export default function ProjectCreateSheet({
               <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { void pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
             </div>
 
-            <h4 className="pcs-sub">Mitwirkende einladen</h4>
-            {invites.length > 0 && (
-              <ul className="pcs-inv">
-                {invites.map((i) => (
-                  <li key={i.email}>
-                    <span><strong>{i.name}</strong>{i.email}</span>
-                    <button type="button" onClick={() => setInvites(invites.filter((x) => x.email !== i.email))} aria-label={`${i.name} entfernen`}>×</button>
-                  </li>
+            <h4 className="pcs-sub">Mitwirkende</h4>
+            <div className="pcs-who">
+              <div className="pcs-whoin">
+                <input
+                  value={mailIn}
+                  onChange={(e) => { setMailIn(e.target.value); if (hint) setHint(null); }}
+                  onPaste={(e) => {
+                    const t = e.clipboardData.getData("text");
+                    if (/[\s,;]/.test(t.trim())) { e.preventDefault(); addPeople(t); }
+                  }}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addPeople(); } }}
+                  placeholder="E-Mail-Adresse"
+                  inputMode="email"
+                  type="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  className="pcs-in"
+                  aria-label="E-Mail-Adresse der Person"
+                  autoComplete="off"
+                />
+                <button type="button" className="pcs-add" disabled={!mailIn.trim()} onClick={() => addPeople()}>Add</button>
+              </div>
+              {hint && (
+                <div className="pcs-hint">
+                  <span>Meintest du <strong>{hint.fix}</strong>?</span>
+                  <button type="button" onClick={() => addPeople(hint.fix, true)}>Ja, übernehmen</button>
+                  <button type="button" className="is-soft" onClick={() => addPeople(hint.bad, true)}>So lassen</button>
+                </div>
+              )}
+              <div className="pcs-seg" role="radiogroup" aria-label="Rolle der Person">
+                {ROLES.map((r) => (
+                  <button key={r} type="button" role="radio" aria-checked={role === r} className={role === r ? "is-on" : ""} onClick={() => setRole(r)}>
+                    {ROLE_LABEL[r]}
+                  </button>
                 ))}
-              </ul>
-            )}
-            <div className="pcs-group">
-              <div className="pcs-row">
-                <input value={inName} onChange={(e) => setInName(e.target.value)} placeholder="Name" className="pcs-in" aria-label="Name der Person" autoComplete="off" />
               </div>
-              <div className="pcs-row pcs-invrow">
-                <input value={inMail} onChange={(e) => setInMail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addInvite(); } }} placeholder="E-Mail" inputMode="email" className="pcs-in" aria-label="E-Mail der Person" autoComplete="off" />
-                <button type="button" className="pcs-invadd" disabled={!inName.trim() || !mailOk} onClick={addInvite}>Hinzufügen</button>
-              </div>
+              {people.length > 0 && (
+                <ul className="pcs-chips">
+                  {people.map((p) => (
+                    <li key={p.email}>
+                      <span className="pcs-av" aria-hidden>{p.email.slice(0, 1).toUpperCase()}</span>
+                      <span className="pcs-chip-t">
+                        <strong>{p.email}</strong>
+                        <button type="button" onClick={() => cycleRole(p.email)} aria-label={`Rolle von ${p.email} ändern`}>{ROLE_LABEL[p.role]} · ändern</button>
+                      </span>
+                      <button type="button" className="pcs-x" onClick={() => setPeople(people.filter((x) => x.email !== p.email))} aria-label={`${p.email} entfernen`}>×</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="pcs-whonote">
+                {people.length > 0
+                  ? "Die Einladung geht raus, sobald du das Projekt speicherst."
+                  : isOwner
+                    ? "Mitarbeiter bekommen ein Mitarbeiter-Konto, Admins führen das Objekt gleichberechtigt mit."
+                    : "Mitarbeiter bekommen ein Mitarbeiter-Konto, Auftraggeber sehen ihre Objekte."}
+              </p>
             </div>
           </>
         )}
@@ -352,6 +509,8 @@ export default function ProjectCreateSheet({
         </button>
         {!complete && <p className="pcs-note">Es fehlt noch: {missing.join(", ")}.</p>}
         {note && <p className="pcs-note">{note}</p>}
+        </>
+        )}
       </div>
     </Sheet>
   );

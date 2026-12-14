@@ -910,16 +910,16 @@ export default function AdminView() {
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-semibold">{m.name}</span>
                       <span className="block text-[14px] text-faint">
-                        {m.email} · {m.memberRole === "client" ? "Client (Auftraggeber)" : "Mitarbeiter"}
+                        {m.email} · {m.memberRole === "client" ? "Client (Auftraggeber)" : m.memberRole === "admin" ? "Admin" : "Mitarbeiter"}
                       </span>
                     </span>
-                    <button
+                    {m.memberRole !== "admin" && <button
                       onClick={() => setMemberRole(m.email, m.memberRole === "client" ? "worker" : "client")}
                       disabled={busy}
                       className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[14px] font-semibold ring-1 ring-line transition hover:bg-paper disabled:opacity-50"
                     >
                       {m.memberRole === "client" ? "Als Mitarbeiter" : "Als Client"}
-                    </button>
+                    </button>}
                   </li>
                 ))}
             </ul>

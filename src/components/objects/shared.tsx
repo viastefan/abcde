@@ -138,13 +138,13 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="task-card obj-section rounded-[26px] p-5 sm:p-6">
-      <div className="flex items-center gap-3">
-        <Icon3d name={icon} size={32} />
-        <h3 className="min-w-0 flex-1 truncate text-[19px] font-extrabold tracking-tight">{title}</h3>
+    <section className="task-card obj-section rounded-[24px] p-4 sm:p-5">
+      <div className="flex items-center gap-2.5">
+        <Icon3d name={icon} size={24} />
+        <h3 className="min-w-0 flex-1 truncate text-[18px] font-extrabold tracking-tight">{title}</h3>
         {action}
       </div>
-      <div className="mt-4">{children}</div>
+      <div className="mt-3.5">{children}</div>
     </section>
   );
 }

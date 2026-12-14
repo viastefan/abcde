@@ -170,7 +170,7 @@ export default function AuthForm({
   }, []);
   const { t } = useT();
   const NET_ERROR = t("common.tryAgain");
-  const ROLE_LABEL: Record<string, string> = { worker: t("role.worker"), client: t("role.client") };
+  const ROLE_LABEL: Record<string, string> = { worker: t("role.worker"), client: t("role.client"), admin: t("role.admin") };
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState(initialIdentifier || "");

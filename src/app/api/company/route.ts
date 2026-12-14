@@ -2,6 +2,7 @@ import { tarifIdOf } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { appBaseUrl } from "@/lib/appurl";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
 import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile, adminCompanyOf, mergeCompany } from "@/lib/company";
@@ -209,6 +210,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Als Inhaber kündigst du das Konto statt auszutreten." }, { status: 400 });
     }
     me.companyId = undefined;
+    if (me.memberRole === "admin") me.role = "solo";
     me.memberRole = undefined;
     me.sessionEpoch = (me.sessionEpoch || 0) + 1;
     await saveUser(me);
@@ -252,7 +254,11 @@ export async function POST(req: Request) {
     if (!target || target.companyId !== company.id) {
       return NextResponse.json({ error: "Diese Person ist kein Mitglied deiner Firma." }, { status: 404 });
     }
+    if (target.memberRole === "admin" && company.ownerEmail.toLowerCase() !== me.email.toLowerCase()) {
+      return NextResponse.json({ error: "Admins entfernt nur der Inhaber." }, { status: 403 });
+    }
     target.companyId = undefined;
+    if (target.memberRole === "admin") target.role = "solo";
     target.memberRole = undefined;
     target.sessionEpoch = (target.sessionEpoch || 0) + 1;
     await saveUser(target);
@@ -360,7 +366,25 @@ export async function POST(req: Request) {
     if (!EMAIL_RE.test(to) || to.length > 254) {
       return NextResponse.json({ error: "Bitte eine gültige E-Mail angeben." }, { status: 400 });
     }
-    const asClient = body.client === true;
+    // Rolle der Einladung: "worker" (Standard), "client" (Auftraggeber,
+    // auch über das alte Feld client:true) oder "admin" (Mitwirkende auf
+    // Ebene des Inhabers). Admin vergibt NUR der Inhaber — nie ein
+    // Mitarbeiter und auch kein weiterer Admin.
+    const inviteRole: "worker" | "client" | "admin" =
+      body.role === "admin" ? "admin" : body.client === true || body.role === "client" ? "client" : "worker";
+    if (inviteRole === "admin") {
+      if (company.ownerEmail.toLowerCase() !== me.email.toLowerCase()) {
+        return NextResponse.json({ error: "Admin-Zugang vergibt nur der Inhaber der Firma." }, { status: 403 });
+      }
+      if (to === me.email.toLowerCase()) {
+        return NextResponse.json({ error: "Das bist du selbst." }, { status: 400 });
+      }
+      const existingUser = await findUser(to);
+      if (existingUser && (await companyOfOwner(existingUser.email))) {
+        return NextResponse.json({ error: "Diese Person führt schon eine eigene Firma und kann nicht zusätzlich Admin werden." }, { status: 409 });
+      }
+    }
+    const asClient = inviteRole === "client";
     if (asClient) {
       // Client-Einladung merken: Beim Beitritt gilt die Client-Rolle.
       const clientEmails = [...new Set([...(company.clientEmails || []), to])];
@@ -378,13 +402,14 @@ export async function POST(req: Request) {
     }
     // Einladungs-LINK erzeugen + per Mail schicken (Stefan, 23:52 Uhr):
     // Die App erkennt den Link auf /einladung/<token> automatisch.
-    const linkInvite = await createInvite(company, asClient ? "client" : "worker", { email: user.email, name: user.name }, to);
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+    const linkInvite = await createInvite(company, inviteRole, { email: user.email, name: user.name }, to);
+    const appUrl = appBaseUrl();
     const sent = await sendInviteLinkMail({
       to,
       companyName: company.name,
       inviterName: user.name,
       url: `${appUrl}/einladung/${linkInvite.token}`,
+      role: inviteRole,
     }).catch(() => false);
     await markInviteSent(linkInvite.token, sent);
     await recordAudit({
@@ -392,7 +417,7 @@ export async function POST(req: Request) {
       actorName: user.name,
       targetEmail: to,
       action: "company.invite-mail",
-      summary: `${to} als ${asClient ? "Auftraggeber" : "Mitarbeiter"} zu „${company.name}" eingeladen — Mail ${sent ? "verschickt" : "nicht verschickt (Link zum Weitergeben)"}.`,
+      summary: `${to} als ${inviteRole === "admin" ? "Admin" : asClient ? "Auftraggeber" : "Mitarbeiter"} zu „${company.name}" eingeladen — Mail ${sent ? "verschickt" : "nicht verschickt (Link zum Weitergeben)"}.`,
     });
     // Hat die eingeladene Person schon ein Konto, erfährt sie es auch in der App.
     const invited = await findUser(to);
@@ -407,12 +432,14 @@ export async function POST(req: Request) {
         companyId: company.id,
         kind: "invite",
         title: `Einladung zu „${company.name}"`,
-        body: asClient
+        body: inviteRole === "admin"
+          ? `${user.name} lädt dich als Admin ein — du verwaltest Objekte, Team und Zeiten mit. Öffne den Einladungs-Link in deiner E-Mail.`
+          : asClient
           ? `${user.name} lädt dich als Auftraggeber ein — du siehst deine Objekte und kannst Kontrollen eintragen. Öffne einfach den Einladungs-Link in deiner E-Mail.`
           : `${user.name} lädt dich ein — tippe auf „Beitreten" auf deiner Startseite oder öffne den Link in deiner E-Mail.`,
       });
     }
-    return NextResponse.json({ mailSent: sent, inviteCode: company.inviteCode, client: asClient, token: linkInvite.token, invitePath: `/einladung/${linkInvite.token}` });
+    return NextResponse.json({ mailSent: sent, inviteCode: company.inviteCode, client: asClient, role: inviteRole, demo: Boolean(user.demo), token: linkInvite.token, invitePath: `/einladung/${linkInvite.token}` });
   }
 
   if (action === "invite.link") {
@@ -457,7 +484,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Diese Einladung wurde gerade mehrfach gesendet. Bitte später noch einmal." }, { status: 429 });
     }
     const renewed = await renewInvite(invite);
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "";
+    const appUrl = appBaseUrl();
     const sent = await sendInviteLinkMail({
       to: invite.invitedEmail,
       companyName: company.name,
@@ -515,6 +542,9 @@ export async function POST(req: Request) {
     const target = await findUser(email);
     if (!target || target.companyId !== company.id) {
       return NextResponse.json({ error: "Diese Person ist kein Mitglied deiner Firma." }, { status: 404 });
+    }
+    if (target.memberRole === "admin") {
+      return NextResponse.json({ error: "Admin-Zugänge entfernst du ganz, eine Umstufung gibt es nicht." }, { status: 400 });
     }
     target.memberRole = memberRole;
     await saveUser(target);

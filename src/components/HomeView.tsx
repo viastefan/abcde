@@ -1192,7 +1192,7 @@ export default function HomeView({
             <h3 className="text-section font-bold tracking-tight">{tr("home.invited")}</h3>
             <p className="mt-1.5 text-[15px] font-medium leading-snug text-soft">
               {tr("home.inviteLine1", { name: inv.inviterName })} <strong className="font-bold text-ink">{inv.companyName}</strong>{" "}
-              {tr("home.inviteLine2", { role: inv.role === "client" ? tr("role.client") : tr("role.worker") })}
+              {tr("home.inviteLine2", { role: inv.role === "client" ? tr("role.client") : inv.role === "admin" ? tr("role.admin") : tr("role.worker") })}
             </p>
             <button
               type="button"

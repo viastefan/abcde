@@ -33,10 +33,11 @@
  */
 import { BRAND, mailFrom } from "./brand";
 import { enqueueMail } from "./mailqueue";
+import { appBaseUrl } from "./appurl";
 
 export const MAIL_FROM = mailFrom();
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "";
+const APP_URL = appBaseUrl();
 
 const FONT =
   "'Manrope', 'Helvetica Neue', Helvetica, Arial, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -208,12 +209,12 @@ export async function sendWelcomeMail(name: string, email: string): Promise<void
  * 19:35 Uhr): drei kleine Karten wie Ausschnitte der App, Nummer links,
  * darunter ein Link zur Anleitung in den Docs.
  */
-function mailSteps(steps: { title: string; mock: string }[]): string {
+function mailSteps(steps: { title: string; mock: string; href?: string }[]): string {
   const rows = steps
     .map(
       (st, i) => `<tr><td style="padding:0 0 10px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafafa;border-radius:16px;"><tr>
 <td width="44" valign="top" style="padding:14px 0 14px 14px;"><div style="width:28px;height:28px;border-radius:14px;background:#1a1916;color:#ffffff;font-family:${FONT};font-size:14px;font-weight:800;line-height:28px;text-align:center;">${i + 1}</div></td>
-<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div style="font-size:15px;font-weight:700;color:#1a1916;line-height:1.35;">${esc(st.title)}</div><div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#1a1916;">${esc(st.mock)}</div></td>
+<td style="padding:14px 14px 14px 10px;font-family:${FONT};"><div style="font-size:15px;font-weight:700;color:#1a1916;line-height:1.35;">${esc(st.title)}</div>${st.href ? `<a href="${esc(st.href)}" style="margin-top:8px;display:inline-block;padding:10px 16px;border-radius:999px;background:#1a1916;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(st.mock)}</a>` : `<div style="margin-top:8px;display:inline-block;padding:8px 12px;border-radius:10px;background:#ffffff;font-size:14px;font-weight:700;color:#1a1916;">${esc(st.mock)}</div>`}</td>
 </tr></table></td></tr>`,
     )
     .join("");
@@ -230,20 +231,27 @@ export async function sendInviteLinkMail(opts: {
   url: string;
   /** Vorname für die Anrede, wenn bekannt. */
   greetName?: string;
+  /** Rolle der Einladung (Standard: Mitarbeiter). */
+  role?: "worker" | "client" | "admin";
 }): Promise<boolean> {
+  const admin = opts.role === "admin";
   return sendMail({
     to: opts.to,
-    subject: `Einladung zu ${opts.companyName}`,
+    subject: admin ? `Admin-Einladung zu ${opts.companyName}` : `Einladung zu ${opts.companyName}`,
     html: mailLayout({
-      headline: `${opts.inviterName} lädt dich zu ${opts.companyName} ein.`,
+      headline: admin
+        ? `${opts.inviterName} lädt dich als Admin zu ${opts.companyName} ein.`
+        : `${opts.inviterName} lädt dich zu ${opts.companyName} ein.`,
       greetName: opts.greetName,
       preheader: `Einladung zu ${opts.companyName} auf ${BRAND.name}.`,
-      lead: `Tippe auf „Einladung annehmen". Du meldest dich mit deiner E-Mail-Adresse an, ein Passwort brauchst du nicht. Der Link gilt 14 Tage.`,
+      lead: admin
+        ? `Als Admin verwaltest du Objekte, Team und Zeiten mit. Tippe auf „Einladung annehmen" und melde dich mit genau dieser E-Mail-Adresse an, ein Passwort brauchst du nicht. Der Link gilt 7 Tage und nur für diese Adresse.`
+        : `Tippe auf „Einladung annehmen". Du meldest dich mit deiner E-Mail-Adresse an, ein Passwort brauchst du nicht. Der Link gilt 14 Tage.`,
       securityNote: MAIL_SECURITY_NOTE,
       ctaLabel: "Einladung annehmen",
       ctaHref: opts.url,
       extra: mailSteps([
-        { title: "Auf „Einladung annehmen“ tippen.", mock: "Einladung annehmen →" },
+        { title: "Auf „Einladung annehmen“ tippen.", mock: "Einladung annehmen →", href: opts.url },
         { title: "Mit dieser E-Mail-Adresse anmelden. Den Code schicken wir dir.", mock: "Code: • • • • • •" },
         { title: "Fertig. Deine Schichten und Aufgaben stehen in der App.", mock: "✓ Willkommen im Team" },
       ]),

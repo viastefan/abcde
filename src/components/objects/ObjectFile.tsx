@@ -6,6 +6,7 @@ import Avatar from "../Avatar";
 import ObjectIcon from "../ObjectIcon";
 import { IrisLoader } from "../IrisMoments";
 import { SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
+import { INVITE_EVENT } from "../InviteSheet";
 import { TaskIcon, suggestTaskIcon, taskIconColor, taskIconTint } from "@/lib/taskicons";
 import { planDaysLabel } from "@/lib/types";
 import ObjectEditSheet, { type EditPanel } from "./ObjectEditSheet";
@@ -151,42 +152,39 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
 
   return (
     <div className="obj-file flex flex-col gap-5">
-      {/* 1 · Kopf */}
-      <header className="flex flex-col gap-5">
-        {data.imageUrl && (
-          <button type="button" onClick={() => setPhotoOpen(true)} className="obj-cover press" aria-label="Objektbild ändern">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* 1 · Kopf: großes, breites Titelbild, darunter Name und Adresse */}
+      <header className="obj-head2">
+        <button type="button" onClick={() => setPhotoOpen(true)} className={`obj-cover press ${data.imageUrl ? "" : "is-empty"}`} aria-label={data.imageUrl ? "Objektbild ändern" : "Bild hinzufügen"}>
+          {data.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
             <img src={data.imageUrl} alt={`Bild von ${site.name}`} />
-            <span className="obj-cover-edit" aria-hidden>
-              <CameraGlyph />
+          ) : (
+            <span className="obj-cover-ph">
+              <ObjectIcon name={site.name} size={56} />
+              <span>Bild hinzufügen</span>
             </span>
-          </button>
-        )}
-        <div className="flex items-start gap-4 sm:gap-5">
-          {!data.imageUrl && (
-            <button type="button" onClick={() => setPhotoOpen(true)} className="obj-pic-add press relative shrink-0 rounded-[24px]" aria-label="Bild hinzufügen">
-              <ObjectIcon name={site.name} size={76} />
-              <span className="obj-pic-badge" aria-hidden>
-                <CameraGlyph />
-              </span>
-            </button>
           )}
-          <div className="min-w-0 flex-1 pt-1">
+          <span className="obj-cover-edit" aria-hidden>
+            <CameraGlyph />
+          </span>
+        </button>
+        <div className="obj-titlerow">
+          <div className="min-w-0 flex-1">
             <h1 className="obj-h1 break-words">{site.name}</h1>
             {(cu?.company || data.client.name) && (
-              <p className="mt-1 truncate text-[16px] font-bold text-soft">{cu?.company || data.client.name}</p>
+              <p className="mt-1 truncate text-[15px] font-bold text-soft">{cu?.company || data.client.name}</p>
             )}
           </div>
-          <EditButton onClick={() => setEdit("root")} label="Objekt bearbeiten" />
+          <EditButton size={38} onClick={() => setEdit("root")} label="Objekt bearbeiten" />
         </div>
         <p className="obj-summary obj-summary-lg">{data.summary.join(" ")}</p>
         <div className="obj-tags">{tags}</div>
-        <a href={mapsRoute(site)} target="_blank" rel="noreferrer" className="task-card obj-card press flex items-center gap-3.5 rounded-[22px] px-4 py-3.5">
+        <a href={mapsRoute(site)} target="_blank" rel="noreferrer" className="task-card obj-card obj-addr press flex items-center gap-3 rounded-[20px] px-4 py-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons3d/rundgang.png" alt="" aria-hidden className="h-9 w-9 shrink-0 object-contain" />
+          <img src="/icons3d/rundgang.png" alt="" aria-hidden className="h-7 w-7 shrink-0 object-contain" />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[16px] font-extrabold">{site.address || "Adresse ergänzen"}</span>
-            <span className="block text-[14.5px] font-bold text-soft">Route in Google Maps</span>
+            <span className="block truncate text-[15.5px] font-extrabold">{site.address || "Adresse ergänzen"}</span>
+            <span className="block text-[14px] font-bold text-soft">Route in Google Maps</span>
           </span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="opacity-50">
             <path d="M7 17 17 7M9 7h8v8" />
@@ -206,6 +204,36 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
       />
 
       <div className="obj-flow">
+      {/* 1b · Mitwirkende: wer am Objekt mitarbeitet, plus Einladen */}
+      <Section
+        icon="team"
+        title="Mitwirkende"
+        action={
+          <button type="button" className="obj-addbtn press" onClick={() => window.dispatchEvent(new Event(INVITE_EVENT))}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+            Hinzufügen
+          </button>
+        }
+      >
+        {data.people.filter((x) => x.assigned).length === 0 ? (
+          <Calm action={<SoftButton onClick={() => window.dispatchEvent(new Event(INVITE_EVENT))}>Person einladen</SoftButton>}>
+            Noch niemand am Objekt. Lade Mitarbeiter, Admins oder Auftraggeber per E-Mail ein.
+          </Calm>
+        ) : (
+          <ul className="obj-people">
+            {data.people.filter((x) => x.assigned).map((x) => (
+              <li key={x.email}>
+                <Avatar name={x.name} email={x.email} avatarUrl={x.avatarUrl} size={40} />
+                <span className="min-w-0 flex-1">
+                  <strong>{x.name}</strong>
+                  <em>{x.email}</em>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
       {/* 2 · Vertrag & Kunde */}
       <Section icon="vertrag" title="Vertrag & Kunde" action={<EditButton size={36} onClick={() => setEdit("contract")} label="Vertrag bearbeiten" />}>
         {!c && !cu ? (

@@ -18,7 +18,7 @@ export default async function LoginPage({
           : oauthNoticeFor(oauth)
       }
       inviteToken={isInviteToken(invite) ? invite : undefined}
-      initialIdentifier={id ? id.slice(0, 40) : undefined}
+      initialIdentifier={id ? id.slice(0, 120) : undefined}
     />
   );
 }

@@ -30,12 +30,13 @@ function AppleIcon() {
 
 type InviteInfo = {
   status: "ok" | "expired" | "revoked" | "notfound";
-  role?: "worker" | "client";
+  role?: "worker" | "client" | "admin";
+  invitedEmail?: string;
   companyName?: string;
   inviterName?: string;
   expiresAt?: string;
   oauth?: { google: boolean; apple: boolean };
-  viewer?: { loggedIn: boolean; alreadyMember: boolean; isOwner: boolean };
+  viewer?: { loggedIn: boolean; alreadyMember: boolean; isOwner: boolean; email?: string };
 };
 
 export default function InviteLandingPage() {
@@ -122,23 +123,31 @@ export default function InviteLandingPage() {
               <p className="text-center text-[17px] leading-[1.55]">
                 <strong className="font-semibold">{info.inviterName}</strong> lädt dich zu{" "}
                 <strong className="font-semibold">„{info.companyName}"</strong> ein
-                {info.role === "client" ? " — als Auftraggeber." : " — als Mitarbeiter."}
+                {info.role === "client" ? " — als Auftraggeber." : info.role === "admin" ? " — als Admin." : " — als Mitarbeiter."}
               </p>
               <p className="mt-3 text-center text-[15px] leading-[1.55] text-soft">
                 {info.role === "client"
                   ? "Du siehst deine Objekte und deren Kontrollen und trägst deine eigenen Abnahmen ein. Team-Daten der Firma siehst du nicht."
+                  : info.role === "admin"
+                  ? "Du verwaltest Objekte, Team und Zeiten gemeinsam mit dem Inhaber. Melde dich mit der E-Mail-Adresse an, an die die Einladung ging."
                   : "Du startest deine Zeiten am Einsatzort, siehst deine Einsätze und Aufgaben — alles in einer App."}
               </p>
 
               {info.viewer?.isOwner ? (
                 <>
-                  <p className="mt-5 rounded-2xl bg-fill px-4 py-3 text-center text-sm text-soft">
-                    Das ist deine eigene Firma — du brauchst keine Einladung.
+                  <p className="mt-5 rounded-2xl bg-fill px-4 py-3 text-center text-[15px] leading-[1.5] text-soft">
+                    {info.invitedEmail
+                      ? `Das ist deine Einladung an ${info.invitedEmail}. Du leitest „${info.companyName}" schon selbst. Die Person öffnet den Link in ihrer Mail auf ihrem Gerät und ist mit einem Tipp dabei.`
+                      : `Du leitest „${info.companyName}" schon selbst. Teile diesen Link mit deinem Team, jede Person tippt ihn an und ist dabei.`}
                   </p>
-                  <Link
-                    href="/app"
+                  <button
+                    type="button"
+                    onClick={() => void navigator.clipboard?.writeText(window.location.href).catch(() => undefined)}
                     className="mt-4 flex w-full items-center justify-center rounded-full bg-ink py-3 text-base font-semibold text-white transition hover:bg-ink/70"
                   >
+                    Link kopieren
+                  </button>
+                  <Link href="/app" className="mt-2 flex w-full items-center justify-center rounded-full py-3 text-base font-semibold text-soft">
                     Zur App
                   </Link>
                 </>
@@ -154,8 +163,27 @@ export default function InviteLandingPage() {
                     Zur App
                   </Link>
                 </>
+              ) : info.viewer?.loggedIn && info.invitedEmail && info.viewer.email && info.invitedEmail.toLowerCase() !== info.viewer.email && info.role === "admin" ? (
+                <>
+                  <p className="mt-5 rounded-2xl bg-fill px-4 py-3 text-center text-[15px] leading-[1.5] text-soft">
+                    Diese Einladung gilt für {info.invitedEmail}. Du bist als {info.viewer.email} angemeldet.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+                      window.location.href = `/login?invite=${token}&id=${encodeURIComponent(info.invitedEmail || "")}`;
+                    }}
+                    className="mt-4 w-full rounded-full bg-ink py-3 text-base font-semibold text-white transition hover:bg-ink/70"
+                  >
+                    Mit {info.invitedEmail} anmelden
+                  </button>
+                </>
               ) : info.viewer?.loggedIn ? (
                 <>
+                  <p className="mt-5 rounded-2xl bg-fill px-4 py-3 text-center text-[15px] leading-[1.5] text-soft">
+                    Du trittst mit deinem eigenen Konto bei: <strong className="font-semibold text-ink">{info.viewer.email}</strong>. Du landest nie im Konto von {info.inviterName}.
+                  </p>
                   <button
                     onClick={accept}
                     disabled={busy}
@@ -163,48 +191,52 @@ export default function InviteLandingPage() {
                   >
                     {busy ? "Einen Moment …" : `„${info.companyName}" beitreten`}
                   </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+                      window.location.href = `/login?invite=${token}${info.invitedEmail ? `&id=${encodeURIComponent(info.invitedEmail)}` : ""}`;
+                    }}
+                    className="mt-2 w-full rounded-full py-3 text-base font-semibold text-soft"
+                  >
+                    Mit anderem Konto anmelden
+                  </button>
                   {error && <p className="mt-3 text-center text-sm text-danger">{error}</p>}
                 </>
               ) : (
                 <>
-                  <div className="mt-6 flex flex-col gap-3">
-                    <a
-                      href={`/api/auth/oauth/google?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`}
-                      className={`${socialBtn} bg-white text-ink ring-1 ring-line hover:bg-fill`}
-                    >
-                      <GoogleIcon />
-                      Mit Google beitreten
-                    </a>
-                    <a
-                      href={`/api/auth/oauth/apple?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`}
-                      className={`${socialBtn} bg-ink text-white hover:bg-ink/70`}
-                    >
-                      <AppleIcon />
-                      Mit Apple beitreten
-                    </a>
-                  </div>
-                  {!info.oauth?.google && !info.oauth?.apple && (
-                    <p className="mt-3 text-center text-[13px] text-faint">
-                      Social Login wird gerade eingerichtet — per E-Mail geht es sofort.
-                    </p>
-                  )}
-                  <div className="my-6 flex items-center gap-4" aria-hidden>
-                    <span className="h-px flex-1 bg-line" />
-                    <span className="text-[13px] font-medium text-faint">oder per E-Mail</span>
-                    <span className="h-px flex-1 bg-line" />
-                  </div>
                   <Link
-                    href={`/register?invite=${token}`}
-                    className="flex w-full items-center justify-center rounded-full bg-ink py-3 text-base font-semibold text-white transition hover:bg-ink/70"
+                    href={`/login?invite=${token}${info.invitedEmail ? `&id=${encodeURIComponent(info.invitedEmail)}` : ""}`}
+                    className="mt-6 flex w-full items-center justify-center rounded-full bg-ink py-3.5 text-base font-semibold text-white transition hover:bg-ink/70"
                   >
-                    Konto erstellen &amp; beitreten
+                    {info.invitedEmail ? `Weiter als ${info.invitedEmail}` : "Mit E-Mail beitreten"}
                   </Link>
-                  <p className="mt-4 text-center text-sm text-soft">
-                    Schon ein Konto?{" "}
-                    <Link href={`/login?invite=${token}`} className="font-medium text-ink underline underline-offset-4">
-                      Anmelden &amp; beitreten
-                    </Link>
+                  <p className="mt-3 text-center text-[14px] leading-[1.5] text-soft">
+                    Du bekommst einen Code per Mail und legst dein eigenes Konto an, oder meldest dich mit deinem bestehenden an. Ein Passwort brauchst du nicht. Du landest nie im Konto von {info.inviterName}.
                   </p>
+                  {info.role !== "admin" && (info.oauth?.google || info.oauth?.apple) && (
+                    <>
+                      <div className="my-5 flex items-center gap-4" aria-hidden>
+                        <span className="h-px flex-1 bg-line" />
+                        <span className="text-[13px] font-medium text-faint">oder</span>
+                        <span className="h-px flex-1 bg-line" />
+                      </div>
+                      <div className="flex flex-col gap-3">
+                        {info.oauth?.google && (
+                          <a href={`/api/auth/oauth/google?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`} className={`${socialBtn} bg-white text-ink ring-1 ring-line hover:bg-fill`}>
+                            <GoogleIcon />
+                            Mit Google beitreten
+                          </a>
+                        )}
+                        {info.oauth?.apple && (
+                          <a href={`/api/auth/oauth/apple?from=register&invite=${token}${srcQs ? `&${srcQs}` : ""}`} className={`${socialBtn} bg-ink text-white hover:bg-ink/70`}>
+                            <AppleIcon />
+                            Mit Apple beitreten
+                          </a>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </>
               )}
             </>

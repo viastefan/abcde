@@ -8,8 +8,9 @@ export type GeoPoint = {
 
 export type UserRole = "solo" | "lead";
 
-/** Rolle INNERHALB einer Firma: Mitarbeiter oder Auftraggeber (Client). */
-export type MemberRole = "worker" | "client";
+/** Rolle INNERHALB einer Firma: Mitarbeiter, Auftraggeber (Client) oder
+ *  Admin (Mitwirkende auf Ebene des Inhabers — nur der Inhaber vergibt sie). */
+export type MemberRole = "worker" | "client" | "admin";
 
 /**
  * Herkunft eines Kontos bzw. Beitritts (Lead-Messung, gleiches Muster
@@ -250,8 +251,10 @@ export function companyAutomations(
   };
 }
 
-/** Rolle, die ein Einladungslink verleiht: Mitarbeiter oder Client (Auftraggeber). */
-export type InviteRole = "worker" | "client";
+/** Rolle, die ein Einladungslink verleiht: Mitarbeiter, Client (Auftraggeber)
+ *  oder Admin. Admin-Einladungen sind immer an GENAU eine E-Mail gebunden
+ *  und nur einmal einlösbar (siehe lib/invites.ts). */
+export type InviteRole = "worker" | "client" | "admin";
 
 /* ── Bündel 8: Lohn-Export mit Zuschlägen ─────────────────────────────── */
 

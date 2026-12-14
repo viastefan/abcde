@@ -50,6 +50,12 @@ export default function ChatThread({
   const [text, setText] = useState("");
   const [pending, setPending] = useState<Pending[]>([]);
   const [kb, setKb] = useState(0);
+  // iOS blendet über der Tastatur die Leiste „^ v ✓" ein, die in der
+  // sichtbaren Fläche nicht mitgezählt wird — das Feld muss darüber sitzen.
+  const [ios, setIos] = useState(false);
+  useEffect(() => {
+    setIos(/iPhone|iPad|iPod/i.test(navigator.userAgent));
+  }, []);
   const [box, setBox] = useState<{ left: number; width: number } | null>(null);
   const [barH, setBarH] = useState(76);
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -113,7 +119,7 @@ export default function ChatThread({
 
   const total = messages.length + pending.length;
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: total > 0 ? "smooth" : "auto", block: "end" });
+    endRef.current?.scrollIntoView({ behavior: total > 0 && kb === 0 ? "smooth" : "auto", block: "end" });
   }, [total, kb]);
 
   async function send(body: string, retryOf?: string) {
@@ -238,9 +244,9 @@ export default function ChatThread({
           e.preventDefault();
           void send(text);
         }}
-        className="ct-bar fixed z-40 px-0 pb-[max(12px,env(safe-area-inset-bottom))] pt-2"
+        className={`ct-bar fixed z-40 px-0 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 ${kb > 0 ? "is-kb" : ""}`}
         style={{
-          bottom: kb,
+          bottom: kb > 0 ? kb + (ios ? 46 : 0) : 0,
           left: box ? box.left : 16,
           width: box ? box.width : "calc(100% - 32px)",
           paddingBottom: kb > 0 ? 8 : undefined,

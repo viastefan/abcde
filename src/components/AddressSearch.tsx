@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Place } from "@/lib/places";
 
-export type Addr = { label: string; street?: string; zip?: string; city?: string; country?: string; lat: number; lng: number };
+export type Addr = { label: string; name?: string; street?: string; zip?: string; city?: string; country?: string; lat: number; lng: number };
 
 export default function AddressSearch({
   value,
@@ -23,6 +23,8 @@ export default function AddressSearch({
   onPickAddress,
   onPickPlace,
   minChars = 3,
+  showPlaces = true,
+  bias = null,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -36,6 +38,10 @@ export default function AddressSearch({
   onPickAddress: (a: Addr) => void;
   onPickPlace?: (p: Place) => void;
   minChars?: number;
+  /** Orte/PLZ aus der lokalen Datenbank unter den Adressen zeigen (bei der Namenssuche aus). */
+  showPlaces?: boolean;
+  /** Suche in der Nähe dieses Punkts bevorzugen (Standort des Geräts, wenn schon freigegeben). */
+  bias?: { lat: number; lng: number } | null;
 }) {
   const [addresses, setAddresses] = useState<Addr[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
@@ -69,12 +75,13 @@ export default function AddressSearch({
     const my = ++seq.current;
     timer.current = setTimeout(() => {
       const full = context ? `${q}, ${context}` : q;
-      void fetch(`/api/places?addr=1&q=${encodeURIComponent(full)}`)
+      const near = bias ? `&lat=${bias.lat.toFixed(3)}&lng=${bias.lng.toFixed(3)}` : "";
+      void fetch(`/api/places?addr=1&q=${encodeURIComponent(full)}${near}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           if (!d || my !== seq.current) return;
           setAddresses((d.addresses as Addr[]) || []);
-          setPlaces(context ? [] : ((d.results as Place[]) || []));
+          setPlaces(context || !showPlaces ? [] : ((d.results as Place[]) || []));
           setOpen(true);
         })
         .catch(() => undefined);
@@ -82,7 +89,8 @@ export default function AddressSearch({
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [value, context, minChars]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, context, minChars, showPlaces]);
 
   const any = addresses.length + places.length > 0;
   return (

@@ -29,7 +29,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
   if (!company) return NextResponse.json({ status: "notfound" }, { status: 404 });
 
   // Eingeloggt? Dann weiß die Landing-Seite, ob der Beitritt schon gilt.
-  let viewer: { loggedIn: boolean; alreadyMember: boolean; isOwner: boolean } = {
+  let viewer: { loggedIn: boolean; alreadyMember: boolean; isOwner: boolean; email?: string } = {
     loggedIn: false,
     alreadyMember: false,
     isOwner: false,
@@ -41,12 +41,14 @@ export async function GET(_req: Request, ctx: { params: Promise<{ token: string 
       loggedIn: true,
       alreadyMember: Boolean(me && me.companyId === company.id && (me.memberRole || "worker") === invite.role),
       isOwner: company.ownerEmail === session.email.toLowerCase(),
+      email: session.email.toLowerCase(),
     };
   }
 
   return NextResponse.json({
     status,
     role: invite.role,
+    invitedEmail: invite.invitedEmail || undefined,
     companyName: company.name,
     inviterName: invite.createdByName,
     expiresAt: invite.expiresAt,
@@ -75,8 +77,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
       expired: "Dieser Einladungslink ist abgelaufen.",
       revoked: "Dieser Einladungslink wurde widerrufen.",
       "own-company": "Das ist deine eigene Firma — du brauchst keine Einladung.",
+      "wrong-account": "Diese Einladung gilt für eine andere E-Mail-Adresse. Melde dich mit der Adresse an, an die sie ging.",
+      used: "Diese Admin-Einladung wurde schon eingelöst.",
+      "owns-other": "Du führst schon eine eigene Firma und kannst nicht zusätzlich Admin einer anderen werden.",
     } as const;
-    return NextResponse.json({ error: messages[result.reason] }, { status: result.reason === "own-company" ? 400 : 410 });
+    const code = result.reason === "own-company" || result.reason === "owns-other" ? 400 : result.reason === "wrong-account" ? 403 : 410;
+    return NextResponse.json({ error: messages[result.reason] }, { status: code });
   }
 
   const { company, invite, alreadyMember } = result;
@@ -86,14 +92,14 @@ export async function POST(req: Request, ctx: { params: Promise<{ token: string 
       actorName: session.name,
       targetEmail: company.ownerEmail,
       action: "company.join-link",
-      summary: `${session.name} ist „${company.name}" per Einladungslink beigetreten (${invite.role === "client" ? "Client" : "Mitarbeiter"}).`,
+      summary: `${session.name} ist „${company.name}" per Einladungslink beigetreten (${invite.role === "client" ? "Client" : invite.role === "admin" ? "Admin" : "Mitarbeiter"}).`,
     });
     await notifyUser({
       userEmail: company.ownerEmail,
       companyId: company.id,
       kind: "invite",
       title: "Neues Mitglied in deiner Firma",
-      body: `${session.name} ist „${company.name}" per Einladungslink beigetreten (${invite.role === "client" ? "als Auftraggeber" : "als Mitarbeiter"}).`,
+      body: `${session.name} ist „${company.name}" per Einladungslink beigetreten (${invite.role === "client" ? "als Auftraggeber" : invite.role === "admin" ? "als Admin" : "als Mitarbeiter"}).`,
     });
   }
   const res = NextResponse.json({

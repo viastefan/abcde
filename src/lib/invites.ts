@@ -24,6 +24,8 @@ const companyPath = (id: string) => `tmax/companies/${id}.json`;
 
 /** Gültigkeit eines frischen Links in Tagen. */
 export const INVITE_TTL_DAYS = 14;
+/** Admin-Einladungen laufen kürzer ab (mehr Rechte, kürzeres Fenster). */
+export const ADMIN_INVITE_TTL_DAYS = 7;
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,80}$/;
 
@@ -38,6 +40,8 @@ export async function createInvite(
   admin: { email: string; name: string },
   invitedEmail?: string,
 ): Promise<CompanyInvite> {
+  // Admin-Zugang nie über einen offenen Team-Link: immer an eine E-Mail gebunden.
+  if (role === "admin" && !invitedEmail) throw new Error("Admin-Einladung braucht eine E-Mail.");
   const token = randomBytes(24).toString("base64url");
   const now = new Date();
   const invite: CompanyInvite = {
@@ -48,7 +52,7 @@ export async function createInvite(
     createdBy: admin.email.toLowerCase(),
     createdByName: admin.name,
     createdAt: now.toISOString(),
-    expiresAt: new Date(now.getTime() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+    expiresAt: new Date(now.getTime() + (role === "admin" ? ADMIN_INVITE_TTL_DAYS : INVITE_TTL_DAYS) * 24 * 60 * 60 * 1000).toISOString(),
     ...(invitedEmail ? { invitedEmail: invitedEmail.trim().toLowerCase() } : {}),
     usedBy: [],
   };
@@ -127,7 +131,7 @@ export async function revokeInvite(invite: CompanyInvite): Promise<CompanyInvite
 
 export type AcceptInviteResult =
   | { ok: true; company: Company; invite: CompanyInvite; alreadyMember: boolean }
-  | { ok: false; reason: "notfound" | "expired" | "revoked" | "own-company" };
+  | { ok: false; reason: "notfound" | "expired" | "revoked" | "own-company" | "wrong-account" | "used" | "owns-other" };
 
 /**
  * Einladung anwenden: Nutzer wird Mitglied der Firma des Links, die
@@ -148,13 +152,24 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
 
   const source: Source | undefined = sanitizeSource(rawSource);
   const fresh = (await findUser(user.email)) || user;
+  const mail = fresh.email.toLowerCase();
+  if (invite.role === "admin") {
+    // Admin-Zugang: nur die eingeladene Adresse, nur einmal, nie für
+    // jemanden mit eigener Firma (deren Admin-Rechte gehörten sonst
+    // zwei Firmen). Die Anmeldung per E-Mail-Code beweist die Adresse.
+    if (!invite.invitedEmail || invite.invitedEmail.toLowerCase() !== mail) return { ok: false, reason: "wrong-account" };
+    if (invite.usedBy.some((u) => u.email !== mail)) return { ok: false, reason: "used" };
+    if (await companyOfOwner(fresh.email)) return { ok: false, reason: "owns-other" };
+  }
   const alreadyMember = fresh.companyId === company.id && (fresh.memberRole || "worker") === invite.role;
   fresh.companyId = company.id;
   fresh.memberRole = invite.role;
   // Rollen-Modell wie beim Code-Beitritt: Mitglied einer fremden Firma
   // ohne eigene Firma wird auf „solo" zurückgestuft (die Rolle in der
-  // Firma trägt memberRole).
-  if (!(await companyOfOwner(fresh.email))) fresh.role = "solo";
+  // Firma trägt memberRole). Admin-Mitwirkende bekommen „lead": Das
+  // Konto verwaltet dann dieselbe Firma wie der Inhaber (adminCompanyOf).
+  if (invite.role === "admin") fresh.role = "lead";
+  else if (!(await companyOfOwner(fresh.email))) fresh.role = "solo";
   if (source && !fresh.source) fresh.source = source;
   await saveUser(fresh);
 

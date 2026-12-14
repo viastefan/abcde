@@ -70,7 +70,12 @@ export default function AppTopBar({
   showCount = true,
   roleKind = "worker",
   roleAnimated = false,
+  onSettings,
+  onLogout,
 }: {
+  /** Langer Druck aufs Profilbild: Einstellungen / Abmelden. */
+  onSettings?: () => void;
+  onLogout?: () => void;
   userName: string;
   userEmail: string;
   userAvatarUrl?: string;
@@ -95,6 +100,14 @@ export default function AppTopBar({
 }) {
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
+  // Langer Druck (550 ms) aufs Profilbild → kleines Konto-Menü.
+  const [acctMenu, setAcctMenu] = useState(false);
+  const pressT = useRef<number | null>(null);
+  const pressed = useRef(false);
+  const clearPress = () => {
+    if (pressT.current) window.clearTimeout(pressT.current);
+    pressT.current = null;
+  };
   // Kopfzeile (Stefan, 20:26/20:34 Uhr): Avatar + Name in EINER Reihe —
   // Unternehmensname, darunter das aktive Projekt. Tipp öffnet den
   // Unternehmens-/Projekt-Wechsler (inkl. Auto-Switch-Schalter).
@@ -358,7 +371,7 @@ export default function AppTopBar({
           Profilfoto eingereiht, daneben der Name — Unternehmen bzw.
           Profilname. Tipp auf den Namen öffnet den Wechsler. Alles
           sitzt weit oben, der Inhalt beginnt direkt darunter. */}
-      <div className="top-row flex items-center">
+      <div className="top-row relative flex items-center">
         {detailBack ? (
           <button
             type="button"
@@ -373,9 +386,26 @@ export default function AppTopBar({
         ) : (
           <button
             type="button"
-            onClick={onOpenSidebar}
+            onClick={() => {
+              if (pressed.current) { pressed.current = false; return; }
+              onOpenSidebar();
+            }}
+            onPointerDown={() => {
+              if (!onSettings && !onLogout) return;
+              pressed.current = false;
+              clearPress();
+              pressT.current = window.setTimeout(() => {
+                pressed.current = true;
+                setAcctMenu(true);
+                try { navigator.vibrate?.(8); } catch {}
+              }, 550);
+            }}
+            onPointerUp={clearPress}
+            onPointerLeave={clearPress}
+            onPointerCancel={clearPress}
+            onContextMenu={(e) => { if (onSettings || onLogout) e.preventDefault(); }}
             aria-label={unread > 0 ? `Menü öffnen — ${unread} neue Nachrichten` : "Menü öffnen"}
-            className="relative z-30 shrink-0 rounded-full transition active:scale-95 lg:hidden"
+            className="relative z-30 shrink-0 select-none rounded-full transition active:scale-95 lg:hidden [-webkit-touch-callout:none]"
           >
             {/* Profilbild (Stefan, 13.12.2026, 08:08 Uhr — ZURÜCK
                 auf den Stand vor der Halo-Runde und vor der
@@ -399,6 +429,27 @@ export default function AppTopBar({
               </span>
             )}
           </button>
+        )}
+        {acctMenu && (
+          <>
+            <button type="button" aria-label="Schließen" className="fixed inset-0 z-[60] cursor-default" onClick={() => setAcctMenu(false)} />
+            <div
+              role="menu"
+              className="absolute left-4 z-[61] w-56 overflow-hidden rounded-[20px] bg-white p-1.5 text-[16px] font-semibold shadow-[0_18px_50px_-12px_rgba(0,0,0,.35)] dark:bg-[#2a2722]"
+              style={{ top: "calc(100% + 4px)" }}
+            >
+              {onSettings && (
+                <button type="button" role="menuitem" className="flex w-full items-center rounded-2xl px-3.5 py-3 text-left active:bg-fill" onClick={() => { setAcctMenu(false); onSettings(); }}>
+                  Einstellungen
+                </button>
+              )}
+              {onLogout && (
+                <button type="button" role="menuitem" className="flex w-full items-center rounded-2xl px-3.5 py-3 text-left text-danger active:bg-fill" onClick={() => { setAcctMenu(false); onLogout(); }}>
+                  Abmelden
+                </button>
+              )}
+            </div>
+          </>
         )}
         {/* NUR die Iris neben dem Profilbild (Stefan, 12.12.2026,
             17:59 Uhr — ersetzt die frühere Mitglieder-Kette):

@@ -88,7 +88,7 @@ export function InviteMosaic({ members, height = 200 }: { members: Member[]; hei
     <div className="ivm" style={{ height }}>
       <div className="ivm-grid" aria-hidden>
         {MOSAIC.map((src, i) => (
-          <span key={src} className="ivm-tile" style={{ backgroundImage: `url(${src})`, ["--i" as string]: i }} />
+          <span key={src} className="ivm-tile" style={{ backgroundImage: `url(${src})`, ["--i" as string]: i, ["--c" as string]: i % 4, ["--r" as string]: Math.floor(i / 4) }} />
         ))}
       </div>
       <div className="ivm-front">
@@ -103,7 +103,8 @@ export default function InviteSheetHost() {
   const [members, setMembers] = useState<Member[]>([]);
   const [mailReady, setMailReady] = useState<boolean | null>(null);
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<"worker" | "client">("worker");
+  const [role, setRole] = useState<"worker" | "client" | "admin">("worker");
+  const [isOwner, setIsOwner] = useState(false);
   const [busy, setBusy] = useState<"invite" | "link" | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ email: string; sent: boolean; path: string } | null>(null);
@@ -116,6 +117,7 @@ export default function InviteSheetHost() {
     const list = (Array.isArray(d?.members) ? d.members : []) as Member[];
     setMembers(list);
     setMailReady(typeof d?.mailReady === "boolean" ? d.mailReady : null);
+    setIsOwner(Boolean(d?.isOwner));
   }, []);
 
   useEffect(() => {
@@ -166,7 +168,7 @@ export default function InviteSheetHost() {
     }
     setBusy("invite");
     setError("");
-    const { ok, data } = await post({ action: "invite", email: to, client: role === "client" });
+    const { ok, data } = await post({ action: "invite", email: to, role });
     setBusy(null);
     if (!ok) {
       setError(data.error || "Einladen hat nicht geklappt.");
@@ -190,7 +192,10 @@ export default function InviteSheetHost() {
     await shareLink(String(data.path));
   }
 
-  const roleWord = role === "client" ? "Auftraggeber" : "Mitarbeiter";
+  const roleWord = role === "client" ? "Auftraggeber" : role === "admin" ? "Admin" : "Mitarbeiter";
+  const roleOptions: (readonly ["worker" | "client" | "admin", string])[] = isOwner
+    ? [["worker", "Mitarbeiter"], ["admin", "Admin"], ["client", "Auftraggeber"]]
+    : [["worker", "Mitarbeiter"], ["client", "Auftraggeber"]];
 
   return (
     <Sheet open={open} onClose={() => setOpen(false)} label="Einladen">
@@ -246,12 +251,9 @@ export default function InviteSheetHost() {
               className="ivs-input"
               aria-label="E-Mail-Adresse der Person"
             />
-            <div className="ivs-seg" role="radiogroup" aria-label="Rolle">
+            <div className="ivs-seg" role="radiogroup" aria-label="Rolle" style={{ gridTemplateColumns: `repeat(${roleOptions.length}, 1fr)` }}>
               {(
-                [
-                  ["worker", "Mitarbeiter"],
-                  ["client", "Auftraggeber"],
-                ] as const
+                roleOptions
               ).map(([id, label]) => (
                 <button
                   key={id}
@@ -274,9 +276,10 @@ export default function InviteSheetHost() {
             >
               {busy === "invite" ? "Wird gesendet …" : mailReady === false ? `${roleWord} per Link einladen` : `${roleWord} einladen`}
             </button>
-            <button type="button" onClick={() => void link()} disabled={busy !== null} className="ivs-quiet">
+            {role !== "admin" && <button type="button" onClick={() => void link()} disabled={busy !== null} className="ivs-quiet">
               {busy === "link" ? "Link wird erstellt …" : copied ? "Link kopiert" : "Oder Link teilen, z. B. in WhatsApp"}
-            </button>
+            </button>}
+            {role === "admin" && <p className="ivs-quiet" style={{ height: "auto", padding: "6px 4px" }}>Admin-Zugang geht nur per Mail an genau diese Adresse, der Link gilt 7 Tage.</p>}
           </div>
         )}
       </div>

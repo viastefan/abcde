@@ -118,7 +118,7 @@ const serif = localFont({
 // Website = hell als Standard (dunkel nur über die eigene Wahl dort,
 // Schlüssel schifta-site-theme); App = Hell/Dunkel/System wie gewählt.
 // Dieselbe Regel wie lib/theme.ts (applyTheme).
-const THEME_INIT = `(function(){try{var app=/^\\/(app|login|register|einladung|demo-start|passwort-setzen)(\\/|$)/.test(location.pathname);var d;if(app){var m=localStorage.getItem("schifta-theme");d=m==="dunkel"||(m!=="hell"&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("schifta-site-theme")==="dunkel";}document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+const THEME_INIT = `(function(){try{var app=/^\\/(app|login|register|einladung|demo-start|passwort-setzen)(\\/|$)/.test(location.pathname);var d;if(app){var m=localStorage.getItem("schifta-theme");d=m==="dunkel"||(m!=="hell"&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("schifta-site-theme")==="dunkel";}var h=document.documentElement;h.classList.toggle("dark",d);h.style.colorScheme=d?"dark":"light";var cs=document.querySelector('meta[name="color-scheme"]');if(!cs){cs=document.createElement("meta");cs.name="color-scheme";document.head.appendChild(cs);}cs.content=d?"dark":"light";var ua=navigator.userAgent||"";h.classList.add(/Android/i.test(ua)?"os-android":/iPhone|iPad|iPod/i.test(ua)?"os-ios":"os-other");}catch(e){}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getServerLang();

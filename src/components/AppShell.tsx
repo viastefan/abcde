@@ -2378,6 +2378,8 @@ export default function AppShell({
             roleAnimated={roleAnimated}
             onOpenSidebar={() => setNavOpen(true)}
             onOpenInbox={() => goTab("inbox")}
+            onSettings={() => setSettingsOpen(true)}
+            onLogout={logout}
             onOpenGroup={() => goTab(isAdmin ? "admin" : "schedule")}
             showNotices={!section && tab === "home"}
             showCount={Boolean(section) || tab !== "inbox"}
