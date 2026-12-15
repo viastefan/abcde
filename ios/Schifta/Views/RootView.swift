@@ -5,6 +5,8 @@ struct RootView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var language: L10n
     @Environment(\.scenePhase) private var scenePhase
+    /// Der Start zeigt einmal die Welle durch den Namen; die App lädt schon darunter.
+    @State private var waved = false
     @AppStorage("schifta.onboarded") private var onboardedEmails = ""
 
     private var key: String { (state.me?.email ?? "").lowercased() }
@@ -15,8 +17,7 @@ struct RootView: View {
         Group {
             switch state.phase {
             case .launching:
-                LaunchView()
-                    .transition(.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 1.25))))
+                Palette.paper.ignoresSafeArea()
             case .signedOut:
                 WelcomeView()
             case .signedIn:
@@ -32,11 +33,17 @@ struct RootView: View {
         .overlay { if let c = state.endCeremony { ShiftEndOverlay(ceremony: c).id(c.id).transition(.opacity).zIndex(10) } }
         .overlay { if let n = state.joinNews, state.phase == .signedIn, seenOnboarding { JoinOverlay(item: n).id(n.id).transition(.opacity).zIndex(9) } }
         .id(language.code)
+        .overlay {
+            if !waved || state.phase == .launching {
+                LaunchView { waved = true }.transition(.opacity.combined(with: .scale(scale: 1.12))).zIndex(20)
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: waved)
         .environment(\.locale, Locale(identifier: language.localeIdentifier))
         .tint(Palette.primary)
         .preferredColorScheme(state.theme.scheme)
         .notice($state.notice)
-        .animation(.easeInOut(duration: 0.55), value: state.phase)
+        .animation(.easeOut(duration: 0.25), value: state.phase)
         .modifier(ReminderSync())
         .task { await state.bootstrap() }
         .task(id: scenePhase == .active && state.phase == .signedIn) {
@@ -50,26 +57,43 @@ struct RootView: View {
     }
 }
 
-/// Start: nur der Schriftzug an derselben Stelle wie im Startbild des Systems,
-/// ein Lichtband läuft hindurch, bis die Sitzung geprüft ist (Stefan, 15.12.2026).
+/// Start (Stefan, 15.12.2026, 21:16 Uhr): der Name steht in Orange genau dort, wo ihn das
+/// Startbild des Systems zeigt. Die Buchstaben springen der Reihe nach hoch, nach gut einer
+/// halben Sekunde öffnet sich die App. Nur wenn sie dann noch lädt, läuft die Welle weiter.
 struct LaunchView: View {
-    @State private var sweep = false
-
-    private var word: some View { Image("LaunchIris").resizable().scaledToFit().frame(width: 120, height: 44) }
+    var done: () -> Void = {}
+    @State private var up: Set<Int> = []
+    @Environment(\.accessibilityReduceMotion) private var calm
 
     var body: some View {
-        word.opacity(0.22)
-            .overlay {
-                word.mask {
-                    LinearGradient(colors: [.clear, .black, .clear], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: 90)
-                        .offset(x: sweep ? 110 : -110)
-                }
+        ZStack {
+            ForEach(0..<7, id: \.self) { i in
+                Image("launch-\(i)").renderingMode(.template).resizable().frame(width: 120, height: 44)
+                    .foregroundStyle(Color(hex: 0xDE6A2C))
+                    .offset(y: up.contains(i) ? -11 : 0)
+                    .animation(up.contains(i) ? .easeOut(duration: 0.13) : .spring(response: 0.3, dampingFraction: 0.5), value: up)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .pageBackground()
-            .ignoresSafeArea()
-            .onAppear { withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: false)) { sweep = true } }
-            .accessibilityLabel(AppConfig.brandName)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Palette.paper)
+        .ignoresSafeArea()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(AppConfig.brandName)
+        .task {
+            if calm { done(); return }
+            while !Task.isCancelled {
+                for i in 0..<7 {
+                    up.insert(i)
+                    if i > 1 { up.remove(i - 2) }
+                    try? await Task.sleep(nanoseconds: 55_000_000)
+                }
+                up.remove(5)
+                try? await Task.sleep(nanoseconds: 55_000_000)
+                up.removeAll()
+                try? await Task.sleep(nanoseconds: 180_000_000)
+                done()
+                try? await Task.sleep(nanoseconds: 500_000_000)
+            }
+        }
     }
 }

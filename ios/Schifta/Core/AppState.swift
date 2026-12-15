@@ -126,11 +126,14 @@ final class AppState: ObservableObject {
             phase = .signedIn
         }
         do {
+            // Beides gleichzeitig holen, sonst wartet der erste Start zweimal hintereinander.
+            let first = phase != .signedIn
+            async let firm: Void = firstCompany(first)
             let res: MeResponse = try await api.get("api/auth/me", cacheKey: "me")
+            await firm
             if let user = res.user {
                 me = user
                 if phase != .signedIn {
-                    await refreshCompany()
                     phase = .signedIn
                 }
                 await refreshAll()
@@ -145,6 +148,8 @@ final class AppState: ObservableObject {
             }
         }
     }
+
+    private func firstCompany(_ needed: Bool) async { if needed { await refreshCompany() } }
 
     private func loadCached() {
         company = api.cached(CompanyResponse.self, key: "company")
