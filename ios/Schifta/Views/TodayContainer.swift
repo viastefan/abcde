@@ -37,8 +37,16 @@ struct TodayContainer: View {
         return done ? .done : .open
     }
 
+    /// Läuft eine Schicht, die zu keinem Plan-Eintrag passt (z. B. ohne Objekt)?
+    private var looseShift: Bool {
+        guard let a = state.activeShift else { return false }
+        return !entries.contains { name($0).lowercased() == (a.label ?? "").lowercased() }
+    }
+
     private var current: ScheduleEntry? {
-        if let a = state.activeShift, let e = entries.first(where: { name($0).lowercased() == (a.label ?? "").lowercased() }) { return e }
+        if let a = state.activeShift {
+            return entries.first(where: { name($0).lowercased() == (a.label ?? "").lowercased() })
+        }
         if let id = selectedId, let e = entries.first(where: { $0.id == id }), status(e) != .done { return e }
         return entries.first(where: { status($0) == .open }) ?? entries.first
     }
@@ -51,6 +59,12 @@ struct TodayContainer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
+            if looseShift && !entries.isEmpty {
+                ShiftCard(shift: state.activeShift, next: nil, more: 0, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
+                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
+                    .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .onTapGesture { onOpen(.active) }
+            }
             ForEach(entries) { e in
                 let st = status(e)
                 if current?.id == e.id && st != .done {

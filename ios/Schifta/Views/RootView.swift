@@ -16,10 +16,12 @@ struct RootView: View {
             switch state.phase {
             case .launching:
                 LaunchView()
+                    .transition(.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 1.25))))
             case .signedOut:
                 WelcomeView()
             case .signedIn:
                 MainTabView()
+                    .transition(.opacity.combined(with: .scale(scale: 0.97)))
                     .fullScreenCover(isPresented: Binding(get: { !seenOnboarding }, set: { _ in })) {
                         OnboardingView { markOnboarded() }
                             .environmentObject(state)
@@ -33,7 +35,7 @@ struct RootView: View {
         .tint(Palette.primary)
         .preferredColorScheme(state.theme.scheme)
         .notice($state.notice)
-        .animation(.schifta, value: state.phase)
+        .animation(.easeInOut(duration: 0.55), value: state.phase)
         .modifier(ReminderSync())
         .task { await state.bootstrap() }
         .onChange(of: scenePhase) { _, newPhase in
@@ -46,22 +48,17 @@ struct RootView: View {
 
 /// Ruhiger Start: nur das Zeichen, bis die Sitzung geprüft ist.
 struct LaunchView: View {
-    private let lines = ["Einen Moment, ich bin gleich da.", "Ich hole deinen Tag.", "Gleich ist alles bereit."]
+    @State private var shown = false
 
     var body: some View {
-        VStack(spacing: 22) {
-            IrisOrb(size: 76, speaking: true)
-            TimelineView(.periodic(from: .now, by: 1.7)) { ctx in
-                let i = Int(ctx.date.timeIntervalSinceReferenceDate / 1.7) % lines.count
-                Text(T(lines[i]))
-                    .font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.soft)
-                    .id(i)
-                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
-                    .animation(.schifta, value: i)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .pageBackground()
-        .accessibilityLabel(AppConfig.brandName)
+        // Nur die Iris, exakt mittig: ruhig einfliegen, atmen, dann weich in die App.
+        IrisOrb(size: 64, assemble: false, speaking: false)
+            .scaleEffect(shown ? 1 : 0.85)
+            .opacity(shown ? 1 : 0)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .pageBackground()
+            .ignoresSafeArea()
+            .onAppear { withAnimation(.easeOut(duration: 0.6)) { shown = true } }
+            .accessibilityLabel(AppConfig.brandName)
     }
 }

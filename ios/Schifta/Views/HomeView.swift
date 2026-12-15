@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var selectedSite: String?
     @State private var showLocationIntro = false
     @State private var confirmEnd = false
+    @State private var pickSite = false
     @State private var overview: [OverviewMember] = []
     @State private var serverGreeting = ""
     /// Projekt-Filter wie im Web (Stefan, 14.12.2026): leer = alle Projekte.
@@ -38,7 +39,16 @@ struct HomeView: View {
 
     /// Heute fällige und überfällige Aufgaben im gewählten Projekt.
     private var dueTasks: [SchiftaTask] {
-        state.tasks.filter { ($0.date ?? "") <= todayKey && inSite($0.siteName) }
+        let raw = state.tasks.filter { ($0.date ?? "") <= todayKey && inSite($0.siteName) }
+        // Wiederkehrende Aufgaben (gleicher Titel, Objekt, Person) nur einmal zeigen: die neueste.
+        func key(_ t: SchiftaTask) -> String { [(t.title ?? "").lowercased(), (t.siteName ?? "").lowercased(), (t.forEmail ?? "").lowercased()].joined(separator: "|") }
+        var newest: [String: SchiftaTask] = [:]
+        for t in raw {
+            let k = key(t)
+            if let have = newest[k], (have.date ?? "") >= (t.date ?? "") { continue }
+            newest[k] = t
+        }
+        return raw.filter { newest[key($0)]?.id == $0.id }
     }
     private var openTasks: [SchiftaTask] { dueTasks.filter { !$0.isComplete } }
 
@@ -103,8 +113,14 @@ struct HomeView: View {
                     // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
                     TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
 
-                    if state.lens != .client { QuickAccessStrip(isLead: isLead).padding(.top, 4) }
-                    if isLead && !overview.isEmpty { TeamCard(members: overview) }
+                    if state.lens != .client {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text(T("Schnellzugriff")).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                            QuickAccessStrip(isLead: isLead)
+                        }
+                        .padding(.top, 10)
+                    }
+                    if isLead && !overview.isEmpty { TeamCard(members: overview).padding(.top, 10) }
 
                     if !isLead { PointsChip() }
 
@@ -186,9 +202,19 @@ struct HomeView: View {
                 }
             }
         }
-        .confirmationDialog(T("Schicht beenden?"), isPresented: $confirmEnd, titleVisibility: .visible) {
-            Button(T("Schicht beenden")) { act("stop") }
+        .sheet(isPresented: $pickSite) {
+            SitePickSheet { name in
+                selectedSite = name
+                pickSite = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startTapped() }
+            }
+            .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
+        .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
             Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Beenden"), role: .destructive) { act("stop") }
+        } message: {
+            Text(T("Deine Zeit wird gespeichert und an die Leitung gemeldet."))
         }
     }
 
@@ -231,6 +257,11 @@ struct HomeView: View {
 
     /// Start: beim ersten Mal erst erklären, dann fragt das System nach dem Standort.
     private func startTapped() {
+        // Ohne Objekt keine Schicht „ins Blaue": erst fragen, wo gearbeitet wird.
+        if (selectedSite ?? "").isEmpty && !state.sites.isEmpty {
+            pickSite = true
+            return
+        }
         if state.location.isUndecided {
             showLocationIntro = true
         } else {
@@ -319,6 +350,22 @@ struct TasksCard: View {
             }
             ForEach(open.prefix(5)) { task in
                 TaskRowView(task: task)
+                    .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))
+            }
+            // Erledigtes bleibt sichtbar (Stefan, 15.12.2026): durchgestrichen unter „Heute erledigt".
+            let finished = due.filter { $0.isComplete }
+            if !finished.isEmpty {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.live)
+                    Text(T("Heute erledigt")).font(.system(size: 17, weight: .heavy)).foregroundStyle(Palette.soft)
+                    Text("\(finished.count)").font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.faint)
+                }
+                .padding(.top, 4)
+                ForEach(finished.prefix(5)) { task in
+                    TaskRowView(task: task)
+                        .opacity(0.85)
+                        .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
+                }
             }
             NavigationLink {
                 TasksView(embedded: true)
@@ -332,6 +379,7 @@ struct TasksCard: View {
             }
             .buttonStyle(PressStyle())
         }
+        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.isComplete })
     }
 }
 
@@ -350,7 +398,7 @@ struct TeamCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(T("Team"))
-                        .font(.system(size: 30, weight: .heavy)).tracking(-0.8)
+                        .font(.system(size: 28, weight: .heavy)).tracking(-0.7)
                         .foregroundStyle(Palette.ink)
                     Spacer()
                     HStack(spacing: 6) {
@@ -443,6 +491,10 @@ struct ShiftCard: View {
                 idle
                     .padding(24)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .background {
+                        LiveGlow(paused: true)
+                            .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    }
                     .background(
                         CardWave(color: tint(next?.label ?? next?.title ?? selectedSite), calm: false),
                         in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
@@ -789,61 +841,71 @@ struct LiveBars: View {
 /// Status-Pille der Schicht, auf der farbigen Karte und im Schicht-Blatt gleich.
 struct ShiftStatusPill: View {
     let paused: Bool
-    /// Objektfarbe; auf der Karte weiß auf Farbe, im Blatt Farbe auf hell.
+    /// Objektfarbe; auf der Karte eingelassen in derselben Farbe, im Blatt Farbe auf hell.
     let accent: Color
     var onColor = true
+
+    private var ink: Color { onColor ? accent.mix(with: .white, by: 0.72) : accent }
 
     var body: some View {
         HStack(spacing: 7) {
             if paused { Image(systemName: "pause.fill").font(.system(size: 12, weight: .heavy)) }
-            else { LiveBars(color: onColor ? .white : accent, height: 14) }
+            else { LiveBars(color: ink, height: 13) }
             Text(paused ? T("Pause") : T("Läuft")).font(.system(size: 14, weight: .heavy)).contentTransition(.opacity)
         }
-        .foregroundStyle(onColor && !paused ? Color.white : accent)
-        .padding(.horizontal, 12).padding(.vertical, 8)
-        .background(onColor ? (paused ? Color.white : Color.white.opacity(0.22)) : accent.opacity(0.13), in: Capsule())
+        .foregroundStyle(ink)
+        .padding(.horizontal, 13).padding(.vertical, 8)
+        .background {
+            if onColor {
+                // Wie in die Karte eingedrückt: dunklere Objektfarbe mit Innenschatten, unten ein Lichtrand.
+                Capsule()
+                    .fill(accent.mix(with: .black, by: 0.22).shadow(.inner(color: .black.opacity(0.38), radius: 3, x: 0, y: 2)))
+                    .overlay(Capsule().stroke(LinearGradient(colors: [.clear, .white.opacity(0.22)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
+            } else {
+                Capsule().fill(accent.opacity(0.13))
+            }
+        }
         .animation(.schifta, value: paused)
     }
 }
 
-/// Leise Bewegung hinter der laufenden Karte: zwei weiche Lichter ziehen langsam, alle
-/// paar Sekunden streicht ein Schimmer darüber. Steht in der Pause und bei „Bewegung reduzieren".
+/// Ruhige Wellen über die ganze Karte (Stefan, 15.12.2026): drei weiche, helle
+/// Bänder ziehen langsam durch. In der Pause noch langsamer; bei „Bewegung reduzieren" still.
 struct LiveGlow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var paused = false
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 24, paused: paused || reduceMotion)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            Canvas { g, size in draw(&g, size, t) }
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate * (paused ? 0.35 : 1)
+            Canvas { g, size in
+                let layers: [(Double, Double, Double, Double, Double)] = [
+                    // Höhe (Anteil), Amplitude, Wellenlänge, Tempo, Deckkraft
+                    (0.30, 22, 1.25, 0.32, 0.10),
+                    (0.52, 18, 0.95, -0.24, 0.07),
+                    (0.74, 14, 1.6, 0.18, 0.06),
+                ]
+                for (base, amp, len, speed, alpha) in layers {
+                    var p = Path()
+                    let w = size.width, h = size.height
+                    let y0 = h * base
+                    p.move(to: CGPoint(x: 0, y: h))
+                    var x: Double = 0
+                    while x <= w + 8 {
+                        let k = x / w * .pi * 2 / len
+                        let y = y0 + amp * sin(k + t * speed) + amp * 0.35 * sin(k * 2.3 - t * speed * 1.4)
+                        p.addLine(to: CGPoint(x: x, y: y))
+                        x += 8
+                    }
+                    p.addLine(to: CGPoint(x: w, y: h))
+                    p.closeSubpath()
+                    g.fill(p, with: .linearGradient(Gradient(colors: [.white.opacity(alpha), .white.opacity(0)]),
+                                                    startPoint: CGPoint(x: 0, y: y0 - amp), endPoint: CGPoint(x: 0, y: h)))
+                }
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private func draw(_ g: inout GraphicsContext, _ size: CGSize, _ t: Double) {
-        let x1: Double = 0.25 + 0.28 * sin(t * 0.32)
-        let y1: Double = 0.2 + 0.16 * cos(t * 0.27)
-        let x2: Double = 0.8 + 0.22 * cos(t * 0.24)
-        let y2: Double = 0.72 + 0.2 * sin(t * 0.3)
-        light(&g, size, x1, y1, 0.2)
-        light(&g, size, x2, y2, 0.13)
-        guard !paused, !reduceMotion else { return }
-        let cycle: Double = t.truncatingRemainder(dividingBy: 9) / 2.6
-        guard cycle < 1 else { return }
-        let w = size.width * 0.7
-        let x = -w + (size.width + 2 * w) * CGFloat(cycle)
-        let sheen = Gradient(colors: [.white.opacity(0), .white.opacity(0.16), .white.opacity(0)])
-        let from = CGPoint(x: x - w / 2, y: 0)
-        let to = CGPoint(x: x + w / 2, y: w * 0.35)
-        g.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(sheen, startPoint: from, endPoint: to))
-    }
-
-    private func light(_ g: inout GraphicsContext, _ size: CGSize, _ x: Double, _ y: Double, _ strength: Double) {
-        let center = CGPoint(x: size.width * CGFloat(x), y: size.height * CGFloat(y))
-        let glow = Gradient(colors: [.white.opacity(strength), .white.opacity(0)])
-        let radius = max(size.width, size.height) * 0.62
-        g.fill(Path(CGRect(origin: .zero, size: size)), with: .radialGradient(glow, center: center, startRadius: 0, endRadius: radius))
     }
 }
 
@@ -983,5 +1045,46 @@ struct CardWave: ShapeStyle {
             ],
             startPoint: .topLeading, endPoint: .bottomTrailing
         )
+    }
+}
+
+
+/// „Wo arbeitest du?" vor dem Start, wenn kein Objekt gewählt ist.
+struct SitePickSheet: View {
+    @EnvironmentObject private var state: AppState
+    let pick: (String) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("Wo arbeitest du?")).font(.system(size: 28, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                    Text(T("Wähle das Objekt, dann startet die Zeit.")).font(Typo.body).foregroundStyle(Palette.soft)
+                }
+                .padding(.top, 26)
+                VStack(spacing: 4) {
+                    ForEach(state.sites) { s in
+                        Button { UIImpactFeedbackGenerator(style: .light).impactOccurred(); pick(s.name) } label: {
+                            HStack(spacing: 14) {
+                                SiteBadge(name: s.name, size: 46)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink)
+                                    if let a = s.addressLine { Text(a).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                                }
+                                Spacer(minLength: 8)
+                                Image(systemName: "play.fill").font(.system(size: 13, weight: .heavy)).foregroundStyle(.white)
+                                    .frame(width: 34, height: 34).background(SiteIconStore.shared.color(for: s.name), in: Circle())
+                            }
+                            .padding(.horizontal, 12).padding(.vertical, 10).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+                .padding(6)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 30)
+        }
+        .pageBackground()
     }
 }

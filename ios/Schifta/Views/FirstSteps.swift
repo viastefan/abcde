@@ -11,39 +11,58 @@ struct QuickAccessStrip: View {
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
     }
 
+    /// Ziel per Zustand statt NavigationLink im Scroll-Streifen: tippt zuverlässig (Stefan, 15.12.2026).
+    @State private var target: String?
+
+    private var entries: [(String, String, String)] {
+        var list: [(String, String, String)] = [
+            ("nachtrag", "i3d-sanduhr", T("Nachtragen")), ("abwesenheit", "i3d-kalender", T("Abwesenheit")),
+            ("material", "i3d-preise", T("Material")), ("aufgaben", "i3d-aufgaben", T("Aufgaben")),
+            ("formulare", "i3d-freigabe", T("Formulare")), ("punkte", "i3d-pokal", T("Punkte")), ("dokumente", "i3d-dokumente", T("Dokumente")),
+        ]
+        if isLead {
+            list += [("vertraege", "i3d-vertrag", T("Verträge")), ("rechnungen", "i3d-rechnung", T("Rechnungen")),
+                     ("loehne", "i3d-uhr", T("Löhne")), ("kontrolle", "i3d-kontrolle", T("Kontrolle")), ("rundgang", "i3d-rundgang", T("Rundgang"))]
+        }
+        return list
+    }
+
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                item("i3d-sanduhr", T("Nachtragen")) { web(T("Nachtragen"), section: "nachtrag") }
-                item("i3d-kalender", T("Abwesenheit")) { AbsencesView() }
-                item("i3d-preise", T("Material")) { MaterialNativeView() }
-                item("i3d-aufgaben", T("Aufgaben")) { TasksView(embedded: true) }
-                item("i3d-freigabe", T("Formulare")) { web(T("Formulare"), section: "forms") }
-                item("i3d-pokal", T("Punkte")) { RewardsView() }
-                item("i3d-dokumente", T("Dokumente")) { DocumentsNativeView() }
-                if isLead {
-                    item("i3d-vertrag", T("Verträge")) { ContractsNativeView() }
-                    item("i3d-rechnung", T("Rechnungen")) { InvoicesNativeView() }
-                    item("i3d-uhr", T("Löhne")) { PayrollAdminView() }
-                    item("i3d-kontrolle", T("Kontrolle")) { InspectionsNativeView() }
-                    item("i3d-rundgang", T("Rundgang")) { web(T("Begehung"), section: "walk") }
+                ForEach(entries, id: \.0) { e in
+                    Button { UIImpactFeedbackGenerator(style: .light).impactOccurred(); target = e.0 } label: {
+                        VStack(spacing: 6) {
+                            Image(e.1).resizable().scaledToFit().frame(width: 46, height: 46)
+                            Text(e.2).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .frame(width: 76).contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
                 }
             }
             .padding(.horizontal, Metrics.pagePadding - 8)
         }
         .padding(.horizontal, -Metrics.pagePadding)
+        .navigationDestination(item: $target) { key in destination(key) }
     }
 
-    /// 3D-Zeichen wie in „Mehr" (Stefan, 15.12.2026): frei stehend, ohne Fläche.
-    private func item<D: View>(_ image: String, _ title: String, @ViewBuilder destination: @escaping () -> D) -> some View {
-        NavigationLink { destination() } label: {
-            VStack(spacing: 6) {
-                Image(image).resizable().scaledToFit().frame(width: 46, height: 46)
-                Text(title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .frame(width: 76).contentShape(Rectangle())
+    @ViewBuilder
+    private func destination(_ key: String) -> some View {
+        switch key {
+        case "nachtrag": web(T("Nachtragen"), section: "nachtrag")
+        case "abwesenheit": AbsencesView()
+        case "material": MaterialNativeView()
+        case "aufgaben": TasksView(embedded: true)
+        case "formulare": web(T("Formulare"), section: "forms")
+        case "punkte": RewardsView()
+        case "dokumente": DocumentsNativeView()
+        case "vertraege": ContractsNativeView()
+        case "rechnungen": InvoicesNativeView()
+        case "loehne": PayrollAdminView()
+        case "kontrolle": InspectionsNativeView()
+        default: web(T("Begehung"), section: "walk")
         }
-        .buttonStyle(PressStyle())
     }
 }
 

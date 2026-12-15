@@ -108,9 +108,11 @@ struct ShiftDetailSheet: View {
                     .accessibilityLabel(T("Schließen"))
                 }
             }
-            .confirmationDialog(T("Schicht beenden?"), isPresented: $confirmEnd, titleVisibility: .visible) {
-                Button(T("Schicht beenden")) { if let a = active { Task { await state.shiftAction("stop", shift: a); dismiss() } } }
+            .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
                 Button(T("Abbrechen"), role: .cancel) {}
+                Button(T("Beenden"), role: .destructive) { if let a = active { Task { await state.shiftAction("stop", shift: a); dismiss() } } }
+            } message: {
+                Text(T("Deine Zeit wird gespeichert und an die Leitung gemeldet."))
             }
         }
         .presentationDetents([.medium, .large])

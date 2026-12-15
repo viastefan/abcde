@@ -70,7 +70,7 @@ final class AppState: ObservableObject {
     init() {
         location = LocationManager()
         isDemo = UserDefaults.standard.bool(forKey: AppState.demoKey)
-        theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: AppState.themeKey) ?? "") ?? .system
+        theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: AppState.themeKey) ?? "") ?? .light
     }
 
     // MARK: Abgeleitetes

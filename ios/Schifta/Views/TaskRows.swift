@@ -13,9 +13,10 @@ struct TaskCheck: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                // Immer Kreise (Stefan, 15.12.2026).
+                Circle()
                     .strokeBorder(done ? Color.clear : Palette.faint.opacity(0.7), lineWidth: 2)
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                Circle()
                     .fill(Palette.live)
                     .scaleEffect(done ? 1 : 0.2)
                     .opacity(done ? 1 : 0)

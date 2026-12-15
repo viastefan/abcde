@@ -59,7 +59,7 @@ struct PlusMenu: View {
     private func go(_ k: CreateKind) {
         switch k {
         case .absence: state.selectedTab = 0; state.homeRoute = .absences
-        case .message: state.selectedTab = 3
+        case .message: state.openChat()
         default: active = k
         }
     }

@@ -171,7 +171,7 @@ struct NewsStrip: View {
         VStack(spacing: 10) {
             ForEach(visible.filter { tone($0) == .urgent }) { item in strip(item) }
             if state.chatUnread > 0 {
-                Button { state.selectedTab = 3 } label: {
+                Button { state.openChat() } label: {
                     row(symbol: "bubble.left.and.bubble.right.fill", tint: Color(hex: 0x2FA36B),
                         title: state.chatUnread == 1 ? T("1 neue Chat-Nachricht") : T("%d neue Chat-Nachrichten", state.chatUnread),
                         text: nil, urgent: false, dismiss: nil)
@@ -269,7 +269,7 @@ struct EmployerCard: View {
                             Spacer(minLength: 0)
                             // Sich selbst schreiben ergibt keinen Sinn.
                             if !isMe(lead) {
-                                Button { state.selectedTab = 3 } label: {
+                                Button { state.openChat() } label: {
                                     Image(systemName: "bubble.left.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
                                         .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
                                 }

@@ -35,7 +35,8 @@ struct IrisOrb: View {
         TimelineView(.animation) { timeline in
             Canvas { gc, canvasSize in
                 let t = timeline.date.timeIntervalSinceReferenceDate
-                let count = 520
+                // Kleine Kugeln brauchen weniger Punkte — bleibt flüssig, auch beim Start.
+                let count = size < 90 ? 240 : 520
                 let pts = Self.lattice(count)
                 let cx = canvasSize.width / 2
                 let cy = canvasSize.height / 2

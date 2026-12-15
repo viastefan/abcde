@@ -59,7 +59,7 @@ struct MiniSearch: View {
     private var peopleHits: [Hit] {
         guard !q.isEmpty else { return [] }
         return (state.company?.members?.items ?? []).filter { $0.displayName.lowercased().contains(q) || $0.email.lowercased().contains(q) }.prefix(4)
-            .map { m in Hit(id: "m-" + m.email, lead: .person(m.displayName, m.email), title: m.displayName, sub: m.email, run: { close(); state.selectedTab = 3 }) }
+            .map { m in Hit(id: "m-" + m.email, lead: .person(m.displayName, m.email), title: m.displayName, sub: m.email, run: { close(); state.openChat() }) }
     }
 
     private var groups: [(String, [Hit])] {

@@ -19,6 +19,7 @@ struct SettingsView: View {
     @State private var showAvatarPicker = false
     @State private var showEditAccount = false
     @State private var avatarBusy = false
+    @State private var editing: EditableImage?
     @State private var privacy: PrivacyOverview?
     @State private var exporting = false
     @State private var sharedFile: SharedFile?
@@ -109,7 +110,17 @@ struct SettingsView: View {
             }
             .onChange(of: avatarPick) { _, item in
                 guard let item else { return }
-                Task { await uploadAvatar(item) }
+                // Erst bearbeiten (Ausschnitt, Filter, Drehen), dann hochladen.
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) {
+                        editing = EditableImage(image: img.thumb(1800))
+                    } else { state.notice = T("Das Foto konnte nicht gelesen werden.") }
+                    avatarPick = nil
+                }
+            }
+            .sheet(item: $editing) { e in
+                AvatarEditorSheet(image: e.image) { out in Task { await uploadEdited(out) } }
+                    .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
             }
         }
         .sheet(isPresented: $showImport) {
@@ -135,6 +146,19 @@ struct SettingsView: View {
     }
 
     // MARK: Profilfoto
+
+    private func uploadEdited(_ img: UIImage) async {
+        avatarBusy = true
+        defer { avatarBusy = false }
+        guard let data = img.jpegData(compressionQuality: 0.85),
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.82) else { return }
+        do {
+            let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
+            if var me = state.me { me.avatarUrl = res.me?.avatarUrl; state.me = me }
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            await state.refreshCompany()
+        } catch { state.notice = state.handle(error) }
+    }
 
     private func uploadAvatar(_ item: PhotosPickerItem) async {
         avatarBusy = true

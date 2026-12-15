@@ -72,12 +72,12 @@ struct MainTabView: View {
                 HomeView()
                     .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }.tag(0)
                 TeamView()
-                    .tabItem { Label(T("Team"), systemImage: "person.2.fill") }.tag(1)
+                    .tabItem { Label(T("Team"), systemImage: "person.2.fill") }
+                    .badge(state.chatUnread).tag(1)
                 SitesView()
                     .tabItem { Label(T("Objekte"), systemImage: "building.2.fill") }.tag(2)
-                ChatListView()
-                    .tabItem { Label(T("Chat"), systemImage: "bubble.left.and.bubble.right.fill") }
-                    .badge(state.chatUnread).tag(3)
+                PlanView()
+                    .tabItem { Label(T("Plan"), systemImage: "calendar") }.tag(3)
                 SettingsView()
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
                     .badge(state.inboxUnread).tag(4)

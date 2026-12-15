@@ -8,54 +8,142 @@ struct TeamView: View {
     @EnvironmentObject private var state: AppState
 
     @State private var showInvite = false
-    private var members: [Member] { state.company?.members?.items ?? [] }
+    @State private var appeared = false
+    @AppStorage("schifta.team.mode") private var mode = 0
+    private var members: [Member] { (state.company?.members?.items ?? []).filter { $0.memberRole != "client" } }
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
+    private func isLead(_ m: Member) -> Bool { m.memberRole == "admin" || m.role == "lead" }
+    private var leads: [Member] { members.filter { isLead($0) } }
+    private var active: [Member] { members.filter { !isLead($0) && $0.accessState != "ausstehend" } }
+    private var pending: [Member] { members.filter { !isLead($0) && $0.accessState == "ausstehend" } }
 
     var body: some View {
+        Group {
+            if mode == 1 { ChatListView() } else { teamStack }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Picker("", selection: $mode.animation(.schifta)) {
+                Text(T("Team")).tag(0)
+                Text(state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")).tag(1)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
+            .background(Palette.paper)
+        }
+    }
+
+    private var teamStack: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    if state.lens == .admin {
-                        Button { showInvite = true } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "person.badge.plus").font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
-                                    .frame(width: 44, height: 44).background(Palette.live, in: Circle())
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(T("Mitarbeiter einladen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                                    Text(T("Name und E-Mail, der Rest geht per Mail")).font(Typo.small).foregroundStyle(Palette.soft)
-                                }
-                                Spacer(minLength: 0)
-                                Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint)
-                            }
-                            .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                        }.buttonStyle(PressStyle())
-                    }
+                VStack(alignment: .leading, spacing: 26) {
+                    hero
                     if members.isEmpty {
                         EmptyState(symbol: "person.2", title: T("Noch niemand im Team"))
                     }
-                    ForEach(members) { member in
-                        if member.id != myEmail, member.memberRole != "client" {
-                            NavigationLink {
-                                ChatThreadView(person: ChatPerson(name: member.name, email: member.email, role: member.role))
-                            } label: {
-                                MemberCard(member: member, isMe: false, opensChat: true)
-                            }
-                            .buttonStyle(PressStyle())
-                        } else {
-                            MemberCard(member: member, isMe: member.id == myEmail, opensChat: false)
-                        }
-                    }
+                    group(T("Leitung"), leads)
+                    group(T("Im Team"), active)
+                    group(T("Eingeladen"), pending, hint: T("Hat sich noch nicht angemeldet"))
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 8)
-                .padding(.bottom, 32)
+                .padding(.bottom, 120)
             }
             .pageBackground()
-            .pageTitle(members.count > 1 ? T("%d im Team", members.count) : T("Team"))
+            .pageTitle(T("Team"))
             .toolbar { MenuToolbar(); PlusToolbar() }
             .refreshable { await state.refreshCompany() }
             .task { await state.refreshCompany() }
+            .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { appeared = true } }
             .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        }
+    }
+
+    /// Kopf: alle Gesichter übereinander, Zahl, Einladen.
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: -14) {
+                ForEach(Array(members.prefix(6).enumerated()), id: \.element.id) { i, m in
+                    Avatar(name: m.displayName, size: 52, email: m.email)
+                        .overlay(Circle().stroke(Palette.surface, lineWidth: 3))
+                        .zIndex(Double(10 - i))
+                        .offset(x: appeared ? 0 : -CGFloat(i) * 20)
+                        .opacity(appeared ? 1 : 0)
+                        .animation(.spring(response: 0.5, dampingFraction: 0.75).delay(Double(i) * 0.06), value: appeared)
+                }
+                if members.count > 6 {
+                    Text("+\(members.count - 6)").font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.ink)
+                        .frame(width: 52, height: 52).background(Palette.fill, in: Circle()).overlay(Circle().stroke(Palette.surface, lineWidth: 3))
+                }
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(T("%d Personen", members.count)).font(.system(size: 26, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                Text([T("%d aktiv", leads.count + active.count), pending.isEmpty ? nil : T("%d eingeladen", pending.count)].compactMap { $0 }.joined(separator: " · "))
+                    .font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft)
+            }
+            if state.lens == .admin {
+                Button { showInvite = true } label: {
+                    Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus")
+                        .font(.system(size: 16, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 52).background(Palette.ink, in: Capsule())
+                }.buttonStyle(PressStyle())
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+        .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
+    }
+
+    @ViewBuilder
+    private func group(_ title: String, _ list: [Member], hint: String? = nil) -> some View {
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(title).font(.system(size: 22, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text("\(list.count)").font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.faint)
+                    Spacer()
+                }
+                if let hint { Text(hint).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, -6) }
+                VStack(spacing: 4) {
+                    ForEach(list) { m in row(m) }
+                }
+                .padding(6)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ m: Member) -> some View {
+        let me = m.email.lowercased() == myEmail
+        let content = HStack(spacing: 14) {
+            Avatar(name: m.displayName, size: 46, email: m.email)
+                .opacity(m.accessState == "ausstehend" ? 0.6 : 1)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(m.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    if me { Text(T("Du")).font(.system(size: 12, weight: .heavy)).foregroundStyle(Palette.live)
+                        .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live.opacity(0.12), in: Capsule()) }
+                }
+                Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            if !me {
+                Image(systemName: "bubble.left.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink)
+                    .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
+                    .accessibilityLabel(T("Chat öffnen"))
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .contentShape(Rectangle())
+        if me {
+            content
+        } else {
+            NavigationLink {
+                ChatThreadView(person: ChatPerson(name: m.name, email: m.email, role: m.role))
+            } label: { content }
+            .buttonStyle(PressStyle())
         }
     }
 }

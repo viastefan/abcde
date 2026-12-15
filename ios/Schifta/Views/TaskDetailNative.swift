@@ -147,12 +147,30 @@ struct TaskDetailView: View {
     }
 
     private func areaCard(_ task: SchiftaTask, _ area: TaskArea) -> some View {
-        Card(padding: 16) {
-            HStack(alignment: .top, spacing: 14) {
-                TaskCheck(done: area.isDone) { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } }
-                    .padding(.top, 2)
-                Button { areaSheet = area.id } label: {
-                    VStack(alignment: .leading, spacing: 8) {
+        AreaInlineCard(task: task, area: area, isLead: isLead, open: { areaSheet = area.id }, show: { viewer = $0 })
+    }
+}
+
+/// Bereich direkt bearbeiten (Stefan, 15.12.2026): Haken, Foto und Hinweis ohne extra Blatt.
+struct AreaInlineCard: View {
+    @EnvironmentObject private var state: AppState
+    let task: SchiftaTask
+    let area: TaskArea
+    let isLead: Bool
+    let open: () -> Void
+    let show: (AreaPhoto) -> Void
+    @State private var pick: [PhotosPickerItem] = []
+    @State private var busy = false
+    @State private var hint = ""
+    @State private var editing = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        Card(padding: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .center, spacing: 14) {
+                    TaskCheck(done: area.isDone) { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } }
+                    Button(action: open) {
                         HStack(spacing: 8) {
                             Text(area.label ?? T("Bereich"))
                                 .font(Typo.strong).foregroundStyle(area.isDone ? Palette.soft : Palette.ink)
@@ -161,23 +179,63 @@ struct TaskDetailView: View {
                                 Text(T("Zuerst")).font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
                                     .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live, in: Capsule())
                             }
+                            Spacer(minLength: 0)
                         }
-                        if let hint = area.hint, !hint.isEmpty, !area.isDone {
-                            Label(hint, systemImage: "text.bubble.fill")
-                                .font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    PhotosPicker(selection: $pick, maxSelectionCount: 4, matching: .images) {
+                        Group {
+                            if busy { ProgressView() } else { Image(systemName: "camera.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink) }
                         }
-                        if !area.photoList.isEmpty {
-                            HStack(spacing: 6) {
-                                ForEach(area.photoList.suffix(4)) { TaskThumb(photo: $0, size: 54) }
-                            }
+                        .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
+                    }
+                    .onChange(of: pick) { _, items in if !items.isEmpty { Task { await upload(items) } } }
+                }
+                if !area.photoList.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(area.photoList) { p in Button { show(p) } label: { TaskThumb(photo: p, size: 58) }.buttonStyle(PressStyle()) }
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+                    .padding(.leading, 44)
                 }
-                .buttonStyle(.plain)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint).padding(.top, 6)
+                if isLead {
+                    HStack(spacing: 8) {
+                        Image(systemName: "text.bubble.fill").font(.system(size: 13)).foregroundStyle(Palette.faint)
+                        TextField(T("Hinweis fürs Team …"), text: $hint, axis: .vertical)
+                            .font(Typo.small).lineLimit(1...3).focused($focused).submitLabel(.done)
+                            .onSubmit { save() }
+                            .onChange(of: focused) { _, f in if !f { save() } }
+                    }
+                    .padding(.leading, 44)
+                } else if let h = area.hint, !h.isEmpty, !area.isDone {
+                    Label(h, systemImage: "text.bubble.fill").font(Typo.small).foregroundStyle(Palette.soft).padding(.leading, 44)
+                }
             }
+        }
+        .onAppear { hint = area.hint ?? "" }
+    }
+
+    private func save() {
+        let h = hint.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard h != (area.hint ?? "") else { return }
+        Task { await TaskEdit.setHint(state, task: task, areaId: area.id, hint: h) }
+    }
+
+    private func upload(_ items: [PhotosPickerItem]) async {
+        busy = true
+        defer { busy = false; pick = [] }
+        for item in items {
+            guard let data = try? await item.loadTransferable(type: Data.self),
+                  let url = PhotoEncoder.dataURL(from: data, maxSide: 1400, quality: 0.75) else { continue }
+            do {
+                let res: TaskResponse = try await state.api.request("PATCH", "api/tasks", body: [
+                    "id": task.id, "action": "areaPhoto", "areaId": area.id, "photo": url, "kind": isLead ? "soll" : "kontrolle",
+                ])
+                if let t = res.task, let i = state.tasks.firstIndex(where: { $0.id == task.id }) { state.tasks[i] = t }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            } catch { state.notice = state.handle(error) }
         }
     }
 }
