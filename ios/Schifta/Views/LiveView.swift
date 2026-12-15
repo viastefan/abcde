@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 
 /// Heute, für die Leitung: wer gerade im Einsatz ist, wer Pause macht,
 /// wer heute noch kommt. Daten: `GET /api/admin/overview`.
@@ -6,6 +7,9 @@ struct LiveView: View {
     @EnvironmentObject private var state: AppState
     @State private var members: [OverviewMember] = []
     @State private var loaded = false
+    /// Standorte je Person (Server entscheidet je Betrachter, was er sieht).
+    @State private var geos: [String: TodayGeo] = [:]
+    @State private var mapPerson: OverviewMember?
     /// In einem fremden NavigationStack (Dashboard) ohne eigenen Stack.
     var embedded: Bool = false
     @AppStorage("schifta.activeSite") private var activeSite: String = ""
@@ -35,7 +39,7 @@ struct LiveView: View {
 
     var body: some View {
         if embedded {
-            content.navigationTitle(T("Team"))
+            content.pageTitle(T("Team"))
         } else {
             NavigationStack { content }
         }
@@ -57,7 +61,7 @@ struct LiveView: View {
                     }
                     VStack(spacing: 12) {
                         ForEach(sorted) { member in
-                            LiveMemberCard(member: member)
+                            LiveMemberCard(member: member, geo: geos[member.id]) { mapPerson = member }
                         }
                     }
                 }
@@ -67,6 +71,12 @@ struct LiveView: View {
             }
             .pageBackground()
             .refreshable { await load() }
+            .sheet(item: $mapPerson) { person in
+                PersonMapSheet(person: person, geo: geos[person.id])
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationCornerRadius(40)
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { ProjectMenu() }
                 ToolbarItem(placement: .topBarTrailing) { InboxBell() }
@@ -94,6 +104,11 @@ struct LiveView: View {
             let res: AdminOverview = try await state.api.get("api/admin/overview", cacheKey: "overview")
             let fresh = res.members?.items ?? []
             if fresh != members { withAnimation(.schifta) { members = fresh } }
+            if let today: TodayResponse = try? await state.api.get("api/projects/today") {
+                var map: [String: TodayGeo] = [:]
+                for p in today.team?.items ?? [] { if let g = p.geo { map[p.email.lowercased()] = g } }
+                geos = map
+            }
         } catch {
             if !loaded { state.notice = state.handle(error) } else { state.handle(error) }
         }
@@ -103,6 +118,8 @@ struct LiveView: View {
 
 struct LiveMemberCard: View {
     let member: OverviewMember
+    var geo: TodayGeo? = nil
+    var onMap: () -> Void = {}
 
     private var statusLine: String {
         if let active = member.active {
@@ -133,7 +150,7 @@ struct LiveMemberCard: View {
     var body: some View {
         Card(padding: 18) {
             HStack(alignment: .top, spacing: 14) {
-                Avatar(name: member.displayName)
+                Avatar(name: member.displayName, email: member.email)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(member.displayName)
                         .font(Typo.strong)
@@ -158,8 +175,78 @@ struct LiveMemberCard: View {
                     }
                 }
                 Spacer(minLength: 0)
+                if geo != nil {
+                    Button(action: onMap) {
+                        Image(systemName: "mappin.and.ellipse")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Palette.ink)
+                            .frame(width: 44, height: 44)
+                            .background(Palette.fill, in: Circle())
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel(T("Standort"))
+                }
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Standort
+
+struct TodayResponse: Decodable {
+    var team: LossyList<TodayPerson>?
+}
+
+struct TodayPerson: Decodable {
+    var email: String
+    var geo: TodayGeo?
+}
+
+struct TodayGeo: Decodable, Equatable {
+    var lat: Double
+    var lng: Double
+    /// "live" | "start" | "site"
+    var kind: String?
+    var at: String?
+}
+
+extension OverviewMember: Hashable {
+    func hash(into hasher: inout Hasher) { hasher.combine(email) }
+}
+
+/// Karte mit dem Standort einer Person: Live-Position, Schichtstart oder Objekt.
+struct PersonMapSheet: View {
+    let person: OverviewMember
+    let geo: TodayGeo?
+
+    private var kindLine: String {
+        switch geo?.kind {
+        case "live": return T("Aktueller Standort")
+        case "start": return T("Ort des Schichtstarts")
+        default: return T("Objekt")
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                Avatar(name: person.displayName, size: 46, email: person.email)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(person.displayName).font(Typo.section).foregroundStyle(Palette.ink)
+                    Text(kindLine + (geo?.at.map { " · " + Fmt.time(iso: $0) } ?? ""))
+                        .font(Typo.small).foregroundStyle(Palette.soft)
+                }
+                Spacer(minLength: 0)
+            }
+            if let geo {
+                let coord = CLLocationCoordinate2D(latitude: geo.lat, longitude: geo.lng)
+                Map(initialPosition: .region(MKCoordinateRegion(center: coord, latitudinalMeters: 700, longitudinalMeters: 700))) {
+                    Marker(person.displayName, coordinate: coord)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            }
+        }
+        .padding(20)
     }
 }

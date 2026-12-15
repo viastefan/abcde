@@ -1,0 +1,365 @@
+import MapKit
+import SwiftUI
+
+/// Was eine Schicht-Unterseite zeigt: die laufende Schicht, einen geplanten Einsatz
+/// oder – ohne laufende Schicht – den Überblick „Heute".
+enum ShiftTarget: Identifiable {
+    case active
+    case entry(ScheduleEntry)
+    case idle
+
+    var id: String {
+        switch self {
+        case .active: return "active"
+        case .entry(let e): return "entry-" + e.id
+        case .idle: return "idle"
+        }
+    }
+}
+
+/// Eigene Unterseite je Schicht (Schublade): Uhr, Ort mit Karte, Stundenzettel,
+/// Arbeitgeber, Aufgaben am Objekt, Notiz. Alles an einem Ort.
+struct ShiftDetailSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dismiss) private var dismiss
+    let target: ShiftTarget
+    @State private var confirmEnd = false
+
+    private var entry: ScheduleEntry? {
+        if case .entry(let e) = target { return e }
+        return nil
+    }
+
+    private var active: Shift? { state.activeShift }
+
+    /// Objektname dieser Schicht.
+    private var siteName: String? {
+        if let e = entry { return e.label ?? e.title }
+        return active?.label
+    }
+
+    private var site: JobSite? {
+        let name = (siteName ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+        guard !name.isEmpty else { return nil }
+        return state.sites.first { $0.name.lowercased() == name }
+    }
+
+    private var isLive: Bool {
+        guard let active else { return false }
+        switch target {
+        case .active: return true
+        case .idle: return false
+        case .entry(let e):
+            let a = (active.label ?? "").lowercased(), b = (e.label ?? e.title ?? "").lowercased()
+            return e.date == Fmt.dayKey(Date()) && (a.isEmpty || a == b)
+        }
+    }
+
+    private var todayShifts: [Shift] {
+        state.shifts
+            .filter { s in
+                guard let start = s.startDate else { return false }
+                return Calendar.current.isDateInToday(start)
+            }
+            .sorted { $0.startAt < $1.startAt }
+    }
+
+    private var tasksHere: [SchiftaTask] {
+        guard let name = siteName?.lowercased(), !name.isEmpty else { return [] }
+        return state.tasks.filter { ($0.siteName ?? "").lowercased() == name && ($0.date ?? "") <= Fmt.dayKey(Date()) }
+    }
+
+    private var title: String {
+        if let name = siteName, !name.isEmpty { return name }
+        return isLive ? T("Schicht läuft") : T("Heute")
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    header
+                    if isLive, let active { liveCard(active) } else { startCard }
+                    locationCard
+                    timesheetCard
+                    if !tasksHere.isEmpty { tasksCard }
+                    EmployerCard()
+                    if let note = entry?.note, !note.isEmpty {
+                        Card(padding: 18) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                label(T("Notiz"))
+                                Text(note).font(Typo.body).foregroundStyle(Palette.ink)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
+                .padding(.horizontal, Metrics.pagePadding)
+                .padding(.top, 20)
+                .padding(.bottom, 40)
+            }
+            .pageBackground()
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                    }
+                    .accessibilityLabel(T("Schließen"))
+                }
+            }
+            .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
+                Button(T("Abbrechen"), role: .cancel) {}
+                Button(T("Beenden"), role: .destructive) { if let a = active { Task { await state.shiftAction("stop", shift: a); dismiss() } } }
+            } message: {
+                Text(T("Deine Zeit wird gespeichert und an die Leitung gemeldet."))
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .presentationCornerRadius(36)
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+    }
+
+    // MARK: Kopf
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if isLive {
+                ShiftStatusPill(paused: active?.isPaused ?? false, accent: Palette.live, onColor: false)
+            } else {
+                Text(T("Geplant")).font(.system(size: 14, weight: .heavy)).foregroundStyle(Palette.soft)
+                    .padding(.horizontal, 12).padding(.vertical, 8).background(Palette.fill, in: Capsule())
+            }
+            Text(title).font(.system(size: 32, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            // Tag und Schicht (Stefan, 15.12.2026): Tag kräftig, Schicht dezent darunter.
+            VStack(alignment: .leading, spacing: 2) {
+                if let day = dayLine { Text(day).foregroundStyle(Palette.ink) }
+                if let line = shiftLine { Text(line).foregroundStyle(Palette.soft) }
+            }
+            .font(.system(size: 20, weight: .bold)).tracking(-0.3)
+        }
+    }
+
+    /// Tag, an dem die Schicht begonnen hat (bei Nachtschichten also der Vortag), sonst der geplante Tag.
+    private var shiftDay: Date? {
+        if isLive, let start = active?.startDate { return start }
+        if let e = entry { return Fmt.date(fromDayKey: e.date) }
+        return nil
+    }
+
+    private var dayLine: String? {
+        if let d = shiftDay { return Fmt.dayLong(d) }
+        return siteName == nil ? Fmt.dayLong(Date()) : nil
+    }
+
+    /// Geplante Zeit, falls es für Tag und Objekt einen Einsatz gibt, sonst der echte Beginn.
+    private var shiftLine: String? {
+        var plan = entry
+        if plan == nil, let d = shiftDay, let name = siteName?.lowercased(), !name.isEmpty {
+            let key = Fmt.dayKey(d)
+            plan = state.schedule.first { $0.date == key && ($0.label ?? $0.title ?? "").lowercased() == name }
+        }
+        if let range = plan?.timeRange, !range.isEmpty { return T("Schicht %@ Uhr", range) }
+        if isLive, let a = active { return T("Schicht seit %@ Uhr", Fmt.time(iso: a.startAt)) }
+        return nil
+    }
+
+    // MARK: Zeituhr
+
+    private func liveCard(_ shift: Shift) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                Text(Fmt.clock(ms: shift.netMs(now: context.date)))
+                    .font(.system(size: 52, weight: .heavy)).monospacedDigit()
+                    .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("Beginn %@ Uhr", Fmt.time(iso: shift.startAt)))
+                if shift.isPaused, let since = shift.openBreakStart {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        Text(T("Pause seit %@ Uhr · %@", Fmt.time(since), Fmt.clock(ms: max(0, context.date.timeIntervalSince(since) * 1000))))
+                            .font(Typo.strong)
+                    }
+                }
+                if shift.breakMs() >= 60_000 { Text(T("Pause gesamt %@", Fmt.duration(ms: shift.breakMs()))) }
+            }
+            .font(Typo.body).foregroundStyle(.white.opacity(0.9))
+            if shift.isPaused {
+                Button { Task { await state.shiftAction("resume", shift: shift) } } label: {
+                    Label(T("Pause beenden"), systemImage: "play.fill")
+                        .font(.system(size: 19, weight: .heavy)).foregroundStyle(Color(hex: 0xA3441A))
+                        .frame(maxWidth: .infinity, minHeight: 58).background(Color.white, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            } else {
+                HStack(spacing: 12) {
+                    Button { Task { await state.shiftAction("pause", shift: shift) } } label: {
+                        Label(T("Pause"), systemImage: "pause.fill")
+                            .font(Typo.strong).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 54).background(Color.white.opacity(0.2), in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                    Button { confirmEnd = true } label: {
+                        Text(T("Beenden"))
+                            .font(Typo.strong).foregroundStyle(Color(hex: 0xA3441A))
+                            .frame(maxWidth: .infinity, minHeight: 54).background(Color.white, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+            if shift.isPaused {
+                Button { confirmEnd = true } label: {
+                    Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 46).background(Color.white.opacity(0.2), in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        .padding(22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            LiveGlow(paused: shift.isPaused).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        }
+        .background(
+            LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
+            in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+        )
+    }
+
+    private var startCard: some View {
+        Card(padding: 20) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(active != nil ? T("Du hast bereits eine laufende Schicht.") : T("Noch nicht gestartet"))
+                    .font(Typo.strong).foregroundStyle(Palette.ink)
+                if active == nil {
+                    Button {
+                        Task {
+                            if state.location.isUndecided { await state.location.requestAuthorization() }
+                            await state.startShift(label: siteName)
+                        }
+                    } label: {
+                        Label(T("Schicht starten"), systemImage: "play.fill")
+                            .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                    .disabled(state.busyShift)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    // MARK: Ort
+
+    private var coordinate: CLLocationCoordinate2D? {
+        guard let lat = site?.lat, let lng = site?.lng, !(lat == 0 && lng == 0) else { return nil }
+        return CLLocationCoordinate2D(latitude: lat, longitude: lng)
+    }
+
+    @ViewBuilder
+    private var locationCard: some View {
+        if site != nil {
+            Card(padding: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let c = coordinate {
+                        Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 500, longitudinalMeters: 500)), interactionModes: [.zoom, .pan]) {
+                            Marker(site?.name ?? "", coordinate: c)
+                            UserAnnotation()
+                        }
+                        .frame(height: 190)
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        label(T("Ort"))
+                        if let line = site?.addressLine {
+                            Label(line, systemImage: "mappin.and.ellipse").font(Typo.body).foregroundStyle(Palette.ink)
+                        }
+                        if let s = site {
+                            HStack(spacing: 10) {
+                                NavigationLink {
+                                    ObjectDetailView(row: ObjectRow(id: s.name, name: s.name, address: s.addressLine, imageUrl: SiteIconStore.shared.photos[s.name.lowercased()]))
+                                } label: {
+                                    Text(T("Zum Objekt"))
+                                        .font(Typo.strong).foregroundStyle(Palette.startGlyph).lineLimit(1).minimumScaleFactor(0.8)
+                                        .frame(maxWidth: .infinity, minHeight: 50)
+                                        .background(Palette.ink, in: Capsule())
+                                }
+                                .buttonStyle(PressStyle())
+                                Button { route(s) } label: {
+                                    Text(T("Route"))
+                                        .font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                                        .frame(maxWidth: .infinity, minHeight: 50)
+                                        .background(Palette.fill, in: Capsule())
+                                }
+                                .buttonStyle(PressStyle())
+                            }
+                            .padding(.top, 4)
+                        }
+                    }
+                    .padding(18)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            }
+        }
+    }
+
+    private func route(_ site: JobSite) {
+        var comps = URLComponents(string: "https://maps.apple.com/")
+        if let lat = site.lat, let lng = site.lng {
+            comps?.queryItems = [URLQueryItem(name: "daddr", value: "\(lat),\(lng)"), URLQueryItem(name: "dirflg", value: "d")]
+        } else if let line = site.addressLine {
+            comps?.queryItems = [URLQueryItem(name: "daddr", value: line), URLQueryItem(name: "dirflg", value: "d")]
+        }
+        if let url = comps?.url { openURL(url) }
+    }
+
+    // MARK: Stundenzettel
+
+    private var timesheetCard: some View {
+        Card(padding: 18) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    label(T("Stundenzettel heute"))
+                    Spacer()
+                    let total = todayShifts.reduce(0.0) { $0 + $1.netMs() }
+                    Text(Fmt.duration(ms: total)).font(Typo.strong).foregroundStyle(Palette.ink)
+                }
+                if todayShifts.isEmpty {
+                    Text(T("Heute noch keine Zeit erfasst.")).font(Typo.body).foregroundStyle(Palette.soft)
+                }
+                ForEach(todayShifts) { shift in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(shift.label ?? T("Ohne Objekt")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(Fmt.time(iso: shift.startAt) + " – " + (shift.endAt != nil ? Fmt.time(iso: shift.endAt) : T("läuft")))
+                                .font(Typo.small).foregroundStyle(Palette.soft)
+                        }
+                        Spacer()
+                        Text(Fmt.duration(ms: shift.netMs())).font(Typo.body).monospacedDigit().foregroundStyle(Palette.ink)
+                    }
+                }
+                NavigationLink { TimesheetView() } label: {
+                    HStack(spacing: 4) {
+                        Text(T("Ganzer Stundenzettel"))
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
+                    }
+                    .font(Typo.strong).foregroundStyle(Palette.ink)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    // MARK: Aufgaben am Objekt
+
+    private var tasksCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            label(T("Aufgaben hier"))
+            ForEach(tasksHere.prefix(6)) { task in TaskRowView(task: task) }
+        }
+    }
+}

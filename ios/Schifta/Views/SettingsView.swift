@@ -1,17 +1,30 @@
 import SwiftUI
 import UIKit
+import PhotosUI
 
 /// Mehr: Konto, weitere Bereiche, Sprache, Darstellung, Standort,
 /// Rechtliches, eigene Daten, Konto löschen, Abmelden, Version.
+struct ProfileResponse: Decodable {
+    struct Me: Decodable { var name: String?; var avatarUrl: String? }
+    var me: Me?
+}
+
 struct SettingsView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var language: L10n
     @Environment(\.openURL) private var openURL
 
+    @AppStorage(Haptics.key) private var haptics = true
+    @State private var avatarPick: PhotosPickerItem?
+    @State private var showAvatarPicker = false
+    @State private var showEditAccount = false
+    @State private var avatarBusy = false
+    @State private var editing: EditableImage?
     @State private var privacy: PrivacyOverview?
     @State private var exporting = false
     @State private var sharedFile: SharedFile?
     @State private var showDelete = false
+    @State private var showImport = false
     @State private var confirmSignOut = false
     @State private var signingOut = false
     @State private var cancelling = false
@@ -41,6 +54,9 @@ struct SettingsView: View {
                     SectionTitle(text: T("Darstellung")).padding(.top, 8)
                     appearanceCard
 
+                    SectionTitle(text: T("Benachrichtigungen")).padding(.top, 8)
+                    ReminderSettings()
+
                     SectionTitle(text: T("Standort")).padding(.top, 8)
                     LocationSettingCard(location: state.location)
 
@@ -48,6 +64,15 @@ struct SettingsView: View {
                     legalCard
 
                     SectionTitle(text: T("Deine Daten")).padding(.top, 8)
+                    if state.lens == .admin {
+                        Card(padding: 8) {
+                            Button { showImport = true } label: {
+                                RowLabel(symbol: "doc.text.fill", title: T("Aus anderer App übernehmen"), showsChevron: true)
+                                    .padding(.horizontal, 12)
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
                     dataCard
 
                     Card(padding: 8) {
@@ -72,8 +97,34 @@ struct SettingsView: View {
                 .padding(.bottom, 32)
             }
             .pageBackground()
-            .navigationTitle(T("Mehr"))
+            .pageTitle(T("Mehr"))
+            .toolbar { MenuToolbar(); PlusToolbar() }
             .task { await loadPrivacy() }
+            .photosPicker(isPresented: $showAvatarPicker, selection: $avatarPick, matching: .images)
+            .sheet(isPresented: $showEditAccount) { EditAccountSheet().presentationDetents([.medium, .large]).presentationDragIndicator(.visible) }
+            .onChange(of: state.pickAvatarRequest) { _, on in if on { showAvatarPicker = true; state.pickAvatarRequest = false } }
+            .onChange(of: state.editAccountRequest) { _, on in if on { showEditAccount = true; state.editAccountRequest = false } }
+            .onAppear {
+                if state.pickAvatarRequest { showAvatarPicker = true; state.pickAvatarRequest = false }
+                if state.editAccountRequest { showEditAccount = true; state.editAccountRequest = false }
+            }
+            .onChange(of: avatarPick) { _, item in
+                guard let item else { return }
+                // Erst bearbeiten (Ausschnitt, Filter, Drehen), dann hochladen.
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) {
+                        editing = EditableImage(image: img.thumb(1800))
+                    } else { state.notice = T("Das Foto konnte nicht gelesen werden.") }
+                    avatarPick = nil
+                }
+            }
+            .sheet(item: $editing) { e in
+                AvatarEditorSheet(image: e.image) { out in Task { await uploadEdited(out) } }
+                    .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            }
+        }
+        .sheet(isPresented: $showImport) {
+            ImportFlow().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
         .sheet(item: $sharedFile) { file in
             ShareSheet(items: [file.url])
@@ -94,36 +145,131 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: Profilfoto
+
+    private func uploadEdited(_ img: UIImage) async {
+        avatarBusy = true
+        defer { avatarBusy = false }
+        guard let data = img.jpegData(compressionQuality: 0.85),
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.82) else { return }
+        do {
+            let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
+            if var me = state.me { me.avatarUrl = res.me?.avatarUrl; state.me = me }
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            await state.refreshCompany()
+        } catch { state.notice = state.handle(error) }
+    }
+
+    private func uploadAvatar(_ item: PhotosPickerItem) async {
+        avatarBusy = true
+        defer { avatarBusy = false; avatarPick = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self),
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.8) else {
+            state.notice = T("Das Foto konnte nicht gelesen werden.")
+            return
+        }
+        do {
+            let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
+            if var me = state.me {
+                me.avatarUrl = res.me?.avatarUrl
+                state.me = me
+            }
+            await state.refreshCompany()
+        } catch {
+            state.notice = state.handle(error)
+        }
+    }
+
     // MARK: Karten
 
     private var accountCard: some View {
         Card(padding: 20) {
             HStack(spacing: 16) {
-                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 58)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(state.me?.name ?? "")
-                        .font(Typo.title)
-                        .foregroundStyle(Palette.ink)
-                    Text(state.me?.email ?? "")
-                        .font(Typo.small)
-                        .foregroundStyle(Palette.soft)
-                    Text(accountLine)
-                        .font(Typo.small)
-                        .foregroundStyle(Palette.soft)
-                    if state.isDemo {
-                        Text(T("Demo mit Beispiel-Daten"))
-                            .font(Typo.small.weight(.semibold))
-                            .foregroundStyle(Palette.primary)
-                    }
+                PhotosPicker(selection: $avatarPick, matching: .images) {
+                    Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 64, email: state.me?.email, ring: true)
+                        .overlay(alignment: .bottomTrailing) {
+                            Image(systemName: avatarBusy ? "hourglass" : "camera.fill")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(Palette.startGlyph)
+                                .frame(width: 24, height: 24)
+                                .background(Palette.ink, in: Circle())
+                                .offset(x: 3, y: 3)
+                        }
                 }
-                Spacer(minLength: 0)
+                .accessibilityLabel(T("Profilfoto ändern"))
+                Button { state.profileOpen = true } label: {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(state.me?.name ?? "")
+                                .font(Typo.title)
+                                .foregroundStyle(Palette.ink)
+                            Text(state.me?.email ?? "")
+                                .font(Typo.small)
+                                .foregroundStyle(Palette.soft)
+                            Text(accountLine)
+                                .font(Typo.small)
+                                .foregroundStyle(Palette.soft)
+                            if state.isDemo {
+                                Text(T("Demo mit Beispiel-Daten"))
+                                    .font(Typo.small.weight(.semibold))
+                                    .foregroundStyle(Palette.primary)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.up").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityHint(T("Öffnet deine Daten"))
             }
         }
-        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
     private var areasCard: some View {
+        if state.lens == .admin {
+            NavigationLink {
+                ConnectorsNativeView()
+            } label: {
+                Card(padding: 18) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "link.badge.plus")
+                            .font(.system(size: 20, weight: .semibold)).foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(Palette.live, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("KI verbinden")).font(Typo.section).foregroundStyle(Palette.ink)
+                            Text(T("Claude, ChatGPT, Muse, Master-Prompt")).font(Typo.small).foregroundStyle(Palette.soft)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                    }
+                }
+            }
+            .buttonStyle(PressStyle())
+            NavigationLink {
+                AdminHubView()
+            } label: {
+                Card(padding: 18) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "square.grid.2x2.fill")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(Palette.ink)
+                            .frame(width: 44, height: 44)
+                            .background(Palette.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
+                            Text(T("Verträge, Rechnungen, Lohn, Kontrollen und mehr")).font(Typo.small).foregroundStyle(Palette.soft)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                    }
+                }
+            }
+            .buttonStyle(PressStyle())
+        }
         if state.lens != .client {
             Card(padding: 8) {
                 VStack(spacing: 0) {
@@ -139,7 +285,43 @@ struct SettingsView: View {
                         RowLabel(symbol: "clock.fill", title: T("Stundenzettel"), showsChevron: true)
                             .padding(.horizontal, 12)
                     }
+                    NavigationLink {
+                        RewardsView()
+                    } label: {
+                        RowLabel(symbol: "star.circle.fill", title: T("Punkte und Belohnungen"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        EarningsView()
+                    } label: {
+                        RowLabel(symbol: "eurosign.circle", title: T("Verdienst"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        KeysView()
+                    } label: {
+                        RowLabel(symbol: "key", title: T("Schlüssel"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        AbsencesView()
+                    } label: {
+                        RowLabel(symbol: "airplane", title: T("Abwesenheiten"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
                     if state.lens == .admin {
+                        NavigationLink {
+                            PayrollAdminView()
+                        } label: {
+                            RowLabel(symbol: "banknote", title: T("Löhne"), showsChevron: true)
+                                .padding(.horizontal, 12)
+                        }
+                        NavigationLink {
+                            LiveView(embedded: true)
+                        } label: {
+                            RowLabel(symbol: "dot.radiowaves.left.and.right", title: T("Team live"), showsChevron: true)
+                                .padding(.horizontal, 12)
+                        }
                         NavigationLink {
                             TasksView(embedded: true)
                         } label: {
@@ -194,6 +376,16 @@ struct SettingsView: View {
                     .tint(Palette.primary)
                 }
                 .padding(.horizontal, 4)
+
+                HStack(spacing: 14) {
+                    Image(systemName: "hand.tap.fill")
+                        .font(.system(.title3, design: .default, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .frame(width: 30)
+                    Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.body).foregroundStyle(Palette.ink) }
+                        .tint(Palette.live)
+                }
+                .padding(.horizontal, 4)
             }
         }
     }
@@ -209,10 +401,16 @@ struct SettingsView: View {
                     RowLabel(symbol: "doc.text.fill", title: T("Impressum"), showsChevron: true)
                         .padding(.horizontal, 12)
                 }
-                Button {
-                    openSupportMail()
+                NavigationLink {
+                    IdeasView(kind: .idea)
                 } label: {
-                    RowLabel(symbol: "envelope.fill", title: T("Hilfe und Kontakt"), value: AppConfig.supportEmail)
+                    RowLabel(symbol: "lightbulb.fill", title: T("Ideen und Anregungen"), showsChevron: true)
+                        .padding(.horizontal, 12)
+                }
+                NavigationLink {
+                    IdeasView(kind: .support)
+                } label: {
+                    RowLabel(symbol: "lifepreserver.fill", title: T("Hilfe und Kontakt"), value: AppConfig.supportEmail)
                         .padding(.horizontal, 12)
                 }
             }

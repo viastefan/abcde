@@ -40,42 +40,47 @@ enum Palette {
     static let fill = Color(light: 0xF2F2F2, dark: 0x2A2622)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
     static let ink = Color(light: 0x171717, dark: 0xF1ECE3)
-    static let soft = Color(light: 0x5A5A5A, dark: 0xB8B4AA)
-    static let faint = Color(light: 0x8F8F8F, dark: 0x9A968B)
+    // Dezenteres, helleres Grau (Stefan, 15.12.2026).
+    static let soft = Color(light: 0x7C7C80, dark: 0xA8A49B)
+    static let faint = Color(light: 0xA4A4A8, dark: 0x8A867D)
     /// Schifta-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
-    static let primary = Color(light: 0x171717, dark: 0xF1ECE3)
+    static let primary = Color(light: 0x1A1916, dark: 0xF1ECE3)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0xECECEC, dark: 0x2B211A)
+    static let field = Color(light: 0xECE3D4, dark: 0x2B211A)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static let fieldSoft = Color(light: 0xF6E3D4, dark: 0x3A2418)
     /// Live-Azur: läuft, im Einsatz, erledigt.
     static let live = Color(light: 0xC2581F, dark: 0xF08A4B)
     /// Gelb, nur klein: wartet, ungelesen.
     static let sun = Color(light: 0xE9B90F, dark: 0xF2C230)
+    /// Dezente Tönungen für Karten (15.12.2026, mehr Farbe): Kupfer-Creme für Schicht und Live,
+    /// Sand-Gelb für Aufgaben, kühles Stein-Blau für Team und Plan, Salbei für Erledigtes.
+    static let tintCopper = Color(light: 0xFCEBDD, dark: 0x22170F)
+    static let tintSand = Color(light: 0xFAF0D2, dark: 0x1F1C15)
+    static let tintStone = Color(light: 0xE6ECF5, dark: 0x181C22)
+    static let tintSage = Color(light: 0xE3F0E4, dark: 0x1A2620)
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// Start-Taste: hell Schifta-Blau (nie schwarz), dunkel hell.
-    static let startKey = Color(light: 0x171717, dark: 0xF1ECE3)
-    static let startGlyph = Color(light: 0xFAFAFA, dark: 0x121110)
+    static let startKey = Color(light: 0x1A1916, dark: 0xF1ECE3)
+    static let startGlyph = Color(light: 0xF7F4EE, dark: 0x121110)
 }
 
 /// Schrift: Systemschrift, nie dünn, nie unter 14 Punkt, folgt der
 /// Textgröße des Geräts (Dynamic Type).
-/// Schriften kräftiger im Apple-Stil (Stefan, 14.12.2026, 12:20 Uhr):
-/// Titel black, Abschnitte heavy, Text semibold, Tasten bold.
 enum Typo {
     /// 34: Begrüßung.
-    static let largeTitle = Font.system(.largeTitle, design: .default, weight: .black)
+    static let largeTitle = Font.system(.largeTitle, design: .default, weight: .heavy)
     /// 22: Überschrift einer Seite oder Karte.
-    static let title = Font.system(.title2, design: .default, weight: .black)
+    static let title = Font.system(.title2, design: .default, weight: .heavy)
     /// 20: Abschnitt.
-    static let section = Font.system(.title3, design: .default, weight: .heavy)
+    static let section = Font.system(.title3, design: .default, weight: .bold)
     /// 17: Text.
-    static let body = Font.system(.body, design: .default, weight: .semibold)
+    static let body = Font.system(.body, design: .default, weight: .medium)
     /// 17: betonter Text, Tasten.
-    static let strong = Font.system(.body, design: .default, weight: .bold)
+    static let strong = Font.system(.body, design: .default, weight: .semibold)
     /// 15: Nebenzeile (kleinste Stufe).
-    static let small = Font.system(.subheadline, design: .default, weight: .semibold)
+    static let small = Font.system(.subheadline, design: .default, weight: .medium)
 }
 
 enum Metrics {

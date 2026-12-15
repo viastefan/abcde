@@ -10,6 +10,7 @@ struct PressStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(configuration.isPressed ? 0.88 : 1)
             .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, down in if down { Haptics.press() } }
     }
 }
 
@@ -20,8 +21,11 @@ struct Card<Content: View>: View {
     private let padding: CGFloat
     private let content: Content
 
-    init(padding: CGFloat = 20, @ViewBuilder content: () -> Content) {
+    private let tint: Color?
+
+    init(padding: CGFloat = 20, tint: Color? = nil, @ViewBuilder content: () -> Content) {
         self.padding = padding
+        self.tint = tint
         self.content = content()
     }
 
@@ -29,7 +33,9 @@ struct Card<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            // Weiß auf hellem Grund: nur ein weicher Schatten, keine Linie.
+            .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
     }
 }
 
@@ -37,6 +43,7 @@ extension View {
     /// Papier-Grund bis unter Statusleiste und Home-Anzeige.
     func pageBackground() -> some View {
         background(Palette.paper.ignoresSafeArea())
+            .modifier(SoftScrollEdges())
     }
 }
 
@@ -53,13 +60,13 @@ struct PrimaryButton: View {
     private var label: some View {
         HStack(spacing: 10) {
             if isLoading {
-                ProgressView().tint(Palette.paper)
+                ProgressView().tint(Palette.startGlyph)
             }
             Text(title)
                 .font(Typo.strong)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(Palette.paper)
+        .foregroundStyle(Palette.startGlyph)
         .frame(maxWidth: .infinity, minHeight: 30)
     }
 
@@ -82,7 +89,7 @@ struct PrimaryButton: View {
                 .buttonStyle(PressStyle())
             }
         }
-        .opacity(isEnabled ? 1 : 0.4)
+        .opacity(isEnabled ? 1 : 0.5)
         .disabled(isLoading || !isEnabled)
     }
 }
@@ -174,10 +181,19 @@ struct StatusDot: View {
     }
 }
 
-/// Gesicht als Anfangsbuchstaben.
+/// Gesicht: Profilbild, wenn die Person eins hat (Web-Regel), sonst Anfangsbuchstaben.
 struct Avatar: View {
+    @EnvironmentObject private var state: AppState
     let name: String
     var size: CGFloat = 44
+    /// E-Mail der Person: damit sucht der Avatar das Profilbild in Team und Profil.
+    var email: String? = nil
+    /// Bild-Adresse direkt (z. B. aus Objekt-Crew), sonst Suche über die E-Mail.
+    var url: String? = nil
+    /// Plus/Ultra: farbiger, ruhig drehender Ring ums Bild (wie im Web).
+    var ring: Bool = false
+
+    private var isPaid: Bool { (state.company?.company?.tarif ?? "free") != "free" }
 
     private var initials: String {
         let parts = name.split(separator: " ").prefix(2)
@@ -185,13 +201,97 @@ struct Avatar: View {
         return letters.isEmpty ? "?" : letters.uppercased()
     }
 
-    var body: some View {
+    private var photoURL: URL? {
+        if let url, !url.isEmpty { return absoluteURL(url) }
+        guard let email = email?.lowercased(), !email.isEmpty else { return nil }
+        var raw: String?
+        if state.me?.email.lowercased() == email { raw = state.me?.avatarUrl }
+        if raw == nil { raw = state.company?.members?.items.first { $0.email.lowercased() == email }?.avatarUrl }
+        guard let raw, !raw.isEmpty else { return nil }
+        if raw.hasPrefix("http") { return URL(string: raw) }
+        return URL(string: raw, relativeTo: AppConfig.baseURL)?.absoluteURL
+    }
+
+    private var fallback: some View {
         Text(initials)
             .font(.system(size: max(14, size * 0.36), weight: .bold))
             .foregroundStyle(Palette.ink)
             .frame(width: size, height: size)
             .background(Palette.fill, in: Circle())
-            .accessibilityHidden(true)
+    }
+
+    var body: some View {
+        Group {
+            if let url = photoURL {
+                AsyncImage(url: url) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFill()
+                    } else {
+                        fallback
+                    }
+                }
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+            } else {
+                fallback
+            }
+        }
+        .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.tarif == "ultra", url: photoURL) } }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Sanfter Schein HINTER dem Profilbild (Plus/Ultra): ein weicher Verlauf
+/// in Kupfer und Sand, kein Ring, keine kreisende Linie. Free: gar nichts.
+/// Ultra atmet nur ganz leicht (Helligkeit), es dreht sich nichts.
+struct ProRing: View {
+    let size: CGFloat
+    var ultra: Bool = false
+    var url: URL? = nil
+    @State private var tones: [Color] = []
+
+    var body: some View {
+        Circle()
+            .fill(LinearGradient(colors: tones.isEmpty ? [Palette.faint.opacity(0.5)] : tones, startPoint: .topLeading, endPoint: .bottomTrailing))
+            .frame(width: size * 1.3, height: size * 1.3)
+            .blur(radius: size * 0.2)
+            .opacity(tones.isEmpty ? 0 : (ultra ? 0.42 : 0.26))
+            .frame(width: size, height: size)
+            .allowsHitTesting(false)
+            .task(id: url) {
+                guard let url else { return }
+                let cols = await AvatarTones.shared.tones(url)
+                withAnimation(.easeOut(duration: 0.6)) { tones = cols }
+            }
+    }
+}
+
+/// Farben aus dem Profilbild (oben/unten gemittelt), damit der Schein zum Bild passt.
+actor AvatarTones {
+    static let shared = AvatarTones()
+    private var cache: [URL: [Color]] = [:]
+
+    func tones(_ url: URL) async -> [Color] {
+        if let hit = cache[url] { return hit }
+        guard let (data, _) = try? await URLSession.shared.data(from: url), let img = UIImage(data: data)?.cgImage else { return [] }
+        var px = [UInt8](repeating: 0, count: 2 * 2 * 4)
+        let ok: Bool = px.withUnsafeMutableBytes { buf in
+            guard let ctx = CGContext(data: buf.baseAddress, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 8, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.interpolationQuality = .medium
+            ctx.draw(img, in: CGRect(x: 0, y: 0, width: 2, height: 2))
+            return true
+        }
+        guard ok else { return [] }
+        func c(_ i: Int) -> Color {
+            // Etwas sättigen, damit graue Bilder nicht matt wirken.
+            let u = UIColor(red: CGFloat(px[i]) / 255, green: CGFloat(px[i + 1]) / 255, blue: CGFloat(px[i + 2]) / 255, alpha: 1)
+            var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            u.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+            return Color(hue: Double(h), saturation: Double(min(1, s * 1.35 + 0.08)), brightness: Double(max(0.55, b)))
+        }
+        let out = [c(0), c(12)]
+        cache[url] = out
+        return out
     }
 }
 
@@ -207,6 +307,26 @@ struct RowLabel: View {
         "doc.text.fill": "i3d-dokumente",
         "hand.raised.fill": "i3d-kontrolle",
         "envelope.fill": "i3d-chat",
+        // Alle Zeilen in „Mehr" als 3D-Zeichen, gleiche Familie wie am Desktop (15.12.2026).
+        "star.circle.fill": "i3d-pokal",
+        "eurosign.circle": "i3d-preise",
+        "eurosign.circle.fill": "i3d-preise",
+        "banknote": "i3d-rechnung",
+        "key": "i3d-freigabe",
+        "key.fill": "i3d-freigabe",
+        "airplane": "i3d-kalender",
+        "dot.radiowaves.left.and.right": "i3d-team",
+        "person.2.fill": "i3d-team",
+        "lightbulb.fill": "i3d-zauber",
+        "lifepreserver.fill": "i3d-chat",
+        "square.and.arrow.up": "i3d-dokumente",
+        "location.fill": "i3d-rundgang",
+        "gearshape.fill": "i3d-einstellungen",
+        "iphone": "i3d-geraet",
+        "house.fill": "i3d-home",
+        "doc.plaintext.fill": "i3d-rechnung",
+        "signature": "i3d-vertrag",
+        "chart.bar": "i3d-preise",
     ]
     let symbol: String
     let title: String
@@ -412,5 +532,81 @@ struct ProjectMenu: View {
         }
         .menuOrder(.fixed)
         .accessibilityLabel(T("Projekt wählen"))
+    }
+}
+
+
+/// Inhalt läuft oben unter Statusleiste/Kopf und unten unter die Leiste durch;
+/// die Ränder blenden weich aus (Liquid Glass ab iOS 26).
+struct SoftScrollEdges: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .scrollEdgeEffectStyle(.soft, for: .bottom)
+                .scrollEdgeEffectHidden(true, for: .top)
+                .toolbarBackground(.hidden, for: .navigationBar)
+                .overlay(alignment: .top) { GlassTopEdge() }
+        } else {
+            content.overlay(alignment: .top) { GlassTopEdge() }
+        }
+    }
+}
+
+
+/// Seitentitel (h1) ganz oben im Kopf, links (Stefan, 15.12.2026) — kein großer Titel mehr im Inhalt.
+struct PageTitleModifier: ViewModifier {
+    let title: String
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if #available(iOS 26.0, *) {
+                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title) }
+                        .sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title) }
+                }
+            }
+    }
+}
+
+struct PageTitleText: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.system(size: 26, weight: .heavy))
+            .tracking(-0.6)
+            .foregroundStyle(Palette.ink)
+            .fixedSize()
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension View {
+    func pageTitle(_ title: String) -> some View { modifier(PageTitleModifier(title: title)) }
+}
+
+
+/// Oberer Rand als Glas (Stefan, 15.12.2026): Inhalt verschwimmt beim Scrollen
+/// unter dem Kopf wie hinter Milchglas, statt weiß/schwarz auszublenden.
+struct GlassTopEdge: View {
+    var body: some View {
+        GeometryReader { geo in
+            // Nur im Kopf: oben 100 % Glas, zur Mitte des Kopfes 0 %. Pop-ups (kleiner Kopf): nichts.
+            let top = geo.safeAreaInsets.top
+            VStack(spacing: 0) {
+                if top > 40 {
+                    Rectangle().fill(.ultraThinMaterial)
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.4), .init(color: .clear, location: 0.82)], startPoint: .top, endPoint: .bottom))
+                        .frame(height: top)
+                }
+                Spacer(minLength: 0)
+            }
+            .ignoresSafeArea(edges: .top)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

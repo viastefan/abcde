@@ -35,7 +35,7 @@ struct InboxView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .pageBackground()
-        .navigationTitle(T("Eingang"))
+        .pageTitle(T("Eingang"))
         .toolbar {
             if unreadCount > 0 {
                 ToolbarItem(placement: .topBarTrailing) {

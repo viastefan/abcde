@@ -8,22 +8,26 @@ struct WelcomeView: View {
     @State private var showDemoChoice = false
     @State private var demoLoading = false
 
+    /// „Zeiten und Schichten\nfür dein Team." — feste Umbruchstelle statt Zufall.
+    private var tagline: String {
+        T("Zeiten und Schichten für dein Team.").replacingOccurrences(of: " für ", with: "\nfür ")
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 24)
-            // Iris-Punkte wie im Web statt Kachel (Stefan, 14.12.2026).
-            Image("LaunchLogo")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 120, height: 120)
-                .accessibilityHidden(true)
-            // Überschrift „fett + grau im selben Satz" wie im Web.
-            (Text(AppConfig.brandName + ". ").foregroundStyle(Palette.ink)
-                + Text(T("Zeiten und Schichten für dein Team.")).foregroundStyle(Palette.soft))
+            // Echte Aven-Iris, animiert (Stefan, 15.12.2026): feine Punkte, ruhige Drehung.
+            IrisOrb(size: 168)
+            // Überschrift „fett + grau im selben Satz" wie im Web, sauber umbrochen:
+            // „Schifta." / „Zeiten und Schichten" / „für dein Team."
+            (Text(AppConfig.brandName + ".\n").foregroundStyle(Palette.ink)
+                + Text(tagline).foregroundStyle(Palette.soft))
                 .font(.system(size: 30, weight: .heavy))
                 .tracking(-0.6)
+                .lineSpacing(2)
                 .multilineTextAlignment(.center)
-                .padding(.top, 28)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 26)
             Spacer(minLength: 24)
             VStack(spacing: 14) {
                 PrimaryButton(title: T("Anmelden")) { showLogin = true }
@@ -41,9 +45,12 @@ struct WelcomeView: View {
         .padding(.bottom, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .pageBackground()
+        .preferredColorScheme(.light)
         .sheet(isPresented: $showLogin) {
             LoginView()
+                .preferredColorScheme(.light)
                 .presentationDragIndicator(.visible)
+                .presentationCornerRadius(40)
         }
         .confirmationDialog(T("Demo ansehen"), isPresented: $showDemoChoice, titleVisibility: .visible) {
             Button(T("Als Leitung")) { startDemo(asWorker: false) }

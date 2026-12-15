@@ -98,8 +98,9 @@ final class APIClient {
     }
 
     /// Rohdaten einer Anfrage; wirft bei jedem Status außerhalb 2xx.
-    func raw(_ method: String, _ path: String, query: [String: String] = [:], body: [String: Any]? = nil) async throws -> (Data, HTTPURLResponse) {
-        let request = try makeRequest(method, path, query: query, body: body)
+    func raw(_ method: String, _ path: String, query: [String: String] = [:], body: [String: Any]? = nil, timeout: TimeInterval? = nil) async throws -> (Data, HTTPURLResponse) {
+        var request = try makeRequest(method, path, query: query, body: body)
+        if let timeout { request.timeoutInterval = timeout }
         let data: Data
         let response: URLResponse
         do {

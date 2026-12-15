@@ -8,6 +8,7 @@ struct TimesheetView: View {
     @EnvironmentObject private var state: AppState
     @State private var month: Date = TimesheetView.startOfMonth(Date())
     @State private var loadingPDF = false
+    @State private var showExport = false
     @State private var pdfURL: URL?
     @State private var wages: [WageLine] = []
 
@@ -79,7 +80,14 @@ struct TimesheetView: View {
                     }
                 }
 
-                PrimaryButton(title: T("Stundenzettel als PDF"), isLoading: loadingPDF) { openPDF() }
+                PrimaryButton(title: T("Stundenzettel laden"), isLoading: false) { showExport = true }
+                Button { openPDF() } label: {
+                    HStack(spacing: 8) {
+                        if loadingPDF { ProgressView() }
+                        Text(T("Nur diesen Monat als PDF")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                }
 
                 if monthShifts.isEmpty {
                     EmptyState(symbol: "clock", title: T("Keine Zeiten in diesem Monat"))
@@ -123,6 +131,9 @@ struct TimesheetView: View {
         .navigationTitle(T("Stundenzettel"))
         .navigationBarTitleDisplayMode(.inline)
         .quickLookPreview($pdfURL)
+        .sheet(isPresented: $showExport) {
+            TimesheetExportSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(36)
+        }
         .refreshable {
             await state.refreshShifts()
             await loadWages()
