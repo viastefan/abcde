@@ -2,6 +2,7 @@ import { randomUUID, timingSafeEqual } from "crypto";
 import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { findUser, saveUser } from "@/lib/auth";
+import { appLoginCode } from "@/lib/app-login";
 import { createDeviceSession } from "@/lib/sessions";
 import { acceptInvite, isInviteToken } from "@/lib/invites";
 import {
@@ -26,6 +27,7 @@ import type { Source, StoredUser } from "@/lib/types";
  */
 
 function fail(origin: string, from: string) {
+  if (from.startsWith("app:")) return NextResponse.redirect("schifta://auth?error=1");
   return NextResponse.redirect(new URL(`/${from}?oauth=fehler`, origin));
 }
 
@@ -35,7 +37,7 @@ async function stateOk(
   const jar = await cookies();
   const raw = jar.get(OAUTH_STATE_COOKIE)?.value || "";
   const [expected, fromRaw, inviteRaw, sourceRaw] = raw.split("|");
-  const from = fromRaw === "register" ? "register" : "login";
+  const from = fromRaw === "register" || /^app:[\w-]{43}$/.test(fromRaw || "") ? fromRaw : "login";
   const invite = isInviteToken(inviteRaw) ? inviteRaw : "";
   // Herkunft aus dem State-Cookie (vom Start-Link übernommen, bereinigt).
   const source = decodeSource(sourceRaw);
@@ -62,7 +64,7 @@ type OAuthProfile = {
   source?: Source;
 };
 
-async function signIn(origin: string, profile: OAuthProfile) {
+async function signIn(origin: string, profile: OAuthProfile, from = "login") {
   const cleanEmail = profile.email.trim().toLowerCase();
   const cleanName = profile.name.trim().slice(0, 80);
   let user = await findUser(cleanEmail);
@@ -108,6 +110,9 @@ async function signIn(origin: string, profile: OAuthProfile) {
     }
     if (changed) await saveUser(user);
   }
+
+  // In der App: statt Cookie ein Einmal-Code, den nur diese App einlösen kann.
+  if (from.startsWith("app:")) return NextResponse.redirect(`schifta://auth?code=${await appLoginCode(user.email, from.slice(4))}`);
 
   // Einladungslink + Social Login kombiniert: Die Einladung wird direkt
   // nach der Anmeldung angewendet — Firma + Rolle kommen aus dem Link.
@@ -173,7 +178,7 @@ async function handleGoogle(req: Request, url: URL): Promise<NextResponse> {
     provider: "google",
     invite,
     source,
-  });
+  }, from);
 }
 
 async function handleApple(req: Request, url: URL): Promise<NextResponse> {
@@ -222,7 +227,7 @@ async function handleApple(req: Request, url: URL): Promise<NextResponse> {
     }
   }
   // Apple liefert kein Profilbild — nur Name (erste Zustimmung) + E-Mail.
-  return signIn(url.origin, { email: claims.email, name, provider: "apple", invite, source });
+  return signIn(url.origin, { email: claims.email, name, provider: "apple", invite, source }, from);
 }
 
 export async function GET(req: Request, ctx: { params: Promise<{ provider: string }> }) {

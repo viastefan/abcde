@@ -20,8 +20,12 @@ import { encodeSource, sourceFromQuery } from "@/lib/source";
 export async function GET(req: Request, ctx: { params: Promise<{ provider: string }> }) {
   const { provider } = await ctx.params;
   const url = new URL(req.url);
-  const from = url.searchParams.get("from") === "register" ? "register" : "login";
-  const backTo = `/${from}`;
+  // Aus der iPhone-App (ASWebAuthenticationSession): zurück geht es über
+  // schifta://auth, der Schlüssel dazu (PKCE) liegt nur in der App.
+  const ch = url.searchParams.get("ch") || "";
+  const app = url.searchParams.get("from") === "app" && /^[\w-]{43}$/.test(ch);
+  const from = app ? `app:${ch}` : url.searchParams.get("from") === "register" ? "register" : "login";
+  const backTo = `/${app ? "login" : from}`;
   // Einladungslink-Kontext: Wer über /einladung/<token> kommt, behält die
   // Einladung durch den ganzen Login — der Callback wendet sie an, und
   // auch die ehrliche „wird eingerichtet"-Rückleitung behält sie.
@@ -51,6 +55,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   }
   const configured = provider === "google" ? googleConfig() : appleConfig();
   if (!configured) {
+    if (app) return NextResponse.redirect("schifta://auth?error=off");
     return NextResponse.redirect(new URL(`${backTo}?oauth=${provider}-off${inviteQs}${utmQs}`, url.origin));
   }
 

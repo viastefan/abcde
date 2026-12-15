@@ -6,7 +6,7 @@
  * Objekts (startet, läuft, pausiert) und darunter die weiteren Einsätze des Tages
  * als Zeilen. Die Logik (Start, Pause, Ende, Standort, Offline) bleibt in Clock.
  */
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "@/lib/i18n/client";
 import { useSiteColors, useSiteLook } from "@/lib/site-look";
 import type { ScheduleEntry, Shift } from "@/lib/types";
@@ -60,6 +60,7 @@ export default function DayCard({
   shift,
   entries,
   doneNames,
+  ended,
   current,
   objectName,
   clock,
@@ -86,6 +87,8 @@ export default function DayCard({
   entries: ScheduleEntry[];
   /** Heute abgeschlossene Objekte (klein geschrieben). */
   doneNames: Set<string>;
+  /** Heute beendete Schichten; jede bleibt fünf Minuten als kleine Zeile stehen. */
+  ended: { id: string; name: string; startAt: string; endAt: string }[];
   /** Der Einsatz, der in der großen Karte steht. */
   current: ScheduleEntry | null;
   objectName: string;
@@ -117,7 +120,16 @@ export default function DayCard({
   const done = entries.filter((e) => doneNames.has(nameOf(e).toLowerCase())).length;
   const allDone = !shift && entries.length > 0 && done === entries.length;
   // Ist alles fertig, stehen alle Einsätze des Tages als Zeilen darunter.
-  const others = entries.filter((e) => allDone || e.id !== current?.id);
+  // Fertiges wandert nach fünf Minuten in die Zeiten (Stefan, 15.12.2026).
+  const others = entries.filter((e) => e.id !== current?.id && !doneNames.has(nameOf(e).toLowerCase()));
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    setNow(Date.now());
+    const i = window.setInterval(() => setNow(Date.now()), 10_000);
+    return () => window.clearInterval(i);
+  }, [ended.length]);
+  const fresh = ended.filter((s) => now - Date.parse(s.endAt) < 5 * 60_000).sort((a, b) => b.endAt.localeCompare(a.endAt));
+  const hm = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
   const day = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -135,6 +147,14 @@ export default function DayCard({
           {CalIcon}
         </button>
       </header>
+
+      {fresh.map((s) => (
+        <button key={s.id} type="button" className="dc-ended" style={{ ["--obj" as string]: colorOf(s.name) }} onClick={() => onOpen(null)}>
+          <i aria-hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 12.6 4.3 4.3 8.7-9.4" /></svg></i>
+          <span><b>{s.name || t("shift.shift")}</b>{t("day.rowDone")}</span>
+          <time>{hm(s.startAt)} {t("absence.until")} {hm(s.endAt)}</time>
+        </button>
+      ))}
 
       {allDone ? (
         <div className="dc-alldone">

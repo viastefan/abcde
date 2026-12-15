@@ -1085,10 +1085,13 @@ export default function Clock({
       .filter((s) => s.status === "done" && s.label && new Date(s.startAt).toDateString() === new Date().toDateString())
       .map((s) => s.label!.trim().toLowerCase()),
   );
+  const endedToday = allShifts
+    .filter((s) => s.status === "done" && s.endAt && new Date(s.endAt).toDateString() === new Date().toDateString())
+    .map((s) => ({ id: s.id, name: s.label?.trim() || "", startAt: s.startAt, endAt: s.endAt! }));
   const isOpenEntry = (e: ScheduleEntry) => !doneToday.has(entryName(e).toLowerCase());
   const currentEntry: ScheduleEntry | null = active
     ? todayEntries.find((e) => entryName(e).toLowerCase() === (activeObjectName || "").trim().toLowerCase()) || null
-    : todayEntries.find((e) => e.id === pickedEntry && isOpenEntry(e)) || (label.trim() ? null : todayEntries.find(isOpenEntry) || null);
+    : todayEntries.find((e) => e.id === pickedEntry && isOpenEntry(e)) || (label.trim() && !doneToday.has(label.trim().toLowerCase()) ? null : todayEntries.find(isOpenEntry) || null);
 
   /* Vor dem Start: Zeigt das Eingabe-Label auf ein bekanntes Objekt,
      steht dessen Karte schon oben (Orientierung vor dem Start). */
@@ -1196,8 +1199,9 @@ export default function Clock({
           shift={active || null}
           entries={todayEntries}
           doneNames={doneToday}
+          ended={endedToday}
           current={currentEntry}
-          objectName={active ? activeObjectName || "" : currentEntry ? entryName(currentEntry) : label.trim()}
+          objectName={active ? activeObjectName || "" : currentEntry ? entryName(currentEntry) : doneToday.has(label.trim().toLowerCase()) ? "" : label.trim()}
           clock={timerText(active ? Math.max(0, grossActive - breakMsTotal(active, nowMs)) : 0)}
           pauseClock={openBreak ? timerText(serverNow() - new Date(openBreak.startAt).getTime()) : ""}
           breakText={active && breakMsTotal(active, nowMs) >= 60_000 ? formatDuration(breakMsTotal(active, nowMs)) : ""}

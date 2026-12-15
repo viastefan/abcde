@@ -448,3 +448,15 @@
 .vo-pend > div .vo-main { background: var(--color-ink); }
 .vo-foot { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom)); font-size: 14px; font-weight: 600; color: var(--color-soft); }
 .aik-mic.is-voice { color: var(--color-paper); background: var(--color-ink); }
+
+/* Eben beendet: fünf Minuten als kleine Zeile, fährt aus der großen Karte zusammen. */
+.dc-ended { display: flex; width: 100%; align-items: center; gap: 13px; margin-top: 10px; min-height: 64px; padding: 10px 20px 10px 12px; border-radius: 99px; background: color-mix(in srgb, var(--obj) 12%, var(--pg-card, #fff)); text-align: left; overflow: hidden; animation: dc-fold .75s cubic-bezier(.32,.72,0,1) both; }
+html:not(.dark) .dc-ended { background: color-mix(in srgb, var(--obj) 11%, #fff); }
+.dc-ended i { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--obj); color: #fff; }
+.dc-ended span { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: var(--color-soft); }
+.dc-ended b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 740; letter-spacing: -.02em; color: var(--color-ink); }
+.dc-ended time { flex: none; font-size: 15.5px; font-weight: 690; font-variant-numeric: tabular-nums; }
+@keyframes dc-fold { from { min-height: 320px; border-radius: 34px; background: var(--obj); } }
+@media (prefers-reduced-motion: reduce) { .dc-ended { animation: none; } }
+.dc-ended + * { margin-top: 8px; }
+@media (max-width: 640px) { .dc-ended b { white-space: normal; line-height: 1.15; } .dc-ended { border-radius: 34px; } }

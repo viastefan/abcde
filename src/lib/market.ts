@@ -116,7 +116,7 @@ export async function postGig(company: Company, u: StoredUser, raw: Record<strin
   // Unter dem Mindestlohn der Branche geht nichts raus, auch nicht als Festpreis.
   if (!Number.isFinite(amount) || amount <= 0 || amount > 20_000 || (type === "stunde" ? amount : amount / (minutes / 60)) < 15) throw new MarketError("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.");
   const spots = Math.min(20, Math.max(1, Math.round(Number(raw.spots) || 1)));
-  const s = (company.sites || []).find((x) => x.id === raw.siteId);
+  const s = (company.sites || []).find((x) => x.id === raw.siteId || (txt(raw.site, 80) && low(x.name) === low(txt(raw.site, 80))));
   const place = s ? null : placeOf(raw.place);
   if (!s && !place) throw new MarketError("Wo ist der Auftrag?");
   const gig: Gig = {
