@@ -70,6 +70,7 @@ struct HomeView: View {
                     if state.lens != .client {
                         TodayContainer(
                             isLead: isLead,
+                            overview: overview,
                             selectedSite: $selectedSite,
                             onStart: startTapped,
                             onPause: { act("pause") },
@@ -77,6 +78,7 @@ struct HomeView: View {
                             onEnd: { confirmEnd = true },
                             onOpen: { shiftTarget = $0 }
                         )
+                        .padding(.horizontal, -10)
                     } else {
                         ShiftCard(
                             shift: state.activeShift,
@@ -98,10 +100,11 @@ struct HomeView: View {
                         }
                     }
 
+                    // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
+                    TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
+
                     if state.lens != .client { QuickAccessStrip(isLead: isLead).padding(.top, 4) }
                     if isLead && !overview.isEmpty { TeamCard(members: overview) }
-
-                    TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
 
                     if !isLead { PointsChip() }
 
@@ -127,6 +130,7 @@ struct HomeView: View {
                 .padding(.top, 6)
                 .padding(.bottom, 32)
             }
+            .avenPullAtEnd(state.lens != .client)
             .pageBackground()
             .refreshable {
                 await state.refreshAll()
@@ -167,6 +171,7 @@ struct HomeView: View {
                     try? await Task.sleep(nanoseconds: 20_000_000_000)
                     if Task.isCancelled { break }
                     await state.refreshShifts()
+                    await state.refreshTasks()
                     await loadOverview()
                 }
             }
@@ -397,6 +402,8 @@ struct ShiftCard: View {
     let shift: Shift?
     var next: ScheduleEntry? = nil
     var more: Int = 0
+    /// Nur für die Leitung gefüllt: daraus zeigt die Karte, wer gerade vor Ort arbeitet.
+    var overview: [OverviewMember] = []
     let sites: [JobSite]
     @Binding var selectedSite: String?
     @EnvironmentObject private var state: AppState
@@ -423,6 +430,10 @@ struct ShiftCard: View {
                 running(shift)
                     .padding(22)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .background {
+                        LiveGlow(paused: shift.isPaused)
+                            .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    }
                     .background(
                         CardWave(color: tint(shift.label), calm: shift.isPaused),
                         in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
@@ -502,6 +513,10 @@ struct ShiftCard: View {
                 .accessibilityLabel(T("Schicht starten"))
             }
 
+            if let here = next?.label ?? next?.title ?? selectedSite {
+                OnSiteCrew(site: here, overview: overview, own: nil)
+            }
+
             if !sites.isEmpty || true {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -573,7 +588,7 @@ struct ShiftCard: View {
         let accent = tint(shift.label)
         return VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center, spacing: 12) {
-                if !site.isEmpty { SiteBadge(name: site, size: 46, onColor: true) }
+                if !site.isEmpty { SitePhotoBadge(name: site, size: 46, onColor: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(site.isEmpty ? T("Schicht") : site)
                         .font(.system(size: 24, weight: .heavy)).tracking(-0.5)
@@ -582,14 +597,7 @@ struct ShiftCard: View {
                         .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.72))
                 }
                 Spacer(minLength: 8)
-                HStack(spacing: 6) {
-                    if paused { Image(systemName: "pause.fill").font(.system(size: 11, weight: .heavy)) }
-                    else { PulseDot() }
-                    Text(paused ? T("Pause") : T("Läuft")).font(.system(size: 13.5, weight: .heavy))
-                }
-                .foregroundStyle(paused ? accent : .white)
-                .padding(.horizontal, 11).padding(.vertical, 7)
-                .background(paused ? Color.white : Color.white.opacity(0.22), in: Capsule())
+                ShiftStatusPill(paused: paused, accent: accent)
             }
 
             VStack(alignment: .leading, spacing: 4) {
@@ -627,10 +635,12 @@ struct ShiftCard: View {
                 }
             }
 
-            HStack(spacing: 8) {
-                fact(Fmt.time(iso: shift.startAt), T("Beginn"))
-                fact(shift.breakMs() >= 60_000 ? Fmt.duration(ms: shift.breakMs()) : "–", T("Pause gesamt"))
+            if !paused && shift.breakMs() >= 60_000 {
+                Label(T("Pause bisher %@", Fmt.duration(ms: shift.breakMs())), systemImage: "cup.and.saucer.fill")
+                    .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
             }
+
+            OnSiteCrew(site: site, overview: overview, own: shift)
 
             ShiftMapPreview(site: sites.first { $0.name.lowercased() == site.lowercased() })
 
@@ -689,13 +699,151 @@ struct ShiftCard: View {
     }
 }
 
-/// Kleiner pulsierender Punkt für „Läuft".
-struct PulseDot: View {
-    @State private var on = false
+/// Wer gerade am Objekt arbeitet, als Profilbilder auf der Heute-Karte (nur Leitung).
+/// Die eigene Schicht kommt direkt aus dem App-Stand, das Team aus der Übersicht (alle 20 s).
+struct OnSiteCrew: View {
+    @EnvironmentObject private var state: AppState
+    let site: String
+    let overview: [OverviewMember]
+    let own: Shift?
+
+    private struct Person: Identifiable, Equatable {
+        let id: String
+        let name: String
+        let label: String
+        let paused: Bool
+    }
+
+    private var people: [Person] {
+        guard !overview.isEmpty, !site.isEmpty else { return [] }
+        let key = site.lowercased()
+        let me = state.me?.email.lowercased()
+        var list: [Person] = []
+        if let own, let me {
+            let name = overview.first { $0.id == me }?.displayName ?? state.firstName
+            list.append(Person(id: me, name: name, label: T("Du"), paused: own.isPaused))
+        }
+        for m in overview where m.id != me {
+            guard let a = m.active, (a.label ?? "").lowercased() == key || (a.site?.name ?? "").lowercased() == key else { continue }
+            let first = m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName
+            list.append(Person(id: m.id, name: m.displayName, label: first, paused: a.status == "paused"))
+        }
+        return list
+    }
+
     var body: some View {
-        Circle().fill(Color(hex: 0x7CF2A0)).frame(width: 8, height: 8)
-            .overlay(Circle().stroke(Color(hex: 0x7CF2A0).opacity(on ? 0 : 0.7), lineWidth: 2).scaleEffect(on ? 2.4 : 1))
-            .onAppear { withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { on = true } }
+        let all = people
+        if !all.isEmpty {
+            HStack(spacing: 12) {
+                HStack(spacing: -10) {
+                    ForEach(all.prefix(4)) { p in
+                        Avatar(name: p.name, size: 38, email: p.id)
+                            .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+                            .opacity(p.paused ? 0.6 : 1)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                    if all.count > 4 {
+                        Text(verbatim: "+\(all.count - 4)").font(.system(size: 14, weight: .heavy)).foregroundStyle(Palette.ink)
+                            .frame(width: 38, height: 38).background(Palette.surface, in: Circle())
+                            .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+                    }
+                }
+                Text(T("Vor Ort: %@", all.map { $0.paused ? T("%@ (Pause)", $0.label) : $0.label }.joined(separator: ", ")))
+                    .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                    .lineLimit(2)
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            .animation(.schifta, value: all)
+        }
+    }
+}
+
+/// „Läuft" als ruhig schwingende Balken statt Punkt: man sieht sofort, dass die Zeit läuft.
+struct LiveBars: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var color: Color = .white
+    var height: CGFloat = 14
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: height * 0.18) {
+                ForEach(0..<4, id: \.self) { i in
+                    Capsule().fill(color).frame(width: height * 0.2, height: bar(i, t))
+                }
+            }
+            .frame(height: height)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func bar(_ i: Int, _ t: Double) -> CGFloat {
+        guard !reduceMotion else { return height * 0.7 }
+        let speed: Double = i.isMultiple(of: 2) ? 2.6 : 3.5
+        let wave: Double = 0.5 + 0.5 * sin(t * speed + Double(i) * 1.3)
+        return height * CGFloat(0.35 + 0.65 * wave)
+    }
+}
+
+/// Status-Pille der Schicht, auf der farbigen Karte und im Schicht-Blatt gleich.
+struct ShiftStatusPill: View {
+    let paused: Bool
+    /// Objektfarbe; auf der Karte weiß auf Farbe, im Blatt Farbe auf hell.
+    let accent: Color
+    var onColor = true
+
+    var body: some View {
+        HStack(spacing: 7) {
+            if paused { Image(systemName: "pause.fill").font(.system(size: 12, weight: .heavy)) }
+            else { LiveBars(color: onColor ? .white : accent, height: 14) }
+            Text(paused ? T("Pause") : T("Läuft")).font(.system(size: 14, weight: .heavy)).contentTransition(.opacity)
+        }
+        .foregroundStyle(onColor && !paused ? Color.white : accent)
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(onColor ? (paused ? Color.white : Color.white.opacity(0.22)) : accent.opacity(0.13), in: Capsule())
+        .animation(.schifta, value: paused)
+    }
+}
+
+/// Leise Bewegung hinter der laufenden Karte: zwei weiche Lichter ziehen langsam, alle
+/// paar Sekunden streicht ein Schimmer darüber. Steht in der Pause und bei „Bewegung reduzieren".
+struct LiveGlow: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var paused = false
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 24, paused: paused || reduceMotion)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            Canvas { g, size in draw(&g, size, t) }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func draw(_ g: inout GraphicsContext, _ size: CGSize, _ t: Double) {
+        let x1: Double = 0.25 + 0.28 * sin(t * 0.32)
+        let y1: Double = 0.2 + 0.16 * cos(t * 0.27)
+        let x2: Double = 0.8 + 0.22 * cos(t * 0.24)
+        let y2: Double = 0.72 + 0.2 * sin(t * 0.3)
+        light(&g, size, x1, y1, 0.2)
+        light(&g, size, x2, y2, 0.13)
+        guard !paused, !reduceMotion else { return }
+        let cycle: Double = t.truncatingRemainder(dividingBy: 9) / 2.6
+        guard cycle < 1 else { return }
+        let w = size.width * 0.7
+        let x = -w + (size.width + 2 * w) * CGFloat(cycle)
+        let sheen = Gradient(colors: [.white.opacity(0), .white.opacity(0.16), .white.opacity(0)])
+        let from = CGPoint(x: x - w / 2, y: 0)
+        let to = CGPoint(x: x + w / 2, y: w * 0.35)
+        g.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(sheen, startPoint: from, endPoint: to))
+    }
+
+    private func light(_ g: inout GraphicsContext, _ size: CGSize, _ x: Double, _ y: Double, _ strength: Double) {
+        let center = CGPoint(x: size.width * CGFloat(x), y: size.height * CGFloat(y))
+        let glow = Gradient(colors: [.white.opacity(strength), .white.opacity(0)])
+        let radius = max(size.width, size.height) * 0.62
+        g.fill(Path(CGRect(origin: .zero, size: size)), with: .radialGradient(glow, center: center, startRadius: 0, endRadius: radius))
     }
 }
 

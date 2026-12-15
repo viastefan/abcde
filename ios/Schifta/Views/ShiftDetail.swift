@@ -84,7 +84,7 @@ struct ShiftDetailSheet: View {
                     locationCard
                     timesheetCard
                     if !tasksHere.isEmpty { tasksCard }
-                    if state.lens != .admin { EmployerCard() }
+                    EmployerCard()
                     if let note = entry?.note, !note.isEmpty {
                         Card(padding: 18) {
                             VStack(alignment: .leading, spacing: 6) {
@@ -100,7 +100,14 @@ struct ShiftDetailSheet: View {
                 .padding(.bottom, 40)
             }
             .pageBackground()
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(T("Fertig")) { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                    }
+                    .accessibilityLabel(T("Schließen"))
+                }
+            }
             .confirmationDialog(T("Schicht beenden?"), isPresented: $confirmEnd, titleVisibility: .visible) {
                 Button(T("Schicht beenden")) { if let a = active { Task { await state.shiftAction("stop", shift: a); dismiss() } } }
                 Button(T("Abbrechen"), role: .cancel) {}
@@ -119,25 +126,44 @@ struct ShiftDetailSheet: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                let live = isLive
-                let paused = live && (active?.isPaused ?? false)
-                Circle().fill(live ? (paused ? Palette.sun : Palette.live) : Palette.faint).frame(width: 10, height: 10)
-                Text(live ? (paused ? T("Pause") : T("Läuft")) : T("Geplant"))
-                    .font(.system(size: 13, weight: .heavy)).textCase(.uppercase)
-                    .foregroundStyle(Palette.soft)
+            if isLive {
+                ShiftStatusPill(paused: active?.isPaused ?? false, accent: Palette.live, onColor: false)
+            } else {
+                Text(T("Geplant")).font(.system(size: 14, weight: .heavy)).foregroundStyle(Palette.soft)
+                    .padding(.horizontal, 12).padding(.vertical, 8).background(Palette.fill, in: Capsule())
             }
             Text(title).font(.system(size: 32, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
-            if let e = entry {
-                Text([dayText(e.date), e.timeRange.isEmpty ? nil : T("%@ Uhr", e.timeRange)].compactMap { $0 }.joined(separator: " · "))
-                    .font(Typo.body).foregroundStyle(Palette.soft)
+            // Tag und Schicht (Stefan, 15.12.2026): Tag kräftig, Schicht dezent darunter.
+            VStack(alignment: .leading, spacing: 2) {
+                if let day = dayLine { Text(day).foregroundStyle(Palette.ink) }
+                if let line = shiftLine { Text(line).foregroundStyle(Palette.soft) }
             }
+            .font(.system(size: 20, weight: .bold)).tracking(-0.3)
         }
     }
 
-    private func dayText(_ key: String?) -> String? {
-        guard let key, let date = Fmt.date(fromDayKey: key) else { return nil }
-        return key == Fmt.dayKey(Date()) ? T("Heute") : Fmt.dayLong(date)
+    /// Tag, an dem die Schicht begonnen hat (bei Nachtschichten also der Vortag), sonst der geplante Tag.
+    private var shiftDay: Date? {
+        if isLive, let start = active?.startDate { return start }
+        if let e = entry { return Fmt.date(fromDayKey: e.date) }
+        return nil
+    }
+
+    private var dayLine: String? {
+        if let d = shiftDay { return Fmt.dayLong(d) }
+        return siteName == nil ? Fmt.dayLong(Date()) : nil
+    }
+
+    /// Geplante Zeit, falls es für Tag und Objekt einen Einsatz gibt, sonst der echte Beginn.
+    private var shiftLine: String? {
+        var plan = entry
+        if plan == nil, let d = shiftDay, let name = siteName?.lowercased(), !name.isEmpty {
+            let key = Fmt.dayKey(d)
+            plan = state.schedule.first { $0.date == key && ($0.label ?? $0.title ?? "").lowercased() == name }
+        }
+        if let range = plan?.timeRange, !range.isEmpty { return T("Schicht %@ Uhr", range) }
+        if isLive, let a = active { return T("Schicht seit %@ Uhr", Fmt.time(iso: a.startAt)) }
+        return nil
     }
 
     // MARK: Zeituhr
@@ -193,6 +219,9 @@ struct ShiftDetailSheet: View {
         }
         .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            LiveGlow(paused: shift.isPaused).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        }
         .background(
             LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
             in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
@@ -248,13 +277,25 @@ struct ShiftDetailSheet: View {
                             Label(line, systemImage: "mappin.and.ellipse").font(Typo.body).foregroundStyle(Palette.ink)
                         }
                         if let s = site {
-                            Button { route(s) } label: {
-                                Label(T("Route"), systemImage: "arrow.triangle.turn.up.right.diamond.fill")
-                                    .font(Typo.strong).foregroundStyle(Palette.ink)
-                                    .padding(.horizontal, 14).padding(.vertical, 9)
-                                    .background(Palette.fill, in: Capsule())
+                            HStack(spacing: 10) {
+                                NavigationLink {
+                                    ObjectDetailView(row: ObjectRow(id: s.name, name: s.name, address: s.addressLine, imageUrl: SiteIconStore.shared.photos[s.name.lowercased()]))
+                                } label: {
+                                    Label(T("Zum Objekt"), systemImage: "building.2.fill")
+                                        .font(Typo.strong).foregroundStyle(Palette.startGlyph).lineLimit(1).minimumScaleFactor(0.8)
+                                        .frame(maxWidth: .infinity, minHeight: 50)
+                                        .background(Palette.ink, in: Capsule())
+                                }
+                                .buttonStyle(PressStyle())
+                                Button { route(s) } label: {
+                                    Label(T("Route"), systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                                        .font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                                        .frame(maxWidth: .infinity, minHeight: 50)
+                                        .background(Palette.fill, in: Capsule())
+                                }
+                                .buttonStyle(PressStyle())
                             }
-                            .buttonStyle(PressStyle())
+                            .padding(.top, 4)
                         }
                     }
                     .padding(18)

@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreLocation
 
 /// Eigenes Zeichen je Objekt (Stefan, 15.12.2026): Bei 20 Objekten erkennt man
 /// sie sofort am Icon und an der Farbe — in Aufgaben, Plan, Heute und Objekte.
@@ -65,6 +66,8 @@ final class SiteIconStore: ObservableObject {
     static let shared = SiteIconStore()
     @Published var icons: [String: String] = [:]
     @Published var colors: [String: UInt32] = [:]
+    /// Hochgeladene Objekt-Fotos (Adresse je Objektname).
+    @Published var photos: [String: String] = [:]
     private var loadedAt: Date?
 
     /// Auswahl im Objekt-Editor: ruhige, klare Farben.
@@ -80,6 +83,12 @@ final class SiteIconStore: ObservableObject {
 
     func set(_ name: String, _ id: String) { icons[name.lowercased()] = id }
     func setColor(_ name: String, _ hex: UInt32) { colors[name.lowercased()] = hex }
+
+    func setPhotos(_ records: [SiteRecord]) {
+        var map: [String: String] = [:]
+        for s in records { if let u = s.imageUrl, !u.isEmpty { map[s.name.lowercased()] = u } }
+        if map != photos { photos = map }
+    }
 
     static func parse(_ s: String?) -> UInt32? {
         guard let s, s.hasPrefix("#"), s.count == 7 else { return nil }
@@ -98,6 +107,7 @@ final class SiteIconStore: ObservableObject {
             }
             icons = map
             colors = cols
+            setPhotos(r.sites?.items ?? [])
             loadedAt = Date()
         }
     }
@@ -127,6 +137,57 @@ struct SiteBadge: View {
             .overlay(RoundedRectangle(cornerRadius: size * 0.32, style: .continuous).stroke(.white.opacity(0.22), lineWidth: 1))
             .shadow(color: c.opacity(0.28), radius: size * 0.12, y: size * 0.06)
             .accessibilityHidden(true)
+    }
+}
+
+/// Echtes Bild vom Objekt statt Icon (Stefan, 15.12.2026): hochgeladenes Foto, sonst
+/// Straßenansicht/Satellit wie unter „Objekte". Bis es da ist, steht das Icon dort.
+struct SitePhotoBadge: View {
+    @EnvironmentObject private var state: AppState
+    let name: String
+    var size: CGFloat = 46
+    var onColor: Bool = false
+    @ObservedObject private var store = SiteIconStore.shared
+    @State private var auto: UIImage?
+
+    private var photo: URL? { absoluteURL(store.photos[name.lowercased()]) }
+    private var coordinate: CLLocationCoordinate2D? {
+        guard let s = state.sites.first(where: { $0.name.lowercased() == name.lowercased() }),
+              let lat = s.lat, let lng = s.lng, !(lat == 0 && lng == 0) else { return nil }
+        return CLLocationCoordinate2D(latitude: lat, longitude: lng)
+    }
+
+    var body: some View {
+        Group {
+            if let photo {
+                AsyncImage(url: photo) { phase in
+                    if let img = phase.image { framed(img) } else { icon }
+                }
+            } else if let auto {
+                framed(Image(uiImage: auto)).transition(.opacity)
+            } else {
+                icon
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+        .task(id: "\(name)|\(photo?.absoluteString ?? "")|\(coordinate?.latitude ?? 0)|\(coordinate?.longitude ?? 0)") {
+            guard photo == nil, let c = coordinate else { return }
+            // Eigener Schlüssel: das kleine Bild darf das große der Objekt-Seite nicht ersetzen.
+            let img = await PlaceImageCache.shared.image(for: name.lowercased() + "#badge", coordinate: c, size: CGSize(width: 200, height: 200))
+            guard !Task.isCancelled else { return }
+            withAnimation(.schifta) { auto = img }
+        }
+    }
+
+    private var icon: some View { SiteBadge(name: name, size: size, onColor: onColor) }
+
+    private func framed(_ image: Image) -> some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
+        return image.resizable().scaledToFill()
+            .frame(width: size, height: size)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(.white.opacity(onColor ? 0.9 : 0.22), lineWidth: onColor ? 2 : 1))
     }
 }
 
@@ -243,7 +304,7 @@ struct CreateHubSheet: View {
     }
 
     private func tap(_ k: CreateKind) {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.tap()
         pick(k); dismiss()
     }
 }

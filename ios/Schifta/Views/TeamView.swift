@@ -239,6 +239,7 @@ struct SitesView: View {
         if let res: SitesResponse = try? await state.api.get("api/sites", cacheKey: "sites") {
             let fresh = res.sites?.items ?? []
             if fresh != records { records = fresh }
+            SiteIconStore.shared.setPhotos(fresh)
             for s in fresh { if let i = s.icon, !i.isEmpty { SiteIconStore.shared.set(s.name, i) }; if let c = SiteIconStore.parse(s.color) { SiteIconStore.shared.setColor(s.name, c) } }
         }
         if state.lens == .admin, let o: ObjectsResponse = try? await state.api.get("api/objects", cacheKey: "objects") { rows = o.objects ?? [] }

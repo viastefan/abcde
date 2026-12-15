@@ -44,7 +44,7 @@ struct MiniSearch: View {
         }
         return src.prefix(5).map { t in
             Hit(id: "t-" + t.id, lead: t.siteName.map { .site($0) } ?? .symbol("checklist"), title: t.title ?? T("Aufgabe"),
-                sub: [t.siteName, t.totalCount > 0 ? "\(t.doneCount)/\(t.totalCount)" : nil, t.isHigh ? T("Wichtig") : nil].compactMap { $0 }.joined(separator: " · "),
+                sub: [t.siteName, t.isHigh ? T("Wichtig") : nil].compactMap { $0 }.joined(separator: " · "),
                 progress: t.totalCount > 0 ? Double(t.doneCount) / Double(t.totalCount) : nil,
                 run: { focused = false; openTask = t.id })
         }
@@ -88,6 +88,7 @@ struct MiniSearch: View {
                     .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
                 }
                 .buttonStyle(PressStyle())
+                .avenSwipeUp()
                 .padding(.bottom, 56)
                 .ignoresSafeArea(.keyboard)
                 .transition(.opacity)

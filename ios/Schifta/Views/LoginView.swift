@@ -42,14 +42,15 @@ struct LoginView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text(step == .email ? T("Mit E-Mail anmelden") : T("Code eingeben"))
-                        .font(Typo.largeTitle)
-                        .foregroundStyle(Palette.ink)
-                    Text(step == .email
-                         ? T("Wir schicken dir einen Code mit sechs Ziffern. Ein Passwort brauchst du nicht.")
-                         : T("Der Code ist unterwegs an %@.", cleanEmail))
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.soft)
+                    DotIcon(name: step == .email ? "i3d-chat" : "i3d-freigabe", size: 84)
+                        .id(step)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 4)
+                    (Text((step == .email ? T("Mit E-Mail anmelden") : T("Code eingeben")) + ". ").foregroundStyle(Palette.ink)
+                        + Text(step == .email ? T("Wir schicken dir einen Code, ganz ohne Passwort.") : T("Der Code ist unterwegs an %@.", cleanEmail)).foregroundStyle(Palette.soft))
+                        .font(.system(size: 26, weight: .heavy))
+                        .tracking(-0.6)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     if step == .email {
                         TextField(T("E-Mail"), text: $email)

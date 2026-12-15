@@ -39,7 +39,7 @@ struct TaskCheck: View {
             .contentShape(Rectangle().inset(by: -8))
         }
         .buttonStyle(.plain)
-        .sensoryFeedback(.success, trigger: done) { _, new in new }
+        .sensoryFeedback(.success, trigger: done) { _, new in new && Haptics.enabled }
         .onChange(of: done) { _, new in
             guard new else { burst = false; return }
             burst = false
@@ -55,6 +55,30 @@ struct TaskCheck: View {
     }
 }
 
+// MARK: - Mini-Zähler
+
+/// Kleiner „1/2"-Container neben der Aufgabe (Stefan, 15.12.2026); die Zahl rollt live mit.
+struct TaskCountChip: View {
+    let done: Int
+    let total: Int
+    private var full: Bool { total > 0 && done >= total }
+
+    var body: some View {
+        Text(verbatim: "\(done)/\(total)")
+            .font(.system(size: 14, weight: .bold))
+            .monospacedDigit()
+            .contentTransition(.numericText(value: Double(done)))
+            .foregroundStyle(full ? Palette.live : Palette.soft)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(full ? Palette.live.opacity(0.12) : Palette.fill, in: Capsule())
+            .animation(.schifta, value: done)
+            .accessibilityLabel(T("%d von %d Bereichen erledigt", done, total))
+    }
+}
+
 // MARK: - Zeile (ohne Karte, wie Muse)
 
 struct TaskRowView: View {
@@ -65,6 +89,8 @@ struct TaskRowView: View {
     @State private var local: Bool?
 
     private var done: Bool { local ?? task.isComplete }
+    /// Beim Abhaken sofort der Zielstand, sonst der echte Stand der Bereiche.
+    private var shownCount: Int { local.map { $0 ? task.totalCount : 0 } ?? task.doneCount }
 
     private var meta: String {
         var parts: [String] = []
@@ -72,7 +98,6 @@ struct TaskRowView: View {
         if let time = task.dueTime, !time.isEmpty { parts.append(T("%@ Uhr", time)) }
         if let site = task.siteName, !site.isEmpty { parts.append(site) }
         if let assignee { parts.append(assignee) }
-        if task.totalCount > 0 { parts.append("\(task.doneCount)/\(task.totalCount)") }
         var text = parts.joined(separator: " · ")
         if let note = task.note, !note.isEmpty { text += (text.isEmpty ? "" : "\n") + note }
         return text
@@ -104,6 +129,9 @@ struct TaskRowView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            if task.totalCount > 1 {
+                TaskCountChip(done: shownCount, total: task.totalCount).padding(.top, 3)
+            }
             Menu {
                 NavigationLink { TaskDetailView(taskId: task.id) } label: { Label(T("Öffnen"), systemImage: "arrow.up.right") }
                 Button { toggleAll() } label: {

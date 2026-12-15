@@ -54,6 +54,7 @@ struct FirstStepsCard: View {
     @AppStorage("schifta.firstSteps.off") private var off = false
     @State private var imports: Int?
     @State private var members = 0
+    @State private var importing = false
     @State private var open: String?
     @State private var a = ""
     @State private var b = ""
@@ -83,15 +84,12 @@ struct FirstStepsCard: View {
                     step("site", "i3d-objekte", T("Erstes Objekt"), siteDone, T("Anlegen"))
                     step("person", "i3d-team", T("Ersten Mitarbeiter einladen"), personDone, T("Einladen"))
                     HStack(spacing: 12) {
-                        Image("i3d-dokumente").resizable().scaledToFit().frame(width: 36, height: 36).opacity(importDone ? 0.5 : 1)
+                        DotIcon(name: "i3d-dokumente", size: 36, ambient: false).opacity(importDone ? 0.5 : 1)
                         Text(T("Daten übernehmen")).font(.system(size: 16, weight: .semibold)).foregroundStyle(importDone ? Palette.faint : Palette.ink)
                             .strikethrough(importDone, color: Palette.faint)
                         Spacer(minLength: 0)
                         if importDone { doneMark } else {
-                            NavigationLink {
-                                WebSectionView(section: nil, tab: "admin").ignoresSafeArea(edges: .bottom).background(Palette.paper)
-                                    .navigationTitle(T("Daten übernehmen")).navigationBarTitleDisplayMode(.inline)
-                            } label: { pill(T("Starten")) }
+                            Button { importing = true } label: { pill(T("Starten")) }.buttonStyle(PressStyle())
                         }
                     }
                     .frame(minHeight: 52)
@@ -102,6 +100,9 @@ struct FirstStepsCard: View {
             }
         }
         .task { await load() }
+        .sheet(isPresented: $importing, onDismiss: { Task { await load() } }) {
+            ImportFlow().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
     }
 
     private var doneMark: some View {
@@ -118,7 +119,7 @@ struct FirstStepsCard: View {
     private func step(_ key: String, _ image: String, _ title: String, _ done: Bool, _ cta: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                Image(image).resizable().scaledToFit().frame(width: 36, height: 36).opacity(done ? 0.5 : 1)
+                DotIcon(name: image, size: 36, ambient: false).opacity(done ? 0.5 : 1)
                 Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(done ? Palette.faint : Palette.ink)
                     .strikethrough(done, color: Palette.faint)
                 Spacer(minLength: 0)

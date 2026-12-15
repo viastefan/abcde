@@ -14,6 +14,7 @@ struct SettingsView: View {
     @EnvironmentObject private var language: L10n
     @Environment(\.openURL) private var openURL
 
+    @AppStorage(Haptics.key) private var haptics = true
     @State private var avatarPick: PhotosPickerItem?
     @State private var showAvatarPicker = false
     @State private var showEditAccount = false
@@ -22,6 +23,7 @@ struct SettingsView: View {
     @State private var exporting = false
     @State private var sharedFile: SharedFile?
     @State private var showDelete = false
+    @State private var showImport = false
     @State private var confirmSignOut = false
     @State private var signingOut = false
     @State private var cancelling = false
@@ -51,6 +53,9 @@ struct SettingsView: View {
                     SectionTitle(text: T("Darstellung")).padding(.top, 8)
                     appearanceCard
 
+                    SectionTitle(text: T("Benachrichtigungen")).padding(.top, 8)
+                    ReminderSettings()
+
                     SectionTitle(text: T("Standort")).padding(.top, 8)
                     LocationSettingCard(location: state.location)
 
@@ -58,6 +63,15 @@ struct SettingsView: View {
                     legalCard
 
                     SectionTitle(text: T("Deine Daten")).padding(.top, 8)
+                    if state.lens == .admin {
+                        Card(padding: 8) {
+                            Button { showImport = true } label: {
+                                RowLabel(symbol: "doc.text.fill", title: T("Aus anderer App übernehmen"), showsChevron: true)
+                                    .padding(.horizontal, 12)
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
                     dataCard
 
                     Card(padding: 8) {
@@ -97,6 +111,9 @@ struct SettingsView: View {
                 guard let item else { return }
                 Task { await uploadAvatar(item) }
             }
+        }
+        .sheet(isPresented: $showImport) {
+            ImportFlow().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
         .sheet(item: $sharedFile) { file in
             ShareSheet(items: [file.url])
@@ -325,6 +342,16 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.menu)
                     .tint(Palette.primary)
+                }
+                .padding(.horizontal, 4)
+
+                HStack(spacing: 14) {
+                    Image(systemName: "hand.tap.fill")
+                        .font(.system(.title3, design: .default, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .frame(width: 30)
+                    Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.body).foregroundStyle(Palette.ink) }
+                        .tint(Palette.live)
                 }
                 .padding(.horizontal, 4)
             }

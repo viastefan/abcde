@@ -34,6 +34,7 @@ struct RootView: View {
         .preferredColorScheme(state.theme.scheme)
         .notice($state.notice)
         .animation(.schifta, value: state.phase)
+        .modifier(ReminderSync())
         .task { await state.bootstrap() }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active, state.phase == .signedIn {

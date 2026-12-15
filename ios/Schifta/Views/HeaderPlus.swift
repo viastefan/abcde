@@ -23,7 +23,7 @@ struct PlusMenu: View {
 
     var body: some View {
         if state.lens != .client {
-            Button { UIImpactFeedbackGenerator(style: .light).impactOccurred(); hub = true } label: {
+            Button { Haptics.tap(); hub = true } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(Palette.ink)
@@ -311,7 +311,7 @@ struct NewTaskSheet: View {
                         }
                     }
                 }
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.notify(.success)
                 await state.refreshTasks()
                 dismiss()
             } catch {

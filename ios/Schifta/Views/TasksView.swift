@@ -93,12 +93,7 @@ struct TaskCard: View {
                     }
                 }
                 Spacer(minLength: 8)
-                if task.totalCount > 0 {
-                    Text("\(task.doneCount)/\(task.totalCount)")
-                        .font(Typo.strong)
-                        .monospacedDigit()
-                        .foregroundStyle(task.isComplete ? Palette.live : Palette.ink)
-                }
+                if task.totalCount > 1 { TaskCountChip(done: task.doneCount, total: task.totalCount) }
             }
         }
         .accessibilityElement(children: .combine)

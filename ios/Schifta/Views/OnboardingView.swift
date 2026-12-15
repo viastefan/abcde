@@ -6,52 +6,65 @@ struct OnboardingView: View {
     @EnvironmentObject private var state: AppState
     let onFinish: () -> Void
     @State private var page = 0
+    @State private var importFrom: ImportSource?
 
     private struct Step { let symbol: String; let title: String; let text: String }
 
     private var steps: [Step] {
         state.lens == .admin
         ? [
-            Step(symbol: "dot.radiowaves.left.and.right", title: T("Dein Team live"), text: T("Sieh, wer gerade wo arbeitet – mit Karte, Fotos und Objekt.")),
-            Step(symbol: "calendar", title: T("Planen mit Überblick"), text: T("Einsätze im Kalender einplanen, Überschneidungen werden markiert.")),
-            Step(symbol: "link.badge.plus", title: T("KI verbinden"), text: T("Claude, ChatGPT oder Muse arbeiten über den Konnektor mit Schifta.")),
+            Step(symbol: "i3d-team", title: T("Dein Team live"), text: T("Sieh, wer gerade wo arbeitet – mit Karte, Fotos und Objekt.")),
+            Step(symbol: "i3d-kalender", title: T("Planen mit Überblick"), text: T("Einsätze im Kalender einplanen, Überschneidungen werden markiert.")),
+            Step(symbol: "i3d-zauber", title: T("KI verbinden"), text: T("Claude, ChatGPT oder Muse arbeiten über den Konnektor mit Schifta.")),
         ]
         : [
-            Step(symbol: "play.circle.fill", title: T("Schicht starten"), text: T("Ein Tipp startet die Zeit. Pause und Ende gehen genauso schnell.")),
-            Step(symbol: "checklist", title: T("Aufgaben abhaken"), text: T("Alles, was heute zu tun ist, steht auf einen Blick da.")),
-            Step(symbol: "bubble.left.and.bubble.right.fill", title: T("Team und Plan"), text: T("Nächste Schichten, Adresse, Route und Chat – alles an einem Ort.")),
+            Step(symbol: "i3d-uhr", title: T("Schicht starten"), text: T("Ein Tipp startet die Zeit. Pause und Ende gehen genauso schnell.")),
+            Step(symbol: "i3d-aufgaben", title: T("Aufgaben abhaken"), text: T("Alles, was heute zu tun ist, steht auf einen Blick da.")),
+            Step(symbol: "i3d-chat", title: T("Team und Plan"), text: T("Nächste Schichten, Adresse, Route und Chat – alles an einem Ort.")),
         ]
     }
+
+    /// Die Leitung wird zuerst gefragt, ob es schon Daten in einer anderen App gibt.
+    private var asksImport: Bool { state.lens == .admin }
+    private var first: Int { asksImport ? 2 : 1 }
+    private var last: Int { steps.count + first }
 
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $page) {
                 themePage.tag(0)
-                ForEach(Array(steps.enumerated()), id: \.offset) { i, step in stepPage(step).tag(i + 1) }
+                if asksImport { importPage.tag(1) }
+                ForEach(Array(steps.enumerated()), id: \.offset) { i, step in stepPage(step, active: page == i + first).tag(i + first) }
+                reminderPage.tag(last)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             HStack(spacing: 7) {
-                ForEach(0...steps.count, id: \.self) { i in
+                ForEach(0...last, id: \.self) { i in
                     Capsule().fill(i == page ? Palette.ink : Palette.fill).frame(width: i == page ? 22 : 8, height: 8)
                 }
             }
             .padding(.bottom, 18)
             Button {
-                if page < steps.count { withAnimation(.schifta) { page += 1 } } else { onFinish() }
+                if page < last { withAnimation(.schifta) { page += 1 } } else { onFinish() }
             } label: {
-                Text(page < steps.count ? T("Weiter") : T("Los geht's"))
+                Text(page < last ? T("Weiter") : T("Los geht's"))
                     .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
             }
             .buttonStyle(PressStyle())
             .padding(.horizontal, Metrics.pagePadding)
-            if page < steps.count {
+            if page < last {
                 Button(T("Überspringen")) { onFinish() }
                     .font(Typo.strong).foregroundStyle(Palette.soft).padding(.vertical, 14)
             } else { Color.clear.frame(height: 50) }
         }
         .padding(.bottom, 10)
         .pageBackground()
+        .onChange(of: page) { _, _ in Haptics.select() }
+        .sheet(item: $importFrom) { s in
+            ImportFlow(start: s).environmentObject(state)
+                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
     }
 
     private func themeCard(_ theme: AppTheme, dark: Bool) -> some View {
@@ -98,16 +111,42 @@ struct OnboardingView: View {
         }
     }
 
-    private func stepPage(_ step: Step) -> some View {
+    private func stepPage(_ step: Step, active: Bool) -> some View {
+        VStack(spacing: 34) {
+            Spacer()
+            DotIcon(name: step.symbol, size: 170, active: active)
+            headline(step.title, step.text)
+            Spacer()
+        }
+    }
+
+    /// Überschrift „fett + grau im selben Satz" wie überall.
+    private func headline(_ strong: String, _ soft: String) -> some View {
+        (Text(strong + (strong.hasSuffix("?") ? " " : ". ")).foregroundStyle(Palette.ink) + Text(soft).foregroundStyle(Palette.soft))
+            .font(.system(size: 26, weight: .heavy)).tracking(-0.6)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 28)
+    }
+
+    private var importPage: some View {
+        VStack(spacing: 24) {
+            Spacer(minLength: 8)
+            DotIcon(name: "i3d-dokumente", size: 110, active: page == 1)
+            headline(T("Nutzt du schon eine andere App?"), T("Dann nehmen wir deine Daten einfach mit."))
+            ImportSourceGrid { importFrom = $0 }.padding(.horizontal, Metrics.pagePadding)
+            Spacer(minLength: 8)
+        }
+    }
+
+    /// Erinnerungen gleich am Anfang einstellen.
+    private var reminderPage: some View {
         VStack(spacing: 22) {
-            Spacer()
-            Image(systemName: step.symbol)
-                .font(.system(size: 60, weight: .semibold)).foregroundStyle(.white)
-                .frame(width: 130, height: 130)
-                .background(LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
-            Text(step.title).font(.system(size: 30, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
-            Text(step.text).font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center).padding(.horizontal, 36)
-            Spacer()
+            Spacer(minLength: 8)
+            DotIcon(name: "i3d-glocke", size: 96, active: page == last)
+            headline(T("Erinnerungen"), T("Schicht, Pause und offene Aufgaben, nur wenn es wirklich zählt."))
+            ReminderSettings().padding(.horizontal, Metrics.pagePadding)
+            Spacer(minLength: 8)
         }
     }
 }

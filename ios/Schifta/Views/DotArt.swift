@@ -1,0 +1,334 @@
+import SwiftUI
+import UIKit
+
+// MARK: - Aven-Iris, lebendig
+
+/// Die große Iris in Aven: Die Punkte wandern ruhig zwischen Kugel, Ring, Spirale und
+/// Welle. Beim Denken kreisen sie als Ring, beim Antworten schwingt die Kugel. Ein Tipp
+/// lässt sie auseinanderspringen. `progress` steuert das Zusammensetzen beim Hochziehen.
+struct AvenIris: View {
+    enum Mood { case idle, thinking, speaking }
+
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var size: CGFloat = 120
+    var count: Int = 560
+    var mood: Mood = .idle
+    /// Formwechsel im Ruhezustand.
+    var morphs = true
+    /// 0…1 von außen gesteuert (Hochziehen), sonst läuft das Zusammensetzen von selbst.
+    var progress: Double? = nil
+
+    @State private var start = Date.timeIntervalSinceReferenceDate
+    @State private var burstAt: Double = -100
+    @State private var moodAt: Double = -100
+    @State private var lastMood: Mood = .idle
+
+    private static let golden: Double = .pi * (3 - 5.0.squareRoot())
+
+    private enum Form { case sphere, ring, helix, wave }
+    private static let cycle: [Form] = [.sphere, .ring, .sphere, .helix, .sphere, .wave]
+
+    private static func frac(_ v: Double) -> Double { v - v.rounded(.down) }
+    private static func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
+    private static func ease(_ v: Double) -> Double { let k = clamp(v); return k * k * (3 - 2 * k) }
+
+    /// Ort eines Punktes in der jeweiligen Form, Einheitsgröße.
+    private static func point(_ form: Form, _ i: Int, _ n: Int, _ t: Double) -> SIMD3<Double> {
+        let d = Double(i)
+        let part = d / Double(max(1, n - 1))
+        switch form {
+        case .sphere:
+            let y = 1 - part * 2
+            let r = max(0, 1 - y * y).squareRoot()
+            let a = golden * d
+            let x = cos(a) * r
+            let z = sin(a) * r
+            let swell = 1 + 0.09 * sin(x * 2.3 + t * 0.55) * sin(y * 2.9 - t * 0.45) + 0.025 * sin(t)
+            return SIMD3(x, y, z) * swell
+        case .ring:
+            let u = 2 * Double.pi * frac(d * 0.6180339887)
+            let v = 2 * Double.pi * frac(d * 0.7548776662)
+            let tube = 0.24 + 0.05 * sin(u * 3 + t * 1.4)
+            let r = 0.82 + tube * cos(v)
+            return SIMD3(r * cos(u), tube * sin(v), r * sin(u))
+        case .helix:
+            let s = part * 2 - 1
+            let side = i.isMultiple(of: 2) ? 0.0 : Double.pi
+            let a = s * 2 * Double.pi * 1.25 + side + t * 0.5
+            let wobble = 0.5 + 0.07 * sin(d * 2.399)
+            return SIMD3(wobble * cos(a), s * 1.02, wobble * sin(a))
+        case .wave:
+            let r = part.squareRoot()
+            let a = golden * d
+            return SIMD3(r * 1.1 * cos(a), 0.2 * sin(r * 7 - t * 2.1), r * 1.1 * sin(a))
+        }
+    }
+
+    private struct Frame {
+        var from: Form = .sphere
+        var to: Form = .sphere
+        var blend: Double = 0
+        var think: Double = 0
+        var speak: Double = 0
+        var burst: Double = 0
+    }
+
+    private func frame(at t: Double) -> Frame {
+        var f = Frame()
+        if morphs && !reduceMotion {
+            let length = 6.0
+            let run = max(0, t - start - 2.5) / length
+            let index = Int(run)
+            f.from = Self.cycle[index % Self.cycle.count]
+            f.to = Self.cycle[(index + 1) % Self.cycle.count]
+            // Die letzten zwei Sekunden jedes Abschnitts gehören dem Formwechsel.
+            f.blend = Self.clamp(((run - Double(index)) * length - (length - 2)) / 2)
+        }
+        let k = Self.ease((t - moodAt) / 0.7)
+        f.think = (mood == .thinking ? k : 0) + (lastMood == .thinking && mood != .thinking ? 1 - k : 0)
+        f.speak = (mood == .speaking ? k : 0) + (lastMood == .speaking && mood != .speaking ? 1 - k : 0)
+        let since = t - burstAt
+        if since >= 0 && since < 2 { f.burst = exp(-2.6 * since) * sin(since * 7) }
+        return f
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion && progress == nil)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            Canvas { g, canvas in draw(&g, canvas, t) }
+        }
+        .frame(width: size * 2.4, height: size * 2.4)
+        .frame(width: size, height: size)
+        .contentShape(Circle())
+        .onTapGesture {
+            burstAt = Date.timeIntervalSinceReferenceDate
+            Haptics.firm()
+        }
+        .onAppear { start = Date.timeIntervalSinceReferenceDate }
+        .onChange(of: mood) { old, _ in
+            lastMood = old
+            moodAt = Date.timeIntervalSinceReferenceDate
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func draw(_ g: inout GraphicsContext, _ canvas: CGSize, _ t: Double) {
+        let f = frame(at: t)
+        let radius = Double(size) * 0.43
+        let cx = Double(canvas.width) / 2
+        let cy = Double(canvas.height) / 2
+        let spin = t * 0.22 + f.think * 1.2 * sin(t * 0.9)
+        let cyaw = cos(spin), syaw = sin(spin)
+        let pitch = 0.34 + 0.12 * sin(t * 0.21) + f.think * 0.35
+        let cp = cos(pitch), sp = sin(pitch)
+        let focal = radius * 5.2
+        let unit = max(0.6, radius / 46)
+        let dark = scheme == .dark
+        let syllable = 0.35 + 0.65 * abs(sin(t * 2.7)) * (0.6 + 0.4 * sin(t * 1.3))
+        let ink = dark ? SIMD3(0.96, 0.93, 0.89) : SIMD3(0.16, 0.15, 0.13)
+        let haze = dark ? SIMD3(0.41, 0.38, 0.34) : SIMD3(0.72, 0.69, 0.64)
+        let copper = dark ? SIMD3(0.94, 0.54, 0.29) : SIMD3(0.76, 0.35, 0.12)
+
+        for i in 0..<count {
+            // Versetzt, damit die Form wie ein Schwarm umzieht statt auf einmal.
+            let lag = Double((i * 37) % 23) / 22
+            let k = Self.ease(f.blend * 1.6 - lag * 0.6)
+            var p = Self.point(f.from, i, count, t)
+            if k > 0 { p += (Self.point(f.to, i, count, t) - p) * k }
+            if f.think > 0 {
+                // Ring, der sich sichtbar dreht.
+                let q = Self.point(.ring, i, count, t)
+                let a = t * 1.9
+                let turned = SIMD3(q.x * cos(a) - q.z * sin(a), q.y, q.x * sin(a) + q.z * cos(a))
+                p += (turned - p) * f.think
+            }
+            if f.speak > 0 {
+                let ball = Self.point(.sphere, i, count, t)
+                let voice = 1 + syllable * (0.15 * sin(ball.y * 6.2 + t * 9) + 0.06 * sin(ball.x * 4 - t * 5.5))
+                p += (ball * voice - p) * f.speak
+            }
+            if f.burst != 0 { p *= 1 + f.burst * (0.55 + 0.7 * lag) }
+
+            let x = (p.x * cyaw - p.z * syaw) * radius
+            let zr = (p.x * syaw + p.z * cyaw) * radius
+            let yr = p.y * radius
+            let y = yr * cp - zr * sp
+            let z = yr * sp + zr * cp
+            let scale = focal / (focal - z)
+            let front = Self.clamp((z / radius + 1) / 2)
+            var px = x * scale
+            var py = y * scale
+            var opacity = 0.2 + 0.72 * front * front
+
+            // Zusammensetzen: Schwarm mit Drall, von selbst oder mit dem Finger.
+            let raw: Double
+            if let progress { raw = Self.clamp(progress * 1.35 - lag * 0.35) }
+            else if reduceMotion { raw = 1 }
+            else { raw = Self.clamp((t - start - lag * 0.6) / 1.4) }
+            if raw < 1 {
+                let e = 1 - pow(1 - raw, 3)
+                let away = 1.8 + Double((i * 53) % 17) / 6
+                let turn = (1 - e) * 1.5
+                let ox = px * away + (Double((i * 29) % 41) - 20) * 1.1
+                let oy = py * away + (Double((i * 17) % 41) - 20) * 1.1
+                let rx = ox * cos(turn) - oy * sin(turn)
+                let ry = ox * sin(turn) + oy * cos(turn)
+                px = rx + (px - rx) * e
+                py = ry + (py - ry) * e
+                opacity *= 0.2 + 0.8 * e
+            }
+
+            var tone = haze + (ink - haze) * front
+            // Wenige Kupfer-Punkte, beim Denken mehr.
+            let warm = i % 9 == 0 ? 0.85 : (i % 3 == 0 ? f.think * 0.9 : 0)
+            if warm > 0 { tone += (copper - tone) * warm }
+            let dia = unit * (0.8 + 0.75 * front) * scale + 0.35
+            let rect = CGRect(x: cx + px - dia / 2, y: cy + py - dia / 2, width: dia, height: dia)
+            g.fill(Path(ellipseIn: rect), with: .color(Color(red: tone.x, green: tone.y, blue: tone.z).opacity(opacity)))
+        }
+    }
+}
+
+// MARK: - 3D-Zeichen aus Punkten
+
+/// Ein 3D-Zeichen („i3d-…"), das sich aus farbigen Punkten zusammensetzt und dann in das
+/// echte Bild übergeht. Danach kreisen nur noch wenige Punkte darum. Tippen spielt neu ab.
+struct DotIcon: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let name: String
+    var size: CGFloat = 140
+    /// Kreisende Punkte, nachdem das Bild steht.
+    var ambient = true
+    /// Nur die sichtbare Seite spielt ab (Seiten zum Wischen).
+    var active = true
+
+    @State private var start = Date.timeIntervalSinceReferenceDate
+    @State private var settled = false
+    @State private var run = 0
+
+    private static let total = 2.3
+
+    private struct Dot { let x: Double; let y: Double; let color: Color; let seed: Int }
+
+    @MainActor private enum Sampler {
+        static var cache: [String: [Dot]] = [:]
+        static let grid = 46
+
+        /// Bild klein zeichnen und jeden deckenden Bildpunkt als farbigen Punkt merken.
+        static func dots(_ name: String) -> [Dot] {
+            if let hit = cache[name] { return hit }
+            guard let image = UIImage(named: name)?.cgImage else { return [] }
+            let n = grid
+            var px = [UInt8](repeating: 0, count: n * n * 4)
+            let w = Double(image.width), h = Double(image.height)
+            let fit = Double(n) / max(w, h)
+            let box = CGRect(x: (Double(n) - w * fit) / 2, y: (Double(n) - h * fit) / 2, width: w * fit, height: h * fit)
+            let ok: Bool = px.withUnsafeMutableBytes { buf in
+                guard let ctx = CGContext(data: buf.baseAddress, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+                ctx.interpolationQuality = .high
+                ctx.draw(image, in: box)
+                return true
+            }
+            guard ok else { return [] }
+            var out: [Dot] = []
+            for row in 0..<n {
+                for col in 0..<n {
+                    let o = (row * n + col) * 4
+                    let a = Double(px[o + 3]) / 255
+                    guard a > 0.35 else { continue }
+                    let r = min(1, Double(px[o]) / 255 / a)
+                    let g = min(1, Double(px[o + 1]) / 255 / a)
+                    let b = min(1, Double(px[o + 2]) / 255 / a)
+                    let x = (Double(col) + 0.5) / Double(n) - 0.5
+                    let y = (Double(row) + 0.5) / Double(n) - 0.5
+                    out.append(Dot(x: x, y: y, color: Color(red: r, green: g, blue: b), seed: row * 131 + col * 37))
+                }
+            }
+            cache[name] = out
+            return out
+        }
+    }
+
+    var body: some View {
+        let dots = Sampler.dots(name)
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion || !active || (settled && !ambient))) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            let age: Double = (reduceMotion || (settled && !ambient)) ? 10 : t - start
+            let solid: Double = min(1, max(0, (age - 1.45) / 0.6))
+            ZStack {
+                Canvas { g, canvas in draw(&g, canvas, dots, age, solid) }
+                    .frame(width: size * 2, height: size * 2)
+                Image(name).resizable().scaledToFit()
+                    .frame(width: size, height: size)
+                    .opacity(solid)
+                    .offset(y: ambient && !reduceMotion ? sin(max(0, age - 2) * 1.3) * Double(size) * 0.018 : 0)
+            }
+        }
+        .frame(width: size, height: size)
+        .contentShape(Rectangle())
+        .modifier(ReplayTap(on: ambient) { Haptics.tap(); replay() })
+        .task(id: run) {
+            settled = false
+            try? await Task.sleep(nanoseconds: UInt64(Self.total * 1_000_000_000))
+            if !Task.isCancelled { settled = true }
+        }
+        .onAppear { start = Date.timeIntervalSinceReferenceDate }
+        .onChange(of: active) { _, on in if on { replay() } }
+        .accessibilityHidden(true)
+    }
+
+    private func replay() {
+        start = Date.timeIntervalSinceReferenceDate
+        run += 1
+    }
+
+    private func draw(_ g: inout GraphicsContext, _ canvas: CGSize, _ dots: [Dot], _ age: Double, _ solid: Double) {
+        let s = Double(size)
+        let cx = Double(canvas.width) / 2
+        let cy = Double(canvas.height) / 2
+        if solid < 1 {
+            let dia = s / Double(Sampler.grid) * 0.92
+            for d in dots {
+                let a = Double((d.seed &* 7919) % 1000) / 1000
+                let b = Double((d.seed &* 104_729) % 1000) / 1000
+                let raw = min(1, max(0, (age - a * 0.45) / 1.0))
+                // Weich hinein, am Ende ein Hauch darüber hinaus und zurück.
+                let q = raw - 1
+                let e = 1 + 2.1 * q * q * q + 1.1 * q * q
+                let angle = b * 2 * Double.pi + (1 - raw) * 2.2
+                let far = s * (0.55 + 0.4 * a)
+                let sx = cos(angle) * far
+                let sy = sin(angle) * far
+                let x = sx + (d.x * s - sx) * e
+                let y = sy + (d.y * s - sy) * e
+                let w = dia * (0.45 + 0.55 * raw)
+                let alpha = min(1, 0.15 + raw) * (1 - solid)
+                g.fill(Path(ellipseIn: CGRect(x: cx + x - w / 2, y: cy + y - w / 2, width: w, height: w)), with: .color(d.color.opacity(alpha)))
+            }
+        }
+        guard ambient, solid > 0, !reduceMotion, !dots.isEmpty else { return }
+        for i in 0..<26 {
+            let d = Double(i)
+            let speed = 0.25 + Double(i % 5) * 0.07
+            let a = d * 2.399 + age * speed
+            let r = s * (0.58 + 0.07 * Double(i % 4) + 0.02 * sin(age * 1.4 + d))
+            let depth = 0.5 + 0.5 * sin(a)
+            let w = s * (0.011 + 0.011 * depth)
+            let x = cx + cos(a) * r
+            let y = cy + sin(a) * r * 0.72
+            let tone: Color = i % 4 == 0 ? Palette.live : Palette.ink
+            g.fill(Path(ellipseIn: CGRect(x: x - w / 2, y: y - w / 2, width: w, height: w)), with: .color(tone.opacity(solid * (0.12 + 0.4 * depth))))
+        }
+    }
+}
+
+/// Tippen nur, wo es das Zeichen allein gibt (in Listen gehört der Tipp der Zeile).
+private struct ReplayTap: ViewModifier {
+    let on: Bool
+    let action: () -> Void
+    func body(content: Content) -> some View {
+        if on { content.onTapGesture(perform: action) } else { content.allowsHitTesting(false) }
+    }
+}

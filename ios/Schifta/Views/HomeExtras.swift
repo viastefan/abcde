@@ -242,6 +242,8 @@ struct EmployerCard: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
 
+    private func isMe(_ m: Member) -> Bool { m.email.lowercased() == state.me?.email.lowercased() }
+
     private var leads: [Member] {
         let owner = state.company?.company?.ownerEmail?.lowercased()
         let all = state.company?.members?.items ?? []
@@ -254,7 +256,7 @@ struct EmployerCard: View {
             Card(padding: 18) {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("Dein Arbeitgeber")).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                        Text(state.lens == .admin ? T("Leitung") : T("Dein Arbeitgeber")).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
                         Text(name).font(.system(size: 22, weight: .bold)).tracking(-0.4).foregroundStyle(Palette.ink)
                     }
                     ForEach(leads) { lead in
@@ -262,18 +264,21 @@ struct EmployerCard: View {
                             Avatar(name: lead.displayName, size: 44, email: lead.email, url: lead.avatarUrl)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(lead.displayName).font(Typo.strong).foregroundStyle(Palette.ink)
-                                Text(T("Leitung")).font(Typo.small).foregroundStyle(Palette.soft)
+                                Text(isMe(lead) ? T("Du") : T("Leitung")).font(Typo.small).foregroundStyle(Palette.soft)
                             }
                             Spacer(minLength: 0)
-                            Button { state.selectedTab = 3 } label: {
-                                Image(systemName: "bubble.left.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
-                                    .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
-                            }
-                            Button {
-                                if let url = URL(string: "mailto:\(lead.email)") { openURL(url) }
-                            } label: {
-                                Image(systemName: "envelope.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
-                                    .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
+                            // Sich selbst schreiben ergibt keinen Sinn.
+                            if !isMe(lead) {
+                                Button { state.selectedTab = 3 } label: {
+                                    Image(systemName: "bubble.left.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                                        .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
+                                }
+                                Button {
+                                    if let url = URL(string: "mailto:\(lead.email)") { openURL(url) }
+                                } label: {
+                                    Image(systemName: "envelope.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                                        .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
+                                }
                             }
                         }
                     }

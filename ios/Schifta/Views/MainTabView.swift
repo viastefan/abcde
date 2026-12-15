@@ -94,6 +94,8 @@ struct MainTabView: View {
         .toolbar(AppConfig.useSidebar ? .hidden : .automatic, for: .tabBar)
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .overlay(alignment: .bottom) { if state.lens != .client { MiniSearch() } }
+        .overlay { if state.lens != .client { AvenPullHost() } }
+        .onChange(of: state.selectedTab) { _, _ in Haptics.select() }
     }
 
     private var tabItems: [FloatingTabBar.Item] {
@@ -130,7 +132,7 @@ struct FloatingTabBar: View {
             ForEach(items) { item in
                 let on = state.selectedTab == item.id
                 Button {
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.tap()
                     withAnimation(.schifta) { state.selectedTab = item.id }
                 } label: {
                     VStack(spacing: 3) {

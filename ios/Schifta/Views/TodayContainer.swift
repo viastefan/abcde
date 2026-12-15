@@ -7,6 +7,8 @@ import SwiftUI
 struct TodayContainer: View {
     @EnvironmentObject private var state: AppState
     let isLead: Bool
+    /// Team-Stand der Leitung: wer gerade an welchem Objekt arbeitet.
+    var overview: [OverviewMember] = []
     @Binding var selectedSite: String?
     let onStart: () -> Void
     let onPause: () -> Void
@@ -56,6 +58,7 @@ struct TodayContainer: View {
                         shift: state.activeShift,
                         next: e,
                         more: 0,
+                        overview: isLead ? overview : [],
                         sites: state.sites,
                         selectedSite: $selectedSite,
                         busy: state.busyShift,
@@ -71,7 +74,7 @@ struct TodayContainer: View {
                 }
             }
             if entries.isEmpty {
-                ShiftCard(shift: state.activeShift, next: nil, more: 0, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
+                ShiftCard(shift: state.activeShift, next: nil, more: 0, overview: isLead ? overview : [], sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
                           onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(state.activeShift != nil ? .active : .idle) }
@@ -88,10 +91,11 @@ struct TodayContainer: View {
                 .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
         }
-        .padding(12)
+        .padding(10)
         .background {
             Palette.surface
                 .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
+                .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
         }
         .onChange(of: current?.id) { _, _ in if let c = current, state.activeShift == nil { selectedSite = name(c) } }
         .onAppear { if let c = current, state.activeShift == nil, selectedSite == nil { selectedSite = name(c) } }
@@ -116,11 +120,11 @@ struct TodayContainer: View {
         let c = siteColors.color(for: n)
         return Button {
             guard state.activeShift == nil, st != .done else { onOpen(.entry(e)); return }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.tap()
             withAnimation(.schifta) { selectedId = e.id }
         } label: {
             HStack(spacing: 12) {
-                SiteBadge(name: n, size: 40)
+                SitePhotoBadge(name: n, size: 40)
                     .overlay(alignment: .bottomTrailing) {
                         if st == .done { Image(systemName: "checkmark.circle.fill").font(.system(size: 17, weight: .bold)).foregroundStyle(.white, Palette.live).offset(x: 5, y: 5) }
                     }
@@ -188,6 +192,6 @@ struct DayDoneSheet: View {
         }
         .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 20)
         .pageBackground()
-        .onAppear { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+        .onAppear { Haptics.notify(.success) }
     }
 }

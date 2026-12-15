@@ -10,6 +10,7 @@ struct PressStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(configuration.isPressed ? 0.88 : 1)
             .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, down in if down { Haptics.press() } }
     }
 }
 
@@ -33,6 +34,8 @@ struct Card<Content: View>: View {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            // Weiß auf hellem Grund: nur ein weicher Schatten, keine Linie.
+            .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
     }
 }
 
@@ -591,17 +594,18 @@ extension View {
 struct GlassTopEdge: View {
     var body: some View {
         GeometryReader { geo in
-            // Nur im Kopfbereich (nie über dem Inhalt): oben 100 % Glas, ab der halben
-            // Kopfhöhe 0 %. In Pop-ups ohne Kopf gar nichts — dort wird nichts überdeckt.
+            // Nur im Kopf: oben 100 % Glas, zur Mitte des Kopfes 0 %. Pop-ups (kleiner Kopf): nichts.
             let top = geo.safeAreaInsets.top
-            if top > 40 {
-                Rectangle().fill(.ultraThinMaterial)
-                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.35), .init(color: .clear, location: 0.8)], startPoint: .top, endPoint: .bottom))
-                    .frame(height: top)
-                    .offset(y: -top)
+            VStack(spacing: 0) {
+                if top > 40 {
+                    Rectangle().fill(.ultraThinMaterial)
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.4), .init(color: .clear, location: 0.82)], startPoint: .top, endPoint: .bottom))
+                        .frame(height: top)
+                }
+                Spacer(minLength: 0)
             }
+            .ignoresSafeArea(edges: .top)
         }
-        .frame(height: 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

@@ -274,8 +274,8 @@ struct ShiftMapPreview: View {
             UserAnnotation()
         }
         .mapControls {
-            MapUserLocationButton()
-            if full { MapCompass(); MapScaleView() }
+            // Klein nur „Vergrößern", sonst liegen beide Knöpfe übereinander.
+            if full { MapUserLocationButton(); MapCompass(); MapScaleView() }
         }
     }
 
