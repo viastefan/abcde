@@ -253,6 +253,7 @@ enum CreateKind: String, Identifiable {
 struct CreateHubSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
     let order: [CreateKind]
     let pick: (CreateKind) -> Void
     @State private var question = ""
@@ -313,23 +314,28 @@ struct CreateHubSheet: View {
 
     private var field: some View {
         HStack(spacing: 12) {
-            AvenIris(size: 38, count: 240, mood: trimmed.isEmpty ? .idle : .speaking, morphs: false).allowsHitTesting(false)
+            // Tipp auf die Iris öffnet Aven mit dem Verlauf, ohne eigenen Pfeil.
+            Button { question = ""; ask() } label: {
+                AvenIris(size: 38, count: 240, mood: trimmed.isEmpty ? .idle : .speaking, morphs: false).allowsHitTesting(false)
+                    .frame(width: 44, height: 44).contentShape(Circle())
+            }
+            .buttonStyle(PressStyle()).accessibilityLabel(T("Aven öffnen"))
             TextField(T("Frag Aven …"), text: $question)
                 .font(.pt(18, .semibold)).foregroundStyle(Palette.ink)
                 .submitLabel(.send).focused($typing).onSubmit(ask)
                 .frame(maxHeight: .infinity)
-            // Senden erscheint erst, wenn es wirkt; vorher führt der Pfeil in den Verlauf.
-            Button(action: ask) {
-                Image(systemName: trimmed.isEmpty ? "chevron.right" : "arrow.up")
-                    .font(.mark(16, .heavy)).contentTransition(.symbolEffect(.replace))
-                    .foregroundStyle(trimmed.isEmpty ? Palette.soft : Palette.startGlyph)
-                    .frame(width: 44, height: 44)
-                    .background(trimmed.isEmpty ? Color.clear : Palette.ink, in: Circle())
+            // Senden erscheint erst, wenn etwas dasteht.
+            if !trimmed.isEmpty {
+                Button(action: ask) {
+                    Image(systemName: "arrow.up").font(.mark(16, .heavy)).foregroundStyle(Palette.startGlyph)
+                        .frame(width: 44, height: 44).background(Palette.ink, in: Circle())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(T("Senden"))
+                .transition(.scale(scale: 0.5).combined(with: .opacity))
             }
-            .buttonStyle(PressStyle())
-            .accessibilityLabel(trimmed.isEmpty ? T("Aven öffnen") : T("Senden"))
         }
-        .padding(.leading, 14).padding(.trailing, 9)
+        .padding(.leading, 11).padding(.trailing, 9)
         .frame(height: 62)
         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .contentShape(Rectangle())
@@ -347,8 +353,10 @@ struct CreateHubSheet: View {
                     Text(hint(k)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "plus").font(.mark(15, .heavy)).foregroundStyle(Palette.startGlyph)
-                    .frame(width: 36, height: 36).background(Palette.ink, in: Circle())
+                // In der Farbe der Kachel, im Dunkeln etwas heller.
+                Image(systemName: "plus").font(.mark(16, .heavy)).foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+                    .background(Color(hex: m.tone).mix(with: .white, by: scheme == .dark ? 0.14 : 0), in: Circle())
             }
             .padding(.leading, 16).padding(.trailing, 18)
             .frame(maxWidth: .infinity).frame(height: Self.wide)
@@ -361,7 +369,7 @@ struct CreateHubSheet: View {
         switch k {
         case .task: return T("Für dich oder jemanden im Team")
         case .plan: return T("Wer, wann und wo")
-        case .site: return T("Adresse, Fotos und Hinweise")
+        case .site: return T("Adresse und Fotos")
         case .invite: return T("Per Link oder E-Mail")
         case .absence: return T("Urlaub oder krank")
         case .material: return T("Was am Objekt fehlt")
