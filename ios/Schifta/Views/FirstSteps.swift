@@ -33,7 +33,9 @@ struct QuickAccessStrip: View {
                 ForEach(entries, id: \.0) { e in
                     Button { UIImpactFeedbackGenerator(style: .light).impactOccurred(); target = e.0 } label: {
                         VStack(spacing: 6) {
-                            Image(e.1).resizable().scaledToFit().frame(width: 46, height: 46)
+                            Image(e.1).resizable().scaledToFit()
+                                .frame(width: 46 * Icon3DSize.scale(e.1), height: 46 * Icon3DSize.scale(e.1))
+                                .frame(width: 46, height: 46)
                             Text(e.2).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
                         }
                         .frame(width: 76).contentShape(Rectangle())
@@ -64,6 +66,41 @@ struct QuickAccessStrip: View {
         default: web(T("Begehung"), section: "walk")
         }
     }
+}
+
+// MARK: - Gleiche Größe für alle 3D-Zeichen
+
+/// Die 3D-Zeichen füllen ihr Bild unterschiedlich stark aus (Pokal und Dokumente fast
+/// randvoll, Formulare und Kalender mit viel Luft). Damit alle im Schnellzugriff gleich
+/// groß wirken wie Aufgaben und Formulare (Stefan, 15.12.2026), wird jedes Zeichen
+/// nach seiner sichtbaren Fläche skaliert. Werte aus den @3x-Bildern gemessen:
+/// Ziel = gleiche Fläche (0,74 des Rahmens), keine Seite größer als 0,80 des Rahmens.
+enum Icon3DSize {
+    private static let table: [String: CGFloat] = [
+        "i3d-aufgaben": 0.96,
+        "i3d-chat": 0.86,
+        "i3d-dokumente": 0.88,
+        "i3d-einstellungen": 0.85,
+        "i3d-freigabe": 1.04,
+        "i3d-geraet": 0.93,
+        "i3d-glocke": 0.91,
+        "i3d-home": 0.88,
+        "i3d-kalender": 1.13,
+        "i3d-kontrolle": 0.91,
+        "i3d-objekte": 0.90,
+        "i3d-pokal": 0.88,
+        "i3d-preise": 0.91,
+        "i3d-rechnung": 0.91,
+        "i3d-rundgang": 0.91,
+        "i3d-sanduhr": 0.89,
+        "i3d-team": 1.11,
+        "i3d-uhr": 0.96,
+        "i3d-vertrag": 0.91,
+        "i3d-zauber": 0.91
+    ]
+
+    /// Faktor für den Bildrahmen; unbekannte Zeichen bleiben bei 1.
+    static func scale(_ name: String) -> CGFloat { table[name] ?? 1 }
 }
 
 // MARK: - Erste Schritte (nur Leitung, solange die Firma leer ist)
