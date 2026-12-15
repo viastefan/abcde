@@ -102,7 +102,9 @@ export default function TeamLive({
   myEmail?: string;
 }) {
   const [loaded, setLoaded] = useState<{ team: TeamPerson[]; isAdmin: boolean } | null>(null);
-  const [open, setOpen] = useState(variant === "page");
+  // Gesamtübersicht ohne Extra-Tipp (Auftraggeber-Feedback 15.12.2026): bei kleinem
+  // Team steht „wer ist wo" am Handy direkt offen im Dashboard.
+  const [open, setOpen] = useState(variant === "page" || (given ? given.length > 0 && given.length <= 6 : false));
   const [detail, setDetail] = useState<TeamPerson | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [, setTick] = useState(0);
