@@ -488,3 +488,12 @@
 .dv-steps.is-one{width:100%;grid-template-columns:1fr}.dv-steps.is-one li{background:var(--color-fill);box-shadow:none}.os-one .dv-safe{width:100%}
 .dv-f .dv-date{display:flex;width:100%;min-height:52px;align-items:center;padding:13px 16px;border-radius:18px;background:var(--color-fill);font-size:16px;font-weight:500}
 .sd .wo-cover{width:100%;margin-inline:0}
+
+/* In der App eingebettet: sieht aus wie ein Teil der App, nicht wie eine Webseite */
+html.embed{--font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,system-ui,sans-serif}
+html.embed :where(*):not(code):not(pre){font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,system-ui,sans-serif}
+html.embed .glass-header,html.embed .fbar,html.embed aside,html.embed .live-pill,html.embed .page-title.page-title{display:none!important}
+html.embed body{padding-top:0!important;-webkit-touch-callout:none}
+html.embed main{padding-top:10px!important;padding-bottom:150px!important}
+html.embed .page-body{margin-top:0!important}
+html.embed #page-action-slot:empty{display:none}

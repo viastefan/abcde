@@ -1564,6 +1564,14 @@ export default function AppShell({
     [],
   );
   const [accountOpen, setAccountOpen] = useState(false);
+  // In der iPhone- und Android-App eingebettet: keine Einführung, keine
+  // Willkommens-Fenster, keine zweite Überschrift (Stefan, 15.12.2026).
+  const [embed, setEmbed] = useState(false);
+  useLayoutEffect(() => {
+    if (new URLSearchParams(window.location.search).get("embed") !== "1" && !document.documentElement.classList.contains("embed")) return;
+    document.documentElement.classList.add("embed");
+    setEmbed(true);
+  }, []);
   const [unread, setUnread] = useState({ inbox: 0, chat: 0 });
   const companyName = companyInfo?.name || null;
 
@@ -2039,10 +2047,10 @@ export default function AppShell({
     return (
       <div className={`lg:flex ${navOpen ? "sb-open" : ""}`}>
         <FarbenPersonSync avatarUrl={liveAvatarUrl} seed={userEmail || liveUserName} />
-        <WelcomeSplash />
-        <SpellOverlay />
+        {!embed && <WelcomeSplash />}
+        {!embed && <SpellOverlay />}
         <ShiftEndOverlay />
-        <Onboarding isAdmin={false} userEmail={userEmail} />
+        {!embed && <Onboarding isAdmin={false} userEmail={userEmail} />}
         <DesktopSidebar
           collapsed={sbCollapsed}
           width={sbWidth}
@@ -2172,12 +2180,12 @@ export default function AppShell({
   return (
     <div className={`lg:flex ${navOpen ? "sb-open" : ""} ${floatBar ? "has-fbar" : ""}`}>
       <FarbenPersonSync avatarUrl={liveAvatarUrl} seed={userEmail || liveUserName} />
-      <WelcomeSplash />
-      <SpellOverlay />
+      {!embed && <WelcomeSplash />}
+      {!embed && <SpellOverlay />}
       <ShiftEndOverlay />
       <ShiftDetailHost />
       <AvenVoice />
-      <JoinOverlay />
+      {!embed && <JoinOverlay />}
       <ProfileHost />
       <ImportWizardHost />
       <CreateMenuSheet place={section || tab} />
@@ -2214,8 +2222,8 @@ export default function AppShell({
         onGoSection={(key) => openSection(key as Section)}
         onGoSettings={(panel) => openSettingsPanel(panel)}
       />
-      <ConnectorWelcomeSheet onConnect={() => openSettingsPanel("konnektoren")} userEmail={userEmail} />
-      <Onboarding isAdmin={isAdmin} userEmail={userEmail} />
+      {!embed && <ConnectorWelcomeSheet onConnect={() => openSettingsPanel("konnektoren")} userEmail={userEmail} />}
+      {!embed && <Onboarding isAdmin={isAdmin} userEmail={userEmail} />}
       {/* ── Seitenleiste (Desktop ≥ 1024 px) ─────────────────────────── */}
       <DesktopSidebar
         collapsed={sbCollapsed}
