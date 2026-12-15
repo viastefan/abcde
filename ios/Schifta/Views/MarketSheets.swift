@@ -63,6 +63,11 @@ struct GigSheet: View {
         let town = [gig.zip ?? "", gig.city].filter { !$0.isEmpty }.joined(separator: " ")
         return gig.km.map { "\(town), \($0) km" } ?? town
     }
+    private var firm: String {
+        guard let s = gig.company.stars else { return gig.company.name }
+        let stars: String = String(format: "%.1f", s).replacingOccurrences(of: ".", with: ",")
+        return "\(gig.company.name), ★ \(stars)"
+    }
     private var facts: some View {
         VStack(spacing: 0) {
             fact(T("Wann"), "\(MarketKind.day(gig.date)), \(gig.start) \(T("bis")) \(gig.end)")
@@ -71,7 +76,7 @@ struct GigSheet: View {
             } else { fact(T("Wo"), whereText) }
             fact(T("Plätze"), T("%d von %d frei", gig.spots - gig.taken, gig.spots))
             fact(T("Material"), gig.material == false ? T("Bitte mitbringen") : T("Ist vor Ort"))
-            if !isLead { fact(T("Von"), gig.company.name + (gig.company.stars.map { ", ★ " + String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",") } ?? "")) }
+            if !isLead { fact(T("Von"), firm) }
         }
     }
     private func fact(_ k: String, _ v: String, link: Bool = false) -> some View {
@@ -381,9 +386,13 @@ struct MarketProfileSheet: View {
         Task { if await model.call(state, body) { dismiss() } }
     }
     private func section(_ t: String) -> some View { Text(t).font(.pt(19, .heavy)).foregroundStyle(Palette.ink).padding(.top, 14) }
+    private func starText(_ s: Double?) -> String {
+        guard let s else { return T("Neu") }
+        return String(format: "%.1f ★", s).replacingOccurrences(of: ".", with: ",")
+    }
     private func numbers(_ me: MarketPerson) -> some View {
         HStack(spacing: 8) {
-            number(me.stars.map { String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",") + " ★" } ?? T("Neu"), T("Sterne"))
+            number(starText(me.stars), T("Sterne"))
             number("\(me.jobs ?? 0)", T("Aufträge"))
             number("\(me.kept ?? 100) %", T("eingehalten"))
         }
