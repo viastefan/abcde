@@ -274,7 +274,7 @@ struct ObjectDetailView: View {
                 case .invite: InviteSheet()
                 }
             }
-            .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .presentationDetents(Metrics.tall).presentationDragIndicator(s == .invite ? .hidden : .visible).presentationCornerRadius(40)
         }
         .task { await load() }
         .refreshable { await load() }

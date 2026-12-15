@@ -176,7 +176,7 @@ struct InviteSheet: View {
     }
     private var sent: Bool { result != nil }
     private var roles: [(String, String)] {
-        [("worker", T("Mitarbeiter"))] + (state.company?.isOwner == true ? [("admin", T("Admin"))] : []) + [("client", T("Auftraggeber"))]
+        [("worker", T("Mitarbeiter"))] + (state.company?.isOwner == true ? [("admin", T("Admin"))] : []) + [("client", T("Kunde"))]
     }
     private var roleText: String {
         switch role {
@@ -190,7 +190,7 @@ struct InviteSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 FloatingFaces(members: members, newName: cleanName.isEmpty ? cleanEmail : cleanName, done: sent)
-                    .frame(height: focus == nil ? 224 : 150)
+                    .frame(height: focus == nil ? 168 : 120)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title).font(Typo.largeTitle).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.75)
                         .contentTransition(.opacity)
@@ -199,8 +199,10 @@ struct InviteSheet: View {
                 .padding(.top, 14)
                 if !sent { form.padding(.top, 18) }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 12)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 24).padding(.bottom, 12)
         }
+        // Eigener Griff, etwas höher als der vom System (Stefan, 15.12.2026).
+        .overlay(alignment: .top) { Capsule().fill(Palette.ink.opacity(0.2)).frame(width: 38, height: 5).padding(.top, 5).allowsHitTesting(false).accessibilityHidden(true) }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) { actions }
@@ -333,10 +335,10 @@ struct InviteSheet: View {
     }
 }
 
-/// Das Team als Kugel: Gesichter, Objekte und freie Plätze drehen sich ruhig umeinander und
-/// folgen dem Finger. Vorn steht der Platz der neuen Person und füllt sich beim Tippen.
+/// Das Team als ruhiger Kreis: nur die Menschen, die schon dabei sind, kein Plus und keine
+/// Platzhalter (Stefan, 15.12.2026). Folgt dem Finger. Die neue Person erscheint in der Mitte,
+/// sobald ein Name getippt ist.
 struct FloatingFaces: View {
-    @EnvironmentObject private var state: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let members: [Member]
     var newName = ""
@@ -344,16 +346,7 @@ struct FloatingFaces: View {
     @State private var turned: Double = 0
     @GestureState private var drag: Double = 0
 
-    private static let count = 26
-    /// Gleichmäßig über die Kugel verteilt (goldener Winkel).
-    private static let points: [(x: Double, y: Double, z: Double)] = (0..<count).map { i in
-        let y: Double = 1 - 2 * (Double(i) + 0.5) / Double(count)
-        let r: Double = (1 - y * y).squareRoot()
-        let a: Double = Double(i) * 2.39996
-        return (cos(a) * r, y, sin(a) * r)
-    }
-    private static let tints: [UInt32] = [0xE8B08E, 0xE9C9A0, 0xC9B7A6, 0xD98F6C, 0xB9A89A]
-
+    private var faces: [Member] { Array(members.prefix(9)) }
     private var initials: String {
         let l = newName.split(whereSeparator: { " @.".contains($0) }).prefix(newName.contains("@") ? 1 : 2).compactMap(\.first).map(String.init).joined()
         return l.uppercased()
@@ -361,22 +354,25 @@ struct FloatingFaces: View {
 
     var body: some View {
         GeometryReader { g in
-            let radius = min(g.size.height * 0.40, g.size.width * 0.34)
             TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { ctx in
                 let a: Double = angle(at: ctx.date)
                 ZStack {
-                    ForEach(0..<Self.count, id: \.self) { i in
-                        let spot = place(i, angle: a)
-                        ball(i)
-                            .scaleEffect(spot.scale)
-                            .opacity(spot.alpha)
-                            .position(x: g.size.width / 2 + spot.x * radius * 1.25, y: g.size.height / 2 + spot.y * radius)
-                            .zIndex(spot.z)
+                    ForEach(Array(faces.enumerated()), id: \.element.id) { i, m in
+                        let spot = place(i, of: faces.count, angle: a, in: g.size)
+                        Avatar(name: m.displayName, size: 68, email: m.email)
+                            .background(Palette.surface, in: Circle())
+                            .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
+                            .scaleEffect(spot.scale).opacity(spot.alpha)
+                            .position(x: spot.x, y: spot.y).zIndex(spot.z)
                     }
-                    center.position(x: g.size.width / 2, y: g.size.height / 2).zIndex(2)
+                    if done || !initials.isEmpty {
+                        newcomer.position(x: g.size.width / 2, y: g.size.height / 2).zIndex(2).transition(.scale(scale: 0.5).combined(with: .opacity))
+                    }
                 }
             }
         }
+        .animation(.spring(response: 0.42, dampingFraction: 0.68), value: initials)
+        .animation(.spring(response: 0.42, dampingFraction: 0.6), value: done)
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 6).updating($drag) { v, s, _ in s = Double(v.translation.width) * 0.011 }
             .onEnded { v in
@@ -387,51 +383,28 @@ struct FloatingFaces: View {
     }
 
     private func angle(at date: Date) -> Double {
-        let spin: Double = reduceMotion ? 0 : date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) * 0.22
+        let spin: Double = reduceMotion ? 0 : date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) * 0.2
         return spin + turned + drag
     }
     private struct Spot { var x: CGFloat; var y: CGFloat; var z: Double; var scale: CGFloat; var alpha: Double }
-    /// Platz auf der Kugel, leicht nach vorn geneigt, wie von oben gesehen.
-    private func place(_ i: Int, angle a: Double) -> Spot {
-        let p = Self.points[i]
-        let px = Double(p.x), py = Double(p.y), pz = Double(p.z)
-        let x: Double = px * cos(a) + pz * sin(a)
-        let z0: Double = pz * cos(a) - px * sin(a)
-        let y: Double = py * 0.95 - z0 * 0.3
-        let z: Double = z0 * 0.95 + py * 0.3
-        let near: Double = (z + 1) / 2
-        return Spot(x: CGFloat(x), y: CGFloat(y), z: z, scale: CGFloat(0.62 + near * 0.38), alpha: 0.4 + near * 0.6)
+    /// Ein flacher Kreis, leicht von oben gesehen: vorn größer, hinten kleiner.
+    private func place(_ i: Int, of n: Int, angle a: Double, in size: CGSize) -> Spot {
+        if n == 1 && initials.isEmpty && !done { return Spot(x: size.width / 2, y: size.height / 2, z: 0, scale: 1.2, alpha: 1) }
+        let t: Double = a + Double(i) / Double(max(1, n)) * 2 * Double.pi
+        let near: Double = (sin(t) + 1) / 2
+        let wide: Double = min(Double(size.width) * 0.36, 70 + Double(n) * 16)
+        return Spot(x: size.width / 2 + CGFloat(cos(t) * wide), y: size.height / 2 + CGFloat(sin(t)) * size.height * 0.24, z: sin(t), scale: CGFloat(0.72 + near * 0.36), alpha: 0.55 + near * 0.45)
     }
 
-    /// Zuerst das Team, dazwischen die Objekte, der Rest sind freie Plätze.
-    @ViewBuilder private func ball(_ i: Int) -> some View {
-        let m = i * 7 % Self.count
-        Group {
-            if m < members.count {
-                Avatar(name: members[m].displayName, size: 58, email: members[m].email).background(Palette.surface, in: Circle())
-            } else if m - members.count < state.sites.count {
-                let s = state.sites[m - members.count]
-                Circle().fill(Palette.surface).frame(width: 58, height: 58).overlay { SiteBadge(name: s.name, size: 32) }
-            } else {
-                Circle().fill(Color(hex: Self.tints[i % Self.tints.count]).gradient).frame(width: 58, height: 58)
-                    .overlay { Image(systemName: "person.fill").font(.mark(24, .semibold)).foregroundStyle(.white.opacity(0.9)) }
-            }
-        }
-        .shadow(color: Color(hex: 0x5A2A10).opacity(0.14), radius: 7, y: 4)
-    }
-
-    private var center: some View {
+    private var newcomer: some View {
         ZStack {
-            Circle().fill(initials.isEmpty && !done ? Palette.surface : Palette.live)
+            Circle().fill(Palette.live)
             if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(.white).transition(.scale.combined(with: .opacity)) }
-            else if initials.isEmpty { Image(systemName: "plus").font(.mark(30, .bold)).foregroundStyle(Palette.live) }
             else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(.white).contentTransition(.numericText()) }
         }
         .frame(width: 84, height: 84)
         .shadow(color: Color(hex: 0x963C12).opacity(0.26), radius: 16, y: 9)
         .scaleEffect(done ? 1.1 : 1)
-        .animation(.spring(response: 0.42, dampingFraction: 0.68), value: initials)
-        .animation(.spring(response: 0.42, dampingFraction: 0.6), value: done)
     }
 }
 
@@ -508,7 +481,7 @@ struct PayrollAdminView: View {
                 Button(T("Über das Lohnbüro")) { act("pay", l, method: "lohnbuero") }
             }
             Button(T("Abbrechen"), role: .cancel) {}
-        }
+        } message: { Text(T("Die Person bekommt sofort Bescheid, dass ihr Lohn da ist.")) }
         .quickLookPreview($exportURL)
     }
 
@@ -580,7 +553,8 @@ struct PayrollAdminView: View {
                 HStack(spacing: 10) {
                     switch l.status {
                     case "offen":
-                        action(T("Freigeben"), filled: true) { confirmApprove = l }
+                        if (l.shifts ?? 0) > 0 { action(T("Ausgezahlt"), filled: true) { payFor = l } }
+                        action(T("Freigeben"), filled: false) { confirmApprove = l }
                     case "freigegeben":
                         action(T("Als ausgezahlt"), filled: true) { payFor = l }
                         action(T("Zurücknehmen"), filled: false) { act("revoke", l) }
@@ -618,7 +592,7 @@ struct PayrollAdminView: View {
             if let method { body["method"] = method }
             do {
                 let _: Ok = try await state.api.request("POST", "api/wages", body: body)
-                message = action == "approve" ? T("Freigegeben. Die Person ist benachrichtigt.") : (action == "pay" ? T("Als ausgezahlt vermerkt.") : T("Freigabe zurückgenommen."))
+                message = action == "approve" ? T("Freigegeben. Die Person ist benachrichtigt.") : (action == "pay" ? T("Vermerkt. Die Person bekommt Bescheid: Lohn ist da.") : T("Freigabe zurückgenommen."))
                 await load()
             } catch { state.handle(error) }
         }

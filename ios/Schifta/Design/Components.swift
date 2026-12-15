@@ -404,13 +404,13 @@ struct RowLabel: View {
                     .frame(width: 30)
             }
             Text(title)
-                .font(Typo.body)
+                .font(Typo.row)
                 .foregroundStyle(tint)
                 .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
             if badge > 0 {
                 Text("\(badge)")
-                    .font(Typo.small.weight(.bold))
+                    .font(Typo.rowSmall.weight(.bold))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
@@ -418,13 +418,13 @@ struct RowLabel: View {
             }
             if let value {
                 Text(value)
-                    .font(Typo.small)
+                    .font(Typo.rowSmall)
                     .foregroundStyle(Palette.soft)
                     .lineLimit(1)
             }
             if showsChevron {
                 Image(systemName: "chevron.right")
-                    .font(Typo.small.weight(.bold))
+                    .font(Typo.rowSmall.weight(.bold))
                     .foregroundStyle(Palette.faint)
             }
         }

@@ -82,6 +82,10 @@ enum Typo {
     static let strong = Font.system(.body, design: .default, weight: .semibold)
     /// 15: Nebenzeile (kleinste Stufe).
     static let small = Font.system(.subheadline, design: .default, weight: .medium)
+    /// Einstellungen: überall ein Punkt größer (Stefan, 15.12.2026), 18 und 16.
+    static var row: Font { .pt(18, .medium) }
+    static var rowStrong: Font { .pt(18, .semibold) }
+    static var rowSmall: Font { .pt(16, .medium) }
 }
 
 /// Feste Größen, die trotzdem der Textgröße des Geräts folgen (Stefan, 15.12.2026:

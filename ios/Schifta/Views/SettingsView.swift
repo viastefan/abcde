@@ -86,7 +86,7 @@ struct SettingsView: View {
                     }
 
                     Text("\(AppConfig.brandName) \(AppConfig.versionLabel)")
-                        .font(Typo.small)
+                        .font(Typo.rowSmall)
                         .foregroundStyle(Palette.faint)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 4)
@@ -206,14 +206,14 @@ struct SettingsView: View {
                                 if state.lens == .admin { TarifTag(tarif: state.company?.company?.tarif) }
                             }
                             Text(state.me?.email ?? "")
-                                .font(Typo.small)
+                                .font(Typo.rowSmall)
                                 .foregroundStyle(Palette.soft)
                             Text(accountLine)
-                                .font(Typo.small)
+                                .font(Typo.rowSmall)
                                 .foregroundStyle(Palette.soft)
                             if state.isDemo {
                                 Text(T("Demo mit Beispiel-Daten"))
-                                    .font(Typo.small.weight(.semibold))
+                                    .font(Typo.rowSmall.weight(.semibold))
                                     .foregroundStyle(Palette.primary)
                             }
                         }
@@ -244,7 +244,7 @@ struct SettingsView: View {
                         }
                         VStack(alignment: .leading, spacing: 3) {
                             Text(T("KI verbinden")).font(Typo.title).foregroundStyle(Palette.ink)
-                            Text(T("Frag deine KI, was im Betrieb los ist.")).font(Typo.body).foregroundStyle(Palette.soft)
+                            Text(T("Frag deine KI, was im Betrieb los ist.")).font(Typo.row).foregroundStyle(Palette.soft)
                         }
                     }
                     .multilineTextAlignment(.leading)
@@ -259,7 +259,7 @@ struct SettingsView: View {
                         Image("i3d-einstellungen").resizable().scaledToFit().frame(width: 42, height: 42)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
-                            Text(T("Verträge, Rechnungen, Lohn, Kontrollen und mehr")).font(Typo.small).foregroundStyle(Palette.soft)
+                            Text(T("Verträge, Rechnungen, Lohn, Kontrollen und mehr")).font(Typo.rowSmall).foregroundStyle(Palette.soft)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
@@ -275,7 +275,7 @@ struct SettingsView: View {
                 HStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(T("Marktplatz")).font(Typo.title).foregroundStyle(.white)
-                        Text(state.lens == .admin ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")).font(Typo.body).foregroundStyle(.white.opacity(0.74))
+                        Text(state.lens == .admin ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")).font(Typo.row).foregroundStyle(.white.opacity(0.74))
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "dot.radiowaves.left.and.right").font(.mark(24, .heavy)).foregroundStyle(Color(hex: 0xF08A4B))
@@ -362,7 +362,7 @@ struct SettingsView: View {
                 HStack(spacing: 14) {
                     Image(RowLabel.image3D["globe"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
                     Text(T("Sprache"))
-                        .font(Typo.body)
+                        .font(Typo.row)
                         .foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     Picker(T("Sprache"), selection: Binding(get: { language.code }, set: { language.set($0) })) {
@@ -377,7 +377,7 @@ struct SettingsView: View {
 
                 HStack(spacing: 14) {
                     Image(RowLabel.image3D["hand.tap.fill"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
-                    Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.body).foregroundStyle(Palette.ink) }
+                    Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.row).foregroundStyle(Palette.ink) }
                         .tint(Palette.live)
                 }
                 .padding(.horizontal, 4)
@@ -430,7 +430,7 @@ struct SettingsView: View {
                 if let dueBy = privacy?.deletionDueBy, let date = ISODate.parse(dueBy) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(T("Die Löschung von Konto und Firma ist beantragt und wird bis zum %@ erledigt.", Fmt.date(date)))
-                            .font(Typo.body)
+                            .font(Typo.row)
                             .foregroundStyle(Palette.soft)
                         Button {
                             cancelDeletion()
@@ -438,7 +438,7 @@ struct SettingsView: View {
                             HStack(spacing: 8) {
                                 if cancelling { ProgressView().tint(Palette.primary) }
                                 Text(T("Antrag zurücknehmen"))
-                                    .font(Typo.strong)
+                                    .font(Typo.rowStrong)
                                     .foregroundStyle(Palette.primary)
                             }
                         }
@@ -543,7 +543,7 @@ struct LocationSettingCard: View {
                 }
                 .buttonStyle(PressStyle())
                 Text(T("Nur in diesem Moment, nie im Hintergrund. Ohne Standort arbeitet die App genauso."))
-                    .font(Typo.small)
+                    .font(Typo.rowSmall)
                     .foregroundStyle(Palette.soft)
                     .padding(.horizontal, 4)
             }
@@ -586,7 +586,7 @@ struct DeleteAccountSheet: View {
                             .font(Typo.largeTitle)
                             .foregroundStyle(Palette.ink)
                         Text(T("Wir löschen dein Konto und deine Firma bis zum %@. Bis dahin kannst du den Antrag unter „Deine Daten“ zurücknehmen.", pendingUntil))
-                            .font(Typo.body)
+                            .font(Typo.row)
                             .foregroundStyle(Palette.soft)
                         PrimaryButton(title: T("Fertig")) { dismiss() }
                             .padding(.top, 8)
@@ -595,11 +595,11 @@ struct DeleteAccountSheet: View {
                             .font(Typo.largeTitle)
                             .foregroundStyle(Palette.ink)
                         Text(explanation)
-                            .font(Typo.body)
+                            .font(Typo.row)
                             .foregroundStyle(Palette.soft)
                         if !state.isDemo {
                             Text(T("Gib zur Bestätigung deine E-Mail ein: %@", email))
-                                .font(Typo.body)
+                                .font(Typo.row)
                                 .foregroundStyle(Palette.ink)
                             TextField(T("Deine E-Mail"), text: $confirmText)
                                 .keyboardType(.emailAddress)
@@ -609,7 +609,7 @@ struct DeleteAccountSheet: View {
                         }
                         if let error {
                             Text(error)
-                                .font(Typo.small.weight(.semibold))
+                                .font(Typo.rowSmall.weight(.semibold))
                                 .foregroundStyle(Palette.danger)
                         }
                         Button {
@@ -618,7 +618,7 @@ struct DeleteAccountSheet: View {
                             HStack(spacing: 10) {
                                 if working { ProgressView().tint(.white) }
                                 Text(state.isDemo ? T("Demo beenden") : T("Konto endgültig löschen"))
-                                    .font(Typo.strong)
+                                    .font(Typo.rowStrong)
                             }
                             .foregroundStyle(.white)
                             .padding(.horizontal, 24)

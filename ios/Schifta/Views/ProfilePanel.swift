@@ -162,6 +162,7 @@ private struct ProfileContent: View {
     @State private var error: (Field?, String)?
     @State private var tick: Field?
     @State private var photo: PhotosPickerItem?
+    @State private var cropping: EditableImage?
     @State private var photoBusy = false
     @State private var place: Place?
     @FocusState private var focus: Field?
@@ -218,7 +219,12 @@ private struct ProfileContent: View {
             if new != nil, locked { expand() }
             if let old, old != new { save(old) }
         }
-        .onChange(of: photo) { _, p in if let p { Task { await upload(p) } } }
+        // Immer erst zuschneiden, dann hochladen (Stefan, 15.12.2026).
+        .onChange(of: photo) { _, p in if let p { Task { await pickUp(p) } } }
+        .sheet(item: $cropping) { e in
+            AvatarEditorSheet(image: e.image) { out in Task { await upload(out) } }
+                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
         .task { await load() }
         .onDisappear { if let f = focus { save(f) } }
         .sheet(item: $place) { p in
@@ -484,14 +490,18 @@ private struct ProfileContent: View {
         }
     }
 
-    private func upload(_ item: PhotosPickerItem) async {
-        photoBusy = true
-        defer { photoBusy = false; photo = nil }
-        guard let data = try? await item.loadTransferable(type: Data.self),
-              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.8) else {
+    private func pickUp(_ item: PhotosPickerItem) async {
+        defer { photo = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) else {
             error = (nil, T("Das Foto konnte nicht gelesen werden."))
             return
         }
+        cropping = EditableImage(image: img.thumb(1800))
+    }
+    private func upload(_ img: UIImage) async {
+        photoBusy = true
+        defer { photoBusy = false }
+        guard let data = img.jpegData(compressionQuality: 0.9), let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.82) else { return }
         do {
             let r: Envelope = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
             if var me = state.me, let d = r.me { me.avatarUrl = d.avatarUrl; state.me = me }

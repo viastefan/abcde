@@ -119,12 +119,13 @@ struct AdminHubView: View {
                 Row(symbol: "trophy", title: T("Fortschritt"), hint: T("Belohnungen und Verlauf"), destination: AnyView(RewardsView())),
             ]),
             (T("Verwaltung"), [
+                Row(symbol: "checkmark.shield", title: T("Protokoll"), hint: T("Alles, was passiert ist, lückenlos"), destination: AnyView(ProtocolView())),
                 Row(symbol: "doc.text", title: T("Verträge"), hint: T("Verträge mit Kunden"), destination: AnyView(ContractsNativeView())),
                 Row(symbol: "doc.plaintext", title: T("Rechnungen"), hint: T("Schreiben und versenden"), destination: AnyView(InvoicesNativeView())),
                 Row(symbol: "folder", title: T("Dokumente"), hint: T("Ablage"), destination: AnyView(DocumentsNativeView())),
                 Row(symbol: "wrench.and.screwdriver", title: T("Geräte"), hint: T("Wo sie stehen, Anleitung, Defekte"), destination: web(T("Geräte"), section: "devices")),
                 Row(symbol: "link.badge.plus", title: T("KI verbinden"), hint: T("Claude, ChatGPT, Muse, Master-Prompt"), destination: AnyView(ConnectorsNativeView())),
-                Row(symbol: "gearshape.2", title: T("Admin und System"), hint: T("Lohn-Export, Spesen, Protokoll, Einladungen, Konnektoren"), destination: web(T("Admin und System"), tab: "admin")),
+                Row(symbol: "gearshape.2", title: T("Admin und System"), hint: T("Lohn-Export, Spesen, Einladungen, Konnektoren"), destination: web(T("Admin und System"), tab: "admin")),
             ]),
         ]
     }

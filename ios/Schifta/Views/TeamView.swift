@@ -54,7 +54,7 @@ struct TeamView: View {
             .refreshable { await state.refreshCompany() }
             .task { await state.refreshCompany() }
             .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { appeared = true } }
-            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).presentationDragIndicator(.hidden).presentationCornerRadius(40) }
         }
     }
 
@@ -115,16 +115,19 @@ struct TeamView: View {
     @ViewBuilder
     private func row(_ m: Member) -> some View {
         let me = m.email.lowercased() == myEmail
+        let waiting = m.accessState == "ausstehend"
         let content = HStack(spacing: 14) {
             Avatar(name: m.displayName, size: 46, email: m.email)
-                .opacity(m.accessState == "ausstehend" ? 0.6 : 1)
+                .opacity(waiting ? 0.55 : 1)
+                .overlay { if waiting { Circle().strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.6, dash: [4, 4])) } }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(m.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(m.displayName).font(Typo.strong).foregroundStyle(waiting ? Palette.soft : Palette.ink).lineLimit(1)
                     if me { Text(T("Du")).font(.pt(14, .heavy)).foregroundStyle(Palette.live)
                         .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live.opacity(0.12), in: Capsule()) }
                 }
-                Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                if waiting { Label(T("Wartet auf Anmeldung"), systemImage: "hourglass").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                else { Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
             }
             Spacer(minLength: 8)
             if !me {
@@ -134,6 +137,7 @@ struct TeamView: View {
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
+        .background { if waiting { PendingGlow().clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)) } }
         .contentShape(Rectangle())
         if me {
             content
@@ -143,6 +147,26 @@ struct TeamView: View {
             } label: { content }
             .buttonStyle(PressStyle())
         }
+    }
+}
+
+/// Noch offen: ein heller Schein zieht langsam über den grauen Grund, solange gewartet wird.
+struct PendingGlow: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        GeometryReader { g in
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { c in
+                let t: Double = c.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.8) / 2.8
+                let w: CGFloat = g.size.width
+                ZStack(alignment: .leading) {
+                    Palette.ink.opacity(0.06)
+                    LinearGradient(colors: [.clear, scheme == .dark ? .white.opacity(0.1) : .white.opacity(0.85), .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: w * 0.6).offset(x: still ? w * 0.2 : CGFloat(t) * w * 1.6 - w * 0.6)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

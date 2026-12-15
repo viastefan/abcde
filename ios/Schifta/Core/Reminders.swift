@@ -215,14 +215,10 @@ struct PushSettingsRow: View {
     @State private var open = false
     var body: some View {
         Button { Haptics.tap(); open = true } label: {
-            Card(padding: 18) {
-                HStack(spacing: 14) {
-                    Image("i3d-glocke").resizable().scaledToFit().frame(width: 42, height: 42)
-                    Text(T("Push-Benachrichtigungen")).font(Typo.section).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
-                    Text(reminders.prefs.on && !reminders.denied ? T("An") : T("Aus")).font(Typo.strong).foregroundStyle(Palette.soft)
-                    Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
-                }
+            Card(padding: 8) {
+                // Dieselbe Zeile wie alle anderen in „Mehr", nichts größer.
+                RowLabel(symbol: "bell.fill", title: T("Push-Benachrichtigungen"), value: reminders.prefs.on && !reminders.denied ? T("An") : T("Aus"), showsChevron: true)
+                    .padding(.horizontal, 12)
             }
         }
         .buttonStyle(PressStyle())
