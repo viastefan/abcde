@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyOfUser } from "@/lib/company";
+import { listBonuses } from "@/lib/game";
 import { payrollMonth } from "@/lib/payroll";
 import { currentUser } from "@/lib/session";
 import { lastMonths } from "@/lib/wages";
@@ -21,12 +22,18 @@ export async function GET() {
   const admin = await adminCompanyOf(me);
   const month = lastMonths(1)[0];
   const { rows, settings } = await payrollMonth(admin || company, me, month);
+  const bonuses = (await listBonuses((admin || company).id)).filter((b) => b.month === month);
   const pick = admin ? rows : rows.filter((r) => r.email.toLowerCase() === me.email.toLowerCase());
   return NextResponse.json({
     role: admin ? "lead" : "member",
     month,
     settings: { nightPct: settings.nightPct, sundayPct: settings.sundayPct, holidayPct: settings.holidayPct, nightFrom: settings.nightFrom, nightTo: settings.nightTo },
-    rows: pick.map((r) => ({
+    rows: pick.map((r) => {
+      const mine = bonuses.filter((b) => b.userEmail === r.email.toLowerCase());
+      const pct = mine.filter((b) => b.kind === "prozent").reduce((t, b) => t + b.value, 0);
+      const freeDays = mine.filter((b) => b.kind === "freier-tag").length;
+      const bonusAmount = r.totalAmount != null && pct > 0 ? Math.round(r.totalAmount * pct) / 100 : null;
+      return {
       email: r.email,
       name: r.name,
       hourlyRate: r.hourlyRate ?? null,
@@ -38,9 +45,13 @@ export async function GET() {
       nightAmount: r.nightAmount ?? null,
       sundayAmount: r.sundayAmount ?? null,
       holidayAmount: r.holidayAmount ?? null,
-      totalAmount: r.totalAmount ?? null,
+      bonusPct: pct,
+      bonusAmount,
+      freeDays,
+      totalAmount: r.totalAmount != null ? Math.round((r.totalAmount + (bonusAmount ?? 0)) * 100) / 100 : null,
       shiftsApproved: r.shiftsApproved,
       shiftsOpen: r.shiftsOpen,
-    })),
+      };
+    }),
   });
 }

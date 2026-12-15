@@ -1,5 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { saveUser } from "@/lib/auth";
+import { vacationEntitlement } from "@/lib/types";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers } from "@/lib/company";
@@ -281,6 +283,9 @@ export async function POST(req: Request) {
     const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 200) : "";
     if (reason.length < 3) return NextResponse.json({ error: "Bitte einen kurzen Grund angeben." }, { status: 400 });
     const month = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }).slice(0, 7);
+    if ((await listBonuses(company.id)).some((b) => b.userEmail === email && b.month === month && b.kind === kind)) {
+      return NextResponse.json({ error: `${member.name.split(" ")[0]} hat diesen Monat schon einen solchen Bonus bekommen.` }, { status: 409 });
+    }
     const bonus: GameBonus = {
       id: randomUUID(),
       companyId: company.id,
@@ -296,6 +301,14 @@ export async function POST(req: Request) {
     await putJson(bonusPath(company.id, bonus.id), bonus);
     if (kind === "punkte") {
       await awardCoins({ companyId: company.id, userEmail: email, kind: "korrektur", coins: Math.round(value), reason: `Bonus: ${reason}`, refId: bonus.id, byEmail: me.email });
+    }
+    if (kind === "freier-tag") {
+      // Der freie Tag wird wirklich gutgeschrieben: ein Urlaubstag mehr im Jahr.
+      const target = await findUser(email);
+      if (target) {
+        target.vacationDays = vacationEntitlement(target) + 1;
+        await saveUser(target);
+      }
     }
     await audit("game.bonus", `Bonus für ${member.name}: ${bonusLabel(bonus)} (${month}) — ${reason}`, email);
     await notifyUser({

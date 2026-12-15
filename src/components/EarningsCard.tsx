@@ -21,6 +21,9 @@ type Row = {
   sundayAmount: number | null;
   holidayAmount: number | null;
   totalAmount: number | null;
+  bonusPct?: number;
+  bonusAmount?: number | null;
+  freeDays?: number;
   shiftsApproved: number;
   shiftsOpen: number;
 };
@@ -41,6 +44,8 @@ function Lines({ r }: { r: Row }) {
   if (r.nightMinutes > 0 && r.nightAmount !== null) items.push([`Nachtzuschlag ${hrs(r.nightMinutes)}`, euro(r.nightAmount)]);
   if (r.sundayMinutes > 0 && r.sundayAmount !== null) items.push([`Sonntagszuschlag ${hrs(r.sundayMinutes)}`, euro(r.sundayAmount)]);
   if (r.holidayMinutes > 0 && r.holidayAmount !== null) items.push([`Feiertagszuschlag ${hrs(r.holidayMinutes)}`, euro(r.holidayAmount)]);
+  if (r.bonusAmount && r.bonusPct) items.push([`Bonus ${String(r.bonusPct).replace(".", ",")} %`, euro(r.bonusAmount)]);
+  if (r.freeDays) items.push([r.freeDays === 1 ? "Bonus: ein freier Tag" : `Bonus: ${r.freeDays} freie Tage`, "geschenkt"]);
   if (!items.length) return null;
   return (
     <dl className="mt-3 space-y-1.5 text-[15px]">
