@@ -2275,7 +2275,7 @@ export default function AppShell({
             <path d="M20 20l-3.8-3.8" />
           </svg>
           {!sbCollapsed && <span className="flex-1 text-left text-[15px] font-semibold">{t("nav.search")}</span>}
-          {!sbCollapsed && <span className="text-[14px] font-semibold opacity-70">⌘K</span>}
+          {!sbCollapsed && <span className="text-[14px] font-semibold text-faint">⌘K</span>}
         </button>
         </div>
 
