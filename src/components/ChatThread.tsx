@@ -4,6 +4,7 @@ import { useT } from "@/lib/i18n/client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
 import Avatar from "./Avatar";
+import { DraftTray, MAX_FILE, MessageFiles, prepare, uploadFile } from "./ChatFiles";
 import ObjectIcon from "./ObjectIcon";
 
 /**
@@ -132,6 +133,37 @@ export default function ChatThread({
     } else endRef.current?.scrollIntoView({ behavior: total > 0 && kb === 0 ? "smooth" : "auto", block: "end" });
   }, [total, kb, pane]);
 
+  const pickRef = useRef<HTMLInputElement | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [upBusy, setUpBusy] = useState(false);
+  const [upErr, setUpErr] = useState("");
+
+  function take(list: FileList | File[] | null) {
+    const all = Array.from(list || []);
+    const ok = all.filter((f) => f.size <= MAX_FILE);
+    setUpErr(ok.length < all.length ? t("chat.tooBig") : "");
+    setFiles((cur) => [...cur, ...ok].slice(0, 10));
+  }
+
+  /** Mit Anhang: erst hochladen, dann die Nachricht. Bei Fehler bleibt alles im Feld. */
+  async function sendFiles() {
+    if (upBusy) return;
+    setUpBusy(true);
+    setUpErr("");
+    try {
+      const ids: string[] = [];
+      for (const f of files) ids.push((await uploadFile(await prepare(f), partner.email)).id);
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ toEmail: partner.email, body: text.trim().slice(0, 2000), files: ids }) });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || "");
+      setFiles([]);
+      setText("");
+      await onSent();
+    } catch (e) {
+      setUpErr((e instanceof Error && e.message) || t("chat.upFail"));
+    }
+    setUpBusy(false);
+  }
+
   const [sick, setSick] = useState<{ from: string; to: string } | null>(null);
   const [sickDone, setSickDone] = useState("");
 
@@ -172,8 +204,8 @@ export default function ChatThread({
 
   const items = useMemo(() => {
     const all = [
-      ...messages.map((m) => ({ key: m.id, body: m.body, at: m.createdAt, mine: m.fromEmail === myEmail, from: m.fromEmail, fromName: m.fromName, readAt: m.readAt, state: "ok" as const })),
-      ...pending.map((p) => ({ key: p.tempId, body: p.body, at: p.createdAt, mine: true, from: myEmail, fromName: "", readAt: undefined, state: p.failed ? ("failed" as const) : ("sending" as const) })),
+      ...messages.map((m) => ({ key: m.id, body: m.body, files: m.files, place: m.place, at: m.createdAt, mine: m.fromEmail === myEmail, from: m.fromEmail, fromName: m.fromName, readAt: m.readAt, state: "ok" as const })),
+      ...pending.map((p) => ({ key: p.tempId, body: p.body, files: undefined, place: undefined, at: p.createdAt, mine: true, from: myEmail, fromName: "", readAt: undefined, state: p.failed ? ("failed" as const) : ("sending" as const) })),
     ].sort((a, b) => a.at.localeCompare(b.at));
     return all;
   }, [messages, pending, myEmail]);
@@ -236,7 +268,9 @@ export default function ChatThread({
                         m.mine ? "bg-ink text-paper" : "bg-fill text-ink"
                       } ${m.state === "sending" ? "opacity-70" : ""}`}
                     >
-                      <p className="whitespace-pre-wrap break-words text-[16px] font-medium leading-[1.4]">{m.body}</p>
+                      {m.files?.length ? <MessageFiles files={m.files} /> : null}
+                      {m.place && <a className="cf-card" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/search/?api=1&query=${m.place.lat},${m.place.lng}`}><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.4" /></svg></i><span><b>{t("chat.place")}</b>{t("chat.openMap")}</span></a>}
+                      {m.body && <p className="whitespace-pre-wrap break-words text-[16px] font-medium leading-[1.4]">{m.body}</p>}
                       {!joinNext && (
                         <p className={`mt-0.5 text-right text-[14px] font-medium tabular-nums ${m.mine ? "text-paper/60" : "text-faint"}`}>
                           {clock(m.at, locale)}
@@ -281,8 +315,10 @@ export default function ChatThread({
         ref={barRef}
         onSubmit={(e) => {
           e.preventDefault();
-          void send(text);
+          void (files.length ? sendFiles() : send(text));
         }}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); take(e.dataTransfer.files); }}
         className={pane ? "ct-bar is-pane pt-3" : `ct-bar fixed z-40 px-0 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 ${kb > 0 ? "is-kb" : ""}`}
         style={pane ? undefined : {
           bottom: kb > 0 ? kb + (ios ? 46 : 0) : 0,
@@ -291,7 +327,14 @@ export default function ChatThread({
           paddingBottom: kb > 0 ? 8 : undefined,
         }}
       >
-        <div className="ct-field flex items-end gap-2 rounded-[26px] p-1.5 pl-4">
+        {upErr && <p className="cf-err" role="alert">{upErr}</p>}
+        {files.length > 0 && <DraftTray files={files} label={t("chat.remove")} onRemove={(i) => setFiles((l) => l.filter((_, k) => k !== i))} />}
+        <div className="ct-field flex items-end gap-2 rounded-[26px] p-1.5">
+          {/* Am iPhone öffnet genau dieses Feld das Apple-Menü: Mediathek, Kamera, Dateien. */}
+          <input ref={pickRef} type="file" multiple className="hidden" onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
+          <button type="button" className="cf-plus" onClick={() => pickRef.current?.click()} aria-label={t("chat.attach")} title={t("chat.attach")}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+          </button>
           <textarea
             ref={taRef}
             rows={1}
@@ -300,9 +343,10 @@ export default function ChatThread({
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !coarse) {
                 e.preventDefault();
-                void send(text);
+                void (files.length ? sendFiles() : send(text));
               }
             }}
+            onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); take(e.clipboardData.files); } }}
             placeholder={t("chat.messageTo", { name: room ? partner.name : first })}
             aria-label={t("chat.messageTo", { name: partner.name })}
             enterKeyHint="send"
@@ -310,13 +354,13 @@ export default function ChatThread({
           />
           <button
             type="submit"
-            disabled={!text.trim()}
+            disabled={upBusy || (!text.trim() && !files.length)}
             aria-label={t("chat.send")}
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink text-paper transition active:scale-90 disabled:opacity-30"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            {upBusy ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden /> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
-            </svg>
+            </svg>}
           </button>
         </div>
       </form>
