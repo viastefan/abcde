@@ -65,6 +65,30 @@ final class PlaceImageCache {
     static let shared = PlaceImageCache()
     var images: [String: UIImage] = [:]
     var misses: Set<String> = []
+    var places: [String: CLLocationCoordinate2D] = [:]
+    var maps: [String: UIImage] = [:]
+
+    /// Kein Standort gespeichert: aus der Adresse ermitteln (nur mit Hausnummer, sonst wäre es irgendwo im Ort).
+    func locate(_ key: String, address: String?) async -> CLLocationCoordinate2D? {
+        if let hit = places[key] { return hit }
+        guard let address, address.contains(where: \.isNumber) else { return nil }
+        guard let c = try? await CLGeocoder().geocodeAddressString(address).first?.location?.coordinate else { return nil }
+        places[key] = c
+        return c
+    }
+
+    /// Kleine Karte mit dem Standort in der Mitte.
+    func map(for key: String, coordinate: CLLocationCoordinate2D, dark: Bool) async -> UIImage? {
+        let k = key + (dark ? "-d" : "-h")
+        if let hit = maps[k] { return hit }
+        let o = MKMapSnapshotter.Options()
+        o.region = MKCoordinateRegion(center: coordinate, latitudinalMeters: 320, longitudinalMeters: 320)
+        o.size = CGSize(width: 120, height: 120)
+        o.traitCollection = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
+        let snap = try? await MKMapSnapshotter(options: o).start()
+        maps[k] = snap?.image
+        return snap?.image
+    }
 
     func image(for key: String, coordinate: CLLocationCoordinate2D, size: CGSize) async -> UIImage? {
         if let hit = images[key] { return hit }
@@ -95,6 +119,7 @@ struct PlaceImage: View {
     var imageUrl: String?
     var coordinate: CLLocationCoordinate2D?
     var size = CGSize(width: 800, height: 520)
+    var address: String? = nil
     @State private var auto: UIImage?
 
     var body: some View {
@@ -109,7 +134,10 @@ struct PlaceImage: View {
         }
         .clipped()
         .task(id: name) {
-            guard absoluteURL(imageUrl) == nil, let c = coordinate else { return }
+            guard absoluteURL(imageUrl) == nil else { return }
+            var place = coordinate
+            if place == nil { place = await PlaceImageCache.shared.locate(name.lowercased(), address: address) }
+            guard let c = place else { return }
             let img = await PlaceImageCache.shared.image(for: name.lowercased(), coordinate: c, size: size)
             withAnimation(.schifta) { auto = img }
         }
@@ -120,6 +148,46 @@ struct PlaceImage: View {
         return ZStack {
             LinearGradient(colors: [Color(hex: k.color).opacity(0.75), Color(hex: k.color)], startPoint: .topLeading, endPoint: .bottomTrailing)
             Image(systemName: k.symbol).font(.mark(44, .bold)).foregroundStyle(.white.opacity(0.9))
+        }
+    }
+}
+
+/// Der Standort als kleine Karte; ein Tipp öffnet ihn in Google Maps.
+struct PlaceMapThumb: View {
+    let name: String
+    var address: String?
+    var coordinate: CLLocationCoordinate2D?
+    var side: CGFloat = 62
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.openURL) private var openURL
+    @State private var map: UIImage?
+    @State private var place: CLLocationCoordinate2D?
+
+    var body: some View {
+        Group {
+            if let map, let place {
+                Button {
+                    Haptics.tap()
+                    if let u = URL(string: "https://www.google.com/maps/search/?api=1&query=\(place.latitude),\(place.longitude)") { openURL(u) }
+                } label: {
+                    Image(uiImage: map).resizable().scaledToFill()
+                        .frame(width: side, height: side)
+                        .overlay { Image(systemName: "mappin.circle.fill").font(.mark(22, .bold)).symbolRenderingMode(.palette).foregroundStyle(.white, Color(hex: 0xE0483A)) }
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white, lineWidth: 3))
+                        .shadow(color: .black.opacity(0.22), radius: 8, y: 3)
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(T("In Google Maps öffnen"))
+                .transition(.scale(scale: 0.7).combined(with: .opacity))
+            }
+        }
+        .task(id: "\(name)\(scheme == .dark)") {
+            var c = coordinate
+            if c == nil { c = await PlaceImageCache.shared.locate(name.lowercased(), address: address) }
+            guard let c else { return }
+            let img = await PlaceImageCache.shared.map(for: name.lowercased(), coordinate: c, dark: scheme == .dark)
+            withAnimation(.schifta) { place = c; map = img }
         }
     }
 }
@@ -214,7 +282,7 @@ struct ObjectDetailView: View {
     // Kopf: Bild, Name, Ort
     private var hero: some View {
         ZStack(alignment: .bottomLeading) {
-            PlaceImage(name: row.name, imageUrl: detail?.imageUrl ?? record?.imageUrl ?? row.imageUrl, coordinate: coordinate)
+            PlaceImage(name: row.name, imageUrl: detail?.imageUrl ?? record?.imageUrl ?? row.imageUrl, coordinate: coordinate, address: address)
                 .frame(height: 250).frame(maxWidth: .infinity)
             LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
             HStack(alignment: .bottom, spacing: 12) {

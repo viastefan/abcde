@@ -154,7 +154,8 @@ struct LeadAlerts: View {
                 .buttonStyle(PressStyle())
             }
         }
-        .padding(.bottom, live.isEmpty && hot.isEmpty ? -Metrics.sectionGap : 0)
+        // Leer nimmt es keinen Platz: der Abstand gehört zum Inhalt, nicht zum Stapel.
+        .padding(.top, live.isEmpty && hot.isEmpty ? 0 : Metrics.sectionGap)
         .task {
             if let r: R = try? await state.api.get("api/autopilot") { withAnimation(.schifta) { events = r.events?.items ?? [] } }
             await due.load()

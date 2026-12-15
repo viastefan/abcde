@@ -78,41 +78,43 @@ struct HomeView: View {
 
                     if isLead { FirstStepsCard() }
 
-                    if state.lens != .client {
-                        TodayContainer(
-                            isLead: isLead,
-                            overview: overview,
-                            selectedSite: $selectedSite,
-                            onStart: startTapped,
-                            onPause: { act("pause") },
-                            onResume: { act("resume") },
-                            onEnd: { Haptics.firm(); confirmEnd = true },
-                            onOpen: { shiftTarget = $0 }
-                        )
-                        .padding(.horizontal, -10)
-                    } else {
-                        ShiftCard(
-                            shift: state.activeShift,
-                            next: isLead ? nil : state.nextShiftEntries.first,
-                            more: 0,
-                            sites: state.sites,
-                            selectedSite: $selectedSite,
-                            busy: state.busyShift,
-                            onStart: startTapped,
-                            onPause: { act("pause") },
-                            onResume: { act("resume") },
-                            onEnd: { Haptics.firm(); confirmEnd = true }
-                        )
-                        .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                        .onTapGesture {
-                            if state.activeShift != nil { shiftTarget = .active }
-                            else if let e = state.nextShiftEntries.first { shiftTarget = .entry(e) }
-                            else { shiftTarget = .idle }
+                    VStack(alignment: .leading, spacing: 0) {
+                        if state.lens != .client {
+                            TodayContainer(
+                                isLead: isLead,
+                                overview: overview,
+                                selectedSite: $selectedSite,
+                                onStart: startTapped,
+                                onPause: { act("pause") },
+                                onResume: { act("resume") },
+                                onEnd: { Haptics.firm(); confirmEnd = true },
+                                onOpen: { shiftTarget = $0 }
+                            )
+                            .padding(.horizontal, -10)
+                        } else {
+                            ShiftCard(
+                                shift: state.activeShift,
+                                next: isLead ? nil : state.nextShiftEntries.first,
+                                more: 0,
+                                sites: state.sites,
+                                selectedSite: $selectedSite,
+                                busy: state.busyShift,
+                                onStart: startTapped,
+                                onPause: { act("pause") },
+                                onResume: { act("resume") },
+                                onEnd: { Haptics.firm(); confirmEnd = true }
+                            )
+                            .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                            .onTapGesture {
+                                if state.activeShift != nil { shiftTarget = .active }
+                                else if let e = state.nextShiftEntries.first { shiftTarget = .entry(e) }
+                                else { shiftTarget = .idle }
+                            }
                         }
-                    }
 
-                    // Fällt jemand aus oder ist etwas wieder dran, steht das gleich unter „Heute".
-                    if isLead { LeadAlerts() }
+                        // Fällt jemand aus oder ist etwas wieder dran, steht das gleich unter „Heute".
+                        if isLead { LeadAlerts() }
+                    }
 
                     // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
                     TasksCard(due: dueTasks, open: openTasks, isLead: isLead)

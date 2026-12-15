@@ -106,11 +106,10 @@ struct HomeObjectsSection: View {
                 } label: {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
-                            Image(systemName: "building.2.fill")
-                                .font(.mark(18, .semibold))
-                                .foregroundStyle(Palette.ink)
-                                .frame(width: 44, height: 44)
-                                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot,
+                                       size: CGSize(width: 200, height: 200), address: site.addressLine)
+                                .frame(width: 62, height: 62).clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+                                .overlay(alignment: .bottomTrailing) { SiteBadge(name: site.name, size: 24).offset(x: 6, y: 6) }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(site.name).font(Typo.strong).foregroundStyle(Palette.ink)
                                 Text(site.addressLine ?? T("Kein Einsatz geplant")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
@@ -143,23 +142,30 @@ struct HomeObjectsSection: View {
 
 // MARK: - Container
 
+extension JobSite {
+    /// Gespeicherter Standort, falls es einen gibt.
+    var spot: CLLocationCoordinate2D? {
+        guard let la = lat, let ln = lng, !(la == 0 && ln == 0) else { return nil }
+        return CLLocationCoordinate2D(latitude: la, longitude: ln)
+    }
+}
+
 struct ObjectCardView: View {
+    @EnvironmentObject private var state: AppState
     let row: ObjectRow
+
+    private var site: JobSite? { state.sites.first { $0.name.lowercased() == row.name.lowercased() } }
+    private var street: String? { row.address ?? site?.addressLine }
+    private var spot: CLLocationCoordinate2D? { site?.spot }
 
     private var live: [ObjPerson] { row.liveNow ?? [] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topLeading) {
-                Rectangle().fill(Palette.fill)
-                if let url = absoluteURL(row.imageUrl) {
-                    AsyncImage(url: url) { phase in
-                        if let image = phase.image { image.resizable().scaledToFill() } else { Color.clear }
-                    }
-                } else {
-                    Image(systemName: "building.2.fill").font(.mark(34, .semibold)).foregroundStyle(Palette.faint)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+                // Echtes Bild: hochgeladen, sonst die Straßenansicht oder das Luftbild am Standort.
+                PlaceImage(name: row.name, imageUrl: row.imageUrl, coordinate: spot, address: street)
+                    .frame(maxWidth: .infinity).frame(height: 168)
                 if !live.isEmpty {
                     HStack(spacing: 6) {
                         StatusDot(color: Palette.live, size: 8)
@@ -170,8 +176,9 @@ struct ObjectCardView: View {
                     .padding(12)
                 }
             }
-            .frame(height: 140)
+            .frame(height: 168)
             .clipped()
+            .overlay(alignment: .bottomTrailing) { PlaceMapThumb(name: row.name, address: street, coordinate: spot).padding(12) }
 
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {

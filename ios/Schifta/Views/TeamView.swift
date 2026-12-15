@@ -271,7 +271,7 @@ struct SitesView: View {
                 HStack(alignment: .center, spacing: 14) {
                     PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
                                coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
-                               size: CGSize(width: 200, height: 200))
+                               size: CGSize(width: 200, height: 200), address: item.address)
                         .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                         .overlay(alignment: .bottomTrailing) { SiteBadge(name: item.name, size: 24).offset(x: 6, y: 6) }
                     VStack(alignment: .leading, spacing: 4) {
