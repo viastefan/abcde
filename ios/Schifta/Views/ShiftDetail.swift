@@ -283,14 +283,14 @@ struct ShiftDetailSheet: View {
                                 NavigationLink {
                                     ObjectDetailView(row: ObjectRow(id: s.name, name: s.name, address: s.addressLine, imageUrl: SiteIconStore.shared.photos[s.name.lowercased()]))
                                 } label: {
-                                    Label(T("Zum Objekt"), systemImage: "building.2.fill")
+                                    Text(T("Zum Objekt"))
                                         .font(Typo.strong).foregroundStyle(Palette.startGlyph).lineLimit(1).minimumScaleFactor(0.8)
                                         .frame(maxWidth: .infinity, minHeight: 50)
                                         .background(Palette.ink, in: Capsule())
                                 }
                                 .buttonStyle(PressStyle())
                                 Button { route(s) } label: {
-                                    Label(T("Route"), systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                                    Text(T("Route"))
                                         .font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
                                         .frame(maxWidth: .infinity, minHeight: 50)
                                         .background(Palette.fill, in: Capsule())

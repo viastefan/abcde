@@ -50,6 +50,10 @@ final class AppState: ObservableObject {
     /// Langes Drücken aufs Profilbild: Foto ändern bzw. Konto bearbeiten in „Mehr“.
     @Published var pickAvatarRequest = false
     @Published var editAccountRequest = false
+    /// Profil-Blatt mit allen eigenen Daten (Tipp auf Bild oder Name).
+    @Published var profileOpen = false
+    /// Frage aus dem Plus-Blatt, die Aven beim Öffnen gleich beantwortet.
+    var avenDraft: String?
     @Published var shifts: [Shift] = []
     @Published var tasks: [SchiftaTask] = []
     @Published var schedule: [ScheduleEntry] = []
@@ -151,6 +155,7 @@ final class AppState: ObservableObject {
         schedule = []
         inboxUnread = 0
         chatUnread = 0
+        profileOpen = false
     }
 
     // MARK: Anmelden und Abmelden

@@ -35,7 +35,7 @@ struct PlusMenu: View {
             .accessibilityLabel(T("Neu"))
             .sheet(isPresented: $hub, onDismiss: { if let p = pending { pending = nil; go(p) } }) {
                 CreateHubSheet(order: order) { pending = $0 }
-                    .presentationDetents([.height(state.lens == .admin ? 330 : 250)])
+                    .presentationDetents([.height(CreateHubSheet.height(for: order.count))])
                     .presentationDragIndicator(.visible)
                     .presentationCornerRadius(40)
             }
@@ -337,7 +337,7 @@ struct PlusToolbar: ToolbarContent {
 }
 
 
-/// Profilbild links oben: Antippen öffnet Mehr, langes Drücken bietet Foto ändern
+/// Profilbild links oben: Antippen öffnet das Profil-Blatt, langes Drücken bietet Foto ändern
 /// und Konto bearbeiten. Der Pro-Ring sitzt innerhalb der Fläche, nichts wird abgeschnitten.
 struct AvatarToolbar: ToolbarContent {
     var body: some ToolbarContent {
@@ -355,7 +355,7 @@ struct AvatarButton: View {
     private var moreTab: Int { state.lens == .client ? 2 : 4 }
 
     var body: some View {
-        Button { state.selectedTab = moreTab } label: {
+        Button { Haptics.tap(); state.profileOpen = true } label: {
             Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 36, email: state.me?.email, ring: true)
                 .frame(width: 36, height: 36)
                 .contentShape(Circle())
@@ -365,11 +365,11 @@ struct AvatarButton: View {
             Button { state.selectedTab = moreTab; state.pickAvatarRequest = true } label: {
                 Label(T("Profilbild ändern"), systemImage: "camera")
             }
-            Button { state.selectedTab = moreTab; state.editAccountRequest = true } label: {
+            Button { state.profileOpen = true } label: {
                 Label(T("Konto bearbeiten"), systemImage: "person.crop.circle")
             }
             Button { state.selectedTab = moreTab } label: {
-                Label(T("Profil öffnen"), systemImage: "arrow.up.right")
+                Label(T("Einstellungen"), systemImage: "gearshape")
             }
         }
         .accessibilityLabel(T("Profil"))

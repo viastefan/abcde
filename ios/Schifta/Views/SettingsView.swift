@@ -197,26 +197,34 @@ struct SettingsView: View {
                         }
                 }
                 .accessibilityLabel(T("Profilfoto ändern"))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(state.me?.name ?? "")
-                        .font(Typo.title)
-                        .foregroundStyle(Palette.ink)
-                    Text(state.me?.email ?? "")
-                        .font(Typo.small)
-                        .foregroundStyle(Palette.soft)
-                    Text(accountLine)
-                        .font(Typo.small)
-                        .foregroundStyle(Palette.soft)
-                    if state.isDemo {
-                        Text(T("Demo mit Beispiel-Daten"))
-                            .font(Typo.small.weight(.semibold))
-                            .foregroundStyle(Palette.primary)
+                Button { state.profileOpen = true } label: {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(state.me?.name ?? "")
+                                .font(Typo.title)
+                                .foregroundStyle(Palette.ink)
+                            Text(state.me?.email ?? "")
+                                .font(Typo.small)
+                                .foregroundStyle(Palette.soft)
+                            Text(accountLine)
+                                .font(Typo.small)
+                                .foregroundStyle(Palette.soft)
+                            if state.isDemo {
+                                Text(T("Demo mit Beispiel-Daten"))
+                                    .font(Typo.small.weight(.semibold))
+                                    .foregroundStyle(Palette.primary)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.up").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
                     }
+                    .multilineTextAlignment(.leading)
+                    .contentShape(Rectangle())
                 }
-                Spacer(minLength: 0)
+                .buttonStyle(PressStyle())
+                .accessibilityHint(T("Öffnet deine Daten"))
             }
         }
-        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder

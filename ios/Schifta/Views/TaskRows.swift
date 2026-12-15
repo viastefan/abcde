@@ -133,18 +133,11 @@ struct TaskRowView: View {
             if task.totalCount > 1 {
                 TaskCountChip(done: shownCount, total: task.totalCount).padding(.top, 3)
             }
-            Menu {
-                NavigationLink { TaskDetailView(taskId: task.id) } label: { Label(T("Öffnen"), systemImage: "arrow.up.right") }
-                Button { toggleAll() } label: {
-                    Label(done ? T("Wieder öffnen") : T("Alles erledigt"), systemImage: done ? "arrow.uturn.backward" : "checkmark")
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .rotationEffect(.degrees(90))
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(Palette.soft)
-                    .frame(width: 30, height: 36)
-                    .contentShape(Rectangle())
+        }
+        // Statt Drei-Punkte-Menü: lange drücken (Stefan, 15.12.2026).
+        .contextMenu {
+            Button { toggleAll() } label: {
+                Label(done ? T("Wieder öffnen") : T("Alles erledigt"), systemImage: done ? "arrow.uturn.backward" : "checkmark")
             }
         }
         .animation(.schifta, value: done)

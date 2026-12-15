@@ -324,6 +324,7 @@ struct QuickStrip: View {
 /// Ring mit erledigt/gesamt, Satz fett + grau, die nächsten offenen
 /// Aufgaben zum Antippen, „Alle Aufgaben".
 struct TasksCard: View {
+    @EnvironmentObject private var state: AppState
     let due: [SchiftaTask]
     let open: [SchiftaTask]
     let isLead: Bool
@@ -338,10 +339,6 @@ struct TasksCard: View {
                     .font(.system(size: 28, weight: .heavy))
                     .tracking(-0.7)
                     .foregroundStyle(Palette.ink)
-                Text(due.isEmpty ? "0" : "\(done)/\(due.count)")
-                    .font(.system(size: 20, weight: .bold))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.faint)
                 Spacer(minLength: 0)
             }
             if open.isEmpty {
@@ -371,11 +368,13 @@ struct TasksCard: View {
                 TasksView(embedded: true)
             } label: {
                 HStack(spacing: 4) {
-                    Text(T("Alle Aufgaben"))
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
+                    // Mit Zahl: „Alle 13 Aufgaben ansehen", wenn hier nur das heutige Objekt steht.
+                    let allOpen = state.tasks.filter { !$0.isComplete }.count
+                    Text(allOpen > open.count ? T("Alle %d Aufgaben ansehen", allOpen) : T("%d Aufgaben ansehen", allOpen))
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold))
                 }
-                .font(Typo.strong)
-                .foregroundStyle(Palette.ink)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Palette.soft)
             }
             .buttonStyle(PressStyle())
         }
@@ -505,110 +504,60 @@ struct ShiftCard: View {
         .animation(.schifta, value: shift?.status)
     }
 
-    /// Bereit-Zustand wie im Web: Chip „Bereit", Titel links, runde
-    /// Start-Taste rechts, darunter die Objekte zum Antippen.
+    /// Bereit-Zustand (Stefan, 15.12.2026): der große Container der nächsten Schicht —
+    /// Objekt mit Icon, Zeit, Karte und Adresse; kein „Ort suchen", die Leitung hat
+    /// den Ort ja bestimmt. Ohne Plan fragt Play nach dem Objekt.
+    private var upcoming: ScheduleEntry? { next ?? state.nextShiftEntries.first }
+    private var targetName: String? {
+        let n = upcoming.map { ($0.label ?? $0.title ?? "") } ?? ""
+        if !n.isEmpty { return n }
+        return selectedSite
+    }
+
     private var idle: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .center, spacing: 14) {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 7) {
-                        Circle().fill(Color.white).frame(width: 7, height: 7)
-                        Text(next.map { nextChip($0) } ?? T("Bereit"))
-                            .font(.system(size: 14, weight: .heavy))
-                            .lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 6)
-                    .background(Color.white.opacity(0.2), in: Capsule())
-                    Text(next.map { $0.label ?? $0.title ?? T("Einsatz") } ?? T("Bereit für die Schicht"))
-                        .font(.system(size: 28, weight: .heavy))
-                        .tracking(-0.7)
-                        .foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let next, let line = state.site(forEntry: next)?.addressLine {
-                        Button { routeTo(state.site(forEntry: next)) } label: {
-                            Label(line, systemImage: "arrow.triangle.turn.up.right.diamond.fill")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(.white.opacity(0.92))
-                                .multilineTextAlignment(.leading)
-                        }
-                        .buttonStyle(.plain)
-                    } else if let selectedSite {
-                        Label(selectedSite, systemImage: "mappin.and.ellipse")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.85))
-                            .lineLimit(1)
-                    }
-                    if more > 0 {
-                        Text(T("+ %d weitere heute", more)).font(.system(size: 13, weight: .bold)).foregroundStyle(.white.opacity(0.75))
-                    }
+        let accent = tint(targetName)
+        let site = targetName.flatMap { n in sites.first { $0.name.lowercased() == n.lowercased() } }
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .center, spacing: 12) {
+                if let n = targetName { SiteBadge(name: n, size: 46, onColor: true) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(targetName ?? T("Keine Schicht geplant"))
+                        .font(.system(size: 24, weight: .heavy)).tracking(-0.5)
+                        .foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
+                    Text(upcoming.map { nextChip($0) } ?? (targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : T("Bereit")))
+                        .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.78))
                 }
-                Spacer(minLength: 0)
-                Button(action: onStart) {
-                    ZStack {
-                        Circle().fill(Color.white)
-                            .shadow(color: Color(hex: 0x5A1E06).opacity(0.4), radius: 16, y: 10)
-                        if busy {
-                            ProgressView().tint(Color(hex: 0xC2581F))
-                        } else {
-                            Image(systemName: "play.fill")
-                                .font(.system(size: 30, weight: .bold))
-                                .foregroundStyle(Color(hex: 0xC2581F))
-                                .offset(x: 2)
-                        }
-                    }
-                    .frame(width: 84, height: 84)
+                Spacer(minLength: 8)
+                if upcoming != nil {
+                    Text(T("Nächste Schicht")).font(.system(size: 12.5, weight: .heavy)).foregroundStyle(accent.mix(with: .white, by: 0.72))
+                        .padding(.horizontal, 11).padding(.vertical, 7)
+                        .background(Capsule().fill(accent.mix(with: .black, by: 0.22).shadow(.inner(color: .black.opacity(0.38), radius: 3, x: 0, y: 2))))
                 }
-                .buttonStyle(PressStyle())
-                .disabled(busy)
-                .accessibilityLabel(T("Schicht starten"))
             }
 
-            if let here = next?.label ?? next?.title ?? selectedSite {
+            if let here = targetName {
                 OnSiteCrew(site: here, overview: overview, own: nil)
             }
 
-            if !sites.isEmpty || true {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        Button { showPlaces = true } label: {
-                            Label(T("Ort suchen"), systemImage: "magnifyingglass")
-                                .font(.system(size: 15, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 16)
-                                .padding(.vertical, 10)
-                                .background(Color.white.opacity(0.18), in: Capsule())
-                        }
-                        .buttonStyle(PressStyle())
-                        ForEach(sites.filter { s in
-                            guard let next else { return true }
-                            let n = (next.label ?? next.title ?? "").lowercased()
-                            return s.name.lowercased() != n && s.name != state.site(forEntry: next)?.name
-                        }) { site in
-                            let isSelected = selectedSite == site.name
-                            Button {
-                                withAnimation(.schifta) { selectedSite = isSelected ? nil : site.name }
-                            } label: {
-                                Text(site.name)
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(isSelected ? Color(hex: 0xA3441A) : .white)
-                                    .padding(.horizontal, 16)
-                                    .padding(.vertical, 10)
-                                    .background(isSelected ? Color.white : Color.white.opacity(0.18), in: Capsule())
-                            }
-                            .buttonStyle(PressStyle())
-                            .accessibilityAddTraits(isSelected ? .isSelected : [])
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                }
-                .padding(.horizontal, -24)
-                .accessibilityLabel(T("Objekt wählen"))
+            if site != nil {
+                ShiftMapPreview(site: site)
             }
-        }
-        .sheet(isPresented: $showPlaces) {
-            PlacePickerSheet { picked in withAnimation(.schifta) { selectedSite = picked } }
+
+            Button(action: onStart) {
+                HStack(spacing: 12) {
+                    if busy { ProgressView().tint(accent) } else {
+                        Image(systemName: "play.fill").font(.system(size: 20, weight: .bold))
+                        Text(T("Schicht starten")).font(.system(size: 20, weight: .heavy))
+                    }
+                }
+                .foregroundStyle(accent)
+                .frame(maxWidth: .infinity, minHeight: 62)
+                .background(Color.white, in: Capsule())
+                .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
+            }
+            .buttonStyle(PressStyle())
+            .disabled(busy)
+            .accessibilityLabel(T("Schicht starten"))
         }
     }
 

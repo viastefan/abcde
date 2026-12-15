@@ -110,6 +110,7 @@ struct AvenAskSheet: View {
         .pageBackground()
         .task {
             if messages.isEmpty { messages = History.load(state.me?.email) }
+            if let q = state.avenDraft { state.avenDraft = nil; send(q) }
             await loadStatus()
         }
         .onChange(of: messages) { _, m in History.save(m, state.me?.email) }

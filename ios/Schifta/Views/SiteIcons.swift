@@ -244,67 +244,112 @@ enum CreateKind: String, Identifiable {
     var id: String { rawValue }
 }
 
-/// Plus-Sheet wie mobil (Stefan, 15.12.2026): oben „Aven fragen", darunter
-/// farbige Icons je Aktion. Reihenfolge je nach Seite.
+/// Plus-Sheet wie im Web (Stefan, 15.12.2026): oben ein echtes Eingabefeld für Aven,
+/// darunter große Kacheln mit den 3D-Zeichen und leichter Tönung. Reihenfolge je Seite,
+/// bei ungerader Zahl steht die wichtigste Aktion breit oben.
 struct CreateHubSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     let order: [CreateKind]
     let pick: (CreateKind) -> Void
+    @State private var question = ""
+    @FocusState private var typing: Bool
 
-    private func meta(_ k: CreateKind) -> (String, String, UInt32) {
+    private static let tile: CGFloat = 74
+    private static let gap: CGFloat = 10
+
+    /// Höhe passend zum Inhalt, ohne Scrollen und ohne leeren Rest.
+    static func height(for count: Int) -> CGFloat {
+        let rows = CGFloat((count + 1) / 2)
+        return 34 + 62 + 18 + rows * tile + (rows - 1) * gap + 26
+    }
+
+    private func meta(_ k: CreateKind) -> (image: String, title: String, tone: UInt32) {
         switch k {
-        case .task: return ("checklist", T("Aufgaben"), 0xE0763A)
-        case .plan: return ("calendar.badge.plus", T("Planen"), 0x2F7DE1)
-        case .site: return ("building.2.fill", T("Objekt"), 0x18A3A3)
-        case .invite: return ("person.badge.plus", T("Einladen"), 0x2FA36B)
-        case .absence: return ("airplane", T("Abwesend"), 0x8E5CE6)
-        case .material: return ("shippingbox.fill", T("Material"), 0x9A6B3F)
-        case .message: return ("bubble.left.and.bubble.right.fill", T("Nachricht"), 0xE25C9B)
-        case .ai: return ("sparkles", T("Aven"), 0x1A1916)
+        case .task: return ("i3d-aufgaben", T("Aufgaben"), 0x4F8A6B)
+        case .plan: return ("i3d-kalender", T("Planen"), 0x4C74A8)
+        case .site: return ("i3d-home", T("Objekt"), 0x3F8C8C)
+        case .invite: return ("i3d-team", T("Einladen"), 0x7A64A8)
+        case .absence: return ("i3d-sanduhr", T("Abwesend"), 0xB08A3C)
+        case .material: return ("i3d-preise", T("Material"), 0x8A7360)
+        case .message: return ("i3d-chat", T("Nachricht"), 0xC2581F)
+        case .ai: return ("i3d-zauber", T("Aven"), 0x1A1916)
         }
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Button { tap(.ai) } label: {
-                HStack(spacing: 12) {
-                    IrisOrb(size: 30, assemble: false, speaking: false)
-                    Text(T("Aven fragen – planen, finden, anlegen …")).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.soft).lineLimit(1)
-                    Spacer(minLength: 0)
-                    Image(systemName: "arrow.up").font(.system(size: 14, weight: .heavy)).foregroundStyle(Palette.startGlyph)
-                        .frame(width: 32, height: 32).background(Palette.ink, in: Circle())
-                }
-                .padding(.leading, 12).padding(.trailing, 8).frame(height: 56)
-                .background(Palette.surface, in: Capsule())
-                .overlay(Capsule().stroke(Palette.ink.opacity(0.08), lineWidth: 1))
-            }
-            .buttonStyle(PressStyle())
-            .padding(.top, 28)
+    private var trimmed: String { question.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 18) {
-                ForEach(order) { k in
-                    let m = meta(k)
-                    Button { tap(k) } label: {
-                        VStack(spacing: 8) {
-                            Image(systemName: m.0).font(.system(size: 22, weight: .semibold)).foregroundStyle(.white)
-                                .frame(width: 58, height: 58)
-                                .background(LinearGradient(colors: [Color(hex: m.2).opacity(0.8), Color(hex: m.2)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 19, style: .continuous))
-                                .shadow(color: Color(hex: m.2).opacity(0.28), radius: 8, y: 4)
-                            Text(m.1).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
-                        }
+    var body: some View {
+        VStack(spacing: 18) {
+            field
+            VStack(spacing: Self.gap) {
+                if !order.count.isMultiple(of: 2), let first = order.first { tile(first) }
+                let rest = order.count.isMultiple(of: 2) ? order : Array(order.dropFirst())
+                ForEach(Array(stride(from: 0, to: rest.count, by: 2)), id: \.self) { i in
+                    HStack(spacing: Self.gap) {
+                        tile(rest[i])
+                        if i + 1 < rest.count { tile(rest[i + 1]) }
                     }
-                    .buttonStyle(PressStyle())
                 }
             }
             Spacer(minLength: 0)
         }
+        .padding(.top, 34)
         .padding(.horizontal, Metrics.pagePadding)
         .pageBackground()
     }
 
+    private var field: some View {
+        HStack(spacing: 12) {
+            AvenIris(size: 38, count: 240, mood: trimmed.isEmpty ? .idle : .speaking, morphs: false).allowsHitTesting(false)
+            TextField(T("Frag Aven …"), text: $question)
+                .font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
+                .submitLabel(.send).focused($typing).onSubmit(ask)
+                .frame(maxHeight: .infinity)
+            // Senden erscheint erst, wenn es wirkt; vorher führt der Pfeil in den Verlauf.
+            Button(action: ask) {
+                Image(systemName: trimmed.isEmpty ? "chevron.right" : "arrow.up")
+                    .font(.system(size: 16, weight: .heavy)).contentTransition(.symbolEffect(.replace))
+                    .foregroundStyle(trimmed.isEmpty ? Palette.soft : Palette.startGlyph)
+                    .frame(width: 44, height: 44)
+                    .background(trimmed.isEmpty ? Color.clear : Palette.ink, in: Circle())
+            }
+            .buttonStyle(PressStyle())
+            .accessibilityLabel(trimmed.isEmpty ? T("Aven öffnen") : T("Senden"))
+        }
+        .padding(.leading, 14).padding(.trailing, 9)
+        .frame(height: 62)
+        .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture { typing = true }
+        .animation(.snappy(duration: 0.22), value: trimmed.isEmpty)
+    }
+
+    private func tile(_ k: CreateKind) -> some View {
+        let m = meta(k)
+        return Button { tap(k) } label: {
+            HStack(spacing: 13) {
+                Image(m.image).resizable().scaledToFit().frame(width: 42, height: 42)
+                Text(m.title).font(.system(size: 18, weight: .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 15)
+            .frame(maxWidth: .infinity, minHeight: Self.tile)
+            .background(Color(hex: m.tone).opacity(0.15), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    /// Mit Text geht die Frage gleich mit, ohne Text öffnet sich Aven leer.
+    private func ask() {
+        state.avenDraft = trimmed.isEmpty ? nil : trimmed
+        tap(.ai)
+    }
+
     private func tap(_ k: CreateKind) {
         Haptics.tap()
+        typing = false
         pick(k); dismiss()
     }
 }

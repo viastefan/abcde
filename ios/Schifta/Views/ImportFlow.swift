@@ -3,9 +3,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Daten aus einer anderen App übernehmen (Stefan, 15.12.2026): Quelle wählen, Screenshots
-/// oder Datei schicken, kurz prüfen, fertig. Screenshots liest Aven (`POST api/ai/ask`) als
-/// reine Tabelle ab; danach läuft alles durch dieselbe Prüfung wie eine Datei
-/// (`api/admin/import`: analyze → check → run). Nichts wird ohne Bestätigung geschrieben,
+/// oder Datei schicken, kurz prüfen, fertig. Bilder, PDF und kopierten Text liest der Server
+/// in Tabellen (`api/admin/import`: read), Dateien über analyze; danach gilt für alles
+/// dieselbe Prüfung (check → run). Unbekannte Namen fragt die App einmal je Person ab. Nichts wird ohne Bestätigung geschrieben,
 /// jede Übernahme lässt sich rückgängig machen. Nur für die Leitung.
 
 enum ImportKind: String, CaseIterable, Identifiable, Decodable {
@@ -31,18 +31,6 @@ enum ImportKind: String, CaseIterable, Identifiable, Decodable {
         case .schedule: return "i3d-kalender"
         case .tasks: return "i3d-aufgaben"
         case .times: return "i3d-uhr"
-        }
-    }
-
-    /// Kopfzeile für abgelesene Screenshots; die Namen kennt die Zuordnung des Servers.
-    var header: [String] {
-        switch self {
-        case .employees: return ["Name", "E-Mail", "Telefon", "Wochenstunden", "Stundenlohn"]
-        case .customers: return ["Firma", "Ansprechpartner", "E-Mail", "Telefon", "Straße", "PLZ", "Ort"]
-        case .sites: return ["Objekt", "Straße", "PLZ", "Ort", "Kunde", "Bereiche"]
-        case .schedule: return ["Datum", "Beginn", "Ende", "Mitarbeiter", "Objekt", "Aufgabe"]
-        case .tasks: return ["Aufgabe", "Objekt", "Bereiche", "Mitarbeiter", "Datum", "Uhrzeit", "Wochentage"]
-        case .times: return ["Datum", "Beginn", "Ende", "Pause", "Mitarbeiter", "Objekt"]
         }
     }
 }
@@ -125,6 +113,7 @@ final class ImportModel: ObservableObject {
     @Published var note: String?
     private var fields: [ImportKind: [Field]] = [:]
     private var job: Task<Void, Never>?
+    private var missed = 0
     private let api = APIClient.shared
 
     private struct KindInfo: Decodable { var kind: String; var fields: [Field]? }
@@ -135,8 +124,8 @@ final class ImportModel: ObservableObject {
     private struct CheckReply: Decodable { var checks: [Check] }
     private struct RunReply: Decodable { struct B: Decodable { var counts: Counts? }; var batchId: String; var batch: B? }
     private struct UndoReply: Decodable { var removed: Int?; var kept: [String]? }
-    private struct AiStatus: Decodable { var model: Bool? }
-    private struct AiReply: Decodable { var mode: String?; var reply: String?; var error: String?; var pendingId: String? }
+    private struct ReadTable: Decodable { var kind: String; var headers: [String]; var rows: [[String]]; var mapping: [String: Int?] }
+    private struct ReadReply: Decodable { var tables: [ReadTable]; var complete: Bool? }
 
     var draft: Draft? { drafts.first }
     func fieldList(_ kind: ImportKind) -> [Field] { fields[kind] ?? [] }
@@ -197,22 +186,78 @@ final class ImportModel: ObservableObject {
 
     // MARK: Datei und Kalender
 
+    /// Bild, PDF oder Text lesen lassen. Ergebnis fließt in `into`, gleiche Arten werden eine Liste.
+    private func read(_ payload: [String: Any], name: String, into list: inout [Draft]) async throws -> Bool {
+        var body = payload
+        body["action"] = "read"
+        if let s = source, s.preset != nil { body["source"] = s.name }
+        let r: ReadReply = try await post(body, timeout: 130)
+        for table in r.tables {
+            guard let kind = ImportKind(rawValue: table.kind) else { continue }
+            if let i = list.firstIndex(where: { $0.kind == kind && $0.fileName.hasPrefix("Bild") }) {
+                for row in table.rows where !list[i].rows.contains(row) { list[i].rows.append(row) }
+            } else {
+                list.append(Draft(kind: kind, fileName: name, headers: table.headers, rows: table.rows, mapping: table.mapping.compactMapValues { $0 }))
+            }
+        }
+        if r.tables.isEmpty { missed += 1 }
+        return r.complete ?? true
+    }
+
+    private func close(_ list: [Draft], cut: Bool) async throws {
+        try Task.checkCancellation()
+        guard !list.isEmpty else {
+            throw APIError.server(message: T("Darin habe ich keine Listen gefunden. Am besten klappt ein Screenshot, auf dem Namen, Orte oder Zeiten gut lesbar sind."), reason: nil, status: 0)
+        }
+        if cut { note = T("Ein Bild war sehr voll. Prüfe bitte, ob alles dabei ist, und schick den Rest als eigenen Ausschnitt.") }
+        else if missed > 0 { note = T("%d Bilder konnte ich nicht lesen.", missed) }
+        await enter(list)
+    }
+
     func open(files urls: [URL]) {
         begin(T("Ich lese deine Datei."))
         job = Task {
             do {
                 try await loadFields()
                 var list: [Draft] = []
+                var cut = false
                 for url in urls {
                     let scoped = url.startAccessingSecurityScopedResource()
                     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
                     let data = try Data(contentsOf: url)
-                    list.append(try await analyze(data, name: url.lastPathComponent, kind: nil))
+                    let type = UTType(filenameExtension: url.pathExtension)
+                    if type?.conforms(to: .pdf) == true {
+                        guard data.count < 2_900_000 else {
+                            throw APIError.server(message: T("Das PDF ist zu groß. Bis 3 MB geht es, oder du schickst Screenshots der Seiten."), reason: nil, status: 0)
+                        }
+                        if try await !read(["images": [["mediaType": "application/pdf", "data": data.base64EncodedString()]]], name: "Bild: " + url.lastPathComponent, into: &list) { cut = true }
+                    } else if type?.conforms(to: .image) == true {
+                        if try await !readImage(data, into: &list) { cut = true }
+                    } else {
+                        list.append(try await analyze(data, name: url.lastPathComponent, kind: nil))
+                    }
                 }
-                try Task.checkCancellation()
-                await enter(list)
+                try await close(list, cut: cut)
             } catch { if !Task.isCancelled { fail(error, back: .ways) } }
         }
+    }
+
+    func open(text: String) {
+        begin(T("Ich lese deinen Text."))
+        job = Task {
+            do {
+                try await loadFields()
+                var list: [Draft] = []
+                let whole = try await read(["text": String(text.prefix(20_000))], name: "Bild: Text", into: &list)
+                try await close(list, cut: !whole)
+            } catch { if !Task.isCancelled { fail(error, back: .ways) } }
+        }
+    }
+
+    private func readImage(_ data: Data, into list: inout [Draft]) async throws -> Bool {
+        guard let url = PhotoEncoder.dataURL(from: data, maxSide: 1800, quality: 0.82), let comma = url.firstIndex(of: ",") else { missed += 1; return true }
+        let image = String(url[url.index(after: comma)...])
+        return try await read(["images": [["mediaType": "image/jpeg", "data": image]]], name: "Bild: Screenshots", into: &list)
     }
 
     func open(calendar address: String) {
@@ -233,88 +278,25 @@ final class ImportModel: ObservableObject {
         job = Task {
             do {
                 try await loadFields()
-                let ai: AiStatus = try await api.get("api/ai/ask")
-                guard ai.model == true else {
-                    throw APIError.server(message: T("Bilder kann ich gerade nicht lesen, weil kein KI-Schlüssel hinterlegt ist. Eine Datei geht trotzdem."), reason: nil, status: 0)
-                }
-                var found: [ImportKind: [[String]]] = [:]
+                var list: [Draft] = []
                 var cut = false
-                var unreadable = 0
                 for (i, item) in items.enumerated() {
                     status = items.count > 1 ? T("Bild %d von %d", i + 1, items.count) : T("Ich lese dein Bild.")
-                    guard let data = try? await item.loadTransferable(type: Data.self),
-                          let url = PhotoEncoder.dataURL(from: data, maxSide: 1800, quality: 0.8),
-                          let comma = url.firstIndex(of: ",") else { unreadable += 1; continue }
-                    let image = String(url[url.index(after: comma)...])
-                    let (raw, _) = try await api.raw("POST", "api/ai/ask", body: ["text": Self.readPrompt, "images": [["mediaType": "image/jpeg", "data": image]]], timeout: 120)
-                    let r = try JSONDecoder().decode(AiReply.self, from: raw)
-                    // Hier wird nur abgelesen: Ein Vorschlag des Modells wird verworfen.
-                    if let id = r.pendingId { _ = try? await api.raw("POST", "api/ai/ask", body: ["cancel": true, "pendingId": id]) }
-                    let (tables, complete) = Self.parse(r.reply ?? "")
-                    if tables.isEmpty { unreadable += 1 }
-                    if !complete && !tables.isEmpty { cut = true }
-                    for (k, rows) in tables {
-                        for row in rows where !(found[k] ?? []).contains(row) { found[k, default: []].append(row) }
-                    }
+                    guard let data = try? await item.loadTransferable(type: Data.self) else { missed += 1; continue }
+                    if try await !readImage(data, into: &list) { cut = true }
                     Haptics.tick(0.6)
                     try Task.checkCancellation()
                 }
-                guard !found.isEmpty else {
-                    throw APIError.server(message: T("Auf den Bildern habe ich keine Listen gefunden. Am besten klappt ein Screenshot, auf dem Namen, Orte oder Zeiten gut lesbar sind."), reason: nil, status: 0)
-                }
-                var list: [Draft] = []
-                for kind in ImportKind.allCases {
-                    guard let rows = found[kind] else { continue }
-                    list.append(try await analyze(Self.csv([kind.header] + rows), name: "screenshots-\(kind.rawValue).csv", kind: kind))
-                }
-                if cut { note = T("Ein Bild war sehr voll. Prüfe bitte, ob alles dabei ist, und schick den Rest als eigenen Ausschnitt.") }
-                else if unreadable > 0 { note = T("%d Bilder konnte ich nicht lesen.", unreadable) }
-                await enter(list)
+                try await close(list, cut: cut)
             } catch { if !Task.isCancelled { fail(error, back: .ways) } }
         }
-    }
-
-    private static var readPrompt: String {
-        let tables = ImportKind.allCases.map { "#\($0.rawValue)\n" + $0.header.joined(separator: ";") }.joined(separator: "\n")
-        return """
-        Das Bild stammt aus einer anderen Planungs- oder Zeit-App oder von einer Liste. Schreib die lesbaren Daten ab. Nutze keine Werkzeuge und lege nichts an.
-        Antworte nur mit Tabellen, ohne Erklärung und ohne Code-Block. Erlaubt sind genau diese Tabellen, jeweils mit Marke, Kopfzeile und Semikolon als Trenner:
-        \(tables)
-        employees sind Personen, sites sind Einsatzorte, schedule sind geplante Schichten, times sind schon gearbeitete Zeiten. Lass Tabellen ohne Daten weg.
-        Rate nie: Was nicht auf dem Bild steht, bleibt leer. Datum als TT.MM.JJJJ, Uhrzeit als HH:MM, Pause in Minuten. Heute ist \(Fmt.date(Date())).
-        Beende die Antwort mit der Zeile #ende.
-        """
-    }
-
-    /// Tabellen aus der Antwort. Fehlt „#ende", war die Antwort zu lang: letzte Zeile verwerfen.
-    private static func parse(_ text: String) -> ([ImportKind: [[String]]], Bool) {
-        var lines = text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && !$0.hasPrefix("```") }
-        let complete = lines.contains { $0.lowercased().hasPrefix("#ende") }
-        if !complete, !lines.isEmpty { lines.removeLast() }
-        var out: [ImportKind: [[String]]] = [:]
-        var kind: ImportKind?
-        for line in lines {
-            if line.hasPrefix("#") {
-                kind = ImportKind(rawValue: line.dropFirst().trimmingCharacters(in: .whitespaces).lowercased())
-                continue
-            }
-            guard let k = kind, line.contains(";") else { continue }
-            var cells = line.components(separatedBy: ";").map { $0.trimmingCharacters(in: .whitespaces) }
-            if cells.first?.lowercased() == k.header[0].lowercased(), cells.count > 1, cells[1].lowercased() == k.header[1].lowercased() { continue }
-            if cells.allSatisfy(\.isEmpty) { continue }
-            let width = k.header.count
-            if cells.count > width { cells = Array(cells.prefix(width - 1)) + [cells.dropFirst(width - 1).filter { !$0.isEmpty }.joined(separator: ", ")] }
-            cells += Array(repeating: "", count: width - cells.count)
-            out[k, default: []].append(cells)
-        }
-        return (out, complete)
     }
 
     // MARK: Prüfen
 
     private func begin(_ text: String) {
         job?.cancel()
-        error = nil; note = nil; status = text; busy = true
+        error = nil; note = nil; missed = 0; status = text; busy = true
         withAnimation(.schifta) { stage = .reading }
     }
 
@@ -379,6 +361,51 @@ final class ImportModel: ObservableObject {
             if let c = drafts[0].mapping[key] { drafts[0].rows[index][c] = value }
         }
         recheck()
+    }
+
+    /// Namen aus dem Plan, die im Team fehlen: einmal fragen statt in jeder Zeile.
+    var strangers: [String] {
+        var out: [String] = []
+        for c in checks where c.errors.contains(where: { $0.hasPrefix("Mitarbeiter „") }) {
+            let n = (c.values["employee"] ?? "").trimmingCharacters(in: .whitespaces)
+            if !n.isEmpty, !out.contains(n) { out.append(n) }
+        }
+        return out
+    }
+
+    /// Zuordnung Name → E-Mail. Neue Personen legt der Server zuerst an (ohne Einladung).
+    func assign(_ who: [String: String], known: Set<String>, _ state: AppState) {
+        guard let d = draft, let column = d.mapping["employee"], !busy else { return }
+        let clean = who.compactMapValues { v -> String? in
+            let m = v.trimmingCharacters(in: .whitespaces).lowercased()
+            return m.contains("@") && m.contains(".") ? m : nil
+        }
+        guard !clean.isEmpty else { error = T("Bitte eine gültige E-Mail eintragen."); Haptics.notify(.warning); return }
+        let fresh = clean.filter { !known.contains($0.value) }
+        guard fresh.isEmpty || consent else {
+            error = T("Für neue Personen brauche ich erst unten dein Ja, dass du die Daten übertragen darfst.")
+            Haptics.notify(.warning)
+            return
+        }
+        busy = true; error = nil
+        Task {
+            do {
+                if !fresh.isEmpty {
+                    let rows = fresh.map { [$0.key, $0.value] }
+                    let r: RunReply = try await post(["action": "run", "kind": "employees", "mapping": ["name": 0, "email": 1], "rows": rows, "offset": 0,
+                                                     "fileName": "Aus der Vorschau ergänzt", "source": source?.id ?? "bild", "rowsTotal": rows.count,
+                                                     "consent": true, "defaultDecision": "skip", "final": true], timeout: 120)
+                    finished.append(Finished(id: r.batchId, kind: .employees, counts: r.batch?.counts ?? Counts()))
+                    await state.refreshCompany()
+                }
+                for i in drafts[0].rows.indices where drafts[0].rows[i].indices.contains(column) {
+                    if let mail = clean[drafts[0].rows[i][column].trimmingCharacters(in: .whitespaces)] { drafts[0].rows[i][column] = mail }
+                }
+                await check()
+                Haptics.notify(.success)
+            } catch { self.error = error.localizedDescription; Haptics.notify(.error) }
+            busy = false
+        }
     }
 
     func remove(_ index: Int) {
@@ -456,11 +483,12 @@ struct ImportFlow: View {
     @State private var address = ""
     @State private var editing: Row?
     @State private var showColumns = false
+    @State private var who: [String: String] = [:]
 
     private struct Row: Identifiable { let id: Int }
 
     private var fileTypes: [UTType] {
-        [.commaSeparatedText, .tabSeparatedText, .plainText, UTType("org.openxmlformats.spreadsheetml.sheet"), UTType("com.apple.ical.ics")].compactMap { $0 }
+        [.pdf, .image, .commaSeparatedText, .tabSeparatedText, .plainText, UTType("org.openxmlformats.spreadsheetml.sheet"), UTType("com.apple.ical.ics")].compactMap { $0 }
     }
 
     var body: some View {
@@ -562,7 +590,12 @@ struct ImportFlow: View {
                 way("photo.on.rectangle.angled", T("Screenshots"), T("Team, Orte, Pläne oder Zeiten abfotografieren, bis zu 10 Bilder"), main: true)
             }
             .buttonStyle(PressStyle())
-            Button { choosingFile = true } label: { way("tablecells", T("Datei"), T("Excel, CSV oder Kalender-Datei aus der alten App")) }
+            Button { choosingFile = true } label: { way("tablecells", T("Datei"), T("PDF, Excel, CSV oder Kalender aus der alten App")) }
+                .buttonStyle(PressStyle())
+            Button {
+                if let s = UIPasteboard.general.string, !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { model.open(text: s) }
+                else { model.error = T("In der Zwischenablage ist gerade kein Text."); Haptics.notify(.warning) }
+            } label: { way("doc.on.clipboard", T("Kopierter Text"), T("Aus WhatsApp, Mail oder Notizen kopieren, dann hier tippen")) }
                 .buttonStyle(PressStyle())
             NavigationLink { ConnectorsNativeView() } label: { way("sparkles", T("Deine eigene KI"), T("Claude oder ChatGPT verbinden, sie trägt alles ein")) }
                 .buttonStyle(PressStyle())
@@ -605,7 +638,58 @@ struct ImportFlow: View {
                     }
                     .buttonStyle(PressStyle())
                 }
-                if model.missing.isEmpty { rowList(d); finish(d) }
+                if model.missing.isEmpty {
+                    if !model.strangers.isEmpty { strangerCard }
+                    rowList(d)
+                    finish(d)
+                }
+            }
+        }
+    }
+
+    private var team: [(name: String, email: String)] {
+        var list = (state.company?.members?.items ?? []).filter { $0.memberRole != "client" }.map { (name: $0.displayName, email: $0.email.lowercased()) }
+        if let me = state.me, !list.contains(where: { $0.email == me.email.lowercased() }) { list.insert((name: me.name ?? me.email, email: me.email.lowercased()), at: 0) }
+        return list
+    }
+
+    private var strangerCard: some View {
+        Card(padding: 18) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("Wer ist das?")).font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                ForEach(model.strangers, id: \.self) { n in
+                    let chosen = team.first { $0.email == (who[n] ?? "") }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(n).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Spacer()
+                            Menu {
+                                Button(T("Neu im Team")) { who[n] = "" }
+                                ForEach(team, id: \.email) { p in Button(p.name) { who[n] = p.email } }
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Text(chosen?.name ?? T("Neu im Team")).lineLimit(1)
+                                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .bold))
+                                }
+                                .font(Typo.strong).foregroundStyle(Palette.ink)
+                                .padding(.horizontal, 14).padding(.vertical, 9).background(Palette.fill, in: Capsule())
+                            }
+                        }
+                        if chosen == nil {
+                            TextField(T("E-Mail"), text: Binding(get: { who[n] ?? "" }, set: { who[n] = $0 }))
+                                .keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
+                        }
+                    }
+                }
+                if who.contains(where: { model.strangers.contains($0.key) && !$0.value.isEmpty }) {
+                    Button {
+                        model.assign(who.filter { model.strangers.contains($0.key) }, known: Set(team.map(\.email)), state)
+                    } label: {
+                        Text(T("Zuordnen")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
+                            .frame(maxWidth: .infinity, minHeight: 50).background(Palette.ink, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).disabled(model.busy)
+                }
             }
         }
     }

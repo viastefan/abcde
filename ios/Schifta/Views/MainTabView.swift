@@ -95,6 +95,7 @@ struct MainTabView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .overlay(alignment: .bottom) { if state.lens != .client { MiniSearch() } }
         .overlay { if state.lens != .client { AvenPullHost() } }
+        .overlay { ProfilePanel() }
         .onChange(of: state.selectedTab) { _, _ in Haptics.select() }
     }
 
