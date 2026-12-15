@@ -124,14 +124,14 @@ struct ShiftEventsList: View {
                 let total = max(1, until.timeIntervalSince(start ?? until))
                 HStack(spacing: gap) {
                     ForEach(parts) { p in
-                        let w = max(8, room * p.to.timeIntervalSince(p.from) / total)
+                        let w: CGFloat = max(8, room * CGFloat(p.to.timeIntervalSince(p.from) / total))
                         piece(p, width: w).frame(width: grown ? w : 8)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 ForEach(Array(marks.enumerated()), id: \.offset) { _, m in
                     if let t = when(m.at) {
-                        let x = min(geo.size.width - 13, max(13, geo.size.width * t.timeIntervalSince(start ?? t) / total))
+                        let x: CGFloat = min(geo.size.width - 13, max(13, geo.size.width * CGFloat(t.timeIntervalSince(start ?? t) / total)))
                         Image(systemName: symbol(m.kind)).font(.system(size: 11, weight: .heavy)).foregroundStyle(m.tone)
                             .frame(width: 26, height: 26).background(.white, in: Circle()).shadow(color: .black.opacity(0.2), radius: 4, y: 2)
                             .position(x: x, y: 0).opacity(grown ? 1 : 0)
