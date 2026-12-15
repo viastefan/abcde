@@ -40,9 +40,11 @@ Kleintext.
   Auswahl und Primär schwarz `#1A1916` (dunkel: Creme `#F1ECE3`). Kupfer-
   Orange `#C2581F` (dunkel `#F08A4B`) NUR für Live/Laufend und kleine
   Akzente. Grund Sand-Creme `#F3EEE4`, dunkel warmes Schwarz `#121110`.
-  3D-Icons einheitlich grau (dunkel hell) mit einem Hauch Kupfer —
-  Originale in `public/icons3d/bunt/`. Kein Blau, kein Grün, kein Lila.
-  Wenige Farben, immer dezent.
+  3D-Icons sind dieselben wie in der iPhone-App (`i3d-*`, hell in
+  `public/icons3d/`, dunkel in `public/icons3d/dunkel/`); ändert sich eins,
+  beide Orte tauschen. **Objekte haben eine eigene Farbe** (seit 15.12.2026):
+  gewählt oder aus dem Namen, überall gleich über `src/lib/site-look.ts`
+  bzw. `SiteIcons.swift`. Sonst wenige Farben, immer dezent.
 - **Icons ohne Container dahinter** (Ausnahme: runde Kopf-Tasten).
   3D-Icons liegen in `public/icons3d/`.
 - **Keine Zurück-Tasten.** Sheets schließen über den Griff oder das runde X.
@@ -63,6 +65,9 @@ Kleintext.
 
 | Was | Wo |
 |---|---|
+| Plus-Blatt | `src/components/PlusHub.tsx` |
+| Heute-Karte | `src/components/DayCard.tsx` |
+| Zeichen aus Punkten | `src/components/DotsIcon.tsx` (App: `DotArt.swift`) |
 | Sheet / Pop-up mit Griff und X | `src/components/Sheet.tsx` |
 | Eingabefeld unten | `src/components/AppComposer.tsx` |
 | KI-Bereich (Kacheln, Feld, Antwort) | `src/components/AiControl.tsx` |
@@ -75,7 +80,7 @@ Kleintext.
 
 ## Was die KI in der App braucht
 
-- **Ein Ort:** „Mit KI steuern" (`AiControl`) — Kacheln für das Häufige,
+- **Ein Ort:** „Aven" (`AiControl`) — Kacheln für das Häufige,
   ein Feld für alles andere, Antwort als Karte. Neue KI-Fähigkeiten werden
   dort eine Kachel, kein neuer Bildschirm.
 - **Server entscheidet**, was der Tarif erlaubt (`src/lib/ai/plan.ts`).
@@ -101,8 +106,9 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 
 ## Header & Dashboard (Stefan, 14.12.2026, 00:40 Uhr)
 - Mobiler Header: NUR Liquid Glass (Unschärfe), KEINE Farbe. Oben voll, ab ca. drei Viertel der Header-Höhe auslaufend, unten 0 %. Statusleiste (theme-color) = Seitengrund des aktiven Themes.
-- Rechter Header-Knopf überall gleich: helles Glas mit feinem Rand, gut erkennbar.
-- Dashboard-Reihenfolge: Begrüßung → Schnellzugriff → Erste Schritte (solange offen) → Schicht → Aufgaben → Team → Plan → Objekte → Deine KIs (kompakt, ein Container) → Plan mit KI.
+- **Die iPhone-App ist die Vorlage** (Stefan, 15.12.2026): Web, Desktop und mobile Seite sehen gleich aus und verhalten sich gleich.
+- Plus: am Desktop fest ganz rechts oben im Inhaltsbereich (56 px), am Handy rechts im Kopf. Öffnet überall `PlusHub` (Aven fragen + Kacheln); die Reihenfolge hängt an der Seite (`hubOrder`, gleich wie `HeaderPlus.swift`).
+- Dashboard-Reihenfolge: Begrüßung → Erste Schritte (solange offen) → Heute (`DayCard`) → Aufgaben → Schnellzugriff → Team → Objekte.
 - Kein KI-Eingabefeld im Dashboard; KI nur dort, wo sie gebraucht wird (Plus-Menü, Kalender).
 - Rollen-Abzeichen: leicht eingefärbte Fläche, Schrift in derselben Farbe, flach.
 

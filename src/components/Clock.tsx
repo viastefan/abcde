@@ -16,7 +16,7 @@ import ObjectHead from "./ObjectHead";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
 import LabelPicker from "./LabelPicker";
-import InfoChip, { ChipIcon } from "./InfoChip";
+import DayCard, { type DayCrew } from "./DayCard";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
 
@@ -446,12 +446,17 @@ export default function Clock({
   const [planEntries, setPlanEntries] = useState<ScheduleEntry[]>([]);
   useEffect(() => {
     let alive = true;
-    void (async () => {
+    const read = async () => {
       const res = await fetch("/api/schedule", { cache: "no-store" }).catch(() => null);
       if (alive && res?.ok) setPlanEntries(((await res.json()).entries || []) as ScheduleEntry[]);
-    })();
+    };
+    void read();
+    window.addEventListener("schifta:live-tick", read);
+    window.addEventListener("schifta:schedule-changed", read);
     return () => {
       alive = false;
+      window.removeEventListener("schifta:live-tick", read);
+      window.removeEventListener("schifta:schedule-changed", read);
     };
   }, []);
 
@@ -579,6 +584,7 @@ export default function Clock({
   }, [allShifts]);
   const [, bumpIdle] = useState(0);
   const [pickOpen, setPickOpen] = useState(false);
+  const [pickedEntry, setPickedEntry] = useState("");
   const showRecent = !active && todayMs > 0 && lastEndMs > 0 && Date.now() - lastEndMs < 60 * 60 * 1000;
   useEffect(() => {
     if (!showRecent) return;
@@ -1067,11 +1073,29 @@ export default function Clock({
       : []),
   ];
 
+  /* Einsätze von heute (wie TodayContainer in der App): der laufende, sonst der
+     gewählte, sonst der nächste offene steht groß in der Karte. */
+  const entryName = (e: ScheduleEntry) => (e.label || e.title || "").trim();
+  const dayKeyNow = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  })();
+  const todayEntries = planEntries.filter((p) => p.date === dayKeyNow).sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const doneToday = new Set(
+    allShifts
+      .filter((s) => s.status === "done" && s.label && new Date(s.startAt).toDateString() === new Date().toDateString())
+      .map((s) => s.label!.trim().toLowerCase()),
+  );
+  const isOpenEntry = (e: ScheduleEntry) => !doneToday.has(entryName(e).toLowerCase());
+  const currentEntry: ScheduleEntry | null = active
+    ? todayEntries.find((e) => entryName(e).toLowerCase() === (activeObjectName || "").trim().toLowerCase()) || null
+    : todayEntries.find((e) => e.id === pickedEntry && isOpenEntry(e)) || (label.trim() ? null : todayEntries.find(isOpenEntry) || null);
+
   /* Vor dem Start: Zeigt das Eingabe-Label auf ein bekanntes Objekt,
      steht dessen Karte schon oben (Orientierung vor dem Start). */
   const preSite =
-    !active && label.trim()
-      ? sites.find((s) => s.name.toLowerCase() === label.trim().toLowerCase()) || null
+    !active && (currentEntry || label.trim())
+      ? sites.find((s) => s.name.toLowerCase() === (currentEntry ? entryName(currentEntry) : label.trim()).toLowerCase()) || null
       : null;
   const mapMarkers =
     clockMarkers.length > 0
@@ -1095,6 +1119,28 @@ export default function Clock({
      automatisch dorthin — wenn der Schalter an ist. Manuelles
      Wechseln bleibt jederzeit möglich und gilt bis zum nächsten
      Einsatz in einem anderen Projekt. */
+  const weekMs = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return allShifts.filter((s) => new Date(s.startAt).getTime() >= d.getTime()).reduce((sum, s) => sum + netMs(s), 0);
+  }, [allShifts]);
+  const dayCrew: DayCrew[] = active
+    ? crew.filter((m) => m.live).map((m) => ({ name: m.name, email: m.email, avatarUrl: m.avatarUrl, paused: m.paused, me: m.email.toLowerCase() === active.userEmail.toLowerCase() }))
+    : [];
+  const siteChips = (
+    <div className="dc-chips" role="group" aria-label={tr("shift.pickSite")}>
+      {sites.slice(0, 12).map((s) => {
+        const sel = label.trim().toLowerCase() === s.name.toLowerCase();
+        return (
+          <button key={s.id} type="button" onClick={() => setLabel(sel ? "" : s.name)} aria-pressed={sel} className={sel ? "is-on" : ""}>
+            {s.name}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   const activeId = active?.id;
   useEffect(() => {
     if (!activeId || !activeObjectName) return;
@@ -1159,254 +1205,51 @@ export default function Clock({
             {queue.length} {queue.length === 1 ? "Start wartet" : "Starts warten"} auf Sync.
           </p>
         )}
-        {/* Standort-Container (Stefan, 20:33 Uhr): Die Karten-Karte
-            gehört IMMER oben in die Schicht-Ansicht — auch ohne
-            erfassten Standort (dann ehrlicher Platzhalter statt
-            Verschwinden). Google-Karte mit Key, sonst die eingebaute
-            helle Fallback-Karte (GoogleMap fällt selbst zurück). */}
-        {/* Schicht-Container (Stefan, 13.12.2026: „Start rund, kombiniert
-            mit dem Schicht-Container, Liquid Glass wie das neueste iOS"):
-            EIN Glas-Container — oben die echte Karte, darunter Objekt und
-            Zeit, unten die runden Tasten (Start, Pause, Beenden). Pause
-            ist ein Zustand derselben Karte, keine zweite Karte mehr. */}
-        <div
-          className={`shift-glass relative overflow-hidden rounded-[34px] ${
-            active ? (active.status === "paused" ? "is-paused" : "is-running") : "is-idle"
-          }`}
-        >
-          {(active || preSite) && (
-            <div className="relative overflow-hidden rounded-[26px] m-2 mb-0">
-              {mapMarkers.length > 0 ? (
-                <GoogleMap markers={mapMarkers} height={190} plain />
-              ) : (
-                <div className="map-ground grid h-[190px] place-items-center px-6 text-center">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" className="text-faint" aria-label={tr("shift.noLocation")}>
-                    <path d="M12 21.7S5.3 15.9 5.3 10.6a6.7 6.7 0 1 1 13.4 0c0 5.3-6.7 11.1-6.7 11.1Zm0-9a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z" />
-                  </svg>
-                </div>
-              )}
-              {(() => {
-                const point = active ? ownPos : preSite;
-                const text = active
-                  ? liveOptIn && livePos
-                    ? `${tr("shift.liveLocation")}${activeObjectName ? `, ${activeObjectName}` : ""}`
-                    : !active.startGeo
-                      ? ""
-                      : activeMatch
-                        ? activeMatch.within
-                          ? tr("shift.atSite", { d: distanceText(activeMatch.distanceM) })
-                          : tr("shift.awayFromSite", { d: distanceText(activeMatch.distanceM) })
-                        : tr("shift.locationCaptured", { m: active.startGeo.accuracy ?? "?" })
-                  : preSite
-                    ? preSite.name
-                    : "";
-                if (!text) return null;
-                const dot =
-                  active && liveOptIn && livePos
-                    ? "animate-pulse bg-live"
-                    : active && activeMatch && !activeMatch.within
-                      ? "bg-warn"
-                      : active
-                        ? "bg-live"
-                        : "bg-primary";
-                const inner = (
-                  <>
-                    <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
-                    <span className="truncate">{text}</span>
-                  </>
-                );
-                const cls =
-                  "map-pill absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] items-center gap-2 rounded-full px-3.5 py-2 text-[14px] font-semibold";
-                return point ? (
-                  <a href={osmPointUrl(point.lat, point.lng)} target="_blank" rel="noreferrer" className={cls} aria-label={`${text}, ${tr("shift.openInMaps")}`}>
-                    {inner}
-                  </a>
-                ) : (
-                  <p className={cls}>{inner}</p>
-                );
-              })()}
-            </div>
-          )}
-
-          <div className="px-6 pb-6 pt-5">
-            {active ? (
-              <>
-                {/* Farbige Chips statt Punkt + grauer Zeile (Stefan,
-                    13.12.2026): der grüne Live-Punkt sitzt schon an der
-                    Standort-Pille oben — hier stehen Beginn bzw. Pause
-                    als getönte Chips mit Icon, daneben echte Pausen. */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {active.status === "paused" ? (
-                    <InfoChip tone="pause" icon={ChipIcon.pause}>
-                      {tr("shift.breakSince", { time: clockTime(openBreak?.startAt ?? active.startAt) })}
-                    </InfoChip>
-                  ) : (
-                    <InfoChip tone="live" icon={ChipIcon.play}>
-                      {tr("shift.since", { time: clockTime(active.startAt) })}
-                    </InfoChip>
-                  )}
-                  {active.status === "paused" ? (
-                    <InfoChip tone="neutral" icon={ChipIcon.clock}>
-                      {tr("shift.startedAt", { time: clockTime(active.startAt) })}
-                    </InfoChip>
-                  ) : (
-                    breakMsTotal(active, nowMs) > 0 && (
-                      <InfoChip tone="pause" icon={ChipIcon.coffee}>
-                        {tr("shift.breaks")} {formatDuration(breakMsTotal(active, nowMs))}
-                      </InfoChip>
-                    )
-                  )}
-                </div>
-                {activeObjectName && (
-                  <p className="mt-2 text-[26px] font-bold leading-[1.1] tracking-[-0.025em]">{activeObjectName}</p>
-                )}
-                <p className="mt-1 text-[15px] font-semibold text-soft">
-                  {activePlan
-                    ? `${activeEntry?.title && activeEntry.title !== activeObjectName ? `${activeEntry.title}, ` : `${tr("shift.shift")} `}${tr("shift.clock", { time: `${activePlan.von}${activePlan.bis ? `–${activePlan.bis}` : ""}` })}`
-                    : tr("shift.noPlan")}
-                </p>
-                {crew.length > 0 && (
-                  <div className="mt-4 flex items-center gap-3">
-                    <div className="flex shrink-0 items-center">
-                      {crew.slice(0, 5).map((m, i) => {
-                        const isMe = m.email.toLowerCase() === active.userEmail.toLowerCase();
-                        return (
-                          <span
-                            key={m.email}
-                            className={`crew-face relative block rounded-full ${i ? "-ml-2.5" : ""} ${
-                              m.live && !m.paused ? "is-live" : m.live ? "is-paused" : ""
-                            } ${isMe && active.status !== "paused" ? "is-me" : ""}`}
-                            style={{ zIndex: 10 - i }}
-                            title={`${isMe ? tr("home.you") : m.name}${m.isOwner ? " (Admin)" : ""}${m.live ? (m.paused ? `, ${tr("shift.pause")}` : `, ${tr("shift.workingNow")}`) : ""}`}
-                          >
-                            <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={36} />
-                            {m.live && <span aria-hidden className="crew-dot" />}
-                          </span>
-                        );
-                      })}
-                    </div>
-                    {(() => {
-                      const meMail = active.userEmail.toLowerCase();
-                      const others = crew.filter((m) => m.email.toLowerCase() !== meMail);
-                      const liveOthers = others.filter((m) => m.live && !m.paused).length;
-                      const names = others.slice(0, 3).map((m) => `${m.name.split(" ")[0]}${m.isOwner ? " (Admin)" : ""}`);
-                      const more = others.length > 3 ? ` ${tr("shift.andMore", { n: others.length - 3 })}` : "";
-                      return (
-                        <div className="min-w-0 leading-tight">
-                          {others.length > 0 && (
-                            <p className="text-[15px] font-semibold text-ink">{tr("shift.with", { names: `${names.join(", ")}${more}` })}</p>
-                          )}
-                          <p className="crew-live-text mt-0.5 text-[14px] font-semibold">
-                            {active.status === "paused"
-                              ? tr("shift.youOnBreak")
-                              : liveOthers === 1
-                                ? tr("shift.youAndOne", { name: others.find((m) => m.live && !m.paused)?.name.split(" ")[0] || "" })
-                                : liveOthers > 1
-                                  ? tr("shift.youAndN", { n: liveOthers })
-                                  : tr("shift.youWorking")}
-                          </p>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                )}
-                {/* Zeit und Tasten (Stefan, 13.12.2026, 19:30 Uhr): Die Uhr
-                    links, rechts daneben klar beschriftet „Pause" bzw.
-                    „Weiter" und „Beenden" — am Handy darunter. */}
-                <div className="shift-timerow" ref={timerRowRef}>
-                  <p className={`font-display text-[60px] font-extrabold leading-none tabular-nums tracking-[-0.05em] ${active.status === "paused" ? "shift-paused-t" : ""}`}>
-                    {active.status === "paused" && openBreak
-                      ? timerText(serverNow() - new Date(openBreak.startAt).getTime())
-                      : timerText(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}
-                  </p>
-                  <div className="shift-ctrl">
-                    <button
-                      onClick={() => act(active.status === "paused" ? "resume" : "pause")}
-                      disabled={busy}
-                      className={`shift-pill ${active.status === "paused" ? "is-resume" : "is-pause"}`}
-                    >
-                      {active.status === "paused" ? (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7.5 4.8v14.4L19.5 12z" /></svg>
-                      ) : (
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                          <rect x="5.5" y="4.5" width="4.6" height="15" rx="1.6" />
-                          <rect x="13.9" y="4.5" width="4.6" height="15" rx="1.6" />
-                        </svg>
-                      )}
-                      {active.status === "paused" ? tr("shift.continue") : tr("shift.pause")}
-                    </button>
-                    <button onClick={() => act("stop")} disabled={busy} className="shift-pill is-stop">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="5" y="5" width="14" height="14" rx="3.2" /></svg>
-                      {busy ? tr("shift.ending") : tr("shift.end")}
-                    </button>
-                  </div>
-                </div>
-                {active.status === "paused" && (
-                  <p className="mt-3 text-[15px] font-semibold text-soft">
-                    Arbeitspause läuft. Gearbeitet hast du bisher {formatDuration(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}.
-                  </p>
-                )}
-              </>
-            ) : (
-              <div className="flex items-center gap-4">
-                <div className="min-w-0 flex-1">
-                  {preSite ? (
-                    <>
-                      <p className="text-[24px] font-bold leading-[1.12] tracking-[-0.025em]">{preSite.name}</p>
-                      {preSite.address && <p className="mt-1 truncate text-[15px] font-medium text-soft">{preSite.address}</p>}
-                    </>
-                  ) : showRecent ? (
-                    <>
-                      <p className="font-display text-[40px] font-extrabold leading-none tabular-nums tracking-[-0.04em]">{timerText(todayMs)}</p>
-                      <p className="mt-1.5 text-[15px] font-medium text-soft">{tr("shift.workedToday")}</p>
-                    </>
-                  ) : (
-                    <>
-                      <span className="shift-ready-chip">
-                        <i aria-hidden />
-                        {tr("shift.readyChip")}
-                      </span>
-                      <p className="mt-3 text-[28px] font-extrabold leading-[1.08] tracking-[-0.03em]">{tr("shift.ready")}</p>
-                    </>
-                  )}
-                  {(sites.length === 0 || isAdminUser) && <LabelPicker value={label} onChange={setLabel} sites={sites} onOpenChange={setPickOpen} />}
-                </div>
-                <button
-                  onClick={() => act("start")}
-                  disabled={busy}
-                  aria-label={tr("plus.shift")}
-                  className={`shift-start ${pickOpen ? "is-tucked" : ""}`}
-                >
-                  {busy ? (
-                    <span className="shift-start-spin" aria-hidden />
-                  ) : (
-                    <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8.5 5.2v13.6L19.5 12z" /></svg>
-                  )}
-                </button>
+        {/* Heute (Stefan, 15.12.2026): gleiche Karte wie in der App, siehe DayCard. */}
+        <DayCard
+          shift={active || null}
+          entries={todayEntries}
+          doneNames={doneToday}
+          current={currentEntry}
+          objectName={active ? activeObjectName || "" : currentEntry ? entryName(currentEntry) : label.trim()}
+          clock={timerText(active ? Math.max(0, grossActive - breakMsTotal(active, nowMs)) : 0)}
+          pauseClock={openBreak ? timerText(serverNow() - new Date(openBreak.startAt).getTime()) : ""}
+          breakText={active && breakMsTotal(active, nowMs) >= 60_000 ? formatDuration(breakMsTotal(active, nowMs)) : ""}
+          startedAt={active ? clockTime(active.startAt) : ""}
+          pausedAt={openBreak ? clockTime(openBreak.startAt) : ""}
+          crew={dayCrew}
+          map={mapMarkers.length > 0 ? <GoogleMap markers={mapMarkers} height={190} plain /> : null}
+          picker={
+            !currentEntry && (sites.length === 0 || isAdminUser) ? (
+              <div className={`dc-pick ${pickOpen ? "is-open" : ""}`}>
+                <LabelPicker value={label} onChange={setLabel} sites={sites} onOpenChange={setPickOpen} />
+                {sites.length > 0 && !pickOpen && siteChips}
               </div>
-            )}
-            {!active && sites.length > 0 && (
-              <div className="-mx-6 mt-5 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={tr("shift.pickSite")}>
-                {sites.map((s) => {
-                  const sel = label.trim().toLowerCase() === s.name.toLowerCase();
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setLabel(sel ? "" : s.name)}
-                      aria-pressed={sel}
-                      className={`shrink-0 rounded-full px-4 py-2.5 text-[14.5px] font-semibold transition active:scale-[0.97] ${
-                        sel ? "shift-chip is-on" : "shift-chip"
-                      }`}
-                    >
-                      {s.name}
-                    </button>
-                  );
-                })}
-              </div>
-              )}
-          </div>
-        </div>
+            ) : !currentEntry ? (
+              <div className="dc-pick">{siteChips}</div>
+            ) : null
+          }
+          sumToday={formatDuration(todayMs)}
+          sumWeek={formatDuration(weekMs)}
+          busy={busy}
+          rowRef={timerRowRef}
+          onSelect={(e) => {
+            setPickedEntry(e.id);
+            setLabel(entryName(e));
+          }}
+          onOpen={(e) =>
+            e
+              ? window.dispatchEvent(new CustomEvent("schifta:shift-detail", { detail: { id: e.id } }))
+              : active
+                ? window.dispatchEvent(new CustomEvent("schifta:shift-detail", { detail: { shiftId: active.id } }))
+                : window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "timesheet" } }))
+          }
+          onCalendar={() => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "schedule" } }))}
+          onStart={() => void act("start", currentEntry ? entryName(currentEntry) : undefined)}
+          onPause={() => void act("pause")}
+          onResume={() => void act("resume")}
+          onEnd={() => void act("stop")}
+        />
         {cheer && (
           <p className="mt-3 rounded-2xl bg-primary-faint px-4 py-3 text-[14px] font-semibold text-primary">
             {cheer}

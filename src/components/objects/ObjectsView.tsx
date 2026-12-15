@@ -3,6 +3,7 @@
 import PageAction from "../PageAction";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSiteLook } from "@/lib/site-look";
 import ObjectIcon from "../ObjectIcon";
 import Avatar from "../Avatar";
 import { IrisLoader } from "../IrisMoments";
@@ -171,9 +172,10 @@ export function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void
     row.absent > 0 ? (row.absent === 1 ? "1 fällt aus" : `${row.absent} fallen aus`) : "",
     row.deadline?.remind ? `Frist in ${row.deadline.daysLeft} T.` : "",
   ].filter(Boolean);
+  const { color } = useSiteLook(row.name);
   return (
     <button type="button" onClick={onOpen} className="obj-card obj-card2 press">
-      <span className="oc2-cover" aria-hidden>
+      <span className="oc2-cover" style={row.imageUrl ? undefined : { background: `color-mix(in srgb, ${color} 13%, var(--color-paper))` }} aria-hidden>
         {row.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={row.imageUrl} alt="" loading="lazy" />

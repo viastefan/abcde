@@ -2,7 +2,6 @@
 
 import { useT } from "@/lib/i18n/client";
 import { useCallback, useEffect, useState } from "react";
-import Iris, { type IrisState } from "./Iris";
 import DotsIcon from "./DotsIcon";
 import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
 
@@ -14,46 +13,7 @@ import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
  * Einstellungen erneut aufrufbar (Event „schifta:open-onboarding").
  * Wenig Text, positive Sprache, keine Punkte-Menüs.
  */
-type Step = { title: string; text: string; state: IrisState; spells: string[]; icon: string };
-
-/**
- * Iris oben auf jeder Karte (Stefan, 13.12.2026): Sie zeigt je Karte eine
- * eigene Folge aus Wörtern und Formen („icon:…" — Uhr, Haken, Ring, eine
- * kleine App-Oberfläche …), nie immer dasselbe. Wort oder Form steht kurz,
- * dann wird sie wieder Kugel, dann kommt das Nächste.
- */
-function StepIris({ state, spells }: { state: IrisState; spells: string[] }) {
-  const [word, setWord] = useState<string | null>(null);
-  const seq = spells.join("|");
-  useEffect(() => {
-    if (!seq || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setWord(null);
-      return;
-    }
-    const list = seq.split("|");
-    let alive = true;
-    let i = 0;
-    const timers: number[] = [];
-    const next = (delay: number) => {
-      timers.push(
-        window.setTimeout(() => {
-          if (!alive) return;
-          setWord(list[i % list.length]);
-          i += 1;
-          timers.push(window.setTimeout(() => alive && setWord(null), 2500));
-          next(3500);
-        }, delay),
-      );
-    };
-    setWord(null);
-    next(450);
-    return () => {
-      alive = false;
-      timers.forEach((t) => window.clearTimeout(t));
-    };
-  }, [seq]);
-  return <Iris state={word ? "generating" : state} spell={word} size={64} tone="farben" />;
-}
+type Step = { title: string; text: string; icon: string };
 
 export default function Onboarding({
   isAdmin,
@@ -108,64 +68,54 @@ export default function Onboarding({
         {
           title: t("ob.admin1.title"),
           text: t("ob.admin1.text"),
-          state: "speaking",
-          spells: [t("ob.sp.Hallo"), "icon:pin", t("ob.sp.Live"), "icon:team", t("ob.sp.Los")], icon: "/icons3d/home.png"
+          icon: "/icons3d/home.png",
         },
         {
           title: t("ob.admin2.title"),
           text: t("ob.admin2.text"),
-          state: "analyzing",
-          spells: ["icon:list", t("ob.sp.Bereiche"), "icon:check", "icon:camera", t("ob.sp.Erledigt")], icon: "/icons3d/aufgaben.png"
+          icon: "/icons3d/aufgaben.png",
         },
         {
           title: t("ob.admin3.title"),
           text: t("ob.admin3.text"),
-          state: "thinking",
-          spells: ["icon:ring", t("ob.sp.IstSoll"), "icon:ui", "icon:clock", t("ob.sp.Bericht")], icon: "/icons3d/uhr.png"
+          icon: "/icons3d/uhr.png",
         },
         {
           title: t("ob.admin4.title"),
           text: t("ob.admin4.text"),
-          state: "reasoning",
-          spells: ["icon:star", t("ob.sp.Punkte"), t("ob.sp.Praemie"), "icon:bolt"], icon: "/icons3d/pokal.png"
+          icon: "/icons3d/pokal.png",
         },
         {
           title: t("ob.admin5.title"),
           text: t("ob.admin5.text"),
-          state: "listening",
-          spells: ["icon:chat", t("ob.sp.Fragmich"), "icon:calendar", t("ob.sp.816Uhr"), t("ob.sp.Fertig")], icon: "/icons3d/chat.png"
+          icon: "/icons3d/chat.png",
         },
       ]
     : [
         {
           title: t("ob.worker1.title"),
           text: t("ob.worker1.text"),
-          state: "speaking",
-          spells: [t("ob.sp.Hallo"), "icon:pin", t("ob.sp.Start"), "icon:clock", t("ob.sp.Los")], icon: "/icons3d/home.png"
+          icon: "/icons3d/home.png",
         },
         {
           title: t("ob.worker2.title"),
           text: t("ob.worker2.text"),
-          state: "analyzing",
-          spells: ["icon:list", t("ob.sp.Bereiche"), "icon:check", "icon:camera", t("ob.sp.Erledigt")], icon: "/icons3d/aufgaben.png"
+          icon: "/icons3d/aufgaben.png",
         },
         {
           title: t("ob.worker3.title"),
           text: t("ob.worker3.text"),
-          state: "thinking",
-          spells: ["icon:ring", t("ob.sp.IstSoll"), "icon:ui", "icon:clock", t("ob.sp.Pause")], icon: "/icons3d/uhr.png"
+          icon: "/icons3d/uhr.png",
         },
         {
           title: t("ob.worker4.title"),
           text: t("ob.worker4.text"),
-          state: "reasoning",
-          spells: ["icon:star", t("ob.sp.Punkte"), t("ob.sp.Stufe"), "icon:bolt"], icon: "/icons3d/pokal.png"
+          icon: "/icons3d/pokal.png",
         },
         {
           title: t("ob.worker5.title"),
           text: t("ob.worker5.text"),
-          state: "listening",
-          spells: ["icon:chat", t("ob.sp.Fragmich"), "icon:calendar", t("ob.sp.Hilfe"), t("ob.sp.Fertig")], icon: "/icons3d/chat.png"
+          icon: "/icons3d/chat.png",
         },
       ];
 
@@ -217,13 +167,10 @@ export default function Onboarding({
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 p-4 sm:items-center" role="dialog" aria-modal="true" aria-label={t("ob.intro")}>
       <div className="pop-in w-full max-w-sm rounded-[28px] bg-white p-7 shadow-pop">
-        <div className="ob-art" key={step}>
-          <span className="ob-art-icon">
-            <DotsIcon src={current.icon} size={92} />
-          </span>
-          <span className="ob-art-iris">
-            <StepIris state={current.state} spells={current.spells} />
-          </span>
+        {/* Nur das Zeichen aus Punkten (Stefan, 15.12.2026); auf der ersten
+            Karte schreiben die Punkte einmal „Hallo" und werden dann zum Haus. */}
+        <div className="grid h-[132px] place-items-center" key={step}>
+          <DotsIcon src={current.icon} size={124} grid={36} intro={step === 0 ? t("ob.sp.Hallo") : undefined} />
         </div>
         <h2 className="mt-4 text-center text-[24px] font-bold leading-[1.08] tracking-tight">{current.title}</h2>
         <p className="mt-2.5 text-center text-[15px] leading-[1.5] text-soft">{current.text}</p>

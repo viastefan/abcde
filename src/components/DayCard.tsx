@@ -1,0 +1,242 @@
+"use client";
+
+/**
+ * „Heute" wie in der App (Stefan, 15.12.2026, TodayContainer.swift): ein weißer
+ * Container mit Tag und Kalender-Taste, darin die große Karte in der Farbe des
+ * Objekts (startet, läuft, pausiert) und darunter die weiteren Einsätze des Tages
+ * als Zeilen. Die Logik (Start, Pause, Ende, Standort, Offline) bleibt in Clock.
+ */
+import type { ReactNode } from "react";
+import { useT } from "@/lib/i18n/client";
+import { useSiteColors, useSiteLook } from "@/lib/site-look";
+import type { ScheduleEntry, Shift } from "@/lib/types";
+import Avatar from "./Avatar";
+import ObjectIcon from "./ObjectIcon";
+
+export type DayCrew = { name: string; email: string; avatarUrl?: string; me?: boolean; paused?: boolean };
+
+const CalIcon = (
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <rect x="3.5" y="5" width="17" height="15.5" rx="4" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+  </svg>
+);
+
+/** Ruhige Wellen durch die Karte; bei „Bewegung reduzieren" stehen sie still. */
+function Waves({ calm }: { calm: boolean }) {
+  const d = "M0 60 C 130 0 270 0 400 60 S 670 120 800 60 V 420 H 0 Z";
+  return (
+    <span className={`dc-waves ${calm ? "is-calm" : ""}`} aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <svg key={i} viewBox="0 0 800 420" preserveAspectRatio="none">
+          <path d={d} fill={`url(#dcw${i})`} />
+          <defs>
+            <linearGradient id={`dcw${i}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity={[0.12, 0.09, 0.07][i]} />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+export function StatusPill({ paused }: { paused: boolean }) {
+  const { t } = useT();
+  return (
+    <span className="dc-pill">
+      {paused ? (
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="5" y="4" width="5" height="16" rx="1.6" /><rect x="14" y="4" width="5" height="16" rx="1.6" /></svg>
+      ) : (
+        <span className="dc-bars" aria-hidden><i /><i /><i /><i /></span>
+      )}
+      {paused ? t("shift.pause") : t("day.running")}
+    </span>
+  );
+}
+
+export default function DayCard({
+  shift,
+  entries,
+  doneNames,
+  current,
+  objectName,
+  clock,
+  pauseClock,
+  breakText,
+  startedAt,
+  pausedAt,
+  crew,
+  map,
+  picker,
+  sumToday,
+  sumWeek,
+  busy,
+  rowRef,
+  onSelect,
+  onOpen,
+  onCalendar,
+  onStart,
+  onPause,
+  onResume,
+  onEnd,
+}: {
+  shift: Shift | null;
+  /** Alle eigenen Einsätze von heute. */
+  entries: ScheduleEntry[];
+  /** Heute abgeschlossene Objekte (klein geschrieben). */
+  doneNames: Set<string>;
+  /** Der Einsatz, der in der großen Karte steht. */
+  current: ScheduleEntry | null;
+  objectName: string;
+  clock: string;
+  pauseClock: string;
+  breakText: string;
+  startedAt: string;
+  pausedAt: string;
+  crew: DayCrew[];
+  map: ReactNode;
+  /** Ortswahl ohne Plan (Leitung). */
+  picker: ReactNode;
+  sumToday: string;
+  sumWeek: string;
+  busy: boolean;
+  rowRef: React.Ref<HTMLDivElement>;
+  onSelect: (e: ScheduleEntry) => void;
+  onOpen: (e: ScheduleEntry | null) => void;
+  onCalendar: () => void;
+  onStart: () => void;
+  onPause: () => void;
+  onResume: () => void;
+  onEnd: () => void;
+}) {
+  const { t, locale } = useT();
+  const look = useSiteLook(objectName || undefined);
+  const colorOf = useSiteColors();
+  const paused = shift?.status === "paused";
+  const nameOf = (e: ScheduleEntry) => (e.label || e.title || "").trim();
+  const range = (e: ScheduleEntry) => (e.endTime ? `${e.startTime}–${e.endTime}` : e.startTime);
+  const others = entries.filter((e) => e.id !== current?.id);
+  const done = entries.filter((e) => doneNames.has(nameOf(e).toLowerCase())).length;
+  const allDone = !shift && entries.length > 0 && done === entries.length;
+  const day = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
+
+  return (
+    <section className="dc" aria-label={t("common.today")}>
+      <header className="dc-head">
+        <div className="min-w-0">
+          <h2>{t("common.today")}</h2>
+          <p>{day}</p>
+        </div>
+        <div className="dc-sums">
+          <span><b>{sumToday}</b>{t("common.today")}</span>
+          <span><b>{sumWeek}</b>{t("day.week")}</span>
+        </div>
+        <button type="button" onClick={onCalendar} aria-label={t("day.calendar")} title={t("day.calendar")} className="dc-cal">
+          {CalIcon}
+        </button>
+      </header>
+
+      {allDone ? (
+        <button type="button" className="dc-alldone" onClick={() => onOpen(null)}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="9.2" /><path d="m8 12.4 2.8 2.8L16.2 9.6" /></svg>
+          <span><b>{t("day.allDone")}</b>{t("day.allDoneSub")}</span>
+        </button>
+      ) : (
+        <div className={`dc-card ${shift ? (paused ? "is-paused" : "is-running") : "is-idle"}`} style={{ ["--obj" as string]: look.color }}>
+          <Waves calm={!shift || paused} />
+          <div className="dc-top">
+            <button type="button" className="dc-obj" onClick={() => onOpen(current)} disabled={!current && !shift}>
+              <ObjectIcon name={objectName || "Schicht"} size={52} onColor />
+              <span className="min-w-0">
+                <b>{objectName || (shift ? t("shift.shift") : t("shift.ready"))}</b>
+                <span>
+                  {shift ? t("day.since", { time: startedAt }) : current ? `${range(current)} ${t("day.clock")}` : t("day.noPlan")}
+                </span>
+              </span>
+            </button>
+            {shift ? <StatusPill paused={paused} /> : current ? <span className="dc-pill is-next">{t("day.next")}</span> : null}
+          </div>
+
+          {shift ? (
+            <div className="dc-body">
+              <div className="min-w-0">
+                <p className="dc-cap">{paused ? t("day.workHeld") : t("day.work")}</p>
+                <p className="dc-time" role="timer">{clock}</p>
+                {paused ? (
+                  <p className="dc-break"><b>{pauseClock}</b>{t("day.pauseSince", { time: pausedAt })}</p>
+                ) : (
+                  breakText && <p className="dc-note">{t("day.pauseSoFar", { time: breakText })}</p>
+                )}
+              </div>
+              <div className="dc-btns" ref={rowRef}>
+                <button type="button" onClick={paused ? onResume : onPause} disabled={busy} className={paused ? "is-main" : ""}>
+                  {paused ? t("day.resume") : t("shift.pause")}
+                </button>
+                <button type="button" onClick={onEnd} disabled={busy} className={paused ? "" : "is-main"}>
+                  {busy ? t("shift.ending") : t("shift.end")}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="dc-start">
+              {picker}
+              <button type="button" onClick={onStart} disabled={busy} className="dc-go">
+                {busy ? (
+                  <span className="shift-start-spin" aria-hidden />
+                ) : (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 4.9v14.2a1 1 0 0 0 1.53.85l11.2-7.1a1 1 0 0 0 0-1.7L9.53 4.05A1 1 0 0 0 8 4.9z" /></svg>
+                )}
+                {t("plus.shift")}
+              </button>
+            </div>
+          )}
+
+          {crew.length > 0 && (
+            <div className="dc-crew">
+              <span className="dc-faces">
+                {crew.slice(0, 5).map((m) => (
+                  <span key={m.email} className={m.paused ? "is-paused" : ""} title={m.me ? t("home.you") : m.name}>
+                    <Avatar name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={40} />
+                  </span>
+                ))}
+              </span>
+              <b>
+                {t("day.onSite")} {crew.slice(0, 3).map((m) => (m.me ? t("home.you") : m.name.split(" ")[0])).join(", ")}
+                {crew.length > 3 ? ` +${crew.length - 3}` : ""}
+              </b>
+            </div>
+          )}
+          {map && <div className="dc-map">{map}</div>}
+        </div>
+      )}
+
+      {others.length > 0 && (
+        <ul className="dc-rows">
+          {others.map((e) => {
+            const n = nameOf(e);
+            const isDone = doneNames.has(n.toLowerCase());
+            return (
+              <li key={e.id} style={{ ["--obj" as string]: colorOf(n) }} className={isDone ? "is-done" : ""}>
+                <button type="button" className="dc-row" onClick={() => onOpen(e)}>
+                  <ObjectIcon name={n} size={44} />
+                  <span className="min-w-0 flex-1">
+                    <b>{n}</b>
+                    <span><em>{range(e)} · </em>{isDone ? t("day.rowDone") : e.title !== n ? e.title : t("day.rowOpen")}</span>
+                  </span>
+                  <span className="dc-when">{range(e)}</span>
+                </button>
+                {!isDone && !shift && (
+                  <button type="button" className="dc-play" onClick={() => onSelect(e)} aria-label={t("day.choose", { name: n })}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg>
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

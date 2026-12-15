@@ -8,6 +8,7 @@
 @import "./styles/ki.css";
 @import "./styles/icons.css";
 @import "./styles/umzug.css";
+@import "./styles/day.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */
@@ -4452,10 +4453,6 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 /* Natives Plus-Menü (13.12.2026): auf Touch-Geräten liegt ein
    unsichtbares <select> über dem Plus, das Gerät zeigt sein eigenes
    Menü. Am Desktop (feiner Zeiger) bleibt das Sheet. */
-.plus-native { display: none; }
-@media (pointer: coarse) {
-  .plus-native { display: block; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; -webkit-appearance: none; appearance: none; cursor: pointer; }
-}
 /* Rollen-Abzeichen im Profil-Container unten (13.12.2026): ruhige
    kleine Kapsel neben dem Tarif, statt der Pille oben. */
 .sb-role { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 14px; font-weight: 650; color: var(--color-ink); background: color-mix(in srgb, #171717 12%, transparent); }

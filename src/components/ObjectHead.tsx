@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSiteLook } from "@/lib/site-look";
 import ObjectIcon from "./ObjectIcon";
 
 /**
@@ -12,55 +12,9 @@ import ObjectIcon from "./ObjectIcon";
  * Die Objekt-Fotos kommen einmal je Sitzung aus /api/sites und werden
  * über den Namen zugeordnet (gleiche Normalisierung wie lib/sites).
  */
-type SiteInfo = { imageUrl?: string; address?: string };
-
-const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/ä/g, "ae")
-    .replace(/ö/g, "oe")
-    .replace(/ü/g, "ue")
-    .replace(/ß/g, "ss")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-
-let cache: Map<string, SiteInfo> | null = null;
-let inflight: Promise<Map<string, SiteInfo>> | null = null;
-
-function loadSites(): Promise<Map<string, SiteInfo>> {
-  if (cache) return Promise.resolve(cache);
-  if (!inflight) {
-    inflight = fetch("/api/sites", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : { sites: [] }))
-      .then((d: { sites?: { name: string; imageUrl?: string; address?: string }[] }) => {
-        const m = new Map<string, SiteInfo>();
-        for (const s of d.sites || []) m.set(norm(s.name), { imageUrl: s.imageUrl, address: s.address });
-        cache = m;
-        return m;
-      })
-      .catch(() => new Map<string, SiteInfo>())
-      .finally(() => {
-        inflight = null;
-      });
-  }
-  return inflight;
-}
-
 /** Foto und Adresse eines Objekts (über den Namen), sobald geladen. */
-export function useSiteInfo(name?: string): SiteInfo {
-  const key = name ? norm(name) : "";
-  const [info, setInfo] = useState<SiteInfo>(() => (key && cache?.get(key)) || {});
-  useEffect(() => {
-    if (!key) return;
-    let live = true;
-    loadSites().then((m) => {
-      if (live) setInfo(m.get(key) || {});
-    });
-    return () => {
-      live = false;
-    };
-  }, [key]);
-  return info;
+export function useSiteInfo(name?: string): { imageUrl?: string; address?: string } {
+  return useSiteLook(name);
 }
 
 export default function ObjectHead({

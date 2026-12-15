@@ -181,7 +181,7 @@ const QUICK_3D: Record<string, string> = {
   absences: "/icons3d/kalender.png",
   materials: "/icons3d/preise.png",
   tasks: "/icons3d/aufgaben.png",
-  forms: "/icons3d/vertrag.png",
+  forms: "/icons3d/freigabe.png",
   documents: "/icons3d/dokumente.png",
   devices: "/icons3d/geraet.png",
   walk: "/icons3d/rundgang.png",
@@ -1145,33 +1145,6 @@ export default function HomeView({
       </div>
       {/* Desktop: neue Nachrichten stehen hier, unter der Begrüßung. */}
       <div id="home-notices" className="hidden lg:block lg:[&>div]:mt-6" />
-      {/* Schnellzugriff ganz nach oben (Stefan, 14.12.2026, 00:42 Uhr):
-          der wichtigste Weg in Abwesenheit, Nachtrag, Material, Aufgaben. */}
-      {/* Gearbeitete Zeit ganz oben (Stefan, 14.12.2026, 22:13 Uhr):
-          Heute und Woche groß, danach Schicht, Aufgaben, Schnellzugriffe. */}
-      {startSlot && (() => {
-        const now = Date.now();
-        const d0 = new Date(); d0.setHours(0, 0, 0, 0);
-        const dayFrom = d0.getTime();
-        const wd = (d0.getDay() + 6) % 7;
-        const weekFrom = dayFrom - wd * 86400000;
-        const mine = shifts.filter((s) => !s.userEmail || !userEmail || s.userEmail.toLowerCase() === userEmail.toLowerCase());
-        const today = rangeTimes(mine, dayFrom, dayFrom + 86400000, now).net;
-        const week = rangeTimes(mine, weekFrom, weekFrom + 7 * 86400000, now).net;
-        return (
-          <div className="wk-sum mt-5" aria-label="Gearbeitete Zeit">
-            <div>
-              <p className="wk-n">{formatDuration(today)}</p>
-              <p className="wk-l">Heute</p>
-            </div>
-            <div>
-              <p className="wk-n">{formatDuration(week)}</p>
-              <p className="wk-l">Diese Woche</p>
-            </div>
-          </div>
-        );
-      })()}
-
       {/* ── Paket ki (13.12.2026): Plan mit KI erstellen (Admin, Plus) und
           der verteilte Plan (Admin: Zusagen/Wünsche, Team: „Dein Plan"). */}
 
@@ -1292,13 +1265,7 @@ export default function HomeView({
           sofort klar ist, was die Aufgabe ist: Objekt + Zeitfenster
           + Kategorie groß lesbar, ruhiger Start-Button mit Schrift
           (keine Play-Blase mehr). ─────────────────────────────────── */}
-      {startSlot && <div className="mt-4">{startSlot}</div>}
-      {startSlot && <div className="home-qk mt-4">{quickStrip}</div>}
-      {startSlot && !isLead && (() => {
-        const briefSite = siteFilter || todaysTasks.find((t) => t.siteName)?.siteName || todaysEntries.find((e) => e.label)?.label || "";
-        return briefSite ? <SiteBriefing site={briefSite} /> : null;
-      })()}
-      {startSlot && <EarningsCard hideForLead />}
+      {startSlot && <div className="mt-6">{startSlot}</div>}
       {!startSlot && displayActive && (
         <section
           className="person-card mt-6 flex w-full flex-col rounded-card bg-white p-5 text-left card-soft"
@@ -1495,6 +1462,8 @@ export default function HomeView({
           <InviteCard members={companyMembers} />
         </div>
       )}
+      {/* Reihenfolge wie in der App (Stefan, 15.12.2026): Begrüßung, Erste
+          Schritte, Heute, Aufgaben, Schnellzugriff, Team, dann Objekte. */}
       {company && (
         <TasksBoard
           className="mt-6"
@@ -1508,7 +1477,17 @@ export default function HomeView({
           onAll={() => onNavigate("tasks")}
         />
       )}
-      {/* Aufgaben-Slider entfernt (Stefan, 14.12.2026, 12:20 Uhr): doppelt zur Aufgaben-Karte. */}
+      {startSlot && (
+        <section className="home-qk mt-10">
+          <h2 className="home-h">{tr("home.quickAccess")}</h2>
+          {quickStrip}
+        </section>
+      )}
+      {isLead && teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
+      {startSlot && !isLead && (() => {
+        const briefSite = siteFilter || todaysTasks.find((t) => t.siteName)?.siteName || todaysEntries.find((e) => e.label)?.label || "";
+        return briefSite ? <SiteBriefing site={briefSite} /> : null;
+      })()}
       {/* Objekte direkt im Dashboard (Stefan, 14.12.2026, 14:12 Uhr): große Container statt Projektwechsler oben. */}
       {company && (
         <HomeObjects
@@ -1526,12 +1505,7 @@ export default function HomeView({
       )}
 
 
-      {/* Reihenfolge Dashboard 2.0 (Stefan, 14.12.2026, 00:33 Uhr):
-          1 Begrüßung · 2 Erste Schritte (nur solange offen) · 3 Schicht
-          als einzige Hauptaktion · 4 heutige Aufgaben · 5 Team live ·
-          6 verteilter Plan · 7 Objekte (Desktop) · 8 Deine KIs ·
-          9 Plan mit KI · danach die Übersicht. */}
-      {isLead && teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
+      {startSlot && <EarningsCard hideForLead />}
       {company && <PlanReleaseCard />}
       {/* „Deine KIs"-Karte aus dem Dashboard genommen (Stefan, 14.12.2026: keine unnötigen Container) */}
       {/* Objekt-Tafel und „Plan mit KI"-Karte raus (Stefan, 14.12.2026, 12:20 Uhr):

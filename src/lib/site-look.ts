@@ -1,0 +1,127 @@
+"use client";
+
+/**
+ * Aussehen eines Objekts, überall gleich wie in der App (Stefan, 15.12.2026):
+ * Farbe und Foto kommen aus /api/sites (dort gewählt), sonst wird die Farbe
+ * aus dem Namen erraten — dieselben Regeln wie SiteIcons.swift, damit ein
+ * Objekt auf Handy, Desktop und im Web dieselbe Farbe trägt.
+ */
+import { useEffect, useState } from "react";
+
+export type SiteLook = { color: string; imageUrl?: string; address?: string };
+type Raw = { color?: string; icon?: string; imageUrl?: string; address?: string };
+
+const KINDS: [string, string, string[]][] = [
+  ["praxis", "#E0483A", ["praxis", "arzt", "dr.", "zahn", "physio", "therap"]],
+  ["klinik", "#C2364F", ["klinik", "krankenhaus", "pflege", "senioren"]],
+  ["fitness", "#EE7A2B", ["fitness", "gym", "injoy", "sport", "studio", "mcfit"]],
+  ["schule", "#5B5BD6", ["schule", "uni", "akademie", "gymnasium"]],
+  ["kita", "#E25C9B", ["kita", "kindergarten", "krippe", "hort"]],
+  ["hotel", "#8E5CE6", ["hotel", "pension", "gästehaus", "hostel"]],
+  ["gastro", "#D69A1E", ["restaurant", "café", "cafe", "gasthof", "bistro", "bar ", "bäckerei", "kantine"]],
+  ["laden", "#18A3A3", ["laden", "shop", "markt", "boutique", "store", "apotheke"]],
+  ["lager", "#9A6B3F", ["lager", "halle", "logistik", "cargo"]],
+  ["treppenhaus", "#6B7280", ["treppenhaus", "stiege"]],
+  ["wohnen", "#2FA36B", ["wohnung", "haus", "villa", "wohnanlage", "whg"]],
+  ["bank", "#3C8D5A", ["bank", "sparkasse", "versicherung"]],
+  ["auto", "#3A4A5C", ["auto", "kfz"]],
+  ["werkstatt", "#7A5A2E", ["werkstatt", "handwerk"]],
+  ["kirche", "#8A7A64", ["kirche", "rathaus", "amt", "gemeinde"]],
+  ["buero", "#2F7DE1", ["büro", "buero", "office", "kanzlei", "agentur", "gmbh"]],
+];
+const REST = ["#2F7DE1", "#8E5CE6", "#18A3A3", "#E25C9B", "#D69A1E", "#2FA36B", "#5B5BD6"];
+/** Ohne Objekt: Kupfer, wie die Schicht-Karte der App. */
+export const NO_SITE_COLOR = "#C2581F";
+
+export function guessColor(name: string): string {
+  const n = name.trim().toLowerCase();
+  if (!n) return NO_SITE_COLOR;
+  for (const [, color, words] of KINDS) if (words.some((w) => n.includes(w))) return color;
+  let h = 0;
+  for (const ch of n) h = (h * 31 + (ch.codePointAt(0) || 0)) & 0xffff;
+  return REST[h % REST.length];
+}
+
+const key = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+let cache: Map<string, Raw> | null = null;
+let inflight: Promise<Map<string, Raw>> | null = null;
+const CHANGED = "schifta:site-look";
+let wired = false;
+
+function load(): Promise<Map<string, Raw>> {
+  if (!wired) {
+    wired = true;
+    window.addEventListener("schifta:sites-changed", refreshSiteLooks);
+    window.addEventListener("schifta:company-changed", refreshSiteLooks);
+  }
+  if (cache) return Promise.resolve(cache);
+  if (!inflight)
+    inflight = fetch("/api/sites", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { sites: [] }))
+      .then((d: { sites?: (Raw & { name: string })[] }) => {
+        cache = new Map((d.sites || []).map((s) => [key(s.name), s]));
+        return cache;
+      })
+      .catch(() => new Map<string, Raw>())
+      .finally(() => {
+        inflight = null;
+      });
+  return inflight;
+}
+
+/** Nach dem Ändern eines Objekts: neu laden und alle Zeichen auffrischen. */
+export function refreshSiteLooks() {
+  cache = null;
+  void load().then(() => window.dispatchEvent(new Event(CHANGED)));
+}
+
+function lookOf(name: string | undefined, m: Map<string, Raw> | null): SiteLook {
+  const raw = name ? m?.get(key(name)) : undefined;
+  const byIcon = raw?.icon ? KINDS.find(([id]) => id === raw.icon)?.[1] : undefined;
+  return { color: raw?.color || byIcon || (name ? guessColor(name) : NO_SITE_COLOR), imageUrl: raw?.imageUrl, address: raw?.address };
+}
+
+export function useSiteLook(name?: string): SiteLook {
+  const [look, setLook] = useState<SiteLook>(() => lookOf(name, cache));
+  useEffect(() => {
+    let live = true;
+    const read = () => {
+      setLook(lookOf(name, cache));
+      void load().then((m) => {
+        if (live) setLook(lookOf(name, m));
+      });
+    };
+    read();
+    window.addEventListener(CHANGED, read);
+    return () => {
+      live = false;
+      window.removeEventListener(CHANGED, read);
+    };
+  }, [name]);
+  return look;
+}
+
+/** Farben mehrerer Objekte auf einmal (Kalender, Tageslisten). */
+export function useSiteColors(): (name?: string) => string {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void load().then(() => live && bump((n) => n + 1));
+    const on = () => bump((n) => n + 1);
+    window.addEventListener(CHANGED, on);
+    return () => {
+      live = false;
+      window.removeEventListener(CHANGED, on);
+    };
+  }, []);
+  return (name) => lookOf(name, cache).color;
+}

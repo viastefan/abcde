@@ -26,7 +26,6 @@ import Iris from "./Iris";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
 import { CREATE_MENU_EVENT } from "./CreateMenuSheet";
 import type { ObjectRow } from "./objects/shared";
-import { getPageAction, PAGE_ACTION_EVENT, type PageActionDef } from "@/lib/pageAction";
 import { useT } from "@/lib/i18n/client";
 
 const KIND_DOT: Record<string, string> = {
@@ -115,13 +114,6 @@ export default function AppTopBar({
   const [activeSite, setActiveSiteState] = useState("");
   const [autoSwitch, setAutoSwitchState] = useState(true);
   const [switcherOpen, setSwitcherOpen] = useState(false);
-  const [pageAct, setPageAct] = useState<PageActionDef | null>(null);
-  useEffect(() => {
-    const on = () => setPageAct(getPageAction());
-    on();
-    window.addEventListener(PAGE_ACTION_EVENT, on);
-    return () => window.removeEventListener(PAGE_ACTION_EVENT, on);
-  }, []);
   // Der Chevron am Firmennamen in der Sidebar (Stefan, 12.12.2026,
   // 11:59 Uhr) öffnet denselben Wechsler über ein Fenster-Event.
   useEffect(() => {
@@ -316,49 +308,6 @@ export default function AppTopBar({
         </div>
   );
 
-  // Desktop (Stefan, 13.12.2026, 18:40 Uhr): Das Plus sitzt exakt mittig
-  // auf der ersten Überschriften-Zeile der Ansicht. Gemessen wird die
-  // erste Überschrift im Inhalt; die Höhe geht als --plus-top an die
-  // Kopfzeile (styles/desk.css). Neu gemessen bei Ansichts-Wechsel,
-  // Größen-Änderung und wenn Inhalt nachlädt.
-  const wrapRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap || typeof window === "undefined") return;
-    const header = wrap.closest(".glass-header") as HTMLElement | null;
-    const page = wrap.closest(".sb-page") as HTMLElement | null;
-    if (!header || !page) return;
-    let raf = 0;
-    const measure = () => {
-      raf = 0;
-      if (window.innerWidth < 1024) return;
-      const view = page.querySelector(".view-in") as HTMLElement | null;
-      const h = view?.querySelector("h1, h2") as HTMLElement | null;
-      if (!view || !h) return;
-      const hr = h.getBoundingClientRect();
-      const vr = view.getBoundingClientRect();
-      const cs = getComputedStyle(h);
-      const line = parseFloat(cs.lineHeight) || hr.height;
-      const top = header.offsetHeight + (hr.top - vr.top) + parseFloat(cs.paddingTop || "0") + line / 2;
-      wrap.style.setProperty("--plus-top", `${Math.round(top)}px`);
-    };
-    const queue = () => {
-      if (!raf) raf = requestAnimationFrame(measure);
-    };
-    queue();
-    const ro = new ResizeObserver(queue);
-    ro.observe(page);
-    const mo = new MutationObserver(queue);
-    mo.observe(page, { childList: true, subtree: true });
-    window.addEventListener("resize", queue);
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      ro.disconnect();
-      mo.disconnect();
-      window.removeEventListener("resize", queue);
-    };
-  }, []);
-
   return (
     // Abstand zur Infoleiste (Stefan, 23:41 Uhr): Die Kopfzeile sass
     // zu nah an der Statusleiste — 20 px mehr Luft oben. Präzisierung
@@ -366,7 +315,7 @@ export default function AppTopBar({
     // KLEINER/kompakter (etwas weniger Höhe), dafür DICKER/kräftiger
     // (extrabold Schrift, stärkere Striche) — Basis 24 px bzw.
     // Safe-Area + 16 px statt 28/+20.
-    <div ref={wrapRef} className="top-wrap pt-[max(1rem,calc(env(safe-area-inset-top)+0.25rem))]">
+    <div className="top-wrap pt-[max(1rem,calc(env(safe-area-inset-top)+0.25rem))]">
       {/* Kopfzeile (Stefan, 20:26 + 20:34 + 20:35 Uhr): Rundes
           Profilfoto eingereiht, daneben der Name — Unternehmen bzw.
           Profilname. Tipp auf den Namen öffnet den Wechsler. Alles
@@ -550,66 +499,21 @@ export default function AppTopBar({
             </svg>
           )}
         </button>
-        {/* Aktions-Plus (Stefan, 12.12.2026, 11:15 Uhr; seit
-            14:14 Uhr für ALLE Rollen): Rechts oben im Header —
-            öffnet das Plus-Menü (Schicht direkt starten, Notiz,
-            Nachricht ans Team; für Admins zusätzlich Projekt,
-            Aufgabe, Schicht planen, Einladung).
-            Glas-Regel (Stefan, 12.12.2026, 13:08 Uhr): Das Plus ist
-            Liquid Glass wie alle Header-Buttons — KEIN schwarzer
-            Vollkreis, kein deckender Hintergrund, in beiden Modi.
-            ZUSATZ (Stefan, 13.12.2026, 07:46 Uhr): KEIN Schatten
-            mehr — das Plus tritt in den Hintergrund, dezent wie ins
-            Glas eingelassen (glass-btn-flat); Funktion und Größe
-            bleiben unverändert. */}
-<span className="top-plus relative ml-2 shrink-0 lg:ml-auto">
+        {/* Plus (Stefan, 15.12.2026): am Desktop fest ganz rechts oben im
+            Inhaltsbereich, auf jeder Seite gleich; was es zeigt, hängt an
+            der Seite (PlusHub). Handy: wie bisher rechts im Kopf. */}
+        <span className="top-plus relative ml-2 shrink-0 lg:ml-auto">
         <button
           type="button"
-          onClick={() => (pageAct ? pageAct.run() : window.dispatchEvent(new Event(CREATE_MENU_EVENT)))}
-          aria-label={pageAct ? pageAct.label : "Aktionen öffnen"}
-          title={pageAct ? pageAct.label : "Aktionen"}
+          onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}
+          aria-label={t("hub.title")}
+          title={t("hub.title")}
           className="glass-btn glass-btn-flat grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink transition active:scale-95"
         >
-          {/* Feiner (Stefan, 13.12.2026): kleiner und dünner, wirkt ruhiger. */}
-          {pageAct?.icon === "upload" ? (
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M12 16V4.5M6.5 10 12 4.5l5.5 5.5M5 19.5h14" />
-            </svg>
-          ) : (
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden>
-              <path d="M12 4.5v15M4.5 12h15" />
-            </svg>
-          )}
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="round" aria-hidden>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
         </button>
-        {/* Handy (13.12.2026): das Plus öffnet das NATIVE Menü des Geräts
-            (iOS- bzw. Android-Auswahl über ein unsichtbares <select>);
-            erst nach der Wahl geht das passende Popup auf. */}
-        {!pageAct && (
-        <select
-          className="plus-native"
-          aria-label="Aktionen"
-          value=""
-          onChange={(e) => {
-            const v = e.target.value;
-            e.target.value = "";
-            if (v) window.dispatchEvent(new CustomEvent(CREATE_MENU_EVENT, { detail: v }));
-          }}
-        >
-          <option value="" disabled>{t("plus.title")}</option>
-          <option value="shift">{t("plus.shift")}</option>
-          <option value="ki">{t("plus.ki")}</option>
-          <option value="note">{t("plus.note")}</option>
-          <option value="message">{t("plus.message")}</option>
-          {isAdmin && (
-            <optgroup label={t("plus.create")}>
-              <option value="create:project">{t("plus.project")}</option>
-              <option value="create:task">{t("plus.task")}</option>
-              <option value="create:shift">{t("plus.plan")}</option>
-              <option value="create:invite">{t("plus.invite")}</option>
-            </optgroup>
-          )}
-        </select>
-        )}
         </span>
       </div>
 

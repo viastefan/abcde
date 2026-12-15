@@ -269,6 +269,14 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     pickDay(date);
     if (isTeam) setSheet({ kind: "day", date });
   }
+  // Plus → „Planen": der gewählte Tag geht gleich zum Einteilen auf.
+  useEffect(() => {
+    const on = () => {
+      if (isTeam) setSheet({ kind: "day", date: selectedDay });
+    };
+    window.addEventListener("schifta:cal-new", on);
+    return () => window.removeEventListener("schifta:cal-new", on);
+  }, [isTeam, selectedDay]);
   /** Halten (~450 ms) öffnet das Kontextmenü wie unter iOS. */
   function pressStart(e: React.PointerEvent<HTMLButtonElement>, date: string) {
     if (!isTeam || (e.pointerType === "mouse" && e.button !== 0)) return;

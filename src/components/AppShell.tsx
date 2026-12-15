@@ -2014,7 +2014,16 @@ export default function AppShell({
       } else if (kind === "invite") {
         window.dispatchEvent(new Event(INVITE_EVENT));
       } else if (kind === "shift") {
-        goTab("admin");
+        // Wie in der App: Kalender auf, dort gleich der Tag zum Einteilen.
+        goTab("schedule");
+        window.setTimeout(() => window.dispatchEvent(new Event("schifta:cal-new")), 420);
+      } else if (kind === "absence") {
+        openSection("absences");
+      } else if (kind === "material") {
+        openSection("materials");
+      } else if (kind === "nachtrag") {
+        goTab("timesheet");
+        window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:open-nachtrag")), 320);
       }
     };
     window.addEventListener(CREATE_EVENT, onCreate);
@@ -2187,7 +2196,7 @@ export default function AppShell({
       <WelcomeSplash />
       <SpellOverlay />
       <ShiftEndOverlay />
-      <CreateMenuSheet />
+      <CreateMenuSheet place={section || tab} />
       <InviteSheetHost />
       <KeysSheetHost />
       <GlobalProjectCreateSheet />

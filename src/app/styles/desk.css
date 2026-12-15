@@ -1,40 +1,85 @@
-/* ── Desktop-Spalte, Plus auf Überschriften-Höhe, Pop-ups
-   (Stefan, 13.12.2026, 18:40–18:43 Uhr) ──────────────────────────────
-   1. Inhalts-Spalte am Desktop schmaler (62 rem statt 70 rem).
-   2. Die Kopfzeile trägt am Desktop nur noch das Plus. Sie belegt
-      darum keine eigene Zeile mehr: der Inhalt rückt ein Stück höher,
-      und das Plus sitzt rechts an der Inhalts-Kante — exakt mittig
-      auf der ersten Überschriften-Zeile (Höhe misst AppTopBar und
-      gibt sie als --plus-top herein).
-   3. „Fehlt dir etwas?": Feld als ruhige Fläche statt Rahmen. */
+/* ── Desktop-Spalte und Plus (Stefan, 15.12.2026) ────────────────────
+   1. Inhalts-Spalte am Desktop 62 rem.
+   2. Das Plus sitzt fest ganz rechts oben im Inhaltsbereich, auf jeder
+      Seite an derselben Stelle, größer als bisher. Die Kopfzeile belegt
+      keine eigene Zeile, der Inhalt beginnt auf Höhe des Plus. */
 @media (min-width: 1024px) {
   .sb-page .page-w,
   .sb-page .page-w-bar { max-width: 62rem; padding-inline: 3rem; }
   .sb-page .page-w.obj-wide { max-width: 74rem; }
 
-  .sb-page .glass-header { padding-bottom: 0; }
+  .sb-page .glass-header { padding-bottom: 0; height: 0; }
   .sb-page .glass-header::before,
   .sb-page .glass-header::after { display: none; }
-  .sb-page .page-w-bar { position: relative; }
+  .sb-page .glass-header > *,
+  .sb-page .top-wrap,
+  .sb-page .top-row.top-row { position: static; }
   .sb-page .top-wrap { padding-top: 0; }
   .sb-page .top-row { height: 0; }
-  .sb-page .top-plus {
-    position: absolute;
-    right: 3rem;
-    top: var(--plus-top, 112px);
-    margin: 0;
-    transform: translateY(-50%);
-    transition: top .3s cubic-bezier(.32,.72,0,1);
+  .sb-page .top-plus { position: absolute; right: 28px; top: 28px; margin: 0; }
+  .sb-page .top-plus > button {
+    width: 56px; height: 56px;
+    background: var(--color-fill); color: var(--color-ink); border: 0;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 10px 26px -14px rgb(0 0 0 / .3);
+    transition: transform .3s cubic-bezier(.32,.72,0,1), box-shadow .3s;
   }
-  .sb-page .top-plus > button { width: 40px; height: 40px; }
-  /* Der Inhalt beginnt ein wenig höher als bisher (vorher 108–124 px). */
-  .sb-page .view-in.page-w { padding-top: 5.75rem; }
-  /* Die Überschrift läuft nie unter das Plus. */
-  .sb-page .view-in h1 { padding-right: 56px; }
+  .sb-page .top-plus > button svg { width: 24px; height: 24px; }
+  .sb-page .top-plus > button:hover { transform: rotate(90deg); }
+  .sb-page .view-in.page-w { padding-top: 2.1rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sb-page .top-plus { transition: none; }
+/* Neben der Spalte ist kein Platz fürs Plus: der Inhalt lässt rechts eine
+   Bahn frei, nichts läuft je darunter. */
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .sb-page .view-in.page-w { padding-right: 6.4rem; }
 }
+@media (min-width: 1024px) and (max-width: 1640px) {
+  .sb-page .view-in.page-w.obj-wide { padding-right: 6.6rem; }
+}
+
+/* ── Plus-Blatt (PlusHub) ── */
+.ph-layer { position: fixed; inset: 0; z-index: 85; }
+.ph-shade { position: absolute; inset: 0; background: rgb(14 14 14 / .18); transition: opacity .22s; }
+.ph-pop {
+  position: absolute; top: 96px; right: 28px; width: 440px; max-height: calc(100dvh - 120px); overflow-y: auto;
+  padding: 16px; border-radius: 34px; background: var(--color-paper);
+  box-shadow: 0 30px 80px -24px rgb(0 0 0 / .42);
+  transform-origin: calc(100% - 28px) -20px; animation: ph-in .36s cubic-bezier(.32,.72,0,1) both;
+}
+.ph-layer.is-open .ph-shade { animation: ph-fade .22s both; }
+.ph-layer.is-closing .ph-shade { opacity: 0; }
+.ph-layer.is-closing .ph-pop { animation: ph-out .2s ease-in both; }
+@keyframes ph-in { from { opacity: 0; transform: scale(.82) translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes ph-out { to { opacity: 0; transform: scale(.92) translateY(-6px); } }
+@keyframes ph-fade { from { opacity: 0; } to { opacity: 1; } }
+.ph-field { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 9px 0 12px; border-radius: 24px; background: var(--color-fill); }
+.ph-iris { flex: none; width: 40px; height: 40px; display: grid; place-items: center; }
+.ph-field input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: none; box-shadow: none; font-size: 18px; font-weight: 650; letter-spacing: -.01em; color: var(--color-ink); }
+.ph-field input::placeholder { color: var(--color-soft); opacity: 1; }
+.ph-field button { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--color-soft); transition: background .22s, color .22s, transform .22s; }
+.ph-field.has-text button { background: var(--color-ink); color: var(--color-paper); }
+.ph-field button:active { transform: scale(.92); }
+.ph-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.ph-tile {
+  --tone: #8a7360;
+  display: flex; align-items: center; gap: 13px; min-width: 0; min-height: 76px; padding: 0 15px; border-radius: 24px; text-align: left;
+  background: color-mix(in srgb, var(--tone) 14%, var(--color-paper)); color: var(--color-ink);
+  transition: transform .25s cubic-bezier(.32,.72,0,1), background .2s;
+}
+.ph-tile:hover { background: color-mix(in srgb, var(--tone) 21%, var(--color-paper)); }
+.ph-tile:active { transform: scale(.97); }
+.ph-tile img { flex: none; width: 44px; height: 44px; object-fit: contain; }
+.ph-tile span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 740; letter-spacing: -.02em; }
+.ph-tile.is-wide { grid-column: 1 / -1; }
+.ph-tile.is-page { background: var(--color-ink); color: var(--color-paper); min-height: 64px; }
+.ph-tile.is-page svg { flex: none; margin-left: 6px; }
+@media (max-width: 639px) {
+  .ph-tile { gap: 9px; padding: 0 12px; min-height: 72px; }
+  .ph-tile img { width: 38px; height: 38px; }
+  .ph-tile span { font-size: 16.5px; letter-spacing: -.03em; }
+}
+@media (min-width: 1024px) { .sb-page .view-in h2.h1-w { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .ph-pop, .ph-shade { animation: none !important; } .sb-page .top-plus > button:hover { transform: none; } }
 
 /* Wunsch-Pop-up: Feld als Fläche, kein Rahmen, weniger Leerraum.
    (Doppelte Klasse = gewinnt gegen die älteren Regeln in globals.css.) */
