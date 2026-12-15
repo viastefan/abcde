@@ -919,3 +919,9 @@ html { background: var(--color-paper); }
 .cal2-clash { margin-top: 2px; font-size: 13.5px; font-weight: 700; color: #b4381c; display: block; line-height: 1.25; }
 .cal2-clash::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d4482a; margin-right: 6px; vertical-align: 1px; }
 .dark .cal2-clash { color: #f19a7f; }
+/* Luftbild am Standort (PlaceCover) */
+.pc{position:absolute;inset:0;overflow:hidden;background:color-mix(in srgb,var(--color-ink) 8%,transparent)}.pc iframe{position:absolute;left:-60px;top:-70px;width:calc(100% + 120px);height:calc(100% + 140px);border:0;pointer-events:none}
+.pc-pin{position:absolute;left:50%;top:50%;translate:-50% -58%;filter:drop-shadow(0 8px 14px rgb(0 0 0/.45))}.pc-pin>*{box-shadow:0 0 0 3.5px #fff}.pc-pin::after{content:"";position:absolute;left:50%;bottom:-9px;width:13px;height:13px;translate:-50% 0;rotate:45deg;border-radius:2px;background:#fff;z-index:-1}
+.oc2-cover{height:168px}
+/* Aufgaben-Fenster: ruhige Überschrift, die dem X nie zu nah kommt (Stefan, 15.12.2026) */
+.qt.qt .pcs-h{padding-right:60px;font-size:clamp(21px,5.4vw,24px);line-height:1.2;letter-spacing:-.035em}

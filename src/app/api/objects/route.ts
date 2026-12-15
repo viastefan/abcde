@@ -252,6 +252,8 @@ export async function GET(req: Request) {
           name: site.name,
           city: cityOf(site),
           address: site.address,
+          lat: site.lat,
+          lng: site.lng,
           imageUrl: shared.images.get(norm(site.name)),
           customer: file?.customer?.company || client?.name || site.clientEmail || null,
           summary: summarize({

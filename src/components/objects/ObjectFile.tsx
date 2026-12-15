@@ -1,5 +1,6 @@
 "use client";
 
+import PlaceCover, { placeQuery } from "../PlaceCover";
 import { DueList } from "../DuePopup";
 import OnSite from "../OnSite";
 import RoomsPanel from "../RoomsPanel";
@@ -158,10 +159,12 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
     <div className="obj-file flex flex-col gap-5">
       {/* 1 · Kopf: großes, breites Titelbild, darunter Name und Adresse */}
       <header className="obj-head2">
-        <button type="button" onClick={() => setPhotoOpen(true)} className={`obj-cover press ${data.imageUrl ? "" : "is-empty"}`} aria-label={data.imageUrl ? "Objektbild ändern" : "Bild hinzufügen"}>
+        <button type="button" onClick={() => setPhotoOpen(true)} className={`obj-cover press ${data.imageUrl || placeQuery(site) ? "" : "is-empty"}`} aria-label={data.imageUrl ? "Objektbild ändern" : "Bild hinzufügen"}>
           {data.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={data.imageUrl} alt={`Bild von ${site.name}`} />
+          ) : placeQuery(site) ? (
+            <PlaceCover place={site} pin={60} />
           ) : (
             <span className="obj-cover-ph">
               <ObjectIcon name={site.name} size={56} />

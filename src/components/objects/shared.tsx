@@ -11,6 +11,8 @@ export type ObjectRow = {
   name: string;
   city?: string;
   address?: string;
+  lat?: number;
+  lng?: number;
   imageUrl?: string;
   customer: string | null;
   summary: string[];

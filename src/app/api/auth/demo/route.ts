@@ -23,3 +23,10 @@ export async function POST(req: Request) {
   const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0, demo: true });
   return NextResponse.json({ ok: true, demo: true, role: user.role }, { headers: { "Set-Cookie": sessionCookieHeader(token) } });
 }
+
+/** Beim Öffnen der Spielwiese: schon einen Raum vorbereiten, damit der Start sofort klappt. */
+export async function GET(req: Request) {
+  if (await rateLimitOk(`demo-warm:${clientIp(req)}`, 10, 60 * 60_000)) after(() => prepareDemoRoom().catch(() => undefined));
+  return NextResponse.json({ ok: true });
+}
+export const maxDuration = 60;

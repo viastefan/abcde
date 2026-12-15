@@ -25,6 +25,7 @@ export default function Probieren({ testflight }: { testflight: string }) {
     const q = new URLSearchParams(window.location.search).get("als");
     const hit = ROLES.find((r) => r.als === q);
     if (hit) setRole(hit.id);
+    void fetch("/api/auth/demo").catch(() => undefined);
   }, []);
   useEffect(() => {
     const el = stage.current;

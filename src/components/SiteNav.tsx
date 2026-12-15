@@ -79,7 +79,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
             <Logo size={30} animated={false} className="tracking-[-0.03em]" />
           </Link>
           <nav
-            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-[14.5px] font-[560] tracking-[-0.005em] text-soft lg:flex"
+            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-[14.5px] font-[560] tracking-[-0.005em] text-soft min-[1180px]:flex"
             aria-label={t("site.nav.main")}
           >
             {SITE_NAV.map((n) => (
@@ -94,7 +94,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
           </nav>
           <div className="flex items-center gap-2.5">
             <SiteCodeJoin />
-            <Link href="/login" className="hidden px-2 text-[15px] font-semibold text-soft transition-colors hover:text-ink lg:inline-flex">
+            <Link href="/login" className="hidden px-2 text-[15px] font-semibold text-soft transition-colors hover:text-ink min-[1180px]:inline-flex">
               {t("site.cta.login")}
             </Link>
             <HeroDownload className="site-btn hidden h-9 items-center rounded-full px-4 text-[14px] font-bold transition sm:inline-flex" />
@@ -105,7 +105,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? t("site.nav.menuClose") : t("site.nav.menuOpen")}
-              className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-fill transition hover:bg-line lg:hidden"
+              className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-fill transition hover:bg-line min-[1180px]:hidden"
             >
               <span aria-hidden className="relative block h-[10px] w-[16px]">
                 <span className={`absolute left-0 h-[1.8px] w-full rounded bg-current transition-all duration-300 ${open ? "top-1/2 -translate-y-1/2 rotate-45" : "top-0"}`} />

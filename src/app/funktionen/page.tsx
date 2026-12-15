@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
-import { CtaBand, PageHero, PhoneShot, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
-import KiFigur from "@/components/KiFigur";
+import { CtaBand, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import FunktionenShow from "@/components/site/FunktionenShow";
 import ZoomShot from "@/components/ZoomShot";
 import SiteChat from "@/components/SiteChat";
 
@@ -266,81 +266,25 @@ export default function FunktionenPage() {
   return (
     <div className={siteScopeClass}>
       <SiteHeader />
-    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-10">
+    <main className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <PageHero
-        title="Alles in einer App."
-        text="Starten, planen, dokumentieren, abrechnen — ohne zweite App, ohne Zettel. Zehn Gruppen, je Funktion ein Satz."
-      />
+      <FunktionenShow />
 
-      {groups.map((g) => (
-        <section
-          key={g.title}
-          id={g.title === "KI-Steuerung" ? "ki-steuerung" : undefined}
-          className="mt-20 border-t border-divider pt-14 sm:mt-24"
-        >
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{g.title}</h2>
-          <p className="mt-3 max-w-xl text-[16px] leading-[1.55] text-soft">{g.intro}</p>
-
-          {g.screen ? (
-            <article className="mt-12 grid items-center gap-8 md:grid-cols-2">
-              <div className="mx-auto w-full max-w-[300px]">
-                <PhoneShot src={g.screen.img} alt={g.screen.alt} />
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold leading-[1.08] tracking-tight sm:text-3xl">
-                  {g.screen.title}
-                </h3>
-                <p className="mt-3 max-w-md text-[16px] leading-[1.55] text-soft">{g.screen.text}</p>
-              </div>
-            </article>
-          ) : null}
-
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {g.features.map((f) => (
-              <article key={f.title} className="rounded-card bg-fill p-7">
-                <h3 className="text-section font-bold tracking-tight">{f.title}</h3>
-                <p className="mt-2 text-[15px] leading-[1.55] text-soft">{f.text}</p>
-              </article>
-            ))}
-          </div>
-
-          {g.link ? (
-            <p className="mt-8">
-              <Link
-                href={g.link.href}
-                className="text-[15px] font-semibold text-primary transition hover:text-primary/75"
-              >
-                {g.link.label} →
-              </Link>
-            </p>
-          ) : null}
-        </section>
-      ))}
-
-      {/* KI-Band — von der Startseite hierher gezogen (Nr. 117,
-          12.12.2026). Seit 12.12.2026 (17:10 Uhr) ohne Farb-Fläche:
-          Abschnitte folgen dem Theme-Grund. */}
-      <section className="mt-20 sm:mt-24">
-        <div className="flex items-start justify-between gap-6">
-          <KiFigur variante="blau" zustand="ruhig" className="-mt-2 h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
-        </div>
-        <h2 className="mt-5 max-w-xl text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl">
-          Einfach hinschreiben.
-        </h2>
-        <p className="mt-3 max-w-xl text-[17px] leading-[1.5] text-soft">
-          „Anna arbeitet morgen von 8 bis 16 Uhr." — Schifta macht daraus Einsätze und Aufgaben. Kein Menü, kein Formular.
-        </p>
-        <Link
-          href="#ki-steuerung"
-          className="mt-7 inline-block site-btn rounded-full px-6 py-3 text-[16px] font-bold transition"
-        >
-          So arbeitet die KI →
-        </Link>
+      {/* Alles Weitere zum Aufklappen: vollständig, ohne dass man daran vorbeiscrollen muss. */}
+      <section className="fs-all site-keep" id="ki-steuerung">
+        <h2>Und was ist noch drin?</h2>
+        {groups.map((g) => (
+          <details key={g.title}>
+            <summary>{g.title}</summary>
+            <p>{g.intro}</p>
+            <ul>{g.features.map((f) => <li key={f.title}><b>{f.title}</b>{f.text}</li>)}</ul>
+            {g.link ? <Link href={g.link.href}>{g.link.label} →</Link> : null}
+          </details>
+        ))}
       </section>
 
       {/* Spiel-System (Gamification) — von der Startseite hierher

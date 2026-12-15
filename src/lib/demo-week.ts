@@ -1,8 +1,10 @@
 import { chatPath, convoKey } from "./chat";
 import { demoAccounts } from "./demo-room";
 import { berlinDateStr, berlinWallMs } from "./planist";
+import { keyPath, type SiteKey } from "./keys";
 import { putJson } from "./store";
-import type { Absence, ChatMessage, Company, ScheduleEntry, Shift, StoredUser } from "./types";
+import type { Absence, ChatMessage, Company, Contract, Invoice, ScheduleEntry, Shift, StoredUser } from "./types";
+import type { Employment } from "./wages";
 
 /**
  * Damit man beim Ausprobieren etwas sieht: zwei Wochen Dienstplan, ein
@@ -66,5 +68,38 @@ export async function seedDemoWeek(company: Company, room: string, lena: StoredU
   say(1, a.marco, "Marco Beispiel", a.admin, "Bin im Büro am Stadtpark. Die Seife in der Küche geht zur Neige.", 24);
   say(2, a.worker, "Kerstin Beispiel", a.admin, "Praxis ist fertig, Fotos sind drin.", 58);
   say(3, a.admin, room ? "Petra Beispiel" : "Demo Inhaber", a.worker, "Super, danke dir. Schaffst du heute noch das Büro?", 50);
+  // Stundenlöhne und Schlüssel, damit Löhne und Schlüsselbuch etwas zeigen.
+  for (const [email, rate] of [[a.worker, 15.5], [a.marco, 16], [a.lena, 15]] as const) {
+    const e: Employment = { email, companyId: company.id, hourlyRate: rate, kind: "teilzeit", hoursPerWeek: 25, startDate: `${today.slice(0, 4)}-03-01`, status: "manuell", byEmail: a.admin, byName: "Petra Beispiel", at: new Date(now).toISOString(), termsDigest: "" };
+    writes.push(putJson(`tmax/employment/${company.id}/${encodeURIComponent(email)}.json`, e));
+  }
+  const key = (n: number, siteName: string, label: string, holder?: [string, string]) => {
+    const at = new Date(now - n * 86_400_000).toISOString(), by = "Petra Beispiel";
+    const k: SiteKey = { id: `demo-schluessel-${n}`, companyId: company.id, siteName, label, ...(holder ? { holderEmail: holder[0], holderName: holder[1], issuedAt: at } : {}), createdAt: at, history: [{ at, action: "angelegt", byName: by }, ...(holder ? [{ at, action: "ausgegeben" as const, holderEmail: holder[0], holderName: holder[1], byName: by }] : [])] };
+    writes.push(putJson(keyPath(company.id, k.id), k));
+  };
+  key(40, praxis, "Haupteingang", [a.worker, "Kerstin Beispiel"]);
+  key(41, praxis, "Medikamentenraum");
+  key(42, buero, "Tiefgarage und Büro", [a.marco, "Marco Beispiel"]);
+  key(43, kita, "Nebeneingang", [a.lena, "Lena Beispiel"]);
+
+  // Büro: zwei laufende Verträge, eine bezahlte und eine offene Rechnung.
+  const owner = encodeURIComponent(a.admin), stamp = new Date(now).toISOString(), y = today.slice(0, 4);
+  const last = new Date(Date.UTC(Number(y), Number(today.slice(5, 7)) - 1, 0)).toISOString().slice(0, 10), first = `${last.slice(0, 8)}01`;
+  const deal = (id: string, client: string, service: string, more: Partial<Contract>) => {
+    const c = { id, userEmail: a.admin, client, site: client, service, hourlyRate: 0, startDate: `${Number(y) - 1}-03-01`, noticeMonths: 3, rhythm: "Mo bis Fr", status: "aktiv", createdAt: stamp, ...more } as Contract;
+    writes.push(putJson(`tmax/contracts/${owner}/${id}.json`, c));
+  };
+  deal("demo-vertrag-praxis", praxis, "unterhalt", { billing: "pauschal", monthlyFee: 1890, hoursPerMonth: 74, contactName: "Dr. Eva Sommer" } as Partial<Contract>);
+  deal("demo-vertrag-buero", buero, "unterhalt", { billing: "stunden", hourlyRate: 34.5, hoursPerMonth: 62, contactName: "Jan Keller" } as Partial<Contract>);
+  deal("demo-vertrag-kita", kita, "glas", { billing: "pauschal", monthlyFee: 420, rhythm: "Monatlich", noticeMonths: 1 } as Partial<Contract>);
+  const bill = (n: number, client: string, contractId: string, net: number, status: string) => {
+    const vat = Math.round(net * 19) / 100;
+    const i = { id: `demo-rechnung-${n}`, userEmail: a.admin, number: `RE-${y}-00${n}`, client, contractId, periodFrom: first, periodTo: last, items: [{ description: `Monatspauschale, ${client}`, hours: 1, rate: net, amount: net }], totalNet: net, vatRate: 19, totalVat: vat, totalGross: Math.round((net + vat) * 100) / 100, status, createdAt: `${today.slice(0, 8)}01T08:00:00.000Z` } as unknown as Invoice;
+    writes.push(putJson(`tmax/invoices/${owner}/${i.id}.json`, i));
+  };
+  bill(1, praxis, "demo-vertrag-praxis", 1890, "paid");
+  bill(2, kita, "demo-vertrag-kita", 420, "open");
+  writes.push(putJson(`tmax/invoice-seq/${owner}/${y}.json`, { last: 2 }));
   await Promise.all(writes);
 }

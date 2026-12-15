@@ -60,13 +60,21 @@ Kleintext.
   kein Geld an, mindestens 15 € je Stunde. Einstieg in den Einstellungen; ohne
   Firma ist er die Startseite (`user.freelance`).
 - **Farben, weiter:**
-  3D-Icons sind dieselben wie in der iPhone-App (`i3d-*`, hell in
-  `public/icons3d/`, dunkel in `public/icons3d/dunkel/`); ändert sich eins,
-  beide Orte tauschen. **Objekte haben eine eigene Farbe** (seit 15.12.2026):
+  3D-Icons sind **farbig** (seit 15.12.2026, nicht wieder entsättigen) und
+  dieselben wie in der iPhone-App (`i3d-*`): klein in `public/icons3d/`, groß in
+  `public/icons3d/bunt/`; ändert sich eins, alle Orte tauschen. **Objekte haben eine eigene Farbe** (seit 15.12.2026):
   gewählt oder aus dem Namen, überall gleich über `src/lib/site-look.ts`
   bzw. `SiteIcons.swift`. Sonst wenige Farben, immer dezent.
 - **Icons ohne Container dahinter** (Ausnahme: runde Kopf-Tasten).
   3D-Icons liegen in `public/icons3d/`.
+- **Objekte zeigen immer ein echtes Bild:** eigenes Foto, sonst das Luftbild am
+  Standort (`PlaceCover.tsx`, App: `PlaceImage` und `PlaceMapThumb`). Nie nur ein Zeichen,
+  außer die Adresse fehlt.
+- **Ausprobieren** (`/probieren`, `/demo-start?as=lead|worker|free`): jeder Besucher
+  bekommt einen eigenen Raum (`lib/demo-room.ts`, `lib/demo.ts`, Inhalt in `lib/demo-week.ts`).
+  Bilder und Clips der Website kommen aus diesen Räumen.
+- **Kopf der App:** Ganz oben liegt nie etwas über der Überschrift, das Glas kommt erst
+  beim Scrollen und endet an der Kopfzeile (`SoftScrollEdges`).
 - **Keine Zurück-Tasten.** Sheets schließen über den Griff oder das runde X.
 - **Zeiten deutsch, 24 Stunden** („08:00", „Heute, 14:05 Uhr"), nie AM/PM.
   Zeit- und Datumsfelder: `TimeInput` / `DateInput` aus

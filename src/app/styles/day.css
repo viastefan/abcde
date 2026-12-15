@@ -222,8 +222,8 @@
 .sd { display: flex; flex-direction: column; gap: 18px; padding-bottom: 8px; }
 .sd-cover { --obj: #c2581f; position: relative; overflow: hidden; min-height: 168px; display: flex; align-items: flex-end; border-radius: 30px; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--obj) 84%, #fff), var(--obj) 50%, color-mix(in srgb, var(--obj) 72%, #000)); }
 .sd-cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.sd-cover:has(> img) { min-height: 224px; }
-.sd-cover:has(> img)::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(to bottom, transparent, rgb(10 9 8 / .72)); }
+.sd-cover:has(> img), .sd-cover:has(> .pc) { min-height: 224px; }
+.sd-cover:has(> img)::after, .sd-cover:has(> .pc)::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(to bottom, transparent, rgb(10 9 8 / .72)); }
 .sd-cover-in { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; padding: 20px; min-width: 0; }
 .sd-cover-in b { display: block; font-size: 27px; font-weight: 800; letter-spacing: -.035em; line-height: 1.08; }
 .sd-cover-in span span { display: block; margin-top: 3px; font-size: 15.5px; font-weight: 650; opacity: .85; }

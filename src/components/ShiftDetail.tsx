@@ -8,6 +8,7 @@
  * Daten: /api/schedule/detail, Aktionen: /api/schedule/request.
  * Öffnen: Event „schifta:shift-detail" mit { id, email? } oder { shiftId }.
  */
+import PlaceCover, { placeQuery } from "./PlaceCover";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { useSiteLook } from "@/lib/site-look";
@@ -205,6 +206,8 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
             {d.site?.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={d.site.imageUrl} alt="" />
+            ) : d.site && placeQuery(d.site) ? (
+              <PlaceCover place={d.site} pin={0} />
             ) : null}
             <span className="sd-cover-in">
               <ObjectIcon name={name || "Schicht"} size={56} onColor plain={Boolean(d.site?.imageUrl)} />

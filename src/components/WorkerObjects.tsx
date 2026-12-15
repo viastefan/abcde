@@ -13,13 +13,14 @@ import type { JobSite, ScheduleEntry, Shift } from "@/lib/types";
 import GoogleMap from "./GoogleMap";
 import { hm, myObjects, nextLabel, type MyObjectInfo } from "./MyObjects";
 import ObjectIcon from "./ObjectIcon";
+import PlaceCover from "./PlaceCover";
 import OnSite from "./OnSite";
 import RoomsPanel from "./RoomsPanel";
 import Sheet from "./Sheet";
 
 const addressOf = (s: JobSite) => s.address || [s.street, [s.zip, s.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 
-function Cover({ name, live }: { name: string; live: number }) {
+function Cover({ name, live, site }: { name: string; live: number; site?: JobSite }) {
   const { t } = useT();
   const look = useSiteLook(name);
   return (
@@ -28,7 +29,7 @@ function Cover({ name, live }: { name: string; live: number }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={look.imageUrl} alt="" />
       ) : (
-        <ObjectIcon name={name} size={72} />
+        <PlaceCover place={{ name, address: site && addressOf(site), lat: site?.lat, lng: site?.lng }} empty={72} />
       )}
       {live > 0 && <span className="wo-live"><i />{t("obj.crewNow", { n: live })}</span>}
     </span>
@@ -71,7 +72,7 @@ export default function WorkerObjects({ userEmail }: { userEmail?: string }) {
         {list.map((it) => (
           <li key={it.site.id}>
             <button type="button" className="wo-card" onClick={() => setOpen(it)}>
-              <Cover name={it.site.name} live={it.crewNow} />
+              <Cover name={it.site.name} live={it.crewNow} site={it.site} />
               <span className="wo-body">
                 <span className="wo-name"><ObjectIcon name={it.site.name} size={28} plain />{it.site.name}</span>
                 <span>{addressOf(it.site)}</span>
@@ -88,7 +89,7 @@ export default function WorkerObjects({ userEmail }: { userEmail?: string }) {
       <Sheet open={open !== null} onClose={() => setOpen(null)} label={open?.site.name || t("obj.mine")} title={open?.site.name}>
         {open && (
           <div className="sd">
-            <Cover name={open.site.name} live={open.crewNow} />
+            <Cover name={open.site.name} live={open.crewNow} site={open.site} />
             <div className="sd-facts"><p><b>{open.site.name}</b>{addressOf(open.site)}</p></div>
             <RoomsPanel site={open.site.name} />
             <OnSite site={open.site.name} />

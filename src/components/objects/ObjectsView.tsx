@@ -1,5 +1,6 @@
 "use client";
 
+import PlaceCover from "../PlaceCover";
 import PageAction from "../PageAction";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -180,7 +181,7 @@ export function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void
           // eslint-disable-next-line @next/next/no-img-element
           <img src={row.imageUrl} alt="" loading="lazy" />
         ) : (
-          <ObjectIcon name={row.name} size={64} />
+          <PlaceCover place={row} />
         )}
         {live.length > 0 && (
           <span className="oc2-live">

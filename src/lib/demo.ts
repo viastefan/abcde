@@ -149,10 +149,12 @@ export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; wo
     }
   }
 
-  const admin = await ensureUser(DEMO_ADMIN_EMAIL, room ? "Petra Beispiel" : "Demo Inhaber", "lead", "p03");
-  const kerstin = await ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo", "p20");
-  const marco = await ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo", "p14");
-  const lena = await ensureUser(DEMO_LENA_EMAIL, "Lena Beispiel", "solo", "p13");
+  const [admin, kerstin, marco, lena] = await Promise.all([
+    ensureUser(DEMO_ADMIN_EMAIL, room ? "Petra Beispiel" : "Demo Inhaber", "lead", "p03"),
+    ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo", "p20"),
+    ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo", "p14"),
+    ensureUser(DEMO_LENA_EMAIL, "Lena Beispiel", "solo", "p13"),
+  ]);
 
   let company = await companyOfOwner(admin.email);
   if (!company) company = await createCompany(admin, "Demo Reinigung GmbH");
@@ -177,13 +179,12 @@ export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; wo
     await putJson(`tmax/companies/${company.id}.json`, company);
   }
 
-  for (const w of [kerstin, marco, lena]) {
-    if (w.companyId !== company.id) {
-      w.companyId = company.id;
-      w.memberRole = "worker";
-      await saveUser(w);
-    }
-  }
+  const firm = company;
+  await Promise.all([kerstin, marco, lena].filter((w) => w.companyId !== firm.id).map((w) => {
+    w.companyId = firm.id;
+    w.memberRole = "worker";
+    return saveUser(w);
+  }));
 
   const now = Date.now();
   const at = (msAgo: number) => new Date(now - msAgo).toISOString();
@@ -431,9 +432,9 @@ export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; wo
   writes.push(putJson(`tmax/companies/${company.id}.json`, { ...company, demoSeededAt: seededAt }));
   writes.push(putJson(DEMO_POINTER_PATH, { companyId: company.id, seededAt }));
 
-  await Promise.all(writes);
   // Plan, Antrag und Nachrichten einmal je Tag auffrischen.
-  if (!pointer || pointer.seededAt.slice(0, 10) !== seededAt.slice(0, 10)) await seedDemoWeek(company, room, lena);
+  if (!pointer || pointer.seededAt.slice(0, 10) !== seededAt.slice(0, 10)) writes.push(seedDemoWeek(company, room, lena));
+  await Promise.all(writes);
   return { admin, worker: kerstin };
 }
 
@@ -472,9 +473,9 @@ export async function claimDemoRoom(): Promise<string> {
 }
 
 /** Nach der Vergabe: einen freien Raum vorbereiten, damit der Nächste nicht wartet. */
-export async function prepareDemoRoom(): Promise<void> {
+export async function prepareDemoRoom(more = 2): Promise<void> {
   const all = await rooms();
-  if (all.filter((r) => r.ready).length >= 2) return;
+  if (all.filter((r) => r.ready).length >= 3) return;
   const free = (r: Room) => !r.ready && Date.now() - r.usedAt > ROOM_MS && (!r.busy || Date.now() - r.busy > 120_000);
   const next = pick(all.filter(free));
   if (!next) return;
@@ -484,6 +485,7 @@ export async function prepareDemoRoom(): Promise<void> {
   if (next.usedAt) await wipeRoom(next.room);
   await Promise.all([ensureDemoData(next.room), ensureDemoFree(next.room)]);
   await putJson(roomPath(next.room), { room: next.room, usedAt: next.usedAt, ready: true });
+  if (more > 1) await prepareDemoRoom(more - 1);
 }
 
 /** Alles löschen, was in diesem Raum entstanden ist. Fasst nur Daten an, die eindeutig zum Raum gehören. */
