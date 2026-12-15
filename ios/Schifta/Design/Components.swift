@@ -697,8 +697,8 @@ extension View {
 }
 
 
-/// Oberer Rand als Glas (Stefan, 15.12.2026): NUR Unschärfe, NIE Farbe. Keine Seitenfarbe
-/// darüber, kein `Material` (das färbt immer mit), sonst wirkt der Inhalt halb verblasst.
+/// Oberer Rand als Glas (Stefan, 15.12.2026): leichte Unschärfe, kein
+/// `Material` (das färbt immer mit), sonst wirkt der Inhalt halb verblasst.
 /// Endet genau an der Unterkante des Kopfes. Pop-ups (kleiner Kopf): nichts.
 struct GlassTopEdge: View {
     var on = true
@@ -707,7 +707,22 @@ struct GlassTopEdge: View {
         GeometryReader { geo in
             let top = geo.safeAreaInsets.top
             VStack(spacing: 0) {
-                if top > 40 { ClearBlur(on: on).frame(height: top) }
+                if top > 40 {
+                    ZStack {
+                        ClearBlur(on: on)
+                        // Nur ganz oben hinter Uhr und Akku löst sich der Inhalt auf; ab der Mitte
+                        // des Kopfes liegt keine Farbe mehr (Stefan, 15.12.2026, 21:52 Uhr).
+                        LinearGradient(stops: [
+                            .init(color: Palette.paper.opacity(0.94), location: 0),
+                            .init(color: Palette.paper.opacity(0.72), location: 0.22),
+                            .init(color: Palette.paper.opacity(0.28), location: 0.44),
+                            .init(color: Palette.paper.opacity(0), location: 0.66),
+                        ], startPoint: .top, endPoint: .bottom)
+                        .opacity(on ? 1 : 0)
+                        .animation(.easeOut(duration: 0.2), value: on)
+                    }
+                    .frame(height: top)
+                }
                 Spacer(minLength: 0)
             }
             .ignoresSafeArea(edges: .top)
@@ -733,13 +748,15 @@ private final class ClearBlurView: UIVisualEffectView {
         override class var layerClass: AnyClass { CAGradientLayer.self }
     }
     private let fade = Fade()
+    private static let radius: CGFloat = 5
 
     init() {
         super.init(effect: UIBlurEffect(style: .regular))
         isUserInteractionEnabled = false
         if let g = fade.layer as? CAGradientLayer {
-            g.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
-            g.locations = [0, 0.8, 1]
+            // Langer, weicher Auslauf: unten ist keine Kante zu sehen.
+            g.colors = [1, 1, 0.72, 0.3, 0.08, 0].map { UIColor.black.withAlphaComponent($0).cgColor }
+            g.locations = [0, 0.3, 0.52, 0.74, 0.9, 1]
         }
         mask = fade
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ClearBlurView, _: UITraitCollection) in
@@ -777,7 +794,13 @@ private final class ClearBlurView: UIVisualEffectView {
         for (i, sub) in subviews.enumerated() where sub !== contentView {
             if i == 0 {
                 let blur = (sub.layer.filters ?? []).filter { "\($0)".lowercased().contains("blur") }
-                if !blur.isEmpty { sub.layer.filters = blur }
+                guard !blur.isEmpty else { continue }
+                // Nur leicht glasig: man erkennt noch, was darunter durchläuft.
+                sub.layer.filters = blur.map { f in
+                    guard f is NSCopying, let own = (f as AnyObject).copy() as? NSObject else { return f }
+                    own.setValue(Self.radius, forKey: "inputRadius")
+                    return own
+                }
             } else {
                 sub.isHidden = true
             }
