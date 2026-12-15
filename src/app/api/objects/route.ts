@@ -184,6 +184,8 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const hintsFor = url.searchParams.get("hints");
   if (hintsFor !== null) return workerHints(hintsFor);
+  const mineFor = url.searchParams.get("mine");
+  if (mineFor !== null) return workerObject(mineFor);
 
   const ctx = await adminCtx();
   if (ctx instanceof NextResponse) return ctx;
@@ -330,6 +332,44 @@ export async function GET(req: Request) {
     .filter((s) => s.startAt.slice(0, 10) >= since && matchSite([site], s.label)?.id === site.id);
   const hoursMs = siteShifts.reduce((sum, s) => sum + netMs(s), 0);
 
+  // Wirtschaftlichkeit (15.12.2026): Stunden je Person, Lohnkosten, Umsatz, Marge — letzte 30 Tage.
+  const perPerson = new Map<string, { minutes: number; shifts: number }>();
+  for (const s of siteShifts) {
+    const key = norm(s.userEmail || "");
+    if (!key) continue;
+    const cur = perPerson.get(key) || { minutes: 0, shifts: 0 };
+    cur.minutes += Math.round(netMs(s) / 60000);
+    cur.shifts += 1;
+    perPerson.set(key, cur);
+  }
+  const rateOf = (email: string) => shared.people.find((p) => norm(p.email) === email)?.payroll?.hourlyRate ?? null;
+  let labor = 0;
+  let laborKnown = true;
+  for (const [email, v] of perPerson) {
+    const r = rateOf(email);
+    if (r == null) laborKnown = false;
+    else labor += (v.minutes / 60) * r;
+  }
+  const contract = file?.contract;
+  const amount = typeof contract?.amount === "number" ? contract.amount : null;
+  const revenue =
+    amount == null
+      ? null
+      : contract?.billing === "pauschale"
+        ? amount
+        : contract?.billing === "einsatz"
+          ? amount * siteShifts.length
+          : amount * (hoursMs / 3600000);
+  const economics = {
+    revenue: revenue == null ? null : Math.round(revenue * 100) / 100,
+    labor: Math.round(labor * 100) / 100,
+    laborComplete: laborKnown,
+    margin: revenue == null ? null : Math.round((revenue - labor) * 100) / 100,
+    marginPct: revenue ? Math.round(((revenue - labor) / revenue) * 1000) / 10 : null,
+    billing: contract?.billing ?? null,
+    amount,
+  };
+
   const [documents, reports] = await Promise.all([
     listDocuments(company.id).then((d) => d.filter((x) => x.siteId === site.id || norm(x.siteName) === norm(site.name))),
     listReports(company.id).then((r) => r.filter((x) => x.siteId === site.id)).catch(() => []),
@@ -397,7 +437,9 @@ export async function GET(req: Request) {
         shifts: siteShifts.length,
         hours: Math.round((hoursMs / 3600000) * 10) / 10,
         since,
+        byPerson: [...perPerson.entries()].map(([email, v]) => ({ email, ...v })),
       },
+      economics,
     },
   });
 }
@@ -405,6 +447,49 @@ export async function GET(req: Request) {
 function fmtDate(d: string): string {
   const [y, m, day] = d.split("-");
   return `${day}.${m}.${y}`;
+}
+
+/** „Mein Objekt" für Kräfte (15.12.2026): eigene Zeiten und Verdienst am Objekt,
+ *  Arbeitgeber, Adresse, die eigenen nächsten Einsätze. Nichts von anderen. */
+async function workerObject(siteName: string) {
+  const session = await currentUser();
+  if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
+  const me = await findUser(session.email);
+  if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
+  const company = await companyOfUser(me);
+  if (!company) return NextResponse.json({ mine: null });
+  const site = (company.sites || []).find((s) => norm(s.name) === norm(siteName));
+  if (!site) return NextResponse.json({ mine: null });
+  const email = norm(me.email);
+  const { matchSite } = await import("@/lib/geo");
+  const shifts = (await listJson<Shift>(`tmax/shifts/${encodeURIComponent(email)}/`).catch(() => [] as Shift[]))
+    .filter((s) => matchSite([site], s.label)?.id === site.id);
+  const today = todayStr();
+  const monthStart = today.slice(0, 8) + "01";
+  const ms = shifts.reduce((t, s) => t + netMs(s), 0);
+  const msMonth = shifts.filter((s) => s.startAt.slice(0, 10) >= monthStart).reduce((t, s) => t + netMs(s), 0);
+  const rate = me.payroll?.hourlyRate ?? null;
+  const entries = (await listEntries(email).catch(() => []))
+    .filter((e) => e.date >= today && norm(e.label || e.title || "") === norm(site.name))
+    .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))
+    .slice(0, 6);
+  const owner = await findUser(company.ownerEmail).catch(() => null);
+  const last = shifts.map((s) => s.startAt).sort().pop() || null;
+  return NextResponse.json({
+    mine: {
+      site: site.name,
+      address: [site.street, [site.zip, site.city].filter(Boolean).join(" ")].filter(Boolean).join(", ") || site.address || null,
+      employer: { company: company.name, name: owner?.name || null, email: company.ownerEmail, phone: owner?.phone || null, avatarUrl: owner?.avatarUrl || null },
+      shifts: shifts.length,
+      hours: Math.round((ms / 3600000) * 10) / 10,
+      hoursMonth: Math.round((msMonth / 3600000) * 10) / 10,
+      hourlyRate: rate,
+      earned: rate != null ? Math.round((ms / 3600000) * rate * 100) / 100 : null,
+      earnedMonth: rate != null ? Math.round((msMonth / 3600000) * rate * 100) / 100 : null,
+      lastAt: last,
+      next: entries.map((e) => ({ date: e.date, startTime: e.startTime, endTime: e.endTime })),
+    },
+  });
 }
 
 /** Hinweise vor Ort für Kräfte — nur wenn sie dem Objekt zugeordnet sind. */
