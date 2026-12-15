@@ -13,6 +13,8 @@ export type SiteRecord = {
   imageUrl?: string;
   address?: string;
   note?: string;
+  /** Eigenes Zeichen des Objekts (Symbol-Schlüssel, z. B. "praxis"), damit man bei vielen Objekten sofort unterscheidet. */
+  icon?: string;
   updatedAt: string;
 };
 
@@ -42,7 +44,7 @@ export async function getSite(companyId: string, name: string): Promise<SiteReco
 
 export async function upsertSite(
   companyId: string,
-  input: { name: string; imageUrl?: string; address?: string; note?: string },
+  input: { name: string; imageUrl?: string; address?: string; note?: string; icon?: string },
 ): Promise<SiteRecord> {
   const slug = siteSlug(input.name);
   const existing = await getJson<SiteRecord>(path(companyId, slug));
@@ -52,6 +54,7 @@ export async function upsertSite(
     imageUrl: input.imageUrl !== undefined ? input.imageUrl : existing?.imageUrl,
     address: input.address !== undefined ? input.address.trim() || undefined : existing?.address,
     note: input.note !== undefined ? input.note.trim() || undefined : existing?.note,
+    icon: input.icon !== undefined ? input.icon.trim().slice(0, 40) || undefined : existing?.icon,
     updatedAt: new Date().toISOString(),
   };
   await putJson(path(companyId, slug), record);
