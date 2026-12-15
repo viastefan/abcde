@@ -31,6 +31,10 @@ export function isDarkActive(mode: ThemeMode): boolean {
 export const SITE_THEME_KEY = "schifta-site-theme";
 const APP_PATHS = /^\/(app|login|register|einladung|demo-start|passwort-setzen)(\/|$)/;
 
+/** Anmelden und Beitreten sind immer hell (.auth-stage): die Seiten haben nur
+ *  helle Flächen. Mit .dark wurden Links und Tasten dort creme auf weiß. */
+const AUTH_PATHS = /^\/(login|register)(\/|$)/;
+
 export function isSitePath(pathname: string): boolean {
   return !APP_PATHS.test(pathname);
 }
@@ -54,7 +58,8 @@ export function setSiteDark(dark: boolean): void {
 }
 
 export function applyTheme(mode: ThemeMode): void {
-  const dark = isSitePath(window.location.pathname) ? isSiteDark() : isDarkActive(mode);
+  const path = window.location.pathname;
+  const dark = AUTH_PATHS.test(path) ? false : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
   setSchemeNow(dark);
 }
 

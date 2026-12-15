@@ -4,6 +4,7 @@ import { isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
+import PlanCard from "@/components/PlanCard";
 import { FarbenPersonSync, RoleHaloAvatar, RoleMark } from "./RoleHalo";
 import WishButton from "./WishButton";
 import Logo from "./Logo";
@@ -1060,30 +1061,7 @@ function SidebarAccount({
                 <p className="mt-0.5 truncate text-[14px] text-faint">{userEmail}</p>
               </div>
             </button>
-              <button
-                            type="button"
-                            onClick={close(() => setPreiseOpen(true))}
-                            className="mx-1 mb-1 block w-[calc(100%-8px)] rounded-2xl bg-primary-faint p-3.5 text-left ring-1 ring-primary/15 transition hover:bg-primary-soft"
-                            aria-label={t("nav.seePrices")}
-                          >
-                            <span className="flex items-baseline justify-between gap-2">
-                              <span className="text-[14px] font-bold text-primary">{t("nav.yourPlan")}</span>
-                              <span className="text-[14px] font-semibold text-soft">{preisLabelFuer(tarif, { tarif })}</span>
-                            </span>
-                            <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
-                              Schifta {TARIFE[tarif].name}
-                            </span>
-                            <span className="mt-0.5 block text-[14px] font-medium leading-snug text-soft">
-                              {tarif === "team"
-                                ? (tarifSeit ? t("nav.planActiveSince", { date: new Date(tarifSeit).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) }) : t("nav.planActive"))
-                                : t("nav.planUpsell")}
-                            </span>
-                            {tarif === "free" && (
-                              <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[14px] font-bold text-white">
-                                {t("nav.seePrices")}
-                              </span>
-                            )}
-                          </button>
+              <PlanCard tarif={tarif} seit={tarifSeit} onClick={close(() => setPreiseOpen(true))} />
             <div className="my-1" />
             <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
               <TabIcon icon={icon3d("settings", 24)} size={20} />
@@ -1151,30 +1129,7 @@ function SidebarAccount({
               <p className="mt-0.5 truncate text-[14px] text-faint">{userEmail}</p>
             </div>
           </button>
-            <button
-                          type="button"
-                          onClick={close(() => setPreiseOpen(true))}
-                          className="mx-1 mb-1 block w-[calc(100%-8px)] rounded-2xl bg-primary-faint p-3.5 text-left ring-1 ring-primary/15 transition hover:bg-primary-soft"
-                          aria-label={t("nav.seePrices")}
-                        >
-                          <span className="flex items-baseline justify-between gap-2">
-                            <span className="text-[14px] font-bold text-primary">{t("nav.yourPlan")}</span>
-                            <span className="text-[14px] font-semibold text-soft">{preisLabelFuer(tarif, { tarif })}</span>
-                          </span>
-                          <span className="mt-1 block text-[19px] font-bold leading-tight tracking-tight text-ink">
-                            Schifta {TARIFE[tarif].name}
-                          </span>
-                          <span className="mt-0.5 block text-[14px] font-medium leading-snug text-soft">
-                            {tarif !== "free"
-                              ? (tarifSeit ? t("nav.planActiveSince", { date: new Date(tarifSeit).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) }) : t("nav.planActive"))
-                              : t("nav.planUpsell")}
-                          </span>
-                          {tarif === "free" && (
-                            <span className="mt-2 inline-block rounded-full bg-primary px-3 py-1 text-[14px] font-bold text-white">
-                              {t("nav.seePrices")}
-                            </span>
-                          )}
-                        </button>
+            <PlanCard tarif={tarif} seit={tarifSeit} onClick={close(() => setPreiseOpen(true))} />
           <div className="my-1" />
           <button ref={firstRef} type="button" role="menuitem" className={rowCls} onClick={close(onSettings)}>
             <TabIcon icon={icon3d("settings", 24)} size={20} />

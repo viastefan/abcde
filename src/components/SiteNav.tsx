@@ -74,12 +74,12 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
   return (
     <>
       <header className="sticky top-0 z-50 w-full bg-paper text-ink">
-        <div className="relative flex h-14 items-center justify-between px-4 sm:px-6 lg:px-10">
+        <div className="relative flex h-14 items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
           <Link href="/" aria-label={t("site.nav.home")} className="shrink-0">
             <Logo size={30} animated={false} className="tracking-[-0.03em]" />
           </Link>
           <nav
-            className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-[14.5px] font-[560] tracking-[-0.005em] text-soft min-[1180px]:flex"
+            className="hidden min-w-0 items-center gap-[clamp(14px,1.9vw,32px)] whitespace-nowrap text-[14.5px] font-[560] tracking-[-0.005em] text-soft min-[1180px]:flex"
             aria-label={t("site.nav.main")}
           >
             {SITE_NAV.map((n) => (
@@ -92,7 +92,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             <SiteCodeJoin />
             <Link href="/login" className="hidden px-2 text-[15px] font-semibold text-soft transition-colors hover:text-ink min-[1180px]:inline-flex">
               {t("site.cta.login")}

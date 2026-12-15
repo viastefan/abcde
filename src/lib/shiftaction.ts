@@ -45,10 +45,10 @@ function getGeo(): Promise<Geo | undefined> {
 }
 
 /** Wie in der Uhr-Ansicht: max. 2,2 s auf GPS warten, nie blockieren. */
-async function getGeoFast(): Promise<Geo | undefined> {
+async function getGeoFast(maxMs = 2200): Promise<Geo | undefined> {
   return Promise.race([
     getGeo(),
-    new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 2200)),
+    new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), maxMs)),
   ]);
 }
 
@@ -93,7 +93,8 @@ export async function runShiftAction(
   shift: Shift,
   kind: ShiftActionKind,
 ): Promise<ShiftActionResult> {
-  const geo = await getGeoFast();
+  // Pause/Weiter sofort (max. 0,4 s Standort), Stopp wie bisher bis 2,2 s.
+  const geo = kind === "stop" ? await getGeoFast() : await getGeoFast(400);
   const res = await patchShiftWithRetry({ id: shift.id, action: kind, geo });
 
   if (!res) {

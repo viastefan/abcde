@@ -135,7 +135,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   const [slideDir, setSlideDir] = useState(0);
   /** Dieselbe Farbe wie das Zeichen des Objekts, überall. */
   const siteColor = useSiteColors();
-  const [sheet, setSheet] = useState<null | { kind: "day"; date: string } | { kind: "move"; member: Member; entry: CalEntry }>(null);
+  const [sheet, setSheet] = useState<null | { kind: "day"; date: string } | { kind: "mine"; date: string } | { kind: "move"; member: Member; entry: CalEntry }>(null);
   const [menu, setMenu] = useState<null | MenuAt>(null);
   const [aiText, setAiText] = useState("");
   const [ai, setAi] = useState<null | AiState>(null);
@@ -282,7 +282,9 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
 
   function tapDay(date: string) {
     pickDay(date);
-    if (isTeam) setSheet({ kind: "day", date });
+    // Alle Konten (15.12.2026, Stefan): Ein Tipp auf einen Tag öffnet ihn.
+    // Leitung: einteilen; Team-Mitglied: eigener Tag mit Urlaub/Krank.
+    setSheet({ kind: isTeam ? "day" : "mine", date });
   }
   // Plus → „Planen": der gewählte Tag geht gleich zum Einteilen auf.
   useEffect(() => {
@@ -889,6 +891,26 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         />
       )}
 
+      {!isTeam && (
+        <Sheet open={sheet?.kind === "mine"} onClose={() => setSheet(null)} label={tr("cal.planDay")}>
+          {sheet?.kind === "mine" && (
+            <MyDay
+              date={sheet.date}
+              rows={(entriesByDate.get(sheet.date) || []).slice().sort((a, b) => a.entry.startTime.localeCompare(b.entry.startTime))}
+              absences={absences.filter((a) => sheet.date >= a.from && sheet.date <= a.to)}
+              onDone={() => {
+                setSheet(null);
+                refresh();
+                void fetch("/api/absences", { cache: "no-store" })
+                  .then((r) => (r.ok ? r.json() : null))
+                  .then((d) => d && setAbsences((d.absences || []).filter((a: Absence) => a.status !== "abgelehnt")))
+                  .catch(() => null);
+              }}
+            />
+          )}
+        </Sheet>
+      )}
+
       {isTeam && (
         <Sheet open={!!sheet} onClose={() => setSheet(null)} label={sheet?.kind === "move" ? tr("cal.moveEntry") : tr("cal.planDay")}>
           {sheet?.kind === "day" && (
@@ -1182,6 +1204,88 @@ function DayMenu({
           </button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Eigener Tag (Team-Mitglied): was ansteht, dazu Urlaub eintragen oder krank melden. */
+function MyDay({
+  date,
+  rows,
+  absences,
+  onDone,
+}: {
+  date: string;
+  rows: { member: Member; entry: CalEntry; own: boolean }[];
+  absences: Absence[];
+  onDone: () => void;
+}) {
+  const { t: tr, locale } = useT();
+  const [busy, setBusy] = useState<"urlaub" | "krank" | null>(null);
+  const [error, setError] = useState("");
+  const [sent, setSent] = useState("");
+  async function send(kind: "urlaub" | "krank") {
+    if (busy) return;
+    setBusy(kind);
+    setError("");
+    const res = await fetch("/api/absences", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind, from: date, to: date }),
+    }).catch(() => null);
+    setBusy(null);
+    if (!res?.ok) {
+      const d = res ? await res.json().catch(() => ({})) : {};
+      setError(d.error || tr("absence.failed"));
+      return;
+    }
+    setSent(tr("absence.sent"));
+    window.setTimeout(onDone, 900);
+  }
+  return (
+    <div className="flex flex-col pb-6 pt-1">
+      <h3 className="pr-12 text-[24px] font-extrabold tracking-[-0.02em]">{fmtDay(date, locale)}</h3>
+      <p className="mt-0.5 text-[15px] font-medium text-soft">
+        {rows.length ? tr("cal.planned", { what: nEntries(tr, rows.length) }) : tr("cal.stillFree")}
+      </p>
+      {(rows.length > 0 || absences.length > 0) && (
+        <ol className="mt-4 flex flex-col gap-1.5">
+          {absences.map((a) => (
+            <li key={a.id} className="cai-day-row">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[16px] font-bold">{tr(`absence.kind.${a.kind}`)}</span>
+                <span className="block truncate text-[14px] font-medium text-soft">{a.status}</span>
+              </span>
+            </li>
+          ))}
+          {rows.map(({ entry }) => (
+            <li key={entry.id} className="cai-day-row">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[16px] font-bold">{entry.label || entry.title}</span>
+                <span className="block truncate text-[14px] font-medium text-soft">
+                  {tr("time.clock", { time: `${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""}` })}
+                  {entry.note ? `, ${entry.note}` : ""}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="mt-6 grid grid-cols-2 gap-2.5">
+        {(["urlaub", "krank"] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            disabled={!!busy || !!sent}
+            onClick={() => void send(k)}
+            className="flex min-h-[64px] items-center justify-center rounded-full bg-fill px-4 text-[16px] font-bold text-ink transition active:scale-[0.97] disabled:opacity-50"
+          >
+            {busy === k ? <IrisLoader size={20} /> : k === "urlaub" ? "Urlaub eintragen" : "Krank melden"}
+          </button>
+        ))}
+      </div>
+      {sent && <p className="mt-3 text-[15px] font-semibold text-live">{sent}</p>}
+      {error && <p className="mt-3 text-[15px] font-semibold text-danger">{error}</p>}
     </div>
   );
 }

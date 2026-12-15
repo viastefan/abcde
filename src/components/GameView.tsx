@@ -266,8 +266,8 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
                   aria-hidden
                   className={`mx-auto h-14 w-14 object-contain transition ${t.unlocked ? "trophy-on" : "trophy-off"}`}
                 />
-                <p className={`mt-2.5 text-[15px] font-bold leading-tight ${t.unlocked ? "" : "text-ink/50"}`}>{t.title}</p>
-                <p className={`mt-1 text-[14px] font-medium ${t.unlocked ? "text-ink/75" : "text-ink/45"}`}>{t.unlocked && t.at ? dateLabel(t.at) : t.hint}</p>
+                <p className={`mt-2.5 text-[15px] font-bold leading-tight ${t.unlocked ? "" : "text-soft"}`}>{t.title}</p>
+                <p className={`mt-1 text-[14px] font-medium ${t.unlocked ? "text-ink/75" : "text-soft"}`}>{t.unlocked && t.at ? dateLabel(t.at) : t.hint}</p>
               </div>
             ))}
           </div>

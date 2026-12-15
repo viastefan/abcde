@@ -66,21 +66,6 @@ const configSnippet = `{
   }
 }`;
 
-const reels = [
-  {
-    src: "/media/reels/reel-verbinden.mp4",
-    poster: "/media/reels/reel-verbinden.jpg",
-    title: "Verbinden in 30 Sekunden",
-    text: "Token erstellen, kopieren, in der KI einfügen — verbunden.",
-  },
-  {
-    src: "/media/reels/reel-werkzeug.mp4",
-    poster: "/media/reels/reel-werkzeug.jpg",
-    title: "Erstes Werkzeug nutzen",
-    text: "Ein Satz an deine KI — der Einsatz steht in Schifta.",
-  },
-];
-
 export default function KonnektorenPage() {
   return (
     <div className={siteScopeClass}>
@@ -126,32 +111,6 @@ export default function KonnektorenPage() {
               Token durch deinen eigenen ersetzen — er steht nur einmal in den Einstellungen.
               Funktioniert mit jedem MCP-fähigen Client (Claude, Muse, ChatGPT u. a.).
             </p>
-          </div>
-        </section>
-
-        {/* Reels */}
-        <section className="mt-16 sm:mt-24">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Ansehen statt lesen: die Einrichtung im Video.</h2>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {reels.map((r) => (
-              <figure key={r.src} className="mx-auto w-full max-w-[320px]">
-                <div className="overflow-hidden rounded-[36px] bg-inkfix p-[8px] shadow-xl">
-                  <video
-                    className="aspect-[9/16] w-full rounded-[28px] bg-black object-cover"
-                    controls
-                    playsInline
-                    preload="none"
-                    poster={r.poster}
-                    src={r.src}
-                    aria-label={`Video: ${r.title}`}
-                  />
-                </div>
-                <figcaption className="mt-3 text-center">
-                  <span className="block text-[15.5px] font-bold tracking-tight">{r.title}</span>
-                  <span className="mt-0.5 block text-[15px] font-semibold text-soft">{r.text}</span>
-                </figcaption>
-              </figure>
-            ))}
           </div>
         </section>
 

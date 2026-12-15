@@ -42,7 +42,7 @@ Kleintext.
   Akzente. Dunkler Grund warmes Schwarz `#121110`.
   **Hell wie bei Apple (seit 15.12.2026, `styles/light.css`):** Grund reines
   Weiß, Karten flach `#F5F5F7` ohne Schatten, darin weiße Zeilen, Tasten
-  `#E9E9EE`, Schrift `#1D1D1F`/`#6E6E73`. Neue Karten in die Liste dort
+  `#E9E9EE`, Schrift `#1D1D1F`/`#626267`. Neue Karten in die Liste dort
   eintragen, keine eigenen hellen Farben. Kein Sand, kein Creme mehr.
 - **Stundenzettel ab 1000 px** ist `Timesheet.tsx` (Team mal Tage, eigene
   Woche als Zeitbild, rechts der gewählte Tag), am Handy `WeekView`.
@@ -72,7 +72,13 @@ Kleintext.
   außer die Adresse fehlt.
 - **Ausprobieren** (`/probieren`, `/demo-start?as=lead|worker|free`): jeder Besucher
   bekommt einen eigenen Raum (`lib/demo-room.ts`, `lib/demo.ts`, Inhalt in `lib/demo-week.ts`).
-  Bilder und Clips der Website kommen aus diesen Räumen.
+  Die Bilder der Website kommen aus diesen Räumen.
+- **Website: Mockups statt Videos** (Stefan, 15.12.2026): `site/Mockup.tsx` (`MockPhone`, `MockMac`),
+  Bilder in `public/media/mockups` (webp, mit Manrope aufgenommen). Alle stehen auf derselben dezenten
+  Sand-Fläche `.flaeche`; keine blauen, violetten, grünen Materialien, keine Play-Knöpfe.
+- **Tarif-Farben:** Free ruhig, Plus golden, Ultra blau, überall gleich (`.sb-tarif`, `.plan-card`,
+  `.tarif-tag`, App: `TarifTag`). Krank ist das 3D-Gesicht `krank`, nie die Glocke.
+- **Anmelden ist immer hell** (`lib/theme.ts`, `AUTH_PATHS`), sonst stehen dort helle Links auf Weiß.
 - **Kopf der App:** Ganz oben liegt nie etwas über der Überschrift, das Glas kommt erst
   beim Scrollen und endet an der Kopfzeile (`SoftScrollEdges`).
 - **Keine Zurück-Tasten.** Sheets schließen über den Griff oder das runde X.
@@ -174,3 +180,5 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Verlauf einer Schicht ist ein Band (`ShiftEvents.tsx`, `ShiftEventsList`), keine Liste mit Punkten.
 - Aufrunden gibt es nicht mehr, nur das Zurücknehmen alter Fälle.
 - App-Icon: weiße Iris auf Orange (`public/icons/icon-any.svg`, iOS `AppIcon`).
+
+- **Pop-ups am Desktop (15.12.2026):** Pfeil links, X rechts, beide oben in den Ecken; die Überschrift des Inhalts steht auf derselben Linie und ist 30 px groß (`Sheet.tsx` setzt `.sheet-title-up`). Pause/Weiter warten höchstens 0,4 s auf den Standort. Ein Tipp auf einen Kalendertag öffnet ihn für alle Konten (Leitung: einteilen, Mitarbeiter: eigener Tag mit Urlaub/Krank).

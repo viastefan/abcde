@@ -9,16 +9,16 @@ import { useT } from "@/lib/i18n/client";
  * bis man selbst tippt; steht still, sobald es aus dem Bild ist.
  */
 const ITEMS = [
-  { id: "plan", ton: "kupfer" },
-  { id: "zeiten", ton: "blau" },
-  { id: "objekte", ton: "gruen" },
-  { id: "kontrolle", ton: "violett" },
-  { id: "team", ton: "kupfer" },
-  { id: "geraete", ton: "sand" },
-  { id: "wissen", ton: "blau" },
-  { id: "vertraege", ton: "gruen" },
-  { id: "rechnungen", ton: "violett" },
-  { id: "markt", ton: "kupfer" },
+  { id: "plan" },
+  { id: "zeiten" },
+  { id: "objekte" },
+  { id: "kontrolle" },
+  { id: "team" },
+  { id: "geraete" },
+  { id: "wissen" },
+  { id: "vertraege" },
+  { id: "rechnungen" },
+  { id: "markt" },
 ] as const;
 
 export default function FunktionenShow() {
@@ -49,7 +49,7 @@ export default function FunktionenShow() {
       <div ref={bar} className="fs-bar" role="tablist" aria-label={t("site.nav.funktionen")}>
         {ITEMS.map((x, i) => <button key={x.id} type="button" role="tab" aria-selected={i === at} className={i === at && auto ? "is-auto" : ""} onClick={() => { setAuto(false); setAt(i); }}>{t(`site.fs.${x.id}`)}</button>)}
       </div>
-      <div ref={box} className={`fs-stage flaeche flaeche-${cur.ton}`}>
+      <div ref={box} className="fs-stage flaeche">
         {ITEMS.map((x, i) => (
           <picture key={x.id} className={i === at ? "is-on" : ""} aria-hidden={i !== at}>
             <source media="(max-width: 760px)" srcSet={`/media/funktionen/${x.id}-h.jpg`} />

@@ -204,7 +204,7 @@ export default function AbsencesView() {
           {(Object.keys(ABSENCE_LABELS) as AbsenceKind[]).map((k) => (
             <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/icons3d/${k === "urlaub" ? "kalender" : k === "krank" ? "glocke" : "sanduhr"}.png`} alt="" aria-hidden />
+              <img src={`/icons3d/${k === "urlaub" ? "kalender" : k === "krank" ? "krank" : "sanduhr"}.png`} alt="" aria-hidden />
               {kindLabel(k)}
             </button>
           ))}

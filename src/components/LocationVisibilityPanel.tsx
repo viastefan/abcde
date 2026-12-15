@@ -77,6 +77,15 @@ export default function LocationVisibilityPanel() {
     if (!stand || busy) return;
     setBusy(true);
     setError("");
+    // Einschalten bei „Niemand": zuerst auf die vorsichtigste Stufe stellen,
+    // sonst wäre der Schalter tot (Stefan, 15.12.2026: „geht noch nicht").
+    if (next && stand.visibility === "none" && !stand.solo) {
+      await fetch("/api/location-visibility", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ visibility: "admin" }),
+      }).catch(() => null);
+    }
     const res = await fetch("/api/profile", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -105,14 +114,12 @@ export default function LocationVisibilityPanel() {
   if (!stand) return <div className="mt-6"><IrisLoader size={26} /></div>;
 
   const liveOn = stand.optIn && stand.visibility !== "none";
-  const glow = liveOn && stand.approved ? "live" : "primary";
 
   return (
     <div className="mt-6 flex flex-col gap-5">
       {/* Was gerade gilt — offen, in normaler Größe. */}
       <section
-        className="rounded-[24px] p-5"
-        style={{ background: `color-mix(in srgb, var(--color-${glow}) 12%, transparent)` }}
+        className={`lv-status rounded-[24px] p-5 ${liveOn && stand.approved ? "is-live" : ""}`}
         role="status"
       >
         <p className="flex items-start gap-2.5 text-[17px] font-bold leading-snug tracking-tight">
@@ -139,10 +146,10 @@ export default function LocationVisibilityPanel() {
             aria-checked={stand.optIn}
             aria-label="Live-Standort während der Schicht"
             onClick={() => void toggleLive(!stand.optIn)}
-            disabled={busy || stand.visibility === "none"}
-            className={`relative h-8 w-[52px] shrink-0 rounded-full transition disabled:opacity-45 ${stand.optIn && stand.visibility !== "none" ? "bg-live" : "bg-line"}`}
+            disabled={busy}
+            className={`relative h-[34px] w-[58px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${liveOn ? "bg-live" : "bg-[#c9c9ce] dark:bg-[#4a463f]"}`}
           >
-            <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${stand.optIn && stand.visibility !== "none" ? "left-6" : "left-1"}`} />
+            <span className={`absolute top-[3px] h-7 w-7 rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/.28)] transition-all duration-200 ${liveOn ? "left-[27px]" : "left-[3px]"}`} />
           </button>
         </div>
       </section>
@@ -162,15 +169,14 @@ export default function LocationVisibilityPanel() {
                   aria-checked={on}
                   disabled={busy}
                   onClick={() => void choose(o.id)}
-                  className="flex w-full items-start gap-3.5 rounded-[20px] p-3.5 text-left transition active:scale-[0.99]"
-                  style={{ background: on ? "color-mix(in srgb, var(--color-primary) 11%, transparent)" : "color-mix(in srgb, var(--color-ink) 4%, transparent)" }}
+                  className={`lv-opt flex w-full items-start gap-3.5 rounded-[20px] p-4 text-left transition active:scale-[0.99] ${on ? "is-on" : ""}`}
                 >
                   <span
                     aria-hidden
-                    className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full"
-                    style={{ background: on ? "var(--color-primary)" : "color-mix(in srgb, var(--color-ink) 12%, transparent)" }}
+                    className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors"
+                    style={{ background: on ? "var(--color-ink)" : "transparent", boxShadow: on ? "none" : "inset 0 0 0 2px var(--color-faint)" }}
                   >
-                    {on && <span className="block h-2.5 w-2.5 rounded-full bg-white" />}
+                    {on && <span className="block h-2.5 w-2.5 rounded-full bg-paper" />}
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[16px] font-bold tracking-tight">{o.title}</span>

@@ -56,6 +56,14 @@ async function getGeoFast(): Promise<Geo | undefined> {
   ]);
 }
 
+/** Pause/Weiter (15.12.2026): höchstens 0,4 s auf den Standort warten, damit der Tipp sofort wirkt. */
+async function getGeoQuick(): Promise<Geo | undefined> {
+  return Promise.race([
+    getGeo(),
+    new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 400)),
+  ]);
+}
+
 /**
  * Standort für den SCHICHTSTART (Stefan, 23:55 Uhr): Beim ersten
  * Start zeigt iOS das Freigabe-Pop-up — der 2,2-s-Abbruch von
@@ -637,8 +645,8 @@ export default function Clock({
     try {
       // Start wartet die Standort-Freigabe ab (23:55 Uhr), alle
       // anderen Aktionen bleiben schnell (nie blockieren, 22:12 Uhr).
-      const geo = kind === "start" ? await getGeoForStart() : await getGeoFast();
-      if (!geo) setHint("Ohne Standort erfasst.");
+      const geo = kind === "start" ? await getGeoForStart() : kind === "stop" ? await getGeoFast() : await getGeoQuick();
+      if (!geo && kind !== "pause" && kind !== "resume") setHint("Ohne Standort erfasst.");
       // KEINE Geräte-Zeit mitschicken (Timer-Logik, 12.12.2026,
       // 19:26 Uhr): Online-Start/Pause/Stopp bekommen ihren Zeit-
       // stempel vom SERVER — die Geräte-Uhr ist keine Wahrheit mehr.

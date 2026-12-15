@@ -17,9 +17,8 @@ export function HeroGrow({ children }: { children: ReactNode }) {
 
 /**
  * Hero (Website-Umbau 13.12.2026): ein Gedanke, zwei Tasten — „Kostenlos
- * starten" und die eine Buchungs-Taste. Darunter das Video aus der App,
- * das von selbst stumm in Schleife läuft. Nie ein Play-Knopf: läuft es
- * nicht (Energiesparmodus, Autoplay-Sperre), steht das Poster als Bild.
+ * starten" und die eine Buchungs-Taste. Darunter die App am Mac und am
+ * Handy als Mockup, ohne Video und ohne Play-Knopf.
  */
 export default function HeroStory() {
   const { t } = useT();
@@ -56,7 +55,7 @@ export default function HeroStory() {
           </div>
           <BookCall label={t("site.hero.bookLine")} className="hero-book mt-5 inline-flex items-center text-[15px] font-bold transition" />
         </div>
-        <HeroClip className="mx-auto w-full max-w-[920px]" />
+        <HeroClip className="mx-auto w-full" alt={t("site.demo.imgAlt")} />
         </div>
       </section>
     </>

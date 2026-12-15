@@ -20,7 +20,7 @@ import Iris from "../Iris";
  * fertiger Wochenplan beim Team). Handy: Karussell zum Wischen mit
  * Punkten; Desktop: drei Spalten, die beim Sichtbarwerden aufsteigen.
  */
-const SHOTS = ["/media/ki/sagen.jpg", "/media/ki/pruefen.jpg", "/media/ki/fertig.jpg"];
+const SHOTS = ["/media/mockups/ki-sagen.webp", "/media/mockups/ki-pruefen.webp", "/media/mockups/ki-fertig.webp"];
 /** Welcher Teil der Aufnahme im Rahmen steht: Eingabe unten, Rückfrage unten, Plan oben. */
 const FOCUS = ["50% 100%", "50% 92%", "50% 0%"];
 

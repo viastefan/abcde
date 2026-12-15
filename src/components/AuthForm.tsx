@@ -673,8 +673,7 @@ export default function AuthForm({
                 </svg>
               </button>
               <h1 id="au-title" className="au-title" aria-label={title}>
-                <span>{titleParts[0]}</span> <span className="au-title-dim">{titleParts[1]}</span>{" "}
-                <span className={step === "code" ? "break-all" : undefined}>{titleParts[2]}</span>
+                <span>{titleParts[0]}</span> <span className="au-title-dim">{titleParts[1]} <span className={step === "code" ? "break-all" : undefined}>{titleParts[2]}</span></span>
               </h1>
             </div>
 

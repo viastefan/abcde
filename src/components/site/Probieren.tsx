@@ -10,7 +10,7 @@ import { useT } from "@/lib/i18n/client";
  * Jeder Besucher hat seinen eigenen Raum (lib/demo-room).
  */
 type Role = "lead" | "worker" | "free";
-const ROLES: { id: Role; als: string; ton: string }[] = [{ id: "lead", als: "leitung", ton: "kupfer" }, { id: "worker", als: "mitarbeiter", ton: "blau" }, { id: "free", als: "frei", ton: "violett" }];
+const ROLES: { id: Role; als: string }[] = [{ id: "lead", als: "leitung" }, { id: "worker", als: "mitarbeiter" }, { id: "free", als: "frei" }];
 const SIZE = { mac: { w: 1360, h: 850 }, handy: { w: 390, h: 800 } };
 
 export default function Probieren({ testflight }: { testflight: string }) {
@@ -35,7 +35,6 @@ export default function Probieren({ testflight }: { testflight: string }) {
     return () => ro.disconnect();
   }, []);
 
-  const cur = ROLES.find((r) => r.id === role)!;
   const size = SIZE[view];
   const scale = box ? Math.min(1, view === "mac" ? box / size.w : 720 / size.h) : 0;
   const url = (embed: boolean, fresh = false) => `/demo-start?as=${role}${embed ? "&ganz=1" : ""}${fresh ? "&neu=1" : ""}`;
@@ -49,7 +48,7 @@ export default function Probieren({ testflight }: { testflight: string }) {
         <div className="pb-seg is-view" role="tablist" aria-label={t("site.pb.view")}>{(["mac", "handy"] as const).map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}>{t(`site.pb.${v}`)}</button>)}</div>
       </div>
 
-      <div className={`pb-stage flaeche flaeche-${cur.ton}`}>
+      <div className="pb-stage flaeche">
         <div ref={stage} className="pb-fit">
           <div className={`pb-frame is-${view}`} style={{ width: size.w * scale, height: size.h * scale }}>
             {run ? (

@@ -140,7 +140,7 @@ export function IrisMarkTon({ size = 32 }: { size?: number }) {
         cy={(50 - y2 * 40).toFixed(1)}
         r={(1.15 + f * 1.25).toFixed(2)}
         fill="currentColor"
-        fillOpacity={(0.05 + f * 0.11).toFixed(2)}
+        fillOpacity={(size <= 40 ? 0.2 + f * 0.6 : 0.07 + f * 0.2).toFixed(2)}
       />,
     );
   }

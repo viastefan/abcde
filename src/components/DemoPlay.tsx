@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { splitLead } from "@/lib/splitLead";
 import { useT } from "@/lib/i18n/client";
+import { MockMac, MockPhone } from "./site/Mockup";
 
 /** Beweis auf der Startseite: die echte App, ein Tipp führt auf die Spielwiese /probieren. */
 export default function DemoPlay() {
@@ -13,11 +14,9 @@ export default function DemoPlay() {
         <h2>{splitLead(t("site.demo.h2"))}</h2>
         <Link href="/probieren" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">{t("site.demo.start")}</Link>
       </div>
-      <Link href="/probieren" className="dp-stage flaeche flaeche-blau site-keep" aria-label={t("site.demo.start")}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="dp-mac" src="/media/probieren/worker-mac.jpg" alt={t("site.demo.imgAlt")} loading="lazy" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="dp-phone" src="/media/probieren/free-handy.jpg" alt="" loading="lazy" />
+      <Link href="/probieren" className="dp-stage flaeche site-keep" aria-label={t("site.demo.start")}>
+        <MockMac className="dp-mac" src="/media/mockups/plan-mac.webp" alt={t("site.demo.imgAlt")} />
+        <MockPhone className="dp-phone" src="/media/mockups/zettel.webp" />
       </Link>
     </section>
   );

@@ -113,6 +113,30 @@ export default function Sheet({
     };
   }, [open]);
 
+  const deskBody = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const root = deskBody.current;
+    if (!root) return;
+    root.querySelectorAll(".sheet-title-up").forEach((n) => n.classList.remove("sheet-title-up"));
+    const top = root.getBoundingClientRect().top;
+    let found: HTMLElement | null = null;
+    let seen = 0;
+    const all = root.querySelectorAll<HTMLElement>("h1,h2,h3,p,div,span");
+    for (const el of Array.from(all)) {
+      if (seen > 40) break;
+      seen++;
+      const own = Array.from(el.childNodes).some((c) => c.nodeType === 3 && (c.textContent || "").trim());
+      const head = /^H[1-3]$/.test(el.tagName);
+      if (!own && !head) continue;
+      const cs = getComputedStyle(el);
+      const big = parseFloat(cs.fontSize) >= 22 && parseInt(cs.fontWeight, 10) >= 700;
+      if ((head || big) && el.getBoundingClientRect().top - top < 56) found = el;
+      break;
+    }
+    if (found) found.classList.add("sheet-title-up");
+    root.style.paddingTop = found ? "" : "64px";
+  });
+
   const vh = () => (typeof window === "undefined" ? 800 : window.innerHeight);
   // Flacker-Fix (14.12.2026): onClose kommt oft als neue Funktion pro
   // Render (z. B. jede Sekunde aus der Uhr). Hing der Öffnen-Effekt daran,
@@ -328,6 +352,9 @@ export default function Sheet({
   ) : null;
 
   // ── Desktop: mittige Karte ──
+  // Kopfzeile (15.12.2026, Stefan): Pfeil links, X rechts, beide hoch in den
+  // Ecken; die Überschrift des Inhalts rutscht auf dieselbe Linie und ist
+  // größer. Sie wird im Inhalt gesucht (jedes Sheet schreibt seine eigene).
   if (!mobile) {
     return createPortal(
       <div className="fixed inset-0 z-[80] flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-label={label} style={{ pointerEvents: open ? undefined : "none" }}>
@@ -346,9 +373,9 @@ export default function Sheet({
             transition: `transform ${DUR}ms ${EASE}, opacity 260ms ease`,
           }}
         >
-          {backBtn && <div className="absolute left-5 top-5 z-10">{backBtn}</div>}
-          <div className="absolute right-5 top-5 z-10">{closeBtn}</div>
-          <div className={`min-h-0 flex-1 overflow-y-auto px-7 pb-7 ${backBtn ? "pt-[68px]" : "pt-6"}`}>{body}</div>
+          {backBtn && <div className="absolute left-4 top-4 z-10">{backBtn}</div>}
+          <div className="absolute right-4 top-4 z-10">{closeBtn}</div>
+          <div ref={deskBody} data-back={backBtn ? "1" : undefined} className="sheet-dbody min-h-0 flex-1 overflow-y-auto px-7 pb-7 pt-4">{body}</div>
         </div>
       </div>,
       document.body,

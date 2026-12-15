@@ -944,3 +944,6 @@ html { background: var(--color-paper); }
 @media (min-width:1024px){.cal-days span{font-size:16px}.cal-days b{font-size:28px}.cal-days button{padding:14px 0 12px}.cal-days>i,.cal-days button{border-radius:28px}}
 @media (prefers-reduced-motion:reduce){.cal-days>i{transition:none}}
 .cal-next{display:flex;align-items:center;gap:14px;width:fit-content;max-width:100%;margin:18px auto 0;padding:12px 24px 12px 12px;border-radius:28px;text-align:left;background:var(--pg-card);font-size:15.5px;font-weight:600;color:var(--color-soft);transition:transform .2s}.cal-next:active{transform:scale(.98)}.cal-next b{display:block;font-size:17px;font-weight:740;letter-spacing:-.02em;color:var(--color-ink)}
+/* Antwort der KI über dem Kalender: deckend, sonst laufen zwei Texte ineinander (15.12.2026). */
+.cai-card.cai-card { background: #ffffff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 24px 60px -18px rgb(0 0 0 / .28), 0 4px 14px -6px rgb(0 0 0 / .14); }
+.dark .cai-card.cai-card { background: #2a2723; box-shadow: 0 24px 60px -18px rgb(0 0 0 / .85); }

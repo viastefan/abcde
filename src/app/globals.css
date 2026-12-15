@@ -3730,9 +3730,11 @@ h1, h2, h3, h4, .page-title, .text-hero, .text-title, .text-headline, .text-sect
 }
 
 /* Schicht-Detail: Kacheln für den Arbeitsschein (13.12.2026). */
-.sd-tile{display:block;border-radius:22px;background:color-mix(in srgb,var(--color-fill,#ece9e3) 60%,transparent);padding:14px 14px 13px;text-align:left;transition:transform .18s cubic-bezier(.32,.72,0,1),background .2s,box-shadow .2s;min-width:0}
+.sd-tile{display:block;border-radius:22px;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.04),0 6px 18px -10px rgb(0 0 0/.16);padding:14px 14px 13px;text-align:left;transition:transform .18s cubic-bezier(.32,.72,0,1),background .2s,box-shadow .2s;min-width:0}
 .sd-tile:active{transform:scale(.97)}
-.sd-tile.is-on{background:var(--color-paper,#fff);box-shadow:0 0 0 2px var(--color-ink,#15130f)}
+.sd-tile.is-on{background:#fff;box-shadow:0 0 0 2px var(--color-ink,#15130f)}
+.dark .sd-tile{background:#2b2824}
+.dark .sd-tile.is-on{background:#2b2824}
 .sd-panel{animation:sd-in .32s cubic-bezier(.32,.72,0,1) both}
 @keyframes sd-in{from{opacity:0;transform:translateY(-6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
 @media (prefers-reduced-motion:reduce){.sd-panel{animation:none}}
@@ -5257,10 +5259,28 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 .au-root .au-brand svg { filter: invert(1) brightness(.2); }
 
 
-/* Flächen hinter den App-Clips (Stefan, 15.12.2026): eigenes Material je Szene. */
-.flaeche { background-size: cover; background-position: center; box-shadow: 0 30px 60px -30px rgba(0,0,0,.35); }
-.flaeche-blau { background-image: url("/media/flaechen/blau.jpg"); background-color: #02051c; }
-.flaeche-violett { background-image: url("/media/flaechen/violett.jpg"); background-color: #4a1d8f; }
-.flaeche-gruen { background-image: url("/media/flaechen/gruen.jpg"); background-color: #0a2a24; }
-.flaeche-kupfer { background-image: url("/media/flaechen/kupfer.jpg"); background-color: #2a1006; }
-.flaeche-sand { background-image: url("/media/flaechen/sand.jpg"); background-color: #e7d4b5; }
+/* Eine Fläche für alle Mockups (Stefan, 15.12.2026): gestrichener Sand,
+   dezent. Keine bunten Materialien mehr. */
+.flaeche { background: #efe8dc url("/media/flaechen/sand-hell.jpg") center / cover; }
+.dark .flaeche { background: #24201b url("/media/flaechen/sand-dunkel.jpg") center / cover; }
+.szene-stage.flaeche { padding: 48px 56px 0; }
+.szene:nth-child(even) .szene-stage.flaeche { background-position: 0 100%; }
+
+/* Geräte-Mockups (site/Mockup.tsx) */
+.mock-phone { container-type: inline-size; position: relative; }
+.mock-screen { overflow: hidden; padding: 2.4cqw; border-radius: 14.5cqw; background: #0d0c0b; box-shadow: inset 0 0 0 .6cqw #3a3631, 0 34px 70px -30px rgb(74 54 28 / .5), 0 8px 20px -10px rgb(74 54 28 / .28); }
+.mock-bar { display: flex; align-items: center; justify-content: space-between; height: 11.4cqw; padding: 1.6cqw 6.6cqw 0 8.6cqw; border-radius: 12.2cqw 12.2cqw 0 0; background: #fff; color: #1d1d1f; font-size: 4.1cqw; letter-spacing: -.02em; }
+.mock-bar b { font-weight: 750; }
+.mock-bar i { width: 27cqw; height: 7.6cqw; border-radius: 99px; background: #0d0c0b; }
+.mock-bar svg { width: 12.4cqw; height: auto; }
+.mock-screen img { display: block; width: 100%; height: auto; margin-top: -1px; border-radius: 0 0 12.2cqw 12.2cqw; background: #fff; }
+.szene-stage .mock-phone { margin-bottom: -34%; transition: transform .6s cubic-bezier(.32,.72,0,1); }
+.szene-stage:hover .mock-phone { transform: translateY(-6px); }
+.mock-mac { overflow: hidden; background: #fff; box-shadow: 0 44px 90px -40px rgb(74 54 28 / .55), 0 10px 26px -14px rgb(74 54 28 / .25); }
+.mock-mac-bar { display: flex; gap: 7px; height: 30px; padding: 11px 14px 0; background: #fff; }
+.mock-mac-bar i { width: 10px; height: 10px; border-radius: 50%; background: #dcdad6; }
+.mock-mac img { display: block; width: 100%; height: auto; }
+.dark .mock-screen, .dark .mock-mac { box-shadow: 0 44px 90px -36px rgb(0 0 0 / .8); }
+@media (max-width: 639px) { .szene-stage.flaeche { padding: 34px 40px 0; } }
+@media (prefers-reduced-motion: reduce) { .szene-stage .mock-phone { transition: none; } .szene-stage:hover .mock-phone { transform: none; } }
+
