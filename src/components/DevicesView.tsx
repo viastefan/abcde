@@ -1,232 +1,393 @@
 "use client";
 
 /**
- * Geräte (Bündel 10): Admin pflegt Name, Art, Objekt und
- * Wartungs-Termin; Kräfte sehen die Geräte ihrer Objekte. Fällige
- * Wartung steht als Chip an der Zeile (und als Hinweis im Admin-Heute).
- * Textarm: Name, Art, Objekt, Termin — mehr nicht.
+ * Geräte (neu Stefan, 15.12.2026): was steht wo, wie viele, wie bedient man es.
+ * Die Leitung legt mit einem Foto an, Aven füllt Name, Marke und Anleitung aus.
+ * Das Team liest die Anleitung und meldet Defekte mit Foto; zu jedem Defekt
+ * schätzt Aven Reparatur und Neupreis mit Quellen aus dem Netz.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DateInput } from "./TimeField";
+import DeviceArt from "./DeviceArt";
+import ObjectIcon from "./ObjectIcon";
 import PageAction from "./PageAction";
 import PageHero from "./PageHero";
-import ObjectIcon from "./ObjectIcon";
-import { DEVICE_KINDS } from "@/lib/devices";
-import type { Device, DeviceDueState, JobSite } from "@/lib/types";
+import Sheet from "./Sheet";
 import { EmptyState, ErrorNote, SkeletonRows } from "./UiStates";
-import { DateInput } from "./TimeField";
+import { useDetailLevel } from "@/lib/detail-nav";
+import { DEVICE_GUIDES, guideFor } from "@/lib/device-guides";
+import { DEVICE_KINDS } from "@/lib/devices";
+import { downscale } from "@/lib/photo";
+import { LOAN_BACK, type Device, type DeviceDefect, type DeviceDueState, type DeviceLoan, type JobSite } from "@/lib/types";
 
-type DeviceRow = Device & { due: DeviceDueState };
+type Row = Device & { due: DeviceDueState };
+type Form = { name: string; kind: string; siteId: string; maintenanceDate: string; note: string; count: number; brand: string; model: string; steps: string; care: string; safety: string; manualUrl: string; photo: string };
+const EMPTY: Form = { name: "", kind: "Staubsauger", siteId: "", maintenanceDate: "", note: "", count: 1, brand: "", model: "", steps: "", care: "", safety: "", manualUrl: "", photo: "" };
 
-const inputCls =
-  "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-primary/60";
-const labelCls = "mb-1.5 block text-[14px] font-semibold text-soft";
-
-function dateLabel(iso?: string): string {
-  if (!iso) return "—";
-  return new Date(`${iso}T12:00:00`).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-}
-
-function DueChip({ due, date }: { due: DeviceDueState; date?: string }) {
-  if (!date) return null;
-  if (due === "faellig")
-    return <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-red">Wartung fällig</span>;
-  if (due === "bald")
-    return <span className="shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold tg tg-violet">Wartung bald</span>;
-  return <span className="shrink-0 rounded-full bg-fill px-2.5 py-1 text-[14px] font-semibold text-soft">Wartung {dateLabel(date)}</span>;
+const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
+const day = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
+const open = (d: Device) => (d.defects || []).filter((x) => !x.doneAt);
+async function send(url: string, method: string, body: unknown) {
+  const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  const d = r ? await r.json().catch(() => ({})) : {};
+  return { ok: Boolean(r?.ok), d, error: r?.ok ? "" : (d.error as string) || "Das hat nicht geklappt." };
 }
 
 export default function DevicesView() {
-  const [devices, setDevices] = useState<DeviceRow[] | null>(null);
+  const [rows, setRows] = useState<Row[] | null>(null);
   const [sites, setSites] = useState<JobSite[]>([]);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [lead, setLead] = useState(false);
   const [hasCompany, setHasCompany] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
-  const [editing, setEditing] = useState<DeviceRow | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({ name: "", kind: "Reinigungsmaschine", siteId: "", maintenanceDate: "", note: "" });
+  const [site, setSite] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [form, setForm] = useState<{ id?: string; f: Form } | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/devices", { cache: "no-store" }).catch(() => null);
-    if (!res?.ok) {
-      setDevices([]);
-      return;
-    }
-    const data = await res.json();
-    setDevices(data.devices || []);
-    setSites(data.company?.sites || []);
-    setHasCompany(Boolean(data.company));
-    setIsAdmin(data.me?.role === "lead");
+    if (!res?.ok) return setRows([]);
+    const d = await res.json();
+    setRows(d.devices || []);
+    setSites(d.company?.sites || []);
+    setHasCompany(Boolean(d.company));
+    setLead(d.me?.role === "lead");
   }, []);
-
+  useEffect(() => void load(), [load]);
   useEffect(() => {
-    void load();
-  }, [load]);
+    const id = sessionStorage.getItem("schifta:device");
+    if (id) { sessionStorage.removeItem("schifta:device"); setOpenId(id); }
+  }, []);
+  const detail = rows?.find((r) => r.id === openId) || null;
+  useDetailLevel(Boolean(detail), () => setOpenId(null));
 
-  function openNew() {
-    setEditing(null);
-    setForm({ name: "", kind: "Reinigungsmaschine", siteId: "", maintenanceDate: "", note: "" });
-    setError(null);
-    setShowForm(true);
-  }
+  if (!hasCompany && rows) return <EmptyState title="Noch keine Firma. Geräte gehören zu deiner Firma." />;
 
-  function openEdit(d: DeviceRow) {
-    setEditing(d);
-    setForm({
-      name: d.name,
-      kind: d.kind,
-      siteId: d.siteId || "",
-      maintenanceDate: d.maintenanceDate || "",
-      note: d.note || "",
-    });
-    setError(null);
-    setShowForm(true);
-  }
+  const edit = (d?: Row) =>
+    setForm(d
+      ? { id: d.id, f: { name: d.name, kind: d.kind, siteId: d.siteId || "", maintenanceDate: d.maintenanceDate || "", note: d.note || "", count: d.count || 1, brand: d.brand || "", model: d.model || "", steps: (d.steps || []).join("\n"), care: (d.care || []).join("\n"), safety: d.safety || "", manualUrl: d.manualUrl || "", photo: "" } }
+      : { f: { ...EMPTY, siteId: sites.find((s) => s.name === site)?.id || "" } });
 
-  async function save() {
-    if (!form.name.trim() || busy) return;
-    setBusy(true);
-    setError(null);
-    const payload = {
-      name: form.name.trim(),
-      kind: form.kind,
-      siteId: form.siteId || undefined,
-      maintenanceDate: form.maintenanceDate || undefined,
-      note: form.note.trim() || undefined,
-    };
-    const res = editing
-      ? await fetch("/api/devices", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "update", id: editing.id, ...payload }),
-        }).catch(() => null)
-      : await fetch("/api/devices", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }).catch(() => null);
-    setBusy(false);
-    if (!res?.ok) {
-      setError((res && (await res.json().catch(() => null))?.error) || "Speichern ging nicht.");
-      return;
-    }
-    setShowForm(false);
-    await load();
-  }
-
-  async function remove(d: DeviceRow) {
-    if (!window.confirm(`„${d.name}" entfernen?`)) return;
-    await fetch("/api/devices", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "delete", id: d.id }),
-    }).catch(() => undefined);
-    await load();
-  }
-
-  if (!hasCompany && devices !== null) {
-    return <EmptyState title="Noch keine Firma. Geräte gehören zu deiner Firma." />;
-  }
-
-  const dueN = (devices || []).filter((d) => d.due === "faellig").length;
-  const soonN = (devices || []).filter((d) => d.due === "bald").length;
+  const names = [...new Set((rows || []).map((d) => d.siteName).filter((x): x is string => Boolean(x)))];
+  const list = (rows || []).filter((d) => !site || d.siteName === site);
+  const broken = (rows || []).filter((d) => open(d).length).length;
+  const due = (rows || []).filter((d) => d.due === "faellig").length;
 
   return (
     <div>
-      {devices && devices.length > 0 && (
-        <div className="kpi-row">
-          <div className="kpi is-hero">
-            <span className="kpi-n">{devices.length}</span>
-            <span className="kpi-l">{devices.length === 1 ? "Gerät im Einsatz" : "Geräte im Einsatz"}</span>
-          </div>
-          <div className={`kpi ${dueN ? "is-alert" : ""}`}>
-            <span className="kpi-n">{dueN}</span>
-            <span className="kpi-l">Wartung fällig</span>
-          </div>
-          <div className="kpi">
-            <span className="kpi-n">{soonN}</span>
-            <span className="kpi-l">Wartung bald</span>
+      {lead && !detail && Boolean(rows?.length) && <PageAction onClick={() => edit()} icon="plus">Gerät</PageAction>}
+      {rows === null && <SkeletonRows rows={3} />}
+      {detail ? (
+        <Detail d={detail} lead={lead} sites={sites} onEdit={() => edit(detail)} onChange={load} onGone={() => { setOpenId(null); void load(); }} />
+      ) : rows && rows.length === 0 ? (
+        <PageHero icon="geraet" title={lead ? "Das erste Gerät" : "Noch keine Geräte"} text={lead ? "Ein Foto reicht. Dein Team sieht dann vor Ort, was da ist und wie man es bedient." : "Für deine Objekte ist noch nichts hinterlegt."}>
+          {lead && <button type="button" onClick={() => edit()}>Gerät anlegen</button>}
+        </PageHero>
+      ) : (
+        rows && (
+          <>
+            {(broken > 0 || due > 0) && (
+              <p className="dv-sum">{[broken ? `${broken} ${broken === 1 ? "Gerät ist" : "Geräte sind"} defekt` : "", due ? `${due} ${due === 1 ? "Wartung ist" : "Wartungen sind"} fällig` : ""].filter(Boolean).join(", ")}.</p>
+            )}
+            {names.length > 1 && (
+              <div className="nb-chips mb-4" role="group" aria-label="Objekt">
+                <button type="button" aria-pressed={!site} onClick={() => setSite("")}>Alle</button>
+                {names.map((n) => <button key={n} type="button" aria-pressed={site === n} onClick={() => setSite(n)}>{n}</button>)}
+              </div>
+            )}
+            <ul className="dv-grid">
+              {list.map((d) => {
+                const bad = open(d).length > 0;
+                return (
+                  <li key={d.id}>
+                    <button type="button" className="dv" onClick={() => setOpenId(d.id)}>
+                      <span className="dv-pic">
+                        {d.photoUrl
+                          // eslint-disable-next-line @next/next/no-img-element
+                          ? <img src={d.photoUrl} alt="" /> : <DeviceArt kind={d.kind} />}
+                        {(d.count || 1) > 1 && <em>{d.count} Stück</em>}
+                        {(bad || d.due !== "ok") && <i className={bad || d.due === "faellig" ? "is-bad" : ""}>{bad ? "Defekt" : d.due === "faellig" ? "Wartung fällig" : "Wartung bald"}</i>}
+                      </span>
+                      <b>{d.name}</b>
+                      <span className="dv-s">{[d.brand, d.model].filter(Boolean).join(" ") || d.kind}</span>
+                      {d.loan ? (
+                        <span className="dv-site is-away"><ObjectIcon name={d.loan.siteName} size={26} plain />{d.loan.siteName}, bis {day(d.loan.until)}</span>
+                      ) : d.siteName ? (
+                        <span className="dv-site"><ObjectIcon name={d.siteName} size={26} plain />{d.siteName}</span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )
+      )}
+      <Sheet open={Boolean(form)} onClose={() => setForm(null)} label="Gerät" size="lg">
+        {form && <DeviceForm key={form.id || "neu"} id={form.id} start={form.f} sites={sites} hasPhoto={Boolean(form.id && detail?.photoUrl)} onSaved={(id) => { setForm(null); setOpenId(id); void load(); }} />}
+      </Sheet>
+    </div>
+  );
+}
+
+function Detail({ d, lead, sites, onEdit, onChange, onGone }: { d: Row; lead: boolean; sites: JobSite[]; onEdit: () => void; onChange: () => void; onGone: () => void }) {
+  const [report, setReport] = useState(false);
+  const [lend, setLend] = useState(false);
+  const today = iso(new Date());
+  const late = Boolean(d.loan && d.loan.until < today);
+  const tpl = !d.steps?.length ? guideFor(d.kind) : null;
+  const steps = d.steps?.length ? d.steps : tpl?.steps || [];
+  const care = d.care?.length ? d.care : tpl?.care || [];
+  const safety = d.safety || tpl?.safety;
+  const defects = d.defects || [];
+  return (
+    <div className="dv-de">
+      <section className="dv-head">
+        <div className="dv-pic is-big">
+          {d.photoUrl
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={d.photoUrl} alt={d.name} /> : <DeviceArt kind={d.kind} />}
+        </div>
+        <div className="min-w-0">
+          <h2>{d.name}</h2>
+          <p>{[[d.brand, d.model].filter(Boolean).join(" "), d.kind].filter(Boolean).join(", ")}</p>
+          <dl>
+            <div><dt>Anzahl</dt><dd>{d.count || 1}</dd></div>
+            {d.siteName && <div><dt>Objekt</dt><dd>{d.siteName}</dd></div>}
+            {d.maintenanceDate && <div><dt>Wartung</dt><dd className={d.due === "faellig" ? "text-danger" : ""}>{day(d.maintenanceDate)}</dd></div>}
+            {d.note && <div><dt>Notiz</dt><dd>{d.note}</dd></div>}
+          </dl>
+          <div className="dv-acts">
+            <button type="button" className="is-main" onClick={() => setReport(true)}>Defekt melden</button>
+            {!d.loan && <button type="button" onClick={() => setLend(true)}>Ausleihen</button>}
+            {lead && <button type="button" onClick={onEdit}>Ändern</button>}
+            {lead && <button type="button" className="is-quiet" onClick={async () => { if (!window.confirm(`„${d.name}“ entfernen?`)) return; await send("/api/devices", "PATCH", { action: "delete", id: d.id }); onGone(); }}>Entfernen</button>}
           </div>
         </div>
-      )}
-      {isAdmin && !showForm && (
-        <PageAction onClick={openNew} icon="plus">
-          Gerät
-        </PageAction>
-      )}
+      </section>
 
-      {showForm && isAdmin && (
-        <section className="rounded-card p-5 ring-1 ring-line">
-          <h3 className="text-section font-bold tracking-tight">{editing ? "Gerät ändern" : "Neues Gerät"}</h3>
-          <div className="mt-4 flex flex-col gap-3.5">
-            <div>
-              <label className={labelCls} htmlFor="dv-name">Name</label>
-              <input id="dv-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="z. B. Scheuersaugmaschine 1" className={inputCls} />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={labelCls} htmlFor="dv-kind">Art</label>
-                <select id="dv-kind" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className={inputCls}>
-                  {DEVICE_KINDS.map((k) => (
-                    <option key={k} value={k}>{k}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className={labelCls} htmlFor="dv-site">Objekt</label>
-                <select id="dv-site" value={form.siteId} onChange={(e) => setForm({ ...form, siteId: e.target.value })} className={inputCls}>
-                  <option value="">Kein Objekt</option>
-                  {sites.map((s) => (
-                    <option key={s.id} value={s.id}>{s.name}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className={labelCls} htmlFor="dv-date">Wartung / Prüfung</label>
-              <DateInput id="dv-date"  value={form.maintenanceDate} onChange={(e) => setForm({ ...form, maintenanceDate: e.target.value })} className={inputCls} />
-            </div>
-            <div>
-              <label className={labelCls} htmlFor="dv-note">Notiz</label>
-              <input id="dv-note" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} placeholder="Optional" className={inputCls} />
-            </div>
+      {d.loan && (
+        <section className={`dv-loan ${late ? "is-late" : ""}`}>
+          <ObjectIcon name={d.loan.siteName} size={54} mark />
+          <div className="min-w-0 flex-1">
+            <h3>{late ? "Sollte schon zurück sein" : `Wieder da am ${longDay(d.loan.until)}`}</h3>
+            <p>Gerade in {d.loan.siteName}, seit {day(d.loan.from)} bei {d.loan.byName.split(" ")[0]}. {LOAN_BACK[d.loan.back]}.{d.loan.note ? ` ${d.loan.note}` : ""}</p>
           </div>
-          {error && <ErrorNote>{error}</ErrorNote>}
-          <div className="mt-5 flex gap-2">
-            <button onClick={() => setShowForm(false)} className="flex-1 rounded-full bg-fill py-3 text-base font-semibold transition hover:bg-line">
-              Abbrechen
-            </button>
-            <button onClick={() => void save()} disabled={busy || !form.name.trim()} className="flex-1 rounded-full bg-ink py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50">
-              {busy ? "Speichert …" : "Speichern"}
-            </button>
+          <div className="dv-acts">
+            <button type="button" className="is-main" onClick={async () => { await send("/api/devices", "PATCH", { action: "loanReturn", id: d.id }); onChange(); }}>Ist zurück</button>
+            <button type="button" onClick={() => setLend(true)}>Verlängern</button>
           </div>
         </section>
       )}
 
-      <div className="mt-6 flex flex-col gap-3">
-        {devices === null && <SkeletonRows rows={3} />}
-        {devices?.length === 0 && <PageHero icon="geraet" title={isAdmin ? "Das erste Gerät" : "Noch keine Geräte"} text={isAdmin ? "Maschinen, Sauger, Leitern: Schifta erinnert dich, bevor die Wartung fällig ist." : "Für deine Objekte ist noch nichts hinterlegt."}>{isAdmin && !showForm && <button type="button" onClick={openNew}>Gerät anlegen</button>}</PageHero>}
-        {devices && devices.length > 0 && (
-        <ul className="dv-grid">
-        {devices.map((d) => (
-          <li key={d.id} className={`dv is-${d.due}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icons3d/geraet.png" alt="" aria-hidden />
-            <DueChip due={d.due} date={d.maintenanceDate} />
-            <b>{d.name}</b>
-            <span>{[d.kind, d.note].filter(Boolean).join(", ")}</span>
-            {d.siteName && <span className="dv-site"><ObjectIcon name={d.siteName} size={26} plain />{d.siteName}</span>}
-            {isAdmin && (
-              <div>
-                <button type="button" onClick={() => openEdit(d)}>Ändern</button>
-                <button type="button" className="is-quiet" onClick={() => void remove(d)}>Entfernen</button>
-              </div>
-            )}
-          </li>
+      {defects.length > 0 && (
+        <>
+          <h3 className="pg-h">Gemeldet</h3>
+          <ul className="dv-defects">{defects.map((x) => <Defect key={x.id} d={d} x={x} lead={lead} onChange={onChange} />)}</ul>
+        </>
+      )}
+
+      {steps.length > 0 && (
+        <>
+          <h3 className="pg-h">So geht es</h3>
+          <ol className="dv-steps">{steps.map((s, i) => <li key={i}><b>{i + 1}</b><span>{s}</span></li>)}</ol>
+          {safety && <p className="dv-safe">{safety}</p>}
+        </>
+      )}
+      {care.length > 0 && (
+        <>
+          <h3 className="pg-h">Pflege</h3>
+          <ul className="wi-days">{care.map((c) => <li key={c}><b>{c}</b></li>)}</ul>
+        </>
+      )}
+      {d.manualUrl && <p className="mt-5"><a href={d.manualUrl} target="_blank" rel="noreferrer" className="text-[16px] font-semibold text-[#c2581f]">Anleitung des Herstellers öffnen</a></p>}
+
+      {Boolean(d.loans?.length) && (
+        <>
+          <h3 className="pg-h">Unterwegs gewesen</h3>
+          <ul className="wi-days">{d.loans!.slice(0, 6).map((l) => <li key={l.id}><b>{l.siteName}</b><span>{day(l.from)} bis {day((l.returnedAt || l.until).slice(0, 10))}, {l.byName.split(" ")[0]}</span></li>)}</ul>
+        </>
+      )}
+
+      <Sheet open={lend} onClose={() => setLend(false)} label="Ausleihen">
+        <LoanForm d={d} sites={sites} onDone={() => { setLend(false); onChange(); }} />
+      </Sheet>
+      <Sheet open={report} onClose={() => setReport(false)} label="Defekt melden">
+        <ReportForm d={d} onSent={() => { setReport(false); onChange(); }} />
+      </Sheet>
+    </div>
+  );
+}
+
+const iso = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(d);
+const longDay = (s: string) => new Date(`${s}T12:00:00`).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "short" });
+
+function LoanForm({ d, sites, onDone }: { d: Row; sites: JobSite[]; onDone: () => void }) {
+  const [siteId, setSiteId] = useState(d.loan?.siteId || "");
+  const [until, setUntil] = useState(d.loan?.until || "");
+  const [back, setBack] = useState<DeviceLoan["back"]>(d.loan?.back || "abholen");
+  const [note, setNote] = useState(d.loan?.note || "");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const plus = (n: number) => { const x = new Date(); x.setDate(x.getDate() + n); return iso(x); };
+  return (
+    <div className="dv-f">
+      <h2>{d.loan ? "Länger ausleihen" : "Wohin geht es?"}</h2>
+      <p>{d.name}</p>
+      <ul className="wk-sites">
+        {sites.filter((s) => s.id !== d.siteId).map((s) => (
+          <li key={s.id}><button type="button" aria-pressed={siteId === s.id} onClick={() => setSiteId(s.id)}><ObjectIcon name={s.name} size={42} mark /><span className="min-w-0 flex-1"><b>{s.name}</b><span>{s.city || s.address || ""}</span></span></button></li>
         ))}
-        </ul>
-        )}
+      </ul>
+      <p className="wk-to">Bis wann?</p>
+      <div className="dv-kinds">
+        {([["Heute", 0], ["Morgen", 1], ["3 Tage", 3], ["1 Woche", 7]] as const).map(([l, n]) => <button key={l} type="button" role="radio" aria-checked={until === plus(n)} onClick={() => setUntil(plus(n))}>{l}</button>)}
       </div>
+      <DateInput value={until} onChange={(e) => setUntil(e.target.value)} className="dv-date" aria-label="Bis wann" />
+      <p className="wk-to">Wie kommt es zurück?</p>
+      <div className="dv-kinds">{(Object.keys(LOAN_BACK) as DeviceLoan["back"][]).map((k) => <button key={k} type="button" role="radio" aria-checked={back === k} onClick={() => setBack(k)}>{LOAN_BACK[k]}</button>)}</div>
+      <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Wo steht es genau, wer hat den Schlüssel?" aria-label="Notiz" />
+      {err && <ErrorNote>{err}</ErrorNote>}
+      <button type="button" className="wk-go" disabled={busy || !siteId || !until} onClick={async () => { setBusy(true); const r = await send("/api/devices", "PATCH", { action: "loan", id: d.id, siteId, until, back, note, from: d.loan?.from }); setBusy(false); if (r.ok) onDone(); else setErr(r.error); }}>Eintragen</button>
+    </div>
+  );
+}
+
+const span = (a: number | undefined, b: number | undefined, cur: string) => {
+  const f = (n: number) => n.toLocaleString("de-DE");
+  if (a === undefined && b === undefined) return "nicht gefunden";
+  const u = cur === "CHF" ? "CHF" : "€";
+  return a !== undefined && b !== undefined && a !== b ? `${f(a)} bis ${f(b)} ${u}` : `${f((a ?? b)!)} ${u}`;
+};
+
+function Defect({ d, x, lead, onChange }: { d: Row; x: DeviceDefect; lead: boolean; onChange: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const e = x.estimate;
+  return (
+    <li className={x.doneAt ? "is-done" : ""}>
+      <div className="dv-dt">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {x.photoUrl && <img src={x.photoUrl} alt="Foto vom Defekt" />}
+        <div className="min-w-0 flex-1">
+          <b>{x.text}</b>
+          <span>{x.byName.split(" ")[0]}, {day(x.at)}{x.doneAt ? `, repariert am ${day(x.doneAt)}` : ""}</span>
+        </div>
+      </div>
+      {e && (
+        <div className="dv-est">
+          {e.cause && <p>{e.cause}</p>}
+          <div>
+            <span className={e.advice === "reparieren" ? "is-best" : ""}><small>Reparieren</small><b>{span(e.repairFrom, e.repairTo, e.currency)}</b></span>
+            <span className={e.advice === "ersetzen" ? "is-best" : ""}><small>Neu kaufen</small><b>{span(e.newFrom, e.newTo, e.currency)}</b></span>
+          </div>
+          {e.why && <p>{e.why}</p>}
+          <p className="dv-src">Schätzung von Aven, {day(e.at)}. {e.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noreferrer">{s.title}</a>)}</p>
+        </div>
+      )}
+      {lead && !x.doneAt && (
+        <div className="dv-acts">
+          <button type="button" disabled={busy} onClick={async () => { setBusy(true); setErr(""); const r = await send("/api/devices/ai", "POST", { action: "estimate", id: d.id, defectId: x.id }); setBusy(false); if (r.ok) onChange(); else setErr(r.error); }}>
+            {busy ? "Aven sucht Preise …" : e ? "Neu schätzen" : "Kosten schätzen"}
+          </button>
+          <button type="button" onClick={async () => { await send("/api/devices", "PATCH", { action: "defectDone", id: d.id, defectId: x.id }); onChange(); }}>Ist repariert</button>
+        </div>
+      )}
+      {err && <p className="rg-hint">{err}</p>}
+    </li>
+  );
+}
+
+function PhotoPick({ src, onPick, label }: { src: string; onPick: (dataUrl: string) => void; label: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <button type="button" className={`dv-cam ${src ? "has-img" : ""}`} onClick={() => ref.current?.click()}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {src ? <img src={src} alt="" /> : <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.4-2h6.2l1.4 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" /><circle cx="12" cy="12.8" r="3.2" /></svg>}
+        <span>{src ? "Anderes Foto" : label}</span>
+      </button>
+      <input ref={ref} type="file" accept="image/*" className="sr-only" aria-label={label} onChange={async (e) => { const f = e.target.files?.[0]; if (f) onPick(await downscale(f).catch(() => "")); e.target.value = ""; }} />
+    </>
+  );
+}
+
+function ReportForm({ d, onSent }: { d: Row; onSent: () => void }) {
+  const [text, setText] = useState("");
+  const [photo, setPhoto] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  return (
+    <div className="dv-f">
+      <h2>Was ist kaputt?</h2>
+      <p>{d.name}{d.siteName ? `, ${d.siteName}` : ""}</p>
+      <PhotoPick src={photo} onPick={setPhoto} label="Foto aufnehmen" />
+      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="Zum Beispiel: geht an, saugt aber nicht mehr" aria-label="Was ist kaputt?" />
+      {err && <ErrorNote>{err}</ErrorNote>}
+      <button type="button" className="wk-go" disabled={busy || (!text.trim() && !photo)} onClick={async () => { setBusy(true); const r = await send("/api/devices", "PATCH", { action: "defect", id: d.id, text, photo: photo || undefined }); setBusy(false); if (r.ok) onSent(); else setErr(r.error); }}>{busy ? "Wird gesendet …" : "Melden"}</button>
+    </div>
+  );
+}
+
+function DeviceForm({ id, start, sites, hasPhoto, onSaved }: { id?: string; start: Form; sites: JobSite[]; hasPhoto: boolean; onSaved: (id: string) => void }) {
+  const [f, setF] = useState(start);
+  const [busy, setBusy] = useState("");
+  const [err, setErr] = useState("");
+  const set = (p: Partial<Form>) => setF((cur) => ({ ...cur, ...p }));
+
+  async function read(photo: string) {
+    if (!photo) return setErr("Das Foto ließ sich nicht öffnen.");
+    set({ photo });
+    setErr("");
+    setBusy("read");
+    const r = await send("/api/devices/ai", "POST", { action: "read", photo });
+    setBusy("");
+    // Ohne Plus oder Modell bleibt das Foto, der Rest von Hand.
+    if (!r.ok) return setErr(r.error);
+    set({ name: r.d.name || f.name, kind: r.d.kind || f.kind, brand: r.d.brand || "", model: r.d.model || "", steps: (r.d.steps || []).join("\n") || f.steps, care: (r.d.care || []).join("\n") || f.care, safety: r.d.safety || f.safety });
+  }
+  function template() {
+    const g = guideFor(f.kind) || DEVICE_GUIDES[0];
+    set({ steps: g.steps.join("\n"), care: g.care.join("\n"), safety: g.safety });
+  }
+  async function save() {
+    setBusy("save");
+    setErr("");
+    const body = { ...f, steps: lines(f.steps), care: lines(f.care), photo: f.photo || undefined, siteId: f.siteId || undefined, maintenanceDate: f.maintenanceDate || undefined };
+    const r = id ? await send("/api/devices", "PATCH", { action: "update", id, ...body }) : await send("/api/devices", "POST", body);
+    setBusy("");
+    if (r.ok) onSaved(r.d.device.id);
+    else setErr(r.error);
+  }
+  return (
+    <div className="dv-f">
+      <h2>{id ? "Gerät ändern" : "Neues Gerät"}</h2>
+      <PhotoPick src={f.photo} onPick={(p) => void read(p)} label={hasPhoto ? "Neues Foto" : "Foto aufnehmen"} />
+      {busy === "read" && <p>Aven schaut sich das Gerät an …</p>}
+      <input value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name, zum Beispiel Sauger im Keller" aria-label="Name" />
+      <div className="dv-kinds" role="radiogroup" aria-label="Art">
+        {[...new Set([...DEVICE_KINDS, f.kind])].map((k) => <button key={k} type="button" role="radio" aria-checked={f.kind === k} onClick={() => set({ kind: k })}>{k}</button>)}
+      </div>
+      <div className="dv-2">
+        <input value={f.brand} onChange={(e) => set({ brand: e.target.value })} placeholder="Marke" aria-label="Marke" />
+        <input value={f.model} onChange={(e) => set({ model: e.target.value })} placeholder="Modell" aria-label="Modell" />
+      </div>
+      <div className="dv-2">
+        <label className="dv-row">Anzahl
+          <span className="dv-step"><button type="button" aria-label="Weniger" onClick={() => set({ count: Math.max(1, f.count - 1) })}>−</button><b>{f.count}</b><button type="button" aria-label="Mehr" onClick={() => set({ count: Math.min(500, f.count + 1) })}>+</button></span>
+        </label>
+        <select value={f.siteId} onChange={(e) => set({ siteId: e.target.value })} aria-label="Objekt">
+          <option value="">Kein Objekt</option>
+          {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+      </div>
+      <label className="dv-l">Nächste Wartung<DateInput value={f.maintenanceDate} onChange={(e) => set({ maintenanceDate: e.target.value })} className="dv-date" /></label>
+      <label className="dv-l">Anleitung, ein Schritt pro Zeile<textarea rows={5} value={f.steps} onChange={(e) => set({ steps: e.target.value })} /></label>
+      {!f.steps.trim() && <button type="button" className="dv-tpl" onClick={template}>Vorlage für {f.kind} einsetzen</button>}
+      <label className="dv-l">Pflege, ein Punkt pro Zeile<textarea rows={3} value={f.care} onChange={(e) => set({ care: e.target.value })} /></label>
+      <input value={f.safety} onChange={(e) => set({ safety: e.target.value })} placeholder="Warnung" aria-label="Warnung" />
+      <input value={f.manualUrl} onChange={(e) => set({ manualUrl: e.target.value })} placeholder="Link zur Anleitung des Herstellers" aria-label="Link zur Anleitung" inputMode="url" />
+      <input value={f.note} onChange={(e) => set({ note: e.target.value })} placeholder="Notiz, zum Beispiel wo es steht" aria-label="Notiz" />
+      {err && <ErrorNote>{err}</ErrorNote>}
+      <button type="button" className="wk-go" disabled={Boolean(busy) || !f.name.trim()} onClick={() => void save()}>{busy === "save" ? "Wird gespeichert …" : "Speichern"}</button>
     </div>
   );
 }

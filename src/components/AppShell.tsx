@@ -25,6 +25,8 @@ import SpellOverlay from "./SpellOverlay";
 import ShiftEndOverlay from "./ShiftEndOverlay";
 import InviteSheetHost, { INVITE_EVENT } from "./InviteSheet";
 import { KeysSheetHost } from "./KeysPanel";
+import WissenView from "./WissenView";
+import { setActiveRegion } from "@/lib/region";
 import CreateMenuSheet, { CREATE_EVENT, GO_TIMESHEET_EVENT, type CreateKind } from "./CreateMenuSheet";
 import AppSearchSheet from "./AppSearchSheet";
 import ConnectorWelcomeSheet from "./ConnectorWelcomeSheet";
@@ -70,7 +72,7 @@ import { useReorder } from "@/lib/useReorder";
 import { useT } from "@/lib/i18n/client";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
-type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings";
+type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn";
 
 const ICONS: Record<string, ReactNode> = {
   home: <path d="M4 11.5L12 4l8 7.5M6 10v9.5h12V10" />,
@@ -191,7 +193,7 @@ const ICON3D: Record<string, string> = {
   devices: "/icons3d/geraet.png",
   documents: "/icons3d/dokumente.png",
   fortschritt: "/icons3d/pokal.png",
-  assign: "/icons3d/zauber.png",
+  assign: "/icons3d/einstellungen.png",
   settings: "/icons3d/einstellungen.png",
   objects: "/icons3d/objekte.png",
   absences: "/icons3d/sanduhr.png",
@@ -199,6 +201,7 @@ const ICON3D: Record<string, string> = {
   forms: "/icons3d/freigabe.png",
   earnings: "/icons3d/geld.png",
   keys: "/icons3d/schluessel.png",
+  learn: "/icons3d/zauber.png",
 };
 
 function icon3d(key: string, size = 27): ReactNode {
@@ -264,6 +267,7 @@ const SECTION_TITLES: Record<Section, string> = {
   assign: "Auto-Einteilung",
   objects: "Objekte",
   earnings: "Verdienst",
+  learn: "Wissen",
   more: "Mehr",
 };
 
@@ -1568,6 +1572,7 @@ export default function AppShell({
     if (res?.ok) {
       const data = await res.json();
       setAdminEmail(data.company?.ownerEmail);
+      if (data.company?.region) setActiveRegion(data.company.region);
       setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.tarif, tarifSeit: data.company.tarifSeit } : null);
     }
   }, []);
@@ -1839,8 +1844,16 @@ export default function AppShell({
       if (d.section && d.section in SECTION_TITLES) openSection(d.section as Section);
       else if (d.tab && d.tab in TAB_LABELS) goTab(d.tab as Tab);
     };
+    const device = (e: Event) => {
+      sessionStorage.setItem("schifta:device", (e as CustomEvent<{ id: string }>).detail.id);
+      openSection("devices");
+    };
     window.addEventListener("schifta:go", on);
-    return () => window.removeEventListener("schifta:go", on);
+    window.addEventListener("schifta:device", device);
+    return () => {
+      window.removeEventListener("schifta:go", on);
+      window.removeEventListener("schifta:device", device);
+    };
   });
 
   function openSection(next: Section) {
@@ -1917,6 +1930,7 @@ export default function AppShell({
       "invoices",
       "documents",
       "devices",
+      "learn",
       "fortschritt",
     ] as Section[]
   ).map((id) => ({
@@ -1957,8 +1971,8 @@ export default function AppShell({
   const aiItem: SideItem = { key: "ai", label: t("nav.connectAi"), icon: icon3d("assign"), active: false, go: () => openSettingsPanel("konnektoren") };
   const sideGroups: { id: string; title: string; items: SideItem[]; sortable: boolean }[] = [
     { id: "haupt3", title: "", items: sideMain, sortable: true },
-    { id: "betrieb3", title: "Betrieb", items: sideGroup(isAdmin ? ["walk", "inspections", "materials", "forms", "assign"] : ["materials", "forms", "documents"]), sortable: true },
-    { id: "zeit3", title: "Team und Zeit", items: [...sideGroup(["absences", "earnings"]), keysItem, ...sideGroup(["fortschritt"])], sortable: true },
+    { id: "betrieb3", title: "Betrieb", items: sideGroup(isAdmin ? ["walk", "inspections", "materials", "forms", "assign"] : ["materials", "devices", "forms", "documents"]), sortable: true },
+    { id: "zeit3", title: "Team und Zeit", items: [...sideGroup(["absences", "earnings"]), keysItem, ...sideGroup(["learn", "fortschritt"])], sortable: true },
     { id: "verwaltung3", title: "Verwaltung", items: isAdmin ? [...sideGroup(["contracts", "invoices", "documents", "devices"]), aiItem] : [], sortable: true },
   ]
     .filter((g) => g.items.length > 0)
@@ -2387,6 +2401,7 @@ export default function AppShell({
                 {section === "fortschritt" && <GameView isAdmin={isAdmin} />}
                 {section === "assign" && <AssignView />}
                 {section === "devices" && <DevicesView />}
+                {section === "learn" && <WissenView />}
                 {section === "documents" && <><DocumentsView /><PdfTiles /></>}
                 {section === "settings" && (
                   <SettingsView userName={liveUserName} userEmail={userEmail} onLogout={logout} layout="page" />

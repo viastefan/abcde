@@ -178,7 +178,7 @@ export async function saveCompanyLeaderboard(company: Company, enabled: boolean)
 /** Profil-Felder der Firma speichern (Anlege-Ablauf + Einstellungen, 11.12.2026). */
 export async function saveCompanyProfile(
   company: Company,
-  patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string },
+  patch: { name?: string; industry?: string; teamSize?: string; logoUrl?: string; region?: Company["region"] },
 ): Promise<Company> {
   const updated = await updateJson<Company>(companyPath(company.id), (current) =>
     current ? { ...current, ...patch } : { ...company, ...patch },

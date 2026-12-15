@@ -1,5 +1,6 @@
 "use client";
 
+import { dayNote } from "@/lib/holidays";
 import { useCallback, useEffect, useState } from "react";
 import { ABSENCE_LABELS, type Absence, type AbsenceKind } from "@/lib/types";
 import { useT } from "@/lib/i18n/client";
@@ -292,7 +293,7 @@ function workdays(a: string, b: string): number {
   let n = 0;
   for (const d = new Date(s); d <= e && n < 400; d.setDate(d.getDate() + 1)) {
     const w = d.getDay();
-    if (w !== 0 && w !== 6) n++;
+    if (w !== 0 && w !== 6 && !dayNote(iso(d))?.holiday) n++;
   }
   return n;
 }

@@ -117,6 +117,13 @@ const nEntries = (tr: TFn, n: number) => (n === 1 ? tr("cal.oneEntry") : tr("cal
 export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   const { t: tr, locale } = useT();
   const isTeam = mode === "team";
+  // Andere Region gewählt: Feiertage neu zeichnen.
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const on = () => redraw((n) => n + 1);
+    window.addEventListener("schifta:region", on);
+    return () => window.removeEventListener("schifta:region", on);
+  }, []);
   const [data, setData] = useState<Window>({ members: [], me: null });
   const [absences, setAbsences] = useState<Absence[]>([]);
   const [inspections, setInspections] = useState<Inspection[]>([]);

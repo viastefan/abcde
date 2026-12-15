@@ -1,3 +1,5 @@
+import { cleanRegion } from "@/lib/region";
+import { regionOf } from "@/lib/region-server";
 import { tarifIdOf } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { randomUUID } from "crypto";
@@ -100,6 +102,7 @@ export async function GET() {
       cancelEffectiveAt: company.cancelEffectiveAt,
       teamSize: company.teamSize,
       logoUrl: company.logoUrl,
+      region: regionOf(company),
     },
     invites,
     // Ehrlich: Ohne Resend-Schlüssel geht keine Mail raus — die
@@ -155,10 +158,12 @@ export async function POST(req: Request) {
     // Anlege-Ablauf (Typeform-Sheet): Branche + Teamgröße gleich mit ablegen.
     const industry = cleanText(body.industry, 40);
     const teamSize = cleanText(body.teamSize, 20);
-    if (industry || teamSize) {
+    const region = cleanRegion(body.region);
+    if (industry || teamSize || region) {
       company = await saveCompanyProfile(company, {
         ...(industry ? { industry } : {}),
         ...(teamSize ? { teamSize } : {}),
+        ...(region ? { region } : {}),
       });
     }
     if (!existed) {

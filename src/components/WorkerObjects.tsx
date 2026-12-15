@@ -13,6 +13,7 @@ import type { JobSite, ScheduleEntry, Shift } from "@/lib/types";
 import GoogleMap from "./GoogleMap";
 import { hm, myObjects, nextLabel, type MyObjectInfo } from "./MyObjects";
 import ObjectIcon from "./ObjectIcon";
+import OnSite from "./OnSite";
 import Sheet from "./Sheet";
 
 const addressOf = (s: JobSite) => s.address || [s.street, [s.zip, s.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
@@ -88,6 +89,7 @@ export default function WorkerObjects({ userEmail }: { userEmail?: string }) {
           <div className="sd">
             <Cover name={open.site.name} live={open.crewNow} />
             <div className="sd-facts"><p><b>{open.site.name}</b>{addressOf(open.site)}</p></div>
+            <OnSite site={open.site.name} />
             {coming.length > 0 && (
               <section className="sd-sec-b">
                 <h3>{t("obj.coming")}</h3>

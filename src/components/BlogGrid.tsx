@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ARTICLES } from "@/lib/wissen";
 
 export const GUIDES = [
+  ...ARTICLES.map((a) => ({ href: `/blog/${a.slug}`, img: a.img, tag: a.tag, title: a.title, date: a.date })),
+  { href: "/feiertage", img: "/photos/team-buero.jpg", tag: "Recht", title: "Feiertage 2027 nach Bundesland und Kanton", date: "Dezember 2026" },
   {
     href: "/funktionen",
     img: "/screens/kalender.png",
@@ -13,7 +16,7 @@ export const GUIDES = [
     href: "/konnektoren",
     img: "/screens/chat.png",
     tag: "KI & Konnektoren",
-    title: "Schifta per MCP mit deiner KI verbinden — in drei Schritten",
+    title: "Schifta per MCP in drei Schritten mit deiner KI verbinden",
     date: "Dezember 2026",
   },
   {

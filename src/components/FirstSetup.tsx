@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IrisLoop } from "./IrisMoments";
 import LeadHeading from "./LeadHeading";
+import RegionPicker from "./RegionPicker";
+import { setActiveRegion, type Region } from "@/lib/region";
 import { clearJoin, pendingJoin } from "@/lib/joinCode";
 
 /**
@@ -55,12 +57,18 @@ async function call(url: string, body: unknown): Promise<{ ok: boolean; error?: 
   }
 }
 
-type Step = "choose" | "name" | "industry" | "how" | "from" | "ai" | "start" | "site" | "person" | "code" | "done";
+type Step = "choose" | "land" | "name" | "industry" | "how" | "from" | "ai" | "start" | "site" | "person" | "code" | "done";
 
 export default function FirstSetup({ userName, onDone }: { userName: string; onDone: () => void }) {
   const [step, setStep] = useState<Step>("choose");
   const [name, setName] = useState("");
   const [industry, setIndustry] = useState("");
+  const [region, setRegion] = useState<Region | null>(null);
+
+  // Vorschlag aus der Verbindung, damit es meist nur ein Tipp auf „Weiter" ist.
+  useEffect(() => {
+    void fetch("/api/region").then((r) => r.json()).then((d) => d?.suggestion && setRegion((cur) => cur || d.suggestion)).catch(() => undefined);
+  }, []);
   const [siteName, setSiteName] = useState("");
   const [address, setAddress] = useState("");
   const [code, setCode] = useState("");
@@ -113,7 +121,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   function back() {
     setError("");
     setStep(
-      step === "industry" ? "name" : step === "how" ? "industry" : step === "code" || step === "name" ? "choose" : step === "site" || step === "person" ? "start" : step === "start" || step === "ai" ? "from" : step === "from" ? "how" : step,
+      step === "industry" ? "name" : step === "how" ? "industry" : step === "name" ? "land" : step === "code" || step === "land" ? "choose" : step === "site" || step === "person" ? "start" : step === "start" || step === "ai" ? "from" : step === "from" ? "how" : step,
     );
   }
 
@@ -180,7 +188,8 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
     setError("");
     // Firma nur einmal anlegen — bei „Objekt später nachtragen" nicht doppelt.
     if (!created) {
-      const r = await call("/api/company", { action: "create", name: name.trim(), industry });
+      const r = await call("/api/company", { action: "create", name: name.trim(), industry, region });
+      if (r.ok && region?.state) setActiveRegion(region);
       if (!r.ok) {
         setBusy(false);
         setError(r.error || "Das hat nicht geklappt — bitte noch einmal versuchen.");
@@ -247,12 +256,13 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   }
 
   // Fortschritt je Weg: Unternehmen 5 Schritte, Mitarbeiter 2.
-  const order: Step[] = role === "worker" ? ["choose", "code"] : how === "ai" ? ["choose", "name", "industry", "how", "from", "ai"] : ["choose", "name", "industry", "how", "from", "start", startWith === "person" ? "person" : "site"];
+  const order: Step[] = role === "worker" ? ["choose", "code"] : how === "ai" ? ["choose", "land", "name", "industry", "how", "from", "ai"] : ["choose", "land", "name", "industry", "how", "from", "start", startWith === "person" ? "person" : "site"];
   const idx = Math.max(0, order.indexOf(step));
   const pct = step === "done" ? 100 : Math.round(((idx + 1) / (order.length + 0.4)) * 100);
 
   const canNext =
     step === "choose" ? Boolean(role)
+    : step === "land" ? Boolean(region?.state)
     : step === "name" ? Boolean(name.trim())
     : step === "industry" ? Boolean(industry)
     : step === "how" ? Boolean(how)
@@ -266,7 +276,8 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
 
   function next() {
     if (!canNext || busy) return;
-    if (step === "choose") setStep(role === "worker" ? "code" : "name");
+    if (step === "choose") setStep(role === "worker" ? "code" : "land");
+    else if (step === "land") setStep("name");
     else if (step === "name") setStep("industry");
     else if (step === "industry") void createCompany();
     else if (step === "how") setStep("from");
@@ -339,6 +350,13 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
                 <Opt round on={role === "company"} onPick={() => setRole("company")} title="Als Unternehmen" text="Ich leite einen Betrieb und plane mein Team." />
                 <Opt round on={role === "worker"} onPick={() => setRole("worker")} title="Als Mitarbeiter" text="Ich habe einen Einladungs-Code von meinem Admin." />
               </div>
+            </>
+          )}
+
+          {step === "land" && (
+            <>
+              <LeadHeading strong="Wo arbeitet ihr?" soft="Danach richten sich Feiertage, Pausen und Regeln." />
+              <div className="mt-7"><RegionPicker key={region?.country || "-"} value={region} onChange={setRegion} /></div>
             </>
           )}
 

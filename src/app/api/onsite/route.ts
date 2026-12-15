@@ -1,0 +1,45 @@
+import { NextResponse } from "next/server";
+import { findUser } from "@/lib/auth";
+import { adminCompanyOf, companyById, companyOfUser } from "@/lib/company";
+import { loadOnSite, saveOnSite } from "@/lib/onsite";
+import { CLOTHS, RHYTHMS, SERVICES, SUPPLY_TEMPLATES } from "@/lib/onsite-data";
+import { currentUser } from "@/lib/session";
+import type { Company } from "@/lib/types";
+
+/**
+ * Vor Ort: Reinigungsart, Putzmittel, Tuchfarben je Objekt.
+ * GET ?site=<Id oder Name>, das ganze Team liest (Auftraggeber nicht).
+ * PUT nur die Leitung.
+ */
+const siteOf = (c: Company | null, q: string) => c?.sites?.find((s) => s.id === q || s.name.trim().toLowerCase() === q.trim().toLowerCase()) || null;
+
+export async function GET(req: Request) {
+  const session = await currentUser();
+  const me = session ? await findUser(session.email) : null;
+  if (!me) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const q = new URL(req.url).searchParams.get("site") || "";
+  // Mehrere Arbeitgeber: das Objekt gehört zu einem davon.
+  const all = (await Promise.all([companyOfUser(me), ...(me.memberships || []).map((m) => companyById(m.companyId))])).filter((c): c is Company => Boolean(c));
+  const company = all.find((c) => siteOf(c, q)) || null;
+  const site = siteOf(company, q);
+  if (!company || !site || (me.memberRole === "client" && company.ownerEmail !== me.email.toLowerCase())) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
+  return NextResponse.json({
+    site: { id: site.id, name: site.name },
+    onsite: await loadOnSite(company, site),
+    canEdit: (await adminCompanyOf(me))?.id === company.id,
+    options: { services: SERVICES, rhythms: RHYTHMS, cloths: CLOTHS, supplies: SUPPLY_TEMPLATES },
+  });
+}
+
+export async function PUT(req: Request) {
+  const session = await currentUser();
+  const me = session ? await findUser(session.email) : null;
+  if (!me) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
+  const company = await adminCompanyOf(me);
+  const body = await req.json().catch(() => ({}));
+  const site = siteOf(company, String(body.site || ""));
+  if (!company) return NextResponse.json({ error: "Das legt die Leitung fest." }, { status: 403 });
+  if (!site) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
+  if ("services" in body && !(Array.isArray(body.services) && body.services.length)) return NextResponse.json({ error: "Wähle mindestens eine Reinigungsart." }, { status: 400 });
+  return NextResponse.json({ onsite: await saveOnSite(company.id, site.id, body, me.name) });
+}

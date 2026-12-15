@@ -1,5 +1,6 @@
 "use client";
 
+import OnSite from "../OnSite";
 import PlanWithAi from "../PlanWithAi";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../Avatar";
@@ -255,6 +256,11 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
       {/* 1c · Schlüssel: Anzahl und wer sie hat */}
       <Section icon="geraet" iconNode={<span className="text-primary"><KeyIcon size={24} /></span>} title="Schlüssel">
         <KeysPanel site={data.site.name} />
+      </Section>
+
+      {/* 1d · Vor Ort: Reinigungsart, Tücher, Putzmittel, Geräte */}
+      <Section icon="preise" title="Vor Ort">
+        <OnSite site={data.site.name} />
       </Section>
 
       {/* 2 · Vertrag & Kunde */}

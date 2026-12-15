@@ -16,6 +16,7 @@ import Avatar from "./Avatar";
 import GoogleMap from "./GoogleMap";
 import ObjectIcon from "./ObjectIcon";
 import { StoryCapture, StoryTimeline } from "./SessionStory";
+import OnSite from "./OnSite";
 import Sheet from "./Sheet";
 import { DateInput, TimeInput } from "./TimeField";
 
@@ -283,6 +284,8 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
               </div>
             </section>
           )}
+
+          {d.site?.name && <OnSite site={d.site.name} />}
 
           {hints.length > 0 && (
             <section className="sd-sec-b">

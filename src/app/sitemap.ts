@@ -1,3 +1,4 @@
+import { ARTICLES } from "@/lib/wissen";
 import type { MetadataRoute } from "next";
 
 /** Nur die öffentliche Website — App-, Login- und Register-Routen gehören nicht in die Sitemap. */
@@ -22,6 +23,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/impressum`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/download`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/konto-loeschen`, lastModified: now, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${base}/blog`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 },
+    { url: `${base}/feiertage`, lastModified: now, changeFrequency: "yearly" as const, priority: 0.7 },
+    ...ARTICLES.map((a) => ({ url: `${base}/blog/${a.slug}`, lastModified: new Date(a.iso), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${base}/datenschutz`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

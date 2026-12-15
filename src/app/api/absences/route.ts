@@ -1,3 +1,5 @@
+import type { Region } from "@/lib/region";
+import { regionOf } from "@/lib/region-server";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
@@ -33,14 +35,14 @@ function cleanKind(value: unknown): AbsenceKind | undefined {
 
 type Balance = { entitlement: number; approvedDays: number; pendingDays: number; remaining: number };
 
-function balanceFor(absences: Absence[], user: StoredUser, workdays: number[]): Balance {
+function balanceFor(absences: Absence[], user: StoredUser, workdays: number[], region: Region): Balance {
   const mine = absences.filter((a) => a.userEmail.toLowerCase() === user.email.toLowerCase() && a.kind === "urlaub");
   const approvedDays = mine
     .filter((a) => a.status === "genehmigt")
-    .reduce((sum, a) => sum + absenceWorkdays(a, workdays), 0);
+    .reduce((sum, a) => sum + absenceWorkdays(a, workdays, region), 0);
   const pendingDays = mine
     .filter((a) => a.status === "beantragt")
-    .reduce((sum, a) => sum + absenceWorkdays(a, workdays), 0);
+    .reduce((sum, a) => sum + absenceWorkdays(a, workdays, region), 0);
   const entitlement = vacationEntitlement(user);
   return { entitlement, approvedDays, pendingDays, remaining: entitlement - approvedDays };
 }
@@ -75,13 +77,13 @@ export async function GET() {
   if (isLead) {
     const members = await companyMembers(company.id);
     const people = [me, ...members.filter((m) => m.email.toLowerCase() !== me.email.toLowerCase())];
-    balances = people.map((p) => ({ email: p.email, name: p.name, ...balanceFor(all, p, workdays) }));
+    balances = people.map((p) => ({ email: p.email, name: p.name, ...balanceFor(all, p, workdays, regionOf(company)) }));
   }
   return NextResponse.json({
     company: { id: company.id, name: company.name },
     me: { email: me.email, name: me.name, role: me.role },
     absences,
-    vacation: balanceFor(all, me, workdays),
+    vacation: balanceFor(all, me, workdays, regionOf(company)),
     balances,
   });
 }

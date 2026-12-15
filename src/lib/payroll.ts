@@ -38,8 +38,9 @@ const enc = (email: string) => encodeURIComponent(email.toLowerCase());
 
 /* ── Feiertage (Bayern, berechnet) ───────────────────────────────────── */
 
-import { germanHolidays, addDaysStr } from "./holidays";
-export { germanHolidays };
+import { holidaysOf, addDaysStr } from "./holidays";
+import { regionOf } from "./region-server";
+import { DEFAULT_REGION, type Region } from "./region";
 
 /* ── Europe/Berlin-Wandzeit ──────────────────────────────────────────── */
 
@@ -137,7 +138,7 @@ export type MinuteSplit = { total: number; night: number; sunday: number; holida
  * Wandzeit-Segmenten (Tagesgrenze + Nacht-Fenster-Grenzen), nicht
  * minute-für-minute — schnell auch für ganze Monate.
  */
-export function categorizeIntervals(intervals: Interval[], settings: PayrollSettings): MinuteSplit {
+export function categorizeIntervals(intervals: Interval[], settings: PayrollSettings, region: Region = DEFAULT_REGION): MinuteSplit {
   const split: MinuteSplit = { total: 0, night: 0, sunday: 0, holiday: 0 };
   const bounds = [timeToMin(settings.nightFrom), timeToMin(settings.nightTo), 1440];
   for (const [a, b] of intervals) {
@@ -150,7 +151,7 @@ export function categorizeIntervals(intervals: Interval[], settings: PayrollSett
       const segEnd = Math.min(b, dayEnd > cursor ? dayEnd : b);
       const [yy, mm, dd] = p.dateStr.split("-").map(Number);
       const isSunday = new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay() === 0;
-      const isHoliday = germanHolidays(yy).has(p.dateStr);
+      const isHoliday = holidaysOf(yy, region).has(p.dateStr);
       let wallMin = p.minutesOfDay;
       let cur = cursor;
       while (cur < segEnd) {
@@ -243,7 +244,7 @@ export async function payrollMonth(
     // Nur freigegebene Zeiten — eine freigegebene Korrektur ersetzt ihr
     // Original (Sicherheits-Runde, lib/approval.effectiveApproved).
     const approved = effectiveApproved(monthShifts);
-    const split = categorizeIntervals(approved.flatMap(workedIntervals), settings);
+    const split = categorizeIntervals(approved.flatMap(workedIntervals), settings, regionOf(company));
     const breakMinutes = Math.round(approved.reduce((sum, s) => sum + breakMsTotal(s), 0) / 60000);
     const driveMinutes = Math.round(approved.reduce((sum, s) => sum + driveMsTotal(s), 0) / 60000);
 
@@ -254,7 +255,7 @@ export async function payrollMonth(
       if (a.userEmail.toLowerCase() !== person.email.toLowerCase() || a.status !== "genehmigt") continue;
       if (a.to < start || a.from > end) continue;
       const clipped = { from: a.from < start ? start : a.from, to: a.to > end ? end : a.to };
-      const days = absenceWorkdays(clipped, workdays);
+      const days = absenceWorkdays(clipped, workdays, a.kind === "urlaub" ? regionOf(company) : undefined);
       if (a.kind === "urlaub") vacationDays += days;
       else if (a.kind === "krank") sickDays += days;
       else otherDays += days;

@@ -71,6 +71,11 @@ Kleintext.
 | Überschrift jeder Seite | `.page-title` in `styles/pages.css`: überall 38 px am Desktop, dieselbe Stelle wie „Guten Tag". Nie eigene Größen setzen |
 | Mit Aven sprechen | `AvenVoice.tsx` (Ereignis `schifta:voice`), Server `api/ai/ask` mit `voice: true`, ab Plus |
 | Gruppen-Chat | `lib/chat.ts` (`room:team`, `room:<Objekt>`), steht in derselben Liste wie Personen |
+| Land und Region | `lib/region.ts` (Regeln, aktive Region im Browser), `lib/region-server.ts` (`regionOf`), `lib/holidays.ts`. Feiertage nie anderswo rechnen |
+| Wissen, Kurse, Beiträge | `lib/wissen.ts`: eine Quelle für App, iPhone und `/blog`. Löhne und Gesetze tragen Stand und Quelle |
+| Vor Ort am Objekt | `lib/onsite*.ts`, `OnSite.tsx`: Reinigungsart (Pflicht beim Anlegen), Putzmittel, Tuchfarben |
+| Geräte | `DevicesView.tsx`, `lib/device-guides.ts`, Zeichnungen in `public/geraete`; Defekt mit Schätzung über `api/devices/ai` |
+| Kopfkarte einer Seite | `PageHero.tsx`, auch für den leeren Zustand |
 | Beitritt und Willkommen | `lib/join-news.ts` meldet an beide Seiten, `JoinOverlay.tsx` zeigt es |
 | PDF-Berichte | `PdfTiles.tsx`, Server `api/export/pdf` (`times`, `plan`, `history`, `object`, `all`) |
 | Dein Profil (Event `schifta:profile`) | `src/components/ProfileSheet.tsx` (App: `ProfilePanel.swift`) |

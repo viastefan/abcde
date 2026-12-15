@@ -1,0 +1,228 @@
+/**
+ * Wissen (Stefan, 15.12.2026): Regeln je Land, Kurse für die Reinigung und
+ * Beiträge. EINE Quelle für App (/api/wissen), iPhone und Website (/blog).
+ * Zahlen tragen ihren Stand und einen Link zur amtlichen Stelle; es ist eine
+ * Orientierung, keine Rechtsberatung. Bei neuen Löhnen: RULE_CARDS anpassen.
+ */
+import { holidaysOf } from "./holidays";
+import { stateName, STATES, type Country, type Region } from "./region";
+
+export const WISSEN_STAND = "15. Dezember 2026";
+
+export type RuleCard = { id: string; icon: string; title: string; value: string; text: string; source: string; url: string };
+
+export const RULE_CARDS: Record<Country, RuleCard[]> = {
+  DE: [
+    { id: "lohn", icon: "geld", title: "Mindestlohn in der Reinigung", value: "15,00 € bis Jahresende", text: "Lohngruppe 1 mindestens 15,00 €, Glas und Fassade 18,40 €. Beides läuft am 31. Dezember 2026 aus. Einen neuen Tarifvertrag gibt es noch nicht. Ab Januar gilt ohne eigenen Tarifanspruch der gesetzliche Mindestlohn von 14,60 €.", source: "IG BAU", url: "https://igbau.de/Gebaeudereiniger-Handwerk-Dann-muss-die-Arbeit-eben-stillstehen..html" },
+    { id: "pause", icon: "sanduhr", title: "Pause", value: "30 Minuten ab 6 Stunden", text: "Wer mehr als 6 Stunden arbeitet, macht 30 Minuten Pause, bei mehr als 9 Stunden 45 Minuten. Teilen geht, jeder Teil dauert mindestens 15 Minuten.", source: "§ 4 ArbZG", url: "https://www.gesetze-im-internet.de/arbzg/__4.html" },
+    { id: "ruhe", icon: "uhr", title: "Ruhe zwischen zwei Schichten", value: "11 Stunden", text: "Nach Feierabend liegen 11 Stunden bis zum nächsten Beginn. Schifta warnt, wenn der Plan das verletzt.", source: "§ 5 ArbZG", url: "https://www.gesetze-im-internet.de/arbzg/__5.html" },
+    { id: "max", icon: "kalender", title: "Längster Arbeitstag", value: "8, höchstens 10 Stunden", text: "Bis zu 10 Stunden sind erlaubt, wenn der Schnitt über sechs Monate bei 8 Stunden am Werktag bleibt.", source: "§ 3 ArbZG", url: "https://www.gesetze-im-internet.de/arbzg/__3.html" },
+    { id: "urlaub", icon: "home", title: "Urlaub", value: "mindestens 4 Wochen", text: "Bei fünf Arbeitstagen sind das 20 Tage. Der Rahmentarif der Gebäudereinigung gibt mehr. Feiertage zählen nie als Urlaubstag, Schifta zieht sie ab.", source: "§ 3 BUrlG", url: "https://www.gesetze-im-internet.de/burlg/__3.html" },
+    { id: "zeit", icon: "aufgaben", title: "Zeiten aufschreiben", value: "spätestens nach 7 Tagen", text: "Beginn, Ende und Dauer müssen festgehalten und zwei Jahre aufbewahrt werden. Das macht Schifta bei jedem Start und Ende.", source: "§ 17 MiLoG", url: "https://www.gesetze-im-internet.de/milog/__17.html" },
+    { id: "ausweis", icon: "vertrag", title: "Ausweis dabeihaben", value: "bei jedem Einsatz", text: "In der Gebäudereinigung muss jede Person Ausweis oder Pass mitführen und dem Zoll zeigen können.", source: "§ 2a SchwarzArbG", url: "https://www.gesetze-im-internet.de/schwarzarbg_2004/__2a.html" },
+  ],
+  AT: [
+    { id: "lohn", icon: "geld", title: "Lohn laut Kollektivvertrag", value: "ab 12,37 € im Jahr 2026", text: "Der Kollektivvertrag gilt für alle Betriebe der Denkmal-, Fassaden- und Gebäudereinigung. Ab 1. Jänner 2027 steigen die Löhne im Schnitt um 3,6 Prozent. Die genaue Lohngruppe steht in der Lohnordnung.", source: "WKO", url: "https://www.wko.at/gewerbe-handwerk/chemische-gewerbe/denkmal-fassade-gebaeude/kollektivvertrag" },
+    { id: "pause", icon: "sanduhr", title: "Pause", value: "30 Minuten ab 6 Stunden", text: "Wer mehr als 6 Stunden arbeitet, macht mindestens eine halbe Stunde Pause.", source: "USP, § 11 AZG", url: "https://www.usp.gv.at/mitarbeiter-und-gesundheit/urlaub-und-arbeitszeit/ruhezeiten.html" },
+    { id: "ruhe", icon: "uhr", title: "Ruhe zwischen zwei Schichten", value: "11 Stunden", text: "Die tägliche Ruhezeit beträgt mindestens 11 Stunden. Schifta warnt, wenn der Plan das verletzt.", source: "WKO, § 12 AZG", url: "https://www.wko.at/arbeitszeit/uebersicht" },
+    { id: "max", icon: "kalender", title: "Längster Arbeitstag", value: "höchstens 12 Stunden", text: "Üblich sind 8 Stunden am Tag und 40 in der Woche. Mit Überstunden sind 12 und 60 die Grenze, im Schnitt nicht mehr als 48 Stunden in der Woche.", source: "WKO, § 9 AZG", url: "https://www.wko.at/oe/arbeitszeit/uebersicht" },
+    { id: "urlaub", icon: "home", title: "Urlaub", value: "5 Wochen", text: "Das sind 25 Arbeitstage bei einer Fünf-Tage-Woche. Feiertage zählen nicht als Urlaubstag, Schifta zieht sie ab.", source: "§ 2 UrlG", url: "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008376" },
+    { id: "zeit", icon: "aufgaben", title: "Zeiten aufschreiben", value: "Beginn, Ende, Pausen", text: "Der Betrieb führt Aufzeichnungen über die geleisteten Stunden und zeigt sie dem Arbeitsinspektorat auf Verlangen.", source: "§ 26 AZG", url: "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008238" },
+    { id: "ausweis", icon: "vertrag", title: "Anmelden vor dem ersten Einsatz", value: "bei der ÖGK", text: "Neue Mitarbeiter müssen vor Arbeitsbeginn bei der Österreichischen Gesundheitskasse angemeldet sein.", source: "ÖGK", url: "https://www.gesundheitskasse.at" },
+  ],
+  CH: [
+    { id: "lohn", icon: "geld", title: "Mindestlohn laut GAV", value: "21.40 CHF", text: "So viel gibt es ab 2026 pro Stunde in der Unterhaltsreinigung der Deutschschweiz, ab 2028 sind es 21.95 CHF. Einzelne Kantone haben eigene Mindestlöhne, dann gilt der höhere.", source: "Unia, GAV Reinigung 2026 bis 2029", url: "https://unia.ch/fileadmin/user_upload/Beruf-Branchen/Reinigung/PB32813_Falzflyer_DE_GAV_Reinigung_def.pdf" },
+    { id: "pause", icon: "sanduhr", title: "Pause", value: "15, 30 oder 60 Minuten", text: "Über 5½ Stunden Arbeit 15 Minuten, über 7 Stunden 30 Minuten, über 9 Stunden eine Stunde.", source: "SECO, Art. 15 ArG", url: "https://www.seco.admin.ch/arbeits-ruhezeiten" },
+    { id: "ruhe", icon: "uhr", title: "Ruhe zwischen zwei Schichten", value: "11 Stunden", text: "Einmal in der Woche dürfen es 8 Stunden sein, wenn der Schnitt über zwei Wochen stimmt.", source: "Kanton Zürich, Art. 15a ArG", url: "https://www.zh.ch/de/wirtschaft-arbeit/arbeitsbedingungen/arbeitsssicherheit-gesundheitsschutz/arbeits-ruhezeiten.html" },
+    { id: "max", icon: "kalender", title: "Höchstarbeitszeit", value: "50 Stunden pro Woche", text: "Für Büros und Industrie sind es 45 Stunden, für die Reinigung in der Regel 50. Der GAV setzt die normale Woche tiefer an.", source: "SECO, Art. 9 ArG", url: "https://www.seco.admin.ch/de/entsendung-arbeitszeitregelung" },
+    { id: "urlaub", icon: "home", title: "Ferien", value: "mindestens 4 Wochen", text: "Bis zum 20. Geburtstag sind es 5 Wochen. Feiertage zählen nicht als Ferientag, Schifta zieht sie ab.", source: "Art. 329a OR", url: "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de#art_329_a" },
+    { id: "nacht", icon: "glocke", title: "Nacht und Sonntag", value: "nur mit Bewilligung", text: "Nachtarbeit braucht eine Bewilligung. Für die Arbeit an Sonntagen und gleichgestellten Feiertagen gilt das ebenso.", source: "SECO", url: "https://www.seco.admin.ch/arbeits-ruhezeiten" },
+  ],
+};
+
+/** Gesetze zum Nachlesen, immer bei der amtlichen Stelle. */
+export const LAWS: Record<Country, { title: string; text: string; url: string }[]> = {
+  DE: [
+    { title: "Arbeitszeitgesetz", text: "Arbeitszeit, Pausen, Ruhe, Sonn- und Feiertage", url: "https://www.gesetze-im-internet.de/arbzg/" },
+    { title: "Mindestlohngesetz", text: "Lohnuntergrenze und Aufzeichnung", url: "https://www.gesetze-im-internet.de/milog/" },
+    { title: "Bundesurlaubsgesetz", text: "Anspruch, Krankheit im Urlaub", url: "https://www.gesetze-im-internet.de/burlg/" },
+    { title: "Entgeltfortzahlungsgesetz", text: "Lohn bei Krankheit und an Feiertagen", url: "https://www.gesetze-im-internet.de/entgfg/" },
+    { title: "Gefahrstoffverordnung", text: "Umgang mit Reinigungsmitteln", url: "https://www.gesetze-im-internet.de/gefstoffv_2010/" },
+  ],
+  AT: [
+    { title: "Arbeitszeitgesetz", text: "Arbeitszeit, Pausen, Ruhe", url: "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008238" },
+    { title: "Arbeitsruhegesetz", text: "Wochenende und Feiertage", url: "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008541" },
+    { title: "Kollektivvertrag Reinigung", text: "Löhne, Zuschläge, Kündigung", url: "https://www.wko.at/gewerbe-handwerk/chemische-gewerbe/denkmal-fassade-gebaeude/kollektivvertrag" },
+  ],
+  CH: [
+    { title: "Arbeitsgesetz", text: "Arbeits- und Ruhezeiten, Pausen", url: "https://www.seco.admin.ch/arbeits-ruhezeiten" },
+    { title: "GAV Reinigung Deutschschweiz", text: "Löhne, 13. Monatslohn, Ferien", url: "https://unia.ch/fileadmin/user_upload/Beruf-Branchen/Reinigung/gav_broschure_de_web-1763457929.pdf" },
+    { title: "Obligationenrecht", text: "Arbeitsvertrag ab Art. 319", url: "https://www.fedlex.admin.ch/eli/cc/27/317_321_377/de" },
+  ],
+};
+
+/* ── Kurse ─────────────────────────────────────────────────────────── */
+
+export type Lesson = { title: string; points: string[]; tip?: string };
+export type Question = { q: string; options: string[]; right: number; why: string };
+export type Course = { id: string; title: string; text: string; icon: string; tone: string; lessons: Lesson[]; quiz: Question[] };
+
+export const COURSES: Course[] = [
+  {
+    id: "grundlagen", title: "Sauber von Anfang an", text: "Die Reihenfolge, die jede Reinigung leichter macht.", icon: "aufgaben", tone: "#c2581f",
+    lessons: [
+      { title: "Erst schauen, dann putzen", points: ["Geh einmal durch den Raum, bevor du anfängst.", "Lüften, Licht an, Schäden merken und in Schifta melden.", "Persönliche Dinge auf Schreibtischen bleiben liegen, wo sie sind."], tip: "Ein Foto vorher erspart dir später Diskussionen." },
+      { title: "Die drei Richtungen", points: ["Von oben nach unten, damit Staub nicht auf Sauberes fällt.", "Von sauber nach schmutzig, damit du nichts verteilst.", "Von hinten zur Tür, damit du nicht über den nassen Boden gehst."] },
+      { title: "Vier Farben, vier Bereiche", points: ["Rot: Toilette und Urinal.", "Gelb: Waschbecken, Fliesen und Armaturen.", "Blau: Tische, Türen und andere Oberflächen.", "Grün: Küche, in Praxen oft auch der Patientenbereich."], tip: "Manche Häuser haben eigene Farben. Dann gilt der Plan vor Ort." },
+      { title: "Das Tuch richtig falten", points: ["Zweimal falten ergibt acht saubere Flächen.", "Für jede neue Stelle eine frische Seite nehmen.", "Ein benutztes Tuch kommt nie zurück in den sauberen Eimer."] },
+    ],
+    quiz: [
+      { q: "Womit fängst du im Büro an?", options: ["Mit dem Boden", "Mit den Flächen oben", "Mit dem Papierkorb am Ausgang"], right: 1, why: "Staub fällt nach unten. Der Boden kommt zum Schluss." },
+      { q: "Wofür steht das rote Tuch?", options: ["Küche", "Schreibtisch", "Toilette und Urinal"], right: 2, why: "Rot bleibt in der Toilette und kommt nirgendwo anders hin." },
+      { q: "Wie oft lässt sich ein zweimal gefaltetes Tuch nutzen?", options: ["Zweimal", "Achtmal", "So oft man will"], right: 1, why: "Gefaltet hat es acht Flächen. Danach ist ein frisches dran." },
+    ],
+  },
+  {
+    id: "sanitaer", title: "Bad und WC", text: "Hygienisch sauber, ohne Keime zu verteilen.", icon: "freigabe", tone: "#2c7be5",
+    lessons: [
+      { title: "Einwirken lassen", points: ["WC-Reiniger zuerst unter den Rand geben.", "Während er wirkt, kümmerst du dich um Spiegel und Becken.", "Die Zeit auf der Flasche ist kein Vorschlag: vorher löst sich der Kalk nicht."] },
+      { title: "Die richtige Reihenfolge", points: ["Spiegel und Ablagen, dann Waschbecken und Armaturen.", "Danach Spender auffüllen und Griffe abwischen.", "Das WC kommt zuletzt, der Boden ganz am Ende."] },
+      { title: "Was oft vergessen wird", points: ["Türklinke, Lichtschalter und Spültaste fasst jeder an.", "Die Unterseite der Brille und die Scharniere.", "Der Sockel hinter der Toilette."], tip: "Riecht es trotz sauberem Becken, liegt es meist am Bodenablauf. Etwas Wasser hineingeben." },
+      { title: "Schutz für dich", points: ["Handschuhe tragen und nach dem WC wechseln.", "Hände waschen, auch wenn du Handschuhe anhattest.", "Saure und chlorhaltige Reiniger nie zusammen verwenden."] },
+    ],
+    quiz: [
+      { q: "Was kommt zuletzt?", options: ["Waschbecken", "Spiegel", "Boden"], right: 2, why: "Erst alles oben, dann das WC, der Boden zum Schluss." },
+      { q: "Warum wirkt der WC-Reiniger erst ein?", options: ["Damit es gut riecht", "Damit sich Kalk und Urinstein lösen", "Damit er trocknet"], right: 1, why: "Die Säure braucht Zeit. Danach reicht wenig Kraft." },
+      { q: "Du trägst Handschuhe. Musst du dir danach die Hände waschen?", options: ["Ja", "Nein"], right: 0, why: "Beim Ausziehen berührst du fast immer die Außenseite." },
+    ],
+  },
+  {
+    id: "chemie", title: "Mittel sicher einsetzen", text: "Was sauer, neutral und alkalisch heißt und was nie zusammenkommt.", icon: "preise", tone: "#2f9a5c",
+    lessons: [
+      { title: "Sauer, neutral, alkalisch", points: ["Sauer (pH unter 7) löst Kalk, Rost und Urinstein.", "Neutral (um 7) ist richtig für fast jede tägliche Fläche.", "Alkalisch (über 7) löst Fett und alten Schmutz."], tip: "Marmor und andere Kalksteine vertragen keine Säure, auch keinen Essig." },
+      { title: "Niemals mischen", points: ["Chlorreiniger und Säure ergeben giftiges Chlorgas.", "Auch im Eimer gilt: erst ausspülen, dann das nächste Mittel.", "Ist es doch passiert: raus, lüften, Notruf 112, in der Schweiz 144."] },
+      { title: "Richtig dosieren", points: ["Erst das kalte Wasser, dann das Mittel.", "Dosierhilfe benutzen, nicht nach Gefühl schütten.", "Mehr Mittel macht nicht sauberer, es hinterlässt Streifen und Kleber für neuen Schmutz."] },
+      { title: "Was auf der Flasche steht", points: ["Das rote Viereck mit Zeichen warnt vor der Gefahr.", "Zu jedem Gefahrstoff gibt es eine Betriebsanweisung vom Betrieb.", "Nie in Trinkflaschen umfüllen und jede Sprühflasche beschriften."] },
+    ],
+    quiz: [
+      { q: "Womit löst du Kalk am Wasserhahn?", options: ["Saurer Reiniger", "Fettlöser", "Glasreiniger"], right: 0, why: "Kalk löst sich in Säure. Danach gut mit Wasser nachwischen." },
+      { q: "Was entsteht aus Chlorreiniger und WC-Säure?", options: ["Ein besserer Reiniger", "Giftiges Gas", "Nichts"], right: 1, why: "Chlorgas greift die Lunge an. Nie mischen, auch nicht nacheinander ohne Spülen." },
+      { q: "Welcher Reiniger darf auf Marmor?", options: ["Essigreiniger", "Neutralreiniger", "Entkalker"], right: 1, why: "Säure frisst sich in Kalkstein und macht ihn stumpf." },
+    ],
+  },
+  {
+    id: "glas", title: "Fenster ohne Streifen", text: "Einwaschen, abziehen, fertig.", icon: "objekte", tone: "#0f8fa8",
+    lessons: [
+      { title: "Das Werkzeug", points: ["Einwascher, Abzieher mit frischem Gummi, zwei Tücher.", "Lauwarmes Wasser mit wenigen Tropfen Glasreiniger.", "Ein kleiner Riss im Gummi zieht bei jedem Zug einen Streifen."] },
+      { title: "Einwaschen und abziehen", points: ["Rahmen zuerst, sonst läuft später Schmutz aufs Glas.", "Glas gleichmäßig einwaschen, bis in die Ecken.", "Oben waagerecht ansetzen, Bahn für Bahn, jede überlappt die vorige ein Stück.", "Nach jedem Zug das Gummi am Tuch abwischen."], tip: "Nicht in praller Sonne: das Wasser trocknet schneller, als du ziehst." },
+      { title: "Aufkleber und Farbe", points: ["Der Glashobel gleitet nur auf nassem Glas und nur in eine Richtung.", "Auf Einscheiben-Sicherheitsglas kann er Kratzer ziehen: vorher den Stempel in der Ecke suchen und nachfragen."] },
+      { title: "Hoch oben", points: ["Eine Leiter ist für kurze Arbeiten da, mit zwei Händen frei arbeitest du nicht.", "Nicht auf die obersten Sprossen steigen.", "Ist es dir zu hoch, sag es. Das ist richtig und kein Problem."] },
+    ],
+    quiz: [
+      { q: "Es bleiben immer Streifen an derselben Stelle. Woran liegt das?", options: ["Zu viel Wasser", "Das Gummi hat einen Riss", "Falsches Fenster"], right: 1, why: "Gummi umdrehen oder wechseln, dann ist der Streifen weg." },
+      { q: "Was putzt du zuerst?", options: ["Das Glas", "Den Rahmen", "Die Fensterbank"], right: 1, why: "Sonst läuft Schmutzwasser vom Rahmen über das fertige Glas." },
+    ],
+  },
+  {
+    id: "maschinen", title: "Böden und Maschinen", text: "Sauger, Einscheibe und Scheuersaugmaschine sicher bedienen.", icon: "geraet", tone: "#7a5af0",
+    lessons: [
+      { title: "Vor dem Start", points: ["Kabel und Stecker ansehen: was beschädigt ist, bleibt aus.", "Warnschild aufstellen, bevor der Boden nass wird.", "Kleine Dinge vom Boden nehmen, große umfahren."], tip: "Ist etwas kaputt, melde es in Schifta unter Geräte. Mit Foto geht die Reparatur schneller." },
+      { title: "Feucht wischen", points: ["In Achten rückwärts zur Tür arbeiten.", "Bezug wechseln, sobald er Schmutz verteilt.", "Holz und Laminat nur nebelfeucht."] },
+      { title: "Scheuersaugmaschine", points: ["Frischwasser füllen, Mittel mit wenig Schaum dosieren.", "Bürste und Saugfuß absenken, dann langsam geradeaus.", "Bahnen eine Handbreit überlappen, in Kurven auf Wasserreste achten.", "Nach der Arbeit Schmutzwasser leeren, Tank offen trocknen lassen, Akku laden."] },
+      { title: "Der richtige Boden", points: ["PVC und Linoleum: neutral, Linoleum nie stark alkalisch.", "Feinsteinzeug: viel Wasser, gut absaugen.", "Teppich: bürstsaugen, Flecken tupfen, nicht reiben."] },
+    ],
+    quiz: [
+      { q: "Das Kabel vom Sauger ist eingerissen. Was tust du?", options: ["Abkleben und weitermachen", "Nicht benutzen und melden", "Vorsichtig benutzen"], right: 1, why: "Ein beschädigtes Kabel kann einen Stromschlag geben." },
+      { q: "Wie bewegst du dich beim Wischen?", options: ["Rückwärts zur Tür", "Vorwärts von der Tür weg", "Im Kreis"], right: 0, why: "So läufst du nicht über die nasse Fläche." },
+    ],
+  },
+  {
+    id: "firma", title: "Dein eigener Betrieb", text: "Vom ersten Auftrag bis zum Team.", icon: "vertrag", tone: "#b0792b",
+    lessons: [
+      { title: "Anmelden", points: ["Deutschland: Gewerbe anmelden und in das Verzeichnis der Handwerkskammer eintragen. Ein Meisterbrief ist nicht nötig. Dazu die Berufsgenossenschaft BG BAU.", "Österreich: Denkmal-, Fassaden- und Gebäudereinigung ist ein reglementiertes Gewerbe mit Befähigungsnachweis. Was ohne geht, sagt dir die Wirtschaftskammer.", "Schweiz: als selbstständig bei der Ausgleichskasse anmelden, ab 100 000 CHF Umsatz ins Handelsregister."] },
+      { title: "Deinen Stundensatz finden", points: ["Lohn plus Nebenkosten plus Urlaub, Krankheit und Feiertage ergibt die echten Kosten pro Stunde.", "Dazu Material, Fahrt, Versicherung und Verwaltung.", "Erst dann kommt der Gewinn. Wer ihn vergisst, arbeitet umsonst."], tip: "Zähl nach: von 260 Arbeitstagen bleiben nach Urlaub, Feiertagen und Krankheit oft rund 210." },
+      { title: "Das erste Angebot", points: ["Immer vor Ort ansehen, Räume messen, Fotos machen.", "Schreib auf, was drin ist und was nicht.", "Turnus, Uhrzeit, Schlüssel und Ansprechpartner gehören in den Vertrag."] },
+      { title: "Der erste Mitarbeiter", points: ["Vor dem ersten Tag anmelden und den Vertrag unterschreiben.", "Einweisen: Räume, Mittel, Geräte, Alarmanlage.", "Zeiten von Anfang an sauber erfassen."] },
+    ],
+    quiz: [
+      { q: "Was gehört in den Stundensatz?", options: ["Nur der Lohn", "Lohn und Material", "Lohn, Nebenkosten, Ausfalltage, Material, Fahrt und Gewinn"], right: 2, why: "Alles, was du bezahlst, muss der Auftrag tragen." },
+      { q: "Wann schaust du dir das Objekt an?", options: ["Vor dem Angebot", "Am ersten Arbeitstag", "Wenn es Beschwerden gibt"], right: 0, why: "Ohne Besichtigung rätst du beim Preis." },
+    ],
+  },
+];
+
+/* ── Beiträge ──────────────────────────────────────────────────────── */
+
+export type Block = { h?: string; p?: string; list?: string[]; link?: { label: string; url: string } };
+export type Article = { slug: string; title: string; text: string; img: string; tag: string; date: string; iso: string; countries?: Country[]; body: Block[] };
+
+export const ARTICLES: Article[] = [
+  {
+    slug: "mindestlohn-gebaeudereinigung-2027", title: "Mindestlohn 2027: Was ohne neuen Tarifvertrag gilt", text: "Die Verhandlungen sind gescheitert. Das heißt es ab Januar für Betriebe und Teams.", img: "/photos/team-einsatz-1.jpg", tag: "Lohn", date: "15. Dezember 2026", iso: "2026-12-15", countries: ["DE"],
+    body: [
+      { p: "Am 8. Dezember 2026 endete die vierte Tarifrunde zwischen der IG BAU und dem Bundesinnungsverband ohne Einigung. Der Mindestlohn-Tarifvertrag mit 15,00 € in Lohngruppe 1 und 18,40 € in Lohngruppe 6 läuft am 31. Dezember aus." },
+      { h: "Was ab Januar gilt", p: "Wer keinen eigenen Anspruch aus einem Tarifvertrag hat, bekommt ab dem 1. Januar 2027 mindestens den gesetzlichen Mindestlohn von 14,60 €. Bestehende Arbeitsverträge, in denen ein höherer Lohn steht, gelten weiter. In tarifgebundenen Betrieben wirken die Löhne von 2026 für bestehende Arbeitsverhältnisse nach." },
+      { h: "Was du jetzt tun kannst", list: ["Verträge durchsehen: Steht dort ein fester Betrag oder nur „Tariflohn“?", "Mit dem Team offen reden. Wer den Lohn hält, hält auch die Leute.", "Angebote für 2027 mit Luft rechnen. Zuletzt standen 15,47 € ab Mai im Raum.", "Warnstreiks sind möglich. Plane für wichtige Objekte eine Vertretung ein."] },
+      { p: "Schifta rechnet mit dem Stundenlohn, den du je Person einträgst. Ändert sich der Tarif, passt du ihn an einer Stelle an." },
+      { link: { label: "Mitteilung der IG BAU", url: "https://igbau.de/Gebaeudereiniger-Handwerk-Dann-muss-die-Arbeit-eben-stillstehen..html" } },
+    ],
+  },
+  {
+    slug: "pausen-und-ruhezeiten", title: "Pausen und Ruhezeiten in drei Ländern", text: "Deutschland, Österreich und die Schweiz im Vergleich.", img: "/photos/buero-kunde-1.jpg", tag: "Recht", date: "15. Dezember 2026", iso: "2026-12-15",
+    body: [
+      { p: "Elf Stunden Ruhe zwischen zwei Schichten gelten in allen drei Ländern. Bei der Pause gehen sie auseinander." },
+      { h: "Deutschland", list: ["Mehr als 6 Stunden: 30 Minuten", "Mehr als 9 Stunden: 45 Minuten", "Höchstens 10 Stunden am Tag, im Schnitt 8"] },
+      { h: "Österreich", list: ["Mehr als 6 Stunden: 30 Minuten", "Höchstens 12 Stunden am Tag und 60 in der Woche, im Schnitt 48"] },
+      { h: "Schweiz", list: ["Mehr als 5½ Stunden: 15 Minuten", "Mehr als 7 Stunden: 30 Minuten", "Mehr als 9 Stunden: 60 Minuten", "Höchstens 50 Stunden in der Woche, in Büros und Industrie 45"] },
+      { h: "Typische Falle", p: "Abends bis 22 Uhr in der Schule, morgens um 6 Uhr in der Praxis: Das sind nur acht Stunden Ruhe. Schifta kennt die Regeln deines Landes und warnt vor dem Speichern." },
+    ],
+  },
+  {
+    slug: "reinigungsfirma-gruenden", title: "Reinigungsfirma gründen: die ersten zehn Schritte", text: "Von der Anmeldung bis zum ersten Auftrag, ohne Umwege.", img: "/photos/reinigungswagen-1.jpg", tag: "Gründen", date: "15. Dezember 2026", iso: "2026-12-15",
+    body: [
+      { p: "Die Reinigung ist einer der schnellsten Wege in die Selbstständigkeit. Geld verdient aber nur, wer von Anfang an richtig rechnet." },
+      { h: "Anmelden", list: ["In Deutschland: Gewerbeamt, Handwerkskammer (zulassungsfreies Handwerk), Finanzamt und BG BAU", "In Österreich: Gewerbebehörde, vorher bei der Wirtschaftskammer klären, welches Gewerbe passt", "In der Schweiz: Ausgleichskasse, bei mehr als 100 000 CHF Umsatz Handelsregister"] },
+      { h: "Absichern", list: ["Betriebshaftpflicht mit Schlüsselverlust", "Bearbeitungsschäden einschließen: der Kratzer im Glas ist der häufigste Fall"] },
+      { h: "Rechnen", p: "Ein Lohn von 15 € kostet den Betrieb mit Nebenkosten, Urlaub, Feiertagen und Krankheit deutlich über 20 € je geleisteter Stunde. Dazu kommen Material, Fahrt und Verwaltung. Erst danach beginnt der Gewinn." },
+      { h: "Die ersten Aufträge", list: ["Praxen, Kanzleien und kleine Büros in deiner Nähe ansprechen", "Besichtigung anbieten und das Angebot am selben Tag schicken", "Nach vier Wochen gemeinsam durchgehen und den Bericht dalassen"] },
+      { p: "Im Kurs „Dein eigener Betrieb“ in der App gehst du das Schritt für Schritt durch." },
+    ],
+  },
+  {
+    slug: "vier-farben-system", title: "Rot, Gelb, Blau, Grün: warum Tücher Farben haben", text: "Das einfachste Mittel gegen Keime am falschen Ort.", img: "/photos/material-1.jpg", tag: "Reinigung", date: "15. Dezember 2026", iso: "2026-12-15",
+    body: [
+      { p: "Wer mit demselben Tuch erst das WC und dann die Teeküche wischt, verteilt Keime. Farben verhindern das ohne viele Worte und in jeder Sprache." },
+      { h: "So ist es üblich", list: ["Rot: Toilette und Urinal", "Gelb: Waschbecken, Fliesen, Armaturen", "Blau: Tische, Regale, Türen", "Grün: Küche, in Praxen oft der Patientenbereich"] },
+      { h: "So klappt es im Team", list: ["Eimer und Tücher in derselben Farbe", "Ein Aushang im Putzraum und der Hinweis im Objekt in Schifta", "Benutzte Tücher sofort in den Wäschesack"] },
+    ],
+  },
+  {
+    slug: "rundgang-der-den-kunden-haelt", title: "Der Rundgang, der den Kunden hält", text: "Zehn Minuten im Monat, die mehr bringen als jeder Rabatt.", img: "/photos/reinigung-einsatz.jpg", tag: "Qualität", date: "15. Dezember 2026", iso: "2026-12-15",
+    body: [
+      { p: "Die meisten Verträge enden nicht wegen einer schlechten Reinigung. Sie enden, weil niemand zugehört hat. Ein kurzer Rundgang ändert das." },
+      { h: "So läuft er ab", list: ["Einmal im Monat, immer mit Ansprechpartner", "Gutes zuerst zeigen, dann die offenen Punkte", "Jeden Punkt mit Foto und einem Satz festhalten", "Bericht noch am selben Tag schicken"] },
+      { h: "Was in den Bericht gehört", p: "Drei Stufen reichen: in Ordnung, zu verbessern, dringend. Zu jedem dringenden Punkt ein Name und ein Datum. Beim nächsten Rundgang fängst du genau dort an." },
+    ],
+  },
+];
+
+export const articleOf = (slug: string) => ARTICLES.find((a) => a.slug === slug) || null;
+
+/** Die nächsten Feiertage einer Region ab einem Tag. */
+export function nextHolidays(region: Region, from: string, n = 4): { date: string; name: string }[] {
+  const y = Number(from.slice(0, 4));
+  return [...holidaysOf(y, region), ...holidaysOf(y + 1, region)].filter(([d]) => d >= from).slice(0, n).map(([date, name]) => ({ date, name }));
+}
+
+/** Alle Feiertage eines Jahres mit den Regionen, in denen sie gelten (Website). */
+export function holidayTable(country: Country, year: number): { date: string; name: string; states: string[] | null }[] {
+  const all = STATES[country].map(([id]) => id);
+  const rows = new Map<string, { date: string; name: string; states: string[] }>();
+  for (const state of all)
+    for (const [date, name] of holidaysOf(year, { country, state })) {
+      const row = rows.get(date + name) || { date, name, states: [] };
+      row.states.push(stateName({ country, state }));
+      rows.set(date + name, row);
+    }
+  return [...rows.values()].sort((a, b) => a.date.localeCompare(b.date)).map((r) => ({ ...r, states: r.states.length === all.length ? null : r.states }));
+}

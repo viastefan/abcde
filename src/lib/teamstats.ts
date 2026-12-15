@@ -6,6 +6,7 @@
 import { entriesAt, shiftsAt } from "./workdata";
 import { effectiveApproved } from "./approval";
 import { companyMembers } from "./company";
+import { regionOf } from "./region-server";
 import { berlinDateStr } from "./planist";
 import { listAbsences, listEntries } from "./planning";
 import { listJson } from "./store";
@@ -120,7 +121,7 @@ export async function teamMonthStats(
       if (a.userEmail.toLowerCase() !== person.email.toLowerCase() || a.status !== "genehmigt") continue;
       if (a.to < start || a.from > end) continue;
       const clipped = { from: a.from < start ? start : a.from, to: a.to > end ? end : a.to };
-      const days = absenceWorkdays(clipped, workdays);
+      const days = absenceWorkdays(clipped, workdays, a.kind === "urlaub" ? regionOf(company) : undefined);
       if (a.kind === "urlaub") vacationDays += days;
       else if (a.kind === "krank") sickDays += days;
       else otherDays += days;

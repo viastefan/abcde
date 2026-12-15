@@ -1,3 +1,4 @@
+import { countryPlanning } from "./region-server";
 import { entriesAt } from "./workdata";
 import { randomUUID } from "crypto";
 import { getAvailabilityV2, listExceptions, windowsForDate, withinWindows } from "./availability2";
@@ -34,7 +35,8 @@ import {
  */
 
 export function planningSettings(company: Company | null | undefined): PlanningSettings {
-  return { ...DEFAULT_PLANNING, ...(company?.planning || {}) };
+  const land = countryPlanning(company);
+  return { ...DEFAULT_PLANNING, ...land, ...(company?.planning || {}), country: land.country };
 }
 
 const schedulePrefix = (email: string) => `tmax/schedule/${encodeURIComponent(email.toLowerCase())}/`;

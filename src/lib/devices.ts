@@ -19,9 +19,14 @@ export async function listDevices(companyId: string): Promise<Device[]> {
 
 /** Art-Vorschläge für das Formular (Freitext bleibt möglich). */
 export const DEVICE_KINDS = [
-  "Reinigungsmaschine",
   "Staubsauger",
+  "Scheuersaugmaschine",
+  "Einscheibenmaschine",
+  "Bohnermaschine",
   "Hochdruckreiniger",
+  "Dampfreiniger",
+  "Reinigungsmaschine",
+  "Leiter",
   "Fahrzeug",
   "Sonstiges",
 ] as const;

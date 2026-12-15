@@ -1,3 +1,4 @@
+import { breakFor } from "./region";
 import { shiftsAt } from "./workdata";
 import { berlinDateStr } from "./planist";
 import { absencePrefix } from "./planning";
@@ -57,12 +58,8 @@ export function vacationDaysOf(user: StoredUser, terms: EmployeeTerms | null): n
 }
 
 /* ── Pausen-Engine ──────────────────────────────────────────────── */
-/** Gesetzlich erforderliche Pause (ArbZG §4): >6–9 h → 30, >9 h → 45. */
-export function requiredBreakMinutes(workMinutes: number): number {
-  if (workMinutes > 9 * 60) return 45;
-  if (workMinutes > 6 * 60) return 30;
-  return 0;
-}
+/** Gesetzlich erforderliche Pause, je Land (lib/region.ts). */
+export const requiredBreakMinutes = breakFor;
 
 export type DayEval = {
   date: string;
@@ -113,7 +110,7 @@ export function evaluateDay(opts: {
   }
   const workMinutes = Math.round(workMs / 60000);
   const stampedBreakMinutes = Math.round(breakCountedMs / 60000);
-  const required = requiredBreakMinutes(workMinutes);
+  const required = requiredBreakMinutes(workMinutes, opts.settings.country);
   const applied = Math.max(stampedBreakMinutes, required);
   const extraDeduction = Math.max(0, required - stampedBreakMinutes);
   let net = Math.max(0, workMinutes - extraDeduction);

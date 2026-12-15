@@ -1,3 +1,4 @@
+import { holidaysOf } from "./holidays";
 export type GeoPoint = {
   lat: number;
   lng: number;
@@ -194,6 +195,8 @@ export type Company = {
   sites?: JobSite[];
   /** Planungs-Einstellungen (Integrationsplan): Ruhezeit, Wochen-Cap, Fehlzeiten-Modus, Rundung. */
   planning?: PlanningSettings;
+  /** Land und Bundesland oder Kanton: Feiertage, Pausen, Regeln (lib/region.ts). */
+  region?: import("./region").Region;
   /** Branche aus dem Anlege-Ablauf (Typeform-Sheet, 11.12.2026) — optional. */
   demo?: boolean;
   industry?: string;
@@ -735,6 +738,50 @@ export type TimeCorrection = {
  * Wartungs-/Prüf-Termin). Kräfte sehen die Geräte ihrer Objekte.
  * Fällige Wartung erzeugt einen Hinweis an den Admin (Job + Heute).
  */
+/** Kosten-Schätzung von Aven zu einem Defekt, immer mit Quellen. */
+export type DeviceEstimate = {
+  cause: string;
+  repairFrom?: number;
+  repairTo?: number;
+  newFrom?: number;
+  newTo?: number;
+  currency: "EUR" | "CHF";
+  advice: "reparieren" | "ersetzen";
+  why: string;
+  sources: { title: string; url: string }[];
+  at: string;
+};
+
+/** Gerät ist gerade woanders: wo, wie lange, wie es zurückkommt. */
+export type DeviceLoan = {
+  id: string;
+  siteId?: string;
+  siteName: string;
+  /** YYYY-MM-DD */
+  from: string;
+  until: string;
+  back: "abholen" | "bringen" | "fahrer";
+  /** Wo genau es steht, wo man es abholt, wer es hat. */
+  note?: string;
+  byEmail: string;
+  byName: string;
+  at: string;
+  returnedAt?: string;
+};
+export const LOAN_BACK: Record<DeviceLoan["back"], string> = { abholen: "Dort abholen", bringen: "Wird zurückgebracht", fahrer: "Fahrer nimmt es mit" };
+
+export type DeviceDefect = {
+  id: string;
+  text: string;
+  photoUrl?: string;
+  byEmail: string;
+  byName: string;
+  at: string;
+  doneAt?: string;
+  doneByName?: string;
+  estimate?: DeviceEstimate;
+};
+
 export type Device = {
   id: string;
   companyId: string;
@@ -748,6 +795,21 @@ export type Device = {
   /** Nächste Wartung/Prüfung (YYYY-MM-DD). */
   maintenanceDate?: string;
   note?: string;
+  /** Wie viele davon es dort gibt (fehlt = 1). */
+  count?: number;
+  brand?: string;
+  model?: string;
+  photoUrl?: string;
+  /** So wird es bedient: Schritte, Pflege, eine Warnung, Link zur Hersteller-Anleitung. */
+  steps?: string[];
+  care?: string[];
+  safety?: string;
+  manualUrl?: string;
+  /** Gemeldete Defekte, neuester zuerst. */
+  defects?: DeviceDefect[];
+  loan?: DeviceLoan;
+  /** Frühere Ausleihen, neueste zuerst. */
+  loans?: DeviceLoan[];
   createdBy: string;
   createdAt: string;
   updatedAt: string;
@@ -1147,8 +1209,9 @@ export function eachDate(from: string, to: string): string[] {
 }
 
 /** Abwesenheitstage, die auf Firmen-Arbeitstage fallen (so zählt das Urlaubskonto). */
-export function absenceWorkdays(absence: { from: string; to: string }, workdays: number[]): number {
-  return eachDate(absence.from, absence.to).filter((d) => workdays.includes(weekdayOf(d))).length;
+export function absenceWorkdays(absence: { from: string; to: string }, workdays: number[], region?: import("./region").Region): number {
+  // Mit Region: Feiertage kosten keinen Urlaubstag.
+  return eachDate(absence.from, absence.to).filter((d) => workdays.includes(weekdayOf(d)) && !(region && holidaysOf(Number(d.slice(0, 4)), region).has(d))).length;
 }
 
 /** Wochen-Verfügbarkeit eines Mitarbeiters: je Wochentag ein Zeitfenster oder „off" (nicht verfügbar). Fehlt der Tag, ist nichts hinterlegt. */
@@ -1614,6 +1677,8 @@ export type PlanningSettings = {
   absenceMode: "reduzieren" | "kompensieren";
   /** Rundung der Dauer in Minuten (0 = aus). */
   roundingDurationMinutes: number;
+  /** Land der Firma für die gesetzliche Pause (aus der Region, nie gespeichert). */
+  country?: import("./region").Country;
 };
 
 export const DEFAULT_PLANNING: PlanningSettings = {

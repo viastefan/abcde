@@ -22,6 +22,8 @@
 import { useEffect, useRef, useState } from "react";
 import { downscale } from "@/lib/photo";
 import type { JobSite } from "@/lib/types";
+import { ServicePicker } from "./OnSite";
+import type { Service } from "@/lib/onsite-data";
 import Sheet from "./Sheet";
 import AddressSearch, { type Addr } from "./AddressSearch";
 import { InviteMosaic } from "./InviteSheet";
@@ -63,6 +65,7 @@ export default function ProjectCreateSheet({
   const [lng, setLng] = useState("");
   const [radius, setRadius] = useState("200");
   const [note, setNote] = useState("");
+  const [services, setServices] = useState<Service[]>([]);
   const [busy, setBusy] = useState(false);
   // Runde 1 „Projekt als Master" (Stefan, 14.12.2026): Titelbild (Foto oder
   // automatisch Straßenansicht) und Einladungen direkt beim Anlegen.
@@ -164,7 +167,7 @@ export default function ProjectCreateSheet({
   }
 
   const complete =
-    name.trim() && street.trim() && zip.trim() && city.trim() && lat.trim() && lng.trim();
+    name.trim() && street.trim() && zip.trim() && city.trim() && lat.trim() && lng.trim() && (editing || services.length > 0);
 
   async function save() {
     if (!complete) return;
@@ -189,6 +192,7 @@ export default function ProjectCreateSheet({
     setBusy(false);
     if (res?.ok) {
       if (!editing) {
+        await fetch("/api/onsite", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: name.trim(), services }) }).catch(() => null);
         const addr = `${street.trim()}, ${zip.trim()} ${city.trim()}`;
         // Titelbild: eigenes Foto, sonst automatisch Straßenansicht zur Adresse.
         await fetch("/api/sites/image", {
@@ -232,6 +236,7 @@ export default function ProjectCreateSheet({
     !zip.trim() && "PLZ",
     !city.trim() && "Ort",
     !(lat.trim() && lng.trim()) && "Standort",
+    !editing && !services.length && "Reinigungsart",
   ].filter(Boolean) as string[];
   const located = Boolean(lat.trim() && lng.trim());
   const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -493,6 +498,13 @@ export default function ProjectCreateSheet({
               </p>
             </div>
           </>
+        )}
+
+        {!editing && (
+          <div className="mt-5">
+            <p className="rg-l">Welche Reinigung macht ihr hier?</p>
+            <ServicePicker value={services} onChange={setServices} />
+          </div>
         )}
 
         <details className="pcs-adv">
