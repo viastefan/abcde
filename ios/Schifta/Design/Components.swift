@@ -568,16 +568,27 @@ struct ProjectMenu: View {
 /// Inhalt läuft oben unter Statusleiste/Kopf und unten unter die Leiste durch;
 /// die Ränder blenden weich aus (Liquid Glass ab iOS 26).
 struct SoftScrollEdges: ViewModifier {
-    @ViewBuilder
+    /// 0 = ganz oben, 1 = gescrollt. Ganz oben liegt NIE etwas über der Überschrift.
+    @State private var lift: CGFloat = 0
+
     func body(content: Content) -> some View {
+        edges(content)
+            .onScrollGeometryChange(for: CGFloat.self) { g in
+                let y = (g.contentOffset.y + g.contentInsets.top) / 20
+                return (min(1, max(0, y)) * 10).rounded() / 10
+            } action: { _, now in lift = now }
+            .overlay(alignment: .top) { GlassTopEdge().opacity(lift) }
+    }
+
+    @ViewBuilder
+    private func edges(_ content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content
                 .scrollEdgeEffectStyle(.soft, for: .bottom)
                 .scrollEdgeEffectHidden(true, for: .top)
                 .toolbarBackground(.hidden, for: .navigationBar)
-                .overlay(alignment: .top) { GlassTopEdge() }
         } else {
-            content.overlay(alignment: .top) { GlassTopEdge() }
+            content
         }
     }
 }
@@ -668,13 +679,14 @@ extension View {
 struct GlassTopEdge: View {
     var body: some View {
         GeometryReader { geo in
-            // Nur im Kopf: oben 100 % Glas, zur Mitte des Kopfes 0 %. Pop-ups (kleiner Kopf): nichts.
+            // Nur im Kopf und nie darunter: das Glas endet genau an der Unterkante des Kopfes
+            // (Stefan, 15.12.2026: die Überschrift darf nicht verblassen). Pop-ups: nichts.
             let top = geo.safeAreaInsets.top
             VStack(spacing: 0) {
                 if top > 40 {
                     Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.78))
-                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.8), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-                        .frame(height: top + 32)
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.66), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+                        .frame(height: top)
                 }
                 Spacer(minLength: 0)
             }
