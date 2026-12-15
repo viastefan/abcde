@@ -36,39 +36,8 @@ struct SiteEditorSheet: View {
                         Text(T("Name, Ort und Hinweise für das Team.")).font(Typo.body).foregroundStyle(Palette.soft)
                     }
 
-                    PhotosPicker(selection: $photoItem, matching: .images) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.surface)
-                            if let d = photoData, let ui = UIImage(data: d) {
-                                Image(uiImage: ui).resizable().scaledToFill().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                            } else {
-                                VStack(spacing: 8) {
-                                    Image("i3d-objekte").resizable().scaledToFit().frame(width: 54, height: 54)
-                                    Text(T("Foto hinzufügen")).font(Typo.strong).foregroundStyle(Palette.ink)
-                                }
-                            }
-                        }
-                        .frame(height: 170).frame(maxWidth: .infinity)
-                    }
-                    .onChange(of: photoItem) { _, item in
-                        Task { if let d = try? await item?.loadTransferable(type: Data.self) { withAnimation(.schifta) { photoData = d } } }
-                    }
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        label(T("Name"))
-                        HStack(spacing: 12) {
-                            SiteBadgePreview(kind: SiteIconKind.by(icon) ?? SiteIconKind.guess(name), color: color)
-                            TextField(T("z. B. Praxis Dr. Sommer"), text: $name).fieldStyle().disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
-                        }
-                        label(T("Icon"))
-                        SiteIconPicker(selection: Binding(get: { icon.isEmpty ? SiteIconKind.guess(name).id : icon }, set: { icon = $0 }))
-                        label(T("Farbe"))
-                        SiteColorPicker(selection: Binding(get: { color == 0 ? (SiteIconKind.by(icon) ?? SiteIconKind.guess(name)).color : color }, set: { color = $0 }))
-                        label(T("Adresse"))
-                        TextField(T("Straße, PLZ Ort"), text: $address, axis: .vertical).lineLimit(1...3).fieldStyle()
-                        label(T("Hinweis fürs Team"))
-                        TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(3...6).fieldStyle()
-                    }
+                    photoField
+                    fields
                     if existing == nil, let options {
                         VStack(alignment: .leading, spacing: 10) {
                             label(T("Reinigungsart"))
@@ -96,6 +65,49 @@ struct SiteEditorSheet: View {
             .onAppear {
                 if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0 }
             }
+        }
+    }
+
+    private var shownIcon: Binding<String> {
+        Binding(get: { icon.isEmpty ? SiteIconKind.guess(name).id : icon }, set: { icon = $0 })
+    }
+    private var shownColor: Binding<UInt32> {
+        Binding(get: { color == 0 ? (SiteIconKind.by(icon) ?? SiteIconKind.guess(name)).color : color }, set: { color = $0 })
+    }
+    private var photoField: some View {
+        PhotosPicker(selection: $photoItem, matching: .images) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Palette.surface)
+                if let d = photoData, let ui = UIImage(data: d) {
+                    Image(uiImage: ui).resizable().scaledToFill().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                } else {
+                    VStack(spacing: 8) {
+                        Image("i3d-objekte").resizable().scaledToFit().frame(width: 54, height: 54)
+                        Text(T("Foto hinzufügen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    }
+                }
+            }
+            .frame(height: 170).frame(maxWidth: .infinity)
+        }
+        .onChange(of: photoItem) { _, item in
+            Task { if let d = try? await item?.loadTransferable(type: Data.self) { withAnimation(.schifta) { photoData = d } } }
+        }
+    }
+    private var fields: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            label(T("Name"))
+            HStack(spacing: 12) {
+                SiteBadgePreview(kind: SiteIconKind.by(icon) ?? SiteIconKind.guess(name), color: color)
+                TextField(T("z. B. Praxis Dr. Sommer"), text: $name).fieldStyle().disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
+            }
+            label(T("Icon"))
+            SiteIconPicker(selection: shownIcon)
+            label(T("Farbe"))
+            SiteColorPicker(selection: shownColor)
+            label(T("Adresse"))
+            TextField(T("Straße, PLZ Ort"), text: $address, axis: .vertical).lineLimit(1...3).fieldStyle()
+            label(T("Hinweis fürs Team"))
+            TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(3...6).fieldStyle()
         }
     }
 
@@ -349,19 +361,15 @@ struct FloatingFaces: View {
         GeometryReader { g in
             let radius = min(g.size.height * 0.40, g.size.width * 0.34)
             TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { ctx in
-                let a = (reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) * 0.22) + turned + drag
+                let a: Double = angle(at: ctx.date)
                 ZStack {
                     ForEach(0..<Self.count, id: \.self) { i in
-                        let p = Self.points[i]
-                        let x = p.x * cos(a) + p.z * sin(a), z0 = p.z * cos(a) - p.x * sin(a)
-                        // Leicht nach vorn geneigt, wie von oben gesehen.
-                        let y = p.y * 0.95 - z0 * 0.3, z = z0 * 0.95 + p.y * 0.3
-                        let near = (z + 1) / 2
+                        let spot = place(i, angle: a)
                         ball(i)
-                            .scaleEffect(0.62 + near * 0.38)
-                            .opacity(0.4 + near * 0.6)
-                            .position(x: g.size.width / 2 + x * radius * 1.25, y: g.size.height / 2 + y * radius)
-                            .zIndex(z)
+                            .scaleEffect(spot.scale)
+                            .opacity(spot.alpha)
+                            .position(x: g.size.width / 2 + spot.x * radius * 1.25, y: g.size.height / 2 + spot.y * radius)
+                            .zIndex(spot.z)
                     }
                     center.position(x: g.size.width / 2, y: g.size.height / 2).zIndex(2)
                 }
@@ -374,6 +382,23 @@ struct FloatingFaces: View {
                 withAnimation(.easeOut(duration: 0.9)) { turned += Double(v.predictedEndTranslation.width - v.translation.width) * 0.006 }
             })
         .accessibilityHidden(true)
+    }
+
+    private func angle(at date: Date) -> Double {
+        let spin: Double = reduceMotion ? 0 : date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) * 0.22
+        return spin + turned + drag
+    }
+    private struct Spot { var x: CGFloat; var y: CGFloat; var z: Double; var scale: CGFloat; var alpha: Double }
+    /// Platz auf der Kugel, leicht nach vorn geneigt, wie von oben gesehen.
+    private func place(_ i: Int, angle a: Double) -> Spot {
+        let p = Self.points[i]
+        let px = Double(p.x), py = Double(p.y), pz = Double(p.z)
+        let x: Double = px * cos(a) + pz * sin(a)
+        let z0: Double = pz * cos(a) - px * sin(a)
+        let y: Double = py * 0.95 - z0 * 0.3
+        let z: Double = z0 * 0.95 + py * 0.3
+        let near: Double = (z + 1) / 2
+        return Spot(x: CGFloat(x), y: CGFloat(y), z: z, scale: CGFloat(0.62 + near * 0.38), alpha: 0.4 + near * 0.6)
     }
 
     /// Zuerst das Team, dazwischen die Objekte, der Rest sind freie Plätze.
@@ -449,28 +474,8 @@ struct PayrollAdminView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if let months = res?.months, !months.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(months, id: \.self) { m in
-                                let on = (month ?? res?.month) == m
-                                Button { month = m; Task { await load() } } label: {
-                                    Text(label(m)).font(Typo.strong).foregroundStyle(on ? .white : Palette.ink)
-                                        .padding(.horizontal, 16).padding(.vertical, 10)
-                                        .background(on ? Palette.ink : Palette.surface, in: Capsule())
-                                }.buttonStyle(PressStyle())
-                            }
-                        }
-                    }.padding(.horizontal, -Metrics.pagePadding).padding(.horizontal, Metrics.pagePadding)
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(T("Lohnsumme")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
-                    Text(Money.eur(total)).font(.pt(38, .heavy)).tracking(-1).foregroundStyle(.white)
-                    Text("\(lines.count) \(T("Personen")) · \(minutes / 60) h \(minutes % 60) min").font(Typo.body).foregroundStyle(.white.opacity(0.85))
-                }
-                .padding(24).frame(maxWidth: .infinity, alignment: .leading)
-                .background(LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                monthBar
+                sumCard
 
                 if let message { Text(message).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.live).padding(.horizontal, 4) }
 
@@ -503,6 +508,35 @@ struct PayrollAdminView: View {
             Button(T("Abbrechen"), role: .cancel) {}
         }
         .quickLookPreview($exportURL)
+    }
+
+    @ViewBuilder private var monthBar: some View {
+        if let months = res?.months, !months.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(months, id: \.self) { m in
+                        let on = (month ?? res?.month) == m
+                        Button { month = m; Task { await load() } } label: {
+                            Text(label(m)).font(Typo.strong).foregroundStyle(on ? .white : Palette.ink)
+                                .padding(.horizontal, 16).padding(.vertical, 10)
+                                .background(on ? Palette.ink : Palette.surface, in: Capsule())
+                        }.buttonStyle(PressStyle())
+                    }
+                }
+            }.padding(.horizontal, -Metrics.pagePadding).padding(.horizontal, Metrics.pagePadding)
+        }
+    }
+
+    private var sumLine: String { "\(lines.count) \(T("Personen")), \(minutes / 60) h \(minutes % 60) min" }
+
+    private var sumCard: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("Lohnsumme")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
+            Text(Money.eur(total)).font(.pt(38, .heavy)).tracking(-1).foregroundStyle(.white)
+            Text(sumLine).font(Typo.body).foregroundStyle(.white.opacity(0.85))
+        }
+        .padding(24).frame(maxWidth: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
     }
 
     private func label(_ m: String) -> String {
