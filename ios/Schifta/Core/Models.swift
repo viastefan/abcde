@@ -255,8 +255,12 @@ struct ShiftsResponse: Decodable {
     var shifts: LossyList<Shift>?
 }
 
+/// Nachweis zum Schichtende: laufende Nummer und kurze Prüfsumme aus dem Protokoll.
+struct ProtocolSeal: Decodable, Equatable { var no: Int; var checksum: String }
+
 struct ShiftResponse: Decodable {
     var shift: Shift?
+    var seal: ProtocolSeal?
 }
 
 // MARK: - Aufgaben

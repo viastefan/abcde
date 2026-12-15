@@ -5,12 +5,37 @@ import UIKit
 
 /// Kaum merkliches Einsinken beim Tippen.
 struct PressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.88 : 1)
-            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
-            .onChange(of: configuration.isPressed) { _, down in if down { Haptics.press() } }
+    func makeBody(configuration: Configuration) -> some View { PressBody(configuration: configuration) }
+
+    private struct PressBody: View {
+        @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        let configuration: ButtonStyleConfiguration
+        /// Bleibt kurz stehen: Ein schneller Tipp in einer Liste dauert sonst nur ein Bild lang
+        /// und man sieht nicht, dass die Taste reagiert hat (Stefan, 15.12.2026).
+        @State private var down = false
+        @State private var since = Date.distantPast
+        @State private var over = false
+
+        var body: some View {
+            configuration.label
+                .brightness(over && !down ? 0.04 : 0)
+                .scaleEffect(reduceMotion ? 1 : (down ? 0.94 : (over ? 1.015 : 1)))
+                .opacity(down ? 0.72 : 1)
+                .onHover { inside in withAnimation(.easeOut(duration: 0.18)) { over = inside && isEnabled } }
+                .onChange(of: configuration.isPressed) { _, pressed in
+                    if pressed {
+                        since = Date()
+                        Haptics.press()
+                        withAnimation(.easeOut(duration: 0.07)) { down = true }
+                    } else {
+                        let rest = max(0, 0.14 - Date().timeIntervalSince(since))
+                        DispatchQueue.main.asyncAfter(deadline: .now() + rest) {
+                            withAnimation(.spring(response: 0.32, dampingFraction: 0.58)) { down = false }
+                        }
+                    }
+                }
+        }
     }
 }
 

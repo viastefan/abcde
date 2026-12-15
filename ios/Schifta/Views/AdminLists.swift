@@ -190,7 +190,7 @@ struct InvoicesNativeView: View {
                             }
                         }
                     }
-                }.buttonStyle(.plain)
+                }.buttonStyle(PressStyle())
             }
         }
         .task { if let c = state.api.cached(InvoicesResponse.self, key: "invoices") { items = c.invoices?.items ?? []; loaded = true }; await load() }

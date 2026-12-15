@@ -158,7 +158,7 @@ struct MiniSearch: View {
             }
             .padding(.horizontal, 16).padding(.vertical, 8).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
     }
 
     private var field: some View {

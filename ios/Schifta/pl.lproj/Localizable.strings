@@ -420,3 +420,9 @@
 "Parken" = "Parking";
 "Vor Ort" = "Na miejscu";
 "Arbeitgeber" = "Pracodawca";
+"Im Protokoll gesichert" = "Zabezpieczone w protokole";
+"Zeiten, Pausen und Ort sind festgeschrieben. Jede spätere Änderung bleibt sichtbar." = "Czas, przerwy i miejsce są zapisane na stałe. Każda późniejsza zmiana pozostaje widoczna.";
+"Eintrag %d" = "Wpis %d";
+"Prüfsumme" = "Suma kontrolna";
+"gearbeitet" = "przepracowano";
+"Feierabend" = "Koniec pracy";

@@ -290,7 +290,7 @@ struct SitesView: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressStyle())
             if let url = mapURL(item) {
                 Button { openURL(url) } label: {
                     Image(systemName: "map.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)

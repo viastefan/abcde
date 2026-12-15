@@ -355,7 +355,7 @@ struct KeysView: View {
         Task {
             do {
                 let _: Ok = try await state.api.request("POST", "api/keys", body: body)
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.tap()
                 await load()
             } catch { _ = state.handle(error) }
         }

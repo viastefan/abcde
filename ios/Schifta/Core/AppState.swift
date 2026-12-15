@@ -47,6 +47,10 @@ final class AppState: ObservableObject {
     @Published var menuOpen = false
     @Published var selectedTab = 0
     @Published var homeRoute: HomeRoute?
+    /// Im Kalender gewählter Tag; das Plus oben plant genau dafür.
+    @Published var planDay: Date?
+    /// Zählt hoch, wenn über das Plus geplant wurde, damit der Kalender neu lädt.
+    @Published var planTick = 0
     /// Langes Drücken aufs Profilbild: Foto ändern bzw. Konto bearbeiten in „Mehr“.
     @Published var pickAvatarRequest = false
     @Published var editAccountRequest = false
@@ -359,7 +363,7 @@ final class AppState: ObservableObject {
         do {
             let res: ShiftResponse = try await api.request("PATCH", "api/shifts", body: body)
             if let updated = res.shift { upsert(updated) }
-            if action == "stop" { endCeremony?.done = true }
+            if action == "stop" { endCeremony?.seal = res.seal; endCeremony?.done = true }
         } catch {
             if action == "stop" { endCeremony = nil }
             notice = handle(error)

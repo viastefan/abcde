@@ -206,7 +206,7 @@ struct ShiftDetailSheet: View {
             }
             .font(Typo.body).foregroundStyle(.white.opacity(0.9))
             if shift.isPaused {
-                Button { Task { await state.shiftAction("resume", shift: shift) } } label: {
+                Button { Haptics.notify(.success); Task { await state.shiftAction("resume", shift: shift) } } label: {
                     Label(T("Pause beenden"), systemImage: "play.fill")
                         .font(.system(size: 19, weight: .heavy)).foregroundStyle(Color(hex: 0xA3441A))
                         .frame(maxWidth: .infinity, minHeight: 58).background(Color.white, in: Capsule())
@@ -214,13 +214,13 @@ struct ShiftDetailSheet: View {
                 .buttonStyle(PressStyle())
             } else {
                 HStack(spacing: 12) {
-                    Button { Task { await state.shiftAction("pause", shift: shift) } } label: {
+                    Button { Haptics.firm(); Task { await state.shiftAction("pause", shift: shift) } } label: {
                         Label(T("Pause"), systemImage: "pause.fill")
                             .font(Typo.strong).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 54).background(Color.white.opacity(0.2), in: Capsule())
                     }
                     .buttonStyle(PressStyle())
-                    Button { confirmEnd = true } label: {
+                    Button { Haptics.firm(); confirmEnd = true } label: {
                         Text(T("Beenden"))
                             .font(Typo.strong).foregroundStyle(Color(hex: 0xA3441A))
                             .frame(maxWidth: .infinity, minHeight: 54).background(Color.white, in: Capsule())
@@ -229,7 +229,7 @@ struct ShiftDetailSheet: View {
                 }
             }
             if shift.isPaused {
-                Button { confirmEnd = true } label: {
+                Button { Haptics.firm(); confirmEnd = true } label: {
                     Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 46).background(Color.white.opacity(0.2), in: Capsule())
                 }

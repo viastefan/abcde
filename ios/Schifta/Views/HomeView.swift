@@ -69,7 +69,7 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
+                VStack(alignment: .leading, spacing: Metrics.sectionGap) {
                     VStack(alignment: .leading, spacing: 0) {
                         greeting
                         NewsStrip()
@@ -85,7 +85,7 @@ struct HomeView: View {
                             onStart: startTapped,
                             onPause: { act("pause") },
                             onResume: { act("resume") },
-                            onEnd: { confirmEnd = true },
+                            onEnd: { Haptics.firm(); confirmEnd = true },
                             onOpen: { shiftTarget = $0 }
                         )
                         .padding(.horizontal, -10)
@@ -100,7 +100,7 @@ struct HomeView: View {
                             onStart: startTapped,
                             onPause: { act("pause") },
                             onResume: { act("resume") },
-                            onEnd: { confirmEnd = true }
+                            onEnd: { Haptics.firm(); confirmEnd = true }
                         )
                         .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                         .onTapGesture {
@@ -114,7 +114,7 @@ struct HomeView: View {
                     TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
 
                     if state.lens != .client {
-                        VStack(alignment: .leading, spacing: 14) {
+                        VStack(alignment: .leading, spacing: Metrics.headingGap) {
                             Text(T("Schnellzugriff")).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                             QuickAccessStrip(isLead: isLead)
                         }
@@ -270,6 +270,8 @@ struct HomeView: View {
 
     private func act(_ action: String) {
         guard let shift = state.activeShift else { return }
+        // Pause und Weiter fühlen sich verschieden an, das Ende ist am kräftigsten.
+        if action == "pause" { Haptics.firm() } else { Haptics.notify(.success) }
         Task { await state.shiftAction(action, shift: shift) }
     }
 }
@@ -332,7 +334,7 @@ struct TasksCard: View {
     private var frac: Double { due.isEmpty ? 0 : Double(done) / Double(due.count) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(T("Aufgaben"))
                     .font(.system(size: 28, weight: .heavy))
@@ -393,7 +395,7 @@ struct TeamCard: View {
             LiveView(embedded: true)
         } label: {
             // Überschrift steht draußen wie bei „Aufgaben"; im Container nur die Leute.
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Metrics.headingGap) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(T("Team"))
                         .font(.system(size: 28, weight: .heavy)).tracking(-0.7)
@@ -1012,7 +1014,7 @@ struct SitePickSheet: View {
                 .padding(.top, 26)
                 VStack(spacing: 4) {
                     ForEach(state.sites) { s in
-                        Button { UIImpactFeedbackGenerator(style: .light).impactOccurred(); pick(s.name) } label: {
+                        Button { Haptics.tap(); pick(s.name) } label: {
                             HStack(spacing: 14) {
                                 SiteBadge(name: s.name, size: 46)
                                 VStack(alignment: .leading, spacing: 2) {

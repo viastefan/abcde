@@ -420,3 +420,9 @@
 "Parken" = "Парковка";
 "Vor Ort" = "На месте";
 "Arbeitgeber" = "Работодатель";
+"Im Protokoll gesichert" = "Записано в протокол";
+"Zeiten, Pausen und Ort sind festgeschrieben. Jede spätere Änderung bleibt sichtbar." = "Время, перерывы и место зафиксированы. Любое изменение потом будет видно.";
+"Eintrag %d" = "Запись %d";
+"Prüfsumme" = "Контрольная сумма";
+"gearbeitet" = "отработано";
+"Feierabend" = "Конец работы";

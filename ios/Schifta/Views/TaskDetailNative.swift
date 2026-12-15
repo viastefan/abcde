@@ -183,7 +183,7 @@ struct AreaInlineCard: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressStyle())
                     PhotosPicker(selection: $pick, maxSelectionCount: 4, matching: .images) {
                         Group {
                             if busy { ProgressView() } else { Image(systemName: "camera.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink) }
@@ -234,7 +234,7 @@ struct AreaInlineCard: View {
                     "id": task.id, "action": "areaPhoto", "areaId": area.id, "photo": url, "kind": isLead ? "soll" : "kontrolle",
                 ])
                 if let t = res.task, let i = state.tasks.firstIndex(where: { $0.id == task.id }) { state.tasks[i] = t }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.tap()
             } catch { state.notice = state.handle(error) }
         }
     }

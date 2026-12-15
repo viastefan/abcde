@@ -135,6 +135,11 @@ struct CalendarNativeView: View {
         }
         .pageBackground()
         .task(id: windowKey) { await load() }
+        // Das Plus oben plant für den Tag, der hier gewählt ist.
+        .onAppear { state.planDay = selected }
+        .onDisappear { state.planDay = nil }
+        .onChange(of: selected) { _, d in state.planDay = d }
+        .onChange(of: state.planTick) { _, _ in Task { await load() } }
         .refreshable { await load(); await state.refreshSchedule() }
         .sheet(isPresented: $showNew, onDismiss: { quickPlanning = false }) {
             CalendarNewEntrySheet(date: selected, members: members.isEmpty ? [] : members) { await load(); await state.refreshSchedule() }
@@ -146,12 +151,11 @@ struct CalendarNativeView: View {
     private var windowKey: String { Fmt.dayKey(monthStart) }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(headline).font(.system(size: 32, weight: .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-            HStack(spacing: 10) {
-                controls
-            }
+        HStack(spacing: 8) {
+            Text(headline).font(.system(size: 28, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.opacity)
+            Spacer(minLength: 6)
+            controls
         }
     }
 
@@ -165,8 +169,6 @@ struct CalendarNativeView: View {
             }
             .buttonStyle(PressStyle())
             roundButton("chevron.right") { step(1) }
-            Spacer(minLength: 0)
-            roundButton("plus", filled: true) { showNew = true }
         }
     }
 
@@ -207,7 +209,7 @@ struct CalendarNativeView: View {
                             Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
                                 .font(Typo.strong).foregroundStyle(filter == m.email.lowercased() ? Palette.startGlyph : Palette.ink)
                         }
-                        .padding(.leading, 5).padding(.trailing, 13).padding(.vertical, 5)
+                        .padding(.leading, 5).padding(.trailing, 13).frame(height: 38)
                         .background(filter == m.email.lowercased() ? Palette.ink : Palette.fill, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
@@ -221,7 +223,7 @@ struct CalendarNativeView: View {
     private func filterChip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(Typo.strong).foregroundStyle(selected ? Palette.startGlyph : Palette.ink)
-                .padding(.horizontal, 16).padding(.vertical, 10)
+                .padding(.horizontal, 18).frame(height: 38)
                 .background(selected ? Palette.ink : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
@@ -349,7 +351,7 @@ struct CalendarNativeView: View {
                     .frame(maxWidth: .infinity).padding(.vertical, 10)
                     .background(isSel ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressStyle())
             }
         }
     }

@@ -72,14 +72,14 @@ struct HomeObjectsSection: View {
 
     private func header(count: Int) -> some View {
         HStack {
-            Text(T("Objekte")).font(Typo.section).foregroundStyle(Palette.ink)
-            Text("\(count)").font(Typo.section).foregroundStyle(Palette.faint)
+            Text(T("Objekte")).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+            Text("\(count)").font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
             Spacer()
         }
     }
 
     private func leadList(_ rows: [ObjectRow]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
             header(count: rows.count)
             ForEach(showAll ? rows : Array(rows.prefix(limit))) { row in
                 NavigationLink { ObjectDetailView(row: row) } label: { ObjectCardView(row: row) }
@@ -98,7 +98,7 @@ struct HomeObjectsSection: View {
     }
 
     private var workerList: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
             header(count: state.sites.count)
             ForEach(showAll ? state.sites : Array(state.sites.prefix(limit))) { site in
                 NavigationLink {

@@ -945,3 +945,8 @@
 "z. B. Seife im Bad ist alle" = "e.g. soap in the bathroom is empty";
 "Übergabe an die anderen" = "Handover to the others";
 "„%@“ ist zu groß, höchstens 3 MB." = "“%@” is too large, 3 MB max.";
+"Im Protokoll gesichert" = "Secured in the log";
+"Zeiten, Pausen und Ort sind festgeschrieben. Jede spätere Änderung bleibt sichtbar." = "Times, breaks and location are locked in. Any later change stays visible.";
+"Eintrag %d" = "Entry %d";
+"Prüfsumme" = "Checksum";
+"gearbeitet" = "worked";

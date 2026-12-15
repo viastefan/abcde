@@ -31,12 +31,13 @@ struct QuickAccessStrip: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(entries, id: \.0) { e in
-                    Button { UIImpactFeedbackGenerator(style: .light).impactOccurred(); target = e.0 } label: {
+                    Button { Haptics.tap(); target = e.0 } label: {
                         VStack(spacing: 6) {
                             Image(e.1).resizable().scaledToFit().frame(width: 46, height: 46)
-                            Text(e.2).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(e.2).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
                         }
-                        .frame(width: 76).contentShape(Rectangle())
+                        // Jedes Wort in derselben Größe, lange Wörter bekommen einfach mehr Platz.
+                        .frame(minWidth: 72).padding(.horizontal, 3).contentShape(Rectangle())
                     }
                     .buttonStyle(PressStyle())
                 }

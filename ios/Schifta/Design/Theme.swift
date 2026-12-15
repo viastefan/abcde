@@ -87,6 +87,10 @@ enum Metrics {
     static let cardRadius: CGFloat = 28
     static let fieldRadius: CGFloat = 18
     static let pagePadding: CGFloat = 20
+    /// Abstand zwischen den Abschnitten auf „Heute", überall derselbe (Stefan, 15.12.2026).
+    static let sectionGap: CGFloat = 40
+    /// Abstand von der Abschnitts-Überschrift zum Inhalt.
+    static let headingGap: CGFloat = 16
 }
 
 /// Bewegung wie im Web: `cubic-bezier(.32,.72,0,1)`.

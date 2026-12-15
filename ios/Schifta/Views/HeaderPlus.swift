@@ -10,10 +10,11 @@ struct PlusMenu: View {
     /// Reihenfolge nach Seite: auf Objekte zuerst Objekt, bei Aufgaben/Plan zuerst Planung usw.
     private var order: [CreateKind] {
         let admin = state.lens == .admin
-        guard admin else { return [.task, .absence, .material, .message] }
+        let onPlan = state.homeRoute == .plan || state.selectedTab == (admin ? 3 : 2) || state.planDay != nil
+        guard admin else { return onPlan ? [.plan, .absence, .task, .message] : [.task, .absence, .material, .message] }
         if state.selectedTab == 2 { return [.site, .task, .plan, .invite, .absence, .material, .message] }
         if state.selectedTab == 1 { return [.invite, .plan, .task, .site, .absence, .material, .message] }
-        if state.homeRoute == .plan { return [.plan, .task, .site, .invite, .absence, .material, .message] }
+        if onPlan { return [.plan, .task, .site, .invite, .absence, .material, .message] }
         return [.task, .plan, .site, .invite, .absence, .material, .message]
     }
 
@@ -45,7 +46,7 @@ struct PlusMenu: View {
                     case .task: NewTaskSheet()
                     case .site: SiteEditorSheet()
                     case .invite: InviteSheet()
-                    case .plan: CalendarNewEntrySheet(date: Date(), members: calMembers) { await state.refreshSchedule() }
+                    case .plan: CalendarNewEntrySheet(date: state.planDay ?? Date(), members: calMembers) { await state.refreshSchedule(); state.planTick += 1 }
                     case .material: MaterialNewSheet(onDone: {})
                     case .ai: AvenAskSheet()
                     default: EmptyView()
@@ -360,7 +361,7 @@ struct AvatarButton: View {
                 .frame(width: 36, height: 36)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
         .contextMenu {
             Button { state.selectedTab = moreTab; state.pickAvatarRequest = true } label: {
                 Label(T("Profilbild ändern"), systemImage: "camera")
