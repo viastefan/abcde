@@ -27,8 +27,8 @@ export const toFullHour = (s: Shift) => {
 };
 
 export type DayRow = {
-  id: string; email: string; name: string; avatarUrl?: string; label?: string; status: Shift["status"];
-  startAt: string; endAt?: string; minutes: number; breakMinutes: number;
+  id: string; day: string; email: string; name: string; avatarUrl?: string; label?: string; status: Shift["status"];
+  startAt: string; endAt?: string; minutes: number; breakMinutes: number; breaks?: [string, string | undefined][];
   goodwill?: { minutes: number; byName: string }; roundTo?: number;
   plannedEnd?: string; early?: number; tasksDone?: number; tasksAll?: number;
   rate?: number; wage?: number; locked: boolean;
@@ -41,23 +41,26 @@ async function rateOf(company: Company, user: StoredUser): Promise<number | unde
   return employmentActive(e) && e!.hourlyRate > 0 ? e!.hourlyRate : undefined;
 }
 
-/** Alle Schichten eines Tages, mit Plan, Lohn und „früher fertig". */
-export async function dayRows(company: Company, day: string, only?: string): Promise<DayRow[]> {
+export const dayRows = (company: Company, day: string, only?: string) => rangeRows(company, day, day, only);
+
+/** Alle Schichten eines Zeitraums, mit Plan, Lohn und „früher fertig". */
+export async function rangeRows(company: Company, from: string, to: string, only?: string): Promise<DayRow[]> {
   const owner = await findUser(company.ownerEmail);
   const people = [...(owner ? [owner] : []), ...(await companyMembers(company.id)).filter((m) => m.memberRole !== "client" && !same(m.email, company.ownerEmail))].filter((p) => !only || same(p.email, only));
-  const tasks = (await companyTasks(company.id)).filter((t) => t.date === day);
+  const tasks = (await companyTasks(company.id)).filter((t) => t.date >= from && t.date <= to);
   const out: DayRow[] = [];
   for (const p of people) {
-    const shifts = (await shiftsAt(company.id, p.email)).filter((s) => berlinDateStr(s.startAt) === day && !s.correctsShiftId);
+    const shifts = (await shiftsAt(company.id, p.email)).filter((s) => !s.correctsShiftId && berlinDateStr(s.startAt) >= from && berlinDateStr(s.startAt) <= to);
     if (!shifts.length) continue;
     const [rate, plan] = await Promise.all([rateOf(company, p), entriesAt(company.id, p.email)]);
     for (const s of shifts) {
+      const day = berlinDateStr(s.startAt);
       const minutes = Math.round(netMs(s) / 60000);
       // Zwei Einsätze am selben Ort: es zählt der, dessen Beginn am nächsten liegt.
       const at = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
       const began = at(hm(s.startAt));
       const entry = plan.filter((e) => e.date === day && same(e.label || e.title, s.label)).sort((a, b) => Math.abs(at(a.startTime) - began) - Math.abs(at(b.startTime) - began))[0];
-      const mine = tasks.filter((t) => same(t.forEmail, p.email) && same(t.siteName, s.label));
+      const mine = tasks.filter((t) => t.date === day && same(t.forEmail, p.email) && same(t.siteName, s.label));
       const ready = mine.filter((t) => taskProgress(t).complete).length;
       let early: number | undefined;
       if (s.status === "done" && s.endAt && entry?.endTime && ready === mine.length) {
@@ -69,8 +72,8 @@ export async function dayRows(company: Company, day: string, only?: string): Pro
         if (diff >= 5 && minutes >= (h * 60 + m - sh * 60 - sm) / 2) early = diff;
       }
       out.push({
-        id: s.id, email: p.email.toLowerCase(), name: p.name, avatarUrl: p.avatarUrl, label: s.label, status: s.status,
-        startAt: s.startAt, endAt: s.endAt, minutes, breakMinutes: Math.round(breakMsTotal(s) / 60000),
+        id: s.id, day, email: p.email.toLowerCase(), name: p.name, avatarUrl: p.avatarUrl, label: s.label, status: s.status,
+        startAt: s.startAt, endAt: s.endAt, minutes, breakMinutes: Math.round(breakMsTotal(s) / 60000), ...(s.breaks?.length ? { breaks: s.breaks.map((b): [string, string | undefined] => [b.startAt, b.endAt]) } : {}),
         ...(s.goodwill ? { goodwill: { minutes: s.goodwill.minutes, byName: s.goodwill.byName } } : {}),
         ...(s.status === "done" && !s.goodwill && toFullHour(s) ? { roundTo: toFullHour(s) } : {}),
         ...(entry?.endTime ? { plannedEnd: entry.endTime } : {}), ...(early ? { early } : {}),

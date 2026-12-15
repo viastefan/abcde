@@ -82,7 +82,7 @@ export function AvatarFace({
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full font-bold text-white ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full font-bold text-white dark:ring-1 dark:ring-inset dark:ring-white/20 ${className}`}
       style={{
         width: size,
         height: size,

@@ -16,11 +16,12 @@ import WelcomeSplash from "./WelcomeSplash";
 import ShiftDetailHost from "./ShiftDetail";
 import AvenVoice from "./AvenVoice";
 import DayWages from "./DayWages";
+import PdfTiles from "./PdfTiles";
+import Timesheet from "./Timesheet";
 import DuePopup from "./DuePopup";
 import JoinOverlay from "./JoinOverlay";
 import WorkerObjects from "./WorkerObjects";
 import WagesPanel from "./WagesPanel";
-import PdfTiles from "./PdfTiles";
 import { ImportWizardHost } from "./ImportWizard";
 import ProfileHost, { openProfile } from "./ProfileSheet";
 import SpellOverlay from "./SpellOverlay";
@@ -2468,11 +2469,11 @@ export default function AppShell({
               {tab === "inbox" && <InboxView />}
               {tab === "schedule" && (isAdmin ? <TeamCalendar mode="team" /> : <TeamCalendar mode="personal" />)}
               {tab === "timesheet" && (
-                <div className="flex flex-col gap-10">
-                  <WeekView shifts={shifts} top={isAdmin ? <DayWages /> : undefined} />
-                  <PdfTiles only={["times", "plan", "history", "all"]} />
-                  <Clock shifts={shifts} onChanged={loadShifts} part="records" />
-                </div>
+                <Timesheet
+                  lead={isAdmin}
+                  phone={<WeekView shifts={shifts} top={isAdmin ? <DayWages /> : undefined} />}
+                  records={<Clock shifts={shifts} onChanged={loadShifts} part="records" />}
+                />
               )}
               {tab === "chat" && <ChatView myName={userName} />}
               {tab === "admin" && isAdmin && <AdminView />}

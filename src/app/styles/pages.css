@@ -727,3 +727,71 @@ html.embed #page-action-slot:empty{display:none}
 .dark .se-early{color:#8fe0b0}
 @media (max-width:700px){.dw:not(.is-home){padding:18px 14px;border-radius:28px}.dw header strong{font-size:25px}.dw:not(.is-home) header{flex-wrap:wrap;padding:0 6px}.dw-row{padding:0 12px 0 0}.dw-up{margin:0 0 12px 76px}}
 @media (prefers-reduced-motion:reduce){.sev li,.se-early{animation:none}}
+
+/* ── Stundenzettel am großen Bildschirm (Timesheet) ─────────────────── */
+.tsb{--tsb-h:clamp(300px,calc(100dvh - 560px),480px)}
+.tsb-top{display:flex;align-items:center;gap:18px}
+.tsb-top .page-title{flex:1}
+.tsb-seg{display:flex;padding:4px;border-radius:99px;background:var(--color-fill)}
+.tsb-seg button{height:38px;padding:0 20px;border-radius:99px;font-size:15px;font-weight:660;color:var(--color-soft);transition:background .3s,color .3s,box-shadow .3s}
+.tsb-seg [aria-selected=true]{background:#fff;color:var(--color-ink);box-shadow:0 2px 8px rgb(0 0 0/.08)}
+.dark .tsb-seg [aria-selected=true]{background:rgb(255 255 255/.14);box-shadow:none}
+.tsb-nav{display:flex;align-items:center;gap:6px}
+.tsb-nav button{display:grid;place-items:center;min-width:46px;height:46px;border-radius:99px;background:var(--color-fill);transition:transform .2s,opacity .2s}
+.tsb-nav button:active{transform:scale(.95)}.tsb-nav :disabled{opacity:.35}
+.tsb-nav .is-now{padding:0 18px;font-size:15px;font-weight:680;font-variant-numeric:tabular-nums}
+.tsb-sum{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;margin:44px 0 34px}
+.tsb-big{font-size:22px;font-weight:660;letter-spacing:-.02em;color:var(--color-soft)}
+.tsb-big b{display:block;margin-bottom:10px;font-size:clamp(84px,9vw,128px);font-weight:700;letter-spacing:-.065em;line-height:.86;color:var(--color-ink);font-variant-numeric:tabular-nums;animation:tsb-in .7s cubic-bezier(.32,.72,0,1) both}
+.tsb-big i{margin:0 .18em 0 .06em;font-size:.34em;font-style:normal;font-weight:650;letter-spacing:-.03em}
+@keyframes tsb-in{from{opacity:0;transform:translateY(18px);filter:blur(10px)}}
+.tsb-sum dl{display:flex;gap:36px;padding-bottom:4px}
+.tsb-sum dt{font-size:15px;font-weight:600;color:var(--color-soft)}
+.tsb-sum dd{margin-top:2px;font-size:26px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tsb-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (min-width:1500px){.tsb-body{grid-template-columns:minmax(0,1fr) 400px}}
+.tsb-card{min-width:0;padding:18px;border-radius:36px;background:var(--pg-card);box-shadow:var(--pg-shadow)}
+.tsb-wait{height:var(--tsb-h)}
+.tsb-none{display:grid;place-items:center;min-height:280px;text-align:center;font-size:18px;font-weight:620;color:var(--color-soft)}
+.tsb-tab{width:100%;border-collapse:separate;border-spacing:0 4px;table-layout:fixed}
+.tsb-tab tr>:first-child{width:112px;text-align:left}.tsb-tab tr>.is-sum{width:84px;text-align:right;padding-right:6px}
+.tsb-tab thead th{padding-bottom:6px;font-size:14px;font-weight:620;color:var(--color-soft)}
+.tsb-tab thead button{display:inline-flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:8px 0;border-radius:18px;transition:background .2s}
+.tsb-tab thead button:hover{background:color-mix(in srgb,var(--color-ink) 5%,transparent)}
+.tsb-tab thead b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:17px;font-weight:700;color:var(--color-ink)}
+.tsb-tab .is-today b{background:#c2581f;color:#fff}.tsb-tab thead .is-on button{background:#fff}.dark .tsb-tab thead .is-on button{background:rgb(255 255 255/.1)}
+.tsb-tab tbody th span{display:flex;align-items:center;gap:10px;min-width:0}
+.tsb-tab tbody th b{overflow:hidden;text-overflow:ellipsis;font-size:16px;font-weight:690;letter-spacing:-.02em}
+.tsb-tab td{padding:0 2px;text-align:center}
+.tsb-tab td button{display:flex;width:100%;height:58px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 10px;border-radius:18px;background:#fff;font-size:16px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;transition:transform .2s,background .25s,color .25s}
+.dark .tsb-tab td button{background:rgb(255 255 255/.06)}
+.tsb-tab td button:hover{transform:translateY(-2px)}.tsb-tab td button.is-live{color:#c2581f}
+.tsb-tab td button.is-on,.dark .tsb-tab td button.is-on{background:var(--color-ink);color:var(--color-paper)}
+.tsb-tab td button span{display:flex;gap:2px;width:100%;height:5px}.tsb-tab td button i{flex-basis:0;border-radius:9px}
+.tsb-tab td em{display:block;width:6px;height:6px;margin:auto;border-radius:50%;background:color-mix(in srgb,var(--color-ink) 12%,transparent)}
+.tsb-tab .is-sum b{font-size:17px;font-weight:740;font-variant-numeric:tabular-nums}
+.tsb-tab .is-sum small{display:block;margin-top:1px;font-size:14px;font-weight:600;color:var(--color-soft);white-space:nowrap}
+.tsb-tab tfoot td{padding-top:10px;font-size:15px;font-weight:640;color:var(--color-soft);font-variant-numeric:tabular-nums}.tsb-tab tfoot b{color:var(--color-ink)}
+.tsb-week{position:relative;display:grid;grid-template-columns:24px repeat(7,minmax(0,1fr));gap:4px}
+.tsb-hours{position:relative;height:var(--tsb-h);margin-top:74px}.tsb-hours span{position:absolute;right:2px;translate:0 -50%;font-size:14px;font-weight:600;color:var(--color-soft);font-variant-numeric:tabular-nums}
+.tsb-day{display:flex;flex-direction:column;padding:8px 4px 10px;border-radius:24px;transition:background .25s}
+.tsb-day:hover{background:color-mix(in srgb,var(--color-ink) 3%,transparent)}.tsb-day.is-on{background:#fff}.dark .tsb-day.is-on{background:rgb(255 255 255/.06)}
+.tsb-dh{display:flex;height:58px;flex-direction:column;align-items:center;gap:3px;font-size:14px;font-weight:620;color:var(--color-soft)}
+.tsb-dh b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:17px;font-weight:700;color:var(--color-ink)}.is-today .tsb-dh b{background:#c2581f;color:#fff}
+.tsb-col{position:relative;display:block;height:var(--tsb-h);margin-top:8px}
+.tsb-col u{position:absolute;left:4px;right:4px;height:1px;background:color-mix(in srgb,var(--color-ink) 7%,transparent)}
+.tsb-block{position:absolute;left:5px;right:5px;overflow:hidden;padding:9px 10px;border-radius:14px;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 82%,#fff),var(--c));color:#fff;text-align:left;animation:tsb-grow .6s cubic-bezier(.32,.72,0,1) calc(var(--i)*45ms) both;transform-origin:top}
+@keyframes tsb-grow{from{opacity:0;transform:scaleY(.2)}}
+.tsb-block>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:14px;font-weight:700;line-height:1.15;letter-spacing:-.015em;hyphens:auto}
+.tsb-block s{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,rgb(255 255 255/.55) 0 3px,rgb(255 255 255/.2) 3px 7px)}
+.tsb-block.is-live{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.tsb-df{margin-top:12px;text-align:center;font-size:15px;font-weight:680;font-variant-numeric:tabular-nums}
+.tsb-side{position:sticky;top:24px;display:flex;flex-direction:column;gap:14px}
+.dw.is-side{min-height:120px;padding:22px 14px 14px!important;border-radius:36px}
+.dw.is-side header{padding:0 8px}.dw.is-side header strong{font-size:24px}
+.dw.is-side .dw-row{padding:0}.dw.is-side .dw-row>button:first-child{flex-basis:100%;padding-right:14px}.dw.is-side .dw-up{margin:0 0 12px 76px}
+.tsb-side .nt{border-radius:36px}.tsb-side .nt>:first-child>button{display:grid;width:44px;height:44px;padding:0}.tsb-side .nt>:first-child>button svg{display:block}.tsb-side .nt>:first-child>button span{display:none}
+.tsb-send{height:54px;border-radius:99px;background:var(--color-fill);font-size:16px;font-weight:680;transition:transform .2s,opacity .2s}.tsb-send:active{transform:scale(.98)}.tsb-send:disabled{opacity:.6}
+.tsb-edit summary{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-radius:28px;background:var(--pg-card);font-size:18px;font-weight:700;letter-spacing:-.025em;cursor:pointer;list-style:none}
+.tsb-edit summary::-webkit-details-marker{display:none}.tsb-edit summary svg{transition:transform .3s}.tsb-edit[open] summary svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.tsb-big b,.tsb-block{animation:none}}

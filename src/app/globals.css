@@ -10,6 +10,7 @@
 @import "./styles/umzug.css";
 @import "./styles/day.css";
 @import "./styles/pages.css";
+@import "./styles/light.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */
@@ -2424,7 +2425,6 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
 /* Lesbarkeit: die leiseste Text-Stufe erfüllt jetzt AA (gemessen):
    hell #67635a auf Creme 5,3:1 / auf Karte 5,8:1; dunkel #a29d91 auf
    Grund 6,7:1. Eine „kaum sichtbar"-Stufe gibt es nicht mehr. */
-html:not(.dark) { --color-faint: #67635a; }
 .dark { --color-faint: #a29d91; }
 
 /* Dunkel = warmes Desert, nie Blaugrau (feste Regel): die kühlen

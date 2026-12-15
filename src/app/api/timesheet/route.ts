@@ -7,7 +7,7 @@ import { berlinDateStr } from "@/lib/planist";
 import { logShiftEvent } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { getJson, updateJson } from "@/lib/store";
-import { dayRows, shiftEvents, shiftPath, toFullHour } from "@/lib/timesheet";
+import { dayRows, rangeRows, shiftEvents, shiftPath, toFullHour } from "@/lib/timesheet";
 import type { Shift } from "@/lib/types";
 import { belongsTo } from "@/lib/workdata";
 
@@ -37,7 +37,12 @@ export async function GET(req: Request) {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(q.get("day") || "") ? q.get("day")! : berlinDateStr(new Date());
   const company = w.lead || (await companyOfUser(w.me));
   if (!company) return NextResponse.json({ day, rows: [], lead: false });
-  const rows = await dayRows(company, day, w.lead && !q.get("mine") ? undefined : mine);
+  // Woche am Stück (Stundenzettel am Desktop): höchstens 31 Tage.
+  const ok = (v: string | null): v is string => /^\d{4}-\d{2}-\d{2}$/.test(v || "");
+  const from = q.get("from"), to = q.get("to");
+  const only = w.lead && !q.get("mine") ? undefined : mine;
+  if (ok(from) && ok(to) && to >= from && Date.parse(to) - Date.parse(from) <= 31 * 86_400_000) return NextResponse.json({ from, to, rows: await rangeRows(company, from, to, only), lead: Boolean(w.lead) });
+  const rows = await dayRows(company, day, only);
   return NextResponse.json({ day, rows, lead: Boolean(w.lead), total: rows.reduce((a, r) => a + (r.wage || 0), 0) });
 }
 

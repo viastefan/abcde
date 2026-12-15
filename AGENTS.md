@@ -39,7 +39,14 @@ Kleintext.
 - **Farben (seit 14.12.2026, 00:00 Uhr — Schwarz + Kupfer):** Knöpfe,
   Auswahl und Primär schwarz `#1A1916` (dunkel: Creme `#F1ECE3`). Kupfer-
   Orange `#C2581F` (dunkel `#F08A4B`) NUR für Live/Laufend und kleine
-  Akzente. Grund Sand-Creme `#F3EEE4`, dunkel warmes Schwarz `#121110`.
+  Akzente. Dunkler Grund warmes Schwarz `#121110`.
+  **Hell wie bei Apple (seit 15.12.2026, `styles/light.css`):** Grund reines
+  Weiß, Karten flach `#F5F5F7` ohne Schatten, darin weiße Zeilen, Tasten
+  `#E9E9EE`, Schrift `#1D1D1F`/`#6E6E73`. Neue Karten in die Liste dort
+  eintragen, keine eigenen hellen Farben. Kein Sand, kein Creme mehr.
+- **Stundenzettel ab 1000 px** ist `Timesheet.tsx` (Team mal Tage, eigene
+  Woche als Zeitbild, rechts der gewählte Tag), am Handy `WeekView`.
+- **Farben, weiter:**
   3D-Icons sind dieselben wie in der iPhone-App (`i3d-*`, hell in
   `public/icons3d/`, dunkel in `public/icons3d/dunkel/`); ändert sich eins,
   beide Orte tauschen. **Objekte haben eine eigene Farbe** (seit 15.12.2026):
