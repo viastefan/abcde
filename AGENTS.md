@@ -67,6 +67,10 @@ Kleintext.
 |---|---|
 | Plus-Blatt | `src/components/PlusHub.tsx` |
 | Heute-Karte | `src/components/DayCard.tsx` |
+| Schicht im Detail (Event `schifta:shift-detail`) | `src/components/ShiftDetail.tsx`, `/api/schedule/detail`, `/api/schedule/request` |
+| Dein Profil (Event `schifta:profile`) | `src/components/ProfileSheet.tsx` (App: `ProfilePanel.swift`) |
+| Aufgaben auf „Heute" mit „Heute erledigt" | `src/components/TasksBoard.tsx` (App: `TasksCard`) |
+| Mehrere Arbeitgeber, Daten je Firma | `src/lib/employers.ts`, `src/lib/workdata.ts` (nie Einsätze oder Schichten anderer direkt lesen) |
 | Zeichen aus Punkten | `src/components/DotsIcon.tsx` (App: `DotArt.swift`) |
 | Sheet / Pop-up mit Griff und X | `src/components/Sheet.tsx` |
 | Eingabefeld unten | `src/components/AppComposer.tsx` |

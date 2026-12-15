@@ -52,6 +52,8 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
       "correction.decision",
       "swap.request",
       "swap.decision",
+      "shift.request",
+      "shift.decision",
       "material.request",
       "material.status",
       "time.decision",
@@ -582,6 +584,19 @@ export default function InboxView() {
               </span>
             </p>
             <p className="mt-5 whitespace-pre-line text-[16px] font-medium leading-relaxed text-ink">{liveDetail.body}</p>
+            {liveDetail.ref?.type === "shift" && (
+              <button
+                type="button"
+                className="sd-main mt-6"
+                onClick={() => {
+                  const r = liveDetail.ref!;
+                  setDetailOpen(false);
+                  window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:shift-detail", { detail: { id: r.id, email: r.email } })), 260);
+                }}
+              >
+                {tr("sd.openShift")}
+              </button>
+            )}
             <div className="mt-7">{actions(liveDetail, () => setDetailOpen(false))}</div>
           </div>
         )}

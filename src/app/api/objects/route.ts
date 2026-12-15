@@ -181,6 +181,9 @@ function cityOf(site: JobSite): string | undefined {
   return m ? m[1].trim() : undefined;
 }
 
+/** Fristen, die gerade gemeldet werden oder schon gemeldet sind (je Server). */
+const reminding = new Set<string>();
+
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const hintsFor = url.searchParams.get("hints");
@@ -284,6 +287,10 @@ export async function GET(req: Request) {
         .filter((o) => o.deadline?.remind)
         .map(async (o) => {
           const site = sites.find((s) => s.id === o.id)!;
+          // Zwei Aufrufe gleichzeitig (Start der App): nur einer meldet.
+          const once = `${company.id}:${o.id}:${o.deadline!.deadline}`;
+          if (reminding.has(once)) return;
+          reminding.add(once);
           const file = await loadObjectFile(company, site);
           if (!file || file.notifiedDeadline === o.deadline!.deadline) return;
           await saveObjectFile({ ...file, notifiedDeadline: o.deadline!.deadline });

@@ -117,9 +117,10 @@ export default function DayCard({
   const paused = shift?.status === "paused";
   const nameOf = (e: ScheduleEntry) => (e.label || e.title || "").trim();
   const range = (e: ScheduleEntry) => (e.endTime ? `${e.startTime}–${e.endTime}` : e.startTime);
-  const others = entries.filter((e) => e.id !== current?.id);
   const done = entries.filter((e) => doneNames.has(nameOf(e).toLowerCase())).length;
   const allDone = !shift && entries.length > 0 && done === entries.length;
+  // Ist alles fertig, stehen alle Einsätze des Tages als Zeilen darunter.
+  const others = entries.filter((e) => allDone || e.id !== current?.id);
   const day = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -127,7 +128,7 @@ export default function DayCard({
       <header className="dc-head">
         <div className="min-w-0">
           <h2>{t("common.today")}</h2>
-          <p>{day}</p>
+          <p>{day}{entries.length > 1 && done > 0 && !allDone ? <em>{t("day.doneCount", { done, total: entries.length })}</em> : null}</p>
         </div>
         <div className="dc-sums">
           <span><b>{sumToday}</b>{t("common.today")}</span>
@@ -139,10 +140,17 @@ export default function DayCard({
       </header>
 
       {allDone ? (
-        <button type="button" className="dc-alldone" onClick={() => onOpen(null)}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="9.2" /><path d="m8 12.4 2.8 2.8L16.2 9.6" /></svg>
-          <span><b>{t("day.allDone")}</b>{t("day.allDoneSub")}</span>
-        </button>
+        <div className="dc-alldone">
+          <span className="dc-seal" aria-hidden>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 12.6 4.3 4.3 8.7-9.4" /></svg>
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i} style={{ ["--a" as string]: `${i * 45}deg` }} />)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3>{t("day.doneTitle")} <span>{t("day.doneLine")}</span></h3>
+            <p>{t("day.allDoneSub")}</p>
+          </div>
+          <button type="button" onClick={() => onOpen(null)}>{t("day.seeTimes")}</button>
+        </div>
       ) : (
         <div className={`dc-card ${shift ? (paused ? "is-paused" : "is-running") : "is-idle"}`} style={{ ["--obj" as string]: look.color }}>
           <Waves calm={!shift || paused} />
@@ -220,7 +228,12 @@ export default function DayCard({
             return (
               <li key={e.id} style={{ ["--obj" as string]: colorOf(n) }} className={isDone ? "is-done" : ""}>
                 <button type="button" className="dc-row" onClick={() => onOpen(e)}>
-                  <ObjectIcon name={n} size={44} />
+                  <span className="dc-ic">
+                    <ObjectIcon name={n} size={46} />
+                    {isDone && (
+                      <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="11" fill="var(--color-live)" stroke="var(--color-card, #fff)" strokeWidth="2" /><path d="m7.4 12.4 3.1 3.1 6.1-6.6" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    )}
+                  </span>
                   <span className="min-w-0 flex-1">
                     <b>{n}</b>
                     <span><em>{range(e)} · </em>{isDone ? t("day.rowDone") : e.title !== n ? e.title : t("day.rowOpen")}</span>

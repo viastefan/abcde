@@ -14,6 +14,8 @@ import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import EarningsCard from "./EarningsCard";
+import ShiftDetailHost from "./ShiftDetail";
+import ProfileHost, { openProfile } from "./ProfileSheet";
 import SpellOverlay from "./SpellOverlay";
 import ShiftEndOverlay from "./ShiftEndOverlay";
 import InviteSheetHost, { INVITE_EVENT } from "./InviteSheet";
@@ -741,7 +743,7 @@ function AccountSheet({
     "flex w-full items-center gap-3.5 rounded-2xl px-3 py-3 text-left text-[16px] font-semibold tracking-tight transition hover:bg-fill";
   return (
     <Sheet open={open} onClose={onClose} label={t("nav.account")}>
-      <div className="flex items-center gap-3.5 px-2 pb-2 pt-1">
+      <button type="button" onClick={() => { onClose(); window.setTimeout(openProfile, 240); }} aria-label={t("pf.title")} className="flex w-full items-center gap-3.5 rounded-2xl px-2 pb-2 pt-1 text-left transition hover:bg-fill">
         <Avatar name={userName} email={userEmail} size={44} />
         <div className="min-w-0">
           {/* Struktur-Regel (Stefan, 23:42 Uhr): Unternehmen als
@@ -751,7 +753,7 @@ function AccountSheet({
             {userName} · {isAdmin ? t("role.admin") : t("role.worker")} · {userEmail}
           </p>
         </div>
-      </div>
+      </button>
       <button type="button" className={rowCls} onClick={() => { onClose(); onSettings(); }}>
         <TabIcon icon={icon3d("settings", 24)} size={21} />
         {settingsLabel}
@@ -1032,7 +1034,7 @@ function SidebarAccount({
             aria-label={t("nav.account")}
             className="pop-in absolute bottom-[calc(100%+10px)] left-0 z-50 w-[290px] rounded-[20px] bg-white/90 p-2 shadow-pop backdrop-blur-xl"
           >
-            <div className="flex items-center gap-3 px-3 pb-2 pt-2.5">
+            <button type="button" onClick={close(openProfile)} aria-label={t("pf.title")} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-fill">
               <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 truncate text-[15.5px] font-bold leading-tight tracking-tight">
@@ -1041,7 +1043,7 @@ function SidebarAccount({
                 </p>
                 <p className="mt-0.5 truncate text-[14px] text-faint">{userEmail}</p>
               </div>
-            </div>
+            </button>
               <button
                             type="button"
                             onClick={close(() => setPreiseOpen(true))}
@@ -1078,7 +1080,6 @@ function SidebarAccount({
               </button>
             )}
             <div className="my-1" />
-            <DemoRows email={userEmail} isAdmin={isAdmin} rowCls={rowCls} />
             <DemoRows email={userEmail} isAdmin={isAdmin} rowCls={rowCls} />
           <button type="button" role="menuitem" className={`${rowCls} text-danger`} onClick={close(onLogout)}>
               <TabIcon icon={LOGOUT_ICON} size={20} />
@@ -1124,7 +1125,7 @@ function SidebarAccount({
           aria-label={t("nav.account")}
           className="pop-in absolute bottom-[calc(100%+10px)] left-0 z-50 w-[290px] rounded-[20px] bg-white/90 p-2 shadow-pop backdrop-blur-xl"
         >
-          <div className="flex items-center gap-3 px-3 pb-2 pt-2.5">
+          <button type="button" onClick={close(openProfile)} aria-label={t("pf.title")} className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-fill">
             <Avatar name={userName} email={userEmail} avatarUrl={userAvatarUrl} size={40} />
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-2 truncate text-[15.5px] font-bold leading-tight tracking-tight">
@@ -1133,7 +1134,7 @@ function SidebarAccount({
               </p>
               <p className="mt-0.5 truncate text-[14px] text-faint">{userEmail}</p>
             </div>
-          </div>
+          </button>
             <button
                           type="button"
                           onClick={close(() => setPreiseOpen(true))}
@@ -2143,6 +2144,8 @@ export default function AppShell({
       <WelcomeSplash />
       <SpellOverlay />
       <ShiftEndOverlay />
+      <ShiftDetailHost />
+      <ProfileHost />
       <CreateMenuSheet place={section || tab} />
       <InviteSheetHost />
       <KeysSheetHost />

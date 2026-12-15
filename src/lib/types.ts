@@ -1354,6 +1354,8 @@ export type NotificationKind =
   | "shift.start" // Schicht gestartet (an den Admin, 14.12.2026)
   | "shift.done" // Schicht beendet (an die Person selbst und den Admin, 13.12.2026)
   | "handover.note" // Übergabe-Notiz am Objekt (an die Kolleginnen und Kollegen)
+  | "shift.request" // Person möchte einen Einsatz absagen oder verschieben (an die Leitung)
+  | "shift.decision" // Leitung hat darüber entschieden (an die Person)
   | "note.damage"; // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
 
 export type AppNotification = {
@@ -1366,6 +1368,8 @@ export type AppNotification = {
   body: string;
   createdAt: string;
   readAt?: string;
+  /** Worum es geht: öffnet aus der Nachricht heraus gleich das Richtige. */
+  ref?: { type: "shift"; id: string; email: string };
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;

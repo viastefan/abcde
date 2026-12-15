@@ -29,6 +29,8 @@ const KIND_GROUPS: { title: string; kinds: { kind: NotificationKind; label: stri
       { kind: "cover.assigned", label: "Vertretung übernommen" },
       { kind: "swap.request", label: "Tausch-Anfragen" },
       { kind: "swap.decision", label: "Tausch entschieden" },
+      { kind: "shift.request", label: "Absage oder Verschieben angefragt" },
+      { kind: "shift.decision", label: "Absage oder Verschieben entschieden" },
       { kind: "time.decision", label: "Zeiten freigegeben" },
     ],
   },

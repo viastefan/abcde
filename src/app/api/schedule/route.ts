@@ -1,5 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { findUser } from "@/lib/auth";
+import { companyOfUser, employersOf } from "@/lib/company";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, listJson, putJson } from "@/lib/store";
 import type { ScheduleEntry } from "@/lib/types";
@@ -29,6 +31,12 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const entries = await listJson<ScheduleEntry>(entryPrefix(user.email));
   entries.sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`));
+  // Bei mehreren Arbeitgebern steht am Einsatz, für wen er ist.
+  const me = await findUser(user.email);
+  if (me?.memberships?.length) {
+    const names = new Map((await employersOf(me)).map((c) => [c.id, c.name]));
+    return NextResponse.json({ entries: entries.map((e) => ({ ...e, employerName: names.get(e.companyId || me.homeCompanyId || "") })) });
+  }
   return NextResponse.json({ entries });
 }
 
@@ -43,9 +51,12 @@ export async function POST(req: Request) {
   if (!date || !startTime || !title) {
     return NextResponse.json({ error: "Datum, Startzeit und Titel werden gebraucht." }, { status: 400 });
   }
+  const me = await findUser(user.email);
+  const company = me ? await companyOfUser(me) : null;
   const entry: ScheduleEntry = {
     id: randomUUID(),
     userEmail: user.email,
+    ...(company ? { companyId: company.id } : {}),
     date,
     startTime,
     endTime: cleanTime(body.endTime),

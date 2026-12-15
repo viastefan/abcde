@@ -235,7 +235,7 @@ export default function AppTopBar({
     void load();
   }
 
-  const fresh = items.filter((n) => !n.readAt).slice(0, 2);
+  const fresh = items.filter((n, i, l) => !n.readAt && l.findIndex((x) => !x.readAt && x.title === n.title && x.body === n.body) === i).slice(0, 2);
 
   // Das EINE Projekt eines Mitarbeiters (Stefan, 12.12.2026,
   // 11:43 Uhr): aus seiner Projekt-Zeile bzw. dem einzigen Objekt
@@ -280,7 +280,7 @@ export default function AppTopBar({
                 style={{ background: KIND_DOT[n.kind] || "#8a8f98" }}
                 aria-hidden
               />
-              <button type="button" onClick={onOpenInbox} className="min-w-0 flex-1 text-left">
+              <button type="button" onClick={() => (n.ref?.type === "shift" ? window.dispatchEvent(new CustomEvent("schifta:shift-detail", { detail: { id: n.ref.id, email: n.ref.email } })) : onOpenInbox())} className="min-w-0 flex-1 text-left">
                 <span className="block truncate text-[14.5px] font-bold leading-snug tracking-tight">{n.title}</span>
                 {n.body && <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-soft">{n.body}</span>}
               </button>

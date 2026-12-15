@@ -1,10 +1,10 @@
-import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
 import { companyMembers, companyOfUser, findMember } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { absencePath, listAbsences } from "@/lib/planning";
+import { createAbsence } from "@/lib/shift-request";
 import { removeAbsenceOccurrences } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, putJson } from "@/lib/store";
@@ -101,35 +101,7 @@ export async function POST(req: Request) {
   if (!kind || !from || !to || to < from) {
     return NextResponse.json({ error: "Art und Zeitraum (von ≤ bis) werden gebraucht." }, { status: 400 });
   }
-  const absence: Absence = {
-    id: randomUUID(),
-    companyId: company.id,
-    userEmail: me.email.toLowerCase(),
-    userName: me.name,
-    kind,
-    from,
-    to,
-    note: cleanText(body.note, 300),
-    status: "beantragt",
-    createdAt: new Date().toISOString(),
-  };
-  await putJson(absencePath(company.id, absence.id), absence);
-  await recordAudit({
-    actorEmail: me.email,
-    actorName: me.name,
-    targetEmail: me.email,
-    action: "absence.create",
-    summary: `Abwesenheit beantragt: ${ABSENCE_LABELS[kind]} · ${from} bis ${to}`,
-  });
-  if (company.ownerEmail !== me.email.toLowerCase()) {
-    await notifyUser({
-      userEmail: company.ownerEmail,
-      companyId: company.id,
-      kind: "absence.request",
-      title: `Abwesenheits-Antrag von ${me.name}`,
-      body: `${ABSENCE_LABELS[kind]} · ${from} bis ${to}${absence.note ? ` · „${absence.note}"` : ""} — wartet auf deine Entscheidung.`,
-    });
-  }
+  const absence = await createAbsence({ me, company, kind, from, to, note: cleanText(body.note, 300) });
   return NextResponse.json({ absence }, { status: 201 });
 }
 

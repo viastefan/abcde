@@ -30,7 +30,7 @@ import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import { getThemeMode, setThemeMode, type ThemeMode } from "@/lib/theme";
 import { setDetailBack } from "@/lib/detail-nav";
 import Avatar from "./Avatar";
-import ImageEditor from "./ImageEditor";
+import { ProfileContent } from "./ProfileSheet";
 import ConnectorsView from "./ConnectorsView";
 import LocationConsentPanel from "./LocationConsentPanel";
 import LocationVisibilityPanel from "./LocationVisibilityPanel";
@@ -634,70 +634,7 @@ export default function SettingsView({
     return (
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.profil")} />
-        {/* Profilbild-Karte nach Festag-Vorbild: Vorschau links,
-            Aktionen daneben (Hochladen/Ersetzen + Entfernen),
-            darunter die ehrliche Format-Zeile. */}
-        <div className="mt-6 rounded-card bg-white p-5 card-soft">
-          <div className="flex items-center gap-4">
-            <Avatar name={profile?.name || userName} email={userEmail} avatarUrl={profile?.avatarUrl} size={88} />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={(e) => {
-                    pickAvatar(e.target.files?.[0]);
-                    e.currentTarget.value = "";
-                  }}
-                />
-                <button
-                  onClick={() => fileRef.current?.click()}
-                  disabled={busy}
-                  className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50"
-                >
-                  {busy ? t("area.loading") : profile?.avatarUrl ? t("st.replaceImage") : t("st.uploadImage")}
-                </button>
-                {profile?.avatarUrl && (
-                  <button
-                    onClick={() => void removeAvatar()}
-                    disabled={busy}
-                    className="rounded-full bg-fill px-4 py-2 text-sm font-semibold text-danger transition hover:bg-danger/10 disabled:opacity-50"
-                  >
-                    {t("st.remove")}
-                  </button>
-                )}
-              </div>
-              <p className="mt-2.5 text-[14px] font-medium leading-snug text-soft">
-                {t("st.imageHint")}
-              </p>
-            </div>
-          </div>
-        </div>
-        <ImageEditor
-          open={avatarEditFile !== null}
-          file={avatarEditFile}
-          title={t("st.cropAvatar")}
-          onClose={() => setAvatarEditFile(null)}
-          onDone={(dataUrl) => {
-            setAvatarEditFile(null);
-            void uploadAvatar(dataUrl);
-          }}
-        />
-        <div className="mt-6">
-          <label className={labelCls} htmlFor="st-name">{t("st.name")}</label>
-          <input id="st-name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
-        </div>
-        <p className="mt-3 text-sm text-faint">{userEmail}</p>
-        {error && <ErrorNote>{error}</ErrorNote>}
-        <button
-          onClick={() => void saveName()}
-          disabled={busy || !name.trim() || name.trim() === profile?.name}
-          className="mt-5 w-full rounded-full bg-ink py-3 text-base font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
-        >
-          {saved ? t("st.saved") : busy ? t("area.saving") : t("st.save")}
-        </button>
+        <div className="mt-6"><ProfileContent /></div>
       </div>
     );
   }

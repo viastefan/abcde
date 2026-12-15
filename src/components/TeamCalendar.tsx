@@ -562,7 +562,13 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
                     {row}
                   </button>
                 ) : (
-                  <div className="cal2-row">{row}</div>
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent("schifta:shift-detail", { detail: { id: entry.id } }))}
+                    className="cal2-row w-full text-left"
+                  >
+                    {row}
+                  </button>
                 )}
               </li>
             );

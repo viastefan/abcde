@@ -10,6 +10,7 @@ import { listEntries } from "@/lib/planning";
 import { notifyUser } from "@/lib/notify";
 import { logShiftEvent } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
+import { employerOf } from "@/lib/shift-request";
 import { storePhoto } from "@/lib/photos";
 import { deleteJson, listJson, putJson } from "@/lib/store";
 import { isMonthLocked } from "@/lib/terms";
@@ -222,7 +223,14 @@ export async function POST(req: Request) {
   // Standort-Radius: passt ein Einsatzort zum Label, wird der Start-Start
   // geprüft — außerhalb gibt es nur eine Markierung, kein Blocken.
   const me = await findUser(user.email);
-  const company = me ? await companyOfUser(me) : null;
+  // Mehrere Arbeitgeber (15.12.2026): Passt ein heutiger Einsatz zum Objekt,
+  // zählt die Zeit zu dessen Firma, sonst zur gerade gewählten.
+  const place = (shift.label || "").toLowerCase();
+  const plan = place
+    ? (await listEntries(user.email).catch(() => [])).find((e) => e.date === berlinDateStr(new Date(shift.startAt)) && (e.label || e.title || "").trim().toLowerCase() === place)
+    : undefined;
+  const company = me ? (plan?.companyId ? await employerOf(me, plan) : null) || (await companyOfUser(me)) : null;
+  if (company) shift.companyId = company.id;
   const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });
   if (flag) shift.geoFlag = flag;
   await putJson(shiftPath(user.email, shift.id), shift);

@@ -17,6 +17,8 @@ export type AuditEntry = {
   action:
     | "schedule.create"
     | "schedule.update"
+    | "schedule.request"
+    | "schedule.request.decide"
     | "schedule.delete"
     | "contract.create"
     | "task.create"

@@ -217,17 +217,18 @@ export default function TeamLive({
     const live = people.filter((p) => p.live);
     const off = people.filter((p) => !p.live);
     return (
-      <section className="team-live tm-card mt-6 rounded-[30px] p-5" aria-label="Team">
+      <section className="team-live mt-10" aria-label="Team">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-[22px] font-extrabold tracking-tight">Team</h3>
+          <h2 className="home-h">Team</h2>
           <span className={`tm-cap inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[15px] font-bold ${liveCount ? "is-on" : ""}`}>
             {liveCount > 0 && <span className="tm-ping" aria-hidden />}
             {liveCount > 0 ? `${liveCount} von ${people.length} live` : "Niemand live"}
           </span>
         </div>
 
+        <div className="tm-card mt-4 rounded-[30px] p-4">
         {live.length > 0 && (
-          <ul className="mt-4 flex flex-col gap-2">
+          <ul className="flex flex-col gap-2">
             {live.map((p) => (
               <li key={p.email}>
                 <button
@@ -259,7 +260,7 @@ export default function TeamLive({
         {/* Wer gerade nicht arbeitet: leise Gesichter-Leiste, Tipp zeigt
             den Status (heute frei, startet um …). */}
         {off.length > 0 && (
-          <div data-hscroll className="-mx-5 mt-4 flex gap-3 overflow-x-auto px-5 pb-1 pt-1 [scrollbar-width:none]">
+          <div data-hscroll className={`-mx-4 flex gap-3 overflow-x-auto px-4 ${live.length ? "mt-4" : ""} pb-1 pt-1 [scrollbar-width:none]`}>
             {off.map((p) => (
               <button
                 key={p.email}
@@ -276,6 +277,7 @@ export default function TeamLive({
             ))}
           </div>
         )}
+        </div>
         {sheet}
       </section>
     );

@@ -90,7 +90,7 @@ function dayWord(date: string, today: string, t: TFn, locale: string): string {
 export function taskMeta(
   t: Task,
   today: string,
-  opts: { isLead?: boolean; myEmail?: string; members?: { name: string; email: string }[]; t?: TFn; locale?: string; hideSite?: boolean } = {},
+  opts: { isLead?: boolean; myEmail?: string; members?: { name: string; email: string }[]; t?: TFn; locale?: string; hideSite?: boolean; noAreas?: boolean } = {},
 ): string {
   const tr = opts.t ?? deT;
   const locale = opts.locale ?? "de-DE";
@@ -111,7 +111,7 @@ export function taskMeta(
         : t.dueTime
           ? tr("task.until", { time: t.dueTime })
           : "";
-  const areas = p.total > 1 && !p.complete ? tr("task.areasOf", { done: p.done, total: p.total }) : p.complete ? tr("task.done") : "";
+  const areas = opts.noAreas ? "" : p.total > 1 && !p.complete ? tr("task.areasOf", { done: p.done, total: p.total }) : p.complete ? tr("task.done") : "";
   return [when, !opts.hideSite && t.siteName && t.siteName !== t.title ? t.siteName : "", who, areas].filter(Boolean).join(", ");
 }
 

@@ -973,7 +973,11 @@ export default function HomeView({
             kurzen Pool-Sätze. */}
         <TwoLineHeading className="h1-w font-bold leading-[1.08] tracking-[-0.035em]" max={30} maxLg={38}>
           <span aria-hidden className="mr-2 inline-block align-[-0.06em] text-[0.92em]">👋</span>
-          {(lang === "de" && greetingText) || greeting(tr)}
+          {(() => {
+            const text = (lang === "de" && greetingText) || greeting(tr);
+            const cut = text.indexOf(",");
+            return cut < 0 ? text : <>{text.slice(0, cut + 1)} <span className="text-soft">{text.slice(cut + 1).trim()}</span></>;
+          })()}
         </TwoLineHeading>
         {/* FINAL (Stefan, 16:38 Uhr): Unter der Begrüßung steht NICHTS —
             kein Name, keine Unterzeile. Der Name steht nur im Kopf. */}
@@ -1301,7 +1305,7 @@ export default function HomeView({
           Schritte, Heute, Aufgaben, Schnellzugriff, Team, dann Objekte. */}
       {company && (
         <TasksBoard
-          className="mt-6"
+          className="mt-10"
           tasks={tasks}
           today={today}
           siteFilter={siteFilter}
