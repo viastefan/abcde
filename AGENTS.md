@@ -180,10 +180,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Verlauf einer Schicht ist ein Band (`ShiftEvents.tsx`, `ShiftEventsList`), keine Liste mit Punkten.
 - Aufrunden gibt es nicht mehr, nur das Zurücknehmen alter Fälle.
 - App-Icon: weiße Iris auf Orange (`public/icons/icon-any.svg`, iOS `AppIcon`).
-<<<<<<< HEAD
 
 - **Pop-ups am Desktop (15.12.2026):** Pfeil links, X rechts, beide oben in den Ecken; die Überschrift des Inhalts steht auf derselben Linie und ist 30 px groß (`Sheet.tsx` setzt `.sheet-title-up`). Pause/Weiter warten höchstens 0,4 s auf den Standort. Ein Tipp auf einen Kalendertag öffnet ihn für alle Konten (Leitung: einteilen, Mitarbeiter: eigener Tag mit Urlaub/Krank).
-=======
 - Marke (15.12.2026): nur der Schriftzug „Schifta" (`Logo.tsx`), kein Zeichen. Laden = `WordLoader`. Die Iris steht nur für Aven. Icons: `scripts/gen_wordmark_icons.py`.
 - Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 899 / 1.499 einmalig; alles in `lib/tarif.ts`.
->>>>>>> website
