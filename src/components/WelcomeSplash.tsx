@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { WordLoader } from "./Logo";
 
 /**
- * Start der App (Stefan, 15.12.2026): nur der kleine Schriftzug mit
- * Lichtband, kein Icon. Rund 1,3 s, Tipp überspringt, einmal je Sitzung.
+ * Start der App (Stefan, 15.12.2026): nur der kleine Schriftzug,
+ * die Buchstaben springen einmal durch. Rund 0,6 s, Tipp überspringt, einmal je Sitzung.
  */
 const KEY = "schifta:welcomed";
 
@@ -22,7 +22,7 @@ export default function WelcomeSplash() {
     if (seen) return;
     setPhase("show");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduced ? 500 : 1300;
+    const hold = reduced ? 250 : 620;
     const t1 = window.setTimeout(() => setPhase("leave"), hold);
     const t2 = window.setTimeout(() => {
       setPhase("hidden");
@@ -31,7 +31,7 @@ export default function WelcomeSplash() {
       } catch {
         /* ohne Storage läuft der Splash einfach bei jedem Start */
       }
-    }, hold + 400);
+    }, hold + 220);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -49,14 +49,14 @@ export default function WelcomeSplash() {
       } catch {
         /* ignorieren */
       }
-    }, 300);
+    }, 200);
   };
 
   return (
     <div
       role="presentation"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-paper transition-opacity duration-300 ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-paper transition-opacity duration-200 ${
         phase === "leave" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >

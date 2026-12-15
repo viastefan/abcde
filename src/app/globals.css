@@ -331,19 +331,13 @@ h4,
 
 /* Schriftzug „Schifta" und das Laden damit: ein Lichtband läuft durch die Buchstaben. */
 .wordmark { display: inline-block; font-family: var(--font-display); font-weight: 800; letter-spacing: -.045em; line-height: 1.15; color: var(--color-ink); user-select: none; white-space: nowrap; }
-.word-load {
-  --wl: color-mix(in srgb, var(--color-ink) 20%, transparent);
-  padding: 0 .06em; color: transparent; -webkit-text-fill-color: transparent;
-  background: linear-gradient(100deg, var(--wl) 38%, var(--color-ink) 50%, var(--wl) 62%) 100% 0 / 300% 100% no-repeat;
-  -webkit-background-clip: text; background-clip: text;
-  animation: word-load 1.5s cubic-bezier(.45, 0, .55, 1) infinite;
-}
-@keyframes word-load { to { background-position: 0 0; } }
+.word-load i { display: inline-block; font-style: normal; animation: word-hop 1.25s cubic-bezier(.34, 1.3, .5, 1) infinite; }
+@keyframes word-hop { 0%, 46%, 100% { transform: none; color: var(--color-ink); } 18% { transform: translateY(-.26em); color: #de6a2c; } 32% { transform: translateY(.03em); color: #de6a2c; } }
 @keyframes splash-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .splash-in { animation: splash-in .5s cubic-bezier(.22, 1, .36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .splash-in { animation: none; }
-  .word-load { animation: none; background: none; color: var(--color-soft); -webkit-text-fill-color: currentColor; }
+  .word-load i { animation: none; }
 }
 
 /* Composer: rotierender Beispiel-Satz (sanft ein-/ausblenden + leicht steigen). */

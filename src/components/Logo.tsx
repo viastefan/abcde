@@ -15,13 +15,16 @@ export default function Logo({ size = 32, tone = "dark", className = "" }: { siz
 }
 
 /**
- * Laden (gleiche Ansage): nur der kleine Schriftzug, ein Lichtband läuft
- * hindurch. Kein Icon, kein Satz; `text` hört nur die Sprachausgabe.
+ * Laden (21:16 Uhr): die Buchstaben springen der Reihe nach kurz hoch und
+ * werden dabei orange, dann Pause. Wie beim Start der iPhone-App.
+ * Kein Icon, kein Satz; `text` hört nur die Sprachausgabe.
  */
 export function WordLoader({ text, size = 20, inline = false, className = "" }: { text?: string; size?: number; inline?: boolean; className?: string }) {
   return (
     <div className={`flex items-center justify-center ${inline ? "py-2" : "py-6"} ${className}`} role="status" aria-live="polite">
-      <span aria-hidden className="wordmark word-load" style={{ fontSize: size }}>{BRAND.name}</span>
+      <span aria-hidden className="wordmark word-load" style={{ fontSize: size }}>
+        {[...BRAND.name].map((c, i) => <i key={i} style={{ animationDelay: `${i * 55}ms` }}>{c}</i>)}
+      </span>
       <span className="sr-only">{text || BRAND.name}</span>
     </div>
   );
