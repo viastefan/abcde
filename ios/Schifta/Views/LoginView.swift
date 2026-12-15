@@ -25,6 +25,9 @@ struct LoginView: View {
     @State private var error: String?
     @State private var hint: String?
     @FocusState private var focus: Field?
+    /// Nur wenn der Server Google wirklich eingerichtet hat.
+    @State private var hasGoogle = false
+    @State private var google = GoogleSignIn()
 
     private var cleanEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
     private var cleanCode: String { code.filter { $0.isNumber } }
@@ -52,6 +55,17 @@ struct LoginView: View {
                         .tracking(-0.6)
                         .fixedSize(horizontal: false, vertical: true)
 
+                    if step == .email, hasGoogle {
+                        Button { withGoogle() } label: {
+                            HStack(spacing: 11) {
+                                Image("brand-google").resizable().frame(width: 22, height: 22)
+                                Text(T("Mit Google anmelden")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.surface, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle()).disabled(loading)
+                        Text(T("oder mit E-Mail")).font(Typo.small).foregroundStyle(Palette.soft).frame(maxWidth: .infinity)
+                    }
                     if step == .email {
                         TextField(T("E-Mail"), text: $email)
                             .keyboardType(.emailAddress)
@@ -140,7 +154,23 @@ struct LoginView: View {
                     .accessibilityLabel(T("Schließen"))
                 }
             }
-            .onAppear { focus = .email }
+            .task {
+                let p: GoogleSignIn.Providers? = try? await state.api.get("api/auth/providers")
+                withAnimation(.schifta) { hasGoogle = p?.google == true }
+                if !hasGoogle { focus = .email }
+            }
+        }
+    }
+
+    private func withGoogle() {
+        guard !loading else { return }
+        loading = true
+        error = nil
+        Task {
+            do { try await state.signInGoogle(google) }
+            catch is GoogleSignIn.Cancelled {}
+            catch { self.error = error.localizedDescription }
+            loading = false
         }
     }
 

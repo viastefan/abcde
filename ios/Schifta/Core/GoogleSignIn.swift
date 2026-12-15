@@ -1,0 +1,47 @@
+import AuthenticationServices
+import CryptoKit
+import SwiftUI
+
+/// Anmelden mit Google über das sichere Browser-Fenster des Systems. Zurück kommt
+/// ein Einmal-Code, den nur diese App einlösen kann (Schlüssel bleibt hier).
+@MainActor
+final class GoogleSignIn: NSObject, ASWebAuthenticationPresentationContextProviding {
+    private var session: ASWebAuthenticationSession?
+
+    struct Providers: Decodable { var google: Bool? }
+    struct Cancelled: Error {}
+
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? ASPresentationAnchor()
+    }
+
+    /// Liefert Code und Schlüssel für `POST /api/auth/native`.
+    func run() async throws -> (code: String, verifier: String) {
+        var bytes = [UInt8](repeating: 0, count: 32)
+        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+        let verifier = Self.base64url(Data(bytes))
+        let challenge = Self.base64url(Data(SHA256.hash(data: Data(verifier.utf8))))
+        var parts = URLComponents(url: AppConfig.baseURL.appendingPathComponent("api/auth/oauth/google"), resolvingAgainstBaseURL: false)
+        parts?.queryItems = [URLQueryItem(name: "from", value: "app"), URLQueryItem(name: "ch", value: challenge)]
+        guard let url = parts?.url else { throw Cancelled() }
+        let back: URL = try await withCheckedThrowingContinuation { done in
+            let s = ASWebAuthenticationSession(url: url, callbackURLScheme: "schifta") { result, _ in
+                if let result { done.resume(returning: result) } else { done.resume(throwing: Cancelled()) }
+            }
+            s.presentationContextProvider = self
+            s.prefersEphemeralWebBrowserSession = false
+            session = s
+            if !s.start() { done.resume(throwing: Cancelled()) }
+        }
+        let items = URLComponents(url: back, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        guard let code = items.first(where: { $0.name == "code" })?.value else {
+            throw APIError.unauthorized(message: T("Die Anmeldung mit Google hat nicht geklappt. Nimm kurz den Code per E-Mail."))
+        }
+        return (code, verifier)
+    }
+
+    private static func base64url(_ d: Data) -> String {
+        d.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+    }
+}

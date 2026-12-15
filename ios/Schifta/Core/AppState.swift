@@ -89,6 +89,11 @@ final class AppState: ObservableObject {
         return .worker
     }
 
+    /// Ohne Firma und auf eigene Rechnung unterwegs: Der Marktplatz ist die Startseite.
+    var isFree: Bool { company != nil && company?.company == nil && company?.freelance == true }
+    /// Ohne Firma und noch keinen Weg gewählt.
+    var needsWay: Bool { company != nil && company?.company == nil && company?.freelance != true }
+
     var firstName: String {
         let full = (me?.name ?? "").trimmingCharacters(in: .whitespaces)
         return full.split(separator: " ").first.map(String.init) ?? ""
@@ -182,6 +187,13 @@ final class AppState: ObservableObject {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         if !trimmed.isEmpty { body["name"] = trimmed }
         let _: OKResponse = try await api.request("POST", "api/auth/code/verify", body: body)
+        try await enter(demo: false)
+    }
+
+    /// Anmelden mit Google: Einmal-Code aus dem Browser-Fenster gegen eine Sitzung tauschen.
+    func signInGoogle(_ google: GoogleSignIn) async throws {
+        let got = try await google.run()
+        let _: OKResponse = try await api.request("POST", "api/auth/native", body: ["code": got.code, "verifier": got.verifier])
         try await enter(demo: false)
     }
 

@@ -444,6 +444,8 @@ struct CompanyResponse: Decodable {
     var members: LossyList<Member>?
     var isOwner: Bool?
     var myMemberRole: String?
+    /// Arbeitet auf eigene Rechnung, ohne Firma: „Heute" ist der Marktplatz.
+    var freelance: Bool?
 }
 
 /// Objekt-Datensatz aus `/api/sites` (Adresse, Hinweis).

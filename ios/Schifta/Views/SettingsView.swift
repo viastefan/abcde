@@ -266,7 +266,22 @@ struct SettingsView: View {
             }
             .buttonStyle(PressStyle())
         }
-        if state.lens != .client {
+        if state.lens != .client, !state.isFree, !state.needsWay {
+            NavigationLink {
+                MarketView()
+            } label: {
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("Marktplatz")).font(Typo.title).foregroundStyle(.white)
+                        Text(state.lens == .admin ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")).font(Typo.body).foregroundStyle(.white.opacity(0.74))
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "dot.radiowaves.left.and.right").font(.mark(24, .heavy)).foregroundStyle(Color(hex: 0xF08A4B))
+                }
+                .multilineTextAlignment(.leading).padding(22).frame(maxWidth: .infinity, alignment: .leading)
+                .background(MarketRadar.sky, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            }
+            .buttonStyle(PressStyle())
             Card(padding: 8) {
                 VStack(spacing: 0) {
                     NavigationLink {
