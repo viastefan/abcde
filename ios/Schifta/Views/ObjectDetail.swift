@@ -123,7 +123,9 @@ struct PlaceImage: View {
     @State private var auto: UIImage?
 
     var body: some View {
-        ZStack {
+        // Das Bild füllt nur den Rahmen und bestimmt NIE die Breite: sonst wird die Seite
+        // breiter als der Bildschirm und lässt sich seitlich schieben (Stefan, 15.12.2026).
+        Color.clear.overlay {
             if let url = absoluteURL(imageUrl) {
                 AsyncImage(url: url) { ph in if let img = ph.image { img.resizable().scaledToFill() } else { fallback } }
             } else if let auto {

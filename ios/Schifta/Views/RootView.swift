@@ -47,19 +47,26 @@ struct RootView: View {
     }
 }
 
-/// Ruhiger Start: nur das Zeichen, bis die Sitzung geprüft ist.
+/// Start: nur der Schriftzug an derselben Stelle wie im Startbild des Systems,
+/// ein Lichtband läuft hindurch, bis die Sitzung geprüft ist (Stefan, 15.12.2026).
 struct LaunchView: View {
-    @State private var shown = false
+    @State private var sweep = false
+
+    private var word: some View { Image("LaunchIris").resizable().scaledToFit().frame(width: 120, height: 44) }
 
     var body: some View {
-        // Nur die Iris, exakt mittig: ruhig einfliegen, atmen, dann weich in die App.
-        IrisOrb(size: 64, assemble: false, speaking: false)
-            .scaleEffect(shown ? 1 : 0.85)
-            .opacity(shown ? 1 : 0)
+        word.opacity(0.22)
+            .overlay {
+                word.mask {
+                    LinearGradient(colors: [.clear, .black, .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 90)
+                        .offset(x: sweep ? 110 : -110)
+                }
+            }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .pageBackground()
             .ignoresSafeArea()
-            .onAppear { withAnimation(.easeOut(duration: 0.6)) { shown = true } }
+            .onAppear { withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: false)) { sweep = true } }
             .accessibilityLabel(AppConfig.brandName)
     }
 }
