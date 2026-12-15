@@ -35,6 +35,8 @@ const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
   "geo.flag": "#6b6560",
   "correction.request": "#6b6560",
   "correction.decision": "#6b6560",
+  "room.done": "#4f8a6b",
+  "service.due": "#c2581f",
   "device.due": "#6b6560",
 };
 

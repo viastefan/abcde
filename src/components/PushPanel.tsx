@@ -70,6 +70,8 @@ const KIND_GROUPS: { title: string; icon: string; kinds: Row[] }[] = [
       { kind: "material.request", label: "Material bestellt", lead: true },
       { kind: "material.status", label: "Bestellung unterwegs", me: true },
       { kind: "form.submitted", label: "Formular eingereicht", lead: true },
+      { kind: "room.done", label: "Wichtiger Raum erledigt", lead: true },
+      { kind: "service.due", label: "Fenster oder Grundreinigung fällig", lead: true },
       { kind: "device.due", label: "Wartung fällig", lead: true },
       { kind: "contract.deadline", label: "Kündigungsfrist naht", lead: true },
     ],

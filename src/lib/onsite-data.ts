@@ -4,7 +4,8 @@
  */
 export type ClothColor = "rot" | "gelb" | "blau" | "gruen";
 export type ServiceId = "unterhalt" | "grund" | "fenster" | "treppenhaus" | "sanitaer" | "praxis" | "kueche" | "teppich" | "bau" | "fassade" | "aussen" | "sonder";
-export type Service = { id: ServiceId; rhythm?: string };
+/** lastDone: zuletzt gemacht, snooze: bis dahin nicht erinnern (lib/service-due.ts). */
+export type Service = { id: ServiceId; rhythm?: string; lastDone?: string; snooze?: string };
 export type Supply = { id: string; name: string; use: string; how: string[]; ph?: "sauer" | "neutral" | "alkalisch"; cloth?: ClothColor; caution?: string; place?: string; photoUrl?: string };
 export type OnSite = { services: Service[]; supplies: Supply[]; cloths: Record<ClothColor, string>; updatedAt?: string; updatedBy?: string };
 
@@ -22,7 +23,7 @@ export const SERVICES: { id: ServiceId; name: string; text: string; icon: string
   { id: "aussen", name: "Außen und Winterdienst", text: "Wege, Parkplatz, Schnee", icon: "rundgang" },
   { id: "sonder", name: "Sonderreinigung", text: "Alles, was nicht im Plan steht", icon: "sanduhr" },
 ];
-export const RHYTHMS = ["täglich", "mehrmals pro Woche", "wöchentlich", "alle zwei Wochen", "monatlich", "jedes Quartal", "einmalig"];
+export const RHYTHMS = ["täglich", "mehrmals pro Woche", "wöchentlich", "alle zwei Wochen", "monatlich", "jedes Quartal", "halbjährlich", "jährlich", "einmalig"];
 
 export const CLOTHS: { id: ClothColor; name: string; hex: string; text: string }[] = [
   { id: "rot", name: "Rot", hex: "#d9413a", text: "Toilette und Urinal" },

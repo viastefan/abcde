@@ -1,0 +1,163 @@
+import { randomUUID } from "crypto";
+import { NextResponse } from "next/server";
+import { callAnthropic } from "@/lib/ai/config";
+import { aiPlanOf } from "@/lib/ai/plan";
+import { takeAiCall } from "@/lib/ai/usage";
+import { recordAudit } from "@/lib/audit";
+import { findUser } from "@/lib/auth";
+import { adminCompanyOf, companyById, companyOfUser } from "@/lib/company";
+import { resolveAiKey } from "@/lib/connectors";
+import { notifyUser } from "@/lib/notify";
+import { berlinDateStr } from "@/lib/planist";
+import { changeRoom, getRooms, roomPhoto, saveRooms, trimDone } from "@/lib/rooms";
+import { letterOf, ROOM_KINDS, starterRooms, type RoomSheet } from "@/lib/rooms-data";
+import { currentUser } from "@/lib/session";
+import { leadsOf } from "@/lib/shift-request";
+import { onSiteNameKey } from "@/lib/onsite";
+import { getSite } from "@/lib/sites";
+import { tarifIdOf } from "@/lib/tarif";
+import type { Company, StoredUser } from "@/lib/types";
+import { entriesAt } from "@/lib/workdata";
+
+/**
+ * Räume und Prioritäten (Stefan, 15.12.2026).
+ *  GET ?site=<Id oder Name>   Räume eines Objekts (Team liest)
+ *  GET ?today=1               die wichtigsten Räume der eigenen Objekte heute
+ *  PUT {site, rooms}          Reihenfolge, Namen, Hinweise (Leitung, ab Plus)
+ *  POST action photo|unphoto  Foto, was wichtig ist (Leitung)
+ *  POST action done|undone    Raum erledigt, gern mit Foto (Team)
+ *  POST action scan           Aven liest Räume oder den Abend-Rundgang aus Fotos
+ */
+export const maxDuration = 60;
+const low = (s: string) => s.trim().toLowerCase();
+const bad = (error: string, status: number, extra = {}) => NextResponse.json({ error, ...extra }, { status });
+
+async function person(): Promise<StoredUser | null> {
+  const session = await currentUser();
+  return session ? findUser(session.email) : null;
+}
+async function siteIn(c: Company, q: string) {
+  const hit = c.sites?.find((s) => s.id === q || low(s.name) === low(q));
+  if (hit) return { id: hit.id, name: hit.name };
+  const rec = q.trim() ? await getSite(c.id, q).catch(() => null) : null;
+  return rec ? { id: onSiteNameKey(rec.name), name: rec.name } : null;
+}
+async function companiesOf(me: StoredUser): Promise<Company[]> {
+  const all = (await Promise.all([companyOfUser(me), ...(me.memberships || []).map((m) => companyById(m.companyId))])).filter((c): c is Company => Boolean(c));
+  return all.filter((c, i) => all.findIndex((x) => x.id === c.id) === i && !(me.memberRole === "client" && c.ownerEmail !== me.email.toLowerCase()));
+}
+async function find(me: StoredUser, q: string) {
+  for (const company of await companiesOf(me)) {
+    const site = await siteIn(company, q);
+    if (site) return { company, site, lead: (await adminCompanyOf(me))?.id === company.id };
+  }
+  return null;
+}
+
+export async function GET(req: Request) {
+  const me = await person();
+  if (!me) return bad("Nicht eingeloggt.", 401);
+  const q = new URL(req.url).searchParams;
+  const today = berlinDateStr(new Date());
+  if (q.get("today")) {
+    const out: { site: string; rooms: { id: string; name: string; focus?: string; letter: string; index: number; photo?: string; done: boolean }[] }[] = [];
+    for (const company of await companiesOf(me)) {
+      if (tarifIdOf(company) === "free") continue;
+      const names = new Map((await entriesAt(company.id, me.email)).filter((e) => e.date === today).map((e) => [low(e.label || e.title), e.label || e.title]));
+      for (const name of names.values()) {
+        const site = await siteIn(company, name);
+        const sheet = site ? await getRooms(company, site) : null;
+        if (sheet?.rooms.length) out.push({ site: sheet.siteName, rooms: sheet.rooms.slice(0, 4).map((r, index) => ({ id: r.id, name: r.name, focus: r.focus, letter: letterOf(index), index, photo: r.photos.at(-1)?.url, done: Boolean(r.done[today]) })) });
+      }
+    }
+    return NextResponse.json({ today, sites: out });
+  }
+  const hit = await find(me, q.get("site") || "");
+  if (!hit) return bad("Objekt nicht gefunden.", 404);
+  const sheet = await getRooms(hit.company, hit.site);
+  return NextResponse.json({ ...sheet, today, canEdit: hit.lead, tarif: tarifIdOf(hit.company), starter: starterRooms(hit.site.name), kinds: ROOM_KINDS.map(({ id, name }) => ({ id, name })) });
+}
+
+export async function PUT(req: Request) {
+  const me = await person();
+  if (!me) return bad("Nicht eingeloggt.", 401);
+  const b = await req.json().catch(() => ({}));
+  const hit = await find(me, String(b.site || ""));
+  if (!hit) return bad("Objekt nicht gefunden.", 404);
+  if (!hit.lead) return bad("Die Reihenfolge legt die Leitung fest.", 403);
+  if (tarifIdOf(hit.company) === "free") return bad("Prioritäten gibt es ab Plus.", 402, { upgrade: "team" });
+  const sheet = await saveRooms(hit.company.id, hit.site, b.rooms, me.name);
+  return NextResponse.json(sheet);
+}
+
+export async function POST(req: Request) {
+  const me = await person();
+  if (!me) return bad("Nicht eingeloggt.", 401);
+  const b = await req.json().catch(() => ({}));
+  const hit = await find(me, String(b.site || ""));
+  if (!hit) return bad("Objekt nicht gefunden.", 404);
+  const { company, site, lead } = hit;
+  if (tarifIdOf(company) === "free") return bad("Prioritäten gibt es ab Plus.", 402, { upgrade: "team" });
+  const room = String(b.room || "");
+  const today = berlinDateStr(new Date());
+  const now = new Date().toISOString();
+  let sheet: RoomSheet | null = null;
+
+  if (b.action === "photo") {
+    if (!lead) return bad("Das macht die Leitung.", 403);
+    const url = await roomPhoto(company.id, b.photo);
+    if (!url) return bad("Das Foto ließ sich nicht speichern.", 400);
+    sheet = await changeRoom(company.id, site, room, (r) => ({ ...r, photos: [...r.photos, { id: randomUUID(), url, at: now, by: me.name }].slice(-8) }));
+  } else if (b.action === "unphoto") {
+    if (!lead) return bad("Das macht die Leitung.", 403);
+    sheet = await changeRoom(company.id, site, room, (r) => ({ ...r, photos: r.photos.filter((p) => p.id !== b.photo) }));
+  } else if (b.action === "done") {
+    const photo = b.photo ? await roomPhoto(company.id, b.photo) : undefined;
+    if (b.photo && !photo) return bad("Das Foto ließ sich nicht speichern.", 400);
+    sheet = await changeRoom(company.id, site, room, (r) => ({ ...r, done: trimDone({ ...r.done, [today]: { by: me.email.toLowerCase(), name: me.name, at: now, ...(photo ? { photo } : r.done[today]?.photo ? { photo: r.done[today].photo } : {}) } }) }));
+    const i = sheet?.rooms.findIndex((r) => r.id === room) ?? -1;
+    if (sheet && i >= 0) {
+      await recordAudit({ actorEmail: me.email, actorName: me.name, targetEmail: me.email, action: "room.done", summary: `${site.name}: ${sheet.rooms[i].name} (${letterOf(i)}) erledigt${photo ? ", mit Foto" : ""}` });
+      // Nur die beiden wichtigsten melden sich, sonst wird es zu viel.
+      if (i < 2 && !lead) for (const email of await leadsOf(company)) await notifyUser({ userEmail: email, companyId: company.id, kind: "room.done", title: `${sheet.rooms[i].name} ist erledigt`, body: `${me.name.split(" ")[0]} in ${site.name}, Priorität ${letterOf(i)}${photo ? ". Foto ist dabei." : "."}`, ref: { type: "rooms", id: site.id, email } }).catch(() => undefined);
+    }
+  } else if (b.action === "undone") {
+    sheet = await changeRoom(company.id, site, room, (r) => {
+      const done = { ...r.done };
+      if (lead || done[today]?.by === me.email.toLowerCase()) delete done[today];
+      return { ...r, done };
+    });
+  } else if (b.action === "scan") {
+    if (!lead) return bad("Das macht die Leitung.", 403);
+    const key = await resolveAiKey(me.email);
+    if (!key) return bad("Dafür braucht Aven das Sprachmodell. Es ist hier noch nicht verbunden. Räume kannst du von Hand anlegen.", 503);
+    const photos = (Array.isArray(b.photos) ? b.photos : []).slice(0, 10).map((v: unknown) => /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(String(v))).filter((m: RegExpExecArray | null): m is RegExpExecArray => Boolean(m) && m![2].length < 1_500_000);
+    if (!photos.length) return bad("Mach von jedem Raum ein Foto.", 400);
+    const plan = aiPlanOf(company);
+    if (!(await takeAiCall(company.id, plan.dailyLimit))) return bad("Das Kontingent für heute ist aufgebraucht.", 429);
+    const have = (await getRooms(company, site)).rooms;
+    const res = await callAnthropic({
+      key: key.key,
+      tier: "standard",
+      meter: { companyId: company.id, kind: "sonst" },
+      body: {
+        max_tokens: 1600,
+        messages: [{ role: "user", content: [
+          ...photos.flatMap((m: RegExpExecArray, i: number) => [{ type: "text", text: `Foto ${i + 1}` }, { type: "image", source: { type: "base64", media_type: m[1], data: m[2] } }]),
+          { type: "text", text: `Das sind Fotos von einem Rundgang durch „${site.name}", ein Objekt einer Reinigungsfirma. ${have.length ? `Diese Räume gibt es schon: ${have.map((r) => r.name).join(", ")}. Verwende ihre Namen, wenn ein Foto dazu passt, und ergänze nur wirklich neue Räume.` : "Erkenne die Räume."} Ordne nach Dringlichkeit: was morgen zuerst gereinigt werden muss, steht zuerst. Hygiene (WC, Dusche, Küche, Behandlung) und sichtbarer Schmutz zählen am meisten. Antworte nur mit JSON: {"rooms":[{"name":"kurzer deutscher Raumname","focus":"ein kurzer Satz, was genau zu tun ist, nur was man sieht","photo":Nummer}]}. Nichts erfinden, keine Personen beschreiben, keine Gedankenstriche.` },
+        ] }],
+      },
+    });
+    if (!res.ok) return bad(res.error, 502);
+    const m = /\{[\s\S]*\}/.exec(res.data.content.map((c) => c.text || "").join(""));
+    let list: { name?: string; focus?: string; photo?: number }[] = [];
+    try { list = (JSON.parse(m?.[0] || "{}").rooms || []) as typeof list; } catch { /* unten */ }
+    const clean = (v: unknown, n: number) => String(v || "").replace(/ [–—] /g, ", ").trim().slice(0, n);
+    const named = list.map((x) => ({ name: clean(x.name, 60), focus: clean(x.focus, 200), photo: Number(x.photo) - 1 })).filter((x) => x.name);
+    if (!named.length) return bad("Auf den Fotos war kein Raum zu erkennen.", 422);
+    // Nur ein Vorschlag: gespeichert wird erst, wenn die Leitung „Übernehmen" tippt.
+    const rest = have.filter((r) => !named.some((x) => low(x.name) === low(r.name)));
+    return NextResponse.json({ proposal: [...named.map((x) => ({ ...x, id: have.find((r) => low(r.name) === low(x.name))?.id })), ...rest.map((r) => ({ id: r.id, name: r.name, focus: r.focus || "", photo: -1 }))] });
+  } else return bad("Unbekannte Aktion.", 400);
+  return sheet ? NextResponse.json(sheet) : bad("Diesen Raum gibt es nicht mehr.", 404);
+}

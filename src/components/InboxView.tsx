@@ -43,6 +43,8 @@ const KIND_ICON: Record<string, string> = {
   "location.request": "rundgang",
   "location.decision": "rundgang",
   "handover.note": "objekte",
+  "service.due": "kalender",
+  "room.done": "freigabe",
   "device.due": "geraet",
   "game.reward": "pokal",
 };
@@ -74,7 +76,7 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
     kinds: ["assignment", "cover.assigned", "shift.start", "shift.done", "shift.reminder", "plan.release", "plan.response", "geo.flag", "inspection"],
   },
   { id: "team", title: "Team & Chat", kinds: ["chat.message", "invite"] },
-  { id: "system", title: "Berichte & System", kinds: ["report", "device.due", "game.reward", "contract.deadline"] },
+  { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline"] },
 ];
 
 

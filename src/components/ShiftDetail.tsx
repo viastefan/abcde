@@ -17,6 +17,7 @@ import GoogleMap from "./GoogleMap";
 import ObjectIcon from "./ObjectIcon";
 import { StoryCapture, StoryTimeline } from "./SessionStory";
 import OnSite from "./OnSite";
+import RoomsPanel from "./RoomsPanel";
 import Sheet from "./Sheet";
 import { DateInput, TimeInput } from "./TimeField";
 
@@ -306,6 +307,7 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
             </section>
           )}
 
+          {d.site?.name && <RoomsPanel site={d.site.name} />}
           {d.site?.name && <OnSite site={d.site.name} />}
 
           {hints.length > 0 && (

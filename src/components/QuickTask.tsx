@@ -37,19 +37,19 @@ function Chev() {
 
 export default function QuickTaskHost() {
   const [open, setOpen] = useState(false);
-  const [preset, setPreset] = useState<{ siteName?: string; forEmail?: string }>({});
+  const [preset, setPreset] = useState<{ siteName?: string; forEmail?: string; title?: string }>({});
   useEffect(() => {
     const on = (e: Event) => {
-      setPreset(((e as CustomEvent).detail as { siteName?: string; forEmail?: string }) || {});
+      setPreset(((e as CustomEvent).detail as { siteName?: string; forEmail?: string; title?: string }) || {});
       setOpen(true);
     };
     window.addEventListener(QUICK_TASK_EVENT, on);
     return () => window.removeEventListener(QUICK_TASK_EVENT, on);
   }, []);
-  return <QuickTaskSheet open={open} onClose={() => setOpen(false)} presetSite={preset.siteName} presetEmail={preset.forEmail} />;
+  return <QuickTaskSheet open={open} onClose={() => setOpen(false)} presetSite={preset.siteName} presetEmail={preset.forEmail} presetTitle={preset.title} />;
 }
 
-function QuickTaskSheet({ open, onClose, presetSite, presetEmail }: { open: boolean; onClose: () => void; presetSite?: string; presetEmail?: string }) {
+function QuickTaskSheet({ open, onClose, presetSite, presetEmail, presetTitle }: { open: boolean; onClose: () => void; presetSite?: string; presetEmail?: string; presetTitle?: string }) {
   const { t: tr } = useT();
   /** Schnell-Bereiche: Anzeige in der eigenen Sprache, Symbol aus dem deutschen Wort. */
   const quickAreas = QUICK_AREAS.map((k) => tr(`qt.area.${k}`));
@@ -73,7 +73,7 @@ function QuickTaskSheet({ open, onClose, presetSite, presetEmail }: { open: bool
 
   useEffect(() => {
     if (!open) return;
-    setTitle("");
+    setTitle(presetTitle || "");
     setSite(presetSite || "");
     setDay(0);
     setDue("");
@@ -100,7 +100,7 @@ function QuickTaskSheet({ open, onClose, presetSite, presetEmail }: { open: bool
       setSites(((c?.company?.sites || []) as { name: string }[]).map((s) => s.name));
       setForEmail(presetEmail && list.some((m) => m.email === presetEmail) ? presetEmail : c?.isOwner && list[0] ? list[0].email : myEmail);
     })();
-  }, [open, presetSite, presetEmail]);
+  }, [open, presetSite, presetEmail, presetTitle]);
 
   const target = members.find((m) => m.email === forEmail);
   const forOther = isLead && target && target.email !== me?.email;

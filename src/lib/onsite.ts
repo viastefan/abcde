@@ -16,7 +16,8 @@ export function cleanServices(raw: unknown): Service[] {
   for (const r of Array.isArray(raw) ? raw : []) {
     const hit = SERVICES.find((s) => s.id === (typeof r === "string" ? r : r?.id));
     if (!hit || out.some((x) => x.id === hit.id)) continue;
-    out.push({ id: hit.id, ...(RHYTHMS.includes(r?.rhythm) ? { rhythm: r.rhythm as string } : {}) });
+    const day = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : undefined);
+    out.push({ id: hit.id, ...(RHYTHMS.includes(r?.rhythm) ? { rhythm: r.rhythm as string } : {}), ...(day(r?.lastDone) ? { lastDone: day(r.lastDone) } : {}), ...(day(r?.snooze) ? { snooze: day(r.snooze) } : {}) });
   }
   return out;
 }

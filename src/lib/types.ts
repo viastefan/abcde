@@ -1424,6 +1424,8 @@ export type NotificationKind =
   | "form.submitted" // neues Formular eingereicht (an den Admin)
   | "correction.request" // Zeit-Nachtrag eingegangen (Bündel 10, an den Admin)
   | "correction.decision" // Zeit-Nachtrag entschieden (Bündel 10, an die Kraft)
+  | "room.done" // Raum mit hoher Priorität erledigt (an die Leitung)
+  | "service.due" // Wiederkehrende Reinigung fällig (an die Leitung)
   | "device.due" // Geräte-Wartung fällig (Bündel 10, an den Admin)
   | "location.request" // Standort-Freigabe angefragt (an den Admin bzw. das Mitglied)
   | "location.decision" // Standort-Freigabe entschieden (an den Mitarbeiter)
@@ -1458,7 +1460,9 @@ export type AppNotification = {
     /** Umplanung nach einem Ausfall, öffnet die Übersicht der Leitung. */
     | { type: "autopilot"; id: string; email: string }
     /** Wiederkehrende Reinigung ist fällig. */
-    | { type: "service"; id: string; email: string };
+    | { type: "service"; id: string; email: string }
+    /** Raum mit Priorität erledigt. */
+    | { type: "rooms"; id: string; email: string };
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;

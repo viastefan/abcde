@@ -1,6 +1,8 @@
 "use client";
 
+import { DueList } from "../DuePopup";
 import OnSite from "../OnSite";
+import RoomsPanel from "../RoomsPanel";
 import PlanWithAi from "../PlanWithAi";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../Avatar";
@@ -256,6 +258,12 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
       {/* 1c · Schlüssel: Anzahl und wer sie hat */}
       <Section icon="geraet" iconNode={<span className="text-primary"><KeyIcon size={24} /></span>} title="Schlüssel">
         <KeysPanel site={data.site.name} />
+      </Section>
+
+      {/* 1c · Räume A bis F und was wieder dran ist (Stefan, 15.12.2026) */}
+      <Section icon="objekte" title="Räume nach Priorität">
+        <RoomsPanel site={data.site.name} />
+        <DueList site={data.site.name} />
       </Section>
 
       {/* 1d · Vor Ort: Reinigungsart, Tücher, Putzmittel, Geräte */}

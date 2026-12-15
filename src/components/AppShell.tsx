@@ -15,6 +15,7 @@ import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import ShiftDetailHost from "./ShiftDetail";
 import AvenVoice from "./AvenVoice";
+import DuePopup from "./DuePopup";
 import JoinOverlay from "./JoinOverlay";
 import WorkerObjects from "./WorkerObjects";
 import WagesPanel from "./WagesPanel";
@@ -2189,6 +2190,7 @@ export default function AppShell({
       <ShiftDetailHost />
       <AvenVoice />
       {!embed && <JoinOverlay />}
+      {!embed && isAdmin && <DuePopup />}
       <ProfileHost />
       <ImportWizardHost />
       <CreateMenuSheet place={section || tab} />

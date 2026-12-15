@@ -19,6 +19,10 @@ async function mayRead(email: string, rel: string): Promise<boolean> {
   const myCompany = await companyOfUser(me);
   const kind = seg[1];
   if (kind === "documents" || kind === "sites") return Boolean(myCompany && seg[2] === myCompany.id);
+  // Räume, Geräte, Putzmittel: das ganze Team der Firma, auch beim zweiten Arbeitgeber.
+  // Auftraggeber sehen sie nicht.
+  if (kind === "room-photos" || kind === "supply-photos" || kind === "device-photos")
+    return Boolean((myCompany && seg[2] === myCompany.id && (me.memberRole !== "client" || myCompany.ownerEmail === email.toLowerCase())) || me.memberships?.some((m) => m.companyId === seg[2] && m.memberRole !== "client"));
   if (kind === "shifts" || kind === "walks" || kind === "users") {
     const owner = decodeURIComponent(seg[2] || "").toLowerCase();
     if (owner === email.toLowerCase()) return true;

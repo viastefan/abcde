@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { taskProgress, type Task } from "@/lib/types";
 import { QUICK_TASK_EVENT } from "./QuickTask";
+import { RoomsToday } from "./RoomsPanel";
 import TaskCheckRow, { taskMeta } from "./TaskCheckRow";
 import { useTaskChecks } from "@/lib/taskcheck";
 import { useT } from "@/lib/i18n/client";
@@ -108,6 +109,8 @@ export default function TasksBoard({
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
         </button>
       </header>
+
+      <RoomsToday />
 
       {open.length > 0 && <ul className="tb2-list">{open.slice(0, more ? undefined : LIMIT).map(row)}</ul>}
       {open.length > LIMIT && (
