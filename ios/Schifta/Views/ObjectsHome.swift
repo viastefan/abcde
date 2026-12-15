@@ -72,14 +72,14 @@ struct HomeObjectsSection: View {
 
     private func header(count: Int) -> some View {
         HStack {
-            Text(T("Objekte")).font(Typo.section).foregroundStyle(Palette.ink)
-            Text("\(count)").font(Typo.section).foregroundStyle(Palette.faint)
+            Text(T("Objekte")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+            Text("\(count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
             Spacer()
         }
     }
 
     private func leadList(_ rows: [ObjectRow]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
             header(count: rows.count)
             ForEach(showAll ? rows : Array(rows.prefix(limit))) { row in
                 NavigationLink { ObjectDetailView(row: row) } label: { ObjectCardView(row: row) }
@@ -98,7 +98,7 @@ struct HomeObjectsSection: View {
     }
 
     private var workerList: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
             header(count: state.sites.count)
             ForEach(showAll ? state.sites : Array(state.sites.prefix(limit))) { site in
                 NavigationLink {
@@ -106,17 +106,16 @@ struct HomeObjectsSection: View {
                 } label: {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
-                            Image(systemName: "building.2.fill")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(Palette.ink)
-                                .frame(width: 44, height: 44)
-                                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            PlaceImage(name: site.name, imageUrl: SiteIconStore.shared.photos[site.name.lowercased()], coordinate: site.spot,
+                                       size: CGSize(width: 200, height: 200), address: site.addressLine)
+                                .frame(width: 62, height: 62).clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+                                .overlay(alignment: .bottomTrailing) { SiteBadge(name: site.name, size: 24).offset(x: 6, y: 6) }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(site.name).font(Typo.strong).foregroundStyle(Palette.ink)
                                 Text(site.addressLine ?? T("Kein Einsatz geplant")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                         }
                     }
                 }
@@ -143,35 +142,43 @@ struct HomeObjectsSection: View {
 
 // MARK: - Container
 
+extension JobSite {
+    /// Gespeicherter Standort, falls es einen gibt.
+    var spot: CLLocationCoordinate2D? {
+        guard let la = lat, let ln = lng, !(la == 0 && ln == 0) else { return nil }
+        return CLLocationCoordinate2D(latitude: la, longitude: ln)
+    }
+}
+
 struct ObjectCardView: View {
+    @EnvironmentObject private var state: AppState
     let row: ObjectRow
+
+    private var site: JobSite? { state.sites.first { $0.name.lowercased() == row.name.lowercased() } }
+    private var street: String? { row.address ?? site?.addressLine }
+    private var spot: CLLocationCoordinate2D? { site?.spot }
 
     private var live: [ObjPerson] { row.liveNow ?? [] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topLeading) {
-                Rectangle().fill(Palette.fill)
-                if let url = absoluteURL(row.imageUrl) {
-                    AsyncImage(url: url) { phase in
-                        if let image = phase.image { image.resizable().scaledToFill() } else { Color.clear }
-                    }
-                } else {
-                    Image(systemName: "building.2.fill").font(.system(size: 34, weight: .semibold)).foregroundStyle(Palette.faint)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+                // Echtes Bild: hochgeladen, sonst die Straßenansicht oder das Luftbild am Standort.
+                PlaceImage(name: row.name, imageUrl: row.imageUrl, coordinate: spot, address: street)
+                    .frame(maxWidth: .infinity).frame(height: 168)
                 if !live.isEmpty {
                     HStack(spacing: 6) {
                         StatusDot(color: Palette.live, size: 8)
-                        Text(T("%d live", live.count)).font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.ink)
+                        Text(T("%d live", live.count)).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                     }
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(.ultraThinMaterial, in: Capsule())
                     .padding(12)
                 }
             }
-            .frame(height: 140)
+            .frame(height: 168)
             .clipped()
+            .overlay(alignment: .bottomTrailing) { PlaceMapThumb(name: row.name, address: street, coordinate: spot).padding(12) }
 
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -185,9 +192,9 @@ struct ObjectCardView: View {
                             HStack(spacing: 8) {
                                 Avatar(name: p.name, size: 34, email: p.email, url: p.avatarUrl)
                                 VStack(alignment: .leading, spacing: 0) {
-                                    Text(p.first).font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink)
+                                    Text(p.first).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                                     Text((p.paused ?? false) ? T("Pause") : T("seit %@", Fmt.time(iso: p.startAt ?? "")))
-                                        .font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.soft)
+                                        .font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                                 }
                             }
                         }
@@ -202,7 +209,7 @@ struct ObjectCardView: View {
                         }
                         if (row.team ?? 0) > 4 {
                             Text("+\((row.team ?? 0) - 4)")
-                                .font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.soft)
+                                .font(.pt(14, .bold)).foregroundStyle(Palette.soft)
                                 .frame(width: 30, height: 30).background(Palette.fill, in: Circle())
                                 .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2))
                         }
@@ -217,7 +224,7 @@ struct ObjectCardView: View {
                 if !warn.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(warn, id: \.self) { w in
-                            Text(w).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.danger)
+                            Text(w).font(.pt(14, .semibold)).foregroundStyle(Palette.danger)
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .background(Palette.danger.opacity(0.12), in: Capsule())
                         }
@@ -240,8 +247,8 @@ struct ObjectCardView: View {
 
     private func fact(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.ink)
-            Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint)
+            Text(value).font(.pt(18, .heavy)).foregroundStyle(Palette.ink)
+            Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.faint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -287,7 +294,7 @@ struct ShiftMapPreview: View {
                 .overlay(alignment: .topTrailing) {
                     Button { fullscreen = true } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                            .font(.mark(13, .bold)).foregroundStyle(.white)
                             .frame(width: 34, height: 34)
                             .background(.black.opacity(0.45), in: Circle())
                     }
@@ -305,7 +312,7 @@ struct ShiftMapPreview: View {
                     .ignoresSafeArea(edges: .bottom)
                     .navigationTitle(site?.name ?? T("Karte"))
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("Fertig")) { fullscreen = false } } }
+                    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { fullscreen = false } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
             }
         }
     }

@@ -53,7 +53,7 @@ struct UpcomingShiftsCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text(upcoming.first?.date == Fmt.dayKey(Date()) ? T("Heute geplant") : T("Nächste Schicht"))
-                    .font(.system(size: 24, weight: .heavy)).tracking(-0.6)
+                    .font(.pt(24, .heavy)).tracking(-0.6)
                     .foregroundStyle(Palette.ink)
                 Spacer()
                 Button { state.selectedTab = 2 } label: {
@@ -74,15 +74,15 @@ struct UpcomingShiftsCard: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .firstTextBaseline) {
                             Text(dayText(entry.date))
-                                .font(.system(size: 13, weight: .heavy)).textCase(.uppercase)
+                                .font(.pt(14, .heavy)).textCase(.uppercase)
                                 .foregroundStyle(index == 0 ? Palette.live : Palette.faint)
                             Spacer()
                             Text(entry.timeRange)
-                                .font(.system(size: 20, weight: .heavy)).monospacedDigit()
+                                .font(.pt(20, .heavy)).monospacedDigit()
                                 .foregroundStyle(Palette.ink)
                         }
                         Text(entry.label ?? entry.title ?? T("Einsatz"))
-                            .font(.system(size: 22, weight: .bold)).tracking(-0.4)
+                            .font(.pt(22, .bold)).tracking(-0.4)
                             .foregroundStyle(Palette.ink)
                         if let line = site?.addressLine, !line.isEmpty {
                             Label(line, systemImage: "mappin.and.ellipse")
@@ -197,7 +197,7 @@ struct NewsStrip: View {
     private func row(symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                .font(.mark(15, .bold)).foregroundStyle(.white)
                 .frame(width: 34, height: 34)
                 .background(tint, in: Circle())
             VStack(alignment: .leading, spacing: 3) {
@@ -209,11 +209,11 @@ struct NewsStrip: View {
             Spacer(minLength: 0)
             if let dismiss {
                 Button(action: dismiss) {
-                    Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.faint)
+                    Image(systemName: "xmark").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                         .frame(width: 30, height: 30).contentShape(Rectangle())
                 }
             } else {
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
             }
         }
         .padding(14)
@@ -256,8 +256,8 @@ struct EmployerCard: View {
             Card(padding: 18) {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(state.lens == .admin ? T("Leitung") : T("Dein Arbeitgeber")).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
-                        Text(name).font(.system(size: 22, weight: .bold)).tracking(-0.4).foregroundStyle(Palette.ink)
+                        Text(state.lens == .admin ? T("Leitung") : T("Dein Arbeitgeber")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                        Text(name).font(.pt(22, .bold)).tracking(-0.4).foregroundStyle(Palette.ink)
                     }
                     ForEach(leads) { lead in
                         HStack(spacing: 12) {
@@ -270,13 +270,13 @@ struct EmployerCard: View {
                             // Sich selbst schreiben ergibt keinen Sinn.
                             if !isMe(lead) {
                                 Button { state.openChat() } label: {
-                                    Image(systemName: "bubble.left.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                                    Image(systemName: "bubble.left.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
                                         .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
                                 }
                                 Button {
                                     if let url = URL(string: "mailto:\(lead.email)") { openURL(url) }
                                 } label: {
-                                    Image(systemName: "envelope.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                                    Image(systemName: "envelope.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
                                         .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
                                 }
                             }

@@ -5,12 +5,37 @@ import UIKit
 
 /// Kaum merkliches Einsinken beim Tippen.
 struct PressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .opacity(configuration.isPressed ? 0.88 : 1)
-            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
-            .onChange(of: configuration.isPressed) { _, down in if down { Haptics.press() } }
+    func makeBody(configuration: Configuration) -> some View { PressBody(configuration: configuration) }
+
+    private struct PressBody: View {
+        @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        let configuration: ButtonStyleConfiguration
+        /// Bleibt kurz stehen: Ein schneller Tipp in einer Liste dauert sonst nur ein Bild lang
+        /// und man sieht nicht, dass die Taste reagiert hat (Stefan, 15.12.2026).
+        @State private var down = false
+        @State private var since = Date.distantPast
+        @State private var over = false
+
+        var body: some View {
+            configuration.label
+                .brightness(over && !down ? 0.04 : 0)
+                .scaleEffect(reduceMotion ? 1 : (down ? 0.94 : (over ? 1.015 : 1)))
+                .opacity(down ? 0.72 : 1)
+                .onHover { inside in withAnimation(.easeOut(duration: 0.18)) { over = inside && isEnabled } }
+                .onChange(of: configuration.isPressed) { _, pressed in
+                    if pressed {
+                        since = Date()
+                        Haptics.press()
+                        withAnimation(.easeOut(duration: 0.07)) { down = true }
+                    } else {
+                        let rest = max(0, 0.14 - Date().timeIntervalSince(since))
+                        DispatchQueue.main.asyncAfter(deadline: .now() + rest) {
+                            withAnimation(.spring(response: 0.32, dampingFraction: 0.58)) { down = false }
+                        }
+                    }
+                }
+        }
     }
 }
 
@@ -35,7 +60,6 @@ struct Card<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             // Weiß auf hellem Grund: nur ein weicher Schatten, keine Linie.
-            .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
     }
 }
 
@@ -138,6 +162,30 @@ struct QuietButton: View {
     }
 }
 
+/// Zeichen für jede Taste oben rechts in der Leiste. Ab iOS 26 legt das System selbst den
+/// Liquid-Glass-Kreis an (44 pt, wie beim Zurück-Pfeil), davor ein gleich großer Material-Kreis.
+/// Deshalb nie einen eigenen Kreis dahinter und nie Text statt Zeichen (Stefan, 15.12.2026).
+struct HeadIcon: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+    var body: some View {
+        let icon = Image(systemName: name).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink)
+        if #available(iOS 26.0, *) { icon.frame(width: 28, height: 28).contentShape(Circle()) }
+        else { icon.frame(width: 44, height: 44).background(.ultraThinMaterial, in: Circle()).contentShape(Circle()) }
+    }
+}
+
+/// Dieselbe Taste außerhalb der Systemleiste (eigene Köpfe von Blättern).
+struct HeadDisc: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+    var body: some View {
+        let icon = Image(systemName: name).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
+        if #available(iOS 26.0, *) { icon.glassEffect(.regular.interactive(), in: .circle) }
+        else { icon.background(.ultraThinMaterial, in: Circle()) }
+    }
+}
+
 /// Runde Glas-Taste mit Zeichen (z. B. Glocke, Plus) — wie die
 /// Systemtasten in iOS 26.
 struct GlassIconButton: View {
@@ -149,7 +197,7 @@ struct GlassIconButton: View {
         if #available(iOS 26.0, *) {
             Button(action: action) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.mark(17, .semibold))
                     .foregroundStyle(Palette.ink)
                     .frame(width: 30, height: 30)
             }
@@ -159,7 +207,7 @@ struct GlassIconButton: View {
         } else {
             Button(action: action) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.mark(17, .semibold))
                     .foregroundStyle(Palette.ink)
                     .frame(width: 44, height: 44)
                     .background(.ultraThinMaterial, in: Circle())
@@ -309,12 +357,12 @@ struct RowLabel: View {
         "envelope.fill": "i3d-chat",
         // Alle Zeilen in „Mehr" als 3D-Zeichen, gleiche Familie wie am Desktop (15.12.2026).
         "star.circle.fill": "i3d-pokal",
-        "eurosign.circle": "i3d-preise",
-        "eurosign.circle.fill": "i3d-preise",
+        "eurosign.circle": "i3d-geld",
+        "eurosign.circle.fill": "i3d-geld",
         "banknote": "i3d-rechnung",
-        "key": "i3d-freigabe",
-        "key.fill": "i3d-freigabe",
-        "airplane": "i3d-kalender",
+        "key": "i3d-schluessel",
+        "key.fill": "i3d-schluessel",
+        "airplane": "i3d-sanduhr",
         "dot.radiowaves.left.and.right": "i3d-team",
         "person.2.fill": "i3d-team",
         "lightbulb.fill": "i3d-zauber",
@@ -327,6 +375,11 @@ struct RowLabel: View {
         "doc.plaintext.fill": "i3d-rechnung",
         "signature": "i3d-vertrag",
         "chart.bar": "i3d-preise",
+        "globe": "i3d-chat",
+        "hand.tap.fill": "i3d-geraet",
+        "bell.fill": "i3d-glocke",
+        "link.badge.plus": "i3d-zauber",
+        "square.grid.2x2.fill": "i3d-einstellungen",
     ]
     let symbol: String
     let title: String
@@ -351,13 +404,13 @@ struct RowLabel: View {
                     .frame(width: 30)
             }
             Text(title)
-                .font(Typo.body)
+                .font(Typo.row)
                 .foregroundStyle(tint)
                 .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
             if badge > 0 {
                 Text("\(badge)")
-                    .font(Typo.small.weight(.bold))
+                    .font(Typo.rowSmall.weight(.bold))
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
@@ -365,13 +418,13 @@ struct RowLabel: View {
             }
             if let value {
                 Text(value)
-                    .font(Typo.small)
+                    .font(Typo.rowSmall)
                     .foregroundStyle(Palette.soft)
                     .lineLimit(1)
             }
             if showsChevron {
                 Image(systemName: "chevron.right")
-                    .font(Typo.small.weight(.bold))
+                    .font(Typo.rowSmall.weight(.bold))
                     .foregroundStyle(Palette.faint)
             }
         }
@@ -389,7 +442,7 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 40, weight: .semibold))
+                .font(.mark(40, .semibold))
                 .foregroundStyle(Palette.faint)
             Text(title)
                 .font(Typo.section)
@@ -516,16 +569,16 @@ struct ProjectMenu: View {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(state.company?.company?.name ?? "Schifta")
-                        .font(.system(size: 16, weight: .heavy))
+                        .font(.pt(16, .heavy))
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)
                     Text(activeSite.isEmpty ? T("Alle Projekte") : activeSite)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.pt(14, .semibold))
                         .foregroundStyle(Palette.soft)
                         .lineLimit(1)
                 }
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.mark(12, .bold))
                     .foregroundStyle(Palette.soft)
             }
             .fixedSize()
@@ -539,34 +592,46 @@ struct ProjectMenu: View {
 /// Inhalt läuft oben unter Statusleiste/Kopf und unten unter die Leiste durch;
 /// die Ränder blenden weich aus (Liquid Glass ab iOS 26).
 struct SoftScrollEdges: ViewModifier {
-    @ViewBuilder
+    /// Ganz oben liegt NIE etwas über der Überschrift, erst beim Scrollen.
+    @State private var scrolled = false
+
     func body(content: Content) -> some View {
+        edges(content)
+            .onScrollGeometryChange(for: Bool.self) { g in
+                g.contentOffset.y + g.contentInsets.top > 4
+            } action: { _, now in scrolled = now }
+            .overlay(alignment: .top) { GlassTopEdge(on: scrolled) }
+    }
+
+    @ViewBuilder
+    private func edges(_ content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content
                 .scrollEdgeEffectStyle(.soft, for: .bottom)
                 .scrollEdgeEffectHidden(true, for: .top)
                 .toolbarBackground(.hidden, for: .navigationBar)
-                .overlay(alignment: .top) { GlassTopEdge() }
         } else {
-            content.overlay(alignment: .top) { GlassTopEdge() }
+            content
         }
     }
 }
 
 
-/// Seitentitel (h1) ganz oben im Kopf, links (Stefan, 15.12.2026) — kein großer Titel mehr im Inhalt.
+/// Seitentitel im Kopf, immer an derselben Stelle (Stefan, 15.12.2026): auf den
+/// Hauptseiten links oben, auf Unterseiten klein rechts neben dem Pfeil. Nie darunter.
 struct PageTitleModifier: ViewModifier {
     let title: String
+    @Environment(\.isPresented) private var pushed
     func body(content: Content) -> some View {
         content
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if #available(iOS 26.0, *) {
-                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title) }
+                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title, small: pushed) }
                         .sharedBackgroundVisibility(.hidden)
                 } else {
-                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title) }
+                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title, small: pushed) }
                 }
             }
     }
@@ -574,13 +639,56 @@ struct PageTitleModifier: ViewModifier {
 
 struct PageTitleText: View {
     let text: String
+    var small = false
     var body: some View {
         Text(text)
-            .font(.system(size: 26, weight: .heavy))
-            .tracking(-0.6)
+            .font(.system(size: small ? 20 : 26, weight: .heavy))
+            .tracking(small ? -0.4 : -0.6)
             .foregroundStyle(Palette.ink)
+            .lineLimit(1)
             .fixedSize()
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Welcher Tarif gerade läuft: klein und farbig, im Profil und in den Einstellungen.
+struct TarifTag: View {
+    let tarif: String?
+    var body: some View {
+        let ultra = tarif == "ultra", plus = tarif == "team"
+        let tone = ultra ? Color(light: 0x1769E0, dark: 0x6FB0FF) : plus ? Color(light: 0x9A6A00, dark: 0xF0C75E) : Palette.soft
+        Text(ultra ? "Ultra" : plus ? "Plus" : "Free")
+            .font(.pt(14, .heavy)).foregroundStyle(tone)
+            .padding(.horizontal, 11).padding(.vertical, 5)
+            .background(tone.opacity(0.15), in: Capsule())
+            .accessibilityLabel(T("Tarif") + " " + (ultra ? "Ultra" : plus ? "Plus" : "Free"))
+    }
+}
+
+/// Schreibt einen Satz Wort für Wort: jedes Wort taucht wie hinter Glas auf,
+/// erst unscharf und groß, dann klar (Stefan, 15.12.2026). Bei „Bewegung reduzieren" sofort da.
+struct GlassWords: View {
+    let text: String
+    var color: Color = Palette.ink
+    /// Wörter davor im selben Satz, damit es durchläuft.
+    var offset = 0
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var on = false
+    var body: some View {
+        let words = text.split(separator: " ").map(String.init)
+        HStack(spacing: 0) {
+            ForEach(Array(words.enumerated()), id: \.offset) { i, w in
+                Text(i == words.count - 1 ? w : w + " ")
+                    .foregroundStyle(color)
+                    .blur(radius: on || calm ? 0 : 14)
+                    .opacity(on || calm ? 1 : 0)
+                    .scaleEffect(on || calm ? 1 : 1.28, anchor: .bottomLeading)
+                    .offset(y: on || calm ? 0 : 12)
+                    .animation(.spring(response: 0.62, dampingFraction: 0.8).delay(Double(i + offset) * 0.11), value: on)
+            }
+        }
+        .onAppear { on = true }
+        .accessibilityElement(children: .ignore).accessibilityLabel(text)
     }
 }
 
@@ -589,18 +697,31 @@ extension View {
 }
 
 
-/// Oberer Rand als Glas (Stefan, 15.12.2026): Inhalt verschwimmt beim Scrollen
-/// unter dem Kopf wie hinter Milchglas, statt weiß/schwarz auszublenden.
+/// Oberer Rand als Glas (Stefan, 15.12.2026): leichte Unschärfe, kein
+/// `Material` (das färbt immer mit), sonst wirkt der Inhalt halb verblasst.
+/// Endet genau an der Unterkante des Kopfes. Pop-ups (kleiner Kopf): nichts.
 struct GlassTopEdge: View {
+    var on = true
+
     var body: some View {
         GeometryReader { geo in
-            // Nur im Kopf: oben 100 % Glas, zur Mitte des Kopfes 0 %. Pop-ups (kleiner Kopf): nichts.
             let top = geo.safeAreaInsets.top
             VStack(spacing: 0) {
                 if top > 40 {
-                    Rectangle().fill(.ultraThinMaterial)
-                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.4), .init(color: .clear, location: 0.82)], startPoint: .top, endPoint: .bottom))
-                        .frame(height: top)
+                    ZStack {
+                        ClearBlur(on: on)
+                        // Nur ganz oben hinter Uhr und Akku löst sich der Inhalt auf; ab der Mitte
+                        // des Kopfes liegt keine Farbe mehr (Stefan, 15.12.2026, 21:52 Uhr).
+                        LinearGradient(stops: [
+                            .init(color: Palette.paper.opacity(0.94), location: 0),
+                            .init(color: Palette.paper.opacity(0.72), location: 0.22),
+                            .init(color: Palette.paper.opacity(0.28), location: 0.44),
+                            .init(color: Palette.paper.opacity(0), location: 0.66),
+                        ], startPoint: .top, endPoint: .bottom)
+                        .opacity(on ? 1 : 0)
+                        .animation(.easeOut(duration: 0.2), value: on)
+                    }
+                    .frame(height: top)
                 }
                 Spacer(minLength: 0)
             }
@@ -608,5 +729,81 @@ struct GlassTopEdge: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Farblose Unschärfe, unten weich auslaufend. Die Maske sitzt an der Glas-Ansicht selbst,
+/// weil Maske oder Deckkraft an einer Ansicht darüber die Unschärfe abschaltet.
+private struct ClearBlur: UIViewRepresentable {
+    let on: Bool
+    func makeUIView(context: Context) -> ClearBlurView { ClearBlurView() }
+    func updateUIView(_ view: ClearBlurView, context: Context) {
+        view.isHidden = !on
+        view.setNeedsLayout()
+    }
+}
+
+private final class ClearBlurView: UIVisualEffectView {
+    private final class Fade: UIView {
+        override class var layerClass: AnyClass { CAGradientLayer.self }
+    }
+    private let fade = Fade()
+    private static let radius: CGFloat = 5
+
+    init() {
+        super.init(effect: UIBlurEffect(style: .regular))
+        isUserInteractionEnabled = false
+        if let g = fade.layer as? CAGradientLayer {
+            // Langer, weicher Auslauf: unten ist keine Kante zu sehen.
+            g.colors = [1, 1, 0.72, 0.3, 0.08, 0].map { UIColor.black.withAlphaComponent($0).cgColor }
+            g.locations = [0, 0.3, 0.52, 0.74, 0.9, 1]
+        }
+        mask = fade
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ClearBlurView, _: UITraitCollection) in
+            DispatchQueue.main.async { view.clearTint() }
+        }
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // In Pop-ups meldet das System oben mehr Rand, als der Kopf hoch ist: nie unter die echte Leiste.
+        var box = bounds
+        if let bar = headBar, bar.window != nil { box.size.height = min(box.height, max(0, bar.convert(bar.bounds, to: self).maxY)) }
+        fade.frame = box
+        clearTint()
+    }
+
+    private var headBar: UINavigationBar? {
+        var r: UIResponder? = self
+        while let n = r?.next {
+            if let vc = n as? UIViewController, let nav = vc.navigationController, !nav.isNavigationBarHidden { return nav.navigationBar }
+            r = n
+        }
+        return nil
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        clearTint()
+    }
+
+    /// Das System legt Tönung und Farbfilter über die Unschärfe. Beides weg, der Weichzeichner bleibt.
+    private func clearTint() {
+        for (i, sub) in subviews.enumerated() where sub !== contentView {
+            if i == 0 {
+                let blur = (sub.layer.filters ?? []).filter { "\($0)".lowercased().contains("blur") }
+                guard !blur.isEmpty else { continue }
+                // Nur leicht glasig: man erkennt noch, was darunter durchläuft.
+                sub.layer.filters = blur.map { f in
+                    guard f is NSCopying, let own = (f as AnyObject).copy() as? NSObject else { return f }
+                    own.setValue(Self.radius, forKey: "inputRadius")
+                    return own
+                }
+            } else {
+                sub.isHidden = true
+            }
+        }
     }
 }

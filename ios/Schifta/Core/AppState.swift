@@ -47,6 +47,10 @@ final class AppState: ObservableObject {
     @Published var menuOpen = false
     @Published var selectedTab = 0
     @Published var homeRoute: HomeRoute?
+    /// Im Kalender gewählter Tag; das Plus oben plant genau dafür.
+    @Published var planDay: Date?
+    /// Zählt hoch, wenn über das Plus geplant wurde, damit der Kalender neu lädt.
+    @Published var planTick = 0
     /// Langes Drücken aufs Profilbild: Foto ändern bzw. Konto bearbeiten in „Mehr“.
     @Published var pickAvatarRequest = false
     @Published var editAccountRequest = false
@@ -85,6 +89,11 @@ final class AppState: ObservableObject {
         return .worker
     }
 
+    /// Ohne Firma und auf eigene Rechnung unterwegs: Der Marktplatz ist die Startseite.
+    var isFree: Bool { company != nil && company?.company == nil && company?.freelance == true }
+    /// Ohne Firma und noch keinen Weg gewählt.
+    var needsWay: Bool { company != nil && company?.company == nil && company?.freelance != true }
+
     var firstName: String {
         let full = (me?.name ?? "").trimmingCharacters(in: .whitespaces)
         return full.split(separator: " ").first.map(String.init) ?? ""
@@ -117,11 +126,14 @@ final class AppState: ObservableObject {
             phase = .signedIn
         }
         do {
+            // Beides gleichzeitig holen, sonst wartet der erste Start zweimal hintereinander.
+            let first = phase != .signedIn
+            async let firm: Void = firstCompany(first)
             let res: MeResponse = try await api.get("api/auth/me", cacheKey: "me")
+            await firm
             if let user = res.user {
                 me = user
                 if phase != .signedIn {
-                    await refreshCompany()
                     phase = .signedIn
                 }
                 await refreshAll()
@@ -136,6 +148,8 @@ final class AppState: ObservableObject {
             }
         }
     }
+
+    private func firstCompany(_ needed: Bool) async { if needed { await refreshCompany() } }
 
     private func loadCached() {
         company = api.cached(CompanyResponse.self, key: "company")
@@ -181,6 +195,13 @@ final class AppState: ObservableObject {
         try await enter(demo: false)
     }
 
+    /// Anmelden mit Google: Einmal-Code aus dem Browser-Fenster gegen eine Sitzung tauschen.
+    func signInGoogle(_ google: GoogleSignIn) async throws {
+        let got = try await google.run()
+        let _: OKResponse = try await api.request("POST", "api/auth/native", body: ["code": got.code, "verifier": got.verifier])
+        try await enter(demo: false)
+    }
+
     private func enter(demo: Bool) async throws {
         ResponseCache.clear()
         let res: MeResponse = try await api.get("api/auth/me", cacheKey: "me")
@@ -192,6 +213,14 @@ final class AppState: ObservableObject {
         notice = nil
         await refreshCompany()
         phase = .signedIn
+        await refreshAll()
+    }
+
+    /// Nach Arbeitgeber-Wechsel oder Beitritt: Rolle, Firma und Daten frisch holen.
+    func reloadAccount() async {
+        ResponseCache.clear()
+        if let res: MeResponse = try? await api.get("api/auth/me", cacheKey: "me"), let user = res.user { me = user }
+        selectedTab = 0
         await refreshAll()
     }
 
@@ -275,8 +304,14 @@ final class AppState: ObservableObject {
 
     /// Ungelesenes für die Zeichen an Eingang und Chat.
     func refreshBadges() async {
-        if let res: NotificationsResponse = try? await api.get("api/notifications", query: ["box": "inbox", "limit": "1"]) {
+        if let res: NotificationsResponse = try? await api.get("api/notifications", query: ["box": "inbox", "limit": "20"]) {
             inboxUnread = res.unread ?? 0
+            let key = "schifta.beitritt.gesehen"
+            let seen = UserDefaults.standard.stringArray(forKey: key) ?? []
+            if joinNews == nil, let n = res.notifications?.items.first(where: { $0.ref?.type == "join" && $0.isUnread && !seen.contains($0.id) }) {
+                UserDefaults.standard.set(Array(([n.id] + seen).prefix(60)), forKey: key)
+                withAnimation(.schifta) { joinNews = n }
+            }
         }
         if lens != .client, let res: ChatOverview = try? await api.get("api/chat") {
             chatUnread = res.totalUnread ?? 0
@@ -335,6 +370,33 @@ final class AppState: ObservableObject {
     /// Pause, Weiter, Beenden: `PATCH /api/shifts` mit `action`.
     /// Standort geht nur beim Beenden mit.
     @Published var endCeremony: EndCeremony?
+    @Published var taskCeremony: TaskCeremony?
+    /// Angenommene Einladung, die noch niemand gesehen hat (JoinOverlay).
+    @Published var joinNews: AppNotification?
+
+    /// Falsches Objekt erwischt: laufende Schicht umhängen, die Zeit läuft weiter.
+    func moveShift(_ shift: Shift, to name: String) async {
+        guard name != shift.label else { return }
+        var copy = shift
+        copy.label = name
+        upsert(copy)
+        do {
+            let res: ShiftResponse = try await api.request("PATCH", "api/shifts", body: ["id": shift.id, "action": "edit", "label": name])
+            if let updated = res.shift { upsert(updated) }
+        } catch {
+            notice = handle(error)
+            await refreshShifts()
+        }
+    }
+
+    /// „Schicht hier starten" am Objekt: zu Heute springen und sofort loslegen.
+    func startHere(_ name: String) {
+        selectedTab = 0
+        Task {
+            if location.isUndecided { await location.requestAuthorization() }
+            await startShift(label: name)
+        }
+    }
 
     func shiftAction(_ action: String, shift: Shift) async {
         guard !busyShift else { return }
@@ -351,7 +413,7 @@ final class AppState: ObservableObject {
         do {
             let res: ShiftResponse = try await api.request("PATCH", "api/shifts", body: body)
             if let updated = res.shift { upsert(updated) }
-            if action == "stop" { endCeremony?.done = true }
+            if action == "stop" { endCeremony?.seal = res.seal; endCeremony?.done = true }
         } catch {
             if action == "stop" { endCeremony = nil }
             notice = handle(error)
@@ -359,7 +421,45 @@ final class AppState: ObservableObject {
         }
     }
 
+    // MARK: Live
+
+    /// Zählt hoch, sobald sich in der Firma etwas geändert hat; Ansichten mit eigenen Daten hören darauf.
+    @Published var livePulse = 0
+
+    /// Puls (Stefan, 15.12.2026): fragt nur EINEN Wert ab (`GET /api/live`) und lädt erst neu,
+    /// wenn er sich ändert. Leitung alle 4 Sekunden, Team alle 12. Läuft, solange die App offen ist.
+    func followPulse() async {
+        struct Pulse: Decodable { var v: Double? }
+        var last: Double?
+        while !Task.isCancelled {
+            if let p: Pulse = try? await api.get("api/live"), let v = p.v {
+                if let last, last != v {
+                    async let a: Void = refreshShifts()
+                    async let b: Void = refreshTasks()
+                    async let c: Void = refreshSchedule()
+                    async let d: Void = refreshBadges()
+                    _ = await (a, b, c, d)
+                    livePulse += 1
+                }
+                last = v
+            }
+            try? await Task.sleep(nanoseconds: lens == .admin ? 4_000_000_000 : 12_000_000_000)
+        }
+    }
+
     // MARK: Aufgaben
+
+    /// Alles abhaken, speichern und an die Leitung geben. Liefert, wie viele Bescheid bekommen haben; nil = Fehler.
+    func finishTask(_ taskId: String) async -> Int? {
+        do {
+            let res: TaskResponse = try await api.request("PATCH", "api/tasks", body: ["id": taskId, "action": "finish"])
+            if let t = res.task, let i = tasks.firstIndex(where: { $0.id == taskId }) { tasks[i] = t }
+            return res.told ?? 0
+        } catch {
+            notice = handle(error)
+            return nil
+        }
+    }
 
     /// Bereich abhaken: `PATCH /api/tasks` mit `action: "toggle"`, `areaId`, `done`.
     func toggleArea(taskId: String, areaId: String) async {

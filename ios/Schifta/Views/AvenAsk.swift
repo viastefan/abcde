@@ -1,5 +1,6 @@
 import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Aven fragen (Stefan, 15.12.2026): dieselbe KI wie im Web (`POST api/ai/ask`).
 /// Lesen beantwortet sie direkt; Änderungen schlägt sie vor (mit Konflikt-Hinweisen)
@@ -16,10 +17,14 @@ struct AvenAskSheet: View {
     @State private var status: Status?
     @State private var picks: [PhotosPickerItem] = []
     @State private var images: [Attachment] = []
+    @State private var choosingPhotos = false
+    @State private var choosingFile = false
+    @State private var moving: Move?
     @State private var job: Task<Void, Never>?
     @State private var askNew = false
     /// Kurz nach einer Antwort „spricht" die Iris.
     @State private var talking = false
+    @State private var talkOpen = false
     @FocusState private var focused: Bool
 
     struct Msg: Identifiable, Equatable, Codable {
@@ -33,7 +38,18 @@ struct AvenAskSheet: View {
 
     struct Step: Equatable { let label: String; let warnings: [String] }
     struct Pending: Equatable { let id: String; let steps: [Step] }
-    private struct Attachment: Identifiable { let id = UUID(); let image: UIImage; let base64: String }
+    /// Anhang: Foto (mit Vorschau), PDF oder Tabelle. `url` liegt im Zwischenspeicher der App,
+    /// damit derselbe Anhang auch in die Übernahme gehen kann.
+    private struct Attachment: Identifiable {
+        let id = UUID()
+        var image: UIImage? = nil
+        let name: String
+        let mediaType: String
+        let base64: String
+        let url: URL?
+        var readsAsDocument: Bool { mediaType == "image/jpeg" || mediaType == "application/pdf" }
+    }
+    private struct Move: Identifiable { let id = UUID(); let files: [URL] }
 
     private struct PlanInfo: Decodable { var tarif: String?; var name: String?; var abilities: [String]?; var dailyLimit: Int? }
     private struct Status: Decodable { var plan: PlanInfo?; var usedToday: Int?; var model: Bool? }
@@ -116,6 +132,18 @@ struct AvenAskSheet: View {
         .onChange(of: messages) { _, m in History.save(m, state.me?.email) }
         .onChange(of: picks) { _, p in if !p.isEmpty { Task { await addPhotos(p) } } }
         .onDisappear { job?.cancel() }
+        .photosPicker(isPresented: $choosingPhotos, selection: $picks, maxSelectionCount: max(1, Self.most - images.count), matching: .images)
+        .fileImporter(isPresented: $choosingFile, allowedContentTypes: Self.fileTypes, allowsMultipleSelection: true) { result in
+            switch result {
+            case .success(let urls): addFiles(urls)
+            case .failure(let e): state.notice = e.localizedDescription
+            }
+        }
+        .sheet(item: $moving) { m in
+            ImportFlow(files: m.files).environmentObject(state)
+                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
+        .fullScreenCover(isPresented: $talkOpen) { AvenVoiceView().environmentObject(state).preferredColorScheme(state.theme.scheme) }
         .confirmationDialog(T("Neues Gespräch beginnen?"), isPresented: $askNew, titleVisibility: .visible) {
             Button(T("Verlauf löschen"), role: .destructive) { reset() }
             Button(T("Abbrechen"), role: .cancel) {}
@@ -133,7 +161,7 @@ struct AvenAskSheet: View {
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Neues Gespräch"))
                 HStack(spacing: 8) {
                     AvenIris(size: 32, count: 240, mood: mood, morphs: false)
-                    Text(T("Aven")).font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text(T("Aven")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                 }
                 .frame(maxWidth: .infinity)
             } else {
@@ -146,8 +174,7 @@ struct AvenAskSheet: View {
     }
 
     private func roundIcon(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
-            .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
+        HeadDisc(name)
     }
 
     private var welcome: some View {
@@ -155,19 +182,36 @@ struct AvenAskSheet: View {
             AvenIris(size: 128, mood: mood).frame(maxWidth: .infinity).padding(.vertical, 22)
             (Text(T("Frag, plane oder lass anlegen.")).foregroundStyle(Palette.ink)
                 + Text(" " + T("Geändert wird erst nach deinem OK.")).foregroundStyle(Palette.soft))
-                .font(.system(size: 26, weight: .heavy)).tracking(-0.6)
+                .font(.pt(26, .heavy)).tracking(-0.6)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 8) {
                 ForEach(ideas) { idea in
                     Button { send(idea.text) } label: {
                         HStack(spacing: 14) {
-                            Image(systemName: idea.icon).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.live).frame(width: 26)
+                            Image(systemName: idea.icon).font(.mark(17, .bold)).foregroundStyle(Palette.live).frame(width: 26)
                             Text(idea.text).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
-                            Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint)
+                            Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    }
+                    .buttonStyle(PressStyle())
+                }
+                if isLead {
+                    // Umzug gleich hier: alte App, Excel oder Fotos (Stefan, 15.12.2026).
+                    Button { Haptics.tap(); moving = Move(files: []) } label: {
+                        HStack(spacing: 14) {
+                            Image("i3d-dokumente").resizable().scaledToFit().frame(width: 40, height: 40)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T("Umzug aus anderer App")).font(Typo.strong).foregroundStyle(Palette.ink)
+                                Text(T("Fotos, PDF oder Excel schicken, ich trage alles ein")).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                        }
+                        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -182,7 +226,7 @@ struct AvenAskSheet: View {
             HStack(spacing: 8) {
                 ForEach(ideas.filter { !asked.contains($0.text) }) { idea in
                     Button { send(idea.text) } label: {
-                        Text(idea.text).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
+                        Text(idea.text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                             .padding(.horizontal, 14).padding(.vertical, 10)
                             .background(Palette.fill, in: Capsule())
                     }
@@ -240,38 +284,50 @@ struct AvenAskSheet: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 if !images.isEmpty {
-                    HStack(spacing: 8) {
+                    if isLead {
+                        Button { takeOver() } label: {
+                            Label(T("Daten daraus übernehmen"), systemImage: "square.and.arrow.down.fill").font(Typo.strong).foregroundStyle(.white)
+                                .padding(.horizontal, 16).frame(minHeight: 42).background(Color(hex: 0xC2581F), in: Capsule())
+                        }
+                        .buttonStyle(PressStyle()).padding(.top, 4).padding(.leading, 2)
+                    }
+                    ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
                         ForEach(images) { a in
-                            Image(uiImage: a.image).resizable().scaledToFill().frame(width: 60, height: 60)
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            preview(a)
                                 .overlay(alignment: .topTrailing) {
                                     Button { withAnimation(.schifta) { images.removeAll { $0.id == a.id } } } label: {
-                                        Image(systemName: "xmark.circle.fill").font(.system(size: 20)).foregroundStyle(.white, .black.opacity(0.6))
+                                        Image(systemName: "xmark.circle.fill").font(.mark(20, .regular)).foregroundStyle(.white, .black.opacity(0.6))
                                     }
-                                    .offset(x: 6, y: -6).accessibilityLabel(T("Foto entfernen"))
+                                    .offset(x: 6, y: -6).accessibilityLabel(T("Anhang entfernen"))
                                 }
                         }
                     }
-                    .padding(.top, 6)
+                    .padding(.top, 6).padding(.trailing, 8)
+                    }
+                    .scrollClipDisabled()
                 }
                 HStack(alignment: .bottom, spacing: 8) {
-                    PhotosPicker(selection: $picks, maxSelectionCount: max(1, 3 - images.count), matching: .images) {
-                        Image(systemName: "photo").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.ink)
+                    Menu {
+                        Button { choosingPhotos = true } label: { Label(T("Fotos"), systemImage: "photo.on.rectangle") }
+                        Button { choosingFile = true } label: { Label(T("Datei (PDF, Excel, CSV)"), systemImage: "doc") }
+                        if isLead { Button { moving = Move(files: []) } label: { Label(T("Umzug aus anderer App"), systemImage: "shippingbox") } }
+                    } label: {
+                        Image(systemName: "plus").font(.mark(16, .bold)).foregroundStyle(Palette.ink)
                             .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
                     }
-                    .disabled(images.count >= 3 || thinking)
-                    .accessibilityLabel(T("Foto anhängen"))
+                    .disabled(images.count >= Self.most || thinking)
+                    .accessibilityLabel(T("Foto oder Datei anhängen"))
                     TextField(T("Frag Aven …"), text: $input, axis: .vertical).lineLimit(1...5).focused($focused)
-                        .font(.system(size: 17, weight: .medium)).frame(minHeight: 38)
-                    Button { if thinking { stop() } else { send(input) } } label: {
-                        Image(systemName: thinking ? "stop.fill" : "arrow.up")
-                            .font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                        .font(.pt(17, .medium)).frame(minHeight: 38)
+                    Button { if thinking { stop() } else if canSend { send(input) } else { focused = false; talkOpen = true } } label: {
+                        Image(systemName: thinking ? "stop.fill" : canSend ? "arrow.up" : "waveform")
+                            .font(.mark(15, .heavy)).foregroundStyle(Palette.startGlyph)
                             .contentTransition(.symbolEffect(.replace))
                             .frame(width: 38, height: 38)
-                            .background(canSend || thinking ? Palette.ink : Palette.faint, in: Circle())
+                            .background(Palette.ink, in: Circle())
                     }
-                    .disabled(!canSend && !thinking)
-                    .accessibilityLabel(thinking ? T("Anhalten") : T("Senden"))
+                    .accessibilityLabel(thinking ? T("Anhalten") : canSend ? T("Senden") : T("Mit Aven sprechen"))
                 }
             }
             .padding(9)
@@ -293,7 +349,7 @@ struct AvenAskSheet: View {
             if mine { Spacer(minLength: 40) }
             VStack(alignment: .leading, spacing: 10) {
                 if m.photos > 0 {
-                    Label(m.photos == 1 ? T("1 Foto") : T("%d Fotos", m.photos), systemImage: "photo.fill").font(Typo.small)
+                    Label(m.photos == 1 ? T("1 Anhang") : T("%d Anhänge", m.photos), systemImage: "paperclip").font(Typo.small)
                 }
                 if !m.text.isEmpty { Text(mine ? AttributedString(m.text) : rich(m.text)).font(Typo.body).textSelection(.enabled) }
                 if let q = m.retry {
@@ -331,7 +387,7 @@ struct AvenAskSheet: View {
     }
 
     private func addPhotos(_ items: [PhotosPickerItem]) async {
-        for item in items where images.count < 3 {
+        for item in items where images.count < Self.most {
             guard let data = try? await item.loadTransferable(type: Data.self),
                   let url = PhotoEncoder.dataURL(from: data, maxSide: 1400, quality: 0.75),
                   let comma = url.firstIndex(of: ","), let ui = UIImage(data: data) else {
@@ -339,9 +395,68 @@ struct AvenAskSheet: View {
                 continue
             }
             let thumb = await ui.byPreparingThumbnail(ofSize: CGSize(width: 180, height: 180 * ui.size.height / max(1, ui.size.width))) ?? ui
-            withAnimation(.schifta) { images.append(Attachment(image: thumb, base64: String(url[url.index(after: comma)...]))) }
+            withAnimation(.schifta) { images.append(Attachment(image: thumb, name: T("Foto"), mediaType: "image/jpeg", base64: String(url[url.index(after: comma)...]), url: Self.keep(data, "jpg"))) }
         }
         picks = []
+    }
+
+    private static let most = 10
+    private static var fileTypes: [UTType] {
+        [.pdf, .image, .commaSeparatedText, .tabSeparatedText, .plainText, UTType("org.openxmlformats.spreadsheetml.sheet"), UTType("com.apple.ical.ics")].compactMap { $0 }
+    }
+
+    /// In den Zwischenspeicher legen: Zugriffe auf gewählte Dateien gelten nur kurz.
+    private static func keep(_ data: Data, _ ext: String, name: String? = nil) -> URL? {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("aven-" + UUID().uuidString, isDirectory: true)
+        let url = dir.appendingPathComponent(name ?? "foto.\(ext)")
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try data.write(to: url)
+            return url
+        } catch { return nil }
+    }
+
+    private func addFiles(_ urls: [URL]) {
+        for u in urls where images.count < Self.most {
+            let scoped = u.startAccessingSecurityScopedResource()
+            defer { if scoped { u.stopAccessingSecurityScopedResource() } }
+            guard let data = try? Data(contentsOf: u) else { state.notice = T("Die Datei konnte nicht gelesen werden."); continue }
+            let type = UTType(filenameExtension: u.pathExtension)
+            let name = u.lastPathComponent
+            if type?.conforms(to: .image) == true, let d = PhotoEncoder.dataURL(from: data, maxSide: 1400, quality: 0.75), let comma = d.firstIndex(of: ",") {
+                withAnimation(.schifta) { images.append(Attachment(image: UIImage(data: data), name: name, mediaType: "image/jpeg", base64: String(d[d.index(after: comma)...]), url: Self.keep(data, "", name: name))) }
+                continue
+            }
+            guard data.count < 2_900_000 else { state.notice = T("„%@“ ist zu groß, höchstens 3 MB.", name); continue }
+            let media = type?.conforms(to: .pdf) == true ? "application/pdf" : "text/plain"
+            withAnimation(.schifta) { images.append(Attachment(name: name, mediaType: media, base64: data.base64EncodedString(), url: Self.keep(data, "", name: name))) }
+        }
+        Haptics.tap()
+    }
+
+    @ViewBuilder
+    private func preview(_ a: Attachment) -> some View {
+        if let image = a.image {
+            Image(uiImage: image).resizable().scaledToFill().frame(width: 60, height: 60)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        } else {
+            HStack(spacing: 8) {
+                Image(systemName: a.mediaType == "application/pdf" ? "doc.richtext.fill" : "tablecells.fill").font(.mark(18, .bold)).foregroundStyle(Palette.live)
+                Text(a.name).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle).frame(maxWidth: 150, alignment: .leading)
+            }
+            .padding(.horizontal, 14).frame(height: 60)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+    }
+
+    /// Anhänge in die geprüfte Übernahme geben (nur Leitung).
+    private func takeOver() {
+        let urls = images.compactMap(\.url)
+        guard !urls.isEmpty else { return }
+        Haptics.tap()
+        focused = false
+        withAnimation(.schifta) { images = [] }
+        moving = Move(files: urls)
     }
 
     private func loadStatus() async {
@@ -353,10 +468,14 @@ struct AvenAskSheet: View {
     private func send(_ raw: String) {
         var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !thinking, !text.isEmpty || !images.isEmpty else { return }
-        if text.isEmpty { text = T("Was siehst du auf dem Foto?") }
+        if text.isEmpty { text = T("Was steht darin?") }
         let history = messages.filter { $0.retry == nil && !$0.text.isEmpty }.suffix(12).map { ["role": $0.role, "text": $0.text] }
         var body: [String: Any] = ["text": text, "history": history]
-        if !images.isEmpty { body["images"] = images.map { ["mediaType": "image/jpeg", "data": $0.base64] } }
+        // Höchstens drei je Frage; mehr Bilder sind für die Übernahme gedacht.
+        let pictures = images.filter(\.readsAsDocument).prefix(3).map { ["mediaType": $0.mediaType, "data": $0.base64] }
+        let tables = images.filter { !$0.readsAsDocument }.prefix(3).map { ["name": $0.name, "data": $0.base64] }
+        if !pictures.isEmpty { body["images"] = Array(pictures) }
+        if !tables.isEmpty { body["files"] = Array(tables) }
         let old = pending
         withAnimation(.schifta) {
             messages.removeAll { $0.retry == text }

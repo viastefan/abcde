@@ -21,7 +21,7 @@ struct TaskCheck: View {
                     .scaleEffect(done ? 1 : 0.2)
                     .opacity(done ? 1 : 0)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 15, weight: .heavy))
+                    .font(.mark(13, .heavy))
                     .foregroundStyle(.white)
                     .scaleEffect(done ? 1 : 0.2)
                     .opacity(done ? 1 : 0)
@@ -35,11 +35,11 @@ struct TaskCheck: View {
                         .opacity(burst ? 0 : (done ? 1 : 0))
                 }
             }
-            .frame(width: 30, height: 30)
+            .frame(width: 26, height: 26)
             .scaleEffect(pop ? 1.18 : 1)
             .contentShape(Rectangle().inset(by: -8))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
         .sensoryFeedback(.success, trigger: done) { _, new in new && Haptics.enabled }
         .onChange(of: done) { _, new in
             guard new else { burst = false; return }
@@ -66,7 +66,7 @@ struct TaskCountChip: View {
 
     var body: some View {
         Text(verbatim: "\(done)/\(total)")
-            .font(.system(size: 14, weight: .bold))
+            .font(.pt(14, .bold))
             .monospacedDigit()
             .contentTransition(.numericText(value: Double(done)))
             .foregroundStyle(full ? Palette.live : Palette.soft)
@@ -105,22 +105,22 @@ struct TaskRowView: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: 12) {
             TaskCheck(done: done) { toggleAll() }
-                .padding(.top, 1)
+                .padding(.top, -1)
             NavigationLink {
                 TaskDetailView(taskId: task.id)
             } label: {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(task.title ?? T("Aufgabe"))
-                        .font(.system(size: 22, weight: .semibold))
-                        .tracking(-0.3)
+                        .font(.pt(18, .semibold))
+                        .tracking(-0.2)
                         .foregroundStyle(done ? Palette.faint : Palette.ink)
                         .strikethrough(done, color: Palette.faint)
                         .multilineTextAlignment(.leading)
                     if !meta.isEmpty {
                         Text(meta)
-                            .font(.system(size: 17, weight: .medium))
+                            .font(.pt(15, .medium))
                             .foregroundStyle(Palette.soft.opacity(done ? 0.6 : 1))
                             .multilineTextAlignment(.leading)
                             .lineLimit(3)
@@ -129,9 +129,9 @@ struct TaskRowView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressStyle())
             if task.totalCount > 1 {
-                TaskCountChip(done: shownCount, total: task.totalCount).padding(.top, 3)
+                TaskCountChip(done: shownCount, total: task.totalCount).padding(.top, -1)
             }
         }
         // Statt Drei-Punkte-Menü: lange drücken (Stefan, 15.12.2026).
@@ -180,11 +180,11 @@ struct TaskGroupHeader: View {
             }
             .frame(width: 34, height: 34)
             Text(title)
-                .font(.system(size: 24, weight: .bold))
+                .font(.pt(24, .bold))
                 .tracking(-0.4)
                 .foregroundStyle(color)
             Text("\(count)")
-                .font(.system(size: 20, weight: .semibold))
+                .font(.pt(20, .semibold))
                 .foregroundStyle(Palette.faint)
             Spacer(minLength: 0)
         }

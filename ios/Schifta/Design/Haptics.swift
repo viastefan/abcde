@@ -15,7 +15,7 @@ enum Haptics {
     private static let result = UINotificationFeedbackGenerator()
 
     /// Finger auf einer Taste.
-    static func press() { if enabled { soft.impactOccurred(intensity: 0.5) } }
+    static func press() { if enabled { light.impactOccurred(intensity: 0.85); light.prepare() } }
     static func tap() { if enabled { light.impactOccurred() } }
     static func firm() { if enabled { rigid.impactOccurred(intensity: 1) } }
     /// Ansteigend beim Ziehen, 0…1.

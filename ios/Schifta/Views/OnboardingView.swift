@@ -26,14 +26,14 @@ struct OnboardingView: View {
 
     /// Die Leitung wird zuerst gefragt, ob es schon Daten in einer anderen App gibt.
     private var asksImport: Bool { state.lens == .admin }
-    private var first: Int { asksImport ? 2 : 1 }
+    private var first: Int { asksImport ? 3 : 1 }
     private var last: Int { steps.count + first }
 
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $page) {
                 themePage.tag(0)
-                if asksImport { importPage.tag(1) }
+                if asksImport { RegionPage().tag(1); importPage.tag(2) }
                 ForEach(Array(steps.enumerated()), id: \.offset) { i, step in stepPage(step, active: page == i + first).tag(i + first) }
                 reminderPage.tag(last)
             }
@@ -48,7 +48,7 @@ struct OnboardingView: View {
                 if page < last { withAnimation(.schifta) { page += 1 } } else { onFinish() }
             } label: {
                 Text(page < last ? T("Weiter") : T("Los geht's"))
-                    .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                    .font(.pt(19, .heavy)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
             }
             .buttonStyle(PressStyle())
@@ -63,7 +63,7 @@ struct OnboardingView: View {
         .onChange(of: page) { _, _ in Haptics.select() }
         .sheet(item: $importFrom) { s in
             ImportFlow(start: s).environmentObject(state)
-                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
     }
 
@@ -80,7 +80,7 @@ struct OnboardingView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(14).frame(height: 190)
-                .background(dark ? Color(hex: 0x121110) : Color(hex: 0xF2F2F2), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(dark ? Color(hex: 0x121110) : Color(hex: 0xF5F5F7), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 Text(theme.label).font(Typo.strong).foregroundStyle(Palette.ink)
             }
             .padding(10)
@@ -92,8 +92,11 @@ struct OnboardingView: View {
 
     private var themePage: some View {
         VStack(spacing: 18) {
-            Spacer(minLength: 20)
-            Text(T("Hell oder dunkel?")).font(.system(size: 32, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Spacer(minLength: 8)
+            // Nur hier schreiben die Punkte ein Wort, danach sind es reine Zeichen (wie am Desktop).
+            DotIcon(name: "i3d-home", size: 108, ambient: false, active: page == 0, intro: T("Hallo"), keepDots: true)
+                .padding(.bottom, 4)
+            Text(T("Hell oder dunkel?")).font(.pt(32, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             Text(T("Such dir aus, wie Schifta für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern."))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center).padding(.horizontal, 28)
             HStack(spacing: 14) {
@@ -102,7 +105,7 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, Metrics.pagePadding)
             Button { withAnimation(.schifta) { state.setTheme(.system) } } label: {
-                Text(T("Wie mein Gerät")).font(Typo.strong).foregroundStyle(state.theme == .system ? .white : Palette.ink)
+                Text(T("Wie mein Gerät")).font(Typo.strong).foregroundStyle(state.theme == .system ? Palette.startGlyph : Palette.ink)
                     .padding(.horizontal, 22).padding(.vertical, 12)
                     .background(state.theme == .system ? Palette.ink : Palette.fill, in: Capsule())
             }
@@ -114,7 +117,7 @@ struct OnboardingView: View {
     private func stepPage(_ step: Step, active: Bool) -> some View {
         VStack(spacing: 34) {
             Spacer()
-            DotIcon(name: step.symbol, size: 170, active: active)
+            DotIcon(name: step.symbol, size: 180, ambient: false, active: active, keepDots: true)
             headline(step.title, step.text)
             Spacer()
         }
@@ -123,7 +126,7 @@ struct OnboardingView: View {
     /// Überschrift „fett + grau im selben Satz" wie überall.
     private func headline(_ strong: String, _ soft: String) -> some View {
         (Text(strong + (strong.hasSuffix("?") ? " " : ". ")).foregroundStyle(Palette.ink) + Text(soft).foregroundStyle(Palette.soft))
-            .font(.system(size: 26, weight: .heavy)).tracking(-0.6)
+            .font(.pt(26, .heavy)).tracking(-0.6)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 28)
@@ -132,7 +135,7 @@ struct OnboardingView: View {
     private var importPage: some View {
         VStack(spacing: 24) {
             Spacer(minLength: 8)
-            DotIcon(name: "i3d-dokumente", size: 110, active: page == 1)
+            DotIcon(name: "i3d-dokumente", size: 110, ambient: false, active: page == 1, keepDots: true)
             headline(T("Nutzt du schon eine andere App?"), T("Dann nehmen wir deine Daten einfach mit."))
             ImportSourceGrid { importFrom = $0 }.padding(.horizontal, Metrics.pagePadding)
             Spacer(minLength: 8)
@@ -143,7 +146,7 @@ struct OnboardingView: View {
     private var reminderPage: some View {
         VStack(spacing: 22) {
             Spacer(minLength: 8)
-            DotIcon(name: "i3d-glocke", size: 96, active: page == last)
+            DotIcon(name: "i3d-glocke", size: 100, ambient: false, active: page == last, keepDots: true)
             headline(T("Erinnerungen"), T("Schicht, Pause und offene Aufgaben, nur wenn es wirklich zählt."))
             ReminderSettings().padding(.horizontal, Metrics.pagePadding)
             Spacer(minLength: 8)

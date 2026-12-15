@@ -78,10 +78,12 @@ struct MiniSearch: View {
                 .padding(.horizontal, 14).padding(.bottom, 8)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
+                VStack(spacing: 0) {
+                Spacer(minLength: 0)
                 Button { withAnimation(.schifta) { open = true }; DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { focused = true } } label: {
                     HStack(spacing: 5) {
-                        Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .bold))
-                        Text(T("Suchen")).font(.system(size: 12, weight: .bold))
+                        Image(systemName: "magnifyingglass").font(.mark(12, .bold))
+                        Text(T("Suchen")).font(.pt(14, .bold))
                     }
                     .foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(height: 29)
                     .background(.regularMaterial, in: Capsule())
@@ -90,7 +92,11 @@ struct MiniSearch: View {
                 .buttonStyle(PressStyle())
                 .avenSwipeUp()
                 .padding(.bottom, 56)
-                .ignoresSafeArea(.keyboard)
+                }
+                // Füllt die ganze Höhe: Nur so wirkt das Ignorieren der Tastatur, sonst bleibt die
+                // Kapsel nach einem Blatt mit Eingabefeld mitten im Bild hängen (15.12.2026).
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .ignoresSafeArea(.keyboard, edges: .bottom)
                 .transition(.opacity)
             }
         }
@@ -112,7 +118,7 @@ struct MiniSearch: View {
                     Text(T("Nichts gefunden für „%@“", query)).font(Typo.body).foregroundStyle(Palette.soft).padding(16)
                 }
                 ForEach(groups, id: \.0) { g in
-                    Text(g.0).font(.system(size: 12, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                    Text(g.0).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
                         .padding(.horizontal, 16).padding(.top, 10)
                     ForEach(g.1) { h in row(h) }
                 }
@@ -131,7 +137,7 @@ struct MiniSearch: View {
             HStack(spacing: 12) {
                 Group {
                     switch h.lead {
-                    case .symbol(let s): Image(systemName: s).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.live).frame(width: 32, height: 32).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    case .symbol(let s): Image(systemName: s).font(.mark(15, .bold)).foregroundStyle(Palette.live).frame(width: 32, height: 32).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     case .site(let n): SiteBadge(name: n, size: 32)
                     case .person(let n, let e): Avatar(name: n, size: 32, email: e)
                     }
@@ -147,22 +153,22 @@ struct MiniSearch: View {
                         Circle().trim(from: 0, to: p).stroke(Palette.live, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
                     }.frame(width: 22, height: 22)
                 } else {
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.faint)
+                    Image(systemName: "chevron.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 8).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
     }
 
     private var field: some View {
         HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.soft)
+            Image(systemName: "magnifyingglass").font(.mark(15, .bold)).foregroundStyle(Palette.soft)
             TextField(T("Aufgaben, Objekte, Personen …"), text: $query).focused($focused).submitLabel(.search)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.pt(17, .semibold))
                 .onSubmit { groups.first?.1.first?.run() }
             if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) } }
-            Button { close() } label: { Text(T("Fertig")).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.live) }
+            Button { close() } label: { Text(T("Fertig")).font(.pt(15, .bold)).foregroundStyle(Palette.live) }
         }
         .padding(.horizontal, 16).frame(height: 50)
         .background(.regularMaterial, in: Capsule())

@@ -55,6 +55,19 @@ struct MainTabView: View {
     private var tabs: some View {
         TabView(selection: $state.selectedTab) {
             switch state.lens {
+            case .worker where state.isFree:
+                NavigationStack { MarketView().toolbar { MenuToolbar() } }
+                    .tabItem { Label(T("Aufträge"), systemImage: "dot.radiowaves.left.and.right") }.tag(0)
+                NavigationStack { InboxView().toolbar { MenuToolbar() } }
+                    .tabItem { Label(T("Eingang"), systemImage: "tray.fill") }
+                    .badge(state.inboxUnread).tag(1)
+                SettingsView()
+                    .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(2)
+            case .worker where state.needsWay:
+                FirstWayView()
+                    .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }.tag(0)
+                SettingsView()
+                    .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(2)
             case .worker:
                 HomeView()
                     .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }.tag(0)
@@ -93,8 +106,8 @@ struct MainTabView: View {
         }
         .toolbar(AppConfig.useSidebar ? .hidden : .automatic, for: .tabBar)
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .overlay(alignment: .bottom) { if state.lens != .client { MiniSearch() } }
-        .overlay { if state.lens != .client { AvenPullHost() } }
+        .overlay(alignment: .bottom) { if state.lens != .client, !state.isFree, !state.needsWay { MiniSearch() } }
+        .overlay { if state.lens != .client, !state.isFree, !state.needsWay { AvenPullHost() } }
         .overlay { ProfilePanel() }
         .onChange(of: state.selectedTab) { _, _ in Haptics.select() }
     }
@@ -138,12 +151,12 @@ struct FloatingTabBar: View {
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: on ? item.symbol + ".fill" : item.symbol)
-                            .font(.system(size: 20, weight: .semibold))
+                            .font(.mark(20, .semibold))
                             .overlay(alignment: .topTrailing) {
                                 if item.badge > 0 { StatusDot(color: Palette.live, size: 9).offset(x: 6, y: -3) }
                             }
                         Text(item.title)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.pt(14, .semibold))
                             .lineLimit(1)
                     }
                     .foregroundStyle(on ? Palette.ink : Palette.faint)
@@ -172,12 +185,10 @@ struct InboxBell: View {
         NavigationLink {
             InboxView()
         } label: {
-            Image(systemName: "bell.fill")
-                .font(Typo.body)
-                .foregroundStyle(Palette.ink)
+            HeadIcon("bell.fill")
                 .overlay(alignment: .topTrailing) {
                     if state.inboxUnread > 0 {
-                        StatusDot(color: Palette.live, size: 9).offset(x: 4, y: -3)
+                        StatusDot(color: Palette.live, size: 9).offset(x: 1, y: 1)
                     }
                 }
         }

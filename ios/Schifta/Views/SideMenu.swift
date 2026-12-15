@@ -22,13 +22,13 @@ struct SideMenu: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: symbol)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.mark(18, .semibold))
                     .frame(width: 26)
                 Text(title).font(Typo.strong)
                 Spacer(minLength: 0)
                 if badge > 0 {
                     Text("\(badge)")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.pt(14, .bold))
                         .foregroundStyle(Palette.startGlyph)
                         .padding(.horizontal, 8).padding(.vertical, 2)
                         .background(Palette.live, in: Capsule())
@@ -49,7 +49,7 @@ struct SideMenu: View {
                 Text(title).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1)
                 Spacer(minLength: 0)
                 if selected {
-                    Image(systemName: "checkmark").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink)
+                    Image(systemName: "checkmark").font(.mark(14, .bold)).foregroundStyle(Palette.ink)
                 }
             }
             .padding(.vertical, 10)
@@ -64,7 +64,7 @@ struct SideMenu: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 2) {
                 Text(state.company?.company?.name ?? "Schifta")
-                    .font(.system(size: 24, weight: .heavy))
+                    .font(.pt(24, .heavy))
                     .tracking(-0.5)
                     .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 14)
@@ -73,7 +73,7 @@ struct SideMenu: View {
 
                 if state.lens == .client {
                     row("building.2", T("Objekte"), active: state.selectedTab == 0) { goTab(0) }
-                    row("tray", T("Eingang"), active: state.selectedTab == 1, badge: state.inboxUnread) { goTab(1) }
+                    row("tray", T("Nachrichten"), active: state.selectedTab == 1, badge: state.inboxUnread) { goTab(1) }
                     row("ellipsis", T("Mehr"), active: state.selectedTab == 2) { goTab(2) }
                 } else {
                 row("sun.max", T("Heute"), active: state.selectedTab == 0) { goTab(0) }
@@ -91,14 +91,14 @@ struct SideMenu: View {
                 row("airplane", T("Abwesenheiten")) { goRoute(.absences) }
                 row("eurosign.circle", T("Verdienst")) { goRoute(.earnings) }
                 row("key", T("Schlüssel")) { goRoute(.keys) }
-                row("bell", T("Eingang"), badge: state.inboxUnread) { goRoute(.inbox) }
+                row("bell", T("Nachrichten"), badge: state.inboxUnread) { goRoute(.inbox) }
                 if isLead { row("dot.radiowaves.left.and.right", T("Team live")) { goRoute(.team) } }
                 row("ellipsis", T("Mehr"), active: state.selectedTab == 4) { goTab(4) }
                 }
 
                 if !state.sites.isEmpty {
                     Text(T("Projekt"))
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.pt(14, .bold))
                         .textCase(.uppercase)
                         .tracking(0.6)
                         .foregroundStyle(Palette.faint)
@@ -134,7 +134,7 @@ struct MenuButton: View {
             withAnimation(.schifta) { state.menuOpen = true }
         } label: {
             Image(systemName: "line.3.horizontal")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.mark(18, .semibold))
                 .foregroundStyle(Palette.ink)
                 .overlay(alignment: .topTrailing) {
                     if state.inboxUnread + state.chatUnread > 0 {

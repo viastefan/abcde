@@ -74,15 +74,14 @@ struct EarningsView: View {
                     if !isLead, let r = rows.first { breakdown(r) }
                     if isLead {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(T("Pro Person")).font(.system(size: 22, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                            Text(T("Pro Person")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                             VStack(spacing: 4) { ForEach(rows) { personRow($0) } }
                                 .padding(6)
                                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                                .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
                         }
                         NavigationLink { PayrollAdminView() } label: {
                             Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
-                                .font(.system(size: 16, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                                .font(.pt(16, .heavy)).foregroundStyle(Palette.startGlyph)
                                 .frame(maxWidth: .infinity, minHeight: 54).background(Palette.ink, in: Capsule())
                         }.buttonStyle(PressStyle())
                     }
@@ -93,19 +92,18 @@ struct EarningsView: View {
             .padding(.bottom, 120)
         }
         .pageBackground()
-        .navigationTitle(T("Verdienst"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(T("Verdienst"))
         .refreshable { await load() }
         .task { await load() }
     }
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(monthLabel).font(.system(size: 14, weight: .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.7))
-            Text(Money.eur(total)).font(.system(size: 44, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
+            Text(monthLabel).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.7))
+            Text(Money.eur(total)).font(.pt(44, .heavy)).monospacedDigit().foregroundStyle(.white)
                 .contentTransition(.numericText())
             Text(isLead ? T("Lohnsumme aller Mitarbeitenden") : T("Dein Verdienst bisher"))
-                .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.75))
+                .font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.75))
             HStack(spacing: 8) {
                 fact(Money.hours(minutes), T("Stunden"))
                 fact(activeCount, T("Freigegeben"))
@@ -120,8 +118,8 @@ struct EarningsView: View {
 
     private func fact(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(v).font(.system(size: 17, weight: .heavy)).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-            Text(l).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
+            Text(v).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
+            Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.6))
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -138,7 +136,7 @@ struct EarningsView: View {
         parts = parts.filter { (p: (String, Double, UInt32)) -> Bool in p.1 > 0 }
         let sum: Double = max(1, parts.reduce(0.0) { (s: Double, p: (String, Double, UInt32)) -> Double in s + p.1 })
         return VStack(alignment: .leading, spacing: 14) {
-            Text(T("So setzt er sich zusammen")).font(.system(size: 22, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(T("So setzt er sich zusammen")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
             GeometryReader { geo in
                 HStack(spacing: 3) {
                     ForEach(parts, id: \.0) { p in
@@ -170,7 +168,6 @@ struct EarningsView: View {
         }
         .padding(20)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
     }
 
     private func personRow(_ r: WageRow) -> some View {
@@ -265,12 +262,11 @@ struct KeysView: View {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(spacing: 10) {
                                 SiteBadge(name: g.0, size: 30)
-                                Text(g.0).font(.system(size: 20, weight: .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
+                                Text(g.0).font(.pt(20, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
                             }
                             VStack(spacing: 4) { ForEach(g.1) { keyRow($0) } }
                                 .padding(6)
                                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                                .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
                         }
                     }
                 }
@@ -280,15 +276,14 @@ struct KeysView: View {
             .padding(.bottom, 120)
         }
         .pageBackground()
-        .navigationTitle(T("Schlüssel"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(T("Schlüssel"))
         .toolbar {
             if isAdmin {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { adding = true } label: {
-                        Image(systemName: "plus").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.ink)
-                            .frame(width: 36, height: 36).background(Palette.fill, in: Circle())
+                        HeadIcon("plus")
                     }
+                    .accessibilityLabel(T("Neu"))
                 }
             }
         }
@@ -307,12 +302,11 @@ struct KeysView: View {
 
     private func stat(_ v: String, _ l: String) -> some View {
         VStack(spacing: 2) {
-            Text(v).font(.system(size: 22, weight: .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-            Text(l).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.soft)
+            Text(v).font(.pt(22, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 14)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
     }
 
     private func keyRow(_ k: KeyItem) -> some View {
@@ -326,12 +320,12 @@ struct KeysView: View {
             if let h = k.holderName {
                 HStack(spacing: 6) {
                     Avatar(name: h, size: 26, email: k.holderEmail)
-                    Text(h.components(separatedBy: " ").first ?? h).font(.system(size: 13.5, weight: .bold)).foregroundStyle(Palette.ink)
+                    Text(h.components(separatedBy: " ").first ?? h).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                 }
                 .padding(.leading, 4).padding(.trailing, 10).padding(.vertical, 4)
                 .background(Palette.fill, in: Capsule())
             } else {
-                Text(T("Im Kasten")).font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.soft)
+                Text(T("Im Kasten")).font(.pt(14, .bold)).foregroundStyle(Palette.soft)
                     .padding(.horizontal, 10).padding(.vertical, 6).background(Palette.fill, in: Capsule())
             }
         }
@@ -355,7 +349,7 @@ struct KeysView: View {
         Task {
             do {
                 let _: Ok = try await state.api.request("POST", "api/keys", body: body)
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.tap()
                 await load()
             } catch { _ = state.handle(error) }
         }
@@ -405,7 +399,7 @@ struct KeyAddSheet: View {
                 TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...3).fieldStyle()
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Anlegen")) } }
-                        .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                        .font(.pt(19, .heavy)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 58).background(site.isEmpty ? Palette.faint.opacity(0.55) : Palette.live, in: Capsule())
                 }.buttonStyle(PressStyle()).disabled(site.isEmpty || busy)
             }

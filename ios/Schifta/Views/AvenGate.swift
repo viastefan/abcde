@@ -36,8 +36,9 @@ final class AvenGate: ObservableObject {
     }
 }
 
-/// Liegt über der App: zeigt die Iris beim Ziehen und öffnet das Aven-Blatt.
+/// Liegt über der App: zeigt die Iris beim Ziehen und öffnet Aven als ganze Seite.
 struct AvenPullHost: View {
+    @EnvironmentObject private var state: AppState
     @ObservedObject private var gate = AvenGate.shared
 
     var body: some View {
@@ -53,7 +54,7 @@ struct AvenPullHost: View {
                         .scaleEffect(0.6 + 0.4 * p + (gate.armed ? 0.08 : 0))
                         .animation(.spring(response: 0.3, dampingFraction: 0.5), value: gate.armed)
                     Text(gate.armed ? T("Loslassen für Aven") : T("Weiter hochziehen"))
-                        .font(.system(size: 20, weight: .heavy)).tracking(-0.4)
+                        .font(.pt(20, .heavy)).tracking(-0.4)
                         .foregroundStyle(gate.armed ? Palette.ink : Palette.soft)
                         .contentTransition(.opacity)
                         .opacity(p)
@@ -63,9 +64,9 @@ struct AvenPullHost: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .allowsHitTesting(false)
-        .sheet(isPresented: $gate.open) {
-            AvenAskSheet()
-                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        // Ganze Seite statt Fenster, auf jeder Hauptseite gleich (Stefan, 15.12.2026, 21:56 Uhr).
+        .fullScreenCover(isPresented: $gate.open) {
+            AvenAskSheet().environmentObject(state).preferredColorScheme(state.theme.scheme)
         }
     }
 }

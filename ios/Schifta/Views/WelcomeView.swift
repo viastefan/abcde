@@ -16,14 +16,12 @@ struct WelcomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 24)
-            // Echte Aven-Iris, animiert (Stefan, 15.12.2026): feine Punkte, ruhige Drehung.
-            IrisOrb(size: 168)
             // Überschrift „fett + grau im selben Satz" wie im Web, sauber umbrochen:
             // „Schifta." / „Zeiten und Schichten" / „für dein Team."
             (Text(AppConfig.brandName + ".\n").foregroundStyle(Palette.ink)
                 + Text(tagline).foregroundStyle(Palette.soft))
-                .font(.system(size: 30, weight: .heavy))
-                .tracking(-0.6)
+                .font(.pt(36, .heavy))
+                .tracking(-0.9)
                 .lineSpacing(2)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

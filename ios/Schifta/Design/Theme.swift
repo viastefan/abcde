@@ -27,26 +27,27 @@ extension Color {
 }
 
 /// Die eine Farbquelle der App, hell und dunkel.
-/// Regeln: warme Neutraltöne (hell Papier und Sand, dunkel warme Kohle, nie
-/// blaugrau), Primär-Blau, Kornblume, Live-Azur, Gelb nur als kleiner Akzent.
-/// Kein Grün, kein Orange.
+/// Hell wie bei Apple: weißer Grund, flache graue Karten, keine Schatten.
+/// Dunkel warme Kohle. Knöpfe schwarz, Kupfer nur für Laufendes.
 enum Palette {
     /// Grund jeder Seite.
     // Schwarz + Kupfer (14.12.2026) — wie Web: Knöpfe schwarz, Kupfer nur für Live.
-    static let paper = Color(light: 0xFAFAFA, dark: 0x121110)
+    static let paper = Color(light: 0xFFFFFF, dark: 0x121110)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFFFFFF, dark: 0x1C1A18)
+    static let surface = Color(light: 0xF5F5F7, dark: 0x1C1A18)
+    /// Liegt auf einer Karte: gewählte Schiene, Kachel in der Karte.
+    static let lift = Color(light: 0xFFFFFF, dark: 0x35302B)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xF2F2F2, dark: 0x2A2622)
+    static let fill = Color(light: 0xE9E9EE, dark: 0x2A2622)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
-    static let ink = Color(light: 0x171717, dark: 0xF1ECE3)
+    static let ink = Color(light: 0x1D1D1F, dark: 0xF1ECE3)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
-    static let soft = Color(light: 0x7C7C80, dark: 0xA8A49B)
-    static let faint = Color(light: 0xA4A4A8, dark: 0x8A867D)
+    static let soft = Color(light: 0x626267, dark: 0xA8A49B)
+    static let faint = Color(light: 0x707075, dark: 0x8A867D)
     /// Schifta-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
     static let primary = Color(light: 0x1A1916, dark: 0xF1ECE3)
     /// Kornblume als Fläche.
-    static let field = Color(light: 0xECE3D4, dark: 0x2B211A)
+    static let field = Color(light: 0xE9E9EE, dark: 0x2B211A)
     /// Leise blaue Tönung (eigene Chat-Blase, gewählte Kapsel).
     static let fieldSoft = Color(light: 0xF6E3D4, dark: 0x3A2418)
     /// Live-Azur: läuft, im Einsatz, erledigt.
@@ -81,12 +82,37 @@ enum Typo {
     static let strong = Font.system(.body, design: .default, weight: .semibold)
     /// 15: Nebenzeile (kleinste Stufe).
     static let small = Font.system(.subheadline, design: .default, weight: .medium)
+    /// Einstellungen: überall ein Punkt größer (Stefan, 15.12.2026), 18 und 16.
+    static var row: Font { .pt(18, .medium) }
+    static var rowStrong: Font { .pt(18, .semibold) }
+    static var rowSmall: Font { .pt(16, .medium) }
+}
+
+/// Feste Größen, die trotzdem der Textgröße des Geräts folgen (Stefan, 15.12.2026:
+/// „so wie am Handy eingestellt"). Kleine Schrift wächst bis 1,6-fach, große bis
+/// 1,3-fach, Zeichen in runden Tasten nur bis 1,25-fach, damit nichts überläuft.
+extension Font {
+    private static func grown(_ size: CGFloat, _ most: CGFloat) -> CGFloat {
+        min(UIFontMetrics.default.scaledValue(for: size), size * most)
+    }
+    static func pt(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: grown(size, size >= 26 ? 1.3 : 1.6), weight: weight)
+    }
+    static func mark(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: grown(size, 1.25), weight: weight)
+    }
 }
 
 enum Metrics {
+    /// Große Fenster von unten lassen oben Luft, der Griff bleibt gut erreichbar (Stefan, 15.12.2026).
+    static let tall: Set<PresentationDetent> = [.fraction(0.88)]
     static let cardRadius: CGFloat = 28
     static let fieldRadius: CGFloat = 18
     static let pagePadding: CGFloat = 20
+    /// Abstand zwischen den Abschnitten auf „Heute", überall derselbe (Stefan, 15.12.2026).
+    static let sectionGap: CGFloat = 40
+    /// Abstand von der Abschnitts-Überschrift zum Inhalt.
+    static let headingGap: CGFloat = 16
 }
 
 /// Bewegung wie im Web: `cubic-bezier(.32,.72,0,1)`.

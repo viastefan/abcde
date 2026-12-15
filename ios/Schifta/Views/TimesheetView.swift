@@ -17,10 +17,6 @@ struct TimesheetView: View {
         return calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date
     }
 
-    private var isCurrentMonth: Bool {
-        Calendar.current.isDate(month, equalTo: Date(), toGranularity: .month)
-    }
-
     private var monthShifts: [Shift] {
         state.shifts
             .filter { shift in
@@ -39,34 +35,24 @@ struct TimesheetView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                HStack(spacing: 8) {
-                    Button {
-                        shiftMonth(-1)
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(Typo.section)
-                            .foregroundStyle(Palette.ink)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
+                if state.lens == .admin { DayWagesCard() }
+                // Monate als Reihe: kein zweiter Pfeil auf der Seite (Stefan, 15.12.2026).
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(months, id: \.self) { m in
+                                let on = Calendar.current.isDate(m, equalTo: month, toGranularity: .month)
+                                Button { Haptics.select(); withAnimation(.schifta) { month = m } } label: {
+                                    Text(Fmt.month(m)).font(Typo.strong).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                                        .padding(.horizontal, 18).frame(height: 46).background(on ? Palette.ink : Palette.surface, in: Capsule())
+                                }
+                                .buttonStyle(PressStyle()).id(m).accessibilityAddTraits(on ? .isSelected : [])
+                            }
+                        }
+                        .padding(.horizontal, Metrics.pagePadding)
                     }
-                    .accessibilityLabel(T("Monat davor"))
-                    Text(Fmt.month(month))
-                        .font(Typo.title)
-                        .foregroundStyle(Palette.ink)
-                        .frame(maxWidth: .infinity)
-                    Button {
-                        shiftMonth(1)
-                    } label: {
-                        Image(systemName: "chevron.right")
-                            .font(Typo.section)
-                            .foregroundStyle(Palette.ink)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel(T("Monat danach"))
-                    .opacity(isCurrentMonth ? 0 : 1)
-                    .disabled(isCurrentMonth)
-                    .accessibilityHidden(isCurrentMonth)
+                    .padding(.horizontal, -Metrics.pagePadding)
+                    .onAppear { proxy.scrollTo(month, anchor: .trailing) }
                 }
 
                 Card(padding: 24) {
@@ -94,10 +80,12 @@ struct TimesheetView: View {
                 } else {
                     VStack(spacing: 12) {
                         ForEach(monthShifts) { shift in
-                            ShiftRowCard(shift: shift, showDay: true)
+                            ShiftLogRow(shift: shift)
                         }
                     }
                 }
+
+                PdfTiles(kinds: state.lens == .admin ? ["times", "plan", "history", "all"] : ["times", "plan", "history", "pay", "all"]).padding(.top, 14)
 
                 if !visibleWages.isEmpty {
                     VStack(spacing: 12) {
@@ -128,11 +116,10 @@ struct TimesheetView: View {
             .padding(.bottom, 32)
         }
         .pageBackground()
-        .navigationTitle(T("Stundenzettel"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(T("Stundenzettel"))
         .quickLookPreview($pdfURL)
         .sheet(isPresented: $showExport) {
-            TimesheetExportSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(36)
+            TimesheetExportSheet().presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(36)
         }
         .refreshable {
             await state.refreshShifts()
@@ -144,10 +131,10 @@ struct TimesheetView: View {
         }
     }
 
-    private func shiftMonth(_ delta: Int) {
-        guard let next = Calendar.current.date(byAdding: .month, value: delta, to: month) else { return }
-        if next > Date() { return }
-        withAnimation(.schifta) { month = TimesheetView.startOfMonth(next) }
+    /// Die letzten zwölf Monate, der jetzige rechts.
+    private var months: [Date] {
+        let now = TimesheetView.startOfMonth(Date())
+        return (0..<12).reversed().compactMap { Calendar.current.date(byAdding: .month, value: -$0, to: now) }
     }
 
     private func monthTitle(_ key: String) -> String {

@@ -147,6 +147,8 @@ struct SitePhotoBadge: View {
     let name: String
     var size: CGFloat = 46
     var onColor: Bool = false
+    /// Kleines Objekt-Zeichen unten rechts am Bild.
+    var mark = false
     @ObservedObject private var store = SiteIconStore.shared
     @State private var auto: UIImage?
 
@@ -188,6 +190,7 @@ struct SitePhotoBadge: View {
             .frame(width: size, height: size)
             .clipShape(shape)
             .overlay(shape.strokeBorder(.white.opacity(onColor ? 0.9 : 0.22), lineWidth: onColor ? 2 : 1))
+            .overlay(alignment: .bottomTrailing) { if mark { SiteBadge(name: name, size: size * 0.4, onColor: onColor).offset(x: size * 0.1, y: size * 0.1) } }
     }
 }
 
@@ -202,12 +205,12 @@ struct SiteIconPicker: View {
                 let on = selection == k.id
                 Button { withAnimation(.schifta) { selection = k.id } } label: {
                     VStack(spacing: 5) {
-                        Image(systemName: k.symbol).font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
+                        Image(systemName: k.symbol).font(.mark(20, .bold)).foregroundStyle(.white)
                             .frame(width: 48, height: 48)
                             .background(Color(hex: k.color), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
                             .scaleEffect(on ? 1.06 : 1)
-                        Text(T(k.title)).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1)
+                        Text(T(k.title)).font(.pt(14, .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1)
                     }
                 }
                 .buttonStyle(PressStyle())
@@ -226,7 +229,7 @@ struct SiteColorPicker: View {
                     Button { withAnimation(.schifta) { selection = hex } } label: {
                         Circle().fill(Color(hex: hex)).frame(width: 34, height: 34)
                             .overlay(Circle().stroke(Palette.ink, lineWidth: on ? 2.5 : 0).padding(-4))
-                            .overlay { if on { Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy)).foregroundStyle(.white) } }
+                            .overlay { if on { Image(systemName: "checkmark").font(.mark(13, .heavy)).foregroundStyle(.white) } }
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -244,24 +247,31 @@ enum CreateKind: String, Identifiable {
     var id: String { rawValue }
 }
 
-/// Plus-Sheet wie im Web (Stefan, 15.12.2026): oben ein echtes Eingabefeld für Aven,
-/// darunter große Kacheln mit den 3D-Zeichen und leichter Tönung. Reihenfolge je Seite,
-/// bei ungerader Zahl steht die wichtigste Aktion breit oben.
+/// Plus-Blatt (Stefan, 15.12.2026): oben das Eingabefeld für Aven, darunter die wichtigste
+/// Aktion der Seite breit, dann die übrigen als gleich große Kacheln mit großem 3D-Zeichen.
+/// Die Tastatur legt sich über die Kacheln und schiebt nichts nach oben.
 struct CreateHubSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
     let order: [CreateKind]
     let pick: (CreateKind) -> Void
     @State private var question = ""
     @FocusState private var typing: Bool
 
-    private static let tile: CGFloat = 74
+    private static let wide: CGFloat = 84
+    private static let tall: CGFloat = 116
     private static let gap: CGFloat = 10
+
+    /// Eine breite Kachel oben, der Rest zu dritt, wenn es aufgeht, sonst zu zweit.
+    private static func columns(_ rest: Int) -> Int { rest.isMultiple(of: 3) ? 3 : 2 }
 
     /// Höhe passend zum Inhalt, ohne Scrollen und ohne leeren Rest.
     static func height(for count: Int) -> CGFloat {
-        let rows = CGFloat((count + 1) / 2)
-        return 34 + 62 + 18 + rows * tile + (rows - 1) * gap + 26
+        let rest = max(0, count - 1)
+        let cols = columns(rest)
+        let rows = CGFloat((rest + cols - 1) / cols)
+        return 38 + 62 + 16 + wide + rows * (tall + gap) + 14
     }
 
     private func meta(_ k: CreateKind) -> (image: String, title: String, tone: UInt32) {
@@ -271,7 +281,7 @@ struct CreateHubSheet: View {
         case .site: return ("i3d-home", T("Objekt"), 0x3F8C8C)
         case .invite: return ("i3d-team", T("Einladen"), 0x7A64A8)
         case .absence: return ("i3d-sanduhr", T("Abwesend"), 0xB08A3C)
-        case .material: return ("i3d-preise", T("Material"), 0x8A7360)
+        case .material: return ("i3d-putzmittel", T("Material"), 0x8A7360)
         case .message: return ("i3d-chat", T("Nachricht"), 0xC2581F)
         case .ai: return ("i3d-zauber", T("Aven"), 0x1A1916)
         }
@@ -280,44 +290,52 @@ struct CreateHubSheet: View {
     private var trimmed: String { question.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 16) {
             field
             VStack(spacing: Self.gap) {
-                if !order.count.isMultiple(of: 2), let first = order.first { tile(first) }
-                let rest = order.count.isMultiple(of: 2) ? order : Array(order.dropFirst())
-                ForEach(Array(stride(from: 0, to: rest.count, by: 2)), id: \.self) { i in
+                if let first = order.first { wideTile(first) }
+                let rest = Array(order.dropFirst())
+                let cols = Self.columns(rest.count)
+                ForEach(Array(stride(from: 0, to: rest.count, by: cols)), id: \.self) { i in
                     HStack(spacing: Self.gap) {
-                        tile(rest[i])
-                        if i + 1 < rest.count { tile(rest[i + 1]) }
+                        ForEach(rest[i..<min(i + cols, rest.count)]) { tile($0) }
                     }
                 }
             }
-            Spacer(minLength: 0)
         }
-        .padding(.top, 34)
+        .padding(.top, 38)
         .padding(.horizontal, Metrics.pagePadding)
+        // Oben verankert, Tastatur ignoriert: sonst rutschen Feld und Kacheln aus dem Blatt.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .pageBackground()
+        .onDisappear { typing = false }
     }
 
     private var field: some View {
         HStack(spacing: 12) {
-            AvenIris(size: 38, count: 240, mood: trimmed.isEmpty ? .idle : .speaking, morphs: false).allowsHitTesting(false)
+            // Tipp auf die Iris öffnet Aven mit dem Verlauf, ohne eigenen Pfeil.
+            Button { question = ""; ask() } label: {
+                AvenIris(size: 38, count: 240, mood: trimmed.isEmpty ? .idle : .speaking, morphs: false).allowsHitTesting(false)
+                    .frame(width: 44, height: 44).contentShape(Circle())
+            }
+            .buttonStyle(PressStyle()).accessibilityLabel(T("Aven öffnen"))
             TextField(T("Frag Aven …"), text: $question)
-                .font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
+                .font(.pt(18, .semibold)).foregroundStyle(Palette.ink)
                 .submitLabel(.send).focused($typing).onSubmit(ask)
                 .frame(maxHeight: .infinity)
-            // Senden erscheint erst, wenn es wirkt; vorher führt der Pfeil in den Verlauf.
-            Button(action: ask) {
-                Image(systemName: trimmed.isEmpty ? "chevron.right" : "arrow.up")
-                    .font(.system(size: 16, weight: .heavy)).contentTransition(.symbolEffect(.replace))
-                    .foregroundStyle(trimmed.isEmpty ? Palette.soft : Palette.startGlyph)
-                    .frame(width: 44, height: 44)
-                    .background(trimmed.isEmpty ? Color.clear : Palette.ink, in: Circle())
+            // Senden erscheint erst, wenn etwas dasteht.
+            if !trimmed.isEmpty {
+                Button(action: ask) {
+                    Image(systemName: "arrow.up").font(.mark(16, .heavy)).foregroundStyle(Palette.startGlyph)
+                        .frame(width: 44, height: 44).background(Palette.ink, in: Circle())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(T("Senden"))
+                .transition(.scale(scale: 0.5).combined(with: .opacity))
             }
-            .buttonStyle(PressStyle())
-            .accessibilityLabel(trimmed.isEmpty ? T("Aven öffnen") : T("Senden"))
         }
-        .padding(.leading, 14).padding(.trailing, 9)
+        .padding(.leading, 11).padding(.trailing, 9)
         .frame(height: 62)
         .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .contentShape(Rectangle())
@@ -325,18 +343,53 @@ struct CreateHubSheet: View {
         .animation(.snappy(duration: 0.22), value: trimmed.isEmpty)
     }
 
+    private func wideTile(_ k: CreateKind) -> some View {
+        let m = meta(k)
+        return Button { tap(k) } label: {
+            HStack(spacing: 15) {
+                Image(m.image).resizable().scaledToFit().frame(width: 54, height: 54)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(m.title).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text(hint(k)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                }
+                Spacer(minLength: 0)
+                // In der Farbe der Kachel, im Dunkeln etwas heller.
+                Image(systemName: "plus").font(.mark(16, .heavy)).foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+                    .background(Color(hex: m.tone).mix(with: .white, by: scheme == .dark ? 0.14 : 0), in: Circle())
+            }
+            .padding(.leading, 16).padding(.trailing, 18)
+            .frame(maxWidth: .infinity).frame(height: Self.wide)
+            .background(Color(hex: m.tone).opacity(0.16), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    private func hint(_ k: CreateKind) -> String {
+        switch k {
+        case .task: return T("Für dich oder jemanden im Team")
+        case .plan: return T("Wer, wann und wo")
+        case .site: return T("Adresse und Fotos")
+        case .invite: return T("Per Link oder E-Mail")
+        case .absence: return T("Urlaub oder krank")
+        case .material: return T("Was am Objekt fehlt")
+        case .message: return T("Direkt ins Team")
+        case .ai: return T("Fragen und anlegen lassen")
+        }
+    }
+
+    /// Alle Kacheln gleich: Zeichen oben, Wort darunter, überall dieselbe Schriftgröße.
     private func tile(_ k: CreateKind) -> some View {
         let m = meta(k)
         return Button { tap(k) } label: {
-            HStack(spacing: 13) {
-                Image(m.image).resizable().scaledToFit().frame(width: 42, height: 42)
-                Text(m.title).font(.system(size: 18, weight: .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.75)
-                Spacer(minLength: 0)
+            VStack(spacing: 8) {
+                Image(m.image).resizable().scaledToFit().frame(width: 54, height: 54)
+                Text(m.title).font(.pt(16, .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.8)
             }
-            .padding(.horizontal, 15)
-            .frame(maxWidth: .infinity, minHeight: Self.tile)
-            .background(Color(hex: m.tone).opacity(0.15), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity).frame(height: Self.tall)
+            .background(Color(hex: m.tone).opacity(0.15), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }

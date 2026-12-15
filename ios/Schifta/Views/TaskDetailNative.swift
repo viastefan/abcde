@@ -23,10 +23,10 @@ struct TaskThumb: View {
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(alignment: .topLeading) {
             if photo.kind == "soll" {
-                Text(T("Soll")).font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
+                Text(T("Soll")).font(.pt(14, .heavy)).foregroundStyle(.white)
                     .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.live, in: Capsule()).padding(6)
             } else if photo.kind == "schaden" {
-                Text(T("Schaden")).font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
+                Text(T("Schaden")).font(.pt(14, .heavy)).foregroundStyle(.white)
                     .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.danger, in: Capsule()).padding(6)
             }
         }
@@ -44,7 +44,7 @@ struct PhotoViewer: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             Button { dismiss() } label: {
-                Image(systemName: "xmark").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
+                Image(systemName: "xmark").font(.mark(16, .bold)).foregroundStyle(.white)
                     .frame(width: 42, height: 42).background(.white.opacity(0.2), in: Circle())
             }
             .padding(20)
@@ -61,6 +61,8 @@ struct TaskDetailView: View {
     let taskId: String
     @State private var areaSheet: String?
     @State private var viewer: AreaPhoto?
+    @State private var finishing = false
+    @Environment(\.dismiss) private var dismiss
 
     private var task: SchiftaTask? { state.tasks.first { $0.id == taskId } }
     private var isLead: Bool { state.lens == .admin }
@@ -98,6 +100,8 @@ struct TaskDetailView: View {
                     VStack(spacing: 10) {
                         ForEach(sorted(task.areaList)) { area in areaCard(task, area) }
                     }
+
+                    if task.totalCount > 0 { finishArea(task) }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 8)
@@ -116,7 +120,7 @@ struct TaskDetailView: View {
                         Button { Task { await TaskEdit.setPriority(state, task: task, high: !task.isHigh) } } label: {
                             Label(task.isHigh ? T("Nicht mehr wichtig") : T("Als wichtig markieren"), systemImage: task.isHigh ? "flag.slash" : "flag.fill")
                         }
-                    } label: { Image(systemName: "ellipsis.circle") }
+                    } label: { HeadIcon("ellipsis") }.accessibilityLabel(T("Mehr"))
                 }
             }
         }
@@ -127,17 +131,61 @@ struct TaskDetailView: View {
         .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
     }
 
+    @ViewBuilder
+    private func finishArea(_ task: SchiftaTask) -> some View {
+        if let at = ISODate.parse(task.finishedAt) {
+            HStack(spacing: 14) {
+                Image(systemName: "checkmark").font(.mark(18, .heavy)).foregroundStyle(.white)
+                    .frame(width: 46, height: 46).background(Color(hex: 0x2F9A5C), in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("Abgeschlossen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text([task.finishedBy?.split(separator: " ").first.map(String.init), at.formatted(date: .omitted, time: .shortened)].compactMap { $0 }.joined(separator: ", "))
+                        .font(Typo.small).foregroundStyle(Palette.soft)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .background(Color(hex: 0x2F9A5C).opacity(0.13), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        } else {
+            Button { finish(task) } label: {
+                Group {
+                    if finishing { ProgressView().tint(Palette.paper) } else {
+                        Text(task.isComplete ? T("Abschließen und weitergeben") : T("Alles abschließen, %d offen", task.totalCount - task.doneCount)).font(.pt(18, .bold))
+                    }
+                }
+                .foregroundStyle(Palette.paper).frame(maxWidth: .infinity, minHeight: 60).background(Palette.ink, in: Capsule())
+            }
+            .buttonStyle(PressStyle()).disabled(finishing)
+        }
+    }
+
+    private func finish(_ task: SchiftaTask) {
+        // Ein noch offener Hinweis wird beim Schließen der Tastatur gespeichert.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        Haptics.firm()
+        finishing = true
+        withAnimation(.easeOut(duration: 0.2)) {
+            state.taskCeremony = TaskCeremony(title: task.title ?? T("Aufgabe"), site: task.siteName, areas: task.totalCount)
+        }
+        dismiss()
+        Task {
+            if let n = await state.finishTask(task.id) { state.taskCeremony?.told = n }
+            else { withAnimation { state.taskCeremony = nil } }
+            finishing = false
+        }
+    }
+
     private struct AreaRef: Identifiable { let id: String }
 
     private func label(_ t: String) -> some View {
-        Text(t).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     private func header(_ task: SchiftaTask) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if task.isHigh {
                 Label(T("Wichtig"), systemImage: "flag.fill")
-                    .font(.system(size: 13, weight: .heavy)).foregroundStyle(.white)
+                    .font(.pt(13, .heavy)).foregroundStyle(.white)
                     .padding(.horizontal, 12).padding(.vertical, 6).background(Palette.live, in: Capsule())
             }
             Text(task.title ?? T("Aufgabe")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
@@ -176,17 +224,17 @@ struct AreaInlineCard: View {
                                 .font(Typo.strong).foregroundStyle(area.isDone ? Palette.soft : Palette.ink)
                                 .strikethrough(area.isDone, color: Palette.faint).multilineTextAlignment(.leading)
                             if area.isHigh && !area.isDone {
-                                Text(T("Zuerst")).font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
+                                Text(T("Zuerst")).font(.pt(14, .heavy)).foregroundStyle(.white)
                                     .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live, in: Capsule())
                             }
                             Spacer(minLength: 0)
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressStyle())
                     PhotosPicker(selection: $pick, maxSelectionCount: 4, matching: .images) {
                         Group {
-                            if busy { ProgressView() } else { Image(systemName: "camera.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink) }
+                            if busy { ProgressView() } else { Image(systemName: "camera.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink) }
                         }
                         .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
                     }
@@ -202,7 +250,7 @@ struct AreaInlineCard: View {
                 }
                 if isLead {
                     HStack(spacing: 8) {
-                        Image(systemName: "text.bubble.fill").font(.system(size: 13)).foregroundStyle(Palette.faint)
+                        Image(systemName: "text.bubble.fill").font(.mark(13, .regular)).foregroundStyle(Palette.faint)
                         TextField(T("Hinweis fürs Team …"), text: $hint, axis: .vertical)
                             .font(Typo.small).lineLimit(1...3).focused($focused).submitLabel(.done)
                             .onSubmit { save() }
@@ -234,7 +282,7 @@ struct AreaInlineCard: View {
                     "id": task.id, "action": "areaPhoto", "areaId": area.id, "photo": url, "kind": isLead ? "soll" : "kontrolle",
                 ])
                 if let t = res.task, let i = state.tasks.firstIndex(where: { $0.id == task.id }) { state.tasks[i] = t }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.tap()
             } catch { state.notice = state.handle(error) }
         }
     }
@@ -324,7 +372,7 @@ struct AreaDetailSheet: View {
 
                         Button { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } } label: {
                             Label(area.isDone ? T("Wieder öffnen") : T("Als erledigt markieren"), systemImage: area.isDone ? "arrow.uturn.backward" : "checkmark")
-                                .font(.system(size: 18, weight: .heavy)).foregroundStyle(.white)
+                                .font(.pt(18, .heavy)).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity, minHeight: 56).background(Palette.live, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
@@ -333,13 +381,13 @@ struct AreaDetailSheet: View {
                 }
             }
             .pageBackground()
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(T("Fertig")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
             .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
         }
     }
 
     private func label(_ t: String) -> some View {
-        Text(t).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     private func upload(_ items: [PhotosPickerItem]) async {

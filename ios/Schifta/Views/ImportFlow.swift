@@ -62,7 +62,7 @@ struct ImportSourceGrid: View {
             ForEach(ImportSource.all) { s in
                 Button { pick(s) } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: s.symbol).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.live).frame(width: 24)
+                        Image(systemName: s.symbol).font(.mark(17, .bold)).foregroundStyle(Palette.live).frame(width: 24)
                         Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
                         Spacer(minLength: 0)
                     }
@@ -477,6 +477,8 @@ struct ImportFlow: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     var start: ImportSource? = nil
+    /// Schon gewählte Dateien (aus Aven): sofort lesen statt erst zu fragen.
+    var files: [URL] = []
     @StateObject private var model = ImportModel()
     @State private var picks: [PhotosPickerItem] = []
     @State private var choosingFile = false
@@ -515,20 +517,23 @@ struct ImportFlow: View {
                 if model.stage == .ways && start == nil {
                     ToolbarItem(placement: .topBarLeading) {
                         Button { withAnimation(.schifta) { model.error = nil; model.stage = .source } } label: {
-                            Image(systemName: "chevron.left").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                            HeadIcon("chevron.left")
                         }
                         .accessibilityLabel(T("Zurück"))
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                        HeadIcon("xmark")
                     }
                     .accessibilityLabel(T("Schließen"))
                 }
             }
         }
-        .onAppear { if model.stage == .source, let start { model.choose(start) } }
+        .onAppear {
+            guard model.stage == .source else { return }
+            if !files.isEmpty { model.open(files: files) } else if let start { model.choose(start) }
+        }
         .onDisappear { model.cancel() }
         .onChange(of: picks) { _, p in
             guard !p.isEmpty else { return }
@@ -546,7 +551,7 @@ struct ImportFlow: View {
                 ImportRowEditor(title: d.kind.title, fields: model.fieldList(d.kind), draft: d, index: row.id,
                                 errors: model.checks.indices.contains(row.id) ? model.checks[row.id].errors : [],
                                 save: { model.save(row.id, $0) }, remove: { model.remove(row.id) })
-                    .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                    .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
             }
         }
         .interactiveDismissDisabled(model.busy)
@@ -554,7 +559,7 @@ struct ImportFlow: View {
 
     private func headline(_ strong: String, _ soft: String) -> some View {
         (Text(strong + " ").foregroundStyle(Palette.ink) + Text(soft).foregroundStyle(Palette.soft))
-            .font(.system(size: 26, weight: .heavy)).tracking(-0.6)
+            .font(.pt(26, .heavy)).tracking(-0.6)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -570,13 +575,13 @@ struct ImportFlow: View {
 
     private func way(_ symbol: String, _ title: String, _ text: String, main: Bool = false) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(main ? Palette.startGlyph : Palette.live).frame(width: 34)
+            Image(systemName: symbol).font(.mark(22, .bold)).foregroundStyle(main ? Palette.startGlyph : Palette.live).frame(width: 34)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 19, weight: .heavy)).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
+                Text(title).font(.pt(19, .heavy)).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
                 Text(text).font(Typo.small).foregroundStyle(main ? Palette.startGlyph.opacity(0.75) : Palette.soft).multilineTextAlignment(.leading)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(main ? Palette.startGlyph.opacity(0.6) : Palette.faint)
+            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(main ? Palette.startGlyph.opacity(0.6) : Palette.faint)
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         .background(main ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
@@ -613,7 +618,7 @@ struct ImportFlow: View {
     private var readingPage: some View {
         VStack(spacing: 46) {
             AvenIris(size: 170, mood: .thinking)
-            Text(model.status).font(.system(size: 24, weight: .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
+            Text(model.status).font(.pt(24, .heavy)).tracking(-0.5).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center).contentTransition(.opacity).animation(.schifta, value: model.status)
         }
         .frame(maxWidth: .infinity).padding(.top, 110)
@@ -656,7 +661,7 @@ struct ImportFlow: View {
     private var strangerCard: some View {
         Card(padding: 18) {
             VStack(alignment: .leading, spacing: 14) {
-                Text(T("Wer ist das?")).font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(T("Wer ist das?")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                 ForEach(model.strangers, id: \.self) { n in
                     let chosen = team.first { $0.email == (who[n] ?? "") }
                     VStack(alignment: .leading, spacing: 8) {
@@ -669,7 +674,7 @@ struct ImportFlow: View {
                             } label: {
                                 HStack(spacing: 6) {
                                     Text(chosen?.name ?? T("Neu im Team")).lineLimit(1)
-                                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .bold))
+                                    Image(systemName: "chevron.up.chevron.down").font(.mark(12, .bold))
                                 }
                                 .font(Typo.strong).foregroundStyle(Palette.ink)
                                 .padding(.horizontal, 14).padding(.vertical, 9).background(Palette.fill, in: Capsule())
@@ -761,7 +766,7 @@ struct ImportFlow: View {
         let bad = !c.errors.isEmpty
         return HStack(spacing: 12) {
             Image(systemName: bad ? "exclamationmark.circle.fill" : (c.duplicate != nil ? "equal.circle.fill" : "checkmark.circle.fill"))
-                .font(.system(size: 22, weight: .bold)).foregroundStyle(bad ? Palette.danger : (c.duplicate != nil ? Palette.faint : Palette.live))
+                .font(.mark(22, .bold)).foregroundStyle(bad ? Palette.danger : (c.duplicate != nil ? Palette.faint : Palette.live))
             VStack(alignment: .leading, spacing: 2) {
                 Text(t.0.isEmpty ? T("Ohne Namen") : t.0).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                 if let hint = c.errors.first ?? c.duplicate?.label ?? (t.1.isEmpty ? c.warnings.first : t.1) {
@@ -769,7 +774,7 @@ struct ImportFlow: View {
                 }
             }
             Spacer(minLength: 0)
-            Image(systemName: "pencil").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+            Image(systemName: "pencil").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -809,7 +814,7 @@ struct ImportFlow: View {
                     Spacer(minLength: 0)
                     if !f.undone {
                         Button { model.undo(f, state) } label: {
-                            Text(T("Rückgängig")).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                            Text(T("Rückgängig")).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                                 .padding(.horizontal, 14).padding(.vertical, 9).background(Palette.fill, in: Capsule())
                         }
                         .buttonStyle(PressStyle()).disabled(model.busy)
@@ -874,7 +879,7 @@ private struct ImportRowEditor: View {
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { dismiss() } label: { Image(systemName: "xmark").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink) }
+                    Button { dismiss() } label: { HeadIcon("xmark") }
                         .accessibilityLabel(T("Schließen"))
                 }
             }

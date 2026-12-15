@@ -31,7 +31,7 @@ struct PlacePickerSheet: View {
                         onPick(hit.title); dismiss()
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "mappin.circle.fill").font(.system(size: 24)).foregroundStyle(Palette.live)
+                            Image(systemName: "mappin.circle.fill").font(.mark(24, .regular)).foregroundStyle(Palette.live)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(hit.title).font(Typo.strong).foregroundStyle(Palette.ink)
                                 if !hit.sub.isEmpty { Text(hit.sub).font(Typo.small).foregroundStyle(Palette.soft) }
@@ -47,9 +47,9 @@ struct PlacePickerSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("Ort, PLZ oder Adresse"))
             .onChange(of: query) { _, q in search(q) }
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("Schließen")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
         }
-        .presentationDetents([.large])
+        .presentationDetents(Metrics.tall)
     }
 
     private func search(_ q: String) {

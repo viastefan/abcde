@@ -84,6 +84,14 @@ enum Fmt {
         return f.string(from: date)
     }
 
+    /// „15. Dez.“
+    static func dayMonth(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.setLocalizedDateFormatFromTemplate("dMMM")
+        return f.string(from: date)
+    }
+
     /// „Dezember 2026“
     static func month(_ date: Date) -> String {
         let f = DateFormatter()
@@ -255,8 +263,12 @@ struct ShiftsResponse: Decodable {
     var shifts: LossyList<Shift>?
 }
 
+/// Nachweis zum Schichtende: laufende Nummer und kurze Prüfsumme aus dem Protokoll.
+struct ProtocolSeal: Decodable, Equatable { var no: Int; var checksum: String }
+
 struct ShiftResponse: Decodable {
     var shift: Shift?
+    var seal: ProtocolSeal?
 }
 
 // MARK: - Aufgaben
@@ -307,10 +319,13 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var priority: String?
     var areas: LossyList<TaskArea>?
     var completedAt: String?
+    /// Ausdrücklich abgeschlossen und an die Leitung weitergegeben.
+    var finishedAt: String?
+    var finishedBy: String?
 
     static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
         lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
-            && lhs.completedAt == rhs.completedAt && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
+            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
     }
 
     var isHigh: Bool { priority == "hoch" }
@@ -332,6 +347,8 @@ struct TasksResponse: Decodable {
 
 struct TaskResponse: Decodable {
     var task: SchiftaTask?
+    /// Wie viele Leitungen Bescheid bekommen haben (nur beim Abschließen).
+    var told: Int?
 }
 
 // MARK: - Plan
@@ -347,12 +364,34 @@ struct ScheduleEntry: Decodable, Identifiable, Equatable {
     var label: String?
     var note: String?
     var coverFrom: String?
+    /// Von Aven als Ersatz eingeteilt: damit kann die Person „Geht nicht" sagen.
+    struct Autopilot: Decodable, Equatable { var event: String; var move: String }
+    var autopilot: Autopilot?
+    /// Person dieses Einsatzes (Leitung sieht auch fremde).
+    var userEmail: String?
+    /// Nur bei mehreren Arbeitgebern gesetzt.
+    var employerName: String?
+    var request: ShiftRequestInfo?
+    /// Wer den Einsatz eingeteilt hat und wann: daran hängt „Neu" auf Heute.
+    var assignedBy: String?
+    var createdAt: String?
 
     var timeRange: String {
         let start = startTime ?? ""
         if let end = endTime, !end.isEmpty { return "\(start) – \(end)" }
         return start
     }
+}
+
+/// Anfrage der Person zu ihrem Einsatz: absagen oder verschieben.
+struct ShiftRequestInfo: Decodable, Equatable {
+    var kind: String
+    var status: String
+    var note: String?
+    var date: String?
+    var startTime: String?
+    var endTime: String?
+    var answer: String?
 }
 
 struct ScheduleResponse: Decodable {
@@ -413,6 +452,8 @@ struct CompanyResponse: Decodable {
     var members: LossyList<Member>?
     var isOwner: Bool?
     var myMemberRole: String?
+    /// Arbeitet auf eigene Rechnung, ohne Firma: „Heute" ist der Marktplatz.
+    var freelance: Bool?
 }
 
 /// Objekt-Datensatz aus `/api/sites` (Adresse, Hinweis).
@@ -432,10 +473,17 @@ struct SitesResponse: Decodable {
 
 // MARK: - Chat
 
+struct ChatMate: Decodable, Equatable, Hashable { var name: String?; var email: String }
+
 struct ChatPerson: Decodable, Identifiable, Equatable, Hashable {
     var name: String?
     var email: String
     var role: String?
+    /// Gruppe: Objektname und wer mitliest. `email` ist dann „room:…".
+    var site: String? = nil
+    var members: [ChatMate]? = nil
+
+    var isRoom: Bool { role == "room" }
 
     var id: String { email.lowercased() }
     var displayName: String { (name?.isEmpty == false ? name : nil) ?? email }
@@ -445,6 +493,7 @@ struct ChatLastMessage: Decodable, Equatable {
     var body: String?
     var createdAt: String?
     var fromEmail: String?
+    var fromName: String?
 }
 
 struct ChatConversation: Decodable, Identifiable, Equatable {
@@ -468,6 +517,12 @@ struct ChatMessage: Decodable, Identifiable, Equatable {
     var body: String?
     var createdAt: String?
     var readAt: String?
+    var files: LossyList<ChatFileInfo>?
+    var place: ChatPlace?
+
+    static func == (a: ChatMessage, b: ChatMessage) -> Bool {
+        a.id == b.id && a.body == b.body && a.readAt == b.readAt && (a.files?.items ?? []) == (b.files?.items ?? [])
+    }
 }
 
 struct ChatThreadResponse: Decodable {
@@ -487,9 +542,13 @@ struct AppNotification: Decodable, Identifiable, Equatable {
     var body: String?
     var createdAt: String?
     var readAt: String?
+    /// Verweis auf einen Einsatz: der Tipp öffnet ihn.
+    var ref: NotificationRef?
 
     var isUnread: Bool { readAt == nil }
 }
+
+struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String?; var mine: Bool? }
 
 struct NotificationsResponse: Decodable {
     var notifications: LossyList<AppNotification>?

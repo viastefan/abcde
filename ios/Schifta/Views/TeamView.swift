@@ -19,16 +19,21 @@ struct TeamView: View {
 
     var body: some View {
         Group {
-            if mode == 1 { ChatListView() } else { teamStack }
+            if mode == 1 { ChatListView(top: AnyView(switcher)) } else { teamStack }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            Picker("", selection: $mode.animation(.schifta)) {
-                Text(T("Team")).tag(0)
-                Text(state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")).tag(1)
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
-            .background(Palette.paper)
+    }
+
+    /// Unter der Kopfleiste, damit Profil und Plus frei bleiben; unten läuft der Grund weich aus.
+    private var switcher: some View {
+        Picker("", selection: $mode.animation(.schifta)) {
+            Text(T("Team")).tag(0)
+            Text(state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")).tag(1)
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
+        .background(Palette.paper)
+        .background(alignment: .bottom) {
+            LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14).offset(y: 14).allowsHitTesting(false)
         }
     }
 
@@ -48,13 +53,15 @@ struct TeamView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 120)
             }
+            .safeAreaInset(edge: .top, spacing: 0) { switcher }
+            .avenPullAtEnd(state.lens != .client)
             .pageBackground()
             .pageTitle(T("Team"))
             .toolbar { MenuToolbar(); PlusToolbar() }
             .refreshable { await state.refreshCompany() }
             .task { await state.refreshCompany() }
             .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { appeared = true } }
-            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).presentationDragIndicator(.hidden).presentationCornerRadius(40) }
         }
     }
 
@@ -71,19 +78,19 @@ struct TeamView: View {
                         .animation(.spring(response: 0.5, dampingFraction: 0.75).delay(Double(i) * 0.06), value: appeared)
                 }
                 if members.count > 6 {
-                    Text("+\(members.count - 6)").font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.ink)
+                    Text("+\(members.count - 6)").font(.pt(15, .heavy)).foregroundStyle(Palette.ink)
                         .frame(width: 52, height: 52).background(Palette.fill, in: Circle()).overlay(Circle().stroke(Palette.surface, lineWidth: 3))
                 }
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(T("%d Personen", members.count)).font(.system(size: 26, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                Text(T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                 Text([T("%d aktiv", leads.count + active.count), pending.isEmpty ? nil : T("%d eingeladen", pending.count)].compactMap { $0 }.joined(separator: " · "))
                     .font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft)
             }
             if state.lens == .admin {
                 Button { showInvite = true } label: {
                     Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus")
-                        .font(.system(size: 16, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                        .font(.pt(16, .heavy)).foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 52).background(Palette.ink, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
@@ -91,7 +98,6 @@ struct TeamView: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
-        .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
     }
 
     @ViewBuilder
@@ -99,17 +105,28 @@ struct TeamView: View {
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(title).font(.system(size: 22, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
-                    Text("\(list.count)").font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.faint)
+                    Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text("\(list.count)").font(.pt(18, .heavy)).foregroundStyle(Palette.faint)
                     Spacer()
                 }
                 if let hint { Text(hint).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, -6) }
-                VStack(spacing: 4) {
-                    ForEach(list) { m in row(m) }
+                if list.allSatisfy({ $0.accessState == "ausstehend" }) && hint != nil {
+                    // Offene Einladungen: jede eine eigene runde Box, der Schein füllt sie ganz.
+                    VStack(spacing: 10) {
+                        ForEach(list) { m in
+                            row(m)
+                                .padding(6)
+                                .background { PendingGlow() }
+                                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        }
+                    }
+                } else {
+                    VStack(spacing: 4) {
+                        ForEach(list) { m in row(m) }
+                    }
+                    .padding(6)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 }
-                .padding(6)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
             }
         }
     }
@@ -117,20 +134,23 @@ struct TeamView: View {
     @ViewBuilder
     private func row(_ m: Member) -> some View {
         let me = m.email.lowercased() == myEmail
+        let waiting = m.accessState == "ausstehend"
         let content = HStack(spacing: 14) {
             Avatar(name: m.displayName, size: 46, email: m.email)
-                .opacity(m.accessState == "ausstehend" ? 0.6 : 1)
+                .opacity(waiting ? 0.55 : 1)
+                .overlay { if waiting { Circle().strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.6, dash: [4, 4])) } }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(m.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    if me { Text(T("Du")).font(.system(size: 12, weight: .heavy)).foregroundStyle(Palette.live)
+                    Text(m.displayName).font(Typo.strong).foregroundStyle(waiting ? Palette.soft : Palette.ink).lineLimit(1)
+                    if me { Text(T("Du")).font(.pt(14, .heavy)).foregroundStyle(Palette.live)
                         .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live.opacity(0.12), in: Capsule()) }
                 }
-                Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                if waiting { Label(T("Anmeldung offen"), systemImage: "hourglass").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                else { Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
             }
             Spacer(minLength: 8)
             if !me {
-                Image(systemName: "bubble.left.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink)
+                Image(systemName: "bubble.left.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink)
                     .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
                     .accessibilityLabel(T("Chat öffnen"))
             }
@@ -145,6 +165,26 @@ struct TeamView: View {
             } label: { content }
             .buttonStyle(PressStyle())
         }
+    }
+}
+
+/// Noch offen: ein heller Schein zieht langsam über den grauen Grund, solange gewartet wird.
+struct PendingGlow: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        GeometryReader { g in
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { c in
+                let t: Double = c.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.8) / 2.8
+                let w: CGFloat = g.size.width
+                ZStack(alignment: .leading) {
+                    Palette.ink.opacity(0.06)
+                    LinearGradient(colors: [.clear, scheme == .dark ? .white.opacity(0.1) : .white.opacity(0.85), .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: w * 0.6).offset(x: still ? w * 0.2 : CGFloat(t) * w * 1.6 - w * 0.6)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -249,14 +289,15 @@ struct SitesView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
+        .avenPullAtEnd(state.lens != .client)
         .pageBackground()
         .pageTitle(T("Objekte"))
         .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
         .refreshable { await load() }
         .task { await load() }
         .navigationDestination(item: $selected) { ObjectDetailView(row: $0) }
-        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
-        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
     }
 
     private func row(for item: Item) -> ObjectRow {
@@ -273,7 +314,7 @@ struct SitesView: View {
                 HStack(alignment: .center, spacing: 14) {
                     PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
                                coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
-                               size: CGSize(width: 200, height: 200))
+                               size: CGSize(width: 200, height: 200), address: item.address)
                         .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                         .overlay(alignment: .bottomTrailing) { SiteBadge(name: item.name, size: 24).offset(x: 6, y: 6) }
                     VStack(alignment: .leading, spacing: 4) {
@@ -283,17 +324,17 @@ struct SitesView: View {
                         }
                         if r.team != nil || r.openTasks != nil {
                             Text([r.team.map { "\($0) " + T("im Team") }, r.openTasks.map { "\($0) " + T("offen") }].compactMap { $0 }.joined(separator: " · "))
-                                .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.live)
+                                .font(.pt(14, .semibold)).foregroundStyle(Palette.live)
                         }
                     }
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressStyle())
             if let url = mapURL(item) {
                 Button { openURL(url) } label: {
-                    Image(systemName: "map.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                    Image(systemName: "map.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
                         .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("In Karten öffnen"))

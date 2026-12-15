@@ -102,20 +102,18 @@ struct ProfilePanel: View {
             ZStack {
                 HStack {
                     Button { close() } label: {
-                        Image(systemName: "chevron.left").font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink)
-                            .frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+                        HeadDisc("chevron.left")
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Zurück"))
                     .opacity(Double(max(0, full * 3 - 2))).allowsHitTesting(full > 0.9)
                     Spacer()
                     Button { close() } label: {
-                        Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
-                            .frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+                        HeadDisc("xmark")
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
                     .opacity(Double(max(0, 1 - full * 3))).allowsHitTesting(full < 0.3)
                 }
-                Text(T("Dein Profil")).font(.system(size: 18, weight: .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
+                Text(T("Dein Profil")).font(.pt(18, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
                     .opacity(Double(max(0, full * 2 - 1)))
             }
             .padding(.horizontal, Metrics.pagePadding)
@@ -147,7 +145,7 @@ struct ProfileData: Decodable, Equatable {
 
 private struct ProfileContent: View {
     private enum Field: Hashable { case name, phone, street, zip, city, emergencyName, emergencyPhone, hours }
-    private enum Place: String, Identifiable { case hours, absences, earnings, documents; var id: String { rawValue } }
+    private enum Place: String, Identifiable { case hours, absences, earnings, documents, devices, learn; var id: String { rawValue } }
     private struct Envelope: Decodable { var me: ProfileData? }
 
     @EnvironmentObject private var state: AppState
@@ -164,6 +162,7 @@ private struct ProfileContent: View {
     @State private var error: (Field?, String)?
     @State private var tick: Field?
     @State private var photo: PhotosPickerItem?
+    @State private var cropping: EditableImage?
     @State private var photoBusy = false
     @State private var place: Place?
     @FocusState private var focus: Field?
@@ -200,6 +199,7 @@ private struct ProfileContent: View {
                     row(.emergencyPhone, T("Telefon"), T("Nummer eintragen"), .phonePad, .telephoneNumber)
                 }
                 work
+                EmployersSection()
                 if state.lens != .client { links }
                 if let e = error, e.0 == nil { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
             }
@@ -219,7 +219,12 @@ private struct ProfileContent: View {
             if new != nil, locked { expand() }
             if let old, old != new { save(old) }
         }
-        .onChange(of: photo) { _, p in if let p { Task { await upload(p) } } }
+        // Immer erst zuschneiden, dann hochladen (Stefan, 15.12.2026).
+        .onChange(of: photo) { _, p in if let p { Task { await pickUp(p) } } }
+        .sheet(item: $cropping) { e in
+            AvatarEditorSheet(image: e.image) { out in Task { await upload(out) } }
+                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
         .task { await load() }
         .onDisappear { if let f = focus { save(f) } }
         .sheet(item: $place) { p in
@@ -230,11 +235,13 @@ private struct ProfileContent: View {
                     case .absences: AbsencesView()
                     case .earnings: EarningsView()
                     case .documents: DocumentsNativeView()
+                    case .devices: WebAreaView(title: T("Geräte"), section: "devices")
+                    case .learn: WebAreaView(title: T("Wissen"), section: "learn")
                     }
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { place = nil } label: { Image(systemName: "xmark").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink) }
+                        Button { place = nil } label: { HeadIcon("xmark") }
                             .accessibilityLabel(T("Schließen"))
                     }
                 }
@@ -252,12 +259,14 @@ private struct ProfileContent: View {
     // MARK: Teile
 
     private var identity: some View {
-        HStack(spacing: 18) {
+        let mail = state.me?.email
+        let who = state.me?.name ?? mail ?? ""
+        return HStack(spacing: 18) {
             PhotosPicker(selection: $photo, matching: .images) {
-                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 84, email: state.me?.email, ring: true)
+                Avatar(name: who, size: 84, email: mail)
                     .overlay { if photoBusy { ProgressView().tint(.white).frame(width: 84, height: 84).background(.black.opacity(0.4), in: Circle()) } }
                     .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: "camera.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.startGlyph)
+                        Image(systemName: "camera.fill").font(.mark(12, .bold)).foregroundStyle(Palette.startGlyph)
                             .frame(width: 30, height: 30).background(Palette.ink, in: Circle())
                             .overlay(Circle().strokeBorder(Palette.paper, lineWidth: 2.5)).offset(x: 4, y: 4)
                     }
@@ -267,13 +276,14 @@ private struct ProfileContent: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     TextField(T("Dein Name"), text: bind(.name), axis: .vertical).lineLimit(1...2)
-                        .font(.system(size: 27, weight: .heavy)).foregroundStyle(Palette.ink)
+                        .font(.pt(27, .heavy)).foregroundStyle(Palette.ink)
                         .textContentType(.name).submitLabel(.done).focused($focus, equals: .name)
                         .onSubmit { focus = nil }
                     mark(.name)
                 }
                 Text([role, state.company?.company?.name].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
-                    .font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.soft).lineLimit(2)
+                    .font(.pt(17, .semibold)).foregroundStyle(Palette.soft).lineLimit(2)
+                if state.lens == .admin { TarifTag(tarif: state.company?.company?.tarif).padding(.top, 6) }
                 if let e = error, e.0 == .name { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
             }
             Spacer(minLength: 0)
@@ -330,6 +340,8 @@ private struct ProfileContent: View {
             link("i3d-kalender", T("Abwesenheiten"), .absences)
             link("i3d-preise", T("Verdienst"), .earnings)
             link("i3d-dokumente", T("Dokumente"), .documents)
+            link("i3d-wischmop", T("Geräte"), .devices)
+            link("i3d-zauber", T("Wissen"), .learn)
         }
         .padding(.vertical, 6)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
@@ -341,7 +353,7 @@ private struct ProfileContent: View {
                 Image(image).resizable().scaledToFit().frame(width: 32, height: 32)
                 Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, 18).frame(minHeight: 58).contentShape(Rectangle())
         }
@@ -350,7 +362,7 @@ private struct ProfileContent: View {
 
     private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(title).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
             content()
         }
         .padding(18)
@@ -363,7 +375,7 @@ private struct ProfileContent: View {
             Text(label).font(Typo.small).foregroundStyle(Palette.soft)
             HStack(spacing: 8) {
                 TextField(hint, text: bind(field))
-                    .font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .font(.pt(18, .semibold)).foregroundStyle(Palette.ink)
                     .keyboardType(keys).textContentType(content).autocorrectionDisabled()
                     .submitLabel(.done).focused($focus, equals: field).onSubmit { focus = nil }
                     .frame(minHeight: 32)
@@ -379,7 +391,7 @@ private struct ProfileContent: View {
     private func fixed(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(Typo.small).foregroundStyle(Palette.soft)
-            Text(value).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink).textSelection(.enabled)
+            Text(value).font(.pt(18, .semibold)).foregroundStyle(Palette.ink).textSelection(.enabled)
         }
     }
 
@@ -387,7 +399,7 @@ private struct ProfileContent: View {
     @ViewBuilder
     private func mark(_ field: Field) -> some View {
         if tick == field {
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.live)
+            Image(systemName: "checkmark.circle.fill").font(.mark(20, .bold)).foregroundStyle(Palette.live)
                 .transition(.scale.combined(with: .opacity)).accessibilityLabel(T("Gespeichert"))
         }
     }
@@ -478,14 +490,18 @@ private struct ProfileContent: View {
         }
     }
 
-    private func upload(_ item: PhotosPickerItem) async {
-        photoBusy = true
-        defer { photoBusy = false; photo = nil }
-        guard let data = try? await item.loadTransferable(type: Data.self),
-              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.8) else {
+    private func pickUp(_ item: PhotosPickerItem) async {
+        defer { photo = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) else {
             error = (nil, T("Das Foto konnte nicht gelesen werden."))
             return
         }
+        cropping = EditableImage(image: img.thumb(1800))
+    }
+    private func upload(_ img: UIImage) async {
+        photoBusy = true
+        defer { photoBusy = false }
+        guard let data = img.jpegData(compressionQuality: 0.9), let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.82) else { return }
         do {
             let r: Envelope = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
             if var me = state.me, let d = r.me { me.avatarUrl = d.avatarUrl; state.me = me }

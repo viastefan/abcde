@@ -16,6 +16,7 @@ struct AvatarEditorSheet: View {
     @State private var rotation: Int = 0
     @State private var filter = 0
     @State private var brightness: Double = 0
+    @State private var moving = false
 
     private let filters = ["Original", "Warm", "Kühl", "S/W", "Klar"]
     private let side: CGFloat = 300
@@ -34,26 +35,7 @@ struct AvatarEditorSheet: View {
             }
             .padding(.top, 20)
 
-            ZStack {
-                Image(uiImage: filtered).resizable().scaledToFill()
-                    .frame(width: side, height: side)
-                    .rotationEffect(.degrees(Double(rotation)))
-                    .scaleEffect(scale)
-                    .offset(offset)
-                    .frame(width: side, height: side)
-                    .clipShape(Circle())
-                Circle().stroke(.white.opacity(0.9), lineWidth: 2).frame(width: side, height: side)
-            }
-            .frame(width: side, height: side)
-            .contentShape(Circle())
-            .gesture(
-                SimultaneousGesture(
-                    MagnifyGesture().onChanged { v in scale = max(1, min(5, baseScale * v.magnification)) }.onEnded { _ in baseScale = scale },
-                    DragGesture().onChanged { v in offset = CGSize(width: baseOffset.width + v.translation.width, height: baseOffset.height + v.translation.height) }
-                        .onEnded { _ in baseOffset = offset }
-                )
-            )
-            .shadow(color: .black.opacity(0.12), radius: 20, y: 10)
+            stage
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
@@ -63,7 +45,7 @@ struct AvatarEditorSheet: View {
                                 Image(uiImage: Self.apply(image.thumb(120), filter: i, brightness: 0)).resizable().scaledToFill()
                                     .frame(width: 58, height: 58).clipShape(Circle())
                                     .overlay(Circle().stroke(filter == i ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
-                                Text(T(filters[i])).font(.system(size: 12, weight: .semibold)).foregroundStyle(filter == i ? Palette.ink : Palette.soft)
+                                Text(T(filters[i])).font(.pt(14, .semibold)).foregroundStyle(filter == i ? Palette.ink : Palette.soft)
                             }
                         }.buttonStyle(PressStyle())
                     }
@@ -78,7 +60,7 @@ struct AvatarEditorSheet: View {
                 Image(systemName: "sun.max.fill").foregroundStyle(Palette.soft)
             }
             HStack(spacing: 10) {
-                tool("rotate.left", T("Drehen")) { withAnimation(.schifta) { rotation = (rotation - 90) % 360 } }
+                tool("rotate.left", T("Drehen")) { withAnimation(.schifta) { rotation = (rotation - 90) % 360; offset = held(.zero, scale) }; baseOffset = offset }
                 tool("arrow.counterclockwise", T("Zurücksetzen")) {
                     withAnimation(.schifta) { scale = 1; baseScale = 1; offset = .zero; baseOffset = .zero; rotation = 0; filter = 0; brightness = 0 }
                 }
@@ -87,24 +69,85 @@ struct AvatarEditorSheet: View {
         }
         .padding(.horizontal, Metrics.pagePadding)
         .pageBackground()
+        .interactiveDismissDisabled()
+    }
+
+    /// Bildgröße, die den Kreis gerade ausfüllt, nach der Drehung.
+    private var fitted: CGSize {
+        let k = side / max(1, min(image.size.width, image.size.height))
+        return CGSize(width: image.size.width * k, height: image.size.height * k)
+    }
+    /// Nie Leere im Kreis: so weit darf das Bild bei dieser Größe wandern.
+    private func held(_ o: CGSize, _ z: CGFloat) -> CGSize {
+        let turnedSide = rotation % 180 != 0
+        let w = (turnedSide ? fitted.height : fitted.width) * z, h = (turnedSide ? fitted.width : fitted.height) * z
+        let mx = max(0, (w - side) / 2), my = max(0, (h - side) / 2)
+        return CGSize(width: min(mx, max(-mx, o.width)), height: min(my, max(-my, o.height)))
+    }
+    private func settle() {
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+            scale = max(1, min(5, scale)); offset = held(offset, scale); moving = false
+        }
+        baseScale = scale; baseOffset = offset
+    }
+
+    private var photo: some View {
+        Image(uiImage: filtered).resizable()
+            .frame(width: fitted.width, height: fitted.height)
+            .rotationEffect(.degrees(Double(rotation)))
+            .scaleEffect(scale)
+            .offset(offset)
+    }
+
+    /// Wie bei Instagram: das ganze Bild ist zu sehen, außerhalb des Kreises abgedunkelt.
+    /// Ein Finger schiebt, zwei zoomen, Doppeltipp springt heran und zurück.
+    private var stage: some View {
+        ZStack {
+            Color.black
+            photo
+            Rectangle().fill(.black.opacity(moving ? 0.4 : 0.6))
+                .overlay { Circle().frame(width: side, height: side).blendMode(.destinationOut) }
+                .compositingGroup()
+            Circle().strokeBorder(.white.opacity(0.9), lineWidth: 2).frame(width: side, height: side)
+            if moving {
+                ZStack {
+                    HStack(spacing: side / 3) { Rectangle().frame(width: 0.7); Rectangle().frame(width: 0.7) }
+                    VStack(spacing: side / 3) { Rectangle().frame(height: 0.7); Rectangle().frame(height: 0.7) }
+                }
+                .foregroundStyle(.white.opacity(0.6)).frame(width: side, height: side).clipShape(Circle()).transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity).frame(height: side + 36)
+        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2) {
+            Haptics.tap()
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { scale = scale > 1.05 ? 1 : 2; offset = held(offset, scale) }
+            baseScale = scale; baseOffset = offset
+        }
+        .highPriorityGesture(
+            SimultaneousGesture(
+                MagnifyGesture()
+                    .onChanged { v in moving = true; scale = max(0.8, min(6, baseScale * v.magnification)) }
+                    .onEnded { _ in settle() },
+                DragGesture(minimumDistance: 2)
+                    .onChanged { v in moving = true; offset = CGSize(width: baseOffset.width + v.translation.width, height: baseOffset.height + v.translation.height) }
+                    .onEnded { _ in settle() }
+            )
+        )
+        .accessibilityLabel(T("Bild verschieben und zoomen"))
     }
 
     private func tool(_ s: String, _ t: String, run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Label(t, systemImage: s).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+            Label(t, systemImage: s).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 46).background(Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
 
     /// Den sichtbaren Kreis als 800×800-Bild rendern.
     @MainActor private func render() -> UIImage {
-        let content = ZStack {
-            Image(uiImage: filtered).resizable().scaledToFill()
-                .frame(width: side, height: side)
-                .rotationEffect(.degrees(Double(rotation)))
-                .scaleEffect(scale)
-                .offset(offset)
-        }
+        let content = ZStack { photo }
         .frame(width: side, height: side)
         .clipped()
         let r = ImageRenderer(content: content)

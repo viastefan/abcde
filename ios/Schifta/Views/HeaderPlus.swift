@@ -10,10 +10,11 @@ struct PlusMenu: View {
     /// Reihenfolge nach Seite: auf Objekte zuerst Objekt, bei Aufgaben/Plan zuerst Planung usw.
     private var order: [CreateKind] {
         let admin = state.lens == .admin
-        guard admin else { return [.task, .absence, .material, .message] }
+        let onPlan = state.homeRoute == .plan || state.selectedTab == (admin ? 3 : 2) || state.planDay != nil
+        guard admin else { return onPlan ? [.plan, .absence, .task, .message] : [.task, .absence, .material, .message] }
         if state.selectedTab == 2 { return [.site, .task, .plan, .invite, .absence, .material, .message] }
         if state.selectedTab == 1 { return [.invite, .plan, .task, .site, .absence, .material, .message] }
-        if state.homeRoute == .plan { return [.plan, .task, .site, .invite, .absence, .material, .message] }
+        if onPlan { return [.plan, .task, .site, .invite, .absence, .material, .message] }
         return [.task, .plan, .site, .invite, .absence, .material, .message]
     }
 
@@ -24,14 +25,8 @@ struct PlusMenu: View {
     var body: some View {
         if state.lens != .client {
             Button { Haptics.tap(); hub = true } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(Palette.ink)
-                    .frame(width: 36, height: 36)
-                    .background(Palette.fill, in: Circle())
-                    .contentShape(Circle())
+                HeadIcon("plus")
             }
-            .buttonStyle(PressStyle())
             .accessibilityLabel(T("Neu"))
             .sheet(isPresented: $hub, onDismiss: { if let p = pending { pending = nil; go(p) } }) {
                 CreateHubSheet(order: order) { pending = $0 }
@@ -45,13 +40,13 @@ struct PlusMenu: View {
                     case .task: NewTaskSheet()
                     case .site: SiteEditorSheet()
                     case .invite: InviteSheet()
-                    case .plan: CalendarNewEntrySheet(date: Date(), members: calMembers) { await state.refreshSchedule() }
+                    case .plan: CalendarNewEntrySheet(date: state.planDay ?? Date(), members: calMembers) { await state.refreshSchedule(); state.planTick += 1 }
                     case .material: MaterialNewSheet(onDone: {})
                     case .ai: AvenAskSheet()
                     default: EmptyView()
                     }
                 }
-                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).presentationDragIndicator(kind == .invite ? .hidden : .visible).presentationCornerRadius(40)
             }
         }
     }
@@ -74,6 +69,7 @@ struct NewTaskSheet: View {
     @State private var areasText = ""
     @State private var date = Date()
     var presetSite: String = ""
+    var presetTitle: String = ""
     @State private var whoSet: Set<String> = []
     @State private var site = ""
     @State private var days = 1
@@ -120,7 +116,7 @@ struct NewTaskSheet: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(text).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     private func addArea() {
@@ -141,7 +137,7 @@ struct NewTaskSheet: View {
                         label(T("Was ist zu tun?"))
                         TextField(T("Titel – für mehrere: eine pro Zeile"), text: $title, axis: .vertical).lineLimit(1...10).fieldStyle()
                         if titles.count > 1 {
-                            Text(T("%d Aufgaben erkannt", titles.count)).font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.live)
+                            Text(T("%d Aufgaben erkannt", titles.count)).font(.pt(14, .bold)).foregroundStyle(Palette.live)
                                 .transition(.opacity)
                         }
                     }
@@ -170,7 +166,7 @@ struct NewTaskSheet: View {
                                 .onSubmit(addArea)
                                 .fieldStyle()
                             Button(action: addArea) {
-                                Image(systemName: "plus").font(.system(size: 18, weight: .bold)).foregroundStyle(.white)
+                                Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(.white)
                                     .frame(width: 50, height: 50).background(Palette.ink, in: Circle())
                             }
                             .buttonStyle(PressStyle())
@@ -209,7 +205,7 @@ struct NewTaskSheet: View {
                                             HStack(spacing: 8) {
                                                 Avatar(name: p.displayName, size: 28, email: p.email, url: p.avatarUrl)
                                                 Text(p.displayName).font(Typo.strong).foregroundStyle(on ? .white : Palette.ink)
-                                                if on { Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(.white) }
+                                                if on { Image(systemName: "checkmark").font(.mark(12, .heavy)).foregroundStyle(.white) }
                                             }
                                             .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
                                             .background(on ? Palette.ink : Palette.fill, in: Capsule())
@@ -259,7 +255,7 @@ struct NewTaskSheet: View {
                         Group {
                             if busy { ProgressView().tint(.white) } else { Text(total > 1 ? T("%d Aufgaben anlegen", total) : T("Anlegen")) }
                         }
-                        .font(.system(size: 19, weight: .heavy))
+                        .font(.pt(19, .heavy))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 58)
                         .background(canSave ? Palette.live : Palette.faint.opacity(0.55), in: Capsule())
@@ -276,6 +272,7 @@ struct NewTaskSheet: View {
             .pageBackground()
             .scrollDismissesKeyboard(.interactively)
             .onAppear {
+                if title.isEmpty, !presetTitle.isEmpty { title = presetTitle }
                 if site.isEmpty, !presetSite.isEmpty { site = presetSite }
                 if !isLead { whoSet = [] }
             }
@@ -327,12 +324,8 @@ struct NewTaskSheet: View {
 /// „+“ rechts im Kopf als runder Knopf, ohne Glas-Oval darum (iOS 26).
 struct PlusToolbar: ToolbarContent {
     var body: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
-                .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
-        }
+        // Das Glas kommt vom System, siehe HeadIcon.
+        ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
     }
 }
 
@@ -360,7 +353,7 @@ struct AvatarButton: View {
                 .frame(width: 36, height: 36)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressStyle())
         .contextMenu {
             Button { state.selectedTab = moreTab; state.pickAvatarRequest = true } label: {
                 Label(T("Profilbild ändern"), systemImage: "camera")
@@ -387,15 +380,15 @@ struct EditAccountSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 Text(T("Konto bearbeiten")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
-                Text(T("Name")).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                Text(T("Name")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
                 TextField(T("Dein Name"), text: $name).fieldStyle()
-                Text(T("E-Mail")).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                Text(T("E-Mail")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
                 Text(state.me?.email ?? "").font(Typo.body).foregroundStyle(Palette.soft)
                 if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                 Spacer(minLength: 0)
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }
-                        .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                        .font(.pt(19, .heavy)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 58)
                         .background(name.trimmingCharacters(in: .whitespaces).isEmpty ? Palette.faint.opacity(0.55) : Palette.live, in: Capsule())
                 }

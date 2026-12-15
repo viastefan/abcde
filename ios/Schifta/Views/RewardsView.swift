@@ -108,8 +108,7 @@ struct RewardsView: View {
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
         }
         .pageBackground()
-        .navigationTitle(T("Punkte"))
-        .navigationBarTitleDisplayMode(.large)
+        .pageTitle(T("Punkte"))
         .refreshable { await load() }
         .task {
             me = state.api.cached(GameMe.self, key: "game")
@@ -128,13 +127,13 @@ struct RewardsView: View {
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("Stufe %d", lv?.level ?? 1)).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
-                    Text(lv?.name ?? "").font(.system(size: 30, weight: .heavy)).tracking(-0.8).foregroundStyle(.white)
+                    Text(T("Stufe %d", lv?.level ?? 1)).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
+                    Text(lv?.name ?? "").font(.pt(30, .heavy)).tracking(-0.8).foregroundStyle(.white)
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(m.available ?? m.balance ?? 0)").font(.system(size: 34, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
-                    Text(T("Punkte frei")).font(.system(size: 12, weight: .bold)).foregroundStyle(.white.opacity(0.75))
+                    Text("\(m.available ?? m.balance ?? 0)").font(.pt(34, .heavy)).monospacedDigit().foregroundStyle(.white)
+                    Text(T("Punkte frei")).font(.pt(14, .bold)).foregroundStyle(.white.opacity(0.75))
                 }
             }
             if let next = lv?.nextName {
@@ -146,18 +145,18 @@ struct RewardsView: View {
                         }
                     }
                     .frame(height: 10)
-                    Text(T("Noch %d Punkte bis %@", lv?.toGo ?? 0, next)).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
+                    Text(T("Noch %d Punkte bis %@", lv?.toGo ?? 0, next)).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.85))
                 }
             } else {
-                Text(T("Höchste Stufe erreicht.")).font(.system(size: 14, weight: .bold)).foregroundStyle(.white.opacity(0.9))
+                Text(T("Höchste Stufe erreicht.")).font(.pt(14, .bold)).foregroundStyle(.white.opacity(0.9))
             }
             if let st = m.stations?.items, !st.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(st) { s in
                             HStack(spacing: 6) {
-                                Image(systemName: s.reached == true ? "checkmark.circle.fill" : (s.current == true ? "circle.dotted" : "circle")).font(.system(size: 13, weight: .bold))
-                                Text(s.label ?? "").font(.system(size: 13, weight: .bold))
+                                Image(systemName: s.reached == true ? "checkmark.circle.fill" : (s.current == true ? "circle.dotted" : "circle")).font(.mark(13, .bold))
+                                Text(s.label ?? "").font(.pt(14, .bold))
                             }
                             .foregroundStyle(s.reached == true || s.current == true ? .white : .white.opacity(0.55))
                             .padding(.horizontal, 12).padding(.vertical, 7)
@@ -190,7 +189,7 @@ struct RewardsView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(r.title ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
                             if let d = r.detail ?? r.description, !d.isEmpty { Text(d).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2) }
-                            Text(T("%d Punkte", cost)).font(.system(size: 13, weight: .heavy)).foregroundStyle(Palette.live)
+                            Text(T("%d Punkte", cost)).font(.pt(14, .heavy)).foregroundStyle(Palette.live)
                         }
                         Spacer(minLength: 0)
                         Button { redeem(r) } label: {
@@ -198,7 +197,7 @@ struct RewardsView: View {
                                 if busyId == r.id { ProgressView().tint(.white) }
                                 else { Text(pending ? T("Angefragt") : (avail >= cost ? T("Anfragen") : T("Noch %d", max(0, cost - avail)))) }
                             }
-                            .font(.system(size: 14, weight: .heavy)).foregroundStyle(.white)
+                            .font(.pt(14, .heavy)).foregroundStyle(.white)
                             .padding(.horizontal, 16).padding(.vertical, 10)
                             .background(pending || avail < cost ? Palette.faint.opacity(0.6) : Palette.live, in: Capsule())
                         }
@@ -227,7 +226,7 @@ struct RewardsView: View {
                 ForEach(list) { t in
                     let on = t.unlocked == true
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(on ? (t.glyph ?? "★") : "🔒").font(.system(size: 26))
+                        Text(on ? (t.glyph ?? "★") : "🔒").font(.pt(26, .regular))
                         Text(t.title ?? "").font(Typo.strong).foregroundStyle(on ? Palette.ink : Palette.faint).lineLimit(2)
                         Text(t.hint ?? "").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2)
                     }
@@ -281,7 +280,7 @@ struct RewardsView: View {
     }
 
     private func sectionTitle(_ t: String) -> some View {
-        Text(t).font(.system(size: 22, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).padding(.horizontal, 4)
+        Text(t).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink).padding(.horizontal, 4)
     }
 
     private func redeem(_ r: GameReward) {
@@ -308,11 +307,11 @@ struct PointsChip: View {
     var body: some View {
         NavigationLink { RewardsView() } label: {
             HStack(spacing: 8) {
-                Image(systemName: "star.circle.fill").foregroundStyle(Palette.live).font(.system(size: 20))
-                Text("\(me?.available ?? me?.balance ?? 0)").font(.system(size: 17, weight: .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+                Image(systemName: "star.circle.fill").foregroundStyle(Palette.live).font(.mark(20, .regular))
+                Text("\(me?.available ?? me?.balance ?? 0)").font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
                 if let n = me?.level?.name { Text(n).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft) }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
             .background(Palette.surface, in: Capsule())

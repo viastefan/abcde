@@ -25,6 +25,16 @@ struct ShiftDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     let target: ShiftTarget
     @State private var confirmEnd = false
+    @StateObject private var info = ShiftInfoModel()
+
+    /// Einsatz einer anderen Person: ansehen und entscheiden, aber nicht starten.
+    private var foreign: Bool { entry?.userEmail.map { $0.lowercased() != state.me?.email.lowercased() } ?? false }
+
+    private var detailEntry: ScheduleEntry? {
+        if let e = entry { return e }
+        guard isLive, let name = active?.label?.lowercased() else { return nil }
+        return state.schedule.first { $0.date == Fmt.dayKey(Date()) && ($0.label ?? $0.title ?? "").lowercased() == name }
+    }
 
     private var entry: ScheduleEntry? {
         if case .entry(let e) = target { return e }
@@ -32,6 +42,13 @@ struct ShiftDetailSheet: View {
     }
 
     private var active: Shift? { state.activeShift }
+
+    @ObservedObject private var siteColors = SiteIconStore.shared
+    /// Farbe des Objekts, genau wie auf der Karte „Heute" (Stefan, 15.12.2026, 21:54 Uhr).
+    private var tint: Color {
+        guard let n = siteName, !n.isEmpty else { return Color(hex: 0xC2581F) }
+        return siteColors.color(for: n)
+    }
 
     /// Objektname dieser Schicht.
     private var siteName: String? {
@@ -55,6 +72,9 @@ struct ShiftDetailSheet: View {
             return e.date == Fmt.dayKey(Date()) && (a.isEmpty || a == b)
         }
     }
+
+    /// Starten nur heute und nur für sich selbst.
+    private var canStart: Bool { !foreign && (entry == nil || entry?.date == Fmt.dayKey(Date())) && !info.gone }
 
     private var todayShifts: [Shift] {
         state.shifts
@@ -80,11 +100,14 @@ struct ShiftDetailSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
-                    if isLive, let active { liveCard(active) } else { startCard }
+                    if isLive, let active { liveCard(active) } else if canStart { startCard }
+                    if let e = detailEntry { ShiftActionsBlock(entry: e, live: isLive, model: info) }
                     locationCard
-                    timesheetCard
+                    if let i = info.info { ShiftPeopleBlock(info: i) }
+                    if let n = siteName, !n.isEmpty { RoomsSection(site: n); OnSiteSection(site: n) }
+                    if !foreign { timesheetCard }
                     if !tasksHere.isEmpty { tasksCard }
-                    EmployerCard()
+                    if detailEntry == nil { EmployerCard() }
                     if let note = entry?.note, !note.isEmpty {
                         Card(padding: 18) {
                             VStack(alignment: .leading, spacing: 6) {
@@ -103,11 +126,12 @@ struct ShiftDetailSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                        HeadIcon("xmark")
                     }
                     .accessibilityLabel(T("Schließen"))
                 }
             }
+            .task(id: detailEntry?.id) { if let e = detailEntry { await info.load(e) } }
             .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
                 Button(T("Abbrechen"), role: .cancel) {}
                 Button(T("Beenden"), role: .destructive) { if let a = active { Task { await state.shiftAction("stop", shift: a); dismiss() } } }
@@ -121,26 +145,26 @@ struct ShiftDetailSheet: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(text).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     // MARK: Kopf
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if isLive {
-                ShiftStatusPill(paused: active?.isPaused ?? false, accent: Palette.live, onColor: false)
-            } else {
-                Text(T("Geplant")).font(.system(size: 14, weight: .heavy)).foregroundStyle(Palette.soft)
+            // Läuft die Schicht, sitzt der Stand eingelassen in der farbigen Karte darunter.
+            if !isLive {
+                Text(T("Geplant")).font(.pt(14, .heavy)).foregroundStyle(Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 8).background(Palette.fill, in: Capsule())
             }
-            Text(title).font(.system(size: 32, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Text(title).font(.pt(32, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             // Tag und Schicht (Stefan, 15.12.2026): Tag kräftig, Schicht dezent darunter.
             VStack(alignment: .leading, spacing: 2) {
                 if let day = dayLine { Text(day).foregroundStyle(Palette.ink) }
                 if let line = shiftLine { Text(line).foregroundStyle(Palette.soft) }
+                if foreign, let p = info.info?.person { Text(p.name).foregroundStyle(Palette.soft) }
             }
-            .font(.system(size: 20, weight: .bold)).tracking(-0.3)
+            .font(.pt(20, .bold)).tracking(-0.3)
         }
     }
 
@@ -172,9 +196,10 @@ struct ShiftDetailSheet: View {
 
     private func liveCard(_ shift: Shift) -> some View {
         VStack(alignment: .leading, spacing: 14) {
+            ShiftStatusPill(paused: shift.isPaused, accent: tint)
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 Text(Fmt.clock(ms: shift.netMs(now: context.date)))
-                    .font(.system(size: 52, weight: .heavy)).monospacedDigit()
+                    .font(.pt(52, .heavy)).monospacedDigit()
                     .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -189,30 +214,30 @@ struct ShiftDetailSheet: View {
             }
             .font(Typo.body).foregroundStyle(.white.opacity(0.9))
             if shift.isPaused {
-                Button { Task { await state.shiftAction("resume", shift: shift) } } label: {
+                Button { Haptics.notify(.success); Task { await state.shiftAction("resume", shift: shift) } } label: {
                     Label(T("Pause beenden"), systemImage: "play.fill")
-                        .font(.system(size: 19, weight: .heavy)).foregroundStyle(Color(hex: 0xA3441A))
+                        .font(.pt(19, .heavy)).foregroundStyle(tint)
                         .frame(maxWidth: .infinity, minHeight: 58).background(Color.white, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             } else {
                 HStack(spacing: 12) {
-                    Button { Task { await state.shiftAction("pause", shift: shift) } } label: {
+                    Button { Haptics.firm(); Task { await state.shiftAction("pause", shift: shift) } } label: {
                         Label(T("Pause"), systemImage: "pause.fill")
                             .font(Typo.strong).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 54).background(Color.white.opacity(0.2), in: Capsule())
                     }
                     .buttonStyle(PressStyle())
-                    Button { confirmEnd = true } label: {
+                    Button { Haptics.firm(); confirmEnd = true } label: {
                         Text(T("Beenden"))
-                            .font(Typo.strong).foregroundStyle(Color(hex: 0xA3441A))
+                            .font(Typo.strong).foregroundStyle(tint)
                             .frame(maxWidth: .infinity, minHeight: 54).background(Color.white, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                 }
             }
             if shift.isPaused {
-                Button { confirmEnd = true } label: {
+                Button { Haptics.firm(); confirmEnd = true } label: {
                     Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 46).background(Color.white.opacity(0.2), in: Capsule())
                 }
@@ -225,7 +250,7 @@ struct ShiftDetailSheet: View {
             LiveGlow(paused: shift.isPaused).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         }
         .background(
-            LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
+            CardWave(color: tint, calm: shift.isPaused),
             in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
         )
     }
@@ -243,8 +268,8 @@ struct ShiftDetailSheet: View {
                         }
                     } label: {
                         Label(T("Schicht starten"), systemImage: "play.fill")
-                            .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
+                            .font(.pt(19, .heavy)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 58).background(tint, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                     .disabled(state.busyShift)
@@ -345,7 +370,7 @@ struct ShiftDetailSheet: View {
                 NavigationLink { TimesheetView() } label: {
                     HStack(spacing: 4) {
                         Text(T("Ganzer Stundenzettel"))
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
+                        Image(systemName: "chevron.right").font(.mark(13, .bold))
                     }
                     .font(Typo.strong).foregroundStyle(Palette.ink)
                 }

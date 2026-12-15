@@ -47,23 +47,22 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: Metrics.headingGap) {
                     accountCard
                     areasCard
 
-                    SectionTitle(text: T("Darstellung")).padding(.top, 8)
+                    SectionTitle(text: T("Darstellung")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     appearanceCard
 
-                    SectionTitle(text: T("Benachrichtigungen")).padding(.top, 8)
-                    ReminderSettings()
+                    PushSettingsRow()
 
-                    SectionTitle(text: T("Standort")).padding(.top, 8)
+                    SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     LocationSettingCard(location: state.location)
 
-                    SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, 8)
+                    SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     legalCard
 
-                    SectionTitle(text: T("Deine Daten")).padding(.top, 8)
+                    SectionTitle(text: T("Deine Daten")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     if state.lens == .admin {
                         Card(padding: 8) {
                             Button { showImport = true } label: {
@@ -87,7 +86,7 @@ struct SettingsView: View {
                     }
 
                     Text("\(AppConfig.brandName) \(AppConfig.versionLabel)")
-                        .font(Typo.small)
+                        .font(Typo.rowSmall)
                         .foregroundStyle(Palette.faint)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 4)
@@ -96,6 +95,7 @@ struct SettingsView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 32)
             }
+            .avenPullAtEnd(state.lens != .client)
             .pageBackground()
             .pageTitle(T("Mehr"))
             .toolbar { MenuToolbar(); PlusToolbar() }
@@ -120,11 +120,11 @@ struct SettingsView: View {
             }
             .sheet(item: $editing) { e in
                 AvatarEditorSheet(image: e.image) { out in Task { await uploadEdited(out) } }
-                    .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                    .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
             }
         }
         .sheet(isPresented: $showImport) {
-            ImportFlow().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            ImportFlow().presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
         .sheet(item: $sharedFile) { file in
             ShareSheet(items: [file.url])
@@ -183,13 +183,15 @@ struct SettingsView: View {
     // MARK: Karten
 
     private var accountCard: some View {
-        Card(padding: 20) {
+        let mail = state.me?.email
+        let who = state.me?.name ?? mail ?? ""
+        return Card(padding: 20) {
             HStack(spacing: 16) {
                 PhotosPicker(selection: $avatarPick, matching: .images) {
-                    Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 64, email: state.me?.email, ring: true)
+                    Avatar(name: who, size: 64, email: mail, ring: true)
                         .overlay(alignment: .bottomTrailing) {
                             Image(systemName: avatarBusy ? "hourglass" : "camera.fill")
-                                .font(.system(size: 11, weight: .bold))
+                                .font(.mark(11, .bold))
                                 .foregroundStyle(Palette.startGlyph)
                                 .frame(width: 24, height: 24)
                                 .background(Palette.ink, in: Circle())
@@ -200,23 +202,24 @@ struct SettingsView: View {
                 Button { state.profileOpen = true } label: {
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(state.me?.name ?? "")
-                                .font(Typo.title)
-                                .foregroundStyle(Palette.ink)
+                            HStack(spacing: 9) {
+                                Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
+                                if state.lens == .admin { TarifTag(tarif: state.company?.company?.tarif) }
+                            }
                             Text(state.me?.email ?? "")
-                                .font(Typo.small)
+                                .font(Typo.rowSmall)
                                 .foregroundStyle(Palette.soft)
                             Text(accountLine)
-                                .font(Typo.small)
+                                .font(Typo.rowSmall)
                                 .foregroundStyle(Palette.soft)
                             if state.isDemo {
                                 Text(T("Demo mit Beispiel-Daten"))
-                                    .font(Typo.small.weight(.semibold))
+                                    .font(Typo.rowSmall.weight(.semibold))
                                     .foregroundStyle(Palette.primary)
                             }
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.up").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.up").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                     }
                     .multilineTextAlignment(.leading)
                     .contentShape(Rectangle())
@@ -234,18 +237,18 @@ struct SettingsView: View {
                 ConnectorsNativeView()
             } label: {
                 Card(padding: 18) {
-                    HStack(spacing: 14) {
-                        Image(systemName: "link.badge.plus")
-                            .font(.system(size: 20, weight: .semibold)).foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                            .background(Palette.live, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("KI verbinden")).font(Typo.section).foregroundStyle(Palette.ink)
-                            Text(T("Claude, ChatGPT, Muse, Master-Prompt")).font(Typo.small).foregroundStyle(Palette.soft)
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack {
+                            BrandCircles()
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                         }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(T("KI verbinden")).font(Typo.title).foregroundStyle(Palette.ink)
+                            Text(T("Frag deine KI, was im Betrieb los ist.")).font(Typo.row).foregroundStyle(Palette.soft)
+                        }
                     }
+                    .multilineTextAlignment(.leading)
                 }
             }
             .buttonStyle(PressStyle())
@@ -254,29 +257,40 @@ struct SettingsView: View {
             } label: {
                 Card(padding: 18) {
                     HStack(spacing: 14) {
-                        Image(systemName: "square.grid.2x2.fill")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(Palette.ink)
-                            .frame(width: 44, height: 44)
-                            .background(Palette.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        Image("i3d-einstellungen").resizable().scaledToFit().frame(width: 42, height: 42)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
-                            Text(T("Verträge, Rechnungen, Lohn, Kontrollen und mehr")).font(Typo.small).foregroundStyle(Palette.soft)
+                            Text(T("Verträge, Rechnungen, Lohn, Kontrollen und mehr")).font(Typo.rowSmall).foregroundStyle(Palette.soft)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                     }
                 }
             }
             .buttonStyle(PressStyle())
         }
-        if state.lens != .client {
+        if state.lens != .client, !state.isFree, !state.needsWay {
+            NavigationLink {
+                MarketView()
+            } label: {
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("Marktplatz")).font(Typo.title).foregroundStyle(.white)
+                        Text(state.lens == .admin ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")).font(Typo.row).foregroundStyle(.white.opacity(0.74))
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "dot.radiowaves.left.and.right").font(.mark(24, .heavy)).foregroundStyle(Color(hex: 0xF08A4B))
+                }
+                .multilineTextAlignment(.leading).padding(22).frame(maxWidth: .infinity, alignment: .leading)
+                .background(MarketRadar.sky, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            }
+            .buttonStyle(PressStyle())
             Card(padding: 8) {
                 VStack(spacing: 0) {
                     NavigationLink {
                         InboxView()
                     } label: {
-                        RowLabel(symbol: "tray.fill", title: T("Eingang"), showsChevron: true, badge: state.inboxUnread)
+                        RowLabel(symbol: "tray.fill", title: T("Nachrichten"), showsChevron: true, badge: state.inboxUnread)
                             .padding(.horizontal, 12)
                     }
                     NavigationLink {
@@ -322,18 +336,6 @@ struct SettingsView: View {
                             RowLabel(symbol: "dot.radiowaves.left.and.right", title: T("Team live"), showsChevron: true)
                                 .padding(.horizontal, 12)
                         }
-                        NavigationLink {
-                            TasksView(embedded: true)
-                        } label: {
-                            RowLabel(symbol: "checklist", title: T("Aufgaben"), showsChevron: true)
-                                .padding(.horizontal, 12)
-                        }
-                        NavigationLink {
-                            PlanView(embedded: true)
-                        } label: {
-                            RowLabel(symbol: "calendar", title: T("Mein Plan"), showsChevron: true)
-                                .padding(.horizontal, 12)
-                        }
                     } else {
                         NavigationLink {
                             SitesView(embedded: true)
@@ -359,12 +361,9 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
 
                 HStack(spacing: 14) {
-                    Image(systemName: "globe")
-                        .font(.system(.title3, design: .default, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .frame(width: 30)
+                    Image(RowLabel.image3D["globe"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
                     Text(T("Sprache"))
-                        .font(Typo.body)
+                        .font(Typo.row)
                         .foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     Picker(T("Sprache"), selection: Binding(get: { language.code }, set: { language.set($0) })) {
@@ -378,11 +377,8 @@ struct SettingsView: View {
                 .padding(.horizontal, 4)
 
                 HStack(spacing: 14) {
-                    Image(systemName: "hand.tap.fill")
-                        .font(.system(.title3, design: .default, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .frame(width: 30)
-                    Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.body).foregroundStyle(Palette.ink) }
+                    Image(RowLabel.image3D["hand.tap.fill"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
+                    Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.row).foregroundStyle(Palette.ink) }
                         .tint(Palette.live)
                 }
                 .padding(.horizontal, 4)
@@ -435,7 +431,7 @@ struct SettingsView: View {
                 if let dueBy = privacy?.deletionDueBy, let date = ISODate.parse(dueBy) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(T("Die Löschung von Konto und Firma ist beantragt und wird bis zum %@ erledigt.", Fmt.date(date)))
-                            .font(Typo.body)
+                            .font(Typo.row)
                             .foregroundStyle(Palette.soft)
                         Button {
                             cancelDeletion()
@@ -443,7 +439,7 @@ struct SettingsView: View {
                             HStack(spacing: 8) {
                                 if cancelling { ProgressView().tint(Palette.primary) }
                                 Text(T("Antrag zurücknehmen"))
-                                    .font(Typo.strong)
+                                    .font(Typo.rowStrong)
                                     .foregroundStyle(Palette.primary)
                             }
                         }
@@ -548,7 +544,7 @@ struct LocationSettingCard: View {
                 }
                 .buttonStyle(PressStyle())
                 Text(T("Nur in diesem Moment, nie im Hintergrund. Ohne Standort arbeitet die App genauso."))
-                    .font(Typo.small)
+                    .font(Typo.rowSmall)
                     .foregroundStyle(Palette.soft)
                     .padding(.horizontal, 4)
             }
@@ -591,7 +587,7 @@ struct DeleteAccountSheet: View {
                             .font(Typo.largeTitle)
                             .foregroundStyle(Palette.ink)
                         Text(T("Wir löschen dein Konto und deine Firma bis zum %@. Bis dahin kannst du den Antrag unter „Deine Daten“ zurücknehmen.", pendingUntil))
-                            .font(Typo.body)
+                            .font(Typo.row)
                             .foregroundStyle(Palette.soft)
                         PrimaryButton(title: T("Fertig")) { dismiss() }
                             .padding(.top, 8)
@@ -600,11 +596,11 @@ struct DeleteAccountSheet: View {
                             .font(Typo.largeTitle)
                             .foregroundStyle(Palette.ink)
                         Text(explanation)
-                            .font(Typo.body)
+                            .font(Typo.row)
                             .foregroundStyle(Palette.soft)
                         if !state.isDemo {
                             Text(T("Gib zur Bestätigung deine E-Mail ein: %@", email))
-                                .font(Typo.body)
+                                .font(Typo.row)
                                 .foregroundStyle(Palette.ink)
                             TextField(T("Deine E-Mail"), text: $confirmText)
                                 .keyboardType(.emailAddress)
@@ -614,7 +610,7 @@ struct DeleteAccountSheet: View {
                         }
                         if let error {
                             Text(error)
-                                .font(Typo.small.weight(.semibold))
+                                .font(Typo.rowSmall.weight(.semibold))
                                 .foregroundStyle(Palette.danger)
                         }
                         Button {
@@ -623,7 +619,7 @@ struct DeleteAccountSheet: View {
                             HStack(spacing: 10) {
                                 if working { ProgressView().tint(.white) }
                                 Text(state.isDemo ? T("Demo beenden") : T("Konto endgültig löschen"))
-                                    .font(Typo.strong)
+                                    .font(Typo.rowStrong)
                             }
                             .foregroundStyle(.white)
                             .padding(.horizontal, 24)
@@ -647,9 +643,7 @@ struct DeleteAccountSheet: View {
                     Button {
                         dismiss()
                     } label: {
-                        Image(systemName: "xmark")
-                            .font(Typo.small.weight(.bold))
-                            .foregroundStyle(Palette.ink)
+                        HeadIcon("xmark")
                     }
                     .accessibilityLabel(T("Schließen"))
                 }
