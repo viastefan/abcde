@@ -11,6 +11,10 @@ struct WebSectionView: UIViewRepresentable {
     let tab: String?
     /// Gerät, das gleich offen sein soll.
     var device: String? = nil
+    /// Die Web-Ansicht übernimmt immer hell oder dunkel der App (Stefan, 15.12.2026:
+    /// helle App mit schwarzem Kasten darin).
+    @Environment(\.colorScheme) private var scheme
+    private var theme: String { scheme == .dark ? "dunkel" : "hell" }
 
     func makeCoordinator() -> Coordinator { Coordinator(section: section, tab: tab, device: device) }
 
@@ -21,10 +25,12 @@ struct WebSectionView: UIViewRepresentable {
         html.embed .glass-header, html.embed .fbar, html.embed aside, html.embed .live-pill { display: none !important; }
         html.embed body { padding-top: 0 !important; }
         """
-        let js = "document.documentElement.classList.add('embed');var s=document.createElement('style');s.textContent=`\(css)`;(document.head||document.documentElement).appendChild(s);"
+        let js = "try{localStorage.setItem('schifta-theme','\(theme)')}catch(e){};document.documentElement.classList.add('embed');var s=document.createElement('style');s.textContent=`\(css)`;(document.head||document.documentElement).appendChild(s);"
         config.userContentController.addUserScript(WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let web = WKWebView(frame: .zero, configuration: config)
         web.isOpaque = false
+        web.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        context.coordinator.theme = theme
         web.backgroundColor = .clear
         web.scrollView.backgroundColor = .clear
         web.navigationDelegate = context.coordinator
@@ -42,13 +48,19 @@ struct WebSectionView: UIViewRepresentable {
         return web
     }
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {}
+    func updateUIView(_ web: WKWebView, context: Context) {
+        guard context.coordinator.theme != theme else { return }
+        context.coordinator.theme = theme
+        web.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
+        web.evaluateJavaScript("try{localStorage.setItem('schifta-theme','\(theme)')}catch(e){};window.dispatchEvent(new Event('schifta:theme-change'))", completionHandler: nil)
+    }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         let section: String?
         let tab: String?
         let device: String?
         weak var web: WKWebView?
+        var theme = ""
         init(section: String?, tab: String?, device: String?) { self.section = section; self.tab = tab; self.device = device }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
