@@ -116,7 +116,7 @@ struct TaskDetailView: View {
                         Button { Task { await TaskEdit.setPriority(state, task: task, high: !task.isHigh) } } label: {
                             Label(task.isHigh ? T("Nicht mehr wichtig") : T("Als wichtig markieren"), systemImage: task.isHigh ? "flag.slash" : "flag.fill")
                         }
-                    } label: { Image(systemName: "ellipsis.circle") }
+                    } label: { HeadIcon("ellipsis") }.accessibilityLabel(T("Mehr"))
                 }
             }
         }
@@ -333,7 +333,7 @@ struct AreaDetailSheet: View {
                 }
             }
             .pageBackground()
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(T("Fertig")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
             .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
         }
     }

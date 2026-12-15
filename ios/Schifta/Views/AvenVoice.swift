@@ -292,8 +292,7 @@ struct AvenVoiceView: View {
             HStack {
                 Spacer()
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.mark(17, .bold)).foregroundStyle(Palette.ink)
-                        .frame(width: 48, height: 48).background(Palette.fill, in: Circle())
+                    HeadDisc("xmark")
                 }.buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
             }
             .padding(.top, 14)

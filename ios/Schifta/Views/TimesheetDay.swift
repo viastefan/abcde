@@ -43,45 +43,149 @@ struct ShiftEventItem: Decodable, Equatable {
     }
 }
 
-/// Verlauf einer Schicht: was wann passiert ist, mit Fotos.
+/// Verlauf einer Schicht als ein Band: Arbeit in der Farbe des Objekts, Pausen hell
+/// dazwischen, Fotos und Erledigtes als Punkte darauf. Darunter nur, was sonst noch war.
+/// Wann angefangen, pausiert und aufgehört wurde, liest man am Band, nicht in einer Liste.
 struct ShiftEventsList: View {
     @EnvironmentObject private var state: AppState
     let id: String
     var email: String? = nil
+    var label: String? = nil
     @State private var events: [ShiftEventItem]?
+    @State private var grown = false
     private struct R: Decodable { var events: LossyList<ShiftEventItem>? }
 
+    private struct Part: Identifiable { var id: Int; var from: Date; var to: Date; var pause: Bool; var minutes: Int { max(0, Int(to.timeIntervalSince(from) / 60)) } }
+    private var tint: Color { (label ?? "").isEmpty ? Palette.live : SiteIconStore.shared.color(for: label ?? "") }
+
+    private func when(_ iso: String) -> Date? { ISODate.parse(iso) }
+    private var start: Date? { events?.first(where: { $0.kind == "start" }).flatMap { when($0.at) } }
+    private var finish: Date? { events?.last(where: { $0.kind == "ende" }).flatMap { when($0.at) } }
+    private var until: Date { finish ?? Date() }
+
+    private var parts: [Part] {
+        guard let start, let events else { return [] }
+        var out: [Part] = []
+        var at = start
+        var resting = false
+        for e in events where e.kind == "pause" || e.kind == "weiter" {
+            guard let t = when(e.at), t >= at else { continue }
+            out.append(Part(id: out.count, from: at, to: t, pause: resting))
+            at = t
+            resting = e.kind == "pause"
+        }
+        if until > at { out.append(Part(id: out.count, from: at, to: until, pause: resting)) }
+        return out.filter { $0.to > $0.from }
+    }
+    private var marks: [ShiftEventItem] { (events ?? []).filter { ["foto", "aufgabe", "raum", "fahrt"].contains($0.kind) } }
+    /// Alles, was das Band nicht schon zeigt.
+    private var rest: [ShiftEventItem] { (events ?? []).filter { !["start", "pause", "weiter", "ende"].contains($0.kind) || !($0.text ?? "").isEmpty && $0.kind != "pause" } }
+
+    private func short(_ m: Int) -> String { m < 60 ? "\(m) min" : m % 60 == 0 ? "\(m / 60) h" : "\(m / 60):\(String(format: "%02d", m % 60)) h" }
+    private func symbol(_ k: String) -> String {
+        switch k {
+        case "foto": return "camera.fill"
+        case "fahrt": return "car.fill"
+        case "unterschrift": return "signature"
+        case "freigabe": return "checkmark.seal.fill"
+        case "zurueck": return "arrow.uturn.backward"
+        case "hinweis": return "location.slash.fill"
+        case "kulanz": return "gift.fill"
+        case "start": return "play.fill"
+        case "ende": return "text.bubble.fill"
+        default: return "checkmark"
+        }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let events {
-                ForEach(Array(events.enumerated()), id: \.offset) { i, e in
-                    HStack(alignment: .top, spacing: 14) {
-                        VStack(spacing: 4) {
-                            Circle().fill(e.tone).frame(width: 12, height: 12).padding(.top, 5)
-                            if i < events.count - 1 { Capsule().fill(Palette.ink.opacity(0.12)).frame(width: 2).frame(maxHeight: .infinity) }
-                        }
-                        Text(Fmt.time(iso: e.at)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).frame(width: 46, alignment: .leading).padding(.top, 1)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(e.title).font(Typo.strong).foregroundStyle(Palette.ink)
-                            if let t = e.text, !t.isEmpty { Text(t).font(Typo.small).foregroundStyle(Palette.soft) }
-                        }
-                        Spacer(minLength: 0)
-                        if let p = absoluteURL(e.photo) {
-                            AsyncImage(url: p) { $0.image?.resizable().scaledToFill() }.frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        }
-                    }
-                    .padding(.bottom, i < events.count - 1 ? 14 : 0)
-                    .accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: 18) {
+            if events != nil {
+                if !parts.isEmpty { band }
+                if !rest.isEmpty {
+                    VStack(spacing: 14) { ForEach(Array(rest.enumerated()), id: \.offset) { _, e in line(e) } }
                 }
             } else {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 70)
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Palette.fill).frame(height: 52)
             }
         }
         .task {
             let q = email.map { ["shift": id, "email": $0] } ?? ["shift": id]
             let r: R? = try? await state.api.get("api/timesheet", query: q)
             withAnimation(.schifta) { events = r?.events?.items ?? [] }
+            withAnimation(.spring(response: 0.7, dampingFraction: 0.86).delay(0.05)) { grown = true }
         }
+    }
+
+    private var band: some View {
+        VStack(spacing: 8) {
+            GeometryReader { geo in
+                let gap: CGFloat = 4
+                let room = geo.size.width - gap * CGFloat(max(0, parts.count - 1))
+                let total = max(1, until.timeIntervalSince(start ?? until))
+                HStack(spacing: gap) {
+                    ForEach(parts) { p in
+                        let w = max(8, room * p.to.timeIntervalSince(p.from) / total)
+                        piece(p, width: w).frame(width: grown ? w : 8)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(Array(marks.enumerated()), id: \.offset) { _, m in
+                    if let t = when(m.at) {
+                        let x = min(geo.size.width - 13, max(13, geo.size.width * t.timeIntervalSince(start ?? t) / total))
+                        Image(systemName: symbol(m.kind)).font(.system(size: 11, weight: .heavy)).foregroundStyle(m.tone)
+                            .frame(width: 26, height: 26).background(.white, in: Circle()).shadow(color: .black.opacity(0.2), radius: 4, y: 2)
+                            .position(x: x, y: 0).opacity(grown ? 1 : 0)
+                    }
+                }
+            }
+            .frame(height: 52)
+            .padding(.top, marks.isEmpty ? 0 : 14)
+            HStack {
+                Text(Fmt.time(start ?? until)).fixedSize()
+                Spacer(minLength: 8)
+                let rested = parts.filter(\.pause).reduce(0) { $0 + $1.minutes }
+                if rested > 0 { Text(T("%@ Pause", short(rested))).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8) }
+                Spacer(minLength: 8)
+                Text(finish == nil ? T("jetzt") : Fmt.time(until)).fixedSize()
+            }
+            .font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("%@ bis %@", Fmt.time(start ?? until), finish == nil ? T("jetzt") : Fmt.time(until)))
+    }
+
+    private func piece(_ p: Part, width: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: min(16, max(4, width / 2)), style: .continuous)
+        return ZStack {
+            if p.pause { shape.fill(tint.opacity(0.2)) }
+            else { shape.fill(LinearGradient(colors: [tint.opacity(0.82), tint], startPoint: .topLeading, endPoint: .bottomTrailing)) }
+            if width > 52 {
+                Text(short(p.minutes)).font(.system(size: 15, weight: .heavy)).monospacedDigit()
+                    .foregroundStyle(p.pause ? tint : .white).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6)
+            } else if p.pause && width > 20 {
+                Image(systemName: "cup.and.saucer.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(tint)
+            }
+        }
+        .frame(height: 52)
+    }
+
+    private func line(_ e: ShiftEventItem) -> some View {
+        HStack(spacing: 13) {
+            if let p = absoluteURL(e.photo) {
+                AsyncImage(url: p) { $0.image?.resizable().scaledToFill() }
+                    .frame(width: 48, height: 48).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+            } else {
+                Image(systemName: symbol(e.kind)).font(.system(size: 17, weight: .bold)).foregroundStyle(e.tone)
+                    .frame(width: 48, height: 48).background(e.tone.opacity(0.14), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(e.title).font(Typo.strong).foregroundStyle(Palette.ink)
+                if let t = e.text, !t.isEmpty { Text(t).font(Typo.small).foregroundStyle(Palette.soft) }
+            }
+            Spacer(minLength: 6)
+            Text(Fmt.time(iso: e.at)).font(Typo.small.weight(.semibold)).monospacedDigit().foregroundStyle(Palette.soft).fixedSize()
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -109,14 +213,13 @@ struct ShiftLogRow: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressStyle())
-                if open { ShiftEventsList(id: shift.id).transition(.opacity.combined(with: .move(edge: .top))) }
+                if open { ShiftEventsList(id: shift.id, label: shift.label).transition(.opacity.combined(with: .move(edge: .top))) }
             }
         }
     }
 }
 
-/// Für die Leitung: wer war heute wo, wie lange, was kostet es. „Aufrunden" schenkt den
-/// Rest bis zur vollen Stunde. Tage davor über die Reihe darüber.
+/// Für die Leitung: wer war heute wo, wie lange, was kostet es. Tage davor über die Reihe darüber.
 struct DayWagesCard: View {
     @EnvironmentObject private var state: AppState
     /// Auf „Heute": nur, wenn schon jemand gearbeitet hat, ohne Tage.
@@ -188,30 +291,29 @@ struct DayWagesCard: View {
                         .overlay(alignment: .bottomTrailing) { if let l = r.label, !l.isEmpty { SiteBadge(name: l, size: 23).offset(x: 6, y: 3) } }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(r.name.components(separatedBy: " ").first ?? r.name).font(Typo.strong).foregroundStyle(Palette.ink)
-                        Text([r.label, T("%@ bis %@", Fmt.time(iso: r.startAt), r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))].compactMap { $0 }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
+                        if let l = r.label, !l.isEmpty { Text(l).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                        Text(T("%@ bis %@", Fmt.time(iso: r.startAt), r.endAt == nil ? T("jetzt") : Fmt.time(iso: r.endAt))).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     Spacer(minLength: 4)
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(r.wage.map { Fmt.euro($0) } ?? Fmt.duration(ms: Double(r.minutes) * 60_000)).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
                         if r.wage != nil { Text(Fmt.duration(ms: Double(r.minutes + (r.goodwill?.minutes ?? 0)) * 60_000)).font(Typo.small).monospacedDigit().foregroundStyle(Palette.soft) }
                     }
+                    .fixedSize()
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(PressStyle())
-            HStack(spacing: 8) {
+            if r.early != nil || r.status != "done" || (r.locked != true && r.goodwill != nil) { HStack(spacing: 8) {
                 if let e = r.early { chip(T("%d min früher fertig", e), Color(hex: 0x2F9A5C)) }
                 if r.status != "done" { chip(T("Läuft"), Palette.live) }
-                if r.locked != true, let up = r.roundTo {
-                    Button { round(r, "round") } label: { Text(T("Aufrunden, +%d min", up)).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).padding(.horizontal, 14).frame(height: 38).background(Palette.fill, in: Capsule()) }
-                        .buttonStyle(PressStyle()).disabled(busy == r.id)
-                } else if r.locked != true, r.goodwill != nil {
+                if r.locked != true, r.goodwill != nil {
                     Button { round(r, "unround") } label: { Label(T("Aufgerundet"), systemImage: "checkmark").font(Typo.small.weight(.bold)).foregroundStyle(Color(light: 0x8D6A12, dark: 0xEAC465)).padding(.horizontal, 14).frame(height: 38).background(Color(hex: 0xC79A2B).opacity(0.18), in: Capsule()) }
                         .buttonStyle(PressStyle()).disabled(busy == r.id).accessibilityHint(T("Nimmt das Aufrunden zurück"))
                 }
             }
-            .padding(.leading, 62)
-            if open == r.id { ShiftEventsList(id: r.id, email: r.email).padding(.horizontal, 4).padding(.top, 4).transition(.opacity) }
+            .padding(.leading, 62) }
+            if open == r.id { ShiftEventsList(id: r.id, email: r.email, label: r.label).padding(.horizontal, 4).padding(.top, 4).transition(.opacity) }
         }
         .padding(.horizontal, 12).padding(.vertical, 12)
     }

@@ -162,6 +162,30 @@ struct QuietButton: View {
     }
 }
 
+/// Zeichen für jede Taste oben rechts in der Leiste. Ab iOS 26 legt das System selbst den
+/// Liquid-Glass-Kreis an (44 pt, wie beim Zurück-Pfeil), davor ein gleich großer Material-Kreis.
+/// Deshalb nie einen eigenen Kreis dahinter und nie Text statt Zeichen (Stefan, 15.12.2026).
+struct HeadIcon: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+    var body: some View {
+        let icon = Image(systemName: name).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink)
+        if #available(iOS 26.0, *) { icon.frame(width: 28, height: 28).contentShape(Circle()) }
+        else { icon.frame(width: 44, height: 44).background(.ultraThinMaterial, in: Circle()).contentShape(Circle()) }
+    }
+}
+
+/// Dieselbe Taste außerhalb der Systemleiste (eigene Köpfe von Blättern).
+struct HeadDisc: View {
+    let name: String
+    init(_ name: String) { self.name = name }
+    var body: some View {
+        let icon = Image(systemName: name).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).contentShape(Circle())
+        if #available(iOS 26.0, *) { icon.glassEffect(.regular.interactive(), in: .circle) }
+        else { icon.background(.ultraThinMaterial, in: Circle()) }
+    }
+}
+
 /// Runde Glas-Taste mit Zeichen (z. B. Glocke, Plus) — wie die
 /// Systemtasten in iOS 26.
 struct GlassIconButton: View {

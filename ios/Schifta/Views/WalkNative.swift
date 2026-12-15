@@ -211,7 +211,7 @@ struct WalkLiveView: View {
 
     private var head: some View {
         HStack(spacing: 12) {
-            GlassIconButton(systemImage: "chevron.down", label: T("Kurz weglegen")) { dismiss() }
+            Button { dismiss() } label: { HeadDisc("chevron.down") }.buttonStyle(PressStyle()).accessibilityLabel(T("Kurz weglegen"))
             VStack(alignment: .leading, spacing: 0) {
                 Text(walk.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                 HStack(spacing: 6) {

@@ -25,14 +25,8 @@ struct PlusMenu: View {
     var body: some View {
         if state.lens != .client {
             Button { Haptics.tap(); hub = true } label: {
-                Image(systemName: "plus")
-                    .font(.mark(16, .bold))
-                    .foregroundStyle(Palette.ink)
-                    .frame(width: 36, height: 36)
-                    .background(Palette.fill, in: Circle())
-                    .contentShape(Circle())
+                HeadIcon("plus")
             }
-            .buttonStyle(PressStyle())
             .accessibilityLabel(T("Neu"))
             .sheet(isPresented: $hub, onDismiss: { if let p = pending { pending = nil; go(p) } }) {
                 CreateHubSheet(order: order) { pending = $0 }
@@ -330,12 +324,8 @@ struct NewTaskSheet: View {
 /// „+“ rechts im Kopf als runder Knopf, ohne Glas-Oval darum (iOS 26).
 struct PlusToolbar: ToolbarContent {
     var body: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
-                .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
-        }
+        // Das Glas kommt vom System, siehe HeadIcon.
+        ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
     }
 }
 

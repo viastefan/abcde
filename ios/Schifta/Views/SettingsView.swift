@@ -642,9 +642,7 @@ struct DeleteAccountSheet: View {
                     Button {
                         dismiss()
                     } label: {
-                        Image(systemName: "xmark")
-                            .font(Typo.small.weight(.bold))
-                            .foregroundStyle(Palette.ink)
+                        HeadIcon("xmark")
                     }
                     .accessibilityLabel(T("Schließen"))
                 }

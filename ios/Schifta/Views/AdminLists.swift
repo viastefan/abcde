@@ -265,7 +265,7 @@ struct MaterialNativeView: View {
                 }
             }
         }
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showNew = true } label: { Image(systemName: "plus") } } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showNew = true } label: { HeadIcon("plus") }.accessibilityLabel(T("Neu")) } }
         .sheet(isPresented: $showNew) { MaterialNewSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
         .task { await load() }
     }

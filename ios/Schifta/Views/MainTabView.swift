@@ -185,12 +185,10 @@ struct InboxBell: View {
         NavigationLink {
             InboxView()
         } label: {
-            Image(systemName: "bell.fill")
-                .font(Typo.body)
-                .foregroundStyle(Palette.ink)
+            HeadIcon("bell.fill")
                 .overlay(alignment: .topTrailing) {
                     if state.inboxUnread > 0 {
-                        StatusDot(color: Palette.live, size: 9).offset(x: 4, y: -3)
+                        StatusDot(color: Palette.live, size: 9).offset(x: 1, y: 1)
                     }
                 }
         }

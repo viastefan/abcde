@@ -102,15 +102,13 @@ struct ProfilePanel: View {
             ZStack {
                 HStack {
                     Button { close() } label: {
-                        Image(systemName: "chevron.left").font(.mark(17, .bold)).foregroundStyle(Palette.ink)
-                            .frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+                        HeadDisc("chevron.left")
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Zurück"))
                     .opacity(Double(max(0, full * 3 - 2))).allowsHitTesting(full > 0.9)
                     Spacer()
                     Button { close() } label: {
-                        Image(systemName: "xmark").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
-                            .frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+                        HeadDisc("xmark")
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
                     .opacity(Double(max(0, 1 - full * 3))).allowsHitTesting(full < 0.3)
@@ -237,7 +235,7 @@ private struct ProfileContent: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { place = nil } label: { Image(systemName: "xmark").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink) }
+                        Button { place = nil } label: { HeadIcon("xmark") }
                             .accessibilityLabel(T("Schließen"))
                     }
                 }

@@ -517,14 +517,14 @@ struct ImportFlow: View {
                 if model.stage == .ways && start == nil {
                     ToolbarItem(placement: .topBarLeading) {
                         Button { withAnimation(.schifta) { model.error = nil; model.stage = .source } } label: {
-                            Image(systemName: "chevron.left").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                            HeadIcon("chevron.left")
                         }
                         .accessibilityLabel(T("Zurück"))
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                        HeadIcon("xmark")
                     }
                     .accessibilityLabel(T("Schließen"))
                 }
@@ -879,7 +879,7 @@ private struct ImportRowEditor: View {
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { dismiss() } label: { Image(systemName: "xmark").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink) }
+                    Button { dismiss() } label: { HeadIcon("xmark") }
                         .accessibilityLabel(T("Schließen"))
                 }
             }

@@ -281,9 +281,9 @@ struct KeysView: View {
             if isAdmin {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { adding = true } label: {
-                        Image(systemName: "plus").font(.mark(16, .bold)).foregroundStyle(Palette.ink)
-                            .frame(width: 36, height: 36).background(Palette.fill, in: Circle())
+                        HeadIcon("plus")
                     }
+                    .accessibilityLabel(T("Neu"))
                 }
             }
         }

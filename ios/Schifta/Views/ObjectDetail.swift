@@ -258,8 +258,7 @@ struct ObjectDetailView: View {
                         Divider()
                         Button { openRoute() } label: { Label(T("Route"), systemImage: "arrow.triangle.turn.up.right.diamond") }
                     } label: {
-                        // Kein eigener Kreis: iOS legt hier schon seinen Glas-Kreis an, wie beim Zurück-Pfeil.
-                        Image(systemName: "plus").font(.mark(16, .bold)).foregroundStyle(Palette.ink)
+                        HeadIcon("plus")
                     }
                 }
             }

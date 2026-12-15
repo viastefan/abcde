@@ -209,9 +209,7 @@ struct ChatThreadView: View {
                             Label(T("Person ausblenden"), systemImage: "eye.slash")
                         }
                     } label: {
-                        Image(systemName: "ellipsis")
-                            .font(Typo.body)
-                            .foregroundStyle(Palette.ink)
+                        HeadIcon("ellipsis")
                     }
                     .accessibilityLabel(T("Mehr"))
                 }

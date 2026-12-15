@@ -119,7 +119,7 @@ struct ShiftDetailSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
+                        HeadIcon("xmark")
                     }
                     .accessibilityLabel(T("Schließen"))
                 }

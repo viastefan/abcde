@@ -174,8 +174,7 @@ struct AvenAskSheet: View {
     }
 
     private func roundIcon(_ name: String) -> some View {
-        Image(systemName: name).font(.mark(15, .bold)).foregroundStyle(Palette.ink)
-            .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
+        HeadDisc(name)
     }
 
     private var welcome: some View {

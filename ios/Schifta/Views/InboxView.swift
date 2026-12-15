@@ -44,9 +44,8 @@ struct InboxView: View {
         .toolbar {
             if unreadCount > 0 {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(T("Alle gelesen")) { readAll() }
-                        .font(Typo.small.weight(.semibold))
-                        .foregroundStyle(Palette.ink)
+                    Button { readAll() } label: { HeadIcon("envelope.open.fill") }
+                        .accessibilityLabel(T("Alle gelesen"))
                 }
             }
         }
