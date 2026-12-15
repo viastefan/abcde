@@ -200,6 +200,7 @@ private struct ProfileContent: View {
                     row(.emergencyPhone, T("Telefon"), T("Nummer eintragen"), .phonePad, .telephoneNumber)
                 }
                 work
+                EmployersSection()
                 if state.lens != .client { links }
                 if let e = error, e.0 == nil { Text(e.1).font(Typo.strong).foregroundStyle(Palette.danger).padding(.horizontal, 4) }
             }
@@ -254,7 +255,7 @@ private struct ProfileContent: View {
     private var identity: some View {
         HStack(spacing: 18) {
             PhotosPicker(selection: $photo, matching: .images) {
-                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 84, email: state.me?.email, ring: true)
+                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 84, email: state.me?.email)
                     .overlay { if photoBusy { ProgressView().tint(.white).frame(width: 84, height: 84).background(.black.opacity(0.4), in: Circle()) } }
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "camera.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.startGlyph)

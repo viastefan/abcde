@@ -347,12 +347,28 @@ struct ScheduleEntry: Decodable, Identifiable, Equatable {
     var label: String?
     var note: String?
     var coverFrom: String?
+    /// Person dieses Einsatzes (Leitung sieht auch fremde).
+    var userEmail: String?
+    /// Nur bei mehreren Arbeitgebern gesetzt.
+    var employerName: String?
+    var request: ShiftRequestInfo?
 
     var timeRange: String {
         let start = startTime ?? ""
         if let end = endTime, !end.isEmpty { return "\(start) – \(end)" }
         return start
     }
+}
+
+/// Anfrage der Person zu ihrem Einsatz: absagen oder verschieben.
+struct ShiftRequestInfo: Decodable, Equatable {
+    var kind: String
+    var status: String
+    var note: String?
+    var date: String?
+    var startTime: String?
+    var endTime: String?
+    var answer: String?
 }
 
 struct ScheduleResponse: Decodable {
@@ -487,9 +503,13 @@ struct AppNotification: Decodable, Identifiable, Equatable {
     var body: String?
     var createdAt: String?
     var readAt: String?
+    /// Verweis auf einen Einsatz: der Tipp öffnet ihn.
+    var ref: NotificationRef?
 
     var isUnread: Bool { readAt == nil }
 }
+
+struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String? }
 
 struct NotificationsResponse: Decodable {
     var notifications: LossyList<AppNotification>?

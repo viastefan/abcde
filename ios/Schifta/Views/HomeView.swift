@@ -118,9 +118,8 @@ struct HomeView: View {
                             Text(T("Schnellzugriff")).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                             QuickAccessStrip(isLead: isLead)
                         }
-                        .padding(.top, 10)
                     }
-                    if isLead && !overview.isEmpty { TeamCard(members: overview).padding(.top, 10) }
+                    if isLead && !overview.isEmpty { TeamCard(members: overview) }
 
                     if !isLead { PointsChip() }
 

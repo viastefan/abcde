@@ -195,6 +195,14 @@ final class AppState: ObservableObject {
         await refreshAll()
     }
 
+    /// Nach Arbeitgeber-Wechsel oder Beitritt: Rolle, Firma und Daten frisch holen.
+    func reloadAccount() async {
+        ResponseCache.clear()
+        if let res: MeResponse = try? await api.get("api/auth/me", cacheKey: "me"), let user = res.user { me = user }
+        selectedTab = 0
+        await refreshAll()
+    }
+
     /// Abmelden: `POST /api/auth/logout`, danach alles Lokale entfernen.
     func signOut() async {
         _ = try? await api.raw("POST", "api/auth/logout")

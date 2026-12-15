@@ -78,6 +78,8 @@ struct MiniSearch: View {
                 .padding(.horizontal, 14).padding(.bottom, 8)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
+                VStack(spacing: 0) {
+                Spacer(minLength: 0)
                 Button { withAnimation(.schifta) { open = true }; DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { focused = true } } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .bold))
@@ -90,7 +92,11 @@ struct MiniSearch: View {
                 .buttonStyle(PressStyle())
                 .avenSwipeUp()
                 .padding(.bottom, 56)
-                .ignoresSafeArea(.keyboard)
+                }
+                // Füllt die ganze Höhe: Nur so wirkt das Ignorieren der Tastatur, sonst bleibt die
+                // Kapsel nach einem Blatt mit Eingabefeld mitten im Bild hängen (15.12.2026).
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .ignoresSafeArea(.keyboard, edges: .bottom)
                 .transition(.opacity)
             }
         }

@@ -25,6 +25,16 @@ struct ShiftDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     let target: ShiftTarget
     @State private var confirmEnd = false
+    @StateObject private var info = ShiftInfoModel()
+
+    /// Einsatz einer anderen Person: ansehen und entscheiden, aber nicht starten.
+    private var foreign: Bool { entry?.userEmail.map { $0.lowercased() != state.me?.email.lowercased() } ?? false }
+
+    private var detailEntry: ScheduleEntry? {
+        if let e = entry { return e }
+        guard isLive, let name = active?.label?.lowercased() else { return nil }
+        return state.schedule.first { $0.date == Fmt.dayKey(Date()) && ($0.label ?? $0.title ?? "").lowercased() == name }
+    }
 
     private var entry: ScheduleEntry? {
         if case .entry(let e) = target { return e }
@@ -56,6 +66,9 @@ struct ShiftDetailSheet: View {
         }
     }
 
+    /// Starten nur heute und nur für sich selbst.
+    private var canStart: Bool { !foreign && (entry == nil || entry?.date == Fmt.dayKey(Date())) && !info.gone }
+
     private var todayShifts: [Shift] {
         state.shifts
             .filter { s in
@@ -80,11 +93,13 @@ struct ShiftDetailSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
-                    if isLive, let active { liveCard(active) } else { startCard }
+                    if isLive, let active { liveCard(active) } else if canStart { startCard }
+                    if let e = detailEntry { ShiftActionsBlock(entry: e, live: isLive, model: info) }
                     locationCard
-                    timesheetCard
+                    if let i = info.info { ShiftPeopleBlock(info: i) }
+                    if !foreign { timesheetCard }
                     if !tasksHere.isEmpty { tasksCard }
-                    EmployerCard()
+                    if detailEntry == nil { EmployerCard() }
                     if let note = entry?.note, !note.isEmpty {
                         Card(padding: 18) {
                             VStack(alignment: .leading, spacing: 6) {
@@ -108,6 +123,7 @@ struct ShiftDetailSheet: View {
                     .accessibilityLabel(T("Schließen"))
                 }
             }
+            .task(id: detailEntry?.id) { if let e = detailEntry { await info.load(e) } }
             .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
                 Button(T("Abbrechen"), role: .cancel) {}
                 Button(T("Beenden"), role: .destructive) { if let a = active { Task { await state.shiftAction("stop", shift: a); dismiss() } } }
@@ -139,6 +155,7 @@ struct ShiftDetailSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 if let day = dayLine { Text(day).foregroundStyle(Palette.ink) }
                 if let line = shiftLine { Text(line).foregroundStyle(Palette.soft) }
+                if foreign, let p = info.info?.person { Text(p.name).foregroundStyle(Palette.soft) }
             }
             .font(.system(size: 20, weight: .bold)).tracking(-0.3)
         }

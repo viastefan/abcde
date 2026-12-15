@@ -477,6 +477,8 @@ struct ImportFlow: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     var start: ImportSource? = nil
+    /// Schon gewählte Dateien (aus Aven): sofort lesen statt erst zu fragen.
+    var files: [URL] = []
     @StateObject private var model = ImportModel()
     @State private var picks: [PhotosPickerItem] = []
     @State private var choosingFile = false
@@ -528,7 +530,10 @@ struct ImportFlow: View {
                 }
             }
         }
-        .onAppear { if model.stage == .source, let start { model.choose(start) } }
+        .onAppear {
+            guard model.stage == .source else { return }
+            if !files.isEmpty { model.open(files: files) } else if let start { model.choose(start) }
+        }
         .onDisappear { model.cancel() }
         .onChange(of: picks) { _, p in
             guard !p.isEmpty else { return }

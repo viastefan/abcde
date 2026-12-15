@@ -7,6 +7,7 @@ struct InboxView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [AppNotification] = []
     @State private var loaded = false
+    @State private var shift: ShiftTarget?
 
     private var unreadCount: Int { items.filter { $0.isUnread }.count }
 
@@ -47,6 +48,7 @@ struct InboxView: View {
         }
         .refreshable { await load() }
         .task { await load() }
+        .sheet(item: $shift) { ShiftDetailSheet(target: $0) }
     }
 
     @ViewBuilder
@@ -91,10 +93,11 @@ struct InboxView: View {
             }
         }
 
-        if item.isUnread {
-            // Antippen heißt gelesen.
+        if item.isUnread || item.ref?.id != nil {
+            // Antippen heißt gelesen; mit Verweis öffnet es den Einsatz.
             Button {
-                change("read", item)
+                if item.isUnread { change("read", item) }
+                if item.ref?.type == "shift", let id = item.ref?.id { openShift(id, item.ref?.email) }
             } label: {
                 card
             }
@@ -102,6 +105,17 @@ struct InboxView: View {
             .accessibilityHint(T("Als gelesen markieren"))
         } else {
             card
+        }
+    }
+
+    private func openShift(_ id: String, _ email: String?) {
+        Task {
+            var q = ["id": id]
+            if let email { q["email"] = email }
+            do {
+                let info: ShiftInfo = try await state.api.get("api/schedule/detail", query: q)
+                if let e = info.entry { shift = .entry(e) }
+            } catch { state.notice = state.handle(error) }
         }
     }
 

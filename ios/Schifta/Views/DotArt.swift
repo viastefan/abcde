@@ -202,6 +202,10 @@ struct DotIcon: View {
     var ambient = true
     /// Nur die sichtbare Seite spielt ab (Seiten zum Wischen).
     var active = true
+    /// Wort, das die Punkte zuerst schreiben (nur ganz am Anfang der Einführung).
+    var intro: String? = nil
+    /// Bleibt aus Punkten und atmet leise, genau wie in der Einführung am Desktop.
+    var keepDots = false
 
     @State private var start = Date.timeIntervalSinceReferenceDate
     @State private var settled = false
@@ -209,11 +213,45 @@ struct DotIcon: View {
 
     private static let total = 2.3
 
-    private struct Dot { let x: Double; let y: Double; let color: Color; let seed: Int }
+    fileprivate struct Dot { let x: Double; let y: Double; let color: Color; let seed: Int }
 
-    @MainActor private enum Sampler {
+    @MainActor fileprivate enum Sampler {
         static var cache: [String: [Dot]] = [:]
         static let grid = 46
+
+        static var words: [String: [CGPoint]] = [:]
+
+        /// Wort als Punkte, Koordinaten um die Mitte.
+        static func word(_ text: String, width: CGFloat) -> [CGPoint] {
+            let key = text + "|\(Int(width))"
+            if let hit = words[key] { return hit }
+            let h = 90
+            let w = Int(width)
+            var px = [UInt8](repeating: 0, count: w * h * 4)
+            var points: CGFloat = 66
+            var line = NSAttributedString()
+            repeat {
+                line = NSAttributedString(string: text, attributes: [.font: UIFont.systemFont(ofSize: points, weight: .heavy), .foregroundColor: UIColor.black])
+                points -= 2
+            } while line.size().width > width - 16 && points > 20
+            px.withUnsafeMutableBytes { buf in
+                guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+                ctx.translateBy(x: 0, y: CGFloat(h)); ctx.scaleBy(x: 1, y: -1)
+                UIGraphicsPushContext(ctx)
+                let s = line.size()
+                line.draw(at: CGPoint(x: (width - s.width) / 2, y: (CGFloat(h) - s.height) / 2))
+                UIGraphicsPopContext()
+            }
+            var out: [CGPoint] = []
+            for y in stride(from: 1, to: h, by: 3) {
+                for x in stride(from: 1, to: w, by: 3) where px[(y * w + x) * 4 + 3] > 130 {
+                    out.append(CGPoint(x: CGFloat(x) - width / 2, y: CGFloat(y) - CGFloat(h) / 2))
+                }
+            }
+            words[key] = out
+            return out
+        }
 
         /// Bild klein zeichnen und jeden deckenden Bildpunkt als farbigen Punkt merken.
         static func dots(_ name: String) -> [Dot] {
@@ -253,13 +291,13 @@ struct DotIcon: View {
 
     var body: some View {
         let dots = Sampler.dots(name)
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion || !active || (settled && !ambient))) { context in
+        TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion || !active || (settled && !ambient && !keepDots))) { context in
             let t = context.date.timeIntervalSinceReferenceDate
             let age: Double = (reduceMotion || (settled && !ambient)) ? 10 : t - start
-            let solid: Double = min(1, max(0, (age - 1.45) / 0.6))
+            let solid: Double = keepDots && !reduceMotion ? 0 : min(1, max(0, (age - hold - 1.45) / 0.6))
             ZStack {
                 Canvas { g, canvas in draw(&g, canvas, dots, age, solid) }
-                    .frame(width: size * 2, height: size * 2)
+                    .frame(width: canvasWidth, height: size * 2)
                 Image(name).resizable().scaledToFit()
                     .frame(width: size, height: size)
                     .opacity(solid)
@@ -271,13 +309,18 @@ struct DotIcon: View {
         .modifier(ReplayTap(on: ambient) { Haptics.tap(); replay() })
         .task(id: run) {
             settled = false
-            try? await Task.sleep(nanoseconds: UInt64(Self.total * 1_000_000_000))
+            try? await Task.sleep(nanoseconds: UInt64((Self.total + hold) * 1_000_000_000))
             if !Task.isCancelled { settled = true }
         }
         .onAppear { start = Date.timeIntervalSinceReferenceDate }
         .onChange(of: active) { _, on in if on { replay() } }
         .accessibilityHidden(true)
     }
+
+    private static let wordWidth: CGFloat = 300
+    private var canvasWidth: CGFloat { intro == nil ? size * 2 : max(size * 2, Self.wordWidth + 20) }
+    /// So lange steht das Wort, bevor daraus das Zeichen wird.
+    private var hold: Double { intro == nil || reduceMotion ? 0 : 2.1 }
 
     private func replay() {
         start = Date.timeIntervalSinceReferenceDate
@@ -288,7 +331,9 @@ struct DotIcon: View {
         let s = Double(size)
         let cx = Double(canvas.width) / 2
         let cy = Double(canvas.height) / 2
-        if solid < 1 {
+        if solid < 1, let intro, !reduceMotion {
+            drawWord(&g, dots, Sampler.word(intro, width: Self.wordWidth), age, solid, cx, cy)
+        } else if solid < 1 {
             let dia = s / Double(Sampler.grid) * 0.92
             for d in dots {
                 let a = Double((d.seed &* 7919) % 1000) / 1000
@@ -302,7 +347,7 @@ struct DotIcon: View {
                 let sx = cos(angle) * far
                 let sy = sin(angle) * far
                 let x = sx + (d.x * s - sx) * e
-                let y = sy + (d.y * s - sy) * e
+                let y = sy + (d.y * s - sy) * e + (keepDots ? sin(age * 1.6 + a * 6.28) * 0.006 * s * raw : 0)
                 let w = dia * (0.45 + 0.55 * raw)
                 let alpha = min(1, 0.15 + raw) * (1 - solid)
                 g.fill(Path(ellipseIn: CGRect(x: cx + x - w / 2, y: cy + y - w / 2, width: w, height: w)), with: .color(d.color.opacity(alpha)))
@@ -320,6 +365,34 @@ struct DotIcon: View {
             let y = cy + sin(a) * r * 0.72
             let tone: Color = i % 4 == 0 ? Palette.live : Palette.ink
             g.fill(Path(ellipseIn: CGRect(x: x - w / 2, y: y - w / 2, width: w, height: w)), with: .color(tone.opacity(solid * (0.12 + 0.4 * depth))))
+        }
+    }
+}
+
+extension DotIcon {
+    /// Erst schreibt der Schwarm das Wort in Tinte, dann wandert jeder Punkt in das Zeichen
+    /// und nimmt dessen Farbe an. Zeiten und Kurven wie `DotsIcon.tsx` am Desktop.
+    private func drawWord(_ g: inout GraphicsContext, _ dots: [Dot], _ word: [CGPoint], _ age: Double, _ solid: Double, _ cx: Double, _ cy: Double) {
+        guard !word.isEmpty else { return }
+        let s = Double(size)
+        let dia = s / Double(Sampler.grid) * 0.92
+        func part(_ t: Double, _ d: Double) -> Double { let k = min(1, max(0, (t - d * 0.45) / 0.85)); return 1 - pow(1 - k, 3) }
+        for (n, d) in dots.enumerated() {
+            let a = Double((d.seed &* 7919) % 1000) / 1000
+            let turn = Double(n) * 2.399963
+            let far = s * (0.18 + Double((n * 7919) % 100) / 100 * 0.22)
+            let lit = part(age, a)
+            let k = part(age - hold, a)
+            let w = word[(n * 7919) % word.count]
+            let fx = cos(turn) * far + (Double(w.x) - cos(turn) * far) * lit
+            let fy = sin(turn) * far + (Double(w.y) - sin(turn) * far) * lit
+            let x = fx + (d.x * s - fx) * k
+            let y = fy + (d.y * s - fy) * k + sin(age * 1.6 + a * 6.28) * 0.006 * s * k
+            let size = max(2.4 * (1 - k), dia * max(k, 0.7))
+            let rect = CGRect(x: cx + x - size / 2, y: cy + y - size / 2, width: size, height: size)
+            let alpha = (0.35 + 0.65 * max(k, lit)) * (1 - solid)
+            if k < 1 { g.fill(Path(ellipseIn: rect), with: .color(Palette.ink.opacity(alpha * (1 - k)))) }
+            if k > 0 { g.fill(Path(ellipseIn: rect), with: .color(d.color.opacity(alpha * k))) }
         }
     }
 }

@@ -92,7 +92,10 @@ struct OnboardingView: View {
 
     private var themePage: some View {
         VStack(spacing: 18) {
-            Spacer(minLength: 20)
+            Spacer(minLength: 8)
+            // Nur hier schreiben die Punkte ein Wort, danach sind es reine Zeichen (wie am Desktop).
+            DotIcon(name: "i3d-home", size: 108, ambient: false, active: page == 0, intro: T("Hallo"), keepDots: true)
+                .padding(.bottom, 4)
             Text(T("Hell oder dunkel?")).font(.system(size: 32, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             Text(T("Such dir aus, wie Schifta für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern."))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center).padding(.horizontal, 28)
@@ -102,7 +105,7 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, Metrics.pagePadding)
             Button { withAnimation(.schifta) { state.setTheme(.system) } } label: {
-                Text(T("Wie mein Gerät")).font(Typo.strong).foregroundStyle(state.theme == .system ? .white : Palette.ink)
+                Text(T("Wie mein Gerät")).font(Typo.strong).foregroundStyle(state.theme == .system ? Palette.startGlyph : Palette.ink)
                     .padding(.horizontal, 22).padding(.vertical, 12)
                     .background(state.theme == .system ? Palette.ink : Palette.fill, in: Capsule())
             }
@@ -114,7 +117,7 @@ struct OnboardingView: View {
     private func stepPage(_ step: Step, active: Bool) -> some View {
         VStack(spacing: 34) {
             Spacer()
-            DotIcon(name: step.symbol, size: 170, active: active)
+            DotIcon(name: step.symbol, size: 180, ambient: false, active: active, keepDots: true)
             headline(step.title, step.text)
             Spacer()
         }
@@ -132,7 +135,7 @@ struct OnboardingView: View {
     private var importPage: some View {
         VStack(spacing: 24) {
             Spacer(minLength: 8)
-            DotIcon(name: "i3d-dokumente", size: 110, active: page == 1)
+            DotIcon(name: "i3d-dokumente", size: 110, ambient: false, active: page == 1, keepDots: true)
             headline(T("Nutzt du schon eine andere App?"), T("Dann nehmen wir deine Daten einfach mit."))
             ImportSourceGrid { importFrom = $0 }.padding(.horizontal, Metrics.pagePadding)
             Spacer(minLength: 8)
@@ -143,7 +146,7 @@ struct OnboardingView: View {
     private var reminderPage: some View {
         VStack(spacing: 22) {
             Spacer(minLength: 8)
-            DotIcon(name: "i3d-glocke", size: 96, active: page == last)
+            DotIcon(name: "i3d-glocke", size: 100, ambient: false, active: page == last, keepDots: true)
             headline(T("Erinnerungen"), T("Schicht, Pause und offene Aufgaben, nur wenn es wirklich zählt."))
             ReminderSettings().padding(.horizontal, Metrics.pagePadding)
             Spacer(minLength: 8)
