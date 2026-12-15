@@ -83,7 +83,7 @@ export default function DotsIcon({ src, size = 96, grid = 30, intro }: { src: st
     ctx.scale(dpr, dpr);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dark = document.documentElement.classList.contains("dark");
-    const file = dark ? src.replace("/icons3d/", "/icons3d/dunkel/") : src;
+    const file = src;
     const ink = dark ? [241, 236, 227] : [23, 23, 23];
     let raf = 0;
     let alive = true;
