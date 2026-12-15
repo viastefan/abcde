@@ -39,7 +39,7 @@ function cleanAreas(input: unknown, existing: TaskArea[] = []): TaskArea[] | nul
   const out: TaskArea[] = [];
   for (const raw of input) {
     if (!raw || typeof raw !== "object") return null;
-    const item = raw as { id?: unknown; label?: unknown; icon?: unknown };
+    const item = raw as { id?: unknown; label?: unknown; icon?: unknown; priority?: unknown; hint?: unknown };
     const label = cleanText(item.label, 60);
     if (!label) return null;
     const icon =
@@ -56,6 +56,8 @@ function cleanAreas(input: unknown, existing: TaskArea[] = []): TaskArea[] | nul
       doneBy: prev?.doneBy,
       photoUrl: prev?.photoUrl,
       note: prev?.note,
+      priority: item.priority === "hoch" ? "hoch" : item.priority === "normal" ? undefined : prev?.priority,
+      hint: item.hint !== undefined ? cleanText(item.hint, 200) : prev?.hint,
       photos: prev?.photos,
       notes: prev?.notes,
     });
@@ -172,6 +174,7 @@ export async function POST(req: Request) {
     date: cleanDate(body.date) || todayStr(),
     dueTime: cleanTime(body.dueTime),
     note: cleanText(body.note, 300),
+    ...(user.role === "lead" && body.priority === "hoch" ? { priority: "hoch" as const } : {}),
     areas,
     createdAt: new Date().toISOString(),
   };
@@ -620,6 +623,9 @@ export async function PATCH(req: Request) {
     const note = cleanText(body.note, 300);
     if (note !== undefined) task.note = note;
     if (typeof body.note === "string" && !body.note.trim()) task.note = undefined;
+    if (isAdmin && (body.priority === "hoch" || body.priority === "normal")) {
+      task.priority = body.priority === "hoch" ? "hoch" : undefined;
+    }
     if (body.areas !== undefined) {
       const areas = cleanAreas(body.areas, task.areas);
       if (!areas) return NextResponse.json({ error: "Mindestens ein Bereich wird gebraucht." }, { status: 400 });

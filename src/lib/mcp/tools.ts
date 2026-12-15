@@ -285,7 +285,8 @@ export const MCP_TOOLS: ToolDef[] = [
         date: t.date,
         dueTime: t.dueTime,
         note: t.note,
-        areas: t.areas.map((a) => ({ label: a.label, done: a.done })),
+        priority: t.priority,
+        areas: t.areas.map((a) => ({ label: a.label, done: a.done, priority: a.priority, hint: a.hint, photos: (a.photos || []).length })),
         progress: taskProgress(t),
       }));
       return {
@@ -307,10 +308,24 @@ export const MCP_TOOLS: ToolDef[] = [
         date: { type: "string", description: "Tag YYYY-MM-DD (Standard: heute)" },
         dueTime: { type: "string", description: "Fälligkeits-Uhrzeit HH:MM (optional)" },
         note: { type: "string", description: "Kurze Notiz (optional)" },
+        priority: { type: "string", enum: ["hoch", "normal"], description: "Priorität der ganzen Aufgabe (nur Admins)" },
         areas: {
           type: "array",
-          items: { type: "string" },
-          description: "Bereiche als Checkliste, z. B. [\"Bad\", \"Küche\", \"Boden\"] (Standard: ein Bereich „Aufgabe\")",
+          items: {
+            anyOf: [
+              { type: "string" },
+              {
+                type: "object",
+                required: ["label"],
+                properties: {
+                  label: { type: "string" },
+                  priority: { type: "string", enum: ["hoch", "normal"], description: "hoch = zuerst erledigen, z. B. Toiletten" },
+                  hint: { type: "string", description: "Anweisung dazu, z. B. „hinten rechts besonders gründlich\"" },
+                },
+              },
+            ],
+          },
+          description: "Bereiche als Checkliste: Namen oder Objekte mit Priorität und Hinweis, z. B. [\"Boden\", {\"label\":\"Toiletten\",\"priority\":\"hoch\",\"hint\":\"Spiegel und Armaturen\"}] (Standard: ein Bereich „Aufgabe\")",
         },
       },
     },
@@ -322,17 +337,29 @@ export const MCP_TOOLS: ToolDef[] = [
         const error = "Ein Titel wird gebraucht.";
         return { ok: false, data: { error }, summary: error };
       }
-      const labels = Array.isArray(args.areas)
+      const specs = Array.isArray(args.areas)
         ? (args.areas as unknown[])
-            .map((a) => cleanText(a, 60))
-            .filter((a): a is string => Boolean(a))
+            .map((a) => {
+              if (a && typeof a === "object") {
+                const o = a as { label?: unknown; priority?: unknown; hint?: unknown };
+                const label = cleanText(o.label, 60);
+                return label
+                  ? { label, priority: ctx.isAdmin && o.priority === "hoch" ? ("hoch" as const) : undefined, hint: cleanText(o.hint, 200) }
+                  : null;
+              }
+              const label = cleanText(a, 60);
+              return label ? { label, priority: undefined, hint: undefined } : null;
+            })
+            .filter((a): a is { label: string; priority: "hoch" | undefined; hint: string | undefined } => Boolean(a))
             .slice(0, 24)
         : [];
-      const areas: TaskArea[] = (labels.length ? labels : ["Aufgabe"]).map((label) => ({
+      const areas: TaskArea[] = (specs.length ? specs : [{ label: "Aufgabe", priority: undefined, hint: undefined }]).map((s) => ({
         id: randomUUID(),
-        label,
-        icon: TASK_ICON_KEYS.includes("check") ? "check" : suggestTaskIcon(label),
+        label: s.label,
+        icon: TASK_ICON_KEYS.includes("check") ? "check" : suggestTaskIcon(s.label),
         done: false,
+        ...(s.priority ? { priority: s.priority } : {}),
+        ...(s.hint ? { hint: s.hint } : {}),
       }));
       const task: Task = {
         id: randomUUID(),
@@ -343,6 +370,7 @@ export const MCP_TOOLS: ToolDef[] = [
         date: cleanDate(args.date) || todayStr(),
         dueTime: cleanTime(args.dueTime),
         note: cleanText(args.note, 300),
+        ...(ctx.isAdmin && args.priority === "hoch" ? { priority: "hoch" as const } : {}),
         areas,
         createdAt: new Date().toISOString(),
       };

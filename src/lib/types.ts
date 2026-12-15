@@ -373,6 +373,10 @@ export type TaskArea = {
   note?: string;
   /** Wer den Bereich abgehakt hat (Anzeigename, serverseitig gesetzt). */
   doneBy?: string;
+  /** Priorität des Bereichs (Stefan, 15.12.2026): „hoch" = zuerst, z. B. Toiletten vor dem Boden. */
+  priority?: "hoch" | "normal";
+  /** Anweisung der Leitung zu diesem Bereich, z. B. „Hinten rechts besonders gründlich". */
+  hint?: string;
   /** Alle Fotos zu diesem Bereich (Bereichs-Sheet, 13.12.2026), neueste zuletzt. */
   photos?: AreaPhoto[];
   /** Notizen zu diesem Bereich, neueste zuletzt. */
@@ -449,6 +453,8 @@ export type Task = {
   /** Optionale Fälligkeits-Uhrzeit "HH:MM". */
   dueTime?: string;
   note?: string;
+  /** Priorität der ganzen Aufgabe (nur Leitung setzt sie). */
+  priority?: "hoch" | "normal";
   areas: TaskArea[];
   createdAt: string;
   /** Gesetzt, sobald alle Bereiche abgehakt sind. */
