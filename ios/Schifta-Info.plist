@@ -24,10 +24,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Schifta erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Für Fotos, die du selbst aufnimmst: Rundgang, Geräte, Putzmittel und Belege.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Schifta erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Schifta hört nur zu, wenn du das Gespräch mit Aven öffnest. Es wird keine Aufnahme gespeichert.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

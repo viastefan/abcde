@@ -42,8 +42,8 @@ enum Palette {
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
     static let ink = Color(light: 0x1D1D1F, dark: 0xF1ECE3)
     // Dezenteres, helleres Grau (Stefan, 15.12.2026).
-    static let soft = Color(light: 0x6E6E73, dark: 0xA8A49B)
-    static let faint = Color(light: 0x86868B, dark: 0x8A867D)
+    static let soft = Color(light: 0x626267, dark: 0xA8A49B)
+    static let faint = Color(light: 0x707075, dark: 0x8A867D)
     /// Schifta-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
     static let primary = Color(light: 0x1A1916, dark: 0xF1ECE3)
     /// Kornblume als Fläche.

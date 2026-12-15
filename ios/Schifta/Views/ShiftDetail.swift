@@ -43,6 +43,13 @@ struct ShiftDetailSheet: View {
 
     private var active: Shift? { state.activeShift }
 
+    @ObservedObject private var siteColors = SiteIconStore.shared
+    /// Farbe des Objekts, genau wie auf der Karte „Heute" (Stefan, 15.12.2026, 21:54 Uhr).
+    private var tint: Color {
+        guard let n = siteName, !n.isEmpty else { return Color(hex: 0xC2581F) }
+        return siteColors.color(for: n)
+    }
+
     /// Objektname dieser Schicht.
     private var siteName: String? {
         if let e = entry { return e.label ?? e.title }
@@ -146,7 +153,7 @@ struct ShiftDetailSheet: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             if isLive {
-                ShiftStatusPill(paused: active?.isPaused ?? false, accent: Palette.live, onColor: false)
+                ShiftStatusPill(paused: active?.isPaused ?? false, accent: tint, onColor: false)
             } else {
                 Text(T("Geplant")).font(.pt(14, .heavy)).foregroundStyle(Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 8).background(Palette.fill, in: Capsule())
@@ -209,7 +216,7 @@ struct ShiftDetailSheet: View {
             if shift.isPaused {
                 Button { Haptics.notify(.success); Task { await state.shiftAction("resume", shift: shift) } } label: {
                     Label(T("Pause beenden"), systemImage: "play.fill")
-                        .font(.pt(19, .heavy)).foregroundStyle(Color(hex: 0xA3441A))
+                        .font(.pt(19, .heavy)).foregroundStyle(tint)
                         .frame(maxWidth: .infinity, minHeight: 58).background(Color.white, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
@@ -223,7 +230,7 @@ struct ShiftDetailSheet: View {
                     .buttonStyle(PressStyle())
                     Button { Haptics.firm(); confirmEnd = true } label: {
                         Text(T("Beenden"))
-                            .font(Typo.strong).foregroundStyle(Color(hex: 0xA3441A))
+                            .font(Typo.strong).foregroundStyle(tint)
                             .frame(maxWidth: .infinity, minHeight: 54).background(Color.white, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
@@ -243,7 +250,7 @@ struct ShiftDetailSheet: View {
             LiveGlow(paused: shift.isPaused).clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
         }
         .background(
-            LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
+            CardWave(color: tint, calm: shift.isPaused),
             in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
         )
     }
@@ -262,7 +269,7 @@ struct ShiftDetailSheet: View {
                     } label: {
                         Label(T("Schicht starten"), systemImage: "play.fill")
                             .font(.pt(19, .heavy)).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
+                            .frame(maxWidth: .infinity, minHeight: 58).background(tint, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
                     .disabled(state.busyShift)

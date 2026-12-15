@@ -77,11 +77,28 @@ struct LoginView: View {
                             .onSubmit { submit() }
                             .fieldStyle()
                     } else {
-                        TextField(T("Code"), text: $code)
-                            .keyboardType(.numberPad)
-                            .textContentType(.oneTimeCode)
-                            .focused($focus, equals: .code)
-                            .fieldStyle()
+                        CodeBoxes(code: cleanCode, active: focus == .code, failed: error != nil)
+                            .overlay {
+                                // Das echte Feld liegt unsichtbar darüber: Tippen, Einsetzen
+                                // und der Code-Vorschlag aus der Mail funktionieren wie gewohnt.
+                                TextField("", text: $code)
+                                    .keyboardType(.numberPad)
+                                    .textContentType(.oneTimeCode)
+                                    .focused($focus, equals: .code)
+                                    .foregroundStyle(.clear)
+                                    .tint(.clear)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .contentShape(Rectangle())
+                                    .accessibilityLabel(T("Code"))
+                            }
+                            .onChange(of: code) { old, new in
+                                let digits = String(new.filter(\.isNumber).prefix(6))
+                                if digits != new { code = digits; return }
+                                if error != nil { error = nil }
+                                if digits.count > old.count { Haptics.select() }
+                                // Sechs Ziffern: gleich anmelden.
+                                if digits.count == 6, !needName { submit() }
+                            }
                         if needName {
                             TextField(T("Dein Name"), text: $name)
                                 .textContentType(.name)
@@ -194,6 +211,7 @@ struct LoginView: View {
                     focus = .name
                 } else {
                     error = apiError.localizedDescription
+                    Haptics.notify(.warning)
                 }
             } catch {
                 self.error = error.localizedDescription
@@ -216,5 +234,35 @@ struct LoginView: View {
             }
             loading = false
         }
+    }
+}
+
+/// Sechs ruhige Felder für den Code, wie auf der Website. Das nächste Feld
+/// ist hervorgehoben, ein falscher Code färbt alle leise rot.
+private struct CodeBoxes: View {
+    let code: String
+    let active: Bool
+    let failed: Bool
+
+    var body: some View {
+        let digits = Array(code)
+        HStack(spacing: 8) {
+            ForEach(0..<6, id: \.self) { i in
+                let next = active && i == min(digits.count, 5)
+                Text(i < digits.count ? String(digits[i]) : "")
+                    .font(.pt(26, .heavy))
+                    .monospacedDigit()
+                    .foregroundStyle(failed ? Palette.danger : Palette.ink)
+                    .frame(maxWidth: .infinity, minHeight: 64)
+                    .background(failed ? Palette.danger.opacity(0.08) : Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .strokeBorder(Palette.ink, lineWidth: next && !failed ? 2 : 0)
+                    }
+            }
+        }
+        .animation(.schifta, value: code)
+        .animation(.schifta, value: failed)
+        .accessibilityHidden(true)
     }
 }

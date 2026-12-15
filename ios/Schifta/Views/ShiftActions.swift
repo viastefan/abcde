@@ -78,7 +78,7 @@ enum ShiftAction: String, Identifiable, CaseIterable {
     var id: String { rawValue }
     var image: String {
         switch self {
-        case .krank: return "i3d-glocke"
+        case .krank: return "i3d-krank"
         case .absage: return "i3d-sanduhr"
         case .verschieben: return "i3d-kalender"
         case .frage: return "i3d-chat"

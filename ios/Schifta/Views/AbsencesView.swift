@@ -354,7 +354,7 @@ enum AbsenceKindPick: String, CaseIterable, Identifiable {
     case urlaub, krank, sonstiges
     var id: String { rawValue }
     var title: String { AbsencesView.kindLabel(rawValue) }
-    var image: String { self == .urlaub ? "i3d-kalender" : self == .krank ? "i3d-glocke" : "i3d-sanduhr" }
+    var image: String { self == .urlaub ? "i3d-kalender" : self == .krank ? "i3d-krank" : "i3d-sanduhr" }
 }
 
 // MARK: - Detail mit Foto der Krankmeldung
