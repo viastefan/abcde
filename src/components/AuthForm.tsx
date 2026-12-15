@@ -10,7 +10,6 @@ import { BRAND } from "@/lib/brand";
 import { captureSourceWithCta, sourceQueryString } from "@/lib/source";
 
 import InstallButton from "./InstallButton";
-import { IrisMarkTon } from "./Logo";
 import BrandLogo from "./BrandLogo";
 import LoginMotion from "./LoginMotion";
 
@@ -541,7 +540,6 @@ export default function AuthForm({
 
       {/* Marken-Moment oben (Handy) — unter der Uhr, nie darüber. */}
       <div className="au-brand">
-        <IrisMarkTon size={30} />
         <span>{BRAND.name}</span>
       </div>
 
@@ -550,7 +548,6 @@ export default function AuthForm({
           mit kleinem Pop-up, ganz unten mittig die Datenschutz-Zeile. */}
       <div className="au-desk-top">
         <Link href="/" className="au-desk-logo" aria-label={BRAND.name}>
-          <IrisMarkTon size={30} />
           <span>{BRAND.name}</span>
         </Link>
         <div className="au-docs">

@@ -15,8 +15,8 @@ import Stripe from "stripe";
 import { companyById, companyMembers } from "./company";
 import { updateJson } from "./store";
 import {
-  abrechenbareMitarbeiter, JAHR_BEZAHLTE_MONATE, STAFFEL_AB, TARIFE, TEAM_MINDEST_EUR, TEAM_PREIS_EUR_PRO_PERSON, TEAM_STAFFEL_EUR,
-  ULTRA_MINDEST_EUR, ULTRA_PREIS_EUR_PRO_PERSON, ULTRA_STAFFEL_EUR, ultraRabattFuer, type TarifId,
+  abrechenbareMitarbeiter, EINRICHTUNG_EUR, einstieg, inklusive, JAHR_BEZAHLTE_MONATE, monatspreis, proKopf, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR,
+  ULTRA_STAFFEL_EUR, ultraRabattFuer, type TarifId,
 } from "./tarif";
 import type { Company } from "./types";
 
@@ -35,15 +35,14 @@ const cents = (eur: number) => Math.round(eur * 100);
 /** Stufen so, dass Stripe auf den Cent dasselbe rechnet wie monatspreis(). */
 export function tiersOf(tarif: Paid, interval: Interval): Stripe.PriceCreateParams.Tier[] {
   const k = interval === "year" ? JAHR_BEZAHLTE_MONATE : 1;
-  const full = cents((tarif === "ultra" ? ULTRA_PREIS_EUR_PRO_PERSON : TEAM_PREIS_EUR_PRO_PERSON) ?? 0);
+  const full = cents(proKopf(tarif) ?? 0);
   const less = cents(tarif === "ultra" ? ULTRA_STAFFEL_EUR : TEAM_STAFFEL_EUR);
-  const min = cents(tarif === "ultra" ? ULTRA_MINDEST_EUR : TEAM_MINDEST_EUR);
-  const covered = Math.max(1, Math.floor(min / full));
-  const step = (covered + 1) * full - min;
-  const tiers: Stripe.PriceCreateParams.Tier[] = [{ up_to: covered, flat_amount: min * k, unit_amount: 0 }];
-  // Die erste Person über dem Mindestpreis zahlt nur die Differenz.
-  if (step !== full) tiers.push({ up_to: covered + 1, unit_amount: step * k });
-  tiers.push({ up_to: STAFFEL_AB - 1, unit_amount: full * k }, { up_to: "inf", unit_amount: less * k });
+  const covered = inklusive(tarif);
+  const tiers: Stripe.PriceCreateParams.Tier[] = [{ up_to: covered, flat_amount: cents(einstieg(tarif)) * k, unit_amount: 0 }];
+  // Die erste Person über dem Einstiegspreis zahlt nur die Differenz.
+  tiers.push({ up_to: covered + 1, unit_amount: cents(monatspreis(tarif, covered + 1) - einstieg(tarif)) * k });
+  if (covered + 1 < STAFFEL_AB - 1) tiers.push({ up_to: STAFFEL_AB - 1, unit_amount: full * k });
+  tiers.push({ up_to: "inf", unit_amount: less * k });
   return tiers;
 }
 
@@ -107,7 +106,8 @@ export async function bookPlan(company: Company, tarif: Paid, interval: Interval
     mode: "subscription",
     customer,
     customer_update: { name: "auto", address: "auto" },
-    line_items: [{ price, quantity }],
+    // Einrichtung nur beim ersten Abo dieser Firma.
+    line_items: [{ price, quantity }, ...(company.billing?.subscriptionId ? [] : [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(EINRICHTUNG_EUR[tarif]), tax_behavior: "exclusive" as const, product_data: { name: `Schifta ${TARIFE[tarif].name}: Einrichtung, einmalig` } } }])],
     ...(rabatt ? { discounts: [{ coupon: await couponFor(rabatt) }] } : {}),
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },

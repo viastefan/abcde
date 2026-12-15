@@ -1,3 +1,4 @@
+import { logged, txt } from "@/lib/logged";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { planningSettings } from "@/lib/assignment";
@@ -31,7 +32,7 @@ export async function GET(req: Request) {
   });
 }
 
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const ctx = await adminCompany();
   if ("error" in ctx) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
   const body = await req.json().catch(() => ({}));
@@ -59,3 +60,5 @@ export async function POST(req: Request) {
   });
   return NextResponse.json({ lock });
 }
+
+export const POST = logged("zeiten", runPost, (b) => `Monat ${txt(b.month)} ${b.action === "reopen" ? "wieder geöffnet" : "abgeschlossen"}`);

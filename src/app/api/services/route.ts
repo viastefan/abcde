@@ -1,3 +1,4 @@
+import { logged, von } from "@/lib/logged";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf } from "@/lib/company";
@@ -18,7 +19,7 @@ export async function GET() {
   if (!who) return NextResponse.json({ error: "Nur für die Leitung." }, { status: 403 });
   return NextResponse.json({ today: berlinDateStr(new Date()), due: await companyDue(who.company) });
 }
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const who = await lead();
   if (!who) return NextResponse.json({ error: "Nur für die Leitung." }, { status: 403 });
   const b = await req.json().catch(() => ({}));
@@ -31,3 +32,5 @@ export async function POST(req: Request) {
   if (!ok) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
   return NextResponse.json({ due: await companyDue(who.company) });
 }
+
+export const POST = logged("objekt", runPost, (b) => `Wartung ${b.action === "done" ? "erledigt" : "verschoben"}${von(b.site)}`);

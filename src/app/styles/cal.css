@@ -147,7 +147,7 @@
 /* Kopf der Desktop-Leiste (13.12.2026, 19:30 Uhr) */
 .sb-headrow { height: 40px; }
 .sb-headrow { gap: 6px !important; }
-.sb-word { flex: 1 0 auto !important; overflow: visible !important; font-size: 20px; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+.sb-word { flex: 1 0 auto !important; overflow: visible !important; font-size: 22px; font-weight: 800; letter-spacing: -.045em; line-height: 1.15; }
 .sb-role.sb-role, .sb-tarif {
   display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 999px;
   font-size: 14px; font-weight: 700; line-height: 1;
@@ -944,3 +944,50 @@ html { background: var(--color-paper); }
 @media (min-width:1024px){.cal-days span{font-size:16px}.cal-days b{font-size:28px}.cal-days button{padding:14px 0 12px}.cal-days>i,.cal-days button{border-radius:28px}}
 @media (prefers-reduced-motion:reduce){.cal-days>i{transition:none}}
 .cal-next{display:flex;align-items:center;gap:14px;width:fit-content;max-width:100%;margin:18px auto 0;padding:12px 24px 12px 12px;border-radius:28px;text-align:left;background:var(--pg-card);font-size:15.5px;font-weight:600;color:var(--color-soft);transition:transform .2s}.cal-next:active{transform:scale(.98)}.cal-next b{display:block;font-size:17px;font-weight:740;letter-spacing:-.02em;color:var(--color-ink)}
+
+/* Protokoll (15.12.2026) */
+.prf { display: grid; gap: 28px; }
+.prf > * { min-width: 0; }
+.prf-seal { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 18px; padding: 26px 28px; border-radius: 34px; color: #fff; background: linear-gradient(135deg, #2b2622, #16130f); }
+.prf-shield { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 99px; background: rgb(255 255 255 / .1); color: #7cf2a0; animation: prf-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+.prf-seal.is-bad .prf-shield { color: #ff8a7a; }
+.prf-shield svg { width: 32px; height: 32px; }
+@keyframes prf-pop { from { transform: scale(.7); opacity: 0; } }
+.prf-seal h3 { font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: #fff; }
+.prf-seal p { font-size: 16px; font-weight: 560; color: rgb(255 255 255 / .72); }
+.prf-why { grid-column: 1 / -1; max-width: 62ch; margin-top: 14px; line-height: 1.45; }
+.prf-bar { display: grid; gap: 16px; }
+.prf-bar > * { min-width: 0; }
+.prf-bar input { height: 52px; width: 100%; padding: 0 22px; border-radius: 99px; background: var(--pg-card, var(--color-fill)); font-size: 17px; font-weight: 600; color: var(--color-ink); outline: none; }
+.prf-bar input:focus-visible { box-shadow: 0 0 0 2px var(--color-ink); }
+.prf-chips, .prf-people { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.prf-chips button { display: flex; align-items: center; gap: 8px; flex: none; height: 44px; padding: 0 18px; border-radius: 99px; background: var(--pg-card, var(--color-fill)); font-size: 16px; font-weight: 700; color: var(--color-ink); }
+.prf-chips button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }
+.prf-chips button[aria-pressed="true"] i { color: inherit !important; }
+.prf-people { gap: 16px; padding: 3px; }
+.prf-people button { display: grid; justify-items: center; gap: 6px; flex: none; width: 66px; font-size: 14px; font-weight: 700; color: var(--color-soft); transition: opacity .2s; }
+.prf-people button span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.prf-people button.is-off { opacity: .45; }
+.prf-people button[aria-pressed="true"] { color: var(--color-ink); }
+.prf-people button[aria-pressed="true"] > :first-child { border-radius: 99px; box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 5.5px #c2581f; }
+.prf-day { margin-bottom: 14px; font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+.prf-list { padding: 8px 22px; border-radius: 32px; background: var(--pg-card, var(--color-fill)); }
+.prf-list li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 16px; padding: 14px 0; }
+.prf-list li:not(:last-child)::before { content: ""; position: absolute; left: 19px; top: 58px; bottom: -10px; width: 2px; background: color-mix(in srgb, var(--color-ink) 11%, transparent); }
+.prf-dot { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 99px; color: #fff; }
+.prf-text { font-size: 17px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.prf-sub { margin-top: 2px; font-size: 15px; font-weight: 560; color: var(--color-soft); font-variant-numeric: tabular-nums; }
+.prf-no { display: grid; justify-items: end; align-content: center; font-size: 14px; font-weight: 650; color: var(--color-soft); font-variant-numeric: tabular-nums; }
+.prf-no b { font: 600 14px ui-monospace, monospace; opacity: .75; }
+@media (max-width: 640px) { .prf-list { padding: 6px 16px; } .prf-list li { grid-template-columns: 40px minmax(0, 1fr); } .prf-no { grid-column: 2; grid-auto-flow: column; justify-content: start; gap: 8px; margin-top: -10px; } }
+
+/* Offene Einladung: ein Schein zieht über den grauen Grund, solange gewartet wird. */
+.tp-wait { position: relative; overflow: hidden; border-radius: 22px; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.tp-wait + .tp-wait, li:has(.tp-wait) + li:has(.tp-wait) { margin-top: 6px; }
+.tp-wait::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .85) 50%, transparent 70%); transform: translateX(-100%); animation: tp-wait 2.8s linear infinite; pointer-events: none; }
+.dark .tp-wait::before { background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .1) 50%, transparent 70%); }
+.tp-wait > * { position: relative; }
+.tp-wait.tp-row { padding-inline: 14px; }
+.tp-wait .tp-name { color: var(--color-soft); }
+@keyframes tp-wait { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .tp-wait::before { animation: none; transform: none; } .prf-shield { animation: none; } }

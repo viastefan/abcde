@@ -1,3 +1,4 @@
+import { logged } from "@/lib/logged";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfOwner , adminCompanyOf } from "@/lib/company";
@@ -22,7 +23,7 @@ export async function GET() {
   return NextResponse.json({ planning: company.planning || null });
 }
 
-export async function PUT(req: Request) {
+async function runPut(req: Request) {
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const me = await findUser(session.email);
@@ -44,3 +45,5 @@ export async function PUT(req: Request) {
   const fresh = updated || (await getJson<Company>(companyPath(company.id)));
   return NextResponse.json({ planning: fresh?.planning || planning });
 }
+
+export const PUT = logged("plan", runPut, () => "Planungsregeln geändert");

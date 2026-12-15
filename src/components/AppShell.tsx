@@ -13,6 +13,7 @@ import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
+import ProtocolFeed from "./ProtocolFeed";
 import ShiftDetailHost from "./ShiftDetail";
 import AvenVoice from "./AvenVoice";
 import DayWages from "./DayWages";
@@ -77,7 +78,7 @@ import { useReorder } from "@/lib/useReorder";
 import { useT } from "@/lib/i18n/client";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
-type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market";
+type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market" | "protokoll";
 
 const ICONS: Record<string, ReactNode> = {
   home: <path d="M4 11.5L12 4l8 7.5M6 10v9.5h12V10" />,
@@ -206,6 +207,7 @@ const ICON3D: Record<string, string> = {
   forms: "/icons3d/freigabe.png",
   earnings: "/icons3d/geld.png",
   keys: "/icons3d/schluessel.png",
+  protokoll: "/icons3d/kontrolle.png",
   learn: "/icons3d/zauber.png",
   market: "/icons3d/geld.png",
 };
@@ -275,6 +277,7 @@ const SECTION_TITLES: Record<Section, string> = {
   earnings: "Verdienst",
   learn: "Wissen",
   keys: "Schlüssel",
+  protokoll: "protokoll prüfung verlauf änderungen audit nachweis siegel",
   market: "Marktplatz",
   more: "Mehr",
 };
@@ -1954,7 +1957,7 @@ export default function AppShell({
       "materials",
       "forms",
       "walk",
-      ...(isAdmin ? (["inspections", "assign"] as Section[]) : []),
+      ...(isAdmin ? (["inspections", "assign", "protokoll"] as Section[]) : []),
       "earnings",
       "contracts",
       "invoices",
@@ -1996,7 +1999,7 @@ export default function AppShell({
         { key: "objects", label: sectionTitle("objects"), icon: icon3d("objects", 28), places: ["s:objects", "s:walk", "s:inspections", "s:keys", "s:devices"] },
         { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms"] },
         { key: "admin", label: tabLabel("admin"), icon: icon3d("admin", 28), badge: unread.chat, places: ["t:team", "t:chat", "t:firma"] },
-        { key: "contracts", label: t("hub.office"), icon: icon3d("contracts", 28), places: ["s:contracts", "s:invoices", "s:documents"] },
+        { key: "contracts", label: t("hub.office"), icon: icon3d("contracts", 28), places: ["s:contracts", "s:invoices", "s:documents", "s:protokoll"] },
         { key: "learn", label: sectionTitle("learn"), icon: icon3d("learn", 28), places: ["s:learn", "s:fortschritt"] },
       ]
     : [
@@ -2455,6 +2458,7 @@ export default function AppShell({
                 {section === "invoices" && <InvoicesView />}
                 {section === "earnings" && <><WagesPanel /><PdfTiles only={isAdmin ? ["times", "history", "all"] : ["pay", "times", "history", "all"]} /></>}
                 {section === "walk" && <WalkView />}
+                {section === "protokoll" && isAdmin && <ProtocolFeed />}
                 {section === "keys" && <KeysPanel />}
                 {section === "market" && <MarketView />}
                 {section === "inspections" && isAdmin && <InspectionsView hideTitle />}

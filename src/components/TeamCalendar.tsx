@@ -4,7 +4,7 @@ import { useT } from "@/lib/i18n/client";
 import { useCallback, useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
 import type { Absence } from "@/lib/types";
 import Iris from "./Iris";
-import { IrisLoader } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 import { useSiteColors } from "@/lib/site-look";
 import ObjectIcon from "./ObjectIcon";
 import Avatar from "./Avatar";
@@ -623,7 +623,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     );
   }
 
-  if (!loaded) return <IrisLoader text={tr("cal.loading")} />;
+  if (!loaded) return <WordLoader text={tr("cal.loading")} />;
 
   const peopleForNew = data.members.filter((m) => m.email !== "me");
 

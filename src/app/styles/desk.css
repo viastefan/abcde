@@ -136,7 +136,7 @@
 .au-desk-top, .au-legal-bottom { display: none; }
 @media (min-width: 1024px) {
   .au-root .au-desk-top { display: flex; align-items: center; justify-content: space-between; position: absolute; top: 0; left: 0; right: 0; z-index: 5; padding: 26px clamp(32px, 4vw, 64px) 0; }
-  .au-root .au-desk-logo { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: var(--au-ink, var(--color-ink)); text-decoration: none; }
+  .au-root .au-desk-logo { display: inline-flex; align-items: center; font-size: 24px; font-weight: 800; letter-spacing: -0.045em; color: var(--au-ink, var(--color-ink)); text-decoration: none; }
   .au-root .au-sheet .au-mark { display: none; }
   .au-docs { position: relative; }
   .au-docs-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--au-card, var(--color-fill)); color: var(--au-ink, var(--color-ink)); transition: transform .2s cubic-bezier(.32,.72,0,1), opacity .2s; }

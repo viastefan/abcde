@@ -1,3 +1,4 @@
+import { logged, von } from "@/lib/logged";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
@@ -57,7 +58,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ notes: all.slice(0, 30) });
 }
 
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { site?: string; text?: string };
   const ctx = await context(String(body.site || ""));
   if ("error" in ctx) return ctx.error;
@@ -89,3 +90,5 @@ export async function POST(req: Request) {
   );
   return NextResponse.json({ note });
 }
+
+export const POST = logged("objekt", runPost, (b) => `Übergabe notiert${von(b.site)}`);

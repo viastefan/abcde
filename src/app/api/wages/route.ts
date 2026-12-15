@@ -5,9 +5,11 @@ import { notifyUser } from "@/lib/notify";
 import { recordProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { validMonth } from "@/lib/teamstats";
-import { approveWage, getEmployment, lastMonths, markPaid, PAY_METHOD_LABEL, revokeWage, wageLines, type PayMethod } from "@/lib/wages";
+import { approveWage, getWage, getEmployment, lastMonths, markPaid, PAY_METHOD_LABEL, revokeWage, wageLines, type PayMethod } from "@/lib/wages";
 
 const euro = (v: number) => v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+
+const monthName = (m: string) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
 
 /**
  * Löhne (14.12.2026). GET: die Leitung sieht alle Monatslöhne eines
@@ -75,6 +77,19 @@ export async function POST(req: Request) {
     }
     if (body.action === "pay") {
       const method = (["ueberweisung", "bar", "lohnbuero"] as const).includes(body.method as PayMethod) ? (body.method as PayMethod) : "ueberweisung";
+      // Ausgezahlt ohne vorherige Freigabe: beides in einem Schritt (Stefan, 15.12.2026).
+      if (!(await getWage(company.id, month, email))) {
+        const ok = await approveWage(company, me, me, month, email);
+        await recordProtocol(company.id, {
+          kind: "wage.approve",
+          actorEmail: me.email,
+          actorName: me.name,
+          summary: `Lohn ${month} für ${ok.name} mit der Auszahlung freigegeben: ${euro(ok.amount)} brutto aus ${ok.shifts} Schichten`,
+          refType: "wage",
+          refId: `${month}:${email}`,
+          digest: ok.proofDigest,
+        });
+      }
       const rec = await markPaid(company, me, month, email, {
         method,
         reference: typeof body.reference === "string" ? body.reference : undefined,
@@ -89,7 +104,8 @@ export async function POST(req: Request) {
         refId: `${month}:${email}`,
         digest: rec.proofDigest,
       });
-      await notifyUser({ userEmail: email, companyId: company.id, kind: "time.decision", title: "Dein Lohn ist ausgezahlt", body: `${euro(rec.amount)} für ${month}, ${PAY_METHOD_LABEL[method]}.`, mail: true }).catch(() => undefined);
+      // Ohne Betrag: die Nachricht steht auch auf dem Sperrbildschirm.
+      await notifyUser({ userEmail: email, companyId: company.id, kind: "wage.paid", title: "Dein Lohn ist da", body: `${monthName(month)}, ${PAY_METHOD_LABEL[method]}. Den Betrag siehst du unter Verdienst.`, mail: true }).catch(() => undefined);
       return NextResponse.json({ ok: true, record: rec });
     }
     if (body.action === "revoke") {

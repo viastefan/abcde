@@ -261,7 +261,7 @@ export default function TeamInvites() {
             const token = it.row?.token || it.link?.token;
             return (
               <li key={it.key}>
-                <button type="button" className="tp-row" aria-expanded={open} onClick={() => setOpenKey(open ? null : it.key)}>
+                <button type="button" className={`tp-row ${it.tone === "open" ? "tp-wait" : ""}`} aria-expanded={open} onClick={() => setOpenKey(open ? null : it.key)}>
                   <span className={`tp-dot is-${it.tone}`} aria-hidden />
                   <span className="tp-text">
                     <span className="tp-name">{it.title}</span>

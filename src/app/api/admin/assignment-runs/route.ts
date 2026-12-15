@@ -1,3 +1,4 @@
+import { logged } from "@/lib/logged";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { autoApplyRun, createRun, decideProposal, listRuns } from "@/lib/assignment";
@@ -27,7 +28,7 @@ export async function GET() {
   return NextResponse.json({ runs: await listRuns(ctx.company.id) });
 }
 
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const ctx = await adminCompany();
   if ("error" in ctx) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
   // Auto-Einteilung ist Ultra-exklusiv (Stefan, 11.12.2026, 20:27 Uhr):
@@ -99,3 +100,5 @@ export async function POST(req: Request) {
   });
   return NextResponse.json({ run });
 }
+
+export const POST = logged("plan", runPost, (b) => (b.action === "auto" ? "Woche automatisch geplant" : b.action === "decide" ? "Vorschlag für einen Einsatz entschieden" : "Vorschläge für die Woche erstellt"));

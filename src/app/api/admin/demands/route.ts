@@ -1,3 +1,4 @@
+import { logged, von } from "@/lib/logged";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
@@ -25,7 +26,7 @@ export async function GET() {
   return NextResponse.json({ demands: await listDemands(ctx.company.id) });
 }
 
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const ctx = await adminCompany();
   if ("error" in ctx) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
   const body = await req.json().catch(() => ({}));
@@ -86,7 +87,7 @@ export async function POST(req: Request) {
   return NextResponse.json({ demand });
 }
 
-export async function DELETE(req: Request) {
+async function runDelete(req: Request) {
   const ctx = await adminCompany();
   if ("error" in ctx) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
   const id = new URL(req.url).searchParams.get("id");
@@ -94,3 +95,7 @@ export async function DELETE(req: Request) {
   await removeDemand(ctx.company.id, id);
   return NextResponse.json({ ok: true });
 }
+
+export const POST = logged("plan", runPost, (b) => (b.action === "derive" ? "Bedarf aus Putzplänen übernommen" : `Bedarf gespeichert${von(b.siteName)}`));
+
+export const DELETE = logged("plan", runDelete, () => "Bedarf gelöscht");

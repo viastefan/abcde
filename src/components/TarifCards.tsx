@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ChurnAsk, { type ChurnValue } from "./ChurnAsk";
 import { useT } from "@/lib/i18n/client";
-import { TARIFE, euro, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
+import { EINRICHTUNG_EUR, TARIFE, euro, jahresProMonat, proKopf, tarifIdOf, ultraRabattFuer, type TarifId } from "@/lib/tarif";
 
 type Stand = { tarif: TarifId; isOwner: boolean; ultraJemals?: boolean; ultraRabattProzent?: number };
 
@@ -95,7 +95,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
         {(Object.keys(TARIFE) as TarifId[]).map((id) => {
           const aktiv = aktuell === id;
           const upgrade = STUFE[id] > STUFE[aktuell];
-          const voll = proKopf(id);
+          const voll = id === "free" ? null : year && bill.on && aktuell === "free" ? jahresProMonat(proKopf(id) ?? 0) : proKopf(id);
           const rabatt = id === "ultra" && aktuell !== "ultra" ? ultraRabattFuer(stand) : id === "ultra" ? stand?.ultraRabattProzent || 0 : 0;
           const preis = voll === null ? 0 : rabatt ? Math.round(voll * (100 - rabatt)) / 100 : voll;
           return (
@@ -119,7 +119,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
                 <span className="tc2-price">{euro(preis).replace(/\s?€$/, "")}</span>
                 <span className="tc2-cur">
                   <b>€</b>
-                  {voll !== null ? <span>{t("tarif.perHead")}</span> : <span>{t("tarif.forever")}</span>}
+                  {voll !== null ? <span>{t("tarif.perMonth")}</span> : <span>{t("tarif.forever")}</span>}
                 </span>
               </div>
               {rabatt > 0 && voll !== null && aktuell !== "ultra" && (
@@ -127,6 +127,7 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
                   {t("tarif.insteadOf")} <s>{euro(voll)}</s>, {t("tarif.youSave", { n: rabatt })}
                 </p>
               )}
+              {id !== "free" && aktuell === "free" && <p className="tc2-satz relative">{t("tarif.setup", { p: euro(EINRICHTUNG_EUR[id]) })}</p>}
               <ul className="tc2-list relative">
                 {TARIFE[id].features.slice(0, 4).map((p, fi) => (
                   <li key={p}>

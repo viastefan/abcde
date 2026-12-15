@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import type { AppNotification, NotificationKind } from "@/lib/types";
 import EmptyState from "./EmptyState";
 
-import { IrisLoader } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 function timeLabel(iso: string): string {
   const d = new Date(iso);
   const today = new Date().toDateString() === d.toDateString();
@@ -24,6 +24,7 @@ const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
   "cover.assigned": "#1a1916",
   "form.submitted": "#1a1916",
   assignment: "#1a1916",
+  "wage.paid": "#2f9a5c",
   "time.decision": "#6b6560",
   inspection: "#4e4337",
   "absence.request": "#6b6560",
@@ -179,7 +180,7 @@ export default function NotificationsBell({
             )}
           </div>
           {!loaded ? (
-            <IrisLoader size={26} />
+            <WordLoader size={26} />
           ) : items.length === 0 ? (
             <EmptyState compact title="Alles ruhig." sub="Neue Hinweise erscheinen hier — du bist auf dem neuesten Stand." />
           ) : (

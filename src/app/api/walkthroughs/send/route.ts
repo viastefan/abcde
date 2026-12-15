@@ -1,3 +1,4 @@
+import { logged } from "@/lib/logged";
 import { NextResponse } from "next/server";
 import { esc, mailLayout, sendMail } from "@/lib/mail";
 import { currentUser } from "@/lib/session";
@@ -9,7 +10,7 @@ const walkPath = (email: string, id: string) =>
 const walkPrefix = (email: string) => `tmax/walks/${encodeURIComponent(email.toLowerCase())}/`;
 
 /** Rundgang-Bericht an die Gegenseite mailen (automatisch nach Abschluss). */
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
@@ -51,3 +52,5 @@ export async function POST(req: Request) {
   await putJson(walkPath(user.email, walk.id), walk);
   return NextResponse.json({ walk });
 }
+
+export const POST = logged("objekt", runPost, () => "Rundgang-Bericht verschickt");

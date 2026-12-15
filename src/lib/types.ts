@@ -1418,6 +1418,7 @@ export type NotificationKind =
   | "swap.decision" // Tausch freigegeben/abgelehnt (an beide Seiten)
   | "report" // neuer Bericht (Rundgang fertig / Session-Bericht gesendet)
   | "invite" // Einladung erhalten / neues Mitglied beigetreten
+  | "wage.paid" // Lohn ist ausgezahlt (an den Mitarbeiter)
   | "time.decision" // Zeiten freigegeben / zurückgeschickt (an den Mitarbeiter)
   | "inspection" // neue Kontrolle/Rundgang zu einem Objekt
   | "geo.flag" // Start außerhalb des Orts-Radius (an den Admin)

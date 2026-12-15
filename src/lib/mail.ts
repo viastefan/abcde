@@ -93,17 +93,12 @@ export function mailLayout(opts: {
   const securityNote = opts.securityNote
     ? `<p style="font-family:${FONT};font-size:12.5px;line-height:1.5;color:#999999;margin:28px 0 0;">${esc(opts.securityNote)}</p>`
     : "";
-  // Kopf: IRIS-Zeichen + Wortmarke (Logo-Entscheid 16:39 Uhr — die
-  // Punkte-Kugel ist das Logo, auch in Mails; Bild vom eigenen Server,
-  // Text-Wortmarke bleibt als Fallback daneben stehen).
-  const mark = APP_URL
-    ? `<td style="padding-right:12px;"><img src="${APP_URL}/icons/mail-logo.png?v=2" width="40" height="40" alt="" style="display:block;" /></td>`
-    : "";
+  // Kopf: nur der Schriftzug (Marke ohne Zeichen, 15.12.2026).
   return `<!doctype html><html><body style="margin:0;padding:0;background:#f5f5f4;">${preheader}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 10px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:24px;">
       <tr><td style="padding:28px 22px;word-break:break-word;overflow-wrap:anywhere;">
-        <table role="presentation" cellpadding="0" cellspacing="0"><tr>${mark}<td style="font-family:${FONT};font-size:21px;font-weight:800;color:#111111;letter-spacing:-0.02em;">${esc(BRAND.name)}</td></tr></table>
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="font-family:${FONT};font-size:21px;font-weight:800;color:#111111;letter-spacing:-0.02em;">${esc(BRAND.name)}</td></tr></table>
         <h1 style="font-family:${FONT};font-size:26px;line-height:1.15;font-weight:800;color:#111111;margin:24px 0 12px;">${esc(opts.headline)}</h1>
         ${greeting}${leadHtml}
         ${opts.extra || ""}${more}

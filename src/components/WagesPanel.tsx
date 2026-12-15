@@ -238,6 +238,8 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
   };
 
   const l = line;
+  // Auszahlen geht auch ohne Freigabe vorab, sobald es freigegebene Zeiten gibt.
+  const canPay = !!l && (l.status === "freigegeben" || (l.status === "offen" && l.shifts > 0));
   return (
     <Sheet open={!!l} onClose={onClose} label={l ? l.name : f.t("wages.wage")}>
       {l && !contract && (
@@ -257,7 +259,7 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
             <p className="mt-3 text-[15px] font-semibold text-ink">{f.t("wages.changedSince")}</p>
           )}
 
-          {l.status === "freigegeben" && (
+          {canPay && (
             <div className="mt-5">
               <div className="flex flex-wrap gap-2">
                 {(["ueberweisung", "bar", "lohnbuero"] as const).map((m) => (
@@ -283,14 +285,15 @@ function LeadSheet({ line, month, onClose, onDone }: { line: Line | null; month:
                 {f.t("wages.createContract")}
               </button>
             )}
-            {l.status === "offen" && (
-              <button type="button" disabled={busy || l.shifts === 0} onClick={() => void act({ action: "approve" })} className="w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-paper disabled:opacity-50">
-                {l.shifts === 0 ? f.t("wages.noApprovedTimes") : f.t("wages.approveFor", { name: l.name.split(" ")[0] })}
+            {canPay && (
+              <button type="button" disabled={busy} onClick={() => void act({ action: "pay", method, reference })} className="w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-paper disabled:opacity-50">
+                {f.t("wages.payTell")}
               </button>
             )}
-            {l.status === "freigegeben" && (
-              <button type="button" disabled={busy} onClick={() => void act({ action: "pay", method, reference })} className="w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-paper disabled:opacity-50">
-                {f.t("wages.markPaid", { name: l.name.split(" ")[0] })}
+            {canPay && <p className="pb-1 text-center text-[14px] font-medium text-soft">{f.t("wages.payTellSub", { name: l.name.split(" ")[0] })}</p>}
+            {l.status === "offen" && (
+              <button type="button" disabled={busy || l.shifts === 0} onClick={() => void act({ action: "approve" })} className="w-full rounded-full bg-fill py-3 text-[16px] font-semibold text-ink disabled:opacity-50">
+                {l.shifts === 0 ? f.t("wages.noApprovedTimes") : f.t("wages.approveOnly")}
               </button>
             )}
             {l.status === "freigegeben" && (

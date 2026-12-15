@@ -97,8 +97,7 @@ export default function InviteLandingPage() {
       </div>
       <div className="flex flex-1 flex-col justify-center py-6">
         <div className="animate-rise flex flex-col items-center text-center">
-          <Logo size={88} />
-          <p className="mt-4 text-[30px] font-bold tracking-tight">{BRAND.name}</p>
+          <Logo size={50} />
           <h1 className="mt-8 text-headline font-bold tracking-tight">Du wurdest eingeladen</h1>
         </div>
 

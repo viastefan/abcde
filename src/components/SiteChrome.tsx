@@ -104,7 +104,7 @@ export async function SiteFooter() {
     <footer className="site-foot mx-auto w-full max-w-6xl px-5 py-14 text-soft sm:px-8 sm:py-20 lg:px-10">
       <div className="flex flex-col gap-12">
         <div>
-          <Logo size={30} animated={false} live />
+          <Logo size={34} />
           <p className="mt-5 max-w-[380px] leading-[1.5]">
             {t("site.footer.text")}
           </p>

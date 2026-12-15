@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSiteLook } from "@/lib/site-look";
 import ObjectIcon from "../ObjectIcon";
 import Avatar from "../Avatar";
-import { IrisLoader } from "../IrisMoments";
+import { WordLoader } from "../Logo";
 import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
 import ObjectFileView from "./ObjectFile";
 import { Tag, type ObjectRow } from "./shared";
@@ -92,7 +92,7 @@ export default function ObjectsView({
       </header>
 
       {rows === null ? (
-        <IrisLoader className="mt-10 py-16" />
+        <WordLoader className="mt-10 py-16" />
       ) : rows.length === 0 ? (
         <div className="task-card mt-8 flex flex-col items-center rounded-[26px] px-6 py-12 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}

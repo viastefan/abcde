@@ -8,7 +8,7 @@ import PlanWithAi from "../PlanWithAi";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../Avatar";
 import ObjectIcon from "../ObjectIcon";
-import { IrisLoader } from "../IrisMoments";
+import { WordLoader } from "../Logo";
 import { SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
 import { INVITE_EVENT } from "../InviteSheet";
 import KeysPanel, { KeyIcon } from "../KeysPanel";
@@ -95,7 +95,7 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
     return error ? (
       <Calm action={<SoftButton onClick={() => void load()}>Nochmal</SoftButton>}>{error}</Calm>
     ) : (
-      <IrisLoader className="py-24" />
+      <WordLoader className="py-24" />
     );
   }
 

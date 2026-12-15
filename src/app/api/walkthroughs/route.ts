@@ -1,3 +1,4 @@
+import { logged, von } from "@/lib/logged";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
@@ -52,7 +53,7 @@ export async function GET() {
 }
 
 /** Rundgang starten. */
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
@@ -74,7 +75,7 @@ export async function POST(req: Request) {
 }
 
 /** addEntry | finish | delete */
-export async function PATCH(req: Request) {
+async function runPatch(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
@@ -159,3 +160,7 @@ export async function PATCH(req: Request) {
   }
   return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
 }
+
+export const POST = logged("objekt", runPost, (b) => `Rundgang begonnen${von(b.title)}`);
+
+export const PATCH = logged("objekt", runPatch, (b) => (b.action === "finish" ? "Rundgang abgeschlossen" : b.action === "delete" ? "Rundgang gelöscht" : null));

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Sheet from "./Sheet";
-import IrisFusion from "./IrisFusion";
+import { WordLoader } from "./Logo";
 import SuccessSeal from "./SuccessSeal";
 
 /**
@@ -117,7 +117,7 @@ export default function CompanySetupSheet({
   return (
     <Sheet open={open} onClose={close} label={mode === "create" ? "Firma anlegen" : "Einladung nutzen"}>
       {fusing && !done ? (
-        <IrisFusion label={name.trim() || "Deine Firma"} />
+        <WordLoader size={30} className="py-20" text={`${name.trim() || "Deine Firma"} wird angelegt`} />
       ) : done ? (
         <div className="py-6 text-center">
           <SuccessSeal size={64} />

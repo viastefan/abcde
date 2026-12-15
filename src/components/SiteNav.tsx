@@ -76,7 +76,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
       <header className="sticky top-0 z-50 w-full bg-paper text-ink">
         <div className="relative flex h-14 items-center justify-between px-4 sm:px-6 lg:px-10">
           <Link href="/" aria-label={t("site.nav.home")} className="shrink-0">
-            <Logo size={30} animated={false} className="tracking-[-0.03em]" />
+            <Logo size={32} />
           </Link>
           <nav
             className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 text-[14.5px] font-[560] tracking-[-0.005em] text-soft min-[1180px]:flex"

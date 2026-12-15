@@ -174,3 +174,5 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Verlauf einer Schicht ist ein Band (`ShiftEvents.tsx`, `ShiftEventsList`), keine Liste mit Punkten.
 - Aufrunden gibt es nicht mehr, nur das Zurücknehmen alter Fälle.
 - App-Icon: weiße Iris auf Orange (`public/icons/icon-any.svg`, iOS `AppIcon`).
+- Marke (15.12.2026): nur der Schriftzug „Schifta" (`Logo.tsx`), kein Zeichen. Laden = `WordLoader`. Die Iris steht nur für Aven. Icons: `scripts/gen_wordmark_icons.py`.
+- Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 899 / 1.499 einmalig; alles in `lib/tarif.ts`.

@@ -1,3 +1,4 @@
+import { logged, txt, von } from "@/lib/logged";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
@@ -29,7 +30,7 @@ export async function GET() {
 }
 
 /** Rechnung aus den erfassten Zeiten eines Zeitraums + Vertrags erzeugen. */
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
@@ -147,7 +148,7 @@ export async function POST(req: Request) {
 }
 
 /** status | delete | dueDate */
-export async function PATCH(req: Request) {
+async function runPatch(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
@@ -197,3 +198,7 @@ export async function PATCH(req: Request) {
   }
   return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
 }
+
+export const POST = logged("rechnung", runPost, (_b, d) => `Rechnung geschrieben${von((d.invoice as Record<string, unknown>)?.number)}`);
+
+export const PATCH = logged("rechnung", runPatch, (b, d) => `Rechnung ${{ delete: "gelöscht", status: "Status geändert", dueDate: "Zahlungsziel geändert" }[txt(b.action)] || "geändert"}${von((d.invoice as Record<string, unknown>)?.number)}`);

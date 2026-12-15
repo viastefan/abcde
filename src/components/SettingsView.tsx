@@ -41,7 +41,7 @@ import AvailabilityView from "./AvailabilityView";
 // unten in den Einstellungen wird nicht mehr angezeigt.
 import { ErrorNote } from "./UiStates";
 
-import { IrisLoader } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 import ChurnAsk, { type ChurnValue } from "./ChurnAsk";
 type Panel = "main" | "downloads" | "profil" | "verfuegbarkeit" | "datenschutz" | "lizenzen" | "sprache" | "konnektoren" | "geraete" | "tarif" | "erscheinungsbild" | "standort" | "benachrichtigungen" | "kinutzung" | "loehne" | "adminwechsel";
 
@@ -888,7 +888,7 @@ export default function SettingsView({
               )}
             </li>
           ))}
-          {deviceSessions === null && <li><IrisLoader size={24} inline /></li>}
+          {deviceSessions === null && <li><WordLoader size={24} inline /></li>}
           {deviceSessions !== null && deviceSessions.length === 0 && (
             <li className="text-sm text-soft">{t("st.noSessions")}</li>
           )}
