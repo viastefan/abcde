@@ -1280,7 +1280,7 @@ function MyDay({
             onClick={() => void send(k)}
             className="flex min-h-[64px] items-center justify-center rounded-full bg-fill px-4 text-[16px] font-bold text-ink transition active:scale-[0.97] disabled:opacity-50"
           >
-            {busy === k ? <span className="shift-start-spin" aria-hidden /> : k === "urlaub" ? "Urlaub eintragen" : "Krank melden"}
+            {busy === k ? <WordLoader size={20} /> : k === "urlaub" ? "Urlaub eintragen" : "Krank melden"}
           </button>
         ))}
       </div>
