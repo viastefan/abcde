@@ -1127,11 +1127,20 @@ export default function Clock({
                 ? timerText(serverNow() - new Date(openBreak.startAt).getTime())
                 : timerText(Math.max(0, grossActive - breakMsTotal(active, nowMs)))}
             </span>
-            <button onClick={() => act(active.status === "paused" ? "resume" : "pause")} disabled={busy} className={`shift-pill ${active.status === "paused" ? "is-resume" : "is-pause"}`}>
-              {active.status === "paused" ? tr("shift.continue") : tr("shift.pause")}
+            <button
+              onClick={() => act(active.status === "paused" ? "resume" : "pause")}
+              disabled={busy}
+              aria-label={active.status === "paused" ? tr("shift.continue") : tr("shift.pause")}
+              className={`shift-pill shift-ico ${active.status === "paused" ? "is-resume" : "is-pause"}`}
+            >
+              {active.status === "paused" ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" /></svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="6" y="5" width="4.2" height="14" rx="1.4" /><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" /></svg>
+              )}
             </button>
-            <button onClick={() => act("stop")} disabled={busy} className="shift-pill is-stop">
-              {busy ? tr("shift.ending") : tr("shift.end")}
+            <button onClick={() => act("stop")} disabled={busy} aria-label={busy ? tr("shift.ending") : tr("shift.end")} className="shift-pill shift-ico is-stop">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><rect x="5.5" y="5.5" width="13" height="13" rx="3.2" /></svg>
             </button>
           </div>,
           document.body,

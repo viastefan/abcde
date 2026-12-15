@@ -2646,7 +2646,7 @@ html:not(.dark) { --color-faint: #67635a; }
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
 }
-.dark .au-root {
+.dark .au-root[data-keep-dark] {
   --au-ground: #141311;
   --au-card: #1f1e1b;
   --au-fill: #2a2824;
@@ -5228,3 +5228,29 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 .dark .home-qk button svg, .dark .home-qk a svg { color: #f08a4b; }
 .dark .ab-bar-used { background: #f08a4b; }
 .dark .oc2-live { color: #f08a4b; }
+
+/* ── Admin-Bereiche (15.12.2026): fünf Teile (Team, Zeiten, Planung, Löhne, Firma),
+   ruhiger Umschalter ohne Anschnitt, Schnellzugriff als feste Kachel-Reihe. ── */
+.tm-seg { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 4px; margin-top: 14px; background: var(--color-fill); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.tm-seg-b { height: 40px; font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; padding: 0 2px; white-space: nowrap; }
+.tm-seg-b.is-on { background: var(--color-paper); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 4px 14px -6px rgba(0,0,0,.18); }
+@media (min-width: 1024px) { .tm-seg { max-width: 560px; } }
+.ld-page { margin-top: 18px; }
+@media (max-width: 1023.98px) {
+  /* Schnellzugriff: 4 Kacheln pro Zeile, nichts wird angeschnitten, kein Seitwärts-Wischen */
+  .home-qk .qk { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 2px; overflow: visible; }
+  .home-qk .qk-b { min-width: 0; padding: 10px 2px 8px; }
+  .home-qk .qk-t { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* ── Anmelden Handy (15.12.2026): alles hell, echte Menschen im Hintergrund, kleiner Kopf, rundere Karte ── */
+.au-photo { opacity: 0; transform: scale(1.04); transition: opacity 1.1s ease, transform 6.5s ease-out; object-position: 50% 28%; }
+.au-photo.is-on { opacity: 1; transform: scale(1.1); }
+.au-root .au-bg-dim { background: linear-gradient(180deg, rgba(250,250,250,.92) 0%, rgba(250,250,250,.55) 12%, rgba(250,250,250,0) 28%, rgba(250,250,250,0) 60%, rgba(250,250,250,.35) 100%); }
+.dark .au-root .au-bg-dim { background: linear-gradient(180deg, rgba(250,250,250,.92) 0%, rgba(250,250,250,.55) 12%, rgba(250,250,250,0) 28%, rgba(250,250,250,0) 60%, rgba(250,250,250,.35) 100%); }
+.au-root .au-brand { top: calc(var(--au-safe-top) + 12px); left: 18px; gap: 7px; font-size: 17px; font-weight: 800; letter-spacing: -.03em; color: #171410; }
+.au-root .au-brand svg, .au-root .au-brand canvas, .au-root .au-brand img { width: 22px; height: 22px; }
+.au-root .au-start { border-radius: 48px 48px 0 0; padding-top: 14px; background: #fff; color: #171410; box-shadow: 0 -24px 60px -28px rgba(0,0,0,.35); }
+@media (max-width: 1023.98px) { .au-root .au-sheet { border-radius: 48px 48px 0 0; } }
+/* Anmelden hell: Iris-Zeichen dunkel statt hell */
+.au-root .au-brand svg { filter: invert(1) brightness(.2); }

@@ -696,13 +696,18 @@ function SitePopover({
   // Natives iOS-Menü (Stefan, 14.12.2026, 00:33 Uhr): schwebt direkt
   // unter dem Projektnamen, Liquid Glass, Haken links, Bild/Symbol
   // rechts, Abschnitte mit breiter Trennfuge wie in iOS 26.
-  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const [at, setAt] = useState<{ left: number; top: number; width: number } | null>(null);
   useLayoutEffect(() => {
     const t = document.querySelector<HTMLElement>("[data-site-trigger]");
     const r = t?.getBoundingClientRect();
     if (!r || r.width === 0) return;
-    const w = Math.min(320, window.innerWidth - 24);
-    setAt({ left: Math.max(12, Math.min(r.left - 6, window.innerWidth - w - 12)), top: r.bottom + 8 });
+    // Handy: ganze Breite (8 px Rand), Desktop: 380 px breit unter dem Namen.
+    if (window.innerWidth < 640) {
+      setAt({ left: 8, top: r.bottom + 8, width: window.innerWidth - 16 });
+      return;
+    }
+    const w = Math.min(380, window.innerWidth - 24);
+    setAt({ left: Math.max(12, Math.min(r.left - 6, window.innerWidth - w - 12)), top: r.bottom + 8, width: w });
   }, []);
   const tick = (on: boolean) => (
     <span className={`im-tick ${on ? "is-on" : ""}`} aria-hidden>
@@ -752,7 +757,7 @@ function SitePopover({
         className="im-menu"
         role="menu"
         aria-label="Projekt wählen"
-        style={at ? { left: at.left, top: at.top } : undefined}
+        style={at ? { left: at.left, top: at.top, width: at.width } : undefined}
       >
         {companyName && (
           <p className="im-head">

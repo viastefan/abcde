@@ -1298,7 +1298,7 @@ export default function HomeView({
         const briefSite = siteFilter || todaysTasks.find((t) => t.siteName)?.siteName || todaysEntries.find((e) => e.label)?.label || "";
         return briefSite ? <SiteBriefing site={briefSite} /> : null;
       })()}
-      {startSlot && <EarningsCard />}
+      {startSlot && <EarningsCard hideForLead />}
       {!startSlot && displayActive && (
         <section
           className="person-card mt-6 flex w-full flex-col rounded-card bg-white p-5 text-left card-soft"

@@ -59,7 +59,9 @@ function Lines({ r }: { r: Row }) {
   );
 }
 
-export default function EarningsCard() {
+/** `page`: Lohn-Übersicht im Admin-Bereich „Löhne" (Leitung). `hideForLead`:
+ *  im Dashboard zeigt die Leitung die Löhne nicht mehr, sie stehen im Admin. */
+export default function EarningsCard({ page = false, hideForLead = false }: { page?: boolean; hideForLead?: boolean } = {}) {
   const [data, setData] = useState<Data | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
@@ -72,7 +74,10 @@ export default function EarningsCard() {
       alive = false;
     };
   }, []);
-  if (!data || data.rows.length === 0) return null;
+  if (!data || data.rows.length === 0) {
+    return page && data ? <p className="mt-6 text-[15px] text-soft">Noch keine Zeiten in diesem Monat.</p> : null;
+  }
+  if (hideForLead && data.role !== "member") return null;
 
   if (data.role === "member") {
     const r = data.rows[0];
@@ -92,10 +97,11 @@ export default function EarningsCard() {
 
   const total = data.rows.reduce((t, r) => t + (r.totalAmount ?? 0), 0);
   return (
-    <section className="mt-6 rounded-card bg-white p-5 card-soft" aria-label="Löhne">
+    <section className={`mt-6 rounded-card bg-white p-5 card-soft ${page ? "ld-page" : ""}`} aria-label="Löhne">
       <h2 className="text-[22px] font-extrabold leading-tight tracking-tight">
         Löhne {monthName(data.month)}. <span className="text-soft">{euro(total)}.</span>
       </h2>
+      {page && <p className="mt-1 text-[14px] text-soft">{data.rows.length} Personen · Tippe auf einen Namen für Zuschläge und Boni.</p>}
       <ul className="mt-3 divide-y divide-line">
         {data.rows.map((r) => (
           <li key={r.email}>

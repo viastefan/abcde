@@ -21,6 +21,7 @@ import { EmptyState } from "./UiStates";
 
 import { IrisLoader } from "./IrisMoments";
 import { DateInput, TimeInput } from "./TimeField";
+import EarningsCard from "./EarningsCard";
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
 
@@ -114,11 +115,12 @@ type SystemStatus = {
   festagConfigured: boolean;
 };
 
-type TeamViewId = "team" | "zeiten" | "plan" | "firma";
+type TeamViewId = "team" | "zeiten" | "plan" | "loehne" | "firma";
 const TEAM_VIEWS: [TeamViewId, string][] = [
   ["team", "Team"],
   ["zeiten", "Zeiten"],
   ["plan", "Planung"],
+  ["loehne", "Löhne"],
   ["firma", "Firma"],
 ];
 const HASH_VIEW: Record<string, TeamViewId> = {
@@ -1553,6 +1555,7 @@ export default function AdminView() {
       </>)}
 
       {view === "plan" && <AdminPlanning />}
+      {view === "loehne" && <EarningsCard page />}
     </section>
   );
 }

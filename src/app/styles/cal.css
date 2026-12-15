@@ -881,3 +881,37 @@ html { background: var(--color-paper); }
 
 .shift-dock-lbl { font-size: 14px; font-weight: 700; color: var(--color-soft); }
 .shift-dock-time { min-width: 0; }
+
+/* Schicht-Leiste (15.12.2026): Tasten als runde Symbole, die Zeit wird nie abgeschnitten. */
+.shift-dock { gap: 10px; padding: 8px 8px 8px 18px; }
+.shift-dock .shift-dock-time { flex: 0 0 auto; font-size: clamp(18px, 5.4vw, 22px); font-variant-numeric: tabular-nums; }
+.shift-dock .shift-dock-lbl, .shift-dock .shift-dock-dot { flex: 0 0 auto; }
+.shift-dock .shift-ico { flex: 0 0 auto; width: 48px; height: 48px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+.shift-dock .shift-ico.is-resume { background: #ee8a4b; color: #1a1209; box-shadow: none; }
+.shift-dock .shift-ico.is-pause { background: color-mix(in srgb, var(--color-ink) 9%, transparent); color: var(--color-ink); }
+.shift-dock .shift-ico.is-stop { background: var(--color-ink); color: var(--color-paper); }
+.shift-dock .shift-dock-time + .shift-ico { margin-left: auto; }
+@media (max-width: 1023px) { .shift-dock { justify-content: flex-start; gap: 8px; } .shift-dock .shift-dock-time + .shift-ico { margin-left: auto; } }
+
+/* Projekt-Menü modern (15.12.2026): breiter, mobil volle Breite, größere Bild-Kacheln, aktive Zeile hinterlegt. */
+.im-menu { border-radius: 32px; padding: 10px 8px 8px; max-height: min(74dvh, 640px); background: rgba(253, 252, 249, .9); transform-origin: 40px -8px; }
+.dark .im-menu { background: rgba(32, 30, 27, .92); }
+.im-head { padding: 8px 14px 10px; font-size: 13px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--color-faint); }
+.im-sec { display: flex; flex-direction: column; gap: 2px; }
+.im-sec + .im-sec { border-top: 0; margin-top: 8px; padding-top: 8px; box-shadow: 0 -1px 0 rgba(26, 25, 22, .07); }
+.dark .im-sec + .im-sec { box-shadow: 0 -1px 0 rgba(255, 255, 255, .08); }
+.im-menu .im-row { min-height: 60px; gap: 12px; padding: 8px 12px; border-radius: 22px; }
+.im-menu .im-row + .im-row::before { display: none; }
+.im-menu .im-row[aria-checked="true"] { background: rgba(26, 25, 22, .06); }
+.dark .im-menu .im-row[aria-checked="true"] { background: rgba(255, 255, 255, .08); }
+.im-menu .im-title { font-size: 17.5px; font-weight: 700; }
+.im-menu .im-sub { font-size: 14px; }
+.im-menu .im-tick { order: 3; width: 20px; }
+.im-menu .im-ic { width: 44px; height: 44px; border-radius: 14px; background: var(--color-fill); overflow: visible; }
+.im-menu .im-ic img { width: 44px; height: 44px; border-radius: 14px; }
+.im-menu .im-search { height: 44px; margin: 0 4px 8px; border-radius: 16px; }
+@media (max-width: 639.98px) { .im-menu { left: 8px; right: 8px; width: auto; } }
+.im-menu .im-ic { order: -1; }
+.im-menu .im-row[role="menuitemcheckbox"][aria-checked="true"] { background: transparent; }
+.im-menu { background: rgba(253, 252, 249, .97); }
+.dark .im-menu { background: rgba(32, 30, 27, .97); }

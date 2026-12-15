@@ -46,8 +46,7 @@ function AppleIcon() {
 }
 
 // EIN ruhiger Loop aus den Szenen der App (14.12.2026) statt Stock-Filmen.
-const LOGIN_SLIDES = ["/media/login/loop.mp4"];
-const POSTER = "/media/login/loop-poster.jpg";
+const LOGIN_PHOTOS = ["/photos/portrait-kraft-1.jpg", "/photos/einsatz-anfahrt-1.jpg", "/photos/buero-kunde-1.jpg", "/photos/team-einsatz-2.jpg"];
 const LAST_KEY = "schifta:last-login";
 
 /**
@@ -57,21 +56,16 @@ const LAST_KEY = "schifta:last-login";
  * <img> stehen — ein Bild kann keinen Knopf zeigen.
  */
 function LoginVideo() {
-  const idx = 0;
-  const [playing, setPlaying] = useState(false);
-  const [blocked, setBlocked] = useState(false);
-  const fade = true;
-  const ref = useRef<HTMLVideoElement>(null);
-
+  // Echte Menschen im Hintergrund (Stefan, 15.12.2026): ruhige Foto-Folge
+  // statt Video, sanftes Überblenden mit langsamem Zoom.
+  const [idx, setIdx] = useState(0);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setBlocked(true);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => setIdx((i) => (i + 1) % LOGIN_PHOTOS.length), 5200);
+    return () => window.clearInterval(t);
   }, []);
-
-  // Statusleiste = Farbe des Videos (14.12.2026): oberer Streifen des
-  // aktuellen Bildes, mit dem Abdunkel-Verlauf gemischt, als Theme-Farbe.
+  // Statusleiste = Seitenfarbe (hell).
   useEffect(() => {
-    const v = ref.current;
-    if (!v || blocked) return;
     const tick = () => {
       const root = document.querySelector<HTMLElement>(".au-root");
       const ground = root ? getComputedStyle(root).getPropertyValue("--au-ground").trim() : "";
@@ -80,53 +74,16 @@ function LoginVideo() {
       window.dispatchEvent(new Event("schifta:sheet"));
     };
     tick();
-    const t = window.setInterval(tick, 700);
     return () => {
-      window.clearInterval(t);
       delete document.documentElement.dataset.authColor;
     };
-  }, [blocked, playing]);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!v || blocked) return;
-    // WebKit übernimmt die muted-EIGENSCHAFT aus dem Attribut nicht immer —
-    // ohne sie blockt es Autoplay. Darum ausdrücklich setzen.
-    v.muted = true;
-    v.defaultMuted = true;
-    v.setAttribute("muted", "");
-    v.setAttribute("playsinline", "");
-    v.setAttribute("webkit-playsinline", "");
-    const p = v.play();
-    if (p) p.catch(() => setBlocked(true));
-  }, [idx, blocked]);
-
+  }, []);
   return (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={POSTER} alt="" className="au-media" />
-      {!blocked && (
-        <video
-          ref={ref}
-          key={idx}
-          src={LOGIN_SLIDES[idx]}
-          poster={POSTER}
-          autoPlay
-          muted
-          loop
-          playsInline
-          controls={false}
-          disablePictureInPicture
-          disableRemotePlayback
-          preload="auto"
-          tabIndex={-1}
-          aria-hidden
-          onPlaying={() => setPlaying(true)}
-          onError={() => setBlocked(true)}
-          className="au-media au-video-el"
-          style={{ opacity: playing && fade ? 1 : 0 }}
-        />
-      )}
+      {LOGIN_PHOTOS.map((src, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={src} src={src} alt="" className={`au-media au-photo ${i === idx ? "is-on" : ""}`} loading={i === 0 ? "eager" : "lazy"} />
+      ))}
     </>
   );
 }
