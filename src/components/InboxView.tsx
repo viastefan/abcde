@@ -47,6 +47,10 @@ const KIND_ICON: Record<string, string> = {
   "room.done": "freigabe",
   "device.due": "geraet",
   "game.reward": "pokal",
+  "market.new": "geld",
+  "market.booked": "geld",
+  "market.decision": "geld",
+  "market.message": "chat",
 };
 
 type ModuleId = "freigaben" | "schichten" | "team" | "system";
@@ -73,7 +77,7 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
   {
     id: "schichten",
     title: "Schichten & Einsätze",
-    kinds: ["assignment", "cover.assigned", "shift.start", "shift.done", "shift.reminder", "plan.release", "plan.response", "geo.flag", "inspection"],
+    kinds: ["market.new", "market.booked", "market.decision", "market.message", "assignment", "cover.assigned", "shift.start", "shift.done", "shift.reminder", "plan.release", "plan.response", "geo.flag", "inspection"],
   },
   { id: "team", title: "Team & Chat", kinds: ["chat.message", "invite"] },
   { id: "system", title: "Berichte & System", kinds: ["report", "room.done", "service.due", "device.due", "game.reward", "contract.deadline"] },

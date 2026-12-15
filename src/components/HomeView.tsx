@@ -29,6 +29,7 @@ import LiveShiftTimer from "./LiveShiftTimer";
 import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
 import FirstSetup from "./FirstSetup";
+import MarketView from "./MarketView";
 import FirstSteps from "./FirstSteps";
 import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
@@ -225,6 +226,7 @@ export default function HomeView({
   const [company, setCompany] = useState<{ name: string } | null | undefined>(undefined);
   const [counts, setCounts] = useState({ absences: 0, materials: 0, forms: 0 });
   // Offene Einladungen an dieses Konto (nur solange es keine Firma hat).
+  const [freelance, setFreelance] = useState(false);
   const [pendingInvites, setPendingInvites] = useState<{ token: string; companyName: string; inviterName: string; role: string }[]>([]);
   const [inviteBusy, setInviteBusy] = useState("");
   const [inviteError, setInviteError] = useState("");
@@ -469,6 +471,7 @@ export default function HomeView({
           setCompanySites((d.company?.sites || []) as JobSite[]);
           setCompanyMembers((d.members || []) as { name: string; email: string; memberRole?: string; avatarUrl?: string }[]);
           setPendingInvites(Array.isArray(d.pendingInvites) ? d.pendingInvites : []);
+          setFreelance(d.freelance === true);
         }
       })();
     };
@@ -613,8 +616,8 @@ export default function HomeView({
   // schließen, bevor der Erfolgsmoment erscheint).
   const [setupStarted, setSetupStarted] = useState(false);
   useEffect(() => {
-    if (company === null && pendingInvites.length === 0 && !onboardingLater) setSetupStarted(true);
-  }, [company, pendingInvites.length, onboardingLater]);
+    if (company === null && !freelance && pendingInvites.length === 0 && !onboardingLater) setSetupStarted(true);
+  }, [company, freelance, pendingInvites.length, onboardingLater]);
   useEffect(() => {
     try {
       setOnboardingLater(sessionStorage.getItem("schifta:onboarding-later") === "1");
@@ -931,6 +934,9 @@ export default function HomeView({
       ))}
     </nav>
   );
+
+  // Selbstständig ohne Firma: „Heute" ist der Marktplatz.
+  if (company === null && freelance && pendingInvites.length === 0) return <MarketView home />;
 
   return (
     <div>

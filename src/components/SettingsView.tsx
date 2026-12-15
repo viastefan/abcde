@@ -22,6 +22,7 @@ import TarifCards from "./TarifCards";
 import WagesPanel from "./WagesPanel";
 import AccountDownloads from "./PdfShare";
 import ImportWizard from "./ImportWizard";
+import BrandLogo from "./BrandLogo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LANGS, LANG_NAMES } from "@/lib/i18n/core";
 import { setLang, useT } from "@/lib/i18n/client";
@@ -988,7 +989,8 @@ export default function SettingsView({
           {tarifStand?.companyName && (
             <GroupRow icon="loehne" title={tarifStand.isOwner ? t("settings.wages") : t("settings.earnings")} onClick={() => setPanel("loehne")} />
           )}
-          <GroupRow icon="plug" title={t("settings.konnektoren")} onClick={() => setPanel("konnektoren")} />
+          <GroupRow icon="loehne" title={t("section.market")} onClick={() => { window.dispatchEvent(new Event("schifta:close-settings")); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "market" } })); }} />
+          <GroupRow icon="plug" title={t("settings.konnektoren")} onClick={() => setPanel("konnektoren")} control={<span className="st-ki" aria-hidden>{(["claude", "openai", "meta", "cursor"] as const).map((b) => <i key={b}><BrandLogo id={b} size={17} /></i>)}<i className="is-plus">+</i></span>} />
           {tarifStand?.isOwner && (
             <GroupRow icon="kinutzung" title={t("settings.aiUsage")} onClick={() => setPanel("kinutzung")} />
           )}

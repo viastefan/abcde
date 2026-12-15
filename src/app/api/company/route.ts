@@ -61,7 +61,7 @@ export async function GET() {
     // Noch ohne Firma: offene Einladungen an dieses Konto gleich mitgeben —
     // die Home bietet sie mit einem Tipp an (kein Code, kein Mail-Umweg).
     const pendingInvites = await pendingInvitesFor(me.email);
-    return NextResponse.json({ company: null, members: [], isOwner: false, pendingInvites });
+    return NextResponse.json({ company: null, members: [], isOwner: false, pendingInvites, freelance: me.freelance === true });
   }
   const members = await companyMembers(company.id);
   const owner = await findUser(company.ownerEmail);

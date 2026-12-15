@@ -77,6 +77,17 @@ const INDEX: { place: Place; normPlace: string }[] = [
  * Ortssuche: Ziffern → PLZ-Präfix; Text → Ortsname (Präfix-Treffer
  * zuerst, dann Enthält-Treffer). Maximal `limit` Ergebnisse.
  */
+/** Nächster Ort zu Koordinaten (nur Deutschland, Ortsmitte). */
+export function nearestPlace(lat: number, lng: number): string {
+  let best = "", d = Infinity;
+  const k = Math.cos((lat * Math.PI) / 180);
+  for (const r of ROWS) {
+    const x = (r[4] - lng) * k, y = r[3] - lat, q = x * x + y * y;
+    if (q < d) { d = q; best = r[1]; }
+  }
+  return d < 0.1 ? best : "";
+}
+
 export function searchPlaces(query: string, limit = 8): Place[] {
   const q = query.trim();
   if (q.length < 2) return [];

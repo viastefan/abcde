@@ -79,6 +79,8 @@ export type StoredUser = {
    * eine Herkunft mitbringt.
    */
   source?: Source;
+  /** Hat ein Marktplatz-Profil und braucht keine Firma (lib/market.ts). */
+  freelance?: boolean;
   /** Firma, der dieser Nutzer beigetreten ist (Beitritt per Einladungs-Code). */
   companyId?: string;
   /** Weitere Arbeitgeber (lib/employers); der gewählte steht oben am Konto. */
@@ -1441,6 +1443,10 @@ export type NotificationKind =
   | "handover.note" // Übergabe-Notiz am Objekt (an die Kolleginnen und Kollegen)
   | "shift.request" // Person möchte einen Einsatz absagen oder verschieben (an die Leitung)
   | "shift.decision" // Leitung hat darüber entschieden (an die Person)
+  | "market.new" // Neuer Auftrag in der Nähe (Marktplatz, an Selbstständige)
+  | "market.booked" // Jemand nimmt an, fragt an oder springt ab (an den Betrieb, im Team an alle)
+  | "market.decision" // Zusage, Absage, Auftrag abgesagt (an Selbstständige)
+  | "market.message" // Nachricht zu einem Auftrag
   | "note.damage"; // Schaden/Mangel gemeldet (an den Admin) bzw. behoben (an den Melder)
 
 export type AppNotification = {

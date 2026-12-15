@@ -1,0 +1,253 @@
+import { randomBytes, randomUUID } from "crypto";
+import { distanceMeters } from "./geo";
+import { GIG_KINDS, RADII, TEAM_MAX, gigMinutes, overlaps, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
+import { notifyUser } from "./notify";
+import { berlinDateStr, berlinWallMs } from "./planist";
+import { nearestPlace, searchPlaces } from "./places";
+import { getJson, listJson, putJson, updateJson } from "./store";
+import type { Company, ScheduleEntry, StoredUser } from "./types";
+
+/**
+ * Speicher und Regeln des Marktplatzes (Formen: lib/market-data.ts).
+ * - Genaue Adresse, Objektname und Kontakt sieht nur, wer eine Zusage hat.
+ * - Wer im Betrieb angestellt ist, sieht dessen Aufträge nicht (keine
+ *   Scheinselbstständigkeit neben dem Arbeitsvertrag).
+ * - Schifta nimmt kein Geld an; bezahlt wird direkt zwischen beiden Seiten.
+ * - Demo-Aufträge und echte Aufträge sehen einander nie.
+ */
+export type Booking = PersonLite & { size: number; team?: { id: string; name: string; people: PersonLite[] }; status: BookingStatus; at: string; late?: boolean; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating };
+export type Gig = {
+  id: string; companyId: string; companyName: string; demo?: boolean; postedBy: string; title: string; kind: GigKind; date: string; start: string; end: string; pay: Pay; spots: number;
+  mode: "sofort" | "auswahl"; note?: string; material: boolean; zip: string; city: string; lat: number; lng: number; address?: string; site?: string; cancelled?: boolean; createdAt: string; bookings: Booking[];
+};
+export type Person = PersonLite & { zip: string; city: string; lat: number; lng: number; radiusKm: number; kinds: GigKind[]; about?: string; active: boolean; demo?: boolean; createdAt: string; teamId?: string };
+export type Team = { id: string; name: string; code: string; owner: string; people: PersonLite[]; createdAt: string };
+
+const low = (s: string) => s.trim().toLowerCase();
+const enc = (s: string) => encodeURIComponent(low(s));
+const gigPath = (id: string) => `tmax/market/gigs/${id}.json`;
+const personPath = (email: string) => `tmax/market/people/${enc(email)}.json`;
+const teamPath = (id: string) => `tmax/market/teams/${id}.json`;
+export const txt = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+export class MarketError extends Error { constructor(message: string, public status = 400) { super(message); } }
+
+export const listGigs = async (demo: boolean) => (await listJson<Gig>("tmax/market/gigs/")).filter((g) => Boolean(g.demo) === demo);
+export const getGig = (id: string) => (/^[\w-]{8,64}$/.test(id) ? getJson<Gig>(gigPath(id)) : Promise.resolve(null));
+export const getPerson = (email: string) => getJson<Person>(personPath(email));
+export const getTeam = (id?: string) => (id ? getJson<Team>(teamPath(id)) : Promise.resolve(null));
+
+const endMs = (g: Gig) => berlinWallMs(g.date, g.start) + gigMinutes(g) * 60_000;
+export const takenOf = (g: Gig) => g.bookings.filter((b) => b.status === "bestaetigt").reduce((a, b) => a + b.size, 0);
+export const stateOf = (g: Gig): GigView["state"] => (g.cancelled ? "abgesagt" : endMs(g) < Date.now() ? "vorbei" : takenOf(g) >= g.spots ? "voll" : "offen");
+const avg = (l: (Rating | undefined)[]) => { const s = l.filter((r): r is Rating => Boolean(r)); return s.length ? { stars: Math.round((s.reduce((a, r) => a + r.stars, 0) / s.length) * 10) / 10, ratings: s.length } : { ratings: 0 }; };
+const inTeam = (b: Booking, email: string) => low(b.email) === email || Boolean(b.team?.people.some((p) => low(p.email) === email));
+
+function card(p: Person | null, b: PersonLite, all: Gig[]): PersonCard {
+  const email = low(b.email);
+  const own = all.flatMap((g) => g.bookings.filter((x) => inTeam(x, email)).map((x) => ({ g, x })));
+  const jobs = own.filter(({ g, x }) => x.status === "bestaetigt" && stateOf(g) === "vorbei").length;
+  const broken = own.filter(({ x }) => x.late).length;
+  return { email: b.email, name: p?.name || b.name, avatarUrl: p?.avatarUrl || b.avatarUrl, city: p?.city || "", about: p?.about, kinds: p?.kinds || [], ...avg(own.map(({ x }) => x.forWorker)), jobs, kept: jobs + broken > 2 ? Math.round((jobs / (jobs + broken)) * 100) : 100, since: p?.createdAt || "" };
+}
+
+export function personView(p: Person, all: Gig[]): PersonView {
+  return { ...card(p, p, all), zip: p.zip, lat: p.lat, lng: p.lng, radiusKm: p.radiusKm, active: p.active };
+}
+
+/** Ein Auftrag aus Sicht einer Person. `full` = der Betrieb selbst. */
+export function gigView(g: Gig, email: string, all: Gig[], people: Map<string, Person>, opts: { full?: boolean; from?: { lat: number; lng: number } } = {}): GigView {
+  const view = (b: Booking): BookingView => ({ person: card(people.get(low(b.email)) || null, b, all), size: b.size, ...(b.team ? { team: { name: b.team.name, people: b.team.people } } : {}), status: b.status, at: b.at, messages: b.messages, forWorker: b.forWorker, forLead: b.forLead });
+  const mineB = opts.full ? undefined : [...g.bookings].reverse().find((b) => inTeam(b, email));
+  const open = opts.full || mineB?.status === "bestaetigt";
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const own = all.filter((x) => x.companyId === g.companyId);
+  return {
+    id: g.id, title: g.title, kind: g.kind, date: g.date, start: g.start, end: g.end, pay: g.pay, spots: g.spots, taken: takenOf(g), mode: g.mode, ...(g.note ? { note: g.note } : {}), material: g.material, zip: g.zip, city: g.city,
+    lat: open ? g.lat : round(g.lat), lng: open ? g.lng : round(g.lng),
+    ...(opts.from ? { km: Math.max(1, Math.round(distanceMeters(opts.from, g) / 1000)) } : {}),
+    company: { name: g.companyName, ...avg(own.flatMap((x) => x.bookings.map((b) => b.forLead))), jobs: own.filter((x) => stateOf(x) === "vorbei" && takenOf(x) > 0).length },
+    createdAt: g.createdAt, state: stateOf(g),
+    ...(open ? { ...(g.address ? { address: g.address } : {}), ...(g.site ? { site: g.site } : {}), contact: g.postedBy } : {}),
+    ...(mineB ? { mine: view(mineB) } : {}),
+    ...(opts.full ? { bookings: g.bookings.filter((b) => b.status !== "zurueck").map(view) } : {}),
+  };
+}
+
+/** Eigene Betriebe einer Person: deren Aufträge bleiben unsichtbar. */
+export const employersIds = (u: StoredUser, own?: Company | null) => new Set([u.companyId, u.homeCompanyId, own?.id, ...(u.memberships || []).map((m) => m.companyId)].filter(Boolean) as string[]);
+
+export function placeOf(v: unknown): { zip: string; city: string; lat: number; lng: number } | null {
+  const r = (v || {}) as Record<string, unknown>;
+  const q = txt(r.zip, 10) || txt(r.city, 60);
+  if (!q) return null;
+  const hits = searchPlaces(q, 12);
+  const hit = hits.find((h) => h.zip === txt(r.zip, 10) && low(h.place) === low(txt(r.city, 60))) || hits.find((h) => low(h.place) === low(txt(r.city, 60))) || hits[0];
+  return hit ? { zip: hit.zip, city: hit.place, lat: hit.lat, lng: hit.lng } : null;
+}
+
+export async function savePerson(u: StoredUser, demo: boolean, raw: Record<string, unknown>): Promise<Person> {
+  const old = await getPerson(u.email);
+  const place = raw.place ? placeOf(raw.place) : old;
+  if (!place) throw new MarketError("Sag uns zuerst, wo du arbeitest.");
+  if (!old && raw.business !== true) throw new MarketError("Bitte bestätige, dass du selbstständig arbeitest.");
+  const next: Person = {
+    email: low(u.email), name: u.name, ...(u.avatarUrl ? { avatarUrl: u.avatarUrl } : {}), zip: place.zip, city: place.city, lat: place.lat, lng: place.lng,
+    radiusKm: RADII.includes(Number(raw.radiusKm)) ? Number(raw.radiusKm) : old?.radiusKm || 25,
+    kinds: Array.isArray(raw.kinds) ? GIG_KINDS.filter((k) => (raw.kinds as unknown[]).includes(k)) : old?.kinds || [],
+    ...("about" in raw ? (txt(raw.about, 300) ? { about: txt(raw.about, 300) } : {}) : old?.about ? { about: old.about } : {}),
+    active: typeof raw.active === "boolean" ? raw.active : old?.active ?? true, ...(demo ? { demo: true } : {}), createdAt: old?.createdAt || new Date().toISOString(), ...(old?.teamId ? { teamId: old.teamId } : {}),
+  };
+  await putJson(personPath(u.email), next);
+  return next;
+}
+
+export async function postGig(company: Company, u: StoredUser, raw: Record<string, unknown>): Promise<Gig> {
+  const date = txt(raw.date, 10), start = txt(raw.start, 5), end = txt(raw.end, 5);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(end) || start === end) throw new MarketError("Datum, Beginn und Ende fehlen noch.");
+  if (berlinWallMs(date, start) < Date.now()) throw new MarketError("Der Beginn liegt schon in der Vergangenheit.");
+  if (date > berlinDateStr(new Date(Date.now() + 120 * 86_400_000))) throw new MarketError("Höchstens 120 Tage im Voraus.");
+  const kind = GIG_KINDS.includes(raw.kind as GigKind) ? (raw.kind as GigKind) : null;
+  if (!kind) throw new MarketError("Welche Art von Reinigung ist es?");
+  const pay = (raw.pay || {}) as Record<string, unknown>;
+  const amount = Math.round(Number(String(pay.amount ?? "").replace(",", ".")) * 100) / 100;
+  const type = pay.type === "fest" ? "fest" : "stunde";
+  const minutes = gigMinutes({ start, end });
+  if (minutes > 720) throw new MarketError("Ein Auftrag dauert höchstens 12 Stunden.");
+  // Unter dem Mindestlohn der Branche geht nichts raus, auch nicht als Festpreis.
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 20_000 || (type === "stunde" ? amount : amount / (minutes / 60)) < 15) throw new MarketError("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.");
+  const spots = Math.min(20, Math.max(1, Math.round(Number(raw.spots) || 1)));
+  const s = (company.sites || []).find((x) => x.id === raw.siteId);
+  const place = s ? null : placeOf(raw.place);
+  if (!s && !place) throw new MarketError("Wo ist der Auftrag?");
+  const gig: Gig = {
+    id: randomUUID(), companyId: company.id, companyName: company.name, ...(company.demo ? { demo: true } : {}), postedBy: low(u.email), title: txt(raw.title, 80) || "", kind, date, start, end, pay: { type, amount }, spots,
+    mode: raw.mode === "sofort" ? "sofort" : "auswahl", ...(txt(raw.note, 600) ? { note: txt(raw.note, 600) } : {}), material: raw.material !== false,
+    zip: s?.zip || place?.zip || "", city: s?.city || place?.city || (s ? nearestPlace(s.lat, s.lng) : "") || (s ? (s.address || "").split(",").pop()?.replace(/\d+/g, "").trim() || "" : ""), lat: s?.lat ?? place!.lat, lng: s?.lng ?? place!.lng,
+    ...(s ? { site: s.name, ...(s.address ? { address: s.address } : {}) } : txt(raw.address, 160) ? { address: txt(raw.address, 160) } : {}), createdAt: new Date().toISOString(), bookings: [],
+  };
+  await putJson(gigPath(gig.id), gig);
+  return gig;
+}
+
+/** Allen in der Nähe Bescheid sagen, die diese Arbeit suchen. */
+export async function announce(gig: Gig, staff: Set<string>) {
+  const people = (await listJson<Person>("tmax/market/people/")).filter((p) => p.active && Boolean(p.demo) === Boolean(gig.demo) && !staff.has(low(p.email)) && (!p.kinds.length || p.kinds.includes(gig.kind)) && distanceMeters(p, gig) <= p.radiusKm * 1000);
+  for (const p of people.slice(0, 300)) {
+    const pay = gig.pay.type === "fest" ? `${gig.pay.amount} €` : `${gig.pay.amount} €/h`;
+    await notifyUser({ userEmail: p.email, kind: "market.new", title: `Neuer Auftrag in ${gig.city}`, body: `${gig.start} bis ${gig.end}, ${pay}, ${Math.max(1, Math.round(distanceMeters(p, gig) / 1000))} km entfernt` }).catch(() => undefined);
+  }
+}
+
+async function change(id: string, fn: (g: Gig) => Gig): Promise<Gig> {
+  const saved = await updateJson<Gig>(gigPath(id), (g) => (g ? fn(structuredClone(g)) : undefined));
+  if (!saved) throw new MarketError("Diesen Auftrag gibt es nicht mehr.", 404);
+  return saved;
+}
+
+export async function takeGig(id: string, u: StoredUser, asTeam: boolean, demo: boolean, employers: Set<string>): Promise<{ gig: Gig; booking: Booking }> {
+  const me = await getPerson(u.email);
+  if (!me) throw new MarketError("Leg zuerst dein Profil an, dann kannst du annehmen.", 409);
+  const gig = await getGig(id);
+  if (!gig || Boolean(gig.demo) !== demo) throw new MarketError("Diesen Auftrag gibt es nicht mehr.", 404);
+  if (employers.has(gig.companyId)) throw new MarketError("Das ist ein Auftrag deines eigenen Betriebs.", 403);
+  const team = asTeam ? await getTeam(me.teamId) : null;
+  if (asTeam && (!team || low(team.owner) !== low(u.email))) throw new MarketError("Für ein Team nimmt an, wer es gegründet hat.", 403);
+  const people = team ? team.people : [{ email: low(u.email), name: u.name, ...(u.avatarUrl ? { avatarUrl: u.avatarUrl } : {}) }];
+  // Niemand doppelt: andere Zusagen und der eigene Dienstplan.
+  const all = await listGigs(demo);
+  for (const p of people) {
+    const e = low(p.email);
+    const who = people.length > 1 ? `${p.name.split(" ")[0]} hat` : "Du hast";
+    if (all.some((g) => g.id !== gig.id && !g.cancelled && overlaps(g, gig) && g.bookings.some((b) => b.status === "bestaetigt" && inTeam(b, e)))) throw new MarketError(`${who} zu dieser Zeit schon einen Auftrag.`, 409);
+    const plan = await listJson<ScheduleEntry>(`tmax/schedule/${enc(e)}/`);
+    if (plan.some((x) => x.endTime && overlaps({ date: x.date, start: x.startTime, end: x.endTime }, gig))) throw new MarketError(`${who} zu dieser Zeit schon eine Schicht.`, 409);
+  }
+  const booking: Booking = { email: low(u.email), name: u.name, ...(u.avatarUrl ? { avatarUrl: u.avatarUrl } : {}), size: people.length, ...(team ? { team: { id: team.id, name: team.name, people } } : {}), status: gig.mode === "sofort" ? "bestaetigt" : "angefragt", at: new Date().toISOString(), messages: [] };
+  const saved = await change(id, (g) => {
+    if (stateOf(g) === "abgesagt") throw new MarketError("Dieser Auftrag wurde abgesagt.", 409);
+    if (stateOf(g) !== "offen") throw new MarketError("Da war jemand schneller, der Auftrag ist vergeben.", 409);
+    if (people.some((p) => g.bookings.some((b) => (b.status === "angefragt" || b.status === "bestaetigt") && inTeam(b, low(p.email))))) throw new MarketError("Du bist bei diesem Auftrag schon dabei.", 409);
+    if (takenOf(g) + booking.size > g.spots) throw new MarketError(g.spots - takenOf(g) === 1 ? "Es ist nur noch 1 Platz frei." : `Es sind nur noch ${g.spots - takenOf(g)} Plätze frei.`, 409);
+    g.bookings.push(booking);
+    return g;
+  });
+  return { gig: saved, booking };
+}
+
+const active = (g: Gig, email: string) => g.bookings.find((b) => low(b.email) === low(email) && (b.status === "angefragt" || b.status === "bestaetigt"));
+
+export const leaveGig = (id: string, email: string) => change(id, (g) => {
+  const b = active(g, email);
+  if (!b) throw new MarketError("Du bist bei diesem Auftrag nicht dabei.", 404);
+  if (berlinWallMs(g.date, g.start) < Date.now()) throw new MarketError("Der Auftrag hat schon begonnen. Schreib dem Betrieb bitte direkt.", 409);
+  if (b.status === "bestaetigt" && berlinWallMs(g.date, g.start) - Date.now() < 86_400_000) b.late = true;
+  b.status = "zurueck";
+  return g;
+});
+
+export const decideGig = (id: string, email: string, yes: boolean) => change(id, (g) => {
+  const b = g.bookings.find((x) => low(x.email) === low(email) && x.status === "angefragt");
+  if (!b) throw new MarketError("Diese Anfrage gibt es nicht mehr.", 404);
+  if (yes && takenOf(g) + b.size > g.spots) throw new MarketError("Dafür sind nicht mehr genug Plätze frei.", 409);
+  b.status = yes ? "bestaetigt" : "abgelehnt";
+  return g;
+});
+
+export const cancelGig = (id: string) => change(id, (g) => ({ ...g, cancelled: true }));
+
+export const writeGig = (id: string, email: string, by: PersonLite, text: string) => change(id, (g) => {
+  const b = [...g.bookings].reverse().find((x) => low(x.email) === low(email));
+  if (!b || b.status === "abgelehnt" || b.status === "zurueck") throw new MarketError("Hier kannst du gerade nicht schreiben.", 409);
+  b.messages = [...b.messages, { by: low(by.email), name: by.name, text, at: new Date().toISOString() }].slice(-100);
+  return g;
+});
+
+export const rateGig = (id: string, email: string, side: "forWorker" | "forLead", stars: number, text: string) => change(id, (g) => {
+  const b = g.bookings.find((x) => low(x.email) === low(email) && x.status === "bestaetigt");
+  if (!b || stateOf(g) !== "vorbei") throw new MarketError("Bewerten geht nach dem Auftrag.", 409);
+  if (b[side]) throw new MarketError("Du hast schon bewertet.", 409);
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new MarketError("Bitte 1 bis 5 Sterne.");
+  b[side] = { stars, ...(text ? { text } : {}), at: new Date().toISOString() };
+  return g;
+});
+
+/* ── Teams: zu zweit bis viert, ohne eigene Firma ─────────────────────── */
+const lite = (p: Person): PersonLite => ({ email: p.email, name: p.name, ...(p.avatarUrl ? { avatarUrl: p.avatarUrl } : {}) });
+const setTeam = (email: string, teamId?: string) => updateJson<Person>(personPath(email), (p) => { if (!p) return undefined; const { teamId: _, ...rest } = p; return teamId ? { ...rest, teamId } : rest; });
+export const teamView = (t: Team): TeamView => ({ id: t.id, name: t.name, code: t.code, owner: t.owner, people: t.people });
+
+export async function makeTeam(email: string, name: string): Promise<Team> {
+  const me = await getPerson(email);
+  if (!me) throw new MarketError("Leg zuerst dein Profil an.", 409);
+  if (await getTeam(me.teamId)) throw new MarketError("Du bist schon in einem Team.", 409);
+  if (!name) throw new MarketError("Wie heißt euer Team?");
+  const team: Team = { id: randomUUID(), name, code: randomBytes(4).toString("hex").toUpperCase().slice(0, 6), owner: me.email, people: [lite(me)], createdAt: new Date().toISOString() };
+  await putJson(teamPath(team.id), team);
+  await setTeam(email, team.id);
+  return team;
+}
+export async function joinTeam(email: string, code: string): Promise<Team> {
+  const me = await getPerson(email);
+  if (!me) throw new MarketError("Leg zuerst dein Profil an.", 409);
+  if (await getTeam(me.teamId)) throw new MarketError("Du bist schon in einem Team.", 409);
+  const hit = (await listJson<Team>("tmax/market/teams/")).find((t) => t.code === code.toUpperCase());
+  if (!hit) throw new MarketError("Diesen Team-Code gibt es nicht.", 404);
+  const saved = await updateJson<Team>(teamPath(hit.id), (t) => {
+    if (!t) return undefined;
+    if (t.people.length >= TEAM_MAX) throw new MarketError("Das Team ist schon voll, höchstens vier Leute.", 409);
+    return { ...t, people: [...t.people.filter((p) => low(p.email) !== me.email), lite(me)] };
+  });
+  await setTeam(email, hit.id);
+  return saved!;
+}
+export async function leaveTeam(email: string): Promise<void> {
+  const me = await getPerson(email);
+  const team = await getTeam(me?.teamId);
+  await setTeam(email);
+  if (!team) return;
+  const owner = low(team.owner) === low(email);
+  // Geht, wer es gegründet hat, löst sich das Team auf.
+  if (owner) await Promise.all(team.people.map((p) => setTeam(p.email)));
+  await updateJson<Team>(teamPath(team.id), (t) => (t ? { ...t, people: owner ? [] : t.people.filter((p) => low(p.email) !== low(email)), ...(owner ? { code: "" } : {}) } : undefined));
+}
+

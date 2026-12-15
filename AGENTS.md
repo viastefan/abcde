@@ -51,6 +51,14 @@ Kleintext.
   am Handy dasselbe im `Sheet`. Neue Seiten so bauen.
 - **Rechnung nach Stunden** zählt die fertigen Schichten des ganzen Teams am
   Objekt des Vertrags, nie Schichten anderer Objekte.
+- **Acht Bereiche, nicht mehr** (Stefan, 15.12.2026: „über 20 Unterseiten
+  überfordern"): `hubs` in `AppShell.tsx`. Neue Seiten kommen als Punkt in die
+  Leiste eines Bereichs (`HubTabs`), nie als eigener Eintrag in die
+  Seitenleiste. Die Suche findet weiter jede Seite.
+- **Marktplatz** (`lib/market.ts`, `MarketView`): genaue Adresse erst nach der
+  Zusage, Angestellte sehen Aufträge des eigenen Betriebs nicht, Schifta nimmt
+  kein Geld an, mindestens 15 € je Stunde. Einstieg in den Einstellungen; ohne
+  Firma ist er die Startseite (`user.freelance`).
 - **Farben, weiter:**
   3D-Icons sind dieselben wie in der iPhone-App (`i3d-*`, hell in
   `public/icons3d/`, dunkel in `public/icons3d/dunkel/`); ändert sich eins,

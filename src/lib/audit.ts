@@ -30,6 +30,7 @@ export type AuditEntry = {
     | "company.region"
     | "time.goodwill"
     | "room.done"
+    | "market.change"
     | "autopilot.run"
     | "autopilot.confirm"
     | "autopilot.undo"

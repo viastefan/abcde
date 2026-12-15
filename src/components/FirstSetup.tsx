@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IrisLoop } from "./IrisMoments";
 import LeadHeading from "./LeadHeading";
+import MarketPlace, { type PlacePick } from "./MarketPlace";
+import { RADII } from "@/lib/market-data";
 import RegionPicker from "./RegionPicker";
 import { setActiveRegion, type Region } from "@/lib/region";
 import { clearJoin, pendingJoin } from "@/lib/joinCode";
@@ -57,7 +59,7 @@ async function call(url: string, body: unknown): Promise<{ ok: boolean; error?: 
   }
 }
 
-type Step = "choose" | "land" | "name" | "industry" | "how" | "from" | "ai" | "start" | "site" | "person" | "code" | "done";
+type Step = "choose" | "free" | "land" | "name" | "industry" | "how" | "from" | "ai" | "start" | "site" | "person" | "code" | "done";
 
 export default function FirstSetup({ userName, onDone }: { userName: string; onDone: () => void }) {
   const [step, setStep] = useState<Step>("choose");
@@ -79,7 +81,10 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   const [created, setCreated] = useState(false);
 
   const first = userName.trim().split(/\s+/)[0] || "";
-  const [role, setRole] = useState<"" | "company" | "worker">("");
+  const [role, setRole] = useState<"" | "company" | "worker" | "free">("");
+  const [place, setPlace] = useState<PlacePick | null>(null);
+  const [radiusKm, setRadius] = useState(25);
+  const [business, setBusiness] = useState(false);
   const [startWith, setStartWith] = useState<"" | "site" | "person" | "import">("");
   const [how, setHow] = useState<"" | "guide" | "ai">("");
   const [from, setFrom] = useState("");
@@ -121,7 +126,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   function back() {
     setError("");
     setStep(
-      step === "industry" ? "name" : step === "how" ? "industry" : step === "name" ? "land" : step === "code" || step === "land" ? "choose" : step === "site" || step === "person" ? "start" : step === "start" || step === "ai" ? "from" : step === "from" ? "how" : step,
+      step === "industry" ? "name" : step === "how" ? "industry" : step === "name" ? "land" : step === "code" || step === "land" || step === "free" ? "choose" : step === "site" || step === "person" ? "start" : step === "start" || step === "ai" ? "from" : step === "from" ? "how" : step,
     );
   }
 
@@ -241,6 +246,17 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
     setStep("done");
   }
 
+  /** Selbstständig: Profil für den Marktplatz, eine Firma braucht es nicht. */
+  async function goFree() {
+    if (busy || !place) return;
+    setBusy(true);
+    setError("");
+    const r = await call("/api/market", { action: "profile", place, radiusKm, business });
+    setBusy(false);
+    if (!r.ok) return setError(r.error || "Das hat nicht geklappt. Bitte noch einmal.");
+    setStep("done");
+  }
+
   async function join() {
     if (busy || !code.trim()) return;
     setBusy(true);
@@ -256,12 +272,13 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   }
 
   // Fortschritt je Weg: Unternehmen 5 Schritte, Mitarbeiter 2.
-  const order: Step[] = role === "worker" ? ["choose", "code"] : how === "ai" ? ["choose", "land", "name", "industry", "how", "from", "ai"] : ["choose", "land", "name", "industry", "how", "from", "start", startWith === "person" ? "person" : "site"];
+  const order: Step[] = role === "free" ? ["choose", "free"] : role === "worker" ? ["choose", "code"] : how === "ai" ? ["choose", "land", "name", "industry", "how", "from", "ai"] : ["choose", "land", "name", "industry", "how", "from", "start", startWith === "person" ? "person" : "site"];
   const idx = Math.max(0, order.indexOf(step));
   const pct = step === "done" ? 100 : Math.round(((idx + 1) / (order.length + 0.4)) * 100);
 
   const canNext =
     step === "choose" ? Boolean(role)
+    : step === "free" ? Boolean(place && business)
     : step === "land" ? Boolean(region?.state)
     : step === "name" ? Boolean(name.trim())
     : step === "industry" ? Boolean(industry)
@@ -276,7 +293,8 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
 
   function next() {
     if (!canNext || busy) return;
-    if (step === "choose") setStep(role === "worker" ? "code" : "land");
+    if (step === "choose") setStep(role === "free" ? "free" : role === "worker" ? "code" : "land");
+    else if (step === "free") void goFree();
     else if (step === "land") setStep("name");
     else if (step === "name") setStep("industry");
     else if (step === "industry") void createCompany();
@@ -303,6 +321,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
     : step === "site" ? "Objekt anlegen"
     : step === "person" ? "Einladen"
     : step === "code" ? "Beitreten"
+    : step === "free" ? "Fertig"
     : step === "ai" ? "Zum Dashboard"
     : step === "from" && how === "guide" && from && from !== "neu" ? "Übernehmen"
     : "Weiter";
@@ -349,7 +368,20 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
               <div className="fs-opts" role="radiogroup">
                 <Opt round on={role === "company"} onPick={() => setRole("company")} title="Als Unternehmen" text="Ich leite einen Betrieb und plane mein Team." />
                 <Opt round on={role === "worker"} onPick={() => setRole("worker")} title="Als Mitarbeiter" text="Ich habe einen Einladungs-Code von meinem Admin." />
+                <Opt round on={role === "free"} onPick={() => setRole("free")} title="Auf eigene Rechnung" text="Ich bin selbstständig und suche Aufträge in meiner Nähe." />
               </div>
+            </>
+          )}
+
+          {step === "free" && (
+            <>
+              <LeadHeading strong="Wo möchtest du arbeiten?" soft="Du siehst sofort, was in deiner Nähe frei ist." />
+              <div className="mk mt-7">
+                <MarketPlace value={place} onPick={setPlace} />
+                <div className="mk-chips is-fill" role="radiogroup" aria-label="Umkreis">{RADII.map((r) => <button key={r} type="button" aria-pressed={radiusKm === r} onClick={() => setRadius(r)}>{r} km</button>)}</div>
+                <button type="button" role="switch" aria-checked={business} className="ko-follow" onClick={() => setBusiness(!business)}><span><b>Ich arbeite selbstständig</b>Mit angemeldetem Gewerbe. Rechnung und Steuer machst du selbst.</span><i aria-hidden /></button>
+              </div>
+              {error && <p role="alert" className="fs-err">{error}</p>}
             </>
           )}
 

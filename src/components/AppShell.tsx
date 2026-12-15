@@ -27,7 +27,9 @@ import ProfileHost, { openProfile } from "./ProfileSheet";
 import SpellOverlay from "./SpellOverlay";
 import ShiftEndOverlay from "./ShiftEndOverlay";
 import InviteSheetHost, { INVITE_EVENT } from "./InviteSheet";
-import { KeysSheetHost } from "./KeysPanel";
+import HubTabs, { type HubPage } from "./HubTabs";
+import KeysPanel, { KeysSheetHost } from "./KeysPanel";
+import MarketView from "./MarketView";
 import WissenView from "./WissenView";
 import { setActiveRegion } from "@/lib/region";
 import CreateMenuSheet, { CREATE_EVENT, GO_TIMESHEET_EVENT, type CreateKind } from "./CreateMenuSheet";
@@ -51,7 +53,7 @@ import TeamCalendar from "./TeamCalendar";
 import ContractsView from "./ContractsView";
 import InvoicesView from "./InvoicesView";
 import WalkView from "./WalkView";
-import AdminView from "./AdminView";
+import AdminView, { type TeamViewId } from "./AdminView";
 import InboxView from "./InboxView";
 import ChatView from "./ChatView";
 import TasksManageView from "./TasksManageView";
@@ -75,7 +77,7 @@ import { useReorder } from "@/lib/useReorder";
 import { useT } from "@/lib/i18n/client";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
-type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn";
+type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings" | "learn" | "keys" | "market";
 
 const ICONS: Record<string, ReactNode> = {
   home: <path d="M4 11.5L12 4l8 7.5M6 10v9.5h12V10" />,
@@ -205,6 +207,7 @@ const ICON3D: Record<string, string> = {
   earnings: "/icons3d/geld.png",
   keys: "/icons3d/schluessel.png",
   learn: "/icons3d/zauber.png",
+  market: "/icons3d/geld.png",
 };
 
 function icon3d(key: string, size = 27): ReactNode {
@@ -271,6 +274,8 @@ const SECTION_TITLES: Record<Section, string> = {
   objects: "Objekte",
   earnings: "Verdienst",
   learn: "Wissen",
+  keys: "Schlüssel",
+  market: "Marktplatz",
   more: "Mehr",
 };
 
@@ -1420,6 +1425,8 @@ export default function AppShell({
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
   const [clientView, setClientView] = useState<"inspections" | "documents">("inspections");
   const [shifts, setShifts] = useState<Shift[]>([]);
+  /** Arbeitet selbstständig, ohne Firma: nur Marktplatz, Zeiten und Büro. */
+  const [free, setFree] = useState(false);
   const [companyInfo, setCompanyInfo] = useState<{ name: string; logoUrl?: string; industry?: string; tarif?: string; tarifSeit?: string } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Globale Suche (Stefan, 12.12.2026, 12:00 Uhr) — öffnet über
@@ -1510,6 +1517,12 @@ export default function AppShell({
     });
   }, []);
   const sbReorder = useReorder("schifta-sb-order");
+  const [teamView, setTeamView] = useState<TeamViewId>("team");
+  useEffect(() => {
+    const on = (e: Event) => setTeamView((e as CustomEvent<TeamViewId>).detail);
+    window.addEventListener("schifta:team-view-now", on);
+    return () => window.removeEventListener("schifta:team-view-now", on);
+  }, []);
   const sbWidthRef = useRef(288);
   useEffect(() => {
     try {
@@ -1584,6 +1597,7 @@ export default function AppShell({
       const data = await res.json();
       setAdminEmail(data.company?.ownerEmail);
       if (data.company?.region) setActiveRegion(data.company.region);
+      setFree(!data.company && data.freelance === true);
       setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.tarif, tarifSeit: data.company.tarifSeit } : null);
     }
   }, []);
@@ -1861,9 +1875,12 @@ export default function AppShell({
     };
     const plans = () => openSettingsPanel("tarif");
     window.addEventListener("schifta:plans", plans);
+    const shut = () => setSettingsOpen(false);
+    window.addEventListener("schifta:close-settings", shut);
     window.addEventListener("schifta:go", on);
     window.addEventListener("schifta:device", device);
     return () => {
+      window.removeEventListener("schifta:close-settings", shut);
       window.removeEventListener("schifta:go", on);
       window.removeEventListener("schifta:device", device);
       window.removeEventListener("schifta:plans", plans);
@@ -1946,6 +1963,8 @@ export default function AppShell({
       "devices",
       "learn",
       "fortschritt",
+      "keys",
+      "market",
     ] as Section[]
   ).map((id) => ({
     id,
@@ -1956,41 +1975,57 @@ export default function AppShell({
   }));
 
   type SideItem = { key: string; label: string; sub?: string; icon: ReactNode; badge?: number; active: boolean; go: () => void };
-  const sideOrder: Tab[] = visibleTabs;
-  const tabItem = (id: Tab): SideItem => ({
-    key: id,
-    label: tabLabel(id),
-    icon: icon3d(id, 28),
-    badge: id === "inbox" ? unread.inbox : id === "chat" || id === "admin" ? unread.chat : undefined,
-    active: !section && tab === id,
-    go: () => goTab(id),
-  });
-  const sideGroup = (ids: Section[]): SideItem[] =>
-    ids
-      .map((id) => sectionItems.find((item) => item.id === id))
-      .filter((item): item is (typeof sectionItems)[number] => Boolean(item))
-      .map((item) => ({
-        key: item.id,
-        label: item.label,
-        icon: item.icon,
-        active: section === item.id,
-        go: () => (item.id === "objects" ? openObject(null) : openSection(item.id)),
-      }));
-  const keysItem: SideItem = { key: "keys", label: t("section.keys"), icon: icon3d("keys"), active: false, go: () => window.dispatchEvent(new Event("schifta:keys")) };
-  const sideMain: SideItem[] = isAdmin
-    ? [tabItem("home"), tabItem("inbox"), ...sideGroup(["tasks", "objects"]), tabItem("admin"), tabItem("schedule"), tabItem("timesheet")]
-    : [tabItem("home"), tabItem("inbox"), ...sideGroup(["tasks", "objects"]), tabItem("chat"), tabItem("schedule"), tabItem("timesheet")];
-  // Dieselben Gruppen und Einträge wie „Verwaltung" in der App (AdminHubView.swift).
-  // Wer mitarbeitet, sieht nur, was es für ihn auch in der App gibt.
-  const aiItem: SideItem = { key: "ai", label: t("nav.connectAi"), icon: icon3d("assign"), active: false, go: () => openSettingsPanel("konnektoren") };
-  const sideGroups: { id: string; title: string; items: SideItem[]; sortable: boolean }[] = [
-    { id: "haupt3", title: "", items: sideMain, sortable: true },
-    { id: "betrieb3", title: "Betrieb", items: sideGroup(isAdmin ? ["walk", "inspections", "materials", "forms", "assign"] : ["materials", "devices", "forms", "documents"]), sortable: true },
-    { id: "zeit3", title: "Team und Zeit", items: [...sideGroup(["absences", "earnings"]), keysItem, ...sideGroup(["learn", "fortschritt"])], sortable: true },
-    { id: "verwaltung3", title: "Verwaltung", items: isAdmin ? [...sideGroup(["contracts", "invoices", "documents", "devices"]), aiItem] : [], sortable: true },
-  ]
-    .filter((g) => g.items.length > 0)
-    .map((g) => (g.sortable ? { ...g, items: sbReorder.order(g.id, g.items, (i) => i.key) } : g));
+  // Acht Bereiche statt über zwanzig Seiten (Stefan, 15.12.2026). Was zusammen
+  // gehört, liegt als Leiste über der Seite (HubTabs). Die Suche findet weiter
+  // jede einzelne Seite. Neue Seiten hier einsortieren, nicht in die Seitenleiste.
+  type Place = Tab | `s:${Section}` | `t:${TeamViewId}`;
+  type Hub = { key: string; label: string; icon: ReactNode; badge?: number; places: Place[] };
+  const hubs: Hub[] = (free
+    ? [
+        { key: "home", label: t("section.market"), icon: icon3d("market", 28), places: ["home"] },
+        { key: "inbox", label: tabLabel("inbox"), icon: icon3d("inbox", 28), badge: unread.inbox, places: ["inbox"] },
+        { key: "schedule", label: tabLabel("schedule"), icon: icon3d("schedule", 28), places: ["schedule"] },
+        { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet"] },
+        { key: "contracts", label: t("hub.office"), icon: icon3d("contracts", 28), places: ["s:contracts", "s:invoices", "s:documents"] },
+      ]
+    : isAdmin
+    ? [
+        { key: "home", label: tabLabel("home"), icon: icon3d("home", 28), places: ["home"] },
+        { key: "inbox", label: tabLabel("inbox"), icon: icon3d("inbox", 28), badge: unread.inbox, places: ["inbox"] },
+        { key: "schedule", label: tabLabel("schedule"), icon: icon3d("schedule", 28), places: ["schedule", "s:assign", "t:plan", "s:absences"] },
+        { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet", "t:zeiten", "s:earnings"] },
+        { key: "objects", label: sectionTitle("objects"), icon: icon3d("objects", 28), places: ["s:objects", "s:walk", "s:inspections", "s:keys", "s:devices"] },
+        { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms"] },
+        { key: "admin", label: tabLabel("admin"), icon: icon3d("admin", 28), badge: unread.chat, places: ["t:team", "t:chat", "s:learn", "s:fortschritt", "t:firma"] },
+        { key: "contracts", label: t("hub.office"), icon: icon3d("contracts", 28), places: ["s:contracts", "s:invoices", "s:documents"] },
+      ]
+    : [
+        { key: "home", label: tabLabel("home"), icon: icon3d("home", 28), places: ["home"] },
+        { key: "inbox", label: tabLabel("inbox"), icon: icon3d("inbox", 28), badge: unread.inbox + unread.chat, places: ["inbox", "chat"] },
+        { key: "schedule", label: tabLabel("schedule"), icon: icon3d("schedule", 28), places: ["schedule", "s:absences"] },
+        { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet", "s:earnings", "s:documents"] },
+        { key: "objects", label: sectionTitle("objects"), icon: icon3d("objects", 28), places: ["s:objects", "s:keys", "s:devices"] },
+        { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms"] },
+        { key: "learn", label: sectionTitle("learn"), icon: icon3d("learn", 28), places: ["s:learn", "s:fortschritt"] },
+      ]) as Hub[];
+  const here: Place = section ? `s:${section}` : tab === "admin" ? `t:${teamView}` : tab;
+  const goPlace = (p: Place) => {
+    if (p.startsWith("s:")) return p === "s:objects" ? openObject(null) : openSection(p.slice(2) as Section);
+    if (!p.startsWith("t:")) return goTab(p as Tab);
+    const v = p.slice(2) as TeamViewId;
+    setTeamView(v);
+    try { sessionStorage.setItem("schifta:team-view", v); } catch { /* egal */ }
+    goTab("admin");
+    window.dispatchEvent(new CustomEvent("schifta:team-view", { detail: v }));
+  };
+  const placeLabel = (p: Place) =>
+    p.startsWith("t:") ? t(`hub.team.${p.slice(2)}`)
+    : p.startsWith("s:") ? (p === "s:earnings" && isAdmin ? t("section.payroll") : p === "s:assign" ? t("hub.auto") : sectionTitle(p.slice(2) as Section))
+    : p === "schedule" ? t("hub.calendar") : p === "chat" ? t("hub.team.chat") : tabLabel(p as Tab);
+  const hub = hubs.find((h) => h.places.includes(here));
+  const hubPages: HubPage[] = hub ? hub.places.map((p) => ({ key: p, label: placeLabel(p), active: p === here, go: () => goPlace(p), badge: p === "t:chat" || p === "chat" ? unread.chat || undefined : undefined })) : [];
+  const sideMain: SideItem[] = hubs.map((h) => ({ key: h.key, label: h.label, icon: h.icon, badge: h.badge || undefined, active: h === hub, go: () => goPlace(h.places[0]) }));
+  const sideGroups: { id: string; title: string; items: SideItem[]; sortable: boolean }[] = [{ id: "haupt4", title: "", items: sbReorder.order("haupt4", sideMain, (i) => i.key), sortable: true }];
 
   // Erstellen-Menü (Stefan, 12.12.2026, 11:15 Uhr): Die Wahl aus dem
   // Plus-Menü navigiert hierher und öffnet den jeweiligen Ablauf —
@@ -2218,7 +2253,7 @@ export default function AppShell({
         onClose={() => setSearchOpen(false)}
         myEmail={userEmail}
         targets={[
-          ...sideOrder.map((id) => ({ key: id as string, label: tabLabel(id), kind: "tab" as const, icon: ICON3D[id], words: TAB_WORDS[id] })),
+          ...visibleTabs.map((id) => ({ key: id as string, label: tabLabel(id), kind: "tab" as const, icon: ICON3D[id], words: TAB_WORDS[id] })),
           ...sectionItems.map((item) => ({ key: item.id as string, label: item.label, kind: "section" as const, icon: ICON3D[item.id === "inspections" ? "inspection" : item.id] })),
           { key: "forms", label: sectionTitle("forms"), kind: "section" as const, icon: "/icons3d/dokumente.png", words: "formular checkliste vorlage" },
           { key: "materials", label: t("nav.material"), kind: "section" as const, icon: "/icons3d/geraet.png", words: "materialbestellung bestellen putzmittel" },
@@ -2389,6 +2424,7 @@ export default function AppShell({
           key={section ? `section-${section}` : `tab-${tab}`}
           className={`view-in flex-1 pb-[136px] page-w lg:pb-36 ${section ? "pt-3 lg:pt-6" : "pt-6 lg:pt-10"}`}
         >
+          {!embed && !(section === "objects" && objectId) && <HubTabs pages={hubPages} label={hub?.label || ""} />}
           {section === "objects" && isAdmin ? (
             <div key={objectId || "alle"} className="obj-swap">
               <ObjectsView selectedId={objectId} onSelect={openObject} />
@@ -2412,6 +2448,8 @@ export default function AppShell({
                 {section === "invoices" && <InvoicesView />}
                 {section === "earnings" && <><WagesPanel /><PdfTiles only={isAdmin ? ["times", "history", "all"] : ["pay", "times", "history", "all"]} /></>}
                 {section === "walk" && <WalkView />}
+                {section === "keys" && <KeysPanel />}
+                {section === "market" && <MarketView />}
                 {section === "inspections" && isAdmin && <InspectionsView hideTitle />}
                 {section === "fortschritt" && <GameView isAdmin={isAdmin} />}
                 {section === "assign" && <AssignView />}
@@ -2522,27 +2560,6 @@ export default function AppShell({
               closeNavAfterNav();
             },
           }))}
-          sections={[
-            ...sectionItems
-              .filter((item) => item.id !== "fortschritt" && !sideMain.some((m) => m.key === item.id))
-              .map((item) => ({
-                key: item.id,
-                label: item.label,
-                icon: item.icon,
-                active: section === item.id,
-                go: () => {
-                  openSection(item.id);
-                  closeNavAfterNav();
-                },
-              })),
-            {
-              ...keysItem,
-              go: () => {
-                closeNavAfterNav();
-                setTimeout(keysItem.go, 300);
-              },
-            },
-          ]}
           onSettings={() => {
             closeNavAfterNav();
             setTimeout(() => setSettingsOpen(true), 280);

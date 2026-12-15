@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import ChatView from "./ChatView";
 import { useEffect, useState } from "react";
 import { taskProgress, type Source, type Task, type TimeCorrection } from "@/lib/types";
@@ -14,7 +15,6 @@ import TeamLive from "./TeamLive";
 import TeamInvites from "./TeamInvites";
 import OperatorStart from "./OperatorStart";
 import TaskEditor, { type TaskDraft } from "./TaskEditor";
-import TeamCalendar from "./TeamCalendar";
 import Sheet from "./Sheet";
 import ProjectCreateSheet from "./ProjectCreateSheet";
 import ImageEditor from "./ImageEditor";
@@ -22,7 +22,6 @@ import { EmptyState } from "./UiStates";
 
 import { IrisLoader } from "./IrisMoments";
 import { DateInput, TimeInput } from "./TimeField";
-import EarningsCard from "./EarningsCard";
 const inputCls =
   "w-full rounded-2xl bg-fill px-4 py-3 text-base outline-none placeholder:text-faint focus:ring-2 focus:ring-ink/70";
 
@@ -116,39 +115,35 @@ type SystemStatus = {
   festagConfigured: boolean;
 };
 
-type TeamViewId = "team" | "chat" | "zeiten" | "plan" | "loehne" | "firma";
-const TEAM_VIEWS: [TeamViewId, string][] = [
-  ["team", "Leute"],
-  ["chat", "Chat"],
-  ["zeiten", "Zeiten"],
-  ["plan", "Planung"],
-  ["loehne", "Löhne"],
-  ["firma", "Firma"],
-];
+export type TeamViewId = "team" | "chat" | "zeiten" | "plan" | "firma";
+const TEAM_VIEWS: TeamViewId[] = ["team", "chat", "zeiten", "plan", "firma"];
 const HASH_VIEW: Record<string, TeamViewId> = {
   "#team-einladen": "team",
   "#start-firma": "firma",
   "#start-objekte": "firma",
   "#start-plaene": "plan",
-  "#team-kalender": "plan",
 };
 
 export default function AdminView() {
   const [view, setView] = useState<TeamViewId>("team");
-  const pickView = (v: TeamViewId) => {
-    setView(v);
-    try { sessionStorage.setItem("schifta:team-view", v); } catch {}
-  };
+  // Umgeschaltet wird über die Leiste oben (HubTabs); hier kommt nur an, was gilt.
+  const { t: tr } = useT();
+  useEffect(() => {
+    try { sessionStorage.setItem("schifta:team-view", view); } catch {}
+    window.dispatchEvent(new CustomEvent("schifta:team-view-now", { detail: view }));
+  }, [view]);
   useEffect(() => {
     const fromHash = HASH_VIEW[window.location.hash];
     let saved: string | null = null;
     try { saved = sessionStorage.getItem("schifta:team-view"); } catch {}
-    const v = fromHash || (TEAM_VIEWS.some(([id]) => id === saved) ? (saved as TeamViewId) : null);
+    const v = fromHash || (TEAM_VIEWS.some((id) => id === saved) ? (saved as TeamViewId) : null);
     if (v) setView(v);
     // „Schreiben" irgendwo in der App führt die Leitung hierher.
     const on = () => setView("chat");
+    const pick = (e: Event) => setView((e as CustomEvent<TeamViewId>).detail);
     window.addEventListener("schifta:team-chat", on);
-    return () => window.removeEventListener("schifta:team-chat", on);
+    window.addEventListener("schifta:team-view", pick);
+    return () => { window.removeEventListener("schifta:team-chat", on); window.removeEventListener("schifta:team-view", pick); };
   }, []);
   const [members, setMembers] = useState<Member[]>([]);
   const [company, setCompany] = useState<CompanyInfo | null>(null);
@@ -665,17 +660,7 @@ export default function AdminView() {
 
   return (
     <section>
-      <h2 className="page-title">Team</h2>
-
-      {/* Team in vier Teile (13.12.2026): statt einer langen Seite oben
-          ein Umschalter, darunter nur der gewählte Teil. */}
-      <div className="tm-seg" role="tablist" aria-label="Team-Bereiche">
-        {TEAM_VIEWS.map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => pickView(id)} className={`tm-seg-b ${view === id ? "is-on" : ""}`}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <h2 className="page-title">{tr(`hub.team.${view}`)}</h2>
 
       {view === "team" && (<>
       {/* ── Live-Tafel (Team-Paket, 13.12.2026): derselbe Stil wie der
@@ -938,14 +923,6 @@ export default function AdminView() {
       </>)}
 
       {view === "plan" && (<>
-      {/* ── Team-Kalender: DIESELBE Komponente wie im Plan-Tab
-          (Stefan, 23:50 Uhr: ein Umschalter/Kalender überall). ── */}
-      {company && (
-        <div id="team-kalender" className="mt-6 scroll-mt-24">
-          <TeamCalendar mode="team" />
-        </div>
-      )}
-
       {company && (
         <>
           {/* ── Aufgabe erstellen ─────────────────────────────────── */}
@@ -1562,7 +1539,6 @@ export default function AdminView() {
 
       {view === "chat" && <ChatView embedded />}
       {view === "plan" && <AdminPlanning />}
-      {view === "loehne" && <EarningsCard page />}
     </section>
   );
 }

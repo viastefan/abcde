@@ -77,6 +77,16 @@ const KIND_GROUPS: { title: string; icon: string; kinds: Row[] }[] = [
     ],
   },
   {
+    title: "Marktplatz",
+    icon: "geld",
+    kinds: [
+      { kind: "market.new", label: "Neuer Auftrag in deiner Nähe" },
+      { kind: "market.booked", label: "Jemand nimmt an oder fragt an" },
+      { kind: "market.decision", label: "Zusage oder Absage" },
+      { kind: "market.message", label: "Nachricht zum Auftrag" },
+    ],
+  },
+  {
     title: "Team",
     icon: "chat",
     kinds: [

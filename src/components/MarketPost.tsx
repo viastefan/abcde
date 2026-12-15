@@ -1,0 +1,75 @@
+"use client";
+
+/** Auftrag einstellen: Ort, Arbeit, Zeit, Leute, Geld. Unten steht immer, was es kostet. */
+import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n/client";
+import { GIG_COLOR, GIG_KINDS, gigMinutes, gigPay, type GigKind } from "@/lib/market-data";
+import type { JobSite } from "@/lib/types";
+import MarketPlace, { type PlacePick } from "./MarketPlace";
+import type { MarketCall } from "./MarketView";
+import ObjectIcon from "./ObjectIcon";
+import { DateInput, TimeInput } from "./TimeField";
+
+const iso = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA");
+
+export default function MarketPost({ call, busy, err, onDone }: { call: MarketCall; busy: boolean; err: string; onDone: () => void }) {
+  const { t, locale } = useT();
+  const [sites, setSites] = useState<JobSite[]>([]);
+  const [siteId, setSiteId] = useState("");
+  const [place, setPlace] = useState<PlacePick | null>(null);
+  const [kind, setKind] = useState<GigKind>("unterhalt");
+  const [date, setDate] = useState(iso(1));
+  const [start, setStart] = useState("17:00");
+  const [end, setEnd] = useState("20:00");
+  const [spots, setSpots] = useState(1);
+  const [type, setType] = useState<"stunde" | "fest">("stunde");
+  const [amount, setAmount] = useState("22");
+  const [mode, setMode] = useState<"sofort" | "auswahl">("auswahl");
+  const [material, setMaterial] = useState(true);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    void fetch("/api/company", { cache: "no-store" }).then((r) => r.json()).then((d) => { const l = (d.company?.sites || []) as JobSite[]; setSites(l); setSiteId((s) => s || l[0]?.id || ""); }).catch(() => undefined);
+  }, []);
+  const n = Number(amount.replace(",", ".")) || 0;
+  const g = { start, end, pay: { type, amount: n } };
+  const each = gigPay(g), eur = (x: number) => x.toLocaleString(locale, { style: "currency", currency: "EUR", maximumFractionDigits: x % 1 ? 2 : 0 });
+  const low = n > 0 && each / (gigMinutes(g) / 60) < 15;
+  return (
+    <div className="mk-form">
+      <h2>{t("mk.post")}</h2>
+      <h3>{t("mk.where")}</h3>
+      <div className="mk-sites">
+        {sites.map((s) => <button key={s.id} type="button" aria-pressed={siteId === s.id} onClick={() => { setSiteId(s.id); setPlace(null); }}><ObjectIcon name={s.name} size={38} /><b>{s.name}</b></button>)}
+        <button type="button" aria-pressed={!siteId} onClick={() => setSiteId("")}><i aria-hidden>+</i><b>{t("mk.po.other")}</b></button>
+      </div>
+      {!siteId && <MarketPlace value={place} onPick={setPlace} />}
+
+      <h3>{t("mk.pf.what")}</h3>
+      <div className="mk-chips">{GIG_KINDS.map((k) => <button key={k} type="button" aria-pressed={kind === k} style={{ ["--c" as string]: GIG_COLOR[k] }} onClick={() => setKind(k)}><i />{t(`ctr.s.${k}`)}</button>)}</div>
+
+      <h3>{t("mk.when")}</h3>
+      <div className="mk-chips is-fill">{[0, 1, 2].map((d) => <button key={d} type="button" aria-pressed={date === iso(d)} onClick={() => setDate(iso(d))}>{d === 0 ? t("mk.today") : d === 1 ? t("mk.tomorrow") : new Date(Date.now() + 2 * 864e5).toLocaleDateString(locale, { weekday: "long" })}</button>)}</div>
+      <div className="mk-three">
+        <DateInput className="inv-date" value={date} onChange={(e) => setDate(e.target.value)} aria-label={t("mk.when")} />
+        <TimeInput className="inv-date" value={start} onChange={(e) => setStart(e.target.value)} aria-label={t("inv.from")} />
+        <TimeInput className="inv-date" value={end} onChange={(e) => setEnd(e.target.value)} aria-label={t("inv.to")} />
+      </div>
+
+      <div className="mk-step"><span><b>{t("mk.po.people")}</b></span><button type="button" onClick={() => setSpots(Math.max(1, spots - 1))} disabled={spots < 2} aria-label={t("mk.po.less")}>−</button><output>{spots}</output><button type="button" onClick={() => setSpots(Math.min(20, spots + 1))} aria-label={t("mk.po.more")}>+</button></div>
+
+      <h3>{t("mk.po.pay")}</h3>
+      <div className="mk-money">
+        <label><input value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ""))} inputMode="decimal" aria-label={t("mk.po.pay")} className="bg-transparent" style={{ width: `${Math.max(2, amount.length)}ch` }} /><span>€</span></label>
+        <div className="tsb-seg" role="tablist">{(["stunde", "fest"] as const).map((x) => <button key={x} type="button" role="tab" aria-selected={type === x} onClick={() => setType(x)}>{t(`mk.po.${x}`)}</button>)}</div>
+      </div>
+
+      <div className="mk-modes" role="radiogroup" aria-label={t("mk.po.mode")}>{(["auswahl", "sofort"] as const).map((m) => <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)}><b>{t(`mk.po.${m}`)}</b>{t(`mk.po.${m}Sub`)}</button>)}</div>
+      <button type="button" role="switch" aria-checked={material} className="ko-follow" onClick={() => setMaterial(!material)}><span><b>{t("mk.po.material")}</b>{t(material ? "mk.toolsYes" : "mk.toolsNo")}</span><i aria-hidden /></button>
+      <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={600} placeholder={t("mk.po.note")} aria-label={t("mk.po.note")} />
+
+      {(err || low) && <p className="sd-err" role="alert">{err || t("mk.po.low")}</p>}
+      <div className="mk-cost"><span>{t(spots === 1 ? "mk.po.sum1" : "mk.po.sumN", { n: spots, each: eur(each) })}</span><b>{eur(each * spots)}</b></div>
+      <button type="button" className="mk-go" disabled={busy || low || !n || (!siteId && !place)} onClick={async () => { if (await call({ action: "post", siteId: siteId || undefined, place, kind, date, start, end, spots, pay: { type, amount: n }, mode, material, note })) onDone(); }}>{t("mk.po.go")}</button>
+    </div>
+  );
+}
