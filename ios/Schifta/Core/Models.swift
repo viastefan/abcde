@@ -261,6 +261,20 @@ struct ShiftResponse: Decodable {
 
 // MARK: - Aufgaben
 
+extension LossyList: Equatable where Element: Equatable {
+    static func == (l: LossyList, r: LossyList) -> Bool { l.items == r.items }
+}
+
+/// Foto an einem Bereich (`kind`: soll = Soll-Zustand der Leitung, kontrolle, nachweis, schaden).
+struct AreaPhoto: Decodable, Identifiable, Equatable {
+    var id: String
+    var url: String
+    var kind: String?
+    var by: String?
+    var at: String?
+    var note: String?
+}
+
 struct TaskArea: Decodable, Identifiable, Equatable {
     var id: String
     var label: String?
@@ -268,6 +282,14 @@ struct TaskArea: Decodable, Identifiable, Equatable {
     var done: Bool?
     var note: String?
     var doneBy: String?
+    /// "hoch" = zuerst erledigen (Leitung setzt es).
+    var priority: String?
+    /// Anweisung der Leitung zu diesem Bereich.
+    var hint: String?
+    var photos: LossyList<AreaPhoto>?
+
+    var isHigh: Bool { priority == "hoch" }
+    var photoList: [AreaPhoto] { photos?.items ?? [] }
 
     var isDone: Bool { done ?? false }
 }
@@ -282,12 +304,20 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     /// "HH:MM"
     var dueTime: String?
     var note: String?
+    var priority: String?
     var areas: LossyList<TaskArea>?
     var completedAt: String?
 
     static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
         lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
-            && lhs.completedAt == rhs.completedAt && lhs.areaList == rhs.areaList
+            && lhs.completedAt == rhs.completedAt && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
+    }
+
+    var isHigh: Bool { priority == "hoch" }
+    /// Alle Fotos der Bereiche, Soll-Bilder der Leitung zuerst.
+    var allPhotos: [AreaPhoto] {
+        let all = areaList.flatMap { $0.photoList }
+        return all.filter { $0.kind == "soll" } + all.filter { $0.kind != "soll" }
     }
 
     var areaList: [TaskArea] { areas?.items ?? [] }
@@ -386,10 +416,12 @@ struct CompanyResponse: Decodable {
 }
 
 /// Objekt-Datensatz aus `/api/sites` (Adresse, Hinweis).
-struct SiteRecord: Decodable, Equatable {
+struct SiteRecord: Decodable, Equatable, Identifiable {
+    var id: String { name.lowercased() }
     var name: String
     var address: String?
     var note: String?
+    var imageUrl: String?
 }
 
 struct SitesResponse: Decodable {

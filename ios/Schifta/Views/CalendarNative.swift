@@ -27,6 +27,14 @@ struct CalResponse: Decodable {
     var me: String?
 }
 
+enum PersonColor {
+    static let palette: [Color] = [Color(hex: 0xC2581F), Color(hex: 0x2F7DE1), Color(hex: 0x2FA36B), Color(hex: 0x8E5CE6), Color(hex: 0xD6A21E), Color(hex: 0xD6477A), Color(hex: 0x1FA7B5), Color(hex: 0x7A8B2E)]
+    static func color(_ email: String, in members: [CalMember]) -> Color {
+        let i = members.firstIndex { $0.email.lowercased() == email.lowercased() } ?? abs(email.hashValue)
+        return palette[i % palette.count]
+    }
+}
+
 private struct CalItem: Identifiable {
     let id: String
     let entry: ScheduleEntry
@@ -48,6 +56,7 @@ struct CalendarNativeView: View {
     @State private var absences: [AbsenceEntry] = []
     @State private var filter: String?
     @State private var showNew = false
+    @State private var quickPlanning = false
     @State private var detail: ShiftTarget?
 
     private var isLead: Bool { state.lens == .admin }
@@ -115,7 +124,7 @@ struct CalendarNativeView: View {
                 modePicker
                 if isLead { personFilter }
                 switch mode {
-                case .month: monthGrid; daySection(selected)
+                case .month: monthGrid; legend; daySection(selected)
                 case .week: weekStrip; ForEach(weekDays, id: \.self) { daySection($0, compact: true) }
                 case .day: daySection(selected)
                 }
@@ -127,7 +136,7 @@ struct CalendarNativeView: View {
         .pageBackground()
         .task(id: windowKey) { await load() }
         .refreshable { await load(); await state.refreshSchedule() }
-        .sheet(isPresented: $showNew) {
+        .sheet(isPresented: $showNew, onDismiss: { quickPlanning = false }) {
             CalendarNewEntrySheet(date: selected, members: members.isEmpty ? [] : members) { await load(); await state.refreshSchedule() }
                 .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(36)
         }
@@ -137,10 +146,18 @@ struct CalendarNativeView: View {
     private var windowKey: String { Fmt.dayKey(monthStart) }
 
     private var header: some View {
-        HStack(spacing: 10) {
-            Text(headline).font(.system(size: 30, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+        VStack(alignment: .leading, spacing: 12) {
+            Text(headline).font(.system(size: 32, weight: .heavy)).tracking(-0.9).foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.6)
-            Spacer(minLength: 0)
+            HStack(spacing: 10) {
+                controls
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        Group {
             roundButton("chevron.left") { step(-1) }
             Button { withAnimation(.schifta) { selected = Date() } } label: {
                 Text(T("Heute")).font(Typo.strong).foregroundStyle(Palette.ink)
@@ -148,6 +165,7 @@ struct CalendarNativeView: View {
             }
             .buttonStyle(PressStyle())
             roundButton("chevron.right") { step(1) }
+            Spacer(minLength: 0)
             roundButton("plus", filled: true) { showNew = true }
         }
     }
@@ -184,6 +202,7 @@ struct CalendarNativeView: View {
                     Button { filter = (filter == m.email.lowercased() ? nil : m.email.lowercased()) } label: {
                         HStack(spacing: 8) {
                             Avatar(name: m.displayName, size: 26, email: m.email)
+                                .overlay(Circle().stroke(PersonColor.color(m.email, in: members), lineWidth: 2.5).padding(-2))
                             Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
                                 .font(Typo.strong).foregroundStyle(filter == m.email.lowercased() ? .white : Palette.ink)
                         }
@@ -227,29 +246,79 @@ struct CalendarNativeView: View {
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
+    /// Punkte je Tag: Leitung = eine Farbe je Person, sonst orange Einsätze; blau = erledigt, rot = Abwesenheit.
+    private func dots(_ k: String, selected: Bool) -> [Color] {
+        var out: [Color] = []
+        let list = items(on: k)
+        if isLead {
+            var seen = Set<String>()
+            for it in list { if let m = it.member, seen.insert(m.email.lowercased()).inserted { out.append(PersonColor.color(m.email, in: members)) } }
+        } else if !list.isEmpty { out.append(Palette.live) }
+        if doneOn(k) { out.append(Color(hex: 0x2F7DE1)) }
+        if !absences(on: k).isEmpty { out.append(Palette.danger) }
+        return Array(out.prefix(4))
+    }
+
+    private func doneOn(_ k: String) -> Bool {
+        if isLead { return members.contains { m in (m.shifts ?? []).contains { ($0.date ?? "") == k && $0.status == "done" } } }
+        return state.shifts.contains { $0.isDone && ($0.startDate.map { Fmt.dayKey($0) } ?? "") == k }
+    }
+
     private func dayCell(_ d: Date) -> some View {
         let k = key(d)
-        let list = items(on: k)
         let isSel = cal.isDate(d, inSameDayAs: selected)
         let isToday = cal.isDateInToday(d)
-        let away = !absences(on: k).isEmpty
-        return Button { withAnimation(.schifta) { selected = d } } label: {
-            VStack(spacing: 4) {
-                Text("\(cal.component(.day, from: d))")
-                    .font(.system(size: 16, weight: isToday || isSel ? .heavy : .semibold))
-                    .foregroundStyle(isSel ? Color.white : (isToday ? Palette.live : Palette.ink))
-                HStack(spacing: 3) {
-                    ForEach(0..<min(3, list.count), id: \.self) { _ in
-                        Circle().fill(isSel ? Color.white.opacity(0.9) : Palette.live).frame(width: 5, height: 5)
-                    }
-                    if away { Circle().fill(isSel ? Color.white.opacity(0.9) : Palette.danger).frame(width: 5, height: 5) }
+        let colors = dots(k, selected: isSel)
+        return VStack(spacing: 4) {
+            Text("\(cal.component(.day, from: d))")
+                .font(.system(size: 16, weight: isToday || isSel ? .heavy : .semibold))
+                .foregroundStyle(isSel ? Color.white : (isToday ? Palette.live : Palette.ink))
+            HStack(spacing: 3) {
+                ForEach(Array(colors.enumerated()), id: \.offset) { _, c in
+                    Circle().fill(isSel ? Color.white.opacity(0.92) : c).frame(width: 5, height: 5)
                 }
-                .frame(height: 6)
             }
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(isSel ? Palette.ink : (isToday ? Palette.live.opacity(0.12) : Color.clear), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .frame(height: 6)
         }
-        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, minHeight: 54)
+        .background(isSel ? Palette.ink : (isToday ? Palette.live.opacity(0.12) : Color.clear), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture { withAnimation(.schifta) { selected = d } }
+        .onLongPressGesture(minimumDuration: 0.4) {
+            selected = d
+            quickPlanning = true
+            showNew = true
+        }
+        .sensoryFeedback(.impact(weight: .medium), trigger: quickPlanning)
+    }
+
+    /// Legende: Farben wie im Monatsraster.
+    private var legend: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 14) {
+                legendDot(Palette.live, isLead ? T("Einsatz") : T("Einsatz"))
+                legendDot(Color(hex: 0x2F7DE1), T("Erledigt"))
+                legendDot(Palette.danger, T("Krank / Urlaub"))
+                legendDot(Color(hex: 0xD6A21E), T("Termin"))
+            }
+            if isLead && !members.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(members) { m in
+                            HStack(spacing: 6) {
+                                Circle().fill(PersonColor.color(m.email, in: members)).frame(width: 10, height: 10)
+                                Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink)
+                            }
+                            .padding(.horizontal, 12).padding(.vertical, 7).background(Palette.fill, in: Capsule())
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func legendDot(_ c: Color, _ t: String) -> some View {
+        HStack(spacing: 5) { Circle().fill(c).frame(width: 8, height: 8); Text(t).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft) }
     }
 
     // MARK: Woche
@@ -316,7 +385,7 @@ struct CalendarNativeView: View {
                     }
                 }
                 .frame(width: 54, alignment: .leading)
-                RoundedRectangle(cornerRadius: 2).fill(Palette.live).frame(width: 4)
+                RoundedRectangle(cornerRadius: 2).fill(item.member.map { PersonColor.color($0.email, in: members) } ?? Palette.live).frame(width: 4)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.entry.label ?? item.entry.title ?? T("Einsatz")).font(Typo.strong).foregroundStyle(Palette.ink)
                     if let t = item.entry.title, let l = item.entry.label, t != l { Text(t).font(Typo.small).foregroundStyle(Palette.soft) }
@@ -403,58 +472,126 @@ struct CalendarNewEntrySheet: View {
         .buttonStyle(PressStyle())
     }
 
+    private var dayStrip: [Date] {
+        let base = Calendar.current.startOfDay(for: Date())
+        return (0..<21).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: base) }
+    }
+
+    private func timeTile(_ title: String, _ binding: Binding<Date>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 12, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+            DatePicker("", selection: binding, displayedComponents: .hourAndMinute).labelsHidden().datePickerStyle(.compact)
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    private var summary: String {
+        let f = timeFormat
+        let who = isLead ? (members.first { $0.email == self.who }?.displayName ?? "") : ""
+        return [Fmt.dayShort(day), "\(f.string(from: start))–\(f.string(from: end))", site.isEmpty ? nil : site, who.isEmpty ? nil : who]
+            .compactMap { $0 }.joined(separator: " · ")
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    Text(T("Einsatz planen")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                VStack(alignment: .leading, spacing: 26) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("Einsatz planen")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                        Text(summary).font(Typo.body).foregroundStyle(Palette.soft)
+                    }
+
                     if isLead {
                         VStack(alignment: .leading, spacing: 10) {
                             lab(T("Für wen"))
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 10) {
                                     ForEach(members) { m in
+                                        let on = who == m.email
                                         Button { who = m.email } label: {
-                                            HStack(spacing: 8) {
-                                                Avatar(name: m.displayName, size: 28, email: m.email)
-                                                Text(m.displayName).font(Typo.strong).foregroundStyle(who == m.email ? .white : Palette.ink)
+                                            VStack(spacing: 6) {
+                                                Avatar(name: m.displayName, size: 52, email: m.email)
+                                                    .overlay(Circle().stroke(on ? PersonColor.color(m.email, in: members) : Color.clear, lineWidth: 3.5).padding(-4))
+                                                Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
+                                                    .font(Typo.small.weight(.bold)).foregroundStyle(on ? Palette.ink : Palette.soft)
                                             }
-                                            .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                            .background(who == m.email ? Palette.ink : Palette.fill, in: Capsule())
+                                            .frame(width: 72).padding(.vertical, 6)
                                         }
                                         .buttonStyle(PressStyle())
                                     }
                                 }
+                                .padding(.horizontal, 4)
                             }
                         }
                     }
-                    VStack(alignment: .leading, spacing: 10) {
+
+                    VStack(alignment: .leading, spacing: 12) {
                         lab(T("Wann"))
-                        DatePicker("", selection: $day, displayedComponents: .date).labelsHidden()
-                        HStack(spacing: 8) {
-                            ForEach(presets, id: \.0) { p in chip(T(p.0), false) { apply(p.1, p.2) } }
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(dayStrip, id: \.self) { d in
+                                    let on = Calendar.current.isDate(d, inSameDayAs: day)
+                                    Button { withAnimation(.schifta) { day = d } } label: {
+                                        VStack(spacing: 4) {
+                                            Text(String(Fmt.dayShort(d).prefix(2))).font(.system(size: 12, weight: .heavy)).foregroundStyle(on ? .white.opacity(0.8) : Palette.faint)
+                                            Text("\(Calendar.current.component(.day, from: d))").font(.system(size: 20, weight: .heavy)).foregroundStyle(on ? .white : Palette.ink)
+                                        }
+                                        .frame(width: 54, height: 66)
+                                        .background(on ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                    }
+                                    .buttonStyle(PressStyle())
+                                }
+                            }
                         }
-                        HStack {
-                            DatePicker(T("Von"), selection: $start, displayedComponents: .hourAndMinute)
-                            DatePicker(T("Bis"), selection: $end, displayedComponents: .hourAndMinute)
+                        DatePicker(T("Anderer Tag"), selection: $day, displayedComponents: .date).font(Typo.body).foregroundStyle(Palette.soft)
+                        HStack(spacing: 10) {
+                            ForEach(presets, id: \.0) { p in
+                                Button { withAnimation(.schifta) { apply(p.1, p.2) } } label: {
+                                    VStack(spacing: 2) {
+                                        Image(systemName: p.0 == "Früh" ? "sunrise.fill" : (p.0 == "Tag" ? "sun.max.fill" : "sunset.fill")).font(.system(size: 18)).foregroundStyle(Palette.live)
+                                        Text(T(p.0)).font(Typo.strong).foregroundStyle(Palette.ink)
+                                        Text("\(p.1)–\(p.2)").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.soft)
+                                    }
+                                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                }
+                                .buttonStyle(PressStyle())
+                            }
                         }
-                        .font(Typo.body)
+                        HStack(spacing: 10) { timeTile(T("Beginn"), $start); timeTile(T("Ende"), $end) }
                     }
+
                     if !state.sites.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
                             lab(T("Objekt"))
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    ForEach(state.sites) { s in chip(s.name, site == s.name) { site = (site == s.name ? "" : s.name) } }
+                            VStack(spacing: 8) {
+                                ForEach(state.sites) { s in
+                                    let on = site == s.name
+                                    Button { withAnimation(.schifta) { site = on ? "" : s.name } } label: {
+                                        HStack(spacing: 12) {
+                                            Image(systemName: on ? "checkmark.circle.fill" : "building.2.fill").foregroundStyle(on ? Palette.live : Palette.faint).font(.system(size: 20))
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink)
+                                                if let line = s.addressLine { Text(line).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                                            }
+                                            Spacer(minLength: 0)
+                                        }
+                                        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                                        .background(on ? Palette.live.opacity(0.12) : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                    }
+                                    .buttonStyle(PressStyle())
                                 }
                             }
                         }
                     }
+
                     VStack(alignment: .leading, spacing: 10) {
                         lab(T("Was"))
                         TextField(T("z. B. Grundreinigung"), text: $what).fieldStyle()
                         TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(2...4).fieldStyle()
                     }
+
                     if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                     Button { save() } label: {
                         Group { if busy { ProgressView().tint(.white) } else { Text(T("Einplanen")) } }

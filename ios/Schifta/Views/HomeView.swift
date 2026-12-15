@@ -11,6 +11,7 @@ struct HomeView: View {
     @State private var showLocationIntro = false
     @State private var confirmEnd = false
     @State private var overview: [OverviewMember] = []
+    @State private var serverGreeting = ""
     /// Projekt-Filter wie im Web (Stefan, 14.12.2026): leer = alle Projekte.
     @AppStorage("schifta.activeSite") private var activeSite: String = ""
     @State private var route: HomeRoute?
@@ -50,34 +51,59 @@ struct HomeView: View {
         return todayPlan.compactMap { $0.label }.first(where: { !$0.isEmpty })
     }
 
+    private var todayEntriesEmpty: Bool {
+        let key = Fmt.dayKey(Date())
+        return !state.schedule.contains { $0.date == key }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 34) {
-                    greeting
-
-                    NewsStrip()
-
-                    if !isLead { UpcomingShiftsCard() }
-
-                    ShiftCard(
-                        shift: state.activeShift,
-                        sites: state.sites,
-                        selectedSite: $selectedSite,
-                        busy: state.busyShift,
-                        onStart: startTapped,
-                        onPause: { act("pause") },
-                        onResume: { act("resume") },
-                        onEnd: { confirmEnd = true }
-                    )
-                    .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-                    .onTapGesture {
-                        if state.activeShift != nil { shiftTarget = .active }
-                        else if let e = todayPlan.first { shiftTarget = .entry(e) }
-                        else { shiftTarget = .idle }
+                VStack(alignment: .leading, spacing: 26) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        greeting
+                        NewsStrip()
                     }
 
+                    if isLead { FirstStepsCard() }
+
+                    if state.lens != .client {
+                        TodayContainer(
+                            isLead: isLead,
+                            selectedSite: $selectedSite,
+                            onStart: startTapped,
+                            onPause: { act("pause") },
+                            onResume: { act("resume") },
+                            onEnd: { confirmEnd = true },
+                            onOpen: { shiftTarget = $0 }
+                        )
+                    } else {
+                        ShiftCard(
+                            shift: state.activeShift,
+                            next: isLead ? nil : state.nextShiftEntries.first,
+                            more: 0,
+                            sites: state.sites,
+                            selectedSite: $selectedSite,
+                            busy: state.busyShift,
+                            onStart: startTapped,
+                            onPause: { act("pause") },
+                            onResume: { act("resume") },
+                            onEnd: { confirmEnd = true }
+                        )
+                        .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                        .onTapGesture {
+                            if state.activeShift != nil { shiftTarget = .active }
+                            else if let e = state.nextShiftEntries.first { shiftTarget = .entry(e) }
+                            else { shiftTarget = .idle }
+                        }
+                    }
+
+                    if state.lens != .client { QuickAccessStrip(isLead: isLead).padding(.top, -16) }
+                    if isLead && !overview.isEmpty { TeamCard(members: overview) }
+
                     TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
+
+                    if !isLead { PointsChip() }
 
                     HomeObjectsSection()
 
@@ -87,11 +113,7 @@ struct HomeView: View {
 
                     if !isLead { EmployerCard() }
 
-                    if isLead && !overview.isEmpty {
-                        TeamCard(members: overview)
-                    }
-
-                    if !todayPlan.isEmpty {
+                    if isLead && !todayPlan.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             SectionTitle(text: T("Heute geplant"))
                             ForEach(todayPlan) { entry in
@@ -132,6 +154,9 @@ struct HomeView: View {
                 }
             }
             .task {
+                await loadGreeting()
+            }
+            .task {
                 if let cached = state.api.cached(AdminOverview.self, key: "overview") {
                     overview = cached.members?.items ?? []
                 }
@@ -164,16 +189,31 @@ struct HomeView: View {
     /// „👋 Hallo Kerstin. 3 offen, du packst das." — fett + grau im selben Satz.
     private var greeting: some View {
         let name = state.firstName
-        let strong = name.isEmpty ? T("Hallo.") : T("Hallo %@.", name)
-        let soft: String = openTasks.isEmpty
+        var strong = name.isEmpty ? T("Hallo.") : T("Hallo %@.", name)
+        var soft: String = openTasks.isEmpty
             ? T("Heute ist alles erledigt.")
             : (openTasks.count == 1 ? T("1 offen, du packst das.") : T("%d offen, du packst das.", openTasks.count))
+        if !serverGreeting.isEmpty {
+            if let comma = serverGreeting.firstIndex(of: ",") {
+                strong = String(serverGreeting[..<comma]) + ","
+                soft = String(serverGreeting[serverGreeting.index(after: comma)...]).trimmingCharacters(in: .whitespaces)
+            } else { strong = serverGreeting; soft = "" }
+        }
         return (Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun) + Text(" ") + Text(strong).foregroundStyle(Palette.ink) + Text(" " + soft).foregroundStyle(Palette.soft))
             .font(.system(size: 30, weight: .heavy))
             .tracking(-0.8)
             .lineSpacing(-2)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 4)
+            .padding(.top, 0)
+    }
+
+    private func loadGreeting() async {
+        struct G: Decodable { var text: String? }
+        let last = UserDefaults.standard.string(forKey: "schifta.lastGreeting") ?? ""
+        if let g: G = try? await state.api.get("api/greeting", query: last.isEmpty ? [:] : ["last": last]), let t = g.text, !t.isEmpty {
+            withAnimation(.schifta) { serverGreeting = t }
+            UserDefaults.standard.set(t, forKey: "schifta.lastGreeting")
+        }
     }
 
     private func loadOverview() async {
@@ -293,6 +333,7 @@ struct TasksCard: View {
 
 struct TeamCard: View {
     let members: [OverviewMember]
+    @State private var appeared = false
     private var live: [OverviewMember] { members.filter { $0.active != nil } }
 
     var body: some View {
@@ -318,16 +359,23 @@ struct TeamCard: View {
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 14) {
-                            ForEach(members.sorted { ($0.active != nil ? 0 : 1) < ($1.active != nil ? 0 : 1) }) { m in
+                            ForEach(Array(members.sorted { ($0.active != nil ? 0 : 1) < ($1.active != nil ? 0 : 1) }.enumerated()), id: \.element.id) { i, m in
                                 VStack(spacing: 6) {
-                                    Avatar(name: m.displayName, size: 50, email: m.email)
+                                    Avatar(name: m.displayName, size: 54, email: m.email)
                                         .overlay(Circle().strokeBorder(m.active != nil ? Palette.live : .clear, lineWidth: 2.5).padding(-3))
+                                        .shadow(color: Color(hex: 0x963C12).opacity(appeared ? 0.14 : 0), radius: 8, y: 4)
                                     Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
                                         .font(.system(size: 14, weight: .semibold))
                                         .foregroundStyle(Palette.soft)
                                         .lineLimit(1)
+                                        .opacity(appeared ? 1 : 0)
                                 }
-                                .frame(width: 62)
+                                .frame(width: 66)
+                                // Wie auf der Website: erst alle gestapelt links, dann fahren sie nacheinander auseinander.
+                                .offset(x: appeared ? 0 : -CGFloat(i) * 80, y: appeared ? 0 : 6)
+                                .scaleEffect(appeared ? 1 : 0.55)
+                                .opacity(appeared ? 1 : 0)
+                                .animation(.spring(response: 0.55, dampingFraction: 0.72).delay(Double(i) * 0.07), value: appeared)
                             }
                         }
                         .padding(.vertical, 4)
@@ -336,6 +384,8 @@ struct TeamCard: View {
             }
         }
         .buttonStyle(PressStyle())
+        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { appeared = true } }
+        .onDisappear { appeared = false }
     }
 }
 
@@ -343,8 +393,12 @@ struct TeamCard: View {
 
 struct ShiftCard: View {
     let shift: Shift?
+    var next: ScheduleEntry? = nil
+    var more: Int = 0
     let sites: [JobSite]
     @Binding var selectedSite: String?
+    @EnvironmentObject private var state: AppState
+    @Environment(\.openURL) private var openURL
     @State private var showPlaces = false
     let busy: Bool
     let onStart: () -> Void
@@ -387,23 +441,35 @@ struct ShiftCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 7) {
                         Circle().fill(Color.white).frame(width: 7, height: 7)
-                        Text(T("Bereit"))
+                        Text(next.map { nextChip($0) } ?? T("Bereit"))
                             .font(.system(size: 14, weight: .heavy))
+                            .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 6)
                     .background(Color.white.opacity(0.2), in: Capsule())
-                    Text(T("Bereit für die Schicht"))
+                    Text(next.map { $0.label ?? $0.title ?? T("Einsatz") } ?? T("Bereit für die Schicht"))
                         .font(.system(size: 28, weight: .heavy))
                         .tracking(-0.7)
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let selectedSite {
+                    if let next, let line = state.site(forEntry: next)?.addressLine {
+                        Button { routeTo(state.site(forEntry: next)) } label: {
+                            Label(line, systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(.white.opacity(0.92))
+                                .multilineTextAlignment(.leading)
+                        }
+                        .buttonStyle(.plain)
+                    } else if let selectedSite {
                         Label(selectedSite, systemImage: "mappin.and.ellipse")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.white.opacity(0.85))
                             .lineLimit(1)
+                    }
+                    if more > 0 {
+                        Text(T("+ %d weitere heute", more)).font(.system(size: 13, weight: .bold)).foregroundStyle(.white.opacity(0.75))
                     }
                 }
                 Spacer(minLength: 0)
@@ -439,7 +505,11 @@ struct ShiftCard: View {
                                 .background(Color.white.opacity(0.18), in: Capsule())
                         }
                         .buttonStyle(PressStyle())
-                        ForEach(sites) { site in
+                        ForEach(sites.filter { s in
+                            guard let next else { return true }
+                            let n = (next.label ?? next.title ?? "").lowercased()
+                            return s.name.lowercased() != n && s.name != state.site(forEntry: next)?.name
+                        }) { site in
                             let isSelected = selectedSite == site.name
                             Button {
                                 withAnimation(.schifta) { selectedSite = isSelected ? nil : site.name }
@@ -464,6 +534,25 @@ struct ShiftCard: View {
         .sheet(isPresented: $showPlaces) {
             PlacePickerSheet { picked in withAnimation(.schifta) { selectedSite = picked } }
         }
+    }
+
+    private func nextChip(_ e: ScheduleEntry) -> String {
+        let range = e.timeRange.isEmpty ? "" : " · " + e.timeRange
+        let today = Fmt.dayKey(Date())
+        if e.date == today { return e.timeRange.isEmpty ? T("Bereit") : e.timeRange }
+        if let d = Fmt.date(fromDayKey: e.date) { return Fmt.dayShort(d) + range }
+        return T("Bereit")
+    }
+
+    private func routeTo(_ site: JobSite?) {
+        guard let site else { return }
+        var comps = URLComponents(string: "https://maps.apple.com/")
+        if let lat = site.lat, let lng = site.lng {
+            comps?.queryItems = [URLQueryItem(name: "daddr", value: "\(lat),\(lng)"), URLQueryItem(name: "dirflg", value: "d")]
+        } else if let line = site.addressLine {
+            comps?.queryItems = [URLQueryItem(name: "daddr", value: line), URLQueryItem(name: "dirflg", value: "d")]
+        }
+        if let url = comps?.url { openURL(url) }
     }
 
     private func running(_ shift: Shift) -> some View {

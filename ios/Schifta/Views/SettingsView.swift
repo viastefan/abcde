@@ -237,6 +237,12 @@ struct SettingsView: View {
                             .padding(.horizontal, 12)
                     }
                     NavigationLink {
+                        RewardsView()
+                    } label: {
+                        RowLabel(symbol: "star.circle.fill", title: T("Punkte und Belohnungen"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
                         EarningsView()
                     } label: {
                         RowLabel(symbol: "eurosign.circle", title: T("Verdienst"), showsChevron: true)
@@ -255,6 +261,12 @@ struct SettingsView: View {
                             .padding(.horizontal, 12)
                     }
                     if state.lens == .admin {
+                        NavigationLink {
+                            PayrollAdminView()
+                        } label: {
+                            RowLabel(symbol: "eurosign.circle", title: T("Löhne"), showsChevron: true)
+                                .padding(.horizontal, 12)
+                        }
                         NavigationLink {
                             LiveView(embedded: true)
                         } label: {
@@ -330,10 +342,16 @@ struct SettingsView: View {
                     RowLabel(symbol: "doc.text.fill", title: T("Impressum"), showsChevron: true)
                         .padding(.horizontal, 12)
                 }
-                Button {
-                    openSupportMail()
+                NavigationLink {
+                    IdeasView(kind: .idea)
                 } label: {
-                    RowLabel(symbol: "envelope.fill", title: T("Hilfe und Kontakt"), value: AppConfig.supportEmail)
+                    RowLabel(symbol: "lightbulb.fill", title: T("Ideen und Anregungen"), showsChevron: true)
+                        .padding(.horizontal, 12)
+                }
+                NavigationLink {
+                    IdeasView(kind: .support)
+                } label: {
+                    RowLabel(symbol: "lifepreserver.fill", title: T("Hilfe und Kontakt"), value: AppConfig.supportEmail)
                         .padding(.horizontal, 12)
                 }
             }

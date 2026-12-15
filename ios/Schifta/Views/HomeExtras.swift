@@ -118,37 +118,90 @@ struct NewsStrip: View {
     @State private var items: [AppNotification] = []
     @State private var hidden: Set<String> = []
 
-    private var visible: [AppNotification] { items.filter { !hidden.contains($0.id) }.prefix(2).map { $0 } }
+    private enum Tone { case urgent, money, plan, team, reward, general }
+
+    private func tone(_ n: AppNotification) -> Tone {
+        let k = (n.kind ?? "").lowercased()
+        let text = ((n.title ?? "") + " " + (n.body ?? "")).lowercased()
+        if ["problem", "schaden", "note.damage", "korrektur", "location.request"].contains(where: { k.contains($0) })
+            || ["dringend", "risiko", "überfällig", "mangel", "schaden", "krank", "problem", "fehlt"].contains(where: { text.contains($0) }) { return .urgent }
+        if k.contains("wage") || k.contains("invoice") || k.contains("angebot") || k.contains("arbeitsvertrag") || k.contains("contract") || k.contains("time.decision") { return .money }
+        if k.contains("assignment") || k.contains("plan") || k.contains("shift") || k.contains("swap") || k.contains("absence") || k.contains("aufgabe") { return .plan }
+        if k.contains("game") || k.contains("praemie") { return .reward }
+        if k.contains("invite") || k.contains("chat") || k.contains("uebergabe") { return .team }
+        return .general
+    }
+
+    private func color(_ t: Tone) -> Color {
+        switch t {
+        case .urgent: return Color(hex: 0xD93A2B)
+        case .money: return Color(hex: 0x2F7DE1)
+        case .plan: return Palette.live
+        case .team: return Color(hex: 0x2FA36B)
+        case .reward: return Color(hex: 0xD6A21E)
+        case .general: return Color(hex: 0x8E5CE6)
+        }
+    }
+
+    private func symbol(_ t: Tone) -> String {
+        switch t {
+        case .urgent: return "exclamationmark.triangle.fill"
+        case .money: return "eurosign.circle.fill"
+        case .plan: return "calendar"
+        case .team: return "person.2.fill"
+        case .reward: return "star.fill"
+        case .general: return "bell.fill"
+        }
+    }
+
+    /// Dringendes zuerst, dann nach Zeit; höchstens drei Streifen.
+    private var visible: [AppNotification] {
+        let list = items.filter { !hidden.contains($0.id) }
+        let sorted = list.enumerated().sorted { a, b in
+            let ua = tone(a.element) == .urgent, ub = tone(b.element) == .urgent
+            if ua != ub { return ua }
+            return a.offset < b.offset
+        }.map(\.element)
+        return Array(sorted.prefix(3))
+    }
+
+    private var hasContent: Bool { state.chatUnread > 0 || !visible.isEmpty }
 
     var body: some View {
         VStack(spacing: 10) {
+            ForEach(visible.filter { tone($0) == .urgent }) { item in strip(item) }
             if state.chatUnread > 0 {
-                Button { state.selectedTab = state.lens == .admin ? 3 : 3 } label: {
-                    row(symbol: "bubble.left.and.bubble.right.fill",
+                Button { state.selectedTab = 3 } label: {
+                    row(symbol: "bubble.left.and.bubble.right.fill", tint: Color(hex: 0x2FA36B),
                         title: state.chatUnread == 1 ? T("1 neue Chat-Nachricht") : T("%d neue Chat-Nachrichten", state.chatUnread),
-                        text: nil, dismiss: nil)
+                        text: nil, urgent: false, dismiss: nil)
                 }
                 .buttonStyle(PressStyle())
             }
-            ForEach(visible) { item in
-                Button { state.homeRoute = .inbox } label: {
-                    row(symbol: "bell.fill", title: item.title ?? T("Nachricht"), text: item.body) { dismiss(item) }
-                }
-                .buttonStyle(PressStyle())
-            }
+            ForEach(visible.filter { tone($0) != .urgent }) { item in strip(item) }
         }
+        .padding(.top, hasContent ? 16 : 0)
         .task { await load() }
         .onChange(of: state.inboxUnread) { _, _ in Task { await load() } }
     }
 
-    private func row(symbol: String, title: String, text: String?, dismiss: (() -> Void)?) -> some View {
+    private func strip(_ item: AppNotification) -> some View {
+        let t = tone(item)
+        return Button { state.homeRoute = .inbox } label: {
+            row(symbol: symbol(t), tint: color(t), title: item.title ?? T("Nachricht"), text: item.body, urgent: t == .urgent) { dismiss(item) }
+        }
+        .buttonStyle(PressStyle())
+        .transition(.opacity.combined(with: .move(edge: .top)))
+    }
+
+    private func row(symbol: String, tint: Color, title: String, text: String?, urgent: Bool, dismiss: (() -> Void)?) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
                 .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
                 .frame(width: 34, height: 34)
-                .background(Palette.live, in: Circle())
+                .background(tint, in: Circle())
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
+                Text(title).font(Typo.strong).foregroundStyle(urgent ? tint : Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                 if let text, !text.isEmpty {
                     Text(text).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(2).multilineTextAlignment(.leading)
                 }
@@ -165,8 +218,8 @@ struct NewsStrip: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.live.opacity(0.25), lineWidth: 1))
+        .background(urgent ? tint.opacity(0.10) : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(tint.opacity(urgent ? 0.5 : 0.22), lineWidth: urgent ? 1.5 : 1))
     }
 
     private func dismiss(_ item: AppNotification) {

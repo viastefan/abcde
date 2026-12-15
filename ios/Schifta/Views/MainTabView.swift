@@ -92,6 +92,7 @@ struct MainTabView: View {
             }
         }
         .toolbar(AppConfig.useSidebar ? .hidden : .automatic, for: .tabBar)
+        .overlay(alignment: .bottom) { if state.lens != .client { MiniSearch() } }
     }
 
     private var tabItems: [FloatingTabBar.Item] {

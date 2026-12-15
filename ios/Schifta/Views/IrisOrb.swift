@@ -11,6 +11,8 @@ struct IrisOrb: View {
     private var back: (Double, Double, Double) { scheme == .dark ? (0.41, 0.38, 0.34) : (0.72, 0.69, 0.64) }
     /// Beim Erscheinen fließen die Punkte aus einem weiten Schwarm zur Kugel zusammen.
     var assemble = true
+    /// Die Kugel „spricht": Stimmbänder-Wellen und weiches Dehnen, wie beim Sprechen von Aven.
+    var speaking = false
 
     @State private var start: Double = Date.timeIntervalSinceReferenceDate
 
@@ -46,17 +48,21 @@ struct IrisOrb: View {
                 let cp = cos(pitch), sp = sin(pitch)
                 let breath = 0.025 * sin(t * 1.0)
                 let swell = 0.7 + 0.12 * 2.2
+                // Sprechpegel: kurze Silben mit Pausen dazwischen.
+                let env = speaking ? min(1, max(0, 0.18 + 0.9 * abs(sin(t * 2.6)) * (0.55 + 0.45 * sin(t * 1.3 + 0.8)) + 0.25 * sin(t * 7.1))) : 0
+                let stretch = 1 + env * 0.09 * sin(t * 6.4)
                 let focal = radius * 5.6
                 let near = radius * 0.75
                 let unit = max(0.62, radius / 44)
                 for (i, p) in pts.enumerated() {
                     let wave = 0.1 * sin(p.0 * 2.3 + t * 0.55) * sin(p.1 * 2.9 - t * 0.45 + 1.3) * sin(p.2 * 2.1 + t * 0.65 + 0.5)
                     let ripple = 0.018 * sin(p.0 * 5.1 - t * 0.8 + p.1 * 3.7)
-                    let r = radius * (1 + (wave + ripple) * swell + breath)
-                    let x = (p.0 * cyaw - p.2 * syaw) * r
+                    let vocal = env * (0.17 * sin(p.1 * 6.2 + t * 9.0) + 0.07 * sin(p.0 * 4.0 - t * 5.5)) * (1 - p.1 * p.1 * 0.6)
+                    let r = radius * (1 + (wave + ripple) * swell + breath + vocal)
+                    let x = (p.0 * cyaw - p.2 * syaw) * r * stretch
                     let zr = (p.0 * syaw + p.2 * cyaw) * r
                     let yr = p.1 * r
-                    let y = yr * cp - zr * sp
+                    let y = (yr * cp - zr * sp) / stretch
                     let z = yr * sp + zr * cp
                     let scale = focal / (focal - z)
                     let fr = min(1, max(0, (z / radius + 1) / 2))

@@ -233,52 +233,36 @@ struct Avatar: View {
                 fallback
             }
         }
-        .overlay { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.tarif == "ultra") } }
+        .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.tarif == "ultra") } }
         .accessibilityHidden(true)
     }
 }
 
-/// Farbring für Plus/Ultra: weicher Verlauf in Kupfer und Sand, bei Ultra mit
-/// drehendem Lichtbogen und atmendem Schein.
+/// Sanfter Schein HINTER dem Profilbild (Plus/Ultra): ein weicher Verlauf
+/// in Kupfer und Sand, kein Ring, keine kreisende Linie. Free: gar nichts.
+/// Ultra atmet nur ganz leicht (Helligkeit), es dreht sich nichts.
 struct ProRing: View {
     let size: CGFloat
     var ultra: Bool = false
-    @State private var spin = false
     @State private var breathe = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var colors: [Color] { [Color(hex: 0xF08A4B), Color(hex: 0xF2C230), Color(hex: 0xE9D8C4), Color(hex: 0xD96D2F), Color(hex: 0xF08A4B)] }
-
     var body: some View {
-        let width = max(2, size * 0.06)
-        let gap = max(2, size * 0.05)
-        let outer = size + 2 * (width + gap)
+        let glow = size * 1.4
         ZStack {
-            if ultra {
-                Circle().fill(AngularGradient(colors: colors, center: .center))
-                    .frame(width: outer, height: outer)
-                    .blur(radius: (width + gap) * 1.4)
-                    .opacity(breathe ? 0.6 : 0.3)
-                    .rotationEffect(.degrees(spin ? 360 : 0))
-            }
             Circle()
-                .strokeBorder(AngularGradient(colors: colors, center: .center), lineWidth: width)
-                .frame(width: outer, height: outer)
-                .rotationEffect(.degrees(spin && ultra ? 360 : 0))
-            if ultra {
-                Circle()
-                    .trim(from: 0.62, to: 0.8)
-                    .stroke(Color.white.opacity(0.95), style: StrokeStyle(lineWidth: width, lineCap: .round))
-                    .frame(width: outer - width, height: outer - width)
-                    .rotationEffect(.degrees(spin ? 360 : 0))
-            }
+                .fill(LinearGradient(colors: ultra
+                    ? [Color(hex: 0x7B5CFF), Color(hex: 0x2FA8FF)]
+                    : [Color(hex: 0xF08A4B), Color(hex: 0xF2C230).opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: glow, height: glow)
+                .blur(radius: size * 0.28)
+                .opacity(ultra ? (breathe ? 0.52 : 0.34) : 0.2)
         }
         .frame(width: size, height: size)
         .allowsHitTesting(false)
         .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.linear(duration: 5.5).repeatForever(autoreverses: false)) { spin = true }
-            withAnimation(.easeInOut(duration: 4).repeatForever(autoreverses: true)) { breathe = true }
+            guard ultra, !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 3.6).repeatForever(autoreverses: true)) { breathe = true }
         }
     }
 }

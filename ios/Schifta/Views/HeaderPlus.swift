@@ -4,22 +4,30 @@ import SwiftUI
 struct PlusMenu: View {
     @EnvironmentObject private var state: AppState
     @State private var newTask = false
+    @State private var newSite = false
+    @State private var invite = false
 
     var body: some View {
         if state.lens != .client {
             Menu {
                 Button { newTask = true } label: { Label(T("Aufgabe anlegen"), systemImage: "checklist") }
+                if state.lens == .admin {
+                    Button { newSite = true } label: { Label(T("Objekt anlegen"), systemImage: "building.2") }
+                    Button { invite = true } label: { Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus") }
+                }
                 Button { state.selectedTab = 0; state.homeRoute = .absences } label: { Label(T("Abwesenheit melden"), systemImage: "airplane") }
                 Button { state.selectedTab = 3 } label: { Label(T("Nachricht schreiben"), systemImage: "bubble.left") }
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(Palette.ink)
-                    .frame(width: 38, height: 38)
+                    .frame(width: 36, height: 36)
                     .background(Palette.fill, in: Circle())
                     .contentShape(Circle())
             }
             .accessibilityLabel(T("Neu"))
+            .sheet(isPresented: $newSite) { SiteEditorSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+            .sheet(isPresented: $invite) { InviteSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
             .sheet(isPresented: $newTask) {
                 NewTaskSheet()
                     .presentationDetents([.large])
@@ -270,8 +278,8 @@ struct AvatarButton: View {
 
     var body: some View {
         Button { state.selectedTab = moreTab } label: {
-            Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 32, email: state.me?.email, ring: true)
-                .frame(width: 44, height: 44)
+            Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 36, email: state.me?.email, ring: true)
+                .frame(width: 36, height: 36)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

@@ -271,6 +271,9 @@ struct ObjectDetailView: View {
     @Environment(\.openURL) private var openURL
     let row: ObjectRow
     @State private var detail: ObjectDetailResponse?
+    @State private var record: SiteRecord?
+    @State private var editing = false
+    @State private var photoOpen = false
 
     private var coordinate: CLLocationCoordinate2D? {
         let site = state.sites.first { $0.name.lowercased() == row.name.lowercased() }
@@ -285,7 +288,32 @@ struct ObjectDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ObjectCardView(row: row)
+                if let url = absoluteURL(detail?.imageUrl ?? record?.imageUrl ?? row.imageUrl) {
+                    AsyncImage(url: url) { ph in
+                        if let img = ph.image { img.resizable().scaledToFill() } else { Rectangle().fill(Palette.fill) }
+                    }
+                    .frame(height: 210).frame(maxWidth: .infinity).clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
+                    .onTapGesture { photoOpen = true }
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(row.name).font(Typo.largeTitle).foregroundStyle(Palette.ink)
+                    if let c = detail?.city ?? row.city, !c.isEmpty { Text(c).font(Typo.body).foregroundStyle(Palette.soft) }
+                }
+                let n = detail?.numbers
+                HStack(spacing: 10) {
+                    statTile("\(detail?.people?.count ?? row.team ?? 0)", T("Team"))
+                    statTile("\(detail?.tasks?.count ?? row.openTasks ?? 0)", T("Aufgaben"))
+                    statTile(n?.hours.map { String(format: "%.0f", $0) } ?? String(format: "%.0f", row.weekHours), T("Stunden"))
+                    statTile("\(n?.shifts ?? 0)", T("Schichten"))
+                }
+                if let note = record?.note, !note.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label(T("Hinweis fürs Team"), systemImage: "info.circle.fill").font(.system(size: 13, weight: .heavy)).foregroundStyle(Palette.live)
+                        Text(note).font(Typo.body).foregroundStyle(Palette.ink)
+                    }
+                    .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.live.opacity(0.1), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                }
 
                 if let c = coordinate {
                     VStack(spacing: 0) {
@@ -296,6 +324,12 @@ struct ObjectDetailView: View {
                         .allowsHitTesting(false)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .overlay(alignment: .bottomTrailing) {
+                        Text(T("Route")).font(.system(size: 13, weight: .heavy)).foregroundStyle(.white)
+                            .padding(.horizontal, 14).padding(.vertical, 8).background(Palette.ink.opacity(0.85), in: Capsule()).padding(12)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { openRoute() }
                 }
                 if let address {
                     Button { openRoute() } label: {
@@ -369,7 +403,25 @@ struct ObjectDetailView: View {
         .pageBackground()
         .navigationTitle(row.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if state.lens == .admin {
+                ToolbarItem(placement: .topBarTrailing) { Button(T("Bearbeiten")) { editing = true } }
+            }
+        }
+        .sheet(isPresented: $editing) {
+            SiteEditorSheet(existing: record ?? SiteRecord(name: row.name, address: address), onDone: { Task { await load() } })
+                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
         .task { await load() }
+    }
+
+    private func statTile(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(.system(size: 22, weight: .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.soft)
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 14)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func openRoute() {
@@ -383,6 +435,9 @@ struct ObjectDetailView: View {
     }
 
     private func load() async {
+        if let s: SitesResponse = try? await state.api.get("api/sites", cacheKey: "sites") {
+            record = s.sites?.items.first { $0.name.lowercased() == row.name.lowercased() }
+        }
         guard state.lens == .admin else { return }
         let res: ObjectDetailResponse? = try? await state.api.get("api/objects", query: ["id": row.id])
         detail = res

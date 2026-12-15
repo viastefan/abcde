@@ -19,7 +19,7 @@ enum AppConfig {
     static let imprintURL = URL(string: "https://cleum.vercel.app/impressum")!
 
     /// Kontakt laut Impressum der Web-App (Support und Meldungen aus dem Chat).
-    static let supportEmail = "stefandirnberger@viawen.com"
+    static let supportEmail = "support@schifta.de"
 
     /// „1.0 (1)“ aus dem Bundle.
     static var versionLabel: String {

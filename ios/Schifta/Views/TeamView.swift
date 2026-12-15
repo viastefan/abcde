@@ -6,6 +6,7 @@ import UIKit
 struct TeamView: View {
     @EnvironmentObject private var state: AppState
 
+    @State private var showInvite = false
     private var members: [Member] { state.company?.members?.items ?? [] }
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
 
@@ -13,6 +14,21 @@ struct TeamView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
+                    if state.lens == .admin {
+                        Button { showInvite = true } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "person.badge.plus").font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
+                                    .frame(width: 44, height: 44).background(Palette.live, in: Circle())
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(T("Mitarbeiter einladen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                                    Text(T("Name und E-Mail, der Rest geht per Mail")).font(Typo.small).foregroundStyle(Palette.soft)
+                                }
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint)
+                            }
+                            .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        }.buttonStyle(PressStyle())
+                    }
                     if members.isEmpty {
                         EmptyState(symbol: "person.2", title: T("Noch niemand im Team"))
                     }
@@ -38,6 +54,7 @@ struct TeamView: View {
             .toolbar { MenuToolbar(); PlusToolbar() }
             .refreshable { await state.refreshCompany() }
             .task { await state.refreshCompany() }
+            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
         }
     }
 }
@@ -92,6 +109,10 @@ struct SitesView: View {
     @Environment(\.openURL) private var openURL
     var embedded: Bool = false
     @State private var records: [SiteRecord] = []
+    @State private var editing: SiteRecord?
+    @State private var creating = false
+    @State private var rows: [ObjectRow] = []
+    @State private var selected: ObjectRow?
 
     private struct Item: Identifiable {
         let name: String
@@ -128,21 +149,17 @@ struct SitesView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                if state.lens == .admin {
+                    Button { creating = true } label: {
+                        Label(T("Neues Objekt anlegen"), systemImage: "plus").font(.system(size: 16, weight: .heavy)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 52).background(Palette.live, in: Capsule())
+                    }.buttonStyle(PressStyle())
+                }
                 if items.isEmpty {
                     EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: T("Objekte sind die Orte, an denen gearbeitet wird. Die Leitung legt sie an."))
                 }
                 ForEach(items) { item in
-                    if let url = mapURL(item) {
-                        Button {
-                            openURL(url)
-                        } label: {
-                            siteCard(item, opensMap: true)
-                        }
-                        .buttonStyle(PressStyle())
-                        .accessibilityHint(T("In Karten öffnen"))
-                    } else {
-                        siteCard(item, opensMap: false)
-                    }
+                    siteCard(item)
                 }
             }
             .padding(.horizontal, Metrics.pagePadding)
@@ -154,41 +171,57 @@ struct SitesView: View {
         .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
         .refreshable { await load() }
         .task { await load() }
+        .navigationDestination(item: $selected) { ObjectDetailView(row: $0) }
+        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
     }
 
-    private func siteCard(_ item: Item, opensMap: Bool) -> some View {
-        Card(padding: 18) {
-            HStack(alignment: .top, spacing: 14) {
-                Image(systemName: "building.2.fill")
-                    .font(.system(.title3, design: .default, weight: .semibold))
-                    .foregroundStyle(Palette.primary)
-                    .frame(width: 30)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.name)
-                        .font(Typo.strong)
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                    if let address = item.address, !address.isEmpty {
-                        Text(address)
-                            .font(Typo.body)
-                            .foregroundStyle(Palette.soft)
-                            .multilineTextAlignment(.leading)
+    private func row(for item: Item) -> ObjectRow {
+        if let r = rows.first(where: { $0.name.lowercased() == item.name.lowercased() }) { return r }
+        let rec = records.first { $0.name.lowercased() == item.name.lowercased() }
+        return ObjectRow(id: item.name, name: item.name, address: item.address, imageUrl: rec?.imageUrl)
+    }
+
+    private func siteCard(_ item: Item) -> some View {
+        let rec = records.first { $0.name.lowercased() == item.name.lowercased() }
+        let r = row(for: item)
+        return HStack(spacing: 12) {
+            Button { selected = r } label: {
+                HStack(alignment: .center, spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.live.opacity(0.12))
+                        if let url = absoluteURL(rec?.imageUrl ?? r.imageUrl) {
+                            AsyncImage(url: url) { ph in if let img = ph.image { img.resizable().scaledToFill() } else { Image("i3d-objekte").resizable().scaledToFit().padding(12) } }
+                        } else {
+                            Image("i3d-objekte").resizable().scaledToFit().padding(12)
+                        }
                     }
-                    if let note = item.note, !note.isEmpty {
-                        Text(note)
-                            .font(Typo.small)
-                            .foregroundStyle(Palette.soft)
-                            .multilineTextAlignment(.leading)
+                    .frame(width: 68, height: 68).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.name).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
+                        if let address = item.address, !address.isEmpty {
+                            Text(address).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(2)
+                        }
+                        if r.team != nil || r.openTasks != nil {
+                            Text([r.team.map { "\($0) " + T("im Team") }, r.openTasks.map { "\($0) " + T("offen") }].compactMap { $0 }.joined(separator: " · "))
+                                .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.live)
+                        }
                     }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 8)
-                if opensMap {
-                    Image(systemName: "map.fill")
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.faint)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if let url = mapURL(item) {
+                Button { openURL(url) } label: {
+                    Image(systemName: "map.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                        .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
                 }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("In Karten öffnen"))
             }
         }
+        .padding(14)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 
     private func mapURL(_ item: Item) -> URL? {
@@ -216,6 +249,7 @@ struct SitesView: View {
             let fresh = res.sites?.items ?? []
             if fresh != records { records = fresh }
         }
+        if state.lens == .admin, let o: ObjectsResponse = try? await state.api.get("api/objects", cacheKey: "objects") { rows = o.objects ?? [] }
         await company
     }
 }

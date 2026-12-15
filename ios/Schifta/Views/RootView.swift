@@ -45,10 +45,22 @@ struct RootView: View {
 
 /// Ruhiger Start: nur das Zeichen, bis die Sitzung geprüft ist.
 struct LaunchView: View {
+    private let lines = ["Einen Moment, ich bin gleich da.", "Ich hole deinen Tag.", "Gleich ist alles bereit."]
+
     var body: some View {
-        IrisOrb(size: 150)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .pageBackground()
-            .accessibilityLabel(AppConfig.brandName)
+        VStack(spacing: 22) {
+            IrisOrb(size: 76, speaking: true)
+            TimelineView(.periodic(from: .now, by: 1.7)) { ctx in
+                let i = Int(ctx.date.timeIntervalSinceReferenceDate / 1.7) % lines.count
+                Text(T(lines[i]))
+                    .font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.soft)
+                    .id(i)
+                    .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                    .animation(.schifta, value: i)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageBackground()
+        .accessibilityLabel(AppConfig.brandName)
     }
 }
