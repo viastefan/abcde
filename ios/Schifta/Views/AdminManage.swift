@@ -347,7 +347,9 @@ struct FloatingFaces: View {
     private static let count = 26
     /// Gleichmäßig über die Kugel verteilt (goldener Winkel).
     private static let points: [(x: Double, y: Double, z: Double)] = (0..<count).map { i in
-        let y = 1 - 2 * (Double(i) + 0.5) / Double(count), r = (1 - y * y).squareRoot(), a = Double(i) * 2.39996
+        let y: Double = 1 - 2 * (Double(i) + 0.5) / Double(count)
+        let r: Double = (1 - y * y).squareRoot()
+        let a: Double = Double(i) * 2.39996
         return (cos(a) * r, y, sin(a) * r)
     }
     private static let tints: [UInt32] = [0xE8B08E, 0xE9C9A0, 0xC9B7A6, 0xD98F6C, 0xB9A89A]
