@@ -123,3 +123,14 @@ export function evaluateGeoFlag(opts: {
     flaggedAt: new Date().toISOString(),
   };
 }
+
+/** Das Objekt, an dem jemand gerade steht (Radius plus etwas Luft, höchstens 400 m). */
+export function nearestSite(sites: JobSite[], here: { lat: number; lng: number }): JobSite | null {
+  let best: { s: JobSite; d: number } | null = null;
+  for (const s of sites) {
+    if (typeof s.lat !== "number" || typeof s.lng !== "number") continue;
+    const d = distanceMeters(here, { lat: s.lat, lng: s.lng });
+    if (!best || d < best.d) best = { s, d };
+  }
+  return best && best.d <= 400 ? best.s : null;
+}

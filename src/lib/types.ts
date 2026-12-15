@@ -1394,6 +1394,8 @@ export type Walkthrough = {
   userEmail: string;
   /** Objekt, z. B. „Fitnessstudio Landshut" */
   title: string;
+  /** Objekt der Firma, dem der Rundgang gehört. */
+  siteId?: string;
   status: WalkStatus;
   startedAt: string;
   endedAt?: string;

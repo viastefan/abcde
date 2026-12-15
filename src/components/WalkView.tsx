@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CATEGORY_LABEL, suggestCategory } from "@/lib/summary";
-import type { WalkCategory, Walkthrough } from "@/lib/types";
+import type { JobSite, WalkCategory, Walkthrough } from "@/lib/types";
+import { nearestSite } from "@/lib/geo";
 import { SignaturePad } from "./Clock";
+import ObjectIcon from "./ObjectIcon";
+import SiteModel3D from "./SiteModel3D";
 
 
 type Geo = { lat: number; lng: number; accuracy?: number };
@@ -61,7 +64,11 @@ export default function WalkView() {
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  const [sites, setSites] = useState<string[]>([]);
+  const [sites, setSites] = useState<JobSite[]>([]);
+  const [people, setPeople] = useState<{ name: string; email: string }[]>([]);
+  const [found, setFound] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  const touched = useRef(false);
   const [now, setNow] = useState(() => Date.now());
   const [openReport, setOpenReport] = useState<string | null>(null);
 
@@ -76,8 +83,16 @@ export default function WalkView() {
     fetch("/api/company", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        const names = ((d?.company?.sites || []) as { name?: string }[]).map((o) => o.name || "").filter(Boolean);
-        setSites(names.slice(0, 8));
+        const list = ((d?.company?.sites || []) as JobSite[]).filter((o) => o.name);
+        setSites(list);
+        setPeople(((d?.members || []) as { name: string; email: string }[]).map(({ name, email }) => ({ name, email })));
+        // Wo stehst du gerade? Das nächste Objekt ist schon gewählt.
+        void getGeo().then((g) => {
+          const near = g ? nearestSite(list, g) : null;
+          if (!near || touched.current) return;
+          setFound(near.name);
+          setTitle(near.name);
+        });
       })
       .catch(() => undefined);
   }, []);
@@ -100,7 +115,7 @@ export default function WalkView() {
     const res = await fetch("/api/walkthroughs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title }),
+      body: JSON.stringify({ title, siteId: sites.find((s) => s.name === title)?.id }),
     }).catch(() => null);
     if (res?.ok) {
       setTitle("");
@@ -155,6 +170,28 @@ export default function WalkView() {
     setBusy(false);
   }
 
+  /** Aven schaut sich das Foto an und schreibt den Satz vor; geändert wird er von Hand. */
+  async function readPhoto() {
+    if (!photo || reading) return;
+    setReading(true);
+    setHint("");
+    const res = await fetch("/api/ai/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: `Rundgang im Objekt ${active?.title || title}: Was fällt auf dem Foto auf? Antworte nur mit einem kurzen deutschen Satz für den Bericht (höchstens 15 Wörter), ohne Einleitung. Wenn alles in Ordnung ist, sag das.`,
+        images: [{ mediaType: "image/jpeg", data: photo.split(",")[1] || "" }],
+      }),
+    }).catch(() => null);
+    const d = res ? await res.json().catch(() => null) : null;
+    setReading(false);
+    if (res?.ok && d?.mode === "ki" && d.reply) {
+      const s = String(d.reply).split("\n")[0].trim();
+      setNote(s);
+      setCategory(suggestCategory(s));
+    } else setHint(d?.mode === "regeln" ? "Dafür braucht Aven das Sprachmodell. Schreib den Punkt bitte selbst." : d?.error || "Das Foto ließ sich nicht lesen.");
+  }
+
   async function patch(id: string, action: string) {
     setBusy(true);
     await fetch("/api/walkthroughs", {
@@ -198,44 +235,43 @@ export default function WalkView() {
   return (
     <section className="walk">
       {!active && (
-        <div className="walk-start">
-          <h2 className="walk-h">Rundgang starten</h2>
-          <p className="walk-sub">Gehe durch das Objekt, halte jeden Punkt mit Foto fest. Am Ende entsteht der Bericht von selbst.</p>
-          {sites.length > 0 && (
-            <div className="walk-chips">
-              {sites.map((n) => (
-                <button key={n} onClick={() => setTitle(n)} className={`walk-chip ${title === n ? "is-on" : ""}`}>
-                  {n}
-                </button>
+        <div className="wk">
+          <div className="wk-stage">
+            <SiteModel3D name={title || sites[0]?.name || ""} size={230} />
+            <p className="wk-name">{title || "Objekt wählen"}</p>
+            <p className="wk-sub">{found && found === title ? "Erkannt, du bist gerade dort." : sites.find((s) => s.name === title)?.address || "Dreh das Haus mit dem Finger."}</p>
+          </div>
+          <div className="wk-side">
+            <h3>Wo geht es durch?</h3>
+            <ul className="wk-sites">
+              {sites.map((s) => (
+                <li key={s.id}>
+                  <button type="button" aria-pressed={title === s.name} onClick={() => { touched.current = true; setTitle(s.name); }}>
+                    <ObjectIcon name={s.name} size={46} mark />
+                    <span className="min-w-0 flex-1"><b>{s.name}</b><span>{s.city || s.address || ""}</span></span>
+                  </button>
+                </li>
               ))}
-            </div>
-          )}
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Objekt" className="walk-in" />
-          <button onClick={start} disabled={busy || !title.trim()} className="walk-go">
-            Live starten
-          </button>
+            </ul>
+            {sites.length === 0 && <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Name des Objekts" className="walk-in" />}
+            <button type="button" onClick={start} disabled={busy || !title.trim()} className="wk-go">Rundgang starten</button>
+          </div>
         </div>
       )}
 
       {active && (
-        <div className="walk-live">
-          <div className="walk-live-top">
-            <span className="walk-pulse" aria-hidden />
-            <span className="walk-live-word">Live</span>
-            <span className="walk-clock">{elapsed(active.startedAt, now)}</span>
+        <div className="wk">
+          <div className="wk-stage is-live">
+            <p className="wk-live"><i aria-hidden />Läuft<b>{elapsed(active.startedAt, now)}</b></p>
+            <SiteModel3D name={active.title} size={230} pins={active.entries.map((e) => ({ id: e.id, category: e.category }))} onPin={(id) => document.getElementById(`punkt-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })} />
+            <p className="wk-name">{active.title}</p>
+            <p className="wk-sub">{active.entries.length === 0 ? "Jeder Punkt erscheint am Haus." : `${active.entries.length} ${active.entries.length === 1 ? "Punkt" : "Punkte"} festgehalten`}</p>
+            <div className="wk-counts">
+              {(Object.keys(CATEGORY_LABEL) as WalkCategory[]).map((cat) => <span key={cat} className={`is-${cat}`}><b>{counts[cat]}</b>{CATEGORY_LABEL[cat]}</span>)}
+            </div>
           </div>
-          <h2 className="walk-h">{active.title}</h2>
-          <p className="walk-sub">seit {timeLabel(active.startedAt)} Uhr, {active.entries.length} {active.entries.length === 1 ? "Punkt" : "Punkte"}</p>
-
-          <div className="walk-tiles">
-            {(Object.keys(CATEGORY_LABEL) as WalkCategory[]).map((cat) => (
-              <div key={cat} className={`walk-tile is-${cat}`}>
-                <span className="walk-tile-n">{counts[cat]}</span>
-                <span className="walk-tile-l">{CATEGORY_LABEL[cat]}</span>
-              </div>
-            ))}
-          </div>
-
+          <div className="wk-side">
+          <h3>Was siehst du?</h3>
           <div className="walk-cap">
             <label className={`walk-cam ${photo ? "has-photo" : ""}`}>
               {photo ? (
@@ -261,6 +297,12 @@ export default function WalkView() {
               className="walk-note"
             />
           </div>
+          {photo && (
+            <button type="button" className="wk-read" onClick={() => void readPhoto()} disabled={reading}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icons3d/zauber.png" alt="" aria-hidden />{reading ? "Aven schaut hin …" : "Aven beschreibt das Foto"}
+            </button>
+          )}
           <div className="walk-seg">
             {(Object.keys(CATEGORY_LABEL) as WalkCategory[]).map((cat) => (
               <button key={cat} onClick={() => setCategory(cat)} className={`walk-seg-b is-${cat} ${category === cat ? "is-on" : ""}`}>
@@ -276,7 +318,7 @@ export default function WalkView() {
           {active.entries.length > 0 && (
             <ol className="walk-line">
               {[...active.entries].reverse().map((e) => (
-                <li key={e.id} className={`walk-li is-${e.category}`}>
+                <li key={e.id} id={`punkt-${e.id}`} className={`walk-li is-${e.category}`}>
                   <span className="walk-li-t">{timeLabel(e.at)}</span>
                   <span className="walk-li-dot" aria-hidden />
                   <div className="walk-li-c">
@@ -321,6 +363,7 @@ export default function WalkView() {
           <button onClick={() => void finishWalk()} disabled={busy || active.entries.length === 0} className="walk-end">
             Rundgang abschließen
           </button>
+          </div>
         </div>
       )}
 
@@ -330,8 +373,9 @@ export default function WalkView() {
           <ul className="walk-done">
             {finished.map((w) => (
               <li key={w.id} className="walk-dc">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="walk-dc-t">{w.title}</span>
+                <div className="flex items-center gap-3">
+                  <ObjectIcon name={w.title} size={48} mark />
+                  <span className="walk-dc-t min-w-0 flex-1">{w.title}</span>
                   <span className="text-[14px] text-faint">{dateLabel(w.startedAt)}</span>
                 </div>
                 {w.report && (
@@ -355,11 +399,20 @@ export default function WalkView() {
                       {openReport === w.id ? "Bericht ausblenden" : "Bericht zeigen"}
                     </button>
                     {openReport === w.id && <pre className="walk-rep">{w.report.summary}</pre>}
-                    <div className="mt-3 flex gap-2">
+                    <p className="wk-to">An wen?</p>
+                    <div className="wk-who">
+                      {[
+                        ...(sites.find((s) => s.name === w.title)?.clientEmail ? [{ name: "Auftraggeber", email: sites.find((s) => s.name === w.title)!.clientEmail! }] : []),
+                        ...people.slice(0, 5),
+                      ].map((p) => (
+                        <button key={p.email} type="button" aria-pressed={sendTo[w.id] === p.email} onClick={() => setSendTo((prev) => ({ ...prev, [w.id]: p.email }))}>{p.name.split(" ")[0]}</button>
+                      ))}
+                    </div>
+                    <div className="mt-2.5 flex gap-2">
                       <input
                         value={sendTo[w.id] || ""}
                         onChange={(e) => setSendTo((prev) => ({ ...prev, [w.id]: e.target.value }))}
-                        placeholder="E-Mail des Kunden"
+                        placeholder="oder E-Mail eintippen"
                         inputMode="email"
                         className="walk-in min-w-0 flex-1"
                       />

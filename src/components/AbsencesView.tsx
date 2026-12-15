@@ -137,21 +137,20 @@ export default function AbsencesView() {
   const pend = vacation ? vacation.pendingDays : 0;
   const ent = vacation ? Math.max(1, vacation.entitlement) : 1;
   return (
-    <div className="ab mt-6">
+    <div className="ab ab2">
       {vacation && (
         <section className="ab-sum">
-          <p className="ab-big">
-            <span className="tabular-nums">{vacation.remaining}</span> {tr("absence.days")}
-          </p>
+          <div className="ab-ring"><svg viewBox="0 0 120 120" aria-hidden>
+            <circle cx="60" cy="60" r="50" className="is-track" />
+            <circle cx="60" cy="60" r="50" className="is-used" pathLength={100} strokeDasharray={`${Math.min(100, (used / ent) * 100)} 100`} />
+            <circle cx="60" cy="60" r="50" className="is-pend" pathLength={100} strokeDasharray={`${Math.min(100, (pend / ent) * 100)} 100`} strokeDashoffset={-Math.min(100, (used / ent) * 100)} />
+          </svg>
+          <p className="ab-big"><span className="tabular-nums">{vacation.remaining}</span>{tr("absence.days")}</p></div>
           <p className="ab-sub">
             {tr("absence.leftOf", { n: vacation.entitlement })}
             {used > 0 ? `, ${tr("absence.nApproved", { n: used })}` : ""}
             {pend > 0 ? `, ${tr("absence.nOpen", { n: pend })}` : ""}
           </p>
-          <div className="ab-bar" aria-hidden>
-            <span className="ab-bar-used" style={{ width: `${Math.min(100, (used / ent) * 100)}%` }} />
-            <span className="ab-bar-pend" style={{ width: `${Math.min(100, (pend / ent) * 100)}%` }} />
-          </div>
         </section>
       )}
 
@@ -166,6 +165,8 @@ export default function AbsencesView() {
               onClick={() => setKind(k)}
               className={`ab-seg-b ${kind === k ? "is-on" : ""}`}
             >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/icons3d/${k === "urlaub" ? "kalender" : k === "krank" ? "glocke" : "sanduhr"}.png`} alt="" aria-hidden />
               {kindLabel(k)}
             </button>
           ))}
@@ -227,7 +228,7 @@ export default function AbsencesView() {
       </section>
 
       {mine.length > 0 && (
-        <section className="mt-8">
+        <section className="ab-mine">
           <h3 className="text-section font-bold tracking-tight">{tr("absence.yourRequests")}</h3>
           <ul className="mt-2 flex flex-col">
             {mine.map((a) => (

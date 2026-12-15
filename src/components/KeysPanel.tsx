@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import ObjectIcon from "./ObjectIcon";
 import Sheet from "./Sheet";
 
 /**
@@ -85,57 +86,44 @@ export default function KeysPanel({ site }: { site?: string }) {
 
   return (
     <div>
-      <p className="text-[15px] text-soft">
-        {keys.length} Schlüssel, {out} ausgegeben, {keys.length - out} im Büro.
+      <p className="text-[16px] font-medium text-soft">
+        {keys.length === 0 ? "Wer hat welchen Schlüssel? Hier siehst du es." : out === 0 ? "Alle Schlüssel hängen im Büro." : `${out} von ${keys.length} ${out === 1 ? "ist" : "sind"} ausgegeben.`}
       </p>
       {[...bySite.entries()].map(([name, list]) => (
-        <div key={name} className="mt-4">
-          {!site && (
-            <p className="mb-1 text-[16px] font-bold">
-              {name} <span className="font-semibold text-soft">{list.length}</span>
-            </p>
-          )}
-          <ul className="divide-y divide-line">
+        <section key={name} className="ky-board">
+          {!site && <h3><ObjectIcon name={name} size={34} plain />{name}</h3>}
+          <ul>
             {list.map((k) => (
-              <li key={k.id} className="py-3">
-                <div className="flex items-center gap-3">
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[16px] font-semibold">{k.label}</span>
-                    <span className="block truncate text-[14px] text-soft">
-                      {k.holderName ? `${k.holderName}, seit ${date(k.issuedAt)}` : "im Büro"}
-                    </span>
-                  </span>
-                  {k.holderEmail ? (
-                    <button type="button" disabled={busy} onClick={() => void post({ action: "return", id: k.id })} className="rounded-full bg-fill px-4 py-2 text-[15px] font-semibold active:scale-95">
-                      Zurück
-                    </button>
-                  ) : (
-                    <button type="button" onClick={() => setPick(pick === k.id ? null : k.id)} className="rounded-full bg-ink px-4 py-2 text-[15px] font-semibold text-paper active:scale-95">
-                      Ausgeben
-                    </button>
-                  )}
-                </div>
-                {pick === k.id && (
-                  <select
-                    className="mt-2 h-12 w-full rounded-2xl bg-fill px-4 text-[16px] font-medium"
-                    defaultValue=""
-                    onChange={async (e) => {
-                      if (!e.target.value) return;
-                      if (await post({ action: "issue", id: k.id, email: e.target.value })) setPick(null);
-                    }}
-                  >
-                    <option value="">Person wählen</option>
-                    {data.people.map((p) => (
-                      <option key={p.email} value={p.email}>{p.name}</option>
-                    ))}
-                  </select>
-                )}
+              <li key={k.id} className={k.holderEmail ? "is-out" : ""}>
+                <button type="button" aria-expanded={pick === k.id} disabled={busy} onClick={() => setPick(pick === k.id ? null : k.id)}>
+                  <i aria-hidden />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/icons3d/schluessel.png" alt="" aria-hidden />
+                  <b>{k.label}</b>
+                  <span>{k.holderName ? `${k.holderName.split(" ")[0]}, seit ${date(k.issuedAt)}` : "Im Büro"}</span>
+                </button>
               </li>
             ))}
           </ul>
-        </div>
+          {list.some((k) => k.id === pick) && (() => {
+            const k = list.find((x) => x.id === pick)!;
+            return (
+              <div className="ky-do">
+                <p>{k.holderEmail ? `${k.label} ist bei ${k.holderName}.` : `Wer bekommt ${k.label}?`}</p>
+                <div>
+                  {k.holderEmail ? (
+                    <button type="button" className="is-main" disabled={busy} onClick={async () => { if (await post({ action: "return", id: k.id })) setPick(null); }}>Ist zurück</button>
+                  ) : (
+                    data.people.map((p) => (
+                      <button key={p.email} type="button" disabled={busy} onClick={async () => { if (await post({ action: "issue", id: k.id, email: p.email })) setPick(null); }}>{p.name}</button>
+                    ))
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+        </section>
       ))}
-      {keys.length === 0 && <p className="mt-3 text-[16px] text-soft">Noch kein Schlüssel angelegt.</p>}
 
       <div className="mt-6 rounded-[22px] bg-fill p-4">
         <p className="text-[16px] font-bold">Schlüssel anlegen</p>

@@ -63,6 +63,7 @@ export async function POST(req: Request) {
     id: randomUUID(),
     userEmail: user.email,
     title,
+    ...(cleanText(body.siteId, 80) ? { siteId: cleanText(body.siteId, 80) } : {}),
     status: "running",
     startedAt: now,
     entries: [],

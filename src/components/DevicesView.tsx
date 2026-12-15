@@ -8,6 +8,8 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import PageAction from "./PageAction";
+import PageHero from "./PageHero";
+import ObjectIcon from "./ObjectIcon";
 import { DEVICE_KINDS } from "@/lib/devices";
 import type { Device, DeviceDueState, JobSite } from "@/lib/types";
 import { EmptyState, ErrorNote, SkeletonRows } from "./UiStates";
@@ -203,38 +205,27 @@ export default function DevicesView() {
 
       <div className="mt-6 flex flex-col gap-3">
         {devices === null && <SkeletonRows rows={3} />}
-        {devices?.length === 0 && <EmptyState title={isAdmin ? "Keine Geräte. Lege das erste Gerät an." : "Keine Geräte. Für deine Objekte ist noch nichts hinterlegt."} />}
-        {devices?.map((d) => (
-          <article key={d.id} className="rounded-card bg-white px-5 py-4 ring-1 ring-line">
-            <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-faint text-primary">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <rect x="4" y="7" width="16" height="11" rx="2.5" />
-                  <path d="M8.5 18.5 10 21h4l1.5-2.5M8 11.5h8" />
-                </svg>
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[16px] font-semibold tracking-tight">{d.name}</p>
-                <p className="mt-0.5 truncate text-[14px] text-faint">
-                  {d.kind}
-                  {d.siteName ? ` · ${d.siteName}` : ""}
-                  {d.note ? ` · ${d.note}` : ""}
-                </p>
-              </div>
-              <DueChip due={d.due} date={d.maintenanceDate} />
-            </div>
+        {devices?.length === 0 && <PageHero icon="geraet" title={isAdmin ? "Das erste Gerät" : "Noch keine Geräte"} text={isAdmin ? "Maschinen, Sauger, Leitern: Schifta erinnert dich, bevor die Wartung fällig ist." : "Für deine Objekte ist noch nichts hinterlegt."}>{isAdmin && !showForm && <button type="button" onClick={openNew}>Gerät anlegen</button>}</PageHero>}
+        {devices && devices.length > 0 && (
+        <ul className="dv-grid">
+        {devices.map((d) => (
+          <li key={d.id} className={`dv is-${d.due}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons3d/geraet.png" alt="" aria-hidden />
+            <DueChip due={d.due} date={d.maintenanceDate} />
+            <b>{d.name}</b>
+            <span>{[d.kind, d.note].filter(Boolean).join(", ")}</span>
+            {d.siteName && <span className="dv-site"><ObjectIcon name={d.siteName} size={26} plain />{d.siteName}</span>}
             {isAdmin && (
-              <div className="mt-3 flex gap-2">
-                <button onClick={() => openEdit(d)} className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold transition hover:bg-line">
-                  Ändern
-                </button>
-                <button onClick={() => void remove(d)} className="rounded-full bg-fill px-4 py-2 text-[14px] font-semibold text-danger transition hover:bg-danger/10">
-                  Entfernen
-                </button>
+              <div>
+                <button type="button" onClick={() => openEdit(d)}>Ändern</button>
+                <button type="button" className="is-quiet" onClick={() => void remove(d)}>Entfernen</button>
               </div>
             )}
-          </article>
+          </li>
         ))}
+        </ul>
+        )}
       </div>
     </div>
   );

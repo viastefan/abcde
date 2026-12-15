@@ -9,6 +9,7 @@ import {
   type MaterialOrder,
   type MaterialStatus,
 } from "@/lib/types";
+import PageHero from "./PageHero";
 import { EmptyState } from "./UiStates";
 
 /**
@@ -167,40 +168,32 @@ export default function MaterialsView() {
 
   return (
     <section>
-      {/* Neue Bestellung */}
-      <div className="mom-card rounded-[30px] p-5 sm:p-6">
-        <h3 className="text-[22px] font-extrabold tracking-tight">Was fehlt?</h3>
-
-        <div className="cal2-seg mt-4 overflow-x-auto" role="radiogroup" aria-label="Kategorie" style={{ scrollbarWidth: "none" }}>
+      <PageHero icon="preise" tone="#c2581f" title="Was fehlt?" text={openCount > 0 ? `${openCount} ${openCount === 1 ? "Bestellung ist" : "Bestellungen sind"} noch offen.` : "Antippen, Menge wählen, bestellen. Die Leitung sieht es sofort."} />
+      <div className="mt2">
+      <div className="mt2-shelf">
+        <div className="nb-chips" role="radiogroup" aria-label="Kategorie">
           {MATERIAL_CATEGORIES.map((c) => (
-            <button
-              key={c}
-              role="radio"
-              aria-checked={category === c}
-              onClick={() => setCategory(c)}
-              className={`shrink-0 grow rounded-full px-3.5 py-2 text-[15px] font-bold transition-colors duration-200 ${category === c ? "cal2-seg-on" : "text-soft"}`}
-            >
-              {MATERIAL_CATEGORY_LABELS[c]}
-            </button>
+            <button key={c} type="button" role="radio" aria-checked={category === c} aria-pressed={category === c} onClick={() => setCategory(c)}>{MATERIAL_CATEGORY_LABELS[c]}</button>
           ))}
         </div>
-
-        {/* Schnellwahl */}
-        <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-6 sm:flex-wrap sm:px-6" style={{ scrollbarWidth: "none" }}>
+        <ul>
           {QUICK[category].map((q) => {
+            const n = items.find((i) => i.label.trim().toLowerCase() === q.toLowerCase())?.qty;
             const on = taken.has(q.toLowerCase());
             return (
-              <button
-                key={q}
-                onClick={() => quick(q)}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[15px] font-bold transition active:scale-95 ${on ? "sel-on" : "bg-fill text-ink"}`}
-              >
-                <span aria-hidden className="text-[17px] leading-none">{on ? "✓" : "+"}</span>
-                {q}
-              </button>
+              <li key={q}>
+                <button type="button" onClick={() => quick(q)} className={on ? "is-on" : ""} aria-label={`${q}${on ? `, ${n}` : ""}`}>
+                  <span className={`tg ${CAT_TONE[category]} mt2-ic`}><CatIcon c={category} /></span>
+                  <b>{q}</b>
+                  {on ? <em key={n}>{n || 1}</em> : <i aria-hidden>+</i>}
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
+      </div>
+      <div className="mt2-cart">
+        <h3>Deine Bestellung</h3>
 
         {/* Positionen */}
         <div className="mt-4 flex flex-col gap-2">
@@ -275,6 +268,7 @@ export default function MaterialsView() {
         </button>
         {hint && <p className="mt-3 text-center text-[16px] font-semibold text-soft">{hint}</p>}
       </div>
+      </div>
 
       {/* Bestellungen */}
       <div className="mt-12 flex items-center justify-between gap-3">
@@ -299,7 +293,7 @@ export default function MaterialsView() {
       )}
 
       {orders.length === 0 ? (
-        <EmptyState title="Noch keine Bestellungen." />
+        <p className="mt-3 text-[16px] font-semibold text-soft">Noch keine.</p>
       ) : shown.length === 0 ? (
         <p className="mt-6 text-[17px] font-semibold text-soft">In dieser Kategorie ist nichts bestellt.</p>
       ) : (

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { formatEuro, type Contract, type Invoice, type InvoiceStatus } from "@/lib/types";
-import { EmptyState } from "./UiStates";
+import PageHero from "./PageHero";
 import { DateInput } from "./TimeField";
 
 const inputCls =
@@ -135,8 +135,11 @@ export default function InvoicesView() {
 
   return (
     <section>
-      
-
+      {invoices.length === 0 && (
+        <PageHero icon="rechnung" title={contracts.length === 0 ? "Erst der Vertrag, dann die Rechnung" : "Deine erste Rechnung"} text={contracts.length === 0 ? "Aus dem Vertrag kommen Stundensatz und Kunde. Danach entsteht jede Rechnung aus den freigegebenen Zeiten." : "Vertrag und Zeitraum wählen, den Rest rechnet Schifta aus den freigegebenen Zeiten."}>
+          {contracts.length === 0 && <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "contracts" } }))}>Vertrag anlegen</button>}
+        </PageHero>
+      )}
       {invoices.length > 0 && (
         <div className="kpi-row">
           <div className="kpi is-hero">
@@ -164,7 +167,7 @@ export default function InvoicesView() {
       <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line">
         <h3 className="text-base font-semibold tracking-tight">Rechnung erstellen</h3>
         {contracts.length === 0 ? (
-          <p className="text-sm text-soft">Erst Vertrag anlegen.</p>
+          <p className="text-[16px] font-semibold text-soft">Sobald ein Vertrag da ist.</p>
         ) : (
           <>
             <select value={contractId} onChange={(e) => setContractId(e.target.value)} className={inputCls} aria-label="Vertrag">
@@ -208,7 +211,7 @@ export default function InvoicesView() {
       </div>
 
       {invoices.length === 0 ? (
-        <EmptyState title="Noch keine Rechnungen." />
+        null
       ) : (
         <ul className="mt-6 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
           {invoices.map((inv) => (

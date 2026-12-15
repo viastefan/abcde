@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormFieldType, FormSubmission, FormTemplate } from "@/lib/types";
+import PageHero from "./PageHero";
 import { EmptyState } from "./UiStates";
 import { useDetailLevel } from "@/lib/detail-nav";
 
@@ -214,75 +215,38 @@ export default function FormsView() {
     <section>
       {hint && <p className="text-[14px] font-medium text-live">{hint}</p>}
 
-      <h3 className="mt-6 text-section font-bold tracking-tight">Ausfüllen</h3>
-      {activeTemplates.length === 0 ? (
-        <div className="mt-3">
-          <p className="text-[15px] text-faint">
-            {isLead ? "Noch keine Formulare." : "Noch keine Formulare."}
-          </p>
-          {isLead && (
-            <a
-              href="#formular-erstellen"
-              className="mt-3 inline-block rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary/85"
-            >
-              Formular erstellen
-            </a>
-          )}
-        </div>
-      ) : (
-        <ul className="mt-3 flex flex-col gap-3">
-          {activeTemplates.map((t) => (
-            <li key={t.id}>
-              <button
-                onClick={() => {
-                  setFillTemplate(t);
-                  setValues({});
-                  setHint("");
-                }}
-                className="flex w-full items-center gap-4 rounded-card bg-white px-5 py-4 text-left ring-1 ring-line transition hover:ring-primary/50"
-              >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-secondary-soft text-secondary">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M6 3.5h8L19 8.5v12H6z" /><path d="M13.5 3.5v5.5H19M9 13h6M9 16.5h6" />
-                  </svg>
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[16px] font-semibold tracking-tight">{t.name}</span>
-                  <span className="block truncate text-[14px] text-faint">{t.fields.length} Felder{t.description ? ` · ${t.description}` : ""}</span>
-                </span>
-                <span className="shrink-0 text-line" aria-hidden>›</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {activeTemplates.length === 0 && (
+        <PageHero icon="dokumente" title={isLead ? "Das erste Formular" : "Noch keine Formulare"} text={isLead ? "Nimm eine fertige Vorlage oder bau deine eigene. Das Team füllt sie am Handy aus." : "Sobald die Leitung eins anlegt, füllst du es hier aus."} />
       )}
+      {activeTemplates.length > 0 && <h3 className="pg-h">Ausfüllen</h3>}
+      <ul className="fo-grid">
+        {activeTemplates.map((t) => (
+          <li key={t.id}>
+            <button type="button" className="fo" onClick={() => { setFillTemplate(t); setValues({}); setHint(""); }}>
+              <span className="fo-sheet" aria-hidden>{t.fields.slice(0, 4).map((x, i) => <i key={i} />)}</span>
+              <b>{t.name}</b>
+              <span>{t.description || `${t.fields.length} Felder`}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
 
       {isLead && (
         <>
-          <h3 className="mt-10 text-section font-bold tracking-tight">Start-Vorlagen</h3>
-          <ul className="mt-3 flex flex-col gap-3">
-            {builtins.map((b) => (
-              <li key={b.key} className="flex items-center justify-between gap-3 rounded-card bg-white px-5 py-4 ring-1 ring-line">
-                <div className="min-w-0">
-                  <p className="font-semibold tracking-tight">{b.name}</p>
-                  <p className="mt-0.5 text-[14px] text-faint">{b.description}</p>
-                </div>
-                {b.adopted ? (
-                  <span className="shrink-0 rounded-full px-3 py-1 text-[14px] font-semibold tg tg-green">Übernommen</span>
-                ) : (
-                  <button
-                    onClick={() => void adopt(b.key)}
-                    disabled={busy}
-                    className="shrink-0 rounded-full bg-primary px-4 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/80 disabled:opacity-50"
-                  >
-                    Übernehmen
-                  </button>
-                )}
+          {builtins.some((b) => !b.adopted) && <h3 className="pg-h">Fertige Vorlagen</h3>}
+          <ul className="fo-grid">
+            {builtins.filter((b) => !b.adopted).map((b) => (
+              <li key={b.key}>
+                <button type="button" className="fo is-new" disabled={busy} onClick={() => void adopt(b.key)}>
+                  <span className="fo-sheet" aria-hidden><i /><i /><i /><em>+</em></span>
+                  <b>{b.name}</b>
+                  <span>{b.description.replace(/ — /g, ": ")}</span>
+                </button>
               </li>
             ))}
           </ul>
 
-          <h3 id="formular-erstellen" className="mt-10 scroll-mt-24 text-section font-bold tracking-tight">Eigene Vorlage</h3>
+          <h3 id="formular-erstellen" className="pg-h scroll-mt-24">Eigene Vorlage</h3>
           <div className="mt-3 rounded-card bg-white p-5 ring-1 ring-line">
             <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Name, z. B. Schlüssel-Übergabe" className={inputCls} />
             <div className="mt-3 flex flex-col gap-2">
@@ -347,7 +311,7 @@ export default function FormsView() {
 
           {templates.length > 0 && (
             <>
-              <h3 className="mt-10 text-section font-bold tracking-tight">Vorlagen der Firma</h3>
+              <h3 className="pg-h">Vorlagen der Firma</h3>
               <ul className="mt-3 flex flex-col">
                 {templates.map((t) => (
                   <li key={t.id} className="flex items-center justify-between gap-3 py-3">
@@ -370,7 +334,7 @@ export default function FormsView() {
         </>
       )}
 
-      <h3 className="mt-10 text-section font-bold tracking-tight">{isLead ? "Einreichungen" : "Meine Einreichungen"}</h3>
+      <h3 className="pg-h">{isLead ? "Einreichungen" : "Meine Einreichungen"}</h3>
       {isLead && submissions.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           <button
@@ -391,7 +355,7 @@ export default function FormsView() {
         </div>
       )}
       {visibleSubmissions.length === 0 ? (
-        <EmptyState title="Noch keine Einreichungen." />
+        <p className="mt-2 text-[16px] font-semibold text-soft">Noch keine.</p>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
           {visibleSubmissions.map((s) => {
