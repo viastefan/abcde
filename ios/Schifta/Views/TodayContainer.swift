@@ -51,14 +51,30 @@ struct TodayContainer: View {
         return entries.first(where: { status($0) == .open }) ?? entries.first
     }
 
+    /// Eben beendet: bleibt fünf Minuten als kleine Zeile stehen und steht danach nur
+    /// noch im Stundenzettel (Stefan, 15.12.2026).
+    private var ended: [Shift] {
+        state.shifts
+            .filter { $0.isDone && ($0.endDate.map { now.timeIntervalSince($0) < 300 } ?? false) }
+            .sorted { ($0.endDate ?? .distantPast) > ($1.endDate ?? .distantPast) }
+    }
+    private var endedToday: Bool {
+        state.shifts.contains { $0.isDone && ($0.endDate.map { Calendar.current.isDateInToday($0) } ?? false) }
+    }
+
     private var doneCount: Int { entries.filter { status($0) == .done }.count }
 
     @ObservedObject private var siteColors = SiteIconStore.shared
     @State private var dayDone = false
+    @State private var now = Date()
+    /// Nach Feierabend ohne Plan: erst ein Tipp öffnet wieder die große Karte.
+    @State private var again = false
+    private let tick = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
+            ForEach(ended) { s in endedRow(s) }
             if looseShift && !entries.isEmpty {
                 ShiftCard(shift: state.activeShift, next: nil, more: 0, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
                           onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
@@ -83,11 +99,21 @@ struct TodayContainer: View {
                         if state.activeShift != nil { onOpen(.active) } else { onOpen(.entry(e)) }
                     }
                     .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
-                } else {
+                } else if st != .done {
                     row(e, st)
                 }
             }
-            if entries.isEmpty {
+            if entries.isEmpty && state.activeShift == nil && endedToday && !again {
+                Button { Haptics.tap(); selectedSite = nil; withAnimation(.schifta) { again = true } } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "play.fill").font(.mark(14, .heavy))
+                        Text(T("Noch eine Schicht starten")).font(Typo.strong)
+                    }
+                    .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            } else if entries.isEmpty {
                 ShiftCard(shift: state.activeShift, next: nil, more: 0, overview: isLead ? overview : [], sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
                           onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
@@ -125,6 +151,38 @@ struct TodayContainer: View {
         }
         .animation(.schifta, value: current?.id)
         .animation(.schifta, value: doneCount)
+        .animation(.spring(response: 0.55, dampingFraction: 0.82), value: ended.map(\.id))
+        .onReceive(tick) { now = $0 }
+        .onChange(of: state.activeShift?.id) { _, _ in now = Date(); again = false }
+    }
+
+    /// Beendete Schicht, zusammengefahren: Name, „Abgeschlossen" und die Uhrzeit.
+    private func endedRow(_ s: Shift) -> some View {
+        let n = (s.label ?? "").isEmpty ? T("Schicht") : (s.label ?? "")
+        let c = siteColors.color(for: n)
+        return Button { state.homeRoute = .hours } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "checkmark").font(.mark(17, .heavy)).foregroundStyle(.white)
+                    .frame(width: 42, height: 42).background(c, in: Circle())
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(T("Abgeschlossen")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                Text(span(s)).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.ink)
+                    .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+            }
+            .padding(.leading, 11).padding(.trailing, 18).padding(.vertical, 10)
+            .background(c.opacity(0.12), in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressStyle())
+        .transition(.asymmetric(insertion: .scale(scale: 1.04, anchor: .top).combined(with: .opacity),
+                                removal: .scale(scale: 0.9).combined(with: .opacity)))
+    }
+    private func span(_ s: Shift) -> String {
+        guard let a = s.startDate, let b = s.endDate else { return "" }
+        return Fmt.time(a) + " " + T("bis") + " " + Fmt.time(b)
     }
 
     /// Kompakte Zeile je Objekt in seiner Farbe; Tipp wählt es (die Play-Karte klappt dort auf).
