@@ -54,3 +54,60 @@ mit 12–19 Kräften zahlt also rund 149 € im Monat.
 
 - Jahreszahlungs-Vorteil ist bewusst nicht eingebaut (Marge bei kleinen Firmen zu knapp). Vorschlag: 2 Monate geschenkt ab 15 MA.
 - Es gibt noch keine echte Zahlungsabwicklung; der Tarif-Wechsel speichert den Tarif, abgerechnet wird nicht automatisch.
+
+---
+
+# Neu gerechnet (15.12.2026), Vorschlag, noch nicht live
+
+## Was die KI wirklich kostet
+
+Listenpreise je 1 Mio. Tokens (Eingabe / Ausgabe / aus dem Zwischenspeicher): Haiku 5.5 0,10 / 0,50 / 0,01 $,
+Sonnet 5.5 2 / 10 / 0,10 $, Opus 5.5 4 / 20 / 0,20 $. Eine Frage an Aven schickt rund 8.000 Tokens Anweisung und
+Werkzeuge mit, im Schnitt in 1,7 Runden, und bekommt rund 300 Tokens zurück (Annahme, bis `ai-usage` echte Werte zeigt).
+
+| | je Frage | 1.000 Fragen |
+|---|---|---|
+| Sonnet, bisher ohne Zwischenspeicher | 3,0 ct | 30 € |
+| Sonnet, jetzt mit Zwischenspeicher (seit v181) | 0,6 bis 1,2 ct | 6 bis 12 € |
+| Sprechen in Plus (Haiku) | unter 0,1 ct | unter 1 € |
+
+Erkennung und Stimme laufen auf dem Gerät und kosten nichts.
+
+**Risiko:** Das Tageslimit gilt je Firma, egal wie klein sie ist: Plus 300, Ultra 1.000 Fragen am Tag. Eine Firma mit
+fünf Leuten könnte in Ultra rechnerisch 30.000 Fragen im Monat stellen, das wären 180 bis 360 € bei 79 € Einnahme.
+
+## Kosten und Marge je Firma und Monat
+
+Support 30 € je Firma (30 Minuten zu 60 €), Server und Mails 1,30 / 2,20 / 5 €, Zahlung 1,5 % + 0,25 € plus 0,7 %
+Stripe Billing, KI 15 Fragen je Kraft und Monat in Plus, 40 in Ultra.
+
+| Mitarbeiter | Kosten Plus | Plus heute | Marge | Kosten Ultra | Ultra heute (mit −20 %) | Marge |
+|---|---|---|---|---|---|---|
+| 5 | 33 € | 49 € | 16 € | 35 € | 63 € | 28 € |
+| 15 | 37 € | 120 € | 83 € | 42 € | 144 € | 102 € |
+| 50 | 51 € | 350 € | 299 € | 65 € | 420 € | 355 € |
+
+Der knappe Fall sind kleine Firmen, nicht die großen. Dort entscheidet der Mindestpreis.
+
+## Markt (Dezember 2026)
+
+| | 5 | 15 | 50 |
+|---|---|---|---|
+| Papershift mit Dienstplan | 60 € (24 Monate) | 90 € (24 Monate) | 339 € |
+| Crew Active | 69 € | – | 379 € |
+| Blink (Gebäudereinigung) | 345 € | 345 € | 394 € |
+| Schifta Plus heute | 49 € | 120 € | 350 € |
+
+Keiner davon hat eine KI, die den Plan selbst einteilt.
+
+## Vorschlag
+
+| | je Mitarbeiter | ab dem 26. | mindestens |
+|---|---|---|---|
+| Plus | 8 € (bleibt) | 6 € (bleibt) | **59 €** statt 49 € |
+| Ultra | **14 €** statt 12 € | **11 €** statt 9 € | **99 €** statt 79 € |
+
+- Neukunden-Rabatt auf Ultra nur noch 12 Monate statt für immer.
+- KI-Limit nach Größe: Plus 20, Ultra 50 Fragen je Kraft und Tag, mindestens 100 bzw. 250 je Firma.
+- Ergebnis bei 5 / 15 / 50 Leuten: Plus 59 / 120 / 350 €, Ultra 99 / 210 / 625 €.
+- Plus bleibt bei 50 Leuten unter Blink und Crew Active, Ultra trägt die Planung durch Opus und das Sprechen mit Sonnet.

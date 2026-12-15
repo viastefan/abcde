@@ -1,6 +1,7 @@
 import { tarifIdOf } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { randomUUID } from "crypto";
+import { billingOn, cancelPlan } from "@/lib/billing";
 import { NextResponse } from "next/server";
 import { appBaseUrl } from "@/lib/appurl";
 import { recordAudit } from "@/lib/audit";
@@ -290,6 +291,7 @@ export async function POST(req: Request) {
     if (action === "cancel.undo") {
       if (!company.cancelledAt) return NextResponse.json({ error: "Keine Kündigung offen." }, { status: 400 });
       const updated: Company = { ...company, cancelledAt: undefined, cancelEffectiveAt: undefined };
+      if (billingOn()) await cancelPlan(company, false);
       await mergeCompany(company, updated);
       await recordAudit({
         actorEmail: user.email,
@@ -306,6 +308,8 @@ export async function POST(req: Request) {
     const now = new Date();
     const effective = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59)).toISOString();
     const updated: Company = { ...company, cancelledAt: now.toISOString(), cancelEffectiveAt: effective };
+    // Läuft ein Stripe-Abo, endet es mit: sonst würde weiter abgebucht.
+    if (billingOn()) await cancelPlan(company);
     await mergeCompany(company, updated);
     const churn = readChurn(body);
     await recordChurn({ companyId: company.id, companyName: company.name, byEmail: user.email.toLowerCase(), from: tarifIdOf(company), via: "cancel", ...churn });

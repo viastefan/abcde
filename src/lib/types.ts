@@ -231,6 +231,8 @@ export type Company = {
   ultraJemals?: boolean;
   /** Beim ersten Ultra-Wechsel gesicherter Neukunden-Rabatt in Prozent. */
   ultraRabattProzent?: number;
+  /** Stripe-Abo (lib/billing.ts). Fehlt, solange nichts über Stripe gebucht ist. */
+  billing?: { customerId?: string; subscriptionId?: string; status?: string; seats?: number; interval?: "month" | "year"; endsAt?: string };
   /** Kündigung des Abos (Recht/Lebenszyklus, 11.12.2026): Zeitpunkt der
       Kündigung in der App + Wirksamkeitsdatum (Frist: Monatsende).
       Gesetzt = gekündigt; die Daten bleiben erhalten (Aufbewahrung). */

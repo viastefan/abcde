@@ -14,6 +14,7 @@
  * als Datensatz abgelegt (tmax/meta/lastjob.json) und im
  * Admin-Systemstatus angezeigt — ohne Geheimnisse, nur Zähler.
  */
+import { syncSeats } from "./billing";
 import { clearLegacyAccessFields, hasLegacyAccessFields } from "./access";
 import { saveUser } from "./auth";
 import { listCompanies } from "./company";
@@ -76,6 +77,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
   const companies = await guard("companies", () => listCompanies(), []);
   for (const company of companies) {
     await guard(`materialize:${company.id}`, () => materializeCompanyPlans(company.id), undefined);
+    if (company.billing?.subscriptionId) await guard(`seats:${company.id}`, () => syncSeats(company.id), undefined);
   }
 
   const mail = await guard("mailqueue", () => processMailQueue(20), { processed: 0, sent: 0, failed: 0 });

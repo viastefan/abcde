@@ -1,6 +1,8 @@
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { NextResponse } from "next/server";
+import { appBaseUrl } from "@/lib/appurl";
 import { recordAudit } from "@/lib/audit";
+import { billingOn, bookPlan, cancelPlan } from "@/lib/billing";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfOwner, saveCompanyTarif } from "@/lib/company";
 import { currentUser } from "@/lib/session";
@@ -10,7 +12,8 @@ import { abrechenbareMitarbeiter, monatspreis, TARIFE, tarifIdOf, type TarifId }
  * Tarif-Wechsel (nur Inhaber): Free ↔ Team ↔ Ultra.
  * Der Wechsel wird sofort gespeichert und gilt ab dann in der ganzen
  * App (Profil-Pop-up, Einstellungen, Upgrade-Flächen lesen denselben
- * Stand aus /api/company). Eine Zahlung wird NICHT vorgetäuscht:
+ * Stand aus /api/company). Bezahlt wird über Stripe (lib/billing.ts), sobald
+ * der Schlüssel hinterlegt ist; sonst wird nur der Tarif gemerkt.
  * Abgerechnet wird pro Mitarbeiter (lib/tarif.ts, docs/preise.md).
  */
 
@@ -30,6 +33,8 @@ export async function GET() {
   return NextResponse.json({
     tarif: tarifIdOf(company),
     mitarbeiter,
+    abrechnung: billingOn(),
+    abo: company.billing?.subscriptionId ? { status: company.billing.status, interval: company.billing.interval, endsAt: company.billing.endsAt } : null,
     preise: {
       free: 0,
       team: monatspreis("team", mitarbeiter),
@@ -53,6 +58,26 @@ export async function PATCH(req: Request) {
   const vorher: TarifId = tarifIdOf(company);
   if (vorher === ziel) {
     return NextResponse.json({ ok: true, tarif: ziel, unchanged: true });
+  }
+  // Mit Stripe: Buchen geht über die Bezahlseite, Kündigen zum Ende des Zeitraums.
+  // Die Beispiel-Firma schaltet weiter frei um.
+  if (billingOn() && !user.demo) {
+    try {
+      if (ziel === "free") {
+        if (await cancelPlan(company)) {
+          const reason = readChurn(body);
+          if (reason) await recordChurn({ companyId: company.id, companyName: company.name, byEmail: user.email.toLowerCase(), from: vorher, via: "free", ...reason });
+          return NextResponse.json({ ok: true, tarif: vorher, endet: true });
+        }
+      } else {
+        const r = await bookPlan(company, ziel, body.interval === "year" ? "year" : "month", me!.email, appBaseUrl());
+        if (r.url) return NextResponse.json({ ok: true, url: r.url });
+        return NextResponse.json({ ok: true, tarif: ziel });
+      }
+    } catch (e) {
+      console.error("[billing]", e instanceof Error ? e.message : e);
+      return NextResponse.json({ error: "Die Bezahlseite ließ sich gerade nicht öffnen. Bitte gleich noch einmal." }, { status: 502 });
+    }
   }
   const saved = await saveCompanyTarif(company, ziel);
   const churn = ziel === "free" ? readChurn(body) : null;

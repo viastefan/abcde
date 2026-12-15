@@ -22,6 +22,8 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
   const [stand, setStand] = useState<Stand | null>(null);
   const [busy, setBusy] = useState<TarifId | null>(null);
   const [note, setNote] = useState("");
+  const [bill, setBill] = useState<{ on: boolean; abo: { endsAt?: string; interval?: string } | null }>({ on: false, abo: null });
+  const [year, setYear] = useState(false);
   const [asking, setAsking] = useState(false);
   const [churn, setChurn] = useState<ChurnValue>({ reason: "", note: "" });
 
@@ -37,6 +39,8 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
         ultraRabattProzent: d.company.ultraRabattProzent,
       });
     }
+    const a = await fetch("/api/company/tarif", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (a) setBill({ on: Boolean(a.abrechnung), abo: a.abo });
   }, []);
 
   useEffect(() => {
@@ -52,10 +56,20 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
     const res = await fetch("/api/company/tarif", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(ziel === "free" ? { tarif: ziel, reason: churn.reason, reasonNote: churn.note } : { tarif: ziel }),
+      body: JSON.stringify(ziel === "free" ? { tarif: ziel, reason: churn.reason, reasonNote: churn.note } : { tarif: ziel, interval: year ? "year" : "month" }),
     }).catch(() => null);
     const d = res ? await res.json().catch(() => null) : null;
+    if (res?.ok && typeof d?.url === "string") {
+      window.location.assign(d.url);
+      return;
+    }
     setBusy(null);
+    if (res?.ok && d?.endet) {
+      setAsking(false);
+      setNote(t("tarif.endsLater"));
+      void load();
+      return;
+    }
     if (res?.ok) {
       setAsking(false);
       setChurn({ reason: "", note: "" });
@@ -71,6 +85,12 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
 
   return (
     <div>
+      {bill.on && aktuell === "free" && (
+        <div className="tm-seg" role="group">
+          <button type="button" aria-pressed={!year} onClick={() => setYear(false)} className={`tm-seg-b ${year ? "" : "is-on"}`}>{t("tarif.monthly")}</button>
+          <button type="button" aria-pressed={year} onClick={() => setYear(true)} className={`tm-seg-b ${year ? "is-on" : ""}`}>{t("tarif.yearly")}</button>
+        </div>
+      )}
       <div className="tc2-grid">
         {(Object.keys(TARIFE) as TarifId[]).map((id) => {
           const aktiv = aktuell === id;
@@ -164,6 +184,19 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
             {t("tarif.keep", { name: TARIFE[aktuell].name })}
           </button>
         </div>
+      )}
+      {bill.abo && (
+        <button
+          type="button"
+          className="mx-auto mt-5 block rounded-full bg-fill px-6 py-3 text-[16px] font-bold transition active:scale-95"
+          onClick={async () => {
+            const d = await fetch("/api/billing/portal", { method: "POST" }).then((r) => r.json()).catch(() => null);
+            if (d?.url) window.location.assign(d.url);
+            else setNote(d?.error || t("tarif.failed"));
+          }}
+        >
+          {t("tarif.bills")}
+        </button>
       )}
       {note && <p className="mt-3 text-center text-[15px] font-semibold text-ink">{note}</p>}
     </div>
