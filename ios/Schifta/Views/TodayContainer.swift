@@ -15,6 +15,8 @@ struct TodayContainer: View {
     let onResume: () -> Void
     let onEnd: () -> Void
     let onOpen: (ShiftTarget) -> Void
+    /// Anderes Objekt: vor dem Start oder bei laufender Schicht.
+    var onPlace: (() -> Void)? = nil
 
     @State private var selectedId: String?
 
@@ -151,6 +153,16 @@ struct TodayContainer: View {
                           onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(state.activeShift != nil ? .active : .idle) }
+            }
+            if let onPlace, !state.sites.isEmpty, state.activeShift != nil || !entries.isEmpty {
+                Button { Haptics.tap(); onPlace() } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))
+                        Text(state.activeShift == nil ? T("Woanders starten") : T("Objekt ändern")).font(Typo.small.weight(.bold))
+                    }
+                    .foregroundStyle(Palette.ink).padding(.horizontal, 18).frame(height: 44).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).frame(maxWidth: .infinity)
             }
             if !entries.isEmpty && doneCount == entries.count {
                 HStack(spacing: 12) {

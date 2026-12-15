@@ -340,7 +340,7 @@ private struct ProfileContent: View {
             link("i3d-kalender", T("Abwesenheiten"), .absences)
             link("i3d-preise", T("Verdienst"), .earnings)
             link("i3d-dokumente", T("Dokumente"), .documents)
-            link("i3d-geraet", T("Geräte"), .devices)
+            link("i3d-wischmop", T("Geräte"), .devices)
             link("i3d-zauber", T("Wissen"), .learn)
         }
         .padding(.vertical, 6)

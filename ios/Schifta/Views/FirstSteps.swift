@@ -19,7 +19,7 @@ struct QuickAccessStrip: View {
         var list: [(String, String, String)] = [
             ("rundgang", "i3d-rundgang", T("Rundgang")),
             ("nachtrag", "i3d-sanduhr", T("Nachtragen")), ("abwesenheit", "i3d-kalender", T("Abwesenheit")),
-            ("material", "i3d-preise", T("Material")), ("aufgaben", "i3d-aufgaben", T("Aufgaben")),
+            ("material", "i3d-putzmittel", T("Material")), ("aufgaben", "i3d-aufgaben", T("Aufgaben")),
             ("formulare", "i3d-freigabe", T("Formulare")), ("punkte", "i3d-pokal", T("Punkte")), ("dokumente", "i3d-dokumente", T("Dokumente")),
         ]
         if isLead {

@@ -884,3 +884,15 @@
 "Zeiten" = "Время";
 "Löschen" = "Удалить";
 "Bild verschieben und zoomen" = "Переместить и увеличить фото";
+"Wo bist du gerade?" = "Где ты сейчас?";
+"Objekt ändern" = "Сменить объект";
+"Wir suchen das nächste Objekt …" = "Ищем ближайший объект …";
+"Dieses Objekt ist am nächsten." = "Этот объект ближе всего.";
+"Ohne Standort. Wähle das Objekt selbst." = "Нет геопозиции. Выбери объект.";
+"Hier in der Nähe ist keins eingetragen. Wähle selbst." = "Рядом нет объектов. Выбери сам.";
+"Doch woanders?" = "В другом месте?";
+"Objekt suchen" = "Найти объект";
+"Dieses Objekt nehmen" = "Выбрать этот объект";
+"Schicht hier starten" = "Начать смену здесь";
+"Gerade" = "Сейчас";
+"Woanders starten" = "Начать в другом месте";

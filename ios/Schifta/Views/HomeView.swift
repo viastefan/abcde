@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 import MapKit
 
@@ -88,7 +89,8 @@ struct HomeView: View {
                                 onPause: { act("pause") },
                                 onResume: { act("resume") },
                                 onEnd: { Haptics.firm(); confirmEnd = true },
-                                onOpen: { shiftTarget = $0 }
+                                onOpen: { shiftTarget = $0 },
+                                onPlace: { pickSite = true }
                             )
                             .padding(.horizontal, -10)
                         } else {
@@ -209,9 +211,13 @@ struct HomeView: View {
             }
         }
         .sheet(isPresented: $pickSite) {
-            SitePickSheet { name in
-                selectedSite = name
+            SitePickSheet(changing: state.activeShift != nil, current: state.activeShift?.label) { name in
                 pickSite = false
+                if let shift = state.activeShift {
+                    Task { await state.moveShift(shift, to: name) }
+                    return
+                }
+                selectedSite = name
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startTapped() }
             }
             .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
@@ -1032,42 +1038,155 @@ struct CardWave: ShapeStyle {
 }
 
 
-/// „Wo arbeitest du?" vor dem Start, wenn kein Objekt gewählt ist.
+/// „Wo bist du gerade?" (Stefan, 15.12.2026): schlägt per Standort das nächste eigene Objekt
+/// vor, ein Tipp startet dort. Stimmt es nicht, steht die ganze Liste nach Entfernung darunter.
+/// Mit `current` ändert dasselbe Blatt das Objekt der laufenden Schicht. Web: StartPlace.tsx.
 struct SitePickSheet: View {
     @EnvironmentObject private var state: AppState
+    var changing = false
+    var current: String?
     let pick: (String) -> Void
 
+    @State private var looking = true
+    @State private var here: CLLocation?
+    @State private var query = ""
+
+    private struct Hit: Identifiable {
+        let site: JobSite
+        let meters: Double?
+        var id: String { site.id }
+    }
+
+    private var hits: [Hit] {
+        let all: [Hit] = state.sites.map { s in
+            guard let here, let lat = s.lat, let lng = s.lng, lat != 0 || lng != 0 else { return Hit(site: s, meters: nil) }
+            return Hit(site: s, meters: here.distance(from: CLLocation(latitude: lat, longitude: lng)))
+        }
+        return all.sorted { a, b in
+            let x = a.meters ?? .greatestFiniteMagnitude, y = b.meters ?? .greatestFiniteMagnitude
+            return x == y ? a.site.name < b.site.name : x < y
+        }
+    }
+
+    private var best: Hit? {
+        guard let first = hits.first, let m = first.meters, m <= 400 else { return nil }
+        return first
+    }
+
+    private func far(_ m: Double) -> String {
+        if m < 1000 { return "\(max(10, Int((m / 10).rounded()) * 10)) m" }
+        return String(format: m < 10_000 ? "%.1f km" : "%.0f km", locale: Locale.current, m / 1000)
+    }
+
+    private var line: String {
+        if looking { return T("Wir suchen das nächste Objekt …") }
+        if best != nil { return T("Dieses Objekt ist am nächsten.") }
+        return here == nil ? T("Ohne Standort. Wähle das Objekt selbst.") : T("Hier in der Nähe ist keins eingetragen. Wähle selbst.")
+    }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let top = q.isEmpty ? best : nil
+        let rows = hits.filter { h in
+            q.isEmpty ? h.id != top?.id : (h.site.name + " " + (h.site.addressLine ?? "")).lowercased().contains(q)
+        }
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("Wo arbeitest du?")).font(.pt(28, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-                    Text(T("Wähle das Objekt, dann startet die Zeit.")).font(Typo.body).foregroundStyle(Palette.soft)
+                    Text(changing ? T("Objekt ändern") : T("Wo bist du gerade?")).font(.pt(30, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+                    Text(line).font(Typo.body).foregroundStyle(Palette.soft)
                 }
-                .padding(.top, 26)
-                VStack(spacing: 4) {
-                    ForEach(state.sites) { s in
-                        Button { Haptics.tap(); pick(s.name) } label: {
-                            HStack(spacing: 14) {
-                                SiteBadge(name: s.name, size: 46)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink)
-                                    if let a = s.addressLine { Text(a).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
-                                }
-                                Spacer(minLength: 8)
-                                Image(systemName: "play.fill").font(.mark(13, .heavy)).foregroundStyle(.white)
-                                    .frame(width: 34, height: 34).background(SiteIconStore.shared.color(for: s.name), in: Circle())
-                            }
-                            .padding(.horizontal, 12).padding(.vertical, 10).contentShape(Rectangle())
-                        }
-                        .buttonStyle(PressStyle())
+                .padding(.top, 28)
+                if looking {
+                    PlaceRadar().frame(maxWidth: .infinity).frame(height: 230)
+                } else {
+                    if let top { bestCard(top) }
+                    if top != nil && !rows.isEmpty { Text(T("Doch woanders?")).font(Typo.strong).foregroundStyle(Palette.ink) }
+                    if state.sites.count > 6 {
+                        TextField(T("Objekt suchen"), text: $query).font(Typo.body)
+                            .padding(.horizontal, 18).frame(height: 50).background(Palette.fill, in: Capsule())
                     }
+                    VStack(spacing: 2) { ForEach(rows) { h in row(h) } }
                 }
-                .padding(6)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
             .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 30)
+            .animation(.schifta, value: looking)
         }
         .pageBackground()
+        .task {
+            if state.location.isUndecided { await state.location.requestAuthorization() }
+            let p = await state.location.currentPoint()
+            if let lat = p?["lat"] as? Double, let lng = p?["lng"] as? Double { here = CLLocation(latitude: lat, longitude: lng) }
+            looking = false
+            if best != nil { Haptics.notify(.success) }
+        }
+    }
+
+    private func bestCard(_ h: Hit) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 14) {
+                SiteBadge(name: h.site.name, size: 60)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(h.site.name).font(.pt(22, .heavy)).tracking(-0.4)
+                    if let a = h.site.addressLine { Text(a).font(Typo.small).opacity(0.86) }
+                }
+                Spacer(minLength: 0)
+                if let m = h.meters {
+                    Text(far(m)).font(Typo.small.weight(.bold)).padding(.horizontal, 11).padding(.vertical, 5).background(.white.opacity(0.2), in: Capsule())
+                }
+            }
+            .foregroundStyle(.white)
+            Button { Haptics.firm(); pick(h.site.name) } label: {
+                HStack(spacing: 9) {
+                    Image(systemName: changing ? "checkmark" : "play.fill").font(.mark(16, .heavy))
+                    Text(changing ? T("Dieses Objekt nehmen") : T("Schicht hier starten")).font(.pt(18, .bold))
+                }
+                .foregroundStyle(Color(hex: 0x171613)).frame(maxWidth: .infinity, minHeight: 58).background(.white, in: Capsule())
+            }
+            .buttonStyle(PressStyle())
+        }
+        .padding(20)
+        .background(CardWave(color: SiteIconStore.shared.color(for: h.site.name)), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+        .transition(.scale(scale: 0.95).combined(with: .opacity))
+    }
+
+    private func row(_ h: Hit) -> some View {
+        let isNow = current != nil && h.site.name == current
+        return Button { Haptics.tap(); pick(h.site.name) } label: {
+            HStack(spacing: 14) {
+                SiteBadge(name: h.site.name, size: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(h.site.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    if let a = h.site.addressLine { Text(a).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                }
+                Spacer(minLength: 8)
+                if isNow {
+                    Text(T("Gerade")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft)
+                } else if let m = h.meters {
+                    Text(far(m)).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.soft)
+                }
+            }
+            .padding(.vertical, 9).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+    }
+}
+
+/// Ruhige Wellen um den eigenen Punkt, solange der Standort gesucht wird.
+private struct PlaceRadar: View {
+    @Environment(\.accessibilityReduceMotion) private var calm
+    var body: some View {
+        TimelineView(.animation(paused: calm)) { tl in
+            let t = tl.date.timeIntervalSinceReferenceDate / 2.4
+            ZStack {
+                ForEach(0..<3, id: \.self) { i in
+                    let p = (t + Double(i) / 3).truncatingRemainder(dividingBy: 1)
+                    Circle().fill(Palette.live.opacity(0.28 * (1 - p))).frame(width: 60 + 150 * p, height: 60 + 150 * p)
+                }
+                Circle().fill(Palette.live).frame(width: 18, height: 18).padding(5).background(.white, in: Circle())
+                    .shadow(color: .black.opacity(0.2), radius: 7, y: 3)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

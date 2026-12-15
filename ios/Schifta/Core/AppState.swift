@@ -368,6 +368,30 @@ final class AppState: ObservableObject {
     /// Angenommene Einladung, die noch niemand gesehen hat (JoinOverlay).
     @Published var joinNews: AppNotification?
 
+    /// Falsches Objekt erwischt: laufende Schicht umhängen, die Zeit läuft weiter.
+    func moveShift(_ shift: Shift, to name: String) async {
+        guard name != shift.label else { return }
+        var copy = shift
+        copy.label = name
+        upsert(copy)
+        do {
+            let res: ShiftResponse = try await api.request("PATCH", "api/shifts", body: ["id": shift.id, "action": "edit", "label": name])
+            if let updated = res.shift { upsert(updated) }
+        } catch {
+            notice = handle(error)
+            await refreshShifts()
+        }
+    }
+
+    /// „Schicht hier starten" am Objekt: zu Heute springen und sofort loslegen.
+    func startHere(_ name: String) {
+        selectedTab = 0
+        Task {
+            if location.isUndecided { await location.requestAuthorization() }
+            await startShift(label: name)
+        }
+    }
+
     func shiftAction(_ action: String, shift: Shift) async {
         guard !busyShift else { return }
         busyShift = true

@@ -280,7 +280,7 @@ struct CreateHubSheet: View {
         case .site: return ("i3d-home", T("Objekt"), 0x3F8C8C)
         case .invite: return ("i3d-team", T("Einladen"), 0x7A64A8)
         case .absence: return ("i3d-sanduhr", T("Abwesend"), 0xB08A3C)
-        case .material: return ("i3d-preise", T("Material"), 0x8A7360)
+        case .material: return ("i3d-putzmittel", T("Material"), 0x8A7360)
         case .message: return ("i3d-chat", T("Nachricht"), 0xC2581F)
         case .ai: return ("i3d-zauber", T("Aven"), 0x1A1916)
         }

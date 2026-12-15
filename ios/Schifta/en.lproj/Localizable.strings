@@ -1366,3 +1366,15 @@
 "Das hat nicht geklappt" = "That didn't work";
 "Zeiten" = "Times";
 "Bild verschieben und zoomen" = "Move and zoom the picture";
+"Wo bist du gerade?" = "Where are you right now?";
+"Objekt ändern" = "Change site";
+"Wir suchen das nächste Objekt …" = "Finding the nearest site …";
+"Dieses Objekt ist am nächsten." = "This site is closest.";
+"Ohne Standort. Wähle das Objekt selbst." = "No location. Pick the site yourself.";
+"Hier in der Nähe ist keins eingetragen. Wähle selbst." = "No site registered nearby. Pick one.";
+"Doch woanders?" = "Somewhere else?";
+"Objekt suchen" = "Search sites";
+"Dieses Objekt nehmen" = "Use this site";
+"Schicht hier starten" = "Start shift here";
+"Gerade" = "Current";
+"Woanders starten" = "Start somewhere else";

@@ -884,3 +884,15 @@
 "Zeiten" = "Godziny";
 "Löschen" = "Usuń";
 "Bild verschieben und zoomen" = "Przesuń i powiększ zdjęcie";
+"Wo bist du gerade?" = "Gdzie teraz jesteś?";
+"Objekt ändern" = "Zmień obiekt";
+"Wir suchen das nächste Objekt …" = "Szukamy najbliższego obiektu …";
+"Dieses Objekt ist am nächsten." = "Ten obiekt jest najbliżej.";
+"Ohne Standort. Wähle das Objekt selbst." = "Brak lokalizacji. Wybierz obiekt.";
+"Hier in der Nähe ist keins eingetragen. Wähle selbst." = "W pobliżu nie ma żadnego obiektu. Wybierz sam.";
+"Doch woanders?" = "Gdzie indziej?";
+"Objekt suchen" = "Szukaj obiektu";
+"Dieses Objekt nehmen" = "Wybierz ten obiekt";
+"Schicht hier starten" = "Zacznij zmianę tutaj";
+"Gerade" = "Teraz";
+"Woanders starten" = "Zacznij gdzie indziej";

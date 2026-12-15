@@ -199,6 +199,7 @@ struct PlaceMapThumb: View {
 struct ObjectDetailView: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
+    @Environment(\.dismiss) private var dismiss
     let row: ObjectRow
     @State private var detail: ObjectDetailResponse?
     @State private var mine: MineObject?
@@ -226,6 +227,16 @@ struct ObjectDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 hero
+                if state.activeShift == nil {
+                    Button { Haptics.firm(); dismiss(); state.startHere(row.name) } label: {
+                        HStack(spacing: 9) {
+                            Image(systemName: "play.fill").font(.mark(16, .heavy))
+                            Text(T("Schicht hier starten")).font(.pt(18, .bold))
+                        }
+                        .foregroundStyle(Palette.paper).frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
                 if isAdmin { actionRow }
                 if isAdmin { stats } else { mineCards }
                 if isAdmin, let e = detail?.economics { economics(e) }
