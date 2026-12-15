@@ -489,7 +489,38 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     );
   }
 
+  /** Überschneidungen eines Tages (15.12.2026): zwei Einsätze derselben Person
+      zur gleichen Zeit oder ein Einsatz an einem Abwesenheitstag. Ergebnis:
+      Eintrags-ID → kurzer Hinweis. */
+  function clashesFor(date: string): Map<string, string> {
+    const out = new Map<string, string>();
+    const mins = (t: string) => {
+      const [h, m] = t.split(":").map(Number);
+      return (h || 0) * 60 + (m || 0);
+    };
+    const rows = entriesByDate.get(date) || [];
+    for (let i = 0; i < rows.length; i++) {
+      const a = rows[i];
+      const aS = mins(a.entry.startTime);
+      const aE = a.entry.endTime ? mins(a.entry.endTime) : aS + 60;
+      for (let j = 0; j < rows.length; j++) {
+        if (i === j) continue;
+        const b = rows[j];
+        if (b.member.email.toLowerCase() !== a.member.email.toLowerCase()) continue;
+        const bS = mins(b.entry.startTime);
+        const bE = b.entry.endTime ? mins(b.entry.endTime) : bS + 60;
+        if (aS < bE && bS < aE && !out.has(a.entry.id)) {
+          out.set(a.entry.id, `Überschneidung ${b.entry.startTime}${b.entry.endTime ? `–${b.entry.endTime}` : ""}`);
+        }
+      }
+      const ab = absences.find((x) => x.userEmail.toLowerCase() === a.member.email.toLowerCase() && date >= x.from && date <= x.to);
+      if (ab && !out.has(a.entry.id)) out.set(a.entry.id, `Abwesend: ${tr(`absence.kind.${ab.kind}`)}`);
+    }
+    return out;
+  }
+
   function dayList(date: string) {
+    const clash = clashesFor(date);
     const rows = (entriesByDate.get(date) || []).slice().sort((a, b) => a.entry.startTime.localeCompare(b.entry.startTime));
     const abs = absences.filter((a) => date >= a.from && date <= a.to);
     const insp = inspections.filter((i) => i.at.slice(0, 10) === date);
@@ -506,6 +537,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
                   {(entry.note || (entry.label && entry.title && entry.title !== entry.label)) && (
                     <p className="truncate text-[14px] font-medium text-soft">{entry.note || entry.title}</p>
                   )}
+                  {clash.has(entry.id) && <p className="cal2-clash">{clash.get(entry.id)}</p>}
                 </span>
                 {isTeam && <Avatar name={own ? tr("task.you") : member.name} email={member.email} size={30} />}
               </>
@@ -1201,6 +1233,26 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
   const first = person ? (person.email.toLowerCase() === me ? tr("task.you") : person.name.split(" ")[0]) : "";
   const isAbsent = person ? absent.includes(person.email.toLowerCase()) : false;
 
+  // Automatische Zeiteinteilung (15.12.2026): hat die Person an dem Tag schon
+  // Einsätze, beginnt der neue direkt nach dem letzten; Überschneidungen
+  // melden sich sofort, mit Vorschlag zum Übernehmen.
+  const toMin = (t: string) => {
+    const [h, m] = (t || "0:0").split(":").map(Number);
+    return (h || 0) * 60 + (m || 0);
+  };
+  const fromMin = (n: number) => `${String(Math.min(23, Math.floor(n / 60))).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+  const dayEntries = (person?.entries || []).filter((e) => e.date === day).sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const lastEnd = dayEntries.reduce((m, e) => Math.max(m, e.endTime ? toMin(e.endTime) : toMin(e.startTime) + 60), 0);
+  const touched = useRef(false);
+  useEffect(() => {
+    if (touched.current || dayEntries.length === 0) return;
+    const s0 = Math.min(lastEnd, 21 * 60);
+    setStart(fromMin(s0));
+    setEnd(fromMin(Math.min(s0 + 240, 23 * 60 + 30)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [who, day]);
+  const clashNow = end && start < end ? dayEntries.find((e) => toMin(start) < (e.endTime ? toMin(e.endTime) : toMin(e.startTime) + 60) && toMin(e.startTime) < toMin(end)) : undefined;
+
   async function save() {
     setBusy(true);
     setError("");
@@ -1287,6 +1339,7 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
               key={p.t}
               type="button"
               onClick={() => {
+                touched.current = true;
                 setStart(p.s);
                 setEnd(p.e);
               }}
@@ -1301,9 +1354,26 @@ function NewEntry({ date, people, me, absent = [], onDone }: { date: string; peo
         </div>
         <DateInput className={field}  value={day} onChange={(e) => setDay(e.target.value)} aria-label={tr("te.day")} />
         <div className="flex gap-2">
-          <TimeInput className={field}  value={start} onChange={(e) => setStart(e.target.value)} aria-label={tr("wages.start")} />
-          <TimeInput className={field}  value={end} onChange={(e) => setEnd(e.target.value)} aria-label={tr("cal.end")} />
+          <TimeInput className={field}  value={start} onChange={(e) => { touched.current = true; setStart(e.target.value); }} aria-label={tr("wages.start")} />
+          <TimeInput className={field}  value={end} onChange={(e) => { touched.current = true; setEnd(e.target.value); }} aria-label={tr("cal.end")} />
         </div>
+        {clashNow && (
+          <div className="rounded-2xl bg-[#fbe9e3] px-4 py-3 text-[14.5px] font-semibold text-[#9a2f17] dark:bg-[#3a2621] dark:text-[#f19a7f]" role="alert">
+            Überschneidung: {first || "Die Person"} ist {clashNow.startTime}{clashNow.endTime ? `–${clashNow.endTime}` : ""} bei {clashNow.label || clashNow.title}.
+            <button
+              type="button"
+              className="mt-1 block font-bold underline underline-offset-2"
+              onClick={() => {
+                touched.current = true;
+                const s0 = Math.min(lastEnd, 21 * 60);
+                setStart(fromMin(s0));
+                setEnd(fromMin(Math.min(s0 + (toMin(end) - toMin(start) > 0 ? toMin(end) - toMin(start) : 240), 23 * 60 + 30)));
+              }}
+            >
+              Ab {fromMin(Math.min(lastEnd, 21 * 60))} Uhr einplanen
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col gap-2">

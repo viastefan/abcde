@@ -915,3 +915,7 @@ html { background: var(--color-paper); }
 .im-menu .im-row[role="menuitemcheckbox"][aria-checked="true"] { background: transparent; }
 .im-menu { background: rgba(253, 252, 249, .97); }
 .dark .im-menu { background: rgba(32, 30, 27, .97); }
+
+.cal2-clash { margin-top: 2px; font-size: 13.5px; font-weight: 700; color: #b4381c; display: block; line-height: 1.25; }
+.cal2-clash::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #d4482a; margin-right: 6px; vertical-align: 1px; }
+.dark .cal2-clash { color: #f19a7f; }
