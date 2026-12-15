@@ -15,6 +15,7 @@ import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import EarningsCard from "./EarningsCard";
 import ShiftDetailHost from "./ShiftDetail";
+import { ImportWizardHost } from "./ImportWizard";
 import ProfileHost, { openProfile } from "./ProfileSheet";
 import SpellOverlay from "./SpellOverlay";
 import ShiftEndOverlay from "./ShiftEndOverlay";
@@ -2146,6 +2147,7 @@ export default function AppShell({
       <ShiftEndOverlay />
       <ShiftDetailHost />
       <ProfileHost />
+      <ImportWizardHost />
       <CreateMenuSheet place={section || tab} />
       <InviteSheetHost />
       <KeysSheetHost />

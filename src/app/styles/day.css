@@ -195,6 +195,7 @@
 .home-h { font-size: 28px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
 .home-qk .qk.qk { margin-top: 14px; }
 .home-qk .qk-t { color: var(--color-ink); }
+.dark .qk .qk-n { background: #f1ece3; color: #171717; }
 .home-qk .qk-i { width: 52px; height: 52px; }
 .home-qk .qk-i img { width: 48px; height: 48px; }
 
@@ -289,3 +290,29 @@
 }
 .dark .pf-field > input, .dark .pf-field .tf, .dark .pf-join input, .dark .pf .sd-sec, .dark .pf-emp:not(.is-on) { background: rgb(255 255 255 / .07); }
 .pf .pf-name.pf-name { font-size: 27px !important; }
+
+/* ── Aven: Gespräch und Anhänge ── */
+.aik { position: relative; }
+.aik-drop { position: absolute; inset: -8px; z-index: 5; display: grid; place-items: center; border-radius: 28px; font-size: 22px; font-weight: 800; letter-spacing: -.03em; background: color-mix(in srgb, var(--color-paper) 88%, transparent); box-shadow: inset 0 0 0 3px var(--color-live); pointer-events: none; }
+.aik-move { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 10px; padding: 14px 18px 14px 14px; border-radius: 24px; text-align: left; background: color-mix(in srgb, var(--color-live) 11%, transparent); transition: transform .2s; }
+.aik-move:active { transform: scale(.985); }
+.aik-move img { width: 42px; height: 42px; object-fit: contain; }
+.aik-move span { font-size: 15px; font-weight: 600; color: var(--color-soft); }
+.aik-move b { display: block; font-size: 17px; font-weight: 760; letter-spacing: -.02em; color: var(--color-ink); }
+.aik-log { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 18px; }
+.aik-msg { max-width: 88%; padding: 13px 17px; border-radius: 22px; background: var(--color-fill); font-size: 16.5px; font-weight: 600; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; animation: aik-in .4s cubic-bezier(.32,.72,0,1) both; }
+.aik-msg.is-me { align-self: flex-end; background: var(--color-ink); color: var(--color-paper); }
+.aik-fn { display: inline-block; margin: 0 6px 6px 0; padding: 4px 11px; border-radius: 99px; font-size: 14px; font-weight: 700; background: color-mix(in srgb, currentColor 16%, transparent); }
+.aik-wait { display: flex; gap: 6px; padding: 18px; }
+.aik-wait i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-live); animation: sd-pulse 1s infinite; }
+.aik-wait i:nth-child(2) { animation-delay: .15s; } .aik-wait i:nth-child(3) { animation-delay: .3s; }
+.aik-atts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.aik-atts > span { position: relative; display: inline-flex; align-items: center; min-height: 46px; max-width: 220px; padding: 0 34px 0 16px; border-radius: 16px; background: var(--color-fill); font-size: 15px; }
+.aik-atts > span b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.aik-atts > span.is-img { padding: 0; }
+.aik-atts img { width: 62px; height: 62px; border-radius: 16px; object-fit: cover; }
+.aik-atts > span button { position: absolute; right: -6px; top: -6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--color-paper); background: var(--color-ink); }
+.aik-take { height: 46px; padding: 0 20px; border-radius: 99px; font-size: 16px; font-weight: 760; color: #fff; background: var(--color-live); }
+.dark .aik-take { color: #171717; }
+.aik-box .aik-add { flex: none; margin-left: -8px; }
+.aik-again { display: block; margin: 12px 0 0 !important; }

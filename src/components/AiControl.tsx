@@ -12,7 +12,31 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useSpeechInput } from "@/lib/useSpeechInput";
+import { useT } from "@/lib/i18n/client";
 import Iris from "./Iris";
+
+type Msg = { role: "user" | "assistant"; text: string; files?: string[] };
+type Att = { id: number; file: File; name: string; preview?: string };
+const MAX_FILE = 2.9 * 1024 * 1024;
+
+const base64 = (f: Blob) =>
+  new Promise<string>((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1] || "");
+    r.onerror = () => fail(r.error);
+    r.readAsDataURL(f);
+  });
+
+/** Bild auf 1600 px und JPEG bringen, damit jedes Handyfoto durchgeht. */
+async function imageData(f: File): Promise<string> {
+  const bmp = await createImageBitmap(f);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext("2d")?.drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.82).split(",")[1] || "";
+}
 
 type Pending = { id: string; items: { label: string; warnings: string[] }[] };
 type PlanInfo = {
@@ -52,7 +76,13 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
   const [model, setModel] = useState<boolean | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [reply, setReply] = useState("");
+  const { t } = useT();
+  const [log, setLog] = useState<Msg[]>([]);
+  const [atts, setAtts] = useState<Att[]>([]);
+  const [drag, setDrag] = useState(false);
+  const pickRef = useRef<HTMLInputElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const reply = log.length > 0;
   const [pending, setPending] = useState<Pending | null>(null);
   const [note, setNote] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -88,29 +118,72 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
     },
   });
 
+  useEffect(() => {
+    if (log.length) endRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [log, pending, busy]);
+
+  function attach(list: FileList | File[] | null) {
+    const files = Array.from(list || []);
+    setNote("");
+    for (const f of files) {
+      const image = f.type.startsWith("image/");
+      if (!image && f.size > MAX_FILE) {
+        setNote(t("av.tooBig", { name: f.name }));
+        continue;
+      }
+      setAtts((a) => (a.length >= 10 ? a : [...a, { id: Date.now() + Math.random(), file: f, name: f.name, preview: image ? URL.createObjectURL(f) : undefined }]));
+    }
+  }
+  const drop = (id: number) => setAtts((a) => a.filter((x) => x.id !== id));
+
+  /** Anhänge ohne Umweg in die geprüfte Übernahme geben (nur Leitung). */
+  function takeOver(files?: File[]) {
+    window.dispatchEvent(new CustomEvent("schifta:open-import", { detail: { files } }));
+    setAtts([]);
+  }
+
   async function ask(value = text.trim()) {
-    if (!value || busy) return;
+    const files = atts;
+    const say = value || (files.length ? t("av.what") : "");
+    if (!say || busy) return;
     setBusy(true);
     setNote("");
+    const old = pending;
     setPending(null);
-    setReply("");
+    if (old) void fetch("/api/ai/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cancel: true, pendingId: old.id }) }).catch(() => null);
+    const history = log.slice(-12).map(({ role, text: x }) => ({ role, text: x }));
+    setLog((l) => [...l, { role: "user", text: say, files: files.map((f) => f.name) }]);
+    setText("");
+    setAtts([]);
+    const images: { mediaType: string; data: string }[] = [];
+    const docs: { name: string; data: string }[] = [];
+    for (const a of files.slice(0, 3)) {
+      try {
+        if (a.file.type.startsWith("image/")) images.push({ mediaType: "image/jpeg", data: await imageData(a.file) });
+        else if (a.file.type === "application/pdf" || /\.pdf$/i.test(a.name)) images.push({ mediaType: "application/pdf", data: await base64(a.file) });
+        else docs.push({ name: a.name, data: await base64(a.file) });
+      } catch {
+        /* unlesbare Datei: die Frage geht trotzdem raus */
+      }
+    }
     const res = await fetch("/api/ai/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: value }),
+      body: JSON.stringify({ text: say, history, ...(images.length ? { images } : {}), ...(docs.length ? { files: docs } : {}) }),
     }).catch(() => null);
     const data = res ? await res.json().catch(() => null) : null;
     setBusy(false);
     if (data?.plan) setPlan(data.plan);
     if (!res?.ok || !data) {
-      setNote(data?.error || "Das hat nicht geklappt — bitte noch einmal.");
+      setLog((l) => l.slice(0, -1));
+      setText(say);
+      setAtts(files);
+      setNote(data?.error || t("sd.failed"));
       return;
     }
     if (data.mode === "regeln") setModel(false);
-    setReply(typeof data.reply === "string" ? data.reply : "");
-    if (typeof data.pendingId === "string" && Array.isArray(data.pending) && data.pending.length) {
-      setPending({ id: data.pendingId, items: data.pending });
-    } else setText("");
+    if (typeof data.reply === "string" && data.reply) setLog((l) => [...l, { role: "assistant", text: data.reply }]);
+    if (typeof data.pendingId === "string" && Array.isArray(data.pending) && data.pending.length) setPending({ id: data.pendingId, items: data.pending });
   }
 
   async function confirm() {
@@ -125,9 +198,9 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
     setBusy(false);
     setPending(null);
     setText("");
-    if (!res?.ok) setNote(data?.error || "Das hat nicht geklappt — bitte noch einmal.");
+    if (!res?.ok) setNote(data?.error || t("sd.failed"));
     else {
-      setReply(data?.reply || "Ausgeführt.");
+      setLog((l) => [...l, { role: "assistant", text: data?.reply || t("sd.saved") }]);
       window.dispatchEvent(new Event("schifta:shifts-changed"));
     }
   }
@@ -138,7 +211,14 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
   const examples = (isAdmin ? EXAMPLES[tarif] : ["Wann ist meine nächste Schicht?", "Welche Aufgaben habe ich heute?", "Wie viele Stunden habe ich diese Woche gearbeitet?"]).slice(0, 3);
 
   return (
-    <div className="aik">
+    <div
+      className={`aik ${drag ? "is-drag" : ""}`}
+      onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDrag(true); } }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false); }}
+      onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setDrag(false); attach(e.dataTransfer.files); }}
+      onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); attach(e.clipboardData.files); } }}
+    >
+      {drag && <div className="aik-drop">{t("av.drop")}</div>}
       {/* KI-Space (Stefan, 13.12.2026): alles, was Iris kann, an einem
           Ort — farbige Kacheln mit echten Icons, ein Feld, klare Tasten. */}
       <div className="aik-hero">
@@ -146,7 +226,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
         {plan && <span className={`aik-plan aik-plan-${tarif}`}>{plan.name}</span>}
       </div>
       <h2 className="aik-h2">
-        {busy ? "Iris denkt …" : "Was soll Iris tun?"}{" "}
+        {busy ? t("av.think") : reply ? "Aven." : t("av.ask")}{" "}
         <span className="aik-h2-dim">{model === false ? "Kurze, klare Befehle." : "Fragen, planen, schreiben."}</span>
       </h2>
 
@@ -180,62 +260,27 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
           })}
         </div>
       )}
-
-      <div className={`aik-box ${text.trim() ? "has-text" : ""}`}>
-        <textarea
-          ref={inputRef}
-          value={text}
-          rows={1}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              void ask();
-            }
-          }}
-          placeholder={examples[0] ? examples[0] : "Was soll passieren?"}
-          aria-label="KI fragen oder steuern"
-          className="aik-ta"
-        />
-        <div className="aik-keys">
-          {speech.supported && (
-            <button
-              type="button"
-              onClick={() => {
-                if (speech.listening) return speech.stop();
-                speechBase.current = text;
-                speech.start();
-              }}
-              aria-label={speech.listening ? "Aufnahme stoppen" : "Sprechen"}
-              aria-pressed={speech.listening}
-              className={`aik-mic ${speech.listening ? "is-on" : ""}`}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <rect x="9" y="3" width="6" height="11" rx="3" />
-                <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
-              </svg>
-            </button>
-          )}
-          <button type="button" onClick={() => void ask()} disabled={busy || !text.trim()} aria-label="Senden" className="aik-send">
-            {busy ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
-            ) : (
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="M12 19V5M5 12l7-7 7 7" />
-              </svg>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {reply && (
-        <div className="aik-reply">
-          <Iris size={26} tone="farben" state="idle" />
-          <p className="min-w-0 flex-1 whitespace-pre-wrap">{reply}</p>
-          <button type="button" onClick={() => { setReply(""); setText(""); }} className="aik-again">Neu fragen</button>
-        </div>
+      {!reply && !pending && isAdmin && atts.length === 0 && (
+        <button type="button" className="aik-move" onClick={() => takeOver()}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/dokumente.png" alt="" aria-hidden />
+          <span className="min-w-0 flex-1"><b>{t("av.move")}</b>{t("av.takeLine")}</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg>
+        </button>
       )}
 
+      {reply && (
+        <div className="aik-log" aria-live="polite">
+          {log.map((m, i) => (
+            <div key={i} className={`aik-msg ${m.role === "user" ? "is-me" : ""}`}>
+              {m.files?.map((n, k) => <span key={k} className="aik-fn">{n}</span>)}
+              <p>{m.text}</p>
+            </div>
+          ))}
+          {busy && <div className="aik-msg aik-wait" aria-label={t("av.think")}><i /><i /><i /></div>}
+          <div ref={endRef} />
+        </div>
+      )}
       {pending && pending.items.length > 0 && (
         <div className="aik-pend">
           <ul className="flex flex-col gap-1.5">
@@ -274,7 +319,78 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
         </div>
       )}
 
-      {note && <p className="mt-3 text-[14px] font-semibold text-danger">{note}</p>}
+
+      {atts.length > 0 && (
+        <div className="aik-atts">
+          {atts.map((a) => (
+            <span key={a.id} className={a.preview ? "is-img" : ""}>
+              {a.preview ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={a.preview} alt={a.name} />
+              ) : (
+                <b>{a.name}</b>
+              )}
+              <button type="button" onClick={() => drop(a.id)} aria-label={t("av.remove", { name: a.name })}>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </span>
+          ))}
+          {isAdmin && <button type="button" className="aik-take" onClick={() => takeOver(atts.map((a) => a.file))}>{t("av.take")}</button>}
+        </div>
+      )}
+      <div className={`aik-box ${text.trim() || atts.length ? "has-text" : ""}`}>
+        <input ref={pickRef} type="file" multiple accept="image/*,application/pdf,.pdf,.csv,.tsv,.txt,.xlsx,.ics" className="hidden" onChange={(e) => { attach(e.target.files); e.currentTarget.value = ""; }} />
+        <button type="button" className="aik-mic aik-add" onClick={() => pickRef.current?.click()} disabled={busy} aria-label={t("av.attach")} title={t("av.attach")}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+        <textarea
+          ref={inputRef}
+          value={text}
+          rows={1}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              void ask();
+            }
+          }}
+          placeholder={examples[0] ? examples[0] : "Was soll passieren?"}
+          aria-label="KI fragen oder steuern"
+          className="aik-ta"
+        />
+        <div className="aik-keys">
+          {speech.supported && (
+            <button
+              type="button"
+              onClick={() => {
+                if (speech.listening) return speech.stop();
+                speechBase.current = text;
+                speech.start();
+              }}
+              aria-label={speech.listening ? "Aufnahme stoppen" : "Sprechen"}
+              aria-pressed={speech.listening}
+              className={`aik-mic ${speech.listening ? "is-on" : ""}`}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <rect x="9" y="3" width="6" height="11" rx="3" />
+                <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
+              </svg>
+            </button>
+          )}
+          <button type="button" onClick={() => void ask()} disabled={busy || (!text.trim() && !atts.length)} aria-label="Senden" className="aik-send">
+            {busy ? (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {note && <p className="mt-3 text-[15px] font-semibold text-danger" role="alert">{note}</p>}
+      {reply && !busy && <button type="button" className="aik-again" onClick={() => { setLog([]); setPending(null); setNote(""); }}>{t("av.new")}</button>}
 
       {plan && isAdmin && !reply && !pending && (
         <p className="aik-foot">

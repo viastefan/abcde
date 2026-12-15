@@ -30,7 +30,6 @@ import EmployerToday from "./EmployerToday";
 import CompanySetupSheet from "./CompanySetupSheet";
 import FirstSetup from "./FirstSetup";
 import FirstSteps from "./FirstSteps";
-import { ImportWizardHost } from "./ImportWizard";
 import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
 import ObjectBoard from "./ObjectBoard";
@@ -1081,7 +1080,6 @@ export default function HomeView({
           />
         </>
       )}
-      <ImportWizardHost />
       {company === undefined && !knownCompany && !onboardingLater && <div className="fs-root fs-wait" aria-hidden />}
       {setupStarted && !onboardingLater && (
         <FirstSetup

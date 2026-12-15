@@ -157,7 +157,7 @@ function Count({ n, word, tone }: { n: number; word: string; tone: "ok" | "warn"
   );
 }
 
-export default function ImportWizard({ open, onClose, startKind, source = "" }: { open: boolean; onClose: () => void; startKind?: Kind; source?: string }) {
+export default function ImportWizard({ open, onClose, startKind, source = "", files }: { open: boolean; onClose: () => void; startKind?: Kind; source?: string; /** Schon gewählte Dateien (aus Aven): sofort lesen. */ files?: File[] }) {
   const [ov, setOv] = useState<Overview | null>(null);
   const [view, setView] = useState<View>("start");
   const [kind, setKind] = useState<Kind>("employees");
@@ -378,6 +378,18 @@ export default function ImportWizard({ open, onClose, startKind, source = "" }: 
     setNote(hints.slice(0, 2).join(" "));
     await openTable(found[0], found.slice(1));
   }
+
+  const taken = useRef<File[] | null>(null);
+  useEffect(() => {
+    if (!open) {
+      taken.current = null;
+      return;
+    }
+    if (!files?.length || taken.current === files) return;
+    taken.current = files;
+    void intake(files);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, files]);
 
   /** Ergänzte Felder und zugeordnete Namen übernehmen, dann neu prüfen. */
   async function applyFixes() {
@@ -1195,8 +1207,10 @@ export default function ImportWizard({ open, onClose, startKind, source = "" }: 
 export function ImportWizardHost() {
   const [open, setOpen] = useState(false);
   const [source, setSource] = useState("");
+  const [files, setFiles] = useState<File[] | undefined>();
   useEffect(() => {
-    const on = () => {
+    const on = (e?: Event) => {
+      setFiles((e as CustomEvent<{ files?: File[] }> | undefined)?.detail?.files);
       try {
         sessionStorage.removeItem("schifta:open-import");
         setSource(sessionStorage.getItem("schifta:import-source") || "");
@@ -1218,6 +1232,7 @@ export function ImportWizardHost() {
     <ImportWizard
       open={open}
       source={source}
+      files={files}
       onClose={() => {
         setOpen(false);
         window.dispatchEvent(new Event("schifta:company-changed"));
