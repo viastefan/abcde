@@ -24,7 +24,7 @@ const META: Record<HubKind, { icon: string; key: string; tone: string }> = {
   site: { icon: "home", key: "hub.site", tone: "#3f8c8c" },
   invite: { icon: "team", key: "hub.invite", tone: "#7a64a8" },
   absence: { icon: "sanduhr", key: "hub.absence", tone: "#b08a3c" },
-  material: { icon: "preise", key: "hub.material", tone: "#8a7360" },
+  material: { icon: "putzmittel", key: "hub.material", tone: "#8a7360" },
   message: { icon: "chat", key: "hub.message", tone: "#c2581f" },
   note: { icon: "dokumente", key: "hub.note", tone: "#8a7360" },
   nachtrag: { icon: "uhr", key: "hub.nachtrag", tone: "#4c74a8" },
@@ -133,16 +133,16 @@ export default function PlusHub({
           send();
         }}
       >
-        <span className="ph-iris" aria-hidden>
+        <button type="button" className="ph-iris" aria-label={t("hub.openAven")} onClick={() => onAsk("")}>
           <Iris size={44} tone="grau" state={text.trim() ? "listening" : "idle"} />
-        </span>
+        </button>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t("hub.ask")} aria-label={t("hub.ask")} enterKeyHint="send" maxLength={2000} />
         {!text.trim() && <VoiceButton className="ph-voice" size={19} />}
-        <button type="submit" aria-label={text.trim() ? t("hub.send") : t("hub.openAven")}>
+        {text.trim() && <button type="submit" aria-label={t("hub.send")}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            {text.trim() ? <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /> : <path d="M9 5l7 7-7 7" />}
+            <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
           </svg>
-        </button>
+        </button>}
       </form>
       <div className="ph-grid">
         {pageAction && (

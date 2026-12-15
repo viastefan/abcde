@@ -44,6 +44,8 @@ enum ISODate {
         return f
     }()
 
+    static func string(_ date: Date) -> String { withFraction.string(from: date) }
+
     static func parse(_ s: String?) -> Date? {
         guard let s, !s.isEmpty else { return nil }
         return withFraction.date(from: s) ?? plain.date(from: s)
@@ -79,6 +81,14 @@ enum Fmt {
         let f = DateFormatter()
         f.locale = Locale(identifier: L10n.shared.localeIdentifier)
         f.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
+        return f.string(from: date)
+    }
+
+    /// „15. Dez.“
+    static func dayMonth(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.setLocalizedDateFormatFromTemplate("dMMM")
         return f.string(from: date)
     }
 
@@ -253,11 +263,29 @@ struct ShiftsResponse: Decodable {
     var shifts: LossyList<Shift>?
 }
 
+/// Nachweis zum Schichtende: laufende Nummer und kurze Prüfsumme aus dem Protokoll.
+struct ProtocolSeal: Decodable, Equatable { var no: Int; var checksum: String }
+
 struct ShiftResponse: Decodable {
     var shift: Shift?
+    var seal: ProtocolSeal?
 }
 
 // MARK: - Aufgaben
+
+extension LossyList: Equatable where Element: Equatable {
+    static func == (l: LossyList, r: LossyList) -> Bool { l.items == r.items }
+}
+
+/// Foto an einem Bereich (`kind`: soll = Soll-Zustand der Leitung, kontrolle, nachweis, schaden).
+struct AreaPhoto: Decodable, Identifiable, Equatable {
+    var id: String
+    var url: String
+    var kind: String?
+    var by: String?
+    var at: String?
+    var note: String?
+}
 
 struct TaskArea: Decodable, Identifiable, Equatable {
     var id: String
@@ -266,6 +294,14 @@ struct TaskArea: Decodable, Identifiable, Equatable {
     var done: Bool?
     var note: String?
     var doneBy: String?
+    /// "hoch" = zuerst erledigen (Leitung setzt es).
+    var priority: String?
+    /// Anweisung der Leitung zu diesem Bereich.
+    var hint: String?
+    var photos: LossyList<AreaPhoto>?
+
+    var isHigh: Bool { priority == "hoch" }
+    var photoList: [AreaPhoto] { photos?.items ?? [] }
 
     var isDone: Bool { done ?? false }
 }
@@ -280,12 +316,23 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     /// "HH:MM"
     var dueTime: String?
     var note: String?
+    var priority: String?
     var areas: LossyList<TaskArea>?
     var completedAt: String?
+    /// Ausdrücklich abgeschlossen und an die Leitung weitergegeben.
+    var finishedAt: String?
+    var finishedBy: String?
 
     static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
         lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
-            && lhs.completedAt == rhs.completedAt && lhs.areaList == rhs.areaList
+            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
+    }
+
+    var isHigh: Bool { priority == "hoch" }
+    /// Alle Fotos der Bereiche, Soll-Bilder der Leitung zuerst.
+    var allPhotos: [AreaPhoto] {
+        let all = areaList.flatMap { $0.photoList }
+        return all.filter { $0.kind == "soll" } + all.filter { $0.kind != "soll" }
     }
 
     var areaList: [TaskArea] { areas?.items ?? [] }
@@ -300,6 +347,8 @@ struct TasksResponse: Decodable {
 
 struct TaskResponse: Decodable {
     var task: SchiftaTask?
+    /// Wie viele Leitungen Bescheid bekommen haben (nur beim Abschließen).
+    var told: Int?
 }
 
 // MARK: - Plan
@@ -315,12 +364,34 @@ struct ScheduleEntry: Decodable, Identifiable, Equatable {
     var label: String?
     var note: String?
     var coverFrom: String?
+    /// Von Aven als Ersatz eingeteilt: damit kann die Person „Geht nicht" sagen.
+    struct Autopilot: Decodable, Equatable { var event: String; var move: String }
+    var autopilot: Autopilot?
+    /// Person dieses Einsatzes (Leitung sieht auch fremde).
+    var userEmail: String?
+    /// Nur bei mehreren Arbeitgebern gesetzt.
+    var employerName: String?
+    var request: ShiftRequestInfo?
+    /// Wer den Einsatz eingeteilt hat und wann: daran hängt „Neu" auf Heute.
+    var assignedBy: String?
+    var createdAt: String?
 
     var timeRange: String {
         let start = startTime ?? ""
         if let end = endTime, !end.isEmpty { return "\(start) – \(end)" }
         return start
     }
+}
+
+/// Anfrage der Person zu ihrem Einsatz: absagen oder verschieben.
+struct ShiftRequestInfo: Decodable, Equatable {
+    var kind: String
+    var status: String
+    var note: String?
+    var date: String?
+    var startTime: String?
+    var endTime: String?
+    var answer: String?
 }
 
 struct ScheduleResponse: Decodable {
@@ -354,9 +425,11 @@ struct CompanyInfo: Decodable, Equatable {
     var name: String?
     var ownerEmail: String?
     var sites: LossyList<JobSite>?
+    /// "free" | "team" (Plus) | "ultra"
+    var tarif: String?
 
     static func == (lhs: CompanyInfo, rhs: CompanyInfo) -> Bool {
-        lhs.id == rhs.id && lhs.name == rhs.name && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
+        lhs.id == rhs.id && lhs.name == rhs.name && lhs.tarif == rhs.tarif && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
     }
 }
 
@@ -379,13 +452,19 @@ struct CompanyResponse: Decodable {
     var members: LossyList<Member>?
     var isOwner: Bool?
     var myMemberRole: String?
+    /// Arbeitet auf eigene Rechnung, ohne Firma: „Heute" ist der Marktplatz.
+    var freelance: Bool?
 }
 
 /// Objekt-Datensatz aus `/api/sites` (Adresse, Hinweis).
-struct SiteRecord: Decodable, Equatable {
+struct SiteRecord: Decodable, Equatable, Identifiable {
+    var id: String { name.lowercased() }
     var name: String
     var address: String?
     var note: String?
+    var imageUrl: String?
+    var icon: String?
+    var color: String?
 }
 
 struct SitesResponse: Decodable {
@@ -394,10 +473,17 @@ struct SitesResponse: Decodable {
 
 // MARK: - Chat
 
+struct ChatMate: Decodable, Equatable, Hashable { var name: String?; var email: String }
+
 struct ChatPerson: Decodable, Identifiable, Equatable, Hashable {
     var name: String?
     var email: String
     var role: String?
+    /// Gruppe: Objektname und wer mitliest. `email` ist dann „room:…".
+    var site: String? = nil
+    var members: [ChatMate]? = nil
+
+    var isRoom: Bool { role == "room" }
 
     var id: String { email.lowercased() }
     var displayName: String { (name?.isEmpty == false ? name : nil) ?? email }
@@ -407,6 +493,7 @@ struct ChatLastMessage: Decodable, Equatable {
     var body: String?
     var createdAt: String?
     var fromEmail: String?
+    var fromName: String?
 }
 
 struct ChatConversation: Decodable, Identifiable, Equatable {
@@ -430,6 +517,12 @@ struct ChatMessage: Decodable, Identifiable, Equatable {
     var body: String?
     var createdAt: String?
     var readAt: String?
+    var files: LossyList<ChatFileInfo>?
+    var place: ChatPlace?
+
+    static func == (a: ChatMessage, b: ChatMessage) -> Bool {
+        a.id == b.id && a.body == b.body && a.readAt == b.readAt && (a.files?.items ?? []) == (b.files?.items ?? [])
+    }
 }
 
 struct ChatThreadResponse: Decodable {
@@ -449,9 +542,13 @@ struct AppNotification: Decodable, Identifiable, Equatable {
     var body: String?
     var createdAt: String?
     var readAt: String?
+    /// Verweis auf einen Einsatz: der Tipp öffnet ihn.
+    var ref: NotificationRef?
 
     var isUnread: Bool { readAt == nil }
 }
+
+struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String?; var mine: Bool? }
 
 struct NotificationsResponse: Decodable {
     var notifications: LossyList<AppNotification>?

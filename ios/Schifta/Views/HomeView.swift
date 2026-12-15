@@ -1,4 +1,6 @@
+import CoreLocation
 import SwiftUI
+import MapKit
 
 /// „Heute" für alle Rollen — Dashboard 2.0 wie die Web-App (Stefan,
 /// 14.12.2026): Begrüßung fett + grau, Schnellzugriff mit 3D-Zeichen,
@@ -9,9 +11,13 @@ struct HomeView: View {
     @State private var selectedSite: String?
     @State private var showLocationIntro = false
     @State private var confirmEnd = false
+    @State private var pickSite = false
     @State private var overview: [OverviewMember] = []
+    @State private var serverGreeting = ""
     /// Projekt-Filter wie im Web (Stefan, 14.12.2026): leer = alle Projekte.
     @AppStorage("schifta.activeSite") private var activeSite: String = ""
+    @State private var route: HomeRoute?
+    @State private var shiftTarget: ShiftTarget?
 
     private func inSite(_ name: String?) -> Bool {
         activeSite.isEmpty || (name ?? "").trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(activeSite) == .orderedSame
@@ -34,38 +40,107 @@ struct HomeView: View {
 
     /// Heute fällige und überfällige Aufgaben im gewählten Projekt.
     private var dueTasks: [SchiftaTask] {
-        state.tasks.filter { ($0.date ?? "") <= todayKey && inSite($0.siteName) }
+        let raw = state.tasks.filter { ($0.date ?? "") <= todayKey && inSite($0.siteName) }
+        // Wiederkehrende Aufgaben (gleicher Titel, Objekt, Person) nur einmal zeigen: die neueste.
+        func key(_ t: SchiftaTask) -> String { [(t.title ?? "").lowercased(), (t.siteName ?? "").lowercased(), (t.forEmail ?? "").lowercased()].joined(separator: "|") }
+        var newest: [String: SchiftaTask] = [:]
+        for t in raw {
+            let k = key(t)
+            if let have = newest[k], (have.date ?? "") >= (t.date ?? "") { continue }
+            newest[k] = t
+        }
+        return raw.filter { newest[key($0)]?.id == $0.id }
     }
     private var openTasks: [SchiftaTask] { dueTasks.filter { !$0.isComplete } }
 
     private var isLead: Bool { state.lens == .admin }
 
+    /// Objekt für „Vor Ort": gewähltes Projekt, sonst das der heutigen Aufgabe bzw. des heutigen Einsatzes.
+    private var briefingSite: String? {
+        if !activeSite.isEmpty { return activeSite }
+        if let t = dueTasks.compactMap({ $0.siteName }).first(where: { !$0.isEmpty }) { return t }
+        return todayPlan.compactMap { $0.label }.first(where: { !$0.isEmpty })
+    }
+
+    private var todayEntriesEmpty: Bool {
+        let key = Fmt.dayKey(Date())
+        return !state.schedule.contains { $0.date == key }
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    greeting
-                    QuickStrip(isLead: isLead)
-                        .padding(.horizontal, -Metrics.pagePadding)
+                VStack(alignment: .leading, spacing: Metrics.sectionGap) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        greeting
+                        NewsStrip()
+                    }
+                    .padding(.bottom, -16)
 
-                    ShiftCard(
-                        shift: state.activeShift,
-                        sites: state.sites,
-                        selectedSite: $selectedSite,
-                        busy: state.busyShift,
-                        onStart: startTapped,
-                        onPause: { act("pause") },
-                        onResume: { act("resume") },
-                        onEnd: { confirmEnd = true }
-                    )
+                    if isLead { FirstStepsCard() }
 
-                    TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
+                    VStack(alignment: .leading, spacing: 0) {
+                        if state.lens != .client {
+                            TodayContainer(
+                                isLead: isLead,
+                                overview: overview,
+                                selectedSite: $selectedSite,
+                                onStart: startTapped,
+                                onPause: { act("pause") },
+                                onResume: { act("resume") },
+                                onEnd: { Haptics.firm(); confirmEnd = true },
+                                onOpen: { shiftTarget = $0 },
+                                onPlace: { pickSite = true }
+                            )
+                            .padding(.horizontal, -10)
+                        } else {
+                            ShiftCard(
+                                shift: state.activeShift,
+                                next: isLead ? nil : state.nextShiftEntries.first,
+                                more: 0,
+                                sites: state.sites,
+                                selectedSite: $selectedSite,
+                                busy: state.busyShift,
+                                onStart: startTapped,
+                                onPause: { act("pause") },
+                                onResume: { act("resume") },
+                                onEnd: { Haptics.firm(); confirmEnd = true }
+                            )
+                            .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                            .onTapGesture {
+                                if state.activeShift != nil { shiftTarget = .active }
+                                else if let e = state.nextShiftEntries.first { shiftTarget = .entry(e) }
+                                else { shiftTarget = .idle }
+                            }
+                        }
 
-                    if isLead && !overview.isEmpty {
-                        TeamCard(members: overview)
+                        // Fällt jemand aus oder ist etwas wieder dran, steht das gleich unter „Heute".
+                        if isLead { LeadAlerts() }
                     }
 
-                    if !todayPlan.isEmpty {
+                    // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
+                    TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
+
+                    if state.lens != .client {
+                        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+                            Text(T("Schnellzugriff")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                            QuickAccessStrip(isLead: isLead)
+                        }
+                    }
+                    if isLead { DayWagesCard(home: true) }
+                    if isLead && !overview.isEmpty { TeamCard(members: overview) }
+
+                    if !isLead { PointsChip() }
+
+                    HomeObjectsSection()
+
+                    if !isLead, let briefSite = briefingSite {
+                        SiteBriefingCard(site: briefSite)
+                    }
+
+                    if !isLead { EmployerCard() }
+
+                    if isLead && !todayPlan.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             SectionTitle(text: T("Heute geplant"))
                             ForEach(todayPlan) { entry in
@@ -74,27 +149,42 @@ struct HomeView: View {
                         }
                     }
 
-                    if !todayShifts.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            SectionTitle(text: T("Heute gearbeitet"))
-                            ForEach(todayShifts) { shift in
-                                ShiftRowCard(shift: shift)
-                            }
-                        }
-                    }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 6)
                 .padding(.bottom, 32)
             }
+            .avenPullAtEnd(state.lens != .client)
             .pageBackground()
             .refreshable {
                 await state.refreshAll()
                 await loadOverview()
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { ProjectMenu() }
-                ToolbarItem(placement: .topBarTrailing) { InboxBell() }
+                MenuToolbar()
+                if !AppConfig.useSidebar { AvatarToolbar() }
+                PlusToolbar()
+            }
+            .onChange(of: state.homeRoute) { _, r in
+                if let r { route = r; state.homeRoute = nil }
+            }
+            .navigationDestination(item: $route) { r in
+                switch r {
+                case .tasks: TasksView(embedded: true)
+                case .plan: PlanView(embedded: true)
+                case .hours: TimesheetView()
+                case .inbox: InboxView()
+                case .sites: SitesView(embedded: true)
+                case .team: LiveView(embedded: true)
+                case .absences: AbsencesView()
+                case .earnings: EarningsView()
+                case .keys: KeysView()
+                }
+            }
+            .onChange(of: state.livePulse) { _, _ in Task { await loadOverview() } }
+            .task {
+                await loadGreeting()
+                await SiteIconStore.shared.load(state)
             }
             .task {
                 if let cached = state.api.cached(AdminOverview.self, key: "overview") {
@@ -106,10 +196,12 @@ struct HomeView: View {
                     try? await Task.sleep(nanoseconds: 20_000_000_000)
                     if Task.isCancelled { break }
                     await state.refreshShifts()
+                    await state.refreshTasks()
                     await loadOverview()
                 }
             }
         }
+        .sheet(item: $shiftTarget) { target in ShiftDetailSheet(target: target) }
         .sheet(isPresented: $showLocationIntro) {
             LocationIntroSheet {
                 showLocationIntro = false
@@ -119,25 +211,79 @@ struct HomeView: View {
                 }
             }
         }
-        .confirmationDialog(T("Schicht beenden?"), isPresented: $confirmEnd, titleVisibility: .visible) {
-            Button(T("Schicht beenden")) { act("stop") }
+        .sheet(isPresented: $pickSite) {
+            SitePickSheet(changing: state.activeShift != nil, current: state.activeShift?.label) { name in
+                pickSite = false
+                if let shift = state.activeShift {
+                    Task { await state.moveShift(shift, to: name) }
+                    return
+                }
+                selectedSite = name
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startTapped() }
+            }
+            .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
+        .alert(T("Schicht beenden?"), isPresented: $confirmEnd) {
             Button(T("Abbrechen"), role: .cancel) {}
+            Button(T("Beenden"), role: .destructive) { act("stop") }
+        } message: {
+            Text(T("Deine Zeit wird gespeichert und an die Leitung gemeldet."))
         }
     }
 
     /// „👋 Hallo Kerstin. 3 offen, du packst das." — fett + grau im selben Satz.
     private var greeting: some View {
         let name = state.firstName
-        let strong = name.isEmpty ? T("Hallo.") : T("Hallo %@.", name)
-        let soft: String = openTasks.isEmpty
+        var strong = name.isEmpty ? T("Hallo.") : T("Hallo %@.", name)
+        var soft: String = openTasks.isEmpty
             ? T("Heute ist alles erledigt.")
             : (openTasks.count == 1 ? T("1 offen, du packst das.") : T("%d offen, du packst das.", openTasks.count))
-        return (Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun) + Text(" ") + Text(strong).foregroundStyle(Palette.ink) + Text(" " + soft).foregroundStyle(Palette.soft))
-            .font(.system(size: 30, weight: .black))
-            .tracking(-0.8)
-            .lineSpacing(-2)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 4)
+        if !serverGreeting.isEmpty {
+            if let comma = serverGreeting.firstIndex(of: ",") {
+                strong = String(serverGreeting[..<comma]) + ","
+                soft = String(serverGreeting[serverGreeting.index(after: comma)...]).trimmingCharacters(in: .whitespaces)
+            } else { strong = serverGreeting; soft = "" }
+        }
+        // Zwei Zeilen: oben die Anrede, darunter ein Gedanke. Passt er nicht, bleibt nur sein erster Teil.
+        let short = soft.firstIndex(of: ",").map { String(soft[..<$0]) + "." } ?? soft
+        let words = strong.split(separator: " ").count + 1
+        return VStack(alignment: .leading, spacing: 0) {
+            ViewThatFits(in: .horizontal) {
+                helloLine(strong)
+                helloLine(strong).scaleEffect(0.8, anchor: .leading)
+            }
+            if !soft.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    GlassWords(text: soft, color: Palette.soft, offset: words).fixedSize()
+                    GlassWords(text: short, color: Palette.soft, offset: words).fixedSize()
+                    Text(short).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.62)
+                }
+            }
+        }
+        .font(.pt(30, .heavy))
+        .tracking(-0.8)
+        // Nie weiter als bis vor das Plus.
+        .containerRelativeFrame(.horizontal, alignment: .leading) { w, _ in w * 0.8 - Metrics.pagePadding }
+        .id(strong + soft)
+        .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.16)), removal: .opacity.animation(.easeIn(duration: 0.14))))
+        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+    }
+
+    private func helloLine(_ strong: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "hand.wave.fill").foregroundStyle(Palette.sun)
+            GlassWords(text: strong, offset: 1)
+        }
+        .fixedSize()
+    }
+
+    private func loadGreeting() async {
+        struct G: Decodable { var text: String? }
+        let last = UserDefaults.standard.string(forKey: "schifta.lastGreeting") ?? ""
+        if let g: G = try? await state.api.get("api/greeting", query: last.isEmpty ? [:] : ["last": last]), let t = g.text, !t.isEmpty {
+            withAnimation(.schifta) { serverGreeting = t }
+            UserDefaults.standard.set(t, forKey: "schifta.lastGreeting")
+        }
     }
 
     private func loadOverview() async {
@@ -149,6 +295,11 @@ struct HomeView: View {
 
     /// Start: beim ersten Mal erst erklären, dann fragt das System nach dem Standort.
     private func startTapped() {
+        // Ohne Objekt keine Schicht „ins Blaue": erst fragen, wo gearbeitet wird.
+        if (selectedSite ?? "").isEmpty && !state.sites.isEmpty {
+            pickSite = true
+            return
+        }
         if state.location.isUndecided {
             showLocationIntro = true
         } else {
@@ -158,6 +309,8 @@ struct HomeView: View {
 
     private func act(_ action: String) {
         guard let shift = state.activeShift else { return }
+        // Pause und Weiter fühlen sich verschieden an, das Ende ist am kräftigsten.
+        if action == "pause" { Haptics.firm() } else { Haptics.notify(.success) }
         Task { await state.shiftAction(action, shift: shift) }
     }
 }
@@ -194,7 +347,7 @@ struct QuickStrip: View {
                     .scaledToFit()
                     .frame(width: 44, height: 44)
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.pt(14, .semibold))
                     .foregroundStyle(Palette.soft)
                     .lineLimit(1)
             }
@@ -211,6 +364,7 @@ struct QuickStrip: View {
 /// Ring mit erledigt/gesamt, Satz fett + grau, die nächsten offenen
 /// Aufgaben zum Antippen, „Alle Aufgaben".
 struct TasksCard: View {
+    @EnvironmentObject private var state: AppState
     let due: [SchiftaTask]
     let open: [SchiftaTask]
     let isLead: Bool
@@ -219,68 +373,53 @@ struct TasksCard: View {
     private var frac: Double { due.isEmpty ? 0 : Double(done) / Double(due.count) }
 
     var body: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 14) {
-                    ZStack {
-                        Circle().stroke(Palette.fill, lineWidth: 5)
-                        Circle()
-                            .trim(from: 0, to: frac)
-                            .stroke(Palette.live, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                            .animation(.schifta, value: frac)
-                        Text(due.isEmpty ? "0" : "\(done)/\(due.count)")
-                            .font(.system(size: 14, weight: .heavy))
-                            .monospacedDigit()
-                            .foregroundStyle(Palette.ink)
-                    }
-                    .frame(width: 54, height: 54)
-                    (Text(T("Aufgaben.") + " ").foregroundStyle(Palette.ink)
-                        + Text(open.isEmpty ? T("Heute steht nichts an.") : (open.count == 1 ? T("1 ist offen.") : T("%d sind offen.", open.count))).foregroundStyle(Palette.soft))
-                        .font(.system(size: 19, weight: .heavy))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                }
-                ForEach(open.prefix(4)) { task in
-                    NavigationLink {
-                        TaskDetailView(taskId: task.id)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Circle()
-                                .strokeBorder(Palette.faint, lineWidth: 2)
-                                .frame(width: 24, height: 24)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(task.title ?? T("Aufgabe"))
-                                    .font(Typo.strong)
-                                    .foregroundStyle(Palette.ink)
-                                    .lineLimit(1)
-                                Text([task.siteName, task.totalCount > 0 ? T("%d von %d Bereichen", task.doneCount, task.totalCount) : nil].compactMap { $0 }.joined(separator: " · "))
-                                    .font(Typo.small)
-                                    .foregroundStyle(Palette.soft)
-                                    .lineLimit(1)
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(Palette.faint)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressStyle())
-                }
-                NavigationLink {
-                    TasksView(embedded: true)
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(T("Alle Aufgaben"))
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
-                    }
-                    .font(Typo.strong)
+        VStack(alignment: .leading, spacing: Metrics.headingGap) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(T("Aufgaben"))
+                    .font(.pt(28, .heavy))
+                    .tracking(-0.7)
                     .foregroundStyle(Palette.ink)
-                }
-                .buttonStyle(PressStyle())
+                Spacer(minLength: 0)
             }
+            RoomsTodayStrip()
+            if open.isEmpty {
+                Text(due.isEmpty ? T("Heute steht nichts an.") : T("Alles erledigt."))
+                    .font(Typo.body).foregroundStyle(Palette.soft)
+            }
+            ForEach(open.prefix(5)) { task in
+                TaskRowView(task: task)
+                    .transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity)))
+            }
+            // Erledigtes bleibt sichtbar (Stefan, 15.12.2026): durchgestrichen unter „Heute erledigt".
+            let finished = due.filter { $0.isComplete }
+            if !finished.isEmpty {
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.live)
+                    Text(T("Heute erledigt")).font(.pt(17, .heavy)).foregroundStyle(Palette.soft)
+                    Text("\(finished.count)").font(.pt(15, .heavy)).foregroundStyle(Palette.faint)
+                }
+                .padding(.top, 4)
+                ForEach(finished.prefix(5)) { task in
+                    TaskRowView(task: task)
+                        .opacity(0.85)
+                        .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity).combined(with: .scale(scale: 0.96)), removal: .opacity))
+                }
+            }
+            NavigationLink {
+                TasksView(embedded: true)
+            } label: {
+                HStack(spacing: 4) {
+                    // Mit Zahl: „Alle 13 Aufgaben ansehen", wenn hier nur das heutige Objekt steht.
+                    let allOpen = state.tasks.filter { !$0.isComplete }.count
+                    Text(allOpen > open.count ? T("Alle %d Aufgaben ansehen", allOpen) : T("%d Aufgaben ansehen", allOpen))
+                    Image(systemName: "chevron.right").font(.mark(12, .bold))
+                }
+                .font(.pt(16, .semibold))
+                .foregroundStyle(Palette.soft)
+            }
+            .buttonStyle(PressStyle())
         }
+        .animation(.spring(response: 0.5, dampingFraction: 0.8), value: due.map { $0.isComplete })
     }
 }
 
@@ -288,41 +427,50 @@ struct TasksCard: View {
 
 struct TeamCard: View {
     let members: [OverviewMember]
+    @State private var appeared = false
     private var live: [OverviewMember] { members.filter { $0.active != nil } }
 
     var body: some View {
         NavigationLink {
             LiveView(embedded: true)
         } label: {
-            Card(padding: 20) {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Text(T("Team"))
-                            .font(.system(size: 22, weight: .heavy))
-                            .foregroundStyle(Palette.ink)
-                        Spacer()
-                        HStack(spacing: 6) {
-                            StatusDot(color: live.isEmpty ? Palette.faint : Palette.live, size: 8)
-                            Text(live.isEmpty ? T("Niemand live") : T("%d von %d live", live.count, members.count))
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(live.isEmpty ? Palette.soft : Palette.live)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background((live.isEmpty ? Palette.fill : Palette.live.opacity(0.12)), in: Capsule())
+            // Überschrift steht draußen wie bei „Aufgaben"; im Container nur die Leute.
+            VStack(alignment: .leading, spacing: Metrics.headingGap) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("Team"))
+                        .font(.pt(28, .heavy)).tracking(-0.7)
+                        .foregroundStyle(Palette.ink)
+                    Spacer()
+                    HStack(spacing: 6) {
+                        StatusDot(color: live.isEmpty ? Palette.faint : Palette.live, size: 8)
+                        Text(live.isEmpty ? T("Niemand live") : T("%d von %d live", live.count, members.count))
+                            .font(.pt(14, .bold))
+                            .foregroundStyle(live.isEmpty ? Palette.soft : Palette.live)
                     }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background((live.isEmpty ? Palette.fill : Palette.live.opacity(0.12)), in: Capsule())
+                }
+                Card(padding: 16) {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 14) {
-                            ForEach(members.sorted { ($0.active != nil ? 0 : 1) < ($1.active != nil ? 0 : 1) }) { m in
+                            ForEach(Array(members.sorted { ($0.active != nil ? 0 : 1) < ($1.active != nil ? 0 : 1) }.enumerated()), id: \.element.id) { i, m in
                                 VStack(spacing: 6) {
-                                    Avatar(name: m.displayName, size: 50)
+                                    Avatar(name: m.displayName, size: 54, email: m.email)
                                         .overlay(Circle().strokeBorder(m.active != nil ? Palette.live : .clear, lineWidth: 2.5).padding(-3))
+                                        .shadow(color: .black.opacity(appeared ? 0.08 : 0), radius: 8, y: 4)
                                     Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
-                                        .font(.system(size: 14, weight: .semibold))
+                                        .font(.pt(14, .semibold))
                                         .foregroundStyle(Palette.soft)
                                         .lineLimit(1)
+                                        .opacity(appeared ? 1 : 0)
                                 }
-                                .frame(width: 62)
+                                .frame(width: 66)
+                                // Wie auf der Website: erst alle gestapelt links, dann fahren sie nacheinander auseinander.
+                                .offset(x: appeared ? 0 : -CGFloat(i) * 80, y: appeared ? 0 : 6)
+                                .scaleEffect(appeared ? 1 : 0.55)
+                                .opacity(appeared ? 1 : 0)
+                                .animation(.spring(response: 0.55, dampingFraction: 0.72).delay(Double(i) * 0.07), value: appeared)
                             }
                         }
                         .padding(.vertical, 4)
@@ -331,6 +479,8 @@ struct TeamCard: View {
             }
         }
         .buttonStyle(PressStyle())
+        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { appeared = true } }
+        .onDisappear { appeared = false }
     }
 }
 
@@ -338,8 +488,15 @@ struct TeamCard: View {
 
 struct ShiftCard: View {
     let shift: Shift?
+    var next: ScheduleEntry? = nil
+    var more: Int = 0
+    /// Nur für die Leitung gefüllt: daraus zeigt die Karte, wer gerade vor Ort arbeitet.
+    var overview: [OverviewMember] = []
     let sites: [JobSite]
     @Binding var selectedSite: String?
+    @EnvironmentObject private var state: AppState
+    @Environment(\.openURL) private var openURL
+    @State private var showPlaces = false
     let busy: Bool
     let onStart: () -> Void
     let onPause: () -> Void
@@ -347,138 +504,398 @@ struct ShiftCard: View {
     let onEnd: () -> Void
 
     @ScaledMetric(relativeTo: .largeTitle) private var timerSize: CGFloat = 54
+    @ObservedObject private var siteColors = SiteIconStore.shared
+
+    /// Farbe des Objekts (Stefan, 15.12.2026): die Karte nimmt die Objektfarbe an.
+    private func tint(_ name: String?) -> Color {
+        guard let n = name, !n.isEmpty else { return Color(hex: 0xC2581F) }
+        return siteColors.color(for: n)
+    }
 
     var body: some View {
         Group {
             if let shift {
-                Card(padding: 24) { running(shift) }
+                running(shift)
+                    .padding(22)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background {
+                        LiveGlow(paused: shift.isPaused)
+                            .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    }
+                    .background(
+                        CardWave(color: tint(shift.label), calm: shift.isPaused),
+                        in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                    )
+                    .shadow(color: tint(shift.label).opacity(0.3), radius: 22, y: 14)
             } else {
                 idle
                     .padding(24)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    // Flach, ohne Verlauf (Stefan, 14.12.2026, 12:22 Uhr).
-                    .background(Color(hex: 0xC2581F), in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .background {
+                        LiveGlow(paused: true)
+                            .clipShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    }
+                    .background(
+                        CardWave(color: tint(next?.label ?? next?.title ?? selectedSite), calm: false),
+                        in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                    )
+                    .shadow(color: tint(next?.label ?? next?.title ?? selectedSite).opacity(0.32), radius: 22, y: 14)
             }
         }
         .animation(.schifta, value: shift?.status)
     }
 
-    /// Bereit-Zustand wie im Web: Chip „Bereit", Titel links, runde
-    /// Start-Taste rechts, darunter die Objekte zum Antippen.
+    /// Bereit-Zustand (Stefan, 15.12.2026): der große Container der nächsten Schicht —
+    /// Objekt mit Icon, Zeit, Karte und Adresse; kein „Ort suchen", die Leitung hat
+    /// den Ort ja bestimmt. Ohne Plan fragt Play nach dem Objekt.
+    private var upcoming: ScheduleEntry? { next ?? state.nextShiftEntries.first }
+    private var targetName: String? {
+        let n = upcoming.map { ($0.label ?? $0.title ?? "") } ?? ""
+        if !n.isEmpty { return n }
+        return selectedSite
+    }
+
     private var idle: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .center, spacing: 14) {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 7) {
-                        Circle().fill(Color.white).frame(width: 7, height: 7)
-                        Text(T("Bereit"))
-                            .font(.system(size: 14, weight: .heavy))
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 11)
-                    .padding(.vertical, 6)
-                    .background(Color.white.opacity(0.2), in: Capsule())
-                    Text(T("Bereit für die Schicht"))
-                        .font(.system(size: 28, weight: .heavy))
-                        .tracking(-0.7)
-                        .foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let selectedSite {
-                        Label(selectedSite, systemImage: "mappin.and.ellipse")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.85))
-                            .lineLimit(1)
-                    }
+        let accent = tint(targetName)
+        let site = targetName.flatMap { n in sites.first { $0.name.lowercased() == n.lowercased() } }
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .center, spacing: 12) {
+                if let n = targetName { SitePhotoBadge(name: n, size: 66, onColor: true, mark: true) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(targetName ?? T("Keine Schicht geplant"))
+                        .font(.pt(24, .heavy)).tracking(-0.5)
+                        .foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
+                    Text(upcoming.map { nextChip($0) } ?? (targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : T("Bereit")))
+                        .font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.78))
                 }
-                Spacer(minLength: 0)
-                Button(action: onStart) {
-                    ZStack {
-                        Circle().fill(Color.white)
-                            .shadow(color: Color(hex: 0x5A1E06).opacity(0.4), radius: 16, y: 10)
-                        if busy {
-                            ProgressView().tint(Color(hex: 0xC2581F))
-                        } else {
-                            Image(systemName: "play.fill")
-                                .font(.system(size: 30, weight: .bold))
-                                .foregroundStyle(Color(hex: 0xC2581F))
-                                .offset(x: 2)
-                        }
-                    }
-                    .frame(width: 84, height: 84)
+                Spacer(minLength: 8)
+                if upcoming != nil {
+                    Text(T("Nächste Schicht")).font(.pt(14, .heavy)).foregroundStyle(accent.mix(with: .white, by: 0.72))
+                        .padding(.horizontal, 11).padding(.vertical, 7)
+                        .background(Capsule().fill(accent.mix(with: .black, by: 0.22).shadow(.inner(color: .black.opacity(0.38), radius: 3, x: 0, y: 2))))
                 }
-                .buttonStyle(PressStyle())
-                .disabled(busy)
-                .accessibilityLabel(T("Schicht starten"))
             }
 
-            if !sites.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(sites) { site in
-                            let isSelected = selectedSite == site.name
-                            Button {
-                                withAnimation(.schifta) { selectedSite = isSelected ? nil : site.name }
-                            } label: {
-                                Text(site.name)
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(isSelected ? Color(hex: 0xA3441A) : .white)
-                                    .padding(.horizontal, 16)
-                                    .padding(.vertical, 10)
-                                    .background(isSelected ? Color.white : Color.white.opacity(0.18), in: Capsule())
-                            }
-                            .buttonStyle(PressStyle())
-                            .accessibilityAddTraits(isSelected ? .isSelected : [])
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                }
-                .padding(.horizontal, -24)
-                .accessibilityLabel(T("Objekt wählen"))
+            if let here = targetName {
+                OnSiteCrew(site: here, overview: overview, own: nil)
             }
+
+            if site != nil {
+                ShiftMapPreview(site: site)
+            }
+
+            Button(action: onStart) {
+                HStack(spacing: 12) {
+                    if busy { ProgressView().tint(accent) } else {
+                        Image(systemName: "play.fill").font(.mark(20, .bold))
+                        Text(T("Schicht starten")).font(.pt(20, .heavy))
+                    }
+                }
+                .foregroundStyle(accent)
+                .frame(maxWidth: .infinity, minHeight: 62)
+                .background(Color.white, in: Capsule())
+                .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
+            }
+            .buttonStyle(PressStyle())
+            .disabled(busy)
+            .accessibilityLabel(T("Schicht starten"))
         }
     }
 
-    private func running(_ shift: Shift) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 10) {
-                StatusDot(color: shift.isPaused ? Palette.field : Palette.live)
-                Text(shift.isPaused ? T("Pause") : (shift.label ?? T("Schicht läuft")))
-                    .font(Typo.title)
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(2)
-            }
+    private func nextChip(_ e: ScheduleEntry) -> String {
+        let range = e.timeRange.isEmpty ? "" : " · " + e.timeRange
+        let today = Fmt.dayKey(Date())
+        if e.date == today { return e.timeRange.isEmpty ? T("Bereit") : e.timeRange }
+        if let d = Fmt.date(fromDayKey: e.date) { return Fmt.dayShort(d) + range }
+        return T("Bereit")
+    }
 
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text(Fmt.clock(ms: shift.netMs(now: context.date)))
-                    .font(.system(size: timerSize, weight: .heavy))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                    .accessibilityLabel(T("Arbeitszeit %@", Fmt.duration(ms: shift.netMs(now: context.date))))
+    private func routeTo(_ site: JobSite?) {
+        guard let site else { return }
+        var comps = URLComponents(string: "https://maps.apple.com/")
+        if let lat = site.lat, let lng = site.lng {
+            comps?.queryItems = [URLQueryItem(name: "daddr", value: "\(lat),\(lng)"), URLQueryItem(name: "dirflg", value: "d")]
+        } else if let line = site.addressLine {
+            comps?.queryItems = [URLQueryItem(name: "daddr", value: line), URLQueryItem(name: "dirflg", value: "d")]
+        }
+        if let url = comps?.url { openURL(url) }
+    }
+
+    /// Laufende Schicht (Stefan, 15.12.2026): Objekt groß mit Icon oben, Status-Pille,
+    /// Arbeitszeit groß. In der Pause wird die Karte dunkel, die Arbeitszeit steht
+    /// sichtbar still und ein eigener Pausen-Block zählt mit — man sieht es sofort.
+    private func running(_ shift: Shift) -> some View {
+        let site = shift.label ?? ""
+        let paused = shift.isPaused
+        let accent = tint(shift.label)
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .center, spacing: 12) {
+                if !site.isEmpty { SitePhotoBadge(name: site, size: 66, onColor: true, mark: true) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(site.isEmpty ? T("Schicht") : site)
+                        .font(.pt(24, .heavy)).tracking(-0.5)
+                        .foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
+                    Text(T("seit %@ Uhr", Fmt.time(iso: shift.startAt)))
+                        .font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.72))
+                }
+                Spacer(minLength: 8)
+                ShiftStatusPill(paused: paused, accent: accent)
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("Beginn %@ Uhr", Fmt.time(iso: shift.startAt)))
-                if shift.isPaused, let label = shift.label {
-                    Text(label)
-                }
-                if shift.breakMs() >= 60_000 {
-                    Text(T("Pause bisher %@", Fmt.duration(ms: shift.breakMs())))
+                Text(paused ? T("Arbeitszeit · angehalten") : T("Arbeitszeit"))
+                    .font(.pt(14, .heavy)).textCase(.uppercase).tracking(0.4)
+                    .foregroundStyle(.white.opacity(0.6))
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    Text(Fmt.clock(ms: shift.netMs(now: context.date)))
+                        .font(.system(size: timerSize, weight: .heavy))
+                        .monospacedDigit()
+                        .foregroundStyle(.white.opacity(paused ? 0.42 : 1))
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                        .contentTransition(.numericText())
+                        .accessibilityLabel(T("Arbeitszeit %@", Fmt.duration(ms: shift.netMs(now: context.date))))
                 }
             }
-            .font(Typo.body)
-            .foregroundStyle(Palette.soft)
 
-            HStack(spacing: 12) {
-                if shift.isPaused {
-                    QuietButton(title: T("Weiter"), systemImage: "play.fill", action: onResume)
-                } else {
-                    QuietButton(title: T("Pause"), systemImage: "pause.fill", action: onPause)
+            if paused, let since = shift.openBreakStart {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    HStack(spacing: 14) {
+                        Image(systemName: "cup.and.saucer.fill").font(.mark(19, .bold)).foregroundStyle(accent)
+                            .frame(width: 44, height: 44).background(Color.white, in: Circle())
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(T("Pause seit %@ Uhr", Fmt.time(since))).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.75))
+                            Text(Fmt.clock(ms: max(0, context.date.timeIntervalSince(since) * 1000)))
+                                .font(.pt(28, .heavy)).monospacedDigit().foregroundStyle(.white)
+                                .contentTransition(.numericText())
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(14)
+                    .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.35), lineWidth: 1))
                 }
-                PrimaryButton(title: T("Beenden"), isLoading: busy, action: onEnd)
+            }
+
+            if !paused && shift.breakMs() >= 60_000 {
+                Label(T("Pause bisher %@", Fmt.duration(ms: shift.breakMs())), systemImage: "cup.and.saucer.fill")
+                    .font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.8))
+            }
+
+            OnSiteCrew(site: site, overview: overview, own: shift)
+
+            ShiftMapPreview(site: sites.first { $0.name.lowercased() == site.lowercased() })
+
+            if paused {
+                Button(action: onResume) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "play.fill").font(.mark(20, .bold))
+                        Text(T("Weiterarbeiten")).font(.pt(20, .heavy))
+                    }
+                    .foregroundStyle(accent)
+                    .frame(maxWidth: .infinity, minHeight: 62)
+                    .background(Color.white, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+                Button(action: onEnd) {
+                    Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Color.white.opacity(0.14), in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            } else {
+                HStack(spacing: 12) {
+                    Button(action: onPause) {
+                        Label(T("Pause"), systemImage: "pause.fill")
+                            .font(Typo.strong)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .background(Color.white.opacity(0.2), in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                    Button(action: onEnd) {
+                        Group {
+                            if busy { ProgressView().tint(accent) } else { Text(T("Beenden")) }
+                        }
+                        .font(Typo.strong)
+                        .foregroundStyle(accent)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Color.white, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                    .disabled(busy)
+                }
             }
         }
+        .animation(.schifta, value: paused)
+    }
+
+    private func fact(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(value).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
+            Text(label).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.65))
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
+/// Wer gerade am Objekt arbeitet, als Profilbilder auf der Heute-Karte (nur Leitung).
+/// Die eigene Schicht kommt direkt aus dem App-Stand, das Team aus der Übersicht (alle 20 s).
+struct OnSiteCrew: View {
+    @EnvironmentObject private var state: AppState
+    let site: String
+    let overview: [OverviewMember]
+    let own: Shift?
+
+    private struct Person: Identifiable, Equatable {
+        let id: String
+        let name: String
+        let label: String
+        let paused: Bool
+    }
+
+    private var people: [Person] {
+        guard !overview.isEmpty, !site.isEmpty else { return [] }
+        let key = site.lowercased()
+        let me = state.me?.email.lowercased()
+        var list: [Person] = []
+        if let own, let me {
+            let name = overview.first { $0.id == me }?.displayName ?? state.firstName
+            list.append(Person(id: me, name: name, label: T("Du"), paused: own.isPaused))
+        }
+        for m in overview where m.id != me {
+            guard let a = m.active, (a.label ?? "").lowercased() == key || (a.site?.name ?? "").lowercased() == key else { continue }
+            let first = m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName
+            list.append(Person(id: m.id, name: m.displayName, label: first, paused: a.status == "paused"))
+        }
+        return list
+    }
+
+    var body: some View {
+        let all = people
+        if !all.isEmpty {
+            HStack(spacing: 12) {
+                HStack(spacing: -10) {
+                    ForEach(all.prefix(4)) { p in
+                        Avatar(name: p.name, size: 38, email: p.id)
+                            .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+                            .opacity(p.paused ? 0.6 : 1)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                    if all.count > 4 {
+                        Text(verbatim: "+\(all.count - 4)").font(.pt(14, .heavy)).foregroundStyle(Palette.ink)
+                            .frame(width: 38, height: 38).background(Palette.surface, in: Circle())
+                            .overlay(Circle().strokeBorder(.white, lineWidth: 2))
+                    }
+                }
+                Text(T("Vor Ort: %@", all.map { $0.paused ? T("%@ (Pause)", $0.label) : $0.label }.joined(separator: ", ")))
+                    .font(.pt(15, .bold)).foregroundStyle(.white)
+                    .lineLimit(2)
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            .animation(.schifta, value: all)
+        }
+    }
+}
+
+/// „Läuft" als ruhig schwingende Balken statt Punkt: man sieht sofort, dass die Zeit läuft.
+struct LiveBars: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var color: Color = .white
+    var height: CGFloat = 14
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: height * 0.18) {
+                ForEach(0..<4, id: \.self) { i in
+                    Capsule().fill(color).frame(width: height * 0.2, height: bar(i, t))
+                }
+            }
+            .frame(height: height)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func bar(_ i: Int, _ t: Double) -> CGFloat {
+        guard !reduceMotion else { return height * 0.7 }
+        let speed: Double = i.isMultiple(of: 2) ? 2.6 : 3.5
+        let wave: Double = 0.5 + 0.5 * sin(t * speed + Double(i) * 1.3)
+        return height * CGFloat(0.35 + 0.65 * wave)
+    }
+}
+
+/// Status-Pille der Schicht, auf der farbigen Karte und im Schicht-Blatt gleich.
+struct ShiftStatusPill: View {
+    let paused: Bool
+    /// Objektfarbe; auf der Karte eingelassen in derselben Farbe, im Blatt Farbe auf hell.
+    let accent: Color
+    var onColor = true
+
+    private var ink: Color { onColor ? accent.mix(with: .white, by: 0.72) : accent }
+
+    var body: some View {
+        HStack(spacing: 7) {
+            if paused { Image(systemName: "pause.fill").font(.mark(12, .heavy)) }
+            else { LiveBars(color: ink, height: 13) }
+            Text(paused ? T("Pause") : T("Läuft")).font(.pt(14, .heavy)).contentTransition(.opacity)
+        }
+        .foregroundStyle(ink)
+        .padding(.horizontal, 13).padding(.vertical, 8)
+        .background {
+            if onColor {
+                // Wie in die Karte eingedrückt: dunklere Objektfarbe mit Innenschatten, unten ein Lichtrand.
+                Capsule()
+                    .fill(accent.mix(with: .black, by: 0.22).shadow(.inner(color: .black.opacity(0.38), radius: 3, x: 0, y: 2)))
+                    .overlay(Capsule().stroke(LinearGradient(colors: [.clear, .white.opacity(0.22)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
+            } else {
+                Capsule().fill(accent.opacity(0.13))
+            }
+        }
+        .animation(.schifta, value: paused)
+    }
+}
+
+/// Ruhige Wellen über die ganze Karte (Stefan, 15.12.2026): drei weiche, helle
+/// Bänder ziehen langsam durch. In der Pause noch langsamer; bei „Bewegung reduzieren" still.
+struct LiveGlow: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var paused = false
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate * (paused ? 0.35 : 1)
+            Canvas { g, size in
+                let layers: [(Double, Double, Double, Double, Double)] = [
+                    // Höhe (Anteil), Amplitude, Wellenlänge, Tempo, Deckkraft
+                    (0.30, 22, 1.25, 0.32, 0.10),
+                    (0.52, 18, 0.95, -0.24, 0.07),
+                    (0.74, 14, 1.6, 0.18, 0.06),
+                ]
+                for (base, amp, len, speed, alpha) in layers {
+                    var p = Path()
+                    let w = size.width, h = size.height
+                    let y0 = h * base
+                    p.move(to: CGPoint(x: 0, y: h))
+                    var x: Double = 0
+                    while x <= w + 8 {
+                        let k = x / w * .pi * 2 / len
+                        let y = y0 + amp * sin(k + t * speed) + amp * 0.35 * sin(k * 2.3 - t * speed * 1.4)
+                        p.addLine(to: CGPoint(x: x, y: y))
+                        x += 8
+                    }
+                    p.addLine(to: CGPoint(x: w, y: h))
+                    p.closeSubpath()
+                    g.fill(p, with: .linearGradient(Gradient(colors: [.white.opacity(alpha), .white.opacity(0)]),
+                                                    startPoint: CGPoint(x: 0, y: y0 - amp), endPoint: CGPoint(x: 0, y: h)))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -491,7 +908,7 @@ struct LocationIntroSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Image(systemName: "location.fill")
-                .font(.system(size: 34, weight: .bold))
+                .font(.mark(34, .bold))
                 .foregroundStyle(Palette.primary)
                 .padding(.top, 8)
             Text(T("Standort nur beim Start und Ende"))
@@ -520,8 +937,18 @@ struct LocationIntroSheet: View {
 
 struct PlanCard: View {
     let entry: ScheduleEntry
+    /// Hinweis bei Überschneidung mit einem anderen Einsatz am selben Tag.
+    var clash: String? = nil
+    @State private var detail: ShiftTarget?
 
     var body: some View {
+        content
+            .contentShape(Rectangle())
+            .onTapGesture { detail = .entry(entry) }
+            .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
+    }
+
+    private var content: some View {
         Card(padding: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(entry.timeRange.isEmpty ? T("Ohne Uhrzeit") : T("%@ Uhr", entry.timeRange))
@@ -539,6 +966,12 @@ struct PlanCard: View {
                     Text(note)
                         .font(Typo.body)
                         .foregroundStyle(Palette.soft)
+                }
+                if let clash {
+                    Label(clash, systemImage: "exclamationmark.circle.fill")
+                        .font(Typo.small.weight(.bold))
+                        .foregroundStyle(Palette.danger)
+                        .padding(.top, 2)
                 }
             }
         }
@@ -584,5 +1017,177 @@ struct ShiftRowCard: View {
                     .foregroundStyle(Palette.ink)
             }
         }
+    }
+}
+
+
+/// Hintergrund der Heute-Karte: Objektfarbe als ruhige Welle (Stefan, 15.12.2026).
+/// In der Pause wird sie gedämpft, damit man es sofort sieht — ohne neue Farbe.
+struct CardWave: ShapeStyle {
+    let color: Color
+    var calm: Bool = false
+    func resolve(in environment: EnvironmentValues) -> some ShapeStyle {
+        LinearGradient(
+            stops: [
+                .init(color: color.mix(with: .white, by: calm ? 0.05 : 0.14), location: 0),
+                .init(color: color, location: 0.5),
+                .init(color: color.mix(with: .black, by: calm ? 0.42 : 0.24), location: 1),
+            ],
+            startPoint: .topLeading, endPoint: .bottomTrailing
+        )
+    }
+}
+
+
+/// „Wo bist du gerade?" (Stefan, 15.12.2026): schlägt per Standort das nächste eigene Objekt
+/// vor, ein Tipp startet dort. Stimmt es nicht, steht die ganze Liste nach Entfernung darunter.
+/// Mit `current` ändert dasselbe Blatt das Objekt der laufenden Schicht. Web: StartPlace.tsx.
+struct SitePickSheet: View {
+    @EnvironmentObject private var state: AppState
+    var changing = false
+    var current: String?
+    let pick: (String) -> Void
+
+    @State private var looking = true
+    @State private var here: CLLocation?
+    @State private var query = ""
+
+    private struct Hit: Identifiable {
+        let site: JobSite
+        let meters: Double?
+        var id: String { site.id }
+    }
+
+    private var hits: [Hit] {
+        let all: [Hit] = state.sites.map { s in
+            guard let here, let lat = s.lat, let lng = s.lng, lat != 0 || lng != 0 else { return Hit(site: s, meters: nil) }
+            return Hit(site: s, meters: here.distance(from: CLLocation(latitude: lat, longitude: lng)))
+        }
+        return all.sorted { a, b in
+            let x = a.meters ?? .greatestFiniteMagnitude, y = b.meters ?? .greatestFiniteMagnitude
+            return x == y ? a.site.name < b.site.name : x < y
+        }
+    }
+
+    private var best: Hit? {
+        guard let first = hits.first, let m = first.meters, m <= 400 else { return nil }
+        return first
+    }
+
+    private func far(_ m: Double) -> String {
+        if m < 1000 { return "\(max(10, Int((m / 10).rounded()) * 10)) m" }
+        return String(format: m < 10_000 ? "%.1f km" : "%.0f km", locale: Locale.current, m / 1000)
+    }
+
+    private var line: String {
+        if looking { return T("Wir suchen das nächste Objekt …") }
+        if best != nil { return T("Dieses Objekt ist am nächsten.") }
+        return here == nil ? T("Ohne Standort. Wähle das Objekt selbst.") : T("Hier in der Nähe ist keins eingetragen. Wähle selbst.")
+    }
+
+    var body: some View {
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let top = q.isEmpty ? best : nil
+        let rows = hits.filter { h in
+            q.isEmpty ? h.id != top?.id : (h.site.name + " " + (h.site.addressLine ?? "")).lowercased().contains(q)
+        }
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(changing ? T("Objekt ändern") : T("Wo bist du gerade?")).font(.pt(30, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+                    Text(line).font(Typo.body).foregroundStyle(Palette.soft)
+                }
+                .padding(.top, 28)
+                if looking {
+                    PlaceRadar().frame(maxWidth: .infinity).frame(height: 230)
+                } else {
+                    if let top { bestCard(top) }
+                    if top != nil && !rows.isEmpty { Text(T("Doch woanders?")).font(Typo.strong).foregroundStyle(Palette.ink) }
+                    if state.sites.count > 6 {
+                        TextField(T("Objekt suchen"), text: $query).font(Typo.body)
+                            .padding(.horizontal, 18).frame(height: 50).background(Palette.fill, in: Capsule())
+                    }
+                    VStack(spacing: 2) { ForEach(rows) { h in row(h) } }
+                }
+            }
+            .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 30)
+            .animation(.schifta, value: looking)
+        }
+        .pageBackground()
+        .task {
+            if state.location.isUndecided { await state.location.requestAuthorization() }
+            let p = await state.location.currentPoint()
+            if let lat = p?["lat"] as? Double, let lng = p?["lng"] as? Double { here = CLLocation(latitude: lat, longitude: lng) }
+            looking = false
+            if best != nil { Haptics.notify(.success) }
+        }
+    }
+
+    private func bestCard(_ h: Hit) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 14) {
+                SiteBadge(name: h.site.name, size: 60)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(h.site.name).font(.pt(22, .heavy)).tracking(-0.4)
+                    if let a = h.site.addressLine { Text(a).font(Typo.small).opacity(0.86) }
+                }
+                Spacer(minLength: 0)
+                if let m = h.meters {
+                    Text(far(m)).font(Typo.small.weight(.bold)).padding(.horizontal, 11).padding(.vertical, 5).background(.white.opacity(0.2), in: Capsule())
+                }
+            }
+            .foregroundStyle(.white)
+            Button { Haptics.firm(); pick(h.site.name) } label: {
+                HStack(spacing: 9) {
+                    Image(systemName: changing ? "checkmark" : "play.fill").font(.mark(16, .heavy))
+                    Text(changing ? T("Dieses Objekt nehmen") : T("Schicht hier starten")).font(.pt(18, .bold))
+                }
+                .foregroundStyle(Color(hex: 0x171613)).frame(maxWidth: .infinity, minHeight: 58).background(.white, in: Capsule())
+            }
+            .buttonStyle(PressStyle())
+        }
+        .padding(20)
+        .background(CardWave(color: SiteIconStore.shared.color(for: h.site.name)), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+        .transition(.scale(scale: 0.95).combined(with: .opacity))
+    }
+
+    private func row(_ h: Hit) -> some View {
+        let isNow = current != nil && h.site.name == current
+        return Button { Haptics.tap(); pick(h.site.name) } label: {
+            HStack(spacing: 14) {
+                SiteBadge(name: h.site.name, size: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(h.site.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    if let a = h.site.addressLine { Text(a).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                }
+                Spacer(minLength: 8)
+                if isNow {
+                    Text(T("Gerade")).font(Typo.small.weight(.bold)).foregroundStyle(Palette.soft)
+                } else if let m = h.meters {
+                    Text(far(m)).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(Palette.soft)
+                }
+            }
+            .padding(.vertical, 9).contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+    }
+}
+
+/// Ruhige Wellen um den eigenen Punkt, solange der Standort gesucht wird.
+private struct PlaceRadar: View {
+    @Environment(\.accessibilityReduceMotion) private var calm
+    var body: some View {
+        TimelineView(.animation(paused: calm)) { tl in
+            let t = tl.date.timeIntervalSinceReferenceDate / 2.4
+            ZStack {
+                ForEach(0..<3, id: \.self) { i in
+                    let p = (t + Double(i) / 3).truncatingRemainder(dividingBy: 1)
+                    Circle().fill(Palette.live.opacity(0.28 * (1 - p))).frame(width: 60 + 150 * p, height: 60 + 150 * p)
+                }
+                Circle().fill(Palette.live).frame(width: 18, height: 18).padding(5).background(.white, in: Circle())
+                    .shadow(color: .black.opacity(0.2), radius: 7, y: 3)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

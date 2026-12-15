@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 import UIKit
 
 /// Team der Firma. Daten: `GET /api/company` (Mitglieder mit Rolle).
@@ -6,38 +7,184 @@ import UIKit
 struct TeamView: View {
     @EnvironmentObject private var state: AppState
 
-    private var members: [Member] { state.company?.members?.items ?? [] }
+    @State private var showInvite = false
+    @State private var appeared = false
+    @AppStorage("schifta.team.mode") private var mode = 0
+    private var members: [Member] { (state.company?.members?.items ?? []).filter { $0.memberRole != "client" } }
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
+    private func isLead(_ m: Member) -> Bool { m.memberRole == "admin" || m.role == "lead" }
+    private var leads: [Member] { members.filter { isLead($0) } }
+    private var active: [Member] { members.filter { !isLead($0) && $0.accessState != "ausstehend" } }
+    private var pending: [Member] { members.filter { !isLead($0) && $0.accessState == "ausstehend" } }
 
     var body: some View {
+        Group {
+            if mode == 1 { ChatListView(top: AnyView(switcher)) } else { teamStack }
+        }
+    }
+
+    /// Unter der Kopfleiste, damit Profil und Plus frei bleiben; unten läuft der Grund weich aus.
+    private var switcher: some View {
+        Picker("", selection: $mode.animation(.schifta)) {
+            Text(T("Team")).tag(0)
+            Text(state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")).tag(1)
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
+        .background(Palette.paper)
+        .background(alignment: .bottom) {
+            LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14).offset(y: 14).allowsHitTesting(false)
+        }
+    }
+
+    private var teamStack: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 26) {
+                    hero
                     if members.isEmpty {
                         EmptyState(symbol: "person.2", title: T("Noch niemand im Team"))
                     }
-                    ForEach(members) { member in
-                        if member.id != myEmail, member.memberRole != "client" {
-                            NavigationLink {
-                                ChatThreadView(person: ChatPerson(name: member.name, email: member.email, role: member.role))
-                            } label: {
-                                MemberCard(member: member, isMe: false, opensChat: true)
-                            }
-                            .buttonStyle(PressStyle())
-                        } else {
-                            MemberCard(member: member, isMe: member.id == myEmail, opensChat: false)
-                        }
-                    }
+                    group(T("Leitung"), leads)
+                    group(T("Im Team"), active)
+                    group(T("Eingeladen"), pending, hint: T("Hat sich noch nicht angemeldet"))
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 8)
-                .padding(.bottom, 32)
+                .padding(.bottom, 120)
             }
+            .safeAreaInset(edge: .top, spacing: 0) { switcher }
+            .avenPullAtEnd(state.lens != .client)
             .pageBackground()
-            .navigationTitle(members.count > 1 ? T("%d im Team", members.count) : T("Team"))
+            .pageTitle(T("Team"))
+            .toolbar { MenuToolbar(); PlusToolbar() }
             .refreshable { await state.refreshCompany() }
             .task { await state.refreshCompany() }
+            .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { appeared = true } }
+            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).presentationDragIndicator(.hidden).presentationCornerRadius(40) }
         }
+    }
+
+    /// Kopf: alle Gesichter übereinander, Zahl, Einladen.
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: -14) {
+                ForEach(Array(members.prefix(6).enumerated()), id: \.element.id) { i, m in
+                    Avatar(name: m.displayName, size: 52, email: m.email)
+                        .overlay(Circle().stroke(Palette.surface, lineWidth: 3))
+                        .zIndex(Double(10 - i))
+                        .offset(x: appeared ? 0 : -CGFloat(i) * 20)
+                        .opacity(appeared ? 1 : 0)
+                        .animation(.spring(response: 0.5, dampingFraction: 0.75).delay(Double(i) * 0.06), value: appeared)
+                }
+                if members.count > 6 {
+                    Text("+\(members.count - 6)").font(.pt(15, .heavy)).foregroundStyle(Palette.ink)
+                        .frame(width: 52, height: 52).background(Palette.fill, in: Circle()).overlay(Circle().stroke(Palette.surface, lineWidth: 3))
+                }
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                Text([T("%d aktiv", leads.count + active.count), pending.isEmpty ? nil : T("%d eingeladen", pending.count)].compactMap { $0 }.joined(separator: " · "))
+                    .font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft)
+            }
+            if state.lens == .admin {
+                Button { showInvite = true } label: {
+                    Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus")
+                        .font(.pt(16, .heavy)).foregroundStyle(Palette.startGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 52).background(Palette.ink, in: Capsule())
+                }.buttonStyle(PressStyle())
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func group(_ title: String, _ list: [Member], hint: String? = nil) -> some View {
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text("\(list.count)").font(.pt(18, .heavy)).foregroundStyle(Palette.faint)
+                    Spacer()
+                }
+                if let hint { Text(hint).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, -6) }
+                if list.allSatisfy({ $0.accessState == "ausstehend" }) && hint != nil {
+                    // Offene Einladungen: jede eine eigene runde Box, der Schein füllt sie ganz.
+                    VStack(spacing: 10) {
+                        ForEach(list) { m in
+                            row(m)
+                                .padding(6)
+                                .background { PendingGlow() }
+                                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        }
+                    }
+                } else {
+                    VStack(spacing: 4) {
+                        ForEach(list) { m in row(m) }
+                    }
+                    .padding(6)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ m: Member) -> some View {
+        let me = m.email.lowercased() == myEmail
+        let waiting = m.accessState == "ausstehend"
+        let content = HStack(spacing: 14) {
+            Avatar(name: m.displayName, size: 46, email: m.email)
+                .opacity(waiting ? 0.55 : 1)
+                .overlay { if waiting { Circle().strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.6, dash: [4, 4])) } }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(m.displayName).font(Typo.strong).foregroundStyle(waiting ? Palette.soft : Palette.ink).lineLimit(1)
+                    if me { Text(T("Du")).font(.pt(14, .heavy)).foregroundStyle(Palette.live)
+                        .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live.opacity(0.12), in: Capsule()) }
+                }
+                if waiting { Label(T("Anmeldung offen"), systemImage: "hourglass").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                else { Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+            }
+            Spacer(minLength: 8)
+            if !me {
+                Image(systemName: "bubble.left.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink)
+                    .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
+                    .accessibilityLabel(T("Chat öffnen"))
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .contentShape(Rectangle())
+        if me {
+            content
+        } else {
+            NavigationLink {
+                ChatThreadView(person: ChatPerson(name: m.name, email: m.email, role: m.role))
+            } label: { content }
+            .buttonStyle(PressStyle())
+        }
+    }
+}
+
+/// Noch offen: ein heller Schein zieht langsam über den grauen Grund, solange gewartet wird.
+struct PendingGlow: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        GeometryReader { g in
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { c in
+                let t: Double = c.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 2.8) / 2.8
+                let w: CGFloat = g.size.width
+                ZStack(alignment: .leading) {
+                    Palette.ink.opacity(0.06)
+                    LinearGradient(colors: [.clear, scheme == .dark ? .white.opacity(0.1) : .white.opacity(0.85), .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: w * 0.6).offset(x: still ? w * 0.2 : CGFloat(t) * w * 1.6 - w * 0.6)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -61,7 +208,7 @@ struct MemberCard: View {
     var body: some View {
         Card(padding: 18) {
             HStack(spacing: 14) {
-                Avatar(name: member.displayName)
+                Avatar(name: member.displayName, email: member.email)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(member.displayName)
                         .font(Typo.strong)
@@ -91,6 +238,10 @@ struct SitesView: View {
     @Environment(\.openURL) private var openURL
     var embedded: Bool = false
     @State private var records: [SiteRecord] = []
+    @State private var editing: SiteRecord?
+    @State private var creating = false
+    @State private var rows: [ObjectRow] = []
+    @State private var selected: ObjectRow?
 
     private struct Item: Identifiable {
         let name: String
@@ -131,62 +282,66 @@ struct SitesView: View {
                     EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: T("Objekte sind die Orte, an denen gearbeitet wird. Die Leitung legt sie an."))
                 }
                 ForEach(items) { item in
-                    if let url = mapURL(item) {
-                        Button {
-                            openURL(url)
-                        } label: {
-                            siteCard(item, opensMap: true)
-                        }
-                        .buttonStyle(PressStyle())
-                        .accessibilityHint(T("In Karten öffnen"))
-                    } else {
-                        siteCard(item, opensMap: false)
-                    }
+                    siteCard(item)
                 }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
+        .avenPullAtEnd(state.lens != .client)
         .pageBackground()
-        .navigationTitle(T("Objekte"))
+        .pageTitle(T("Objekte"))
+        .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
         .refreshable { await load() }
         .task { await load() }
+        .navigationDestination(item: $selected) { ObjectDetailView(row: $0) }
+        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
     }
 
-    private func siteCard(_ item: Item, opensMap: Bool) -> some View {
-        Card(padding: 18) {
-            HStack(alignment: .top, spacing: 14) {
-                Image(systemName: "building.2.fill")
-                    .font(.system(.title3, design: .default, weight: .semibold))
-                    .foregroundStyle(Palette.primary)
-                    .frame(width: 30)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.name)
-                        .font(Typo.strong)
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                    if let address = item.address, !address.isEmpty {
-                        Text(address)
-                            .font(Typo.body)
-                            .foregroundStyle(Palette.soft)
-                            .multilineTextAlignment(.leading)
+    private func row(for item: Item) -> ObjectRow {
+        if let r = rows.first(where: { $0.name.lowercased() == item.name.lowercased() }) { return r }
+        let rec = records.first { $0.name.lowercased() == item.name.lowercased() }
+        return ObjectRow(id: item.name, name: item.name, address: item.address, imageUrl: rec?.imageUrl)
+    }
+
+    private func siteCard(_ item: Item) -> some View {
+        let rec = records.first { $0.name.lowercased() == item.name.lowercased() }
+        let r = row(for: item)
+        return HStack(spacing: 12) {
+            Button { selected = r } label: {
+                HStack(alignment: .center, spacing: 14) {
+                    PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
+                               coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
+                               size: CGSize(width: 200, height: 200), address: item.address)
+                        .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .overlay(alignment: .bottomTrailing) { SiteBadge(name: item.name, size: 24).offset(x: 6, y: 6) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.name).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
+                        if let address = item.address, !address.isEmpty {
+                            Text(address).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading).lineLimit(2)
+                        }
+                        if r.team != nil || r.openTasks != nil {
+                            Text([r.team.map { "\($0) " + T("im Team") }, r.openTasks.map { "\($0) " + T("offen") }].compactMap { $0 }.joined(separator: " · "))
+                                .font(.pt(14, .semibold)).foregroundStyle(Palette.live)
+                        }
                     }
-                    if let note = item.note, !note.isEmpty {
-                        Text(note)
-                            .font(Typo.small)
-                            .foregroundStyle(Palette.soft)
-                            .multilineTextAlignment(.leading)
-                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 8)
-                if opensMap {
-                    Image(systemName: "map.fill")
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.faint)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressStyle())
+            if let url = mapURL(item) {
+                Button { openURL(url) } label: {
+                    Image(systemName: "map.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
+                        .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
                 }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("In Karten öffnen"))
             }
         }
+        .padding(14)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
     }
 
     private func mapURL(_ item: Item) -> URL? {
@@ -213,7 +368,10 @@ struct SitesView: View {
         if let res: SitesResponse = try? await state.api.get("api/sites", cacheKey: "sites") {
             let fresh = res.sites?.items ?? []
             if fresh != records { records = fresh }
+            SiteIconStore.shared.setPhotos(fresh)
+            for s in fresh { if let i = s.icon, !i.isEmpty { SiteIconStore.shared.set(s.name, i) }; if let c = SiteIconStore.parse(s.color) { SiteIconStore.shared.setColor(s.name, c) } }
         }
+        if state.lens == .admin, let o: ObjectsResponse = try? await state.api.get("api/objects", cacheKey: "objects") { rows = o.objects ?? [] }
         await company
     }
 }

@@ -7,6 +7,8 @@ struct InboxView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [AppNotification] = []
     @State private var loaded = false
+    @State private var shift: ShiftTarget?
+    @State private var area: InboxArea?
 
     private var unreadCount: Int { items.filter { $0.isUnread }.count }
 
@@ -18,7 +20,10 @@ struct InboxView: View {
                     .listRowBackground(Color.clear)
             }
             ForEach(items) { item in
-                row(item)
+                VStack(alignment: .leading, spacing: 12) {
+                    if let head = dayHead(item) { SectionTitle(text: head).padding(.top, item.id == items.first?.id ? 0 : 16) }
+                    row(item)
+                }
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 6, leading: Metrics.pagePadding, bottom: 6, trailing: Metrics.pagePadding))
@@ -35,29 +40,66 @@ struct InboxView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .pageBackground()
-        .navigationTitle(T("Eingang"))
+        .pageTitle(T("Nachrichten"))
         .toolbar {
             if unreadCount > 0 {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(T("Alle gelesen")) { readAll() }
-                        .font(Typo.small.weight(.semibold))
-                        .foregroundStyle(Palette.ink)
+                    Button { readAll() } label: { HeadIcon("envelope.open.fill") }
+                        .accessibilityLabel(T("Alle gelesen"))
                 }
             }
         }
         .refreshable { await load() }
         .task { await load() }
+        .sheet(item: $shift) { ShiftDetailSheet(target: $0) }
+        .sheet(item: $area) { a in
+            NavigationStack {
+                Group {
+                    switch a {
+                    case .autopilot: PlanningView()
+                    case .rooms, .service: ObjectsWithDue()
+                    }
+                }
+            }
+            .presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
+    }
+
+    /// „Heute", „Gestern", „Früher" über der ersten Nachricht des jeweiligen Tages.
+    private func dayHead(_ item: AppNotification) -> String? {
+        func name(_ n: AppNotification) -> String {
+            guard let d = ISODate.parse(n.createdAt ?? "") else { return T("Früher") }
+            return Calendar.current.isDateInToday(d) ? T("Heute") : Calendar.current.isDateInYesterday(d) ? T("Gestern") : T("Früher")
+        }
+        guard let i = items.firstIndex(where: { $0.id == item.id }) else { return nil }
+        let mine = name(item)
+        return i == 0 || name(items[i - 1]) != mine ? mine : nil
+    }
+
+    /// Dieselben Zeichen wie im Web (InboxView.tsx).
+    static func icon(_ kind: String?) -> String {
+        let k = kind ?? ""
+        if k == "chat.message" { return "chat" }
+        if k == "invite" { return "team" }
+        if ["assignment", "cover.assigned", "shift.request", "shift.decision"].contains(k) || k.hasPrefix("swap") || k.hasPrefix("plan") { return "kalender" }
+        if k.hasPrefix("shift") || k.hasPrefix("time") || k.hasPrefix("correction") { return "uhr" }
+        if k.hasPrefix("absence") { return "sanduhr" }
+        if k.hasPrefix("material") || k == "handover.note" { return "objekte" }
+        if k == "task.done" { return "aufgaben" }
+        if k == "form.submitted" || k == "report" { return "dokumente" }
+        if k == "inspection" { return "kontrolle" }
+        if k.hasPrefix("geo") || k.hasPrefix("location") { return "rundgang" }
+        if k == "contract.deadline" { return "vertrag" }
+        if k == "device.due" { return "geraet" }
+        if k == "game.reward" { return "pokal" }
+        return "glocke"
     }
 
     @ViewBuilder
     private func row(_ item: AppNotification) -> some View {
         let card = Card(padding: 18) {
-            HStack(alignment: .top, spacing: 12) {
-                if item.isUnread {
-                    StatusDot(color: Palette.sun, size: 11)
-                        .padding(.top, 6)
-                        .accessibilityLabel(T("Ungelesen"))
-                }
+            HStack(alignment: .top, spacing: 14) {
+                Image("i3d-" + Self.icon(item.kind)).resizable().scaledToFit().frame(width: 38, height: 38)
                 VStack(alignment: .leading, spacing: 5) {
                     Text(item.title ?? "")
                         .font(Typo.strong)
@@ -74,6 +116,7 @@ struct InboxView: View {
                         .foregroundStyle(Palette.faint)
                 }
                 Spacer(minLength: 0)
+                if item.isUnread { StatusDot(color: Palette.live, size: 10).padding(.top, 7).accessibilityLabel(T("Ungelesen")) }
             }
         }
         .contextMenu {
@@ -91,10 +134,13 @@ struct InboxView: View {
             }
         }
 
-        if item.isUnread {
-            // Antippen heißt gelesen.
+        if item.isUnread || item.ref?.id != nil || item.kind == "chat.message" {
+            // Antippen heißt gelesen; mit Verweis öffnet es den Einsatz.
             Button {
-                change("read", item)
+                if item.isUnread { change("read", item) }
+                if item.ref?.type == "shift", let id = item.ref?.id { openShift(id, item.ref?.email) }
+                else if item.kind == "chat.message" { state.openChat() }
+                else if let a = InboxArea(item.ref?.type) { area = a }
             } label: {
                 card
             }
@@ -102,6 +148,24 @@ struct InboxView: View {
             .accessibilityHint(T("Als gelesen markieren"))
         } else {
             card
+        }
+    }
+
+    /// Nachrichten, die in einen Bereich führen: Umplanung, Räume, wieder fällige Reinigungen.
+    enum InboxArea: String, Identifiable {
+        case autopilot, rooms, service
+        var id: String { rawValue }
+        init?(_ type: String?) { guard let type, let a = InboxArea(rawValue: type) else { return nil }; self = a }
+    }
+
+    private func openShift(_ id: String, _ email: String?) {
+        Task {
+            var q = ["id": id]
+            if let email { q["email"] = email }
+            do {
+                let info: ShiftInfo = try await state.api.get("api/schedule/detail", query: q)
+                if let e = info.entry { shift = .entry(e) }
+            } catch { state.notice = state.handle(error) }
         }
     }
 

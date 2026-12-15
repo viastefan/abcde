@@ -1,17 +1,30 @@
 import SwiftUI
 import UIKit
+import PhotosUI
 
 /// Mehr: Konto, weitere Bereiche, Sprache, Darstellung, Standort,
 /// Rechtliches, eigene Daten, Konto löschen, Abmelden, Version.
+struct ProfileResponse: Decodable {
+    struct Me: Decodable { var name: String?; var avatarUrl: String? }
+    var me: Me?
+}
+
 struct SettingsView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var language: L10n
     @Environment(\.openURL) private var openURL
 
+    @AppStorage(Haptics.key) private var haptics = true
+    @State private var avatarPick: PhotosPickerItem?
+    @State private var showAvatarPicker = false
+    @State private var showEditAccount = false
+    @State private var avatarBusy = false
+    @State private var editing: EditableImage?
     @State private var privacy: PrivacyOverview?
     @State private var exporting = false
     @State private var sharedFile: SharedFile?
     @State private var showDelete = false
+    @State private var showImport = false
     @State private var confirmSignOut = false
     @State private var signingOut = false
     @State private var cancelling = false
@@ -34,20 +47,31 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: Metrics.headingGap) {
                     accountCard
                     areasCard
 
-                    SectionTitle(text: T("Darstellung")).padding(.top, 8)
+                    SectionTitle(text: T("Darstellung")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     appearanceCard
 
-                    SectionTitle(text: T("Standort")).padding(.top, 8)
+                    PushSettingsRow()
+
+                    SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     LocationSettingCard(location: state.location)
 
-                    SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, 8)
+                    SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     legalCard
 
-                    SectionTitle(text: T("Deine Daten")).padding(.top, 8)
+                    SectionTitle(text: T("Deine Daten")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
+                    if state.lens == .admin {
+                        Card(padding: 8) {
+                            Button { showImport = true } label: {
+                                RowLabel(symbol: "doc.text.fill", title: T("Aus anderer App übernehmen"), showsChevron: true)
+                                    .padding(.horizontal, 12)
+                            }
+                            .buttonStyle(PressStyle())
+                        }
+                    }
                     dataCard
 
                     Card(padding: 8) {
@@ -62,7 +86,7 @@ struct SettingsView: View {
                     }
 
                     Text("\(AppConfig.brandName) \(AppConfig.versionLabel)")
-                        .font(Typo.small)
+                        .font(Typo.rowSmall)
                         .foregroundStyle(Palette.faint)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 4)
@@ -71,9 +95,36 @@ struct SettingsView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 32)
             }
+            .avenPullAtEnd(state.lens != .client)
             .pageBackground()
-            .navigationTitle(T("Mehr"))
+            .pageTitle(T("Mehr"))
+            .toolbar { MenuToolbar(); PlusToolbar() }
             .task { await loadPrivacy() }
+            .photosPicker(isPresented: $showAvatarPicker, selection: $avatarPick, matching: .images)
+            .sheet(isPresented: $showEditAccount) { EditAccountSheet().presentationDetents([.medium, .large]).presentationDragIndicator(.visible) }
+            .onChange(of: state.pickAvatarRequest) { _, on in if on { showAvatarPicker = true; state.pickAvatarRequest = false } }
+            .onChange(of: state.editAccountRequest) { _, on in if on { showEditAccount = true; state.editAccountRequest = false } }
+            .onAppear {
+                if state.pickAvatarRequest { showAvatarPicker = true; state.pickAvatarRequest = false }
+                if state.editAccountRequest { showEditAccount = true; state.editAccountRequest = false }
+            }
+            .onChange(of: avatarPick) { _, item in
+                guard let item else { return }
+                // Erst bearbeiten (Ausschnitt, Filter, Drehen), dann hochladen.
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) {
+                        editing = EditableImage(image: img.thumb(1800))
+                    } else { state.notice = T("Das Foto konnte nicht gelesen werden.") }
+                    avatarPick = nil
+                }
+            }
+            .sheet(item: $editing) { e in
+                AvatarEditorSheet(image: e.image) { out in Task { await uploadEdited(out) } }
+                    .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            }
+        }
+        .sheet(isPresented: $showImport) {
+            ImportFlow().presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
         .sheet(item: $sharedFile) { file in
             ShareSheet(items: [file.url])
@@ -94,43 +145,152 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: Profilfoto
+
+    private func uploadEdited(_ img: UIImage) async {
+        avatarBusy = true
+        defer { avatarBusy = false }
+        guard let data = img.jpegData(compressionQuality: 0.85),
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.82) else { return }
+        do {
+            let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
+            if var me = state.me { me.avatarUrl = res.me?.avatarUrl; state.me = me }
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            await state.refreshCompany()
+        } catch { state.notice = state.handle(error) }
+    }
+
+    private func uploadAvatar(_ item: PhotosPickerItem) async {
+        avatarBusy = true
+        defer { avatarBusy = false; avatarPick = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self),
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.8) else {
+            state.notice = T("Das Foto konnte nicht gelesen werden.")
+            return
+        }
+        do {
+            let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
+            if var me = state.me {
+                me.avatarUrl = res.me?.avatarUrl
+                state.me = me
+            }
+            await state.refreshCompany()
+        } catch {
+            state.notice = state.handle(error)
+        }
+    }
+
     // MARK: Karten
 
     private var accountCard: some View {
-        Card(padding: 20) {
+        let mail = state.me?.email
+        let who = state.me?.name ?? mail ?? ""
+        return Card(padding: 20) {
             HStack(spacing: 16) {
-                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 58)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(state.me?.name ?? "")
-                        .font(Typo.title)
-                        .foregroundStyle(Palette.ink)
-                    Text(state.me?.email ?? "")
-                        .font(Typo.small)
-                        .foregroundStyle(Palette.soft)
-                    Text(accountLine)
-                        .font(Typo.small)
-                        .foregroundStyle(Palette.soft)
-                    if state.isDemo {
-                        Text(T("Demo mit Beispiel-Daten"))
-                            .font(Typo.small.weight(.semibold))
-                            .foregroundStyle(Palette.primary)
-                    }
+                PhotosPicker(selection: $avatarPick, matching: .images) {
+                    Avatar(name: who, size: 64, email: mail, ring: true)
+                        .overlay(alignment: .bottomTrailing) {
+                            Image(systemName: avatarBusy ? "hourglass" : "camera.fill")
+                                .font(.mark(11, .bold))
+                                .foregroundStyle(Palette.startGlyph)
+                                .frame(width: 24, height: 24)
+                                .background(Palette.ink, in: Circle())
+                                .offset(x: 3, y: 3)
+                        }
                 }
-                Spacer(minLength: 0)
+                .accessibilityLabel(T("Profilfoto ändern"))
+                Button { state.profileOpen = true } label: {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 9) {
+                                Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
+                                if state.lens == .admin { TarifTag(tarif: state.company?.company?.tarif) }
+                            }
+                            Text(state.me?.email ?? "")
+                                .font(Typo.rowSmall)
+                                .foregroundStyle(Palette.soft)
+                            Text(accountLine)
+                                .font(Typo.rowSmall)
+                                .foregroundStyle(Palette.soft)
+                            if state.isDemo {
+                                Text(T("Demo mit Beispiel-Daten"))
+                                    .font(Typo.rowSmall.weight(.semibold))
+                                    .foregroundStyle(Palette.primary)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.up").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityHint(T("Öffnet deine Daten"))
             }
         }
-        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
     private var areasCard: some View {
-        if state.lens != .client {
+        if state.lens == .admin {
+            NavigationLink {
+                ConnectorsNativeView()
+            } label: {
+                Card(padding: 18) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack {
+                            BrandCircles()
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                        }
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(T("KI verbinden")).font(Typo.title).foregroundStyle(Palette.ink)
+                            Text(T("Frag deine KI, was im Betrieb los ist.")).font(Typo.row).foregroundStyle(Palette.soft)
+                        }
+                    }
+                    .multilineTextAlignment(.leading)
+                }
+            }
+            .buttonStyle(PressStyle())
+            NavigationLink {
+                AdminHubView()
+            } label: {
+                Card(padding: 18) {
+                    HStack(spacing: 14) {
+                        Image("i3d-einstellungen").resizable().scaledToFit().frame(width: 42, height: 42)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
+                            Text(T("Verträge, Rechnungen, Lohn, Kontrollen und mehr")).font(Typo.rowSmall).foregroundStyle(Palette.soft)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                    }
+                }
+            }
+            .buttonStyle(PressStyle())
+        }
+        if state.lens != .client, !state.isFree, !state.needsWay {
+            NavigationLink {
+                MarketView()
+            } label: {
+                HStack(spacing: 14) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("Marktplatz")).font(Typo.title).foregroundStyle(.white)
+                        Text(state.lens == .admin ? T("Fehlt jemand? Aufträge an Selbstständige vergeben.") : T("Aufträge in deiner Nähe, sofort annehmen.")).font(Typo.row).foregroundStyle(.white.opacity(0.74))
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "dot.radiowaves.left.and.right").font(.mark(24, .heavy)).foregroundStyle(Color(hex: 0xF08A4B))
+                }
+                .multilineTextAlignment(.leading).padding(22).frame(maxWidth: .infinity, alignment: .leading)
+                .background(MarketRadar.sky, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            }
+            .buttonStyle(PressStyle())
             Card(padding: 8) {
                 VStack(spacing: 0) {
                     NavigationLink {
                         InboxView()
                     } label: {
-                        RowLabel(symbol: "tray.fill", title: T("Eingang"), showsChevron: true, badge: state.inboxUnread)
+                        RowLabel(symbol: "tray.fill", title: T("Nachrichten"), showsChevron: true, badge: state.inboxUnread)
                             .padding(.horizontal, 12)
                     }
                     NavigationLink {
@@ -139,17 +299,41 @@ struct SettingsView: View {
                         RowLabel(symbol: "clock.fill", title: T("Stundenzettel"), showsChevron: true)
                             .padding(.horizontal, 12)
                     }
+                    NavigationLink {
+                        RewardsView()
+                    } label: {
+                        RowLabel(symbol: "star.circle.fill", title: T("Punkte und Belohnungen"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        EarningsView()
+                    } label: {
+                        RowLabel(symbol: "eurosign.circle", title: T("Verdienst"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        KeysView()
+                    } label: {
+                        RowLabel(symbol: "key", title: T("Schlüssel"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        AbsencesView()
+                    } label: {
+                        RowLabel(symbol: "airplane", title: T("Abwesenheiten"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
                     if state.lens == .admin {
                         NavigationLink {
-                            TasksView(embedded: true)
+                            PayrollAdminView()
                         } label: {
-                            RowLabel(symbol: "checklist", title: T("Aufgaben"), showsChevron: true)
+                            RowLabel(symbol: "banknote", title: T("Löhne"), showsChevron: true)
                                 .padding(.horizontal, 12)
                         }
                         NavigationLink {
-                            PlanView(embedded: true)
+                            LiveView(embedded: true)
                         } label: {
-                            RowLabel(symbol: "calendar", title: T("Mein Plan"), showsChevron: true)
+                            RowLabel(symbol: "dot.radiowaves.left.and.right", title: T("Team live"), showsChevron: true)
                                 .padding(.horizontal, 12)
                         }
                     } else {
@@ -177,12 +361,9 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
 
                 HStack(spacing: 14) {
-                    Image(systemName: "globe")
-                        .font(.system(.title3, design: .default, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .frame(width: 30)
+                    Image(RowLabel.image3D["globe"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
                     Text(T("Sprache"))
-                        .font(Typo.body)
+                        .font(Typo.row)
                         .foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     Picker(T("Sprache"), selection: Binding(get: { language.code }, set: { language.set($0) })) {
@@ -192,6 +373,13 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.menu)
                     .tint(Palette.primary)
+                }
+                .padding(.horizontal, 4)
+
+                HStack(spacing: 14) {
+                    Image(RowLabel.image3D["hand.tap.fill"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
+                    Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.row).foregroundStyle(Palette.ink) }
+                        .tint(Palette.live)
                 }
                 .padding(.horizontal, 4)
             }
@@ -209,10 +397,16 @@ struct SettingsView: View {
                     RowLabel(symbol: "doc.text.fill", title: T("Impressum"), showsChevron: true)
                         .padding(.horizontal, 12)
                 }
-                Button {
-                    openSupportMail()
+                NavigationLink {
+                    IdeasView(kind: .idea)
                 } label: {
-                    RowLabel(symbol: "envelope.fill", title: T("Hilfe und Kontakt"), value: AppConfig.supportEmail)
+                    RowLabel(symbol: "lightbulb.fill", title: T("Ideen und Anregungen"), showsChevron: true)
+                        .padding(.horizontal, 12)
+                }
+                NavigationLink {
+                    IdeasView(kind: .support)
+                } label: {
+                    RowLabel(symbol: "lifepreserver.fill", title: T("Hilfe und Kontakt"), value: AppConfig.supportEmail)
                         .padding(.horizontal, 12)
                 }
             }
@@ -237,7 +431,7 @@ struct SettingsView: View {
                 if let dueBy = privacy?.deletionDueBy, let date = ISODate.parse(dueBy) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(T("Die Löschung von Konto und Firma ist beantragt und wird bis zum %@ erledigt.", Fmt.date(date)))
-                            .font(Typo.body)
+                            .font(Typo.row)
                             .foregroundStyle(Palette.soft)
                         Button {
                             cancelDeletion()
@@ -245,7 +439,7 @@ struct SettingsView: View {
                             HStack(spacing: 8) {
                                 if cancelling { ProgressView().tint(Palette.primary) }
                                 Text(T("Antrag zurücknehmen"))
-                                    .font(Typo.strong)
+                                    .font(Typo.rowStrong)
                                     .foregroundStyle(Palette.primary)
                             }
                         }
@@ -350,7 +544,7 @@ struct LocationSettingCard: View {
                 }
                 .buttonStyle(PressStyle())
                 Text(T("Nur in diesem Moment, nie im Hintergrund. Ohne Standort arbeitet die App genauso."))
-                    .font(Typo.small)
+                    .font(Typo.rowSmall)
                     .foregroundStyle(Palette.soft)
                     .padding(.horizontal, 4)
             }
@@ -393,7 +587,7 @@ struct DeleteAccountSheet: View {
                             .font(Typo.largeTitle)
                             .foregroundStyle(Palette.ink)
                         Text(T("Wir löschen dein Konto und deine Firma bis zum %@. Bis dahin kannst du den Antrag unter „Deine Daten“ zurücknehmen.", pendingUntil))
-                            .font(Typo.body)
+                            .font(Typo.row)
                             .foregroundStyle(Palette.soft)
                         PrimaryButton(title: T("Fertig")) { dismiss() }
                             .padding(.top, 8)
@@ -402,11 +596,11 @@ struct DeleteAccountSheet: View {
                             .font(Typo.largeTitle)
                             .foregroundStyle(Palette.ink)
                         Text(explanation)
-                            .font(Typo.body)
+                            .font(Typo.row)
                             .foregroundStyle(Palette.soft)
                         if !state.isDemo {
                             Text(T("Gib zur Bestätigung deine E-Mail ein: %@", email))
-                                .font(Typo.body)
+                                .font(Typo.row)
                                 .foregroundStyle(Palette.ink)
                             TextField(T("Deine E-Mail"), text: $confirmText)
                                 .keyboardType(.emailAddress)
@@ -416,7 +610,7 @@ struct DeleteAccountSheet: View {
                         }
                         if let error {
                             Text(error)
-                                .font(Typo.small.weight(.semibold))
+                                .font(Typo.rowSmall.weight(.semibold))
                                 .foregroundStyle(Palette.danger)
                         }
                         Button {
@@ -425,7 +619,7 @@ struct DeleteAccountSheet: View {
                             HStack(spacing: 10) {
                                 if working { ProgressView().tint(.white) }
                                 Text(state.isDemo ? T("Demo beenden") : T("Konto endgültig löschen"))
-                                    .font(Typo.strong)
+                                    .font(Typo.rowStrong)
                             }
                             .foregroundStyle(.white)
                             .padding(.horizontal, 24)
@@ -449,9 +643,7 @@ struct DeleteAccountSheet: View {
                     Button {
                         dismiss()
                     } label: {
-                        Image(systemName: "xmark")
-                            .font(Typo.small.weight(.bold))
-                            .foregroundStyle(Palette.ink)
+                        HeadIcon("xmark")
                     }
                     .accessibilityLabel(T("Schließen"))
                 }

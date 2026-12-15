@@ -28,7 +28,31 @@ struct PlanView: View {
         }
     }
 
+    @State private var mode = 0
+
+    /// Plan (Liste) und Kalender (komplette Web-Ansicht: Woche, Monat, Wünsche,
+    /// Tausch, KI-Planung …) an einem Ort – für Mitarbeit und Leitung.
     private var content: some View {
+        Group {
+            if mode == 0 { listContent } else {
+                CalendarNativeView()
+                    .pageTitle(T("Plan"))
+                    .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Picker("", selection: $mode) {
+                Text(T("Liste")).tag(0)
+                Text(T("Kalender")).tag(1)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, Metrics.pagePadding)
+            .padding(.top, 4).padding(.bottom, 10)
+            .background(Palette.paper)
+        }
+    }
+
+    private var listContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if days.isEmpty {
@@ -38,7 +62,7 @@ struct PlanView: View {
                     VStack(spacing: 12) {
                         SectionTitle(text: title(for: day.key))
                         ForEach(day.entries) { entry in
-                            PlanCard(entry: entry)
+                            PlanCard(entry: entry, clash: clash(of: entry, in: day.entries))
                         }
                     }
                 }
@@ -47,10 +71,33 @@ struct PlanView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
+        .avenPullAtEnd(state.lens != .client)
         .pageBackground()
-        .navigationTitle(T("Plan"))
+        .pageTitle(T("Plan"))
+        .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
         .refreshable { await state.refreshSchedule() }
         .task { await state.refreshSchedule() }
+    }
+
+    private func minutes(_ t: String?) -> Int? {
+        guard let t, t.count >= 4 else { return nil }
+        let p = t.split(separator: ":")
+        guard p.count >= 2, let h = Int(p[0]), let m = Int(p[1]) else { return nil }
+        return h * 60 + m
+    }
+
+    /// Zwei Einsätze am selben Tag zur gleichen Zeit: „Überschneidung 10:00–12:00“.
+    private func clash(of entry: ScheduleEntry, in entries: [ScheduleEntry]) -> String? {
+        guard let s = minutes(entry.startTime) else { return nil }
+        let e = minutes(entry.endTime) ?? (s + 60)
+        for other in entries where other.id != entry.id {
+            guard let os = minutes(other.startTime) else { continue }
+            let oe = minutes(other.endTime) ?? (os + 60)
+            if s < oe && os < e {
+                return T("Überschneidung %@", other.timeRange)
+            }
+        }
+        return nil
     }
 
     private func title(for key: String) -> String {

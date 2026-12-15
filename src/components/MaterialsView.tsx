@@ -168,7 +168,7 @@ export default function MaterialsView() {
 
   return (
     <section>
-      <PageHero icon="preise" tone="#c2581f" title="Was fehlt?" text={openCount > 0 ? `${openCount} ${openCount === 1 ? "Bestellung ist" : "Bestellungen sind"} noch offen.` : "Antippen, Menge wählen, bestellen. Die Leitung sieht es sofort."} />
+      <PageHero icon="putzmittel" tone="#c2581f" title="Was fehlt?" text={openCount > 0 ? `${openCount} ${openCount === 1 ? "Bestellung ist" : "Bestellungen sind"} noch offen.` : "Antippen, Menge wählen, bestellen. Die Leitung sieht es sofort."} />
       <div className="mt2">
       <div className="mt2-shelf">
         <div className="nb-chips" role="radiogroup" aria-label="Kategorie">

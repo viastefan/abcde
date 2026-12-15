@@ -1,4 +1,4 @@
-# Schifta iOS-App — XcodeGen-Projektdefinition.
+# Schifta iOS-App — XcodeGen-Projektdefinition (gleiches Muster wie bei Festag/Myulo).
 # Auf dem Mac:  cd ios && xcodegen generate  → erzeugt Schifta.xcodeproj
 name: Schifta
 options:
@@ -6,7 +6,6 @@ options:
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
-  developmentLanguage: de
 settings:
   base:
     SWIFT_VERSION: "5.9"
@@ -17,47 +16,39 @@ targets:
     type: application
     platform: iOS
     sources:
-      # Der ganze Ordner: Swift-Dateien werden kompiliert, alles andere
-      # (Assets, *.lproj, PrivacyInfo.xcprivacy) landet als Ressource im Bundle.
-      # Nach dem Erzeugen prüfen: PrivacyInfo.xcprivacy steht unter
-      # Build Phases → Copy Bundle Resources.
       - path: Schifta
-        excludes:
-          - Info.plist
-          - Schifta.entitlements
     info:
       path: Schifta/Info.plist
       properties:
         CFBundleDisplayName: Schifta
         CFBundleName: Schifta
-        CFBundleDevelopmentRegion: de
-        CFBundleLocalizations:
-          - de
-          - en
-          - pl
-          - ru
-        # Export-Compliance: nur die Standard-Verschlüsselung des Systems (HTTPS).
-        ITSAppUsesNonExemptEncryption: false
-        # Launch-Screen ohne Storyboard: Zeichen auf Papier-Grund (Assets).
+        # Moderner Launch-Screen ohne Storyboard: Logo + weißer Grund (Assets).
         UILaunchScreen:
-          UIImageName: BrandMark
+          UIImageName: LaunchIris
           UIColorName: LaunchBackground
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
-        # Einzige Berechtigung der App. Kamera und Fotos werden nicht genutzt
-        # und sind darum nicht deklariert. Kein Standort im Hintergrund.
-        NSLocationWhenInUseUsageDescription: "Schifta erfasst deinen Standort nur in dem Moment, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund."
-        LSApplicationQueriesSchemes:
-          - mailto
+        NSCameraUsageDescription: "Schifta braucht die Kamera nur, wenn du einen Moment oder eine Kontrolle mit Foto festhalten möchtest."
+        NSPhotoLibraryUsageDescription: "Schifta braucht Zugriff auf deine Fotos nur, wenn du ein Bild zu einem Moment oder einer Kontrolle hinzufügen möchtest."
+        NSLocationWhenInUseUsageDescription: "Schifta erfasst deinen Standort nur beim Start und Ende einer Schicht und bei Momenten, denen du ihn ausdrücklich hinzufügst — so steht der Einsatzort mit auf dem Bericht."
+        NSMicrophoneUsageDescription: "Schifta hört nur zu, wenn du das Gespräch mit Aven öffnest. Es wird keine Aufnahme gespeichert."
+        NSSpeechRecognitionUsageDescription: "Damit Aven versteht, was du sagst, wandelt Apple deine Worte in Text um."
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
     entitlements:
       path: Schifta/Schifta.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.schifta.app
         PRODUCT_NAME: Schifta
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic

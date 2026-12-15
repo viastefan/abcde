@@ -21,15 +21,13 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** Schwebende Profilbilder: nur das Team selbst, ohne Plus und Platzhalter. */
 export function InviteCloud({ members, size = 168 }: { members: Member[]; size?: number }) {
   const faces = members.slice(0, 6);
-  // feste, ruhige Plätze rund um die Mitte (in % der Fläche)
-  const spots = [
-    { x: 14, y: 30, s: 0.34 },
-    { x: 80, y: 22, s: 0.3 },
-    { x: 86, y: 70, s: 0.36 },
-    { x: 18, y: 78, s: 0.28 },
-    { x: 50, y: 4, s: 0.24 },
-    { x: 52, y: 96, s: 0.26 },
-  ];
+  // Eng beieinander: eine Person in der Mitte, die anderen dicht darum (in % der Fläche, die 1,6-mal so breit wie hoch ist).
+  const ring = Math.max(1, faces.length - 1);
+  const spots = faces.map((_, i) => {
+    if (i === 0) return { x: 50, y: 50, s: 0.44 };
+    const w = ((i - 1) / ring) * 2 * Math.PI - Math.PI / 6;
+    return { x: 50 + (Math.cos(w) * 37) / 1.6, y: 50 + Math.sin(w) * 37, s: 0.31 };
+  });
   return (
     <div className="ivc" style={{ width: size * 1.6, height: size }} aria-hidden>
       {faces.map((m, i) => {

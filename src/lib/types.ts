@@ -1527,6 +1527,9 @@ export type UserNote = {
   createdAt: string;
 };
 
+/** Anhang; geladen über /api/chat/file?id=… */
+export type ChatFile = { id: string; name: string; type: string; size: number };
+
 export type ChatMessage = {
   id: string;
   companyId: string;
@@ -1535,7 +1538,10 @@ export type ChatMessage = {
   fromEmail: string;
   fromName: string;
   toEmail: string;
+  /** Darf leer sein, wenn Anhänge oder ein Standort dabei sind. */
   body: string;
+  files?: ChatFile[];
+  place?: { lat: number; lng: number };
   createdAt: string;
   /** Gesetzt, sobald der Empfänger die Konversation geöffnet hat. */
   readAt?: string;
