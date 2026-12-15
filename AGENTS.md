@@ -187,3 +187,6 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 
 ## Logos im Fließtext (Stefan, 15.12.2026)
 - Logos, die mitten im Text stehen (z. B. Claude, ChatGPT, Meta), sitzen IMMER exakt auf der optischen Mitte der Textzeile und sind optisch gleich groß. Kein Logo darf den Text darum herum nach oben oder unten verschieben; die Grundlinie bleibt gerade. Nach jeder Änderung prüfen.
+
+## Zweige (Stefan, 15.12.2026, 21:54 Uhr)
+- ALLES kommt auf `main`: Web, iPhone (`ios/`), Android, Desktop. Kein eigener iOS-Zweig mehr.
