@@ -120,6 +120,16 @@ export default function AbsencesView() {
     void load();
   }
 
+  async function fitAgain(id: string) {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    setBusy(true);
+    await fetch("/api/absences", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "back", id, lastDay: iso(yesterday) }) }).catch(() => null);
+    setBusy(false);
+    await load();
+    window.dispatchEvent(new Event("schifta:schedule-changed"));
+  }
+
   async function cancel(id: string) {
     setBusy(true);
     await fetch("/api/absences", {
@@ -256,6 +266,11 @@ export default function AbsencesView() {
                   <span className={`rounded-full px-3 py-1 text-[14px] font-semibold ${statusChip(a.status)}`}>
                     {a.status === "beantragt" ? tr("absence.stOpen") : a.status === "genehmigt" ? tr("absence.stApproved") : tr("absence.stDeclined")}
                   </span>
+                  {a.kind === "krank" && a.status !== "abgelehnt" && a.from < iso(new Date()) && a.to >= iso(new Date()) && (
+                    <button type="button" onClick={() => void fitAgain(a.id)} disabled={busy} className="rounded-full bg-ink px-3.5 py-1.5 text-[14px] font-semibold text-paper transition disabled:opacity-50">
+                      {tr("ap.fit")}
+                    </button>
+                  )}
                   {a.status === "beantragt" && (
                     <button
                       type="button"

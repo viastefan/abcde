@@ -139,6 +139,20 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
     else void load();
   }
 
+  // Aven hat mich als Ersatz eingeteilt, aber es passt nicht: der Nächste rückt nach.
+  async function cannot() {
+    if (!e?.autopilot || busy) return;
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/autopilot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "cannot", event: e.autopilot.event, move: e.autopilot.move }) }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    setBusy(false);
+    if (!res?.ok) return setError(data?.error || t("sd.failed"));
+    setDone(data.next ? t("ap.cannotNext", { name: data.next }) : t("ap.cannotDone"));
+    setGone(true);
+    window.dispatchEvent(new Event("schifta:schedule-changed"));
+  }
+
   const name = d?.site?.name || "";
   const past = e ? e.date < todayKey() : true;
   const live = d?.shift && d.shift.status !== "done" ? d.shift : null;
@@ -209,6 +223,13 @@ function ShiftDetailSheet({ target, open, onClose }: { target: Ref | null; open:
             {d.shift && !live && netMs(d.shift) >= 60_000 && <span className="sd-tag">{t("sd.worked", { time: formatDuration(netMs(d.shift)) })}{breakMsTotal(d.shift) > 0 ? `, ${t("day.pauseSoFar", { time: formatDuration(breakMsTotal(d.shift)) })}` : ""}</span>}
             {d.absence && <span className="sd-tag is-warn">{t(`absence.kind.${d.absence.kind}`)}{d.absence.status === "beantragt" ? `, ${t("sd.pending")}` : ""}</span>}
           </div>
+
+          {mine && e?.autopilot && !past && !d.shift && (
+            <div className="sd-req">
+              <p><b>{t("ap.jumpIn", { name: (e.coverFrom || "").split(" ")[0] })}</b></p>
+              <button type="button" className="sd-sec" disabled={busy} onClick={() => void cannot()}>{t("ap.cannot")}</button>
+            </div>
+          )}
 
           {req && req.status === "offen" && (
             <div className="sd-req">

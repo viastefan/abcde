@@ -8,6 +8,7 @@ import type {
   PlanningSettings,
   StaffingDemand,
 } from "@/lib/types";
+import AutopilotPanel from "./AutopilotPanel";
 import Avatar from "./Avatar";
 import { EmptyState } from "./UiStates";
 import { DateInput, TimeInput } from "./TimeField";
@@ -199,52 +200,17 @@ export default function AssignView() {
 
   const openRuns = runs.filter((r) => r.status !== "abgeschlossen");
 
-  // Tarif-Gate (Stefan, 11.12.2026, 20:27 Uhr): Die Auto-Einteilung
-  // ist Ultra-exklusiv — niedrigere Pläne sehen die Upgrade-Fläche.
-  if (tarif !== null && tarif !== "ultra") {
-    return (
-      <section>
-        <div className="rounded-card bg-field p-6 text-inkfix">
-          <p className="text-[14px] font-bold uppercase tracking-[0.02em] text-inkfix/70">Schifta Ultra</p>
-          <h3 className="mt-1.5 text-[24px] font-bold leading-[1.08] tracking-tight">
-            Der Plan entsteht von selbst.
-          </h3>
-          <p className="mt-2 max-w-md text-[15px] font-medium leading-[1.55] text-inkfix/80">
-            Die Auto-Einteilung mischt die Verfügbarkeiten deines Teams, erstellt den Einsatzplan
-            automatisch und schiebt bei Ausfällen den Nächsten nach, der kann — inklusive
-            Nachricht an den Ersatz und Meldung an dich.
-          </p>
-          <ul className="mt-4 flex flex-col gap-1.5">
-            {[
-              "Plan automatisch aus Verfügbarkeiten + Pensum",
-              "Ausfall-Ersatz automatisch, mit Benachrichtigung",
-              "Auto-Switch ins passende Projekt",
-            ].map((f) => (
-              <li key={f} className="flex items-start gap-2 text-[14.5px] font-medium leading-snug text-inkfix/90">
-                <span aria-hidden className="mt-0.5 font-bold">✓</span>
-                {f}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-[14px] font-medium text-inkfix/70">
-            Ultra aktivierst du über das Preise-Symbol in der Seitenleiste.
-          </p>
-        </div>
-      </section>
-    );
-  }
+  // Der Wochenplan ist Ultra. Ersatz bei Ausfall gibt es ab Plus, deshalb steht
+  // der Autopilot für alle oben (Stefan, 15.12.2026).
+  if (tarif !== "ultra") return <AutopilotPanel />;
 
   return (
     <section>
-      {/* Kein eigener Titel hier: Die Shell zeigt „Auto-Einteilung"
-          bereits als Abschnitts-Überschrift — nichts doppelt
-          (Stefan, 15:24 Uhr: Icon/Titel je Stelle nur einmal). */}
-      <p className="max-w-lg text-[16px] font-semibold leading-[1.45] text-soft">
-        Der Plan entsteht aus Verfügbarkeit und Pensum. Fällt jemand aus, rückt der Nächste nach.
-      </p>
+      <AutopilotPanel />
+      <h3 className="mt-12 text-section font-bold tracking-tight">Wochenplan</h3>
 
       {/* Woche + Lauf */}
-      <div className="mt-6 flex flex-wrap items-end gap-3 rounded-card bg-white p-4 ring-1 ring-line">
+      <div className="mt-4 flex flex-wrap items-end gap-3 rounded-card bg-white p-5 card-soft">
         <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
           Woche ab
           <DateInput value={weekStart} onChange={(e) => setWeekStart(mondayOf(e.target.value || todayStr()))} className={inputCls} />
@@ -271,15 +237,15 @@ export default function AssignView() {
         openRuns.map((run) => (
           <div key={run.id} className="mt-3 flex flex-col gap-2.5">
             <p className="text-[14px] font-semibold text-soft">
-              {run.trigger === "absence" ? "Krank-Ersatz" : "Wochenlauf"} · {fmtDate(run.from)} – {fmtDate(run.to)} ·{" "}
+              {run.trigger === "absence" ? "Ersatz bei Ausfall" : "Wochenplan"}, {fmtDate(run.from)} – {fmtDate(run.to)},{" "}
               {run.proposals.filter((p) => p.status === "bestaetigt").length}/{run.proposals.length} bestätigt
             </p>
             {run.proposals.map((p) => (
-              <div key={p.id} className="rounded-card bg-white p-4 ring-1 ring-line">
+              <div key={p.id} className="rounded-card bg-white p-4 card-soft">
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                   <span className="text-[15.5px] font-bold tracking-tight">{p.siteName}</span>
                   <span className="text-[14px] font-medium text-soft">
-                    {fmtDate(p.date)} · {p.startTime}–{p.endTime} Uhr
+                    {fmtDate(p.date)}, {p.startTime}–{p.endTime} Uhr
                   </span>
                   <span className={`ml-auto rounded-full px-2.5 py-1 text-[14px] font-bold ${p.status === "bestaetigt" ? "bg-live/15 text-live" : p.status === "abgelehnt" ? "bg-danger/10 text-danger" : p.status === "offen-geblieben" ? "bg-fill text-soft" : "bg-primary-faint text-primary"}`}>
                     {p.status === "bestaetigt" ? "Bestätigt" : p.status === "abgelehnt" ? "Abgelehnt" : p.status === "offen-geblieben" ? "Offen gelassen" : "Vorschlag offen"}
@@ -299,10 +265,10 @@ export default function AssignView() {
                             <span className="text-[14.5px] font-bold">{c.name}</span>
                             <span className="flex flex-wrap gap-1.5">
                               {c.reasons.map((r) => (
-                                <span key={r} className="rounded-full bg-white px-2 py-0.5 text-[14px] font-semibold text-soft ring-1 ring-line">{r}</span>
+                                <span key={r} className="rounded-full bg-white px-2 py-0.5 text-[14px] font-semibold text-soft">{r}</span>
                               ))}
                             </span>
-                            <button type="button" disabled={busy} onClick={() => void decide(run.id, p.id, "bestaetigt", c.email)} className="ml-auto rounded-full bg-primary px-4 py-1.5 text-[14px] font-semibold text-white transition hover:bg-primary/85 disabled:opacity-50">
+                            <button type="button" disabled={busy} onClick={() => void decide(run.id, p.id, "bestaetigt", c.email)} className="ml-auto rounded-full bg-ink px-4 py-1.5 text-[14px] font-semibold text-paper transition disabled:opacity-50">
                               Übernehmen
                             </button>
                           </div>
@@ -339,10 +305,10 @@ export default function AssignView() {
       ) : (
         <ul className="mt-3 flex flex-col gap-2">
           {demands.map((d) => (
-            <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-white px-4 py-3 ring-1 ring-line">
+            <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-white px-4 py-3 card-soft">
               <span className="text-[15px] font-bold tracking-tight">{d.siteName}</span>
               <span className="text-[14px] font-medium text-soft">
-                {d.weekdays.map((w) => DAY_NAMES[w]).join(" · ")} · {d.startTime}–{d.endTime} Uhr · {d.headcount} {d.headcount === 1 ? "Person" : "Personen"}
+                {d.weekdays.map((w) => DAY_NAMES[w]).join(", ")}, {d.startTime}–{d.endTime} Uhr, {d.headcount} {d.headcount === 1 ? "Person" : "Personen"}
               </span>
               {!d.active && <span className="rounded-full bg-fill px-2 py-0.5 text-[14px] font-bold text-soft">Pausiert</span>}
               <button
@@ -359,7 +325,7 @@ export default function AssignView() {
           ))}
         </ul>
       )}
-      <div className="mt-3 flex flex-wrap items-end gap-2 rounded-card bg-white p-4 ring-1 ring-line">
+      <div className="mt-3 flex flex-wrap items-end gap-2 rounded-card bg-white p-4 card-soft">
         <input value={form.siteName} onChange={(e) => setForm((f) => ({ ...f, siteName: e.target.value }))} placeholder="Objekt-Name" className={`${inputCls} min-w-[160px] flex-1`} />
         <TimeInput value={form.startTime} onChange={(e) => setForm((f) => ({ ...f, startTime: e.target.value }))} className={inputCls} aria-label="Von" />
         <TimeInput value={form.endTime} onChange={(e) => setForm((f) => ({ ...f, endTime: e.target.value }))} className={inputCls} aria-label="Bis" />
@@ -387,12 +353,12 @@ export default function AssignView() {
       </div>
 
       {/* Team-Verfügbarkeit 14 Tage */}
-      <h3 className="mt-10 text-section font-bold tracking-tight">Team-Verfügbarkeit · 14 Tage</h3>
+      <h3 className="mt-10 text-section font-bold tracking-tight">Wer kann die nächsten 14 Tage</h3>
       <div className="mt-3 flex flex-col gap-2">
         {members.map((m) => {
           const strip = strips[m.email];
           return (
-            <div key={m.email} className="rounded-card bg-white p-4 ring-1 ring-line">
+            <div key={m.email} className="rounded-card bg-white p-4 card-soft">
               <div className="flex items-center gap-2.5">
                 <Avatar name={m.name} avatarUrl={m.avatarUrl} size={30} />
                 <span className="text-[15px] font-bold tracking-tight">{m.name}</span>
@@ -403,7 +369,7 @@ export default function AssignView() {
                     key={d.date}
                     title={`${fmtDate(d.date)}: ${d.status === "abwesend" ? `Abwesend (${d.absenceKind || ""})` : d.status === "verfuegbar" ? d.windows?.map((w) => `${w.from}–${w.to}`).join(", ") : d.status === "off" ? "Nicht verfügbar" : "Nicht hinterlegt"}`}
                     className={`rounded-lg px-1 py-1.5 text-center text-[14px] font-bold leading-tight ${
-                      d.status === "verfuegbar" ? "bg-live/15 text-live" : d.status === "abwesend" ? "bg-danger/10 text-danger" : d.status === "off" ? "bg-fill text-faint" : "bg-paper text-soft ring-1 ring-line"
+                      d.status === "verfuegbar" ? "bg-live/15 text-live" : d.status === "abwesend" ? "bg-danger/10 text-danger" : d.status === "off" ? "bg-fill text-faint" : "bg-paper text-soft"
                     }`}
                   >
                     {new Date(`${d.date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "narrow" })}
@@ -418,14 +384,14 @@ export default function AssignView() {
         })}
       </div>
       <p className="mt-2.5 text-[14px] font-medium text-soft">
-        Grün = verfügbar · Rot = abwesend · Grau = nicht verfügbar · Hell = noch nichts hinterlegt.
+        Grün kann, rot ist abwesend, grau kann nicht, hell hat noch nichts angegeben.
       </p>
 
       {/* Planungs-Einstellungen */}
       {planning && (
         <>
           <h3 className="mt-10 text-section font-bold tracking-tight">Planungs-Regeln</h3>
-          <div className="mt-3 flex flex-wrap items-end gap-3 rounded-card bg-white p-4 ring-1 ring-line">
+          <div className="mt-3 flex flex-wrap items-end gap-3 rounded-card bg-white p-4 card-soft">
             <label className="flex flex-col gap-1 text-[14px] font-semibold text-soft">
               Ruhezeit (Stunden)
               <input type="number" min={0} max={24} value={planning.restHours} onChange={(e) => setPlanning({ ...planning, restHours: Number(e.target.value) || 0 })} className={`${inputCls} w-28`} />

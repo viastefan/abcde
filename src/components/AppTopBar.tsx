@@ -280,7 +280,7 @@ export default function AppTopBar({
                 style={{ background: KIND_DOT[n.kind] || "#8a8f98" }}
                 aria-hidden
               />
-              <button type="button" onClick={() => (n.ref?.type === "shift" ? window.dispatchEvent(new CustomEvent("schifta:shift-detail", { detail: { id: n.ref.id, email: n.ref.email } })) : onOpenInbox())} className="min-w-0 flex-1 text-left">
+              <button type="button" onClick={() => (n.ref?.type === "shift" ? window.dispatchEvent(new CustomEvent("schifta:shift-detail", { detail: { id: n.ref.id, email: n.ref.email } })) : n.ref?.type === "autopilot" ? window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "assign" } })) : onOpenInbox())} className="min-w-0 flex-1 text-left">
                 <span className="block truncate text-[14.5px] font-bold leading-snug tracking-tight">{n.title}</span>
                 {n.body && <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-soft">{n.body}</span>}
               </button>

@@ -132,6 +132,9 @@ export default function ChatThread({
     } else endRef.current?.scrollIntoView({ behavior: total > 0 && kb === 0 ? "smooth" : "auto", block: "end" });
   }, [total, kb, pane]);
 
+  const [sick, setSick] = useState<{ from: string; to: string } | null>(null);
+  const [sickDone, setSickDone] = useState("");
+
   async function send(body: string, retryOf?: string) {
     const clean = body.trim().slice(0, 2000);
     if (!clean) return;
@@ -151,8 +154,21 @@ export default function ChatThread({
       setPending((list) => list.map((p) => (p.tempId === tempId ? { ...p, failed: true } : p)));
       return;
     }
+    const hit = (await res.json().catch(() => null))?.sick as { from: string; to: string } | undefined;
+    if (hit) setSick(hit);
     await onSent();
   }
+
+  // „Ich bin krank" geschrieben: ein Tipp meldet es richtig, sonst passiert nichts.
+  async function reportSick() {
+    if (!sick) return;
+    const res = await fetch("/api/absences", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "krank", from: sick.from, to: sick.to }) }).catch(() => null);
+    setSick(null);
+    setSickDone(res?.ok ? t("ap.sickSent") : t("sd.failed"));
+    window.setTimeout(() => setSickDone(""), 5000);
+    window.dispatchEvent(new Event("schifta:absences-changed"));
+  }
+  const sickDay = (k: string) => new Date(`${k}T12:00:00`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
 
   const items = useMemo(() => {
     const all = [
@@ -246,6 +262,17 @@ export default function ChatThread({
               );
             })}
           </ol>
+        )}
+        {(sick || sickDone) && (
+          <div className="ct-sick" role="status">
+            <b>{sickDone || t("ap.sickAsk")}</b>
+            {sick && (
+              <span>
+                <button type="button" className="is-main" onClick={() => void reportSick()}>{t("ap.sickDo", { when: sick.from === sick.to ? sickDay(sick.from) : `${sickDay(sick.from)} – ${sickDay(sick.to)}` })}</button>
+                <button type="button" onClick={() => setSick(null)}>{t("ap.notNow")}</button>
+              </span>
+            )}
+          </div>
         )}
         <div ref={endRef} style={{ height: pane ? 8 : barH + 24 }} aria-hidden />
       </div>

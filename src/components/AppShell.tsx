@@ -1856,11 +1856,14 @@ export default function AppShell({
       sessionStorage.setItem("schifta:device", (e as CustomEvent<{ id: string }>).detail.id);
       openSection("devices");
     };
+    const plans = () => openSettingsPanel("tarif");
+    window.addEventListener("schifta:plans", plans);
     window.addEventListener("schifta:go", on);
     window.addEventListener("schifta:device", device);
     return () => {
       window.removeEventListener("schifta:go", on);
       window.removeEventListener("schifta:device", device);
+      window.removeEventListener("schifta:plans", plans);
     };
   });
 

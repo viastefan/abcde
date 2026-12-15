@@ -77,6 +77,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
   const companies = await guard("companies", () => listCompanies(), []);
   for (const company of companies) {
     await guard(`materialize:${company.id}`, () => materializeCompanyPlans(company.id), undefined);
+    await guard(`autoweek:${company.id}`, async () => (await import("./autopilot")).autoWeek(company), false);
     if (company.billing?.subscriptionId) await guard(`seats:${company.id}`, () => syncSeats(company.id), undefined);
   }
 

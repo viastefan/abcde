@@ -92,7 +92,7 @@ export async function loadPeople(company: Company): Promise<PersonData[]> {
   const users: { name: string; email: string; qualifications?: string[] }[] = [
     ...(owner ? [{ name: owner.name, email: owner.email, qualifications: owner.qualifications }] : []),
     ...members
-      .filter((m) => m.email.toLowerCase() !== company.ownerEmail)
+      .filter((m) => m.email.toLowerCase() !== company.ownerEmail && m.memberRole !== "client")
       .map((m) => ({ name: m.name, email: m.email, qualifications: m.qualifications })),
   ];
   const absences = await listJson<Absence>(absencePrefix(company.id));
@@ -226,6 +226,8 @@ export function scoreCandidates(
   people: PersonData[],
   settings: PlanningSettings,
   assignedSoFar: Map<string, ScheduleEntry[]>,
+  /** Autopilot: ohne hinterlegte Zeiten trotzdem fragen, Leitung zuletzt, Ortskenntnis zählt. */
+  opts: { allowUnknown?: boolean; lastResort?: string; knows?: boolean; limit?: number } = {},
 ): { email: string; name: string; score: number; reasons: string[] }[] {
   const duration = minutesOf(slot.endTime || slot.startTime) - minutesOf(slot.startTime);
   const weekStart = addDays(slot.date, -weekdayOf(slot.date));
@@ -239,10 +241,21 @@ export function scoreCandidates(
   const scored: { email: string; name: string; score: number; reasons: string[] }[] = [];
   for (const p of people) {
     const extra = assignedSoFar.get(p.user.email.toLowerCase()) || [];
-    const conflicts = entryConflicts(p, slot, settings, extra);
+    const unknown = Boolean(opts.allowUnknown) && windowsForDate(p.availability, p.exceptions, slot.date) === null;
+    const conflicts = entryConflicts(p, slot, settings, extra).filter((c) => !(unknown && c.type === "availability"));
     if (conflicts.some((c) => c.severity === "block")) continue;
     let score = 0;
     const reasons: string[] = [];
+    if (opts.knows) {
+      const visits = p.entries.filter((e) => e.date < slot.date && slot.siteName && (e.label || e.title).toLowerCase() === slot.siteName.toLowerCase()).length;
+      if (visits) {
+        score += visits > 3 ? 3 : 2;
+        reasons.push("Kennt das Objekt");
+      }
+      if (p.entries.some((e) => e.date === slot.date)) score += 1;
+      else if (!unknown) reasons.push("An dem Tag frei");
+    }
+    if (opts.lastResort && p.user.email.toLowerCase() === opts.lastResort.toLowerCase()) score -= 6;
     const quals = (p.user.qualifications || []).map((q) => q.toLowerCase());
     if (slot.siteName && quals.includes(slot.siteName.toLowerCase())) {
       score += 3;
@@ -296,7 +309,7 @@ export function scoreCandidates(
     if (conflicts.some((c) => c.severity === "warn")) reasons.push("Hinweis: langer Tag");
     scored.push({ email: p.user.email, name: p.user.name, score, reasons });
   }
-  return scored.sort((a, b) => b.score - a.score).slice(0, 3);
+  return scored.sort((a, b) => b.score - a.score).slice(0, opts.limit || 3).map((s) => (s.reasons.length ? s : { ...s, reasons: ["An dem Tag frei"] }));
 }
 
 /* ── Läufe ──────────────────────────────────────────────────────── */

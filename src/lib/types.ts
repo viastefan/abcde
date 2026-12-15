@@ -260,7 +260,12 @@ export type AutomationSettings = {
   invoiceReminder: boolean;
   /** Nachträge prüft die KI; passt alles zum Plan, gibt sie selbst frei. */
   correctionAutoCheck: boolean;
+  /** Ausfall durch Krankheit: aus, Ersatz vorschlagen (ab Plus), selbst umplanen (Ultra). */
+  sickMode: SickMode;
+  /** Donnerstags die nächste Woche von selbst planen (Ultra). */
+  weekPlan: boolean;
 };
+export type SickMode = "aus" | "vorschlag" | "auto";
 
 /** Standardwerte, solange der Admin nichts anderes eingestellt hat. */
 export const DEFAULT_AUTOMATIONS: AutomationSettings = {
@@ -268,6 +273,9 @@ export const DEFAULT_AUTOMATIONS: AutomationSettings = {
   weeklyReport: true,
   invoiceReminder: false,
   correctionAutoCheck: true,
+  // Vorschlagen bucht nichts. Automatisch gibt es nur, wenn die Leitung es ausdrücklich wählt.
+  sickMode: "vorschlag",
+  weekPlan: false,
 };
 
 /** Wirksame Automationen einer Firma (mit Standards aufgefüllt). */
@@ -282,6 +290,8 @@ export function companyAutomations(
       typeof a?.invoiceReminder === "boolean" ? a.invoiceReminder : DEFAULT_AUTOMATIONS.invoiceReminder,
     correctionAutoCheck:
       typeof a?.correctionAutoCheck === "boolean" ? a.correctionAutoCheck : DEFAULT_AUTOMATIONS.correctionAutoCheck,
+    sickMode: a?.sickMode === "aus" || a?.sickMode === "auto" || a?.sickMode === "vorschlag" ? a.sickMode : DEFAULT_AUTOMATIONS.sickMode,
+    weekPlan: a?.weekPlan === true,
   };
 }
 
@@ -1148,6 +1158,8 @@ export type ScheduleEntry = {
   historic?: boolean;
   /** Eingesprungen für diese Person (Name) — per Vertretung oder Tausch. */
   coverFrom?: string;
+  /** Von Aven umgeplant: damit kann die Person „Geht nicht" sagen (lib/autopilot.ts). */
+  autopilot?: { event: string; move: string };
   createdAt: string;
 };
 
@@ -1438,7 +1450,11 @@ export type AppNotification = {
     | { type: "shift"; id: string; email: string }
     /** Jemand ist dazugekommen: an die Leitung (mine: false) und an die Person selbst. */
     | { type: "join"; id: string; email: string; mine?: boolean; company?: string }
-    | { type: "welcome"; id: string; email: string };
+    | { type: "welcome"; id: string; email: string }
+    /** Umplanung nach einem Ausfall, öffnet die Übersicht der Leitung. */
+    | { type: "autopilot"; id: string; email: string }
+    /** Wiederkehrende Reinigung ist fällig. */
+    | { type: "service"; id: string; email: string };
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;

@@ -33,6 +33,7 @@ import FirstSteps from "./FirstSteps";
 import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
 import ObjectBoard from "./ObjectBoard";
+import AutopilotPanel from "./AutopilotPanel";
 import TasksBoard from "./TasksBoard";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import Sheet from "./Sheet";
@@ -1298,6 +1299,8 @@ export default function HomeView({
           <InviteCard members={companyMembers} />
         </div>
       )}
+      {/* Fällt heute oder bald jemand aus, steht das vor allem anderen. */}
+      {company && isLead && <AutopilotPanel today />}
       {/* Reihenfolge wie in der App (Stefan, 15.12.2026): Begrüßung, Erste
           Schritte, Heute, Aufgaben, Schnellzugriff, Team, dann Objekte. */}
       {company && (

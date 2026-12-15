@@ -66,6 +66,12 @@ export async function createAbsence(opts: { me: StoredUser; company: Company; ki
     action: "absence.create",
     summary: `Abwesenheit beantragt: ${ABSENCE_LABELS[kind]} · ${from} bis ${to}`,
   });
+  // Autopilot: je nach Einstellung Ersatz suchen oder gleich umplanen. Er sagt der
+  // Leitung dann selbst Bescheid, sonst käme dieselbe Nachricht zweimal.
+  if (kind === "krank") {
+    const { handleSick } = await import("./autopilot");
+    if (await handleSick(company, absence).catch((e) => (console.error("[autopilot]", e), null))) return absence;
+  }
   if (company.ownerEmail !== me.email.toLowerCase()) {
     await notifyUser({
       userEmail: company.ownerEmail,

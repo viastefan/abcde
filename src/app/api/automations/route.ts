@@ -3,13 +3,15 @@ import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyOfUser, saveCompanyAutomations } from "@/lib/company";
 import { currentUser } from "@/lib/session";
+import { tarifIdOf } from "@/lib/tarif";
 import { companyAutomations, type AutomationSettings } from "@/lib/types";
 
-const LABELS: Record<keyof AutomationSettings, string> = {
+const LABELS: Record<Exclude<keyof AutomationSettings, "sickMode">, string> = {
   shiftReminder: "Schicht-Erinnerungen",
   weeklyReport: "Freitags-Wochenberichte",
   invoiceReminder: "Rechnungs-Erinnerungen",
   correctionAutoCheck: "KI-Prüfung der Nachträge",
+  weekPlan: "Wochenplan von selbst",
 };
 
 /**
@@ -43,7 +45,15 @@ export async function PUT(req: Request) {
   const body = await req.json().catch(() => ({}));
   const next = companyAutomations(company);
   const changed: string[] = [];
-  (Object.keys(LABELS) as (keyof AutomationSettings)[]).forEach((key) => {
+  const tarif = tarifIdOf(company);
+  if (["aus", "vorschlag", "auto"].includes(body.sickMode) && body.sickMode !== next.sickMode) {
+    if (body.sickMode === "auto" && tarif !== "ultra") return NextResponse.json({ error: "Selbst umplanen kann Aven in Ultra.", upgrade: "ultra" }, { status: 402 });
+    if (body.sickMode === "vorschlag" && tarif === "free") return NextResponse.json({ error: "Ersatz schlägt Aven ab Plus vor.", upgrade: "team" }, { status: 402 });
+    next.sickMode = body.sickMode;
+    changed.push(`Bei Krankheit: ${body.sickMode === "auto" ? "automatisch umplanen" : body.sickMode === "vorschlag" ? "Ersatz vorschlagen" : "nichts tun"}`);
+  }
+  if (body.weekPlan === true && tarif !== "ultra") return NextResponse.json({ error: "Den Wochenplan schreibt Aven in Ultra.", upgrade: "ultra" }, { status: 402 });
+  (Object.keys(LABELS) as (keyof typeof LABELS)[]).forEach((key) => {
     if (typeof body[key] === "boolean" && body[key] !== next[key]) {
       next[key] = body[key];
       changed.push(`${LABELS[key]} ${body[key] ? "eingeschaltet" : "ausgeschaltet"}`);

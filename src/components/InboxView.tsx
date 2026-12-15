@@ -376,6 +376,11 @@ export default function InboxView() {
           {tr("sd.openShift")}
         </button>
       )}
+      {n.ref?.type === "autopilot" && (
+        <button type="button" className="sd-main mt-6" onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "assign" } })); }}>
+          {tr("sd.openPlan")}
+        </button>
+      )}
       {n.kind === "chat.message" && (
         <button type="button" className="sd-main mt-6" onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "chat" } })); }}>
           {tr("chat.answer")}

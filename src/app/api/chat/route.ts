@@ -1,3 +1,5 @@
+import { absenceOn } from "@/lib/shift-request";
+import { detectSick } from "@/lib/sick-detect";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
@@ -114,6 +116,12 @@ export async function GET(req: Request) {
 }
 
 /** Nachricht an ein Team-Mitglied schicken. */
+/** „Ich bin krank" erkannt: die Person bekommt einen Vorschlag, sonst niemand. */
+async function sickHint(company: { id: string }, email: string, text: string) {
+  const hit = detectSick(text);
+  return hit && !(await absenceOn(company.id, email, hit.from)) ? hit : undefined;
+}
+
 export async function POST(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
@@ -167,7 +175,7 @@ export async function POST(req: Request) {
         .filter((m) => m.email !== from)
         .map((m) => notifyUser({ userEmail: m.email, companyId: company.id, kind: "chat.message", title: `${me.name.split(" ")[0]} in ${room.name}`, body: text.length > 140 ? `${text.slice(0, 140)}…` : text }).catch(() => undefined)),
     );
-    return NextResponse.json({ message }, { status: 201 });
+    return NextResponse.json({ message, sick: await sickHint(company, from, text) }, { status: 201 });
   }
   const person = partner(ctx, target);
   if (!person) return NextResponse.json({ error: "Person nicht im Team gefunden." }, { status: 404 });
@@ -190,7 +198,7 @@ export async function POST(req: Request) {
     title: `Nachricht von ${me.name}`,
     body: text.length > 140 ? `${text.slice(0, 140)}…` : text,
   });
-  return NextResponse.json({ message }, { status: 201 });
+  return NextResponse.json({ message, sick: await sickHint(company, myEmail, text) }, { status: 201 });
 }
 
 /** Konversation als gelesen markieren (alle Nachrichten an mich von dieser Person). */

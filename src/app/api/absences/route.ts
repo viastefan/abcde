@@ -155,6 +155,15 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
+  // „Wieder fit": die eigene Krankmeldung endet früher, der Plan springt zurück.
+  if (action === "back") {
+    if (absence.userEmail.toLowerCase() !== me.email.toLowerCase() || absence.kind !== "krank" || absence.status === "abgelehnt") return NextResponse.json({ error: "Das geht nur bei deiner eigenen Krankmeldung." }, { status: 403 });
+    const last = cleanDate(body.lastDay);
+    if (!last || last >= absence.to) return NextResponse.json({ error: "Wähle den letzten kranken Tag." }, { status: 400 });
+    const { backToWork } = await import("@/lib/autopilot");
+    return NextResponse.json({ absence: await backToWork(company, absence, last, me) });
+  }
+
   if (action === "decide") {
     if (me.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
     const decision = body.decision === "genehmigt" || body.decision === "abgelehnt" ? body.decision : undefined;
@@ -170,25 +179,12 @@ export async function PATCH(req: Request) {
     };
     await putJson(absencePath(company.id, id), updated);
     if (decision === "genehmigt") {
-      // Putzplan-Vorkommen an den Abwesenheits-Tagen entfernen — die
-      // Materialisierung erzeugt dort auch nichts Neues (lib/plans).
-      await removeAbsenceOccurrences(company.id, absence.userEmail, absence.from, absence.to).catch(
-        () => undefined,
-      );
-      // Krank-Ersatz (Integrationsplan Phase 3): Re-Solve NUR für die
-      // betroffenen Einsätze — alles andere bleibt gepinnt. Im Ultra-
-      // Plan (Stefan, 20:28 Uhr) wird der Ersatz danach AUTOMATISCH
-      // eingeteilt: Der Nächste, der kann, wird gebucht + angeschrieben,
-      // der Admin bekommt die Meldung (autoApplyRun). Sonst liegt der
-      // Lauf in der Auto-Einteilung zur Bestätigung bereit.
-      if (updated.kind === "krank") {
-        const { createAbsenceRun, autoApplyRun } = await import("@/lib/assignment");
-        const { hatAutoEinteilung } = await import("@/lib/tarif");
-        const run = await createAbsenceRun(company, updated, me.email).catch(() => null);
-        if (run && hatAutoEinteilung(company)) {
-          await autoApplyRun({ company, runId: run.id, decidedBy: me.email }).catch(() => undefined);
-        }
-      }
+      // Krank: erst Ersatz suchen (lib/autopilot), die Einsätze bleiben stehen, bis
+      // sie besetzt sind. Sonst nehmen wir die Putzplan-Einsätze aus dem Plan.
+      const { handleSick, listEvents } = await import("@/lib/autopilot");
+      if (updated.kind === "krank") await handleSick(company, updated).catch(() => null);
+      const covered = updated.kind === "krank" && (await listEvents(company.id)).some((e) => e.absenceId === updated.id);
+      if (!covered) await removeAbsenceOccurrences(company.id, absence.userEmail, absence.from, absence.to).catch(() => undefined);
     }
     await recordAudit({
       actorEmail: me.email,
