@@ -7,19 +7,26 @@
  *   ?kind=times&from=YYYY-MM-DD&to=YYYY-MM-DD  Stundenzettel (Zeitraum)
  *   ?kind=history                              alle eigenen Schichten, je Monat
  *   ?kind=protocol                             Prüfsummen-Protokoll
+ *   ?kind=plan                                 eigene kommende Einsätze
+ *   ?kind=object&name=…                        ein Objekt: Leitung die ganze Akte, sonst eigene Zeiten dort
+ *   ?kind=all                                  alles von mir: Profil, Plan, Zeiten, Abwesenheiten, Löhne
  *   ?kind=security                             Konto, Geräte, Sicherheits-Vorgänge
  */
 import { shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { listAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfUser } from "@/lib/company";
+import { adminCompanyOf, companyMembers, companyOfUser, employersOf } from "@/lib/company";
+import { BILLING_LABELS, loadObjectFile } from "@/lib/objectfile";
+import { listAbsences, listEntries } from "@/lib/planning";
+import { companyTasks } from "@/lib/plans";
+import { lastMonths, wageLines } from "@/lib/wages";
 import { listPdf, shiftsPdf, type ListPdfGroup } from "@/lib/pdf";
 import { GARANTIE_LINE, PRUEF_NOTICE, listProtocol, protocolScopeForUser, shortChecksum, verifyProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { listDeviceSessions } from "@/lib/sessions";
 import { listJson } from "@/lib/store";
-import { formatDuration, netMs, type Shift } from "@/lib/types";
+import { ABSENCE_LABELS, formatDuration, formatEuro, netMs, taskProgress, type Shift } from "@/lib/types";
 
 const shiftPrefix = (email: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/`;
 const cleanDate = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
@@ -161,8 +168,128 @@ export async function GET(req: Request) {
     );
   }
 
+  // Plan: eigene Einsätze, bei mehreren Arbeitgebern steht die Firma dabei.
+  const berlinToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+  const planGroups = async (only?: string): Promise<ListPdfGroup[]> => {
+    const all = (await listEntries(email)).filter((e) => e.date >= berlinToday && (!only || same(e.label || e.title, only)));
+    const names = me.memberships?.length ? new Map((await employersOf(me)).map((c) => [c.id, c.name])) : null;
+    const byMonth = new Map<string, ListPdfGroup>();
+    for (const e of all.sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`))) {
+      const month = de(`${e.date}T12:00:00Z`, { month: "long", year: "numeric" });
+      const g = byMonth.get(month) || { heading: month, rows: [] };
+      g.rows.push({
+        left: `${de(`${e.date}T12:00:00Z`, { weekday: "long", day: "2-digit", month: "2-digit" })}, ${e.label || e.title}`,
+        right: `${e.startTime}${e.endTime ? ` bis ${e.endTime}` : ""} Uhr`,
+        sub: [e.title !== e.label ? e.title : "", names?.get(e.companyId || me.homeCompanyId || ""), e.note].filter(Boolean).join(", ") || undefined,
+      });
+      byMonth.set(month, g);
+    }
+    return [...byMonth.values()];
+  };
+
+  if (kind === "plan") {
+    const groups = await planGroups();
+    return pdfResponse(await listPdf({ title: "Dienstplan", account, period: `Ab ${dateDe(`${berlinToday}T12:00:00Z`)}`, groups: groups.length ? groups : [{ rows: [] }] }), `dienstplan-${berlinToday}.pdf`);
+  }
+
+  if (kind === "object") {
+    const site = company?.sites?.find((s) => same(s.name, params.get("name") || ""));
+    if (!company || !site) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
+    const lead = (await adminCompanyOf(me))?.id === company.id;
+    const address = site.address || [site.street, [site.zip, site.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const fileName = `objekt-${site.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "bericht"}-${berlinToday}.pdf`;
+    const mineHere = async (mail: string) => (await shiftsAt(company.id, mail)).filter((s) => s.status === "done" && same(s.label, site.name)).sort((a, b) => b.startAt.localeCompare(a.startAt));
+    const rowsOf = (list: Shift[]) =>
+      list.slice(0, 200).map((s) => ({ left: `${dateDe(s.startAt)}  ${timeDe(s.startAt)} bis ${s.endAt ? timeDe(s.endAt) : "offen"}`, right: formatDuration(netMs(s)), sub: s.note || undefined }));
+    if (!lead) {
+      const list = await mineHere(email);
+      return pdfResponse(
+        await listPdf({
+          title: site.name,
+          account,
+          period: address || undefined,
+          groups: [
+            ...(await planGroups(site.name)).map((g) => ({ ...g, heading: `Geplant, ${g.heading}` })),
+            { heading: `Deine Zeiten hier: ${formatDuration(list.reduce((a, s) => a + netMs(s), 0))}`, rows: rowsOf(list) },
+          ],
+          notice: PRUEF_NOTICE,
+        }),
+        fileName,
+      );
+    }
+    const [file, tasks, members] = await Promise.all([loadObjectFile(company, site), companyTasks(company.id), companyMembers(company.id)]);
+    const people = [{ name: me.email.toLowerCase() === company.ownerEmail ? me.name : "Leitung", email: company.ownerEmail }, ...members.filter((m) => m.memberRole !== "client" && m.email.toLowerCase() !== company.ownerEmail)];
+    const hours = (await Promise.all(people.map(async (p) => ({ p, list: await mineHere(p.email) })))).filter((x) => x.list.length);
+    const k = file?.customer;
+    const c = file?.contract;
+    const h = file?.hints;
+    const rows = (pairs: [string, string | undefined | null][]) => pairs.filter(([, v]) => v).map(([left, v]) => ({ left, right: String(v).length <= 44 ? String(v) : undefined, sub: String(v).length > 44 ? String(v) : undefined }));
+    const here = tasks.filter((x) => same(x.siteName, site.name)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 80);
+    return pdfResponse(
+      await listPdf({
+        title: site.name,
+        account,
+        period: address || undefined,
+        groups: [
+          { heading: "Kunde", rows: rows([["Firma", k?.company], ["Ansprechperson", k?.contactName], ["Telefon", k?.phone], ["E-Mail", k?.email], ["Rechnungsadresse", k?.billingAddress]]) },
+          {
+            heading: "Vertrag",
+            rows: [
+              ...rows([["Abrechnung", c?.billing ? BILLING_LABELS[c.billing] : undefined], ["Betrag", c?.amount ? formatEuro(c.amount) : undefined], ["Besonderes", c?.special]]),
+              ...(c?.scope || []).map((s) => ({ left: s.area, right: s.interval })),
+            ],
+          },
+          // Alarm-Hinweis und WLAN-Passwort bleiben in der App: ein PDF geht schnell weiter.
+          { heading: "Vor Ort", rows: rows([["Zugang", h?.access], ["Material", h?.materials], ["Zu tun", h?.todo], ["Parken", h?.parking], ["Ansprechperson", h?.onSite]]) },
+          { heading: "Stunden je Person", rows: hours.map(({ p, list }) => ({ left: p.name, right: formatDuration(list.reduce((a, s) => a + netMs(s), 0)), sub: `${list.length} ${list.length === 1 ? "Schicht" : "Schichten"}, zuletzt ${dateDe(list[0].startAt)}` })) },
+          { heading: "Aufgaben", rows: here.map((x) => ({ left: x.title, right: dateDe(`${x.date}T12:00:00Z`), sub: `${taskProgress(x).done} von ${taskProgress(x).total} Bereichen erledigt` })) },
+        ].filter((g) => g.rows.length),
+        notice: "Alarm-Hinweise und Passwörter stehen aus Sicherheitsgründen nicht in diesem Bericht.",
+      }),
+      fileName,
+    );
+  }
+
+  if (kind === "all") {
+    const done = (await listJson<Shift>(shiftPrefix(email))).filter((s) => s.status === "done").sort((a, b) => b.startAt.localeCompare(a.startAt));
+    const months = new Map<string, Shift[]>();
+    for (const s of done) {
+      const key = de(s.startAt, { year: "numeric", month: "long" });
+      months.set(key, [...(months.get(key) || []), s]);
+    }
+    const absences = company ? (await listAbsences(company.id)).filter((a) => a.userEmail.toLowerCase() === email) : [];
+    const pay: ListPdfGroup["rows"] = [];
+    if (company)
+      for (const m of lastMonths(12)) {
+        const [l] = await wageLines(company, me, m, me.email);
+        if (l?.record) pay.push({ left: de(`${m}-15T12:00:00Z`, { month: "long", year: "numeric" }), right: `${formatEuro(l.record.amount)} brutto`, sub: l.record.paidAt ? `Ausgezahlt am ${dateDe(l.record.paidAt)}` : "Freigegeben" });
+      }
+    const address = [me.street, [me.zip, me.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    return pdfResponse(
+      await listPdf({
+        title: "Alles von mir",
+        account,
+        intro: "Deine Daten in Schifta auf einen Blick: Profil, kommende Einsätze, alle Zeiten, Abwesenheiten und freigegebene Löhne.",
+        groups: [
+          { heading: "Profil", rows: [["Name", me.name], ["E-Mail", me.email], ["Telefon", me.phone], ["Anschrift", address], ["Dabei seit", me.startDate ? dateDe(`${me.startDate}T12:00:00Z`) : ""]].filter(([, v]) => v).map(([left, right]) => ({ left: String(left), right: String(right) })) },
+          ...(await planGroups()).map((g) => ({ ...g, heading: `Geplant, ${g.heading}` })),
+          ...[...months.entries()].map(([month, list]) => ({
+            heading: `${month}: ${formatDuration(list.reduce((a, s) => a + netMs(s), 0))}`,
+            rows: list.map((s) => ({ left: `${dateDe(s.startAt)}  ${timeDe(s.startAt)} bis ${s.endAt ? timeDe(s.endAt) : "offen"}`, right: formatDuration(netMs(s)), sub: s.label || undefined })),
+          })),
+          { heading: "Abwesenheiten", rows: absences.map((a) => ({ left: ABSENCE_LABELS[a.kind] || a.kind, right: a.from === a.to ? dateDe(`${a.from}T12:00:00Z`) : `${dateDe(`${a.from}T12:00:00Z`)} bis ${dateDe(`${a.to}T12:00:00Z`)}`, sub: a.status })) },
+          { heading: "Löhne", rows: pay },
+        ].filter((g) => g.rows.length),
+        notice: PRUEF_NOTICE,
+      }),
+      `alles-von-mir-${berlinToday}.pdf`,
+    );
+  }
+
   return NextResponse.json({ error: "Unbekannte Art." }, { status: 400 });
 }
+
+const same = (a?: string, b?: string) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
 
 /** Rohe ISO-Zeitstempel im Protokolltext als deutsche Uhrzeit lesbar machen. */
 function readableSummary(text: string): string {

@@ -689,15 +689,16 @@ export default function Clock({
         // Feierabend-Pop-up (Stefan, 12.12.2026, 11:17/11:20 Uhr):
         // „Endlich geschafft!" + immer anderer Abschluss-Satz + Iris
         // + Vertrauens-Siegel (ShiftEndOverlay in der AppShell).
-        window.dispatchEvent(
-          new CustomEvent("schifta:schichtende", {
-            detail: { satz: naechsterSchlussSatz(), offline: false, dur: formatDuration(netMs(active)), where: active.label || undefined },
-          }),
-        );
         // Spiel-Rückmeldung der Schicht (Coins/Level/Pokale) feiern.
         const data = (await res.clone().json().catch(() => null)) as {
+          seal?: { no: number; checksum: string };
           game?: { coinsAwarded: number; levelUp: boolean; level: { name: string }; newTrophies: { title: string }[] };
         } | null;
+        window.dispatchEvent(
+          new CustomEvent("schifta:schichtende", {
+            detail: { satz: naechsterSchlussSatz(), offline: false, dur: formatDuration(netMs(active)), where: active.label || undefined, seal: data?.seal },
+          }),
+        );
         if (data?.game && (data.game.coinsAwarded > 0 || data.game.newTrophies.length)) {
           const parts = [`Feierabend — starke Arbeit! +${data.game.coinsAwarded} Punkte`];
           if (data.game.levelUp) parts.push(`Neues Level: ${data.game.level.name}!`);

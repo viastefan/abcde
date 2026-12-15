@@ -1,24 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Iris from "./Iris";
+import DotSeal from "./DotSeal";
+import ObjectIcon from "./ObjectIcon";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Schichtende-Pop-up (Stefan, 12.12.2026, 11:17 + 11:20 Uhr): Bei
- * JEDEM Schichtende schreibt die Iris ein Erfolgswort, mit einem immer
- * anderen Abschluss-Satz (lib/schichtende, Shuffle-Bag), der Iris-
- * Punkt-Animation UND der Vertrauens-Animation: Ein Siegel zeichnet
- * sich (Ring + Haken) und macht sichtbar, dass die Daten ab jetzt
- * FÄLSCHUNGSSICHER im Protokoll gesichert sind — Seriösität im
- * Moment des Abschlusses. Seit 13.12.2026 ohne Punkt-Wort: Scheibe +
- * Haken (SuccessSeal), große Zeile, Vertrauens-Karte, Countdown. Ausgelöst per window-Event
- * „schifta:schichtende" (detail: { satz, offline? }). Tipp blendet
- * sofort aus, sonst weich nach ~5,5 s.
+ * Schichtende (neu Stefan, 15.12.2026, gleich wie in der App): nur Glas über
+ * allem, kein Kasten. Die Iris kreist kurz und wird zum Haken aus Punkten,
+ * darunter „Schicht beendet" Buchstabe für Buchstabe, der Satz, dann Objekt und
+ * Zeit und der echte Protokoll-Eintrag mit Nummer und Prüfsumme. Ausgelöst per
+ * „schifta:schichtende" (detail: { satz, offline?, dur?, where?, seal? }).
+ * Tipp oder „Feierabend" schließt, sonst nach 9 Sekunden.
  */
+type End = { satz: string; offline?: boolean; dur?: string; where?: string; seal?: { no: number; checksum: string } };
 export default function ShiftEndOverlay() {
   const { t } = useT();
-  const [data, setData] = useState<{ satz: string; offline?: boolean; dur?: string; where?: string } | null>(null);
+  const [data, setData] = useState<End | null>(null);
   const [gone, setGone] = useState(true);
   const [fading, setFading] = useState(false);
 
@@ -26,18 +24,18 @@ export default function ShiftEndOverlay() {
     let t1 = 0;
     let t2 = 0;
     const on = (e: Event) => {
-      const d = (e as CustomEvent<{ satz: string; offline?: boolean; dur?: string; where?: string }>).detail;
+      const d = (e as CustomEvent<End>).detail;
       if (!d?.satz) return;
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       setFading(false);
       setGone(false);
       setData(d);
-      t1 = window.setTimeout(() => setFading(true), 5000);
+      t1 = window.setTimeout(() => setFading(true), 9000);
       t2 = window.setTimeout(() => {
         setGone(true);
         setData(null);
-      }, 5600);
+      }, 9600);
     };
     window.addEventListener("schifta:schichtende", on);
     return () => {
@@ -55,40 +53,44 @@ export default function ShiftEndOverlay() {
       setData(null);
     }, 350);
   };
-  // Abschluss (Stefan, 13.12.2026, 19:30 Uhr): Iris-Punkte und Haken
-  // nebeneinander als Stapel — die Punkte ziehen sich zusammen, der
-  // Haken zeichnet sich darüber. Darunter der Satz „fett + grau".
+  const title = t("se.title");
   return (
-    <div
-      className={`fixed inset-0 z-[92] grid place-items-center bg-[#0e0e0e]/40 backdrop-blur-md transition-opacity duration-500 ${
-        fading ? "opacity-0" : "opacity-100"
-      }`}
-      role="status"
-      aria-live="polite"
-      onClick={close}
-    >
-      <div className="se-card animate-rise">
-        <span className="se-stack" aria-hidden>
-          <span className="se-dots">
-            <Iris state="thinking" tone="farben" size={64} />
+    <div className={`se ${fading ? "is-out" : ""}`} role="status" aria-live="polite" onClick={close}>
+      <div className="se-in">
+        <DotSeal size={230} />
+        <h2 aria-label={title}>
+          {title.split(" ").map((w, i) => (
+            <span key={i} aria-hidden>
+              {[...w].map((c, k) => (
+                <i key={k} style={{ ["--n" as string]: i * 7 + k }}>{c}</i>
+              ))}
+            </span>
+          ))}
+        </h2>
+        <p className="se-line">{data.satz}</p>
+        {data.dur && (
+          <div className="se-fact">
+            {data.where && <ObjectIcon name={data.where} size={46} />}
+            <p className="min-w-0 flex-1"><b>{data.where || t("shift.shift")}</b>{t("se.worked")}</p>
+            <strong>{data.dur}</strong>
+          </div>
+        )}
+        <div className="se-proof">
+          <span aria-hidden>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2.6 4.6 5.4v6.1c0 4.7 3.1 8.3 7.4 9.9 4.3-1.6 7.4-5.2 7.4-9.9V5.4L12 2.6Z" fill="currentColor" /><path d="m8.4 12.1 2.6 2.6 4.8-5.1" stroke="var(--color-paper)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </span>
-          <span className="se-check">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-              <path className="se-check-path" d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          </span>
-        </span>
-        <p className="se-text">
-          <b>{data.satz}</b>
-          {data.dur && <span className="se-dur">{data.dur} gearbeitet{data.where ? `, ${data.where}` : ""}.</span>}
-        </p>
-        <p className="se-safe">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <rect x="5" y="10.5" width="14" height="10" rx="3" stroke="currentColor" strokeWidth="2" />
-            <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          {data.offline ? t("shiftEnd.securing") : t("shiftEnd.secured")}
-        </p>
+          <div className="min-w-0 flex-1">
+            <b>{data.offline ? t("se.saving") : t("se.sealed")}</b>
+            <p>{data.offline ? t("shiftEnd.securingSub") : t("se.sealedSub")}</p>
+            {data.seal && (
+              <dl>
+                <dt>{t("se.no", { n: data.seal.no })}</dt>
+                <dd>{t("se.sum")} <code>{data.seal.checksum.toUpperCase().match(/.{1,4}/g)?.join(" ")}</code></dd>
+              </dl>
+            )}
+          </div>
+        </div>
+        <button type="button" onClick={close}>{t("se.done")}</button>
       </div>
     </div>
   );

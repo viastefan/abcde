@@ -13,8 +13,10 @@ import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
-import EarningsCard from "./EarningsCard";
 import ShiftDetailHost from "./ShiftDetail";
+import WorkerObjects from "./WorkerObjects";
+import WagesPanel from "./WagesPanel";
+import PdfTiles from "./PdfTiles";
 import { ImportWizardHost } from "./ImportWizard";
 import ProfileHost, { openProfile } from "./ProfileSheet";
 import SpellOverlay from "./SpellOverlay";
@@ -904,7 +906,7 @@ function SidebarHead({
                   einer Zeile rechts auf derselben Linie, gleiche Abstände. */}
               <span className="sb-headrow flex min-w-0 items-center gap-2">
                 <span className="sb-word min-w-0 flex-1 truncate">{BRAND.name}</span>
-                <span className="sb-tarif shrink-0">{TARIFE[tarif].name}</span>
+                <span className={`sb-tarif is-${tarif} shrink-0`}>{TARIFE[tarif].name}</span>
                 <WishButton />
                 {backBtn}
                 {toggleBtn}
@@ -1892,7 +1894,7 @@ export default function AppShell({
   // (Stefan, 15.12.2026): SideMenu.swift, HeaderPlus.swift und „Mehr".
   const sectionItems: { id: Section; label: string; icon: ReactNode; color: string; tile: string }[] = (
     [
-      ...(isAdmin ? (["objects"] as Section[]) : []),
+      "objects",
       "tasks",
       "absences",
       "materials",
@@ -1937,13 +1939,16 @@ export default function AppShell({
       }));
   const keysItem: SideItem = { key: "keys", label: t("section.keys"), icon: icon3d("keys"), active: false, go: () => window.dispatchEvent(new Event("schifta:keys")) };
   const sideMain: SideItem[] = isAdmin
-    ? [tabItem("home"), tabItem("admin"), ...sideGroup(["objects", "tasks"]), tabItem("schedule"), tabItem("chat"), tabItem("timesheet"), tabItem("inbox")]
-    : [tabItem("home"), ...sideGroup(["tasks"]), tabItem("schedule"), tabItem("chat"), tabItem("timesheet"), tabItem("inbox")];
+    ? [tabItem("home"), tabItem("inbox"), ...sideGroup(["tasks", "objects"]), tabItem("admin"), tabItem("schedule"), tabItem("chat"), tabItem("timesheet")]
+    : [tabItem("home"), tabItem("inbox"), ...sideGroup(["tasks", "objects"]), tabItem("schedule"), tabItem("chat"), tabItem("timesheet")];
+  // Dieselben Gruppen und Einträge wie „Verwaltung" in der App (AdminHubView.swift).
+  // Wer mitarbeitet, sieht nur, was es für ihn auch in der App gibt.
+  const aiItem: SideItem = { key: "ai", label: t("nav.connectAi"), icon: icon3d("assign"), active: false, go: () => openSettingsPanel("konnektoren") };
   const sideGroups: { id: string; title: string; items: SideItem[]; sortable: boolean }[] = [
-    { id: "haupt", title: "", items: sideMain, sortable: true },
-    { id: "betrieb2", title: "Betrieb", items: [...sideGroup(["absences", "materials"]), keysItem, ...sideGroup(["forms", "walk", "inspections", "assign"])], sortable: true },
-    { id: "verwaltung2", title: "Verwaltung", items: sideGroup(["earnings", "contracts", "invoices", "documents", "devices"]), sortable: true },
-    { id: "rewards", title: "", items: sideGroup(["fortschritt"]), sortable: false },
+    { id: "haupt3", title: "", items: sideMain, sortable: true },
+    { id: "betrieb3", title: "Betrieb", items: sideGroup(isAdmin ? ["walk", "inspections", "materials", "forms", "assign"] : ["materials", "forms", "documents"]), sortable: true },
+    { id: "zeit3", title: "Team und Zeit", items: [...sideGroup(["absences", "earnings"]), keysItem, ...sideGroup(["fortschritt"])], sortable: true },
+    { id: "verwaltung3", title: "Verwaltung", items: isAdmin ? [...sideGroup(["contracts", "invoices", "documents", "devices"]), aiItem] : [], sortable: true },
   ]
     .filter((g) => g.items.length > 0)
     .map((g) => (g.sortable ? { ...g, items: sbReorder.order(g.id, g.items, (i) => i.key) } : g));
@@ -2343,12 +2348,14 @@ export default function AppShell({
             <div key={objectId || "alle"} className="obj-swap">
               <ObjectsView selectedId={objectId} onSelect={openObject} />
             </div>
+          ) : section === "objects" ? (
+            <WorkerObjects userEmail={userEmail} />
           ) : section ? (
             <section>
               {/* Kein Zurück (Stefan, 13.12.2026): gesteuert wird über die
                   Seitenleiste — am Handy per Profilbild oder Wisch vom Rand. */}
               <div className="flex min-h-10 items-center justify-between gap-3">
-                <h2 className="page-title min-w-0">{sectionTitle(section)}</h2>
+                <h2 className="page-title min-w-0">{section === "earnings" && isAdmin ? t("section.payroll") : sectionTitle(section)}</h2>
                 <div id="page-action-slot" className="flex shrink-0 items-center gap-2" />
               </div>
               <div className="page-body mt-5">
@@ -2358,13 +2365,13 @@ export default function AppShell({
                 {section === "forms" && <FormsView />}
                 {section === "contracts" && <ContractsView />}
                 {section === "invoices" && <InvoicesView />}
-                {section === "earnings" && <EarningsCard page />}
+                {section === "earnings" && <><WagesPanel /><PdfTiles only={isAdmin ? ["times", "history", "all"] : ["pay", "times", "history", "all"]} /></>}
                 {section === "walk" && <WalkView />}
                 {section === "inspections" && isAdmin && <InspectionsView hideTitle />}
                 {section === "fortschritt" && <GameView isAdmin={isAdmin} />}
                 {section === "assign" && <AssignView />}
                 {section === "devices" && <DevicesView />}
-                {section === "documents" && <DocumentsView />}
+                {section === "documents" && <><DocumentsView /><PdfTiles /></>}
                 {section === "settings" && (
                   <SettingsView userName={liveUserName} userEmail={userEmail} onLogout={logout} layout="page" />
                 )}
@@ -2418,6 +2425,7 @@ export default function AppShell({
               {tab === "timesheet" && (
                 <div className="flex flex-col gap-10">
                   <WeekView shifts={shifts} />
+                  <PdfTiles only={["times", "plan", "history", "all"]} />
                   <Clock shifts={shifts} onChanged={loadShifts} part="records" />
                   <section>
                     <h3 className="text-section">{t("nav.asPdf")}</h3>

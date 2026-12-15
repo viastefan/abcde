@@ -201,6 +201,13 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
             <path d="M7 17 17 7M9 7h8v8" />
           </svg>
         </a>
+        <a href={`/api/export/pdf?kind=object&name=${encodeURIComponent(site.name)}`} download className="task-card obj-card obj-addr press flex items-center gap-3 rounded-[20px] px-4 py-3">
+          <span className="pdf-sheet is-mini" style={{ ["--tone" as string]: "#c2581f" }} aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15.5px] font-extrabold">Objekt als PDF</span>
+            <span className="block text-[14px] font-bold text-soft">Kunde, Vertrag, Stunden und Aufgaben</span>
+          </span>
+        </a>
       </header>
       <ObjectPhotoSheet
         open={photoOpen}

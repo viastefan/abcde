@@ -52,7 +52,10 @@ export default function ObjectIcon({
   bare,
   onColor,
   plain,
+  mark,
 }: {
+  /** Bei einem Foto steht das Zeichen klein daneben (wie bei den Objekten). */
+  mark?: boolean;
   /** Motiv füllt die ganze Größe (für Listen, die selbst skalieren). */
   bare?: boolean;
   onColor?: boolean;
@@ -79,9 +82,17 @@ export default function ObjectIcon({
   const photo = plain ? undefined : imageUrl || look.imageUrl;
   const radius = Math.round(size * 0.32);
   if (photo && !bare) {
-    return (
+    const picture = (
       // eslint-disable-next-line @next/next/no-img-element
       <img src={photo} alt="" aria-hidden className={`shrink-0 object-cover ${className}`} style={{ width: size, height: size, borderRadius: radius, boxShadow: onColor ? "0 0 0 2px rgb(255 255 255 / .85)" : undefined }} />
+    );
+    if (!mark) return picture;
+    const s = Math.round(size * 0.46);
+    return (
+      <span className="relative inline-block shrink-0" style={{ width: size + Math.round(s * 0.42), height: size }}>
+        {picture}
+        <ObjectIcon name={name} size={s} plain onColor={onColor} className="oi-mark" />
+      </span>
     );
   }
   const draw = (px: number, extra = "") => (

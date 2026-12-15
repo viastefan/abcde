@@ -1,3 +1,4 @@
+import { formatDuration, netMs } from "./types";
 import { enqueueStamp } from "./offlinequeue";
 import { naechsterSchlussSatz } from "./schichtende";
 import type { Shift } from "./types";
@@ -117,9 +118,10 @@ export async function runShiftAction(
 
   if (kind === "stop") {
     // Feierabend-Pop-up wie in der Uhr-Ansicht (ShiftEndOverlay).
+    const data = (await res.json().catch(() => null)) as { seal?: { no: number; checksum: string }; shift?: Shift } | null;
     window.dispatchEvent(
       new CustomEvent("schifta:schichtende", {
-        detail: { satz: naechsterSchlussSatz(), offline: false },
+        detail: { satz: naechsterSchlussSatz(), offline: false, dur: formatDuration(netMs(data?.shift || shift)), where: shift.label || undefined, seal: data?.seal },
       }),
     );
   }

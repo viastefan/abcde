@@ -8,7 +8,7 @@ import { awardSafe, awardShiftDone, type AwardFeedback } from "@/lib/game";
 import { berlinDateStr } from "@/lib/planist";
 import { listEntries } from "@/lib/planning";
 import { notifyUser } from "@/lib/notify";
-import { logShiftEvent } from "@/lib/protocol";
+import { logShiftEvent, sealOf } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { employerOf } from "@/lib/shift-request";
 import { storePhoto } from "@/lib/photos";
@@ -26,10 +26,17 @@ import type {
   SessionUser,
   Shift,
   ShiftCloseout,
+  StoredUser,
   StoryMoment,
 } from "@/lib/types";
 
 const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
+
+/** Firma dieser Schicht (mehrere Arbeitgeber), sonst die gerade gewählte. */
+async function companyOfShift(me: StoredUser | null, shift: Shift): Promise<Company | null> {
+  if (!me) return null;
+  return (shift.companyId ? await employerOf(me, shift) : null) || (await companyOfUser(me));
+}
 
 /** Schicht-Abschluss aus dem Body lesen (Zustand Pflicht, Kurztext optional). */
 function cleanCloseout(
@@ -138,7 +145,7 @@ export async function GET() {
 async function gameFeedbackForStop(user: SessionUser, shift: Shift): Promise<AwardFeedback | null> {
   try {
     const me = await findUser(user.email);
-    const company = me ? await companyOfUser(me) : null;
+    const company = await companyOfShift(me, shift);
     if (!company) return null;
     let onTime = false;
     const entries = await listEntries(user.email).catch(() => []);
@@ -515,12 +522,12 @@ export async function PATCH(req: Request) {
     if (closeout) shift.closeout = closeout;
     // Auch der Stopp-Start wird gegen den Orts-Radius geprüft.
     const me = await findUser(user.email);
-    const company = me ? await companyOfUser(me) : null;
+    const company = await companyOfShift(me, shift);
     const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.endGeo, at: "stop" });
     if (flag && !shift.geoFlag) {
       shift.geoFlag = flag;
       await putJson(shiftPath(user.email, shift.id), shift);
-      await logShiftEvent(
+      const entry = await logShiftEvent(
         user,
         shift,
         "shift.stop",
@@ -528,7 +535,7 @@ export async function PATCH(req: Request) {
       );
       await flagAdmin({ me: user, company, flag });
       const game = await gameFeedbackForStop(user, shift);
-      return NextResponse.json({ shift, ...(game ? { game } : {}) });
+      return NextResponse.json({ shift, ...sealOf(entry), ...(game ? { game } : {}) });
     }
   } else if (action === "stop" && shift.status === "done") {
     // Schon beendet (z. B. doppelt gesendet oder später aus der Offline-
@@ -542,7 +549,7 @@ export async function PATCH(req: Request) {
   if (action === "stop") {
     // Audit-Log und Spiel-Rückmeldung parallel — der Stopp soll schnell
     // antworten (vorher seriell, spürbar langsam auf dem Gerät).
-    const [, game] = await Promise.all([
+    const [entry, game] = await Promise.all([
       logShiftEvent(
         user,
         shift,
@@ -561,7 +568,7 @@ export async function PATCH(req: Request) {
       const { pushToUser } = await import("@/lib/push");
       await pushToUser({ userEmail: user.email, kind: "shift.done", title: "Schicht beendet", body: `${dur} gearbeitet${where}` }).catch(() => 0);
       const meRec = await findUser(user.email).catch(() => null);
-      const company = meRec ? await companyOfUser(meRec).catch(() => null) : null;
+      const company = await companyOfShift(meRec, shift).catch(() => null);
       const owner = company?.ownerEmail?.toLowerCase();
       if (owner && owner !== user.email.toLowerCase()) {
         await notifyUser({
@@ -573,7 +580,7 @@ export async function PATCH(req: Request) {
         }).catch(() => undefined);
       }
     });
-    return NextResponse.json({ shift, ...(game ? { game } : {}) });
+    return NextResponse.json({ shift, ...sealOf(entry), ...(game ? { game } : {}) });
   }
   return NextResponse.json({ shift });
 }

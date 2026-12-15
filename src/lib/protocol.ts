@@ -239,12 +239,13 @@ export async function logShiftEvent(
   shift: Shift,
   kind: ProtocolKind,
   summary: string,
-): Promise<void> {
+): Promise<ProtocolEntry | null> {
   try {
     const me = await findUser(actor.email);
-    if (!me) return;
-    const scopeId = await protocolScopeForUser(me);
-    await recordProtocol(scopeId, {
+    if (!me) return null;
+    // Mehrere Arbeitgeber: Der Eintrag gehört in die Kette der Firma dieser Schicht.
+    const scopeId = shift.companyId || (await protocolScopeForUser(me));
+    return await recordProtocol(scopeId, {
       kind,
       actorEmail: actor.email,
       actorName: actor.name,
@@ -255,5 +256,9 @@ export async function logShiftEvent(
     });
   } catch {
     /* Protokoll-Fehler blockiert nie den Fachvorgang. */
+    return null;
   }
 }
+
+/** Was die Person zum Nachprüfen sieht: laufende Nummer und kurze Prüfsumme. */
+export const sealOf = (e: ProtocolEntry | null) => (e ? { seal: { no: e.seq, checksum: shortChecksum(e.checksum), at: e.at } } : {});

@@ -156,7 +156,7 @@ export default function DayCard({
           <Waves calm={!shift || paused} />
           <div className="dc-top">
             <button type="button" className="dc-obj" onClick={() => onOpen(current)} disabled={!current && !shift}>
-              <ObjectIcon name={objectName || "Schicht"} size={52} onColor />
+              <ObjectIcon name={objectName || "Schicht"} size={64} onColor mark />
               <span className="min-w-0">
                 <b>{objectName || (shift ? t("shift.shift") : t("shift.ready"))}</b>
                 <span>
@@ -229,7 +229,7 @@ export default function DayCard({
               <li key={e.id} style={{ ["--obj" as string]: colorOf(n) }} className={isDone ? "is-done" : ""}>
                 <button type="button" className="dc-row" onClick={() => onOpen(e)}>
                   <span className="dc-ic">
-                    <ObjectIcon name={n} size={46} />
+                    <ObjectIcon name={n} size={50} mark={!isDone} />
                     {isDone && (
                       <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="11" fill="var(--color-live)" stroke="var(--color-card, #fff)" strokeWidth="2" /><path d="m7.4 12.4 3.1 3.1 6.1-6.6" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     )}

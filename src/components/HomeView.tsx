@@ -34,7 +34,6 @@ import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
 import ObjectBoard from "./ObjectBoard";
 import TasksBoard from "./TasksBoard";
-import HomeObjects from "./HomeObjects";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import Sheet from "./Sheet";
 import NativeConfirm from "./NativeConfirm";
@@ -1102,7 +1101,7 @@ export default function HomeView({
           sofort klar ist, was die Aufgabe ist: Objekt + Zeitfenster
           + Kategorie groß lesbar, ruhiger Start-Button mit Schrift
           (keine Play-Blase mehr). ─────────────────────────────────── */}
-      {startSlot && <div className="mt-6">{startSlot}</div>}
+      {startSlot && <div className="mt-8">{startSlot}</div>}
       {!startSlot && displayActive && (
         <section
           className="person-card mt-6 flex w-full flex-col rounded-card bg-white p-5 text-left card-soft"
@@ -1325,23 +1324,6 @@ export default function HomeView({
         const briefSite = siteFilter || todaysTasks.find((t) => t.siteName)?.siteName || todaysEntries.find((e) => e.label)?.label || "";
         return briefSite ? <SiteBriefing site={briefSite} /> : null;
       })()}
-      {/* Objekte direkt im Dashboard (Stefan, 14.12.2026, 14:12 Uhr): große Container statt Projektwechsler oben. */}
-      {company && !isLead && (
-        <HomeObjects
-          isLead={isLead}
-          mine={myObjectList}
-          onOpenSite={(id) => {
-            if (isLead) window.dispatchEvent(new CustomEvent("schifta:open-object", { detail: id }));
-            else {
-              const site = companySites.find((x) => x.id === id);
-              if (site) setDetailProject(site);
-            }
-          }}
-          onAll={() => window.dispatchEvent(new CustomEvent("schifta:open-object", { detail: "" }))}
-        />
-      )}
-
-
       {startSlot && <EarningsCard hideForLead />}
       {company && <PlanReleaseCard />}
       {/* „Deine KIs"-Karte aus dem Dashboard genommen (Stefan, 14.12.2026: keine unnötigen Container) */}
