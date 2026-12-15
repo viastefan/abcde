@@ -1,4 +1,4 @@
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { CLOTHS, DEFAULT_CLOTHS, EMPTY_ONSITE, RHYTHMS, SERVICES, SUPPLY_TEMPLATES, type ClothColor, type OnSite, type Service, type Supply } from "./onsite-data";
 import { storePhoto } from "./photos";
 import { getJson, putJson } from "./store";
@@ -22,8 +22,8 @@ export function cleanServices(raw: unknown): Service[] {
 }
 
 /** Speichert nur die mitgeschickten Teile, der Rest bleibt. */
-export async function saveOnSite(companyId: string, siteId: string, raw: Record<string, unknown>, by: string): Promise<OnSite> {
-  const cur = await getOnSite(companyId, siteId);
+export async function saveOnSite(companyId: string, siteId: string, raw: Record<string, unknown>, by: string, base?: OnSite): Promise<OnSite> {
+  const cur = base || (await getOnSite(companyId, siteId));
   const next: OnSite = { ...cur, updatedAt: new Date().toISOString(), updatedBy: by };
   if ("services" in raw) next.services = cleanServices(raw.services);
   if (raw.cloths && typeof raw.cloths === "object") {
@@ -58,7 +58,9 @@ export async function saveOnSite(companyId: string, siteId: string, raw: Record<
 
 /** Beispiel-Firma: einmal gefüllt, damit man sofort sieht, wie es aussieht. */
 export async function loadOnSite(company: { id: string; demo?: boolean }, site: { id: string; name: string }): Promise<OnSite> {
-  const cur = await getOnSite(company.id, site.id);
+  let cur = await getOnSite(company.id, site.id);
+  // Erst am Handy angelegt, später als Objekt der Firma: der Stand kommt mit.
+  if (!cur.updatedAt) cur = await getOnSite(company.id, onSiteNameKey(site.name));
   if (!company.demo || cur.updatedAt) return cur;
   const pick = (names: string[], place: string) => SUPPLY_TEMPLATES.filter((s) => names.includes(s.name)).map((s) => ({ ...s, place }));
   const praxis = /praxis|klinik|arzt/i.test(site.name);
@@ -66,3 +68,6 @@ export async function loadOnSite(company: { id: string; demo?: boolean }, site: 
     ? { services: [{ id: "praxis", rhythm: "täglich" }, { id: "unterhalt", rhythm: "täglich" }, { id: "fenster", rhythm: "monatlich" }], supplies: pick(["Flächendesinfektion", "Allzweckreiniger", "Sanitärreiniger", "WC-Reiniger"], "Abstellraum links") }
     : { services: [{ id: "unterhalt", rhythm: "mehrmals pro Woche" }, { id: "fenster", rhythm: "jedes Quartal" }], supplies: pick(["Allzweckreiniger", "Glasreiniger", "WC-Reiniger", "Bodenreiniger"], "Putzraum im Keller") }, "Beispiel");
 }
+
+/** Schlüssel für Objekte, die nur im Objekt-Verzeichnis stehen. */
+export const onSiteNameKey = (name: string) => `name-${createHash("sha1").update(name.trim().toLowerCase()).digest("hex").slice(0, 20)}`;
