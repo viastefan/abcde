@@ -5,11 +5,14 @@ import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
 import { awardSafe, gameSettings } from "@/lib/game";
-import { listJson } from "@/lib/store";
+import { berlinDateStr } from "@/lib/planist";
+import { getRooms } from "@/lib/rooms";
+import { putJson } from "@/lib/store";
+import { suggestTaskIcon } from "@/lib/taskicons";
 import { addInspection, listInspections } from "@/lib/inspections";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
-import type { Company, ConditionLevel, Inspection, InspectionArea, JobSite, Shift } from "@/lib/types";
+import { CONDITION_LABELS, type Company, type ConditionLevel, type Inspection, type InspectionArea, type JobSite, type Task } from "@/lib/types";
 
 /**
  * Kontrollen / Rundgänge / Abnahmen.
@@ -62,9 +65,20 @@ async function gate(): Promise<Gate> {
   return { user, me, company, isOwner, isClient, sites };
 }
 
-export async function GET() {
+/** Ohne eigene Räume am Objekt: diese Bereiche. */
+const STANDARD = ["Eingang und Flur", "Büros", "Küche", "Sanitär", "Müll und Außenbereich"];
+
+export async function GET(req: Request) {
   const g = await gate();
   if (g.error) return g.error;
+  // Räume eines Objekts in der Reihenfolge ihrer Wichtigkeit.
+  const want = new URL(req.url).searchParams.get("areas");
+  if (want !== null) {
+    const s = g.company ? g.sites.find((x) => x.name === want) : undefined;
+    if (!g.company || !s) return NextResponse.json({ error: "Objekt nicht gefunden." }, { status: 404 });
+    const rooms = (await getRooms(g.company, { id: s.id, name: s.name }).catch(() => null))?.rooms || [];
+    return NextResponse.json({ areas: rooms.length ? rooms.slice(0, 24).map((r) => r.name) : STANDARD });
+  }
   if (!g.company) {
     return NextResponse.json({ inspections: [], sites: [], isOwner: false, isClient: false, noCompany: true });
   }
@@ -159,7 +173,32 @@ export async function POST(req: Request) {
       });
     }
   }
-  return NextResponse.json({ inspection }, { status: 201 });
+  const task = g.isOwner && body.followUp === true ? await followUp(g.company, inspection, g.user!.email.toLowerCase()).catch(() => null) : null;
+  return NextResponse.json({ inspection, ...(task ? { task } : {}) }, { status: 201 });
+}
+
+/** Was nacharbeiten heißt, wird eine Aufgabe für die Person, die zuletzt dort war. */
+async function followUp(company: Company, i: Inspection, by: string) {
+  const open = i.areas.filter((a) => !a.done);
+  if (!open.length) return null;
+  const site = i.site.trim().toLowerCase();
+  const team = (await companyMembers(company.id)).filter((m) => (m.memberRole || "worker") !== "client");
+  let who = { email: by, name: i.byName, at: 0 };
+  for (const m of team) {
+    for (const s of await shiftsAt(company.id, m.email)) {
+      const at = Date.parse(s.endAt || s.startAt);
+      if ((s.label || "").trim().toLowerCase() === site && at > who.at && at > Date.now() - 30 * 86_400_000) who = { email: m.email.toLowerCase(), name: m.name, at };
+    }
+  }
+  const task: Task = {
+    id: randomUUID(), companyId: company.id, title: `Nacharbeiten: ${i.site}`, forEmail: who.email, createdBy: by, siteName: i.site, date: berlinDateStr(i.at), priority: "hoch",
+    ...(i.note ? { note: i.note.slice(0, 300) } : {}),
+    areas: open.map((a) => ({ id: randomUUID(), label: a.label, icon: suggestTaskIcon(a.label), done: false, ...(a.condition ? { hint: CONDITION_LABELS[a.condition] } : {}) })),
+    createdAt: i.at,
+  };
+  await putJson(`tmax/tasks/${task.id}.json`, task);
+  if (who.email !== by) await notifyUser({ userEmail: who.email, companyId: company.id, kind: "handover.note", title: task.title, body: open.map((a) => a.label).join(", ") }).catch(() => undefined);
+  return { id: task.id, name: who.name.split(" ")[0] };
 }
 
 /**

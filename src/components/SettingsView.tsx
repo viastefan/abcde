@@ -634,7 +634,7 @@ export default function SettingsView({
 
   if (panel === "profil") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.profil")} />
         <div className="mt-6"><ProfileContent /></div>
       </div>
@@ -643,7 +643,7 @@ export default function SettingsView({
 
   if (panel === "verfuegbarkeit") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.verfuegbarkeit")} />
         <div className="mt-6">
           <AvailabilityView />
@@ -654,7 +654,7 @@ export default function SettingsView({
 
   if (panel === "datenschutz") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.datenschutz")} />
         <ul className="mt-6 flex flex-col gap-2.5 rounded-card bg-white p-5 text-[15px] leading-[1.5] text-soft card-soft">
           {["st.priv1", "st.priv2", "st.priv3", "st.priv4", "st.priv5", "st.priv6", "st.priv7"].map((k) => (
@@ -722,7 +722,7 @@ export default function SettingsView({
 
   if (panel === "standort") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.standort")} />
         {/* Team-Paket (13.12.2026): eigene Wahl zuerst — Live an/aus und
             wer es sehen darf; darunter die Freigabe durch den Admin. */}
@@ -734,7 +734,7 @@ export default function SettingsView({
 
   if (panel === "benachrichtigungen") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.benachrichtigungen")} />
         <div className="mt-6">
           <PushPanel isAdmin={isAdmin} />
@@ -745,7 +745,7 @@ export default function SettingsView({
 
   if (panel === "konnektoren") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.connectAi")} />
         <div className="mt-6">
           <ConnectorsView />
@@ -756,7 +756,7 @@ export default function SettingsView({
 
   if (panel === "lizenzen") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.licenses")} />
         <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
           {LICENSES.map((l, i) => (
@@ -777,7 +777,7 @@ export default function SettingsView({
 
   if (panel === "tarif") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("nav.plans")} />
         <TarifPanel />
         <LifecyclePanel userEmail={userEmail} onLogout={onLogout} />
@@ -792,7 +792,7 @@ export default function SettingsView({
       { id: "system", label: t("settings.themeSystem"), hint: t("settings.themeSystemHint") },
     ];
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.erscheinungsbild")} />
         <div className="mt-6">
           <ChoiceTiles
@@ -817,7 +817,7 @@ export default function SettingsView({
 
   if (panel === "loehne") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={tarifStand?.isOwner ? t("st.wages") : t("st.earnings")} />
         <WagesPanel className="mt-6" />
       </div>
@@ -826,7 +826,7 @@ export default function SettingsView({
 
   if (panel === "adminwechsel") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.transferAdmin")} />
         <AdminTransferPanel className="mt-6" />
       </div>
@@ -835,7 +835,7 @@ export default function SettingsView({
 
   if (panel === "kinutzung") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.aiUsage")} />
         <AiUsagePanel className="mt-6" />
       </div>
@@ -844,7 +844,7 @@ export default function SettingsView({
 
   if (panel === "downloads") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.downloads")} />
         <AccountDownloads className="mt-6" />
       </div>
@@ -853,7 +853,7 @@ export default function SettingsView({
 
   if (panel === "geraete") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.geraete")} />
         <p className="mt-4 text-[14.5px] leading-snug text-soft">
           {t("st.devicesHint")}
@@ -908,7 +908,7 @@ export default function SettingsView({
 
   if (panel === "sprache") {
     return (
-      <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
+      <div className={layout === "page" ? "w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.sprache")} />
         <ul className="mt-6 flex flex-col rounded-card bg-white px-5 py-1 card-soft">
           {LANGS.map((l) => (
@@ -944,7 +944,7 @@ export default function SettingsView({
   const page = layout === "page";
   const tarif = tarifStand ? TARIFE[tarifStand.tarif] : null;
   return (
-    <div ref={rootRef} className={page ? "mx-auto w-full max-w-2xl pb-10" : "relative pb-10"}>
+    <div ref={rootRef} className={page ? "st-page w-full pb-10" : "relative pb-10"}>
       {/* Grosser fetter Titel (nur Sheet — in der Seiten-Ansicht trägt
           die Shell-Kopfzeile den Titel bereits). */}
       {!page && <h2 className="pt-7 text-title font-bold">{t("nav.settings")}</h2>}
@@ -952,7 +952,7 @@ export default function SettingsView({
       {/* TARIF-KARTE (Muse-Vorlage: die grosse Karte unter dem Titel
           ist der Plan-Block — hier der echte aktuelle Tarif mit
           Status und dem Verwalten-Link in Primär). */}
-      <section className={`${page ? "" : "mt-6"} rounded-card bg-white p-5 card-soft`}>
+      <section className={`${page ? "st-plan" : "mt-6"} rounded-card bg-white p-5 card-soft`}>
         <h3 className="text-[21px] font-bold leading-tight tracking-tight">
           {tarif ? `Schifta ${tarif.name}` : t("settings.yourPlan")}
         </h3>

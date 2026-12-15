@@ -914,7 +914,7 @@ function SidebarHead({
                   einer Zeile rechts auf derselben Linie, gleiche Abstände. */}
               <span className="sb-headrow flex min-w-0 items-center gap-2">
                 <span className="sb-word min-w-0 flex-1 truncate">{BRAND.name}</span>
-                <span className={`sb-tarif is-${tarif} shrink-0`}>{TARIFE[tarif].name}</span>
+                <button type="button" className={`sb-tarif is-${tarif} shrink-0`} aria-label={t("settings.managePlan")} onClick={() => window.dispatchEvent(new CustomEvent("schifta:open-settings", { detail: "tarif" }))}>{TARIFE[tarif].name}</button>
                 <WishButton />
                 {backBtn}
                 {toggleBtn}

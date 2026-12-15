@@ -1,406 +1,233 @@
 "use client";
 
+/**
+ * Kontrolle (Stefan, 15.12.2026): links die Objekte mit dem Ergebnis der
+ * letzten Kontrolle, rechts Raum für Raum „Passt" oder „Nacharbeiten". Die Räume
+ * kommen vom Objekt, in der Reihenfolge der Prioritäten. Was nacharbeiten heißt,
+ * geht auf Wunsch gleich als Aufgabe an die Person, die zuletzt dort war.
+ * Leitung sieht alle Objekte, Auftraggeber nur die eigenen (regelt die API).
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CONDITION_LABELS, type ConditionLevel, type Inspection } from "@/lib/types";
+import { useT } from "@/lib/i18n/client";
+import type { ConditionLevel, Inspection } from "@/lib/types";
+import ObjectIcon from "./ObjectIcon";
 import { EmptyState, SkeletonCard, SkeletonRows } from "./UiStates";
 
-/**
- * Kontrolle (Rundgang des Admins / Abnahme des Clients):
- * Oben die Objekte als ruhige Kacheln (letzte Kontrolle, offener Punkt,
- * wenn eine fällig ist), darunter das Eintragen einer Kontrolle mit
- * Bereichs-Checkliste + Zustands-Skala (Reinigung) und die Historie je
- * Objekt. Sichtbarkeit regelt die API strikt (Admin: alles, Client:
- * nur seine Objekte).
- */
+type SiteInfo = { id: string; name: string };
+type Area = { label: string; ok?: boolean; condition?: ConditionLevel };
+const LEVELS: ConditionLevel[] = ["leicht", "normal", "stark"];
+const WEEK = 7 * 86_400_000;
 
-const inputCls =
-  "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
-
-/** Standard-Bereiche für die Reinigung — anpassbar je Kontrolle. */
-const CLEANING_AREAS = ["Eingang & Flur", "Büros", "Küche", "Sanitärbereiche", "Müll & Außenbereich"];
-
-const CONDITIONS: ConditionLevel[] = ["leicht", "normal", "stark"];
-
-type SiteInfo = { id: string; name: string; clientEmail?: string };
-type AreaDraft = { label: string; done: boolean; condition?: ConditionLevel };
-
-/** Foto clientseitig verkleinern (max. 1280 px, JPEG) — wie bei den Rundgängen. */
+/** Foto vor dem Senden verkleinern (höchstens 1280 px). */
 function downscale(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return reject(new Error("canvas"));
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const s = Math.min(1, 1280 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s);
+      c.height = Math.round(img.height * s);
+      c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.82));
+      resolve(c.toDataURL("image/jpeg", 0.82));
     };
     img.onerror = reject;
     img.src = url;
   });
 }
 
-function dateLabel(iso: string): string {
-  return new Date(iso).toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
-}
-function timeLabel(iso: string): string {
-  return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+const share = (i: Inspection) => Math.round((i.areas.filter((a) => a.done).length / Math.max(1, i.areas.length)) * 100);
+const tone = (p: number) => (p >= 90 ? "#2f9a5c" : p >= 70 ? "#d39a1e" : "#d4462b");
+
+function Ring({ value, size, children }: { value: number; size: number; children?: React.ReactNode }) {
+  const r = 44;
+  const len = 2 * Math.PI * r;
+  return (
+    <span className="ko-ring" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 100 100" aria-hidden>
+        <circle cx="50" cy="50" r={r} />
+        <circle cx="50" cy="50" r={r} className="is-on" style={{ stroke: tone(value), strokeDasharray: len, strokeDashoffset: len * (1 - value / 100) }} />
+      </svg>
+      <span>{children}</span>
+    </span>
+  );
 }
 
 export default function InspectionsView({ hideTitle = false }: { hideTitle?: boolean } = {}) {
-  const [inspections, setInspections] = useState<Inspection[]>([]);
+  const { t, locale } = useT();
+  const [list, setList] = useState<Inspection[]>([]);
   const [sites, setSites] = useState<SiteInfo[]>([]);
-  const [isOwner, setIsOwner] = useState(false);
-  const [isClient, setIsClient] = useState(false);
-  const [noCompany, setNoCompany] = useState(false);
-  const [denied, setDenied] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-
+  const [role, setRole] = useState<"lead" | "client" | "none" | "denied" | null>(null);
   const [site, setSite] = useState("");
-  const [areas, setAreas] = useState<AreaDraft[]>(CLEANING_AREAS.map((label) => ({ label, done: false })));
-  const [newArea, setNewArea] = useState("");
+  const [areas, setAreas] = useState<Area[] | null>(null);
+  const [extra, setExtra] = useState("");
   const [note, setNote] = useState("");
-  const [photo, setPhoto] = useState<string | undefined>(undefined);
+  const [photo, setPhoto] = useState<string>();
+  const [follow, setFollow] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [hint, setHint] = useState<string | null>(null);
-  const [ok, setOk] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const file = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/inspections");
-    if (res.status === 403) {
-      setDenied(true);
-      setLoaded(true);
-      return;
-    }
-    const data = await res.json().catch(() => ({}));
-    setInspections(data.inspections || []);
-    setSites(data.sites || []);
-    setIsOwner(Boolean(data.isOwner));
-    setIsClient(Boolean(data.isClient));
-    setNoCompany(Boolean(data.noCompany));
-    setLoaded(true);
+    const r = await fetch("/api/inspections", { cache: "no-store" }).catch(() => null);
+    if (r?.status === 403) return setRole("denied");
+    const d = r?.ok ? await r.json() : {};
+    setList(d.inspections || []);
+    setSites(d.sites || []);
+    setRole(d.noCompany ? "none" : d.isClient ? "client" : "lead");
   }, []);
+  useEffect(() => void load(), [load]);
+
+  const last = (name: string) => list.find((i) => i.site === name);
+  const due = (name: string) => { const l = last(name); return !l || Date.now() - Date.parse(l.at) > WEEK; };
+  // Fällige zuerst, sonst das, was am längsten her ist.
+  const ordered = [...sites].sort((a, b) => (Date.parse(last(a.name)?.at || "") || 0) - (Date.parse(last(b.name)?.at || "") || 0));
+  useEffect(() => {
+    if (!site && ordered.length) setSite(ordered[0].name);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sites, list]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
-
-  useEffect(() => {
-    if (!site && sites.length > 0) setSite(sites[0].name);
-  }, [sites, site]);
-
-  const lastFor = (name: string) => inspections.find((i) => i.site === name);
-  const dueFor = (name: string) => {
-    const last = lastFor(name);
-    if (!last) return true;
-    return Date.now() - new Date(last.at).getTime() > 7 * 24 * 3600_000;
-  };
-
-  const onPhoto = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    try {
-      setPhoto(await downscale(file));
-    } catch {
-      setHint("Foto nicht lesbar.");
-    }
-  };
-
-  const submit = async () => {
-    const cleanAreas = areas.filter((a) => a.label.trim());
-    if (!site) return setHint("Bitte ein Objekt wählen.");
-    if (cleanAreas.length === 0) return setHint("Mindestens einen Bereich eintragen.");
-    setBusy(true);
-    setHint(null);
-    setOk(null);
-    const res = await fetch("/api/inspections", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ site, areas: cleanAreas, note: note.trim() || undefined, photo }),
-    });
-    const data = await res.json().catch(() => ({}));
-    setBusy(false);
-    if (!res.ok) return setHint(data.error || "Speichern fehlgeschlagen.");
-    setOk("Kontrolle gespeichert.");
-    setAreas(CLEANING_AREAS.map((label) => ({ label, done: false })));
+    if (!site) return;
+    let on = true;
+    setAreas(null);
     setNote("");
     setPhoto(undefined);
-    void load();
-  };
+    void fetch(`/api/inspections?areas=${encodeURIComponent(site)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((d) => on && setAreas(((d?.areas as string[]) || []).map((label) => ({ label }))));
+    return () => { on = false; };
+  }, [site]);
 
-  if (!loaded) {
-    return (
-      <div className="flex flex-col gap-4 py-2" aria-label="Lädt">
-        <SkeletonCard />
-        <SkeletonRows rows={2} />
-      </div>
-    );
-  }
-  if (denied) {
-    return (
-      <div className="rounded-panel bg-white p-6 ring-1 ring-line">
-        <p className="text-[15px] leading-[1.5] text-soft">
-          Kontrollen tragen Admin und Auftraggeber ein.
-        </p>
-      </div>
-    );
-  }
-  if (noCompany) {
-    return (
-      <div className="rounded-panel bg-white p-6 ring-1 ring-line">
-        <p className="text-[15px] leading-[1.5] text-soft">Noch keine Firma zugeordnet.</p>
-      </div>
-    );
+  if (!role) return <div className="flex flex-col gap-4 py-2"><SkeletonCard /><SkeletonRows rows={2} /></div>;
+  if (role === "denied" || role === "none" || !sites.length) return <EmptyState title={t(role === "denied" ? "ko.denied" : role === "none" ? "ko.noCompany" : role === "client" ? "ko.noSite" : "ko.noSites")} />;
+
+  const rows = areas || [];
+  const judged = rows.filter((a) => a.ok !== undefined).length;
+  const good = rows.filter((a) => a.ok).length;
+  const bad = judged - good;
+  const pct = rows.length ? Math.round((good / rows.length) * 100) : 0;
+  const set = (i: number, patch: Partial<Area>) => { setMsg(null); setAreas(rows.map((a, x) => (x === i ? { ...a, ...patch } : a))); };
+  const when = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
+  const past = list.filter((i) => i.site === site);
+  const add = () => { if (extra.trim()) setAreas([...rows, { label: extra.trim() }]); setExtra(""); };
+
+  async function save() {
+    setBusy(true);
+    setMsg(null);
+    const r = await fetch("/api/inspections", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ site, areas: rows.map((a) => ({ label: a.label, done: a.ok === true, condition: a.ok ? undefined : a.condition })), note: note.trim() || undefined, photo, followUp: role === "lead" && bad > 0 && follow }),
+    }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    setBusy(false);
+    if (!r?.ok) return setMsg({ ok: false, text: d.error || t("ko.failed") });
+    setMsg({ ok: true, text: d.task ? t("ko.savedTask", { name: d.task.name }) : t("ko.saved") });
+    setAreas(rows.map((a) => ({ label: a.label })));
+    setNote("");
+    setPhoto(undefined);
+    await load();
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      {!hideTitle && (
-        <div>
-          <h2 className="page-title">{isClient ? "Meine Objekte" : "Kontrolle"}</h2>
-        </div>
-      )}
-
-      {/* Objekte als ruhige Kacheln (Heute-Dashboard-Prinzip: Stand auf einen Blick) */}
-      {sites.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {sites.map((s, idx) => {
-            const last = lastFor(s.name);
-            const due = dueFor(s.name);
+    <div>
+      {!hideTitle && <h2 className="page-title mb-5">{t(role === "client" ? "ko.mine" : "section.inspections")}</h2>}
+      <div className="ko">
+        <ul className="ko-sites">
+          {ordered.map((s) => {
+            const l = last(s.name);
             return (
-              <button
-                key={s.id}
-                onClick={() => setSite(s.name)}
-                className={`animate-rise rounded-panel bg-white p-5 text-left ring-1 transition ${
-                  site === s.name ? "ring-2 ring-ink" : "ring-line hover:ring-ink/40"
-                }`}
-                style={{ animationDelay: `${idx * 60}ms` }}
-              >
-                <p className="text-[17px] font-bold leading-[1.2] tracking-tight">{s.name}</p>
-                {last ? (
-                  <p className="mt-2 text-[14px] leading-[1.45] text-soft">
-                    Letzte Kontrolle: {dateLabel(last.at)} · {last.byName}
-                    {last.byRole === "client" ? " (Auftraggeber)" : " (Rundgang)"}
-                  </p>
-                ) : (
-                  <p className="mt-2 text-[14px] leading-[1.45] text-soft">Noch keine Kontrolle.</p>
-                )}
-                {due && <p className="mt-2 text-[14px] font-semibold text-warn">Kontrolle fällig</p>}
-              </button>
+              <li key={s.id}>
+                <button type="button" className={site === s.name ? "is-on" : ""} aria-pressed={site === s.name} onClick={() => { setMsg(null); setSite(s.name); }}>
+                  <ObjectIcon name={s.name} size={48} />
+                  <span><b>{s.name}</b>{due(s.name) ? <em>{t("ko.due")}</em> : t("ko.last", { date: when(l!.at) })}</span>
+                  {l && <i style={{ color: tone(share(l)) }}>{share(l)} %</i>}
+                </button>
+              </li>
             );
           })}
-        </div>
-      )}
-      {sites.length === 0 && (
-        <div className="rounded-panel bg-white p-5 ring-1 ring-line">
-          <p className="text-[15px] leading-[1.5] text-soft">
-            {isClient
-              ? "Noch kein Objekt zugeordnet."
-              : "Noch keine Einsatzorte — im Team-Bereich anlegen."}
-          </p>
-        </div>
-      )}
+        </ul>
 
-      {/* Kontrolle eintragen */}
-      <section className="rounded-panel bg-white p-5 ring-1 ring-line sm:p-6">
-        <h3 className="text-section font-bold tracking-tight">{isOwner ? "Rundgang eintragen" : "Kontrolle eintragen"}</h3>
-        <div className="mt-4 flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-semibold text-soft">Objekt</span>
-            {sites.length > 0 ? (
-              <select className={inputCls} value={site} onChange={(e) => setSite(e.target.value)}>
-                {sites.map((s) => (
-                  <option key={s.id} value={s.name}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input className={inputCls} value={site} onChange={(e) => setSite(e.target.value)} placeholder="Objektname" />
-            )}
-          </label>
-
-          <div className="flex flex-col gap-2">
-            <span className="text-[14px] font-semibold text-soft">Bereiche</span>
-            {areas.map((a, i) => (
-              <div key={i} className="rounded-2xl bg-paper p-3 ring-1 ring-line">
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    aria-label={a.done ? "Erledigt rückgängig machen" : "Als erledigt markieren"}
-                    onClick={() =>
-                      setAreas((prev) => prev.map((x, xi) => (xi === i ? { ...x, done: !x.done } : x)))
-                    }
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[15px] font-bold transition ${
-                      a.done ? "bg-ink text-white" : "bg-white text-faint ring-1 ring-line"
-                    }`}
-                  >
-                    {a.done ? "✓" : ""}
-                  </button>
-                  <input
-                    className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold outline-none placeholder:text-faint"
-                    value={a.label}
-                    onChange={(e) =>
-                      setAreas((prev) => prev.map((x, xi) => (xi === i ? { ...x, label: e.target.value } : x)))
-                    }
-                    placeholder="Bereich"
-                  />
-                  <button
-                    type="button"
-                    aria-label="Bereich entfernen"
-                    onClick={() => setAreas((prev) => prev.filter((_, xi) => xi !== i))}
-                    className="shrink-0 px-1 text-[17px] text-faint hover:text-ink"
-                  >
-                    ×
-                  </button>
-                </div>
-                <div className="mt-2.5 flex gap-1.5 pl-11">
-                  {CONDITIONS.map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      onClick={() =>
-                        setAreas((prev) =>
-                          prev.map((x, xi) => (xi === i ? { ...x, condition: x.condition === c ? undefined : c } : x)),
-                        )
-                      }
-                      className={`rounded-full px-2.5 py-1 text-[14px] font-semibold transition ${
-                        a.condition === c ? "sel-on" : "bg-white text-soft ring-1 ring-line"
-                      }`}
-                    >
-                      {CONDITION_LABELS[c]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-            <div className="flex gap-2">
-              <input
-                className={inputCls}
-                value={newArea}
-                onChange={(e) => setNewArea(e.target.value)}
-                placeholder="Weiterer Bereich …"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && newArea.trim()) {
-                    setAreas((prev) => [...prev, { label: newArea.trim(), done: false }]);
-                    setNewArea("");
-                  }
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  if (!newArea.trim()) return;
-                  setAreas((prev) => [...prev, { label: newArea.trim(), done: false }]);
-                  setNewArea("");
-                }}
-                className="shrink-0 rounded-full bg-fill px-4 text-[14px] font-semibold"
-              >
-                Hinzufügen
-              </button>
+        <section className="ko-stage" key={site}>
+          <header>
+            <Ring value={pct} size={112}><b>{judged}</b>/{rows.length}</Ring>
+            <div>
+              <h3>{site}</h3>
+              <p>{bad > 0 ? t(bad === 1 ? "ko.bad1" : "ko.badN", { n: bad }) : judged === rows.length && judged > 0 ? t("ko.allGood") : t("ko.lead")}</p>
             </div>
-          </div>
+            {judged < rows.length && <button type="button" className="ko-all" onClick={() => { setMsg(null); setAreas(rows.map((a) => ({ ...a, ok: a.ok ?? true }))); }}>{t(judged ? "ko.restGood" : "ko.everything")}</button>}
+          </header>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-semibold text-soft">Kommentar (optional)</span>
-            <textarea
-              className={`${inputCls} min-h-20 resize-y`}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Optional"
-              maxLength={500}
-            />
-          </label>
+          {!areas ? <div className="ko-wait" /> : (
+            <ul className="ko-areas">
+              {rows.map((a, i) => (
+                <li key={`${a.label}${i}`} className={a.ok === false ? "is-bad" : a.ok ? "is-ok" : ""} style={{ animationDelay: `${Math.min(i, 10) * 28}ms` }}>
+                  <div>
+                    <b>{a.label}</b>
+                    <span className="ko-two" role="group" aria-label={a.label}>
+                      <button type="button" aria-pressed={a.ok === true} aria-label={t("ko.good")} onClick={() => set(i, { ok: a.ok === true ? undefined : true, condition: undefined })}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></button>
+                      <button type="button" aria-pressed={a.ok === false} aria-label={t("ko.redo")} onClick={() => set(i, { ok: a.ok === false ? undefined : false, condition: undefined })}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden><path d="M7 7l10 10M17 7L7 17" /></svg></button>
+                    </span>
+                  </div>
+                  {a.ok === false && (
+                    <p className="ko-levels">{LEVELS.map((c) => <button key={c} type="button" aria-pressed={a.condition === c} onClick={() => set(i, { condition: a.condition === c ? undefined : c })}>{t(`ko.c.${c}`)}</button>)}</p>
+                  )}
+                </li>
+              ))}
+              <li className="is-add"><input className="bg-transparent" value={extra} onChange={(e) => setExtra(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder={t("ko.addArea")} aria-label={t("ko.addArea")} maxLength={60} />{extra.trim() && <button type="button" onClick={add}>{t("ko.add")}</button>}</li>
+            </ul>
+          )}
 
-          <div className="flex items-center gap-3">
-            <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto} />
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              className="rounded-full bg-fill px-4 py-2.5 text-[14px] font-semibold"
-            >
-              {photo ? "Foto ersetzen" : "Foto hinzufügen"}
-            </button>
-            {photo && (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo} alt="Kontroll-Foto" className="h-12 w-12 rounded-xl object-cover ring-1 ring-line" />
-                <button type="button" onClick={() => setPhoto(undefined)} className="text-[14px] font-semibold text-soft">
-                  Entfernen
-                </button>
-              </>
+          <div className="ko-note">
+            <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("ko.note")} aria-label={t("ko.note")} maxLength={500} rows={2} />
+            <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setPhoto(await downscale(f).catch(() => undefined)); }} />
+            {photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <button type="button" className="is-pic" onClick={() => setPhoto(undefined)} aria-label={t("ko.photoOff")}><img src={photo} alt="" /></button>
+            ) : (
+              <button type="button" onClick={() => file.current?.click()} aria-label={t("ko.photo")}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M9.2 4.5 7.9 6.4H5.5A3 3 0 0 0 2.5 9.4v7.6a3 3 0 0 0 3 3h13a3 3 0 0 0 3-3V9.4a3 3 0 0 0-3-3h-2.4l-1.3-1.9a2 2 0 0 0-1.6-.9h-2.4a2 2 0 0 0-1.6.9ZM12 17a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" /></svg></button>
             )}
           </div>
-
-          {hint && <p className="text-[14px] font-medium text-danger">{hint}</p>}
-          {ok && <p className="text-[14px] font-medium text-live">{ok}</p>}
-          <button
-            type="button"
-            onClick={submit}
-            disabled={busy}
-            className="rounded-full bg-ink py-3 text-[15px] font-bold text-white transition disabled:opacity-50"
-          >
-            {busy ? "Speichert …" : isOwner ? "Rundgang speichern" : "Kontrolle speichern"}
+          {role === "lead" && bad > 0 && (
+            <button type="button" role="switch" aria-checked={follow} className="ko-follow" onClick={() => setFollow(!follow)}>
+              <span><b>{t("ko.follow")}</b>{t("ko.followSub")}</span><i aria-hidden />
+            </button>
+          )}
+          {msg && <p className={msg.ok ? "ko-ok" : "sd-err"} role="status">{msg.text}</p>}
+          <button type="button" className="ko-save" disabled={busy || !rows.length || judged < rows.length} onClick={() => void save()}>
+            {judged < rows.length ? t(rows.length - judged === 1 ? "ko.left1" : "ko.leftN", { n: rows.length - judged }) : t("ko.save")}
           </button>
-        </div>
-      </section>
 
-      {/* Historie */}
-      <section className="flex flex-col gap-3">
-        <h3 className="text-section font-bold tracking-tight">Historie</h3>
-        {inspections.length === 0 && (
-          <div className="rounded-panel bg-white ring-1 ring-line">
-            <EmptyState title="Noch keine Kontrollen." />
-          </div>
-        )}
-        {inspections.map((insp, idx) => {
-          const doneCount = insp.areas.filter((a) => a.done).length;
-          return (
-            <article
-              key={insp.id}
-              className="animate-rise rounded-panel bg-white p-5 ring-1 ring-line"
-              style={{ animationDelay: `${Math.min(idx, 6) * 50}ms` }}
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="text-[16px] font-bold leading-[1.25] tracking-tight">{insp.site}</p>
-                <p className="shrink-0 text-[14px] text-faint">
-                  {dateLabel(insp.at)} · {timeLabel(insp.at)} Uhr
-                </p>
-              </div>
-              <p className="mt-1 text-[14px] text-soft">
-                {insp.byName} · {insp.byRole === "client" ? "Auftraggeber" : "Betreiber"} · {doneCount}/{insp.areas.length}{" "}
-                Bereiche
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {insp.areas.map((a, i) => (
-                  <span
-                    key={i}
-                    className={`rounded-full px-2.5 py-1 text-[14px] font-semibold ${
-                      a.done ? "bg-live/10 text-live" : "bg-fill text-soft"
-                    }`}
-                  >
-                    {a.done ? "✓ " : ""}
-                    {a.label}
-                    {a.condition ? ` · ${CONDITION_LABELS[a.condition]}` : ""}
-                  </span>
-                ))}
-              </div>
-              {insp.note && <p className="mt-3 text-[14px] leading-[1.5] text-soft">„{insp.note}“</p>}
-              {insp.photo && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={insp.photo} alt={`Foto zur Kontrolle ${insp.site}`} className="mt-3 max-h-56 w-full rounded-2xl object-cover ring-1 ring-line" />
-              )}
-            </article>
-          );
-        })}
-      </section>
+          {past.length > 0 && (
+            <div className="ko-past">
+              <h4>{t("ko.history")}</h4>
+              <div className="ko-bars" aria-hidden>{[...past].slice(0, 14).reverse().map((i) => <i key={i.id} style={{ height: `${Math.max(8, share(i))}%`, background: tone(share(i)) }} />)}</div>
+              <ul>
+                {past.slice(0, 12).map((i) => {
+                  const open = i.areas.filter((a) => !a.done);
+                  return (
+                    <li key={i.id}>
+                      <details>
+                        <summary>
+                          <b style={{ color: tone(share(i)) }}>{share(i)} %</b>
+                          <span>{new Date(i.at).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}<small>{i.byName.split(" ")[0]}{i.byRole === "client" ? `, ${t("ko.client")}` : ""}</small></span>
+                        </summary>
+                        <p>{open.length ? open.map((a) => `${a.label}${a.condition ? ` (${t(`ko.c.${a.condition}`).toLowerCase()})` : ""}`).join(", ") : t("ko.allGood")}</p>
+                        {i.note && <p>{i.note}</p>}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {i.photo && <img src={i.photo} alt={t("ko.photoAlt", { site })} loading="lazy" />}
+                      </details>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

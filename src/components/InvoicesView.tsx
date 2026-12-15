@@ -1,277 +1,185 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { formatEuro, type Contract, type Invoice, type InvoiceStatus } from "@/lib/types";
+/**
+ * Rechnungen (Stefan, 15.12.2026): oben, was noch offen ist, darunter die
+ * Rechnungen mit genau einem Stand. Rechts liegt die gewählte Rechnung als Blatt
+ * mit Positionen und dem einen nächsten Schritt (senden, dann bezahlt). Am Handy
+ * liegt das Blatt im Fenster. Gesendet wird nur auf Knopfdruck, nie von allein.
+ */
+import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n/client";
+import type { Contract, Invoice } from "@/lib/types";
+import ObjectIcon from "./ObjectIcon";
 import PageHero from "./PageHero";
+import Sheet from "./Sheet";
 import { DateInput } from "./TimeField";
 
-const inputCls =
-  "w-full rounded-2xl bg-white px-4 py-3 text-base outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70";
-
-const STATUS_LABEL: Record<InvoiceStatus, string> = {
-  draft: "Entwurf",
-  open: "Offen",
-  paid: "Bezahlt",
-};
-
-function localDate(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function monthRange(): { from: string; to: string } {
-  const now = new Date();
-  const from = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
-  return { from, to: localDate(now) };
-}
-
-function dateLabel(iso: string): string {
-  return new Date(`${iso}T12:00:00`).toLocaleDateString("de-DE", { day: "numeric", month: "short", year: "numeric" });
-}
+type State = "draft" | "open" | "late" | "paid";
+const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const month = (shift: number) => { const n = new Date(); return { from: key(new Date(n.getFullYear(), n.getMonth() + shift, 1)), to: key(new Date(n.getFullYear(), n.getMonth() + shift + 1, 0)) }; };
+/** Ohne eigenes Zahlungsziel gelten 14 Tage ab Versand. */
+const dueOf = (i: Invoice) => i.dueDate || key(new Date(Date.parse(i.sentAt || i.createdAt) + 14 * 86_400_000));
+const stateOf = (i: Invoice): State => (i.status === "open" && dueOf(i) < key(new Date()) ? "late" : i.status);
+const TONE = { draft: "grey", open: "blue", late: "red", paid: "green" } as const;
 
 export default function InvoicesView() {
+  const { t, locale } = useT();
   const [contracts, setContracts] = useState<Contract[]>([]);
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [contractId, setContractId] = useState("");
-  const [from, setFrom] = useState(monthRange().from);
-  const [to, setTo] = useState(monthRange().to);
-  const [exFrom, setExFrom] = useState(monthRange().from);
-  const [exTo, setExTo] = useState(monthRange().to);
-  const [sendTo, setSendTo] = useState<Record<string, string>>({});
+  const [list, setList] = useState<Invoice[] | null>(null);
+  const [wide, setWide] = useState<boolean | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [making, setMaking] = useState(false);
+  const [draft, setDraft] = useState({ contract: "", ...month(0) });
+  const [ex, setEx] = useState(month(0));
+  const [mail, setMail] = useState("");
+  const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [hint, setHint] = useState("");
+  const [err, setErr] = useState("");
 
   async function load() {
-    const [cRes, iRes] = await Promise.all([
-      fetch("/api/contracts", { cache: "no-store" }).catch(() => null),
-      fetch("/api/invoices", { cache: "no-store" }).catch(() => null),
-    ]);
-    if (cRes?.ok) {
-      const list: Contract[] = (await cRes.json()).contracts || [];
-      setContracts(list);
-      // Auswahl gültig halten: ersten Vertrag wählen, wenn keiner oder
-      // ein inzwischen gelöschter ausgewählt ist.
-      if (list.length && !list.some((c) => c.id === contractId)) setContractId(list[0].id);
-      if (!list.length && contractId) setContractId("");
-    }
-    if (iRes?.ok) setInvoices((await iRes.json()).invoices || []);
+    const [c, i] = await Promise.all(["/api/contracts", "/api/invoices"].map((u): Promise<{ contracts?: Contract[]; invoices?: Invoice[] }> => fetch(u, { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))));
+    setContracts(c.contracts || []);
+    setList(i.invoices || []);
   }
   useEffect(() => {
     void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const q = window.matchMedia("(min-width: 1180px)");
+    const on = () => setWide(q.matches);
+    on();
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
   }, []);
 
-  const openInvoices = useMemo(() => invoices.filter((i) => i.status === "open"), [invoices]);
-  const openTotal = openInvoices.reduce((sum, i) => sum + i.totalGross, 0);
-  const paidTotal = invoices.filter((i) => i.status === "paid").reduce((sum, i) => sum + i.totalGross, 0);
+  const eur = (n: number) => n.toLocaleString(locale, { style: "currency", currency: "EUR" });
+  const dat = (iso: string, year = false) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) });
+  const rows = list || [];
+  const sum = (l: Invoice[]) => l.reduce((a, i) => a + i.totalGross, 0);
+  const of = (...s: State[]) => rows.filter((i) => s.includes(stateOf(i)));
+  const paidYear = of("paid").filter((i) => i.createdAt.slice(0, 4) === String(new Date().getFullYear()));
+  const open = rows.find((i) => i.id === openId) || null;
+  const contractOf = (i: Invoice) => contracts.find((c) => c.id === i.contractId);
+  const show = (i: Invoice) => { setErr(""); setSure(false); setMaking(false); setMail(i.sentTo || contractOf(i)?.contactEmail || ""); setOpenId(i.id); };
+  const make = () => { setErr(""); setOpenId(null); setDraft({ ...draft, contract: contracts.some((c) => c.id === draft.contract) ? draft.contract : contracts[0]?.id || "" }); setMaking(true); };
 
-  // Rechnungs-Erinnerung (Automation 9.5): Hinweis an den Admin bei
-  // Rechnungen, die seit über 14 Tagen offen sind — nur in der App,
-  // an Kunden geht nie etwas ohne ausdrückliche Freigabe raus.
-  const [reminderOn, setReminderOn] = useState(false);
-  useEffect(() => {
-    void (async () => {
-      const res = await fetch("/api/automations", { cache: "no-store" }).catch(() => null);
-      if (res?.ok) setReminderOn(((await res.json()).automations?.invoiceReminder as boolean) === true);
-    })();
-  }, []);
-  const overdueInvoices = useMemo(
-    () =>
-      reminderOn
-        ? openInvoices.filter((i) => Date.now() - new Date(i.createdAt).getTime() > 14 * 24 * 3600_000)
-        : [],
-    [openInvoices, reminderOn],
+  async function call(url: string, method: string, body: unknown) {
+    setBusy(true);
+    setErr("");
+    const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    if (r?.ok) await load(); else setErr(d.error || t("ko.failed"));
+    setBusy(false);
+    return r?.ok ? d : null;
+  }
+  const patch = (id: string, body: object) => call("/api/invoices", "PATCH", { id, ...body });
+
+  const form = (
+    <div className="inv-new">
+      <h3>{t("inv.new")}</h3>
+      <div className="inv-pick" role="radiogroup" aria-label={t("section.contracts")}>
+        {contracts.map((c) => (
+          <button key={c.id} type="button" role="radio" aria-checked={draft.contract === c.id} onClick={() => setDraft({ ...draft, contract: c.id })}>
+            <ObjectIcon name={c.site || c.client} size={40} />
+            <span><b>{c.client}</b>{c.billing === "pauschal" ? t("ctr.flat", { n: eur(c.monthlyFee || 0) }) : t("ctr.perH", { n: eur(c.hourlyRate) })}</span>
+          </button>
+        ))}
+      </div>
+      <div className="inv-quick">{([[0, "inv.thisMonth"], [-1, "inv.lastMonth"]] as const).map(([m, k]) => <button key={k} type="button" aria-pressed={draft.from === month(m).from && draft.to === month(m).to} onClick={() => setDraft({ ...draft, ...month(m) })}>{t(k)}</button>)}</div>
+      <div className="inv-dates">
+        <DateInput className="inv-date" value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} aria-label={t("inv.from")} />
+        <DateInput className="inv-date" value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} aria-label={t("inv.to")} />
+      </div>
+      {err && <p className="sd-err" role="alert">{err}</p>}
+      <button type="button" className="inv-go" disabled={busy || !draft.contract} onClick={async () => { const d = await call("/api/invoices", "POST", { contractId: draft.contract, from: draft.from, to: draft.to }); if (d?.invoice) show(d.invoice); }}>{t("inv.make")}</button>
+    </div>
   );
 
-  async function generate() {
-    if (!contractId) return;
-    setBusy(true);
-    setHint("");
-    const res = await fetch("/api/invoices", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contractId, from, to }),
-    }).catch(() => null);
-    if (res?.ok) {
-      await load();
-    } else {
-      const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Fehlgeschlagen.");
-    }
-    setBusy(false);
-  }
+  const paper = (i: Invoice) => {
+    const s = stateOf(i);
+    return (
+      <div className="inv-d">
+        <div className="inv-paper">
+          <header><span>{i.number}</span><em className={`is-${TONE[s]}`}>{t(`inv.s.${s}`)}</em></header>
+          <h3>{i.client}</h3>
+          <p>{dat(i.periodFrom)} {t("absence.until")} {dat(i.periodTo, true)}</p>
+          <ul>
+            {i.items.slice(0, 8).map((x, n) => <li key={n}><span>{x.description.replace(/ — /g, ", ")}{contractOf(i)?.billing !== "pauschal" && <small>{x.hours.toLocaleString(locale)} h × {eur(x.rate)}</small>}</span><b>{eur(x.amount)}</b></li>)}
+            {i.items.length > 8 && <li><span>{t("inv.more", { n: i.items.length - 8 })}</span><b>{eur(i.items.slice(8).reduce((a, x) => a + x.amount, 0))}</b></li>}
+          </ul>
+          <dl>
+            <div><dt>{t("inv.net")}</dt><dd>{eur(i.totalNet)}</dd></div>
+            {i.vatRate > 0 && <div><dt>{t("inv.vat", { n: i.vatRate })}</dt><dd>{eur(i.totalVat)}</dd></div>}
+            <div className="is-sum"><dt>{t("inv.total")}</dt><dd>{eur(i.totalGross)}</dd></div>
+          </dl>
+          {s !== "draft" && s !== "paid" && <p>{t("inv.due", { date: dat(dueOf(i), true) })}{i.sentTo ? `, ${t("inv.sentTo", { to: i.sentTo })}` : ""}</p>}
+        </div>
+        {s !== "paid" && (
+          <div className="inv-mail">
+            <input type="email" value={mail} onChange={(e) => setMail(e.target.value)} placeholder={t("inv.mail")} aria-label={t("inv.mail")} />
+            <button type="button" disabled={busy || !/^\S+@\S+\.\S+$/.test(mail.trim())} onClick={() => void call("/api/invoices/send", "POST", { id: i.id, to: mail.trim() })}>{t(i.sentAt ? "inv.sendAgain" : "inv.send")}</button>
+          </div>
+        )}
+        {err && <p className="sd-err" role="alert">{err}</p>}
+        <div className="ctr-do">
+          {i.status === "open" && <button type="button" className="is-main" disabled={busy} onClick={() => void patch(i.id, { action: "status", status: "paid" })}>{t("inv.markPaid")}</button>}
+          {i.status === "draft" && <button type="button" disabled={busy} onClick={() => void patch(i.id, { action: "status", status: "open" })}>{t("inv.markSent")}</button>}
+          {i.status === "paid" && <button type="button" disabled={busy} onClick={() => void patch(i.id, { action: "status", status: "open" })}>{t("inv.unpaid")}</button>}
+          <a href={`/api/invoices/pdf?id=${i.id}`} download>{t("ctr.pdf")}</a>
+          {i.status === "draft" && !i.sentAt && <button type="button" className="is-red" disabled={busy} onClick={async () => { if (!sure) return setSure(true); if (await patch(i.id, { action: "delete" })) setOpenId(null); }}>{t(sure ? "ctr.reallyDelete" : "ctr.delete")}</button>}
+        </div>
+      </div>
+    );
+  };
 
-  async function patch(id: string, body: Record<string, unknown>) {
-    setBusy(true);
-    await fetch("/api/invoices", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, ...body }),
-    }).catch(() => undefined);
-    await load();
-    setBusy(false);
-  }
-
-  async function send(id: string) {
-    const toAddr = (sendTo[id] || "").trim();
-    if (!toAddr) return;
-    setBusy(true);
-    setHint("");
-    const res = await fetch("/api/invoices/send", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, to: toAddr }),
-    }).catch(() => null);
-    if (res?.ok) {
-      await load();
-    } else {
-      const data = res ? await res.json().catch(() => ({})) : {};
-      setHint(data.error || "Versand fehlgeschlagen.");
-    }
-    setBusy(false);
-  }
-
-  const exportHref = (format: string) =>
-    `/api/export?format=${format}&from=${exFrom}&to=${exTo}`;
+  const side = making ? form : open ? paper(open) : null;
+  const go = () => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "contracts" } }));
+  if (!list || wide === null) return <div className="ko-wait" />;
 
   return (
-    <section>
-      {invoices.length === 0 && (
-        <PageHero icon="rechnung" title={contracts.length === 0 ? "Erst der Vertrag, dann die Rechnung" : "Deine erste Rechnung"} text={contracts.length === 0 ? "Aus dem Vertrag kommen Stundensatz und Kunde. Danach entsteht jede Rechnung aus den freigegebenen Zeiten." : "Vertrag und Zeitraum wählen, den Rest rechnet Schifta aus den freigegebenen Zeiten."}>
-          {contracts.length === 0 && <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "contracts" } }))}>Vertrag anlegen</button>}
+    <section className="ctr inv">
+      {rows.length === 0 && !making ? (
+        <PageHero icon="rechnung" title={t(contracts.length ? "inv.first" : "inv.noContract")} text={t(contracts.length ? "inv.firstSub" : "inv.noContractSub")}>
+          <button type="button" onClick={contracts.length ? make : go}>{t(contracts.length ? "inv.new" : "ctr.new")}</button>
         </PageHero>
-      )}
-      {invoices.length > 0 && (
-        <div className="kpi-row">
-          <div className="kpi is-hero">
-            <span className="kpi-n">{formatEuro(openTotal)}</span>
-            <span className="kpi-l">{openInvoices.length === 1 ? "1 Rechnung offen" : `${openInvoices.length} Rechnungen offen`}</span>
-          </div>
-          <div className="kpi">
-            <span className="kpi-n">{formatEuro(paidTotal)}</span>
-            <span className="kpi-l">bezahlt</span>
-          </div>
-          <div className={`kpi ${overdueInvoices.length ? "is-alert" : ""}`}>
-            <span className="kpi-n">{overdueInvoices.length}</span>
-            <span className="kpi-l">über 14 Tage offen</span>
-          </div>
-        </div>
-      )}
-
-      {overdueInvoices.length > 0 && (
-        <p className="mt-3 rounded-card px-5 py-4 text-sm leading-[1.5] text-soft ring-1 ring-line">
-          Erinnerung: {overdueInvoices.map((i) => i.number).join(", ")} seit über 14 Tagen offen — Versand nur manuell.
-        </p>
-      )}
-
-      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-4">
-      <div className="mt-6 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line">
-        <h3 className="text-base font-semibold tracking-tight">Rechnung erstellen</h3>
-        {contracts.length === 0 ? (
-          <p className="text-[16px] font-semibold text-soft">Sobald ein Vertrag da ist.</p>
-        ) : (
-          <>
-            <select value={contractId} onChange={(e) => setContractId(e.target.value)} className={inputCls} aria-label="Vertrag">
-              {contracts.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.client} — {formatEuro(c.hourlyRate)} / Std.
-                </option>
-              ))}
-            </select>
-            <div className="grid grid-cols-2 gap-2">
-              <DateInput  value={from} onChange={(e) => setFrom(e.target.value)} className={inputCls} aria-label="Zeitraum von" />
-              <DateInput  value={to} onChange={(e) => setTo(e.target.value)} className={inputCls} aria-label="Zeitraum bis" />
-            </div>
-            <button
-              onClick={generate}
-              disabled={busy || !contractId}
-              className="mt-1 rounded-full bg-ink px-6 py-3 text-base font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-            >
-              Erstellen
-            </button>
-          </>
-        )}
-        {hint && <p className="text-[14px] text-soft">{hint}</p>}
-      </div>
-
-      <div className="mt-4 flex flex-col gap-2 rounded-card p-5 ring-1 ring-line lg:mt-6">
-        <h3 className="text-base font-semibold tracking-tight">Zeiten exportieren</h3>
-        <div className="grid grid-cols-2 gap-2">
-          <DateInput  value={exFrom} onChange={(e) => setExFrom(e.target.value)} className={inputCls} aria-label="Export von" />
-          <DateInput  value={exTo} onChange={(e) => setExTo(e.target.value)} className={inputCls} aria-label="Export bis" />
-        </div>
-        <div className="flex gap-2">
-          <a href={exportHref("csv")} className="flex-1 whitespace-nowrap rounded-full bg-white px-4 py-2.5 text-center text-sm font-semibold ring-1 ring-line transition hover:bg-fill">
-            CSV
-          </a>
-          <a href={exportHref("pdf")} className="flex-1 whitespace-nowrap rounded-full bg-white px-4 py-2.5 text-center text-sm font-semibold ring-1 ring-line transition hover:bg-fill">
-            PDF
-          </a>
-        </div>
-      </div>
-      </div>
-
-      {invoices.length === 0 ? (
-        null
       ) : (
-        <ul className="mt-6 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start">
-          {invoices.map((inv) => (
-            <li key={inv.id} className="rounded-card px-5 py-4 ring-1 ring-line">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="font-semibold tracking-tight">{inv.number}</span>
-                <span className="font-semibold tabular-nums">{formatEuro(inv.totalGross)}</span>
-              </div>
-              <p className="mt-1 text-sm text-soft">
-                {inv.client} · {dateLabel(inv.periodFrom)} – {dateLabel(inv.periodTo)} · {inv.items.length} Positionen ·{" "}
-                <span className={inv.status === "open" ? "font-semibold text-ink" : ""}>{STATUS_LABEL[inv.status]}</span>
-                {inv.sentTo ? ` · gesendet an ${inv.sentTo}` : ""}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <a
-                  href={`/api/invoices/pdf?id=${inv.id}`}
-                  className="rounded-full bg-white px-4 py-2 text-[14px] font-semibold ring-1 ring-line transition hover:bg-fill"
-                >
-                  PDF
-                </a>
-                {(Object.keys(STATUS_LABEL) as InvoiceStatus[])
-                  .filter((s) => s !== inv.status)
-                  .map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => patch(inv.id, { action: "status", status: s })}
-                      disabled={busy}
-                      className="rounded-full bg-white px-4 py-2 text-[14px] font-medium ring-1 ring-line transition hover:bg-fill"
-                    >
-                      {STATUS_LABEL[s]}
-                    </button>
-                  ))}
-                <button
-                  onClick={() => patch(inv.id, { action: "delete" })}
-                  disabled={busy}
-                  className="ml-auto px-2 py-2 text-[14px] font-medium text-faint transition hover:text-danger"
-                >
-                  Löschen
-                </button>
-              </div>
-              <div className="mt-3 flex gap-2">
-                <input
-                  value={sendTo[inv.id] || ""}
-                  onChange={(e) => setSendTo((prev) => ({ ...prev, [inv.id]: e.target.value }))}
-                  placeholder="E-Mail"
-                  inputMode="email"
-                  className="min-w-0 flex-1 rounded-2xl bg-white px-4 py-2.5 text-sm outline-none ring-1 ring-line placeholder:text-faint focus:ring-2 focus:ring-ink/70"
-                />
-                <button
-                  onClick={() => send(inv.id)}
-                  disabled={busy || !(sendTo[inv.id] || "").trim()}
-                  className="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-ink/70 disabled:opacity-50"
-                >
-                  Senden
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <>
+          <header className="ctr-top">
+            <p><b>{eur(sum(of("open", "late")))}</b>{t("inv.openSum")}</p>
+            <div><button type="button" className="is-main" onClick={contracts.length ? make : go}>{t("inv.new")}</button></div>
+          </header>
+          <ul className="inv-kpi">
+            <li><b className={of("late").length ? "is-red" : ""}>{eur(sum(of("late")))}</b>{t("inv.s.late")}</li>
+            <li><b>{eur(sum(of("draft")))}</b>{t("inv.drafts")}</li>
+            <li><b>{eur(sum(paidYear))}</b>{t("inv.paidYear", { y: new Date().getFullYear() })}</li>
+          </ul>
+        </>
       )}
+      <div className={`ctr-body ${side && wide ? "has-side" : ""}`}>
+        <ul className="ctr-list">
+          {rows.map((i) => {
+            const s = stateOf(i);
+            return (
+              <li key={i.id}>
+                <button type="button" className={openId === i.id && !making ? "is-on" : ""} onClick={() => (wide && openId === i.id ? setOpenId(null) : show(i))}>
+                  <ObjectIcon name={contractOf(i)?.site || i.client} size={48} />
+                  <span><b>{i.client}</b>{i.number}, {dat(i.periodFrom)} {t("absence.until")} {dat(i.periodTo)}</span>
+                  <span className="ctr-val"><b>{eur(i.totalGross)}</b><em className={`is-${TONE[s]}`}>{t(`inv.s.${s}`)}</em></span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {wide && side && <aside className="ctr-side" key={making ? "neu" : openId}>{side}</aside>}
+      </div>
+      <Sheet open={!wide && Boolean(side)} onClose={() => { setMaking(false); setOpenId(null); }} label={open?.number || t("inv.new")}>{side}</Sheet>
+
+      <details className="tsb-edit inv-ex">
+        <summary>{t("inv.export")}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg></summary>
+        <div>
+          <DateInput className="inv-date" value={ex.from} onChange={(e) => setEx({ ...ex, from: e.target.value })} aria-label={t("inv.from")} />
+          <DateInput className="inv-date" value={ex.to} onChange={(e) => setEx({ ...ex, to: e.target.value })} aria-label={t("inv.to")} />
+          {["csv", "pdf"].map((f) => <a key={f} href={`/api/export?format=${f}&from=${ex.from}&to=${ex.to}`} download>{f.toUpperCase()}</a>)}
+        </div>
+      </details>
     </section>
   );
 }

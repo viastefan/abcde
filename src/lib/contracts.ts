@@ -43,16 +43,17 @@ export function daysLeft(c: Contract, now = new Date()): number | null {
   return Math.ceil((end - now.getTime()) / DAY);
 }
 
-/** Der eine Hinweis je Vertrag (oder null), z. B. „Endet in 21 Tagen". */
-export function contractHint(c: Contract, now = new Date()): { text: string; tone: "red" | "blue" | "grey" | "green" } | null {
+/** Der eine Hinweis je Vertrag. Der Text dazu steht in der Oberfläche (`ctr.h.*`). */
+export type ContractHint = { key: "beendet" | "entwurf" | "gekuendigt" | "gekuendigtOffen" | "startet" | "endet" | "aktiv"; tone: "red" | "blue" | "grey" | "green"; days?: number; date?: string };
+export function contractHint(c: Contract, now = new Date()): ContractHint {
   const st = contractStatus(c, ymd(now));
   const left = daysLeft(c, now);
-  if (st === "beendet") return { text: "Beendet", tone: "grey" };
-  if (st === "entwurf") return { text: "Entwurf", tone: "blue" };
-  if (st === "gekuendigt") return { text: left !== null ? `Gekündigt, endet in ${Math.max(0, left)} Tagen` : "Gekündigt", tone: "red" };
-  if (c.startDate && c.startDate > ymd(now)) return { text: `Startet ${dateDe(c.startDate)}`, tone: "blue" };
-  if (left !== null && left <= 60) return { text: `Endet in ${Math.max(0, left)} Tagen`, tone: "red" };
-  return { text: "Aktiv", tone: "green" };
+  if (st === "beendet") return { key: "beendet", tone: "grey" };
+  if (st === "entwurf") return { key: "entwurf", tone: "blue" };
+  if (st === "gekuendigt") return left === null ? { key: "gekuendigtOffen", tone: "red" } : { key: "gekuendigt", tone: "red", days: Math.max(0, left) };
+  if (c.startDate && c.startDate > ymd(now)) return { key: "startet", tone: "blue", date: c.startDate };
+  if (left !== null && left <= 60) return { key: "endet", tone: "red", days: Math.max(0, left) };
+  return { key: "aktiv", tone: "green" };
 }
 
 export function dateDe(iso?: string): string {

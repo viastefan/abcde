@@ -46,6 +46,11 @@ Kleintext.
   eintragen, keine eigenen hellen Farben. Kein Sand, kein Creme mehr.
 - **Stundenzettel ab 1000 px** ist `Timesheet.tsx` (Team mal Tage, eigene
   Woche als Zeitbild, rechts der gewählte Tag), am Handy `WeekView`.
+- **Listenseiten am Desktop** (Verträge, Rechnungen, Kontrolle): oben die eine
+  große Zahl, links die Liste, rechts ab 1180 px das Gewählte (`.ctr-*`),
+  am Handy dasselbe im `Sheet`. Neue Seiten so bauen.
+- **Rechnung nach Stunden** zählt die fertigen Schichten des ganzen Teams am
+  Objekt des Vertrags, nie Schichten anderer Objekte.
 - **Farben, weiter:**
   3D-Icons sind dieselben wie in der iPhone-App (`i3d-*`, hell in
   `public/icons3d/`, dunkel in `public/icons3d/dunkel/`); ändert sich eins,

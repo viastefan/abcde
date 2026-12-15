@@ -1,6 +1,9 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { findUser } from "@/lib/auth";
+import { adminCompanyOf, companyMembers } from "@/lib/company";
 import { currentUser } from "@/lib/session";
+import { shiftsAt } from "@/lib/workdata";
 import { deleteJson, listJson, putJson, updateJson } from "@/lib/store";
 import { netMs, type Contract, type Invoice, type InvoiceItem, type Shift } from "@/lib/types";
 
@@ -65,8 +68,16 @@ export async function POST(req: Request) {
 
   const fromMs = new Date(`${from}T00:00:00`).getTime();
   const toMs = new Date(`${to}T23:59:59`).getTime();
-  const shifts = (await listJson<Shift>(shiftPrefix(user.email)))
-    .filter((s) => s.status === "done")
+  // Die Leitung rechnet ab, was das Team am Objekt des Vertrags gearbeitet hat,
+  // nicht nur die eigenen Schichten (Fehler bis 15.12.2026).
+  const me = await findUser(user.email);
+  const company = me ? await adminCompanyOf(me) : null;
+  const at = (contract.site || contract.client).trim().toLowerCase();
+  const all = company
+    ? (await Promise.all((await companyMembers(company.id)).filter((m) => m.memberRole !== "client").map((m) => shiftsAt(company.id, m.email)))).flat().filter((s) => (s.label || "").trim().toLowerCase() === at)
+    : await listJson<Shift>(shiftPrefix(user.email));
+  const shifts = [...new Map(all.map((s) => [s.id, s])).values()]
+    .filter((s) => s.status === "done" && !s.correctsShiftId && netMs(s) >= 60_000)
     .filter((s) => {
       const t = new Date(s.startAt).getTime();
       return t >= fromMs && t <= toMs;
@@ -74,7 +85,7 @@ export async function POST(req: Request) {
     .sort((a, b) => a.startAt.localeCompare(b.startAt));
   if (!pauschalItems && !shifts.length) {
     return NextResponse.json(
-      { error: "Keine abgeschlossenen Schichten in diesem Zeitraum." },
+      { error: company ? `Am Objekt „${contract.site || contract.client}" gibt es in diesem Zeitraum keine fertigen Schichten.` : "Keine abgeschlossenen Schichten in diesem Zeitraum." },
       { status: 422 },
     );
   }
