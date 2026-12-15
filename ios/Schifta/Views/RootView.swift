@@ -30,6 +30,7 @@ struct RootView: View {
             }
         }
         .overlay { if let c = state.endCeremony { ShiftEndOverlay(ceremony: c).id(c.id).transition(.opacity).zIndex(10) } }
+        .overlay { if let n = state.joinNews, state.phase == .signedIn, seenOnboarding { JoinOverlay(item: n).id(n.id).transition(.opacity).zIndex(9) } }
         .id(language.code)
         .environment(\.locale, Locale(identifier: language.localeIdentifier))
         .tint(Palette.primary)

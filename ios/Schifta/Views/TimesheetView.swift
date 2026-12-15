@@ -99,6 +99,8 @@ struct TimesheetView: View {
                     }
                 }
 
+                PdfTiles(kinds: state.lens == .admin ? ["times", "plan", "history", "all"] : ["times", "plan", "history", "pay", "all"]).padding(.top, 14)
+
                 if !visibleWages.isEmpty {
                     VStack(spacing: 12) {
                         SectionTitle(text: T("Lohn"))

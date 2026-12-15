@@ -35,9 +35,13 @@ struct ChatListView: View {
                             text: T("Der Chat verbindet dich mit den Menschen in deiner Firma.")
                         )
                     }
-                    ForEach(visible) { convo in
+                    if visible.contains(where: \.person.isRoom) { SectionTitle(text: T("Gruppen")) }
+                    ForEach(visible.sorted { $0.person.isRoom && !$1.person.isRoom }) { convo in
+                        if !convo.person.isRoom, convo.id == visible.first(where: { !$0.person.isRoom })?.id, visible.contains(where: \.person.isRoom) {
+                            SectionTitle(text: T("Direkt")).padding(.top, 16)
+                        }
                         NavigationLink {
-                            ChatThreadView(person: convo.person, onHide: { hide(convo.person) })
+                            ChatThreadView(person: convo.person, onHide: convo.person.isRoom ? nil : { hide(convo.person) })
                         } label: {
                             ConversationCard(convo: convo, myEmail: state.me?.email.lowercased() ?? "")
                         }
@@ -111,16 +115,18 @@ struct ConversationCard: View {
 
     private var preview: String {
         guard let last = convo.lastMessage, let body = last.body, !body.isEmpty else {
+            if convo.person.isRoom { return convo.person.site == nil ? T("Alle im Team") : T("%d Personen", convo.person.members?.count ?? 0) }
             return T("Noch keine Nachricht")
         }
         if last.fromEmail?.lowercased() == myEmail { return T("Du: %@", body) }
+        if convo.person.isRoom, let n = last.fromName?.split(separator: " ").first { return "\(n): \(body)" }
         return body
     }
 
     var body: some View {
         Card(padding: 18) {
             HStack(spacing: 14) {
-                Avatar(name: convo.person.displayName, email: convo.person.email)
+                ChatFace(person: convo.person, size: 48)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(convo.person.displayName)
                         .font(Typo.strong)
@@ -159,6 +165,8 @@ struct ChatThreadView: View {
     @State private var draft = ""
     @State private var sending = false
     @State private var showMailFallback = false
+    /// Letzte Gruppen-Nachricht, die schon als gelesen gemeldet ist.
+    @State private var readUpTo: String?
     @FocusState private var composerFocused: Bool
 
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
@@ -230,6 +238,12 @@ struct ChatThreadView: View {
     private func bubble(_ message: ChatMessage) -> some View {
         let mine = message.fromEmail?.lowercased() == myEmail
         return VStack(alignment: mine ? .trailing : .leading, spacing: 4) {
+            if person.isRoom, !mine {
+                HStack(spacing: 8) {
+                    Avatar(name: message.fromName ?? "", size: 24, email: message.fromEmail)
+                    Text(message.fromName?.split(separator: " ").first.map(String.init) ?? "").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                }
+            }
             Text(message.body ?? "")
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
@@ -261,12 +275,11 @@ struct ChatThreadView: View {
     /// Leerer Verlauf: Person mit Foto und ein paar Sätze zum Antippen.
     private var intro: some View {
         VStack(spacing: 14) {
-            Avatar(name: person.displayName, size: 88, email: person.email, ring: true)
-                .padding(.top, 36)
+            ChatFace(person: person, size: 88).padding(.top, 36)
             Text(person.displayName)
                 .font(.system(size: 26, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-            Text(T("Schreib die erste Nachricht"))
-                .font(Typo.body).foregroundStyle(Palette.soft)
+            Text(person.isRoom ? T("Hier lesen alle mit, die bei %@ mitwirken.", person.displayName) : T("Schreib die erste Nachricht"))
+                .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
             VStack(spacing: 10) {
                 ForEach([T("Hallo 👋"), T("Bin gleich da."), T("Ich brauche Material."), T("Kannst du mich anrufen?"), T("Wann ist meine nächste Schicht?")], id: \.self) { phrase in
                     Button {
@@ -323,8 +336,12 @@ struct ChatThreadView: View {
             let fresh = res.messages?.items ?? []
             if fresh != messages { messages = fresh }
             loaded = true
-            let hasUnread = fresh.contains { $0.toEmail?.lowercased() == myEmail && $0.readAt == nil }
+            let newest = fresh.last
+            let hasUnread = person.isRoom
+                ? newest != nil && newest?.id != readUpTo && newest?.fromEmail?.lowercased() != myEmail
+                : fresh.contains { $0.toEmail?.lowercased() == myEmail && $0.readAt == nil }
             if hasUnread {
+                readUpTo = newest?.id
                 _ = try? await state.api.raw("PATCH", "api/chat", body: ["action": "read", "with": person.email])
                 await state.refreshBadges()
             }
@@ -383,6 +400,32 @@ struct ChatThreadView: View {
         }
         openURL(url) { accepted in
             if !accepted { showMailFallback = true }
+        }
+    }
+}
+
+/// Gesicht eines Gesprächs: Person, Objekt oder das Team als kleine Gruppe.
+struct ChatFace: View {
+    let person: ChatPerson
+    var size: CGFloat = 48
+
+    var body: some View {
+        if !person.isRoom {
+            Avatar(name: person.displayName, size: size, email: person.email)
+        } else if let site = person.site {
+            SitePhotoBadge(name: site, size: size)
+        } else {
+            let faces = Array((person.members ?? []).prefix(3))
+            let s = size * 0.58
+            let spots: [CGPoint] = [CGPoint(x: 0.29, y: 0.29), CGPoint(x: 0.71, y: 0.41), CGPoint(x: 0.42, y: 0.71)]
+            ZStack {
+                ForEach(Array(faces.enumerated()), id: \.offset) { i, m in
+                    Avatar(name: m.name ?? m.email, size: s, email: m.email)
+                        .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2))
+                        .position(x: spots[i].x * size, y: spots[i].y * size)
+                }
+            }
+            .frame(width: size, height: size)
         }
     }
 }

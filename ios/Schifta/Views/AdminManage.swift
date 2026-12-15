@@ -112,111 +112,247 @@ struct SiteEditorSheet: View {
     }
 }
 
-// MARK: - Mitarbeiter einladen (`POST /api/admin/members`)
+// MARK: - Einladen (`POST /api/admin/members`, `POST /api/company`)
 
+/// Einladen (überarbeitet Stefan, 15.12.2026): oben schwebt das Team, in der Mitte entsteht
+/// beim Tippen schon die neue Person. Darunter Rolle, Name und E-Mail, unten fest die Taste.
+/// Den Link teilt das System-Blatt des iPhones.
 struct InviteSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
+    @State private var role = "worker"
     @State private var name = ""
     @State private var email = ""
     @State private var busy = false
+    @State private var linking = false
     @State private var error: String?
-    @State private var sent = false
+    @State private var result: InviteAnswer?
+    @State private var shared: SharedFile?
+    @FocusState private var focus: Field?
 
-    private struct Ignore: Decodable {}
+    private enum Field { case name, email }
+    struct InviteAnswer: Decodable, Equatable {
+        var mailSent: Bool?
+        var invitePath: String?
+        var path: String?
+    }
+
     private var members: [Member] { (state.company?.members?.items ?? []).filter { $0.memberRole != "client" } }
-    private var valid: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && email.contains("@") && email.contains(".") }
+    private var cleanName: String { name.trimmingCharacters(in: .whitespaces) }
+    private var cleanEmail: String { email.trimmingCharacters(in: .whitespaces).lowercased() }
+    private var valid: Bool {
+        let parts = cleanEmail.split(separator: "@")
+        return parts.count == 2 && parts[1].contains(".") && !parts[1].hasSuffix(".") && (role != "worker" || !cleanName.isEmpty)
+    }
+    private var sent: Bool { result != nil }
+    private var roles: [(String, String)] {
+        [("worker", T("Mitarbeiter"))] + (state.company?.isOwner == true ? [("admin", T("Admin"))] : []) + [("client", T("Auftraggeber"))]
+    }
+    private var roleText: String {
+        switch role {
+        case "admin": return T("Verwaltet Objekte, Team und Zeiten mit dir.")
+        case "client": return T("Sieht nur die eigenen Objekte und Kontrollen.")
+        default: return T("Sieht eigene Schichten, Aufgaben und den Chat.")
+        }
+    }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    FloatingFaces(members: members)
-                        .frame(height: 220)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(sent ? T("Einladung ist raus") : T("Dein Team wartet")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
-                        Text(sent ? T("Die Person bekommt eine Mail und meldet sich per E-Mail-Code an.") : T("Name und E-Mail reichen. Sie bekommt sofort eine Einladung per Mail."))
-                            .font(Typo.body).foregroundStyle(Palette.soft)
-                    }
-                    if !sent {
-                        VStack(spacing: 10) {
-                            TextField(T("Name"), text: $name).textContentType(.name).fieldStyle()
-                            TextField(T("E-Mail"), text: $email).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().fieldStyle()
-                        }
-                        if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
-                        Button { send() } label: {
-                            Group { if busy { ProgressView().tint(.white) } else { Text(T("Einladung senden")) } }
-                                .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, minHeight: 58)
-                                .background(valid ? Palette.live : Palette.faint.opacity(0.55), in: Capsule())
-                        }
-                        .buttonStyle(PressStyle()).disabled(!valid || busy)
-                    } else {
-                        Button { withAnimation(.schifta) { sent = false; name = ""; email = "" } } label: {
-                            Text(T("Noch jemanden einladen")).font(.system(size: 17, weight: .heavy)).foregroundStyle(Palette.ink)
-                                .frame(maxWidth: .infinity, minHeight: 56).background(Palette.fill, in: Capsule())
-                        }.buttonStyle(PressStyle())
-                        Button { dismiss() } label: {
-                            Text(T("Fertig")).font(.system(size: 17, weight: .heavy)).foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, minHeight: 56).background(Palette.live, in: Capsule())
-                        }.buttonStyle(PressStyle())
-                    }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                FloatingFaces(members: members, newName: cleanName.isEmpty ? cleanEmail : cleanName, done: sent)
+                    .frame(height: focus == nil ? 236 : 168)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(title).font(Typo.largeTitle).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.75)
+                        .contentTransition(.opacity)
+                    Text(subtitle).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, Metrics.pagePadding).padding(.top, 12).padding(.bottom, 32)
+                .padding(.top, 24)
+                if !sent { form.padding(.top, 24) }
             }
-            .pageBackground()
-            .scrollDismissesKeyboard(.interactively)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.pagePadding).padding(.bottom, 20)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) { actions }
+        .pageBackground()
+        .animation(.schifta, value: focus)
+        .animation(.schifta, value: role)
+        .sheet(item: $shared) { ShareSheet(items: [$0.url]).presentationDetents([.medium, .large]) }
+    }
+
+    private var title: String {
+        if sent { return T("Einladung ist raus") }
+        return T("Dein Team wartet")
+    }
+    private var subtitle: String {
+        guard let result else { return T("Name und E-Mail reichen. Die Einladung kommt sofort per Mail.") }
+        return result.mailSent == false
+            ? T("Die Mail ging nicht raus. Teile den Link direkt.")
+            : T("%@ bekommt gleich eine Mail und ist nach dem Anmelden dabei.", cleanName.isEmpty ? cleanEmail : cleanName)
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                ForEach(roles, id: \.0) { r in
+                    let on = role == r.0
+                    Button { Haptics.select(); role = r.0 } label: {
+                        Text(r.1).font(.system(size: 16, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                            .foregroundStyle(on ? Palette.ink : Palette.soft)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background { if on { Capsule().fill(Palette.surface).shadow(color: .black.opacity(0.08), radius: 8, y: 3) } }
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            .padding(4).background(Palette.fill, in: Capsule())
+            Text(roleText).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, 10).padding(.horizontal, 6)
+                .id(role).transition(.opacity)
+
+            VStack(spacing: 10) {
+                if role == "worker" {
+                    TextField(T("Name"), text: $name).textContentType(.name).submitLabel(.next)
+                        .focused($focus, equals: .name).onSubmit { focus = .email }
+                        .fieldStyle()
+                        .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                }
+                TextField(T("E-Mail"), text: $email).keyboardType(.emailAddress).textContentType(.emailAddress)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.send)
+                    .focused($focus, equals: .email).onSubmit { if valid { send() } }
+                    .fieldStyle()
+            }
+            .padding(.top, 18)
+            if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger).padding(.top, 10).padding(.horizontal, 6) }
+        }
+    }
+
+    private var actions: some View {
+        VStack(spacing: 4) {
+            if let result {
+                if result.mailSent == false, let p = result.invitePath ?? result.path {
+                    main(T("Link teilen"), busy: false) { open(p) }
+                } else {
+                    main(T("Fertig"), busy: false) { dismiss() }
+                }
+                quiet(T("Noch jemanden einladen")) {
+                    withAnimation(.schifta) { self.result = nil; name = ""; email = "" }
+                }
+            } else {
+                main(T("Einladung senden"), busy: busy) { send() }
+                    .disabled(!valid || busy).opacity(valid ? 1 : 0.35)
+                // Admin-Zugang geht nur an eine genaue Adresse, nie über einen offenen Link.
+                if role != "admin", focus == nil { quiet(linking ? T("Link wird erstellt") : T("Oder Link teilen")) { link() }.disabled(linking) }
+            }
+        }
+        .padding(.horizontal, Metrics.pagePadding).padding(.top, 10).padding(.bottom, 8)
+        .background(Palette.paper)
+    }
+
+    private func main(_ t: String, busy: Bool, _ go: @escaping () -> Void) -> some View {
+        Button(action: go) {
+            Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(t) } }
+                .font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                .frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
+        }.buttonStyle(PressStyle())
+    }
+    private func quiet(_ t: String, _ go: @escaping () -> Void) -> some View {
+        Button(action: go) {
+            Text(t).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
+        }.buttonStyle(PressStyle())
+    }
+
+    private func open(_ path: String) { if let u = absoluteURL(path) { shared = SharedFile(url: u) } }
+
+    private func link() {
+        linking = true; error = nil
+        Task {
+            defer { linking = false }
+            do {
+                let a: InviteAnswer = try await state.api.request("POST", "api/company", body: ["action": "invite.link", "role": role])
+                if let p = a.path { open(p) }
+            } catch { self.error = error.localizedDescription }
         }
     }
 
     private func send() {
-        busy = true; error = nil
+        guard valid, !busy else { return }
+        busy = true; error = nil; focus = nil
         Task {
             defer { busy = false }
             do {
-                let _: Ignore = try await state.api.request("POST", "api/admin/members", body: ["name": name.trimmingCharacters(in: .whitespaces), "email": email.trimmingCharacters(in: .whitespaces).lowercased()])
-                withAnimation(.schifta) { sent = true }
+                let a: InviteAnswer
+                if role == "worker" {
+                    do {
+                        a = try await state.api.request("POST", "api/admin/members", body: ["name": cleanName, "email": cleanEmail])
+                    } catch let APIError.server(_, _, status) where status == 409 && !members.contains(where: { $0.email.lowercased() == cleanEmail }) {
+                        // Die Person hat schon ein Konto: dann kommt die Firma als weiterer Arbeitgeber dazu.
+                        a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": "worker"])
+                    }
+                } else {
+                    a = try await state.api.request("POST", "api/company", body: ["action": "invite", "email": cleanEmail, "role": role])
+                }
+                Haptics.notify(.success)
+                withAnimation(.schifta) { result = a }
                 await state.refreshCompany()
-            } catch { self.error = T("Das hat nicht geklappt. Prüfe die E-Mail-Adresse.") }
+            } catch {
+                Haptics.notify(.error)
+                self.error = error.localizedDescription
+            }
         }
     }
 }
 
-/// Schwebende Gesichter: Profilbilder des Teams (und weiche Platzhalter) driften sanft.
+/// Das Team schwebt um einen freien Platz. Der füllt sich beim Tippen mit der neuen Person.
 struct FloatingFaces: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let members: [Member]
-    private let spots: [(CGFloat, CGFloat, CGFloat)] = [(-0.34, -0.1, 74), (0.0, -0.22, 96), (0.34, -0.05, 70), (-0.17, 0.26, 58), (0.2, 0.3, 64), (-0.44, 0.22, 44), (0.46, 0.24, 46)]
-    private let tints: [Color] = [Color(hex: 0xF3D9C4), Color(hex: 0xE8C9A8), Color(hex: 0xF6E3B4), Color(hex: 0xD9C7B8), Color(hex: 0xF0C7B0), Color(hex: 0xE9D8C4), Color(hex: 0xEFD2BE)]
+    var newName = ""
+    var done = false
+    /// Lage in Anteilen der Fläche (vom Mittelpunkt), Größe in Punkten. Alles bleibt in der Fläche.
+    private static let spots: [(CGFloat, CGFloat, CGFloat)] = [(-0.33, -0.17, 74), (0.33, -0.19, 68), (-0.27, 0.27, 56), (0.29, 0.25, 62), (-0.11, -0.35, 40), (0.13, 0.37, 38)]
+
+    private var initials: String {
+        let l = newName.split(whereSeparator: { " @.".contains($0) }).prefix(newName.contains("@") ? 1 : 2).compactMap(\.first).map(String.init).joined()
+        return l.uppercased()
+    }
 
     var body: some View {
         GeometryReader { g in
-            TimelineView(.animation) { ctx in
+            TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { ctx in
                 let t = ctx.date.timeIntervalSinceReferenceDate
                 ZStack {
-                    RoundedRectangle(cornerRadius: 36, style: .continuous)
-                        .fill(LinearGradient(colors: [Color(hex: 0xD96D2F).opacity(0.16), Color(hex: 0xF2C230).opacity(0.10)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    ForEach(Array(spots.enumerated()), id: \.offset) { i, s in
-                        let dx = sin(t * 0.7 + Double(i) * 1.3) * 7
-                        let dy = cos(t * 0.6 + Double(i) * 0.9) * 8
-                        face(i, s.2)
-                            .position(x: g.size.width / 2 + s.0 * g.size.width + dx, y: g.size.height / 2 + s.1 * g.size.height + dy)
+                    RadialGradient(colors: [Palette.live.opacity(0.22), Palette.live.opacity(0.08)], center: .center, startRadius: 10, endRadius: g.size.width * 0.6)
+                    ForEach(Array(Self.spots.enumerated()), id: \.offset) { i, s in
+                        if i < members.count {
+                            Avatar(name: members[i].displayName, size: s.2, email: members[i].email)
+                                .background(Palette.surface, in: Circle())
+                                .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 3))
+                                .shadow(color: Color(hex: 0x963C12).opacity(0.16), radius: 10, y: 6)
+                                .position(x: g.size.width * (0.5 + s.0) + sin(t * 0.7 + Double(i) * 1.3) * 5,
+                                          y: g.size.height * (0.5 + s.1) + cos(t * 0.6 + Double(i) * 0.9) * 5)
+                        }
                     }
+                    center.position(x: g.size.width / 2, y: g.size.height / 2 + sin(t * 0.8) * 3)
                 }
             }
         }
+        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .accessibilityHidden(true)
     }
 
-    @ViewBuilder
-    private func face(_ i: Int, _ size: CGFloat) -> some View {
-        Group {
-            if i < members.count { Avatar(name: members[i].displayName, size: size, email: members[i].email) }
-            else {
-                Circle().fill(tints[i % tints.count]).frame(width: size, height: size)
-                    .overlay(Image(systemName: "person.fill").font(.system(size: size * 0.42)).foregroundStyle(Color.white.opacity(0.85)))
-            }
+    private var center: some View {
+        ZStack {
+            Circle().fill(initials.isEmpty && !done ? Palette.surface : Palette.live)
+            if done { Image(systemName: "checkmark").font(.system(size: 40, weight: .heavy)).foregroundStyle(.white).transition(.scale.combined(with: .opacity)) }
+            else if initials.isEmpty { Image(systemName: "plus").font(.system(size: 34, weight: .bold)).foregroundStyle(Palette.live) }
+            else { Text(initials).font(.system(size: 38, weight: .heavy)).foregroundStyle(.white).contentTransition(.numericText()) }
         }
-        .overlay(Circle().stroke(Color.white, lineWidth: 3))
-        .shadow(color: Color(hex: 0x963C12).opacity(0.18), radius: 10, y: 6)
+        .frame(width: 100, height: 100)
+        .shadow(color: Color(hex: 0x963C12).opacity(0.22), radius: 16, y: 9)
+        .scaleEffect(done ? 1.08 : 1)
+        .animation(.spring(response: 0.42, dampingFraction: 0.68), value: initials)
+        .animation(.spring(response: 0.42, dampingFraction: 0.6), value: done)
     }
 }
 

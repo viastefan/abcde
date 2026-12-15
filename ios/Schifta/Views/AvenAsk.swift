@@ -24,6 +24,7 @@ struct AvenAskSheet: View {
     @State private var askNew = false
     /// Kurz nach einer Antwort „spricht" die Iris.
     @State private var talking = false
+    @State private var talkOpen = false
     @FocusState private var focused: Bool
 
     struct Msg: Identifiable, Equatable, Codable {
@@ -142,6 +143,7 @@ struct AvenAskSheet: View {
             ImportFlow(files: m.files).environmentObject(state)
                 .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
+        .fullScreenCover(isPresented: $talkOpen) { AvenVoiceView().environmentObject(state).preferredColorScheme(state.theme.scheme) }
         .confirmationDialog(T("Neues Gespräch beginnen?"), isPresented: $askNew, titleVisibility: .visible) {
             Button(T("Verlauf löschen"), role: .destructive) { reset() }
             Button(T("Abbrechen"), role: .cancel) {}
@@ -319,15 +321,14 @@ struct AvenAskSheet: View {
                     .accessibilityLabel(T("Foto oder Datei anhängen"))
                     TextField(T("Frag Aven …"), text: $input, axis: .vertical).lineLimit(1...5).focused($focused)
                         .font(.system(size: 17, weight: .medium)).frame(minHeight: 38)
-                    Button { if thinking { stop() } else { send(input) } } label: {
-                        Image(systemName: thinking ? "stop.fill" : "arrow.up")
+                    Button { if thinking { stop() } else if canSend { send(input) } else { focused = false; talkOpen = true } } label: {
+                        Image(systemName: thinking ? "stop.fill" : canSend ? "arrow.up" : "waveform")
                             .font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.startGlyph)
                             .contentTransition(.symbolEffect(.replace))
                             .frame(width: 38, height: 38)
-                            .background(canSend || thinking ? Palette.ink : Palette.faint, in: Circle())
+                            .background(Palette.ink, in: Circle())
                     }
-                    .disabled(!canSend && !thinking)
-                    .accessibilityLabel(thinking ? T("Anhalten") : T("Senden"))
+                    .accessibilityLabel(thinking ? T("Anhalten") : canSend ? T("Senden") : T("Mit Aven sprechen"))
                 }
             }
             .padding(9)

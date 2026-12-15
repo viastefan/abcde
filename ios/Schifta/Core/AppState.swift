@@ -287,8 +287,14 @@ final class AppState: ObservableObject {
 
     /// Ungelesenes für die Zeichen an Eingang und Chat.
     func refreshBadges() async {
-        if let res: NotificationsResponse = try? await api.get("api/notifications", query: ["box": "inbox", "limit": "1"]) {
+        if let res: NotificationsResponse = try? await api.get("api/notifications", query: ["box": "inbox", "limit": "20"]) {
             inboxUnread = res.unread ?? 0
+            let key = "schifta.beitritt.gesehen"
+            let seen = UserDefaults.standard.stringArray(forKey: key) ?? []
+            if joinNews == nil, let n = res.notifications?.items.first(where: { $0.ref?.type == "join" && $0.isUnread && !seen.contains($0.id) }) {
+                UserDefaults.standard.set(Array(([n.id] + seen).prefix(60)), forKey: key)
+                withAnimation(.schifta) { joinNews = n }
+            }
         }
         if lens != .client, let res: ChatOverview = try? await api.get("api/chat") {
             chatUnread = res.totalUnread ?? 0
@@ -347,6 +353,8 @@ final class AppState: ObservableObject {
     /// Pause, Weiter, Beenden: `PATCH /api/shifts` mit `action`.
     /// Standort geht nur beim Beenden mit.
     @Published var endCeremony: EndCeremony?
+    /// Angenommene Einladung, die noch niemand gesehen hat (JoinOverlay).
+    @Published var joinNews: AppNotification?
 
     func shiftAction(_ action: String, shift: Shift) async {
         guard !busyShift else { return }

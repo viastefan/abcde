@@ -47,23 +47,23 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: Metrics.headingGap) {
                     accountCard
                     areasCard
 
-                    SectionTitle(text: T("Darstellung")).padding(.top, 8)
+                    SectionTitle(text: T("Darstellung")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     appearanceCard
 
-                    SectionTitle(text: T("Benachrichtigungen")).padding(.top, 8)
+                    SectionTitle(text: T("Push-Benachrichtigungen")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     ReminderSettings()
 
-                    SectionTitle(text: T("Standort")).padding(.top, 8)
+                    SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     LocationSettingCard(location: state.location)
 
-                    SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, 8)
+                    SectionTitle(text: T("Rechtliches und Hilfe")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     legalCard
 
-                    SectionTitle(text: T("Deine Daten")).padding(.top, 8)
+                    SectionTitle(text: T("Deine Daten")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     if state.lens == .admin {
                         Card(padding: 8) {
                             Button { showImport = true } label: {
@@ -235,13 +235,10 @@ struct SettingsView: View {
             } label: {
                 Card(padding: 18) {
                     HStack(spacing: 14) {
-                        Image(systemName: "link.badge.plus")
-                            .font(.system(size: 20, weight: .semibold)).foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                            .background(Palette.live, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        Image("i3d-zauber").resizable().scaledToFit().frame(width: 42, height: 42)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("KI verbinden")).font(Typo.section).foregroundStyle(Palette.ink)
-                            Text(T("Claude, ChatGPT, Muse, Master-Prompt")).font(Typo.small).foregroundStyle(Palette.soft)
+                            Text(T("Claude und ChatGPT sagen dir, was im Betrieb passiert")).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
@@ -254,11 +251,7 @@ struct SettingsView: View {
             } label: {
                 Card(padding: 18) {
                     HStack(spacing: 14) {
-                        Image(systemName: "square.grid.2x2.fill")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(Palette.ink)
-                            .frame(width: 44, height: 44)
-                            .background(Palette.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        Image("i3d-einstellungen").resizable().scaledToFit().frame(width: 42, height: 42)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
                             Text(T("Verträge, Rechnungen, Lohn, Kontrollen und mehr")).font(Typo.small).foregroundStyle(Palette.soft)
@@ -276,7 +269,7 @@ struct SettingsView: View {
                     NavigationLink {
                         InboxView()
                     } label: {
-                        RowLabel(symbol: "tray.fill", title: T("Eingang"), showsChevron: true, badge: state.inboxUnread)
+                        RowLabel(symbol: "tray.fill", title: T("Nachrichten"), showsChevron: true, badge: state.inboxUnread)
                             .padding(.horizontal, 12)
                     }
                     NavigationLink {
@@ -359,10 +352,7 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
 
                 HStack(spacing: 14) {
-                    Image(systemName: "globe")
-                        .font(.system(.title3, design: .default, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .frame(width: 30)
+                    Image(RowLabel.image3D["globe"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
                     Text(T("Sprache"))
                         .font(Typo.body)
                         .foregroundStyle(Palette.ink)
@@ -378,10 +368,7 @@ struct SettingsView: View {
                 .padding(.horizontal, 4)
 
                 HStack(spacing: 14) {
-                    Image(systemName: "hand.tap.fill")
-                        .font(.system(.title3, design: .default, weight: .semibold))
-                        .foregroundStyle(Palette.ink)
-                        .frame(width: 30)
+                    Image(RowLabel.image3D["hand.tap.fill"] ?? "").resizable().scaledToFit().frame(width: 30, height: 30)
                     Toggle(isOn: $haptics) { Text(T("Haptik")).font(Typo.body).foregroundStyle(Palette.ink) }
                         .tint(Palette.live)
                 }

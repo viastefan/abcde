@@ -452,10 +452,17 @@ struct SitesResponse: Decodable {
 
 // MARK: - Chat
 
+struct ChatMate: Decodable, Equatable, Hashable { var name: String?; var email: String }
+
 struct ChatPerson: Decodable, Identifiable, Equatable, Hashable {
     var name: String?
     var email: String
     var role: String?
+    /// Gruppe: Objektname und wer mitliest. `email` ist dann „room:…".
+    var site: String? = nil
+    var members: [ChatMate]? = nil
+
+    var isRoom: Bool { role == "room" }
 
     var id: String { email.lowercased() }
     var displayName: String { (name?.isEmpty == false ? name : nil) ?? email }
@@ -465,6 +472,7 @@ struct ChatLastMessage: Decodable, Equatable {
     var body: String?
     var createdAt: String?
     var fromEmail: String?
+    var fromName: String?
 }
 
 struct ChatConversation: Decodable, Identifiable, Equatable {
@@ -513,7 +521,7 @@ struct AppNotification: Decodable, Identifiable, Equatable {
     var isUnread: Bool { readAt == nil }
 }
 
-struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String? }
+struct NotificationRef: Decodable, Equatable { var type: String?; var id: String?; var email: String?; var mine: Bool? }
 
 struct NotificationsResponse: Decodable {
     var notifications: LossyList<AppNotification>?

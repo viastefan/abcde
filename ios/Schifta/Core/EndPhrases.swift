@@ -3,22 +3,22 @@ import Foundation
 /// Abschluss-Sätze zum Schichtende (wie im Web, immer ein anderer, ohne direkte Wiederholung).
 enum EndPhrases {
     private static let de = [
-        "Alles erledigt. Jetzt ist Feierabend – deiner.", "Gute Arbeit. Der Rest des Tages gehört dir.",
-        "Geschafft – und gut gemacht, wie immer.", "Deine Schicht ist im Kasten. Zeit für dich.",
+        "Alles erledigt. Jetzt beginnt dein Feierabend.", "Gute Arbeit. Der Rest des Tages gehört dir.",
+        "Geschafft, und gut gemacht, wie immer.", "Deine Schicht ist im Kasten. Zeit für dich.",
         "Alles an seinem Platz. Du kannst loslassen.", "Starke Arbeit heute. Ruh dich aus.",
         "Du hast heute wieder den Unterschied gemacht.", "Schicht geschafft, Kopf frei. Schönen Feierabend!",
-        "Deine Sorgfalt sieht man – auch heute wieder.", "Der Tag ist rund – dank dir.",
+        "Deine Sorgfalt sieht man, auch heute wieder.", "Der Tag ist rund, dank dir.",
         "Verlässlich wie immer. Schönen Feierabend!", "Du kannst stolz auf heute sein.",
-        "Ruhe dich aus. Du hast es dir verdient.", "Heute lief es – weil du da warst.",
+        "Ruhe dich aus. Du hast es dir verdient.", "Heute lief es, weil du da warst.",
     ]
     private static let en = [
         "All done. Now it's your time off.", "Good work. The rest of the day is yours.",
-        "Done – and well done, as always.", "Your shift is in the bag. Time for you.",
+        "Done, and well done, as always.", "Your shift is in the bag. Time for you.",
         "Everything in its place. You can let go.", "Strong work today. Get some rest.",
         "You made a difference again today.", "Shift done, head clear. Enjoy your evening!",
-        "Your care shows – again today.", "The day is complete – thanks to you.",
+        "Your care shows, again today.", "The day is complete, thanks to you.",
         "Reliable as ever. Enjoy your evening!", "You can be proud of today.",
-        "Get some rest. You've earned it.", "It went well today – because you were there.",
+        "Get some rest. You've earned it.", "It went well today, because you were there.",
     ]
     private static var last = -1
 

@@ -218,7 +218,13 @@ struct ReminderSettings: View {
         Card(padding: 18) {
             VStack(alignment: .leading, spacing: 4) {
                 Toggle(isOn: Binding(get: { reminders.prefs.on }, set: { v in Task { await reminders.setOn(v) } })) {
-                    Text(T("Erinnerungen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    HStack(spacing: 14) {
+                        Image("i3d-glocke").resizable().scaledToFit().frame(width: 34, height: 34)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(T("Push auf diesem iPhone")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            Text(reminders.prefs.on ? T("An") : T("Aus")).font(Typo.small).foregroundStyle(Palette.soft)
+                        }
+                    }
                 }
                 .frame(minHeight: 48)
                 if reminders.denied {
@@ -229,17 +235,17 @@ struct ReminderSettings: View {
                     .buttonStyle(PressStyle())
                 }
                 if reminders.prefs.on {
-                    row(T("Vor der Schicht"), $reminders.prefs.beforeShift)
+                    row("i3d-uhr", T("Vor der Schicht"), $reminders.prefs.beforeShift)
                     if reminders.prefs.beforeShift {
                         Picker(T("Vor der Schicht"), selection: $reminders.prefs.lead) {
                             ForEach([15, 30, 60], id: \.self) { Text(T("%d Min.", $0)).tag($0) }
                         }
                         .pickerStyle(.segmented).padding(.bottom, 8)
                     }
-                    row(T("Schicht nicht gestartet"), $reminders.prefs.notStarted)
-                    row(T("Pause dauert lange"), $reminders.prefs.longBreak)
-                    row(T("Schicht läuft noch"), $reminders.prefs.forgotten)
-                    row(T("Offene Aufgaben um 17 Uhr"), $reminders.prefs.tasks)
+                    row("i3d-kalender", T("Schicht nicht gestartet"), $reminders.prefs.notStarted)
+                    row("i3d-sanduhr", T("Pause dauert lange"), $reminders.prefs.longBreak)
+                    row("i3d-uhr", T("Schicht läuft noch"), $reminders.prefs.forgotten)
+                    row("i3d-aufgaben", T("Offene Aufgaben um 17 Uhr"), $reminders.prefs.tasks)
                 }
             }
             .tint(Palette.live)
@@ -249,7 +255,13 @@ struct ReminderSettings: View {
         .task { await reminders.refreshStatus() }
     }
 
-    private func row(_ title: String, _ value: Binding<Bool>) -> some View {
-        Toggle(isOn: value) { Text(title).font(Typo.body).foregroundStyle(Palette.ink) }.frame(minHeight: 44)
+    private func row(_ icon: String, _ title: String, _ value: Binding<Bool>) -> some View {
+        Toggle(isOn: value) {
+            HStack(spacing: 14) {
+                Image(icon).resizable().scaledToFit().frame(width: 30, height: 30).frame(width: 34)
+                Text(title).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(2)
+            }
+        }
+        .frame(minHeight: 52)
     }
 }

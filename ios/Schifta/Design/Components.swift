@@ -334,12 +334,12 @@ struct RowLabel: View {
         "envelope.fill": "i3d-chat",
         // Alle Zeilen in „Mehr" als 3D-Zeichen, gleiche Familie wie am Desktop (15.12.2026).
         "star.circle.fill": "i3d-pokal",
-        "eurosign.circle": "i3d-preise",
-        "eurosign.circle.fill": "i3d-preise",
+        "eurosign.circle": "i3d-geld",
+        "eurosign.circle.fill": "i3d-geld",
         "banknote": "i3d-rechnung",
-        "key": "i3d-freigabe",
-        "key.fill": "i3d-freigabe",
-        "airplane": "i3d-kalender",
+        "key": "i3d-schluessel",
+        "key.fill": "i3d-schluessel",
+        "airplane": "i3d-sanduhr",
         "dot.radiowaves.left.and.right": "i3d-team",
         "person.2.fill": "i3d-team",
         "lightbulb.fill": "i3d-zauber",
@@ -352,6 +352,11 @@ struct RowLabel: View {
         "doc.plaintext.fill": "i3d-rechnung",
         "signature": "i3d-vertrag",
         "chart.bar": "i3d-preise",
+        "globe": "i3d-chat",
+        "hand.tap.fill": "i3d-geraet",
+        "bell.fill": "i3d-glocke",
+        "link.badge.plus": "i3d-zauber",
+        "square.grid.2x2.fill": "i3d-einstellungen",
     ]
     let symbol: String
     let title: String
@@ -623,9 +628,9 @@ struct GlassTopEdge: View {
             let top = geo.safeAreaInsets.top
             VStack(spacing: 0) {
                 if top > 40 {
-                    Rectangle().fill(.ultraThinMaterial)
-                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.4), .init(color: .clear, location: 0.82)], startPoint: .top, endPoint: .bottom))
-                        .frame(height: top)
+                    Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.5))
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.72), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+                        .frame(height: top + 18)
                 }
                 Spacer(minLength: 0)
             }

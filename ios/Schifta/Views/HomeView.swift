@@ -74,6 +74,7 @@ struct HomeView: View {
                         greeting
                         NewsStrip()
                     }
+                    .padding(.bottom, -16)
 
                     if isLead { FirstStepsCard() }
 

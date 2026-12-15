@@ -73,7 +73,7 @@ struct SideMenu: View {
 
                 if state.lens == .client {
                     row("building.2", T("Objekte"), active: state.selectedTab == 0) { goTab(0) }
-                    row("tray", T("Eingang"), active: state.selectedTab == 1, badge: state.inboxUnread) { goTab(1) }
+                    row("tray", T("Nachrichten"), active: state.selectedTab == 1, badge: state.inboxUnread) { goTab(1) }
                     row("ellipsis", T("Mehr"), active: state.selectedTab == 2) { goTab(2) }
                 } else {
                 row("sun.max", T("Heute"), active: state.selectedTab == 0) { goTab(0) }
@@ -91,7 +91,7 @@ struct SideMenu: View {
                 row("airplane", T("Abwesenheiten")) { goRoute(.absences) }
                 row("eurosign.circle", T("Verdienst")) { goRoute(.earnings) }
                 row("key", T("Schlüssel")) { goRoute(.keys) }
-                row("bell", T("Eingang"), badge: state.inboxUnread) { goRoute(.inbox) }
+                row("bell", T("Nachrichten"), badge: state.inboxUnread) { goRoute(.inbox) }
                 if isLead { row("dot.radiowaves.left.and.right", T("Team live")) { goRoute(.team) } }
                 row("ellipsis", T("Mehr"), active: state.selectedTab == 4) { goTab(4) }
                 }

@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Schifta";
 "NSLocationWhenInUseUsageDescription" = "Schifta erfasst deinen Standort nur in dem Moment, in dem du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit. Es gibt keine Ortung im Hintergrund.";
+"NSMicrophoneUsageDescription" = "Schifta hört nur zu, wenn du das Gespräch mit Aven öffnest. Es wird keine Aufnahme gespeichert.";
+"NSSpeechRecognitionUsageDescription" = "Damit Aven versteht, was du sagst, wandelt Apple deine Worte in Text um.";

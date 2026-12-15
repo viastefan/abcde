@@ -67,9 +67,10 @@ struct ShiftEndOverlay: View {
             HStack(spacing: 14) {
                 if let p = ceremony.place, !p.isEmpty { SitePhotoBadge(name: p, size: 46) }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(ceremony.place ?? T("Schicht")).font(.system(size: 18, weight: .bold)).foregroundStyle(Palette.ink).lineLimit(2)
+                    Text(ceremony.place ?? T("Schicht")).font(.system(size: 18, weight: .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
                     Text(T("gearbeitet")).font(Typo.small).foregroundStyle(Palette.soft)
                 }
+                .layoutPriority(1)
                 Spacer(minLength: 8)
                 Text(ceremony.duration).font(.system(size: 22, weight: .heavy)).tracking(-0.5).monospacedDigit().foregroundStyle(Palette.ink)
                     .lineLimit(1).fixedSize()
@@ -170,8 +171,8 @@ private struct LetterRise: View {
     }
 }
 
-/// Iris wird zum Haken: Kugel aus Punkten, die entlang der Linie in einen kräftigen Haken
-/// fließt, der Rest legt sich als Ring darum.
+/// Iris wird zum Haken: Kugel aus Punkten, die entlang der Linie in einen kräftigen, runden
+/// Haken fließt. Runde Enden, runde Ecke, kein Ring darum (Stefan, 15.12.2026).
 struct DotSeal: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var size: CGFloat = 230
@@ -181,10 +182,9 @@ struct DotSeal: View {
 
     private static let count = 620
     private static let golden: Double = .pi * (3 - 5.0.squareRoot())
-    private static let a = CGPoint(x: -0.44, y: 0.03), b = CGPoint(x: -0.13, y: 0.35), c = CGPoint(x: 0.48, y: -0.33)
-    private static let lanes = 5, perLane = 27, ring = 84
+    /// Haken in Einheiten des Radius, dazu je Punkt sein Platz auf der Linie (0…1).
+    private static let dots: [(x: Double, y: Double, u: Double)] = checkDots()
     private static func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
-    private static func frac(_ v: Double) -> Double { v - v.rounded(.down) }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { ctx in
@@ -197,15 +197,45 @@ struct DotSeal: View {
         .accessibilityHidden(true)
     }
 
-    /// Punkt im Haken: u entlang der Linie, v quer dazu.
-    private static func mark(_ u: Double, _ v: Double) -> (Double, Double) {
-        let l1 = hypot(Double(b.x - a.x), Double(b.y - a.y)), l2 = hypot(Double(c.x - b.x), Double(c.y - b.y))
-        let cut = l1 / (l1 + l2)
-        let p = u < cut ? a : b, q = u < cut ? b : c
-        let k = u < cut ? u / cut : (u - cut) / (1 - cut)
-        let len = u < cut ? l1 : l2
-        let dx = Double(q.x - p.x), dy = Double(q.y - p.y)
-        return (Double(p.x) + dx * k - dy / len * v * 0.2, Double(p.y) + dy * k + dx / len * v * 0.2)
+    /// Linien in gleichem Abstand um die Mittellinie: so bleiben Enden und Ecke rund.
+    private static func checkDots() -> [(x: Double, y: Double, u: Double)] {
+        typealias P = (x: Double, y: Double)
+        let a: P = (-0.62, 0.04), b: P = (-0.19, 0.47), c: P = (0.66, -0.48)
+        let gap = 0.058
+        let l1 = hypot(b.x - a.x, b.y - a.y), l2 = hypot(c.x - b.x, c.y - b.y)
+        func near(_ p: P) -> (d: Double, u: Double) {
+            func seg(_ s: P, _ e: P, _ l: Double) -> (Double, Double) {
+                let k = clamp(((p.x - s.x) * (e.x - s.x) + (p.y - s.y) * (e.y - s.y)) / (l * l))
+                return (hypot(p.x - s.x - (e.x - s.x) * k, p.y - s.y - (e.y - s.y) * k), k * l)
+            }
+            let m = seg(a, b, l1), n = seg(b, c, l2)
+            return m.0 < n.0 ? (m.0, m.1 / (l1 + l2)) : (n.0, (l1 + n.1) / (l1 + l2))
+        }
+        func even(_ line: [P], closed: Bool) -> [P] {
+            let pts = closed ? line + [line[0]] : line
+            var at = [0.0]
+            for i in 1..<pts.count { at.append(at[i - 1] + hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)) }
+            let total = at[at.count - 1], n = max(1, Int((total / gap).rounded()))
+            var out: [P] = [], i = 1
+            for k in 0..<(closed ? n : n + 1) {
+                let s = total * Double(k) / Double(n)
+                while i < at.count - 1, at[i] < s { i += 1 }
+                let q = at[i] > at[i - 1] ? (s - at[i - 1]) / (at[i] - at[i - 1]) : 0
+                out.append((pts[i - 1].x + (pts[i].x - pts[i - 1].x) * q, pts[i - 1].y + (pts[i].y - pts[i - 1].y) * q))
+            }
+            return out
+        }
+        let w1 = atan2(b.y - a.y, b.x - a.x), w2 = atan2(c.y - b.y, c.x - b.x), h = Double.pi / 2
+        var all = even([a, b, c], closed: false)
+        for r in 1...3 {
+            let d = gap * Double(r)
+            func side(_ s: P, _ e: P, _ w: Double) -> [P] { (0...60).map { let k = Double($0) / 60; return (s.x + (e.x - s.x) * k + cos(w) * d, s.y + (e.y - s.y) * k + sin(w) * d) } }
+            func arc(_ p: P, _ from: Double, _ to: Double) -> [P] { (0...40).map { let w = from + (to - from) * Double($0) / 40; return (p.x + cos(w) * d, p.y + sin(w) * d) } }
+            let way = side(a, b, w1 + h) + arc(b, w1 + h, w2 + h) + side(b, c, w2 + h) + arc(c, w2 + h, w2 - h)
+                + side(c, b, w2 - h) + arc(b, w2 - h, w1 - h) + side(b, a, w1 - h) + arc(a, w1 - h, w1 - h - .pi)
+            all += even(way.filter { near($0).d > d - 0.0005 }, closed: true)
+        }
+        return all.map { ($0.x, $0.y, near($0).u) }
     }
 
     private func draw(_ g: inout GraphicsContext, _ canvas: CGSize, _ now: Double) {
@@ -227,39 +257,30 @@ struct DotSeal: View {
             let bx = cos(turn) * r * 0.82 * (2 - born)
             let by = (y * 0.95 - z * 0.3) * 0.82 * (2 - born)
 
-            let isCheck = i % 10 < 6
-            var tx = 0.0, ty = 0.0, wait = 0.0
-            if isCheck {
-                let n = (i * 7) % (Self.lanes * Self.perLane)
-                let u = (Double(n / Self.lanes) + 0.5) / Double(Self.perLane)
-                let v = Double(n % Self.lanes) / Double(Self.lanes - 1) - 0.5
-                (tx, ty) = Self.mark(u, v)
-                wait = 0.08 + u * 0.6
-            } else {
-                let w = Double((i * 5) % Self.ring) / Double(Self.ring) * 2 * .pi + t * 0.12
-                tx = cos(w); ty = sin(w)
-                wait = Self.frac(d * 0.381966) * 0.5
-            }
+            let spot = Self.dots[i % Self.dots.count]
+            let tx = spot.x, ty = spot.y, wait = 0.06 + spot.u * 0.6
             let raw = Self.clamp((after - wait) / 0.75)
             let k = 1 - pow(1 - raw, 3)
             let swirl = sin(.pi * raw) * 0.55
             let mx = bx + (tx - bx) * k, my = by + (ty - by) * k
             let x = (mx * cos(swirl) - my * sin(swirl)) * radius * pulse
             let yy = (mx * sin(swirl) + my * cos(swirl)) * radius * pulse
-            let ball = (1.3 + 1.5 * front) * unit, goal = (isCheck ? 3.7 : 2.3) * unit
+            let ball = (1.3 + 1.5 * front) * unit, goal = 4.0 * unit
             let dia = ball * (1 - k) + goal * k
             let rect = CGRect(x: cx + x - dia / 2, y: cy + yy - dia / 2, width: dia, height: dia)
             let path = Path(ellipseIn: rect)
             if k < 1 { g.fill(path, with: .color(Palette.ink.opacity((0.16 + 0.74 * front) * (1 - k) * born))) }
-            if k > 0 { g.fill(path, with: .color((isCheck ? Palette.live : Palette.ink).opacity((isCheck ? 1 : 0.42) * k))) }
+            if k > 0 { g.fill(path, with: .color(Palette.live.opacity(k))) }
         }
         let s = (after - 1.2) / 0.9
         guard s > 0, s < 1, !reduceMotion else { return }
-        for i in 0..<32 {
-            let w = Double(i) / 32 * 2 * .pi + Double(i % 3) * 0.07
-            let rr = radius * (1.08 + (1 - pow(1 - s, 3)) * (0.18 + Double(i % 4) * 0.05))
+        // Ein paar Punkte lösen sich vom Haken und verglühen.
+        for i in 0..<26 {
+            let p = Self.dots[(i * 37) % Self.dots.count]
+            let w = atan2(p.y, p.x) + Double(i % 5 - 2) * 0.14
+            let go = (1 - pow(1 - s, 3)) * (0.3 + Double(i % 4) * 0.1)
             let dia = (3.2 + Double(i % 3) * 1.2) * (1 - s * 0.5)
-            let rect = CGRect(x: cx + cos(w) * rr - dia / 2, y: cy + sin(w) * rr - dia / 2, width: dia, height: dia)
+            let rect = CGRect(x: cx + (p.x + cos(w) * go) * radius - dia / 2, y: cy + (p.y + sin(w) * go) * radius - dia / 2, width: dia, height: dia)
             g.fill(Path(ellipseIn: rect), with: .color((i % 4 == 0 ? Palette.ink : Palette.live).opacity((1 - s) * 0.9)))
         }
     }

@@ -15,7 +15,7 @@ struct AvenIris: View {
     var count: Int = 560
     var mood: Mood = .idle
     /// Formwechsel im Ruhezustand.
-    var morphs = true
+    var morphs = false
     /// 0…1 von außen gesteuert (Hochziehen), sonst läuft das Zusammensetzen von selbst.
     var progress: Double? = nil
 
@@ -44,7 +44,9 @@ struct AvenIris: View {
             let a = golden * d
             let x = cos(a) * r
             let z = sin(a) * r
-            let swell = 1 + 0.09 * sin(x * 2.3 + t * 0.55) * sin(y * 2.9 - t * 0.45) + 0.025 * sin(t)
+            // Weich verformt statt rund (Stefan, 15.12.2026), wie im Web.
+            let lobe = 0.22 * sin(x * 1.7 + t * 0.42) * cos(y * 1.4 - t * 0.33) + 0.15 * sin(z * 2.3 + y * 0.8 + t * 0.5 + 1.1)
+            let swell = 1 + lobe + 0.09 * sin(x * 2.3 + t * 0.55) * sin(y * 2.9 - t * 0.45) + 0.025 * sin(t)
             return SIMD3(x, y, z) * swell
         case .ring:
             let u = 2 * Double.pi * frac(d * 0.6180339887)
@@ -137,8 +139,8 @@ struct AvenIris: View {
             var p = Self.point(f.from, i, count, t)
             if k > 0 { p += (Self.point(f.to, i, count, t) - p) * k }
             if f.think > 0 {
-                // Ring, der sich sichtbar dreht.
-                let q = Self.point(.ring, i, count, t)
+                // Dieselbe Form, nur lebhafter und im Drehen: kein Ring, kein Zeichen.
+                let q = Self.point(.sphere, i, count, t * 2.6)
                 let a = t * 1.9
                 let turned = SIMD3(q.x * cos(a) - q.z * sin(a), q.y, q.x * sin(a) + q.z * cos(a))
                 p += (turned - p) * f.think
