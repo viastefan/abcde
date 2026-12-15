@@ -35,6 +35,7 @@ struct TeamView: View {
             }
             .pageBackground()
             .navigationTitle(members.count > 1 ? T("%d im Team", members.count) : T("Team"))
+            .toolbar { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } }
             .refreshable { await state.refreshCompany() }
             .task { await state.refreshCompany() }
         }
@@ -61,7 +62,7 @@ struct MemberCard: View {
     var body: some View {
         Card(padding: 18) {
             HStack(spacing: 14) {
-                Avatar(name: member.displayName)
+                Avatar(name: member.displayName, email: member.email)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(member.displayName)
                         .font(Typo.strong)
@@ -150,6 +151,7 @@ struct SitesView: View {
         }
         .pageBackground()
         .navigationTitle(T("Objekte"))
+        .toolbar { if !embedded { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } } }
         .refreshable { await load() }
         .task { await load() }
     }

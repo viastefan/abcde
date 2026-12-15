@@ -43,6 +43,10 @@ final class AppState: ObservableObject {
     @Published var phase: AppPhase = .launching
     @Published var me: MeUser?
     @Published var company: CompanyResponse?
+    /// Seitenmenü (15.12.2026): offen/zu, gewählter Tab und Ziel, das das Dashboard öffnen soll.
+    @Published var menuOpen = false
+    @Published var selectedTab = 0
+    @Published var homeRoute: HomeRoute?
     @Published var shifts: [Shift] = []
     @Published var tasks: [SchiftaTask] = []
     @Published var schedule: [ScheduleEntry] = []

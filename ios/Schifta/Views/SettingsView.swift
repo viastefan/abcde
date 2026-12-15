@@ -1,13 +1,21 @@
 import SwiftUI
 import UIKit
+import PhotosUI
 
 /// Mehr: Konto, weitere Bereiche, Sprache, Darstellung, Standort,
 /// Rechtliches, eigene Daten, Konto löschen, Abmelden, Version.
+struct ProfileResponse: Decodable {
+    struct Me: Decodable { var name: String?; var avatarUrl: String? }
+    var me: Me?
+}
+
 struct SettingsView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var language: L10n
     @Environment(\.openURL) private var openURL
 
+    @State private var avatarPick: PhotosPickerItem?
+    @State private var avatarBusy = false
     @State private var privacy: PrivacyOverview?
     @State private var exporting = false
     @State private var sharedFile: SharedFile?
@@ -73,7 +81,12 @@ struct SettingsView: View {
             }
             .pageBackground()
             .navigationTitle(T("Mehr"))
+            .toolbar { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } }
             .task { await loadPrivacy() }
+            .onChange(of: avatarPick) { _, item in
+                guard let item else { return }
+                Task { await uploadAvatar(item) }
+            }
         }
         .sheet(item: $sharedFile) { file in
             ShareSheet(items: [file.url])
@@ -94,12 +107,45 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: Profilfoto
+
+    private func uploadAvatar(_ item: PhotosPickerItem) async {
+        avatarBusy = true
+        defer { avatarBusy = false; avatarPick = nil }
+        guard let data = try? await item.loadTransferable(type: Data.self),
+              let url = PhotoEncoder.dataURL(from: data, maxSide: 640, quality: 0.8) else {
+            state.notice = T("Das Foto konnte nicht gelesen werden.")
+            return
+        }
+        do {
+            let res: ProfileResponse = try await state.api.request("PATCH", "api/profile", body: ["avatar": url])
+            if var me = state.me {
+                me.avatarUrl = res.me?.avatarUrl
+                state.me = me
+            }
+            await state.refreshCompany()
+        } catch {
+            state.notice = state.handle(error)
+        }
+    }
+
     // MARK: Karten
 
     private var accountCard: some View {
         Card(padding: 20) {
             HStack(spacing: 16) {
-                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 58)
+                PhotosPicker(selection: $avatarPick, matching: .images) {
+                    Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 64, email: state.me?.email)
+                        .overlay(alignment: .bottomTrailing) {
+                            Image(systemName: avatarBusy ? "hourglass" : "camera.fill")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(Palette.startGlyph)
+                                .frame(width: 24, height: 24)
+                                .background(Palette.ink, in: Circle())
+                                .offset(x: 3, y: 3)
+                        }
+                }
+                .accessibilityLabel(T("Profilfoto ändern"))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(state.me?.name ?? "")
                         .font(Typo.title)
@@ -137,6 +183,12 @@ struct SettingsView: View {
                         TimesheetView()
                     } label: {
                         RowLabel(symbol: "clock.fill", title: T("Stundenzettel"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        AbsencesView()
+                    } label: {
+                        RowLabel(symbol: "airplane", title: T("Abwesenheiten"), showsChevron: true)
                             .padding(.horizontal, 12)
                     }
                     if state.lens == .admin {

@@ -35,10 +35,7 @@ struct RootView: View {
 /// Ruhiger Start: nur das Zeichen, bis die Sitzung geprüft ist.
 struct LaunchView: View {
     var body: some View {
-        Image("BrandMark")
-            .resizable()
-            .scaledToFit()
-            .frame(width: 96, height: 96)
+        IrisOrb(size: 150)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .pageBackground()
             .accessibilityLabel(AppConfig.brandName)

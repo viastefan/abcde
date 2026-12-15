@@ -38,7 +38,7 @@ struct PlanView: View {
                     VStack(spacing: 12) {
                         SectionTitle(text: title(for: day.key))
                         ForEach(day.entries) { entry in
-                            PlanCard(entry: entry)
+                            PlanCard(entry: entry, clash: clash(of: entry, in: day.entries))
                         }
                     }
                 }
@@ -49,8 +49,30 @@ struct PlanView: View {
         }
         .pageBackground()
         .navigationTitle(T("Plan"))
+        .toolbar { if !embedded { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } } }
         .refreshable { await state.refreshSchedule() }
         .task { await state.refreshSchedule() }
+    }
+
+    private func minutes(_ t: String?) -> Int? {
+        guard let t, t.count >= 4 else { return nil }
+        let p = t.split(separator: ":")
+        guard p.count >= 2, let h = Int(p[0]), let m = Int(p[1]) else { return nil }
+        return h * 60 + m
+    }
+
+    /// Zwei Einsätze am selben Tag zur gleichen Zeit: „Überschneidung 10:00–12:00“.
+    private func clash(of entry: ScheduleEntry, in entries: [ScheduleEntry]) -> String? {
+        guard let s = minutes(entry.startTime) else { return nil }
+        let e = minutes(entry.endTime) ?? (s + 60)
+        for other in entries where other.id != entry.id {
+            guard let os = minutes(other.startTime) else { continue }
+            let oe = minutes(other.endTime) ?? (os + 60)
+            if s < oe && os < e {
+                return T("Überschneidung %@", other.timeRange)
+            }
+        }
+        return nil
     }
 
     private func title(for key: String) -> String {

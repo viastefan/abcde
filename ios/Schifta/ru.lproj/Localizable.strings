@@ -197,3 +197,8 @@
 "Niemand live" = "Никого онлайн";
 "%d von %d live" = "%d из %d онлайн";
 "Bereit" = "Готов";
+
+/* Plan overlap (15.12.2026) */
+"Überschneidung %@" = "Пересечение %@";
+"Menü" = "Меню";
+"Team live" = "Команда онлайн";

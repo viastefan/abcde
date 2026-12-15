@@ -12,6 +12,7 @@ struct HomeView: View {
     @State private var overview: [OverviewMember] = []
     /// Projekt-Filter wie im Web (Stefan, 14.12.2026): leer = alle Projekte.
     @AppStorage("schifta.activeSite") private var activeSite: String = ""
+    @State private var route: HomeRoute?
 
     private func inSite(_ name: String?) -> Bool {
         activeSite.isEmpty || (name ?? "").trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(activeSite) == .orderedSame
@@ -40,13 +41,18 @@ struct HomeView: View {
 
     private var isLead: Bool { state.lens == .admin }
 
+    /// Objekt für „Vor Ort": gewähltes Projekt, sonst das der heutigen Aufgabe bzw. des heutigen Einsatzes.
+    private var briefingSite: String? {
+        if !activeSite.isEmpty { return activeSite }
+        if let t = dueTasks.compactMap({ $0.siteName }).first(where: { !$0.isEmpty }) { return t }
+        return todayPlan.compactMap { $0.label }.first(where: { !$0.isEmpty })
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     greeting
-                    QuickStrip(isLead: isLead)
-                        .padding(.horizontal, -Metrics.pagePadding)
 
                     ShiftCard(
                         shift: state.activeShift,
@@ -61,6 +67,10 @@ struct HomeView: View {
 
                     TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
 
+                    if !isLead, let briefSite = briefingSite {
+                        SiteBriefingCard(site: briefSite)
+                    }
+
                     if isLead && !overview.isEmpty {
                         TeamCard(members: overview)
                     }
@@ -74,14 +84,6 @@ struct HomeView: View {
                         }
                     }
 
-                    if !todayShifts.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            SectionTitle(text: T("Heute gearbeitet"))
-                            ForEach(todayShifts) { shift in
-                                ShiftRowCard(shift: shift)
-                            }
-                        }
-                    }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 6)
@@ -93,8 +95,22 @@ struct HomeView: View {
                 await loadOverview()
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { ProjectMenu() }
-                ToolbarItem(placement: .topBarTrailing) { InboxBell() }
+                ToolbarItem(placement: .topBarLeading) { MenuButton() }
+                ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
+            }
+            .onChange(of: state.homeRoute) { _, r in
+                if let r { route = r; state.homeRoute = nil }
+            }
+            .navigationDestination(item: $route) { r in
+                switch r {
+                case .tasks: TasksView(embedded: true)
+                case .plan: PlanView(embedded: true)
+                case .hours: TimesheetView()
+                case .inbox: InboxView()
+                case .sites: SitesView(embedded: true)
+                case .team: LiveView(embedded: true)
+                case .absences: AbsencesView()
+                }
             }
             .task {
                 if let cached = state.api.cached(AdminOverview.self, key: "overview") {
@@ -133,7 +149,7 @@ struct HomeView: View {
             ? T("Heute ist alles erledigt.")
             : (openTasks.count == 1 ? T("1 offen, du packst das.") : T("%d offen, du packst das.", openTasks.count))
         return (Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun) + Text(" ") + Text(strong).foregroundStyle(Palette.ink) + Text(" " + soft).foregroundStyle(Palette.soft))
-            .font(.system(size: 30, weight: .black))
+            .font(.system(size: 30, weight: .heavy))
             .tracking(-0.8)
             .lineSpacing(-2)
             .fixedSize(horizontal: false, vertical: true)
@@ -226,7 +242,7 @@ struct TasksCard: View {
                         Circle().stroke(Palette.fill, lineWidth: 5)
                         Circle()
                             .trim(from: 0, to: frac)
-                            .stroke(Palette.live, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .stroke(Palette.ink, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                             .animation(.schifta, value: frac)
                         Text(due.isEmpty ? "0" : "\(done)/\(due.count)")
@@ -315,7 +331,7 @@ struct TeamCard: View {
                         HStack(spacing: 14) {
                             ForEach(members.sorted { ($0.active != nil ? 0 : 1) < ($1.active != nil ? 0 : 1) }) { m in
                                 VStack(spacing: 6) {
-                                    Avatar(name: m.displayName, size: 50)
+                                    Avatar(name: m.displayName, size: 50, email: m.email)
                                         .overlay(Circle().strokeBorder(m.active != nil ? Palette.live : .clear, lineWidth: 2.5).padding(-3))
                                     Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
                                         .font(.system(size: 14, weight: .semibold))
@@ -356,8 +372,11 @@ struct ShiftCard: View {
                 idle
                     .padding(24)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    // Flach, ohne Verlauf (Stefan, 14.12.2026, 12:22 Uhr).
-                    .background(Color(hex: 0xC2581F), in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .background(
+                        LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                    )
+                    .shadow(color: Color(hex: 0x963C12).opacity(0.35), radius: 22, y: 14)
             }
         }
         .animation(.schifta, value: shift?.status)
@@ -520,6 +539,8 @@ struct LocationIntroSheet: View {
 
 struct PlanCard: View {
     let entry: ScheduleEntry
+    /// Hinweis bei Überschneidung mit einem anderen Einsatz am selben Tag.
+    var clash: String? = nil
 
     var body: some View {
         Card(padding: 18) {
@@ -539,6 +560,12 @@ struct PlanCard: View {
                     Text(note)
                         .font(Typo.body)
                         .foregroundStyle(Palette.soft)
+                }
+                if let clash {
+                    Label(clash, systemImage: "exclamationmark.circle.fill")
+                        .font(Typo.small.weight(.bold))
+                        .foregroundStyle(Palette.danger)
+                        .padding(.top, 2)
                 }
             }
         }

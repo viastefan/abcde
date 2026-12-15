@@ -53,13 +53,13 @@ struct PrimaryButton: View {
     private var label: some View {
         HStack(spacing: 10) {
             if isLoading {
-                ProgressView().tint(Palette.paper)
+                ProgressView().tint(Palette.startGlyph)
             }
             Text(title)
                 .font(Typo.strong)
                 .multilineTextAlignment(.center)
         }
-        .foregroundStyle(Palette.paper)
+        .foregroundStyle(Palette.startGlyph)
         .frame(maxWidth: .infinity, minHeight: 30)
     }
 
@@ -82,7 +82,7 @@ struct PrimaryButton: View {
                 .buttonStyle(PressStyle())
             }
         }
-        .opacity(isEnabled ? 1 : 0.4)
+        .opacity(isEnabled ? 1 : 0.5)
         .disabled(isLoading || !isEnabled)
     }
 }
@@ -174,10 +174,13 @@ struct StatusDot: View {
     }
 }
 
-/// Gesicht als Anfangsbuchstaben.
+/// Gesicht: Profilbild, wenn die Person eins hat (Web-Regel), sonst Anfangsbuchstaben.
 struct Avatar: View {
+    @EnvironmentObject private var state: AppState
     let name: String
     var size: CGFloat = 44
+    /// E-Mail der Person: damit sucht der Avatar das Profilbild in Team und Profil.
+    var email: String? = nil
 
     private var initials: String {
         let parts = name.split(separator: " ").prefix(2)
@@ -185,13 +188,41 @@ struct Avatar: View {
         return letters.isEmpty ? "?" : letters.uppercased()
     }
 
-    var body: some View {
+    private var photoURL: URL? {
+        guard let email = email?.lowercased(), !email.isEmpty else { return nil }
+        var raw: String?
+        if state.me?.email.lowercased() == email { raw = state.me?.avatarUrl }
+        if raw == nil { raw = state.company?.members?.items.first { $0.email.lowercased() == email }?.avatarUrl }
+        guard let raw, !raw.isEmpty else { return nil }
+        if raw.hasPrefix("http") { return URL(string: raw) }
+        return URL(string: raw, relativeTo: AppConfig.baseURL)?.absoluteURL
+    }
+
+    private var fallback: some View {
         Text(initials)
             .font(.system(size: max(14, size * 0.36), weight: .bold))
             .foregroundStyle(Palette.ink)
             .frame(width: size, height: size)
             .background(Palette.fill, in: Circle())
-            .accessibilityHidden(true)
+    }
+
+    var body: some View {
+        Group {
+            if let url = photoURL {
+                AsyncImage(url: url) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFill()
+                    } else {
+                        fallback
+                    }
+                }
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+            } else {
+                fallback
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

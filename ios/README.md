@@ -1,18 +1,11 @@
 # Schifta für iOS — Bauanleitung (Mac)
 
-Die **native** Schifta-App: SwiftUI, Projekt per XcodeGen aus `project.yml`.
-Sie spricht **dieselbe API wie die Web-App** (`src/app/api/`): ein Backend,
-zwei Oberflächen. Kein WebView-Umschlag, alle Ansichten sind SwiftUI.
-
-Aussehen: warme Neutraltöne (Papier `#F4F3EE` hell, warmes Anthrazit
-`#141311` dunkel, nie Blaugrau), Schifta-Blau `#2545D3`, Kornblume
-`#8AAFF6`, Azur `#1A8CFF` (dunkel `#5EB0FF`) für alles, was gerade läuft,
-Gelb nur als kleiner Akzent. Kein Grün, kein Orange. Die runde Start-Taste
-ist im Hellen Schifta-Blau, im Dunkeln hell; die eine Haupttaste je Ansicht
-ist eine Kapsel in Tinte auf Papier. Karten ohne Rand und ohne Linien.
-Farben und Schrift stehen in `Schifta/Design/Theme.swift`.
-
-Was für die Einreichung bei Apple gilt, steht in **`STORE.md`**.
+Die **native** Schifta-App: SwiftUI, Projekt per XcodeGen aus `project.yml`
+(gleiches Muster wie bei Festag und Myulo). Sie spricht **dieselbe API wie
+die Web-App** (`src/app/api/`) — ein Backend, zwei Oberflächen. Kein
+WebView-Umschlag: alle Screens sind echte native SwiftUI-Screens im
+Schifta-Design (Weiß, Fast-Schwarz, schwarze Primär-Knöpfe) mit
+Liquid-Glass-Flächen, wo iOS 26 sie hergibt.
 
 > **Wichtig:** Bauen, Signieren und Hochladen geht **nur auf deinem Mac** —
 > auf dem Server gibt es kein Xcode. Der Code hier wurde sorgfältig von
@@ -24,8 +17,9 @@ Was für die Einreichung bei Apple gilt, steht in **`STORE.md`**.
 
 1. **Apple Developer Program** (99 $/Jahr) — nötig für TestFlight & App Store.
    Für Festag hast du den Account bereits.
-2. **Xcode 16 oder neuer** aus dem Mac App Store (Deployment-Target iOS 18,
-   Swift-Sprachmodus 5.9). Die App nutzt keine APIs, die erst iOS 26 kennt.
+2. **Xcode 26** aus dem Mac App Store (für die echten Liquid-Glass-APIs;
+   mit Xcode 15/16 baut die App auch, fällt aber auf die Material-Variante
+   zurück — siehe „Liquid Glass" unten).
 3. **XcodeGen**: `brew install xcodegen`
 
 ## Schritt für Schritt
@@ -88,55 +82,60 @@ Geräteverwaltung → deinem Developer-Konto vertrauen.
    anlegen (Bundle-ID `de.schifta.app`), Build erscheint nach kurzer
    Verarbeitung unter TestFlight.
 
-## Was die App kann
+## Was die App kann (Screens)
 
-Die Reiter hängen von der Rolle ab: Mitarbeit (Heute, Aufgaben, Plan, Chat,
-Mehr), Leitung (Heute, Team, Objekte, Chat, Mehr), Auftraggeber (Objekte,
-Eingang, Mehr).
+| Screen | Inhalt |
+|---|---|
+| **Welcome** | Minimal: Punktring-Logo + „Schifta", zentriert, ~1,6 s (Referenz-Regel), dann Sitzungs-Check |
+| **Anmelden** | Gleiches Konto wie die Web-App (Sitzungs-Cookie), darunter ehrlicher Vorschau-Einstieg ohne Konto |
+| **Heute** | Dashboard „Was heute ansteht" — **modular je Rolle**: Arbeitskraft (laufende Schicht, Aufgaben, erledigte Zeiten + Abschluss-Status), Admin (Team-Stand: anwesend/geplant/offene Aufgaben, Team-Liste, letzte Kontrollen), Client (eigene Objekte, letzte Kontrollen, Kontrolle eintragen) |
+| **Session** | Großer runder Timer (Netto-Zeit, Pausen/Fahrzeit getrennt wie im Web), Start/Pause/Weiter, Standort beim Schichtstart (Markierung statt Blockade, wie im Web), **Session-Story**: Momente mit Foto/Notiz/Zeit/Standort |
+| **Schicht-Abschluss** | Beim Schichtende oder nachträglich: Zustands-Skala (leicht / normal / stark verschmutzt) + Kurzkommentar — wie `closeout` der Web-API |
+| **Aufgaben** | Heutige + offene Aufgaben, Bereichs-Checklisten mit den 18 Bereichs-Icons in ihren Farben, Fortschritts-Ring, Abhaken per API |
+| **Kontrolle** | Historie der Rundgänge (Admin) und Auftraggeber-Kontrollen (Client) je Objekt; **Kontroll-Formular**: Objekt, Bereiche mit Häkchen + Zustand, Kommentar, Foto |
+| **Composer** | KI-Eingabeleiste unten (Heute + Session): versteht Schnellbefehle (Start · Pause · Weiter · Stopp) über die echte API; freie Sätze deutet aktuell der Parser der Web-App — die Leiste sagt das offen |
+| **Mehr** | Konto, Firma, Objekte, Vorschau-Status, Aktualisieren, Abmelden |
 
-| Ansicht | Datei | Inhalt | API |
-|---|---|---|---|
-| Start | `WelcomeView` | Zeichen, „Anmelden“, „Demo ansehen“ (als Leitung oder als Mitarbeiter), Datenschutz, Impressum | `POST /api/auth/demo` |
-| Anmelden | `LoginView` | E-Mail, Code mit sechs Ziffern, bei neuem Konto der Name | `POST /api/auth/code/request`, `POST /api/auth/code/verify`, `GET /api/auth/me` |
-| Heute (Mitarbeit) | `HomeView` | Schicht-Karte mit runder Start-Taste, Objekt wählen, laufende Uhr, Pause, Weiter, Beenden, heute Geplantes und Gearbeitetes | `GET/POST/PATCH /api/shifts`, `GET /api/schedule`, `GET /api/tasks` |
-| Heute (Leitung) | `LiveView` | Wer gerade arbeitet, wer Pause hat, wer geplant ist | `GET /api/admin/overview` |
-| Aufgaben | `TasksView` | Heute, noch offen, demnächst; Bereiche abhaken | `GET/PATCH /api/tasks` |
-| Plan | `PlanView` | Einsätze nach Tagen | `GET /api/schedule` |
-| Chat | `ChatView` | Personen, Verlauf, Senden, Nachricht melden, Person ausblenden | `GET/POST/PATCH /api/chat` |
-| Eingang | `InboxView` | Hinweise lesen, archivieren, alle gelesen | `GET/PATCH /api/notifications` |
-| Stundenzettel | `TimesheetView` | Monat, Summe, Schichten, PDF ansehen und teilen, Lohn | `GET /api/shifts`, `GET /api/export/pdf?kind=times`, `GET /api/wages?scope=mine` |
-| Team | `TeamView` | Menschen der Firma, Tipp öffnet den Chat | `GET /api/company` |
-| Objekte | `TeamView` (`SitesView`) | Objekte mit Adresse und Hinweis, Tipp öffnet Apple Karten | `GET /api/company`, `GET /api/sites` |
-| Mehr | `SettingsView` | Konto, Sprache (Deutsch, Englisch, Polnisch, Russisch), Darstellung, Standort, Datenschutz, Impressum, Hilfe, Daten exportieren, Konto löschen, Abmelden, Version | `GET/POST /api/privacy`, `POST /api/auth/logout` |
+## Daten — ehrlich
 
-## Daten
+- Echt angebunden: `POST /api/auth/login|logout`, `GET/POST/PATCH
+  /api/shifts` (Start, Pause, Stopp, Momente, Abschluss), `GET/PATCH
+  /api/tasks`, `GET /api/company`, `GET/POST /api/inspections`,
+  `GET /api/admin/overview`. Anmeldung per Sitzungs-Cookie (`tmax_session`),
+  das `URLSession` automatisch führt — kein Token im Code.
+- **Vorschau-Modus** (auf dem Anmelde-Screen und ohne Server): klar
+  gekennzeichnete Beispiel-Daten (`Core/DemoData.swift`) mit sichtbarem
+  Banner. Nichts davon geht an den Server.
+- Server-Basis steht in `Schifta/AppConfig.swift`
+  (`https://abcde-festag.vercel.app`) — nach dem Domain-Kauf dort auf
+  schifta.de umstellen.
 
-- Anmeldung per Sitzungs-Cookie (`tmax_session`), das `URLSession` führt.
-  Kein Token im Code, keine Schlüssel in der App.
-- Jede Liste zeigt zuerst den zuletzt geladenen Stand (`ResponseCache` in
-  `Core/APIClient.swift`, Ordner Caches) und lädt dann frisch. Abmelden
-  löscht ihn.
-- Die Demo ist die Demo des Servers (`POST /api/auth/demo`), keine
-  Beispiel-Daten im Bundle.
-- Standort: nur „Beim Verwenden“, nur im Moment von Start und Ende einer
-  Schicht, mit Erklärung vor der System-Frage. Ohne Erlaubnis arbeitet die
-  App genauso. Keine Kamera, keine Fotos.
-- Server-Basis und rechtliche Adressen stehen in `Schifta/AppConfig.swift`
-  (`https://cleum.vercel.app`). Nach einem Domain-Umzug dort ändern.
-- Sprachen: die deutschen Texte im Code sind die Schlüssel (`T("…")`,
-  `Core/L10n.swift`), Übersetzungen in `Schifta/<sprache>.lproj/`.
+## Liquid Glass — ehrliche API-Lage
+
+- Echtes Liquid Glass braucht **iOS 26**: `glassEffect`,
+  `GlassEffectContainer`, `.buttonStyle(.glass/.glassProminent)` und die
+  automatisch gläserne Tab-Bar. Diese APIs stecken in
+  `Schifta/Design/Glass.swift` hinter `#available(iOS 26.0, *)`.
+- Deployment-Target ist **iOS 18**: Auf iOS 18–25 fallen Glas-Flächen auf
+  `.ultraThinMaterial` + Haarlinie + weichen Schatten zurück — gleiche
+  Form, gleiche Radien (Karte 28, Composer 26).
+- Zum Kompilieren der iOS-26-Zweige braucht es das **iOS-26-SDK
+  (Xcode 26)**. Wer nur Xcode 15/16 hat: Deployment-Target in `project.yml`
+  auf 26.0 heben geht dort nicht — stattdessen Glass.swift-Fallback nutzen
+  (die `#available`-Zweige in Xcode als Fehler markieren und kurz
+  auskommentieren) oder gleich Xcode 26 installieren.
 
 ## Bekannte offene Punkte
 
-- **Nicht kompiliert, nie gestartet, nie gegen die echte API gelaufen.**
-  Die vollständige Liste steht in `STORE.md`, Abschnitt 4.
-- **Firma gründen, Team einladen, Einladung annehmen** gibt es in der App
-  noch nicht; das läuft im Web.
-- **Leitung:** Die Ansicht „Heute“ zeigt das Team. Eine eigene Schicht
-  startet die Leitung zurzeit im Web.
-- **Push:** nicht enthalten (kein `aps-environment` in den Entitlements).
-- **Melden im Chat** läuft per Mail, weil die API keine Melde-Route hat.
-- **App-Icon und Zeichen** stammen aus `public/brand/` der Web-App
-  (`Assets.xcassets/AppIcon.appiconset`, `BrandMark.imageset`).
-- Vor dem Store-Start: Bildschirmfotos (6,9 Zoll) aufnehmen, Übersetzungen
-  gegenlesen lassen.
+- **App-Icon:** `icon-1024.png` wurde aus dem Web-Icon (512 px)
+  hochskaliert — vor der Store-Einreichung als echtes 1024er neu rendern
+  (`scripts/gen-logo.mjs` im Web-Projekt bzw. Design-Export). Das Logo ist
+  laut Stand ohnehin „nicht final" (Stefan, 9. Dez. 2026).
+- **Push:** bewusst noch nicht enthalten (kein `aps-environment` in den
+  Entitlements) — kommt, wenn der Server APNs-Versand hat.
+- **Registrierung** läuft in der Web-App; die native App verweist ehrlich
+  darauf statt einen zweiten Weg zu bauen.
+- **Composer-KI:** Freie Sätze nativ deuten (gleicher Parser wie
+  `src/lib/aiparse.ts`) ist der nächste Ausbauschritt.
+- Vor dem Store-Start: Datenschutzerklärung + Support-URL in App Store
+  Connect pflegen, Screenshots (6,9") aufnehmen.

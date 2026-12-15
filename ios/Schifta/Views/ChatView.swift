@@ -56,7 +56,7 @@ struct ChatListView: View {
                         ForEach(hiddenList) { convo in
                             Card(padding: 18) {
                                 HStack(spacing: 14) {
-                                    Avatar(name: convo.person.displayName)
+                                    Avatar(name: convo.person.displayName, email: convo.person.email)
                                     Text(convo.person.displayName)
                                         .font(Typo.strong)
                                         .foregroundStyle(Palette.soft)
@@ -78,6 +78,7 @@ struct ChatListView: View {
             }
             .pageBackground()
             .navigationTitle(T("Chat"))
+            .toolbar { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } }
             .refreshable { await load() }
             .task { await load() }
         }
@@ -119,7 +120,7 @@ struct ConversationCard: View {
     var body: some View {
         Card(padding: 18) {
             HStack(spacing: 14) {
-                Avatar(name: convo.person.displayName)
+                Avatar(name: convo.person.displayName, email: convo.person.email)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(convo.person.displayName)
                         .font(Typo.strong)

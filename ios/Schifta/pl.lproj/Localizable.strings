@@ -197,3 +197,8 @@
 "Niemand live" = "Nikt na żywo";
 "%d von %d live" = "%d z %d na żywo";
 "Bereit" = "Gotowy";
+
+/* Plan overlap (15.12.2026) */
+"Überschneidung %@" = "Nakładanie się %@";
+"Menü" = "Menu";
+"Team live" = "Zespół na żywo";

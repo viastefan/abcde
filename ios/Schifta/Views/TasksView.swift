@@ -36,6 +36,7 @@ struct TasksView: View {
         }
         .pageBackground()
         .navigationTitle(T("Aufgaben"))
+        .toolbar { if !embedded { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } } }
         .refreshable { await state.refreshTasks() }
         .task { await state.refreshTasks() }
     }
