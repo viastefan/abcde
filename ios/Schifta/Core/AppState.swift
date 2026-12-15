@@ -329,10 +329,15 @@ final class AppState: ObservableObject {
 
     /// Pause, Weiter, Beenden: `PATCH /api/shifts` mit `action`.
     /// Standort geht nur beim Beenden mit.
+    @Published var endCeremony: EndCeremony?
+
     func shiftAction(_ action: String, shift: Shift) async {
         guard !busyShift else { return }
         busyShift = true
         defer { busyShift = false }
+        if action == "stop" {
+            endCeremony = EndCeremony(satz: EndPhrases.next(), duration: Fmt.duration(ms: shift.netMs()), place: shift.label)
+        }
         if action == "pause" || action == "resume" { upsert(optimistic(action, shift)) }
         var body: [String: Any] = ["id": shift.id, "action": action]
         if action == "stop", let geo = await location.currentPoint() {
@@ -341,7 +346,9 @@ final class AppState: ObservableObject {
         do {
             let res: ShiftResponse = try await api.request("PATCH", "api/shifts", body: body)
             if let updated = res.shift { upsert(updated) }
+            if action == "stop" { endCeremony?.done = true }
         } catch {
+            if action == "stop" { endCeremony = nil }
             notice = handle(error)
             await refreshShifts()
         }

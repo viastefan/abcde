@@ -58,6 +58,7 @@ struct EarningsView: View {
                         .font(Typo.small.weight(.semibold))
                         .foregroundStyle(Palette.soft)
                 }
+                if !loaded && res == nil { SkeletonCards(count: 3, height: 170) }
                 ForEach(res?.rows ?? []) { row in
                     Card(padding: 20) {
                         VStack(alignment: .leading, spacing: 10) {
@@ -106,7 +107,8 @@ struct EarningsView: View {
     }
 
     private func load() async {
-        do { res = try await state.api.get("api/wages/summary") } catch { _ = state.handle(error) }
+        if res == nil, let cached = state.api.cached(WageSummaryResponse.self, key: "wages") { res = cached }
+        do { res = try await state.api.get("api/wages/summary", cacheKey: "wages") } catch { _ = state.handle(error) }
         loaded = true
     }
 }

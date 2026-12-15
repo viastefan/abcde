@@ -56,6 +56,7 @@ struct ConnectorsNativeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 intro
+                clientsCard
                 addressCard
                 tokensCard
                 promptCard
@@ -97,6 +98,33 @@ struct ConnectorsNativeView: View {
                 .font(Typo.strong).foregroundStyle(Palette.ink)
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(Palette.fill, in: Capsule())
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    @Environment(\.openURL) private var openURL
+
+    /// Direkt in die KI-App springen, in der der Konnektor eingetragen wird.
+    private var clientsCard: some View {
+        Card(padding: 18) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("Konnektor einrichten")).font(Typo.section).foregroundStyle(Palette.ink)
+                Text(T("Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Schifta – Schichten planen, Aufgaben anlegen, Team fragen."))
+                    .font(Typo.small).foregroundStyle(Palette.soft)
+                HStack(spacing: 10) {
+                    clientButton("Claude", "https://claude.ai/settings/connectors")
+                    clientButton("ChatGPT", "https://chatgpt.com/#settings/Connectors")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func clientButton(_ title: String, _ url: String) -> some View {
+        Button { if let u = URL(string: url) { openURL(u) } } label: {
+            Label(title, systemImage: "arrow.up.right")
+                .font(Typo.strong).foregroundStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.ink, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }

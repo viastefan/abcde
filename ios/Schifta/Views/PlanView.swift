@@ -35,9 +35,7 @@ struct PlanView: View {
     private var content: some View {
         Group {
             if mode == 0 { listContent } else {
-                WebSectionView(section: nil, tab: "schedule")
-                    .ignoresSafeArea(edges: .bottom)
-                    .background(Palette.paper)
+                CalendarNativeView()
                     .pageTitle(T("Plan"))
                     .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
             }

@@ -182,6 +182,25 @@ struct SettingsView: View {
     private var areasCard: some View {
         if state.lens == .admin {
             NavigationLink {
+                ConnectorsNativeView()
+            } label: {
+                Card(padding: 18) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "link.badge.plus")
+                            .font(.system(size: 20, weight: .semibold)).foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(Palette.live, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("KI verbinden")).font(Typo.section).foregroundStyle(Palette.ink)
+                            Text(T("Claude, ChatGPT, Muse, Master-Prompt")).font(Typo.small).foregroundStyle(Palette.soft)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                    }
+                }
+            }
+            .buttonStyle(PressStyle())
+            NavigationLink {
                 AdminHubView()
             } label: {
                 Card(padding: 18) {

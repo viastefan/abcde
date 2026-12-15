@@ -8,11 +8,18 @@ struct UpcomingShiftsCard: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.openURL) private var openURL
 
+    @State private var detail: ShiftTarget?
+
+    /// Heute: was noch ansteht. Ist heute nichts mehr, nur die nächste Schicht.
     private var upcoming: [ScheduleEntry] {
         let today = Fmt.dayKey(Date())
-        return state.schedule
+        let nowText = Fmt.time(Date())
+        let sorted = state.schedule
             .filter { ($0.date ?? "") >= today }
             .sorted { ($0.date ?? "", $0.startTime ?? "") < ($1.date ?? "", $1.startTime ?? "") }
+        let todays = sorted.filter { $0.date == today && (($0.endTime ?? "").isEmpty || ($0.endTime ?? "") > nowText) }
+        if !todays.isEmpty { return Array(todays.prefix(2)) }
+        return Array(sorted.filter { $0.date != today }.prefix(1))
     }
 
     private func site(for entry: ScheduleEntry) -> JobSite? {
@@ -39,9 +46,13 @@ struct UpcomingShiftsCard: View {
     }
 
     var body: some View {
+        if state.activeShift == nil { list }
+    }
+
+    private var list: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
-                Text(T("Nächste Schichten"))
+                Text(upcoming.first?.date == Fmt.dayKey(Date()) ? T("Heute geplant") : T("Nächste Schicht"))
                     .font(.system(size: 24, weight: .heavy)).tracking(-0.6)
                     .foregroundStyle(Palette.ink)
                 Spacer()
@@ -58,6 +69,7 @@ struct UpcomingShiftsCard: View {
             }
             ForEach(Array(upcoming.prefix(4).enumerated()), id: \.element.id) { index, entry in
                 let site = site(for: entry)
+                Button { detail = .entry(entry) } label: {
                 Card(padding: 18) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .firstTextBaseline) {
@@ -91,8 +103,11 @@ struct UpcomingShiftsCard: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                }
+                .buttonStyle(PressStyle())
             }
         }
+        .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
     }
 }
 

@@ -5,6 +5,11 @@ struct RootView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var language: L10n
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("schifta.onboarded") private var onboardedEmails = ""
+
+    private var key: String { (state.me?.email ?? "").lowercased() }
+    private var seenOnboarding: Bool { key.isEmpty || onboardedEmails.split(separator: ",").contains(Substring(key)) }
+    private func markOnboarded() { if !key.isEmpty { onboardedEmails += (onboardedEmails.isEmpty ? "" : ",") + key } }
 
     var body: some View {
         Group {
@@ -15,8 +20,14 @@ struct RootView: View {
                 WelcomeView()
             case .signedIn:
                 MainTabView()
+                    .fullScreenCover(isPresented: Binding(get: { !seenOnboarding }, set: { _ in })) {
+                        OnboardingView { markOnboarded() }
+                            .environmentObject(state)
+                            .preferredColorScheme(state.theme.scheme)
+                    }
             }
         }
+        .overlay { if let c = state.endCeremony { ShiftEndOverlay(ceremony: c).id(c.id).transition(.opacity).zIndex(10) } }
         .id(language.code)
         .environment(\.locale, Locale(identifier: language.localeIdentifier))
         .tint(Palette.primary)

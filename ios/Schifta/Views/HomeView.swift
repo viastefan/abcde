@@ -14,6 +14,7 @@ struct HomeView: View {
     /// Projekt-Filter wie im Web (Stefan, 14.12.2026): leer = alle Projekte.
     @AppStorage("schifta.activeSite") private var activeSite: String = ""
     @State private var route: HomeRoute?
+    @State private var shiftTarget: ShiftTarget?
 
     private func inSite(_ name: String?) -> Bool {
         activeSite.isEmpty || (name ?? "").trimmingCharacters(in: .whitespaces).caseInsensitiveCompare(activeSite) == .orderedSame
@@ -52,7 +53,7 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 34) {
                     greeting
 
                     NewsStrip()
@@ -69,6 +70,12 @@ struct HomeView: View {
                         onResume: { act("resume") },
                         onEnd: { confirmEnd = true }
                     )
+                    .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .onTapGesture {
+                        if state.activeShift != nil { shiftTarget = .active }
+                        else if let e = todayPlan.first { shiftTarget = .entry(e) }
+                        else { shiftTarget = .idle }
+                    }
 
                     TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
 
@@ -138,6 +145,7 @@ struct HomeView: View {
                 }
             }
         }
+        .sheet(item: $shiftTarget) { target in ShiftDetailSheet(target: target) }
         .sheet(isPresented: $showLocationIntro) {
             LocationIntroSheet {
                 showLocationIntro = false
@@ -584,8 +592,16 @@ struct PlanCard: View {
     let entry: ScheduleEntry
     /// Hinweis bei Überschneidung mit einem anderen Einsatz am selben Tag.
     var clash: String? = nil
+    @State private var detail: ShiftTarget?
 
     var body: some View {
+        content
+            .contentShape(Rectangle())
+            .onTapGesture { detail = .entry(entry) }
+            .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
+    }
+
+    private var content: some View {
         Card(padding: 18) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(entry.timeRange.isEmpty ? T("Ohne Uhrzeit") : T("%@ Uhr", entry.timeRange))
