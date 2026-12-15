@@ -1,67 +1,24 @@
 "use client";
 
+import Link from "next/link";
 import { splitLead } from "@/lib/splitLead";
-import { useState } from "react";
 import { useT } from "@/lib/i18n/client";
 
-/**
- * Beweis (Website-Umbau 13.12.2026): die echte App im Geräte-Rahmen,
- * gestartet erst per Tipp. Ein Gedanke, eine Taste. Eingebettet wird nur
- * /demo-start (Demo-Sitzung); die Middleware erlaubt Framing nur dafür.
- */
+/** Beweis auf der Startseite: die echte App, ein Tipp führt auf die Spielwiese /probieren. */
 export default function DemoPlay() {
-  const [started, setStarted] = useState(false);
-  const [round, setRound] = useState(0);
   const { t } = useT();
-  const start = () => {
-    setStarted(true);
-    setRound((r) => r + 1);
-  };
-
   return (
-    <section id="demo" className="scroll-mt-28 py-20 sm:py-32">
-      <div className="grid items-center gap-12 md:grid-cols-2 md:gap-16">
-        <div>
-          <h2>{splitLead(t("site.demo.h2"))}</h2>
-          <button
-            type="button"
-            onClick={start}
-            className="site-btn mt-8 inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition"
-          >
-            {started ? t("site.demo.restart") : t("site.demo.start")}
-          </button>
-        </div>
-        <div className="site-keep mx-auto w-full max-w-[330px]">
-          <div className="relative aspect-[9/19] overflow-hidden rounded-[44px] bg-inkfix p-[10px]">
-            <div className="relative h-full w-full overflow-hidden rounded-[36px] bg-paper">
-              {started ? (
-                <iframe
-                  key={round}
-                  src="/demo-start"
-                  title={t("site.demo.frame")}
-                  className="h-full w-full border-0"
-                  allow="geolocation; camera; fullscreen"
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={start}
-                  className="block h-full w-full"
-                  aria-label={t("site.demo.start")}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/screens/admin-heute.png"
-                    alt={t("site.demo.imgAlt")}
-                    className="h-full w-full object-cover object-top"
-                    loading="lazy"
-                  />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+    <section id="demo" className="dp scroll-mt-28 py-20 sm:py-28">
+      <div className="dp-head">
+        <h2>{splitLead(t("site.demo.h2"))}</h2>
+        <Link href="/probieren" className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition">{t("site.demo.start")}</Link>
       </div>
+      <Link href="/probieren" className="dp-stage flaeche flaeche-blau site-keep" aria-label={t("site.demo.start")}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="dp-mac" src="/media/probieren/worker-mac.jpg" alt={t("site.demo.imgAlt")} loading="lazy" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="dp-phone" src="/media/probieren/free-handy.jpg" alt="" loading="lazy" />
+      </Link>
     </section>
   );
 }

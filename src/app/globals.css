@@ -11,6 +11,7 @@
 @import "./styles/day.css";
 @import "./styles/pages.css";
 @import "./styles/market.css";
+@import "./styles/site-mp.css";
 @import "./styles/light.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
@@ -4282,7 +4283,7 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 .thm-opt:active{transform:scale(.97)}
 .thm-opt.is-on{box-shadow:0 0 0 2.5px var(--color-primary,#171717)}
 .thm-prev{position:relative;display:flex;flex-direction:column;gap:6px;width:100%;aspect-ratio:4/5;border-radius:16px;padding:10px;overflow:hidden}
-.thm-prev.is-hell{background:#F5F2EC}
+.thm-prev.is-hell{background:#fff;box-shadow:inset 0 0 0 1.5px rgb(0 0 0/.08)}.thm-prev.is-hell .thm-card{background:#f0f0f3}
 .thm-prev.is-dunkel{background:#161513}
 .thm-bar{height:8px;width:55%;border-radius:999px;background:currentColor;opacity:.85}
 .thm-prev.is-hell{color:#1b1915}.thm-prev.is-dunkel{color:#EFEAE0}

@@ -22,3 +22,10 @@
 .dark img[src^="/icons3d/zauber.png"] { content: url("/icons3d/dunkel/zauber.png"); }
 .dark img[src^="/icons3d/schluessel.png"] { content: url("/icons3d/dunkel/schluessel.png"); }
 .dark img[src^="/icons3d/geld.png"] { content: url("/icons3d/dunkel/geld.png"); }
+/* Seitenleiste (Stefan, 15.12.2026): Das Zeichen der gewählten Seite leuchtet auf. */
+.sb-item img { transition: filter .3s cubic-bezier(.32,.72,0,1), transform .3s cubic-bezier(.3,1.5,.5,1); }
+.sb-item:hover img { filter: brightness(1.2) saturate(1.2); }
+.sb-item[aria-current="page"] img { filter: brightness(1.5) saturate(1.9); transform: scale(1.1); }
+.dark .sb-item img { filter: brightness(.88); }
+.dark .sb-item:hover img { filter: brightness(1.1); }
+.dark .sb-item[aria-current="page"] img { filter: brightness(1.42) saturate(1.45) drop-shadow(0 0 9px rgb(240 150 95/.5)); }

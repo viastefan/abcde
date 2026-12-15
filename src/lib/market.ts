@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from "crypto";
+import { marketSide, sideOf } from "./demo-room";
 import { distanceMeters } from "./geo";
 import { GIG_KINDS, RADII, TEAM_MAX, gigMinutes, overlaps, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
 import { notifyUser } from "./notify";
@@ -17,10 +18,10 @@ import type { Company, ScheduleEntry, StoredUser } from "./types";
  */
 export type Booking = PersonLite & { size: number; team?: { id: string; name: string; people: PersonLite[] }; status: BookingStatus; at: string; late?: boolean; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating };
 export type Gig = {
-  id: string; companyId: string; companyName: string; demo?: boolean; postedBy: string; title: string; kind: GigKind; date: string; start: string; end: string; pay: Pay; spots: number;
+  id: string; companyId: string; companyName: string; demo?: boolean | string; postedBy: string; title: string; kind: GigKind; date: string; start: string; end: string; pay: Pay; spots: number;
   mode: "sofort" | "auswahl"; note?: string; material: boolean; zip: string; city: string; lat: number; lng: number; address?: string; site?: string; cancelled?: boolean; createdAt: string; bookings: Booking[];
 };
-export type Person = PersonLite & { zip: string; city: string; lat: number; lng: number; radiusKm: number; kinds: GigKind[]; about?: string; active: boolean; demo?: boolean; createdAt: string; teamId?: string };
+export type Person = PersonLite & { zip: string; city: string; lat: number; lng: number; radiusKm: number; kinds: GigKind[]; about?: string; active: boolean; demo?: boolean | string; createdAt: string; teamId?: string };
 export type Team = { id: string; name: string; code: string; owner: string; people: PersonLite[]; createdAt: string };
 
 const low = (s: string) => s.trim().toLowerCase();
@@ -31,7 +32,7 @@ const teamPath = (id: string) => `tmax/market/teams/${id}.json`;
 export const txt = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 export class MarketError extends Error { constructor(message: string, public status = 400) { super(message); } }
 
-export const listGigs = async (demo: boolean) => (await listJson<Gig>("tmax/market/gigs/")).filter((g) => Boolean(g.demo) === demo);
+export const listGigs = async (side: string) => (await listJson<Gig>("tmax/market/gigs/")).filter((g) => sideOf(g.demo) === side);
 export const getGig = (id: string) => (/^[\w-]{8,64}$/.test(id) ? getJson<Gig>(gigPath(id)) : Promise.resolve(null));
 export const getPerson = (email: string) => getJson<Person>(personPath(email));
 export const getTeam = (id?: string) => (id ? getJson<Team>(teamPath(id)) : Promise.resolve(null));
@@ -85,7 +86,7 @@ export function placeOf(v: unknown): { zip: string; city: string; lat: number; l
   return hit ? { zip: hit.zip, city: hit.place, lat: hit.lat, lng: hit.lng } : null;
 }
 
-export async function savePerson(u: StoredUser, demo: boolean, raw: Record<string, unknown>): Promise<Person> {
+export async function savePerson(u: StoredUser, side: string, raw: Record<string, unknown>): Promise<Person> {
   const old = await getPerson(u.email);
   const place = raw.place ? placeOf(raw.place) : old;
   if (!place) throw new MarketError("Sag uns zuerst, wo du arbeitest.");
@@ -95,7 +96,7 @@ export async function savePerson(u: StoredUser, demo: boolean, raw: Record<strin
     radiusKm: RADII.includes(Number(raw.radiusKm)) ? Number(raw.radiusKm) : old?.radiusKm || 25,
     kinds: Array.isArray(raw.kinds) ? GIG_KINDS.filter((k) => (raw.kinds as unknown[]).includes(k)) : old?.kinds || [],
     ...("about" in raw ? (txt(raw.about, 300) ? { about: txt(raw.about, 300) } : {}) : old?.about ? { about: old.about } : {}),
-    active: typeof raw.active === "boolean" ? raw.active : old?.active ?? true, ...(demo ? { demo: true } : {}), createdAt: old?.createdAt || new Date().toISOString(), ...(old?.teamId ? { teamId: old.teamId } : {}),
+    active: typeof raw.active === "boolean" ? raw.active : old?.active ?? true, ...(side ? { demo: side } : {}), createdAt: old?.createdAt || new Date().toISOString(), ...(old?.teamId ? { teamId: old.teamId } : {}),
   };
   await putJson(personPath(u.email), next);
   return next;
@@ -120,7 +121,7 @@ export async function postGig(company: Company, u: StoredUser, raw: Record<strin
   const place = s ? null : placeOf(raw.place);
   if (!s && !place) throw new MarketError("Wo ist der Auftrag?");
   const gig: Gig = {
-    id: randomUUID(), companyId: company.id, companyName: company.name, ...(company.demo ? { demo: true } : {}), postedBy: low(u.email), title: txt(raw.title, 80) || "", kind, date, start, end, pay: { type, amount }, spots,
+    id: randomUUID(), companyId: company.id, companyName: company.name, ...(company.demo ? { demo: marketSide(company.ownerEmail, true) } : {}), postedBy: low(u.email), title: txt(raw.title, 80) || "", kind, date, start, end, pay: { type, amount }, spots,
     mode: raw.mode === "sofort" ? "sofort" : "auswahl", ...(txt(raw.note, 600) ? { note: txt(raw.note, 600) } : {}), material: raw.material !== false,
     zip: s?.zip || place?.zip || "", city: s?.city || place?.city || (s ? nearestPlace(s.lat, s.lng) : "") || (s ? (s.address || "").split(",").pop()?.replace(/\d+/g, "").trim() || "" : ""), lat: s?.lat ?? place!.lat, lng: s?.lng ?? place!.lng,
     ...(s ? { site: s.name, ...(s.address ? { address: s.address } : {}) } : txt(raw.address, 160) ? { address: txt(raw.address, 160) } : {}), createdAt: new Date().toISOString(), bookings: [],
@@ -131,7 +132,7 @@ export async function postGig(company: Company, u: StoredUser, raw: Record<strin
 
 /** Allen in der Nähe Bescheid sagen, die diese Arbeit suchen. */
 export async function announce(gig: Gig, staff: Set<string>) {
-  const people = (await listJson<Person>("tmax/market/people/")).filter((p) => p.active && Boolean(p.demo) === Boolean(gig.demo) && !staff.has(low(p.email)) && (!p.kinds.length || p.kinds.includes(gig.kind)) && distanceMeters(p, gig) <= p.radiusKm * 1000);
+  const people = (await listJson<Person>("tmax/market/people/")).filter((p) => p.active && sideOf(p.demo) === sideOf(gig.demo) && !staff.has(low(p.email)) && (!p.kinds.length || p.kinds.includes(gig.kind)) && distanceMeters(p, gig) <= p.radiusKm * 1000);
   for (const p of people.slice(0, 300)) {
     const pay = gig.pay.type === "fest" ? `${gig.pay.amount} €` : `${gig.pay.amount} €/h`;
     await notifyUser({ userEmail: p.email, kind: "market.new", title: `Neuer Auftrag in ${gig.city}`, body: `${gig.start} bis ${gig.end}, ${pay}, ${Math.max(1, Math.round(distanceMeters(p, gig) / 1000))} km entfernt` }).catch(() => undefined);
@@ -144,17 +145,17 @@ async function change(id: string, fn: (g: Gig) => Gig): Promise<Gig> {
   return saved;
 }
 
-export async function takeGig(id: string, u: StoredUser, asTeam: boolean, demo: boolean, employers: Set<string>): Promise<{ gig: Gig; booking: Booking }> {
+export async function takeGig(id: string, u: StoredUser, asTeam: boolean, side: string, employers: Set<string>): Promise<{ gig: Gig; booking: Booking }> {
   const me = await getPerson(u.email);
   if (!me) throw new MarketError("Leg zuerst dein Profil an, dann kannst du annehmen.", 409);
   const gig = await getGig(id);
-  if (!gig || Boolean(gig.demo) !== demo) throw new MarketError("Diesen Auftrag gibt es nicht mehr.", 404);
+  if (!gig || sideOf(gig.demo) !== side) throw new MarketError("Diesen Auftrag gibt es nicht mehr.", 404);
   if (employers.has(gig.companyId)) throw new MarketError("Das ist ein Auftrag deines eigenen Betriebs.", 403);
   const team = asTeam ? await getTeam(me.teamId) : null;
   if (asTeam && (!team || low(team.owner) !== low(u.email))) throw new MarketError("Für ein Team nimmt an, wer es gegründet hat.", 403);
   const people = team ? team.people : [{ email: low(u.email), name: u.name, ...(u.avatarUrl ? { avatarUrl: u.avatarUrl } : {}) }];
   // Niemand doppelt: andere Zusagen und der eigene Dienstplan.
-  const all = await listGigs(demo);
+  const all = await listGigs(side);
   for (const p of people) {
     const e = low(p.email);
     const who = people.length > 1 ? `${p.name.split(" ")[0]} hat` : "Du hast";

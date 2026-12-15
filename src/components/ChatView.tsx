@@ -154,7 +154,8 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
       }}
     />
   );
-  if (!wide && thread) return thread;
+  // Offenes Gespräch am Handy: Der Name steht oben, die Überschrift „Chat" wäre doppelt.
+  if (!wide && thread) return <div className="tc-only">{thread}</div>;
 
   const q = query.trim().toLowerCase();
   const shown = conversations.filter((c) => !q || c.person.name.toLowerCase().includes(q) || c.person.members?.some((m) => m.name.toLowerCase().includes(q)));

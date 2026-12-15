@@ -29,6 +29,8 @@ import SiteLangSwitch from "@/components/SiteLangSwitch";
 /** Such-Index des Menüs: Hauptnavigation + die wichtigsten Ziele. */
 const MENU_SEARCH: { href: string }[] = [
   ...SITE_NAV,
+  { href: "/probieren" },
+  { href: "/konnektoren" },
   { href: "/blog" },
   { href: "/sicherheit" },
   { href: "/docs" },

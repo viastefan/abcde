@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
+import { marketSide, sideOf } from "@/lib/demo-room";
 import { distanceMeters } from "@/lib/geo";
 import { announce, cancelGig, decideGig, employersIds, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
 import type { MarketData } from "@/lib/market-data";
@@ -25,7 +26,7 @@ async function who() {
   const me = s ? await findUser(s.email) : null;
   if (!s || !me) return null;
   const [own, works] = await Promise.all([adminCompanyOf(me), companyOfUser(me)]);
-  return { me, own, demo: Boolean(s.demo || own?.demo || works?.demo), client: me.memberRole === "client" && !own, employers: employersIds(me, own) };
+  return { me, own, demo: marketSide(own?.ownerEmail || me.email, Boolean(s.demo || own?.demo || works?.demo)), client: me.memberRole === "client" && !own, employers: employersIds(me, own) };
 }
 type Who = NonNullable<Awaited<ReturnType<typeof who>>>;
 
@@ -64,7 +65,7 @@ export async function GET(req: Request) {
   if (w.client) return bad("Der Marktplatz ist für Betriebe und Selbstständige.", 403);
   const places = new URL(req.url).searchParams.get("places");
   if (places !== null) return NextResponse.json({ places: searchPlaces(txt(places, 60), 6).map((p) => ({ zip: p.zip, city: p.place, state: p.state })) });
-  if (w.demo) await ensureDemoMarket(w.own);
+  if (w.demo) await ensureDemoMarket(w.own, w.demo);
   return NextResponse.json(await data(w, req));
 }
 
@@ -127,7 +128,7 @@ export async function POST(req: Request) {
       await tell(g.postedBy, "market.booked", `${w.me.name} kann doch nicht`, `${g.city}, ${day(g)}, ${g.start} bis ${g.end}. Der Platz ist wieder frei.`);
     } else if (action === "write" || action === "rate") {
       const g0 = await getGig(id);
-      if (!g0 || Boolean(g0.demo) !== w.demo) return bad("Diesen Auftrag gibt es nicht mehr.", 404);
+      if (!g0 || sideOf(g0.demo) !== w.demo) return bad("Diesen Auftrag gibt es nicht mehr.", 404);
       const lead = Boolean(w.own && g0.companyId === w.own.id);
       const person = lead ? low(txt(b.email, 120)) : email;
       const text = txt(b.text, 600);

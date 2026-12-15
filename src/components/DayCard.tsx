@@ -123,6 +123,8 @@ export default function DayCard({
   // Fertiges wandert nach fünf Minuten in die Zeiten (Stefan, 15.12.2026).
   const others = entries.filter((e) => e.id !== current?.id && !doneNames.has(nameOf(e).toLowerCase()));
   const [now, setNow] = useState(() => Date.now());
+  /** Nur die Taste, die man gedrückt hat, zeigt den Wartetext. */
+  const [ending, setEnding] = useState(false);
   useEffect(() => {
     setNow(Date.now());
     const i = window.setInterval(() => setNow(Date.now()), 10_000);
@@ -202,11 +204,11 @@ export default function DayCard({
                 )}
               </div>
               <div className="dc-btns" ref={rowRef}>
-                <button type="button" onClick={paused ? onResume : onPause} disabled={busy} className={paused ? "is-main" : ""}>
+                <button type="button" onClick={() => { setEnding(false); (paused ? onResume : onPause)(); }} disabled={busy} className={paused ? "is-main" : ""}>
                   {paused ? t("day.resume") : t("shift.pause")}
                 </button>
-                <button type="button" onClick={onEnd} disabled={busy} className={paused ? "" : "is-main"}>
-                  {busy ? t("shift.ending") : t("shift.end")}
+                <button type="button" onClick={() => { setEnding(true); onEnd(); }} disabled={busy} className={paused ? "" : "is-main"}>
+                  {busy && ending ? t("shift.ending") : t("shift.end")}
                 </button>
               </div>
             </div>

@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { findUser, hashPassword, saveUser, verifyPassword } from "./auth";
+import { DEMO_ROOMS, demoAccounts } from "./demo-room";
+import { DEMO_SITE_KITA, seedDemoWeek } from "./demo-week";
 import { companyById, companyOfOwner, createCompany } from "./company";
 import {
   ledgerPath,
@@ -11,7 +13,7 @@ import {
   type CoinKind,
   type GameReward,
 } from "./game";
-import { deleteJson, getJson, listJson, putJson } from "./store";
+import { deleteJson, getJson, listJson, listPaths, putJson, updateJson } from "./store";
 import type { Shift, StoredUser, Task } from "./types";
 
 /**
@@ -31,18 +33,17 @@ import type { Shift, StoredUser, Task } from "./types";
  * tragen das heutige Datum. So wirkt die Demo an jedem Tag lebendig,
  * statt auf dem Stand des ersten Anlegens einzufrieren.
  */
-export const DEMO_ADMIN_EMAIL = "demo-admin@beispiel.de";
-export const DEMO_WORKER_EMAIL = "demo-kerstin@beispiel.de";
-const DEMO_MARCO_EMAIL = "demo-marco@beispiel.de";
 /** Öffentliches Demo-Passwort (bewusst kein Geheimnis — Beispiel-Konto). */
 export const DEMO_PASSWORD = "Demo2026";
 
 const SITE_PRAXIS = { name: "Praxis Dr. Sommer", address: "Altstadt 12, 84028 Landshut", lat: 48.5442, lng: 12.1467 };
 const SITE_BUERO = { name: "Büro am Stadtpark", address: "Am Stadtpark 3, 84028 Landshut", lat: 48.5398, lng: 12.1521 };
 
-async function ensureUser(email: string, name: string, role: StoredUser["role"]): Promise<StoredUser> {
+async function ensureUser(email: string, name: string, role: StoredUser["role"], face = ""): Promise<StoredUser> {
+  const avatarUrl = face ? `/kugel/${face}.webp` : undefined; // Symbolbilder, Nachweis in public/kugel/CREDITS.md
   const existing = await findUser(email);
   if (existing) {
+    if (avatarUrl && !existing.avatarUrl) await saveUser(Object.assign(existing, { avatarUrl }));
     // Passwortloser Zugang (11.12.2026): Demo-Konten brauchen kein
     // Passwort mehr — der Einstieg läuft über den Demo-Button
     // (eigene Demo-Sitzung). Ein vorhandener Alt-Hash bleibt ungenutzt.
@@ -54,6 +55,8 @@ async function ensureUser(email: string, name: string, role: StoredUser["role"])
     email,
     passwordHash: await hashPassword(DEMO_PASSWORD),
     role,
+    ...(avatarUrl ? { avatarUrl } : {}),
+    lastLoginAt: new Date().toISOString(),
     createdAt: new Date().toISOString(),
   } as StoredUser;
   await saveUser(user);
@@ -62,7 +65,6 @@ async function ensureUser(email: string, name: string, role: StoredUser["role"])
 
 const berlinDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Europe/Berlin" });
 
-const DEMO_POINTER_PATH = "tmax/demo/pointer.json";
 const DEMO_SEED_TTL_MS = 2 * 3600 * 1000;
 
 /**
@@ -72,7 +74,8 @@ const DEMO_SEED_TTL_MS = 2 * 3600 * 1000;
  * Bei Marco zusätzlich: nur DIE eine jüngste laufende Schicht bleibt
  * offen, weitere laufende werden geschlossen. Legt nichts Neues an.
  */
-async function cleanupDemoDuplicates(): Promise<void> {
+async function cleanupDemoDuplicates(room = ""): Promise<void> {
+  const { worker: DEMO_WORKER_EMAIL, marco: DEMO_MARCO_EMAIL } = demoAccounts(room);
   const dedupe = async (email: string): Promise<Shift[]> => {
     const list = await listJson<Shift>(`tmax/shifts/${encodeURIComponent(email)}/`);
     const sorted = [...list].sort((a, b) => a.startAt.localeCompare(b.startAt));
@@ -115,7 +118,8 @@ async function cleanupDemoDuplicates(): Promise<void> {
   await Promise.all(closes);
 }
 
-export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: StoredUser }> {
+export async function ensureDemoData(room = ""): Promise<{ admin: StoredUser; worker: StoredUser }> {
+  const { admin: DEMO_ADMIN_EMAIL, worker: DEMO_WORKER_EMAIL, marco: DEMO_MARCO_EMAIL, lena: DEMO_LENA_EMAIL, pointer: DEMO_POINTER_PATH } = demoAccounts(room);
   // SCHNELLPFAD (Bug-Fix, Stefan, 11.12.2026, 16:06 Uhr — „Demo
   // starten ist ewig langsam"): Der volle Seed unten scannt bei JEDEM
   // Aufruf Firmen, Schichten, Aufgaben, Coin-Konto und Prämien über
@@ -139,15 +143,16 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
         // aufräumen (Nr. 152) — sonst blieben sie bis zum nächsten
         // Voll-Seed (max. 2 h) sichtbar. Nur Löschen/Schließen,
         // nichts Neues anlegen.
-        await cleanupDemoDuplicates().catch(() => undefined);
+        await cleanupDemoDuplicates(room).catch(() => undefined);
         return { admin: adminProbe, worker: kerstinProbe };
       }
     }
   }
 
-  const admin = await ensureUser(DEMO_ADMIN_EMAIL, "Demo Inhaber", "lead");
-  const kerstin = await ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo");
-  const marco = await ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo");
+  const admin = await ensureUser(DEMO_ADMIN_EMAIL, room ? "Petra Beispiel" : "Demo Inhaber", "lead", "p03");
+  const kerstin = await ensureUser(DEMO_WORKER_EMAIL, "Kerstin Beispiel", "solo", "p20");
+  const marco = await ensureUser(DEMO_MARCO_EMAIL, "Marco Beispiel", "solo", "p14");
+  const lena = await ensureUser(DEMO_LENA_EMAIL, "Lena Beispiel", "solo", "p13");
 
   let company = await companyOfOwner(admin.email);
   if (!company) company = await createCompany(admin, "Demo Reinigung GmbH");
@@ -159,17 +164,20 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
       // dazu (u. a. für die Rollen-Badges: „Putzfee" statt
       // „Mitarbeiter", Ansage Stefan, 11.12.2026).
       industry: "Reinigung",
+      // In den Räumen ist alles freigeschaltet, sonst probiert man nur die Hälfte.
+      ...(room ? { tarif: "ultra" as const } : {}),
       sites: (company.sites || []).length
         ? company.sites
         : [
             { id: randomUUID(), ...SITE_PRAXIS, radiusM: 200, clientEmail: "kunde@beispiel.de" },
             { id: randomUUID(), ...SITE_BUERO, radiusM: 200 },
+            { id: randomUUID(), ...DEMO_SITE_KITA, radiusM: 200 },
           ],
     };
     await putJson(`tmax/companies/${company.id}.json`, company);
   }
 
-  for (const w of [kerstin, marco]) {
+  for (const w of [kerstin, marco, lena]) {
     if (w.companyId !== company.id) {
       w.companyId = company.id;
       w.memberRole = "worker";
@@ -327,7 +335,7 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
     for (const t of todays) writes.push(deleteJson(`tmax/tasks/${t.id}.json`));
     DEMO_TASKS.forEach((tpl, i) => {
       const task: Task = {
-        id: randomUUID(),
+        id: `demo-aufgabe-${company.id.slice(0, 8)}-${todayStr}-${i}`,
         companyId: company.id,
         title: tpl.title,
         forEmail: tpl.forEmail,
@@ -424,5 +432,72 @@ export async function ensureDemoData(): Promise<{ admin: StoredUser; worker: Sto
   writes.push(putJson(DEMO_POINTER_PATH, { companyId: company.id, seededAt }));
 
   await Promise.all(writes);
+  // Plan, Antrag und Nachrichten einmal je Tag auffrischen.
+  if (!pointer || pointer.seededAt.slice(0, 10) !== seededAt.slice(0, 10)) await seedDemoWeek(company, room, lena);
   return { admin, worker: kerstin };
+}
+
+/** Beispiel-Konto für den Marktplatz: selbstständig, ohne Firma. */
+export async function ensureDemoFree(room = ""): Promise<StoredUser> {
+  const user = await ensureUser(demoAccounts(room).free, "Alex Beispiel", "solo", "p22");
+  if (user.freelance) return user;
+  const next = { ...user, freelance: true };
+  await saveUser(next);
+  return next;
+}
+
+/* ── Räume ──────────────────────────────────────────────────────────────
+   Zwölf Räume, reihum vergeben. Fertig vorbereitete gehen sofort raus, der
+   nächste wird danach im Hintergrund geleert und neu gefüllt. Sind alle
+   belegt, teilt man sich den, der am längsten nicht vergeben wurde. */
+type Room = { room: string; usedAt: number; ready?: boolean; busy?: number };
+const roomPath = (room: string) => `tmax/demo/room-${room}.json`;
+const ROOM_MS = 2 * 3600_000;
+
+const rooms = async (): Promise<Room[]> => Promise.all(DEMO_ROOMS.map(async (room) => (await getJson<Room>(roomPath(room))) || { room, usedAt: 0 }));
+const pick = (list: Room[]) => list.map((r) => ({ r, k: r.usedAt + Math.random() })).sort((a, b) => a.k - b.k)[0]?.r;
+
+export async function claimDemoRoom(): Promise<string> {
+  const all = await rooms();
+  // Ein fertiger Raum geht an genau einen Besucher, auch wenn zwei gleichzeitig kommen.
+  for (const r of all.filter((x) => x.ready).sort(() => Math.random() - 0.5)) {
+    let won = false;
+    await updateJson<Room>(roomPath(r.room), (cur) => ((won = Boolean(cur?.ready)) ? { room: r.room, usedAt: Date.now() } : undefined));
+    if (won) return r.room;
+  }
+  const got = pick(all.filter((r) => !r.busy || Date.now() - r.busy > 120_000)) || pick(all);
+  await putJson(roomPath(got.room), { room: got.room, usedAt: Date.now() });
+  if (got.usedAt && Date.now() - got.usedAt > ROOM_MS) await wipeRoom(got.room);
+  return got.room;
+}
+
+/** Nach der Vergabe: einen freien Raum vorbereiten, damit der Nächste nicht wartet. */
+export async function prepareDemoRoom(): Promise<void> {
+  const all = await rooms();
+  if (all.filter((r) => r.ready).length >= 2) return;
+  const free = (r: Room) => !r.ready && Date.now() - r.usedAt > ROOM_MS && (!r.busy || Date.now() - r.busy > 120_000);
+  const next = pick(all.filter(free));
+  if (!next) return;
+  let mine = false;
+  await updateJson<Room>(roomPath(next.room), (cur) => ((mine = free(cur || next)) ? { room: next.room, usedAt: next.usedAt, busy: Date.now() } : undefined));
+  if (!mine) return;
+  if (next.usedAt) await wipeRoom(next.room);
+  await Promise.all([ensureDemoData(next.room), ensureDemoFree(next.room)]);
+  await putJson(roomPath(next.room), { room: next.room, usedAt: next.usedAt, ready: true });
+}
+
+/** Alles löschen, was in diesem Raum entstanden ist. Fasst nur Daten an, die eindeutig zum Raum gehören. */
+async function wipeRoom(room: string): Promise<void> {
+  if (!DEMO_ROOMS.includes(room)) return;
+  const a = demoAccounts(room);
+  const companyId = (await getJson<{ companyId: string }>(a.pointer))?.companyId || "";
+  const company = companyId ? await companyById(companyId) : null;
+  // Nur die Beispiel-Firma genau dieses Raums, nie etwas anderes.
+  const id = company?.demo && company.ownerEmail === a.admin ? companyId : "";
+  const tag = encodeURIComponent(`.${room}@beispiel.de`);
+  const paths = await listPaths("tmax/");
+  const mine = new Set(paths.filter((p) => (p.includes("/demo-") && p.includes(tag)) || (id && p.includes(id)) || p === a.pointer));
+  for (const t of await listJson<Task>("tmax/tasks/")) if (id && t.companyId === id) mine.add(`tmax/tasks/${t.id}.json`);
+  for (const g of await listJson<{ id: string; demo?: boolean | string }>("tmax/market/gigs/")) if (g.demo === `demo-${room}`) mine.add(`tmax/market/gigs/${g.id}.json`);
+  await Promise.all([...mine].map((p) => deleteJson(p).catch(() => undefined)));
 }

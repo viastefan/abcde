@@ -147,8 +147,8 @@ export default function WeekView({ shifts, top }: { shifts: Shift[]; top?: React
         {days.filter((d) => d.dayShifts.length > 0 && (!openDay || openDay === d.date.toISOString())).reverse().map(({ date, ms, breakMs, dayShifts }) => (
           <section key={date.toISOString()}>
             <header>
-              <h3>{sameDay(date, today) ? "Heute" : date.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</h3>
-              <p>{breakMs >= 60000 ? `${formatDuration(breakMs)} Pause` : ""}<b>{formatDuration(ms)}</b></p>
+              <h3>{sameDay(date, today) ? "Heute" : date.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "short" })}</h3>
+              <p className="shrink-0 whitespace-nowrap">{breakMs >= 60000 ? `${formatDuration(breakMs)} Pause` : ""}<b>{formatDuration(ms)}</b></p>
             </header>
             <ul>
               {dayShifts.map((s) => {

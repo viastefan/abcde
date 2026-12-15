@@ -7,6 +7,7 @@ import ConnectorsBand from "@/components/ConnectorsBand";
 import FinaleBand from "@/components/FinaleBand";
 import SiteUmzug from "@/components/SiteUmzug";
 import SiteMenschen from "@/components/SiteMenschen";
+import SiteMarkt from "@/components/site/SiteMarkt";
 import SiteKi from "@/components/site/SiteKi";
 import IrisCharacter from "@/components/site/IrisCharacter";
 import SiteSicher from "@/components/site/SiteSicher";
@@ -87,6 +88,7 @@ export default function Home() {
           <DemoPlay />
           <IrisCharacter />
           <SiteKi />
+          <SiteMarkt />
           <SiteMenschen />
           <ConnectorsBand />
           <SiteSicher />

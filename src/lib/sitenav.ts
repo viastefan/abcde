@@ -4,7 +4,7 @@
 export const SITE_NAV = [
   { href: "/funktionen", label: "Funktionen" },
   { href: "/ki", label: "KI" },
-  { href: "/konnektoren", label: "Konnektoren" },
+  { href: "/marktplatz", label: "Marktplatz" },
   { href: "/reinigung", label: "Reinigung" },
   { href: "/preise", label: "Preise" },
   { href: "/faq", label: "Fragen" },

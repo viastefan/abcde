@@ -1,28 +1,25 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { createSessionToken, sessionCookieHeader } from "@/lib/auth";
-import { ensureDemoData } from "@/lib/demo";
+import { claimDemoRoom, ensureDemoData, ensureDemoFree, prepareDemoRoom } from "@/lib/demo";
+import { demoRoomOf } from "@/lib/demo-room";
+import { clientIp, rateLimitOk } from "@/lib/ratelimit";
+import { currentUser } from "@/lib/session";
 
 /**
- * Demo-Zugang vom ersten Screen („Demo ansehen"): Legt die Beispiel-Daten
- * bei Bedarf an und meldet direkt an — als Admin (Standard) oder als
- * Mitarbeiter ({ as: "worker" }). Die Sitzung trägt `demo: true`; die
- * Demo-Firma ist als solche markiert, echte Aktionen nach außen
- * (Mailversand) unterbleiben.
+ * Ausprobieren ohne Konto: { as: "lead" | "worker" | "free" }. Jeder Besucher
+ * bekommt seinen eigenen Raum mit Beispiel-Daten (lib/demo-room) und behält ihn
+ * beim Wechsel der Rolle, so sieht man beide Seiten derselben Firma. `fresh`
+ * nimmt einen neuen Raum. Die Sitzung trägt `demo: true`, nach außen geht nichts.
  */
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
-  const { admin, worker } = await ensureDemoData();
-  const user = body?.as === "worker" ? worker : admin;
-  const token = createSessionToken({
-    id: user.id,
-    email: user.email,
-    name: user.name,
-    role: user.role,
-    epoch: user.sessionEpoch || 0,
-    demo: true,
-  });
-  return NextResponse.json(
-    { ok: true, demo: true, role: user.role },
-    { headers: { "Set-Cookie": sessionCookieHeader(token) } },
-  );
+  const me = await currentUser().catch(() => null);
+  const have = me?.demo && body?.fresh !== true ? demoRoomOf(me.email) : "";
+  // Wer ungewöhnlich oft neu anfängt, landet im gemeinsamen Raum.
+  const room = have || ((await rateLimitOk(`demo:${clientIp(req)}`, 12, 60 * 60_000)) ? await claimDemoRoom() : "");
+  const { admin, worker } = await ensureDemoData(room);
+  const user = body?.as === "worker" ? worker : body?.as === "free" ? await ensureDemoFree(room) : admin;
+  if (!have) after(() => prepareDemoRoom().catch(() => undefined));
+  const token = createSessionToken({ id: user.id, email: user.email, name: user.name, role: user.role, epoch: user.sessionEpoch || 0, demo: true });
+  return NextResponse.json({ ok: true, demo: true, role: user.role }, { headers: { "Set-Cookie": sessionCookieHeader(token) } });
 }
