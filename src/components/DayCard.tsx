@@ -77,6 +77,8 @@ export default function DayCard({
   onOpen,
   onCalendar,
   onStart,
+  onPlace,
+  isAdmin,
   onPause,
   onResume,
   onEnd,
@@ -106,6 +108,10 @@ export default function DayCard({
   onOpen: (e: ScheduleEntry | null) => void;
   onCalendar: () => void;
   onStart: () => void;
+  /** Objekt wählen oder bei laufender Schicht ändern. */
+  onPlace?: () => void;
+  /** Die Leitung teilt sich selbst nicht ein: eigener Text im leeren Tag. */
+  isAdmin?: boolean;
   onPause: () => void;
   onResume: () => void;
   onEnd: () => void;
@@ -156,15 +162,18 @@ export default function DayCard({
       ))}
 
       {allDone ? (
+        <>
         <button type="button" className="dc-alldone" onClick={() => onOpen(null)}>
           <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="m7.4 12.4 3.1 3.1 6.1-6.6" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <span><b>{t("day.allDone")}</b>{t("day.allDoneSub")}</span>
         </button>
+          {onPlace && <button type="button" className="dc-move is-plain" onClick={onPlace}>{t("wo.more")}</button>}
+        </>
       ) : !shift && !current && !objectName ? (
         /* Wo heute gearbeitet wird, legt die Leitung im Plan fest: ohne Einsatz keine Suche. */
         <div className="dc-none">
-          <div className="min-w-0 flex-1"><h3>{t("day.noneTitle")}</h3><p>{t("day.noneSub")}</p></div>
-          <button type="button" onClick={onStart} disabled={busy}>{busy ? <span className="shift-start-spin" aria-hidden /> : t("day.startAnyway")}</button>
+          <div className="min-w-0 flex-1"><h3>{t(isAdmin ? "day.selfTitle" : "day.noneTitle")}</h3><p>{t(isAdmin ? "day.selfSub" : "day.noneSub")}</p></div>
+          <button type="button" onClick={onStart} disabled={busy}>{busy ? <span className="shift-start-spin" aria-hidden /> : t(isAdmin ? "plus.shift" : "day.startAnyway")}</button>
         </div>
       ) : (
         <div className={`dc-card ${shift ? (paused ? "is-paused" : "is-running") : "is-idle"}`} style={{ ["--obj" as string]: look.color }}>
@@ -213,6 +222,13 @@ export default function DayCard({
                 {t("plus.shift")}
               </button>
             </div>
+          )}
+
+          {onPlace && (
+            <button type="button" className="dc-move" onClick={onPlace}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.4" /></svg>
+              {t(!shift ? "wo.else" : shift.label ? "wo.change" : "wo.set")}
+            </button>
           )}
 
           {crew.length > 0 && (

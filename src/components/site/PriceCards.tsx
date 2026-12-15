@@ -1,25 +1,14 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import {
-  JAHR_BEZAHLTE_MONATE,
-  TARIFE,
-  TEAM_MINDEST_EUR,
-  TEAM_PREIS_EUR_PRO_PERSON,
-  ULTRA_MINDEST_EUR,
-  ULTRA_NEUKUNDEN_RABATT_PROZENT,
-  ULTRA_PREIS_EUR_PRO_PERSON,
-  euro,
-  jahresProMonat,
-  ultraAktionspreis,
-} from "@/lib/tarif";
+import { EINRICHTUNG_EUR, JAHR_BEZAHLTE_MONATE, TARIFE, einstieg, euro, jahresProMonat, proKopf } from "@/lib/tarif";
 import { useT } from "@/lib/i18n/client";
 
 /**
  * Tarif-Karten mit Monat/Jahr-Schalter (Stefan, 14.12.2026, 01:35 Uhr,
  * Vorbild festag.app): ein Pillen-Schalter mit gleitendem Daumen, die
  * Preise zählen beim Wechsel weich um. Jährlich = 12 Monate nutzen,
- * JAHR_BEZAHLTE_MONATE bezahlen; die Neukunden-Aktion gilt nur monatlich.
+ * JAHR_BEZAHLTE_MONATE bezahlen. Gezeigt wird der Preis je Mitarbeiter.
  */
 type Cycle = "monat" | "jahr";
 
@@ -37,11 +26,8 @@ export default function PriceCards() {
   const gratis = 12 - JAHR_BEZAHLTE_MONATE;
 
   const price = (id: "team" | "ultra") => {
-    const voll = (id === "ultra" ? ULTRA_PREIS_EUR_PRO_PERSON : TEAM_PREIS_EUR_PRO_PERSON) ?? 0;
-    const mindest = id === "ultra" ? ULTRA_MINDEST_EUR : TEAM_MINDEST_EUR;
-    if (yearly) return { now: jahresProMonat(voll), was: voll, year: voll * JAHR_BEZAHLTE_MONATE, minYear: mindest * JAHR_BEZAHLTE_MONATE };
-    if (id === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT) return { now: ultraAktionspreis() ?? voll, was: voll, year: 0, minYear: 0 };
-    return { now: voll, was: 0, year: 0, minYear: 0 };
+    const voll = proKopf(id) ?? 0;
+    return yearly ? { now: jahresProMonat(voll), was: voll } : { now: voll, was: 0 };
   };
 
   return (
@@ -77,11 +63,7 @@ export default function PriceCards() {
                 <p className="site-h3">{id === "free" ? "Free" : `Schifta ${TARIFE[id].name}`}</p>
                 {id === "team" && <span className="pc-pop">{t("site.preise.popular")}</span>}
               </div>
-              {id === "ultra" && !yearly && ULTRA_NEUKUNDEN_RABATT_PROZENT ? (
-                <p className="pc-deal mt-4 inline-flex h-8 items-center self-start rounded-full px-3 text-[14px] font-bold">
-                  {t("site.preise.neukunden", { p: ULTRA_NEUKUNDEN_RABATT_PROZENT })}
-                </p>
-              ) : id !== "free" && yearly ? (
+              {id !== "free" && yearly ? (
                 <p className="pc-deal mt-4 inline-flex h-8 items-center self-start rounded-full px-3 text-[14px] font-bold">
                   {t("site.preise.free2", { n: gratis })}
                 </p>
@@ -95,12 +77,13 @@ export default function PriceCards() {
               <p className="site-t mt-3">
                 {id === "free"
                   ? t("site.tarif.free.claim")
-                  : yearly && p
-                    ? t("site.preise.yearLine", { y: euro(p.year), m: euro(p.minYear) })
-                    : id === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT
-                      ? t("site.preise.ultraLine")
-                      : `${t("site.preise.perMonth", { p: euro(p?.now ?? 0) })}${t("site.preise.min", { p: id === "ultra" ? ULTRA_MINDEST_EUR : TEAM_MINDEST_EUR })}`}
+                  : yearly
+                    ? t("site.preise.yearLine", { m: euro(einstieg(id) * JAHR_BEZAHLTE_MONATE) })
+                    : t("site.preise.monthLine", { m: euro(einstieg(id)) })}
               </p>
+              {id !== "free" && (
+                <p className="mt-3 text-[16px] font-bold">{t("site.preise.setup", { p: euro(EINRICHTUNG_EUR[id]) })}</p>
+              )}
               <ul className="mt-8 flex flex-col gap-3">
                 {TARIFE[id].features.map((f, i) => (
                   <li key={f} className="flex items-start gap-3 text-[17px] font-semibold leading-[1.4]">

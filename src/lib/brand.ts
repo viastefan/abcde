@@ -29,15 +29,9 @@ export const BRAND = {
  * Bündel 3 (Primär #1a1916, Sekundär #6b6560) — das frühere
  * System-Blau #c2581f ist am 11. Dez. 2026 darauf vereinheitlicht.
  *
- * Logo (Entscheidung 11. Dez. 2026): das S-Band-Zeichen aus Stefans
- * Vorlage — zwei schwarze Band-Teile mit weissem Schlitz über dem
- * breiten Schriftzug „schifta", einfarbig Fast-Schwarz auf Creme/Weiß.
- * Kanonische Vektor-Daten: src/lib/logomark.ts; Komponente:
- * src/components/Logo.tsx; statische Dateien (public/brand/,
- * public/favicon.svg, public/icons/, OG-Bild) erzeugen
- * scripts/gen-logo.mjs + scripts/gen-logo-png.mjs. Das Punkte-Uhr-Logo
- * aus dem Marken-Paket ist verworfen (liegt nur noch dort als
- * verworfene Variante, nicht mehr im Produkt).
+ * Logo (15. Dez. 2026): nur der Schriftzug „Schifta" in Manrope 800, kein
+ * Zeichen. Komponente: src/components/Logo.tsx; alle Icons erzeugt
+ * scripts/gen_wordmark_icons.py. Die Iris gehört allein Aven.
  */
 
 export const mailFrom = () => `${BRAND.mailFromName} <${BRAND.mailAddress}>`;

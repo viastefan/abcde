@@ -243,6 +243,9 @@ export async function approveWage(company: Company, owner: StoredUser, actor: St
   return rec;
 }
 
+/** Freigabe oder Auszahlung eines Monats, falls es sie gibt. */
+export const getWage = (companyId: string, month: string, email: string) => getJson<WageRecord>(wagePath(companyId, month, email));
+
 export async function markPaid(
   company: Company,
   actor: StoredUser,

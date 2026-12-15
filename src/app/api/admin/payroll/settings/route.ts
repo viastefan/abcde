@@ -1,3 +1,4 @@
+import { logged } from "@/lib/logged";
 import { NextResponse } from "next/server";
 import { findUser, saveUser } from "@/lib/auth";
 import { companyMembers, companyOfUser, saveCompanyPayroll } from "@/lib/company";
@@ -52,7 +53,7 @@ function cleanTime(v: unknown): string | null {
   return typeof v === "string" && /^\d{2}:\d{2}$/.test(v) ? v : null;
 }
 
-export async function PUT(req: Request) {
+async function runPut(req: Request) {
   const ctx = await adminContext();
   if ("error" in ctx) return ctx.error;
   const body = await req.json().catch(() => ({}));
@@ -121,3 +122,5 @@ export async function PUT(req: Request) {
 
   return GET();
 }
+
+export const PUT = logged("lohn", runPut, () => "Lohn-Einstellungen geändert");

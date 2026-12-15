@@ -1,7 +1,7 @@
 "use client";
 
 import Iris, { type IrisState } from "./Iris";
-import { IrisLoader } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 
 /**
  * Gemeinsame Zustände der ganzen App (Bündel 5 · UI-Ausbau):
@@ -66,13 +66,13 @@ export function EmptyState({
 
 /** Lade-Gerüst: eine Karte in Karten-Form (für Listen-Anfänge). */
 export function SkeletonCard() {
-  return <IrisLoader className="rounded-card py-10 ring-1 ring-line" />;
+  return <WordLoader className="rounded-card py-10 ring-1 ring-line" />;
 }
 
 /** Lade-Gerüst: n Zeilen (Listen, Verläufe, Threads). */
 export function SkeletonRows({ rows = 3 }: { rows?: number }) {
   void rows;
-  return <IrisLoader />;
+  return <WordLoader />;
 }
 
 /** Einheitlicher Fehler-Hinweis (statt verstreuter danger-Absätze). */

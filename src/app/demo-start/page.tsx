@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import KiFigur from "@/components/KiFigur";
+import Logo, { WordLoader } from "@/components/Logo";
 
 /**
  * Demo-Einstieg für die Einbettung auf der Website (interaktive
@@ -63,7 +63,7 @@ export default function DemoStartPage() {
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-paper px-8 text-center">
-      <KiFigur variante="blau" zustand={failed || ask ? "ruhig" : "denken"} className="h-20 w-20" />
+      {failed || ask ? <Logo size={42} /> : <WordLoader size={30} text="Demo wird geladen" />}
       {ask && !go ? (
         <>
           <p className="max-w-[34ch] text-[17px] font-medium leading-[1.45] text-ink">Du bist als {ask} angemeldet. Zum Ausprobieren melden wir dich in diesem Browser ab.</p>
@@ -85,9 +85,7 @@ export default function DemoStartPage() {
             Nochmal versuchen
           </button>
         </>
-      ) : (
-        <p className="text-[15px] font-medium text-soft">Demo wird geladen …</p>
-      )}
+      ) : null}
     </main>
   );
 }

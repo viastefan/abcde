@@ -15,6 +15,7 @@ import { hm, myObjects, nextLabel, type MyObjectInfo } from "./MyObjects";
 import ObjectIcon from "./ObjectIcon";
 import PlaceCover from "./PlaceCover";
 import OnSite from "./OnSite";
+import { StartHere } from "./objects/ObjectFile";
 import RoomsPanel from "./RoomsPanel";
 import Sheet from "./Sheet";
 
@@ -91,6 +92,7 @@ export default function WorkerObjects({ userEmail }: { userEmail?: string }) {
           <div className="sd">
             <Cover name={open.site.name} live={open.crewNow} site={open.site} />
             <div className="sd-facts"><p><b>{open.site.name}</b>{addressOf(open.site)}</p></div>
+            <StartHere name={open.site.name} />
             <RoomsPanel site={open.site.name} />
             <OnSite site={open.site.name} />
             {coming.length > 0 && (

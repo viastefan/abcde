@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IrisLoop } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 import LeadHeading from "./LeadHeading";
 import MarketPlace, { type PlacePick } from "./MarketPlace";
 import { RADII } from "@/lib/market-data";
@@ -461,7 +461,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
             <>
               <LeadHeading strong="Mit deiner KI einrichten." soft="Kopiere diesen Text in Claude, ChatGPT, Cursor oder Codex. Der Zugang steht nur hier einmal vollständig." />
               <div className="fs-prompt">
-                {aiPrompt ? <pre>{aiPrompt}</pre> : <div className="grid place-items-center py-10"><IrisLoop size={40} /></div>}
+                {aiPrompt ? <pre>{aiPrompt}</pre> : <div className="grid place-items-center py-10"><WordLoader /></div>}
                 <button
                   type="button"
                   disabled={!aiPrompt}
@@ -526,7 +526,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
 
           {step === "done" && (
             <div className="fs-done">
-              <IrisLoop size={72} />
+              <WordLoader size={30} />
             </div>
           )}
           <button type="submit" hidden aria-hidden tabIndex={-1} />

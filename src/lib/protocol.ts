@@ -56,7 +56,9 @@ export type ProtocolKind =
   | "wage.revoke"
   | "employment.offer"
   | "employment.manual"
-  | "employment.sign";
+  | "employment.sign"
+  // Alles, was Wege über lib/logged.ts melden; refType = Bereich.
+  | "log";
 
 export type ProtocolEntry = {
   id: string;

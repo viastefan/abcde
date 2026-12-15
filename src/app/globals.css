@@ -329,24 +329,21 @@ h4,
   animation: logobreathe 11s ease-in-out infinite alternate;
 }
 
-/* Welcome-Splash: ruhiges Einatmen (Skala + Deckkraft), sonst nichts */
-@keyframes splash-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+/* Schriftzug „Schifta" und das Laden damit: ein Lichtband läuft durch die Buchstaben. */
+.wordmark { display: inline-block; font-family: var(--font-display); font-weight: 800; letter-spacing: -.045em; line-height: 1.15; color: var(--color-ink); user-select: none; white-space: nowrap; }
+.word-load {
+  --wl: color-mix(in srgb, var(--color-ink) 20%, transparent);
+  padding: 0 .06em; color: transparent; -webkit-text-fill-color: transparent;
+  background: linear-gradient(100deg, var(--wl) 38%, var(--color-ink) 50%, var(--wl) 62%) 100% 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  animation: word-load 1.5s cubic-bezier(.45, 0, .55, 1) infinite;
 }
-.splash-in {
-  animation: splash-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
+@keyframes word-load { to { background-position: 0 0; } }
+@keyframes splash-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.splash-in { animation: splash-in .5s cubic-bezier(.22, 1, .36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .splash-in {
-    animation: none;
-  }
+  .splash-in { animation: none; }
+  .word-load { animation: none; background: none; color: var(--color-soft); -webkit-text-fill-color: currentColor; }
 }
 
 /* Composer: rotierender Beispiel-Satz (sanft ein-/ausblenden + leicht steigen). */
@@ -1610,51 +1607,6 @@ h4,
     opacity: 1;
     transform: translateX(0);
   }
-}
-
-.fusion-dot {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  border-radius: 9999px;
-  /* GRAU-Regel (Stefan, 23:45 Uhr): Auch die Fusions-Punkte laufen
-     in dezentem Grau statt Blau — hell im Lightmode, angepasst im
-     Darkmode. */
-  background: #a8adb5;
-  transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.6);
-  animation: fusion-in 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.dark .fusion-dot {
-  background: #7e848e;
-}
-@keyframes fusion-in {
-  0% {
-    transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.55);
-  }
-  62% {
-    transform: translate(calc(-50% + var(--fx) * 1.06), calc(-50% + var(--fy) * 1.06)) scale(1.12);
-  }
-  100% {
-    transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy))) scale(1);
-  }
-}
-.fusion-glow {
-  position: absolute;
-  inset: 18px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(130, 135, 143, 0.16) 0%, rgba(130, 135, 143, 0) 68%);
-  opacity: 0;
-  animation: fusion-glow-in 0.9s ease-out 1.05s both;
-}
-@keyframes fusion-glow-in {
-  from { opacity: 0; transform: scale(0.7); }
-  to { opacity: 1; transform: scale(1); }
-}
-.fusion-label {
-  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .fusion-dot, .fusion-glow, .fusion-label { animation-duration: 0.01s; animation-delay: 0s; }
 }
 
 /* Eine Seitenbreite für den Desktop (Stefan, 13.12.2026): Kopfzeile und
@@ -3308,7 +3260,7 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
   font-weight: 700;
 }
 .lm-iris { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.lm-word { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.lm-word { font-size: 38px; font-weight: 800; letter-spacing: -0.045em; }
 .lm-dots {
   position: absolute;
   left: 0;
@@ -4664,26 +4616,6 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 @keyframes sb-rw-shine { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .sb-rw, .sb-rw-ic, .sb-rw-bar i { animation: none; } }
 
-/* Wunsch-Popup (13.12.2026): weiße Überschrift oben, großes ruhiges
-   Feld, Senden erst bei Eingabe (wächst weich heraus). */
-.wsh-h2 { font-size: 28px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: var(--color-ink); }
-.wsh-sub { margin-top: 8px; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--color-soft); }
-.wsh-box { margin-top: 20px; border-radius: 24px; background: var(--color-fill); padding: 6px; transition: box-shadow .3s cubic-bezier(.32,.72,0,1), background .3s; }
-.wsh-box:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, #171717 22%, transparent); }
-.dark .wsh-box:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, #f1ece3 26%, transparent); }
-.wsh-ta { display: block; width: 100%; min-height: 96px; resize: none; background: transparent; padding: 12px 14px 8px; font-size: 18px; font-weight: 600; line-height: 1.4; outline: none; color: var(--color-ink); }
-.wsh-ta::placeholder { color: var(--color-faint); }
-.wsh-foot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 0 6px 0 14px;
-  max-height: 0; opacity: 0; transform: translateY(6px); overflow: hidden;
-  transition: max-height .42s cubic-bezier(.32,.72,0,1), opacity .3s, transform .42s cubic-bezier(.32,.72,0,1), padding .42s; }
-.wsh-box.has-text .wsh-foot { max-height: 64px; opacity: 1; transform: none; padding-bottom: 6px; padding-top: 4px; }
-.wsh-count { font-size: 14px; font-weight: 600; color: var(--color-faint); font-variant-numeric: tabular-nums; }
-.wsh-send { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper);
-  font-size: 16px; font-weight: 700; transition: transform .2s cubic-bezier(.32,.72,0,1), opacity .2s; }
-.wsh-send:active { transform: scale(.94); }
-.wsh-send:disabled { opacity: .4; }
-@media (prefers-reduced-motion: reduce) { .wsh-foot { transition: none; } }
-
 /* KI-Space (Stefan, 13.12.2026): ein Ort für alles, was Iris kann —
    Kopf mit Iris + weißer Überschrift, farbige Kacheln mit 3D-Icons,
    ein großes Feld, Antwort als Karte. */
@@ -5251,12 +5183,10 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 .au-photo.is-on { opacity: 1; transform: scale(1.1); }
 .au-root .au-bg-dim { background: linear-gradient(180deg, rgba(250,250,250,.92) 0%, rgba(250,250,250,.55) 12%, rgba(250,250,250,0) 28%, rgba(250,250,250,0) 60%, rgba(250,250,250,.35) 100%); }
 .dark .au-root .au-bg-dim { background: linear-gradient(180deg, rgba(250,250,250,.92) 0%, rgba(250,250,250,.55) 12%, rgba(250,250,250,0) 28%, rgba(250,250,250,0) 60%, rgba(250,250,250,.35) 100%); }
-.au-root .au-brand { top: calc(var(--au-safe-top) + 12px); left: 18px; gap: 7px; font-size: 17px; font-weight: 800; letter-spacing: -.03em; color: #171410; }
-.au-root .au-brand svg, .au-root .au-brand canvas, .au-root .au-brand img { width: 22px; height: 22px; }
+.au-root .au-brand { top: calc(var(--au-safe-top) + 12px); left: 18px; font-size: 22px; font-weight: 800; letter-spacing: -.045em; color: #171410; }
 .au-root .au-start { border-radius: 48px 48px 0 0; padding-top: 14px; background: #fff; color: #171410; box-shadow: 0 -24px 60px -28px rgba(0,0,0,.35); }
 @media (max-width: 1023.98px) { .au-root .au-sheet { border-radius: 48px 48px 0 0; } }
 /* Anmelden hell: Iris-Zeichen dunkel statt hell */
-.au-root .au-brand svg { filter: invert(1) brightness(.2); }
 
 
 /* Eine Fläche für alle Mockups (Stefan, 15.12.2026): gestrichener Sand,

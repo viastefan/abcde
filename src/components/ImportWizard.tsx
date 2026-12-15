@@ -18,6 +18,7 @@
 import LeadHeading from "./LeadHeading";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IrisLoop } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 import Sheet from "./Sheet";
 
 type Kind = "employees" | "customers" | "sites" | "schedule" | "tasks" | "times";
@@ -605,7 +606,7 @@ export default function ImportWizard({ open, onClose, startKind, source = "", fi
             />
             {!ov && !error && (
               <div className="grid place-items-center py-14">
-                <IrisLoop size={56} />
+                <WordLoader />
               </div>
             )}
             {ov && (

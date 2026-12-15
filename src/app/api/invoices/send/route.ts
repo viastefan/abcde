@@ -1,3 +1,4 @@
+import { logged, von } from "@/lib/logged";
 import { NextResponse } from "next/server";
 import { mailLayout, sendMail } from "@/lib/mail";
 import { invoicePdf } from "@/lib/pdf";
@@ -10,7 +11,7 @@ const invoicePath = (email: string, id: string) =>
 const invoicePrefix = (email: string) => `tmax/invoices/${encodeURIComponent(email.toLowerCase())}/`;
 
 /** Rechnung als PDF-Anhang per Mail versenden. */
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
@@ -52,3 +53,5 @@ export async function POST(req: Request) {
   await putJson(invoicePath(user.email, invoice.id), invoice);
   return NextResponse.json({ invoice });
 }
+
+export const POST = logged("rechnung", runPost, (b) => `Rechnung verschickt${von(b.to, b.email)}`);

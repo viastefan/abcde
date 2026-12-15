@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { IrisLoader } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 
 /**
  * Fortschritt (Belohnungs-System, ausgebaut 13.12.2026): eigener Weg
@@ -145,7 +145,7 @@ export default function GameView({ isAdmin }: { isAdmin: boolean }) {
     return false;
   }
 
-  if (!me) return <IrisLoader className="py-16" text="Dein Fortschritt lädt …" />;
+  if (!me) return <WordLoader className="py-16" text="Dein Fortschritt lädt …" />;
 
   const open = admin?.redemptions.filter((r) => r.status === "angefragt") || [];
   const active = admin?.redemptions.filter((r) => r.status === "aktiv") || [];

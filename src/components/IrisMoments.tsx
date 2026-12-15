@@ -128,32 +128,9 @@ export function IrisSuccess({
   );
 }
 
-/** Lade-Zustand: kleine, lebendige Iris mit Text. `inline` = Zeile statt Spalte. */
-export function IrisLoader({
-  text = "Einen Moment …",
-  size = 30,
-  inline = false,
-  className = "",
-}: {
-  text?: string;
-  size?: number;
-  inline?: boolean;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`flex items-center justify-center ${inline ? "flex-row gap-3 py-2" : "flex-col gap-2 py-6"} ${className}`}
-      role="status"
-      aria-live="polite"
-    >
-      <Iris state="thinking" tone="farben" size={size} />
-      <p className="animate-rise text-[13.5px] font-medium text-soft">{text}</p>
-    </div>
-  );
-}
-
 /**
- * Lade-Schleife nur aus Punkten (Regel Stefan, 13.12.2026): Ein Lade-
+ * Nur noch, wenn AVEN arbeitet (liest, denkt); sonst lädt WordLoader (Logo.tsx).
+ * Schleife nur aus Punkten (Regel Stefan, 13.12.2026): Ein Lade-
  * oder Übergangsbildschirm trägt KEINE Zusätze — kein Logo, kein Kopf,
  * keine Unterzeile. Die Punkte schreiben nacheinander immer andere
  * kurze Wörter, lösen sich dazwischen auf und finden zum nächsten,

@@ -1,3 +1,4 @@
+import { logged, txt, von } from "@/lib/logged";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/session";
@@ -60,7 +61,7 @@ function extraFields(body: Record<string, unknown>): Partial<Contract> {
 }
 
 /** Vertrag anlegen. */
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
@@ -91,7 +92,7 @@ export async function POST(req: Request) {
 }
 
 /** Ändern, kündigen, wieder aktivieren oder löschen — nur eigene Verträge. */
-export async function PATCH(req: Request) {
+async function runPatch(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
@@ -135,3 +136,7 @@ export async function PATCH(req: Request) {
   await putJson(contractPath(user.email, id), next);
   return NextResponse.json({ contract: next });
 }
+
+export const POST = logged("vertrag", runPost, (b) => `Vertrag angelegt${von(b.customer, b.title, b.site)}`);
+
+export const PATCH = logged("vertrag", runPatch, (b) => `Vertrag ${{ delete: "gelöscht", cancel: "gekündigt", activate: "aktiviert" }[txt(b.action)] || "geändert"}${von(b.customer, b.title, b.site)}`);

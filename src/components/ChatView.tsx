@@ -7,7 +7,7 @@ import { EmptyState } from "./UiStates";
 import { setChatTarget } from "@/lib/chat-context";
 import { useDetailLevel } from "@/lib/detail-nav";
 
-import { IrisLoader } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 import ChatThread, { ChatFace } from "./ChatThread";
 /**
  * Team-Chat (Bündel 3): Konversationsliste mit Ungelesen-Markierung,
@@ -130,7 +130,7 @@ export default function ChatView({ embedded = false }: { myName?: string; /** Im
     return () => window.removeEventListener("schifta:chat-sent", onSent);
   }, [openEmail, loadThread, loadOverview]);
 
-  if (hasCompany === null) return <IrisLoader className="py-10" />;
+  if (hasCompany === null) return <WordLoader className="py-10" />;
   if (!hasCompany) {
     return (
       <section>

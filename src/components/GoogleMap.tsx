@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import LightMap, { type LightMapMarker } from "./LightMap";
 import MapControls from "./MapControls";
 
-import { IrisLoader } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 /**
  * ECHTE Google-Maps-Karte (Stefan, 11.12.2026): Lädt die Google
  * Maps JavaScript API mit dem Env-Key (GOOGLE_MAPS_API_KEY über
@@ -230,7 +230,7 @@ export default function GoogleMap({
       )}
       {mode === "pruefen" && (
         <div className="absolute inset-0 grid place-items-center">
-          <IrisLoader size={26} text="Karte lädt …" />
+          <WordLoader size={26} text="Karte lädt …" />
         </div>
       )}
     </div>

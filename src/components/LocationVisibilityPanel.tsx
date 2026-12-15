@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { IrisLoader } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 
 /**
  * Standort — eigene Wahl (Team-Paket, 13.12.2026, Master-Prompt §3.2).
@@ -111,7 +111,7 @@ export default function LocationVisibilityPanel() {
     await load();
   }
 
-  if (!stand) return <div className="mt-6"><IrisLoader size={26} /></div>;
+  if (!stand) return <div className="mt-6"><WordLoader size={26} /></div>;
 
   const liveOn = stand.optIn && stand.visibility !== "none";
 

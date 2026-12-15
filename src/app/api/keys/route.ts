@@ -1,3 +1,4 @@
+import { logged, txt, von } from "@/lib/logged";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
@@ -38,7 +39,7 @@ export async function GET() {
 }
 
 /** Nur Leitung: anlegen, ausgeben, zurücknehmen, löschen. */
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const c = await ctx();
   if ("err" in c) return c.err;
   if (!c.admin) return NextResponse.json({ error: "Nur die Leitung verwaltet Schlüssel." }, { status: 403 });
@@ -98,3 +99,5 @@ export async function POST(req: Request) {
   await putJson(keyPath(c.company.id, key.id), key);
   return NextResponse.json({ ok: true, key });
 }
+
+export const POST = logged("schluessel", runPost, (b) => { const w = { add: "angelegt", issue: "ausgegeben", return: "zurückgenommen", remove: "gelöscht" }[txt(b.action)]; return w ? `Schlüssel ${w}${von(b.siteName, b.label)}` : null; });

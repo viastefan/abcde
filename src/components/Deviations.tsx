@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { IrisLoader } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 /**
  * Plan-Ist-Abgleich (Bündel 8): kompakte Abweichungs-Ansicht für den
  * Admin — je Einsatz Soll (Plan) gegen Ist (Start) mit Ampel-Punkt
@@ -102,7 +102,7 @@ export default function Deviations() {
         </span>
       </div>
       {rows === null ? (
-        <IrisLoader className="py-8" />
+        <WordLoader className="py-8" />
       ) : visible.length === 0 ? (
         <div className="flex flex-col items-center px-2 py-7 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}

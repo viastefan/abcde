@@ -900,3 +900,98 @@ html.embed #page-action-slot:empty{display:none}
 .zb li>img,.zb li>i{flex:none;width:48px;height:48px;border-radius:15px;object-fit:cover}.zb li>i{display:grid;place-items:center;background:color-mix(in srgb,currentColor 14%,transparent)}.zb li svg{width:21px;height:21px}
 .zb li p{flex:1;min-width:0;font-size:15px;font-weight:580;line-height:1.3;color:var(--color-soft)}.zb li b{display:block;font-size:16.5px;font-weight:730;letter-spacing:-.02em;color:var(--color-ink)}.zb time{flex:none;font-size:15px;font-weight:680;font-variant-numeric:tabular-nums;color:var(--color-soft)}
 @keyframes zb-grow{from{transform:scaleX(.2);opacity:0}}
+
+/* ── „Wo bist du gerade?" (StartPlace) ── */
+.wp-sheet { padding-bottom: 8px; }
+.wp-sheet h2 { font-size: 30px; line-height: 1.08; font-weight: 800; letter-spacing: -.035em; }
+.wp-sub { margin-top: 6px; font-size: 17px; font-weight: 600; color: var(--color-soft); }
+.wp-radar { position: relative; display: grid; place-items: center; height: 220px; margin-top: 18px; }
+.wp-radar i { position: absolute; width: 66px; height: 66px; border-radius: 50%; background: color-mix(in srgb, var(--color-live) 26%, transparent); animation: wp-ring 2.4s cubic-bezier(.2,.6,.3,1) infinite; }
+.wp-radar i:nth-child(2) { animation-delay: .8s; } .wp-radar i:nth-child(3) { animation-delay: 1.6s; }
+.wp-radar b { width: 26px; height: 26px; border-radius: 50%; background: var(--color-live); border: 5px solid #fff; box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
+@keyframes wp-ring { from { transform: scale(.4); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+.wp-best { margin-top: 20px; padding: 20px; border-radius: 34px; color: #fff; background: linear-gradient(155deg, color-mix(in srgb, var(--obj) 88%, #fff), var(--obj) 52%, color-mix(in srgb, var(--obj) 74%, #000)); animation: wp-in .5s cubic-bezier(.32,.72,0,1) both; }
+@keyframes wp-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+.wp-best-top { display: flex; align-items: center; gap: 14px; }
+.wp-best-top > span:not([aria-hidden]) { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 600; line-height: 1.35; color: rgb(255 255 255 / .86); }
+.wp-best-top b { display: block; font-size: 22px; line-height: 1.15; font-weight: 800; letter-spacing: -.025em; color: #fff; overflow-wrap: anywhere; }
+.wp-best-top em { display: inline; flex: none; align-self: flex-start; padding: 5px 11px; border-radius: 99px; font-size: 14px; font-style: normal; font-weight: 750; background: rgb(255 255 255 / .2); }
+.wp-best > button { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 58px; margin-top: 18px; border-radius: 99px; font-size: 18px; font-weight: 780; color: #171613; background: #fff; transition: transform .2s cubic-bezier(.32,.72,0,1); }
+.wp-best > button:active { transform: scale(.97); }
+.wp-or { margin: 22px 4px 0; font-size: 17px; font-weight: 750; }
+.wp-q { width: 100%; height: 50px; margin-top: 12px; padding: 0 20px; border-radius: 99px; font-size: 17px; font-weight: 600; background: color-mix(in srgb, var(--color-ink) 6%, transparent); outline: none; }
+.wp-rows { margin-top: 8px; }
+.wp-rows button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 8px; border-radius: 22px; text-align: left; transition: background-color .2s; }
+.wp-rows button:hover, .wp-rows button[aria-current] { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.wp-rows span:not([aria-hidden]) { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; color: var(--color-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wp-rows b { display: block; font-size: 17.5px; font-weight: 740; letter-spacing: -.015em; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; }
+.wp-rows em { flex: none; font-size: 15px; font-style: normal; font-weight: 700; color: var(--color-soft); font-variant-numeric: tabular-nums; }
+.wp-none { display: block; margin: 10px auto 0; padding: 12px 20px; border-radius: 99px; font-size: 16px; font-weight: 700; color: var(--color-soft); }
+.dc-move { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; height: 38px; margin-top: 12px; padding: 0 15px 0 12px; border-radius: 99px; font-size: 15px; font-weight: 720; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); transition: transform .2s cubic-bezier(.32,.72,0,1); }
+.dc-card .dc-move { position: relative; }
+.dc-move.is-plain { align-self: center; margin: 10px auto 2px; display: flex; padding: 0 18px; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.dc-move:active { transform: scale(.95); }
+.obj-go { display: inline-flex; align-items: center; gap: 9px; height: 52px; margin-top: 16px; padding: 0 24px 0 18px; border-radius: 99px; font-size: 17px; font-weight: 760; color: var(--color-paper); background: var(--color-ink); }
+
+/* ── Wunsch-Blatt ── */
+.wsh { display: flex; flex-direction: column; padding-bottom: 8px; }
+.wsh-ic { width: 84px; height: 84px; margin: 0 auto; object-fit: contain; animation: wsh-pop .6s cubic-bezier(.34,1.5,.5,1) both; }
+@keyframes wsh-pop { from { transform: translateY(16px) scale(.6) rotate(-14deg); opacity: 0; } }
+.wsh h2 { margin-top: 10px; text-align: center; font-size: 32px; line-height: 1.06; font-weight: 820; letter-spacing: -.04em; }
+.wsh-sub { max-width: 27em; margin: 8px auto 0; text-align: center; text-wrap: balance; font-size: 16.5px; line-height: 1.4; font-weight: 600; color: var(--color-soft); }
+.wsh-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 24px; }
+.wsh-kinds button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 6px 14px; border-radius: 26px; font-size: 15px; line-height: 1.2; font-weight: 720; background: color-mix(in srgb, var(--color-ink) 5%, transparent); transition: background-color .25s, color .25s, transform .25s cubic-bezier(.32,.72,0,1); }
+.wsh-kinds button:hover { background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
+.wsh-kinds button:active { transform: scale(.96); }
+.wsh-kinds button[aria-pressed=true] { color: var(--color-paper); background: var(--color-ink); }
+.wsh-kinds img { width: 40px; height: 40px; object-fit: contain; }
+.wsh-field { display: block; width: 100%; min-height: 136px; margin-top: 8px; padding: 18px 20px; resize: none; border-radius: 26px; font-size: 18px; line-height: 1.42; font-weight: 600; background: color-mix(in srgb, var(--color-ink) 5%, transparent); transition: background-color .25s; }
+.wsh-field:focus, .wsh-field:focus-visible { outline: none; box-shadow: none; background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
+.wsh-field::placeholder { color: var(--color-faint); }
+.wsh-go { height: 58px; margin-top: 12px; border-radius: 99px; font-size: 18px; font-weight: 780; color: var(--color-paper); background: var(--color-ink); transition: transform .2s cubic-bezier(.32,.72,0,1), opacity .25s; }
+.wsh-go:active { transform: scale(.98); } .wsh-go:disabled { opacity: .28; }
+.wsh-msg { margin-top: 12px; text-align: center; font-size: 16px; font-weight: 700; color: var(--color-danger); } .wsh-msg.is-ok { color: var(--color-live); }
+.wsh-mine { margin-top: 28px; } .wsh-mine h3 { font-size: 19px; font-weight: 780; letter-spacing: -.02em; }
+.wsh-mine li { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; }
+.wsh-mine li span { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--color-soft); }
+.wsh-mine li b { display: block; font-size: 17px; font-weight: 740; color: var(--color-ink); }
+.wsh-mine em { flex: none; padding: 5px 12px; border-radius: 99px; font-size: 14px; font-style: normal; font-weight: 720; background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.wsh-mine em.is-in_arbeit { color: var(--color-paper); background: var(--color-ink); } .wsh-mine em.is-live { color: #fff; background: var(--color-live); }
+
+/* ── Mein Tarif als Eingeladener ── */
+.tc-mine { margin-bottom: 18px; padding: 22px 24px; border-radius: 30px; background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.tc-mine b { font-size: 21px; font-weight: 790; letter-spacing: -.03em; }
+.tc-mine p { margin-top: 4px; font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--color-soft); }
+.tc-mine button { height: 48px; margin-top: 14px; padding: 0 22px; border-radius: 99px; font-size: 16px; font-weight: 750; color: var(--color-paper); background: var(--color-ink); }
+.tc-mine button.is-quiet { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
+
+/* ── Aven am Desktop (AvenDock) ── */
+.avd, .avd-btn { display: none; }
+@media (min-width: 1024px) {
+  .avd-btn { position: fixed; right: 26px; bottom: 26px; z-index: 45; display: flex; align-items: center; height: 70px; padding: 0 11px; border-radius: 99px; color: #f6f1e8; background: radial-gradient(120% 140% at 20% 0%, #4a3a2c, #211d19 55%, #171511); box-shadow: inset 0 1px 0 rgb(255 240 215 / .2), 0 18px 44px -12px rgb(40 24 8 / .5); transition: transform .5s cubic-bezier(.34,1.4,.5,1), opacity .3s; }
+  .avd-btn::before { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; background: conic-gradient(from 0deg, #f08a4b, #f6d9a8, #d9582c, #f08a4b); filter: blur(13px); opacity: .42; animation: avd-glow 5s ease-in-out infinite; }
+  @keyframes avd-glow { 50% { opacity: .2; transform: scale(.94); } }
+  .avd-btn:hover { transform: translateY(-3px); } .avd-btn:active { transform: scale(.95); }
+  .avd-btn.is-off { opacity: 0; transform: scale(.5); pointer-events: none; }
+  .avd-iris { display: grid; place-items: center; width: 46px; height: 46px; }
+  .avd-word { display: flex; align-items: center; gap: 10px; max-width: 0; overflow: hidden; white-space: nowrap; font-size: 17px; font-weight: 760; letter-spacing: -.015em; opacity: 0; transition: max-width .5s cubic-bezier(.32,.72,0,1), opacity .3s, margin .5s cubic-bezier(.32,.72,0,1); }
+  .avd-btn:hover .avd-word, .avd-btn:focus-visible .avd-word { max-width: 190px; margin: 0 10px 0 12px; opacity: 1; }
+  .avd-word kbd { padding: 3px 8px; border-radius: 8px; font: inherit; font-size: 14px; color: rgb(255 245 225 / .7); background: rgb(255 245 225 / .13); }
+  .avd { position: fixed; top: 14px; right: 14px; bottom: 14px; z-index: 46; display: flex; flex-direction: column; width: 420px; border-radius: 38px; background: var(--color-paper); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent), 0 34px 90px -30px rgb(0 0 0 / .38); transform: translateX(calc(100% + 40px)); visibility: hidden; transition: transform .6s cubic-bezier(.32,.72,0,1), visibility 0s .6s; }
+  .dark .avd { background: #211f1c; }
+  .avd.is-open { transform: none; visibility: visible; transition: transform .6s cubic-bezier(.32,.72,0,1), visibility 0s; }
+  .avd-x { position: absolute; top: 18px; right: 18px; z-index: 2; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: var(--color-soft); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+  .avd .aik { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; padding: 24px 22px 20px; scrollbar-width: none; }
+  .avd .aik-log { flex: 1; min-height: 0; max-height: none; overflow-y: auto; }
+  .avd .aik > * { flex-shrink: 0; } .avd .aik > .aik-log { flex-shrink: 1; }
+  .avd .aik-box { margin-top: auto; }
+  .avd .aik-grid { gap: 8px; margin-top: 16px; }
+  .avd .aik-tile { flex-direction: row; align-items: center; gap: 11px; min-height: 62px; padding: 10px 13px; border-radius: 22px; }
+  .avd .aik-tl { font-size: 15.5px; text-align: left; } .avd .aik-ic { width: 32px; height: 32px; flex: none; }
+  /* Breite Schirme: die Seite rückt zur Seite, nichts wird verdeckt. */
+  @media (min-width: 1280px) { main { transition: padding-right .6s cubic-bezier(.32,.72,0,1); } .aven-open main { padding-right: 434px !important; } }
+}
+@media (prefers-reduced-motion: reduce) { .wp-radar i, .wp-best, .wsh-ic { animation: none; } .avd, .avd-btn, .avd-word { transition: none; } .avd-btn::before { animation: none; } }
+.dc-move, .obj-go { justify-self: start; width: fit-content; }
+.avd .aik-foot { display: none; }
+.avd .aik-ta::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

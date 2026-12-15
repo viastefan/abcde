@@ -1,3 +1,4 @@
+import { logged, von } from "@/lib/logged";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyById, companyOfUser } from "@/lib/company";
@@ -44,7 +45,7 @@ export async function GET(req: Request) {
   });
 }
 
-export async function PUT(req: Request) {
+async function runPut(req: Request) {
   const session = await currentUser();
   const me = session ? await findUser(session.email) : null;
   if (!me) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
@@ -56,3 +57,5 @@ export async function PUT(req: Request) {
   if ("services" in body && !(Array.isArray(body.services) && body.services.length)) return NextResponse.json({ error: "Wähle mindestens eine Reinigungsart." }, { status: 400 });
   return NextResponse.json({ onsite: await saveOnSite(company.id, site.id, body, me.name, await loadOnSite(company, site)) });
 }
+
+export const PUT = logged("objekt", runPut, (b) => `Angaben vor Ort geändert${von(b.site)}`);

@@ -13,7 +13,7 @@
  * Alles Verändernde braucht immer die ausdrückliche Bestätigung der
  * Person (siehe /api/ai/ask) — auch in Ultra.
  */
-import { tarifIdOf, type TarifId } from "../tarif";
+import { tarifFuer, tarifIdOf, type TarifId } from "../tarif";
 
 export const READ_TOOLS = [
   "schifta_team_list",
@@ -83,6 +83,13 @@ export function aiPlanOf(company: { tarif?: string } | null | undefined): AiPlan
     abilities: ABILITIES.free,
     next: { tarif: "team", abilities: ABILITIES.team },
   };
+}
+
+/** Plan für eine Person: Firma oder eigenes Plus, das bessere gilt. Eigenes Plus zählt auf ein eigenes Kontingent. */
+export function aiPlanFor(user: { email: string; eigenerTarif?: string }, company: { id: string; tarif?: string } | null | undefined): { plan: AiPlan; meter: string } {
+  const tarif = tarifFuer(user, company);
+  const own = tarif !== tarifIdOf(company);
+  return { plan: aiPlanOf({ tarif }), meter: own || !company ? `p-${Buffer.from(user.email.toLowerCase()).toString("hex")}` : company.id };
 }
 
 /** Kleinster Tarif, in dem ein Werkzeug freigeschaltet ist. */

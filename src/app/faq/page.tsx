@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
-import { TEAM_PREIS_EUR_PRO_PERSON as TP, ULTRA_PREIS_EUR_PRO_PERSON as UP, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, STAFFEL_AB, TEAM_MINDEST_EUR, ULTRA_MINDEST_EUR, monatspreis } from "@/lib/tarif";
+import { EINRICHTUNG_EUR, STAFFEL_AB, einstieg, euro, monatspreis, proKopf } from "@/lib/tarif";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
@@ -12,7 +12,7 @@ const SITE_URL = (
 export const metadata: Metadata = {
   title: `Fragen & Antworten — ${BRAND.name}`,
   description:
-    "Echte Fragen zu Schifta, kurz beantwortet: Installation, Preis je Mitarbeiter, KI inklusive, Prüfsicherheit, Lohnbüro, Wechsel von einem anderen Tool, Standort und Offline-Betrieb.",
+    "Echte Fragen zu Schifta, kurz beantwortet: Installation, Preise, KI inklusive, Prüfsicherheit, Lohnbüro, Wechsel von einem anderen Tool, Standort und Offline-Betrieb.",
   alternates: { canonical: "/faq" },
   openGraph: {
     type: "website",
@@ -54,7 +54,7 @@ const groups: FaqGroup[] = [
     items: [
       {
         q: "Was kostet Schifta?",
-        a: `Der Start ist kostenlos. Plus kostet ${TP} € je Mitarbeiter im Monat, Ultra ${UP} € — ab dem ${STAFFEL_AB}. Mitarbeiter ${TEAM_STAFFEL_EUR} € bzw. ${ULTRA_STAFFEL_EUR} €, mindestens ${TEAM_MINDEST_EUR} € bzw. ${ULTRA_MINDEST_EUR} € im Monat, alle Preise netto. Bei 15 Mitarbeitern sind das ${monatspreis("team", 15)} € (Plus) oder ${monatspreis("ultra", 15)} € (Ultra). Den Rechner findest du auf der Preis-Seite.`,
+        a: `Der Start ist kostenlos. Plus kostet ${euro(proKopf("team") ?? 0)} je Mitarbeiter im Monat, Ultra ${euro(proKopf("ultra") ?? 0)}. Der Mindestpreis liegt bei ${euro(einstieg("team"))} bzw. ${euro(einstieg("ultra"))}, ab dem ${STAFFEL_AB}. Mitarbeiter wird es günstiger. Dazu kommt einmalig die Einrichtung: ${euro(EINRICHTUNG_EUR.team)} bzw. ${euro(EINRICHTUNG_EUR.ultra)}. Bei 15 Mitarbeitern sind das ${euro(monatspreis("team", 15))} oder ${euro(monatspreis("ultra", 15))} im Monat. Zahlst du jährlich, sind zwei Monate gratis. Alle Preise netto.`,
       },
       {
         q: "Wer zählt als Mitarbeiter?",

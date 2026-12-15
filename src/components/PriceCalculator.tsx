@@ -2,19 +2,10 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import {
-  euro,
-  monatspreis,
-  ULTRA_NEUKUNDEN_RABATT_PROZENT,
-  ultraAktionspreis,
-  STAFFEL_AB,
-  TARIFE,
-  TEAM_MINDEST_EUR,
-  TEAM_PREIS_EUR_PRO_PERSON,
-  ULTRA_MINDEST_EUR,
-  ULTRA_PREIS_EUR_PRO_PERSON,
-} from "@/lib/tarif";
+import { STAFFEL_AB, TARIFE, einstieg, euro, monatspreis, proKopf } from "@/lib/tarif";
 import { useT } from "@/lib/i18n/client";
+
+const MAX = 120;
 
 /**
  * Preis-Rechner (Anweisung „Preis pro Mitarbeiter", 13.12.2026):
@@ -27,8 +18,8 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
   const id = useId();
   const { t } = useT();
   const plus = monatspreis("team", n);
-  const ultra = monatspreis("ultra", n, ULTRA_NEUKUNDEN_RABATT_PROZENT || 0);
-  const pct = ((n - 1) / (80 - 1)) * 100;
+  const ultra = monatspreis("ultra", n);
+  const pct = ((n - 1) / (MAX - 1)) * 100;
 
   return (
     <div className="site-keep rounded-card bg-fill p-6 sm:p-10">
@@ -40,7 +31,7 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
         id={id}
         type="range"
         min={1}
-        max={80}
+        max={MAX}
         value={n}
         onChange={(e) => setN(Number(e.target.value))}
         className="price-range mt-6 w-full"
@@ -48,12 +39,7 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
         aria-valuetext={t("site.calc.valuetext", { n })}
       />
       <div className={`mt-8 grid gap-3 ${compact ? "sm:grid-cols-2" : "md:grid-cols-2"}`}>
-        {(
-          [
-            ["team", plus, TEAM_PREIS_EUR_PRO_PERSON, TEAM_MINDEST_EUR],
-            ["ultra", ultra, ultraAktionspreis() ?? ULTRA_PREIS_EUR_PRO_PERSON, Math.round(ULTRA_MINDEST_EUR * (100 - (ULTRA_NEUKUNDEN_RABATT_PROZENT || 0))) / 100],
-          ] as const
-        ).map(([tid, preis, proKopf, mindest]) => (
+        {([["team", plus], ["ultra", ultra]] as const).map(([tid, preis]) => (
           <div key={tid} className="rounded-[22px] bg-paper p-6">
             <p className="site-h3">Schifta {TARIFE[tid].name}</p>
             <p className="mt-3 flex items-baseline gap-2">
@@ -61,10 +47,9 @@ export default function PriceCalculator({ start = 15, compact = false }: { start
               <span className="site-t">{t("site.calc.month")}</span>
             </p>
             <p className="site-t mt-3">
-              {preis === mindest && n * (proKopf ?? 0) < mindest
-                ? t("site.calc.min", { p: euro(proKopf ?? 0) })
-                : `${t("site.calc.per", { p: euro(proKopf ?? 0) })}${n >= STAFFEL_AB ? t("site.calc.staffel", { n: STAFFEL_AB }) : ""}`}
-              {tid === "ultra" && ULTRA_NEUKUNDEN_RABATT_PROZENT ? t("site.calc.neukunden", { p: ULTRA_NEUKUNDEN_RABATT_PROZENT }) : ""}
+              {preis === einstieg(tid)
+                ? t("site.calc.min", { p: euro(proKopf(tid) ?? 0) })
+                : `${t("site.calc.per", { p: euro(proKopf(tid) ?? 0) })}${n >= STAFFEL_AB ? t("site.calc.staffel", { n: STAFFEL_AB }) : ""}`}
             </p>
           </div>
         ))}
@@ -97,7 +82,7 @@ export function PriceCompareTable() {
             <tr key={n} className={r % 2 === 0 ? "bg-paper/70" : ""}>
               <td className="rounded-l-2xl px-4 py-4 text-[17px] font-bold tabular-nums">{n}</td>
               <td className="px-4 py-4 text-[17px] font-bold tabular-nums">{euro(monatspreis("team", n))}</td>
-              <td className="rounded-r-2xl px-4 py-4 text-[17px] font-bold tabular-nums">{euro(monatspreis("ultra", n, ULTRA_NEUKUNDEN_RABATT_PROZENT || 0))}</td>
+              <td className="rounded-r-2xl px-4 py-4 text-[17px] font-bold tabular-nums">{euro(monatspreis("ultra", n))}</td>
             </tr>
           ))}
         </tbody>

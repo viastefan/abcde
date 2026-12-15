@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { IrisMarkTon } from "./Logo";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -13,7 +12,7 @@ import { useT } from "@/lib/i18n/client";
  *   3 Schicht starten am Objekt (Standort-Hinweis, Timer läuft)
  *   4 Aufgaben: ein Bereich nach dem anderen wird grün
  *   5 Kontrolle: Foto, Zustand gut, Bericht entsteht
- *   6 Ruhe auf der Iris — dann von vorn
+ *   6 Ruhe auf dem Schriftzug — dann von vorn
  * Texte nur, wie sie in der App stehen; keine Werbe-Sätze, kein Demo-
  * Konto als Bühne (ein normaler Ablauf mit erfundenen, neutralen Namen).
  * Keine Steuerung, kein Play-Knopf; bei „Bewegung reduzieren" steht ein
@@ -297,14 +296,11 @@ function SceneCheck() {
   );
 }
 
-/* 6 — Ruhiger Abschluss auf der Iris. */
+/* 6 — Ruhiger Abschluss auf dem Schriftzug. */
 function SceneIris() {
   return (
     <div className="lm-iris">
-      <div className="lm-in lm-iris-mark" style={{ animationDelay: "100ms" }}>
-        <IrisMarkTon size={104} />
-      </div>
-      <p className="lm-in lm-word" style={{ animationDelay: "500ms" }}>Schifta</p>
+      <p className="lm-in lm-word" style={{ animationDelay: "100ms" }}>Schifta</p>
     </div>
   );
 }

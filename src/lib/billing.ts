@@ -15,10 +15,11 @@ import Stripe from "stripe";
 import { companyById, companyMembers } from "./company";
 import { updateJson } from "./store";
 import {
-  abrechenbareMitarbeiter, JAHR_BEZAHLTE_MONATE, STAFFEL_AB, TARIFE, TEAM_MINDEST_EUR, TEAM_PREIS_EUR_PRO_PERSON, TEAM_STAFFEL_EUR,
-  ULTRA_MINDEST_EUR, ULTRA_PREIS_EUR_PRO_PERSON, ULTRA_STAFFEL_EUR, ultraRabattFuer, type TarifId,
+  abrechenbareMitarbeiter, EINRICHTUNG_EUR, einstieg, inklusive, JAHR_BEZAHLTE_MONATE, monatspreis, proKopf, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR,
+  ULTRA_STAFFEL_EUR, ultraRabattFuer, type TarifId,
 } from "./tarif";
-import type { Company } from "./types";
+import type { Company, StoredUser } from "./types";
+import { findUser, saveUser } from "./auth";
 
 export type Paid = Exclude<TarifId, "free">;
 export type Interval = "month" | "year";
@@ -35,15 +36,14 @@ const cents = (eur: number) => Math.round(eur * 100);
 /** Stufen so, dass Stripe auf den Cent dasselbe rechnet wie monatspreis(). */
 export function tiersOf(tarif: Paid, interval: Interval): Stripe.PriceCreateParams.Tier[] {
   const k = interval === "year" ? JAHR_BEZAHLTE_MONATE : 1;
-  const full = cents((tarif === "ultra" ? ULTRA_PREIS_EUR_PRO_PERSON : TEAM_PREIS_EUR_PRO_PERSON) ?? 0);
+  const full = cents(proKopf(tarif) ?? 0);
   const less = cents(tarif === "ultra" ? ULTRA_STAFFEL_EUR : TEAM_STAFFEL_EUR);
-  const min = cents(tarif === "ultra" ? ULTRA_MINDEST_EUR : TEAM_MINDEST_EUR);
-  const covered = Math.max(1, Math.floor(min / full));
-  const step = (covered + 1) * full - min;
-  const tiers: Stripe.PriceCreateParams.Tier[] = [{ up_to: covered, flat_amount: min * k, unit_amount: 0 }];
-  // Die erste Person über dem Mindestpreis zahlt nur die Differenz.
-  if (step !== full) tiers.push({ up_to: covered + 1, unit_amount: step * k });
-  tiers.push({ up_to: STAFFEL_AB - 1, unit_amount: full * k }, { up_to: "inf", unit_amount: less * k });
+  const covered = inklusive(tarif);
+  const tiers: Stripe.PriceCreateParams.Tier[] = [{ up_to: covered, flat_amount: cents(einstieg(tarif)) * k, unit_amount: 0 }];
+  // Die erste Person über dem Einstiegspreis zahlt nur die Differenz.
+  tiers.push({ up_to: covered + 1, unit_amount: cents(monatspreis(tarif, covered + 1) - einstieg(tarif)) * k });
+  if (covered + 1 < STAFFEL_AB - 1) tiers.push({ up_to: STAFFEL_AB - 1, unit_amount: full * k });
+  tiers.push({ up_to: "inf", unit_amount: less * k });
   return tiers;
 }
 
@@ -107,7 +107,8 @@ export async function bookPlan(company: Company, tarif: Paid, interval: Interval
     mode: "subscription",
     customer,
     customer_update: { name: "auto", address: "auto" },
-    line_items: [{ price, quantity }],
+    // Einrichtung nur beim ersten Abo dieser Firma.
+    line_items: [{ price, quantity }, ...(company.billing?.subscriptionId ? [] : [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(EINRICHTUNG_EUR[tarif]), tax_behavior: "exclusive" as const, product_data: { name: `Schifta ${TARIFE[tarif].name}: Einrichtung, einmalig` } } }])],
     ...(rabatt ? { discounts: [{ coupon: await couponFor(rabatt) }] } : {}),
     billing_address_collection: "required",
     tax_id_collection: { enabled: true },
@@ -134,8 +135,53 @@ export async function cancelPlan(company: Company, end = true): Promise<boolean>
   return true;
 }
 
+/* ── Eigenes Plus einer einzelnen Person (gilt nur für sie) ── */
+
+const ownLive = (u: StoredUser) => Boolean(u.eigenesAbo?.subscriptionId && ["active", "trialing", "past_due"].includes(u.eigenesAbo.status || ""));
+
+export async function bookOwnPlan(user: StoredUser, origin: string): Promise<string | undefined> {
+  if (ownLive(user)) {
+    await applySubscription(await stripe().subscriptions.update(user.eigenesAbo!.subscriptionId!, { cancel_at_period_end: false }));
+    return undefined;
+  }
+  const auto = process.env.STRIPE_TAX === "auto";
+  const rate = process.env.STRIPE_TAX_RATE?.trim();
+  const session = await stripe().checkout.sessions.create({
+    mode: "subscription",
+    ...(user.eigenesAbo?.customerId ? { customer: user.eigenesAbo.customerId, customer_update: { name: "auto" as const, address: "auto" as const } } : { customer_email: user.email }),
+    line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(proKopf("team") ?? 0), recurring: { interval: "month" }, tax_behavior: "exclusive", product_data: { name: "Schifta Plus, nur für dich" } } }],
+    billing_address_collection: "required",
+    ...(auto ? { automatic_tax: { enabled: true } } : {}),
+    subscription_data: { metadata: { person: user.email.toLowerCase() }, ...(!auto && rate ? { default_tax_rates: [rate] } : {}) },
+    locale: "auto",
+    success_url: `${origin}/app?tarif=gebucht`,
+    cancel_url: `${origin}/app?tarif=abgebrochen`,
+  });
+  return session.url || undefined;
+}
+
+export async function cancelOwnPlan(user: StoredUser): Promise<boolean> {
+  if (!ownLive(user)) return false;
+  await applySubscription(await stripe().subscriptions.update(user.eigenesAbo!.subscriptionId!, { cancel_at_period_end: true }));
+  return true;
+}
+
+async function applyOwn(email: string, sub: Stripe.Subscription): Promise<void> {
+  const user = await findUser(email);
+  if (!user) return;
+  const on = ["active", "trialing", "past_due"].includes(sub.status);
+  if (!on && user.eigenesAbo?.subscriptionId && user.eigenesAbo.subscriptionId !== sub.id) return;
+  const ends = sub.cancel_at_period_end ? sub.items.data[0]?.current_period_end : null;
+  await saveUser({
+    ...user,
+    eigenerTarif: on ? "team" : undefined,
+    eigenesAbo: { customerId: typeof sub.customer === "string" ? sub.customer : sub.customer.id, subscriptionId: sub.id, status: sub.status, endsAt: ends ? new Date(ends * 1000).toISOString() : undefined },
+  });
+}
+
 /** Stand eines Abos an der Firma festhalten: die eine Stelle, die freischaltet. */
 export async function applySubscription(sub: Stripe.Subscription): Promise<void> {
+  if (sub.metadata?.person) return applyOwn(sub.metadata.person, sub);
   const companyId = sub.metadata?.companyId;
   const company = companyId ? await companyById(companyId) : null;
   if (!company) return;

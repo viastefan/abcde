@@ -1,4 +1,4 @@
-# Preis pro Mitarbeiter (Stand 13.12.2026)
+# Preise (Stand 15.12.2026, 20:20 Uhr)
 
 Eine Quelle der Wahrheit: `src/lib/tarif.ts`. Website (Start, /preise, /vergleich, /reinigung, FAQ),
 App (Tarif-Karte, Tarif-Sheet) und die Abrechnungs-Zählung lesen von dort. Prüfung: `node --experimental-strip-types scripts/tarif-check.mjs`.
@@ -8,8 +8,8 @@ App (Tarif-Karte, Tarif-Sheet) und die Abrechnungs-Zählung lesen von dort. Prü
 | | je Mitarbeiter und Monat | ab dem 26. Mitarbeiter | Mindestpreis je Firma |
 |---|---|---|---|
 | Free | 0 € | – | – |
-| Plus | 8 € | 6 € | 49 € |
-| Ultra | 12 € | 9 € | 79 € |
+| Plus | 48 € | 36 € | 148 €, Einrichtung 899 € |
+| Ultra | 69 € | 52 € | 699 €, Einrichtung 1.499 € |
 
 Alle Preise netto. KI ist in Plus und Ultra enthalten (kein Add-on). Ultra = Plus + Auto-Einteilung, Ausfall-Ersatz, KI plant den ganzen Zeitraum.
 
@@ -41,7 +41,7 @@ PlanD veröffentlicht keine Preise. Einzige öffentliche Zahl: rund 10 € je Mi
 
 | Mitarbeiter | Schifta Plus | Schifta Ultra (KI inkl.) | PlanD (geschätzt) | PlanD + Paula (geschätzt) |
 |---|---|---|---|---|
-| 5 | 49 € | 79 € | 50 € | 149 € |
+| 5 | 148 € (deckt 18 Mitarbeiter) | 699 € (deckt 69 Mitarbeiter) | 50 € | 149 € |
 | 15 | 120 € | 180 € | 150 € | 249 € |
 | 50 | 350 € | 525 € | 500 € | 599 € |
 
@@ -83,7 +83,7 @@ Stripe Billing, KI 15 Fragen je Kraft und Monat in Plus, 40 in Ultra.
 
 | Mitarbeiter | Kosten Plus | Plus heute | Marge | Kosten Ultra | Ultra heute (mit −20 %) | Marge |
 |---|---|---|---|---|---|---|
-| 5 | 33 € | 49 € | 16 € | 35 € | 63 € | 28 € |
+| 5 | 33 € | 148 € (deckt 18 Mitarbeiter) | 16 € | 35 € | 63 € | 28 € |
 | 15 | 37 € | 120 € | 83 € | 42 € | 144 € | 102 € |
 | 50 | 51 € | 350 € | 299 € | 65 € | 420 € | 355 € |
 
@@ -96,7 +96,7 @@ Der knappe Fall sind kleine Firmen, nicht die großen. Dort entscheidet der Mind
 | Papershift mit Dienstplan | 60 € (24 Monate) | 90 € (24 Monate) | 339 € |
 | Crew Active | 69 € | – | 379 € |
 | Blink (Gebäudereinigung) | 345 € | 345 € | 394 € |
-| Schifta Plus heute | 49 € | 120 € | 350 € |
+| Schifta Plus heute | 148 € (deckt 18 Mitarbeiter) | 120 € | 350 € |
 
 Keiner davon hat eine KI, die den Plan selbst einteilt.
 
@@ -104,8 +104,8 @@ Keiner davon hat eine KI, die den Plan selbst einteilt.
 
 | | je Mitarbeiter | ab dem 26. | mindestens |
 |---|---|---|---|
-| Plus | 8 € (bleibt) | 6 € (bleibt) | **59 €** statt 49 € |
-| Ultra | **14 €** statt 12 € | **11 €** statt 9 € | **99 €** statt 79 € |
+| Plus | 48 € | 36 € | 148 €, Einrichtung 899 € |
+| Ultra | 69 € | 52 € | 699 €, Einrichtung 1.499 € |
 
 - Neukunden-Rabatt auf Ultra nur noch 12 Monate statt für immer.
 - KI-Limit nach Größe: Plus 20, Ultra 50 Fragen je Kraft und Tag, mindestens 100 bzw. 250 je Firma.

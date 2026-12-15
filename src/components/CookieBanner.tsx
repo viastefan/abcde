@@ -20,6 +20,7 @@ import { CONSENT_OPEN_EVENT, readConsent, writeConsent } from "@/lib/consent";
 const HIDDEN_PREFIXES = ["/app", "/login", "/register", "/demo-start", "/einladung", "/passwort-setzen"];
 
 export default function CookieBanner() {
+  const { t } = useT();
   const pathname = usePathname() || "/";
   const [visible, setVisible] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -35,8 +36,8 @@ export default function CookieBanner() {
   useEffect(() => {
     if (hidden) return;
     if (!readConsent()) {
-      const t = setTimeout(show, 600);
-      return () => clearTimeout(t);
+      const timer = setTimeout(show, 600);
+      return () => clearTimeout(timer);
     }
   }, [hidden, show]);
 
@@ -57,17 +58,17 @@ export default function CookieBanner() {
   return (
     <div
       role="dialog"
-      aria-label="Cookie-Hinweis"
+      aria-label={t("site.footer.cookies")}
       className={`fixed bottom-3 left-1/2 z-[80] w-[min(480px,calc(100vw-24px))] -translate-x-1/2 rounded-[14px] bg-paper/92 p-3 text-ink shadow-[0_10px_32px_rgba(20, 18, 16,0.22)] backdrop-blur-[22px] transition-all duration-300 ease-out sm:bottom-5 sm:left-6 sm:w-[min(540px,calc(100vw-48px))] sm:translate-x-0 sm:p-4 ${
         entered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
       }`}
       style={{ WebkitBackdropFilter: "blur(22px) saturate(1.4)", backdropFilter: "blur(22px) saturate(1.4)" }}
     >
-      <strong className="text-[15px] font-bold tracking-tight text-ink">Wir schätzen deine Privatsphäre</strong>
+      <strong className="text-[15px] font-bold tracking-tight text-ink">{t("site.ck.title")}</strong>
       <p className="mt-[3px] text-[14px] leading-[1.4] text-soft">
-        Keine Werbe-Tracker. Nur mit deiner Zustimmung messen wir anonym, wie die Website genutzt wird.{" "}
+        {t("site.ck.text")}{" "}
         <a href="/datenschutz" className="font-semibold text-primary underline-offset-2 hover:underline">
-          Datenschutz
+          {t("site.ck.privacy")}
         </a>
       </p>
       <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -76,21 +77,21 @@ export default function CookieBanner() {
           onClick={() => choose(true)}
           className="flex-auto whitespace-nowrap rounded-full bg-primary px-3 py-2 text-[14px] font-semibold text-white transition hover:bg-primary/85"
         >
-          Alle akzeptieren
+          {t("site.ck.all")}
         </button>
         <button
           type="button"
           onClick={() => choose(false)}
           className="flex-auto whitespace-nowrap rounded-full bg-fill px-3 py-2 text-[14px] font-semibold text-ink transition hover:bg-line"
         >
-          Nur notwendige
+          {t("site.ck.need")}
         </button>
         <button
           type="button"
           onClick={() => choose(false)}
           className="flex-auto whitespace-nowrap rounded-full bg-fill px-3 py-2 text-[14px] font-semibold text-ink transition hover:bg-line"
         >
-          Alle ablehnen
+          {t("site.ck.none")}
         </button>
       </div>
     </div>

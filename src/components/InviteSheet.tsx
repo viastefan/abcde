@@ -18,7 +18,7 @@ export const INVITES_CHANGED_EVENT = "schifta:invites-changed";
 type Member = { name: string; email: string; avatarUrl?: string };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Schwebende Profilbilder: bis zu sechs Gesichter rund um das Plus. */
+/** Schwebende Profilbilder: nur das Team selbst, ohne Plus und Platzhalter. */
 export function InviteCloud({ members, size = 168 }: { members: Member[]; size?: number }) {
   const faces = members.slice(0, 6);
   // feste, ruhige Plätze rund um die Mitte (in % der Fläche)
@@ -30,7 +30,6 @@ export function InviteCloud({ members, size = 168 }: { members: Member[]; size?:
     { x: 50, y: 4, s: 0.24 },
     { x: 52, y: 96, s: 0.26 },
   ];
-  const ghosts = Math.max(0, 3 - faces.length);
   return (
     <div className="ivc" style={{ width: size * 1.6, height: size }} aria-hidden>
       {faces.map((m, i) => {
@@ -46,27 +45,6 @@ export function InviteCloud({ members, size = 168 }: { members: Member[]; size?:
           </span>
         );
       })}
-      {Array.from({ length: ghosts }).map((_, g) => {
-        const sp = spots[faces.length + g];
-        const d = Math.round(size * sp.s);
-        return (
-          <span
-            key={`g${g}`}
-            className="ivc-face ivc-ghost"
-            style={{ left: `${sp.x}%`, top: `${sp.y}%`, width: d, height: d, ["--i" as string]: faces.length + g, ["--dx" as string]: `${((50 - sp.x) / 100) * size * 1.6}px`, ["--dy" as string]: `${((50 - sp.y) / 100) * size}px` }}
-          >
-            <svg width="46%" height="46%" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="12" cy="8.5" r="4" />
-              <path d="M4.5 20c.8-4 4-6 7.5-6s6.7 2 7.5 6z" />
-            </svg>
-          </span>
-        );
-      })}
-      <span className="ivc-core" style={{ width: size * 0.46, height: size * 0.46 }}>
-        <svg width="42%" height="42%" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </span>
     </div>
   );
 }
@@ -192,10 +170,10 @@ export default function InviteSheetHost() {
     await shareLink(String(data.path));
   }
 
-  const roleWord = role === "client" ? "Auftraggeber" : role === "admin" ? "Admin" : "Mitarbeiter";
+  const roleWord = role === "client" ? "Kunde" : role === "admin" ? "Admin" : "Mitarbeiter";
   const roleOptions: (readonly ["worker" | "client" | "admin", string])[] = isOwner
-    ? [["worker", "Mitarbeiter"], ["admin", "Admin"], ["client", "Auftraggeber"]]
-    : [["worker", "Mitarbeiter"], ["client", "Auftraggeber"]];
+    ? [["worker", "Mitarbeiter"], ["admin", "Admin"], ["client", "Kunde"]]
+    : [["worker", "Mitarbeiter"], ["client", "Kunde"]];
 
   return (
     <Sheet open={open} onClose={() => setOpen(false)} label="Einladen">

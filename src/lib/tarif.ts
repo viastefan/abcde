@@ -1,37 +1,40 @@
 /**
  * Tarife (Stefan, 11.12.2026): Free + Plus (intern „team") + Ultra.
  *
- * PREIS PRO MITARBEITER (Anweisung Stefan, 13.12.2026 — ersetzt die
- * Pauschalen 148 €/899 € je Betrieb): Abgerechnet wird je aktiver
- * Kraft und Monat, netto. DIES IST DIE EINZIGE PREIS-STELLE — Website,
+ * PREIS JE MITARBEITER (Stefan, 15.12.2026, 20:17 und 20:20 Uhr): Plus 48 €
+ * je Mitarbeiter und Monat plus 899 € Einrichtung einmalig; Ultra selbst
+ * kalkuliert (gleiches Verhältnis). „Ab 148 / ab 699" gilt als Mindestpreis.
+ * Netto, je Monat. DIES IST DIE EINZIGE PREIS-STELLE — Website,
  * Preis-Rechner, Vergleich, App-Tarifkarte und Doku lesen von hier.
  * Rechnung, Annahmen und Vergleich: docs/preise.md.
  *
- *  - Plus:  8 € je Mitarbeiter, ab dem 26. Mitarbeiter 6 €, mind. 49 €
- *  - Ultra: 12 € je Mitarbeiter, ab dem 26. Mitarbeiter 9 €, mind. 79 €
+ *  - Plus:  48 € je Mitarbeiter, ab dem 26. 36 €, mindestens 148 €, Einrichtung 899 €
+ *  - Ultra: 69 € je Mitarbeiter, ab dem 26. 52 €, mindestens 699 €, Einrichtung 1.499 €
  *  - KI-Eingabe ist in beiden Tarifen enthalten (kein Add-on).
  *
  * Wer zählt: aktive Kräfte mit Zugang (Mitglieder der Firma mit Rolle
  * Mitarbeiter). Der Inhaber/Admin koordiniert und zählt nicht, Kunden
  * (Rolle client) zählen nicht. Siehe abrechenbareMitarbeiter().
  */
-export const TEAM_PREIS_EUR_PRO_PERSON: number | null = 8;
-export const ULTRA_PREIS_EUR_PRO_PERSON: number | null = 12;
+export const TEAM_PREIS_EUR_PRO_PERSON: number | null = 48;
+export const ULTRA_PREIS_EUR_PRO_PERSON: number | null = 69;
 /** Ab diesem Mitarbeiter (einschließlich) gilt der Staffelpreis. */
 export const STAFFEL_AB = 26;
-export const TEAM_STAFFEL_EUR = 6;
-export const ULTRA_STAFFEL_EUR = 9;
+export const TEAM_STAFFEL_EUR = 36;
+export const ULTRA_STAFFEL_EUR = 52;
 /** Mindestpreis je Firma und Monat (deckt Grundkosten, docs/preise.md). */
-export const TEAM_MINDEST_EUR = 49;
-export const ULTRA_MINDEST_EUR = 79;
+export const TEAM_MINDEST_EUR = 148;
+export const ULTRA_MINDEST_EUR = 699;
+/** Einrichtung, einmalig beim ersten Buchen: Objekte, Team und Pläne übernehmen, Einweisung. */
+export const EINRICHTUNG_EUR: Record<"team" | "ultra", number> = { team: 899, ultra: 1499 };
 
 /**
- * Aktion (Stefan, 13.12.2026): Ultra für Neukunden −20 %. Gilt auf den
+ * Aktion, seit 15.12.2026 AUS (passt nicht zu „Ultra ab 699"): Ultra für Neukunden −20 %. Gilt auf den
  * Preis je Mitarbeiter (12 € → 9,60 €, Staffel und Mindestpreis ebenso).
  * Wer zum ersten Mal zu Ultra wechselt, behält den Rabatt auch nach der
  * Aktion (company.ultraRabattProzent). null = keine Aktion.
  */
-export const ULTRA_NEUKUNDEN_RABATT_PROZENT: number | null = 20;
+export const ULTRA_NEUKUNDEN_RABATT_PROZENT: number | null = null;
 
 /**
  * Jährliche Zahlung (Stefan, 14.12.2026, 01:35 Uhr): 12 Monate nutzen,
@@ -46,12 +49,6 @@ export function jahresProMonat(wert: number): number {
 }
 
 const mitRabatt = (wert: number, prozent: number) => Math.round(wert * (100 - prozent)) / 100;
-
-/** Ultra-Preis je Mitarbeiter nach Rabatt. */
-export function ultraAktionspreis(): number | null {
-  if (ULTRA_PREIS_EUR_PRO_PERSON === null || !ULTRA_NEUKUNDEN_RABATT_PROZENT) return ULTRA_PREIS_EUR_PRO_PERSON;
-  return mitRabatt(ULTRA_PREIS_EUR_PRO_PERSON, ULTRA_NEUKUNDEN_RABATT_PROZENT);
-}
 
 /** Hat diese Firma Anspruch auf den Neukunden-Preis (oder ihn schon gesichert)? */
 export function ultraRabattFuer(
@@ -120,6 +117,20 @@ export function tarifIdOf(company: { tarif?: string } | null | undefined): Tarif
   return "free";
 }
 
+const RANG: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };
+
+/**
+ * Was für eine Person gilt (Stefan, 15.12.2026): der Tarif der Firma, in der
+ * sie arbeitet. Wer eingeladen ist, braucht also kein eigenes Abo. Hat die
+ * Person selbst Plus gebucht, gilt das bessere von beiden, aber nur für sie:
+ * Admin und Kollegen bekommen davon nichts ab.
+ */
+export function tarifFuer(user: { eigenerTarif?: string } | null | undefined, company: { tarif?: string } | null | undefined): TarifId {
+  const firma = tarifIdOf(company);
+  const eigen = tarifIdOf({ tarif: user?.eigenerTarif });
+  return RANG[eigen] > RANG[firma] ? eigen : firma;
+}
+
 /** Auto-Einteilung ist Ultra-exklusiv (Stefan, 11.12.2026, 20:27 Uhr). */
 export function hatAutoEinteilung(company: { tarif?: string } | null | undefined): boolean {
   return tarifIdOf(company) === "ultra";
@@ -150,6 +161,16 @@ export function monatspreis(id: TarifId, mitarbeiter: number, rabattProzent = 0)
 }
 
 
+/** Einstiegspreis im Monat (Mindestpreis); Free = 0. */
+export function einstieg(id: TarifId): number {
+  return id === "ultra" ? ULTRA_MINDEST_EUR : id === "team" ? TEAM_MINDEST_EUR : 0;
+}
+/** So viele Mitarbeiter deckt der Einstiegspreis. */
+export function inklusive(id: "team" | "ultra"): number {
+  let n = 1;
+  while (n < 10000 && monatspreis(id, n + 1) <= einstieg(id)) n++;
+  return n;
+}
 /** Euro-Betrag deutsch formatiert, ohne Nachkommastellen bei glatten Werten. */
 export function euro(wert: number): string {
   return `${wert.toLocaleString("de-DE", { minimumFractionDigits: wert % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })} €`;
@@ -170,32 +191,13 @@ export function abrechenbareMitarbeiter(
   ).length;
 }
 
-function preisLabel(wert: number | null): string {
-  if (wert === null) return "Kostenlos";
-  return `${euro(wert)} je Mitarbeiter im Monat`;
-}
-
-export function tarifPreisLabel(): string {
-  return preisLabel(TEAM_PREIS_EUR_PRO_PERSON);
-}
-
-export function ultraPreisLabel(): string {
-  return preisLabel(ULTRA_PREIS_EUR_PRO_PERSON);
-}
-
+/** „48 € je Mitarbeiter im Monat", für den Tarif-Stand in der App. */
 export function preisLabelFuer(
   id: TarifId,
   company?: { tarif?: string; ultraJemals?: boolean; ultraRabattProzent?: number } | null,
 ): string {
-  if (id === "ultra") {
-    const rabatt = ultraRabattFuer(company);
-    if (!rabatt || ULTRA_PREIS_EUR_PRO_PERSON === null) return ultraPreisLabel();
-    const neu = mitRabatt(ULTRA_PREIS_EUR_PRO_PERSON, rabatt);
-    // Schon gebucht: der gesicherte Preis. Noch nicht: Aktionspreis mit Vergleich.
-    return company?.tarif === "ultra"
-      ? `${euro(neu)} je Mitarbeiter im Monat`
-      : `${euro(neu)} statt ${euro(ULTRA_PREIS_EUR_PRO_PERSON)} je Mitarbeiter, −${rabatt} %`;
-  }
-  if (id === "team") return tarifPreisLabel();
-  return "Kostenlos";
+  if (id === "free") return "Kostenlos";
+  const rabatt = id === "ultra" ? ultraRabattFuer(company) : 0;
+  const kopf = proKopf(id) ?? 0;
+  return `${euro(rabatt ? mitRabatt(kopf, rabatt) : kopf)} je Mitarbeiter im Monat`;
 }

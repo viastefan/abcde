@@ -1,19 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IrisLoop } from "./IrisMoments";
+import { WordLoader } from "./Logo";
 
 /**
- * Lade-Screen (Stefan, 12.12.2026, 11:52 Uhr — ersetzt die Fassung
- * von 22:55 Uhr): NUR die IRIS, KEIN Name daneben/darunter — und
- * lebendig animiert: Die echte Iris-Figur im „generating"-Zustand
- * (die Punkte wirbeln/sammeln sich hochwertig). Farb-Regel neu
- * (Stefan, 13.12.2026): Als LADE-Zustand laufen die Punkte im Ton
- * „farben" — unterschiedliche, dezente Farben statt Grau (s.
- * Iris.tsx, FARBEN); Ruhe-/Kopf-Iris bleibt grau. Das ist der
- * Ladezustand der LADE-REGEL: nur das Zeichen, bis der echte
- * Inhalt da ist. Kurze Haltezeit (~1,3 s), Tipp überspringt.
- * Einmal pro Browser-Sitzung.
+ * Start der App (Stefan, 15.12.2026): nur der kleine Schriftzug mit
+ * Lichtband, kein Icon. Rund 1,3 s, Tipp überspringt, einmal je Sitzung.
  */
 const KEY = "schifta:welcomed";
 
@@ -69,9 +61,7 @@ export default function WelcomeSplash() {
       }`}
     >
       <div className="splash-in relative flex flex-col items-center">
-        {/* Nur die Punkte, sie schreiben wechselnde Wörter (Regel
-            13.12.2026: keine Zusätze auf Ladebildschirmen). */}
-        <IrisLoop size={64} />
+        <WordLoader size={30} />
       </div>
     </div>
   );

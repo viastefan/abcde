@@ -1,3 +1,4 @@
+import { logged, von } from "@/lib/logged";
 import { after, NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
@@ -23,7 +24,7 @@ export async function GET() {
   return NextResponse.json({ sites });
 }
 
-export async function POST(req: Request) {
+async function runPost(req: Request) {
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
   const me = await findUser(session.email);
@@ -54,3 +55,5 @@ export async function POST(req: Request) {
   });
   return NextResponse.json({ site });
 }
+
+export const POST = logged("objekt", runPost, (b) => `Objekt gespeichert${von(b.name, (b.site as Record<string, unknown>)?.name)}`);

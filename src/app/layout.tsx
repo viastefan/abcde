@@ -54,25 +54,25 @@ export const metadata: Metadata = {
   // „mobile-web-app-capable" — iOS-Safari wertet für den
   // Home-Bildschirm-Start das Apple-Meta aus, also explizit mitliefern.
   other: { "apple-mobile-web-app-capable": "yes" },
-  // Favicon = App-Logo (IrisMark, 140 Punkte, weiss auf DoktorABC-Gruen).
-  // Die Icon-URLs tragen eine Versions-Nummer (?v=62): Browser halten
+  // Icons = Schriftzug bzw. S (scripts/gen_wordmark_icons.py).
+  // Die Icon-URLs tragen eine Versions-Nummer (?v=63): Browser halten
   // Favicons extrem hartnaeckig im eigenen Cache — ohne URL-Wechsel
   // zeigten Geraete trotz neuer Icon-Dateien weiter eine alte Fassung
   // (Stefans Meldung 13.12.2026, 05:59 Uhr: „Favicon ist wieder nicht
   // das Logo"). Bei jeder kuenftigen Icon-Aenderung die Nummer erhoehen.
-  // Zwei Favicons (Stefan, 13.12.2026, 19:30 Uhr): Website = Iris ohne
+  // Zwei Favicons (Stefan, 13.12.2026, 19:30 Uhr): Website = S ohne
   // Hintergrund, dunkel im hellen und weiß im dunklen Modus des Geräts.
-  // Die App (/app, /login …) setzt ihr leuchtendes Mint-Favicon in
-  // ThemeSync. Versions-Nummer bei jeder Änderung erhöhen (?v=61).
+  // Die App (/app, /login …) setzt ihr oranges Favicon in
+  // ThemeSync. Versions-Nummer bei jeder Änderung erhöhen (?v=63).
   icons: {
     icon: [
-      { url: "/favicon-site.svg?v=61", type: "image/svg+xml" },
-      { url: "/icons/fav-site-light-32.png?v=61", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: light)" },
-      { url: "/icons/fav-site-dark-32.png?v=61", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: dark)" },
-      { url: "/icons/fav-site-light-48.png?v=61", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
-      { url: "/icons/fav-site-dark-48.png?v=61", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/favicon-site.svg?v=63", type: "image/svg+xml" },
+      { url: "/icons/fav-site-light-32.png?v=63", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/fav-site-dark-32.png?v=63", sizes: "32x32", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/icons/fav-site-light-48.png?v=63", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/fav-site-dark-48.png?v=63", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
     ],
-    apple: "/icons/apple-touch-icon.png?v=62",
+    apple: "/icons/apple-touch-icon.png?v=63",
   },
 };
 

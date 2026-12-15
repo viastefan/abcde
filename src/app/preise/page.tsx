@@ -4,7 +4,7 @@ import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/com
 import SiteChat from "@/components/SiteChat";
 import PriceCalculator, { PriceCompareTable } from "@/components/PriceCalculator";
 import PriceCards from "@/components/site/PriceCards";
-import { STAFFEL_AB, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_PREIS_EUR_PRO_PERSON, monatspreis } from "@/lib/tarif";
+import { STAFFEL_AB, TEAM_PREIS_EUR_PRO_PERSON as TP, ULTRA_PREIS_EUR_PRO_PERSON as UP, euro, monatspreis } from "@/lib/tarif";
 import { getServerT } from "@/lib/i18n/server";
 
 const SITE_URL = (
@@ -16,8 +16,8 @@ const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as cons
 export async function generateMetadata(): Promise<Metadata> {
   const { t, lang } = await getServerT();
   return {
-    title: `${t("site.preise.metaTitle", { p: TEAM_PREIS_EUR_PRO_PERSON ?? "" })} — ${BRAND.name}`,
-    description: t("site.preise.metaDesc", { a: TEAM_PREIS_EUR_PRO_PERSON ?? "", b: ULTRA_PREIS_EUR_PRO_PERSON ?? "" }),
+    title: `${t("site.preise.metaTitle", { p: TP ?? "" })} — ${BRAND.name}`,
+    description: t("site.preise.metaDesc", { a: TP ?? "", b: UP ?? "" }),
     alternates: { canonical: "/preise" },
     openGraph: {
       type: "website",
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: OG_LOCALE[lang],
       siteName: BRAND.name,
       title: `${t("site.preise.ogTitle")} — ${BRAND.name}`,
-      description: t("site.preise.ogDesc", { p: TEAM_PREIS_EUR_PRO_PERSON ?? "" }),
+      description: t("site.preise.ogDesc", { p: TP ?? "" }),
       images: [{ url: "/og-image.png", width: 1200, height: 630, alt: BRAND.name }],
     },
   };
@@ -57,7 +57,7 @@ export default async function PreisePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
         <PageHero
-          title={t("site.price.h2", { p: TEAM_PREIS_EUR_PRO_PERSON ?? "" })}
+          title={t("site.price.h2", { p: TP ?? "" })}
           text={t("site.preise.heroText")}
         />
 
@@ -71,7 +71,7 @@ export default async function PreisePage() {
         <section className="mt-20 sm:mt-28">
           <h2 className="max-w-3xl">{t("site.preise.tableH2")}</h2>
           <p className="mt-5 max-w-2xl text-soft">
-            {t("site.preise.tableText", { a: monatspreis("team", 15), b: monatspreis("ultra", 15), n: STAFFEL_AB })}
+            {t("site.preise.tableText", { a: euro(monatspreis("team", 15)), b: euro(monatspreis("ultra", 15)), n: STAFFEL_AB })}
           </p>
           <div className="mt-10">
             <PriceCompareTable />
