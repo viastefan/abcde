@@ -985,3 +985,49 @@ html:not(.dark) .site-scope.site-scope .sz.sz .sz-p { color: var(--color-ink) !i
     linear-gradient(90deg, #121110 0, rgba(18,17,16,0) 16%, rgba(18,17,16,0) 84%, #121110 100%),
     linear-gradient(180deg, #121110 0, rgba(18,17,16,0) 14%, rgba(18,17,16,0) 86%, #121110 100%); }
 @media (max-width: 760px) { .hero-film { aspect-ratio: 4 / 3.4 !important; } .hero-film video { transform: scale(1.12); } }
+
+/* Chat-Blase und Teaser unten auf der Website: raus (Stefan, 15.12.2026, 23:15) */
+.site-chat__pill, .teaser-in { display: none !important; }
+
+/* Handy: Kopf nur Logo, Code, Menü; Film in einem runden Container */
+@media (max-width: 639px) {
+  .site-scope .site-head .scj-btn { height: 34px; padding: 0 14px; font-size: 14px; }
+  .site-scope .site-head .site-nav-in { padding-left: 16px; padding-right: 12px; }
+  .site-scope .hero-film { width: calc(100% - 32px) !important; margin: 8px 16px 0 !important; aspect-ratio: 4 / 4.4 !important; border-radius: 28px; overflow: hidden; clip-path: inset(0 round 28px); isolation: isolate; background: #f3f3f1; }
+  .site-scope .hero-film::after { display: none; }
+  .site-scope .hero-film video, .dark .site-scope .hero-film video { transform: scale(1.02); object-position: 50% 50% !important; filter: brightness(1.08) contrast(.97) saturate(.92) !important; }
+  .dark .site-scope .hero-film video { filter: brightness(.8) contrast(1.05) !important; }
+}
+
+/* ===== Hero als Film-Container (Stefan, 15.12.2026, 23:16): Video rund im Hintergrund, Schrift weiß, Kopf durchsichtig ===== */
+.site-scope .hero-stage { position: relative; isolation: isolate; margin: -44px 12px 0; border-radius: 30px; overflow: hidden; clip-path: inset(0 round 30px); background: #1b1a18; min-height: min(92vh, 860px); display: flex; align-items: flex-start; }
+.site-scope .hero-stage .hero-film { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; margin: 0 !important; aspect-ratio: auto !important; border-radius: 0; z-index: 0; }
+.site-scope .hero-stage .hero-film::after { display: block !important; content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,8,8,.62) 0, rgba(8,8,8,.38) 34%, rgba(8,8,8,.1) 62%, rgba(8,8,8,.38) 100%) !important; }
+.site-scope .hero-stage .hero-film video, .dark .site-scope .hero-stage .hero-film video { transform: scale(1.04); object-fit: cover; object-position: 50% 62% !important; filter: brightness(.98) saturate(.95) contrast(1.02) !important; -webkit-mask-image: none !important; mask-image: none !important; }
+.site-scope .hero-stage > section { position: relative; z-index: 1; padding-top: clamp(120px, 15vh, 170px); }
+.site-scope .hero-stage .hero-h1, .site-scope .hero-stage .hero-h1 * { color: #fff !important; }
+.site-scope main .hero-stage .hero-center .hero-ap-h1.hero-one { color: #fff !important; text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+.site-scope .hero-stage .hero-ap-btn { background: rgba(255,255,255,.2); color: #fff; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.site-scope .hero-stage .hero-ap-btn.is-dark, .dark .site-scope .hero-stage .hero-ap-btn.is-dark { background: #fff; color: #111; }
+/* Kopf durchsichtig über dem Film, Schrift weiß */
+html.hero-on .site-scope .site-head, html.hero-on .site-head { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.hero-on .site-head .site-nav-in, html.hero-on .site-head .site-nav-in * { color: #fff !important; }
+html.hero-on .site-head .site-nav-in .scj-btn, html.hero-on .site-head .site-nav-in button[aria-label] { background: rgba(255,255,255,.18) !important; }
+html.hero-on .site-head .site-nav-in .wordmark, html.hero-on .site-head .site-nav-in .site-brand svg { filter: brightness(0) invert(1); }
+.site-head { transition: background .3s; }
+@media (max-width: 639px) {
+  .site-scope .hero-stage { margin: -44px 8px 0; border-radius: 26px; clip-path: inset(0 round 26px); min-height: min(86svh, 720px); }
+  .site-scope .hero-stage > section { padding-top: 112px; padding-bottom: 28px; }
+  .site-scope .hero-stage .hero-film video { object-position: 50% 70% !important; transform: scale(1.1); }
+  .site-scope .hero-stage .hero-film::after { background: linear-gradient(180deg, rgba(8,8,8,.66) 0, rgba(8,8,8,.42) 42%, rgba(8,8,8,.12) 70%, rgba(8,8,8,.4) 100%) !important; }
+}
+/* Lesbarkeit: kräftigerer Verlauf, Film bleibt als Bild sichtbar */
+.site-scope .hero-stage .hero-film::after { background:
+  linear-gradient(90deg, rgba(8,8,8,.5) 0, rgba(8,8,8,.12) 60%),
+  linear-gradient(180deg, rgba(8,8,8,.74) 0, rgba(8,8,8,.66) 42%, rgba(8,8,8,.3) 74%, rgba(8,8,8,.46) 100%) !important; }
+.site-scope .hero-stage .hero-film video { filter: brightness(.9) saturate(.9) contrast(1.02) !important; }
+@media (max-width: 639px) {
+  .site-scope .hero-stage .hero-film::after { background: linear-gradient(180deg, rgba(8,8,8,.78) 0, rgba(8,8,8,.7) 50%, rgba(8,8,8,.36) 76%, rgba(8,8,8,.5) 100%) !important; }
+  .site-scope .hero-stage .hero-film video { transform: scale(1.02); object-position: 50% 78% !important; }
+}

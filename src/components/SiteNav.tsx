@@ -100,8 +100,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             <Link href="/login" className="hidden text-[14px] font-[560] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
               {t("site.cta.login")}
             </Link>
-            <SiteAccountButton />
-            <InstallButton variant="nav" className="sm:hidden" />
+            <span className="hidden sm:contents"><SiteAccountButton /></span>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -184,6 +183,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               {t("site.cta.login")}
             </Link>
           </div>
+          <InstallButton variant="website" className="mt-5 sm:hidden" />
           <SiteLangSwitch className="mt-6 px-2" />
         </div>
       </header>
