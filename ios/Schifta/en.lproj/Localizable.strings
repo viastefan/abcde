@@ -1378,3 +1378,8 @@
 "Schicht hier starten" = "Start shift here";
 "Gerade" = "Current";
 "Woanders starten" = "Start somewhere else";
+"Abschließen und weitergeben" = "Finish and hand over";
+"Alles abschließen, %d offen" = "Finish all, %d open";
+"Geschafft!" = "All done!";
+"Gespeichert und an die Leitung weitergegeben." = "Saved and sent to management.";
+"Alles ist gespeichert." = "Everything is saved.";

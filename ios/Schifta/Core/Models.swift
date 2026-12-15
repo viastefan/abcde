@@ -319,10 +319,13 @@ struct SchiftaTask: Decodable, Identifiable, Equatable {
     var priority: String?
     var areas: LossyList<TaskArea>?
     var completedAt: String?
+    /// Ausdrücklich abgeschlossen und an die Leitung weitergegeben.
+    var finishedAt: String?
+    var finishedBy: String?
 
     static func == (lhs: SchiftaTask, rhs: SchiftaTask) -> Bool {
         lhs.id == rhs.id && lhs.title == rhs.title && lhs.date == rhs.date && lhs.dueTime == rhs.dueTime
-            && lhs.completedAt == rhs.completedAt && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
+            && lhs.completedAt == rhs.completedAt && lhs.finishedAt == rhs.finishedAt && lhs.areaList == rhs.areaList && lhs.priority == rhs.priority
     }
 
     var isHigh: Bool { priority == "hoch" }
@@ -344,6 +347,8 @@ struct TasksResponse: Decodable {
 
 struct TaskResponse: Decodable {
     var task: SchiftaTask?
+    /// Wie viele Leitungen Bescheid bekommen haben (nur beim Abschließen).
+    var told: Int?
 }
 
 // MARK: - Plan

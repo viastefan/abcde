@@ -95,6 +95,7 @@ struct LiveView: View {
             if !embedded { ToolbarItem(placement: .topBarLeading) { ProjectMenu() } }
             ToolbarItem(placement: .topBarTrailing) { InboxBell() }
         }
+        .onChange(of: state.livePulse) { _, _ in Task { await load() } }
         .task {
             if let cached = state.api.cached(AdminOverview.self, key: "overview") {
                 members = cached.members?.items ?? []

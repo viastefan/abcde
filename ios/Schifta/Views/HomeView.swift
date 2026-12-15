@@ -181,6 +181,7 @@ struct HomeView: View {
                 case .keys: KeysView()
                 }
             }
+            .onChange(of: state.livePulse) { _, _ in Task { await loadOverview() } }
             .task {
                 await loadGreeting()
                 await SiteIconStore.shared.load(state)

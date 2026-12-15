@@ -85,6 +85,7 @@ struct InboxView: View {
         if k.hasPrefix("shift") || k.hasPrefix("time") || k.hasPrefix("correction") { return "uhr" }
         if k.hasPrefix("absence") { return "sanduhr" }
         if k.hasPrefix("material") || k == "handover.note" { return "objekte" }
+        if k == "task.done" { return "aufgaben" }
         if k == "form.submitted" || k == "report" { return "dokumente" }
         if k == "inspection" { return "kontrolle" }
         if k.hasPrefix("geo") || k.hasPrefix("location") { return "rundgang" }

@@ -39,6 +39,9 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.55), value: state.phase)
         .modifier(ReminderSync())
         .task { await state.bootstrap() }
+        .task(id: scenePhase == .active && state.phase == .signedIn) {
+            if scenePhase == .active, state.phase == .signedIn { await state.followPulse() }
+        }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active, state.phase == .signedIn {
                 Task { await state.refreshAll() }

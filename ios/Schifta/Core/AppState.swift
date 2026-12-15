@@ -415,7 +415,45 @@ final class AppState: ObservableObject {
         }
     }
 
+    // MARK: Live
+
+    /// Zählt hoch, sobald sich in der Firma etwas geändert hat; Ansichten mit eigenen Daten hören darauf.
+    @Published var livePulse = 0
+
+    /// Puls (Stefan, 15.12.2026): fragt nur EINEN Wert ab (`GET /api/live`) und lädt erst neu,
+    /// wenn er sich ändert. Leitung alle 4 Sekunden, Team alle 12. Läuft, solange die App offen ist.
+    func followPulse() async {
+        struct Pulse: Decodable { var v: Double? }
+        var last: Double?
+        while !Task.isCancelled {
+            if let p: Pulse = try? await api.get("api/live"), let v = p.v {
+                if let last, last != v {
+                    async let a: Void = refreshShifts()
+                    async let b: Void = refreshTasks()
+                    async let c: Void = refreshSchedule()
+                    async let d: Void = refreshBadges()
+                    _ = await (a, b, c, d)
+                    livePulse += 1
+                }
+                last = v
+            }
+            try? await Task.sleep(nanoseconds: lens == .admin ? 4_000_000_000 : 12_000_000_000)
+        }
+    }
+
     // MARK: Aufgaben
+
+    /// Alles abhaken, speichern und an die Leitung geben. Liefert, wie viele Bescheid bekommen haben; nil = Fehler.
+    func finishTask(_ taskId: String) async -> Int? {
+        do {
+            let res: TaskResponse = try await api.request("PATCH", "api/tasks", body: ["id": taskId, "action": "finish"])
+            if let t = res.task, let i = tasks.firstIndex(where: { $0.id == taskId }) { tasks[i] = t }
+            return res.told ?? 0
+        } catch {
+            notice = handle(error)
+            return nil
+        }
+    }
 
     /// Bereich abhaken: `PATCH /api/tasks` mit `action: "toggle"`, `areaId`, `done`.
     func toggleArea(taskId: String, areaId: String) async {

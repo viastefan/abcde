@@ -722,7 +722,10 @@ struct GlassTopEdge: View {
 private struct ClearBlur: UIViewRepresentable {
     let on: Bool
     func makeUIView(context: Context) -> ClearBlurView { ClearBlurView() }
-    func updateUIView(_ view: ClearBlurView, context: Context) { view.isHidden = !on }
+    func updateUIView(_ view: ClearBlurView, context: Context) {
+        view.isHidden = !on
+        view.setNeedsLayout()
+    }
 }
 
 private final class ClearBlurView: UIVisualEffectView {
@@ -748,8 +751,20 @@ private final class ClearBlurView: UIVisualEffectView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        fade.frame = bounds
+        // In Pop-ups meldet das System oben mehr Rand, als der Kopf hoch ist: nie unter die echte Leiste.
+        var box = bounds
+        if let bar = headBar, bar.window != nil { box.size.height = min(box.height, max(0, bar.convert(bar.bounds, to: self).maxY)) }
+        fade.frame = box
         clearTint()
+    }
+
+    private var headBar: UINavigationBar? {
+        var r: UIResponder? = self
+        while let n = r?.next {
+            if let vc = n as? UIViewController, let nav = vc.navigationController, !nav.isNavigationBarHidden { return nav.navigationBar }
+            r = n
+        }
+        return nil
     }
 
     override func didMoveToWindow() {
