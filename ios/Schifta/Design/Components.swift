@@ -592,16 +592,15 @@ struct ProjectMenu: View {
 /// Inhalt läuft oben unter Statusleiste/Kopf und unten unter die Leiste durch;
 /// die Ränder blenden weich aus (Liquid Glass ab iOS 26).
 struct SoftScrollEdges: ViewModifier {
-    /// 0 = ganz oben, 1 = gescrollt. Ganz oben liegt NIE etwas über der Überschrift.
-    @State private var lift: CGFloat = 0
+    /// Ganz oben liegt NIE etwas über der Überschrift, erst beim Scrollen.
+    @State private var scrolled = false
 
     func body(content: Content) -> some View {
         edges(content)
-            .onScrollGeometryChange(for: CGFloat.self) { g in
-                let y = (g.contentOffset.y + g.contentInsets.top) / 20
-                return (min(1, max(0, y)) * 10).rounded() / 10
-            } action: { _, now in lift = now }
-            .overlay(alignment: .top) { GlassTopEdge().opacity(lift) }
+            .onScrollGeometryChange(for: Bool.self) { g in
+                g.contentOffset.y + g.contentInsets.top > 4
+            } action: { _, now in scrolled = now }
+            .overlay(alignment: .top) { GlassTopEdge(on: scrolled) }
     }
 
     @ViewBuilder
@@ -698,25 +697,75 @@ extension View {
 }
 
 
-/// Oberer Rand als Glas (Stefan, 15.12.2026): Inhalt verschwimmt beim Scrollen
-/// unter dem Kopf wie hinter Milchglas, statt weiß/schwarz auszublenden.
+/// Oberer Rand als Glas (Stefan, 15.12.2026): NUR Unschärfe, NIE Farbe. Keine Seitenfarbe
+/// darüber, kein `Material` (das färbt immer mit), sonst wirkt der Inhalt halb verblasst.
+/// Endet genau an der Unterkante des Kopfes. Pop-ups (kleiner Kopf): nichts.
 struct GlassTopEdge: View {
+    var on = true
+
     var body: some View {
         GeometryReader { geo in
-            // Nur im Kopf und nie darunter: das Glas endet genau an der Unterkante des Kopfes
-            // (Stefan, 15.12.2026: die Überschrift darf nicht verblassen). Pop-ups: nichts.
             let top = geo.safeAreaInsets.top
             VStack(spacing: 0) {
-                if top > 40 {
-                    Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.78))
-                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.66), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-                        .frame(height: top)
-                }
+                if top > 40 { ClearBlur(on: on).frame(height: top) }
                 Spacer(minLength: 0)
             }
             .ignoresSafeArea(edges: .top)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// Farblose Unschärfe, unten weich auslaufend. Die Maske sitzt an der Glas-Ansicht selbst,
+/// weil Maske oder Deckkraft an einer Ansicht darüber die Unschärfe abschaltet.
+private struct ClearBlur: UIViewRepresentable {
+    let on: Bool
+    func makeUIView(context: Context) -> ClearBlurView { ClearBlurView() }
+    func updateUIView(_ view: ClearBlurView, context: Context) { view.isHidden = !on }
+}
+
+private final class ClearBlurView: UIVisualEffectView {
+    private final class Fade: UIView {
+        override class var layerClass: AnyClass { CAGradientLayer.self }
+    }
+    private let fade = Fade()
+
+    init() {
+        super.init(effect: UIBlurEffect(style: .regular))
+        isUserInteractionEnabled = false
+        if let g = fade.layer as? CAGradientLayer {
+            g.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+            g.locations = [0, 0.8, 1]
+        }
+        mask = fade
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ClearBlurView, _: UITraitCollection) in
+            DispatchQueue.main.async { view.clearTint() }
+        }
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        fade.frame = bounds
+        clearTint()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        clearTint()
+    }
+
+    /// Das System legt Tönung und Farbfilter über die Unschärfe. Beides weg, der Weichzeichner bleibt.
+    private func clearTint() {
+        for (i, sub) in subviews.enumerated() where sub !== contentView {
+            if i == 0 {
+                let blur = (sub.layer.filters ?? []).filter { "\($0)".lowercased().contains("blur") }
+                if !blur.isEmpty { sub.layer.filters = blur }
+            } else {
+                sub.isHidden = true
+            }
+        }
     }
 }
