@@ -5,7 +5,7 @@ import { useCallback, useLayoutEffect, useEffect, useMemo, useRef, useState } fr
 import type { Absence } from "@/lib/types";
 import Iris from "./Iris";
 import { IrisLoader } from "./IrisMoments";
-import { siteColor } from "./LightMap";
+import { useSiteColors } from "@/lib/site-look";
 import ObjectIcon from "./ObjectIcon";
 import Avatar from "./Avatar";
 import Sheet from "./Sheet";
@@ -133,6 +133,8 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [slideDir, setSlideDir] = useState(0);
+  /** Dieselbe Farbe wie das Zeichen des Objekts, überall. */
+  const siteColor = useSiteColors();
   const [sheet, setSheet] = useState<null | { kind: "day"; date: string } | { kind: "move"; member: Member; entry: CalEntry }>(null);
   const [menu, setMenu] = useState<null | MenuAt>(null);
   const [aiText, setAiText] = useState("");
@@ -272,6 +274,12 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
     setCursorMonth(date.slice(0, 7));
   }
   /** Tippen öffnet beim Admin den Tag im Sheet: Termine sehen, einteilen. */
+  /** Der nächste eigene Einsatz nach dem gewählten Tag, für leere Tage. */
+  const nextUp = [...entriesByDate.entries()]
+    .filter(([d]) => d > selectedDay)
+    .flatMap(([, l]) => l.filter((x) => x.own).map((x) => x.entry))
+    .sort((x, y) => `${x.date}${x.startTime}`.localeCompare(`${y.date}${y.startTime}`))[0];
+
   function tapDay(date: string) {
     pickDay(date);
     if (isTeam) setSheet({ kind: "day", date });
@@ -675,7 +683,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         }}
       >
         <div className="px-3 pt-2 sm:px-4">
-          <div key={`${view}|${view === "monat" ? cursorMonth : selectedDay}`} className="cal-in" style={{ "--cal-x": `${slideDir * 18}px` } as React.CSSProperties}>
+          <div key={`${view}|${view === "monat" ? cursorMonth : view === "tag" ? weekCells[0] : selectedDay}`} className="cal-in" style={{ "--cal-x": `${slideDir * 18}px` } as React.CSSProperties}>
             {view === "monat" && (
               <>
                 <div className="cal3-head mt-3 grid grid-cols-7">
@@ -698,7 +706,29 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
                 ))}
               </div>
             )}
-            {view === "tag" && <div className="pb-3" />}
+            {/* Tagesansicht: die Woche als Leiste, ein Tipp wechselt den Tag. */}
+            {view === "tag" && (
+              <div className="cal-days" role="group" aria-label={tr("cal.week")} style={{ "--at": weekCells.indexOf(selectedDay) } as React.CSSProperties}>
+                <i aria-hidden />
+                {weekCells.map((date, i) => {
+                  const n = (entriesByDate.get(date) || []).length;
+                  return (
+                    <button
+                      key={date}
+                      type="button"
+                      aria-pressed={date === selectedDay}
+                      aria-label={`${fmtDay(date, locale)}${n ? `, ${nEntries(tr, n)}` : ""}`}
+                      className={`${date === todayStr() ? "is-today" : ""} ${dayNote(date)?.holiday ? "is-hol" : ""}`}
+                      onClick={() => pickDay(date)}
+                    >
+                      <span>{weekdays(tr)[i]}</span>
+                      <b>{Number(date.slice(8, 10))}</b>
+                      <em aria-hidden>{dotsFor(date).slice(0, 3).map((d, k) => <u key={k} style={{ background: d.kind === "abs" ? "currentColor" : d.color }} />)}</em>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 
@@ -743,10 +773,13 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
         </>
       ) : (
         <>
+          {/* In der Tagesansicht steht das Datum schon groß oben, hier nur noch ein Feiertag. */}
+          {(view !== "tag" || dayNote(selectedDay)) && (
           <h3 className="mt-7 text-[22px] font-extrabold tracking-[-0.02em]">
-            {fmtDay(selectedDay, locale)}
-            {dayNote(selectedDay) && <span className={`ml-2 ${dayNote(selectedDay)!.holiday ? "text-primary" : "text-faint"}`}>{dayNote(selectedDay)!.name}</span>}
+            {view !== "tag" && fmtDay(selectedDay, locale)}
+            {dayNote(selectedDay) && <span className={`${view !== "tag" ? "ml-2" : ""} ${dayNote(selectedDay)!.holiday ? "text-primary" : "text-faint"}`}>{dayNote(selectedDay)!.name}</span>}
           </h3>
+          )}
           {itemsFor(selectedDay).length === 0 ? (
             <div className="mt-3">
               <EmptyState
@@ -754,6 +787,12 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
                 compact
                 {...(isTeam ? { actionLabel: tr("cal.assignShift"), onAction: () => setSheet({ kind: "day", date: selectedDay }) } : {})}
               />
+              {nextUp && (
+                <button type="button" className="cal-next" onClick={() => pickDay(nextUp.date)}>
+                  <ObjectIcon name={nextUp.label || nextUp.title} size={48} />
+                  <span><b>{nextUp.label || nextUp.title}</b>{tr("cal.nextUp", { day: fmtShort(nextUp.date, locale), time: nextUp.startTime })}</span>
+                </button>
+              )}
             </div>
           ) : (
             dayList(selectedDay)
