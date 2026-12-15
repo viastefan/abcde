@@ -100,6 +100,14 @@ export function parseRules(opts: {
   const { text, today, people, sites } = opts;
   const t = text.toLowerCase().trim();
 
+  // Kurzes Hin und Her: normal antworten statt Beispiele aufzuzählen.
+  const me = opts.me.name.split(" ")[0];
+  if (/^(hi|hey|hallo|hello|servus|moin|grüß ?gott|guten (morgen|tag|abend)|na|yo)\b[\s!.,?👋]*(aven)?[\s!.?]*$/i.test(t)) return { kind: "none", reply: `Hallo ${me}! Was steht an?` };
+  if (/^(danke|dankeschön|vielen dank|merci|super|passt|perfekt|top|ok|okay|cool)\b.{0,20}$/i.test(t)) return { kind: "none", reply: "Gern. Sag einfach Bescheid, wenn noch etwas ist." };
+  if (/wie geht('?s| es)/.test(t)) return { kind: "none", reply: `Mir geht's gut, danke. Was kann ich dir abnehmen, ${me}?` };
+  if (/(was kannst du|wer bist du|^hilfe\b)/.test(t))
+    return { kind: "none", reply: opts.isAdmin ? "Ich bin Aven. Ich plane Einsätze, lege Aufgaben an, schreibe deinem Team, halte Notizen fest und sage dir, wer heute wo arbeitet. Geändert wird erst nach deinem OK." : "Ich bin Aven. Ich sage dir, wann du arbeitest und was offen ist, schreibe deinem Team und halte Notizen fest." };
+
   // Fragen an den Plan
   if (/^wer\b.*\b(arbeitet|ist|hat).*(heute|morgen|übermorgen|\d{1,2}\.\d{1,2}\.)/.test(t) || /^wer arbeitet/.test(t)) {
     return { kind: "read", question: "who", date: dateFromText(t, today) || today };
@@ -176,9 +184,13 @@ export function parseRules(opts: {
     };
   }
 
+  // Beispiele mit echten Namen aus der Firma.
+  const who = people.find((p) => p.email !== opts.me.email.toLowerCase())?.name.split(" ")[0] || me;
+  const where = sites[0]?.name;
   return {
     kind: "none",
-    reply:
-      "Das verstehe ich ohne Sprachmodell noch nicht. Es geht zum Beispiel: „Plane Kerstin morgen 8–12 Uhr Praxis Sommer“, „Schreib dem Team: …“, „Notiz an Praxis Sommer: …“ oder „Wer arbeitet heute?“.",
+    reply: opts.isAdmin
+      ? `Das habe ich nicht ganz verstanden. Sag es mir zum Beispiel so:\n\n„Plane ${who} morgen 8–12 Uhr${where ? `, ${where}` : ""}“\n„Schreib dem Team: morgen bitte pünktlich“\n„Wer arbeitet heute?“`
+      : `Das habe ich nicht ganz verstanden. Frag mich zum Beispiel:\n\n„Welche Aufgaben sind offen?“${where ? `\n„Notiz an ${where}: Seife fehlt“` : ""}`,
   };
 }
