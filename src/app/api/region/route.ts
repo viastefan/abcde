@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
 import { adminCompanyOf, companyOfUser, saveCompanyProfile } from "@/lib/company";
+import { holidaysOf } from "@/lib/holidays";
 import { cleanRegion, countryName, stateName } from "@/lib/region";
 import { regionAt, regionFromHeaders, regionOf } from "@/lib/region-server";
 import { currentUser } from "@/lib/session";
@@ -23,6 +24,7 @@ export async function GET(req: Request) {
     region: company ? regionOf(company) : null,
     chosen: Boolean(company?.region),
     suggestion: here || regionFromHeaders(req.headers),
+    ...(/^\d{4}$/.test(q.get("year") || "") ? { holidays: Object.fromEntries(holidaysOf(Number(q.get("year")), regionOf(company))) } : {}),
     canEdit: Boolean(me && company && (await adminCompanyOf(me))?.id === company.id),
   });
 }

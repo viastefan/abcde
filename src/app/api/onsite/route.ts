@@ -17,7 +17,10 @@ export async function GET(req: Request) {
   const session = await currentUser();
   const me = session ? await findUser(session.email) : null;
   if (!me) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
-  const q = new URL(req.url).searchParams.get("site") || "";
+  const options = { services: SERVICES, rhythms: RHYTHMS, cloths: CLOTHS, supplies: SUPPLY_TEMPLATES };
+  const params = new URL(req.url).searchParams;
+  if (params.get("options")) return NextResponse.json({ options });
+  const q = params.get("site") || "";
   // Mehrere Arbeitgeber: das Objekt gehört zu einem davon.
   const all = (await Promise.all([companyOfUser(me), ...(me.memberships || []).map((m) => companyById(m.companyId))])).filter((c): c is Company => Boolean(c));
   const company = all.find((c) => siteOf(c, q)) || null;
@@ -27,7 +30,7 @@ export async function GET(req: Request) {
     site: { id: site.id, name: site.name },
     onsite: await loadOnSite(company, site),
     canEdit: (await adminCompanyOf(me))?.id === company.id,
-    options: { services: SERVICES, rhythms: RHYTHMS, cloths: CLOTHS, supplies: SUPPLY_TEMPLATES },
+    options,
   });
 }
 
