@@ -23,7 +23,7 @@ import {
   scryptSync,
   timingSafeEqual,
 } from "crypto";
-import { projectKey } from "./ai/config";
+import { platformKey } from "./ai/config";
 import { deleteJson, getJson, listJson, putJson } from "./store";
 import type { StoredUser, UserRole } from "./types";
 
@@ -175,7 +175,7 @@ export async function resolveAiKey(
   const own = await getByokKey(email);
   if (own) return { key: own, source: "eigen" };
   // Projekt-Schlüssel unter jedem üblichen Namen (lib/ai/config.ts).
-  const env = projectKey();
+  const env = await platformKey();
   if (env) return { key: env, source: "projekt" };
   return null;
 }

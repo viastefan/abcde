@@ -10,7 +10,7 @@
  * Die Kategorie wird regelbasiert aus dem Händler vorgeschlagen.
  */
 import { NextResponse } from "next/server";
-import { modelFor, TASK_TIER } from "@/lib/ai/config";
+import { callAnthropic, TASK_TIER } from "@/lib/ai/config";
 import { findUser } from "@/lib/auth";
 import { companyOfUser } from "@/lib/company";
 import { resolveAiKey } from "@/lib/connectors";
@@ -53,15 +53,10 @@ export async function POST(req: Request) {
   }
 
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": resolved.key,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: modelFor(TASK_TIER.receipt),
+    const res = await callAnthropic({
+      key: resolved.key,
+      tier: TASK_TIER.receipt,
+      body: {
         max_tokens: 300,
         messages: [
           {
@@ -75,7 +70,7 @@ export async function POST(req: Request) {
             ],
           },
         ],
-      }),
+      },
     });
     if (!res.ok) {
       return NextResponse.json({
@@ -86,7 +81,7 @@ export async function POST(req: Request) {
         note: "Das Auslesen ging gerade nicht — Bon ist als Beleg gespeichert, Werte bitte von Hand eintragen.",
       });
     }
-    const data = (await res.json()) as { content: { type: string; text?: string }[] };
+    const data = res.data;
     const text = data.content
       .filter((c) => c.type === "text")
       .map((c) => c.text || "")

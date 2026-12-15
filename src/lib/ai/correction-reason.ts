@@ -5,7 +5,7 @@
  * ist, in einem kurzen Satz. Ohne Schlüssel, ohne Kontingent oder bei
  * Fehler: null (dann zählen allein die Regeln).
  */
-import { callAnthropic, projectKey, textOf } from "./config";
+import { callAnthropic, platformKey, textOf } from "./config";
 import { takeAiCall } from "./usage";
 
 export async function judgeCorrectionReason(opts: {
@@ -16,7 +16,7 @@ export async function judgeCorrectionReason(opts: {
   startTime: string;
   endTime: string;
 }): Promise<{ ok: boolean; sentence: string } | null> {
-  const key = projectKey();
+  const key = await platformKey();
   if (!key) return null;
   if (!(await takeAiCall(opts.companyId, 400))) return null;
   const res = await callAnthropic({

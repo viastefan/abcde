@@ -68,6 +68,45 @@ export function projectKey(): string | null {
   return projectKeyInfo().key;
 }
 
+/* ── Vercel AI Gateway ───────────────────────────────────────────────────
+ * Ohne eigenen Schlüssel geht Aven über das KI-Gateway von Vercel
+ * (15.12.2026): Die laufende App weist sich mit dem Token aus, das Vercel
+ * jeder Anfrage mitgibt. Abgerechnet wird über das Gateway-Guthaben des
+ * Vercel-Teams. Lehnt das Gateway ab (kein Guthaben, nicht erlaubt), gilt
+ * Aven zehn Minuten als nicht verbunden und die festen Regeln antworten.
+ */
+const GATEWAY = "gateway:";
+let gatewayOffUntil = 0;
+let gatewayReason = "";
+
+async function gatewayKey(): Promise<string | null> {
+  if (Date.now() < gatewayOffUntil) return null;
+  const own = clean(process.env.AI_GATEWAY_API_KEY ?? "");
+  if (own) return GATEWAY + own;
+  if (!process.env.VERCEL) return null;
+  try {
+    const { headers } = await import("next/headers");
+    const token = (await headers()).get("x-vercel-oidc-token");
+    return token ? GATEWAY + token : null;
+  } catch {
+    return null; // außerhalb einer Anfrage gibt es kein Token
+  }
+}
+
+/** Schlüssel für die Plattform: eigener Anthropic-Schlüssel, sonst das Gateway. */
+export async function platformKey(): Promise<string | null> {
+  return projectKey() || (await gatewayKey());
+}
+
+/** Kurze Prüfung der Verbindung mit einer winzigen Anfrage (nie mit Schlüssel-Details). */
+export async function probePlatform(): Promise<{ connected: boolean; via: string | null; reason?: string }> {
+  const key = await platformKey();
+  if (!key) return { connected: false, via: null, reason: gatewayReason || "kein Zugang" };
+  const via = key.startsWith(GATEWAY) ? "vercel" : "anthropic";
+  const res = await callAnthropic({ key, tier: TASK_TIER.ask, timeoutMs: 15_000, body: { max_tokens: 16, messages: [{ role: "user", content: "Sag ok." }] } });
+  return res.ok ? { connected: true, via } : { connected: false, via, reason: via === "vercel" ? gatewayReason || res.error : res.error };
+}
+
 /** Workspace-ID für Schlüssel, die keinem Workspace zugeordnet sind. */
 function workspaceHeaders(): Record<string, string> {
   for (const n of WS_NAMES) {
@@ -112,6 +151,11 @@ export const TASK_TIER = {
 
 /* ── Aufruf ──────────────────────────────────────────────────────────── */
 
+/** claude-sonnet-5-5 → anthropic/claude-sonnet-5.5 (Schreibweise des Gateways). */
+function gatewayModel(id: string): string {
+  return id.includes("/") ? id : `anthropic/${id.replace(/-(\d+)-(\d+)$/, "-$1.$2")}`;
+}
+
 export type AnthropicResult =
   | { ok: true; data: { content: { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown> }[]; stop_reason?: string; usage?: { input_tokens?: number; output_tokens?: number } } }
   | { ok: false; status: number; error: string };
@@ -131,17 +175,28 @@ export async function callAnthropic(opts: {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 45_000);
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const viaGateway = opts.key.startsWith(GATEWAY);
+    const payload = { model: modelFor(opts.tier), ...opts.body };
+    const res = await fetch(viaGateway ? "https://ai-gateway.vercel.sh/v1/messages" : "https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-api-key": opts.key,
         "anthropic-version": "2023-06-01",
-        ...workspaceHeaders(),
+        ...(viaGateway ? { Authorization: `Bearer ${opts.key.slice(GATEWAY.length)}` } : { "x-api-key": opts.key, ...workspaceHeaders() }),
       },
-      body: JSON.stringify({ model: modelFor(opts.tier), ...opts.body }),
+      body: JSON.stringify(viaGateway ? { ...payload, model: gatewayModel(String(payload.model)) } : payload),
       signal: ctrl.signal,
     });
+    if (!res.ok && viaGateway) {
+      const why = (await res.text().catch(() => "")).slice(0, 300);
+      console.error("[ai] gateway", res.status, why);
+      if (res.status === 401 || res.status === 402 || res.status === 403) {
+        gatewayOffUntil = Date.now() + 10 * 60_000;
+        gatewayReason = res.status === 401 ? "nicht freigegeben" : "kein Guthaben";
+      }
+      // Kein 401 nach außen: Die Person hat keinen Schlüssel, den sie prüfen könnte.
+      return { ok: false, status: 503, error: "Die KI ist gerade nicht erreichbar." };
+    }
     if (!res.ok) {
       return {
         ok: false,

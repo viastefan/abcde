@@ -4,13 +4,13 @@
  * gebaut wird, entscheidet das Schifta-Team. Ohne Schlüssel, ohne
  * Kontingent oder bei Fehler: null, dann zählt der Wunsch im Wortlaut.
  */
-import { callAnthropic, projectKey, textOf } from "./config";
+import { callAnthropic, platformKey, textOf } from "./config";
 import { takeAiCall } from "./usage";
 
 export type WishShape = { titel: string; satz: string; bereich: string };
 
 export async function shapeWish(companyId: string, text: string): Promise<WishShape | null> {
-  const key = projectKey();
+  const key = await platformKey();
   if (!key) return null;
   if (!(await takeAiCall(companyId, 400))) return null;
   const res = await callAnthropic({
