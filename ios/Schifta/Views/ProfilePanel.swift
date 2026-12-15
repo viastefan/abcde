@@ -255,9 +255,11 @@ private struct ProfileContent: View {
     // MARK: Teile
 
     private var identity: some View {
-        HStack(spacing: 18) {
+        let mail = state.me?.email
+        let who = state.me?.name ?? mail ?? ""
+        return HStack(spacing: 18) {
             PhotosPicker(selection: $photo, matching: .images) {
-                Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 84, email: state.me?.email)
+                Avatar(name: who, size: 84, email: mail)
                     .overlay { if photoBusy { ProgressView().tint(.white).frame(width: 84, height: 84).background(.black.opacity(0.4), in: Circle()) } }
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "camera.fill").font(.mark(12, .bold)).foregroundStyle(Palette.startGlyph)

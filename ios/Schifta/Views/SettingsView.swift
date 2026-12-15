@@ -182,10 +182,12 @@ struct SettingsView: View {
     // MARK: Karten
 
     private var accountCard: some View {
-        Card(padding: 20) {
+        let mail = state.me?.email
+        let who = state.me?.name ?? mail ?? ""
+        return Card(padding: 20) {
             HStack(spacing: 16) {
                 PhotosPicker(selection: $avatarPick, matching: .images) {
-                    Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 64, email: state.me?.email, ring: true)
+                    Avatar(name: who, size: 64, email: mail, ring: true)
                         .overlay(alignment: .bottomTrailing) {
                             Image(systemName: avatarBusy ? "hourglass" : "camera.fill")
                                 .font(.mark(11, .bold))
