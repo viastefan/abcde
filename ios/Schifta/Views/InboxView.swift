@@ -56,7 +56,7 @@ struct InboxView: View {
             NavigationStack {
                 Group {
                     switch a {
-                    case .autopilot: WebAreaView(title: T("Ausfall und Planung"), section: "assign")
+                    case .autopilot: PlanningView()
                     case .rooms, .service: ObjectsWithDue()
                     }
                 }

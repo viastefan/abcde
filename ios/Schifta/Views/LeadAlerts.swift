@@ -142,7 +142,7 @@ struct LeadAlerts: View {
     var body: some View {
         VStack(spacing: 10) {
             ForEach(live.prefix(2)) { e in
-                NavigationLink { WebAreaView(title: T("Ausfall und Planung"), section: "assign") } label: {
+                NavigationLink { PlanningView() } label: {
                     line(T("%@ fällt aus", e.personName.components(separatedBy: " ").first ?? e.personName), sub(e), warn: e.moves.contains { $0.state != "gebucht" }) { Avatar(name: e.personName, size: 48, email: e.personEmail) }
                 }
                 .buttonStyle(PressStyle())
