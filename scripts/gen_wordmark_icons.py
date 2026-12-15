@@ -71,8 +71,8 @@ if len(sys.argv) > 1:
     A = sys.argv[1]
     png(app, 1024, f'{A}/AppIcon.appiconset/icon-1024.png', rgb=True)
     for mode in ('light', 'dark'):
-        body, h = word('Schifta', 116, 60, 22, ORA)
-        for k in (1, 2, 3): png(svg(body, 120, 44, bg=False), 120 * k, f'{A}/LaunchIris.imageset/launch-{mode}@{k}x.png', 44 * k)
+        body, h = word('Schifta', 116, 60, 22, '#171410' if mode == 'light' else '#f3f0e8')  # nie orange
+        for k in (1, 2, 3): png(svg(body, 120, 44, bg=False), 120 * k, f'{A}/LaunchName.imageset/launch-{mode}@{k}x.png', 44 * k)
     # Dieselben sieben Buchstaben einzeln an derselben Stelle, für die Welle beim Start (RootView.swift)
     for n in range(7):
         d = f'{A}/launch-{n}.imageset'; os.makedirs(d, exist_ok=True)

@@ -664,6 +664,13 @@ html { background: var(--color-paper); }
 .tp-dot.is-ok { background: var(--color-ink); }
 .tp-chev { flex: none; color: var(--color-soft); transition: transform .4s cubic-bezier(.32,.72,0,1); }
 .tp-chev.is-open { transform: rotate(180deg); }
+.tp-facts, .tp-facts-wait { margin: 0 4px 14px 33px; }
+.tp-facts-wait { font-size: 15px; font-weight: 600; color: var(--color-soft); }
+.tp-facts dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 18px; padding: 8px 0; font-size: 15px; }
+.tp-facts dt { font-weight: 600; color: var(--color-soft); }
+.tp-facts dd { font-weight: 700; overflow-wrap: anywhere; }
+.tp-facts ol { margin-top: 8px; padding-top: 10px; border-top: 1px solid rgb(127 127 127 / .18); font-size: 14.5px; line-height: 1.7; color: var(--color-soft); }
+.tp-facts ol b { font-weight: 700; color: var(--color-ink); }
 .tp-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px 14px 33px; }
 .tp-actions button { height: 38px; padding: 0 16px; border-radius: 999px; font-size: 14.5px; font-weight: 700; }
 .tp-actions button:disabled { opacity: .5; }
