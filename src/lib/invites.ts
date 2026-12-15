@@ -13,7 +13,7 @@
  */
 import { randomBytes, randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";
-import { companyById, companyOfOwner, mergeCompany } from "./company";
+import { companyById, mergeCompany, prepareJoin } from "./company";
 import { sanitizeSource } from "./source";
 import { getJson, listJson, putJson } from "./store";
 import { inviteStatus, type Company, type CompanyInvite, type InviteRole, type Source, type StoredUser } from "./types";
@@ -151,7 +151,7 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
   if (company.ownerEmail === user.email.toLowerCase()) return { ok: false, reason: "own-company" };
 
   const source: Source | undefined = sanitizeSource(rawSource);
-  const fresh = (await findUser(user.email)) || user;
+  let fresh = (await findUser(user.email)) || user;
   const mail = fresh.email.toLowerCase();
   if (invite.role === "admin") {
     // Admin-Zugang: nur die eingeladene Adresse, nur einmal, nie für
@@ -159,17 +159,16 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
     // zwei Firmen). Die Anmeldung per E-Mail-Code beweist die Adresse.
     if (!invite.invitedEmail || invite.invitedEmail.toLowerCase() !== mail) return { ok: false, reason: "wrong-account" };
     if (invite.usedBy.some((u) => u.email !== mail)) return { ok: false, reason: "used" };
-    if (await companyOfOwner(fresh.email)) return { ok: false, reason: "owns-other" };
   }
   const alreadyMember = fresh.companyId === company.id && (fresh.memberRole || "worker") === invite.role;
-  fresh.companyId = company.id;
+  fresh = await prepareJoin(fresh, company.id);
   fresh.memberRole = invite.role;
   // Rollen-Modell wie beim Code-Beitritt: Mitglied einer fremden Firma
   // ohne eigene Firma wird auf „solo" zurückgestuft (die Rolle in der
   // Firma trägt memberRole). Admin-Mitwirkende bekommen „lead": Das
   // Konto verwaltet dann dieselbe Firma wie der Inhaber (adminCompanyOf).
   if (invite.role === "admin") fresh.role = "lead";
-  else if (!(await companyOfOwner(fresh.email))) fresh.role = "solo";
+  else fresh.role = "solo";
   if (source && !fresh.source) fresh.source = source;
   await saveUser(fresh);
 

@@ -16,6 +16,7 @@
  * Feiertage Bayerns (Standort der Betreiber im Raum Landshut) —
  * als berechnete Liste gekennzeichnet, ohne Gewähr.
  */
+import { shiftsAt } from "./workdata";
 import { effectiveApproved } from "./approval";
 import { companyMembers } from "./company";
 import { listAbsences } from "./planning";
@@ -234,7 +235,7 @@ export async function payrollMonth(
 
   const rows: PayrollRow[] = [];
   for (const person of people) {
-    const shifts = await listJson<Shift>(`tmax/shifts/${enc(person.email)}/`);
+    const shifts = await shiftsAt(company.id, person.email);
     const monthShifts = shifts.filter((s) => {
       const day = berlinParts(new Date(s.startAt).getTime()).dateStr;
       return day >= start && day <= end && s.status === "done";

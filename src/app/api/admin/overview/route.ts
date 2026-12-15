@@ -1,3 +1,4 @@
+import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { companyMembers, companyOfUser } from "@/lib/company";
 import { findUser } from "@/lib/auth";
@@ -67,8 +68,8 @@ export async function GET() {
   const members = await Promise.all(
     people.map(async (u) => {
       const [shifts, planAll] = await Promise.all([
-        listJson<Shift>(shiftPrefix(u.email)),
-        listJson<ScheduleEntry>(schedulePrefix(u.email)),
+        shiftsAt(company.id, u.email),
+        entriesAt(company.id, u.email),
       ]);
       const plan = planAll.filter((e) => e.date === today);
     const active = shifts.find((s) => s.status === "running" || s.status === "paused") || null;

@@ -3,6 +3,7 @@
  * und genehmigte Abwesenheiten je Mitarbeiter und Monat zusammen.
  * Ehrlich eine *Vorbereitung* — kein DATEV-Originalformat, keine Lohnabrechnung.
  */
+import { entriesAt, shiftsAt } from "./workdata";
 import { effectiveApproved } from "./approval";
 import { companyMembers } from "./company";
 import { berlinDateStr } from "./planist";
@@ -79,8 +80,8 @@ export async function teamMonthStats(
 
   for (const person of people) {
     const [entries, shifts, invoices] = await Promise.all([
-      listEntries(person.email),
-      listJson<Shift>(`tmax/shifts/${enc(person.email)}/`),
+      entriesAt(company.id, person.email),
+      shiftsAt(company.id, person.email),
       listJson<Invoice>(`tmax/invoices/${enc(person.email)}/`),
     ]);
     const planned = entries

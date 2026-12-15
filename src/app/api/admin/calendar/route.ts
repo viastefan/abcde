@@ -1,3 +1,5 @@
+import { belongsTo } from "@/lib/workdata";
+import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -65,7 +67,7 @@ export async function GET(req: Request) {
 
   const members = [];
   for (const u of people) {
-    const entries = (await listJson<ScheduleEntry>(schedulePrefix(u.email)))
+    const entries = (await entriesAt(company.id, u.email))
       .filter((e) => e.date >= from && e.date <= to)
       .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))
       .map((e) => ({
@@ -81,7 +83,7 @@ export async function GET(req: Request) {
         seriesId: e.seriesId,
         demandId: e.demandId,
       }));
-    const shifts = (await listJson<Shift>(shiftPrefix(u.email)))
+    const shifts = (await shiftsAt(company.id, u.email))
       .filter((s) => {
         const key = dateStr(new Date(s.startAt));
         return key >= from && key <= to;
@@ -153,6 +155,8 @@ export async function PATCH(req: Request) {
   const path = `${schedulePrefix(email)}${id}.json`;
   const entry = await getJson<ScheduleEntry>(path);
   if (!entry) return NextResponse.json({ error: "Eintrag nicht gefunden." }, { status: 404 });
+  if (!(await belongsTo(company.id, email, entry))) return NextResponse.json({ error: "Einsatz nicht gefunden." }, { status: 404 });
+  entry.companyId = company.id;
 
   const { entryConflicts, loadPeople, planningSettings } = await import("@/lib/assignment");
   const people = await loadPeople(company);

@@ -26,7 +26,8 @@
   }
   .sb-page .top-plus > button svg { width: 24px; height: 24px; }
   .sb-page .top-plus > button:hover { transform: rotate(90deg); }
-  .sb-page .view-in.page-w { padding-top: 2.1rem; }
+  /* Die Überschrift steht wieder tiefer, mit Luft nach oben. */
+  .sb-page .view-in.page-w { padding-top: 5.4rem; }
 }
 /* Neben der Spalte ist kein Platz fürs Plus: der Inhalt lässt rechts eine
    Bahn frei, nichts läuft je darunter. */
@@ -144,3 +145,7 @@
 }
 @keyframes au-docs-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .au-docs-pop { animation: none; } }
+
+/* Seitenleiste: Auswahl springt ohne Überblendung um (sonst sieht man beim
+   Klick kurz zwei halbe Zustände, wirkt wie ein Flackern). */
+.sb-item.sb-item { transition: transform .28s cubic-bezier(.32,.72,0,1), opacity .2s; }

@@ -51,6 +51,7 @@ export async function decideCorrection(opts: {
     const shift: Shift = {
       id: shiftId,
       userEmail: correction.userEmail,
+      companyId: companyId,
       status: "done",
       startAt: range.startAt,
       endAt: range.endAt,

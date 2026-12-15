@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyOfOwner, companyOfUser } from "@/lib/company";
+import { companyOfUser } from "@/lib/company";
 import { storeDocument } from "@/lib/documents";
 import {
   afterNoteCreate,
@@ -41,7 +41,7 @@ async function ctx() {
   if (!session) return { error: NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 }) };
   const me = await findUser(session.email);
   if (!me) return { error: NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 }) };
-  const company = (await companyOfOwner(me.email)) || (await companyOfUser(me));
+  const company = await companyOfUser(me);
   const isAdmin = Boolean(company && me.role === "lead" && company.ownerEmail === me.email.toLowerCase());
   const isClient = !isAdmin && (me.memberRole || "worker") === "client";
   return { me, company, isAdmin, isClient };

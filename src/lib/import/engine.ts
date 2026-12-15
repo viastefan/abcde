@@ -17,6 +17,7 @@
  *     vollständig rückgängig zu machen (nur Angelegtes; Aktualisiertes
  *     bleibt — das sagt die Oberfläche ehrlich).
  */
+import { viewAs } from "../employers";
 import { randomUUID } from "crypto";
 import { findUser, saveUser } from "../auth";
 import { companyById, companyMembers, mergeCompany } from "../company";
@@ -406,11 +407,12 @@ export async function runChunk(opts: {
     }
     try {
       if (kind === "employees") {
-        const existing = await findUser(v.email);
-        if (existing && existing.companyId !== ctx.company.id && existing.email.toLowerCase() !== ctx.company.ownerEmail) {
+        const account = await findUser(v.email);
+        const existing = account && account.email.toLowerCase() !== ctx.company.ownerEmail ? viewAs(account, ctx.company.id) : account;
+        if (account && !existing) {
           // Fremdes Konto: nie anfassen (Mandanten-Trennung).
           res.failed++;
-          errors.push({ row: c.row, message: "Diese E-Mail gehört schon zu einem anderen Schifta-Konto" });
+          errors.push({ row: c.row, message: "Diese Person hat schon ein Konto bei einem anderen Arbeitgeber. Lade sie per Link ein, dann kommt deine Firma dazu" });
           continue;
         }
         const extra: Partial<StoredUser> = {};
@@ -537,6 +539,7 @@ export async function runChunk(opts: {
         const entry: ScheduleEntry = {
           id: randomUUID(),
           userEmail: v.email,
+          companyId: ctx.company.id,
           date: v.date,
           startTime: v.start,
           ...(v.end ? { endTime: v.end } : {}),
@@ -609,6 +612,7 @@ export async function runChunk(opts: {
         const shift: Shift = {
           id: randomUUID(),
           userEmail: v.email,
+          companyId: ctx.company.id,
           status: "done",
           startAt,
           endAt,

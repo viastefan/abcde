@@ -108,6 +108,7 @@ export async function materializePlan(
       const entry: ScheduleEntry = {
         id: randomUUID(),
         userEmail: plan.assigneeEmail,
+        companyId: plan.companyId,
         date,
         startTime: plan.startTime,
         endTime: plan.endTime,

@@ -1258,87 +1258,6 @@ export default function Clock({
         {hint && <p className="mt-3 text-[14px] text-soft">{hint}</p>}
         {afterCard}
 
-        {/* Heute-Liste (Bündel 11): die Starts des Tages als ruhige
-            Zeilen — Start, Pausen, Stopp, jeder mit Standort-Kurzinfo. */}
-        {todayCards.length > 0 && (
-          <div className="mt-10">
-            <h2 className="text-section font-bold tracking-tight">{tr("common.today")}</h2>
-            <div className="mt-3 flex flex-col gap-3">
-              {todayCards.map(({ shift: s, events }) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => setSheetShiftId(s.id)}
-                  className="press block w-full rounded-card bg-white p-5 text-left card-soft transition active:scale-[0.99]"
-                >
-                  {/* Objekt-Container (Stefan, 13.12.2026): jede Schicht
-                      steht im Container ihres Objekts — groß das Foto
-                      oder Zeichen, Name und Adresse; ohne Objekt die
-                      Tageszeit als Zeichen. */}
-                  <header>
-                    <ObjectHead
-                      name={s.label || undefined}
-                      size={56}
-                      fallback={<ShiftGlyph part={shiftPart(s.startAt)} size={56} />}
-                      title={s.label || shiftTitle(s)}
-                      address={s.label ? sites.find((x) => x.name.toLowerCase() === s.label!.trim().toLowerCase())?.address : undefined}
-                      alt={s.label ? undefined : tr("shift.noObject")}
-                      right={
-                        <span
-                          className={`shrink-0 self-start rounded-full px-3 py-1 text-[14px] font-bold tabular-nums ${
-                            s.status === "running" ? "bg-primary-faint text-primary" : "bg-ink/[0.06] text-ink dark:bg-white/10"
-                          }`}
-                        >
-                          {s.status === "running" ? tr("shift.runningShort") : formatDuration(netMs(s))}
-                        </span>
-                      }
-                    />
-                  </header>
-                  {/* Zeitstrahl (Stefan, 13.12.2026): keine Kleinst-Zeilen mehr —
-                      ein Balken von Start bis Stopp (Arbeit grün, Pausen grau),
-                      darunter genau EINE Zeile in h3-Größe. */}
-                  {(() => {
-                    const t0 = new Date(s.startAt).getTime();
-                    const t1 = s.endAt ? new Date(s.endAt).getTime() : nowMs;
-                    const span = Math.max(1, t1 - t0);
-                    const pct = (t: number) => `${(Math.min(Math.max(t - t0, 0), span) / span) * 100}%`;
-                    const ended = s.status !== "running";
-                    return (
-                      <div className="mt-4">
-                        {!ended && (
-                          <div className="tl-bar is-running">
-                            {(s.breaks || []).map((br) => {
-                              const bs = new Date(br.startAt).getTime();
-                              const be = br.endAt ? new Date(br.endAt).getTime() : t1;
-                              return (
-                                <span
-                                  key={br.id}
-                                  className="tl-pause"
-                                  style={{ left: pct(bs), width: `calc(${pct(be)} - ${pct(bs)})` }}
-                                />
-                              );
-                            })}
-                          </div>
-                        )}
-                        <h3 className={`${ended ? "" : "mt-3 "}text-[17px] font-bold tabular-nums tracking-tight`}>
-                          {clockTime(s.startAt)} {tr("absence.until")} {s.endAt ? tr("shift.clock", { time: clockTime(s.endAt) }) : tr("shift.now")}
-                          {(s.breaks || []).length > 0 ? `, ${s.breaks.length === 1 ? tr("shift.oneBreak") : tr("shift.nBreaks", { n: s.breaks.length })}` : ""}
-                        </h3>
-                        {ended && (
-                          <p className="se-done">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                            Beendet und gesichert
-                            <span>Antippen: ändern oder neu starten</span>
-                          </p>
-                        )}
-                      </div>
-                    );
-                  })()}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
       </section>
 
       <ShiftSheet
@@ -1405,31 +1324,6 @@ export default function Clock({
         <p className="animate-rise mt-6 rounded-panel bg-live/10 px-5 py-4 text-[14px] font-medium leading-[1.5] text-live lg:mt-0">
           Abschluss gespeichert.
         </p>
-      )}
-
-      {/* Session-Story der laufenden Session — im Fluss unter den Aktionen */}
-      {active && (
-        <section className="mt-12 lg:mt-10">
-          <h2 className="text-section font-bold tracking-tight">Momente dieser Schicht</h2>
-          <div className="mt-4">
-            <StoryCapture shift={active} onChanged={onChanged} />
-          </div>
-          {active.story && active.story.length > 0 && (
-            <div className="mt-4">
-              <StoryTimeline
-                moments={active.story}
-                onRemove={async (momentId) => {
-                  await fetch("/api/shifts", {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ id: active.id, action: "removeStory", momentId }),
-                  }).catch(() => null);
-                  await onChanged();
-                }}
-              />
-            </div>
-          )}
-        </section>
       )}
 
       </>)}

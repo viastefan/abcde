@@ -11,6 +11,8 @@ import { randomUUID } from "crypto";
 import { aiPlanOf, tarifForTool } from "../ai/plan";
 import { TARIFE } from "../tarif";
 import { findUser } from "../auth";
+import { viewAs } from "../employers";
+import { entriesAt, shiftsAt } from "../workdata";
 import { chatPath, convoKey } from "../chat";
 import { companyById, companyMembers } from "../company";
 import type { ApiToken } from "../connectors";
@@ -84,16 +86,15 @@ function todayStr(): string {
 
 /** Kontext aus einem Zugriffs-Token (MCP) aufbauen. */
 export async function contextFromToken(token: ApiToken): Promise<McpContext | null> {
-  const user = await findUser(token.userEmail);
-  if (!user) return null;
+  const account = await findUser(token.userEmail);
+  if (!account) return null;
   const company = await companyById(token.companyId);
   if (!company) return null;
-  const isAdmin =
-    user.role === "lead" && company.ownerEmail === user.email.toLowerCase();
-  if (!isAdmin) {
-    // Mitglied dieser Firma? Clients (Auftraggeber) sind ausgenommen.
-    if (user.companyId !== company.id || (user.memberRole || "worker") === "client") return null;
-  }
+  const isAdmin = company.ownerEmail === account.email.toLowerCase();
+  // Das Token gilt für SEINE Firma, egal welcher Arbeitgeber in der App gewählt ist.
+  const user = isAdmin ? account : viewAs(account, company.id);
+  // Mitglied dieser Firma? Clients (Auftraggeber) sind ausgenommen.
+  if (!user || (!isAdmin && (user.memberRole || "worker") === "client")) return null;
   const owner = await findUser(company.ownerEmail);
   return { user, company, owner, isAdmin, viaLabel: " (KI-Verbindung)" };
 }
@@ -187,7 +188,7 @@ export const MCP_TOOLS: ToolDef[] = [
       if ("error" in target) return { ok: false, data: { error: target.error }, summary: target.error };
       const from = cleanDate(args.from) || todayStr();
       const to = cleanDate(args.to) || berlinDate(new Date(Date.now() + 14 * 86400_000).toISOString());
-      const entries = (await listEntries(target.person.email)).filter(
+      const entries = (await entriesAt(ctx.company.id, target.person.email)).filter(
         (e) => e.date >= from && e.date <= to,
       );
       return {
@@ -227,6 +228,7 @@ export const MCP_TOOLS: ToolDef[] = [
       const entry: ScheduleEntry = {
         id: randomUUID(),
         userEmail: target.person.email,
+        companyId: ctx.company.id,
         date,
         startTime,
         endTime: cleanTime(args.endTime),
@@ -488,7 +490,7 @@ export const MCP_TOOLS: ToolDef[] = [
       const people = await team(ctx);
       const shifts: Shift[] = [];
       for (const person of people) {
-        const own = await listJson<Shift>(`tmax/shifts/${enc(person.email)}/`);
+        const own = await shiftsAt(ctx.company.id, person.email);
         for (const s of own) {
           if (s.status !== "done") continue;
           if (berlinDate(s.startAt).slice(0, 7) !== month) continue;

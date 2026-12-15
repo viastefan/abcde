@@ -1,3 +1,4 @@
+import { shiftsAt } from "./workdata";
 import { berlinDateStr } from "./planist";
 import { absencePrefix } from "./planning";
 import { getJson, listJson, putJson } from "./store";
@@ -169,7 +170,7 @@ export async function evaluateMonth(opts: {
   month: string; // YYYY-MM
   settings: PlanningSettings;
 }): Promise<{ days: DayEval[]; totals: MonthLock["frozen"][string] }> {
-  const shifts = await listJson<Shift>(shiftPrefix(opts.user.email));
+  const shifts = await shiftsAt(opts.companyId, opts.user.email);
   const absences = (await listJson<Absence>(absencePrefix(opts.companyId))).filter(
     (a) => a.userEmail.toLowerCase() === opts.user.email.toLowerCase() && a.status === "genehmigt",
   );

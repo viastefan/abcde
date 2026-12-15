@@ -9,6 +9,7 @@
  *   ?kind=protocol                             Prüfsummen-Protokoll
  *   ?kind=security                             Konto, Geräte, Sicherheits-Vorgänge
  */
+import { shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { listAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -50,7 +51,7 @@ export async function GET(req: Request) {
   const today = new Date().toISOString().slice(0, 10);
 
   if (kind === "times" || kind === "history") {
-    const done = (await listJson<Shift>(shiftPrefix(email)))
+    const done = (company ? await shiftsAt(company.id, email) : await listJson<Shift>(shiftPrefix(email)))
       .filter((s) => s.status === "done")
       .sort((a, b) => a.startAt.localeCompare(b.startAt));
     if (kind === "times") {

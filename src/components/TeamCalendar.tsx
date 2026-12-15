@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n/client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useEffect, useMemo, useRef, useState } from "react";
 import type { Absence } from "@/lib/types";
 import Iris from "./Iris";
 import { IrisLoader } from "./IrisMoments";
@@ -931,7 +931,7 @@ function AiBar({
   const dock = useRef<HTMLDivElement>(null);
   /* Unten fixiert, genau so breit wie die Inhalts-Spalte: Der Platzhalter
      im Fluss gibt links und Breite vor, das Feld schwebt am Bildrand. */
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = slot.current;
     if (!el) return;
     const place = () => {

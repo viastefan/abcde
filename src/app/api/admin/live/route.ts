@@ -1,3 +1,4 @@
+import { shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
@@ -68,7 +69,7 @@ export async function GET() {
   const live = [];
   const hours = [];
   for (const person of people) {
-    const shifts = await listJson<Shift>(shiftPrefix(person.email));
+    const shifts = await shiftsAt(company.id, person.email);
     let todayMs = 0;
     let weekMs = 0;
     let monthMs = 0;

@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
-import { companyOfOwner , adminCompanyOf } from "@/lib/company";
+import { adminCompanyOf, findMember } from "@/lib/company";
 import { sendMemberInviteMail } from "@/lib/mail";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
@@ -46,9 +46,9 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error:
-          existing.companyId === company.id
+          (await findMember(email, company.id))
             ? "Diese Person ist schon Mitglied deiner Firma — nutze „Neu senden“. "
-            : "Für diese E-Mail gibt es schon ein Konto (andere Firma oder eigenes) — ein zweites lässt sich nicht anlegen.",
+            : "Diese Person hat schon ein Schifta-Konto. Lade sie per Link ein, dann kommt deine Firma als weiterer Arbeitgeber dazu.",
       },
       { status: 409 },
     );
@@ -94,8 +94,8 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Unbekannte Aktion." }, { status: 400 });
   }
   const email = String(body.email || "").trim().toLowerCase();
-  const member = email ? await findUser(email) : null;
-  if (!member || member.companyId !== company.id) {
+  const member = email ? await findMember(email, company.id) : null;
+  if (!member) {
     return NextResponse.json({ error: "Mitglied nicht gefunden." }, { status: 404 });
   }
   // Einladung erneut senden. Alt-Daten aus der Passwort-Zeit

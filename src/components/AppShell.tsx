@@ -13,6 +13,7 @@ import PreiseSheet from "./PreiseSheet";
 import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
+import EarningsCard from "./EarningsCard";
 import SpellOverlay from "./SpellOverlay";
 import ShiftEndOverlay from "./ShiftEndOverlay";
 import InviteSheetHost, { INVITE_EVENT } from "./InviteSheet";
@@ -63,7 +64,7 @@ import { useReorder } from "@/lib/useReorder";
 import { useT } from "@/lib/i18n/client";
 
 export type Tab = "home" | "inbox" | "schedule" | "timesheet" | "chat" | "admin";
-type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects";
+type Section = HomeSection | "contracts" | "invoices" | "walk" | "inspections" | "devices" | "documents" | "objects" | "earnings";
 
 const ICONS: Record<string, ReactNode> = {
   home: <path d="M4 11.5L12 4l8 7.5M6 10v9.5h12V10" />,
@@ -187,6 +188,11 @@ const ICON3D: Record<string, string> = {
   assign: "/icons3d/zauber.png",
   settings: "/icons3d/einstellungen.png",
   objects: "/icons3d/objekte.png",
+  absences: "/icons3d/sanduhr.png",
+  materials: "/icons3d/preise.png",
+  forms: "/icons3d/freigabe.png",
+  earnings: "/icons3d/geld.png",
+  keys: "/icons3d/schluessel.png",
 };
 
 function icon3d(key: string, size = 27): ReactNode {
@@ -251,6 +257,7 @@ const SECTION_TITLES: Record<Section, string> = {
   fortschritt: "Fortschritt",
   assign: "Auto-Einteilung",
   objects: "Objekte",
+  earnings: "Verdienst",
   more: "Mehr",
 };
 
@@ -1398,9 +1405,6 @@ export default function AppShell({
   const [section, setSection] = useState<Section | null>(null);
   // Objekte (13.12.2026): gewähltes Objekt (Akte rechts), Deep-Link ?objekt=<id>.
   const [objectId, setObjectId] = useState<string | null>(null);
-  const [sbObjects, setSbObjects] = useState<{ id: string; name: string; city?: string }[]>([]);
-  const [sbObjQuery, setSbObjQuery] = useState("");
-  const [recentObjects, setRecentObjects] = useState<string[]>([]);
   // Client-Shell (Bündel 10): Kontrolle oder freigegebene Dokumente.
   const [clientView, setClientView] = useState<"inspections" | "documents">("inspections");
   const [shifts, setShifts] = useState<Shift[]>([]);
@@ -1556,15 +1560,6 @@ export default function AppShell({
       const data = await res.json();
       setAdminEmail(data.company?.ownerEmail);
       setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.tarif, tarifSeit: data.company.tarifSeit } : null);
-      if (data.isOwner && Array.isArray(data.company?.sites)) {
-        setSbObjects(
-          (data.company.sites as { id: string; name: string; city?: string; address?: string }[]).map((x) => ({
-            id: x.id,
-            name: x.name,
-            city: x.city || /\d{5}\s+(.+)$/.exec(x.address || "")?.[1],
-          })),
-        );
-      }
     }
   }, []);
 
@@ -1850,22 +1845,11 @@ export default function AppShell({
     setSection("objects");
     setObjectId(id);
     syncObjectUrl(id, true);
-    if (id) {
-      setRecentObjects((prev) => {
-        const next = [id, ...prev.filter((x) => x !== id)].slice(0, 12);
-        try { localStorage.setItem("schifta-recent-objects", JSON.stringify(next)); } catch { /* egal */ }
-        return next;
-      });
-    }
     window.scrollTo({ top: 0 });
   }
 
   // URL ↔ Objekt (Zurück im Browser, Deep-Link auf ein Objekt).
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("schifta-recent-objects");
-      if (raw) setRecentObjects(JSON.parse(raw));
-    } catch { /* egal */ }
     const read = () => {
       const params = new URLSearchParams(window.location.search);
       if (params.has("objekt") || params.get("ansicht") === "objekte") {
@@ -1902,98 +1886,61 @@ export default function AppShell({
     ? ["home", "inbox", "schedule", "timesheet", "chat", "admin"]
     : ["home", "inbox", "schedule", "timesheet", "chat"];
 
-  const sectionItems: { id: Section; label: string; icon: ReactNode; color: string; tile: string }[] = [
-    // Aufgaben als eigener, gut sichtbarer Sidebar-Eintrag ganz oben
-    // in den Bereichen (Stefan, 23:46 Uhr — er hat ihn nicht gefunden).
-    { id: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks"), color: "text-primary", tile: "bg-primary-faint" },
-    ...(isAdmin
-      ? [{ id: "objects" as Section, label: t("nav.allObjects"), icon: icon3d("objects"), color: "text-primary", tile: "bg-primary-faint" }]
-      : []),
-    { id: "contracts", label: sectionTitle("contracts"), icon: icon3d("contracts"), color: "text-secondary", tile: "bg-secondary-soft" },
-    { id: "invoices", label: sectionTitle("invoices"), icon: icon3d("invoices"), color: "text-primary", tile: "bg-primary-faint" },
-    { id: "walk", label: sectionTitle("walk"), icon: icon3d("walk"), color: "text-secondary", tile: "bg-secondary-soft" },
-    ...(isAdmin
-      ? [{ id: "inspections" as Section, label: sectionTitle("inspections"), icon: icon3d("inspection"), color: "text-primary", tile: "bg-primary-faint" }]
-      : []),
-    { id: "fortschritt", label: sectionTitle("fortschritt"), icon: icon3d("fortschritt"), color: "text-secondary", tile: "bg-secondary-soft" },
-    ...(isAdmin
-      ? [{ id: "assign" as Section, label: sectionTitle("assign"), icon: icon3d("assign"), color: "text-primary", tile: "bg-primary-faint" }]
-      : []),
-    { id: "devices", label: sectionTitle("devices"), icon: icon3d("devices"), color: "text-primary", tile: "bg-primary-faint" },
-    { id: "documents", label: sectionTitle("documents"), icon: icon3d("documents"), color: "text-secondary", tile: "bg-secondary-soft" },
-    // Einstellungen stehen NICHT mehr hier — sie sitzen im Konto-Menü
-    // unten in der Leiste (SidebarAccount). Kein Punkt doppelt.
-  ];
+  // Bereiche mit denselben Namen und in derselben Ordnung wie in der App
+  // (Stefan, 15.12.2026): SideMenu.swift, HeaderPlus.swift und „Mehr".
+  const sectionItems: { id: Section; label: string; icon: ReactNode; color: string; tile: string }[] = (
+    [
+      ...(isAdmin ? (["objects"] as Section[]) : []),
+      "tasks",
+      "absences",
+      "materials",
+      "forms",
+      "walk",
+      ...(isAdmin ? (["inspections", "assign"] as Section[]) : []),
+      "earnings",
+      "contracts",
+      "invoices",
+      "documents",
+      "devices",
+      "fortschritt",
+    ] as Section[]
+  ).map((id) => ({
+    id,
+    label: id === "earnings" && isAdmin ? t("section.payroll") : sectionTitle(id),
+    icon: icon3d(id === "inspections" ? "inspection" : id),
+    color: "text-primary",
+    tile: "bg-primary-faint",
+  }));
 
-  /** Desktop-Navigation (Stefan, 15:24 Uhr): NICHT mehr eine lange
-   *  Liste — drei ruhige Gruppen: Haupt (jeden Tag), Betrieb,
-   *  Verwaltung. Jeder Punkt steht nur EINMAL in der Leiste. */
   type SideItem = { key: string; label: string; sub?: string; icon: ReactNode; badge?: number; active: boolean; go: () => void };
-  // Stundenzettel steht in der Sidebar GANZ OBEN (Stefan, 22:15 Uhr)
-  // und trägt die Sanduhr als 3D-Icon statt der SVG-Uhr.
-  // Zusammenlegung (Stefan, 13.12.2026): „Neu starten" ist die Start-
-  // seite (Schicht-Container + Überblick) und steht ganz oben; der
-  // Stundenzettel (Woche + Historie) folgt nach dem Kalender.
   const sideOrder: Tab[] = visibleTabs;
-  const sideMain: SideItem[] = sideOrder.map((id) => ({
+  const tabItem = (id: Tab): SideItem => ({
     key: id,
     label: tabLabel(id),
     icon: icon3d(id, 28),
     badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
     active: !section && tab === id,
     go: () => goTab(id),
-  }));
+  });
   const sideGroup = (ids: Section[]): SideItem[] =>
-    sectionItems
-      .filter((item) => ids.includes(item.id))
+    ids
+      .map((id) => sectionItems.find((item) => item.id === id))
+      .filter((item): item is (typeof sectionItems)[number] => Boolean(item))
       .map((item) => ({
         key: item.id,
         label: item.label,
         icon: item.icon,
-        badge: undefined,
         active: section === item.id,
-        go: () => openSection(item.id),
+        go: () => (item.id === "objects" ? openObject(null) : openSection(item.id)),
       }));
-  // Objekte als Arbeits-Einstieg (Master-Detail): „Alle Objekte" zuerst,
-  // dann die zuletzt genutzten bzw. alphabetisch, höchstens 7.
-  const objQ = sbObjQuery.trim().toLowerCase();
-  const objSorted = [...sbObjects].sort((a, b) => {
-    const ra = recentObjects.indexOf(a.id);
-    const rb = recentObjects.indexOf(b.id);
-    if (ra !== rb) return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb);
-    return a.name.localeCompare(b.name, "de");
-  });
-  const objMatches = objSorted.filter((o) => !objQ || `${o.name} ${o.city || ""}`.toLowerCase().includes(objQ));
-  const objShown = objMatches.slice(0, 7);
-  const sideObjects: SideItem[] = isAdmin
-    ? [
-        {
-          key: "objects",
-          label: t("nav.allObjects"),
-          icon: icon3d("objects"),
-          active: section === "objects" && !objectId,
-          go: () => openObject(null),
-        },
-        ...objShown.map((o) => ({
-          key: `obj-${o.id}`,
-          label: o.name,
-          sub: o.city,
-          icon: <ObjectIcon name={o.name} size={26} />,
-          active: section === "objects" && objectId === o.id,
-          go: () => openObject(o.id),
-        })),
-        ...(objMatches.length > objShown.length
-          ? [{ key: "obj-more", label: t("nav.seeAllN", { n: objMatches.length }), icon: null, active: false, go: () => openObject(null) }]
-          : []),
-      ]
-    : [];
+  const keysItem: SideItem = { key: "keys", label: t("section.keys"), icon: icon3d("keys"), active: false, go: () => window.dispatchEvent(new Event("schifta:keys")) };
+  const sideMain: SideItem[] = isAdmin
+    ? [tabItem("home"), tabItem("admin"), ...sideGroup(["objects", "tasks"]), tabItem("schedule"), tabItem("chat"), tabItem("timesheet"), tabItem("inbox")]
+    : [tabItem("home"), ...sideGroup(["tasks"]), tabItem("schedule"), tabItem("chat"), tabItem("timesheet"), tabItem("inbox")];
   const sideGroups: { id: string; title: string; items: SideItem[]; sortable: boolean }[] = [
-    { id: "main", title: "", items: sideMain, sortable: true },
-    { id: "objects", title: "Objekte", items: sideObjects, sortable: false },
-    { id: "betrieb", title: "Betrieb", items: sideGroup(["tasks", "walk", "inspections", "assign"]), sortable: true },
-    { id: "verwaltung", title: "Verwaltung", items: sideGroup(["contracts", "invoices", "devices", "documents"]), sortable: true },
-    // Belohnungen ganz unten (Stefan, 12.12.2026, 11:40 Uhr) —
-    // eigene letzte Gruppe statt mitten im Betrieb-Block.
+    { id: "haupt", title: "", items: sideMain, sortable: true },
+    { id: "betrieb2", title: "Betrieb", items: [...sideGroup(["absences", "materials"]), keysItem, ...sideGroup(["forms", "walk", "inspections", "assign"])], sortable: true },
+    { id: "verwaltung2", title: "Verwaltung", items: sideGroup(["earnings", "contracts", "invoices", "documents", "devices"]), sortable: true },
     { id: "rewards", title: "", items: sideGroup(["fortschritt"]), sortable: false },
   ]
     .filter((g) => g.items.length > 0)
@@ -2303,20 +2250,6 @@ export default function AppShell({
                 ))}
               {groupOpen && (
               <div className="flex flex-col gap-1">
-                {group.title === "Objekte" && !sbCollapsed && sbObjects.length > 8 && (
-                  <label className="sb-obj-search mx-1 mb-1 flex h-10 items-center gap-2 rounded-full px-3.5">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" aria-hidden className="shrink-0 opacity-60">
-                      <circle cx="11" cy="11" r="6.5" />
-                      <path d="m20 20-4.2-4.2" />
-                    </svg>
-                    <input
-                      value={sbObjQuery}
-                      onChange={(e) => setSbObjQuery(e.target.value)}
-                      placeholder={t("nav.searchObject")}
-                      className="min-w-0 flex-1 bg-transparent text-[14.5px] font-semibold outline-none placeholder:text-faint"
-                    />
-                  </label>
-                )}
                 {group.items.map((item) => (
                   <button
                     key={item.key}
@@ -2420,6 +2353,7 @@ export default function AppShell({
                 {section === "forms" && <FormsView />}
                 {section === "contracts" && <ContractsView />}
                 {section === "invoices" && <InvoicesView />}
+                {section === "earnings" && <EarningsCard page />}
                 {section === "walk" && <WalkView />}
                 {section === "inspections" && isAdmin && <InspectionsView hideTitle />}
                 {section === "fortschritt" && <GameView isAdmin={isAdmin} />}
@@ -2526,29 +2460,34 @@ export default function AppShell({
           userAvatarUrl={liveAvatarUrl}
           isAdmin={isAdmin}
           roleKind={roleKind}
-          items={sideOrder.map((id) => ({
-            key: id,
-            label: tabLabel(id),
-            icon: icon3d(id, 28),
-            badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
-            active: !section && tab === id,
+          items={sideMain.map((item) => ({
+            ...item,
             go: () => {
-              goTab(id);
+              item.go();
               closeNavAfterNav();
             },
           }))}
-          sections={sectionItems
-            .filter((item) => item.id !== "settings" && item.id !== "fortschritt")
-            .map((item) => ({
-              key: item.id,
-              label: item.label,
-              icon: item.icon,
-              active: section === item.id,
+          sections={[
+            ...sectionItems
+              .filter((item) => item.id !== "fortschritt" && !sideMain.some((m) => m.key === item.id))
+              .map((item) => ({
+                key: item.id,
+                label: item.label,
+                icon: item.icon,
+                active: section === item.id,
+                go: () => {
+                  openSection(item.id);
+                  closeNavAfterNav();
+                },
+              })),
+            {
+              ...keysItem,
               go: () => {
-                openSection(item.id);
                 closeNavAfterNav();
+                setTimeout(keysItem.go, 300);
               },
-            }))}
+            },
+          ]}
           onSettings={() => {
             closeNavAfterNav();
             setTimeout(() => setSettingsOpen(true), 280);

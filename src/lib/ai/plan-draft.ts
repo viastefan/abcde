@@ -409,6 +409,7 @@ export async function confirmDraft(opts: {
     const entry: ScheduleEntry = {
       id: randomUUID(),
       userEmail: email,
+      companyId: opts.company.id,
       date: slot.date,
       startTime: slot.startTime,
       endTime: slot.endTime,

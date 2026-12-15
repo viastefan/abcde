@@ -1,3 +1,4 @@
+import { fillActive, mergeView, rememberHome } from "./employers";
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import type { SessionUser, StoredUser } from "./types";
@@ -81,11 +82,26 @@ export function readSessionToken(token: string | undefined): SessionUser | null 
 const userPath = (email: string) => `tmax/users/${encodeURIComponent(email.toLowerCase())}.json`;
 
 export async function findUser(email: string): Promise<StoredUser | null> {
-  return getJson<StoredUser>(userPath(email));
+  const user = await getJson<StoredUser>(userPath(email));
+  rememberHome(user);
+  return user;
 }
 
 export async function saveUser(user: StoredUser): Promise<void> {
-  await putJson(userPath(user.email), user);
+  // Aus Sicht einer anderen Firma gelesen (lib/employers): in die richtige
+  // Mitgliedschaft schreiben, der gewählte Arbeitsplatz bleibt, wie er ist.
+  if (user.asCompany) {
+    const stored = await findUser(user.email);
+    if (stored) {
+      await putJson(userPath(user.email), mergeView(stored, user));
+      return;
+    }
+  }
+  const { asCompany: _view, ...clean } = user;
+  void _view;
+  const next = fillActive(clean);
+  rememberHome(next);
+  await putJson(userPath(user.email), next);
 }
 
 export function sessionCookieHeader(token: string): string {

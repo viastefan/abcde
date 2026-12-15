@@ -1,3 +1,4 @@
+import { entriesAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { getAvailabilityV2, listExceptions, windowsForDate } from "@/lib/availability2";
@@ -56,7 +57,7 @@ export async function GET() {
 
   const demands = (await listDemands(company.id)).filter((d) => d.active);
   const allEntries: ScheduleEntry[] = [];
-  for (const p of people) allEntries.push(...(await listJson<ScheduleEntry>(schedulePrefix(p.email))));
+  for (const p of people) allEntries.push(...(await entriesAt(company.id, p.email)));
   const coverage = days.flatMap((date) =>
     demands
       .filter((d) => d.weekdays.includes(weekdayOf(date)) && date >= d.validFrom && (!d.validTo || date <= d.validTo))

@@ -15,6 +15,7 @@
  * bewegt kein Geld, sondern dokumentiert, wer wann was freigab und
  * auszahlte. Alles hier ist deterministisch, nie von der KI.
  */
+import { viewAs } from "./employers";
 import { findUser, saveUser } from "./auth";
 import { payrollMonth, type PayrollRow } from "./payroll";
 import { recordDigest } from "./protocol";
@@ -73,7 +74,8 @@ export const employmentActive = (e: Employment | null | undefined) =>
 
 /** Wirksame Bedingungen in die Lohn-Stammdaten übernehmen (eine Quelle für die Rechnung). */
 async function applyToPayroll(e: Employment) {
-  const u = await findUser(e.email);
+  const account = await findUser(e.email);
+  const u = account && (viewAs(account, e.companyId) || account);
   if (!u) return;
   const next: StoredUser = { ...u, payroll: { ...(u.payroll || {}), hourlyRate: e.hourlyRate, employmentKind: e.kind } };
   await saveUser(next);

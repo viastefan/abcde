@@ -1,6 +1,7 @@
+import { entriesAt } from "./workdata";
 import { randomUUID } from "crypto";
 import { getAvailabilityV2, listExceptions, windowsForDate, withinWindows } from "./availability2";
-import { companyMembers, companyOfOwner, companyOfUser } from "./company";
+import { companyMembers, companyOfUser } from "./company";
 import { notifyUser } from "./notify";
 import { absencePrefix, approvedAbsenceOn } from "./planning";
 import { berlinDateStr } from "./planist";
@@ -97,7 +98,7 @@ export async function loadPeople(company: Company): Promise<PersonData[]> {
   for (const u of users) {
     out.push({
       user: u,
-      entries: await listJson<ScheduleEntry>(schedulePrefix(u.email)),
+      entries: await entriesAt(company.id, u.email),
       absences: absences.filter((a) => a.userEmail.toLowerCase() === u.email.toLowerCase()),
       availability: await getAvailabilityV2(company.id, u.email),
       exceptions: await listExceptions(company.id, u.email),
@@ -442,7 +443,7 @@ export async function createAbsenceRun(
   const from = absence.from < today ? today : absence.from;
   if (from > absence.to) return null;
   const entries = (
-    await listJson<ScheduleEntry>(schedulePrefix(absence.userEmail))
+    await entriesAt(company.id, absence.userEmail)
   ).filter((e) => e.date >= from && e.date <= absence.to);
   if (!entries.length) return null;
   return createRun({
@@ -484,6 +485,7 @@ export async function decideProposal(opts: {
         await deleteJson(`${schedulePrefix(entry.userEmail)}${entry.id}.json`);
         await putJson(`${schedulePrefix(email)}${entry.id}.json`, {
           ...entry,
+          companyId: opts.company.id,
           userEmail: email,
           assignedBy: opts.decidedBy,
         });
@@ -492,6 +494,7 @@ export async function decideProposal(opts: {
       const entry: ScheduleEntry = {
         id: randomUUID(),
         userEmail: email,
+        companyId: opts.company.id,
         date: proposal.date,
         startTime: proposal.startTime,
         endTime: proposal.endTime,
@@ -569,5 +572,5 @@ export async function autoApplyRun(opts: {
 
 /** Firmen-Kontext eines Nutzers für die Routen. */
 export async function companyFor(user: StoredUser) {
-  return (await companyOfOwner(user.email)) || (await companyOfUser(user));
+  return companyOfUser(user);
 }

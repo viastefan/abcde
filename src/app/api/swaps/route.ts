@@ -1,3 +1,5 @@
+import { belongsTo } from "@/lib/workdata";
+import { entriesAt } from "@/lib/workdata";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -34,7 +36,7 @@ export async function GET() {
   const people = [me, ...members.filter((m) => m.email.toLowerCase() !== me.email.toLowerCase())];
   const offers: (ScheduleEntry & { ownerName: string })[] = [];
   for (const person of people) {
-    const entries = await listEntries(person.email);
+    const entries = await entriesAt(company.id, person.email);
     for (const e of entries) {
       if (e.swapOffer) offers.push({ ...e, ownerName: person.name });
     }
@@ -91,6 +93,8 @@ export async function POST(req: Request) {
     if (!owner) return NextResponse.json({ error: "Die Person gehört nicht zu deiner Firma." }, { status: 403 });
     const entry = await getJson<ScheduleEntry>(schedulePath(ownerEmail, entryId));
     if (!entry?.swapOffer) return NextResponse.json({ error: "Dieses Angebot gibt es nicht mehr." }, { status: 404 });
+    if (!(await belongsTo(company.id, ownerEmail, entry))) return NextResponse.json({ error: "Einsatz nicht gefunden." }, { status: 404 });
+    entry.companyId = company.id;
     const swaps = await listSwaps(company.id);
     if (swaps.some((s) => s.entryId === entryId && s.toEmail === myEmail && s.status === "offen")) {
       return NextResponse.json({ error: "Du hast diesen Einsatz schon angefragt." }, { status: 400 });
@@ -151,7 +155,7 @@ export async function POST(req: Request) {
     if (decision === "genehmigt") {
       const entry = await getJson<ScheduleEntry>(schedulePath(swap.fromEmail, swap.entryId));
       if (!entry) return NextResponse.json({ error: "Der Einsatz existiert nicht mehr." }, { status: 404 });
-      await moveEntry(entry, swap.toEmail, swap.fromName);
+      await moveEntry({ ...entry, companyId: company.id }, swap.toEmail, swap.fromName);
       // Weitere offene Anfragen zu diesem Einsatz sind damit erledigt.
       const swaps = await listSwaps(company.id);
       for (const s of swaps.filter((x) => x.entryId === swap.entryId && x.status === "offen" && x.id !== swap.id)) {

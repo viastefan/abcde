@@ -13,6 +13,7 @@
  * Aufgaben/Einträge nicht mehr der abwesenden Person zurechnet.
  */
 import { companyMembers } from "./company";
+import { entriesAt } from "./workdata";
 import { listAbsences, listEntries, moveEntry } from "./planning";
 import { companyTasks, listPlans, planTaskPath, todayStr } from "./plans";
 import { getJson, putJson } from "./store";
@@ -78,7 +79,7 @@ export async function coverSuggestions(
   ]);
   const planById = new Map(plans.map((p) => [p.id, p]));
 
-  const entries = (await listEntries(absent.email)).filter(
+  const entries = (await entriesAt(company.id, absent.email)).filter(
     (e) => e.date >= from && e.date <= to,
   );
 

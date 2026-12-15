@@ -8,6 +8,7 @@
  * abspielbar über den Lautsprecher-Knopf auf der Startansicht.
  * Keine erfundenen Zahlen: Was nicht da ist, wird nicht erwähnt.
  */
+import { entriesAt, shiftsAt } from "./workdata";
 import { companyMembers, companyOfUser } from "./company";
 import { balanceOf, listLedger } from "./game";
 import { listEntries } from "./planning";
@@ -84,11 +85,11 @@ export async function buildDailyReport(user: StoredUser): Promise<{ text: string
     let activeNow = 0;
     let teamEntries = 0;
     for (const m of members) {
-      const shifts = await listJson<Shift>(`tmax/shifts/${encodeURIComponent(m.email.toLowerCase())}/`).catch(
+      const shifts = await shiftsAt(company.id, m.email).catch(
         () => [] as Shift[],
       );
       if (shifts.some((s) => s.status === "running")) activeNow += 1;
-      const entries = await listEntries(m.email).catch(() => []);
+      const entries = await entriesAt(company.id, m.email).catch(() => []);
       teamEntries += entries.filter((e) => e.date === today).length;
     }
     if (members.length > 0) {

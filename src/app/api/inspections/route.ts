@@ -1,3 +1,4 @@
+import { shiftsAt } from "@/lib/workdata";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -176,7 +177,7 @@ async function rewardGoodInspection(company: Company, inspection: Inspection, ra
   const from = until - 24 * 3600_000;
   const members = (await companyMembers(company.id)).filter((m) => (m.memberRole || "worker") !== "client");
   for (const m of members) {
-    const shifts = await listJson<Shift>(`tmax/shifts/${encodeURIComponent(m.email.toLowerCase())}/`);
+    const shifts = await shiftsAt(company.id, m.email);
     const worked = shifts.some(
       (s) => s.status === "done" && s.endAt && (s.label || "").trim().toLowerCase() === site && Date.parse(s.endAt) >= from && Date.parse(s.endAt) <= until,
     );

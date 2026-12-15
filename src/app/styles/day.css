@@ -109,3 +109,5 @@
   .dc-btns { flex-basis: 100%; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .dc-waves svg, .dc-bars i { animation: none; } }
+
+.sb-page .bento { margin-top: 28px; }

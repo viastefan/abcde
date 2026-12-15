@@ -1,3 +1,4 @@
+import { shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyMembers, companyOfUser } from "@/lib/company";
@@ -36,12 +37,14 @@ export async function GET(req: Request) {
   // Leitung: ?who=all (ganzes Team, nur CSV) oder ?who=<E-Mail> (eine Person, CSV/PDF).
   // Nur Personen der eigenen Firma — die Verknüpfung zwischen Admin und Mitarbeit bleibt dicht.
   const who = (params.get("who") || "").trim().toLowerCase();
+  let teamCompany = "";
   let people: { email: string; name: string }[] = [{ email: user.email.toLowerCase(), name: user.name || user.email }];
   if (who) {
     if (user.role !== "lead") return NextResponse.json({ error: "Nur für Admins." }, { status: 403 });
     const me = await findUser(user.email);
     const company = me ? await companyOfUser(me) : null;
     if (!me || !company) return NextResponse.json({ error: "Lege zuerst deine Firma an." }, { status: 400 });
+    teamCompany = company.id;
     const members = await companyMembers(company.id);
     const team = [{ email: me.email.toLowerCase(), name: me.name || me.email }, ...members.map((m) => ({ email: m.email.toLowerCase(), name: m.name || m.email }))];
     if (who === "all") {
@@ -56,7 +59,7 @@ export async function GET(req: Request) {
   const owner = new Map<string, string>();
   const shifts: Shift[] = [];
   for (const p of people) {
-    for (const s of await listJson<Shift>(shiftPrefix(p.email))) {
+    for (const s of teamCompany ? await shiftsAt(teamCompany, p.email) : await listJson<Shift>(shiftPrefix(p.email))) {
       if (s.status !== "done") continue;
       const tms = new Date(s.startAt).getTime();
       if (tms < fromMs || tms > toMs) continue;

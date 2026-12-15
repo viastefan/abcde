@@ -66,6 +66,7 @@ export type HomeSection =
   | "inspections"
   | "fortschritt"
   | "assign"
+  | "earnings"
   | "more"
   | "settings";
 
@@ -172,82 +173,6 @@ function CalmRing({ frac, pct }: { frac: number; pct: number | null }) {
   );
 }
 
-/** Schnellzugriffe tragen dieselben 3D-Icons wie die Seitenleiste
- *  (Stefan, 13.12.2026). Abschnitte ohne eigenes Seitenleisten-Icon
- *  bekommen das nächstpassende aus derselben Familie. */
-const QUICK_SHORT: Record<string, string> = { nachtrag: "Nachtragen", materials: "Material", inspections: "Kontrolle" };
-const QUICK_3D: Record<string, string> = {
-  nachtrag: "/icons3d/sanduhr.png",
-  absences: "/icons3d/kalender.png",
-  materials: "/icons3d/preise.png",
-  tasks: "/icons3d/aufgaben.png",
-  forms: "/icons3d/freigabe.png",
-  documents: "/icons3d/dokumente.png",
-  devices: "/icons3d/geraet.png",
-  walk: "/icons3d/rundgang.png",
-  inspections: "/icons3d/kontrolle.png",
-  contracts: "/icons3d/vertrag.png",
-  invoices: "/icons3d/rechnung.png",
-};
-
-/**
- * Schnellzugriff-Icons (Bündel 10): einheitlicher Marken-Icon-Stil —
- * gefüllte Formen (currentColor) statt dünner Strich-Icons, eine
- * Silhouetten-Sprache (rund, voll, 24er-Raster) auf den Weich-Kacheln.
- */
-const QUICK_ICONS: Record<string, ReactNode> = {
-  absences: (
-    <path d="M20.9 3.1c-.1-.6-.6-1-1.2-1C14.3 2.4 9.4 5.6 6.3 10.4 4.6 13 3.5 16 3.1 19.1c-.1.6.4 1.1 1 1.1 3.1-.3 6.1-1.4 8.7-3.1 4.8-3.2 8-8 8.3-13.4 0-.2-.1-.4-.2-.6ZM7 17.5c.7-3.4 2.6-6.6 5.3-9 .3-.3.8-.3 1.1 0 .3.3.3.8 0 1.1-2.4 2.1-4.1 5-4.8 8-.1.4-.5.7-.9.6-.4-.1-.7-.4-.7-.7Z" />
-  ),
-  materials: (
-    <>
-      <path d="M12 2.7 3.6 7.1v9.8L12 21.3l8.4-4.4V7.1L12 2.7Zm0 2.3 5.9 3.1L12 11.2 6.1 8.1 12 5Z" />
-      <path d="M5.3 9.4 11 12.4v6.5l-5.7-3V9.4Zm13.4 0v6.5l-5.7 3v-6.5l5.7-3Z" opacity=".55" />
-    </>
-  ),
-  tasks: (
-    <path d="M9 3.5h6a1 1 0 0 1 1 1V5h2A2.5 2.5 0 0 1 20.5 7.5v11A2.5 2.5 0 0 1 18 21H6a2.5 2.5 0 0 1-2.5-2.5v-11A2.5 2.5 0 0 1 6 5h2v-.5a1 1 0 0 1 1-1Zm6.9 7.2a1 1 0 0 0-1.4-1.4l-3.7 3.7-1.3-1.3a1 1 0 1 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4.4-4.4Z" />
-  ),
-  forms: (
-    <path d="M13.5 3H7A2.5 2.5 0 0 0 4.5 5.5v13A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V9.5L13.5 3Zm4.2 8H14a1 1 0 0 1-1-1V6.3L17.7 11ZM9 13.2h6a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2Zm0 3.6h4a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2Z" />
-  ),
-  documents: (
-    <path d="M13.5 3H7A2.5 2.5 0 0 0 4.5 5.5v13A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V9.5L13.5 3Zm4.2 8H14a1 1 0 0 1-1-1V6.3L17.7 11Z" />
-  ),
-  devices: (
-    <path d="M7 2.5h10A1.5 1.5 0 0 1 18.5 4v16A1.5 1.5 0 0 1 17 21.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5Zm5 16.7a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z" />
-  ),
-  contracts: (
-    <path d="M6.5 3h7L19 8.5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4.5A1.5 1.5 0 0 1 6.5 3Zm5.5 1.8V10h5.2L12 4.8ZM8.5 13.2h7a1 1 0 1 1 0 2h-7a1 1 0 1 1 0-2Zm0 3.6h4.5a1 1 0 1 1 0 2H8.5a1 1 0 1 1 0-2Z" />
-  ),
-  invoices: (
-    <path d="M6 2.8h12a.7.7 0 0 1 .7.7v17.2a.5.5 0 0 1-.8.4L15.5 19.4l-2.3 1.7a.6.6 0 0 1-.7 0l-2.4-1.7-2.3 1.7a.5.5 0 0 1-.8-.4V3.5a.7.7 0 0 1 .7-.7H6Zm2.8 4.4h6.4a1 1 0 1 1 0 2H8.8a1 1 0 1 1 0-2Zm0 3.6h6.4a1 1 0 1 1 0 2H8.8a1 1 0 1 1 0-2Z" />
-  ),
-  walk: (
-    <path d="M12 21.7S5.3 15.9 5.3 10.6a6.7 6.7 0 1 1 13.4 0c0 5.3-6.7 11.1-6.7 11.1Zm0-9a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z" />
-  ),
-  inspections: (
-    <path d="M9 3.5h6a1 1 0 0 1 1 1V5h1.5A2.5 2.5 0 0 1 20 7.5v11A2.5 2.5 0 0 1 17.5 21h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8v-.5a1 1 0 0 1 1-1Zm6.4 7a1 1 0 0 0-1.4-1.4l-3.5 3.5-1.4-1.4a1 1 0 1 0-1.4 1.4l2.1 2.1a1 1 0 0 0 1.4 0l4.2-4.2Z" />
-  ),
-};
-
-function QuickIcon({ icon, size = 22 }: { icon: ReactNode; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-      {icon}
-    </svg>
-  );
-}
-
-/**
- * Home (Bündel 3, Pland-Aufbau in Schiftas Farb-System):
- * Begrüßung (groß, Name darunter — ohne Bild), getönte Stundenzettel-Karte
- * mit Fortschritts-Ring (Ist/Soll des Monats), „Heutige Aufgaben" mit
- * Kategorie + Objekt + Zeitfenster + großem Start-Knopf (Primär),
- * Schnellzugriffe als farbige Kachel-Zeilen mit offenen Zählern.
- * Admins sehen darunter ihre Betreiber-Heute-Ansicht im selben Aufbau.
- */
-/** Dashboard ohne unnötige Container (Stefan, 14.12.2026): Starter-Karte aus, Demo-Entscheidungen aus. */
 const SHOW_STARTER = false as boolean;
 const SHOW_DEMO_DECISIONS_OR_LIVE = (mode: string) => mode !== "demo";
 
@@ -927,106 +852,24 @@ export default function HomeView({
     return [...byEmail.values()].filter((p) => p.memberRole !== "client");
   }, [companyMembers, teamToday]);
 
-  const quickRows: {
-    id: HomeSection | "nachtrag";
-    title: string;
-    icon: ReactNode;
-    tile: string;
-    color: string;
-    count: number;
-  }[] = [
-    // Zeit nachtragen ganz oben (13.12.2026): wird oft gebraucht.
-    {
-      id: "nachtrag",
-      title: tr("home.qNachtrag"),
-      icon: QUICK_ICONS.absences,
-      tile: "bg-primary-faint",
-      color: "text-primary",
-      count: 0,
-    },
-    {
-      id: "absences",
-      title: tr("section.absences"),
-      icon: QUICK_ICONS.absences,
-      tile: "bg-secondary-soft",
-      color: "text-secondary",
-      count: counts.absences,
-    },
-    {
-      id: "materials",
-      title: tr("section.materials"),
-      icon: QUICK_ICONS.materials,
-      tile: "bg-primary-faint",
-      color: "text-primary",
-      count: counts.materials,
-    },
-    {
-      id: "tasks",
-      title: tr("section.tasks"),
-      icon: QUICK_ICONS.tasks,
-      tile: "bg-primary-faint",
-      color: "text-primary",
-      count: todaysTasks.filter((t) => !taskProgress(t).complete).length,
-    },
-    {
-      id: "forms",
-      title: tr("section.forms"),
-      icon: QUICK_ICONS.forms,
-      tile: "bg-secondary-soft",
-      color: "text-secondary",
-      count: counts.forms,
-    },
-    {
-      id: "documents",
-      title: tr("section.documents"),
-      icon: QUICK_ICONS.documents,
-      tile: "bg-primary-faint",
-      color: "text-primary",
-      count: 0,
-    },
-    {
-      id: "devices",
-      title: tr("section.devices"),
-      icon: QUICK_ICONS.devices,
-      tile: "bg-secondary-soft",
-      color: "text-secondary",
-      count: 0,
-    },
-    {
-      id: "walk",
-      title: tr("section.walk"),
-      icon: QUICK_ICONS.walk,
-      tile: "bg-primary-faint",
-      color: "text-primary",
-      count: 0,
-    },
+  // Dieselben Einträge in derselben Reihenfolge wie QuickAccessStrip (FirstSteps.swift).
+  type QuickId = HomeSection | "nachtrag";
+  const quickRows: { id: QuickId; icon: string; title: string; count?: number }[] = [
+    { id: "nachtrag", icon: "sanduhr", title: tr("hub.nachtrag") },
+    { id: "absences", icon: "kalender", title: tr("section.absences"), count: counts.absences },
+    { id: "materials", icon: "preise", title: tr("section.materials"), count: counts.materials },
+    { id: "tasks", icon: "aufgaben", title: tr("section.tasks"), count: todaysTasks.filter((t) => !taskProgress(t).complete).length },
+    { id: "forms", icon: "freigabe", title: tr("section.forms"), count: counts.forms },
+    { id: "fortschritt", icon: "pokal", title: tr("home.qPoints") },
+    { id: "documents", icon: "dokumente", title: tr("section.documents") },
     ...(isLead
-      ? [
-          {
-            id: "inspections" as HomeSection,
-            title: tr("section.inspections"),
-            icon: QUICK_ICONS.inspections,
-            tile: "bg-secondary-soft",
-            color: "text-secondary",
-            count: 0,
-          },
-          {
-            id: "contracts" as HomeSection,
-            title: tr("section.contracts"),
-            icon: QUICK_ICONS.contracts,
-            tile: "bg-primary-faint",
-            color: "text-primary",
-            count: 0,
-          },
-          {
-            id: "invoices" as HomeSection,
-            title: tr("section.invoices"),
-            icon: QUICK_ICONS.invoices,
-            tile: "bg-secondary-soft",
-            color: "text-secondary",
-            count: 0,
-          },
-        ]
+      ? ([
+          { id: "contracts", icon: "vertrag", title: tr("section.contracts") },
+          { id: "invoices", icon: "rechnung", title: tr("section.invoices") },
+          { id: "earnings", icon: "geld", title: tr("section.payroll") },
+          { id: "inspections", icon: "kontrolle", title: tr("section.inspections") },
+          { id: "walk", icon: "rundgang", title: tr("section.walk") },
+        ] as { id: QuickId; icon: string; title: string }[])
       : []),
   ];
 
@@ -1079,21 +922,13 @@ export default function HomeView({
           className="qk-b"
         >
           <span className="qk-i">
-            {QUICK_3D[row.id] ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={QUICK_3D[row.id]} alt="" aria-hidden />
-            ) : (
-              <span className={row.color}><QuickIcon icon={row.icon} /></span>
-            )}
-            {row.count > 0 && <span className="qk-n">{row.count}</span>}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/icons3d/${row.icon}.png`} alt="" aria-hidden />
+            {row.count ? <span className="qk-n">{row.count}</span> : null}
           </span>
-          <span className="qk-t">{QUICK_SHORT[row.id] ? tr(`home.qs.${row.id}`) : row.title}</span>
+          <span className="qk-t">{row.title}</span>
         </button>
       ))}
-      <button type="button" onClick={() => window.dispatchEvent(new Event(KEYS_EVENT))} className="qk-b">
-        <span className="qk-i"><span className="text-primary"><KeyIcon size={30} /></span></span>
-        <span className="qk-t">Schlüssel</span>
-      </button>
     </nav>
   );
 
@@ -1489,7 +1324,7 @@ export default function HomeView({
         return briefSite ? <SiteBriefing site={briefSite} /> : null;
       })()}
       {/* Objekte direkt im Dashboard (Stefan, 14.12.2026, 14:12 Uhr): große Container statt Projektwechsler oben. */}
-      {company && (
+      {company && !isLead && (
         <HomeObjects
           isLead={isLead}
           mine={myObjectList}
@@ -1523,7 +1358,7 @@ export default function HomeView({
       {/* ── Stundenzettel-Karte (getönt, Ring in Primär) — beim Admin nur,
           wenn er selbst im Einsatz ist oder heute eine eigene
           Schicht hat; als Bereich bleibt der Stundenzettel bestehen. ── */}
-      {(!isLead || active || hasOwnShiftToday) && (
+      {!isLead && (
       <button
         onClick={onGoTimesheet}
         className="bento-half mt-6 flex w-full items-center gap-4 rounded-card bg-white p-5 text-left card-soft transition hover:opacity-90"

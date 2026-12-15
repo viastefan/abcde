@@ -1,3 +1,4 @@
+import { shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -75,7 +76,7 @@ async function companyShifts(company: Company): Promise<{ email: string; name: s
   ];
   const out: { email: string; name: string; shifts: Shift[] }[] = [];
   for (const person of people) {
-    const shifts = (await listJson<Shift>(shiftPrefix(person.email))).filter(
+    const shifts = (await shiftsAt(company.id, person.email)).filter(
       // Archiv-Zeiten aus einer Daten-Übernahme stehen nicht zur Freigabe.
       (s) => s.status === "done" && !s.importBatchId,
     );
@@ -303,6 +304,7 @@ export async function POST(req: Request) {
   const fix: Shift = {
     id: crypto.randomUUID(),
     userEmail: owner.email.toLowerCase(),
+    companyId: company.id,
     status: "done",
     startAt: start.toISOString(),
     endAt: end.toISOString(),

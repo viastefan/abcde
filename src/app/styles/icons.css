@@ -20,3 +20,5 @@
 .dark img[src^="/icons3d/uhr.png"] { content: url("/icons3d/dunkel/uhr.png"); }
 .dark img[src^="/icons3d/vertrag.png"] { content: url("/icons3d/dunkel/vertrag.png"); }
 .dark img[src^="/icons3d/zauber.png"] { content: url("/icons3d/dunkel/zauber.png"); }
+.dark img[src^="/icons3d/schluessel.png"] { content: url("/icons3d/dunkel/schluessel.png"); }
+.dark img[src^="/icons3d/geld.png"] { content: url("/icons3d/dunkel/geld.png"); }

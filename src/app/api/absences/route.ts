@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
-import { companyMembers, companyOfUser } from "@/lib/company";
+import { companyMembers, companyOfUser, findMember } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { absencePath, listAbsences } from "@/lib/planning";
 import { removeAbsenceOccurrences } from "@/lib/plans";
@@ -149,12 +149,10 @@ export async function PATCH(req: Request) {
     if (!email || !Number.isFinite(days) || days < 0 || days > 366) {
       return NextResponse.json({ error: "Mitarbeiter und Tage (0–366) werden gebraucht." }, { status: 400 });
     }
-    const target = await findUser(email);
+    const target = email === company.ownerEmail.toLowerCase() ? await findUser(email) : await findMember(email, company.id);
     // Nur Mitglieder der EIGENEN Firma (Sicherheits-Prüfung, 13.12.2026):
     // vorher liess sich jedes Konto jeder Firma ändern.
-    const inCompany =
-      target && (target.companyId === company.id || target.email === company.ownerEmail.toLowerCase());
-    if (!target || !inCompany) return NextResponse.json({ error: "Mitarbeiter nicht gefunden." }, { status: 404 });
+    if (!target) return NextResponse.json({ error: "Mitarbeiter nicht gefunden." }, { status: 404 });
     target.vacationDays = Math.round(days);
     await saveUser(target);
     await recordAudit({

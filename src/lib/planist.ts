@@ -6,6 +6,7 @@
  * Schicht-Start gewinnt. Toleranzen: 5 Minuten beim Start/Ende,
  * 10 Minuten bei der Dauer — darunter gilt der Einsatz als ok.
  */
+import { entriesAt, shiftsAt } from "./workdata";
 import { companyMembers } from "./company";
 import { listEntries } from "./planning";
 import { listJson } from "./store";
@@ -68,8 +69,8 @@ export async function deviationsForDate(
   for (const person of people) {
     if ((person.memberRole || "worker") === "client") continue;
     const [entries, shifts] = await Promise.all([
-      listEntries(person.email),
-      listJson<Shift>(`tmax/shifts/${enc(person.email)}/`),
+      entriesAt(company.id, person.email),
+      shiftsAt(company.id, person.email),
     ]);
     const dayEntries = entries
       .filter((e) => e.date === date)

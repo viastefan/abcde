@@ -1,3 +1,4 @@
+import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
@@ -207,7 +208,7 @@ export async function GET(req: Request) {
     const allShifts = (
       await Promise.all(
         shared.people.map((p) =>
-          listJson<Shift>(`tmax/shifts/${encodeURIComponent(p.email.toLowerCase())}/`)
+          shiftsAt(company.id, p.email)
             .catch(() => [] as Shift[])
             .then((l) => l.map((sh) => ({ sh, who: first(p.name || p.email), email: norm(p.email) }))),
         ),
@@ -312,7 +313,7 @@ export async function GET(req: Request) {
   const planIds = new Set(slice.plans.map((p) => p.id));
   const assigneeEmails = [...new Set(slice.plans.map((p) => norm(p.assigneeEmail)))];
   const entries = (
-    await Promise.all(assigneeEmails.map((e) => listEntries(e).then((list) => list.map((x) => ({ ...x, userEmail: e })))))
+    await Promise.all(assigneeEmails.map((e) => entriesAt(company.id, e).then((list) => list.map((x) => ({ ...x, userEmail: e })))))
   )
     .flat()
     .filter((e) => e.planId && planIds.has(e.planId) && e.date >= today && e.date <= horizon)
@@ -325,7 +326,7 @@ export async function GET(req: Request) {
   const shiftLists = await Promise.all(
     shared.people
       .filter((p) => (p.memberRole || "worker") !== "client")
-      .map((p) => listJson<Shift>(`tmax/shifts/${encodeURIComponent(norm(p.email))}/`).catch(() => [] as Shift[])),
+      .map((p) => shiftsAt(company.id, p.email).catch(() => [] as Shift[])),
   );
   const siteShifts = shiftLists
     .flat()

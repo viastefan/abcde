@@ -8,6 +8,7 @@ import { ULTRA_NEUKUNDEN_RABATT_PROZENT } from "./tarif";
  */
 import { randomBytes, randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";
+import { enterWorkplace, rememberHome, stashActive, switchEmployer, viewAs } from "./employers";
 import { sanitizeSource } from "./source";
 import { getJson, listJson, putJson, updateJson } from "./store";
 import type { AutomationSettings, Company, PayrollSettings, StoredUser } from "./types";
@@ -63,6 +64,11 @@ export async function createCompany(owner: StoredUser, name: string): Promise<Co
 
 /** Firma eines beliebigen Nutzers: eigene (Admin) oder beigetretene (Mitarbeiter). */
 export async function companyOfUser(user: StoredUser): Promise<Company | null> {
+  // Admin einer fremden Firma, als dieser Arbeitsplatz gewählt (lib/employers).
+  if (user.role === "lead" && user.companyId && user.memberRole === "admin") {
+    const joined = await companyById(user.companyId);
+    if (joined) return joined;
+  }
   if (user.role === "lead") {
     const own = await companyOfOwner(user.email);
     if (own) return own;
@@ -71,11 +77,62 @@ export async function companyOfUser(user: StoredUser): Promise<Company | null> {
   return null;
 }
 
+/** Konto für den Beitritt vorbereiten: bisherige Firma bleibt als weiterer Arbeitgeber erhalten. */
+export async function prepareJoin(user: StoredUser, companyId: string): Promise<StoredUser> {
+  const now = await companyOfUser(user);
+  if (now?.id === companyId) return { ...user };
+  return enterWorkplace(stashActive(user, now?.id || null, now?.ownerEmail === user.email.toLowerCase()), companyId);
+}
+
+/** Mitglied einer Firma, auch wenn gerade ein anderer Arbeitgeber gewählt ist. */
+export async function findMember(email: string, companyId: string): Promise<StoredUser | null> {
+  const u = await findUser(email);
+  return u ? viewAs(u, companyId) : null;
+}
+
+export type EmployerInfo = { id: string; name: string; logoUrl?: string; role: "owner" | "admin" | "worker" | "client"; active: boolean; contactName?: string; contactEmail?: string };
+
+/** Alle Arbeitgeber einer Person, der gewählte zuerst. */
+export async function employersOf(user: StoredUser): Promise<EmployerInfo[]> {
+  const now = await companyOfUser(user);
+  const mail = user.email.toLowerCase();
+  const list: { company: Company; memberRole?: string; active: boolean }[] = now ? [{ company: now, memberRole: user.memberRole, active: true }] : [];
+  for (const m of user.memberships || []) {
+    const c = await companyById(m.companyId);
+    if (c && !list.some((x) => x.company.id === c.id)) list.push({ company: c, memberRole: m.memberRole, active: false });
+  }
+  return Promise.all(
+    list.map(async ({ company, memberRole, active }) => {
+      const owner = company.ownerEmail === mail ? user : await findUser(company.ownerEmail);
+      return {
+        id: company.id,
+        name: company.name,
+        logoUrl: company.logoUrl,
+        role: company.ownerEmail === mail ? ("owner" as const) : memberRole === "admin" || memberRole === "client" ? memberRole : ("worker" as const),
+        active,
+        contactName: owner?.name,
+        contactEmail: company.ownerEmail,
+      };
+    }),
+  );
+}
+
+/** Anderen Arbeitgeber wählen; null = dort gehört die Person nicht hin. */
+export async function chooseEmployer(user: StoredUser, companyId: string): Promise<StoredUser | null> {
+  const now = await companyOfUser(user);
+  const next = switchEmployer(user, now?.id || null, now?.ownerEmail === user.email.toLowerCase(), companyId);
+  if (!next) return null;
+  if (next !== user) await saveUser(next);
+  return next;
+}
+
 /** Mitglieder einer Firma (ohne den Inhaber selbst). */
 export async function companyMembers(companyId: string): Promise<StoredUser[]> {
   const users = await listJson<StoredUser>(userPrefix);
+  users.forEach(rememberHome);
   return users
-    .filter((u) => u.companyId === companyId)
+    .map((u) => viewAs(u, companyId))
+    .filter((u): u is StoredUser => Boolean(u))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -160,15 +217,15 @@ export async function joinCompany(user: StoredUser, code: string, rawSource?: un
   const company = await companyByInviteCode(code);
   if (!company) return null;
   if (company.ownerEmail === user.email.toLowerCase()) return company; // eigene Firma
-  const fresh = (await findUser(user.email)) || user;
-  fresh.companyId = company.id;
+  const fresh = await prepareJoin((await findUser(user.email)) || user, company.id);
   // Als Client eingeladen? Dann gilt ab dem Beitritt die Client-Rolle,
   // sonst die Mitarbeiter-Rolle — automatisch, ohne Auswahl.
   fresh.memberRole = (company.clientEmails || []).includes(user.email.toLowerCase()) ? "client" : "worker";
   // Rollen-Modell: Wer einer fremden Firma beitritt und keine eigene
   // besitzt, ist Mitglied — das Konto wird von „lead" (Direkt-
   // Registrierung = Inhaber) auf „solo" zurückgestuft.
-  if (!(await companyOfOwner(fresh.email))) fresh.role = "solo";
+  // Wer selbst eine Firma hat, behält sie als zweiten Arbeitsplatz (lib/employers).
+  fresh.role = "solo";
   const source = sanitizeSource(rawSource);
   if (source && !fresh.source) fresh.source = source;
   await saveUser(fresh);
@@ -185,7 +242,11 @@ export async function joinCompany(user: StoredUser, code: string, rawSource?: un
  */
 export async function adminCompanyOf(user: StoredUser): Promise<Company | null> {
   if (user.role !== "lead") return null;
-  return companyOfUser(user);
+  const company = await companyOfUser(user);
+  // „lead" gilt nur für die eigene Firma oder als eingeladener Admin, nie als
+  // Mitarbeiter eines weiteren Arbeitgebers.
+  if (company && company.ownerEmail !== user.email.toLowerCase() && user.memberRole !== "admin") return null;
+  return company;
 }
 
 /**

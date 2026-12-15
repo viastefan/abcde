@@ -30,6 +30,21 @@ export type Source = {
   cta?: string;
 };
 
+/** Ein Arbeitgeber eines Kontos, solange er nicht der gewählte ist. */
+export type Workplace = {
+  companyId: string;
+  /** Eigene Firma (Inhaber). */
+  own?: boolean;
+  joinedAt: string;
+  role?: UserRole;
+  memberRole?: MemberRole;
+  vacationDays?: number;
+  qualifications?: string[];
+  payroll?: PayrollProfile;
+  startDate?: string;
+  weeklyHours?: number;
+};
+
 export type StoredUser = {
   id: string;
   /** Session-Epoche (Abmelde-Widerruf): wird beim Abmelden erhöht. */
@@ -63,6 +78,14 @@ export type StoredUser = {
   source?: Source;
   /** Firma, der dieser Nutzer beigetreten ist (Beitritt per Einladungs-Code). */
   companyId?: string;
+  /** Weitere Arbeitgeber (lib/employers); der gewählte steht oben am Konto. */
+  memberships?: Workplace[];
+  /** Erster Arbeitgeber: ihm gehören alte Einsätze und Zeiten ohne companyId. */
+  homeCompanyId?: string;
+  /** Seit wann der gewählte Arbeitsplatz gilt. */
+  workplaceSince?: string;
+  /** Nur im Speicher: Konto aus Sicht dieser Firma gelesen (wird nie gespeichert). */
+  asCompany?: string;
   /**
    * Rolle in der beigetretenen Firma. Fehlt das Feld, gilt „worker".
    * Clients sehen nur ihre Objekte + Kontrollen (eigene Shell).
@@ -571,6 +594,8 @@ export type StoryMoment = {
 export type Shift = {
   id: string;
   userEmail: string;
+  /** Arbeitgeber dieser Schicht; fehlt = erster Arbeitgeber der Person. */
+  companyId?: string;
   status: ShiftStatus;
   startAt: string;
   endAt?: string;
@@ -1008,9 +1033,29 @@ export function planDaysLabel(weekdays: number[]): string {
 
 /* ── Stufe 3: Arbeits-Kalender ─────────────────────────────────────────── */
 
+/** Anfrage zu einem Einsatz (Stefan, 15.12.2026): absagen oder verschieben. */
+export type ShiftRequest = {
+  id: string;
+  kind: "absage" | "verschieben";
+  note?: string;
+  /** Wunsch beim Verschieben. */
+  date?: string;
+  startTime?: string;
+  endTime?: string;
+  status: "offen" | "genehmigt" | "abgelehnt";
+  createdAt: string;
+  decidedBy?: string;
+  decidedAt?: string;
+  answer?: string;
+};
+
 export type ScheduleEntry = {
   id: string;
   userEmail: string;
+  /** Arbeitgeber dieses Einsatzes; fehlt = erster Arbeitgeber der Person. */
+  companyId?: string;
+  /** Offene oder entschiedene Anfrage der Person zu diesem Einsatz. */
+  request?: ShiftRequest;
   /** YYYY-MM-DD */
   date: string;
   /** "HH:MM" */

@@ -1,3 +1,4 @@
+import { belongsTo } from "@/lib/workdata";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -80,6 +81,7 @@ export async function POST(req: Request) {
       const entry: ScheduleEntry = {
         id: randomUUID(),
         userEmail: forEmail,
+        companyId: company.id,
         date,
         startTime,
         endTime,
@@ -131,6 +133,8 @@ export async function POST(req: Request) {
     if (!existing) {
       return NextResponse.json({ error: "Einsatz nicht gefunden." }, { status: 404 });
     }
+    if (!(await belongsTo(company.id, forEmail, existing))) return NextResponse.json({ error: "Einsatz nicht gefunden." }, { status: 404 });
+    existing.companyId = company.id;
     if (kind === "schedule.delete") {
       await deleteJson(schedulePath(forEmail, entryId));
       await recordAudit({

@@ -1,3 +1,4 @@
+import { belongsTo } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
@@ -37,6 +38,8 @@ export async function POST(req: Request) {
 
   const entry = await getJson<ScheduleEntry>(schedulePath(fromEmail, entryId));
   if (!entry) return NextResponse.json({ error: "Einsatz nicht gefunden." }, { status: 404 });
+  if (!(await belongsTo(company.id, fromEmail, entry))) return NextResponse.json({ error: "Einsatz nicht gefunden." }, { status: 404 });
+  entry.companyId = company.id;
   const moved = await moveEntry(entry, toEmail);
   await recordAudit({
     actorEmail: me.email,

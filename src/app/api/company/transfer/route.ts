@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { findUser, saveUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner, mergeCompany } from "@/lib/company";
+import { chooseEmployer, companyMembers, companyOfOwner, mergeCompany } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { currentUser } from "@/lib/session";
 
@@ -39,19 +39,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Diese Person führt bereits eine eigene Firma." }, { status: 400 });
   }
 
+
+  // Arbeitet die Person gerade bei einem anderen Arbeitgeber, zuerst hierher wechseln.
+  const storedTarget = (await findUser(target.email)) || target;
+  const freshTarget = (await chooseEmployer(storedTarget, company.id)) || storedTarget;
+  const storedMe = (await findUser(me.email)) || me;
+  const freshMe = (await chooseEmployer(storedMe, company.id)) || storedMe;
+
   // 1) Firma: neuer Inhaber.
   await mergeCompany(company, { ...company, ownerEmail: target.email.toLowerCase() });
 
   // 2) Neuer Admin: Inhaber-Rolle, keine Mitglieds-Zuordnung mehr
   //    (Inhaber werden über ownerEmail gefunden, sonst stünde er doppelt).
-  const freshTarget = (await findUser(target.email)) || target;
   freshTarget.role = "lead";
   delete freshTarget.companyId;
   delete freshTarget.memberRole;
   await saveUser(freshTarget);
 
   // 3) Bisheriger Inhaber: selbes Konto, ab jetzt Mitarbeiter im Team.
-  const freshMe = (await findUser(me.email)) || me;
   freshMe.role = "solo";
   freshMe.companyId = company.id;
   freshMe.memberRole = "worker";

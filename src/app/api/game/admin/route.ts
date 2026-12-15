@@ -4,7 +4,7 @@ import { saveUser } from "@/lib/auth";
 import { vacationEntitlement } from "@/lib/types";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { adminCompanyOf, companyMembers } from "@/lib/company";
+import { adminCompanyOf, companyMembers, findMember } from "@/lib/company";
 import {
   awardCoins,
   bonusLabel,
@@ -304,7 +304,7 @@ export async function POST(req: Request) {
     }
     if (kind === "freier-tag") {
       // Der freie Tag wird wirklich gutgeschrieben: ein Urlaubstag mehr im Jahr.
-      const target = await findUser(email);
+      const target = (await findMember(email, company.id)) || (await findUser(email));
       if (target) {
         target.vacationDays = vacationEntitlement(target) + 1;
         await saveUser(target);

@@ -282,6 +282,7 @@ async function bookSlot(company: Company, rel: PlanRelease, slotId: string, emai
   const entry: ScheduleEntry = {
     id: randomUUID(),
     userEmail: email,
+    companyId: rel.companyId,
     date: slot.date,
     startTime: slot.startTime,
     endTime: slot.endTime,

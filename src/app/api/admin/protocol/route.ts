@@ -7,6 +7,7 @@
  * an einer Schicht erhöhen ihre Version und verändern ihre Prüfsumme —
  * und die Schicht-Ereignisse selbst stehen in der Kette.
  */
+import { belongsTo } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { verifyApproval } from "@/lib/approval";
 import { listAudit } from "@/lib/audit";
@@ -55,6 +56,7 @@ export async function GET(req: Request) {
       const versioned = await getVersionedJson<Shift>(path);
       if (!versioned) continue;
       const s = versioned.data;
+      if (!(await belongsTo(company.id, person.email, s))) continue;
       if (berlinDate(s.startAt).slice(0, 7) !== month) continue;
       shifts.push({
         id: s.id,

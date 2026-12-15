@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { appBaseUrl } from "@/lib/appurl";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
-import { companyByInviteCode, companyMembers, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile, adminCompanyOf, mergeCompany } from "@/lib/company";
+import { companyByInviteCode, companyMembers, findMember, companyOfOwner, companyOfUser, createCompany, joinCompany, saveCompanyProfile, adminCompanyOf, mergeCompany } from "@/lib/company";
 import { createInvite, inviteByToken, listCompanyInvites, markInviteSent, renewInvite, revokeInvite, pendingInvitesFor } from "@/lib/invites";
 import { mailConfigured } from "@/lib/mailqueue";
 import { sendInviteLinkMail } from "@/lib/mail";
@@ -250,8 +250,8 @@ export async function POST(req: Request) {
     if (email === me.email.toLowerCase()) {
       return NextResponse.json({ error: "Dich selbst kannst du nicht entfernen." }, { status: 400 });
     }
-    const target = await findUser(email);
-    if (!target || target.companyId !== company.id) {
+    const target = await findMember(email, company.id);
+    if (!target) {
       return NextResponse.json({ error: "Diese Person ist kein Mitglied deiner Firma." }, { status: 404 });
     }
     if (target.memberRole === "admin" && company.ownerEmail.toLowerCase() !== me.email.toLowerCase()) {
@@ -379,10 +379,6 @@ export async function POST(req: Request) {
       if (to === me.email.toLowerCase()) {
         return NextResponse.json({ error: "Das bist du selbst." }, { status: 400 });
       }
-      const existingUser = await findUser(to);
-      if (existingUser && (await companyOfOwner(existingUser.email))) {
-        return NextResponse.json({ error: "Diese Person führt schon eine eigene Firma und kann nicht zusätzlich Admin werden." }, { status: 409 });
-      }
     }
     const asClient = inviteRole === "client";
     if (asClient) {
@@ -423,10 +419,8 @@ export async function POST(req: Request) {
     const invited = await findUser(to);
     if (invited && invited.email.toLowerCase() !== user.email.toLowerCase()) {
       // Ist sie schon Mitglied und wird jetzt Client, gilt die Rolle sofort.
-      if (asClient && invited.companyId === company.id && invited.memberRole !== "client") {
-        invited.memberRole = "client";
-        await saveUser(invited);
-      }
+      const here = asClient ? await findMember(to, company.id) : null;
+      if (here && here.memberRole !== "client") await saveUser({ ...here, memberRole: "client" });
       await notifyUser({
         userEmail: invited.email,
         companyId: company.id,
@@ -539,8 +533,8 @@ export async function POST(req: Request) {
     if (!EMAIL_RE.test(email) || !memberRole) {
       return NextResponse.json({ error: "E-Mail und Rolle (client/worker) werden gebraucht." }, { status: 400 });
     }
-    const target = await findUser(email);
-    if (!target || target.companyId !== company.id) {
+    const target = await findMember(email, company.id);
+    if (!target) {
       return NextResponse.json({ error: "Diese Person ist kein Mitglied deiner Firma." }, { status: 404 });
     }
     if (target.memberRole === "admin") {
@@ -576,8 +570,8 @@ export async function POST(req: Request) {
     const site = sites.find((s) => s.id === siteId);
     if (!site) return NextResponse.json({ error: "Einsatzort nicht gefunden." }, { status: 404 });
     if (rawClient) {
-      const member = await findUser(rawClient);
-      if (!member || member.companyId !== company.id || member.memberRole !== "client") {
+      const member = await findMember(rawClient, company.id);
+      if (!member || member.memberRole !== "client") {
         return NextResponse.json({ error: "Diese E-Mail gehört zu keinem Client deiner Firma." }, { status: 400 });
       }
       site.clientEmail = rawClient;

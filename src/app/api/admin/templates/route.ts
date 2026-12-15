@@ -120,6 +120,7 @@ export async function PATCH(req: Request) {
       const entry: ScheduleEntry = {
         id: randomUUID(),
         userEmail: forEmail,
+        companyId: company.id,
         date,
         startTime: template.startTime,
         endTime: template.endTime,

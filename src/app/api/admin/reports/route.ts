@@ -1,3 +1,4 @@
+import { shiftsAt } from "@/lib/workdata";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
   ];
   const rows: { memberName: string; shift: Shift }[] = [];
   for (const person of people) {
-    const shifts = await listJson<Shift>(shiftPrefix(person.email));
+    const shifts = await shiftsAt(ctx.company.id, person.email);
     for (const s of shifts) {
       if (s.label !== site.name) continue;
       const day = berlinDateStr(s.startAt);
