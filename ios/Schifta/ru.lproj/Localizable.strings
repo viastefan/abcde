@@ -791,3 +791,4 @@
 "Die Anmeldung mit Google hat nicht geklappt. Nimm kurz den Code per E-Mail." = "Вход через Google не удался. Используй код из письма.";
 "In Google Maps öffnen" = "Открыть в Google Maps";
 "%@ Pause" = "%@ перерыв";
+"%@ starten" = "Начать: %@";

@@ -28,13 +28,45 @@ struct TodayContainer: View {
 
     private enum Status { case open, running, done }
 
-    private func status(_ e: ScheduleEntry) -> Status {
-        let n = name(e).lowercased()
-        if let a = state.activeShift, (a.label ?? "").lowercased() == n { return .running }
-        let done = state.shifts.contains { s in
-            s.isDone && (s.label ?? "").lowercased() == n && (s.startDate.map { Calendar.current.isDateInToday($0) } ?? false)
+    /// Jede beendete Schicht hakt genau EINEN Einsatz ab, und nur einen, den es da schon gab.
+    /// Teilt die Leitung denselben Ort danach noch einmal ein, steht er frisch hier (wie Clock.tsx).
+    private var doneIds: Set<String> {
+        var out = Set<String>()
+        let done = state.shifts
+            .filter { $0.isDone && ($0.startDate.map { Calendar.current.isDateInToday($0) } ?? false) }
+            .sorted { ($0.startDate ?? .distantPast) < ($1.startDate ?? .distantPast) }
+        for s in done {
+            let n = (s.label ?? "").trimmingCharacters(in: .whitespaces).lowercased()
+            let end = s.endDate ?? Date()
+            if let hit = entries.first(where: { e in
+                !out.contains(e.id) && name(e).lowercased() == n && (ISODate.parse(e.createdAt).map { $0 <= end } ?? true)
+            }) { out.insert(hit.id) }
         }
-        return done ? .done : .open
+        return out
+    }
+
+    private func status(_ e: ScheduleEntry) -> Status {
+        if doneIds.contains(e.id) { return .done }
+        if let a = state.activeShift, (a.label ?? "").lowercased() == name(e).lowercased() { return .running }
+        return .open
+    }
+
+    /// Frisch von der Leitung eingeteilt: trägt ein paar Stunden lang „Neu".
+    private func isNew(_ e: ScheduleEntry) -> Bool {
+        guard let by = e.assignedBy, !by.isEmpty, by.lowercased() != (state.me?.email ?? "").lowercased(),
+              let made = ISODate.parse(e.createdAt) else { return false }
+        return now.timeIntervalSince(made) < 6 * 3600
+    }
+
+    /// Was jetzt dran ist, kommt vor dem, dessen Zeit schon um ist.
+    private var nextOpen: ScheduleEntry? {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: now)
+        let hm = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+        let open = entries.filter { status($0) == .open }
+        return open.first(where: { e in
+            guard let end = e.endTime, !end.isEmpty else { return true }
+            return end < (e.startTime ?? "") || end > hm
+        }) ?? open.first
     }
 
     /// Läuft eine Schicht, die zu keinem Plan-Eintrag passt (z. B. ohne Objekt)?
@@ -45,10 +77,11 @@ struct TodayContainer: View {
 
     private var current: ScheduleEntry? {
         if let a = state.activeShift {
-            return entries.first(where: { name($0).lowercased() == (a.label ?? "").lowercased() })
+            let mine = entries.filter { name($0).lowercased() == (a.label ?? "").lowercased() }
+            return mine.first(where: { status($0) != .done }) ?? mine.first
         }
         if let id = selectedId, let e = entries.first(where: { $0.id == id }), status(e) != .done { return e }
-        return entries.first(where: { status($0) == .open }) ?? entries.first
+        return nextOpen ?? entries.first
     }
 
     /// Eben beendet: bleibt fünf Minuten als kleine Zeile stehen und steht danach nur
@@ -189,7 +222,7 @@ struct TodayContainer: View {
     private func row(_ e: ScheduleEntry, _ st: Status) -> some View {
         let n = name(e)
         let c = siteColors.color(for: n)
-        return Button {
+        return HStack(spacing: 8) { Button {
             guard state.activeShift == nil, st != .done else { onOpen(.entry(e)); return }
             Haptics.tap()
             withAnimation(.schifta) { selectedId = e.id }
@@ -200,7 +233,10 @@ struct TodayContainer: View {
                         if st == .done { Image(systemName: "checkmark.circle.fill").font(.mark(17, .bold)).foregroundStyle(.white, Palette.live).offset(x: 5, y: 5) }
                     }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    HStack(spacing: 7) {
+                        Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                        if isNew(e) { Text(T("Neu")).font(.pt(14, .heavy)).foregroundStyle(.white).padding(.horizontal, 9).padding(.vertical, 2).background(c, in: Capsule()).fixedSize() }
+                    }
                     if st == .done {
                         Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(1)
                     } else if let line = state.site(forEntry: e)?.addressLine {
@@ -210,17 +246,29 @@ struct TodayContainer: View {
                 Spacer(minLength: 8)
                 Text(e.timeRange).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(st == .done ? Palette.faint : Palette.ink)
                     .lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                if st != .done && state.activeShift == nil {
-                    Image(systemName: "play.fill").font(.mark(12, .heavy)).foregroundStyle(.white)
-                        .frame(width: 30, height: 30).background(c, in: Circle())
-                }
             }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressStyle())
+        // Startet genau diesen Einsatz, ohne Umweg über die große Karte (Stefan, 15.12.2026).
+        if st != .done && state.activeShift == nil {
+            Button {
+                Haptics.firm()
+                selectedId = e.id
+                selectedSite = n
+                DispatchQueue.main.async { onStart() }
+            } label: {
+                Image(systemName: "play.fill").font(.mark(14, .heavy)).foregroundStyle(.white)
+                    .frame(width: 40, height: 40).background(c, in: Circle())
+            }
+            .buttonStyle(PressStyle()).disabled(state.busyShift)
+            .accessibilityLabel(T("%@ starten", n))
+        }
+        }
             .padding(.horizontal, 12).padding(.vertical, 11)
             .background(c.opacity(st == .done ? 0.06 : 0.11), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(c.opacity(st == .done ? 0 : 0.25), lineWidth: 1))
             .opacity(st == .done ? 0.8 : 1)
-        }
-        .buttonStyle(PressStyle())
     }
 
     private var header: some View {

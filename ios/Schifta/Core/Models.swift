@@ -367,6 +367,9 @@ struct ScheduleEntry: Decodable, Identifiable, Equatable {
     /// Nur bei mehreren Arbeitgebern gesetzt.
     var employerName: String?
     var request: ShiftRequestInfo?
+    /// Wer den Einsatz eingeteilt hat und wann: daran hängt „Neu" auf Heute.
+    var assignedBy: String?
+    var createdAt: String?
 
     var timeRange: String {
         let start = startTime ?? ""
