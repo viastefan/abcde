@@ -100,30 +100,37 @@ struct AvenAskSheet: View {
 
     // MARK: Aufbau
 
+    /// 0 = leer, 1 = die Iris setzt sich groß in der Mitte zusammen, 2 = Gespräch offen.
+    @State private var stage = 0
+    /// Die gerade gekommene Antwort: sie schreibt sich Wort für Wort.
+    @State private var fresh: UUID?
+    @Environment(\.accessibilityReduceMotion) private var calm
+
     var body: some View {
-        VStack(spacing: 0) {
-            topBar
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-                        if messages.isEmpty { welcome }
-                        ForEach(messages) { m in bubble(m).id(m.id) }
-                        if thinking { thinkingRow.id("think") }
-                        if let p = pending { pendingCard(p).id("pending") }
-                        if !messages.isEmpty && !thinking && pending == nil { followUps }
-                        Color.clear.frame(height: 1).id("end")
-                    }
-                    .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 16)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    if messages.isEmpty { welcome }
+                    ForEach(messages) { m in bubble(m).id(m.id) }
+                    if let p = pending { pendingCard(p).id("pending") }
+                    if !messages.isEmpty { presence }
+                    Color.clear.frame(height: 1).id("end")
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .onChange(of: messages.count) { _, _ in toEnd(proxy) }
-                .onChange(of: thinking) { _, _ in toEnd(proxy) }
-                .onChange(of: pending) { _, _ in toEnd(proxy) }
-                .onAppear { if !messages.isEmpty { proxy.scrollTo("end", anchor: .bottom) } }
+                .padding(.horizontal, Metrics.pagePadding).padding(.top, 10).padding(.bottom, 12)
+                .opacity(stage >= 2 ? 1 : 0).offset(y: stage >= 2 ? 0 : 26)
             }
-            composer
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .top, spacing: 0) { topBar.opacity(stage >= 2 ? 1 : 0) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { composer.opacity(stage >= 2 ? 1 : 0).offset(y: stage >= 2 ? 0 : 60) }
+            .onChange(of: messages.count) { _, _ in toEnd(proxy) }
+            .onChange(of: thinking) { _, _ in toEnd(proxy) }
+            .onChange(of: pending) { _, _ in toEnd(proxy) }
+            .onAppear { if !messages.isEmpty { proxy.scrollTo("end", anchor: .bottom) } }
         }
-        .pageBackground()
+        .background(Palette.paper.ignoresSafeArea())
+        .overlay { if stage < 3 { entrance } }
+        .task { await enter() }
         .task {
             if messages.isEmpty { messages = History.load(state.me?.email) }
             if let q = state.avenDraft { state.avenDraft = nil; send(q) }
@@ -150,27 +157,52 @@ struct AvenAskSheet: View {
         }
     }
 
+    /// Auftritt (Stefan, 15.12.2026, 23:12 Uhr): die Punkte fliegen zur großen Iris zusammen, die
+    /// Haptik steigt mit an, dann gleitet sie an ihren Platz und das Gespräch kommt hoch.
+    private var entrance: some View {
+        EntranceIris(size: 230)
+            .scaleEffect(stage < 2 ? 1 : (messages.isEmpty ? 0.6 : 0.16))
+            .offset(x: stage < 2 || messages.isEmpty ? 0 : -130, y: stage < 2 ? 0 : (messages.isEmpty ? -190 : 190))
+            .opacity(stage < 2 ? 1 : 0)
+            .allowsHitTesting(false)
+    }
+
+    private func enter() async {
+        guard stage == 0 else { return }
+        if calm { stage = 3; return }
+        stage = 1
+        for i in 0..<8 {
+            Haptics.tick(0.28 + 0.09 * CGFloat(i))
+            try? await Task.sleep(nanoseconds: 72_000_000)
+        }
+        Haptics.firm()
+        try? await Task.sleep(nanoseconds: 130_000_000)
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.84)) { stage = 2 }
+        // Danach verschwindet die große Iris ganz, sonst rechnet sie unsichtbar weiter.
+        try? await Task.sleep(nanoseconds: 700_000_000)
+        stage = 3
+    }
+
     private func toEnd(_ proxy: ScrollViewProxy) {
         DispatchQueue.main.async { withAnimation(.schifta) { proxy.scrollTo("end", anchor: .bottom) } }
     }
 
+    /// Nur zwei Glas-Tasten, kein Titel: die Iris steht im Gespräch. Der Verlauf läuft darunter weich aus.
     private var topBar: some View {
         HStack(spacing: 12) {
             if !messages.isEmpty {
-                Button { askNew = true } label: { roundIcon("square.and.pencil") }
+                Button { Haptics.tap(); askNew = true } label: { roundIcon("square.and.pencil") }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Neues Gespräch"))
-                HStack(spacing: 8) {
-                    AvenIris(size: 32, count: 240, mood: mood, morphs: false)
-                    Text(T("Aven")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
-                }
-                .frame(maxWidth: .infinity)
-            } else {
-                Spacer(minLength: 0)
             }
-            Button { dismiss() } label: { roundIcon("xmark") }
+            Spacer(minLength: 0)
+            Button { Haptics.tap(); dismiss() } label: { roundIcon("xmark") }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
         }
-        .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 8)
+        .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 10)
+        .background {
+            LinearGradient(stops: [.init(color: Palette.paper, location: 0), .init(color: Palette.paper.opacity(0.85), location: 0.5), .init(color: Palette.paper.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .top).allowsHitTesting(false)
+        }
     }
 
     private func roundIcon(_ name: String) -> some View {
@@ -178,25 +210,26 @@ struct AvenAskSheet: View {
     }
 
     private var welcome: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            AvenIris(size: 128, mood: mood).frame(maxWidth: .infinity).padding(.vertical, 22)
-            (Text(T("Frag, plane oder lass anlegen.")).foregroundStyle(Palette.ink)
-                + Text(" " + T("Geändert wird erst nach deinem OK.")).foregroundStyle(Palette.soft))
-                .font(.pt(26, .heavy)).tracking(-0.6)
+        VStack(spacing: 26) {
+            AvenIris(size: 140, mood: mood).padding(.top, 10)
+            (Text(state.firstName.isEmpty ? T("Hallo.") : T("Hallo %@.", state.firstName)).foregroundStyle(Palette.ink)
+                + Text("\n" + T("Was soll ich tun?")).foregroundStyle(Palette.soft))
+                .font(.pt(34, .heavy)).tracking(-1).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 8) {
-                ForEach(ideas) { idea in
-                    Button { send(idea.text) } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: idea.icon).font(.mark(17, .bold)).foregroundStyle(Palette.live).frame(width: 26)
-                            Text(idea.text).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
-                            Spacer(minLength: 0)
-                            Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+            VStack(spacing: 10) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+                    ForEach(ideas) { idea in
+                        Button { send(idea.text) } label: {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Image(systemName: idea.icon).font(.mark(20, .bold)).foregroundStyle(Palette.live)
+                                Spacer(minLength: 14)
+                                Text(idea.text).font(.pt(16, .semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(3)
+                            }
+                            .padding(16).frame(maxWidth: .infinity, minHeight: 122, alignment: .leading)
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                         }
-                        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .buttonStyle(PressStyle())
                     }
-                    .buttonStyle(PressStyle())
                 }
                 if isLead {
                     // Umzug gleich hier: alte App, Excel oder Fotos (Stefan, 15.12.2026).
@@ -227,8 +260,8 @@ struct AvenAskSheet: View {
                 ForEach(ideas.filter { !asked.contains($0.text) }) { idea in
                     Button { send(idea.text) } label: {
                         Text(idea.text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
-                            .padding(.horizontal, 14).padding(.vertical, 10)
-                            .background(Palette.fill, in: Capsule())
+                            .padding(.horizontal, 16).frame(minHeight: 42)
+                            .modifier(GlassSurface(shape: Capsule()))
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -237,12 +270,14 @@ struct AvenAskSheet: View {
         .scrollClipDisabled()
     }
 
-    private var thinkingRow: some View {
-        HStack(spacing: 10) {
-            LiveBars(color: Palette.live, height: 16)
-            Text(T("Aven denkt …")).font(Typo.strong).foregroundStyle(Palette.soft)
+    /// Die Iris sitzt immer unter der letzten Nachricht: ruhig, beim Denken lebhaft, beim Antworten schwingend.
+    private var presence: some View {
+        HStack(spacing: 14) {
+            AvenIris(size: 38, count: 260, mood: mood, morphs: false)
+            if thinking { ShimmerText(text: T("Aven denkt …")).transition(.opacity) }
         }
-        .padding(.vertical, 6)
+        .frame(height: 44)
+        .animation(.schifta, value: thinking)
         .accessibilityElement(children: .combine)
     }
 
@@ -277,7 +312,8 @@ struct AvenAskSheet: View {
     // MARK: Eingabe
 
     private var composer: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+            if !messages.isEmpty && !thinking && pending == nil && !focused && !canSend { followUps.transition(.opacity) }
             if let left, left <= 5 {
                 Text(left == 0 ? T("Für heute sind alle Fragen aufgebraucht.") : T("Heute noch %d Fragen frei", left))
                     .font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 8)
@@ -314,26 +350,32 @@ struct AvenAskSheet: View {
                         if isLead { Button { moving = Move(files: []) } label: { Label(T("Umzug aus anderer App"), systemImage: "shippingbox") } }
                     } label: {
                         Image(systemName: "plus").font(.mark(16, .bold)).foregroundStyle(Palette.ink)
-                            .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
+                            .frame(width: 42, height: 42).background(Palette.ink.opacity(0.07), in: Circle())
                     }
                     .disabled(images.count >= Self.most || thinking)
                     .accessibilityLabel(T("Foto oder Datei anhängen"))
                     TextField(T("Frag Aven …"), text: $input, axis: .vertical).lineLimit(1...5).focused($focused)
-                        .font(.pt(17, .medium)).frame(minHeight: 38)
+                        .font(.pt(18, .medium)).frame(minHeight: 42)
                     Button { if thinking { stop() } else if canSend { send(input) } else { focused = false; talkOpen = true } } label: {
                         Image(systemName: thinking ? "stop.fill" : canSend ? "arrow.up" : "waveform")
                             .font(.mark(15, .heavy)).foregroundStyle(Palette.startGlyph)
                             .contentTransition(.symbolEffect(.replace))
-                            .frame(width: 38, height: 38)
+                            .frame(width: 42, height: 42)
                             .background(Palette.ink, in: Circle())
                     }
+                    .buttonStyle(PressStyle())
                     .accessibilityLabel(thinking ? T("Anhalten") : canSend ? T("Senden") : T("Mit Aven sprechen"))
                 }
             }
-            .padding(9)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .padding(8)
+            .modifier(GlassSurface(shape: RoundedRectangle(cornerRadius: 30, style: .continuous)))
         }
-        .padding(.horizontal, 12).padding(.bottom, 10)
+        .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 8)
+        .background {
+            LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper.opacity(0.92)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+        }
+        .animation(.schifta, value: focused)
     }
 
     // MARK: Nachrichten
@@ -351,7 +393,10 @@ struct AvenAskSheet: View {
                 if m.photos > 0 {
                     Label(m.photos == 1 ? T("1 Anhang") : T("%d Anhänge", m.photos), systemImage: "paperclip").font(Typo.small)
                 }
-                if !m.text.isEmpty { Text(mine ? AttributedString(m.text) : rich(m.text)).font(Typo.body).textSelection(.enabled) }
+                if !m.text.isEmpty {
+                    if mine { Text(m.text).font(.pt(17, .semibold)).textSelection(.enabled) }
+                    else { RevealText(text: rich(m.text), live: m.id == fresh).font(.pt(18, .medium)).lineSpacing(5).textSelection(.enabled) }
+                }
                 if let q = m.retry {
                     Button { send(q) } label: {
                         Label(T("Nochmal versuchen"), systemImage: "arrow.clockwise").font(Typo.strong).foregroundStyle(Palette.ink)
@@ -361,16 +406,19 @@ struct AvenAskSheet: View {
                 }
             }
             .foregroundStyle(mine ? Palette.startGlyph : Palette.ink)
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .background(mine ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            if !mine { Spacer(minLength: 24) }
+            // Aven spricht frei auf der Seite, nur eigene Fragen sitzen in einer Blase.
+            .padding(.horizontal, mine ? 18 : 0).padding(.vertical, mine ? 12 : 0)
+            .background { if mine { RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Palette.ink) } }
+            if !mine { Spacer(minLength: 12) }
         }
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
     private func say(_ text: String, retry: String? = nil) {
-        withAnimation(.schifta) { messages.append(Msg(role: "assistant", text: text, retry: retry)) }
-        if retry == nil { Haptics.tap() } else { Haptics.notify(.warning) }
+        let m = Msg(role: "assistant", text: text, retry: retry)
+        fresh = m.id
+        withAnimation(.schifta) { messages.append(m) }
+        if retry == nil { Haptics.tick(0.6) } else { Haptics.notify(.warning) }
         talking = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) { talking = false }
     }
@@ -487,7 +535,7 @@ struct AvenAskSheet: View {
         }
         input = ""
         thinking = true
-        Haptics.tap()
+        Haptics.firm()
         job = Task {
             // Neue Frage verwirft den offenen Vorschlag auch auf dem Server.
             if let old { _ = try? await state.api.raw("POST", "api/ai/ask", body: ["cancel": true, "pendingId": old.id]) }
@@ -612,5 +660,79 @@ struct AvenAskSheet: View {
             if list.isEmpty { UserDefaults.standard.removeObject(forKey: k); return }
             if let d = try? JSONEncoder().encode(Array(list.suffix(40))) { UserDefaults.standard.set(d, forKey: k) }
         }
+    }
+}
+
+/// Iris, deren Punkte in gut einer halben Sekunde zusammenfliegen.
+private struct EntranceIris: View {
+    let size: CGFloat
+    @State private var start = Date()
+    var body: some View {
+        TimelineView(.animation) { c in
+            AvenIris(size: size, count: 620, mood: .idle, morphs: false, progress: min(1, max(0.02, c.date.timeIntervalSince(start) / 0.68)))
+        }
+        .onAppear { start = Date() }
+    }
+}
+
+/// Text, der sich Wort für Wort aufbaut. Der Platz steht von Anfang an fest, nichts springt.
+private struct RevealText: View {
+    let text: AttributedString
+    let live: Bool
+    @State private var shown = 0
+    @State private var done = false
+    @Environment(\.accessibilityReduceMotion) private var calm
+
+    private var now: AttributedString {
+        guard live, !done, !calm else { return text }
+        var t = text
+        let n = min(shown, t.characters.count)
+        let from = t.index(t.startIndex, offsetByCharacters: n)
+        t[from..<t.endIndex].swiftUI.foregroundColor = .clear
+        return t
+    }
+
+    var body: some View {
+        Text(now)
+            .accessibilityLabel(Text(text))
+            .task {
+                guard live, !done, !calm else { return }
+                let total = text.characters.count
+                let frames = max(6, Int(min(1.5, 0.2 + Double(total) * 0.011) * 30))
+                for f in 1...frames {
+                    if Task.isCancelled { break }
+                    shown = total * f / frames
+                    if f % 4 == 0 { Haptics.tick(0.26) }
+                    try? await Task.sleep(nanoseconds: 33_000_000)
+                }
+                done = true
+            }
+    }
+}
+
+/// Ruhiger Schein, der durch den Text läuft, solange Aven denkt.
+private struct ShimmerText: View {
+    let text: String
+    @Environment(\.accessibilityReduceMotion) private var calm
+    var body: some View {
+        let base = Text(text).font(.pt(17, .semibold))
+        base.foregroundStyle(Palette.faint)
+            .overlay {
+                TimelineView(.animation(paused: calm)) { c in
+                    let t = c.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.5) / 1.5
+                    LinearGradient(stops: [.init(color: .clear, location: max(0, t * 1.5 - 0.5)), .init(color: Palette.ink, location: min(1, max(0, t * 1.5 - 0.25))), .init(color: .clear, location: min(1, t * 1.5))], startPoint: .leading, endPoint: .trailing)
+                }
+                .mask { base }
+            }
+            .accessibilityLabel(text)
+    }
+}
+
+/// Liquid Glass ab iOS 26, davor feines Material.
+private struct GlassSurface<S: Shape>: ViewModifier {
+    let shape: S
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) { content.glassEffect(.regular, in: shape) }
+        else { content.background(.ultraThinMaterial, in: shape).overlay(shape.stroke(Palette.ink.opacity(0.08), lineWidth: 1)) }
     }
 }

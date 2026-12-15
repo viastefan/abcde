@@ -437,7 +437,7 @@ struct EmployersSection: View {
                 }
             } else {
                 Button { withAnimation(.schifta) { joining = true } } label: {
-                    Text(list.isEmpty ? T("Firma beitreten") : T("Weiteren Arbeitgeber hinzufügen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(list.isEmpty ? T("Firma beitreten") : T("Arbeitgeber hinzufügen")).font(Typo.strong).foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
                 }
                 .buttonStyle(PressStyle())

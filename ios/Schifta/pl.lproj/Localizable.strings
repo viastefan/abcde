@@ -405,7 +405,7 @@
 "Was möchtest du wissen?" = "Co chcesz wiedzieć?";
 "Was steht darin?" = "Co tu jest?";
 "Wechseln" = "Przełącz";
-"Weiteren Arbeitgeber hinzufügen" = "Dodaj kolejnego pracodawcę";
+"Arbeitgeber hinzufügen" = "Dodaj pracodawcę";
 "Wer, wann und wo" = "Kto, kiedy i gdzie";
 "Zurück" = "Wstecz";
 "Zustimmen" = "Zgoda";
@@ -913,3 +913,4 @@
 "Kein Standort. Erlaube ihn in den iPhone-Einstellungen." = "Brak lokalizacji. Zezwól w Ustawieniach iPhone'a.";
 "Anmeldung offen" = "Jeszcze bez logowania";
 "Aufgabe erledigt" = "Zadanie gotowe";
+"Was soll ich tun?" = "Co mam zrobić?";

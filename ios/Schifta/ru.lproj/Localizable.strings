@@ -405,7 +405,7 @@
 "Was möchtest du wissen?" = "Что ты хочешь узнать?";
 "Was steht darin?" = "Что здесь?";
 "Wechseln" = "Выбрать";
-"Weiteren Arbeitgeber hinzufügen" = "Добавить работодателя";
+"Arbeitgeber hinzufügen" = "Добавить работодателя";
 "Wer, wann und wo" = "Кто, когда и где";
 "Zurück" = "Назад";
 "Zustimmen" = "Одобрить";
@@ -913,3 +913,4 @@
 "Kein Standort. Erlaube ihn in den iPhone-Einstellungen." = "Нет геопозиции. Разреши её в настройках iPhone.";
 "Anmeldung offen" = "Ещё не вошёл";
 "Aufgabe erledigt" = "Задача готова";
+"Was soll ich tun?" = "Что мне сделать?";
