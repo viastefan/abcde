@@ -339,6 +339,7 @@ struct ShiftCard: View {
     let shift: Shift?
     let sites: [JobSite]
     @Binding var selectedSite: String?
+    @State private var showPlaces = false
     let busy: Bool
     let onStart: () -> Void
     let onPause: () -> Void
@@ -420,9 +421,18 @@ struct ShiftCard: View {
                 .accessibilityLabel(T("Schicht starten"))
             }
 
-            if !sites.isEmpty {
+            if !sites.isEmpty || true {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
+                        Button { showPlaces = true } label: {
+                            Label(T("Ort suchen"), systemImage: "magnifyingglass")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 10)
+                                .background(Color.white.opacity(0.18), in: Capsule())
+                        }
+                        .buttonStyle(PressStyle())
                         ForEach(sites) { site in
                             let isSelected = selectedSite == site.name
                             Button {
@@ -444,6 +454,9 @@ struct ShiftCard: View {
                 .padding(.horizontal, -24)
                 .accessibilityLabel(T("Objekt wählen"))
             }
+        }
+        .sheet(isPresented: $showPlaces) {
+            PlacePickerSheet { picked in withAnimation(.schifta) { selectedSite = picked } }
         }
     }
 
