@@ -91,7 +91,6 @@ struct TeamView: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
-        .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
     }
 
     @ViewBuilder
@@ -109,7 +108,6 @@ struct TeamView: View {
                 }
                 .padding(6)
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
             }
         }
     }

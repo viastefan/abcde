@@ -78,7 +78,6 @@ struct EarningsView: View {
                             VStack(spacing: 4) { ForEach(rows) { personRow($0) } }
                                 .padding(6)
                                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                                .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
                         }
                         NavigationLink { PayrollAdminView() } label: {
                             Label(T("Löhne freigeben und auszahlen"), systemImage: "arrow.right")
@@ -169,7 +168,6 @@ struct EarningsView: View {
         }
         .padding(20)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
     }
 
     private func personRow(_ r: WageRow) -> some View {
@@ -269,7 +267,6 @@ struct KeysView: View {
                             VStack(spacing: 4) { ForEach(g.1) { keyRow($0) } }
                                 .padding(6)
                                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                                .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
                         }
                     }
                 }
@@ -310,7 +307,6 @@ struct KeysView: View {
         }
         .frame(maxWidth: .infinity).padding(.vertical, 14)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
     }
 
     private func keyRow(_ k: KeyItem) -> some View {

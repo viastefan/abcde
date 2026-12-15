@@ -210,7 +210,6 @@ private struct LiveHero: View {
         .background {
             RoundedRectangle(cornerRadius: 34, style: .continuous).fill(Palette.surface)
                 .overlay { RoundedRectangle(cornerRadius: 34, style: .continuous).fill(RadialGradient(colors: [Palette.live.opacity(members.isEmpty ? 0.06 : 0.2), .clear], center: .top, startRadius: 0, endRadius: 260)) }
-                .shadow(color: .black.opacity(0.05), radius: 16, y: 8)
         }
         .accessibilityElement(children: .ignore).accessibilityLabel(headline)
     }
@@ -318,7 +317,6 @@ struct LiveMemberCard: View {
             }
             .padding(18)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-            .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
         }
         .buttonStyle(PressStyle())
         .accessibilityElement(children: .combine)

@@ -109,7 +109,6 @@ struct WalkNativeView: View {
         }
         .padding(22)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous))
-        .shadow(color: .black.opacity(0.05), radius: 16, y: 8)
     }
 
     private func row(_ w: WalkItem) -> some View {

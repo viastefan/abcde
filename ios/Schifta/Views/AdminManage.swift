@@ -218,7 +218,7 @@ struct InviteSheet: View {
                         Text(r.1).font(.system(size: 16, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
                             .foregroundStyle(on ? Palette.ink : Palette.soft)
                             .frame(maxWidth: .infinity, minHeight: 46)
-                            .background { if on { Capsule().fill(Palette.surface).shadow(color: .black.opacity(0.08), radius: 8, y: 3) } }
+                            .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.08), radius: 8, y: 3) } }
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])

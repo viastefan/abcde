@@ -111,7 +111,6 @@ struct AbsencesView: View {
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 18)
                             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                            .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
                         }
                         .buttonStyle(PressStyle())
                     }

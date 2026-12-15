@@ -60,7 +60,6 @@ struct Card<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
             // Weiß auf hellem Grund: nur ein weicher Schatten, keine Linie.
-            .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
     }
 }
 

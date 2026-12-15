@@ -195,6 +195,5 @@ struct LeadAlerts: View {
         }
         .padding(16)
         .background(warn ? Palette.tintCopper : Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-        .shadow(color: .black.opacity(0.04), radius: 14, y: 6)
     }
 }

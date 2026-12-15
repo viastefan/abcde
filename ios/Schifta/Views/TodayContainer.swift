@@ -109,7 +109,6 @@ struct TodayContainer: View {
         .background {
             Palette.surface
                 .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
-                .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
         }
         .onChange(of: current?.id) { _, _ in if let c = current, state.activeShift == nil { selectedSite = name(c) } }
         .onAppear { if let c = current, state.activeShift == nil, selectedSite == nil { selectedSite = name(c) } }
