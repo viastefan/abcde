@@ -75,6 +75,7 @@ Kleintext.
 | Wissen, Kurse, Beiträge | `lib/wissen.ts`: eine Quelle für App, iPhone und `/blog`. Löhne und Gesetze tragen Stand und Quelle |
 | Vor Ort am Objekt | `lib/onsite*.ts`, `OnSite.tsx`: Reinigungsart (Pflicht beim Anlegen), Putzmittel, Tuchfarben |
 | Autopilot bei Ausfall | `lib/autopilot.ts`, `AutopilotPanel.tsx`, `api/autopilot`; Stufe in `automations.sickMode` (nie ungefragt auf „auto" stellen). Krank aus einer Nachricht erkennt `lib/sick-detect.ts` |
+| Urlaubskonto | `lib/vacation.ts` (je Jahr, Teilzeit, Eintritt, Vorjahr); nie anderswo rechnen. Zeitraum wählen: `RangeCalendar.tsx` |
 | Geräte | `DevicesView.tsx`, `lib/device-guides.ts`, Zeichnungen in `public/geraete`; Defekt mit Schätzung über `api/devices/ai` |
 | Kopfkarte einer Seite | `PageHero.tsx`, auch für den leeren Zustand |
 | Beitritt und Willkommen | `lib/join-news.ts` meldet an beide Seiten, `JoinOverlay.tsx` zeigt es |

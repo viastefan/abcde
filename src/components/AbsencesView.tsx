@@ -1,13 +1,16 @@
 "use client";
 
-import { dayNote } from "@/lib/holidays";
 import { useCallback, useEffect, useState } from "react";
 import { ABSENCE_LABELS, type Absence, type AbsenceKind } from "@/lib/types";
 import { useT } from "@/lib/i18n/client";
+import type { Vacation } from "@/lib/vacation";
+import Avatar from "./Avatar";
+import RangeCalendar from "./RangeCalendar";
 
 type TFn = (key: string, vars?: Record<string, string | number>) => string;
 
-type Vacation = { entitlement: number; approvedDays: number; pendingDays: number; remaining: number };
+type Person = Vacation & { email: string; name: string; avatarUrl?: string };
+type Preview = { days: number; holidays: string[]; left?: number; shifts: number; othersOff: number; overlap: boolean };
 
 function dateLabel(iso: string, locale: string): string {
   return new Date(`${iso}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short" });
@@ -30,6 +33,9 @@ export default function AbsencesView() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [note, setNote] = useState("");
+  const [people, setPeople] = useState<Person[]>([]);
+  const [open, setOpen] = useState<Absence[]>([]);
+  const [info, setInfo] = useState<Preview | null>(null);
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("");
 
@@ -44,6 +50,8 @@ export default function AbsencesView() {
     const myEmail = String(data.me?.email || "").toLowerCase();
     const all: Absence[] = Array.isArray(data.absences) ? data.absences : [];
     setAbsences(all.filter((a) => a.userEmail.toLowerCase() === myEmail));
+    setPeople(Array.isArray(data.balances) ? data.balances : []);
+    setOpen(data.me?.role === "lead" ? all.filter((a) => a.status === "beantragt") : []);
   }, []);
 
   useEffect(() => {
@@ -56,6 +64,19 @@ export default function AbsencesView() {
     window.addEventListener("schifta:absences-changed", refresh);
     return () => window.removeEventListener("schifta:absences-changed", refresh);
   }, [load]);
+
+  // Was kostet der Zeitraum, was bleibt, was fällt hinein? Der Server rechnet.
+  useEffect(() => {
+    if (!from) return setInfo(null);
+    let alive = true;
+    void fetch(`/api/absences?kind=${kind}&from=${from}&to=${to || from}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => alive && setInfo(d?.preview || null))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [kind, from, to]);
 
   if (hasCompany === null || !hasCompany) return null;
 
@@ -141,41 +162,47 @@ export default function AbsencesView() {
     void load();
   }
 
+  async function patch(body: Record<string, unknown>) {
+    setBusy(true);
+    const res = await fetch("/api/absences", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+    if (!res?.ok) setHint((await res?.json().catch(() => null))?.error || tr("absence.failed"));
+    await load();
+    setBusy(false);
+    window.dispatchEvent(new Event("schifta:schedule-changed"));
+  }
+
   const mine = absences;
-  const days = workdays(from, to || from);
+  const num = (n: number) => (n === 1 ? tr("ab.day1") : tr("ab.days", { n }));
   const actionLabel = kind === "urlaub" ? tr("absence.requestVacation") : kind === "krank" ? tr("absence.sendSick") : tr("absence.sendRequest");
-  const used = vacation ? vacation.approvedDays : 0;
-  const pend = vacation ? vacation.pendingDays : 0;
-  const ent = vacation ? Math.max(1, vacation.entitlement) : 1;
+  const dots = vacation ? Math.min(60, vacation.entitlement + vacation.carry) : 0;
+  const span = (a: { from: string; to: string }) => `${dateLabel(a.from, locale)}${a.to !== a.from ? ` ${tr("absence.until")} ${dateLabel(a.to, locale)}` : ""}`;
   return (
-    <div className="ab ab2">
+    <div className="ab3">
       {vacation && (
-        <section className="ab-sum">
-          <div className="ab-ring"><svg viewBox="0 0 120 120" aria-hidden>
-            <circle cx="60" cy="60" r="50" className="is-track" />
-            <circle cx="60" cy="60" r="50" className="is-used" pathLength={100} strokeDasharray={`${Math.min(100, (used / ent) * 100)} 100`} />
-            <circle cx="60" cy="60" r="50" className="is-pend" pathLength={100} strokeDasharray={`${Math.min(100, (pend / ent) * 100)} 100`} strokeDashoffset={-Math.min(100, (used / ent) * 100)} />
-          </svg>
-          <p className="ab-big"><span className="tabular-nums">{vacation.remaining}</span>{tr("absence.days")}</p></div>
-          <p className="ab-sub">
-            {tr("absence.leftOf", { n: vacation.entitlement })}
-            {used > 0 ? `, ${tr("absence.nApproved", { n: used })}` : ""}
-            {pend > 0 ? `, ${tr("absence.nOpen", { n: pend })}` : ""}
-          </p>
+        <section className="ab-acc">
+          <p className="ab-left"><b>{vacation.remaining}</b><span>{tr("ab.leftIn", { year: vacation.year })}</span></p>
+          <div className="ab-dots" aria-hidden>
+            {Array.from({ length: dots }, (_, i) => (
+              <i key={i} style={{ ["--i" as string]: i }} className={i < vacation.taken ? "is-used" : i < vacation.approvedDays ? "is-plan" : i < vacation.approvedDays + vacation.pendingDays ? "is-open" : ""} />
+            ))}
+          </div>
+          {vacation.taken + vacation.planned + vacation.pendingDays > 0 && <ul className="ab-leg">
+            {vacation.taken > 0 && <li className="is-used"><b>{vacation.taken}</b>{tr("ab.taken")}</li>}
+            {vacation.planned > 0 && <li className="is-plan"><b>{vacation.planned}</b>{tr("ab.planned")}</li>}
+            {vacation.pendingDays > 0 && <li className="is-open"><b>{vacation.pendingDays}</b>{tr("ab.asked")}</li>}
+          </ul>}
+          {vacation.carry > 0 && <p className="ab-carry">{tr("ab.carry", { n: num(vacation.carry), date: vacation.carryUntil ? dateLabel(vacation.carryUntil, locale) : "" })}</p>}
+          <details className="ab-how">
+            <summary>{tr("ab.how")}</summary>
+            <ul>{vacation.rules.map((r) => <li key={r}>{r}</li>)}</ul>
+          </details>
         </section>
       )}
 
-      <section className="ab-card">
-        <div className="ab-seg" role="tablist" aria-label={tr("absence.kind")}>
+      <section className="ab-new">
+        <div className="ab-kinds" role="radiogroup" aria-label={tr("absence.kind")}>
           {(Object.keys(ABSENCE_LABELS) as AbsenceKind[]).map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="tab"
-              aria-selected={kind === k}
-              onClick={() => setKind(k)}
-              className={`ab-seg-b ${kind === k ? "is-on" : ""}`}
-            >
+            <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/icons3d/${k === "urlaub" ? "kalender" : k === "krank" ? "glocke" : "sanduhr"}.png`} alt="" aria-hidden />
               {kindLabel(k)}
@@ -185,40 +212,27 @@ export default function AbsencesView() {
 
         <div className="ab-quick">
           {presets(kind, tr).map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              onClick={() => { setFrom(p.from); setTo(p.to); }}
-              className={`ab-chip ${from === p.from && (to || from) === p.to ? "is-on" : ""}`}
-            >
+            <button key={p.label} type="button" onClick={() => { setFrom(p.from); setTo(p.to); }} className={`ab-chip ${from === p.from && (to || from) === p.to ? "is-on" : ""}`}>
               {p.label}
             </button>
           ))}
         </div>
-
-        <div className="ab-dates">
-          <label className="ab-date">
-            <span className="ab-date-l">{tr("absence.from")}</span>
-            <span className={`ab-date-v ${from ? "" : "is-empty"}`}>{from ? longDate(from, locale) : tr("absence.pickDate")}</span>
-            <input
-              type="date"
-              value={from}
-              onChange={(e) => { setFrom(e.target.value); if (to && e.target.value > to) setTo(""); }}
-              aria-label={tr("absence.from")}
-            />
-          </label>
-          <label className="ab-date">
-            <span className="ab-date-l">{tr("absence.to")}</span>
-            <span className={`ab-date-v ${to || from ? "" : "is-empty"}`}>{to ? longDate(to, locale) : from ? longDate(from, locale) : tr("absence.pickDate")}</span>
-            <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} aria-label={tr("absence.to")} />
-          </label>
-        </div>
+        <RangeCalendar key={from.slice(0, 7)} from={from} to={to} busy={mine.filter((a) => a.status !== "abgelehnt")} onChange={(a, b) => { setFrom(a); setTo(b); }} />
 
         {from && (
-          <p className="ab-days">
-            {days === 1 ? tr("absence.workday1") : tr("absence.workdays", { n: days })}
-            {kind === "urlaub" && vacation && days > vacation.remaining ? `, ${tr("absence.moreThanLeft")}` : ""}
-          </p>
+          <div className="ab-pre" role="status">
+            <b>{span({ from, to: to || from })}</b>
+            {info && (
+              <p>
+                {info.overlap ? `${tr("ab.overlap")} ` : ""}
+                {kind === "urlaub" ? `${tr("ab.costs", { n: num(info.days) })} ` : `${info.days === 1 ? tr("absence.workday1") : tr("absence.workdays", { n: info.days })}. `}
+                {info.holidays.length > 0 && kind === "urlaub" ? `${tr("ab.free", { names: info.holidays.join(", ") })} ` : ""}
+                {info.left !== undefined ? (info.left < 0 ? `${tr("ab.tooMany", { n: num(-info.left) })} ` : `${tr("ab.after", { n: num(info.left) })} `) : ""}
+                {info.shifts > 0 ? `${info.shifts === 1 ? tr("ab.shift1") : tr("ab.shifts", { n: info.shifts })} ` : ""}
+                {info.othersOff > 0 && kind === "urlaub" ? (info.othersOff === 1 ? tr("ab.off1") : tr("ab.offN", { n: info.othersOff })) : ""}
+              </p>
+            )}
+          </div>
         )}
 
         <input
@@ -231,17 +245,35 @@ export default function AbsencesView() {
           type="button"
           onClick={submit}
           disabled={busy || !from}
-          className="mt-4 h-11 w-full rounded-full bg-ink text-[15px] font-semibold text-paper transition active:scale-[.98] disabled:opacity-40"
+          className="ab-send"
         >
           {busy ? tr("absence.sending") : actionLabel}
         </button>
         {hint && <p className="mt-3 text-center text-[14px] font-medium text-soft">{hint}</p>}
       </section>
 
+      {open.length > 0 && (
+        <section className="ab-list">
+          <h3>{tr("ab.waiting")}</h3>
+          <ul>
+            {open.map((a) => (
+              <li key={a.id}>
+                <Avatar name={a.userName} email={a.userEmail} avatarUrl={people.find((p) => p.email.toLowerCase() === a.userEmail.toLowerCase())?.avatarUrl} size={48} />
+                <p className="min-w-0 flex-1"><b>{a.userName}</b>{kindLabel(a.kind)}, {span(a)}{a.note ? `. „${a.note}"` : ""}</p>
+                <span className="ab-act">
+                  <button type="button" className="is-main" disabled={busy} onClick={() => void patch({ action: "decide", id: a.id, decision: "genehmigt" })}>{tr("sd.approve")}</button>
+                  <button type="button" disabled={busy} onClick={() => void patch({ action: "decide", id: a.id, decision: "abgelehnt" })}>{tr("sd.decline")}</button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {mine.length > 0 && (
-        <section className="ab-mine">
-          <h3 className="text-section font-bold tracking-tight">{tr("absence.yourRequests")}</h3>
-          <ul className="mt-2 flex flex-col">
+        <section className="ab-list">
+          <h3>{tr("absence.yourRequests")}</h3>
+          <ul>
             {mine.map((a) => (
               <li key={a.id} className="flex items-center justify-between gap-3 py-3.5">
                 <div className="min-w-0">
@@ -287,6 +319,31 @@ export default function AbsencesView() {
           </ul>
         </section>
       )}
+
+      {people.length > 1 && (
+        <section className="ab-list">
+          <h3>{tr("ab.team")}</h3>
+          <ul>
+            {[...people].sort((a, b) => a.name.localeCompare(b.name)).map((p) => {
+              const all = Math.max(1, p.entitlement + p.carry);
+              return (
+                <li key={p.email} className="ab-p">
+                  <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={48} />
+                  <div className="min-w-0 flex-1">
+                    <p><b>{p.name}</b>{tr("ab.leftOf", { n: p.remaining, all: p.entitlement + p.carry })}{p.planned ? `, ${tr("ab.nPlanned", { n: p.planned })}` : ""}{p.pendingDays ? `, ${tr("ab.nAsked", { n: p.pendingDays })}` : ""}</p>
+                    <span className="ab-bar2" aria-hidden><i style={{ width: `${(p.taken / all) * 100}%` }} /><i className="is-plan" style={{ width: `${(p.planned / all) * 100}%` }} /></span>
+                    {p.lastYearLeft ? <button type="button" className="ab-take" disabled={busy} onClick={() => void patch({ action: "vacationDays", carry: true, email: p.email, days: p.lastYearLeft })}>{tr("ab.takeCarry", { n: num(p.lastYearLeft), year: p.year - 1 })}</button> : null}
+                  </div>
+                  <label className="ab-year">
+                    <input type="number" inputMode="numeric" min={0} max={60} defaultValue={p.full} key={p.full} aria-label={tr("ab.perYear")} onBlur={(e) => Number(e.target.value) !== p.full && e.target.value !== "" && void patch({ action: "vacationDays", email: p.email, days: Number(e.target.value) })} />
+                    {tr("ab.perYear")}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
@@ -294,23 +351,6 @@ export default function AbsencesView() {
 function iso(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
-function longDate(v: string, locale: string): string {
-  return new Date(`${v}T12:00:00`).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
-}
-
-/** Werktage (Mo bis Fr) zwischen zwei Daten, beide eingeschlossen. */
-function workdays(a: string, b: string): number {
-  if (!a) return 0;
-  const s = new Date(`${a}T12:00:00`);
-  const e = new Date(`${b || a}T12:00:00`);
-  let n = 0;
-  for (const d = new Date(s); d <= e && n < 400; d.setDate(d.getDate() + 1)) {
-    const w = d.getDay();
-    if (w !== 0 && w !== 6 && !dayNote(iso(d))?.holiday) n++;
-  }
-  return n;
 }
 
 function presets(kind: AbsenceKind, tr: TFn): { label: string; from: string; to: string }[] {

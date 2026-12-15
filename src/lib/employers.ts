@@ -18,7 +18,7 @@
 import type { StoredUser, Workplace } from "./types";
 
 /** Felder, die je Arbeitgeber verschieden sind. */
-export const WORKPLACE_FIELDS = ["role", "memberRole", "vacationDays", "qualifications", "payroll", "startDate", "weeklyHours"] as const;
+export const WORKPLACE_FIELDS = ["role", "memberRole", "vacationDays", "vacationCarry", "qualifications", "payroll", "startDate", "weeklyHours"] as const;
 
 export const MAX_EMPLOYERS = 8;
 

@@ -40,6 +40,8 @@ export type Workplace = {
   role?: UserRole;
   memberRole?: MemberRole;
   vacationDays?: number;
+  /** Rest aus dem Vorjahr, von der Leitung übernommen (lib/vacation.ts). */
+  vacationCarry?: { year: number; days: number };
   qualifications?: string[];
   payroll?: PayrollProfile;
   startDate?: string;
@@ -94,6 +96,8 @@ export type StoredUser = {
   memberRole?: MemberRole;
   /** Urlaubsanspruch in Tagen pro Jahr (vom Admin setzbar; Standard 30). */
   vacationDays?: number;
+  /** Rest aus dem Vorjahr, von der Leitung übernommen (lib/vacation.ts). */
+  vacationCarry?: { year: number; days: number };
   /**
    * Qualifikationen / Bereiche (Bündel 8): Freitext-Schlagworte des
    * Admins (z. B. „Fenster", „Büro", Objekt-Namen) — Grundlage für die

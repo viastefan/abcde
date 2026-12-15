@@ -1,4 +1,3 @@
-import type { Region } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -11,14 +10,20 @@ import { removeAbsenceOccurrences } from "@/lib/plans";
 import { currentUser } from "@/lib/session";
 import { deleteJson, getJson, putJson } from "@/lib/store";
 import {
-  absenceWorkdays,
   companyWorkdays,
+  eachDate,
   vacationEntitlement,
   ABSENCE_LABELS,
   type Absence,
   type AbsenceKind,
+  type Company,
   type StoredUser,
 } from "@/lib/types";
+import { holidaysOf } from "@/lib/holidays";
+import { berlinDateStr } from "@/lib/planist";
+import { termsFor } from "@/lib/terms";
+import { ownWorkdays, vacationDates, vacationFor, type Vacation } from "@/lib/vacation";
+import { entriesAt } from "@/lib/workdata";
 
 function cleanDate(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
@@ -33,18 +38,10 @@ function cleanKind(value: unknown): AbsenceKind | undefined {
   return value === "urlaub" || value === "krank" || value === "sonstiges" ? value : undefined;
 }
 
-type Balance = { entitlement: number; approvedDays: number; pendingDays: number; remaining: number };
-
-function balanceFor(absences: Absence[], user: StoredUser, workdays: number[], region: Region): Balance {
-  const mine = absences.filter((a) => a.userEmail.toLowerCase() === user.email.toLowerCase() && a.kind === "urlaub");
-  const approvedDays = mine
-    .filter((a) => a.status === "genehmigt")
-    .reduce((sum, a) => sum + absenceWorkdays(a, workdays, region), 0);
-  const pendingDays = mine
-    .filter((a) => a.status === "beantragt")
-    .reduce((sum, a) => sum + absenceWorkdays(a, workdays, region), 0);
-  const entitlement = vacationEntitlement(user);
-  return { entitlement, approvedDays, pendingDays, remaining: entitlement - approvedDays };
+/** Konto einer Person mit ihrem Vertrag (lib/vacation.ts). */
+async function accountOf(all: Absence[], user: StoredUser, company: Company): Promise<Vacation> {
+  const today = berlinDateStr(new Date());
+  return vacationFor({ absences: all, user, companyWorkdays: companyWorkdays(company), region: regionOf(company), terms: await termsFor(company.id, user.email, today).catch(() => null), today });
 }
 
 async function context() {
@@ -56,11 +53,35 @@ async function context() {
   return { session, me, company };
 }
 
+/** Vor dem Senden: was kostet der Zeitraum, was bleibt, was fällt hinein? */
+async function preview(me: StoredUser, company: Company, kind: AbsenceKind, from: string, to: string) {
+  const region = regionOf(company);
+  const all = await listAbsences(company.id);
+  const account = await accountOf(all, me, company);
+  const terms = await termsFor(company.id, me.email, from).catch(() => null);
+  const days = vacationDates({ from, to }, ownWorkdays(companyWorkdays(company), terms), region);
+  const inYear = days.filter((d) => d.startsWith(String(account.year))).length;
+  const mine = me.email.toLowerCase();
+  const off = new Set(all.filter((a) => a.status === "genehmigt" && a.userEmail.toLowerCase() !== mine && a.from <= to && a.to >= from).map((a) => a.userEmail.toLowerCase()));
+  return {
+    days: days.length,
+    holidays: eachDate(from, to).map((d) => holidaysOf(Number(d.slice(0, 4)), region).get(d)).filter((n): n is string => Boolean(n)),
+    left: kind === "urlaub" ? account.remaining - account.pendingDays - inYear : undefined,
+    shifts: (await entriesAt(company.id, mine)).filter((e) => e.date >= from && e.date <= to).length,
+    othersOff: off.size,
+    overlap: all.some((a) => a.userEmail.toLowerCase() === mine && a.status !== "abgelehnt" && a.from <= to && a.to >= from),
+  };
+}
+
 /** Eigene Abwesenheiten + Urlaubskonto; Admins sehen zusätzlich alle der Firma + Konten der Mitglieder. */
-export async function GET() {
+export async function GET(req: Request) {
   const ctx = await context();
   if ("error" in ctx) return ctx.error;
   const { me, company } = ctx;
+  const q = new URL(req.url).searchParams;
+  const from = cleanDate(q.get("from"));
+  const to = cleanDate(q.get("to")) || from;
+  if (company && from && to && to >= from) return NextResponse.json({ preview: await preview(me, company, cleanKind(q.get("kind")) || "urlaub", from, to) });
   if (!company) {
     return NextResponse.json({
       company: null,
@@ -69,21 +90,20 @@ export async function GET() {
       balances: [],
     });
   }
-  const workdays = companyWorkdays(company);
   const all = await listAbsences(company.id);
   const isLead = me.role === "lead";
   const absences = isLead ? all : all.filter((a) => a.userEmail.toLowerCase() === me.email.toLowerCase());
-  let balances: (Balance & { email: string; name: string })[] = [];
+  let balances: (Vacation & { email: string; name: string; avatarUrl?: string })[] = [];
   if (isLead) {
     const members = await companyMembers(company.id);
     const people = [me, ...members.filter((m) => m.email.toLowerCase() !== me.email.toLowerCase())];
-    balances = people.map((p) => ({ email: p.email, name: p.name, ...balanceFor(all, p, workdays, regionOf(company)) }));
+    balances = await Promise.all(people.filter((p) => p.memberRole !== "client").map(async (p) => ({ email: p.email, name: p.name, avatarUrl: p.avatarUrl, ...(await accountOf(all, p, company)) })));
   }
   return NextResponse.json({
     company: { id: company.id, name: company.name },
     me: { email: me.email, name: me.name, role: me.role },
     absences,
-    vacation: balanceFor(all, me, workdays, regionOf(company)),
+    vacation: await accountOf(all, me, company),
     balances,
   });
 }
@@ -127,14 +147,15 @@ export async function PATCH(req: Request) {
     // Nur Mitglieder der EIGENEN Firma (Sicherheits-Prüfung, 13.12.2026):
     // vorher liess sich jedes Konto jeder Firma ändern.
     if (!target) return NextResponse.json({ error: "Mitarbeiter nicht gefunden." }, { status: 404 });
-    target.vacationDays = Math.round(days);
+    if (body.carry === true) target.vacationCarry = { year: Number(berlinDateStr(new Date()).slice(0, 4)), days: Math.round(days) };
+    else target.vacationDays = Math.round(days);
     await saveUser(target);
     await recordAudit({
       actorEmail: me.email,
       actorName: me.name,
       targetEmail: email,
       action: "absence.vacationDays",
-      summary: `Urlaubsanspruch gesetzt: ${Math.round(days)} Tage für ${target.name}`,
+      summary: `${body.carry === true ? "Resturlaub übernommen" : "Urlaubsanspruch gesetzt"}: ${Math.round(days)} Tage für ${target.name}`,
     });
     return NextResponse.json({ ok: true, vacationDays: target.vacationDays });
   }
