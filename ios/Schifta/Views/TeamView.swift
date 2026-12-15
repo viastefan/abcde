@@ -19,16 +19,21 @@ struct TeamView: View {
 
     var body: some View {
         Group {
-            if mode == 1 { ChatListView() } else { teamStack }
+            if mode == 1 { ChatListView(top: AnyView(switcher)) } else { teamStack }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            Picker("", selection: $mode.animation(.schifta)) {
-                Text(T("Team")).tag(0)
-                Text(state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")).tag(1)
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
-            .background(Palette.paper)
+    }
+
+    /// Unter der Kopfleiste, damit Profil und Plus frei bleiben; unten läuft der Grund weich aus.
+    private var switcher: some View {
+        Picker("", selection: $mode.animation(.schifta)) {
+            Text(T("Team")).tag(0)
+            Text(state.chatUnread > 0 ? T("Chat (%d)", state.chatUnread) : T("Chat")).tag(1)
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, Metrics.pagePadding).padding(.top, 4).padding(.bottom, 8)
+        .background(Palette.paper)
+        .background(alignment: .bottom) {
+            LinearGradient(colors: [Palette.paper, Palette.paper.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14).offset(y: 14).allowsHitTesting(false)
         }
     }
 
@@ -48,6 +53,7 @@ struct TeamView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 120)
             }
+            .safeAreaInset(edge: .top, spacing: 0) { switcher }
             .avenPullAtEnd(state.lens != .client)
             .pageBackground()
             .pageTitle(T("Team"))
@@ -104,11 +110,23 @@ struct TeamView: View {
                     Spacer()
                 }
                 if let hint { Text(hint).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, -6) }
-                VStack(spacing: 4) {
-                    ForEach(list) { m in row(m) }
+                if list.allSatisfy({ $0.accessState == "ausstehend" }) && hint != nil {
+                    // Offene Einladungen: jede eine eigene runde Box, der Schein füllt sie ganz.
+                    VStack(spacing: 10) {
+                        ForEach(list) { m in
+                            row(m)
+                                .padding(6)
+                                .background { PendingGlow() }
+                                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        }
+                    }
+                } else {
+                    VStack(spacing: 4) {
+                        ForEach(list) { m in row(m) }
+                    }
+                    .padding(6)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 }
-                .padding(6)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
         }
     }
@@ -127,7 +145,7 @@ struct TeamView: View {
                     if me { Text(T("Du")).font(.pt(14, .heavy)).foregroundStyle(Palette.live)
                         .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live.opacity(0.12), in: Capsule()) }
                 }
-                if waiting { Label(T("Wartet auf Anmeldung"), systemImage: "hourglass").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                if waiting { Label(T("Anmeldung offen"), systemImage: "hourglass").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
                 else { Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
             }
             Spacer(minLength: 8)
@@ -138,7 +156,6 @@ struct TeamView: View {
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
-        .background { if waiting { PendingGlow().clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)) } }
         .contentShape(Rectangle())
         if me {
             content

@@ -902,3 +902,14 @@
 "Gespeichert und an die Leitung weitergegeben." = "Сохранено и передано руководству.";
 "Alles ist gespeichert." = "Всё сохранено.";
 "Adresse und Fotos" = "Адрес и фото";
+"Video aufnehmen" = "Снять видео";
+"Fotos und Videos" = "Фото и видео";
+"Dokument scannen" = "Сканировать документ";
+"Datei auswählen" = "Выбрать файл";
+"Standort senden" = "Отправить геопозицию";
+"Anhängen" = "Прикрепить";
+"„%@“ ist zu groß, höchstens 25 MB." = "«%@» слишком большой, максимум 25 МБ.";
+"Höchstens 10 Anhänge je Nachricht." = "Не больше 10 вложений в сообщении.";
+"Kein Standort. Erlaube ihn in den iPhone-Einstellungen." = "Нет геопозиции. Разреши её в настройках iPhone.";
+"Anmeldung offen" = "Ещё не вошёл";
+"Aufgabe erledigt" = "Задача готова";

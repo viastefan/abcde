@@ -370,6 +370,7 @@ final class AppState: ObservableObject {
     /// Pause, Weiter, Beenden: `PATCH /api/shifts` mit `action`.
     /// Standort geht nur beim Beenden mit.
     @Published var endCeremony: EndCeremony?
+    @Published var taskCeremony: TaskCeremony?
     /// Angenommene Einladung, die noch niemand gesehen hat (JoinOverlay).
     @Published var joinNews: AppNotification?
 

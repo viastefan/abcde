@@ -16,6 +16,8 @@ enum HiddenPeople {
 
 /// Team-Chat: eine Zeile je Person. Daten: `GET /api/chat`.
 struct ChatListView: View {
+    /// Umschalter der Team-Seite, sitzt unter der Kopfleiste.
+    var top: AnyView? = nil
     @EnvironmentObject private var state: AppState
     @State private var conversations: [ChatConversation] = []
     @State private var loaded = false
@@ -80,6 +82,8 @@ struct ChatListView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 32)
             }
+            .safeAreaInset(edge: .top, spacing: 0) { if let top { top } }
+            .avenPullAtEnd()
             .pageBackground()
             .pageTitle(T("Chat"))
             .toolbar { MenuToolbar(); PlusToolbar() }
@@ -164,6 +168,9 @@ struct ChatThreadView: View {
     @State private var loaded = false
     @State private var draft = ""
     @State private var sending = false
+    @State private var files: [ChatDraftFile] = []
+    /// Fortschritt beim Hochladen, 0 bis 1.
+    @State private var progress: Double = 0
     @State private var showMailFallback = false
     /// Letzte Gruppen-Nachricht, die schon als gelesen gemeldet ist.
     @State private var readUpTo: String?
@@ -171,6 +178,7 @@ struct ChatThreadView: View {
 
     private var myEmail: String { state.me?.email.lowercased() ?? "" }
     private var cacheKey: String { "chat-" + person.id }
+    private var canSend: Bool { !trimmedDraft.isEmpty || !files.isEmpty }
     private var trimmedDraft: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
@@ -221,6 +229,7 @@ struct ChatThreadView: View {
         } message: {
             Text(T("Auf diesem Gerät ist kein Mail-Programm eingerichtet. Schreib uns bitte an %@.", AppConfig.supportEmail))
         }
+        .onChange(of: state.livePulse) { _, _ in Task { await load() } }
         .task {
             if let cached = state.api.cached(ChatThreadResponse.self, key: cacheKey) {
                 messages = cached.messages?.items ?? []
@@ -242,7 +251,9 @@ struct ChatThreadView: View {
                     Text(message.fromName?.split(separator: " ").first.map(String.init) ?? "").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
                 }
             }
-            Text(message.body ?? "")
+            if let list = message.files?.items, !list.isEmpty { ChatFileList(files: list, mine: mine) }
+            if let place = message.place { ChatPlaceCard(place: place, name: message.fromName ?? T("Standort")) }
+            if let text = message.body, !text.isEmpty { Text(text)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .padding(.horizontal, 16)
@@ -262,6 +273,7 @@ struct ChatThreadView: View {
                         }
                     }
                 }
+            }
             Text(Fmt.stamp(iso: message.createdAt))
                 .font(Typo.small)
                 .foregroundStyle(Palette.faint)
@@ -298,34 +310,40 @@ struct ChatThreadView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// Plus links im Feld (Apple-Menü), Text, Senden rechts. Anhänge liegen darüber.
     private var composer: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            TextField(T("Nachricht"), text: $draft, axis: .vertical)
-                .lineLimit(1...5)
-                .focused($composerFocused)
-                .font(Typo.body)
-                .foregroundStyle(Palette.ink)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 13)
-                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            if !trimmedDraft.isEmpty {
-                Button {
-                    send()
-                } label: {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(.mark(40, .semibold))
-                        .foregroundStyle(Palette.primary)
+        VStack(alignment: .leading, spacing: 10) {
+            if !files.isEmpty { ChatDraftTray(files: $files) }
+            HStack(alignment: .bottom, spacing: 6) {
+                ChatPlusMenu(files: $files) { c in post(text: "", files: [], place: ["lat": c.latitude, "lng": c.longitude]) }
+                TextField(T("Nachricht"), text: $draft, axis: .vertical)
+                    .lineLimit(1...5)
+                    .focused($composerFocused)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 9)
+                if canSend {
+                    Button { send() } label: {
+                        Group {
+                            if sending { ProgressView(value: files.isEmpty ? nil : progress).progressViewStyle(.circular).tint(Palette.startGlyph) }
+                            else { Image(systemName: "arrow.up").font(.mark(17, .heavy)).foregroundStyle(Palette.startGlyph) }
+                        }
+                        .frame(width: 40, height: 40).background(Palette.ink, in: Circle())
+                    }
+                    .buttonStyle(PressStyle())
+                    .disabled(sending)
+                    .accessibilityLabel(T("Senden"))
+                    .transition(.scale(scale: 0.5).combined(with: .opacity))
                 }
-                .buttonStyle(PressStyle())
-                .disabled(sending)
-                .accessibilityLabel(T("Senden"))
-                .transition(.scale.combined(with: .opacity))
             }
+            .padding(6)
+            .background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
         .padding(.horizontal, Metrics.pagePadding)
         .padding(.vertical, 10)
         .background(Palette.paper)
-        .animation(.schifta, value: trimmedDraft.isEmpty)
+        .animation(.schifta, value: canSend)
     }
 
     private func load() async {
@@ -354,16 +372,34 @@ struct ChatThreadView: View {
     }
 
     private func send() {
-        let text = trimmedDraft
-        guard !text.isEmpty, !sending else { return }
+        guard canSend else { return }
+        post(text: trimmedDraft, files: files, place: nil)
+    }
+
+    /// Erst die Dateien hochladen, dann die Nachricht. Geht etwas schief, bleibt alles im Feld stehen.
+    private func post(text: String, files list: [ChatDraftFile], place: [String: Any]?) {
+        guard !sending else { return }
         sending = true
+        progress = 0
         Task {
             do {
-                let res: ChatSendResponse = try await state.api.request("POST", "api/chat", body: ["toEmail": person.email, "body": text])
+                var ids: [String] = []
+                for (i, f) in list.enumerated() {
+                    let info = try await ChatFiles.upload(f, to: person.email, api: state.api) { p in progress = (Double(i) + p) / Double(list.count) }
+                    ids.append(info.id)
+                }
+                var body: [String: Any] = ["toEmail": person.email, "body": text]
+                if !ids.isEmpty { body["files"] = ids }
+                if let place { body["place"] = place }
+                let res: ChatSendResponse = try await state.api.request("POST", "api/chat", body: body)
                 if let message = res.message, !messages.contains(where: { $0.id == message.id }) {
                     messages.append(message)
                 }
-                draft = ""
+                Haptics.tap()
+                if place == nil {
+                    draft = ""
+                    files = []
+                }
             } catch {
                 state.notice = state.handle(error)
             }

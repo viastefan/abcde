@@ -143,6 +143,84 @@ struct ShiftEndOverlay: View {
     }
 }
 
+struct TaskCeremony: Equatable, Identifiable {
+    let id = UUID()
+    var title: String
+    var site: String?
+    var areas: Int
+    /// nil, solange gespeichert wird; danach, wie viele Leitungen Bescheid bekommen haben.
+    var told: Int?
+}
+
+/// Aufgabe erledigt (Stefan, 15.12.2026, 22:00 Uhr): derselbe Bildschirm wie beim Schichtende,
+/// die Iris wird zum Haken, nur viel schneller und ohne Taste. Rund zwei Sekunden, Tipp schließt sofort.
+struct TaskDoneOverlay: View {
+    @EnvironmentObject private var state: AppState
+    let ceremony: TaskCeremony
+    @State private var finished = false
+    @State private var landed = false
+    @State private var shown = 0
+
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.45)).ignoresSafeArea()
+            VStack(spacing: 0) {
+                DotSeal(size: 220, done: finished, speed: 2.4)
+                ZStack(alignment: .top) {
+                    if landed { result }
+                }
+                .frame(minHeight: 190, alignment: .top)
+            }
+            .padding(.horizontal, Metrics.pagePadding)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { if landed { close() } }
+        .task { if ceremony.told != nil { await finish() } }
+        .onChange(of: ceremony.told) { _, t in if t != nil { Task { await finish() } } }
+    }
+
+    private var result: some View {
+        VStack(spacing: 0) {
+            LetterRise(text: T("Aufgabe erledigt"), size: 36)
+            Text((ceremony.told ?? 0) > 0 ? T("Gespeichert und an die Leitung weitergegeben.") : T("Alles ist gespeichert."))
+                .font(.pt(17, .semibold)).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+                .padding(.top, 6).modifier(Rise(on: shown > 0))
+            HStack(spacing: 14) {
+                if let p = ceremony.site, !p.isEmpty { SitePhotoBadge(name: p, size: 46) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(ceremony.title).font(.pt(17, .bold)).foregroundStyle(Palette.ink).lineLimit(2)
+                    if let p = ceremony.site, !p.isEmpty { Text(p).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                }
+                .layoutPriority(1)
+                Spacer(minLength: 8)
+                Text(verbatim: "\(ceremony.areas)/\(ceremony.areas)").font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.live).fixedSize()
+            }
+            .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 14)
+            .background(Palette.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .padding(.top, 20).modifier(Rise(on: shown > 1))
+        }
+    }
+
+    private func close() { withAnimation(.easeOut(duration: 0.22)) { if state.taskCeremony?.id == ceremony.id { state.taskCeremony = nil } } }
+
+    private func finish() async {
+        guard !finished else { return }
+        finished = true
+        for i in 0..<4 {
+            Haptics.tick(0.4 + 0.14 * CGFloat(i))
+            try? await Task.sleep(nanoseconds: 70_000_000)
+        }
+        Haptics.notify(.success)
+        landed = true
+        for i in 1...2 {
+            try? await Task.sleep(nanoseconds: 80_000_000)
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) { shown = i }
+        }
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        close()
+    }
+}
+
 /// Weich von unten einblenden.
 private struct Rise: ViewModifier {
     let on: Bool
@@ -177,6 +255,8 @@ struct DotSeal: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var size: CGFloat = 230
     var done: Bool
+    /// Tempo: 1 wie beim Schichtende, größer ist schneller.
+    var speed: Double = 1
     @State private var start = Date.timeIntervalSinceReferenceDate
     @State private var doneAt: Double?
 
@@ -239,8 +319,8 @@ struct DotSeal: View {
     }
 
     private func draw(_ g: inout GraphicsContext, _ canvas: CGSize, _ now: Double) {
-        let t = now - start
-        let after: Double = doneAt.map { reduceMotion ? 9 : now - $0 } ?? -1
+        let t = (now - start) * speed
+        let after: Double = doneAt.map { reduceMotion ? 9 : (now - $0) * speed } ?? -1
         let radius = Double(size) * 0.36
         let cx = Double(canvas.width) / 2, cy = Double(canvas.height) / 2
         let pulse = 1 + 0.07 * sin(.pi * Self.clamp((after - 1.25) / 0.45)) + (after > 1.8 ? 0.008 * sin(t * 1.7) : 0)

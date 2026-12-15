@@ -1384,3 +1384,14 @@
 "Gespeichert und an die Leitung weitergegeben." = "Saved and sent to management.";
 "Alles ist gespeichert." = "Everything is saved.";
 "Adresse und Fotos" = "Address and photos";
+"Video aufnehmen" = "Record video";
+"Fotos und Videos" = "Photos and videos";
+"Dokument scannen" = "Scan document";
+"Datei auswählen" = "Choose file";
+"Standort senden" = "Send location";
+"Anhängen" = "Attach";
+"„%@“ ist zu groß, höchstens 25 MB." = "“%@” is too large, 25 MB at most.";
+"Höchstens 10 Anhänge je Nachricht." = "10 attachments per message at most.";
+"Kein Standort. Erlaube ihn in den iPhone-Einstellungen." = "No location. Allow it in iPhone Settings.";
+"Anmeldung offen" = "Not signed in yet";
+"Aufgabe erledigt" = "Task done";

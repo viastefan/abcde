@@ -335,9 +335,9 @@ struct InviteSheet: View {
     }
 }
 
-/// Das Team als ruhiger Kreis: nur die Menschen, die schon dabei sind, kein Plus und keine
-/// Platzhalter (Stefan, 15.12.2026). Folgt dem Finger. Die neue Person erscheint in der Mitte,
-/// sobald ein Name getippt ist.
+/// Das Team als enge Gruppe (Stefan, 15.12.2026, 21:57 Uhr): eine Person in der Mitte, die anderen
+/// dicht darum, leicht überlappend. Baut sich von innen nach außen auf und dreht sich ganz ruhig,
+/// folgt dem Finger. Nur Menschen, die schon dabei sind. Die neue Person nimmt die Mitte ein.
 struct FloatingFaces: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let members: [Member]
@@ -346,7 +346,8 @@ struct FloatingFaces: View {
     @State private var turned: Double = 0
     @GestureState private var drag: Double = 0
 
-    private var faces: [Member] { Array(members.prefix(9)) }
+    private var hasNew: Bool { done || !initials.isEmpty }
+    private var faces: [Member] { Array(members.prefix(hasNew ? 8 : 9)) }
     private var initials: String {
         let l = newName.split(whereSeparator: { " @.".contains($0) }).prefix(newName.contains("@") ? 1 : 2).compactMap(\.first).map(String.init).joined()
         return l.uppercased()
@@ -354,24 +355,31 @@ struct FloatingFaces: View {
 
     var body: some View {
         GeometryReader { g in
+            let core: CGFloat = g.size.height * 0.46
             TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { ctx in
                 let a: Double = angle(at: ctx.date)
                 ZStack {
                     ForEach(Array(faces.enumerated()), id: \.element.id) { i, m in
-                        let spot = place(i, of: faces.count, angle: a, in: g.size)
-                        Avatar(name: m.displayName, size: 68, email: m.email)
-                            .background(Palette.surface, in: Circle())
-                            .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
-                            .scaleEffect(spot.scale).opacity(spot.alpha)
-                            .position(x: spot.x, y: spot.y).zIndex(spot.z)
+                        let spot = place(i + (hasNew ? 1 : 0), core: core)
+                        BuildIn(step: i) {
+                            Avatar(name: m.displayName, size: spot.size, email: m.email)
+                                .background(Palette.fill, in: Circle())
+                                .padding(3).background(Palette.paper, in: Circle())
+                                .shadow(color: .black.opacity(0.1), radius: 6, y: 3)
+                                // Gesichter bleiben aufrecht, während sich der Ring dreht.
+                                .rotationEffect(.radians(-a))
+                        }
+                        .offset(x: spot.x, y: spot.y).zIndex(spot.z)
                     }
-                    if done || !initials.isEmpty {
-                        newcomer.position(x: g.size.width / 2, y: g.size.height / 2).zIndex(2).transition(.scale(scale: 0.5).combined(with: .opacity))
-                    }
+                }
+                .rotationEffect(.radians(a))
+                .frame(width: g.size.width, height: g.size.height)
+                .overlay {
+                    if hasNew { newcomer(core).transition(.scale(scale: 0.3).combined(with: .opacity)) }
                 }
             }
         }
-        .animation(.spring(response: 0.42, dampingFraction: 0.68), value: initials)
+        .animation(.spring(response: 0.45, dampingFraction: 0.7), value: initials)
         .animation(.spring(response: 0.42, dampingFraction: 0.6), value: done)
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 6).updating($drag) { v, s, _ in s = Double(v.translation.width) * 0.011 }
@@ -383,28 +391,44 @@ struct FloatingFaces: View {
     }
 
     private func angle(at date: Date) -> Double {
-        let spin: Double = reduceMotion ? 0 : date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) * 0.2
+        let spin: Double = reduceMotion ? 0 : date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) * 0.1
         return spin + turned + drag
     }
-    private struct Spot { var x: CGFloat; var y: CGFloat; var z: Double; var scale: CGFloat; var alpha: Double }
-    /// Ein flacher Kreis, leicht von oben gesehen: vorn größer, hinten kleiner.
-    private func place(_ i: Int, of n: Int, angle a: Double, in size: CGSize) -> Spot {
-        if n == 1 && initials.isEmpty && !done { return Spot(x: size.width / 2, y: size.height / 2, z: 0, scale: 1.2, alpha: 1) }
-        let t: Double = a + Double(i) / Double(max(1, n)) * 2 * Double.pi
-        let near: Double = (sin(t) + 1) / 2
-        let wide: Double = min(Double(size.width) * 0.36, 70 + Double(n) * 16)
-        return Spot(x: size.width / 2 + CGFloat(cos(t) * wide), y: size.height / 2 + CGFloat(sin(t)) * size.height * 0.24, z: sin(t), scale: CGFloat(0.72 + near * 0.36), alpha: 0.55 + near * 0.45)
+
+    private struct Spot { var x: CGFloat; var y: CGFloat; var z: Double; var size: CGFloat }
+    /// Platz 0 ist die Mitte, 1 bis 8 liegen gleichmäßig dicht darum. Je mehr Leute, desto kleiner der Ring.
+    private func place(_ slot: Int, core: CGFloat) -> Spot {
+        if slot == 0 { return Spot(x: 0, y: 0, z: 2, size: core) }
+        let ring: Int = max(1, faces.count + (hasNew ? 1 : 0) - 1)
+        let size: CGFloat = core * (ring > 6 ? 0.56 : 0.68)
+        let reach: CGFloat = (core + size) / 2 - 3
+        let t: Double = Double(slot - 1) / Double(ring) * 2 * Double.pi
+        return Spot(x: CGFloat(cos(t)) * reach, y: CGFloat(sin(t)) * reach, z: 1 - Double(slot) * 0.01, size: size)
     }
 
-    private var newcomer: some View {
+    /// Ein Gesicht nach dem anderen, aus der Mitte heraus.
+    private struct BuildIn<Face: View>: View {
+        let step: Int
+        @ViewBuilder let face: Face
+        @State private var shown = false
+        @Environment(\.accessibilityReduceMotion) private var calm
+        var body: some View {
+            face
+                .scaleEffect(shown || calm ? 1 : 0.1).opacity(shown || calm ? 1 : 0)
+                .onAppear { withAnimation(.spring(response: 0.5, dampingFraction: 0.62).delay(0.12 + Double(step) * 0.08)) { shown = true } }
+        }
+    }
+
+    private func newcomer(_ core: CGFloat) -> some View {
         ZStack {
             Circle().fill(Palette.live)
             if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(.white).transition(.scale.combined(with: .opacity)) }
             else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(.white).contentTransition(.numericText()) }
         }
-        .frame(width: 84, height: 84)
+        .frame(width: core, height: core)
+        .padding(3).background(Palette.paper, in: Circle())
         .shadow(color: Color(hex: 0x963C12).opacity(0.26), radius: 16, y: 9)
-        .scaleEffect(done ? 1.1 : 1)
+        .scaleEffect(done ? 1.06 : 1)
     }
 }
 

@@ -62,8 +62,6 @@ struct TaskDetailView: View {
     @State private var areaSheet: String?
     @State private var viewer: AreaPhoto?
     @State private var finishing = false
-    /// Gesetzt nach dem Abschließen: Erfolgsmeldung, danach schließt sich die Seite.
-    @State private var told: Int?
     @Environment(\.dismiss) private var dismiss
 
     private var task: SchiftaTask? { state.tasks.first { $0.id == taskId } }
@@ -131,10 +129,6 @@ struct TaskDetailView: View {
                 .presentationDetents([.medium, .large]).presentationDragIndicator(.visible).presentationCornerRadius(36)
         }
         .fullScreenCover(item: $viewer) { PhotoViewer(photo: $0) }
-        .overlay {
-            if let told { TaskFinishedView(told: told).transition(.opacity) }
-        }
-        .animation(.schifta, value: told)
     }
 
     @ViewBuilder
@@ -170,14 +164,14 @@ struct TaskDetailView: View {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         Haptics.firm()
         finishing = true
+        withAnimation(.easeOut(duration: 0.2)) {
+            state.taskCeremony = TaskCeremony(title: task.title ?? T("Aufgabe"), site: task.siteName, areas: task.totalCount)
+        }
+        dismiss()
         Task {
-            let n = await state.finishTask(task.id)
+            if let n = await state.finishTask(task.id) { state.taskCeremony?.told = n }
+            else { withAnimation { state.taskCeremony = nil } }
             finishing = false
-            guard let n else { return }
-            Haptics.notify(.success)
-            told = n
-            try? await Task.sleep(nanoseconds: 2_200_000_000)
-            dismiss()
         }
     }
 
@@ -202,36 +196,6 @@ struct TaskDetailView: View {
 
     private func areaCard(_ task: SchiftaTask, _ area: TaskArea) -> some View {
         AreaInlineCard(task: task, area: area, isLead: isLead, open: { areaSheet = area.id }, show: { viewer = $0 })
-    }
-}
-
-/// Kurze Erfolgsmeldung nach dem Abschließen.
-private struct TaskFinishedView: View {
-    let told: Int
-    @State private var on = false
-    @Environment(\.accessibilityReduceMotion) private var calm
-
-    var body: some View {
-        VStack(spacing: 18) {
-            ZStack {
-                Circle().stroke(Color(hex: 0x2F9A5C).opacity(on ? 0 : 0.5), lineWidth: 5).frame(width: 112, height: 112).scaleEffect(on && !calm ? 1.9 : 1)
-                    .animation(.easeOut(duration: 1), value: on)
-                Circle().fill(Color(hex: 0x2F9A5C)).frame(width: 112, height: 112)
-                Image(systemName: "checkmark").font(.mark(48, .heavy)).foregroundStyle(.white)
-            }
-            .scaleEffect(on || calm ? 1 : 0.4)
-            .animation(.spring(response: 0.45, dampingFraction: 0.6), value: on)
-            VStack(spacing: 6) {
-                Text(T("Geschafft!")).font(.pt(34, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
-                Text(told > 0 ? T("Gespeichert und an die Leitung weitergegeben.") : T("Alles ist gespeichert."))
-                    .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
-            }
-        }
-        .padding(30)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Palette.paper.ignoresSafeArea())
-        .onAppear { on = true }
-        .accessibilityElement(children: .combine)
     }
 }
 
