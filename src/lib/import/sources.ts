@@ -29,6 +29,25 @@ export type ImportSource = {
 
 export const IMPORT_SOURCES: ImportSource[] = [
   {
+    id: "bild",
+    label: "Screenshots, Fotos und PDF",
+    group: "schifta",
+    way: "schifta",
+    status: "bereit",
+    data: "Alles, was lesbar ist",
+    how: "Aus jeder App: Bildschirmfoto machen, hineinziehen, kurz prüfen.",
+  },
+  {
+    id: "pland",
+    label: "Pland",
+    group: "planung",
+    way: "datei",
+    status: "bereit",
+    data: "Mitarbeiter, Objekte, Dienste",
+    how: "Listen als Excel oder CSV exportieren, oder Screenshots schicken.",
+    preset: "pland",
+  },
+  {
     id: "shyftplan",
     label: "shyftplan",
     group: "planung",

@@ -107,6 +107,7 @@ export const TASK_TIER = {
   planDraft: "tief",
   changeRequest: "leicht",
   receipt: "standard",
+  importRead: "standard",
 } as const satisfies Record<string, ModelTier>;
 
 /* ── Aufruf ──────────────────────────────────────────────────────────── */

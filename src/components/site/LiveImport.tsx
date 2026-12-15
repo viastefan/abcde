@@ -67,7 +67,7 @@ export default function LiveImport() {
 
   return (
     <div ref={ref} className="lv-card li rounded-[30px] p-5 sm:p-6">
-      <div className="li-kinds" role="tablist" aria-label={t("site.wechsel.import.label")}>
+      <div className="li-kinds" role="tablist" aria-label={t("site.wx.import.label")}>
         {KINDS.map((x) => (
           <button
             key={x.k}
@@ -82,7 +82,7 @@ export default function LiveImport() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/icons3d/${x.icon}.png`} alt="" aria-hidden />
-            <span>{t(`site.wechsel.import.${x.k}`)}</span>
+            <span>{t(`site.wx.import.${x.k}`)}</span>
           </button>
         ))}
       </div>
@@ -92,7 +92,7 @@ export default function LiveImport() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg>
         </span>
         <span className="min-w-0 flex-1 truncate text-[15px] font-bold">{file.file}</span>
-        <span className="text-[14px] font-semibold tabular-nums text-soft">{t("site.wechsel.import.rows", { n: rows.length })}</span>
+        <span className="text-[14px] font-semibold tabular-nums text-soft">{t("site.wx.import.rows", { n: rows.length })}</span>
       </div>
 
       <ul key={kind} className="mt-3 flex flex-col gap-1.5" aria-live="polite">
@@ -109,7 +109,7 @@ export default function LiveImport() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-bold">{r.a}</span>
                 <span className="block truncate text-[14px] font-semibold text-soft">
-                  {state === "dup" ? t("site.wechsel.import.dup") : r.b}
+                  {state === "dup" ? t("site.wx.import.dup") : r.b}
                 </span>
               </span>
             </li>
@@ -120,7 +120,7 @@ export default function LiveImport() {
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {done ? (
           <p className="lv-swap tg tg-blue flex-1 rounded-2xl px-4 py-3 text-[15px] font-semibold">
-            {dup > 0 ? t("site.wechsel.import.doneDup", { n: ok, d: dup }) : t("site.wechsel.import.done", { n: ok })}
+            {dup > 0 ? t("site.wx.import.doneDup", { n: ok, d: dup }) : t("site.wx.import.done", { n: ok })}
           </p>
         ) : (
           <button
@@ -129,7 +129,7 @@ export default function LiveImport() {
             onClick={() => setStep(0)}
             className="inline-flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-bold text-paper transition active:scale-95 disabled:opacity-50"
           >
-            {running ? t("site.wechsel.import.checking") : t("site.wechsel.import.start")}
+            {running ? t("site.wx.import.checking") : t("site.wx.import.start")}
           </button>
         )}
         {done && (
@@ -138,7 +138,7 @@ export default function LiveImport() {
           </button>
         )}
       </div>
-      <p className="mt-4 text-[14px] font-semibold text-soft">{t("site.wechsel.import.note")}</p>
+      <p className="mt-4 text-[14px] font-semibold text-soft">{t("site.wx.import.note")}</p>
     </div>
   );
 }

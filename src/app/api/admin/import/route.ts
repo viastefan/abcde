@@ -6,6 +6,8 @@
  * GET ?log=<chargenId>      → Fehlerprotokoll als CSV
  * POST {action:"analyze", fileName, data(base64) | icsUrl}
  *        → Kopfzeile, Zeilen, erkannte Art + Quelle, Zuordnung
+ * POST {action:"read", images:[{mediaType,data}] | text, source?}
+ *        → Screenshots, Fotos, PDF oder Text als Tabellen (schreibt nichts)
  * POST {action:"check", kind, mapping, rows, offset}
  *        → zeilengenaue Fehler, Hinweise, Duplikate
  * POST {action:"run", kind, mapping, rows, offset, batchId?, fileName,
@@ -54,6 +56,13 @@ import { IMPORT_SOURCES } from "@/lib/import/sources";
 import { rateLimitOk } from "@/lib/ratelimit";
 import { currentUser } from "@/lib/session";
 import { putJson } from "@/lib/store";
+import { aiPlanOf } from "@/lib/ai/plan";
+import { takeAiCall, usedToday } from "@/lib/ai/usage";
+import { resolveAiKey } from "@/lib/connectors";
+import { cleanParts, MAX_TEXT, readTables } from "@/lib/import/vision";
+
+/** Ein volles Foto zu lesen dauert länger als eine normale Anfrage. */
+export const maxDuration = 120;
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -175,7 +184,10 @@ export async function GET(req: Request) {
       .filter((m) => (m.memberRole || "worker") !== "client" && m.email.toLowerCase() !== g.me.email.toLowerCase())
       .map((m) => ({ email: m.email.toLowerCase(), name: m.name })),
   ].slice(0, 2000);
+  const plan = aiPlanOf(g.company);
   return NextResponse.json({
+    /** Bilder, PDF und Text lesen: geht nur mit Schlüssel und im Tageskontingent. */
+    read: { available: Boolean(await resolveAiKey(g.me.email)), left: Math.max(0, plan.dailyLimit - (await usedToday(g.company.id))) },
     team,
     pendingInvites: pending,
     batches: batches.map((b) => ({
@@ -249,6 +261,39 @@ export async function POST(req: Request) {
       mapping,
       missing: missingRequired(kind, mapping),
     });
+  }
+
+  if (action === "read") {
+    if (!(await rateLimitOk(`import-read:${company.id}`, 30, 60_000))) {
+      return NextResponse.json({ error: "Kurz durchatmen — bitte gleich noch einmal." }, { status: 429 });
+    }
+    const parts = cleanParts(body.images);
+    if (typeof parts === "string") return NextResponse.json({ error: parts }, { status: 400 });
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    if (!parts.length && !text) return NextResponse.json({ error: "Schick mir ein Bild, ein PDF oder Text." }, { status: 400 });
+    if (text.length > MAX_TEXT) return NextResponse.json({ error: "Der Text ist sehr lang — bitte in zwei Teilen einfügen." }, { status: 400 });
+    const resolved = await resolveAiKey(me.email);
+    if (!resolved) {
+      return NextResponse.json(
+        { error: "Bilder lesen geht erst mit einem KI-Schlüssel. Excel, CSV und Kalender gehen sofort.", reason: "no-key" },
+        { status: 409 },
+      );
+    }
+    const plan = aiPlanOf(company);
+    if (!(await takeAiCall(company.id, plan.dailyLimit))) {
+      return NextResponse.json({ error: `Das Tageskontingent der KI (${plan.dailyLimit}) ist aufgebraucht. Eine Datei geht trotzdem.`, reason: "limit" }, { status: 429 });
+    }
+    const today = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
+    const read = await readTables({
+      key: resolved.key,
+      companyId: company.id,
+      parts,
+      text,
+      source: typeof body.source === "string" ? body.source.slice(0, 40) : undefined,
+      today,
+    });
+    if (!read.ok) return NextResponse.json({ error: read.error }, { status: read.status });
+    return NextResponse.json({ tables: read.tables, complete: read.complete });
   }
 
   if (action === "check" || action === "run") {

@@ -7,6 +7,7 @@
 @import "./styles/cal.css";
 @import "./styles/ki.css";
 @import "./styles/icons.css";
+@import "./styles/umzug.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */

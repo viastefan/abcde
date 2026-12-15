@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BRAND } from "@/lib/brand";
 import { CtaBand, PageHero, SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 import SiteChat from "@/components/SiteChat";
+import SiteUmzug from "@/components/SiteUmzug";
 import LiveImport from "@/components/site/LiveImport";
 import LiveReveal from "@/components/site/LiveReveal";
 import { getServerT } from "@/lib/i18n/server";
@@ -60,6 +61,9 @@ export default async function WechselPage() {
         <PageHero title={t("site.wx.h1")} text={t("site.wx.lead")}>
           <WechselCta className="mt-9" />
         </PageHero>
+
+        {/* Der Umzug als Film: Screenshots hinein, fertige Einträge heraus. */}
+        <SiteUmzug cta={false} />
 
         {/* Der Wechsel-Check, live: links der Ablauf, rechts der Import mit Beispieldaten. */}
         <section className="py-20 sm:py-28">

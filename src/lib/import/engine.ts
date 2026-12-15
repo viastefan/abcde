@@ -178,7 +178,28 @@ function resolvePerson(ctx: Ctx, raw: string, extra: Map<string, string>): strin
   const email = v.match(/[^\s<>,;]+@[^\s<>,;]+\.[a-z]{2,}/)?.[0];
   if (email && (ctx.people.has(email) || extra.has(email))) return email;
   const byName = ctx.peopleByName.get(normName(raw)) || extra.get(normName(raw));
-  return byName || null;
+  if (byName) return byName;
+  // „Weber, Kerstin" → „Kerstin Weber"
+  const flip = raw.split(",").map((s) => s.trim());
+  if (flip.length === 2 && flip[0] && flip[1]) {
+    const turned = normName(`${flip[1]} ${flip[0]}`);
+    const hit = ctx.peopleByName.get(turned) || extra.get(turned);
+    if (hit) return hit;
+  }
+  // Pläne nennen oft nur Vornamen: zählt nur, wenn genau eine Person so heißt.
+  const first = normName(raw);
+  if (!first || first.includes(" ")) return null;
+  const hits = new Set<string>();
+  for (const [name, mail] of [...ctx.peopleByName, ...extra]) if (name.split(" ")[0] === first) hits.add(mail);
+  return hits.size === 1 ? [...hits][0] : null;
+}
+
+/** Nur über den Vornamen gefunden? Dann steht in der Vorschau, wer gemeint ist. */
+function firstNameHint(ctx: Ctx, raw: string, email: string): string | null {
+  const v = normName(raw);
+  if (!v || v.includes(" ") || raw.includes("@")) return null;
+  const full = ctx.people.get(email)?.name;
+  return full && normName(full) !== v ? `„${raw.trim()}" ist ${full}` : null;
 }
 
 /**
@@ -246,6 +267,10 @@ export function checkRows(
       const email = resolvePerson(ctx, v.employee || "", extraPeople);
       if (!v.employee) c.errors.push("Mitarbeiter fehlt");
       else if (!email) c.errors.push(`Mitarbeiter „${v.employee}" ist nicht im Team — erst Mitarbeiter übernehmen`);
+      else {
+        const hint = firstNameHint(ctx, v.employee, email);
+        if (hint) c.warnings.push(hint);
+      }
       if (v.site && !ctx.sitesByName.has(normName(v.site))) {
         c.warnings.push(`Objekt „${v.site}" ist unbekannt — der Name wird übernommen`);
       }
@@ -279,6 +304,10 @@ export function checkRows(
       const email = resolvePerson(ctx, v.employee || "", extraPeople);
       if (!v.employee) c.errors.push("Mitarbeiter fehlt");
       else if (!email) c.errors.push(`Mitarbeiter „${v.employee}" ist nicht im Team`);
+      else {
+        const hint = firstNameHint(ctx, v.employee, email);
+        if (hint) c.warnings.push(hint);
+      }
       if (email) v.email = email;
       const weekdays = v.weekdays ? parseWeekdays(v.weekdays) : [];
       if (v.weekdays && !weekdays.length) c.errors.push(`Wochentage „${v.weekdays}" nicht lesbar`);

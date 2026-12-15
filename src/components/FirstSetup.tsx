@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IrisLoop } from "./IrisMoments";
 import LeadHeading from "./LeadHeading";
@@ -15,11 +15,25 @@ import { clearJoin, pendingJoin } from "@/lib/joinCode";
  * Danach (13.12.2026): „Womit fängst du an?" — erstes Objekt, erster
  * Mitarbeiter oder Daten übernehmen; was offen bleibt, steht auf der
  * Home als „Erste Schritte".
+ * Davor (15.12.2026): „Nutzt du schon eine andere App?" — wer wechselt,
+ * landet direkt im Umzug (Screenshots, Dateien, Text), wer mit seiner KI
+ * einrichtet, bekommt die Umzugs-Schritte gleich im Kopiertext.
  * „Später" legt den Einstieg nur für diese Sitzung beiseite; die
  * „Los geht's"-Karte auf der Home bleibt als zweiter Weg bestehen.
  * Alle Aufrufe laufen über dieselben Server-Routen wie bisher
  * (/api/company create|join, /api/sites) — keine neue Berechtigung.
  */
+/** Womit bisher geplant wurde. „neu" = nichts zu übernehmen. */
+const SOURCES: { id: string; title: string; name: string }[] = [
+  { id: "neu", title: "Nein, ich fange neu an", name: "" },
+  { id: "pland", title: "Pland", name: "Pland" },
+  { id: "papershift", title: "Papershift", name: "Papershift" },
+  { id: "shyftplan", title: "shyftplan", name: "shyftplan" },
+  { id: "crewmeister", title: "Crewmeister", name: "Crewmeister" },
+  { id: "excel", title: "Excel oder Google Tabellen", name: "Excel" },
+  { id: "papier", title: "Papier oder WhatsApp", name: "Papier und WhatsApp" },
+  { id: "andere", title: "Eine andere App", name: "deiner alten App" },
+];
 const INDUSTRIES = ["Reinigung", "Handwerk", "Pflege", "Gastro", "Büro", "Sonstiges"];
 
 async function call(url: string, body: unknown): Promise<{ ok: boolean; error?: string }> {
@@ -41,7 +55,7 @@ async function call(url: string, body: unknown): Promise<{ ok: boolean; error?: 
   }
 }
 
-type Step = "choose" | "name" | "industry" | "how" | "ai" | "start" | "site" | "person" | "code" | "done";
+type Step = "choose" | "name" | "industry" | "how" | "from" | "ai" | "start" | "site" | "person" | "code" | "done";
 
 export default function FirstSetup({ userName, onDone }: { userName: string; onDone: () => void }) {
   const [step, setStep] = useState<Step>("choose");
@@ -60,7 +74,10 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   const [role, setRole] = useState<"" | "company" | "worker">("");
   const [startWith, setStartWith] = useState<"" | "site" | "person" | "import">("");
   const [how, setHow] = useState<"" | "guide" | "ai">("");
+  const [from, setFrom] = useState("");
   const [aiPrompt, setAiPrompt] = useState("");
+  const [promptFor, setPromptFor] = useState("");
+  const token = useRef("");
   const [copied, setCopied] = useState(false);
 
   // Von der Website „Mit Code beitreten": direkt in die Code-Eingabe.
@@ -96,7 +113,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   function back() {
     setError("");
     setStep(
-      step === "industry" ? "name" : step === "how" ? "industry" : step === "code" || step === "name" ? "choose" : step === "site" || step === "person" ? "start" : step === "start" || step === "ai" ? "how" : step,
+      step === "industry" ? "name" : step === "how" ? "industry" : step === "code" || step === "name" ? "choose" : step === "site" || step === "person" ? "start" : step === "start" || step === "ai" ? "from" : step === "from" ? "how" : step,
     );
   }
 
@@ -105,19 +122,26 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
       Zugangs-Token, der nur hier einmal vollständig steht. Versprochen
       wird nur, was die Schifta-Werkzeuge können. */
   async function prepareAi() {
-    if (aiPrompt) return;
+    if (aiPrompt && promptFor === from) return;
+    setAiPrompt("");
+    setPromptFor(from);
     const [info, tok] = await Promise.all([
       fetch("/api/connectors", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
-      fetch("/api/connectors", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "token.create", label: "Einrichtung mit KI" }),
-      })
-        .then((r) => r.json())
-        .catch(() => null),
+      // Wer die Antwort ändert, bekommt denselben Zugang, nicht einen zweiten.
+      token.current
+        ? Promise.resolve({ token: token.current })
+        : fetch("/api/connectors", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "token.create", label: "Einrichtung mit KI" }),
+          })
+            .then((r) => r.json())
+            .catch(() => null),
     ]);
+    token.current = tok?.token || "";
+    const old = SOURCES.find((x) => x.id === from && x.id !== "neu");
     const url = info?.mcpUrl || `${window.location.origin}/api/mcp`;
-    const token = tok?.token || "(Token in Schifta unter Einstellungen → Konnektoren erzeugen)";
+    const bearer = tok?.token || "(Token in Schifta unter Einstellungen → Konnektoren erzeugen)";
     setAiPrompt(
       [
         `Hilf mir, Schifta für meinen Betrieb „${name.trim()}“${industry ? ` (${industry})` : ""} einzurichten.`,
@@ -126,15 +150,24 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
         "",
         "1. Mit Schifta verbinden:",
         `  - Füge ${url} als MCP-Server hinzu.`,
-        `  - Melde dich mit diesem Zugangs-Token als Bearer an: ${token}`,
+        `  - Melde dich mit diesem Zugangs-Token als Bearer an: ${bearer}`,
         "  - Prüfe, ob das Werkzeug schifta_team_list verfügbar ist. Falls nicht, lade die Werkzeuge neu oder starte ein neues Gespräch.",
-        "2. Lerne meinen Betrieb kennen:",
-        "  - Frag mich nach meinen Objekten, meinem Team und den festen Reinigungszeiten je Objekt.",
+        ...(old
+          ? [
+              `2. Hol meine Daten aus ${old.name}:`,
+              "  - Bitte mich um Screenshots, Exporte oder Text mit Team, Objekten, Plänen und Zeiten. Lies alles ab und rate nichts.",
+            ]
+          : [
+              "2. Lerne meinen Betrieb kennen:",
+              "  - Frag mich nach meinen Objekten, meinem Team und den festen Zeiten je Objekt.",
+            ]),
         "  - Lies mit schifta_team_list und schifta_schedule_list, was schon angelegt ist.",
-        "3. Plane mit mir:",
-        "  - Lege Schichten mit schifta_schedule_create und Aufgaben mit schifta_task_create an.",
-        "  - Zeig mir jeden Schritt zuerst als Vorschlag und warte auf mein Ja, bevor du etwas anlegst.",
-        "  - Objekte und neue Mitarbeiter lege ich selbst in der Schifta-App an. Sag mir, welche noch fehlen.",
+        "3. Trag alles ein:",
+        "  - Übernimm Listen mit schifta_import in dieser Reihenfolge: employees, sites, schedule, tasks, times.",
+        "  - Prüfe jede Liste zuerst mit mode pruefen und zeig mir, was neu ist und was fehlt. Mitarbeiter brauchen eine E-Mail, Objekte eine Postleitzahl.",
+        "  - Erst nach meinem Ja übernimmst du sie mit mode uebernehmen und consent true.",
+        "  - Einzelne Schichten legst du mit schifta_schedule_create an, Aufgaben mit schifta_task_create.",
+        "  - Mitarbeiter lade ich selbst in der Schifta-App ein.",
         "",
         "Fasse danach zusammen, was eingerichtet ist und was noch offen ist.",
       ].join("\n"),
@@ -177,6 +210,8 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   function openImport() {
     try {
       sessionStorage.setItem("schifta:open-import", "1");
+      const old = SOURCES.find((x) => x.id === from)?.name;
+      if (old) sessionStorage.setItem("schifta:import-source", old);
     } catch {
       /* ignorieren */
     }
@@ -212,7 +247,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
   }
 
   // Fortschritt je Weg: Unternehmen 5 Schritte, Mitarbeiter 2.
-  const order: Step[] = role === "worker" ? ["choose", "code"] : how === "ai" ? ["choose", "name", "industry", "how", "ai"] : ["choose", "name", "industry", "how", "start", startWith === "person" ? "person" : "site"];
+  const order: Step[] = role === "worker" ? ["choose", "code"] : how === "ai" ? ["choose", "name", "industry", "how", "from", "ai"] : ["choose", "name", "industry", "how", "from", "start", startWith === "person" ? "person" : "site"];
   const idx = Math.max(0, order.indexOf(step));
   const pct = step === "done" ? 100 : Math.round(((idx + 1) / (order.length + 0.4)) * 100);
 
@@ -221,6 +256,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
     : step === "name" ? Boolean(name.trim())
     : step === "industry" ? Boolean(industry)
     : step === "how" ? Boolean(how)
+    : step === "from" ? Boolean(from)
     : step === "ai" ? Boolean(aiPrompt)
     : step === "start" ? Boolean(startWith)
     : step === "site" ? Boolean(siteName.trim())
@@ -233,11 +269,13 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
     if (step === "choose") setStep(role === "worker" ? "code" : "name");
     else if (step === "name") setStep("industry");
     else if (step === "industry") void createCompany();
-    else if (step === "how") {
+    else if (step === "how") setStep("from");
+    else if (step === "from") {
       if (how === "ai") {
         void prepareAi();
         setStep("ai");
-      } else setStep("start");
+      } else if (from === "neu") setStep("start");
+      else openImport();
     } else if (step === "ai") {
       finish();
     } else if (step === "start") {
@@ -255,6 +293,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
     : step === "person" ? "Einladen"
     : step === "code" ? "Beitreten"
     : step === "ai" ? "Zum Dashboard"
+    : step === "from" && how === "guide" && from && from !== "neu" ? "Übernehmen"
     : "Weiter";
 
   const Opt = ({ on, onPick, title, text, round }: { on: boolean; onPick: () => void; title: string; text?: string; round?: boolean }) => (
@@ -351,8 +390,19 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
                     </span>
                   </span>
                   <span className="fs-pic-t">Mit einem KI-Tool starten</span>
-                  <span className="fs-pic-d">Verbinde Claude, ChatGPT, Cursor oder Codex. Deine KI plant Schichten und legt Aufgaben für dich an.</span>
+                  <span className="fs-pic-d">Verbinde Claude, ChatGPT, Cursor oder Codex. Deine KI übernimmt deine alten Daten, plant Schichten und legt Aufgaben an.</span>
                 </button>
+              </div>
+            </>
+          )}
+
+          {step === "from" && (
+            <>
+              <LeadHeading strong="Nutzt du schon eine andere App?" soft="Dann nehmen wir alles mit, Screenshots reichen." />
+              <div className="fs-opts fs-opts-2" role="radiogroup">
+                {SOURCES.map((x) => (
+                  <Opt key={x.id} round on={from === x.id} onPick={() => setFrom(x.id)} title={x.title} />
+                ))}
               </div>
             </>
           )}
@@ -385,7 +435,7 @@ export default function FirstSetup({ userName, onDone }: { userName: string; onD
               <div className="fs-opts" role="radiogroup">
                 <Opt round on={startWith === "site"} onPick={() => setStartWith("site")} title="Erstes Objekt anlegen" text="Wo arbeitet dein Team? Das Objekt erscheint als Karte im Dashboard." />
                 <Opt round on={startWith === "person"} onPick={() => setStartWith("person")} title="Ersten Mitarbeiter einladen" text="Die Einladung kommt per E-Mail, angemeldet wird mit einem Code." />
-                <Opt round on={startWith === "import"} onPick={() => setStartWith("import")} title="Daten übernehmen" text="Aus Excel, CSV oder deinem Kalender. Schifta prüft alles vor dem Speichern." />
+                <Opt round on={startWith === "import"} onPick={() => setStartWith("import")} title="Daten übernehmen" text="Aus Screenshots, Excel, PDF oder deinem Kalender. Schifta prüft alles vor dem Speichern." />
               </div>
             </>
           )}

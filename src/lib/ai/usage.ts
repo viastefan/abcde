@@ -26,7 +26,7 @@ export async function takeAiCall(companyId: string, limit: number): Promise<bool
 
 /* ── Messen (wie Festag/Claude): Tokens, Kosten, Aufgabe ──────────── */
 
-export type UsageKind = "ask" | "plan" | "nachtrag" | "wunsch" | "beleg" | "sonst";
+export type UsageKind = "ask" | "plan" | "nachtrag" | "wunsch" | "beleg" | "import" | "sonst";
 
 export type UsageDay = {
   count: number;
