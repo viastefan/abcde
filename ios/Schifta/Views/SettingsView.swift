@@ -80,8 +80,8 @@ struct SettingsView: View {
                 .padding(.bottom, 32)
             }
             .pageBackground()
-            .navigationTitle(T("Mehr"))
-            .toolbar { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } }
+            .pageTitle(T("Mehr"))
+            .toolbar { MenuToolbar(); PlusToolbar() }
             .task { await loadPrivacy() }
             .onChange(of: avatarPick) { _, item in
                 guard let item else { return }
@@ -170,6 +170,28 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var areasCard: some View {
+        if state.lens == .admin {
+            NavigationLink {
+                AdminHubView()
+            } label: {
+                Card(padding: 18) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "square.grid.2x2.fill")
+                            .font(.system(size: 20, weight: .semibold))
+                            .foregroundStyle(Palette.ink)
+                            .frame(width: 44, height: 44)
+                            .background(Palette.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("Verwaltung")).font(Typo.section).foregroundStyle(Palette.ink)
+                            Text(T("Verträge, Rechnungen, Lohn, Kontrollen und mehr")).font(Typo.small).foregroundStyle(Palette.soft)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                    }
+                }
+            }
+            .buttonStyle(PressStyle())
+        }
         if state.lens != .client {
             Card(padding: 8) {
                 VStack(spacing: 0) {

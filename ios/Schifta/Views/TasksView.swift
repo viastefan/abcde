@@ -22,37 +22,32 @@ struct TasksView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 34) {
                 if today.isEmpty && overdue.isEmpty && upcoming.isEmpty {
                     EmptyState(symbol: "checklist", title: T("Keine Aufgaben"), text: T("Sobald dir jemand eine Aufgabe gibt, steht sie hier."))
                 }
-                group(T("Heute"), today)
-                group(T("Noch offen"), overdue)
-                group(T("Demnächst"), upcoming)
+                group(T("Heute"), today, tone: .today)
+                group(T("Noch offen"), overdue, tone: .overdue)
+                group(T("Demnächst"), upcoming, tone: .upcoming)
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
         .pageBackground()
-        .navigationTitle(T("Aufgaben"))
-        .toolbar { if !embedded { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } } }
+        .pageTitle(T("Aufgaben"))
+        .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
         .refreshable { await state.refreshTasks() }
         .task { await state.refreshTasks() }
     }
 
     @ViewBuilder
-    private func group(_ title: String, _ items: [SchiftaTask]) -> some View {
+    private func group(_ title: String, _ items: [SchiftaTask], tone: TaskGroupHeader.Tone) -> some View {
         if !items.isEmpty {
-            VStack(spacing: 12) {
-                SectionTitle(text: title)
+            VStack(alignment: .leading, spacing: 22) {
+                TaskGroupHeader(title: title, count: items.count, tone: tone)
                 ForEach(items) { task in
-                    NavigationLink {
-                        TaskDetailView(taskId: task.id)
-                    } label: {
-                        TaskCard(task: task, showDate: task.date != todayKey, assignee: assigneeName(task))
-                    }
-                    .buttonStyle(PressStyle())
+                    TaskRowView(task: task, showDate: task.date != todayKey, assignee: assigneeName(task))
                 }
             }
         }

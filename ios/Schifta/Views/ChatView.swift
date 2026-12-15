@@ -77,8 +77,8 @@ struct ChatListView: View {
                 .padding(.bottom, 32)
             }
             .pageBackground()
-            .navigationTitle(T("Chat"))
-            .toolbar { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } }
+            .pageTitle(T("Chat"))
+            .toolbar { MenuToolbar(); PlusToolbar() }
             .refreshable { await load() }
             .task { await load() }
         }

@@ -34,8 +34,8 @@ struct TeamView: View {
                 .padding(.bottom, 32)
             }
             .pageBackground()
-            .navigationTitle(members.count > 1 ? T("%d im Team", members.count) : T("Team"))
-            .toolbar { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } }
+            .pageTitle(members.count > 1 ? T("%d im Team", members.count) : T("Team"))
+            .toolbar { MenuToolbar(); PlusToolbar() }
             .refreshable { await state.refreshCompany() }
             .task { await state.refreshCompany() }
         }
@@ -150,8 +150,8 @@ struct SitesView: View {
             .padding(.bottom, 32)
         }
         .pageBackground()
-        .navigationTitle(T("Objekte"))
-        .toolbar { if !embedded { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } } }
+        .pageTitle(T("Objekte"))
+        .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
         .refreshable { await load() }
         .task { await load() }
     }

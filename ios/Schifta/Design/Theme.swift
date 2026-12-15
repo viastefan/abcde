@@ -33,15 +33,15 @@ extension Color {
 enum Palette {
     /// Grund jeder Seite.
     // Schwarz + Kupfer (14.12.2026) — wie Web: Knöpfe schwarz, Kupfer nur für Live.
-    static let paper = Color(light: 0xF7F4EE, dark: 0x121110)
+    static let paper = Color(light: 0xFAFAFA, dark: 0x121110)
     /// Karten und Blasen.
-    static let surface = Color(light: 0xFFFCF6, dark: 0x1C1A18)
+    static let surface = Color(light: 0xFFFFFF, dark: 0x1C1A18)
     /// Ruhige Zweitfläche: Felder, Kapseln, Nebentasten.
-    static let fill = Color(light: 0xEFEAE1, dark: 0x2A2622)
+    static let fill = Color(light: 0xF2F2F2, dark: 0x2A2622)
     /// Text und die eine Haupttaste (hell: dunkle Fläche, dunkel: helle Fläche).
-    static let ink = Color(light: 0x1A1916, dark: 0xF1ECE3)
-    static let soft = Color(light: 0x4E4C45, dark: 0xB8B4AA)
-    static let faint = Color(light: 0x7A776B, dark: 0x9A968B)
+    static let ink = Color(light: 0x171717, dark: 0xF1ECE3)
+    static let soft = Color(light: 0x5A5A5A, dark: 0xB8B4AA)
+    static let faint = Color(light: 0x8F8F8F, dark: 0x9A968B)
     /// Schifta-Blau; im Dunkeln die Kornblume, damit Text lesbar bleibt.
     static let primary = Color(light: 0x1A1916, dark: 0xF1ECE3)
     /// Kornblume als Fläche.
@@ -52,6 +52,12 @@ enum Palette {
     static let live = Color(light: 0xC2581F, dark: 0xF08A4B)
     /// Gelb, nur klein: wartet, ungelesen.
     static let sun = Color(light: 0xE9B90F, dark: 0xF2C230)
+    /// Dezente Tönungen für Karten (15.12.2026, mehr Farbe): Kupfer-Creme für Schicht und Live,
+    /// Sand-Gelb für Aufgaben, kühles Stein-Blau für Team und Plan, Salbei für Erledigtes.
+    static let tintCopper = Color(light: 0xFCEBDD, dark: 0x22170F)
+    static let tintSand = Color(light: 0xFAF0D2, dark: 0x1F1C15)
+    static let tintStone = Color(light: 0xE6ECF5, dark: 0x181C22)
+    static let tintSage = Color(light: 0xE3F0E4, dark: 0x1A2620)
     /// Löschen und Fehler.
     static let danger = Color(light: 0xC62020, dark: 0xF28B82)
     /// Start-Taste: hell Schifta-Blau (nie schwarz), dunkel hell.

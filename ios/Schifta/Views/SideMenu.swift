@@ -145,3 +145,13 @@ struct MenuButton: View {
         .accessibilityLabel(T("Menü"))
     }
 }
+
+
+/// Hamburger nur in der Sidebar-Variante; sonst kein leerer Platz im Kopf.
+struct MenuToolbar: ToolbarContent {
+    var body: some ToolbarContent {
+        if AppConfig.useSidebar {
+            ToolbarItem(placement: .topBarLeading) { MenuButton() }
+        }
+    }
+}

@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 
 /// „Heute" für alle Rollen — Dashboard 2.0 wie die Web-App (Stefan,
 /// 14.12.2026): Begrüßung fett + grau, Schnellzugriff mit 3D-Zeichen,
@@ -67,6 +68,8 @@ struct HomeView: View {
 
                     TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
 
+                    HomeObjectsSection()
+
                     if !isLead, let briefSite = briefingSite {
                         SiteBriefingCard(site: briefSite)
                     }
@@ -95,8 +98,17 @@ struct HomeView: View {
                 await loadOverview()
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { MenuButton() }
-                ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
+                MenuToolbar()
+                if !AppConfig.useSidebar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { state.selectedTab = state.lens == .client ? 2 : 4 } label: {
+                            Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 36, email: state.me?.email)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("Profil"))
+                    }
+                }
+                PlusToolbar()
             }
             .onChange(of: state.homeRoute) { _, r in
                 if let r { route = r; state.homeRoute = nil }
@@ -237,67 +249,36 @@ struct TasksCard: View {
     private var frac: Double { due.isEmpty ? 0 : Double(done) / Double(due.count) }
 
     var body: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 14) {
-                    ZStack {
-                        Circle().stroke(Palette.fill, lineWidth: 5)
-                        Circle()
-                            .trim(from: 0, to: frac)
-                            .stroke(Palette.ink, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                            .animation(.schifta, value: frac)
-                        Text(due.isEmpty ? "0" : "\(done)/\(due.count)")
-                            .font(.system(size: 14, weight: .heavy))
-                            .monospacedDigit()
-                            .foregroundStyle(Palette.ink)
-                    }
-                    .frame(width: 54, height: 54)
-                    (Text(T("Aufgaben.") + " ").foregroundStyle(Palette.ink)
-                        + Text(open.isEmpty ? T("Heute steht nichts an.") : (open.count == 1 ? T("1 ist offen.") : T("%d sind offen.", open.count))).foregroundStyle(Palette.soft))
-                        .font(.system(size: 19, weight: .heavy))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                }
-                ForEach(open.prefix(4)) { task in
-                    NavigationLink {
-                        TaskDetailView(taskId: task.id)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Circle()
-                                .strokeBorder(Palette.faint, lineWidth: 2)
-                                .frame(width: 24, height: 24)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(task.title ?? T("Aufgabe"))
-                                    .font(Typo.strong)
-                                    .foregroundStyle(Palette.ink)
-                                    .lineLimit(1)
-                                Text([task.siteName, task.totalCount > 0 ? T("%d von %d Bereichen", task.doneCount, task.totalCount) : nil].compactMap { $0 }.joined(separator: " · "))
-                                    .font(Typo.small)
-                                    .foregroundStyle(Palette.soft)
-                                    .lineLimit(1)
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(Palette.faint)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressStyle())
-                }
-                NavigationLink {
-                    TasksView(embedded: true)
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(T("Alle Aufgaben"))
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
-                    }
-                    .font(Typo.strong)
+        VStack(alignment: .leading, spacing: 22) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(T("Aufgaben"))
+                    .font(.system(size: 28, weight: .heavy))
+                    .tracking(-0.7)
                     .foregroundStyle(Palette.ink)
-                }
-                .buttonStyle(PressStyle())
+                Text(due.isEmpty ? "0" : "\(done)/\(due.count)")
+                    .font(.system(size: 20, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.faint)
+                Spacer(minLength: 0)
             }
+            if open.isEmpty {
+                Text(due.isEmpty ? T("Heute steht nichts an.") : T("Alles erledigt."))
+                    .font(Typo.body).foregroundStyle(Palette.soft)
+            }
+            ForEach(open.prefix(5)) { task in
+                TaskRowView(task: task)
+            }
+            NavigationLink {
+                TasksView(embedded: true)
+            } label: {
+                HStack(spacing: 4) {
+                    Text(T("Alle Aufgaben"))
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
+                }
+                .font(Typo.strong)
+                .foregroundStyle(Palette.ink)
+            }
+            .buttonStyle(PressStyle())
         }
     }
 }
@@ -369,7 +350,14 @@ struct ShiftCard: View {
     var body: some View {
         Group {
             if let shift {
-                Card(padding: 24) { running(shift) }
+                running(shift)
+                    .padding(24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                    )
+                    .shadow(color: Color(hex: 0x963C12).opacity(0.3), radius: 22, y: 14)
             } else {
                 idle
                     .padding(24)
@@ -462,10 +450,10 @@ struct ShiftCard: View {
     private func running(_ shift: Shift) -> some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(spacing: 10) {
-                StatusDot(color: shift.isPaused ? Palette.field : Palette.live)
+                Circle().fill(Color.white).frame(width: 10, height: 10)
                 Text(shift.isPaused ? T("Pause") : (shift.label ?? T("Schicht läuft")))
                     .font(Typo.title)
-                    .foregroundStyle(Palette.ink)
+                    .foregroundStyle(.white)
                     .lineLimit(2)
             }
 
@@ -473,7 +461,7 @@ struct ShiftCard: View {
                 Text(Fmt.clock(ms: shift.netMs(now: context.date)))
                     .font(.system(size: timerSize, weight: .heavy))
                     .monospacedDigit()
-                    .foregroundStyle(Palette.ink)
+                    .foregroundStyle(.white)
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
                     .accessibilityLabel(T("Arbeitszeit %@", Fmt.duration(ms: shift.netMs(now: context.date))))
@@ -489,15 +477,30 @@ struct ShiftCard: View {
                 }
             }
             .font(Typo.body)
-            .foregroundStyle(Palette.soft)
+            .foregroundStyle(.white.opacity(0.85))
+
+            ShiftMapPreview(site: sites.first { $0.name.lowercased() == (shift.label ?? "").lowercased() })
 
             HStack(spacing: 12) {
-                if shift.isPaused {
-                    QuietButton(title: T("Weiter"), systemImage: "play.fill", action: onResume)
-                } else {
-                    QuietButton(title: T("Pause"), systemImage: "pause.fill", action: onPause)
+                Button(action: shift.isPaused ? onResume : onPause) {
+                    Label(shift.isPaused ? T("Weiter") : T("Pause"), systemImage: shift.isPaused ? "play.fill" : "pause.fill")
+                        .font(Typo.strong)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Color.white.opacity(0.2), in: Capsule())
                 }
-                PrimaryButton(title: T("Beenden"), isLoading: busy, action: onEnd)
+                .buttonStyle(PressStyle())
+                Button(action: onEnd) {
+                    Group {
+                        if busy { ProgressView().tint(Color(hex: 0xA3441A)) } else { Text(T("Beenden")) }
+                    }
+                    .font(Typo.strong)
+                    .foregroundStyle(Color(hex: 0xA3441A))
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Color.white, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+                .disabled(busy)
             }
         }
     }

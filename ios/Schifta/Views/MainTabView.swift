@@ -5,9 +5,21 @@ import SwiftUI
 struct MainTabView: View {
     @EnvironmentObject private var state: AppState
 
+    @State private var visited: Set<Int> = [0]
+
     private var menuWidth: CGFloat { min(310, UIScreen.main.bounds.width * 0.8) }
 
     var body: some View {
+        if AppConfig.useSidebar {
+            sidebarBody
+        } else {
+            // Ohne Clip/Offset: sonst wird alles auf den sicheren Bereich beschnitten
+            // (Leiste unten abgeschnitten, Streifen oben und unten) — 15.12.2026.
+            tabs.background(Palette.paper.ignoresSafeArea())
+        }
+    }
+
+    private var sidebarBody: some View {
         ZStack(alignment: .leading) {
             SideMenu()
                 .frame(width: menuWidth)
@@ -29,7 +41,7 @@ struct MainTabView: View {
                 }
                 .gesture(DragGesture(minimumDistance: 24).onEnded { v in
                     if state.menuOpen, v.translation.width < -40 { withAnimation(.schifta) { state.menuOpen = false } }
-                    else if AppConfig.useSidebar, !state.menuOpen, v.startLocation.x < 24, v.translation.width > 60 {
+                    else if !state.menuOpen, v.startLocation.x < 24, v.translation.width > 60 {
                         withAnimation(.schifta) { state.menuOpen = true }
                     }
                 })
@@ -38,6 +50,8 @@ struct MainTabView: View {
         .animation(.schifta, value: state.menuOpen)
     }
 
+    /// Systemleiste unten (Liquid Glass ab iOS 26): Inhalt läuft unter Statusleiste und
+    /// Leiste durch, die Ränder blenden weich aus (`pageBackground`).
     private var tabs: some View {
         TabView(selection: $state.selectedTab) {
             switch state.lens {
@@ -52,10 +66,9 @@ struct MainTabView: View {
                     .tabItem { Label(T("Chat"), systemImage: "bubble.left.and.bubble.right.fill") }
                     .badge(state.chatUnread).tag(3)
                 SettingsView()
-                    .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(4)
+                    .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
+                    .badge(state.inboxUnread).tag(4)
             case .admin:
-                // Dashboard 2.0 auch für die Leitung (14.12.2026); die Live-Liste
-                // liegt im Team-Container und im Schnellzugriff.
                 HomeView()
                     .tabItem { Label(T("Heute"), systemImage: "sun.max.fill") }.tag(0)
                 TeamView()
@@ -66,21 +79,19 @@ struct MainTabView: View {
                     .tabItem { Label(T("Chat"), systemImage: "bubble.left.and.bubble.right.fill") }
                     .badge(state.chatUnread).tag(3)
                 SettingsView()
-                    .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(4)
+                    .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }
+                    .badge(state.inboxUnread).tag(4)
             case .client:
                 SitesView()
                     .tabItem { Label(T("Objekte"), systemImage: "building.2.fill") }.tag(0)
-                NavigationStack { InboxView().toolbar { ToolbarItem(placement: .topBarLeading) { MenuButton() } } }
+                NavigationStack { InboxView().toolbar { MenuToolbar() } }
                     .tabItem { Label(T("Eingang"), systemImage: "tray.fill") }
                     .badge(state.inboxUnread).tag(1)
                 SettingsView()
                     .tabItem { Label(T("Mehr"), systemImage: "ellipsis") }.tag(2)
             }
         }
-        .toolbar(.hidden, for: .tabBar)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !AppConfig.useSidebar { FloatingTabBar(items: tabItems) }
-        }
+        .toolbar(AppConfig.useSidebar ? .hidden : .automatic, for: .tabBar)
     }
 
     private var tabItems: [FloatingTabBar.Item] {

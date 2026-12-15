@@ -39,7 +39,7 @@ struct LiveView: View {
 
     var body: some View {
         if embedded {
-            content.navigationTitle(T("Team"))
+            content.pageTitle(T("Team"))
         } else {
             NavigationStack { content }
         }

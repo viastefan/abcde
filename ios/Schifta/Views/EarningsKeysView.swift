@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Verdienst (`GET /api/wages/summary`)
 
-struct WagesResponse: Decodable {
+struct WageSummaryResponse: Decodable {
     var role: String?
     var month: String?
     var rows: [WageRow]?
@@ -47,7 +47,7 @@ enum Money {
 /// Verdienst des laufenden Monats: die eigene Zeile, bei der Leitung alle Personen.
 struct EarningsView: View {
     @EnvironmentObject private var state: AppState
-    @State private var res: WagesResponse?
+    @State private var res: WageSummaryResponse?
     @State private var loaded = false
 
     var body: some View {

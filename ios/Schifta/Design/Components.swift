@@ -20,8 +20,11 @@ struct Card<Content: View>: View {
     private let padding: CGFloat
     private let content: Content
 
-    init(padding: CGFloat = 20, @ViewBuilder content: () -> Content) {
+    private let tint: Color?
+
+    init(padding: CGFloat = 20, tint: Color? = nil, @ViewBuilder content: () -> Content) {
         self.padding = padding
+        self.tint = tint
         self.content = content()
     }
 
@@ -29,7 +32,7 @@ struct Card<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+            .background(tint ?? Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
     }
 }
 
@@ -37,6 +40,7 @@ extension View {
     /// Papier-Grund bis unter Statusleiste und Home-Anzeige.
     func pageBackground() -> some View {
         background(Palette.paper.ignoresSafeArea())
+            .modifier(SoftScrollEdges())
     }
 }
 
@@ -181,6 +185,8 @@ struct Avatar: View {
     var size: CGFloat = 44
     /// E-Mail der Person: damit sucht der Avatar das Profilbild in Team und Profil.
     var email: String? = nil
+    /// Bild-Adresse direkt (z. B. aus Objekt-Crew), sonst Suche über die E-Mail.
+    var url: String? = nil
 
     private var initials: String {
         let parts = name.split(separator: " ").prefix(2)
@@ -189,6 +195,7 @@ struct Avatar: View {
     }
 
     private var photoURL: URL? {
+        if let url, !url.isEmpty { return absoluteURL(url) }
         guard let email = email?.lowercased(), !email.isEmpty else { return nil }
         var raw: String?
         if state.me?.email.lowercased() == email { raw = state.me?.avatarUrl }
@@ -444,4 +451,55 @@ struct ProjectMenu: View {
         .menuOrder(.fixed)
         .accessibilityLabel(T("Projekt wählen"))
     }
+}
+
+
+/// Inhalt läuft oben unter Statusleiste/Kopf und unten unter die Leiste durch;
+/// die Ränder blenden weich aus (Liquid Glass ab iOS 26).
+struct SoftScrollEdges: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content
+                .scrollEdgeEffectStyle(.soft, for: .all)
+                .toolbarBackground(.hidden, for: .navigationBar)
+        } else {
+            content
+        }
+    }
+}
+
+
+/// Seitentitel (h1) ganz oben im Kopf, links (Stefan, 15.12.2026) — kein großer Titel mehr im Inhalt.
+struct PageTitleModifier: ViewModifier {
+    let title: String
+    func body(content: Content) -> some View {
+        content
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if #available(iOS 26.0, *) {
+                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title) }
+                        .sharedBackgroundVisibility(.hidden)
+                } else {
+                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title) }
+                }
+            }
+    }
+}
+
+struct PageTitleText: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.system(size: 26, weight: .heavy))
+            .tracking(-0.6)
+            .foregroundStyle(Palette.ink)
+            .fixedSize()
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension View {
+    func pageTitle(_ title: String) -> some View { modifier(PageTitleModifier(title: title)) }
 }

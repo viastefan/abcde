@@ -13,10 +13,11 @@ struct PlusMenu: View {
                 Button { state.selectedTab = 3 } label: { Label(T("Nachricht schreiben"), systemImage: "bubble.left") }
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Palette.ink)
-                    .frame(width: 36, height: 36)
-                    .contentShape(Rectangle())
+                    .frame(width: 38, height: 38)
+                    .background(Palette.fill, in: Circle())
+                    .contentShape(Circle())
             }
             .accessibilityLabel(T("Neu"))
             .sheet(isPresented: $newTask) {
@@ -122,6 +123,19 @@ struct NewTaskSheet: View {
                 self.error = state.handle(error)
             }
             busy = false
+        }
+    }
+}
+
+
+/// „+“ rechts im Kopf als runder Knopf, ohne Glas-Oval darum (iOS 26).
+struct PlusToolbar: ToolbarContent {
+    var body: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
+                .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarTrailing) { PlusMenu() }
         }
     }
 }

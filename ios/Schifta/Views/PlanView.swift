@@ -48,8 +48,8 @@ struct PlanView: View {
             .padding(.bottom, 32)
         }
         .pageBackground()
-        .navigationTitle(T("Plan"))
-        .toolbar { if !embedded { ToolbarItem(placement: .topBarLeading) { MenuButton() }; ToolbarItem(placement: .topBarTrailing) { PlusMenu() } } }
+        .pageTitle(T("Plan"))
+        .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
         .refreshable { await state.refreshSchedule() }
         .task { await state.refreshSchedule() }
     }
