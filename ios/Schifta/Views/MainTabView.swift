@@ -29,7 +29,7 @@ struct MainTabView: View {
                 }
                 .gesture(DragGesture(minimumDistance: 24).onEnded { v in
                     if state.menuOpen, v.translation.width < -40 { withAnimation(.schifta) { state.menuOpen = false } }
-                    else if !state.menuOpen, v.startLocation.x < 24, v.translation.width > 60 {
+                    else if AppConfig.useSidebar, !state.menuOpen, v.startLocation.x < 24, v.translation.width > 60 {
                         withAnimation(.schifta) { state.menuOpen = true }
                     }
                 })
@@ -78,6 +78,73 @@ struct MainTabView: View {
             }
         }
         .toolbar(.hidden, for: .tabBar)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !AppConfig.useSidebar { FloatingTabBar(items: tabItems) }
+        }
+    }
+
+    private var tabItems: [FloatingTabBar.Item] {
+        switch state.lens {
+        case .worker:
+            return [.init(0, "sun.max", T("Heute")), .init(1, "checklist", T("Aufgaben")), .init(2, "calendar", T("Plan")),
+                    .init(3, "bubble.left.and.bubble.right", T("Chat"), badge: state.chatUnread), .init(4, "ellipsis", T("Mehr"), badge: state.inboxUnread)]
+        case .admin:
+            return [.init(0, "sun.max", T("Heute")), .init(1, "person.2", T("Team")), .init(2, "building.2", T("Objekte")),
+                    .init(3, "bubble.left.and.bubble.right", T("Chat"), badge: state.chatUnread), .init(4, "ellipsis", T("Mehr"), badge: state.inboxUnread)]
+        case .client:
+            return [.init(0, "building.2", T("Objekte")), .init(1, "tray", T("Eingang"), badge: state.inboxUnread), .init(2, "ellipsis", T("Mehr"))]
+        }
+    }
+}
+
+/// Schwebende Tab-Leiste: Kapsel mit Material, schwebt über dem Inhalt.
+struct FloatingTabBar: View {
+    struct Item: Identifiable {
+        let id: Int
+        let symbol: String
+        let title: String
+        var badge: Int = 0
+        init(_ id: Int, _ symbol: String, _ title: String, badge: Int = 0) {
+            self.id = id; self.symbol = symbol; self.title = title; self.badge = badge
+        }
+    }
+
+    @EnvironmentObject private var state: AppState
+    let items: [Item]
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(items) { item in
+                let on = state.selectedTab == item.id
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    withAnimation(.schifta) { state.selectedTab = item.id }
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: on ? item.symbol + ".fill" : item.symbol)
+                            .font(.system(size: 20, weight: .semibold))
+                            .overlay(alignment: .topTrailing) {
+                                if item.badge > 0 { StatusDot(color: Palette.live, size: 9).offset(x: 6, y: -3) }
+                            }
+                        Text(item.title)
+                            .font(.system(size: 11, weight: .semibold))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(on ? Palette.ink : Palette.faint)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(on ? Palette.fill : Color.clear, in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityLabel(item.title)
+            }
+        }
+        .padding(6)
+        .background(.ultraThinMaterial, in: Capsule())
+        .background(Palette.surface.opacity(0.7), in: Capsule())
+        .shadow(color: .black.opacity(0.14), radius: 20, y: 8)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 6)
     }
 }
 

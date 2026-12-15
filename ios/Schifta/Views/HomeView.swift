@@ -110,6 +110,8 @@ struct HomeView: View {
                 case .sites: SitesView(embedded: true)
                 case .team: LiveView(embedded: true)
                 case .absences: AbsencesView()
+                case .earnings: EarningsView()
+                case .keys: KeysView()
                 }
             }
             .task {

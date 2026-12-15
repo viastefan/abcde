@@ -186,12 +186,30 @@ struct SettingsView: View {
                             .padding(.horizontal, 12)
                     }
                     NavigationLink {
+                        EarningsView()
+                    } label: {
+                        RowLabel(symbol: "eurosign.circle", title: T("Verdienst"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
+                        KeysView()
+                    } label: {
+                        RowLabel(symbol: "key", title: T("Schlüssel"), showsChevron: true)
+                            .padding(.horizontal, 12)
+                    }
+                    NavigationLink {
                         AbsencesView()
                     } label: {
                         RowLabel(symbol: "airplane", title: T("Abwesenheiten"), showsChevron: true)
                             .padding(.horizontal, 12)
                     }
                     if state.lens == .admin {
+                        NavigationLink {
+                            LiveView(embedded: true)
+                        } label: {
+                            RowLabel(symbol: "dot.radiowaves.left.and.right", title: T("Team live"), showsChevron: true)
+                                .padding(.horizontal, 12)
+                        }
                         NavigationLink {
                             TasksView(embedded: true)
                         } label: {

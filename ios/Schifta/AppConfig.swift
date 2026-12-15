@@ -4,6 +4,10 @@ import Foundation
 /// Die native App spricht dieselbe API wie die Web-App (Next.js-Routen
 /// unter `src/app/api/`): ein Backend, zwei Oberflächen.
 enum AppConfig {
+    /// Navigation: false = schwebende Tab-Leiste unten mit „Mehr“ (seit 15.12.2026),
+    /// true = Seitenmenü mit Hamburger (der frühere Stand, bleibt zum Zurückschalten).
+    static let useSidebar = false
+
     /// Live-Stand der Web-App.
     static let baseURL = URL(string: "https://cleum.vercel.app")!
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Wohin das Seitenmenü im Dashboard führt.
 enum HomeRoute: Hashable {
-    case tasks, plan, hours, inbox, sites, team, absences
+    case tasks, plan, hours, inbox, sites, team, absences, earnings, keys
 }
 
 /// Seitenmenü wie in der mobilen Web-App (Stefan, 15.12.2026): liegt hinter
@@ -89,6 +89,8 @@ struct SideMenu: View {
                 row("bubble.left.and.bubble.right", T("Chat"), active: state.selectedTab == 3, badge: state.chatUnread) { goTab(3) }
                 row("hourglass", T("Stunden")) { goRoute(.hours) }
                 row("airplane", T("Abwesenheiten")) { goRoute(.absences) }
+                row("eurosign.circle", T("Verdienst")) { goRoute(.earnings) }
+                row("key", T("Schlüssel")) { goRoute(.keys) }
                 row("bell", T("Eingang"), badge: state.inboxUnread) { goRoute(.inbox) }
                 if isLead { row("dot.radiowaves.left.and.right", T("Team live")) { goRoute(.team) } }
                 row("ellipsis", T("Mehr"), active: state.selectedTab == 4) { goTab(4) }
@@ -124,6 +126,10 @@ struct MenuButton: View {
     @EnvironmentObject private var state: AppState
 
     var body: some View {
+        if AppConfig.useSidebar { button }
+    }
+
+    private var button: some View {
         Button {
             withAnimation(.schifta) { state.menuOpen = true }
         } label: {
