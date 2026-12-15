@@ -62,7 +62,11 @@ struct WalkNativeView: View {
         .refreshable { await load() }
         .task { await load(); await locate() }
         .fullScreenCover(item: $live, onDismiss: { Task { await load() } }) { w in
-            WalkLiveView(walk: w) { done in live = nil; report = done }
+            WalkLiveView(walk: w) { done in
+                live = nil
+                // Erst schließt der Rundgang, dann öffnet der Bericht.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { report = done }
+            }
         }
         .sheet(item: $report) { w in
             WalkReportSheet(walk: w).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
@@ -437,28 +441,31 @@ struct HouseScene: UIViewRepresentable {
     }
 
     func updateUIView(_ v: SCNView, context: Context) {
-        let key = name + grades.map(\.rawValue).joined()
+        let house = "h" + name + "|"
+        let key = house + grades.map(\.rawValue).joined(separator: ",")
         let c = context.coordinator
         guard c.key != key, let root = v.scene?.rootNode else { return }
-        let sameHouse = c.key.hasPrefix(name) && c.plate != nil && !c.key.isEmpty
-        let before = sameHouse ? (c.plate?.childNodes(passingTest: { n, _ in n.name == "pin" }).count ?? 0) : 0
+        let pins = c.plate?.childNodes(passingTest: { n, _ in n.name == "pin" }).count ?? 0
+        let sameHouse = c.key.hasPrefix(house) && c.plate != nil && pins <= grades.count
+        let before = sameHouse ? pins : 0
         c.key = key
         if !sameHouse {
-            let house = build()
-            house.eulerAngles.y = c.plate?.eulerAngles.y ?? -0.5
+            let fresh = build()
+            fresh.eulerAngles.y = c.plate?.eulerAngles.y ?? -0.5
             c.plate?.removeFromParentNode()
-            root.addChildNode(house)
-            c.plate = house
-            if !UIAccessibility.isReduceMotionEnabled { house.runAction(SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: CGFloat.pi * 2, z: 0, duration: 46))) }
+            root.addChildNode(fresh)
+            c.plate = fresh
+            if !UIAccessibility.isReduceMotionEnabled { fresh.runAction(SCNAction.repeatForever(SCNAction.rotateBy(x: 0, y: CGFloat.pi * 2, z: 0, duration: 46))) }
         }
-        guard let house = c.plate, grades.count > before else { return }
+        guard let plate = c.plate, grades.count > before else { return }
         for i in before..<grades.count {
             let pin = self.pin(i, grades[i])
-            house.addChildNode(pin)
+            plate.addChildNode(pin)
             let end = pin.scale
             pin.scale = SCNVector3(x: 0.01, y: 0.01, z: 0.01)
             let grow = SCNAction.customAction(duration: 0.45) { n, t in
-                let k = Float(min(1, t / 0.45)), s = 1 + 0.35 * sin(k * .pi) * (1 - k)
+                let k: Float = min(1, Float(t) / 0.45)
+                let s: Float = 1 + 0.35 * sin(k * Float.pi) * (1 - k)
                 n.scale = SCNVector3(x: end.x * k * s, y: end.y * k * s, z: end.z * k * s)
             }
             pin.runAction(grow)

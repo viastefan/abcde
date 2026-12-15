@@ -54,6 +54,8 @@ final class RoomsModel: ObservableObject {
 
     var today: String { info?.today ?? Fmt.dayKey(Date()) }
     var canEdit: Bool { info?.canEdit == true && info?.tarif != "free" }
+    /// Was der Server zum Speichern der Reihenfolge braucht.
+    var payload: [[String: Any]] { rooms.map { ["id": $0.id, "name": $0.name, "focus": $0.focus ?? ""] as [String: Any] } }
     func isDone(_ r: RoomItem) -> Bool { r.done?[today] != nil }
 
     func load(_ name: String) async {
@@ -68,7 +70,7 @@ final class RoomsModel: ObservableObject {
         pending?.cancel()
         pending = Task {
             try? await Task.sleep(nanoseconds: 700_000_000)
-            if !Task.isCancelled { await save(rooms.map { ["id": $0.id, "name": $0.name, "focus": $0.focus ?? ""] }) }
+            if !Task.isCancelled { await save(payload) }
         }
     }
 
@@ -88,7 +90,11 @@ final class RoomsModel: ObservableObject {
         busy = true; error = nil
         defer { busy = false }
         do {
-            let r: RoomSheetResponse = try await api.request("POST", "api/rooms", body: ["site": site, "action": action, "room": room].merging(extra) { a, _ in a })
+            var body: [String: Any] = extra
+            body["site"] = site
+            body["action"] = action
+            body["room"] = room
+            let r: RoomSheetResponse = try await api.request("POST", "api/rooms", body: body)
             withAnimation(.schifta) { rooms = r.rooms }
             Haptics.notify(.success)
             return true
@@ -149,7 +155,7 @@ struct RoomsSection: View {
                 Text(T("Welcher Raum ist am wichtigsten?")).font(Typo.title).foregroundStyle(Palette.ink)
                 Text(T("Oben steht, womit dein Team anfängt. Du kannst das jeden Abend ändern.")).font(Typo.body).foregroundStyle(Palette.soft)
                 PrimaryButton(title: T("Durch das Objekt gehen"), isLoading: model.busy) { walk = true }
-                Button { Task { await model.save((model.info?.starter ?? []).map { ["name": $0] }) } } label: {
+                Button { Task { await model.save((model.info?.starter ?? []).map { ["name": $0] as [String: Any] }) } } label: {
                     Text(T("Mit einem Vorschlag starten")).font(Typo.strong).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 48)
                 }
                 .buttonStyle(PressStyle())
@@ -192,7 +198,7 @@ struct RoomsSection: View {
     private func add() {
         let n = adding.trimmingCharacters(in: .whitespaces)
         guard !n.isEmpty else { return }
-        Task { if await model.save(model.rooms.map { ["id": $0.id, "name": $0.name, "focus": $0.focus ?? ""] } + [["name": n]]) { adding = "" } }
+        Task { if await model.save(model.payload + [["name": n] as [String: Any]]) { adding = "" } }
     }
 
     private func row(_ i: Int, _ r: RoomItem) -> some View {
@@ -468,7 +474,7 @@ private struct RoomPage: View {
                     }
                     if let e = model.error { Text(e).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                     if model.canEdit {
-                        Button { Task { if await model.save(model.rooms.filter { $0.id != id }.map { ["id": $0.id, "name": $0.name, "focus": $0.focus ?? ""] }) { dismiss() } } } label: {
+                        Button { Task { if await model.save(model.payload.filter { $0["id"] as? String != id }) { dismiss() } } } label: {
                             Text(T("Raum entfernen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 48)
                         }
                         .buttonStyle(PressStyle())
@@ -557,7 +563,7 @@ struct EveningWalk: View {
                 Task {
                     let have = Set(model.rooms.map { $0.name.lowercased() })
                     let fresh = names.filter { !have.contains($0.lowercased()) }
-                    if await model.save(model.rooms.map { ["id": $0.id, "name": $0.name, "focus": $0.focus ?? ""] } + fresh.map { ["name": $0] }) { dismiss() }
+                    if await model.save(model.payload + fresh.map { ["name": $0] as [String: Any] }) { dismiss() }
                 }
             }
             }

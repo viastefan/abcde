@@ -256,8 +256,8 @@ struct AbsencesView: View {
                                     Text(p.name).font(Typo.strong).foregroundStyle(Palette.ink)
                                     GeometryReader { g in
                                         HStack(spacing: 2) {
-                                            Capsule().fill(Palette.ink).frame(width: g.size.width * (p.taken ?? 0) / all)
-                                            Capsule().fill(Palette.live).frame(width: g.size.width * (p.planned ?? 0) / all)
+                                            Capsule().fill(Palette.ink).frame(width: g.size.width * CGFloat((p.taken ?? 0) / all))
+                                            Capsule().fill(Palette.live).frame(width: g.size.width * CGFloat((p.planned ?? 0) / all))
                                             Spacer(minLength: 0)
                                         }
                                         .background(Palette.fill, in: Capsule()).clipShape(Capsule())
