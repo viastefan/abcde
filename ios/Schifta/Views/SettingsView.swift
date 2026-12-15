@@ -95,6 +95,7 @@ struct SettingsView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 32)
             }
+            .avenPullAtEnd(state.lens != .client)
             .pageBackground()
             .pageTitle(T("Mehr"))
             .toolbar { MenuToolbar(); PlusToolbar() }

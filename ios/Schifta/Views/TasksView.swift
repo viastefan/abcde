@@ -34,6 +34,7 @@ struct TasksView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
+        .avenPullAtEnd(state.lens != .client)
         .pageBackground()
         .pageTitle(T("Aufgaben"))
         .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }

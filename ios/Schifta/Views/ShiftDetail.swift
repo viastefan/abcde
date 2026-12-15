@@ -152,9 +152,8 @@ struct ShiftDetailSheet: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if isLive {
-                ShiftStatusPill(paused: active?.isPaused ?? false, accent: tint, onColor: false)
-            } else {
+            // Läuft die Schicht, sitzt der Stand eingelassen in der farbigen Karte darunter.
+            if !isLive {
                 Text(T("Geplant")).font(.pt(14, .heavy)).foregroundStyle(Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 8).background(Palette.fill, in: Capsule())
             }
@@ -197,6 +196,7 @@ struct ShiftDetailSheet: View {
 
     private func liveCard(_ shift: Shift) -> some View {
         VStack(alignment: .leading, spacing: 14) {
+            ShiftStatusPill(paused: shift.isPaused, accent: tint)
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 Text(Fmt.clock(ms: shift.netMs(now: context.date)))
                     .font(.pt(52, .heavy)).monospacedDigit()

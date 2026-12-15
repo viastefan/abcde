@@ -135,6 +135,7 @@ struct CalendarNativeView: View {
             .padding(.top, 20)
             .padding(.bottom, 120)
         }
+        .avenPullAtEnd(state.lens != .client)
         .pageBackground()
         .task(id: windowKey) { await load() }
         .task(id: cal.component(.year, from: selected)) {

@@ -48,6 +48,7 @@ struct TeamView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 120)
             }
+            .avenPullAtEnd(state.lens != .client)
             .pageBackground()
             .pageTitle(T("Team"))
             .toolbar { MenuToolbar(); PlusToolbar() }
@@ -271,6 +272,7 @@ struct SitesView: View {
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
+        .avenPullAtEnd(state.lens != .client)
         .pageBackground()
         .pageTitle(T("Objekte"))
         .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
