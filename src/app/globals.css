@@ -5252,3 +5252,12 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 @media (max-width: 1023.98px) { .au-root .au-sheet { border-radius: 48px 48px 0 0; } }
 /* Anmelden hell: Iris-Zeichen dunkel statt hell */
 .au-root .au-brand svg { filter: invert(1) brightness(.2); }
+
+
+/* Flächen hinter den App-Clips (Stefan, 15.12.2026): eigenes Material je Szene. */
+.flaeche { background-size: cover; background-position: center; box-shadow: 0 30px 60px -30px rgba(0,0,0,.35); }
+.flaeche-blau { background-image: url("/media/flaechen/blau.jpg"); background-color: #02051c; }
+.flaeche-violett { background-image: url("/media/flaechen/violett.jpg"); background-color: #4a1d8f; }
+.flaeche-gruen { background-image: url("/media/flaechen/gruen.jpg"); background-color: #0a2a24; }
+.flaeche-kupfer { background-image: url("/media/flaechen/kupfer.jpg"); background-color: #2a1006; }
+.flaeche-sand { background-image: url("/media/flaechen/sand.jpg"); background-color: #e7d4b5; }

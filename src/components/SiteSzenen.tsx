@@ -10,12 +10,14 @@ import { useT } from "@/lib/i18n/client";
  * Clips sind Aufnahmen der laufenden App (public/media/szenen), laden
  * erst beim Tipp und halten an, sobald sie aus dem Bild laufen.
  */
+// Flächen (Stefan, 15.12.2026): jede Szene auf eigenem Material —
+// gebürstetes Blau, Pinsel-Violett, Wasser-Grün, Kupfer, Sand (public/media/flaechen).
 const SZENEN = [
   { id: "schicht", ton: "blau", doc: "schicht-starten" },
-  { id: "aufgaben", ton: "hell", doc: "aufgaben-rundgaenge" },
-  { id: "material", ton: "gelb", doc: "" },
-  { id: "live", ton: "blau", doc: "standort" },
-  { id: "zettel", ton: "hell", doc: "stundenzettel" },
+  { id: "aufgaben", ton: "violett", doc: "aufgaben-rundgaenge" },
+  { id: "material", ton: "gruen", doc: "" },
+  { id: "live", ton: "kupfer", doc: "standort" },
+  { id: "zettel", ton: "sand", doc: "stundenzettel" },
 ] as const;
 
 function Clip({ id, label }: { id: string; label: string }) {
@@ -124,7 +126,7 @@ export default function SiteSzenen() {
               </Link>
             )}
           </div>
-          <div className={`szene-stage szene-${s.ton} relative mx-auto w-full max-w-[480px] rounded-[44px] px-10 pt-10 sm:px-14 sm:pt-14`}>
+          <div className={`szene-stage flaeche flaeche-${s.ton} relative mx-auto w-full max-w-[480px] rounded-[44px] px-10 pt-10 sm:px-14 sm:pt-14`}>
             <Clip id={s.id} label={`${t("site.szene.play")}: ${t(`site.szene.${s.id}`)}`} />
           </div>
         </section>
