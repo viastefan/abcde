@@ -132,7 +132,11 @@ data class ScheduleEntry(
     val title: String = "",
     val label: String? = null,
     val note: String? = null,
-)
+    val assignedBy: String? = null,
+    val createdAt: String? = null,
+) {
+    val place: String get() = (label?.takeIf { it.isNotBlank() } ?: title).trim()
+}
 
 @Serializable data class ScheduleResponse(val entries: List<ScheduleEntry> = emptyList())
 

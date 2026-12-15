@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Grund des iOS-Icons (aus icon-1024.png gemessen, siehe tools/make-icon.py; zuletzt einfarbig #2563EB). -->
+<!-- Grund des iOS-Icons (aus icon-1024.png gemessen, siehe tools/make-icon.py; weiß auf Orange). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient
         android:angle="270"

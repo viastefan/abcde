@@ -163,6 +163,15 @@ fun ShiftSection(vm: MainViewModel) {
     val today = Fmt.today()
     val doneToday = shifts.orEmpty().filter { !it.isActive && Fmt.localDate(it.startAt) == today }
     val planToday = schedule.orEmpty().filter { it.date == Fmt.dayKey(today) }.sortedBy { it.startTime }
+    // Jede beendete Schicht hakt genau einen Einsatz ab, den es da schon gab (wie Clock.tsx und TodayContainer.swift).
+    val doneIds = buildSet {
+        doneToday.sortedBy { it.startAt }.forEach { s ->
+            planToday.firstOrNull { e ->
+                e.id !in this && e.place.equals(s.label.orEmpty().trim(), ignoreCase = true) && (e.createdAt == null || e.createdAt <= (s.endAt ?: ""))
+            }?.let { add(it.id) }
+        }
+    }
+    val openToday = planToday.filter { it.id !in doneIds }
     val siteNames = company?.company?.sites.orEmpty().map { it.name }.filter { it.isNotBlank() }.distinct()
 
     var label by rememberSaveable { mutableStateOf(vm.settings.lastLabel) }
@@ -205,12 +214,14 @@ fun ShiftSection(vm: MainViewModel) {
         }
     }
 
-    if (planToday.isNotEmpty()) {
+    if (openToday.isNotEmpty()) {
         VSpace(28.dp)
         SectionTitle(stringResource(R.string.today_plan))
         VSpace(12.dp)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            planToday.forEach { PlanCard(it) }
+            openToday.forEach { e ->
+                PlanCard(e, onStart = if (active == null && !busy) ({ gate.run { withLocation -> vm.startShift(e.place, withLocation) } }) else null)
+            }
         }
     }
 
@@ -260,7 +271,7 @@ private fun IdleCard(
             VSpace(28.dp)
         }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            // Start-Taste: Schifta-Blau im Hellen, Bone im Dunkeln — nie schwarz.
+            // Start-Taste: Orange wie in der iPhone-App.
             Box(
                 modifier = Modifier
                     .size(136.dp)
@@ -402,8 +413,9 @@ fun ShiftCard(shift: Shift, showDay: String? = null) {
     }
 }
 
+/** [onStart]: startet genau diesen Einsatz, ohne erst ein Objekt zu wählen. */
 @Composable
-fun PlanCard(entry: ScheduleEntry) {
+fun PlanCard(entry: ScheduleEntry, onStart: (() -> Unit)? = null) {
     val c = Schifta.colors
     SoftCard(padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp)) {
         Text(
@@ -419,6 +431,14 @@ fun PlanCard(entry: ScheduleEntry) {
         val extra = listOfNotNull(entry.label?.takeIf { it.isNotBlank() && it != entry.title }, entry.note?.takeIf { it.isNotBlank() })
         if (extra.isNotEmpty()) {
             Text(extra.joinToString("\n"), style = MaterialTheme.typography.bodyMedium, color = c.soft)
+        }
+        if (onStart != null) {
+            VSpace(12.dp)
+            QuietButton(
+                text = stringResource(R.string.start_shift),
+                onClick = onStart,
+                leading = { Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(22.dp)) },
+            )
         }
     }
 }

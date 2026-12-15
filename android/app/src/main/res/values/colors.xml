@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="paper">#F4F3EE</color>
-    <color name="schifta_blue">#2545D3</color>
-    <color name="icon_top">#2563EB</color>
-    <color name="icon_bottom">#2563EB</color>
+    <color name="paper">#FFFFFF</color>
+    <color name="schifta_orange">#C2581F</color>
+    <color name="icon_top">#E7783E</color>
+    <color name="icon_bottom">#C2581F</color>
     <bool name="light_bars">true</bool>
 </resources>

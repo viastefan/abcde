@@ -84,7 +84,7 @@ export async function POST(req: Request) {
     if (done.length) await logActions(me, company, done, true);
     return NextResponse.json({
       reply:
-        [done.length ? `Erledigt — ${done.join(" · ")}` : "", failed.length ? `Nicht ausgeführt: ${failed.join(" · ")}` : ""]
+        [done.length ? `Erledigt: ${done.join(" · ")}` : "", failed.length ? `Nicht ausgeführt: ${failed.join(" · ")}` : ""]
           .filter(Boolean)
           .join("\n") || "Es gab nichts auszuführen.",
       actions: done,

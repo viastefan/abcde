@@ -188,7 +188,7 @@ export async function runBackgroundJobs(): Promise<JobReport> {
           userEmail: user.email,
           kind: "shift.reminder",
           title: `Schicht um ${entry.startTime} Uhr`,
-          body: `${entry.title}${entry.label ? ` — ${entry.label}` : ""}. Start in ${diff} Minuten.`,
+          body: `${entry.title}${entry.label ? `, ${entry.label}` : ""}. Start in ${diff} Minuten.`,
         });
         await putJson(markerPath, { at: new Date().toISOString() });
         sent += 1;

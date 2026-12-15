@@ -16,9 +16,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
- * Schifta-Farbwelt (Quelle: `src/app/globals.css`). Warme Neutraltöne,
- * Primär-Blau, Kornblume, Live-Azur, Gelb als kleiner Akzent.
- * Kein Grün, kein Orange. Kein Material You (keine dynamischen Farben).
+ * Schifta-Farbwelt wie iOS und Web (Stefan, 15.12.2026): weißer Grund, graue
+ * Karten, Schwarz für Text, Orange für alles, was läuft oder startet.
+ * Kein Material You (keine dynamischen Farben).
  */
 @Immutable
 data class SchiftaColors(
@@ -28,7 +28,7 @@ data class SchiftaColors(
     val ink: Color,
     val soft: Color,
     val faint: Color,
-    /** Akzent: Primär-Blau im Hellen, Kornblume im Dunkeln. */
+    /** Akzent: Orange, im Dunkeln heller. */
     val accent: Color,
     val accentSoft: Color,
     /** Status „läuft / anwesend / erledigt". */
@@ -40,52 +40,52 @@ data class SchiftaColors(
     /** Die eine Haupttaste: dunkel im Hellen, hell im Dunkeln. */
     val buttonBg: Color,
     val buttonFg: Color,
-    /** Start-Taste: Schifta-Blau im Hellen (nie schwarz), Bone im Dunkeln. */
+    /** Start-Taste: Orange. */
     val startBg: Color,
     val startFg: Color,
     val isDark: Boolean,
 )
 
-private val Blue = Color(0xFF2545D3)
-private val Cornflower = Color(0xFF8AAFF6)
+private val Orange = Color(0xFFC2581F)
+private val OrangeLight = Color(0xFFF08A4B)
 
 val LightSchifta = SchiftaColors(
-    paper = Color(0xFFF4F3EE),
-    card = Color(0xFFFFFFFF),
-    fill = Color(0xFFEBE8DD),
-    ink = Color(0xFF171410),
-    soft = Color(0xFF4E4C45),
-    faint = Color(0xFF6F6C61),
-    accent = Blue,
-    accentSoft = Color(0xFFDFE5F0),
-    live = Color(0xFF1A8CFF),
-    pause = Cornflower,
+    paper = Color(0xFFFFFFFF),
+    card = Color(0xFFF5F5F7),
+    fill = Color(0xFFE9E9EE),
+    ink = Color(0xFF1D1D1F),
+    soft = Color(0xFF6E6E73),
+    faint = Color(0xFF75757A),
+    accent = Orange,
+    accentSoft = Color(0xFFFBEDE4),
+    live = Color(0xFFC2581F),
+    pause = Color(0xFFB7ACA2),
     yellow = Color(0xFFF2C94C),
-    danger = Color(0xFFC81E1E),
-    buttonBg = Color(0xFF171410),
-    buttonFg = Color(0xFFF4F3EE),
-    startBg = Blue,
+    danger = Color(0xFFC93A22),
+    buttonBg = Color(0xFF1D1D1F),
+    buttonFg = Color(0xFFFFFFFF),
+    startBg = Orange,
     startFg = Color(0xFFFFFFFF),
     isDark = false,
 )
 
 val DarkSchifta = SchiftaColors(
-    paper = Color(0xFF1A1917),
-    card = Color(0xFF24221F),
-    fill = Color(0xFF2E2B27),
+    paper = Color(0xFF141412),
+    card = Color(0xFF1F1E1B),
+    fill = Color(0xFF2A2824),
     ink = Color(0xFFF3F0E8),
-    soft = Color(0xFFC9C3B6),
+    soft = Color(0xFFB9B4A9),
     faint = Color(0xFFA39D90),
-    accent = Cornflower,
-    accentSoft = Color(0xFF2B3142),
-    live = Color(0xFF5EB0FF),
-    pause = Cornflower,
+    accent = OrangeLight,
+    accentSoft = Color(0xFF3A261A),
+    live = Color(0xFFF08A4B),
+    pause = Color(0xFFB7ACA2),
     yellow = Color(0xFFF2C94C),
     danger = Color(0xFFFF8A80),
     buttonBg = Color(0xFFF3F0E8),
-    buttonFg = Color(0xFF1A1917),
-    startBg = Color(0xFFF3F0E8),
-    startFg = Color(0xFF1A1917),
+    buttonFg = Color(0xFF141412),
+    startBg = Orange,
+    startFg = Color(0xFFFFFFFF),
     isDark = true,
 )
 
@@ -101,7 +101,7 @@ object Schifta {
 private fun scheme(c: SchiftaColors) = if (c.isDark) {
     darkColorScheme(
         primary = c.accent, onPrimary = c.paper, primaryContainer = c.accentSoft, onPrimaryContainer = c.ink,
-        inversePrimary = Blue,
+        inversePrimary = Orange,
         secondary = c.soft, onSecondary = c.paper, secondaryContainer = c.fill, onSecondaryContainer = c.ink,
         tertiary = c.live, onTertiary = c.paper, tertiaryContainer = c.accentSoft, onTertiaryContainer = c.ink,
         background = c.paper, onBackground = c.ink, surface = c.paper, onSurface = c.ink,
@@ -116,7 +116,7 @@ private fun scheme(c: SchiftaColors) = if (c.isDark) {
 } else {
     lightColorScheme(
         primary = c.accent, onPrimary = Color.White, primaryContainer = c.accentSoft, onPrimaryContainer = c.ink,
-        inversePrimary = Cornflower,
+        inversePrimary = OrangeLight,
         secondary = c.soft, onSecondary = c.paper, secondaryContainer = c.fill, onSecondaryContainer = c.ink,
         tertiary = c.live, onTertiary = Color.White, tertiaryContainer = c.accentSoft, onTertiaryContainer = c.ink,
         background = c.paper, onBackground = c.ink, surface = c.paper, onSurface = c.ink,

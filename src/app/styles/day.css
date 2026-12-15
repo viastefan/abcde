@@ -373,8 +373,6 @@
   .dc-head p { font-size: 16.5px; margin-top: 4px; }
         .dc-cal { width: 54px; height: 54px; }
   .dc-card { padding: 30px; border-radius: 34px; }
-  .dc-obj { gap: 18px; }
-  .dc-obj b { font-size: 30px; }
   .dc-obj span span { font-size: 16.5px; }
   .dc-body { margin-top: 34px; }
   .dc-time { font-size: 84px; }

@@ -55,7 +55,7 @@ export async function POST(req: Request) {
           while (d <= end && out.length < 24) {
             const label = d.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
             out.push({
-              description: `Monatspauschale ${label}${contract.site ? ` — ${contract.site}` : ""}`,
+              description: `Monatspauschale ${label}${contract.site ? `, ${contract.site}` : ""}`,
               hours: 1,
               rate: contract.monthlyFee!,
               amount: contract.monthlyFee!,
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
       year: "numeric",
     });
     return {
-      description: `Arbeitszeit ${date}${s.label ? ` — ${s.label}` : ""}`,
+      description: `Arbeitszeit ${date}${s.label ? `, ${s.label}` : ""}`,
       hours,
       rate: contract.hourlyRate,
       amount: round2(hours * contract.hourlyRate),

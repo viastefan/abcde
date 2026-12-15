@@ -445,7 +445,7 @@ export async function decide(opts: {
     companyId: rel.companyId,
     kind: "assignment",
     title: opts.accept ? "Dein Wunsch wurde übernommen" : "Dein Wunsch wurde nicht übernommen",
-    body: entry ? `${entry.label || entry.title} am ${fmt(entry.date)} — ${opts.accept ? message : "Der Einsatz bleibt wie geplant."}` : message,
+    body: entry ? `${entry.label || entry.title} am ${fmt(entry.date)}: ${opts.accept ? message : "Der Einsatz bleibt wie geplant."}` : message,
   }).catch(() => undefined);
   return { ok: true, message };
 }

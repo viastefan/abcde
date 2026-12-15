@@ -69,7 +69,7 @@ async function flagAdmin(opts: {
     companyId: opts.company.id,
     kind: "geo.flag",
     title: "Start außerhalb des Einsatzorts",
-    body: `${opts.me.name} hat ${opts.flag.at === "start" ? "im Einsatz" : "beendet"} — ${opts.flag.distanceM} m von „${opts.flag.siteName}" entfernt (Radius ${opts.flag.radiusM} m). Die Schicht läuft normal weiter.`,
+    body: `${opts.me.name} hat ${opts.flag.at === "start" ? "im Einsatz" : "beendet"}, ${opts.flag.distanceM} m von „${opts.flag.siteName}" entfernt (Radius ${opts.flag.radiusM} m). Die Schicht läuft normal weiter.`,
   });
 }
 

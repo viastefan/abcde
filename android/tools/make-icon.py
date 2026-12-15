@@ -3,7 +3,7 @@
 
 Aufruf (im Ordner android/):  python3 tools/make-icon.py
 Braucht Pillow. Liest ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png,
-loest das weisse Zeichen vom blauen Verlauf und legt es mittig in die sichere
+loest das weisse Zeichen vom orangen Verlauf und legt es mittig in die sichere
 Zone (60 von 108 dp). Die Verlaufsfarben oben/unten werden ausgegeben — sie
 gehoeren nach res/values/colors.xml (icon_top, icon_bottom).
 """
@@ -11,7 +11,8 @@ from pathlib import Path
 from PIL import Image
 
 root = Path(__file__).resolve().parents[2]
-src = Image.open(root / "ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png").convert("RGB")
+import sys
+src = Image.open(sys.argv[1] if len(sys.argv) > 1 else root / "ios/Schifta/Assets.xcassets/AppIcon.appiconset/icon-1024.png").convert("RGB")
 w, h = src.size
 px = src.load()
 out = Image.new("RGBA", (w, h), (255, 255, 255, 0))

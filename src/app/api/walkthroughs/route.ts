@@ -152,7 +152,7 @@ export async function PATCH(req: Request) {
         companyId: company.id,
         kind: "report",
         title: "Neuer Rundgang-Bericht",
-        body: `${user.name} hat den Rundgang „${walk.title}" abgeschlossen — ${walk.entries.length} Punkte, ${counts.dringend} dringend.`,
+        body: `${user.name} hat den Rundgang „${walk.title}" abgeschlossen: ${walk.entries.length} Punkte, ${counts.dringend} dringend.`,
       });
     }
     return NextResponse.json({ walk });

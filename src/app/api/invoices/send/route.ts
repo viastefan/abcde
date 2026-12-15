@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const pdf = await invoicePdf(invoice, user.name);
   const sent = await sendMail({
     to,
-    subject: `Rechnung ${invoice.number} — ${formatEuro(invoice.totalGross)}`,
+    subject: `Rechnung ${invoice.number}, ${formatEuro(invoice.totalGross)}`,
     html: mailLayout({
       headline: `Rechnung ${invoice.number}`,
       preheader: `Rechnung über ${formatEuro(invoice.totalGross)} — als PDF im Anhang.`,
