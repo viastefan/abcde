@@ -42,10 +42,11 @@ export default function DayWages({ home = false, side = false, day: fixed, only,
     window.addEventListener("schifta:live-tick", on);
     return () => window.removeEventListener("schifta:live-tick", on);
   }, [load]);
-  async function round(r: DayRow, action: "round" | "unround") {
+  /** Aufrunden gibt es nicht mehr (Stefan, 15.12.2026), Früheres lässt sich noch zurücknehmen. */
+  async function undo(r: DayRow) {
     setBusy(r.id);
     setErr("");
-    const x = await fetch("/api/timesheet", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, shift: r.id, email: r.email }) }).catch(() => null);
+    const x = await fetch("/api/timesheet", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "unround", shift: r.id, email: r.email }) }).catch(() => null);
     if (!x?.ok) setErr((await x?.json().catch(() => null))?.error || t("sd.failed"));
     await load();
     setBusy("");
@@ -87,9 +88,9 @@ export default function DayWages({ home = false, side = false, day: fixed, only,
                 </span>
                 <span className="dw-sum"><b>{r.wage !== undefined ? eur(r.wage) : dur(r.minutes)}</b>{r.wage !== undefined ? dur(r.minutes) : ""}{r.goodwill ? ` + ${r.goodwill.minutes} min` : ""}</span>
               </button>
-              {!d.lead ? null : !r.locked && r.roundTo ? <button type="button" className="dw-up" disabled={busy === r.id} onClick={() => void round(r, "round")}>{t("dw.round", { n: r.roundTo })}</button> : !r.locked && r.goodwill ? <button type="button" className="dw-up is-on" disabled={busy === r.id} onClick={() => void round(r, "unround")}>{t("dw.rounded")}</button> : null}
+              {d.lead && !r.locked && r.goodwill ? <button type="button" className="dw-up is-on" disabled={busy === r.id} onClick={() => void undo(r)}>{t("dw.rounded")}</button> : null}
             </div>
-            {open === r.id && <ShiftEvents key={`${r.id}${r.goodwill?.minutes || 0}`} id={r.id} email={r.email} />}
+            {open === r.id && <ShiftEvents key={`${r.id}${r.goodwill?.minutes || 0}`} id={r.id} email={r.email} label={r.label} />}
           </li>
         ))}
       </ul>

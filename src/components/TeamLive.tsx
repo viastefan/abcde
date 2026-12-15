@@ -227,52 +227,22 @@ export default function TeamLive({
         </div>
 
         <div className="tm-card mt-4 rounded-[30px] p-4">
-        {live.length > 0 && (
-          <ul className="flex flex-col gap-2">
-            {live.map((p) => (
-              <li key={p.email}>
-                <button
-                  type="button"
-                  onClick={() => setDetail(p)}
-                  aria-label={`${p.name}: ${statusText(p)}`}
-                  className="tm-row flex w-full items-center gap-3.5 rounded-[22px] py-3 pl-3 pr-4 text-left transition active:scale-[0.99]"
-                >
-                  <span className={`tm-face shrink-0 rounded-full ${p.paused ? "is-paused" : "is-live"}`}>
-                    <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={44} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[17px] font-extrabold tracking-tight">{firstName(p.name)}</span>
-                    <span className="mt-0.5 block truncate text-[16px] font-semibold text-soft">
-                      {p.paused ? "Pause" : p.site || "im Einsatz"}
-                    </span>
-                  </span>
-                  {p.since && (
-                    <span className={`shrink-0 text-[20px] font-extrabold tabular-nums tracking-tight ${p.paused ? "tm-time-pause" : "tm-time"}`}>
-                      {runLabel(p.since)}
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {/* Wer gerade nicht arbeitet: leise Gesichter-Leiste, Tipp zeigt
-            den Status (heute frei, startet um …). */}
-        {off.length > 0 && (
-          <div data-hscroll className={`-mx-4 flex gap-3 overflow-x-auto px-4 ${live.length ? "mt-4" : ""} pb-1 pt-1 [scrollbar-width:none]`}>
-            {off.map((p) => (
+        {/* Wie in der App: alle Gesichter in einer Reihe, wer arbeitet steht vorn
+            mit Ring. Ein Tipp zeigt, wo und seit wann. */}
+        {people.length > 0 && (
+          <div data-hscroll className="-mx-4 flex gap-4 overflow-x-auto px-4 py-1 [scrollbar-width:none]">
+            {[...live, ...off].map((p) => (
               <button
                 key={p.email}
                 type="button"
                 onClick={() => setDetail(p)}
                 aria-label={`${p.name}: ${statusText(p)}`}
-                className="tm-person is-off flex w-[64px] shrink-0 flex-col items-center gap-1.5 transition active:scale-95"
+                className="tm-person flex w-[72px] shrink-0 flex-col items-center gap-1.5 transition active:scale-95"
               >
-                <span className="tm-face rounded-full">
-                  <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={48} />
+                <span className={`tm-face rounded-full ${p.live ? (p.paused ? "is-paused" : "is-live") : ""}`}>
+                  <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={56} />
                 </span>
-                <span className="w-full truncate text-center text-[15px] font-bold">{p.nextStart || firstName(p.name)}</span>
+                <span className="w-full truncate text-center text-[15px] font-semibold text-soft">{firstName(p.name)}</span>
               </button>
             ))}
           </div>

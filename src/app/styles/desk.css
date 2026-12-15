@@ -5,8 +5,7 @@
       keine eigene Zeile, der Inhalt beginnt auf Höhe des Plus. */
 @media (min-width: 1024px) {
   .sb-page .page-w,
-  .sb-page .page-w-bar { max-width: 62rem; padding-inline: 3rem; }
-  .sb-page .page-w.obj-wide { max-width: 74rem; }
+  .sb-page .page-w-bar { max-width: 82rem; padding-inline: 2.75rem; }
 
   .sb-page .glass-header { padding-bottom: 0; height: 0; }
   .sb-page .glass-header::before,
@@ -16,27 +15,23 @@
   .sb-page .top-row.top-row { position: static; }
   .sb-page .top-wrap { padding-top: 0; }
   .sb-page .top-row { height: 0; }
-  .sb-page .top-plus { position: absolute; right: 28px; top: 28px; margin: 0; }
+  .sb-page .top-plus { position: absolute; right: 2.75rem; top: 24px; margin: 0; }
   .sb-page .top-plus > button {
-    width: 56px; height: 56px;
-    background: var(--color-fill); color: var(--color-ink); border: 0;
-    -webkit-backdrop-filter: none; backdrop-filter: none;
-    box-shadow: 0 10px 26px -14px rgb(0 0 0 / .3);
+    /* Liquid Glass wie in der App: klar, heller Rand, der Inhalt läuft sichtbar darunter durch. */
+    width: 48px; height: 48px;
+    background: linear-gradient(160deg, rgb(255 255 255 / .78), rgb(255 255 255 / .42)); color: var(--color-ink); border: 0;
+    -webkit-backdrop-filter: blur(18px) saturate(1.9); backdrop-filter: blur(18px) saturate(1.9);
+    box-shadow: inset 0 0 0 .75px rgb(255 255 255 / .9), inset 0 -6px 12px -8px rgb(0 0 0 / .1), 0 0 0 .75px rgb(0 0 0 / .05), 0 10px 26px -10px rgb(0 0 0 / .24);
     transition: transform .3s cubic-bezier(.32,.72,0,1), box-shadow .3s;
   }
-  .sb-page .top-plus > button svg { width: 24px; height: 24px; }
+  .sb-page .top-plus > button svg { width: 21px; height: 21px; }
+  .dark .sb-page .top-plus > button { background: linear-gradient(160deg, rgb(255 255 255 / .2), rgb(255 255 255 / .07)); box-shadow: inset 0 0 0 .75px rgb(255 255 255 / .22), 0 10px 26px -10px rgb(0 0 0 / .6); }
   .sb-page .top-plus > button:hover { transform: rotate(90deg); }
   /* Die Überschrift steht wieder tiefer, mit Luft nach oben. */
   .sb-page .view-in.page-w { padding-top: 5.4rem; }
 }
-/* Neben der Spalte ist kein Platz fürs Plus: der Inhalt lässt rechts eine
-   Bahn frei, nichts läuft je darunter. */
-@media (min-width: 1024px) and (max-width: 1399px) {
-  .sb-page .view-in.page-w { padding-right: 6.4rem; }
-}
-@media (min-width: 1024px) and (max-width: 1640px) {
-  .sb-page .view-in.page-w.obj-wide { padding-right: 6.6rem; }
-}
+/* Das Plus schwebt als Glas über dem Inhalt, wie in der App. Die Spalte nutzt
+   dafür die ganze Breite (Stefan, 15.12.2026: „Container breiter"). */
 
 /* ── Plus-Blatt (PlusHub) ── */
 .ph-layer { position: fixed; inset: 0; z-index: 85; }

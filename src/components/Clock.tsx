@@ -1088,10 +1088,20 @@ export default function Clock({
   const endedToday = allShifts
     .filter((s) => s.status === "done" && s.endAt && new Date(s.endAt).toDateString() === new Date().toDateString())
     .map((s) => ({ id: s.id, name: s.label?.trim() || "", startAt: s.startAt, endAt: s.endAt! }));
-  const isOpenEntry = (e: ScheduleEntry) => !doneToday.has(entryName(e).toLowerCase());
+  /* Jede beendete Schicht hakt genau EINEN Einsatz ab, und nur einen, den es da schon gab.
+     Teilt die Leitung danach denselben Ort noch einmal ein, steht er frisch hier. */
+  const doneIds = new Set<string>();
+  for (const s of [...endedToday].sort((a, b) => a.startAt.localeCompare(b.startAt))) {
+    const hit = todayEntries.find((e) => !doneIds.has(e.id) && entryName(e).toLowerCase() === s.name.toLowerCase() && (!e.createdAt || e.createdAt <= s.endAt));
+    if (hit) doneIds.add(hit.id);
+  }
+  const isOpenEntry = (e: ScheduleEntry) => !doneIds.has(e.id);
+  /** Was jetzt dran ist, kommt vor dem, dessen Zeit schon um ist. */
+  const hmNow = new Date().toTimeString().slice(0, 5);
+  const nextOpen = todayEntries.find((e) => isOpenEntry(e) && (!e.endTime || e.endTime < e.startTime || e.endTime > hmNow)) || todayEntries.find(isOpenEntry) || null;
   const currentEntry: ScheduleEntry | null = active
     ? todayEntries.find((e) => entryName(e).toLowerCase() === (activeObjectName || "").trim().toLowerCase()) || null
-    : todayEntries.find((e) => e.id === pickedEntry && isOpenEntry(e)) || (label.trim() && !doneToday.has(label.trim().toLowerCase()) ? null : todayEntries.find(isOpenEntry) || null);
+    : todayEntries.find((e) => e.id === pickedEntry && isOpenEntry(e)) || (label.trim() && !doneToday.has(label.trim().toLowerCase()) && !todayEntries.some((e) => entryName(e).toLowerCase() === label.trim().toLowerCase()) ? null : nextOpen);
 
   /* Vor dem Start: Zeigt das Eingabe-Label auf ein bekanntes Objekt,
      steht dessen Karte schon oben (Orientierung vor dem Start). */
@@ -1121,12 +1131,6 @@ export default function Clock({
      automatisch dorthin — wenn der Schalter an ist. Manuelles
      Wechseln bleibt jederzeit möglich und gilt bis zum nächsten
      Einsatz in einem anderen Projekt. */
-  const weekMs = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-    return allShifts.filter((s) => new Date(s.startAt).getTime() >= d.getTime()).reduce((sum, s) => sum + netMs(s), 0);
-  }, [allShifts]);
   const dayCrew: DayCrew[] = active
     ? crew.filter((m) => m.live).map((m) => ({ name: m.name, email: m.email, avatarUrl: m.avatarUrl, paused: m.paused, me: m.email.toLowerCase() === active.userEmail.toLowerCase() }))
     : [];
@@ -1198,7 +1202,7 @@ export default function Clock({
         <DayCard
           shift={active || null}
           entries={todayEntries}
-          doneNames={doneToday}
+          doneIds={doneIds}
           ended={endedToday}
           current={currentEntry}
           objectName={active ? activeObjectName || "" : currentEntry ? entryName(currentEntry) : doneToday.has(label.trim().toLowerCase()) ? "" : label.trim()}
@@ -1209,13 +1213,16 @@ export default function Clock({
           pausedAt={openBreak ? clockTime(openBreak.startAt) : ""}
           crew={dayCrew}
           map={mapMarkers.length > 0 ? <GoogleMap markers={mapMarkers} height={190} plain /> : null}
-          sumToday={formatDuration(todayMs)}
-          sumWeek={formatDuration(weekMs)}
           busy={busy}
           rowRef={timerRowRef}
           onSelect={(e) => {
             setPickedEntry(e.id);
             setLabel(entryName(e));
+          }}
+          onStartEntry={(e) => {
+            setPickedEntry(e.id);
+            setLabel(entryName(e));
+            void act("start", entryName(e));
           }}
           onOpen={(e) =>
             e

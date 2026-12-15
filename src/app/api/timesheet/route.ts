@@ -7,7 +7,7 @@ import { berlinDateStr } from "@/lib/planist";
 import { logShiftEvent } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
 import { getJson, updateJson } from "@/lib/store";
-import { dayRows, rangeRows, shiftEvents, shiftPath, toFullHour } from "@/lib/timesheet";
+import { dayRows, rangeRows, shiftEvents, shiftPath } from "@/lib/timesheet";
 import type { Shift } from "@/lib/types";
 import { belongsTo } from "@/lib/workdata";
 
@@ -48,7 +48,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const w = await who();
-  if (!w?.lead) return NextResponse.json({ error: "Aufrunden kann nur die Leitung." }, { status: 403 });
+  if (!w?.lead) return NextResponse.json({ error: "Das kann nur die Leitung." }, { status: 403 });
   const b = await req.json().catch(() => ({}));
   const email = String(b.email || "").toLowerCase();
   const id = String(b.shift || "");
@@ -56,19 +56,16 @@ export async function POST(req: Request) {
   if (!cur || !(await belongsTo(w.lead.id, email, cur))) return NextResponse.json({ error: "Diese Schicht gibt es nicht." }, { status: 404 });
   if (cur.status !== "done") return NextResponse.json({ error: "Die Schicht läuft noch." }, { status: 409 });
   if (cur.approval?.status === "freigegeben") return NextResponse.json({ error: "Schon freigegeben und gesperrt." }, { status: 409 });
-  const minutes = b.action === "unround" ? 0 : toFullHour(cur);
-  if (b.action !== "unround" && (!minutes || cur.goodwill)) return NextResponse.json({ error: "Da gibt es nichts aufzurunden." }, { status: 409 });
-  const at = new Date().toISOString();
+  if (b.action !== "unround" || !cur.goodwill) return NextResponse.json({ error: "Aufrunden gibt es nicht mehr." }, { status: 410 });
   const next = await updateJson<Shift>(shiftPath(email, id), (s) => {
     if (!s || s.approval?.status === "freigegeben") return undefined;
     const { goodwill: _old, ...rest } = s;
     void _old;
-    return minutes ? { ...rest, goodwill: { minutes, by: w.me.email.toLowerCase(), byName: w.me.name, at } } : rest;
+    return rest;
   });
   if (!next) return NextResponse.json({ error: "Diese Schicht gibt es nicht." }, { status: 404 });
-  const text = minutes ? `${minutes} min auf die volle Stunde aufgerundet` : "Aufrunden zurückgenommen";
+  const text = "Aufrunden zurückgenommen";
   await logShiftEvent({ email: w.me.email, name: w.me.name }, next, "shift.edit", `Kulanz: ${text}`).catch(() => undefined);
   await recordAudit({ actorEmail: w.me.email, actorName: w.me.name, targetEmail: email, action: "time.goodwill", summary: `${next.label || "Schicht"} vom ${berlinDateStr(next.startAt)}: ${text}` });
-  if (minutes && email !== w.me.email.toLowerCase()) await notifyUser({ userEmail: email, companyId: w.lead.id, kind: "time.decision", title: "Auf die volle Stunde aufgerundet", body: `${w.me.name.split(" ")[0]} schenkt dir ${minutes} min in ${next.label || "deiner Schicht"}. Danke für deine Arbeit.` }).catch(() => undefined);
-  return NextResponse.json({ ok: true, goodwill: next.goodwill });
+  return NextResponse.json({ ok: true });
 }

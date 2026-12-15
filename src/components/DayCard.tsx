@@ -59,7 +59,7 @@ export function StatusPill({ paused }: { paused: boolean }) {
 export default function DayCard({
   shift,
   entries,
-  doneNames,
+  doneIds,
   ended,
   current,
   objectName,
@@ -70,11 +70,10 @@ export default function DayCard({
   pausedAt,
   crew,
   map,
-  sumToday,
-  sumWeek,
   busy,
   rowRef,
   onSelect,
+  onStartEntry,
   onOpen,
   onCalendar,
   onStart,
@@ -85,8 +84,8 @@ export default function DayCard({
   shift: Shift | null;
   /** Alle eigenen Einsätze von heute. */
   entries: ScheduleEntry[];
-  /** Heute abgeschlossene Objekte (klein geschrieben). */
-  doneNames: Set<string>;
+  /** Einsätze von heute, die schon gearbeitet sind (Ids). */
+  doneIds: Set<string>;
   /** Heute beendete Schichten; jede bleibt fünf Minuten als kleine Zeile stehen. */
   ended: { id: string; name: string; startAt: string; endAt: string }[];
   /** Der Einsatz, der in der großen Karte steht. */
@@ -99,11 +98,11 @@ export default function DayCard({
   pausedAt: string;
   crew: DayCrew[];
   map: ReactNode;
-  sumToday: string;
-  sumWeek: string;
   busy: boolean;
   rowRef: React.Ref<HTMLDivElement>;
   onSelect: (e: ScheduleEntry) => void;
+  /** Startet genau diesen Einsatz, ohne Umweg über die große Karte. */
+  onStartEntry: (e: ScheduleEntry) => void;
   onOpen: (e: ScheduleEntry | null) => void;
   onCalendar: () => void;
   onStart: () => void;
@@ -112,16 +111,17 @@ export default function DayCard({
   onEnd: () => void;
 }) {
   const { t, locale } = useT();
+  const isNew = (e: ScheduleEntry) => Boolean(e.assignedBy) && e.assignedBy!.toLowerCase() !== e.userEmail.toLowerCase() && now - Date.parse(e.createdAt) < 6 * 3600_000;
   const look = useSiteLook(objectName || undefined);
   const colorOf = useSiteColors();
   const paused = shift?.status === "paused";
   const nameOf = (e: ScheduleEntry) => (e.label || e.title || "").trim();
   const range = (e: ScheduleEntry) => (e.endTime ? `${e.startTime}–${e.endTime}` : e.startTime);
-  const done = entries.filter((e) => doneNames.has(nameOf(e).toLowerCase())).length;
+  const done = entries.filter((e) => doneIds.has(e.id)).length;
   const allDone = !shift && entries.length > 0 && done === entries.length;
   // Ist alles fertig, stehen alle Einsätze des Tages als Zeilen darunter.
   // Fertiges wandert nach fünf Minuten in die Zeiten (Stefan, 15.12.2026).
-  const others = entries.filter((e) => e.id !== current?.id && !doneNames.has(nameOf(e).toLowerCase()));
+  const others = entries.filter((e) => e.id !== current?.id && !doneIds.has(e.id));
   const [now, setNow] = useState(() => Date.now());
   /** Nur die Taste, die man gedrückt hat, zeigt den Wartetext. */
   const [ending, setEnding] = useState(false);
@@ -139,12 +139,9 @@ export default function DayCard({
       <header className="dc-head">
         <div className="min-w-0">
           <h2>{t("common.today")}</h2>
-          <p>{day}{entries.length > 1 && done > 0 && !allDone ? <em>{t("day.doneCount", { done, total: entries.length })}</em> : null}</p>
+          <p>{day}</p>
         </div>
-        <div className="dc-sums">
-          <span><b>{sumToday}</b>{t("common.today")}</span>
-          <span><b>{sumWeek}</b>{t("day.week")}</span>
-        </div>
+        {entries.length > 1 && <span className="dc-count">{t("day.doneCount", { done, total: entries.length })}</span>}
         <button type="button" onClick={onCalendar} aria-label={t("day.calendar")} title={t("day.calendar")} className="dc-cal">
           {CalIcon}
         </button>
@@ -159,17 +156,10 @@ export default function DayCard({
       ))}
 
       {allDone ? (
-        <div className="dc-alldone">
-          <span className="dc-seal" aria-hidden>
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 12.6 4.3 4.3 8.7-9.4" /></svg>
-            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i} style={{ ["--a" as string]: `${i * 45}deg` }} />)}
-          </span>
-          <div className="min-w-0 flex-1">
-            <h3>{t("day.doneTitle")} <span>{t("day.doneLine")}</span></h3>
-            <p>{t("day.allDoneSub")}</p>
-          </div>
-          <button type="button" onClick={() => onOpen(null)}>{t("day.seeTimes")}</button>
-        </div>
+        <button type="button" className="dc-alldone" onClick={() => onOpen(null)}>
+          <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="m7.4 12.4 3.1 3.1 6.1-6.6" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span><b>{t("day.allDone")}</b>{t("day.allDoneSub")}</span>
+        </button>
       ) : !shift && !current && !objectName ? (
         /* Wo heute gearbeitet wird, legt die Leitung im Plan fest: ohne Einsatz keine Suche. */
         <div className="dc-none">
@@ -189,7 +179,7 @@ export default function DayCard({
                 </span>
               </span>
             </button>
-            {shift ? <StatusPill paused={paused} /> : current ? <span className="dc-pill is-next">{t("day.next")}</span> : null}
+            {shift ? <StatusPill paused={paused} /> : current ? <span className="dc-pill is-next">{isNew(current) ? t("day.new") : t("day.next")}</span> : null}
           </div>
 
           {shift ? (
@@ -248,7 +238,7 @@ export default function DayCard({
         <ul className="dc-rows">
           {others.map((e) => {
             const n = nameOf(e);
-            const isDone = doneNames.has(n.toLowerCase());
+            const isDone = doneIds.has(e.id);
             return (
               <li key={e.id} style={{ ["--obj" as string]: colorOf(n) }} className={isDone ? "is-done" : ""}>
                 <button type="button" className="dc-row" onClick={() => onOpen(e)}>
@@ -259,14 +249,15 @@ export default function DayCard({
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <b>{n}</b>
-                    <span><em>{range(e)} · </em>{isDone ? t("day.rowDone") : e.title !== n ? e.title : t("day.rowOpen")}</span>
+                    <b>{n}{isNew(e) && <i className="dc-new">{t("day.new")}</i>}</b>
+                    <span><em>{range(e)}, </em>{isDone ? t("day.rowDone") : e.title !== n ? e.title : t("day.rowOpen")}</span>
                   </span>
                   <span className="dc-when">{range(e)}</span>
                 </button>
                 {!isDone && !shift && (
-                  <button type="button" className="dc-play" onClick={() => onSelect(e)} aria-label={t("day.choose", { name: n })}>
+                  <button type="button" className="dc-play" disabled={busy} onClick={() => onStartEntry(e)} aria-label={t("day.startName", { name: n })}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg>
+                    <span>{t("day.startShort")}</span>
                   </button>
                 )}
               </li>

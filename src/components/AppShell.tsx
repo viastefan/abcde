@@ -1389,7 +1389,6 @@ export default function AppShell({
   const { t } = useT();
   const tabLabel = (id: Tab) => t(`tab.${id}`) === `tab.${id}` ? TAB_LABELS[id] : t(`tab.${id}`);
   const sectionTitle = (id: Section) => t(`section.${id}`) === `section.${id}` ? SECTION_TITLES[id] : t(`section.${id}`);
-  const groupTitle = (title: string) => (title ? t(`group.${title}`) : title);
   // Live-Profil (Bug-Fix, Stefan, 12.12.2026, 11:50 Uhr): Die Shell
   // bekam Avatar/Name bisher NUR aus dem Server-Render — nach dem
   // Bearbeiten in den Einstellungen blieb überall das ALTE Bild, bis
@@ -1996,8 +1995,9 @@ export default function AppShell({
         { key: "timesheet", label: t("hub.times"), icon: icon3d("timesheet", 28), places: ["timesheet", "t:zeiten", "s:earnings"] },
         { key: "objects", label: sectionTitle("objects"), icon: icon3d("objects", 28), places: ["s:objects", "s:walk", "s:inspections", "s:keys", "s:devices"] },
         { key: "tasks", label: sectionTitle("tasks"), icon: icon3d("tasks", 28), places: ["s:tasks", "s:materials", "s:forms"] },
-        { key: "admin", label: tabLabel("admin"), icon: icon3d("admin", 28), badge: unread.chat, places: ["t:team", "t:chat", "s:learn", "s:fortschritt", "t:firma"] },
+        { key: "admin", label: tabLabel("admin"), icon: icon3d("admin", 28), badge: unread.chat, places: ["t:team", "t:chat", "t:firma"] },
         { key: "contracts", label: t("hub.office"), icon: icon3d("contracts", 28), places: ["s:contracts", "s:invoices", "s:documents"] },
+        { key: "learn", label: sectionTitle("learn"), icon: icon3d("learn", 28), places: ["s:learn", "s:fortschritt"] },
       ]
     : [
         { key: "home", label: tabLabel("home"), icon: icon3d("home", 28), places: ["home"] },
@@ -2025,7 +2025,14 @@ export default function AppShell({
   const hub = hubs.find((h) => h.places.includes(here));
   const hubPages: HubPage[] = hub ? hub.places.map((p) => ({ key: p, label: placeLabel(p), active: p === here, go: () => goPlace(p), badge: p === "t:chat" || p === "chat" ? unread.chat || undefined : undefined })) : [];
   const sideMain: SideItem[] = hubs.map((h) => ({ key: h.key, label: h.label, icon: h.icon, badge: h.badge || undefined, active: h === hub, go: () => goPlace(h.places[0]) }));
-  const sideGroups: { id: string; title: string; items: SideItem[]; sortable: boolean }[] = [{ id: "haupt4", title: "", items: sbReorder.order("haupt4", sideMain, (i) => i.key), sortable: true }];
+  // Oben das Tägliche, darunter „Bereiche" (Stefan, 15.12.2026). Immer offen, nichts zum Aufklappen.
+  const daily = new Set(["home", "inbox", "schedule", "timesheet"]);
+  const sideTop = sideMain.filter((i) => free || daily.has(i.key));
+  const sideAreas = sideMain.filter((i) => !free && !daily.has(i.key));
+  const sideGroups: { id: string; title: string; items: SideItem[]; sortable: boolean }[] = [
+    { id: "haupt5", title: "", items: sbReorder.order("haupt5", sideTop, (i) => i.key), sortable: true },
+    ...(sideAreas.length ? [{ id: "bereiche5", title: t("nav.areas"), items: sbReorder.order("bereiche5", sideAreas, (i) => i.key), sortable: true }] : []),
+  ];
 
   // Erstellen-Menü (Stefan, 12.12.2026, 11:15 Uhr): Die Wahl aus dem
   // Plus-Menü navigiert hierher und öffnet den jeweiligen Ablauf —
@@ -2315,14 +2322,14 @@ export default function AppShell({
         <nav className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto pb-2" aria-label={t("nav.main")}>
           {/* Schmal stehen nur die Hauptpunkte; welche Gruppen offen waren,
               bleibt gemerkt und ist beim Aufklappen wieder da. */}
-          {sideGroups.filter((_, gi) => !sbCollapsed || gi === 0).map((group, gi) => {
+          {sideGroups.map((group, gi) => {
             const hasActive = group.items.some((i) => i.active);
-            const groupOpen = gi === 0 || !group.title || (sbGroupsOpen[group.title] ?? hasActive);
+            const groupOpen = gi === 0 || !group.title || sbCollapsed || (sbGroupsOpen[group.title] ?? (group.id === "bereiche5" || hasActive));
             const groupKeys = group.items.map((i) => i.key);
             return (
             <div key={group.id} className={gi > 0 ? "mt-4" : ""}>
               {gi > 0 &&
-                (!group.title ? (
+                (!group.title || sbCollapsed ? (
                   <div className="mx-3 mb-3" aria-hidden />
                 ) : (
                   <button
@@ -2331,7 +2338,7 @@ export default function AppShell({
                     aria-expanded={groupOpen}
                     className="flex w-full items-center justify-between px-4 pb-1.5 pt-1 text-[14px] font-bold text-soft transition-colors duration-75 hover:text-ink"
                   >
-                    {groupTitle(group.title)}
+                    {group.title}
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`transition-transform duration-200 ${groupOpen ? "rotate-180" : ""}`}>
                       <path d="m6 9 6 6 6-6" />
                     </svg>

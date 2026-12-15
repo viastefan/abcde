@@ -3,9 +3,28 @@
 import { useCallback, useEffect, useState } from "react";
 import { ObjectCard } from "./objects/ObjectsView";
 import ObjectIcon from "./ObjectIcon";
-import { CREATE_PROJECT_EVENT, SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
+import { useSiteLook } from "@/lib/site-look";
+import PlaceCover from "./PlaceCover";
+import { useT } from "@/lib/i18n/client";
+import { SITES_CHANGED_EVENT } from "./ProjectCreateSheet";
 import { nextLabel, type MyObjectInfo } from "./MyObjects";
 import type { ObjectRow } from "./objects/shared";
+
+function Pic({ site }: { site: MyObjectInfo["site"] }) {
+  const look = useSiteLook(site.name);
+  const address = site.address || [site.street, [site.zip, site.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  return (
+    <span className="hob-pic">
+      {look.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={look.imageUrl} alt="" loading="lazy" />
+      ) : (
+        <PlaceCover place={{ name: site.name, address, lat: site.lat, lng: site.lng }} pin={0} empty={72} />
+      )}
+      <i><ObjectIcon name={site.name} size={28} /></i>
+    </span>
+  );
+}
 
 /**
  * Objekte im Dashboard (Stefan, 14.12.2026, 14:12 Uhr): statt Projektwechsler
@@ -24,6 +43,7 @@ export default function HomeObjects({
   onOpenSite: (id: string) => void;
   onAll: () => void;
 }) {
+  const { t } = useT();
   const [rows, setRows] = useState<ObjectRow[] | null>(null);
   const [all, setAll] = useState(false);
 
@@ -48,20 +68,15 @@ export default function HomeObjects({
 
   const count = isLead ? rows?.length ?? 0 : mine.length;
   if (!isLead && !mine.length) return null;
-  if (isLead && rows === null) return null;
+  if (isLead && !rows?.length) return null;
   const LIMIT = 3;
 
   return (
-    <section className="hob" aria-label="Objekte">
+    <section className="hob" aria-label={t("section.objects")}>
       <div className="hob-head">
         <h2 className="hob-h">
-          Objekte{count ? <span> {count}</span> : null}
+          {t("section.objects")}{count ? <span> {count}</span> : null}
         </h2>
-        {isLead && (
-          <button type="button" className="hob-new" onClick={() => window.dispatchEvent(new Event(CREATE_PROJECT_EVENT))} aria-label="Neues Objekt">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-          </button>
-        )}
       </div>
 
       {isLead ? (
@@ -73,23 +88,18 @@ export default function HomeObjects({
               </li>
             ))}
           </ul>
-        ) : (
-          <button type="button" className="hob-empty" onClick={() => window.dispatchEvent(new Event(CREATE_PROJECT_EVENT))}>
-            <ObjectIcon name="Objekt" size={56} />
-            <b>Erstes Objekt anlegen</b>
-          </button>
-        )
+        ) : null
       ) : (
         <ul className="hob-list">
           {(all ? mine : mine.slice(0, LIMIT)).map((it) => (
             <li key={it.site.id}>
               <button type="button" className="hob-row press" onClick={() => onOpenSite(it.site.id)}>
-                <ObjectIcon name={it.site.name} size={48} />
+                <Pic site={it.site} />
                 <span className="hob-row-t">
                   <b>{it.site.name}</b>
                   <span>
-                    {it.crewNow > 0 ? `${it.crewNow} live · ` : ""}
-                    {it.next ? nextLabel(it.next) : it.site.address || [it.site.street, it.site.zip, it.site.city].filter(Boolean).join(", ") || "Kein Einsatz geplant"}
+                    {it.crewNow > 0 ? `${it.crewNow} live, ` : ""}
+                    {it.next ? nextLabel(it.next) : it.site.address || [it.site.street, it.site.zip, it.site.city].filter(Boolean).join(", ") || t("home.objects.none")}
                   </span>
                 </span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
@@ -101,7 +111,7 @@ export default function HomeObjects({
 
       {((isLead ? rows?.length ?? 0 : mine.length) > LIMIT) && (
         <button type="button" className="hob-more" onClick={() => (isLead ? onAll() : setAll((v) => !v))}>
-          {isLead ? "Alle Objekte" : all ? "Weniger anzeigen" : "Mehr anzeigen"}
+          {isLead ? t("home.objects.more") : all ? t("tasks.less") : t("tasks.more")}
         </button>
       )}
     </section>

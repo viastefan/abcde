@@ -36,6 +36,7 @@ import TaskDetail from "./TaskDetail";
 import ObjectBoard from "./ObjectBoard";
 import AutopilotPanel from "./AutopilotPanel";
 import DayWages from "./DayWages";
+import HomeObjects from "./HomeObjects";
 import TasksBoard from "./TasksBoard";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import Sheet from "./Sheet";
@@ -858,6 +859,8 @@ export default function HomeView({
   // Dieselben Einträge in derselben Reihenfolge wie QuickAccessStrip (FirstSteps.swift).
   type QuickId = HomeSection | "nachtrag";
   const quickRows: { id: QuickId; icon: string; title: string; count?: number }[] = [
+    // Rundgang steht vorn, wie in der App.
+    { id: "walk", icon: "rundgang", title: tr("section.walk") },
     { id: "nachtrag", icon: "sanduhr", title: tr("hub.nachtrag") },
     { id: "absences", icon: "kalender", title: tr("section.absences"), count: counts.absences },
     { id: "materials", icon: "preise", title: tr("section.materials"), count: counts.materials },
@@ -871,7 +874,6 @@ export default function HomeView({
           { id: "invoices", icon: "rechnung", title: tr("section.invoices") },
           { id: "earnings", icon: "geld", title: tr("section.payroll") },
           { id: "inspections", icon: "kontrolle", title: tr("section.inspections") },
-          { id: "walk", icon: "rundgang", title: tr("section.walk") },
         ] as { id: QuickId; icon: string; title: string }[])
       : []),
   ];
@@ -1331,6 +1333,14 @@ export default function HomeView({
       )}
       {isLead && <DayWages home />}
       {isLead && teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
+      {company && startSlot && (
+        <HomeObjects
+          isLead={isLead}
+          mine={myObjectList}
+          onOpenSite={(id) => window.dispatchEvent(new CustomEvent("schifta:open-object", { detail: id }))}
+          onAll={() => window.dispatchEvent(new CustomEvent("schifta:open-object", { detail: "" }))}
+        />
+      )}
       {startSlot && !isLead && (() => {
         const briefSite = siteFilter || todaysTasks.find((t) => t.siteName)?.siteName || todaysEntries.find((e) => e.label)?.label || "";
         return briefSite ? <SiteBriefing site={briefSite} /> : null;

@@ -20,16 +20,11 @@ const round2 = (v: number) => Math.round(v * 100) / 100;
 
 /** Bezahlte Minuten: gearbeitet plus Kulanz. */
 export const paidMinutes = (s: Shift) => Math.round(netMs(s) / 60000) + (s.goodwill?.minutes || 0);
-/** Bis zur nächsten vollen Stunde, 0 wenn es schon passt. */
-export const toFullHour = (s: Shift) => {
-  const m = Math.round(netMs(s) / 60000);
-  return m > 0 && m % 60 ? 60 - (m % 60) : 0;
-};
 
 export type DayRow = {
   id: string; day: string; email: string; name: string; avatarUrl?: string; label?: string; status: Shift["status"];
   startAt: string; endAt?: string; minutes: number; breakMinutes: number; breaks?: [string, string | undefined][];
-  goodwill?: { minutes: number; byName: string }; roundTo?: number;
+  goodwill?: { minutes: number; byName: string };
   plannedEnd?: string; early?: number; tasksDone?: number; tasksAll?: number;
   rate?: number; wage?: number; locked: boolean;
 };
@@ -75,7 +70,6 @@ export async function rangeRows(company: Company, from: string, to: string, only
         id: s.id, day, email: p.email.toLowerCase(), name: p.name, avatarUrl: p.avatarUrl, label: s.label, status: s.status,
         startAt: s.startAt, endAt: s.endAt, minutes, breakMinutes: Math.round(breakMsTotal(s) / 60000), ...(s.breaks?.length ? { breaks: s.breaks.map((b): [string, string | undefined] => [b.startAt, b.endAt]) } : {}),
         ...(s.goodwill ? { goodwill: { minutes: s.goodwill.minutes, byName: s.goodwill.byName } } : {}),
-        ...(s.status === "done" && !s.goodwill && toFullHour(s) ? { roundTo: toFullHour(s) } : {}),
         ...(entry?.endTime ? { plannedEnd: entry.endTime } : {}), ...(early ? { early } : {}),
         ...(mine.length ? { tasksDone: ready, tasksAll: mine.length } : {}),
         ...(rate ? { rate, wage: round2((paidMinutes(s) / 60) * rate) } : {}),

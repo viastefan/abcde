@@ -5,6 +5,6 @@
 .sb-item img { filter: saturate(.72) brightness(.97); transition: filter .3s cubic-bezier(.32,.72,0,1), transform .3s cubic-bezier(.3,1.5,.5,1); }
 .sb-item:hover img { filter: none; }
 .sb-item[aria-current="page"] img { filter: saturate(1.12) brightness(1.06); transform: scale(1.12); }
-.dark .sb-item img { filter: saturate(.62) brightness(.8); }
-.dark .sb-item:hover img { filter: saturate(.9) brightness(.95); }
-.dark .sb-item[aria-current="page"] img { filter: saturate(1.1) brightness(1.1); }
+.dark .sb-item img { filter: saturate(.8) brightness(1.02); }
+.dark .sb-item:hover img { filter: brightness(1.12); }
+.dark .sb-item[aria-current="page"] img { filter: saturate(1.15) brightness(1.28); }

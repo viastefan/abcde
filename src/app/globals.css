@@ -3600,7 +3600,7 @@ html { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: reduce) { .mom-in { animation: none; } }
 
 /* Team-Container Startseite (Neubau 13.12.2026, 07:50 Uhr). */
-.tm-card { background: rgba(255, 255, 255, 0.75); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 18px 40px -28px rgba(0,0,0,.28); }
+.tm-card { background: var(--pg-card); }
 .dark .tm-card { background: #262420; box-shadow: none; }
 .tm-cap { background: rgba(0, 0, 0, 0.06); color: var(--color-soft); }
 .dark .tm-cap { background: rgba(255, 255, 255, 0.08); }
@@ -4946,9 +4946,9 @@ html:not(.dark) .shift-start::before {
 html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: #5a5a5a; --au-faint: #8a8a8a; --au-ink: #171717; }
 
 /* ── Dashboard 3.0 (14.12.2026): Objekte + Aufgaben ── */
-.hob { margin-top: 28px; }
+.hob { margin-top: 2.5rem; }
 .hob-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.hob-h { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.hob-h { font-size: 28px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
 .hob-h span { color: var(--color-faint); font-weight: 700; }
 .hob-new { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--color-fill); transition: transform .18s, background .2s; }
 .hob-new:active { transform: scale(.92); }

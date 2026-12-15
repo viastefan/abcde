@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   // Home-Bildschirm-Start das Apple-Meta aus, also explizit mitliefern.
   other: { "apple-mobile-web-app-capable": "yes" },
   // Favicon = App-Logo (IrisMark, 140 Punkte, weiss auf DoktorABC-Gruen).
-  // Die Icon-URLs tragen eine Versions-Nummer (?v=52): Browser halten
+  // Die Icon-URLs tragen eine Versions-Nummer (?v=62): Browser halten
   // Favicons extrem hartnaeckig im eigenen Cache — ohne URL-Wechsel
   // zeigten Geraete trotz neuer Icon-Dateien weiter eine alte Fassung
   // (Stefans Meldung 13.12.2026, 05:59 Uhr: „Favicon ist wieder nicht
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
       { url: "/icons/fav-site-light-48.png?v=61", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: light)" },
       { url: "/icons/fav-site-dark-48.png?v=61", sizes: "48x48", type: "image/png", media: "(prefers-color-scheme: dark)" },
     ],
-    apple: "/icons/apple-touch-icon.png?v=52",
+    apple: "/icons/apple-touch-icon.png?v=62",
   },
 };
 

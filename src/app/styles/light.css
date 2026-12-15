@@ -29,13 +29,13 @@ html:not(.dark):root {
 html:not(.dark) .site-scope.site-scope { --color-paper: #ffffff; --color-fill: #f5f5f7; --color-line: #e8e8ed; --color-divider: #ececf0; }
 
 /* Karten: grau, flach. */
-html:not(.dark):root :is(.dc, .tb2-done, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .inbox-row.is-open, .obj-card, .tp-card, .cal2-card, .mom-card, .cai-bar, .contract-sum, .gm-tile):not(#_) { background-color: #f5f5f7; box-shadow: none; }
+html:not(.dark):root :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .inbox-row.is-open, .obj-card, .tp-card, .cal2-card, .mom-card, .cai-bar, .contract-sum, .gm-tile):not(#_) { background-color: #f5f5f7; box-shadow: none; }
 html:not(.dark):root [class~="bg-white"]:not(.site-scope *):not(.auth-stage *):not(.auth-stage):not(#_) { background-color: var(--lift); }
 html:not(.dark):root :is(.card-soft, .rounded-card):not(.site-scope *):not(.auth-stage *):not([class*="bg-ink"]):not([class*="bg-primary"]):not([class*="tile-"]):not(#_) { box-shadow: none; }
 html:not(.dark):root .card-soft:not(.site-scope *):not(.auth-stage *):not([class*="bg-"]):not([class*="tile-"]):not(#_) { background-color: #f5f5f7; }
 
 /* In einer Karte: Zeilen und Tasten werden weiß, Schienen einen Ton dunkler. */
-html:not(.dark):root :is(.dc, .tb2-done, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .obj-card, .tp-card, .cal2-card, .contract-sum, .gm-tile, .rounded-panel, .card-soft, .rounded-card, .tc.tc, .tv-card, .ws-hero, .ws-days ul, .pu-hero, .pu-group, .phero, .wk-stage, .wk-side, .mt2-shelf, .mt2-cart, .ab-acc, .ab-new, .ab-list, .fo, .dv, .wi-land, .wi-days, .wi-card, .ap-set, .ap-event, .ap-old, .mom-card, .dw:not(.is-home), .dw.is-home > ul, .tsb-card, .ko-stage, .ctr-side):not(.site-scope *) > * {
+html:not(.dark):root :is(.dc, .pf section, .wo-card, .task-group, .task-card, .shift-list, .hob-empty, .inbox-row.inbox-unread, .obj-card, .tp-card, .cal2-card, .contract-sum, .gm-tile, .rounded-panel, .card-soft, .rounded-card, .tc.tc, .tv-card, .ws-hero, .ws-days ul, .pu-hero, .pu-group, .phero, .wk-stage, .wk-side, .mt2-shelf, .mt2-cart, .ab-acc, .ab-new, .ab-list, .fo, .dv, .wi-land, .wi-days, .wi-card, .ap-set, .ap-event, .ap-old, .mom-card, .dw:not(.is-home), .dw.is-home > ul, .tsb-card, .ko-stage, .ctr-side):not(.site-scope *) > * {
   --color-fill: #e9e9ee;
   --lift: #ffffff;
   --page-field: #ffffff;

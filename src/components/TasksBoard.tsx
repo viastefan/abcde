@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { taskProgress, type Task } from "@/lib/types";
-import { QUICK_TASK_EVENT } from "./QuickTask";
 import { RoomsToday } from "./RoomsPanel";
 import TaskCheckRow, { taskMeta } from "./TaskCheckRow";
 import { useTaskChecks } from "@/lib/taskcheck";
@@ -46,34 +45,26 @@ export default function TasksBoard({
   const atSite = (t: Task) => !siteFilter || t.siteName === siteFilter || t.title === siteFilter;
   const all = tasks.map(overlay);
   const scoped = all.filter(atSite);
-  const todays = scoped.filter((t) => t.date === today);
   const isOpen = (t: Task) => !taskProgress(t).complete && t.areas.length > 0;
-  const rank = (t: Task) => (t.date < today ? 0 : t.date === today ? 1 : 2);
-  const order = (x: Task, y: Task) => rank(x) - rank(y) || x.date.localeCompare(y.date) || (x.dueTime || "99").localeCompare(y.dueTime || "99");
-  const open = scoped.filter(isOpen).sort(order);
+  // Wie `dueTasks` in der App: heute oder überfällig, und was sich wiederholt, steht nur einmal da.
+  const newest = new Map<string, Task>();
+  for (const t of scoped) {
+    if (t.date > today) continue;
+    const k = [t.title, t.siteName, t.forEmail].map((x) => (x || "").toLowerCase()).join("|");
+    const have = newest.get(k);
+    if (!have || have.date < t.date) newest.set(k, t);
+  }
+  const due = [...newest.values()];
+  const order = (x: Task, y: Task) => x.date.localeCompare(y.date) || (x.dueTime || "99").localeCompare(y.dueTime || "99");
+  const open = due.filter(isOpen).sort(order);
   const berlin = (iso?: string) => (iso ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(iso)) : "");
-  const finished = scoped.filter((t) => taskProgress(t).complete && (t.date === today || berlin(t.completedAt) === today));
+  const finished = due.filter((t) => taskProgress(t).complete && (t.date === today || berlin(t.completedAt) === today));
   // Was beim Öffnen der Seite noch offen war und jetzt fertig ist, kommt mit Bewegung dazu.
   if (!open0.current && tasks.length) open0.current = new Set(open.map((t) => t.id));
   const fresh = (t: Task) => Boolean(open0.current?.has(t.id));
   finished.sort((x, y) => Number(fresh(y)) - Number(fresh(x)) || order(x, y));
 
-  const doneN = todays.filter((t) => taskProgress(t).complete).length;
-  const overdueN = open.filter((t) => t.date < today).length;
-  const openToday = todays.length - doneN;
   const allOpen = all.filter(isOpen).length;
-
-  const headline = todays.length
-    ? openToday === 0
-      ? overdueN
-        ? tr("tasks.allDoneOverdue", { n: overdueN })
-        : tr("tasks.allDone")
-      : tr("tasks.nOpenToday", { open: openToday, total: todays.length })
-    : overdueN
-      ? tr("tasks.nothingTodayOverdue", { n: overdueN })
-      : open.length
-        ? tr("tasks.nothingTodayNext")
-        : tr("tasks.none");
 
   const row = (t: Task) => {
     const p = taskProgress(t);
@@ -94,24 +85,12 @@ export default function TasksBoard({
 
   return (
     <section className={`tb2 ${className}`} aria-label={tr("section.tasks")}>
-      <header className="tb2-head">
-        <div className="min-w-0 flex-1">
-          <h2 className="home-h">{tr("section.tasks")}</h2>
-          <p>{siteFilter ? `${siteFilter}, ${headline}` : headline}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new CustomEvent(QUICK_TASK_EVENT, { detail: { siteName: siteFilter || undefined } }))}
-          aria-label={tr("plus.task")}
-          title={tr("plus.task")}
-          className="tb-new"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-        </button>
-      </header>
+      {/* Kopf wie in der App: nur die Überschrift. Neu anlegen geht über das Plus oben rechts. */}
+      <h2 className="home-h">{tr("section.tasks")}</h2>
 
       <RoomsToday />
 
+      {open.length === 0 && <p className="tb2-empty">{due.length === 0 ? tr("tasks.nothingToday") : tr("tasks.allDoneShort")}</p>}
       {open.length > 0 && <ul className="tb2-list">{open.slice(0, more ? undefined : LIMIT).map(row)}</ul>}
       {open.length > LIMIT && (
         <button type="button" onClick={() => setMore((v) => !v)} className="tb2-more" aria-expanded={more}>

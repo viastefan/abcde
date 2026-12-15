@@ -205,9 +205,9 @@ export function ObjectCard({ row, onOpen }: { row: ObjectRow; onOpen: () => void
             {live.length > 3 && <span className="oc2-since">+{live.length - 3} weitere</span>}
           </span>
         ) : null}
-        {(row.crew || []).length > 0 ? (
+        {(row.crew || []).some((p) => !live.some((l) => l.email === p.email)) ? (
           <span className="oc2-stack">
-            {(row.crew || []).slice(0, 4).map((p) => (
+            {(row.crew || []).filter((p) => !live.some((l) => l.email === p.email)).slice(0, 4).map((p) => (
               <Avatar key={p.email} name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={30} noMenu />
             ))}
             {row.team > 4 && <span className="oc2-more">+{row.team - 4}</span>}

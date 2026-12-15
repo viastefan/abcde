@@ -165,3 +165,12 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Website-Dunkelmodus fast schwarz (#0b0b0a), feine Kanten, Kupfer-Schimmer im Hero.
 - Scroll-Sperre immer am Wurzelelement (document.documentElement), nie am body (sonst springt der klebende Kopf).
 - Preise: Monat/Jahr-Schalter; Jahrespreis = 12 Monate nutzen, JAHR_BEZAHLTE_MONATE (lib/tarif.ts) bezahlen.
+
+## Heute, Kopf und Leiste (Stefan, 15.12.2026, abends)
+- „Heute" am Desktop folgt der App: Heute, Aufgaben, Schnellzugriff, Heute gearbeitet, Team, Objekte mit echtem Bild. Keine Summen-Kästchen und kein eigenes Plus an „Aufgaben".
+- Eine beendete Schicht hakt genau EINEN Einsatz ab. Was die Leitung danach neu einteilt, steht frisch mit „Neu" da und lässt sich direkt starten (`Clock.tsx`, `TodayContainer.swift`).
+- Seitenleiste: oben Heute, Nachrichten, Plan, Zeiten, darunter „Bereiche" (Objekte, Aufgaben, Team, Büro, Wissen).
+- Tasten oben rechts: überall dasselbe Glas in derselben Größe. iOS `HeadIcon` (Leiste) und `HeadDisc` (eigene Köpfe), nie Text, nie ein eigener Kreis. Web: `.top-plus`.
+- Verlauf einer Schicht ist ein Band (`ShiftEvents.tsx`, `ShiftEventsList`), keine Liste mit Punkten.
+- Aufrunden gibt es nicht mehr, nur das Zurücknehmen alter Fälle.
+- App-Icon: weiße Iris auf Orange (`public/icons/icon-any.svg`, iOS `AppIcon`).

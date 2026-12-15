@@ -171,7 +171,7 @@ export default function WeekView({ shifts, top }: { shifts: Shift[]; top?: React
                     </button>
                     {isOpen && (
                     <div className="ws-more">
-                      <ShiftEvents id={s.id} />
+                      <ShiftEvents id={s.id} label={s.label} />
                     </div>
                     )}
                   </li>
