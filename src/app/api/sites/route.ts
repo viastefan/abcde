@@ -33,6 +33,7 @@ export async function POST(req: Request) {
     address?: string;
     note?: string;
     icon?: string;
+    color?: string;
     imageDataUrl?: string;
   } | null;
   const name = String(body?.name || "").trim();
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
     address: body?.address,
     note: body?.note,
     icon: body?.icon,
+    color: body?.color,
     ...(imageUrl ? { imageUrl } : {}),
   });
   return NextResponse.json({ site });
