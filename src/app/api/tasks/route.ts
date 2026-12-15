@@ -1,8 +1,9 @@
 import { randomUUID } from "crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { touchPulse } from "@/lib/pulse";
 import { recordAudit } from "@/lib/audit";
 import { findUser } from "@/lib/auth";
-import { companyMembers, companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
+import { companyById, companyMembers, companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
 import { awardCoins, awardSafe, COIN_RULES } from "@/lib/game";
 import { explainTask } from "@/lib/taskexplain";
 import { normalizeTask } from "@/lib/normalize";
@@ -198,6 +199,15 @@ export async function POST(req: Request) {
 
 /** toggle (Bereich abhaken, optional Foto/Notiz) · update (Admin) · delete (Admin) */
 export async function PATCH(req: Request) {
+  const res = await patchTask(req);
+  if (res.ok) {
+    const d = (await res.clone().json().catch(() => null)) as { task?: Task } | null;
+    await touchPulse(d?.task?.companyId);
+  }
+  return res;
+}
+
+async function patchTask(req: Request): Promise<NextResponse> {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const body = await req.json().catch(() => ({}));
@@ -255,6 +265,7 @@ export async function PATCH(req: Request) {
       }
       if (body.removePhoto === true) area.photoUrl = undefined;
       next.completedAt = taskProgress(next).complete ? next.completedAt || new Date().toISOString() : undefined;
+      if (!next.completedAt) { next.finishedAt = undefined; next.finishedBy = undefined; }
       return next;
     });
     if (saved) Object.assign(task, saved);
@@ -310,6 +321,52 @@ export async function PATCH(req: Request) {
       }
     }
     return NextResponse.json({ task });
+  }
+
+  /* Abschließen und weitergeben (Stefan, 15.12.2026): hakt alle offenen
+     Bereiche ab, speichert und meldet es der Leitung, genau einmal. */
+  if (action === "finish") {
+    if (!isAssignee && !isAdmin) return NextResponse.json({ error: "Nicht deine Aufgabe." }, { status: 403 });
+    if (!(task.areas || []).length) return NextResponse.json({ error: "Diese Aufgabe hat keine Bereiche." }, { status: 400 });
+    const by = user.name || user.email;
+    const { at } = captureTime(body.at);
+    let first = false;
+    const saved = await updateJson<Task>(taskPath(task.id), (cur) => {
+      if (!cur) return undefined;
+      first = !cur.finishedAt;
+      return {
+        ...cur,
+        areas: (cur.areas || []).map((a) => (a.done ? a : { ...a, done: true, doneAt: at, doneBy: by })),
+        completedAt: cur.completedAt || at,
+        finishedAt: cur.finishedAt || at,
+        finishedBy: cur.finishedBy || by,
+      };
+    });
+    if (!saved) return NextResponse.json({ error: "Aufgabe nicht gefunden." }, { status: 404 });
+    Object.assign(task, saved);
+    let told = 0;
+    if (first) {
+      const mine = user.email.toLowerCase();
+      const company = await companyById(task.companyId);
+      const admins = (await companyMembers(task.companyId).catch(() => [])).filter((m) => m.memberRole === "admin").map((m) => m.email.toLowerCase());
+      const to = [...new Set([company?.ownerEmail.toLowerCase() || "", ...admins])].filter((e) => e && e !== mine);
+      told = to.length;
+      const n = task.areas.length;
+      const pics = task.areas.reduce((s, a) => s + (a.photos || []).filter((p) => p.kind !== "soll").length, 0);
+      after(async () => {
+        for (const e of to)
+          await notifyUser({
+            userEmail: e,
+            companyId: task.companyId,
+            kind: "task.done",
+            title: `${by.split(" ")[0]} hat „${task.title}“ abgeschlossen`,
+            body: [task.siteName, n === 1 ? "1 Bereich" : `${n} Bereiche`, pics ? (pics === 1 ? "1 Foto" : `${pics} Fotos`) : ""].filter(Boolean).join(", "),
+          }).catch(() => undefined);
+        await recordAudit({ actorEmail: user.email, actorName: user.name, targetEmail: task.forEmail, companyId: task.companyId, action: "task.finish", summary: `Aufgabe abgeschlossen: „${task.title}“${task.siteName ? `, ${task.siteName}` : ""}` }).catch(() => undefined);
+        if (isAssignee) await awardSafe({ companyId: task.companyId, userEmail: user.email, kind: "aufgabe", coins: COIN_RULES.aufgabe, reason: `Checkliste vollständig: ${task.title}`, refId: task.id }).catch(() => undefined);
+      });
+    }
+    return NextResponse.json({ task, told });
   }
 
   /* Problem melden (Stefan, 13.12.2026): die ausführende Person meldet
@@ -629,10 +686,19 @@ export async function PATCH(req: Request) {
     if (body.areas !== undefined) {
       const areas = cleanAreas(body.areas, task.areas);
       if (!areas) return NextResponse.json({ error: "Mindestens ein Bereich wird gebraucht." }, { status: 400 });
-      task.areas = areas;
-      task.completedAt = taskProgress(task).complete ? task.completedAt || new Date().toISOString() : undefined;
     }
-    await putJson(taskPath(task.id), task);
+    // Atomar: ein gleichzeitiges Abhaken oder Abschließen geht nicht verloren.
+    const saved = await updateJson<Task>(taskPath(task.id), (cur) => {
+      if (!cur) return undefined;
+      const next: Task = { ...cur, title: task.title, date: task.date, dueTime: task.dueTime, note: task.note, priority: task.priority };
+      if (body.areas !== undefined) {
+        next.areas = cleanAreas(body.areas, cur.areas) || cur.areas;
+        next.completedAt = taskProgress(next).complete ? cur.completedAt || new Date().toISOString() : undefined;
+        if (!next.completedAt) { next.finishedAt = undefined; next.finishedBy = undefined; }
+      }
+      return next;
+    });
+    if (saved) Object.assign(task, saved);
     return NextResponse.json({ task });
   }
 

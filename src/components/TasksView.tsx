@@ -400,7 +400,8 @@ export default function TasksView({
     void load();
     const refresh = () => void load();
     window.addEventListener("schifta:tasks-changed", refresh);
-    return () => window.removeEventListener("schifta:tasks-changed", refresh);
+    window.addEventListener("schifta:live-tick", refresh);
+    return () => { window.removeEventListener("schifta:tasks-changed", refresh); window.removeEventListener("schifta:live-tick", refresh); };
   }, [load]);
 
   const today = todayStr();

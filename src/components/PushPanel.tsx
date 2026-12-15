@@ -29,6 +29,7 @@ const KIND_GROUPS: { title: string; icon: string; kinds: Row[] }[] = [
     kinds: [
       { kind: "shift.start", label: "Jemand hat den Dienst begonnen", lead: true },
       { kind: "shift.done", label: "Dienst beendet" },
+      { kind: "task.done", label: "Aufgabe abgeschlossen", lead: true },
       { kind: "shift.reminder", label: "Erinnerung vor der Schicht", me: true },
       { kind: "geo.flag", label: "Start nicht am Einsatzort", lead: true },
       { kind: "wage.paid", label: "Lohn ist da", me: true },

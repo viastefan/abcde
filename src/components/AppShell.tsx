@@ -1576,6 +1576,7 @@ export default function AppShell({
     }
   }, []);
 
+  const leadRef = useRef(false);
   const loadUnread = useCallback(async () => {
     const [n, c] = await Promise.all([
       fetch("/api/notifications?limit=1", { cache: "no-store" }).catch(() => null),
@@ -1628,11 +1629,31 @@ export default function AppShell({
       void loadCompany();
       window.dispatchEvent(new Event("schifta:live-tick"));
     }, 20000);
+    // Puls (Stefan, 15.12.2026): Nur EIN Wert wird ständig gefragt; ändert er
+    // sich, zieht die ganze App sofort nach. Leitung alle 4 s, Team alle 12 s.
+    let pulse = -1;
+    let asking = false;
+    let beats = 0;
+    const beat = setInterval(async () => {
+      if (document.visibilityState === "hidden" || asking) return;
+      if (!leadRef.current && beats++ % 3) return;
+      asking = true;
+      const v = await fetch("/api/live", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => (typeof d?.v === "number" ? d.v : null)).catch(() => null);
+      asking = false;
+      if (v === null || v === pulse) return;
+      const start = pulse === -1;
+      pulse = v;
+      if (start) return;
+      void loadShifts();
+      void loadUnread();
+      window.dispatchEvent(new Event("schifta:live-tick"));
+    }, 4000);
     window.addEventListener("focus", onWake);
     document.addEventListener("visibilitychange", onWake);
     return () => {
       clearInterval(t);
       clearInterval(live);
+      clearInterval(beat);
       window.removeEventListener("schifta:company-changed", onCompany);
       window.removeEventListener("schifta:shifts-changed", onShifts);
       window.removeEventListener("schifta:inbox-changed", onInbox);
@@ -1897,6 +1918,7 @@ export default function AppShell({
   // aus den echten Daten — Rolle aus der Sitzung (lead = Inhaber/
   // Admin, memberRole aus der Firma), die animierte Halo-Wirkung
   // gibt es erst ab Plus (team) / Ultra.
+  leadRef.current = isAdmin;
   const roleKind = roleKindOf({ isAdmin, memberRole });
   const roleAnimated = tarifIdOf(companyInfo) !== "free";
   const visibleTabs: Tab[] = isAdmin

@@ -513,6 +513,9 @@ export type Task = {
   createdAt: string;
   /** Gesetzt, sobald alle Bereiche abgehakt sind. */
   completedAt?: string;
+  /** Ausdrücklich abgeschlossen und an die Leitung weitergegeben. */
+  finishedAt?: string;
+  finishedBy?: string;
   /** Gemeldete Probleme (neueste zuletzt, höchstens 20). */
   issues?: TaskIssue[];
 };
@@ -1422,6 +1425,7 @@ export type NotificationKind =
   | "swap.decision" // Tausch freigegeben/abgelehnt (an beide Seiten)
   | "report" // neuer Bericht (Rundgang fertig / Session-Bericht gesendet)
   | "invite" // Einladung erhalten / neues Mitglied beigetreten
+  | "task.done" // Aufgabe abgeschlossen (an die Leitung)
   | "wage.paid" // Lohn ist ausgezahlt (an den Mitarbeiter)
   | "time.decision" // Zeiten freigegeben / zurückgeschickt (an den Mitarbeiter)
   | "inspection" // neue Kontrolle/Rundgang zu einem Objekt

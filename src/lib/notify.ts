@@ -10,6 +10,7 @@
  * zusätzlich über lib/push.ts — nur mit VAPID-Schlüsseln und nur an
  * Geräte, die der Nutzer in den Einstellungen aktiviert hat.
  */
+import { touchPulse } from "./pulse";
 import { randomUUID } from "crypto";
 import { BRAND } from "./brand";
 import { mailLayout, sendMail } from "./mail";
@@ -83,6 +84,7 @@ export async function notifyUser(opts: {
     createdAt: new Date().toISOString(),
   };
   await putJson(notificationPath(note.userEmail, note.id), note);
+  await touchPulse(note.companyId);
   // Web-Push zusätzlich (Einstellungen des Nutzers entscheiden:
   // Master-Schalter, Typ-Schalter, Ruhezeiten — lib/push.ts).
   // Fire-and-forget; ohne VAPID-Schlüssel passiert ehrlich nichts.

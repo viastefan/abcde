@@ -136,6 +136,20 @@ export default function TaskDetail({
     return true;
   }
 
+  const [just, setJust] = useState(false);
+  const [told, setTold] = useState(false);
+  async function finish() {
+    setBusy(true);
+    setMsg("");
+    const res = await fetch("/api/tasks", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: task.id, action: "finish" }) }).catch(() => null);
+    const d = (await res?.json().catch(() => null)) as { error?: string; told?: number } | null;
+    setBusy(false);
+    if (!res?.ok) return setMsg(d?.error || t("task.checkFailed"));
+    setJust(true);
+    setTold(Boolean(d?.told));
+    onChanged();
+  }
+
   async function report() {
     const ok = await send({ action: "issue", text: issueText, areaId: issueArea || undefined });
     if (ok) {
@@ -271,6 +285,19 @@ export default function TaskDetail({
       <div className="mt-5">
         <TaskCard task={task} onChanged={onChanged} defaultOpen viewer={viewer} />
       </div>
+
+      {(isMine || isLead) && progress.total > 0 && (
+        task.finishedAt ? (
+          <div className="td-done" role="status" data-new={just || undefined}>
+            <i aria-hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5.5 12.6 4.3 4.3 8.7-9.4" /></svg></i>
+            <span><b>{t(just ? "fin.great" : "fin.title")}</b>{just && !told ? t("fin.saved") : t("fin.sub", { name: first(task.finishedBy || ""), time: fmtTime(task.finishedAt, t, locale) })}</span>
+          </div>
+        ) : (
+          <button type="button" className="td-finish press" disabled={busy} onClick={() => void finish()}>
+            {busy ? t("task.sending") : progress.complete ? t("fin.give") : t("fin.all", { n: progress.total - progress.done })}
+          </button>
+        )
+      )}
 
       {/* Offene Probleme: lösbar vom Admin oder von der meldenden Person. */}
       {openIssues.length > 0 && (

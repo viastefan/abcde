@@ -878,6 +878,9 @@ export default function HomeView({
       : []),
   ];
 
+  // Offene Aufgabe zeigt immer den frischen Stand aus dem Live-Takt.
+  const liveTask = detailTask ? tasks.find((x) => x.id === detailTask.id) || detailTask : null;
+
   // Die Gruppen-Reihe sitzt jetzt oben in der KOPFZEILE (Stefan,
   // 22:54 Uhr) — die grosse Avatar-Reihe unter der Begrüssung ist raus.
 
@@ -887,7 +890,7 @@ export default function HomeView({
     const site = companySites.find((s) => s.name === (detailTask.siteName || detailTask.title));
     return (
       <TaskDetail
-        task={detailTask}
+        task={liveTask || detailTask}
         site={site}
         entry={entryFor(detailTask)}
         shifts={shifts}
