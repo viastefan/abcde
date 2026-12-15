@@ -29,13 +29,13 @@ const ORBIT = Array.from({ length: 18 }, (_, i) => ({
 /** Echte Reinigungsfotos (Symbolbilder), kreisförmig um Iris, mit Scroll-Parallaxe. */
 const FOTOS = [
   { n: "reinigung-treppenhaus", a: -90, r: 49, s: 92, v: 60 },
-  { n: "glas-reinigung-1", a: -52, r: 47, s: 74, v: -40 },
-  { n: "boden-saugen-1", a: -12, r: 50, s: 104, v: 90 },
+  { n: "glas-reinigung-1", a: -52, r: 52, s: 72, v: -40 },
+  { n: "boden-saugen-1", a: -14, r: 58, s: 96, v: 90 },
   { n: "sanitaer-reinigung-1", a: 24, r: 47, s: 80, v: -70 },
-  { n: "team-einsatz-1", a: 58, r: 50, s: 98, v: 50 },
+  { n: "team-einsatz-1", a: 58, r: 54, s: 92, v: 50 },
   { n: "material-1", a: 92, r: 48, s: 70, v: -50 },
   { n: "hotel-reinigung-1", a: 128, r: 50, s: 100, v: 80 },
-  { n: "fenster-reinigung-1", a: 164, r: 47, s: 76, v: -60 },
+  { n: "fenster-reinigung-1", a: 164, r: 55, s: 72, v: -60 },
   { n: "reinigungswagen-1", a: 200, r: 50, s: 90, v: 40 },
   { n: "praxis-raum-1", a: 238, r: 47, s: 72, v: -80 },
 ].map((f) => ({ ...f, x: 50 + f.r * Math.cos((f.a * Math.PI) / 180), y: 50 + f.r * Math.sin((f.a * Math.PI) / 180) }));

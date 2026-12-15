@@ -1,5 +1,6 @@
 "use client";
 
+import MailAnfrage from "./MailAnfrage";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { EINRICHTUNG_EUR, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro, proKopf, type TarifId } from "@/lib/tarif";
@@ -114,6 +115,7 @@ export default function PreisText() {
         <figure className="pt-bild">
           <img src="/photos/portrait-kraft-1.jpg" alt="Lächelnde Reinigungskraft in dunkler Arbeitskleidung mit Sprühflasche" width={1600} height={2400} loading="lazy" decoding="async" />
         </figure>
+        <MailAnfrage />
       </div>
     </section>
   );

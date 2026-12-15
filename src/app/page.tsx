@@ -1,3 +1,4 @@
+import HeroWelt from "@/components/HeroWelt";
 import ScrollFx from "@/components/ScrollFx";
 import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
@@ -84,6 +85,8 @@ export default function Home() {
         <HeroGrow>
           <HeroStory />
         </HeroGrow>
+
+        <HeroWelt />
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <SiteSzenen />
