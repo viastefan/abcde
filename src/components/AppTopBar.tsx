@@ -505,6 +505,12 @@ export default function AppTopBar({
             Inhaltsbereich, auf jeder Seite gleich; was es zeigt, hängt an
             der Seite (PlusHub). Handy: wie bisher rechts im Kopf. */}
         <span className="top-plus relative ml-2 shrink-0 lg:ml-auto">
+        {/* Aven (Stefan, 15.12.2026, 22:21 Uhr): nur die Iris, ohne Fläche, links neben dem Plus. Sichtbar ab Plus am Desktop (AvenDock). */}
+        <span className="top-aven">
+          <button type="button" onClick={() => window.dispatchEvent(new Event("schifta:aven-dock"))} aria-label={t("avd.open")} title={`${t("avd.ask")} ⌘J`}>
+            <Iris size={48} tone="blau" state="idle" />
+          </button>
+        </span>
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event(CREATE_MENU_EVENT))}

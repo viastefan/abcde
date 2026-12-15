@@ -966,17 +966,13 @@ html.embed #page-action-slot:empty{display:none}
 .tc-mine button.is-quiet { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
 
 /* ── Aven am Desktop (AvenDock) ── */
-.avd, .avd-btn { display: none; }
+.avd, .top-aven { display: none; }
 @media (min-width: 1024px) {
-  .avd-btn { position: fixed; right: 26px; bottom: 26px; z-index: 45; display: flex; align-items: center; height: 70px; padding: 0 11px; border-radius: 99px; color: #f6f1e8; background: radial-gradient(120% 140% at 20% 0%, #4a3a2c, #211d19 55%, #171511); box-shadow: inset 0 1px 0 rgb(255 240 215 / .2), 0 18px 44px -12px rgb(40 24 8 / .5); transition: transform .5s cubic-bezier(.34,1.4,.5,1), opacity .3s; }
-  .avd-btn::before { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: inherit; background: conic-gradient(from 0deg, #f08a4b, #f6d9a8, #d9582c, #f08a4b); filter: blur(13px); opacity: .42; animation: avd-glow 5s ease-in-out infinite; }
-  @keyframes avd-glow { 50% { opacity: .2; transform: scale(.94); } }
-  .avd-btn:hover { transform: translateY(-3px); } .avd-btn:active { transform: scale(.95); }
-  .avd-btn.is-off { opacity: 0; transform: scale(.5); pointer-events: none; }
-  .avd-iris { display: grid; place-items: center; width: 46px; height: 46px; }
-  .avd-word { display: flex; align-items: center; gap: 10px; max-width: 0; overflow: hidden; white-space: nowrap; font-size: 17px; font-weight: 760; letter-spacing: -.015em; opacity: 0; transition: max-width .5s cubic-bezier(.32,.72,0,1), opacity .3s, margin .5s cubic-bezier(.32,.72,0,1); }
-  .avd-btn:hover .avd-word, .avd-btn:focus-visible .avd-word { max-width: 190px; margin: 0 10px 0 12px; opacity: 1; }
-  .avd-word kbd { padding: 3px 8px; border-radius: 8px; font: inherit; font-size: 14px; color: rgb(255 245 225 / .7); background: rgb(255 245 225 / .13); }
+  .has-aven .top-aven { position: absolute; right: calc(100% + 12px); top: 50%; display: block; transform: translateY(-50%); }
+  .top-aven button { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; transition: transform .35s cubic-bezier(.34,1.4,.5,1); }
+  .top-aven button:hover { transform: scale(1.14); } .top-aven button:active { transform: scale(.94); }
+  .aven-open .top-aven { opacity: 0; pointer-events: none; }
+  .top-aven { transition: opacity .3s; }
   .avd { position: fixed; top: 14px; right: 14px; bottom: 14px; z-index: 46; display: flex; flex-direction: column; width: 420px; border-radius: 38px; background: var(--color-paper); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 7%, transparent), 0 34px 90px -30px rgb(0 0 0 / .38); transform: translateX(calc(100% + 40px)); visibility: hidden; transition: transform .6s cubic-bezier(.32,.72,0,1), visibility 0s .6s; }
   .dark .avd { background: #211f1c; }
   .avd.is-open { transform: none; visibility: visible; transition: transform .6s cubic-bezier(.32,.72,0,1), visibility 0s; }
@@ -991,7 +987,7 @@ html.embed #page-action-slot:empty{display:none}
   /* Breite Schirme: die Seite rückt zur Seite, nichts wird verdeckt. */
   @media (min-width: 1280px) { main { transition: padding-right .6s cubic-bezier(.32,.72,0,1); } .aven-open main { padding-right: 434px !important; } }
 }
-@media (prefers-reduced-motion: reduce) { .wp-radar i, .wp-best, .wsh-ic { animation: none; } .avd, .avd-btn, .avd-word { transition: none; } .avd-btn::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .wp-radar i, .wp-best, .wsh-ic { animation: none; } .avd, .top-aven button { transition: none; } }
 .dc-move, .obj-go { justify-self: start; width: fit-content; }
 .avd .aik-foot { display: none; }
 .avd .aik-ta::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
