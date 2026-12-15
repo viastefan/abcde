@@ -203,6 +203,8 @@ export type PayrollRow = {
   sundayAmount?: number;
   holidayAmount?: number;
   totalAmount?: number;
+  /** Davon aufgerundet (Kulanz), in totalMinutes enthalten. */
+  goodwillMinutes?: number;
   vacationDays: number;
   sickDays: number;
   otherDays: number;
@@ -245,6 +247,9 @@ export async function payrollMonth(
     // Original (Sicherheits-Runde, lib/approval.effectiveApproved).
     const approved = effectiveApproved(monthShifts);
     const split = categorizeIntervals(approved.flatMap(workedIntervals), settings, regionOf(company));
+    // Kulanz der Leitung (auf die volle Stunde): bezahlt, ohne Zuschlag.
+    const goodwillMinutes = approved.reduce((sum, s) => sum + (s.goodwill?.minutes || 0), 0);
+    split.total += goodwillMinutes;
     const breakMinutes = Math.round(approved.reduce((sum, s) => sum + breakMsTotal(s), 0) / 60000);
     const driveMinutes = Math.round(approved.reduce((sum, s) => sum + driveMsTotal(s), 0) / 60000);
 
@@ -296,6 +301,7 @@ export async function payrollMonth(
       holidayMinutes: split.holiday,
       ...amounts,
       ...(totalAmount !== undefined ? { totalAmount } : {}),
+      ...(goodwillMinutes ? { goodwillMinutes } : {}),
       vacationDays,
       sickDays,
       otherDays,

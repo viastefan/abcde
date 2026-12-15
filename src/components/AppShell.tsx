@@ -15,6 +15,7 @@ import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import ShiftDetailHost from "./ShiftDetail";
 import AvenVoice from "./AvenVoice";
+import DayWages from "./DayWages";
 import DuePopup from "./DuePopup";
 import JoinOverlay from "./JoinOverlay";
 import WorkerObjects from "./WorkerObjects";
@@ -2468,7 +2469,7 @@ export default function AppShell({
               {tab === "schedule" && (isAdmin ? <TeamCalendar mode="team" /> : <TeamCalendar mode="personal" />)}
               {tab === "timesheet" && (
                 <div className="flex flex-col gap-10">
-                  <WeekView shifts={shifts} />
+                  <WeekView shifts={shifts} top={isAdmin ? <DayWages /> : undefined} />
                   <PdfTiles only={["times", "plan", "history", "all"]} />
                   <Clock shifts={shifts} onChanged={loadShifts} part="records" />
                 </div>

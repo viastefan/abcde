@@ -19,6 +19,7 @@ export default function ShiftEndOverlay() {
   const [data, setData] = useState<End | null>(null);
   const [gone, setGone] = useState(true);
   const [fading, setFading] = useState(false);
+  const [early, setEarly] = useState(0);
 
   useEffect(() => {
     let t1 = 0;
@@ -31,6 +32,16 @@ export default function ShiftEndOverlay() {
       setFading(false);
       setGone(false);
       setData(d);
+      setEarly(0);
+      // Früher fertig als geplant und alles erledigt? Das verdient ein Lob.
+      if (!d.offline)
+        void fetch("/api/timesheet?mine=1", { cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => {
+            const done = ((j?.rows || []) as { status: string; endAt?: string; early?: number }[]).filter((r) => r.status === "done" && r.endAt).sort((a, b) => b.endAt!.localeCompare(a.endAt!))[0];
+            if (done?.early) setEarly(done.early);
+          })
+          .catch(() => undefined);
       t1 = window.setTimeout(() => setFading(true), 9000);
       t2 = window.setTimeout(() => {
         setGone(true);
@@ -68,6 +79,7 @@ export default function ShiftEndOverlay() {
           ))}
         </h2>
         <p className="se-line">{data.satz}</p>
+        {early > 0 && <p className="se-early">{t("se.early", { n: early })}</p>}
         {data.dur && (
           <div className="se-fact">
             {data.where && <ObjectIcon name={data.where} size={46} />}

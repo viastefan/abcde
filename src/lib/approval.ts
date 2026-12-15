@@ -45,6 +45,8 @@ function canonical(shift: Shift): string {
     breakMinutesFixed: shift.breakMinutesFixed ?? null,
     label: shift.label || null,
     correctsShiftId: shift.correctsShiftId || null,
+    // Nur wenn vorhanden, damit ältere Prüfsummen gültig bleiben.
+    ...(shift.goodwill ? { goodwill: shift.goodwill.minutes } : {}),
   });
 }
 

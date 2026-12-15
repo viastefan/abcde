@@ -642,6 +642,8 @@ export type Shift = {
   employeeSignature?: ReportSignature;
   /** Zeit-Freigabe des Admins (9.4) — fehlt = offen. */
   approval?: ShiftApproval;
+  /** Kulanz: bezahlte Minuten zusätzlich zur Arbeitszeit, von der Leitung (lib/timesheet.ts). */
+  goodwill?: { minutes: number; by: string; byName: string; at: string };
   /**
    * Pausen-Minuten als feste Größe (Bündel 10, Zeit-Nachtrag): Beim
    * Nachtragen kennt die Kraft nur die Pausen-Dauer, keine ehrlichen

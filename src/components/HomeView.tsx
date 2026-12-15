@@ -34,6 +34,7 @@ import GoogleMap from "./GoogleMap";
 import TaskDetail from "./TaskDetail";
 import ObjectBoard from "./ObjectBoard";
 import AutopilotPanel from "./AutopilotPanel";
+import DayWages from "./DayWages";
 import TasksBoard from "./TasksBoard";
 import { getActiveSite, setActiveSite, SITE_EVENT } from "@/lib/site-context";
 import Sheet from "./Sheet";
@@ -1322,6 +1323,7 @@ export default function HomeView({
           {quickStrip}
         </section>
       )}
+      {isLead && <DayWages home />}
       {isLead && teamAll.length > 0 && <TeamLive people={teamAll} isAdmin={isLead} myEmail={userEmail} />}
       {startSlot && !isLead && (() => {
         const briefSite = siteFilter || todaysTasks.find((t) => t.siteName)?.siteName || todaysEntries.find((e) => e.label)?.label || "";

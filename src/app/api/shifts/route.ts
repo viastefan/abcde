@@ -577,12 +577,16 @@ export async function PATCH(req: Request) {
       const company = await companyOfShift(meRec, shift).catch(() => null);
       const owner = company?.ownerEmail?.toLowerCase();
       if (owner && owner !== user.email.toLowerCase()) {
+        // Was die Leitung gleich wissen will: früher fertig, Lohn der Schicht.
+        const { dayRows } = await import("@/lib/timesheet");
+        const row = (await dayRows(company!, berlinDateStr(shift.startAt), user.email).catch(() => [])).find((r) => r.id === shift.id);
+        const extra = `${row?.early ? `, ${row.early} min früher fertig` : ""}${row?.wage ? `. Lohn ${row.wage.toLocaleString("de-DE", { style: "currency", currency: "EUR" })}` : ""}`;
         await notifyUser({
           userEmail: owner,
           companyId: company!.id,
           kind: "shift.done",
           title: `${(user.name || user.email).split(" ")[0]} hat die Schicht beendet`,
-          body: `${dur}${where}`,
+          body: `${dur}${where}${extra}`,
         }).catch(() => undefined);
       }
     });

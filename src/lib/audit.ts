@@ -28,6 +28,7 @@ export type AuditEntry = {
     | "task.area"
     | "company.create"
     | "company.region"
+    | "time.goodwill"
     | "room.done"
     | "autopilot.run"
     | "autopilot.confirm"

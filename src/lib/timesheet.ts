@@ -1,0 +1,116 @@
+/**
+ * Was in einer Schicht passiert ist und was sie kostet (Stefan, 15.12.2026).
+ * Ereignisse kommen aus echten Daten: Beginn, Pausen, Fotos, Aufgaben, Räume,
+ * Unterschriften, Ende, Freigabe. „Aufrunden" ist Kulanz der Leitung: die
+ * Arbeitszeit bleibt, wie sie war, nur bezahlt wird mehr.
+ */
+import { companyMembers } from "./company";
+import { findUser } from "./auth";
+import { berlinDateStr } from "./planist";
+import { companyTasks } from "./plans";
+import { getRooms } from "./rooms";
+import { breakMsTotal, netMs, taskProgress, type Company, type Shift, type StoredUser } from "./types";
+import { entriesAt, shiftsAt } from "./workdata";
+import { employmentActive, getEmployment } from "./wages";
+
+export const shiftPath = (email: string, id: string) => `tmax/shifts/${encodeURIComponent(email.toLowerCase())}/${id}.json`;
+const same = (a?: string, b?: string) => (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
+const hm = (iso: string) => new Date(iso).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
+const round2 = (v: number) => Math.round(v * 100) / 100;
+
+/** Bezahlte Minuten: gearbeitet plus Kulanz. */
+export const paidMinutes = (s: Shift) => Math.round(netMs(s) / 60000) + (s.goodwill?.minutes || 0);
+/** Bis zur nächsten vollen Stunde, 0 wenn es schon passt. */
+export const toFullHour = (s: Shift) => {
+  const m = Math.round(netMs(s) / 60000);
+  return m > 0 && m % 60 ? 60 - (m % 60) : 0;
+};
+
+export type DayRow = {
+  id: string; email: string; name: string; avatarUrl?: string; label?: string; status: Shift["status"];
+  startAt: string; endAt?: string; minutes: number; breakMinutes: number;
+  goodwill?: { minutes: number; byName: string }; roundTo?: number;
+  plannedEnd?: string; early?: number; tasksDone?: number; tasksAll?: number;
+  rate?: number; wage?: number; locked: boolean;
+};
+
+async function rateOf(company: Company, user: StoredUser): Promise<number | undefined> {
+  const r = user.payroll?.hourlyRate;
+  if (typeof r === "number" && r > 0) return r;
+  const e = await getEmployment(company.id, user.email).catch(() => null);
+  return employmentActive(e) && e!.hourlyRate > 0 ? e!.hourlyRate : undefined;
+}
+
+/** Alle Schichten eines Tages, mit Plan, Lohn und „früher fertig". */
+export async function dayRows(company: Company, day: string, only?: string): Promise<DayRow[]> {
+  const owner = await findUser(company.ownerEmail);
+  const people = [...(owner ? [owner] : []), ...(await companyMembers(company.id)).filter((m) => m.memberRole !== "client" && !same(m.email, company.ownerEmail))].filter((p) => !only || same(p.email, only));
+  const tasks = (await companyTasks(company.id)).filter((t) => t.date === day);
+  const out: DayRow[] = [];
+  for (const p of people) {
+    const shifts = (await shiftsAt(company.id, p.email)).filter((s) => berlinDateStr(s.startAt) === day && !s.correctsShiftId);
+    if (!shifts.length) continue;
+    const [rate, plan] = await Promise.all([rateOf(company, p), entriesAt(company.id, p.email)]);
+    for (const s of shifts) {
+      const minutes = Math.round(netMs(s) / 60000);
+      // Zwei Einsätze am selben Ort: es zählt der, dessen Beginn am nächsten liegt.
+      const at = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+      const began = at(hm(s.startAt));
+      const entry = plan.filter((e) => e.date === day && same(e.label || e.title, s.label)).sort((a, b) => Math.abs(at(a.startTime) - began) - Math.abs(at(b.startTime) - began))[0];
+      const mine = tasks.filter((t) => same(t.forEmail, p.email) && same(t.siteName, s.label));
+      const ready = mine.filter((t) => taskProgress(t).complete).length;
+      let early: number | undefined;
+      if (s.status === "done" && s.endAt && entry?.endTime && ready === mine.length) {
+        const [h, m] = entry.endTime.split(":").map(Number);
+        const [eh, em] = hm(s.endAt).split(":").map(Number);
+        const diff = h * 60 + m - (eh * 60 + em);
+        // Nur wer wirklich gearbeitet hat: mindestens die halbe geplante Zeit.
+        const [sh, sm] = entry.startTime.split(":").map(Number);
+        if (diff >= 5 && minutes >= (h * 60 + m - sh * 60 - sm) / 2) early = diff;
+      }
+      out.push({
+        id: s.id, email: p.email.toLowerCase(), name: p.name, avatarUrl: p.avatarUrl, label: s.label, status: s.status,
+        startAt: s.startAt, endAt: s.endAt, minutes, breakMinutes: Math.round(breakMsTotal(s) / 60000),
+        ...(s.goodwill ? { goodwill: { minutes: s.goodwill.minutes, byName: s.goodwill.byName } } : {}),
+        ...(s.status === "done" && !s.goodwill && toFullHour(s) ? { roundTo: toFullHour(s) } : {}),
+        ...(entry?.endTime ? { plannedEnd: entry.endTime } : {}), ...(early ? { early } : {}),
+        ...(mine.length ? { tasksDone: ready, tasksAll: mine.length } : {}),
+        ...(rate ? { rate, wage: round2((paidMinutes(s) / 60) * rate) } : {}),
+        locked: s.approval?.status === "freigegeben",
+      });
+    }
+  }
+  return out.sort((a, b) => a.startAt.localeCompare(b.startAt));
+}
+
+export type ShiftEvent = { at: string; kind: "start" | "pause" | "weiter" | "fahrt" | "foto" | "aufgabe" | "raum" | "unterschrift" | "ende" | "freigabe" | "zurueck" | "kulanz" | "hinweis"; title: string; text?: string; photo?: string };
+
+/** Der Verlauf einer Schicht, der Reihe nach. */
+export async function shiftEvents(company: Company | null, s: Shift): Promise<ShiftEvent[]> {
+  const ev: ShiftEvent[] = [{ at: s.startAt, kind: "start", title: "Angefangen", text: s.offline ? "Ohne Netz erfasst" : s.lateEntry ? "Nachgetragen" : undefined }];
+  if (s.geoFlag) ev.push({ at: s.geoFlag.at === "start" ? s.startAt : s.endAt || s.startAt, kind: "hinweis", title: `${s.geoFlag.distanceM} m vom Objekt entfernt`, text: s.geoFlag.at === "start" ? "Beim Anfangen" : "Beim Beenden" });
+  for (const b of s.breaks || []) {
+    ev.push({ at: b.startAt, kind: "pause", title: "Pause", text: b.endAt ? `${Math.max(1, Math.round((Date.parse(b.endAt) - Date.parse(b.startAt)) / 60000))} min` : "läuft" });
+    if (b.endAt && b.endAt !== s.endAt) ev.push({ at: b.endAt, kind: "weiter", title: "Weiter" });
+  }
+  for (const d of s.drives || []) ev.push({ at: d.startAt, kind: "fahrt", title: "Fahrt", text: d.endAt ? `bis ${hm(d.endAt)} Uhr` : "unterwegs" });
+  for (const m of s.story || []) ev.push({ at: m.at, kind: "foto", title: m.note || "Foto", photo: m.photoUrl });
+  const end = s.endAt || new Date().toISOString();
+  // Etwas Luft, weil der Haken oft kurz nach dem Beenden kommt.
+  const inside = (iso?: string): iso is string => Boolean(iso) && iso! >= s.startAt && Date.parse(iso!) <= Date.parse(end) + 10 * 60_000;
+  if (company && s.label) {
+    for (const t of (await companyTasks(company.id)).filter((x) => same(x.forEmail, s.userEmail) && same(x.siteName, s.label))) {
+      const areas = t.areas.filter((a) => a.done && inside(a.doneAt));
+      for (const a of areas) ev.push({ at: a.doneAt!, kind: "aufgabe", title: a.label === t.title ? t.title : `${a.label} fertig`, text: a.label === t.title ? undefined : t.title, photo: a.photoUrl });
+    }
+    const site = company.sites?.find((x) => same(x.name, s.label));
+    if (site) for (const r of (await getRooms(company, site)).rooms) for (const d of Object.values(r.done)) if (same(d.by, s.userEmail) && inside(d.at)) ev.push({ at: d.at, kind: "raum", title: `${r.name} erledigt`, photo: d.photo });
+  }
+  if (s.endAt) ev.push({ at: s.endAt, kind: "ende", title: "Fertig", text: s.closeout?.note });
+  if (s.employeeSignature) ev.push({ at: s.employeeSignature.signedAt, kind: "unterschrift", title: "Selbst unterschrieben" });
+  if (s.signature) ev.push({ at: s.signature.signedAt, kind: "unterschrift", title: "Vom Kunden unterschrieben" });
+  if (s.goodwill) ev.push({ at: s.goodwill.at, kind: "kulanz", title: `${s.goodwill.minutes} min aufgerundet`, text: `von ${s.goodwill.byName}` });
+  if (s.approval) ev.push({ at: s.approval.at, kind: s.approval.status === "freigegeben" ? "freigabe" : "zurueck", title: s.approval.status === "freigegeben" ? "Freigegeben" : "Zurückgeschickt", text: s.approval.comment || (s.approval.byName ? `von ${s.approval.byName}` : undefined) });
+  const order = ["start", "hinweis"];
+  return ev.sort((a, b) => a.at.localeCompare(b.at) || order.indexOf(b.kind) - order.indexOf(a.kind));
+}

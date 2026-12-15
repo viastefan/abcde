@@ -1,18 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { coordsText, osmPointUrl, siteMatchFor } from "@/lib/geo";
+import { useMemo, useState, type ReactNode } from "react";
 import {
-  breakMsTotal,
-  CONDITION_LABELS,
   formatDuration,
   netMs,
   rangeTimes,
   isOverlong,
-  type JobSite,
   type Shift,
 } from "@/lib/types";
-import { StoryTimeline } from "./SessionStory";
+import ShiftEvents from "./ShiftEvents";
 import { ErrorNote } from "./UiStates";
 import Nachtrag from "./Nachtrag";
 import ObjectIcon from "./ObjectIcon";
@@ -34,31 +30,11 @@ function timeLabel(iso: string): string {
   return new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
 }
 
-/** Start-Standort im Stundenzettel (Bündel 11): Objekt + Adresse +
-    Entfernung, wenn das Objekt zugeordnet ist — sonst Koordinaten. */
-function stampText(s: Shift, geo: NonNullable<Shift["startGeo"]>, sites: JobSite[]): string {
-  const m = siteMatchFor(sites, s.label, geo);
-  if (m) return `${m.site.name}${m.site.address ? `, ${m.site.address}` : ""} · ${m.distanceM} m`;
-  return coordsText(geo);
-}
-
-export default function WeekView({ shifts }: { shifts: Shift[] }) {
+export default function WeekView({ shifts, top }: { shifts: Shift[]; top?: ReactNode }) {
   const [offset, setOffset] = useState(0); // Wochen relativ zu heute
   const [reportState, setReportState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [openShift, setOpenShift] = useState<string | null>(null);
-  /* Objekte der Firma für die Standort-Zeilen (Bündel 11). */
-  const [sites, setSites] = useState<JobSite[]>([]);
-  useEffect(() => {
-    let alive = true;
-    void (async () => {
-      const res = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
-      if (alive && res?.ok) setSites((await res.json()).company?.sites || []);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   async function sendWeeklyReport() {
     setReportState("sending");
@@ -163,6 +139,8 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
         </ul>
       </div>
 
+      {top && <div className="mt-6">{top}</div>}
+
       <Nachtrag className="mt-6" />
 
       <div className="ws-days">
@@ -188,78 +166,12 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                         </span>
                       </span>
                       {s.status !== "done" ? <em className="is-live">{s.status === "paused" ? "Pause" : "Läuft"}</em> : s.approval?.status === "freigegeben" ? <em>Freigegeben</em> : s.approval?.status === "zurueck" ? <em className="is-live">Zurück</em> : null}
-                      <strong>{formatDuration(netMs(s))}</strong>
+                      <strong>{formatDuration(netMs(s))}{s.goodwill ? <small>+ {s.goodwill.minutes} min</small> : null}</strong>
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={isOpen ? "is-open" : ""}><path d="M9 5l7 7-7 7" /></svg>
                     </button>
                     {isOpen && (
                     <div className="ws-more">
-                      {/* Start-Standorte der Schicht (Bündel 11): je
-                          Start eine Zeile — Objekt/Adresse oder
-                          Koordinaten, dazu der Karten-Link. */}
-                      {s.startGeo && (
-                        <p className="mt-0.5 text-[15px] text-faint">
-                          Start · {stampText(s, s.startGeo, sites)}{" "}
-                          <a
-                            href={osmPointUrl(s.startGeo.lat, s.startGeo.lng)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
-                          >
-                            Karte
-                          </a>
-                        </p>
-                      )}
-                      {s.endGeo && (
-                        <p className="mt-0.5 text-[15px] text-faint">
-                          Stopp · {stampText(s, s.endGeo, sites)}{" "}
-                          <a
-                            href={osmPointUrl(s.endGeo.lat, s.endGeo.lng)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-semibold text-soft underline decoration-line underline-offset-2 transition hover:text-ink"
-                          >
-                            Karte
-                          </a>
-                        </p>
-                      )}
-                      {/* Jede Pause als eigene Zeile im Stundenzettel. */}
-                      {(s.breaks || []).map((b) => (
-                        <p key={b.id} className="mt-0.5 text-[15px] font-medium text-soft">
-                          ❚❚ Pause {timeLabel(b.startAt)}–{b.endAt ? timeLabel(b.endAt) : "…"} Uhr
-                          {b.endAt
-                            ? ` · ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}`
-                            : ""}
-                          {b.startGeo ? " · Standort ✓" : ""}
-                        </p>
-                      ))}
-                      {/* Feste Pausen-Dauer eines Nachtrags (Bündel 10). */}
-                      {s.breakMinutesFixed ? (
-                        <p className="mt-0.5 text-[15px] font-medium text-soft">
-                          ❚❚ Pause · {formatDuration(s.breakMinutesFixed * 60000)} (Nachtrag)
-                        </p>
-                      ) : null}
-                      {s.offline && <p className="mt-0.5 text-[15px] text-faint">Offline</p>}
-                      {s.approval?.status === "freigegeben" && (
-                        <p className="mt-0.5 text-[15px] font-semibold text-live">
-                          Freigegeben{s.approval.byName ? ` von ${s.approval.byName}` : ""}
-                        </p>
-                      )}
-                      {s.approval?.status === "zurueck" && (
-                        <p className="mt-0.5 text-[15px] font-semibold text-warn">
-                          Zurückgeschickt{s.approval.comment ? `: „${s.approval.comment}"` : ""}
-                        </p>
-                      )}
-                      {s.closeout && (
-                        <p className="mt-0.5 text-[15px] text-soft">
-                          Abschluss: {CONDITION_LABELS[s.closeout.condition]}
-                          {s.closeout.note ? ` — „${s.closeout.note}"` : ""}
-                        </p>
-                      )}
-                      {s.story && s.story.length > 0 && (
-                        <div className="mt-3">
-                          <StoryTimeline moments={s.story} />
-                        </div>
-                      )}
+                      <ShiftEvents id={s.id} />
                     </div>
                     )}
                   </li>

@@ -78,6 +78,7 @@ Kleintext.
 | Urlaubskonto | `lib/vacation.ts` (je Jahr, Teilzeit, Eintritt, Vorjahr); nie anderswo rechnen. Zeitraum wählen: `RangeCalendar.tsx` |
 | Räume A bis F | `lib/rooms*.ts`, `RoomsPanel.tsx`, `RoomsModel3D.tsx`, `api/rooms`; die Reihenfolge ist die Priorität. `RoomsToday` klein in den Aufgaben |
 | Wieder dran | `lib/service-due.ts`, `service-scan.ts`, `DuePopup.tsx`, `api/services`: Fenster, Grundreinigung usw. nach Rhythmus |
+| Tag in Stunden und Geld | `lib/timesheet.ts`, `DayWages.tsx`, `ShiftEvents.tsx`, `api/timesheet`. Aufrunden ist Kulanz (`shift.goodwill`): die Arbeitszeit bleibt unverändert, nur der Lohn steigt |
 | Geräte | `DevicesView.tsx`, `lib/device-guides.ts`, Zeichnungen in `public/geraete`; Defekt mit Schätzung über `api/devices/ai` |
 | Kopfkarte einer Seite | `PageHero.tsx`, auch für den leeren Zustand |
 | Beitritt und Willkommen | `lib/join-news.ts` meldet an beide Seiten, `JoinOverlay.tsx` zeigt es |
