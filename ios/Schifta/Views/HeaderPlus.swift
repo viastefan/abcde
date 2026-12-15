@@ -6,6 +6,7 @@ struct PlusMenu: View {
     @State private var hub = false
     @State private var pending: CreateKind?
     @State private var active: CreateKind?
+    @State private var aven = false
 
     /// Reihenfolge nach Seite: auf Objekte zuerst Objekt, bei Aufgaben/Plan zuerst Planung usw.
     private var order: [CreateKind] {
@@ -34,6 +35,8 @@ struct PlusMenu: View {
                     .presentationDragIndicator(.visible)
                     .presentationCornerRadius(40)
             }
+            // Aven immer als ganze Seite, egal woher.
+            .fullScreenCover(isPresented: $aven) { AvenAskSheet().environmentObject(state).preferredColorScheme(state.theme.scheme) }
             .sheet(item: $active) { kind in
                 Group {
                     switch kind {
@@ -42,7 +45,6 @@ struct PlusMenu: View {
                     case .invite: InviteSheet()
                     case .plan: CalendarNewEntrySheet(date: state.planDay ?? Date(), members: calMembers) { await state.refreshSchedule(); state.planTick += 1 }
                     case .material: MaterialNewSheet(onDone: {})
-                    case .ai: AvenAskSheet()
                     default: EmptyView()
                     }
                 }
@@ -55,6 +57,7 @@ struct PlusMenu: View {
         switch k {
         case .absence: state.selectedTab = 0; state.homeRoute = .absences
         case .message: state.openChat()
+        case .ai: aven = true
         default: active = k
         }
     }

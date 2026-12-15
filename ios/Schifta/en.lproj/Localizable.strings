@@ -937,7 +937,7 @@
 "Was möchtest du wissen?" = "What would you like to know?";
 "Was steht darin?" = "What's in it?";
 "Wechseln" = "Switch";
-"Weiteren Arbeitgeber hinzufügen" = "Add another employer";
+"Arbeitgeber hinzufügen" = "Add employer";
 "Wer, wann und wo" = "Who, when and where";
 "Zurück" = "Back";
 "Zustimmen" = "Approve";
@@ -1395,3 +1395,4 @@
 "Kein Standort. Erlaube ihn in den iPhone-Einstellungen." = "No location. Allow it in iPhone Settings.";
 "Anmeldung offen" = "Not signed in yet";
 "Aufgabe erledigt" = "Task done";
+"Was soll ich tun?" = "What should I do?";
