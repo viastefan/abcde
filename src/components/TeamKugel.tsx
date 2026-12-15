@@ -69,11 +69,19 @@ const kreise: Kreis[] = (() => {
   });
 })();
 
-export default function TeamKugel() {
+export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonly string[]; ziehen?: boolean } = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
   const [armed, setArmed] = useState(false);
   const [pop, setPop] = useState<number | null>(null);
+  // Ziehen & Verschmelzen (Stefan, 15.12.2026, 21:12): Kreis greifen, auf
+  // einen anderen ziehen -> er rastet daneben ein, beide pulsen kurz und
+  // behalten einen feinen Kupfer-Ring als Zeichen, dass sie zusammenhängen.
+  const [off, setOff] = useState<Record<number, { x: number; y: number }>>({});
+  const [zug, setZug] = useState<{ i: number; sx: number; sy: number; bx: number; by: number } | null>(null);
+  const [fus, setFus] = useState<Record<number, true>>({});
+  const [blitz, setBlitz] = useState<number[]>([]);
+  const zog = useRef(false);
   const { t } = useT();
 
   useEffect(() => {
@@ -100,7 +108,55 @@ export default function TeamKugel() {
     return () => io.disconnect();
   }, []);
 
+  const mitte = (i: number, W: number, H: number) => {
+    const c = kreise[i];
+    const o = off[i] ?? { x: 0, y: 0 };
+    return { x: (c.tx / 100) * W + o.x, y: (c.ty / 100) * H + o.y };
+  };
+
+  const greifen = (i: number, e: React.PointerEvent<HTMLSpanElement>) => {
+    if (!ziehen) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    zog.current = false;
+    const o = off[i] ?? { x: 0, y: 0 };
+    setZug({ i, sx: e.clientX, sy: e.clientY, bx: o.x, by: o.y });
+  };
+  const bewegen = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (!zug) return;
+    const dx = e.clientX - zug.sx;
+    const dy = e.clientY - zug.sy;
+    if (Math.abs(dx) + Math.abs(dy) > 4) zog.current = true;
+    setOff((o) => ({ ...o, [zug.i]: { x: zug.bx + dx, y: zug.by + dy } }));
+  };
+  const loslassen = () => {
+    if (!zug) return;
+    const box = ref.current?.querySelector(".kugel__disc")?.getBoundingClientRect();
+    const i = zug.i;
+    setZug(null);
+    if (!box || !zog.current) return;
+    const a = mitte(i, box.width, box.height);
+    let best = -1;
+    let bestD = Infinity;
+    kreise.forEach((c, j) => {
+      if (j === i) return;
+      const b = mitte(j, box.width, box.height);
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < (kreise[i].d + c.d) / 2 && d < bestD) { best = j; bestD = d; }
+    });
+    if (best < 0) return;
+    const b = mitte(best, box.width, box.height);
+    const len = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+    const abst = ((kreise[i].d + kreise[best].d) / 2) * 0.86;
+    const nx = b.x + ((a.x - b.x) / len) * abst;
+    const ny = b.y + ((a.y - b.y) / len) * abst;
+    setOff((o) => ({ ...o, [i]: { x: nx - (kreise[i].tx / 100) * box.width, y: ny - (kreise[i].ty / 100) * box.height } }));
+    setFus((f) => ({ ...f, [i]: true, [best]: true }));
+    setBlitz([i, best]);
+    window.setTimeout(() => setBlitz([]), 800);
+  };
+
   const onPop = (i: number) => {
+    if (zog.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setPop(i);
     window.setTimeout(() => setPop((cur) => (cur === i ? null : cur)), 560);
@@ -117,7 +173,7 @@ export default function TeamKugel() {
         {kreise.map((c, i) => (
           <span
             key={i}
-            className={`kugel__c${armed && !entered ? " kugel__c--scatter" : ""}${pop === i ? " kugel__c--pop" : ""}`}
+            className={`kugel__c${armed && !entered ? " kugel__c--scatter" : ""}${pop === i ? " kugel__c--pop" : ""}${ziehen ? " kugel__c--zieh" : ""}${zug?.i === i ? " is-zug" : ""}${fus[i] ? " is-fus" : ""}${blitz.includes(i) ? " is-blitz" : ""}`}
             style={
               {
                 left: `${c.tx}%`,
@@ -125,7 +181,8 @@ export default function TeamKugel() {
                 width: c.d,
                 height: c.d,
                 opacity: c.to,
-                zIndex: c.zi,
+                zIndex: zug?.i === i ? 40 : fus[i] ? 20 + c.zi : c.zi,
+                translate: off[i] ? `${off[i].x}px ${off[i].y}px` : undefined,
                 transitionDelay: entered ? `${c.dly}s` : "0s",
                 "--scx": `${c.scx}px`,
                 "--scy": `${c.scy}px`,
@@ -134,11 +191,16 @@ export default function TeamKugel() {
               } as React.CSSProperties
             }
             onClick={() => onPop(i)}
+            onPointerDown={(e) => greifen(i, e)}
+            onPointerMove={bewegen}
+            onPointerUp={loslassen}
+            onPointerCancel={() => setZug(null)}
           >
             <span className="kugel__img">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`/kugel/p${String(c.bild).padStart(2, "0")}.webp`}
+                src={bilder ? bilder[(c.bild - 1) % bilder.length] : `/kugel/p${String(c.bild).padStart(2, "0")}.webp`}
+                draggable={false}
                 alt=""
                 width={192}
                 height={192}

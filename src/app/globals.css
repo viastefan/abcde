@@ -13,6 +13,7 @@
 @import "./styles/market.css";
 @import "./styles/site-mp.css";
 @import "./styles/light.css";
+@import "./styles/site-head.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */
@@ -4610,6 +4611,26 @@ button, a, [role="button"], input, textarea, select, label { touch-action: manip
 @keyframes sb-rw-shine { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .sb-rw, .sb-rw-ic, .sb-rw-bar i { animation: none; } }
 
+/* Wunsch-Popup (13.12.2026): weiße Überschrift oben, großes ruhiges
+   Feld, Senden erst bei Eingabe (wächst weich heraus). */
+.wsh-h2 { font-size: 28px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: var(--color-ink); }
+.wsh-sub { margin-top: 8px; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--color-soft); }
+.wsh-box { margin-top: 20px; border-radius: 24px; background: var(--color-fill); padding: 6px; transition: box-shadow .3s cubic-bezier(.32,.72,0,1), background .3s; }
+.wsh-box:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, #171717 22%, transparent); }
+.dark .wsh-box:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, #f1ece3 26%, transparent); }
+.wsh-ta { display: block; width: 100%; min-height: 96px; resize: none; background: transparent; padding: 12px 14px 8px; font-size: 18px; font-weight: 600; line-height: 1.4; outline: none; color: var(--color-ink); }
+.wsh-ta::placeholder { color: var(--color-faint); }
+.wsh-foot { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 0 6px 0 14px;
+  max-height: 0; opacity: 0; transform: translateY(6px); overflow: hidden;
+  transition: max-height .42s cubic-bezier(.32,.72,0,1), opacity .3s, transform .42s cubic-bezier(.32,.72,0,1), padding .42s; }
+.wsh-box.has-text .wsh-foot { max-height: 64px; opacity: 1; transform: none; padding-bottom: 6px; padding-top: 4px; }
+.wsh-count { font-size: 14px; font-weight: 600; color: var(--color-faint); font-variant-numeric: tabular-nums; }
+.wsh-send { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper);
+  font-size: 16px; font-weight: 700; transition: transform .2s cubic-bezier(.32,.72,0,1), opacity .2s; }
+.wsh-send:active { transform: scale(.94); }
+.wsh-send:disabled { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { .wsh-foot { transition: none; } }
+
 /* KI-Space (Stefan, 13.12.2026): ein Ort für alles, was Iris kann —
    Kopf mit Iris + weißer Überschrift, farbige Kacheln mit 3D-Icons,
    ein großes Feld, Antwort als Karte. */
@@ -5208,3 +5229,9 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
 @media (max-width: 639px) { .szene-stage.flaeche { padding: 34px 40px 0; } }
 @media (prefers-reduced-motion: reduce) { .szene-stage .mock-phone { transition: none; } .szene-stage:hover .mock-phone { transform: none; } }
 
+
+/* Login Desktop, Hellmodus: Links unter der Karte waren fast unsichtbar (Stefan, 15.12.2026, 20:56 Uhr) */
+@media (min-width: 1024px) {
+  .au-root .au-switch, .au-root .au-desk-extra .au-text-btn { color: var(--au-soft) !important; font-weight: 650; }
+  .au-root .au-switch:hover, .au-root .au-desk-extra .au-text-btn:hover { color: var(--au-link) !important; }
+}

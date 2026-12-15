@@ -184,3 +184,6 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - **Pop-ups am Desktop (15.12.2026):** Pfeil links, X rechts, beide oben in den Ecken; die Überschrift des Inhalts steht auf derselben Linie und ist 30 px groß (`Sheet.tsx` setzt `.sheet-title-up`). Pause/Weiter warten höchstens 0,4 s auf den Standort. Ein Tipp auf einen Kalendertag öffnet ihn für alle Konten (Leitung: einteilen, Mitarbeiter: eigener Tag mit Urlaub/Krank).
 - Marke (15.12.2026): nur der Schriftzug „Schifta" (`Logo.tsx`), kein Zeichen. Laden = `WordLoader`. Die Iris steht nur für Aven. Icons: `scripts/gen_wordmark_icons.py`.
 - Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 899 / 1.499 einmalig; alles in `lib/tarif.ts`.
+
+## Logos im Fließtext (Stefan, 15.12.2026)
+- Logos, die mitten im Text stehen (z. B. Claude, ChatGPT, Meta), sitzen IMMER exakt auf der optischen Mitte der Textzeile und sind optisch gleich groß. Kein Logo darf den Text darum herum nach oben oder unten verschieben; die Grundlinie bleibt gerade. Nach jeder Änderung prüfen.

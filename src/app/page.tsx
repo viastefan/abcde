@@ -1,3 +1,5 @@
+import ScrollFx from "@/components/ScrollFx";
+import HeroWelt from "@/components/HeroWelt";
 import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
 import SiteNav from "@/components/SiteNav";
@@ -6,7 +8,6 @@ import SiteSzenen from "@/components/SiteSzenen";
 import ConnectorsBand from "@/components/ConnectorsBand";
 import FinaleBand from "@/components/FinaleBand";
 import SiteUmzug from "@/components/SiteUmzug";
-import SiteMenschen from "@/components/SiteMenschen";
 import SiteMarkt from "@/components/site/SiteMarkt";
 import SiteKi from "@/components/site/SiteKi";
 import IrisCharacter from "@/components/site/IrisCharacter";
@@ -78,10 +79,13 @@ export default function Home() {
             Vorteile → Wechsel → Preise → Vertrauen → Finale. Ein Gedanke
             je Abschnitt, höchstens eine Haupttaste, keine Kicker. */}
         <SiteNav />
+        <ScrollFx />
 
         <HeroGrow>
           <HeroStory />
         </HeroGrow>
+
+        <HeroWelt />
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <SiteSzenen />
@@ -89,7 +93,6 @@ export default function Home() {
           <IrisCharacter />
           <SiteKi />
           <SiteMarkt />
-          <SiteMenschen />
           <ConnectorsBand />
           <SiteSicher />
           <SiteUmzug />
