@@ -68,6 +68,11 @@ Kleintext.
 | Plus-Blatt | `src/components/PlusHub.tsx` |
 | Heute-Karte | `src/components/DayCard.tsx` |
 | Schicht im Detail (Event `schifta:shift-detail`) | `src/components/ShiftDetail.tsx`, `/api/schedule/detail`, `/api/schedule/request` |
+| Überschrift jeder Seite | `.page-title` in `styles/pages.css`: überall 38 px am Desktop, dieselbe Stelle wie „Guten Tag". Nie eigene Größen setzen |
+| Mit Aven sprechen | `AvenVoice.tsx` (Ereignis `schifta:voice`), Server `api/ai/ask` mit `voice: true`, ab Plus |
+| Gruppen-Chat | `lib/chat.ts` (`room:team`, `room:<Objekt>`), steht in derselben Liste wie Personen |
+| Beitritt und Willkommen | `lib/join-news.ts` meldet an beide Seiten, `JoinOverlay.tsx` zeigt es |
+| PDF-Berichte | `PdfTiles.tsx`, Server `api/export/pdf` (`times`, `plan`, `history`, `object`, `all`) |
 | Dein Profil (Event `schifta:profile`) | `src/components/ProfileSheet.tsx` (App: `ProfilePanel.swift`) |
 | Aufgaben auf „Heute" mit „Heute erledigt" | `src/components/TasksBoard.tsx` (App: `TasksCard`) |
 | Mehrere Arbeitgeber, Daten je Firma | `src/lib/employers.ts`, `src/lib/workdata.ts` (nie Einsätze oder Schichten anderer direkt lesen) |

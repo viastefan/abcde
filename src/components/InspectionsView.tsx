@@ -164,7 +164,7 @@ export default function InspectionsView({ hideTitle = false }: { hideTitle?: boo
     <div className="flex flex-col gap-5">
       {!hideTitle && (
         <div>
-          <h2 className="text-headline font-bold tracking-tight">{isClient ? "Meine Objekte" : "Kontrolle"}</h2>
+          <h2 className="page-title">{isClient ? "Meine Objekte" : "Kontrolle"}</h2>
         </div>
       )}
 

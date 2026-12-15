@@ -84,7 +84,7 @@ export default function ObjectsView({
   return (
     <div>
       <header className="obj-head">
-        <h1 className="obj-h1">Objekte</h1>
+        <h1 className="page-title">Objekte</h1>
         <PageAction label="Neues Objekt" onClick={() => window.dispatchEvent(new Event(CREATE_PROJECT_EVENT))}>
           Neues Objekt
         </PageAction>

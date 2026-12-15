@@ -39,11 +39,12 @@ export type UsageDay = {
   byKind?: Partial<Record<UsageKind, number>>;
 };
 
-/** Listenpreise je 1 Mio. Tokens in USD-Cent (Ein-, Ausgabe), Stand 12/2026. */
-const PRICE: Record<string, [number, number]> = {
-  leicht: [100, 500],
-  standard: [300, 1500],
-  tief: [1500, 7500],
+/** Listenpreise je 1 Mio. Tokens in USD-Cent (Ein-, Ausgabe, Zwischenspeicher
+ *  lesen, schreiben): Haiku 5.5, Sonnet 5.5, Opus 5.5. Stand 15.12.2026. */
+const PRICE: Record<string, [number, number, number, number]> = {
+  leicht: [10, 50, 1, 12.5],
+  standard: [200, 1000, 10, 250],
+  tief: [400, 2000, 20, 500],
 };
 
 /** Zeichnet einen fertigen Modellaufruf auf (nie Inhalt, nur Zahlen). */
@@ -51,17 +52,19 @@ export async function recordUsage(
   companyId: string,
   kind: UsageKind,
   tier: string,
-  usage: { input_tokens?: number; output_tokens?: number } | undefined,
+  usage: { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } | undefined,
 ): Promise<void> {
+  const hit = usage?.cache_read_input_tokens || 0;
+  const put = usage?.cache_creation_input_tokens || 0;
   const tin = usage?.input_tokens || 0;
   const tout = usage?.output_tokens || 0;
-  const [pin, pout] = PRICE[tier] || PRICE.standard;
+  const [pin, pout, phit, pput] = PRICE[tier] || PRICE.standard;
   // Cent je Token = Preis/1e6; in Hundertstel-Cent ×100.
-  const milli = Math.round(((tin * pin + tout * pout) / 1_000_000) * 100);
+  const milli = Math.round(((tin * pin + tout * pout + hit * phit + put * pput) / 1_000_000) * 100);
   await updateJson<UsageDay>(usagePath(companyId), (cur) => {
     const d: UsageDay = { count: 0, ...(cur || {}) };
     d.calls = (d.calls || 0) + 1;
-    d.tokensIn = (d.tokensIn || 0) + tin;
+    d.tokensIn = (d.tokensIn || 0) + tin + hit + put;
     d.tokensOut = (d.tokensOut || 0) + tout;
     d.costMilli = (d.costMilli || 0) + milli;
     d.byKind = { ...(d.byKind || {}), [kind]: ((d.byKind || {})[kind] || 0) + 1 };

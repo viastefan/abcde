@@ -4,6 +4,7 @@ import { useT } from "@/lib/i18n/client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
 import Avatar from "./Avatar";
+import ObjectIcon from "./ObjectIcon";
 
 /**
  * Verlauf mit einer Person (13.12.2026, Stefan: „Wo kann ich schreiben?
@@ -15,7 +16,7 @@ import Avatar from "./Avatar";
  * Leer: Schnellantworten zum Antippen.
  */
 
-type Person = { name: string; email: string; role: string; avatarUrl?: string };
+type Person = { name: string; email: string; role: string; avatarUrl?: string; site?: string; members?: { name: string; email: string; avatarUrl?: string }[] };
 type Pending = { tempId: string; body: string; createdAt: string; failed?: boolean };
 
 const QUICK = ["chat.quick1", "chat.quick2", "chat.quick3", "chat.quick4"];
@@ -40,7 +41,10 @@ export default function ChatThread({
   myEmail,
   messages,
   onSent,
+  pane = false,
 }: {
+  /** Desktop: eigene Spalte, der Verlauf rollt in sich, das Feld steht fest darunter. */
+  pane?: boolean;
   partner: Person;
   myEmail: string;
   messages: ChatMessage[];
@@ -62,6 +66,9 @@ export default function ChatThread({
   const barRef = useRef<HTMLFormElement | null>(null);
   const taRef = useRef<HTMLTextAreaElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const room = partner.role === "room";
+  const faceOf = (email: string) => partner.members?.find((m) => m.email === email);
   const first = partner.name.split(" ")[0];
 
   // Feld über der Tastatur halten.
@@ -119,8 +126,11 @@ export default function ChatThread({
 
   const total = messages.length + pending.length;
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: total > 0 && kb === 0 ? "smooth" : "auto", block: "end" });
-  }, [total, kb]);
+    if (pane) {
+      const el = listRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    } else endRef.current?.scrollIntoView({ behavior: total > 0 && kb === 0 ? "smooth" : "auto", block: "end" });
+  }, [total, kb, pane]);
 
   async function send(body: string, retryOf?: string) {
     const clean = body.trim().slice(0, 2000);
@@ -146,8 +156,8 @@ export default function ChatThread({
 
   const items = useMemo(() => {
     const all = [
-      ...messages.map((m) => ({ key: m.id, body: m.body, at: m.createdAt, mine: m.fromEmail === myEmail, readAt: m.readAt, state: "ok" as const })),
-      ...pending.map((p) => ({ key: p.tempId, body: p.body, at: p.createdAt, mine: true, readAt: undefined, state: p.failed ? ("failed" as const) : ("sending" as const) })),
+      ...messages.map((m) => ({ key: m.id, body: m.body, at: m.createdAt, mine: m.fromEmail === myEmail, from: m.fromEmail, fromName: m.fromName, readAt: m.readAt, state: "ok" as const })),
+      ...pending.map((p) => ({ key: p.tempId, body: p.body, at: p.createdAt, mine: true, from: myEmail, fromName: "", readAt: undefined, state: p.failed ? ("failed" as const) : ("sending" as const) })),
     ].sort((a, b) => a.at.localeCompare(b.at));
     return all;
   }, [messages, pending, myEmail]);
@@ -156,21 +166,21 @@ export default function ChatThread({
   const coarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
 
   return (
-    <section ref={sectionRef} className="ct flex min-h-[60dvh] flex-col">
-      <div className="flex items-center gap-3">
-        <Avatar name={partner.name} email={partner.email} avatarUrl={partner.avatarUrl} size={44} />
+    <section ref={sectionRef} className={`ct flex flex-col ${pane ? "is-pane" : "min-h-[60dvh]"}`}>
+      <div className="ct-head flex items-center gap-3">
+        <ChatFace p={partner} size={48} />
         <div className="min-w-0">
           <h2 className="truncate text-[22px] font-extrabold tracking-[-0.035em]">{partner.name}</h2>
-          <p className="text-[14px] font-semibold text-soft">{partner.role === "lead" ? t("chat.lead") : t("chat.team")}</p>
+          <p className="truncate text-[14px] font-semibold text-soft">{room ? (partner.members || []).map((m) => (m.email === myEmail ? t("home.you") : m.name.split(" ")[0])).join(", ") : partner.role === "lead" ? t("chat.lead") : t("chat.team")}</p>
         </div>
       </div>
 
-      <div className="mt-5 flex flex-1 flex-col">
+      <div ref={listRef} className="ct-list mt-5 flex flex-1 flex-col">
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
-            <Avatar name={partner.name} email={partner.email} avatarUrl={partner.avatarUrl} size={72} />
-            <p className="mt-4 text-[19px] font-extrabold tracking-[-0.03em]">{t("chat.firstMessage", { name: first })}</p>
-            <p className="mt-1 text-[15px] font-medium text-soft">{t("chat.firstHint")}</p>
+            <ChatFace p={partner} size={84} />
+            <p className="mt-5 text-[22px] font-extrabold tracking-[-0.035em]">{room ? partner.name : t("chat.firstMessage", { name: first })}</p>
+            <p className="mt-1.5 max-w-[340px] text-[16px] font-medium leading-snug text-soft">{room ? t("chat.roomStart", { name: partner.name }) : t("chat.firstHint")}</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               {QUICK.map((k) => t(k)).map((q) => (
                 <button
@@ -190,10 +200,10 @@ export default function ChatThread({
               const prev = items[i - 1];
               const next = items[i + 1];
               const newDay = !prev || new Date(prev.at).toDateString() !== new Date(m.at).toDateString();
-              const joinPrev = !newDay && prev && prev.mine === m.mine && new Date(m.at).getTime() - new Date(prev.at).getTime() < 5 * 60_000;
+              const joinPrev = !newDay && prev && prev.from === m.from && new Date(m.at).getTime() - new Date(prev.at).getTime() < 5 * 60_000;
               const joinNext =
                 next &&
-                next.mine === m.mine &&
+                next.from === m.from &&
                 new Date(next.at).toDateString() === new Date(m.at).toDateString() &&
                 new Date(next.at).getTime() - new Date(m.at).getTime() < 5 * 60_000;
               const r = m.mine
@@ -202,7 +212,9 @@ export default function ChatThread({
               return (
                 <li key={m.key} className={newDay ? "pt-4 first:pt-0" : joinPrev ? "pt-[3px]" : "pt-2.5"}>
                   {newDay && <p className="pb-3 text-center text-[14px] font-semibold text-faint">{dayLabel(m.at, t, locale)}</p>}
-                  <div className={`ct-msg flex ${m.mine ? "justify-end" : "justify-start"}`}>
+                  {room && !m.mine && !joinPrev && <p className="ct-who">{(faceOf(m.from)?.name || m.fromName).split(" ")[0]}</p>}
+                  <div className={`ct-msg flex items-end gap-2 ${m.mine ? "justify-end" : "justify-start"}`}>
+                    {room && !m.mine && (joinNext ? <span className="w-8 shrink-0" /> : <Avatar name={faceOf(m.from)?.name || m.fromName} email={m.from} avatarUrl={faceOf(m.from)?.avatarUrl} size={32} />)}
                     <div
                       className={`max-w-[80%] px-4 py-2.5 ${r} ${
                         m.mine ? "bg-ink text-paper" : "bg-fill text-ink"
@@ -235,7 +247,7 @@ export default function ChatThread({
             })}
           </ol>
         )}
-        <div ref={endRef} style={{ height: barH + 24 }} aria-hidden />
+        <div ref={endRef} style={{ height: pane ? 8 : barH + 24 }} aria-hidden />
       </div>
 
       <form
@@ -244,8 +256,8 @@ export default function ChatThread({
           e.preventDefault();
           void send(text);
         }}
-        className={`ct-bar fixed z-40 px-0 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 ${kb > 0 ? "is-kb" : ""}`}
-        style={{
+        className={pane ? "ct-bar is-pane pt-3" : `ct-bar fixed z-40 px-0 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 ${kb > 0 ? "is-kb" : ""}`}
+        style={pane ? undefined : {
           bottom: kb > 0 ? kb + (ios ? 46 : 0) : 0,
           left: box ? box.left : 16,
           width: box ? box.width : "calc(100% - 32px)",
@@ -264,7 +276,7 @@ export default function ChatThread({
                 void send(text);
               }
             }}
-            placeholder={t("chat.messageTo", { name: first })}
+            placeholder={t("chat.messageTo", { name: room ? partner.name : first })}
             aria-label={t("chat.messageTo", { name: partner.name })}
             enterKeyHint="send"
             className="max-h-[140px] min-h-[40px] flex-1 resize-none bg-transparent py-[9px] text-[16px] font-medium leading-[1.4] outline-none placeholder:text-faint"
@@ -282,5 +294,18 @@ export default function ChatThread({
         </div>
       </form>
     </section>
+  );
+}
+
+/** Gesicht eines Gesprächs: Person, Objekt oder das ganze Team als kleine Gruppe. */
+export function ChatFace({ p, size }: { p: Person; size: number }) {
+  if (p.role !== "room") return <Avatar name={p.name} email={p.email} avatarUrl={p.avatarUrl} size={size} />;
+  if (p.site) return <ObjectIcon name={p.site} size={size} />;
+  const faces = (p.members || []).slice(0, 3);
+  const s = Math.round(size * 0.58);
+  return (
+    <span className="tc-trio" style={{ width: size, height: size }}>
+      {faces.map((m) => <Avatar key={m.email} name={m.name} email={m.email} avatarUrl={m.avatarUrl} size={s} noMenu />)}
+    </span>
   );
 }

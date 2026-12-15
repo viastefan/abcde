@@ -34,6 +34,11 @@ export default function CreateMenuSheet({ place = "home" }: { /** Bereich, in de
   const [pageAct, setPageAct] = useState<PageActionDef | null>(null);
   const [question, setQuestion] = useState("");
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const off = () => setOpen(false);
+    window.addEventListener("schifta:close-create", off);
+    return () => window.removeEventListener("schifta:close-create", off);
+  }, []);
   const [view, setView] = useState<View>("ki");
   const [isAdmin, setIsAdmin] = useState(false);
   const [activeShift, setActiveShift] = useState<Shift | null>(null);

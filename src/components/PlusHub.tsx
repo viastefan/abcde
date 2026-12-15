@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n/client";
 import type { PageActionDef } from "@/lib/pageAction";
 import Iris from "./Iris";
+import { VoiceButton } from "./AvenVoice";
 import Sheet from "./Sheet";
 
 export type HubKind = "task" | "plan" | "site" | "invite" | "absence" | "material" | "message" | "note" | "nachtrag";
@@ -136,6 +137,7 @@ export default function PlusHub({
           <Iris size={44} tone="grau" state={text.trim() ? "listening" : "idle"} />
         </span>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t("hub.ask")} aria-label={t("hub.ask")} enterKeyHint="send" maxLength={2000} />
+        {!text.trim() && <VoiceButton className="ph-voice" size={19} />}
         <button type="submit" aria-label={text.trim() ? t("hub.send") : t("hub.openAven")}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             {text.trim() ? <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /> : <path d="M9 5l7 7-7 7" />}

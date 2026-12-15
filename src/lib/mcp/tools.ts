@@ -17,7 +17,7 @@ import { chatPath, convoKey } from "../chat";
 import { companyById, companyMembers } from "../company";
 import type { ApiToken } from "../connectors";
 import { documentPath, storeDocument } from "../documents";
-import { notifyUser } from "../notify";
+import { listNotifications, notifyUser } from "../notify";
 import { conflictWarnings, getAvailability, listAbsences, listEntries, schedulePath } from "../planning";
 import { recordProtocol, shortChecksum } from "../protocol";
 import { shiftsPdf } from "../pdf";
@@ -465,6 +465,30 @@ export const MCP_TOOLS: ToolDef[] = [
         ok: true,
         data: { month, rows },
         summary: `Stundenzettel ${month} gelesen (${rows.length} ${rows.length === 1 ? "Person" : "Personen"})`,
+      };
+    },
+  },
+  {
+    name: "schifta_updates",
+    description:
+      "Was seit einem Zeitpunkt passiert ist: wer den Dienst begonnen oder beendet hat, Anträge, Zusagen, neue Mitglieder, Nachrichten. Ideal, um zu Beginn eines Gesprächs kurz zu sagen, was neu ist (z. B. „Kerstin hat um 8:03 in der Praxis Dr. Sommer angefangen\"). Jede Person sieht nur ihre eigenen Meldungen.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        since: { type: "string", description: "ISO-Zeitpunkt; Standard: die letzten 24 Stunden" },
+        unreadOnly: { type: "boolean", description: "Nur Ungelesenes (Standard: nein)" },
+      },
+    },
+    async run(ctx, args) {
+      const asked = typeof args.since === "string" ? Date.parse(args.since) : NaN;
+      const since = new Date(Number.isFinite(asked) ? asked : Date.now() - 86_400_000).toISOString();
+      const list = (await listNotifications(ctx.user.email, { box: "inbox", limit: 200 }))
+        .filter((n) => n.createdAt >= since && (!n.companyId || n.companyId === ctx.company.id) && (args.unreadOnly !== true || !n.readAt))
+        .slice(0, 50);
+      return {
+        ok: true,
+        data: { since, updates: list.map((n) => ({ at: n.createdAt, kind: n.kind, title: n.title, text: n.body, unread: !n.readAt })) },
+        summary: `${list.length} ${list.length === 1 ? "Neuigkeit" : "Neuigkeiten"} gelesen`,
       };
     },
   },

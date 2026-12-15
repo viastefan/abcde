@@ -1,42 +1,50 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AppNotification, NotificationBox } from "@/lib/types";
 import { EmptyState, SkeletonRows } from "./UiStates";
 import Sheet from "./Sheet";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Inbox (Stefan, 11.12.2026, 19:35 Uhr): Alles landet hier —
- * Freigaben, Plan-Änderungen, Entscheidungen, Team-Nachrichten.
- * MODULAR: Die Blöcke (Freigaben · Schichten · Team · System)
- * lassen sich per Pfeil-Knöpfen in der Reihenfolge verstellen;
- * die Anordnung bleibt auf dem Gerät gespeichert. Jede Nachricht
- * lässt sich archivieren oder löschen. Ablagen (Stefan, 13.12.2026):
- * Eingang · Archiv · Gelöscht — nichts geht verloren, alles bleibt auf
- * dem Server gespeichert, jederzeit abrufbar und wiederherstellbar.
- * Tippen markiert als gelesen.
- *
- * Neu (13.12.2026): jede Zeile zeigt oben den Titel und darunter genau
- * einen Satz der Nachricht, einzeilig. Ein Tipp auf die Zeile fährt sie
- * an Ort und Stelle aus (Höhe animiert, Apples Kurve), der runde Pfeil
- * rechts öffnet die Nachricht mit allen Details im Sheet. Die Ablagen
- * oben tragen eine gleitende Pille hinter der aktiven Ablage.
+ * Nachrichten (neu Stefan, 15.12.2026): nach Tagen geordnet, jede Zeile mit
+ * ihrem 3D-Zeichen. Am Desktop liest man rechts daneben, am Handy im Blatt.
+ * Oben filtert ein Tipp nach Art. Ablagen: Eingang, Archiv, Gelöscht; nichts
+ * geht verloren, alles ist wiederherstellbar.
  */
 
-const KIND_DOT: Record<string, string> = {
-  "chat.message": "#1a1916",
-  "material.request": "#d6a400",
-  "material.status": "#d6a400",
-  "form.submitted": "#6b6560",
-  "absence.request": "#b84a72",
-  "absence.decision": "#b84a72",
-  "correction.request": "#8a8f98",
-  "correction.decision": "#8a8f98",
-  "device.due": "#6b6560",
-  "time.decision": "#8a8f98",
-  inspection: "#f1ece3",
-  "geo.flag": "#dc2626",
+/** Das passende 3D-Zeichen je Art, dieselben wie in der Seitenleiste. */
+const KIND_ICON: Record<string, string> = {
+  "chat.message": "chat",
+  invite: "team",
+  "shift.start": "uhr",
+  "shift.done": "uhr",
+  "shift.reminder": "uhr",
+  "time.decision": "uhr",
+  "correction.request": "uhr",
+  "correction.decision": "uhr",
+  assignment: "kalender",
+  "cover.assigned": "kalender",
+  "swap.request": "kalender",
+  "swap.decision": "kalender",
+  "shift.request": "kalender",
+  "shift.decision": "kalender",
+  "plan.release": "kalender",
+  "plan.response": "kalender",
+  "absence.request": "sanduhr",
+  "absence.decision": "sanduhr",
+  "material.request": "objekte",
+  "material.status": "objekte",
+  "form.submitted": "dokumente",
+  report: "dokumente",
+  "contract.deadline": "vertrag",
+  inspection: "kontrolle",
+  "geo.flag": "rundgang",
+  "location.request": "rundgang",
+  "location.decision": "rundgang",
+  "handover.note": "objekte",
+  "device.due": "geraet",
+  "game.reward": "pokal",
 };
 
 type ModuleId = "freigaben" | "schichten" | "team" | "system";
@@ -63,14 +71,14 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
   {
     id: "schichten",
     title: "Schichten & Einsätze",
-    kinds: ["assignment", "cover.assigned", "shift.reminder", "geo.flag", "inspection"],
+    kinds: ["assignment", "cover.assigned", "shift.start", "shift.done", "shift.reminder", "plan.release", "plan.response", "geo.flag", "inspection"],
   },
   { id: "team", title: "Team & Chat", kinds: ["chat.message", "invite"] },
   { id: "system", title: "Berichte & System", kinds: ["report", "device.due", "game.reward", "contract.deadline"] },
 ];
 
-const ORDER_KEY = "schifta-inbox-order-v1";
-const DEFAULT_ORDER: ModuleId[] = ["freigaben", "schichten", "team", "system"];
+
+const KIND_LABEL: Record<ModuleId, string> = { freigaben: "in.requests", schichten: "in.shifts", team: "in.team", system: "in.reports" };
 
 function moduleOf(kind: string): ModuleId {
   return MODULES.find((m) => m.kinds.includes(kind))?.id || "system";
@@ -97,87 +105,12 @@ const DONE_TEXT: Partial<Record<Act, string>> = {
   restore: "Wiederhergestellt",
 };
 
-const EASE = "cubic-bezier(.32,.72,0,1)";
-const EXPAND_MS = 420;
-
 /** Erster Satz der Nachricht für die einzeilige Vorschau. */
 function firstSentence(text: string): string {
   const flat = (text || "").replace(/\s+/g, " ").trim();
-  const m = flat.match(/^.+?[.!?…](?=\s|$)/);
+  // „Dr.", „Nr.", „z. B." beenden keinen Satz.
+  const m = flat.match(/^.+?(?<!\b(?:Dr|Nr|Str|St|Prof|ca|bzw|inkl|Tel|z|B))[.!?…](?=\s|$)/);
   return m ? m[0] : flat;
-}
-
-function reducedMotion(): boolean {
-  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-/** Fährt seinen Inhalt in der Höhe aus und ein: scrollHeight messen,
- *  Höhe animieren, danach auf „auto“ (wächst mit dem Inhalt mit). */
-function Expand({ open, children }: { open: boolean; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const prev = useRef(open);
-  const [mounted, setMounted] = useState(open);
-
-  useLayoutEffect(() => {
-    if (open && !mounted) setMounted(true);
-  }, [open, mounted]);
-
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (prev.current === open) {
-      // Erster Lauf oder nichts geändert: Endzustand ohne Bewegung.
-      el.style.height = open ? "auto" : "0px";
-      el.style.opacity = open ? "1" : "0";
-      return;
-    }
-    if (open && !mounted) return; // Inhalt erst einhängen, dann messen.
-    prev.current = open;
-    const still = reducedMotion();
-    let done = 0;
-    if (open) {
-      if (still) {
-        el.style.height = "auto";
-        el.style.opacity = "1";
-        return;
-      }
-      el.style.transition = "none";
-      el.style.height = "0px";
-      el.style.opacity = "0";
-      const target = el.scrollHeight;
-      void el.offsetHeight;
-      el.style.transition = `height ${EXPAND_MS}ms ${EASE}, opacity 260ms ease`;
-      el.style.height = `${target}px`;
-      el.style.opacity = "1";
-      done = window.setTimeout(() => {
-        if (ref.current) {
-          ref.current.style.transition = "none";
-          ref.current.style.height = "auto";
-        }
-      }, EXPAND_MS + 20);
-    } else {
-      if (still) {
-        el.style.height = "0px";
-        el.style.opacity = "0";
-        setMounted(false);
-        return;
-      }
-      el.style.transition = "none";
-      el.style.height = `${el.scrollHeight}px`;
-      void el.offsetHeight;
-      el.style.transition = `height ${EXPAND_MS}ms ${EASE}, opacity 200ms ease`;
-      el.style.height = "0px";
-      el.style.opacity = "0";
-      done = window.setTimeout(() => setMounted(false), EXPAND_MS + 20);
-    }
-    return () => window.clearTimeout(done);
-  }, [open, mounted]);
-
-  return (
-    <div ref={ref} className="inbox-expand" aria-hidden={!open} style={{ visibility: open || mounted ? undefined : "hidden" }}>
-      {(open || mounted) && children}
-    </div>
-  );
 }
 
 const BOXES: NotificationBox[] = ["inbox", "archive", "trash"];
@@ -265,46 +198,24 @@ export default function InboxView() {
   const [counts, setCounts] = useState<Counts>({ inbox: 0, archive: 0, trash: 0, unread: 0 });
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [order, setOrder] = useState<ModuleId[]>(DEFAULT_ORDER);
+  const [only, setOnly] = useState<ModuleId | "all">("all");
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [detail, setDetail] = useState<AppNotification | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(ORDER_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as ModuleId[];
-        const valid = parsed.filter((id) => DEFAULT_ORDER.includes(id));
-        const missing = DEFAULT_ORDER.filter((id) => !valid.includes(id));
-        if (valid.length) setOrder([...valid, ...missing]);
-      }
-    } catch {
-      /* Standard-Reihenfolge bleibt. */
-    }
-  }, []);
-
-  useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(null), 5000);
     return () => clearTimeout(t);
   }, [toast]);
-
-  function move(id: ModuleId, dir: -1 | 1) {
-    setOrder((prev) => {
-      const idx = prev.indexOf(id);
-      const swap = idx + dir;
-      if (idx < 0 || swap < 0 || swap >= prev.length) return prev;
-      const next = [...prev];
-      [next[idx], next[swap]] = [next[swap], next[idx]];
-      try {
-        window.localStorage.setItem(ORDER_KEY, JSON.stringify(next));
-      } catch {
-        /* Nur Anzeige. */
-      }
-      return next;
-    });
-  }
 
   const load = useCallback(async (which: NotificationBox) => {
     const res = await fetch(`/api/notifications?box=${which}`, { cache: "no-store" }).catch(() => null);
@@ -377,17 +288,23 @@ export default function InboxView() {
   }
 
   const unread = counts.unread;
-  const grouped = order
-    .map((id) => ({
-      module: MODULES.find((m) => m.id === id)!,
-      entries: items.filter((n) => moduleOf(n.kind) === id),
-    }))
-    .filter((g) => g.entries.length > 0);
+  const kinds = MODULES.map((m) => ({ id: m.id, n: items.filter((x) => moduleOf(x.kind) === m.id).length })).filter((m) => m.n > 0);
+  const shown = only === "all" ? items : items.filter((n) => moduleOf(n.kind) === only);
+  // Nach Tagen: Heute, Gestern, dann Früher.
+  const dayKey = (iso: string) => new Date(iso).toDateString();
+  const todayKey = new Date().toDateString();
+  const yesterdayKey = new Date(Date.now() - 86_400_000).toDateString();
+  const days = [
+    { title: tr("common.today"), list: shown.filter((n) => dayKey(n.createdAt) === todayKey) },
+    { title: tr("common.yesterday"), list: shown.filter((n) => dayKey(n.createdAt) === yesterdayKey) },
+    { title: tr("in.earlier"), list: shown.filter((n) => ![todayKey, yesterdayKey].includes(dayKey(n.createdAt))) },
+  ].filter((d) => d.list.length);
 
   const liveDetail = detail ? items.find((x) => x.id === detail.id) || detail : null;
 
-  function toggle(n: AppNotification) {
-    setOpenId((cur) => (cur === n.id ? null : n.id));
+  /** Desktop: rechts daneben lesen. */
+  function pick(n: AppNotification) {
+    setOpenId(n.id);
     if (box === "inbox" && !n.readAt) void act(n, "read");
   }
 
@@ -443,58 +360,44 @@ export default function InboxView() {
       box === "trash" && n.deletedAt ? `, ${tr("inbox.deletedAt", { when: whenLabel(n.deletedAt).replace(/^Heute, /, "heute ") })}` : ""
     }`;
 
+  const body = (n: AppNotification) => (
+    <>
+      <p className="whitespace-pre-line text-[17px] font-medium leading-relaxed text-ink">{n.body}</p>
+      {n.ref?.type === "shift" && (
+        <button
+          type="button"
+          className="sd-main mt-6"
+          onClick={() => {
+            const r = n.ref!;
+            setDetailOpen(false);
+            window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:shift-detail", { detail: { id: r.id, email: r.email } })), wide ? 0 : 260);
+          }}
+        >
+          {tr("sd.openShift")}
+        </button>
+      )}
+      {n.kind === "chat.message" && (
+        <button type="button" className="sd-main mt-6" onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "chat" } })); }}>
+          {tr("chat.answer")}
+        </button>
+      )}
+    </>
+  );
+
+  const picked = wide ? shown.find((x) => x.id === openId) || shown[0] || null : null;
   const row = (n: AppNotification) => {
-    const unreadRow = !n.readAt && box === "inbox";
-    const isOpen = openId === n.id;
+    const fresh = !n.readAt && box === "inbox";
     return (
-      <li key={n.id} className={`inbox-row ${unreadRow ? "inbox-unread" : ""} ${isOpen ? "is-open" : ""}`}>
-        <div className="flex items-center gap-2 pl-3.5 pr-2">
-          <button
-            type="button"
-            onClick={() => toggle(n)}
-            aria-expanded={isOpen}
-            aria-label={`${n.title}. ${isOpen ? tr("inbox.collapse") : tr("inbox.expand")}`}
-            className="flex min-w-0 flex-1 items-start gap-3 py-3.5 text-left"
-          >
-            <span
-              className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: KIND_DOT[n.kind] || "#8a8f98", opacity: box === "inbox" ? 1 : 0.45 }}
-              aria-hidden
-            />
-            <span className="min-w-0 flex-1">
-              <span className="flex items-baseline gap-2">
-                <span className={`min-w-0 flex-1 truncate text-[16px] leading-snug tracking-tight ${unreadRow ? "font-extrabold text-ink" : "font-bold text-ink/80"}`}>
-                  {n.title}
-                </span>
-                <span className="shrink-0 text-[14px] font-medium tabular-nums text-faint">
-                  {whenLabel(n.createdAt).replace(/ Uhr$/, "")}
-                </span>
-              </span>
-              <span className={`inbox-excerpt mt-0.5 block truncate text-[15px] font-medium leading-snug text-soft ${isOpen ? "is-hidden" : ""}`}>
-                {firstSentence(n.body)}
-              </span>
-            </span>
-            {unreadRow && <span className="sr-only">{tr("inbox.unread")}</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => openDetail(n)}
-            aria-label={tr("inbox.details")}
-            title={tr("inbox.details")}
-            className="inbox-chev grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill text-ink"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-        <Expand open={isOpen}>
-          <div className="pb-4 pl-[38px] pr-4">
-            <p className="whitespace-pre-line text-[16px] font-medium leading-relaxed text-ink">{n.body}</p>
-            <p className="mt-2 text-[14px] font-medium text-faint">{when(n)}</p>
-            <div className="mt-3.5">{actions(n, () => setOpenId(null))}</div>
-          </div>
-        </Expand>
+      <li key={n.id}>
+        <button type="button" onClick={() => (wide ? pick(n) : openDetail(n))} className={`nb-row ${fresh ? "is-new" : ""} ${picked?.id === n.id ? "is-on" : ""}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <span className="nb-ic"><img src={`/icons3d/${KIND_ICON[n.kind] || "glocke"}.png`} alt="" aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="nb-top"><b>{n.title}</b><time>{whenLabel(n.createdAt).replace(/ Uhr$/, "").replace(/^Heute, /, "")}</time></span>
+            <span className="nb-text">{firstSentence(n.body)}</span>
+          </span>
+          {fresh && <><i className="nb-dot" aria-hidden /><span className="sr-only">{tr("inbox.unread")}</span></>}
+        </button>
       </li>
     );
   };
@@ -508,7 +411,7 @@ export default function InboxView() {
   return (
     <section className="w-full">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-headline font-bold tracking-tight">{tr("tab.inbox")}</h2>
+        <h2 className="page-title">{tr("tab.inbox")}</h2>
         {box === "inbox" && unread > 0 && (
           <button
             onClick={markAllRead}
@@ -529,38 +432,42 @@ export default function InboxView() {
         </div>
       ) : items.length === 0 ? (
         <EmptyState title={empty[box].title} sub={empty[box].sub} />
-      ) : box !== "inbox" ? (
-        <ul className="mt-5 flex flex-col gap-1.5">{items.map(row)}</ul>
       ) : (
-        <div className="mt-6 flex flex-col gap-7">
-          {grouped.map(({ module, entries }, gi) => {
-            const moduleUnread = entries.filter((n) => !n.readAt).length;
-            return (
-              <div key={module.id}>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-[15px] font-bold tracking-tight">{tr(`inbox.mod.${module.id}`)}</h3>
-                  {moduleUnread > 0 && (
-                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[14px] font-bold text-paper">
-                      {moduleUnread}
-                    </span>
-                  )}
-                  <span className="ml-auto flex gap-1">
-                    <IconBtn label={tr("inbox.moveUp", { title: tr(`inbox.mod.${module.id}`) })} disabled={gi === 0} onClick={() => move(module.id, -1)}>
-                      <path d="M12 19V5M5 12l7-7 7 7" />
-                    </IconBtn>
-                    <IconBtn
-                      label={tr("inbox.moveDown", { title: tr(`inbox.mod.${module.id}`) })}
-                      disabled={gi === grouped.length - 1}
-                      onClick={() => move(module.id, 1)}
-                    >
-                      <path d="M12 5v14M5 12l7 7 7-7" />
-                    </IconBtn>
-                  </span>
-                </div>
-                <ul className="mt-2 flex flex-col gap-1.5">{entries.map(row)}</ul>
+        <div className="nb">
+          <div className="nb-side">
+            {kinds.length > 1 && (
+              <div className="nb-chips" role="group">
+                <button type="button" aria-pressed={only === "all"} onClick={() => setOnly("all")}>{tr("in.all")}</button>
+                {kinds.map((k) => <button key={k.id} type="button" aria-pressed={only === k.id} onClick={() => setOnly(only === k.id ? "all" : k.id)}>{tr(KIND_LABEL[k.id])}</button>)}
               </div>
-            );
-          })}
+            )}
+            {days.map((d) => (
+              <section key={d.title}>
+                <h3>{d.title}</h3>
+                <ul>{d.list.map(row)}</ul>
+              </section>
+            ))}
+          </div>
+          {wide && (
+            <article className="nb-main">
+              {picked ? (
+                <div key={picked.id} className="nb-read">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/icons3d/${KIND_ICON[picked.kind] || "glocke"}.png`} alt="" aria-hidden />
+                  <h3>{picked.title}</h3>
+                  <p className="nb-when">{when(picked)}</p>
+                  {body(picked)}
+                  <div className="mt-8">{actions(picked, () => undefined)}</div>
+                </div>
+              ) : (
+                <div className="nb-none">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/icons3d/glocke.png" alt="" aria-hidden />
+                  <p>{tr("in.pick")}</p>
+                </div>
+              )}
+            </article>
+          )}
         </div>
       )}
 
@@ -572,31 +479,11 @@ export default function InboxView() {
       >
         {liveDetail && (
           <div className="pb-2">
-            <h3 className="pr-10 text-[22px] font-bold leading-tight tracking-tight">{liveDetail.title}</h3>
-            <p className="mt-2 flex items-center gap-2 text-[14px] font-medium text-soft">
-              <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: KIND_DOT[liveDetail.kind] || "#8a8f98" }}
-                aria-hidden
-              />
-              <span className="min-w-0">
-                {tr(`inbox.mod.${moduleOf(liveDetail.kind)}`)}, {when(liveDetail)}
-              </span>
-            </p>
-            <p className="mt-5 whitespace-pre-line text-[16px] font-medium leading-relaxed text-ink">{liveDetail.body}</p>
-            {liveDetail.ref?.type === "shift" && (
-              <button
-                type="button"
-                className="sd-main mt-6"
-                onClick={() => {
-                  const r = liveDetail.ref!;
-                  setDetailOpen(false);
-                  window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:shift-detail", { detail: { id: r.id, email: r.email } })), 260);
-                }}
-              >
-                {tr("sd.openShift")}
-              </button>
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/icons3d/${KIND_ICON[liveDetail.kind] || "glocke"}.png`} alt="" aria-hidden className="h-16 w-16 object-contain" />
+            <h3 className="mt-4 pr-10 text-[26px] font-extrabold leading-tight tracking-tight">{liveDetail.title}</h3>
+            <p className="mb-5 mt-1.5 text-[15px] font-semibold text-soft">{when(liveDetail)}</p>
+            {body(liveDetail)}
             <div className="mt-7">{actions(liveDetail, () => setDetailOpen(false))}</div>
           </div>
         )}
@@ -616,33 +503,6 @@ export default function InboxView() {
         </div>
       )}
     </section>
-  );
-}
-
-function IconBtn({
-  label,
-  onClick,
-  disabled,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className="grid h-8 w-8 place-items-center rounded-full text-faint transition hover:bg-fill hover:text-ink active:scale-95 disabled:opacity-30"
-    >
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        {children}
-      </svg>
-    </button>
   );
 }
 

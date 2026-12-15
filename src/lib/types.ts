@@ -1369,7 +1369,11 @@ export type AppNotification = {
   createdAt: string;
   readAt?: string;
   /** Worum es geht: öffnet aus der Nachricht heraus gleich das Richtige. */
-  ref?: { type: "shift"; id: string; email: string };
+  ref?:
+    | { type: "shift"; id: string; email: string }
+    /** Jemand ist dazugekommen: an die Leitung (mine: false) und an die Person selbst. */
+    | { type: "join"; id: string; email: string; mine?: boolean; company?: string }
+    | { type: "welcome"; id: string; email: string };
   /** Archiviert (Stefan, 13.12.2026): aus dem Eingang genommen, bleibt
    *  gespeichert und jederzeit unter „Archiv" abrufbar. */
   archivedAt?: string;

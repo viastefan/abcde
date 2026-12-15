@@ -11,6 +11,7 @@
  * Sicherheit: Token mit 192 Bit Zufall, Ablauf nach 14 Tagen,
  * Widerruf jederzeit durch den Admin, jeder Beitritt wird festgehalten.
  */
+import { announceJoin } from "./join-news";
 import { randomBytes, randomUUID } from "crypto";
 import { findUser, saveUser } from "./auth";
 import { companyById, mergeCompany, prepareJoin } from "./company";
@@ -191,5 +192,6 @@ export async function acceptInvite(user: StoredUser, token: string, rawSource?: 
     ];
     await putJson(invitePath(invite.token), invite);
   }
+  if (!alreadyMember) await announceJoin(company, fresh);
   return { ok: true, company, invite, alreadyMember };
 }

@@ -15,6 +15,7 @@ import {
 import { StoryTimeline } from "./SessionStory";
 import { ErrorNote } from "./UiStates";
 import Nachtrag from "./Nachtrag";
+import ObjectIcon from "./ObjectIcon";
 
 /** Montag 00:00 der Woche, in der `d` liegt. */
 function mondayOf(d: Date): Date {
@@ -45,6 +46,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
   const [offset, setOffset] = useState(0); // Wochen relativ zu heute
   const [reportState, setReportState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [openDay, setOpenDay] = useState<string | null>(null);
+  const [openShift, setOpenShift] = useState<string | null>(null);
   /* Objekte der Firma für die Standort-Zeilen (Bündel 11). */
   const [sites, setSites] = useState<JobSite[]>([]);
   useEffect(() => {
@@ -102,10 +104,10 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
   return (
     <section>
       <div className="flex items-center justify-between">
-        <h2 className="text-headline font-bold tracking-tight">Stundenzettel</h2>
+        <h2 className="page-title">Stundenzettel</h2>
         <div className="flex items-center gap-1">
           <button
-            onClick={() => setOffset((o) => o - 1)}
+            onClick={() => { setOpenDay(null); setOffset((o) => o - 1); }}
             aria-label="Vorige Woche"
             className="grid h-10 w-10 place-items-center rounded-full bg-fill transition hover:bg-line active:scale-95"
           >
@@ -119,7 +121,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
             Heute
           </button>
           <button
-            onClick={() => setOffset((o) => o + 1)}
+            onClick={() => { setOpenDay(null); setOffset((o) => o + 1); }}
             aria-label="Nächste Woche"
             className="grid h-10 w-10 place-items-center rounded-full bg-fill transition hover:bg-line active:scale-95"
           >
@@ -127,111 +129,75 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
           </button>
         </div>
       </div>
-      <p className="mt-2 text-[16px] font-semibold tracking-tight text-soft">{rangeLabel}</p>
+      <p className="mt-1.5 text-[17px] font-semibold tracking-tight text-soft">{rangeLabel}</p>
 
-      {/* Nachtragen steht oben (13.12.2026): man braucht es oft. */}
-      <Nachtrag className="mt-6" />
-
-      {/* Arbeitszeit + Pausenzeit: beide GROSS und leicht farbig in
-          eigenem Container (Ansage Stefan, 23:56 Uhr). */}
-      <div className="mt-8 grid grid-cols-2 gap-3">
-        <div className="rounded-card bg-primary/10 px-5 py-4">
-          <p className="whitespace-nowrap text-[34px] font-bold leading-none tabular-nums tracking-tight text-primary">
-            <BigDuration ms={totalMs} />
-          </p>
-          <p className="mt-2 text-[15px] font-semibold text-primary">Arbeitszeit</p>
+      {/* Die Woche auf einen Blick: Summe links, sieben Säulen rechts. Ein Tipp
+          auf eine Säule zeigt nur diesen Tag (Stefan, 15.12.2026). */}
+      <div className="ws-hero">
+        <div className="ws-sum">
+          <p className="ws-big"><BigDuration ms={totalMs} /></p>
+          <p>Arbeitszeit</p>
+          <p className="ws-pause"><b>{formatDuration(totalBreakMs)}</b> Pause</p>
         </div>
-        <div className="rounded-card bg-pause/15 px-5 py-4">
-          <p className="whitespace-nowrap text-[34px] font-bold leading-none tabular-nums tracking-tight text-warn">
-            <BigDuration ms={totalBreakMs} />
-          </p>
-          <p className="mt-2 text-[15px] font-semibold text-warn">Pausenzeit</p>
-        </div>
+        <ul className="ws-bars">
+          {days.map(({ date, ms, count }) => {
+            const key = date.toISOString();
+            return (
+              <li key={key}>
+                <button
+                  type="button"
+                  disabled={count === 0}
+                  aria-pressed={openDay === key}
+                  onClick={() => setOpenDay(openDay === key ? null : key)}
+                  aria-label={`${date.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}${count ? `, ${formatDuration(ms)}` : ", frei"}`}
+                  className={`${sameDay(date, today) ? "is-today" : ""} ${openDay && openDay !== key ? "is-dim" : ""}`}
+                >
+                  <em>{count ? formatDuration(ms).replace(/ min$/, "").replace(" h ", ":").replace(/:(\d)$/, ":0$1") : ""}</em>
+                  <span><i style={{ height: count ? `${Math.max(7, Math.round((ms / maxMs) * 100))}%` : "5px" }} /></span>
+                  <b>{date.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "")}</b>
+                  <small>{date.getDate()}</small>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      <ul className="mt-8 flex flex-col">
-        {days.map(({ date, ms, breakMs, count, dayShifts }) => {
-          const isToday = sameDay(date, today);
-          const key = date.toISOString();
-          const isOpen = openDay === key;
-          // Tagesbalken nur, wenn es etwas zu zeigen gibt (keine leeren
-          // Balken-Flächen an leeren Tagen). Farbe = Tages-Status:
-          // Pause hier GRAU (Ansage 11.12.2026), läuft = Blau, fertig = Grün.
-          const barClass = dayShifts.some((s) => s.status === "paused")
-            ? "bg-soft"
-            : dayShifts.some((s) => s.status === "running")
-              ? "bg-primary"
-              : dayShifts.length > 0
-                ? "bg-live"
-                : "bg-ink";
-          const wd = date.toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "");
-          const empty = dayShifts.length === 0;
-          const meta = [
-            dayShifts.some((s) => isOverlong(s)) ? "Läuft seit über 14 h, beenden?" : "",
-            count === 1 ? "1 Schicht" : count > 1 ? `${count} Schichten` : "",
-            breakMs >= 60000 ? `Pause ${formatDuration(breakMs)}` : "",
-          ].filter(Boolean).join(", ");
-          return (
-            <li key={key} className={empty ? "py-1.5" : "py-2.5"}>
-              {/* Klarer (13.12.2026, Stefan: „besser klarer darstellen"):
-                  links ein fester Datumsblock (Wochentag klein, Tag groß,
-                  heute gefüllt), Mitte Balken und eine kurze Zeile, rechts
-                  die Summe. Nichts bricht um, leere Tage bleiben leise. */}
-              <button
-                onClick={() => !empty && setOpenDay(isOpen ? null : key)}
-                className={`flex w-full items-center gap-4 text-left ${empty ? "cursor-default" : ""}`}
-                aria-expanded={empty ? undefined : isOpen}
-                aria-label={`${date.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}${empty ? ", frei" : `, ${formatDuration(ms)}`}`}
-              >
-                <span
-                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl leading-none ${
-                    isToday ? "bg-primary text-white" : empty ? "text-faint" : "bg-fill text-ink"
-                  }`}
-                >
-                  <span className="flex flex-col items-center gap-0.5">
-                    <span className={`text-[14px] font-semibold ${isToday ? "text-white/85" : empty ? "" : "text-soft"}`}>{wd}</span>
-                    <span className="text-[19px] font-bold tabular-nums tracking-tight">{date.getDate()}</span>
-                  </span>
-                </span>
-                <span className="min-w-0 flex-1">
-                  {empty ? (
-                    <span className="text-[15px] font-medium text-faint">{isToday ? "Heute noch nichts erfasst" : "Frei"}</span>
-                  ) : (
-                    <>
-                      <span className="block h-2 overflow-hidden rounded-full bg-fill">
-                        <span
-                          className={`block h-full rounded-full transition-all ${barClass}`}
-                          style={{ width: `${Math.max(4, Math.round((ms / maxMs) * 100))}%` }}
-                        />
+      <Nachtrag className="mt-6" />
+
+      <div className="ws-days">
+        {days.filter((d) => d.dayShifts.length > 0 && (!openDay || openDay === d.date.toISOString())).reverse().map(({ date, ms, breakMs, dayShifts }) => (
+          <section key={date.toISOString()}>
+            <header>
+              <h3>{sameDay(date, today) ? "Heute" : date.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })}</h3>
+              <p>{breakMs >= 60000 ? `${formatDuration(breakMs)} Pause` : ""}<b>{formatDuration(ms)}</b></p>
+            </header>
+            <ul>
+              {dayShifts.map((s) => {
+                const isOpen = openShift === s.id;
+                return (
+                  <li key={s.id}>
+                    <button type="button" className="ws-row" aria-expanded={isOpen} onClick={() => setOpenShift(isOpen ? null : s.id)}>
+                      <ObjectIcon name={s.label || "Schicht"} size={48} mark />
+                      <span className="min-w-0 flex-1">
+                        <b>{s.label || "Schicht"}</b>
+                        <span>
+                          {timeLabel(s.startAt)} bis {s.endAt ? timeLabel(s.endAt) : "jetzt"}
+                          {s.lateEntry ? ", Nachtrag" : s.offline ? ", offline" : ""}
+                          {isOverlong(s) ? ", läuft seit über 14 h" : ""}
+                        </span>
                       </span>
-                      <span className="mt-1.5 block truncate text-[14px] font-medium text-soft">
-                        {isToday ? `Heute${meta ? `, ${meta}` : ""}` : meta}
-                      </span>
-                    </>
-                  )}
-                </span>
-                {!empty && (
-                  <span className="shrink-0 text-[17px] font-bold tabular-nums tracking-tight">{formatDuration(ms)}</span>
-                )}
-              </button>
-              {isOpen && dayShifts.length > 0 && (
-                <div className="mt-3 flex flex-col gap-5 pl-16">
-                  {dayShifts.map((s) => (
-                    <div key={s.id}>
-                      <p className="text-[15px] font-semibold tracking-tight">
-                        {s.label || "Schicht"} · {timeLabel(s.startAt)}–{s.endAt ? timeLabel(s.endAt) : "…"} Uhr ·{" "}
-                        {formatDuration(netMs(s))}
-                        {s.lateEntry && (
-                          <span className="ml-2 rounded-full px-2 py-0.5 align-middle text-[14px] font-bold tg tg-violet">
-                            Nachtrag
-                          </span>
-                        )}
-                      </p>
+                      {s.status !== "done" ? <em className="is-live">{s.status === "paused" ? "Pause" : "Läuft"}</em> : s.approval?.status === "freigegeben" ? <em>Freigegeben</em> : s.approval?.status === "zurueck" ? <em className="is-live">Zurück</em> : null}
+                      <strong>{formatDuration(netMs(s))}</strong>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={isOpen ? "is-open" : ""}><path d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                    {isOpen && (
+                    <div className="ws-more">
                       {/* Start-Standorte der Schicht (Bündel 11): je
                           Start eine Zeile — Objekt/Adresse oder
                           Koordinaten, dazu der Karten-Link. */}
                       {s.startGeo && (
-                        <p className="mt-0.5 text-[14px] text-faint">
+                        <p className="mt-0.5 text-[15px] text-faint">
                           Start · {stampText(s, s.startGeo, sites)}{" "}
                           <a
                             href={osmPointUrl(s.startGeo.lat, s.startGeo.lng)}
@@ -244,7 +210,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                         </p>
                       )}
                       {s.endGeo && (
-                        <p className="mt-0.5 text-[14px] text-faint">
+                        <p className="mt-0.5 text-[15px] text-faint">
                           Stopp · {stampText(s, s.endGeo, sites)}{" "}
                           <a
                             href={osmPointUrl(s.endGeo.lat, s.endGeo.lng)}
@@ -258,7 +224,7 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                       )}
                       {/* Jede Pause als eigene Zeile im Stundenzettel. */}
                       {(s.breaks || []).map((b) => (
-                        <p key={b.id} className="mt-0.5 text-[14px] font-medium text-soft">
+                        <p key={b.id} className="mt-0.5 text-[15px] font-medium text-soft">
                           ❚❚ Pause {timeLabel(b.startAt)}–{b.endAt ? timeLabel(b.endAt) : "…"} Uhr
                           {b.endAt
                             ? ` · ${formatDuration(new Date(b.endAt).getTime() - new Date(b.startAt).getTime())}`
@@ -268,23 +234,23 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                       ))}
                       {/* Feste Pausen-Dauer eines Nachtrags (Bündel 10). */}
                       {s.breakMinutesFixed ? (
-                        <p className="mt-0.5 text-[14px] font-medium text-soft">
+                        <p className="mt-0.5 text-[15px] font-medium text-soft">
                           ❚❚ Pause · {formatDuration(s.breakMinutesFixed * 60000)} (Nachtrag)
                         </p>
                       ) : null}
-                      {s.offline && <p className="mt-0.5 text-[14px] text-faint">Offline</p>}
+                      {s.offline && <p className="mt-0.5 text-[15px] text-faint">Offline</p>}
                       {s.approval?.status === "freigegeben" && (
-                        <p className="mt-0.5 text-[14px] font-semibold text-live">
+                        <p className="mt-0.5 text-[15px] font-semibold text-live">
                           Freigegeben{s.approval.byName ? ` von ${s.approval.byName}` : ""}
                         </p>
                       )}
                       {s.approval?.status === "zurueck" && (
-                        <p className="mt-0.5 text-[14px] font-semibold text-warn">
+                        <p className="mt-0.5 text-[15px] font-semibold text-warn">
                           Zurückgeschickt{s.approval.comment ? `: „${s.approval.comment}"` : ""}
                         </p>
                       )}
                       {s.closeout && (
-                        <p className="mt-0.5 text-[14px] text-soft">
+                        <p className="mt-0.5 text-[15px] text-soft">
                           Abschluss: {CONDITION_LABELS[s.closeout.condition]}
                           {s.closeout.note ? ` — „${s.closeout.note}"` : ""}
                         </p>
@@ -295,13 +261,14 @@ export default function WeekView({ shifts }: { shifts: Shift[] }) {
                         </div>
                       )}
                     </div>
-                  ))}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
 
       {offset === 0 && (
         <div className="mt-8 flex items-center justify-between gap-3">

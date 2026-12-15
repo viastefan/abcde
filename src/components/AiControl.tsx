@@ -11,9 +11,11 @@
  * und werden erst mit „Ausführen" wirksam.
  */
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSpeechInput } from "@/lib/useSpeechInput";
 import { useT } from "@/lib/i18n/client";
 import Iris from "./Iris";
+import { VoiceButton } from "./AvenVoice";
 
 type Msg = { role: "user" | "assistant"; text: string; files?: string[] };
 type Att = { id: number; file: File; name: string; preview?: string };
@@ -210,9 +212,11 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
   const actions = ACTIONS.filter((a) => (isAdmin ? !a.worker : !a.admin));
   const examples = (isAdmin ? EXAMPLES[tarif] : ["Wann ist meine nächste Schicht?", "Welche Aufgaben habe ich heute?", "Wie viele Stunden habe ich diese Woche gearbeitet?"]).slice(0, 3);
 
-  return (
+  // Ab zehn Nachrichten wird aus dem Blatt eine eigene Seite (Stefan, 15.12.2026).
+  const page = log.length >= 10;
+  const view = (
     <div
-      className={`aik ${drag ? "is-drag" : ""}`}
+      className={`aik ${drag ? "is-drag" : ""} ${page ? "is-page" : ""} ${reply ? "is-talk" : ""}`}
       onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDrag(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false); }}
       onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setDrag(false); attach(e.dataTransfer.files); }}
@@ -377,7 +381,8 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
               </svg>
             </button>
           )}
-          <button type="button" onClick={() => void ask()} disabled={busy || (!text.trim() && !atts.length)} aria-label="Senden" className="aik-send">
+          {!text.trim() && !atts.length && !speech.listening && <VoiceButton className="aik-mic is-voice" />}
+          {(text.trim() || atts.length > 0 || busy) && <button type="button" onClick={() => void ask()} disabled={busy} aria-label="Senden" className="aik-send">
             {busy ? (
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
             ) : (
@@ -385,7 +390,7 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
                 <path d="M12 19V5M5 12l7-7 7 7" />
               </svg>
             )}
-          </button>
+          </button>}
         </div>
       </div>
 
@@ -400,4 +405,15 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
       )}
     </div>
   );
+  return page && typeof document !== "undefined" ? (
+    createPortal(
+      <div className="aik-full">
+        <button type="button" className="aik-out" onClick={() => { setLog([]); setPending(null); setNote(""); window.dispatchEvent(new Event("schifta:close-create")); }} aria-label={t("common.close")}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        {view}
+      </div>,
+      document.body,
+    )
+  ) : view;
 }

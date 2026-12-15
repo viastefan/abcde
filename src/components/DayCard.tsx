@@ -69,7 +69,6 @@ export default function DayCard({
   pausedAt,
   crew,
   map,
-  picker,
   sumToday,
   sumWeek,
   busy,
@@ -97,8 +96,6 @@ export default function DayCard({
   pausedAt: string;
   crew: DayCrew[];
   map: ReactNode;
-  /** Ortswahl ohne Plan (Leitung). */
-  picker: ReactNode;
   sumToday: string;
   sumWeek: string;
   busy: boolean;
@@ -151,6 +148,12 @@ export default function DayCard({
           </div>
           <button type="button" onClick={() => onOpen(null)}>{t("day.seeTimes")}</button>
         </div>
+      ) : !shift && !current && !objectName ? (
+        /* Wo heute gearbeitet wird, legt die Leitung im Plan fest: ohne Einsatz keine Suche. */
+        <div className="dc-none">
+          <div className="min-w-0 flex-1"><h3>{t("day.noneTitle")}</h3><p>{t("day.noneSub")}</p></div>
+          <button type="button" onClick={onStart} disabled={busy}>{busy ? <span className="shift-start-spin" aria-hidden /> : t("day.startAnyway")}</button>
+        </div>
       ) : (
         <div className={`dc-card ${shift ? (paused ? "is-paused" : "is-running") : "is-idle"}`} style={{ ["--obj" as string]: look.color }}>
           <Waves calm={!shift || paused} />
@@ -189,7 +192,6 @@ export default function DayCard({
             </div>
           ) : (
             <div className="dc-start">
-              {picker}
               <button type="button" onClick={onStart} disabled={busy} className="dc-go">
                 {busy ? (
                   <span className="shift-start-spin" aria-hidden />

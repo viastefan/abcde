@@ -14,6 +14,8 @@ import type { MemberRole, Shift, UserRole } from "@/lib/types";
 import Avatar from "./Avatar";
 import WelcomeSplash from "./WelcomeSplash";
 import ShiftDetailHost from "./ShiftDetail";
+import AvenVoice from "./AvenVoice";
+import JoinOverlay from "./JoinOverlay";
 import WorkerObjects from "./WorkerObjects";
 import WagesPanel from "./WagesPanel";
 import PdfTiles from "./PdfTiles";
@@ -50,7 +52,6 @@ import ChatView from "./ChatView";
 import TasksManageView from "./TasksManageView";
 import AbsencesView from "./AbsencesView";
 import MaterialsView from "./MaterialsView";
-import AccountDownloads from "./PdfShare";
 import FormsView from "./FormsView";
 import DevicesView from "./DevicesView";
 import DocumentsView from "./DocumentsView";
@@ -1443,7 +1444,11 @@ export default function AppShell({
     setSettingsOpen(true);
   };
   useEffect(() => {
-    const on = () => setSettingsOpen(true);
+    const on = (e: Event) => {
+      const panel = (e as CustomEvent<unknown>).detail;
+      if (typeof panel === "string" && panel) openSettingsPanel(panel);
+      else setSettingsOpen(true);
+    };
     window.addEventListener("schifta:open-settings", on);
     return () => window.removeEventListener("schifta:open-settings", on);
   }, []);
@@ -1741,7 +1746,13 @@ export default function AppShell({
     requestAnimationFrame(() => requestAnimationFrame(() => setNavOpen(false)));
   }
 
-  function goTab(next: Tab) {
+  function goTab(want: Tab) {
+    // Chat wohnt bei der Leitung im Team (Stefan, 15.12.2026).
+    const next: Tab = want === "chat" && isAdmin ? "admin" : want;
+    if (want === "chat" && isAdmin) {
+      try { sessionStorage.setItem("schifta:team-view", "chat"); } catch { /* ohne Speicher öffnet „Leute" */ }
+      window.setTimeout(() => window.dispatchEvent(new Event("schifta:team-chat")), 30);
+    }
     pushPlace({ tab: next, section: null });
     setSection(null);
     setObjectId(null);
@@ -1887,7 +1898,7 @@ export default function AppShell({
   const roleKind = roleKindOf({ isAdmin, memberRole });
   const roleAnimated = tarifIdOf(companyInfo) !== "free";
   const visibleTabs: Tab[] = isAdmin
-    ? ["home", "inbox", "schedule", "timesheet", "chat", "admin"]
+    ? ["home", "inbox", "schedule", "timesheet", "admin"]
     : ["home", "inbox", "schedule", "timesheet", "chat"];
 
   // Bereiche mit denselben Namen und in derselben Ordnung wie in der App
@@ -1922,7 +1933,7 @@ export default function AppShell({
     key: id,
     label: tabLabel(id),
     icon: icon3d(id, 28),
-    badge: id === "inbox" ? unread.inbox : id === "chat" ? unread.chat : undefined,
+    badge: id === "inbox" ? unread.inbox : id === "chat" || id === "admin" ? unread.chat : undefined,
     active: !section && tab === id,
     go: () => goTab(id),
   });
@@ -1939,8 +1950,8 @@ export default function AppShell({
       }));
   const keysItem: SideItem = { key: "keys", label: t("section.keys"), icon: icon3d("keys"), active: false, go: () => window.dispatchEvent(new Event("schifta:keys")) };
   const sideMain: SideItem[] = isAdmin
-    ? [tabItem("home"), tabItem("inbox"), ...sideGroup(["tasks", "objects"]), tabItem("admin"), tabItem("schedule"), tabItem("chat"), tabItem("timesheet")]
-    : [tabItem("home"), tabItem("inbox"), ...sideGroup(["tasks", "objects"]), tabItem("schedule"), tabItem("chat"), tabItem("timesheet")];
+    ? [tabItem("home"), tabItem("inbox"), ...sideGroup(["tasks", "objects"]), tabItem("admin"), tabItem("schedule"), tabItem("timesheet")]
+    : [tabItem("home"), tabItem("inbox"), ...sideGroup(["tasks", "objects"]), tabItem("chat"), tabItem("schedule"), tabItem("timesheet")];
   // Dieselben Gruppen und Einträge wie „Verwaltung" in der App (AdminHubView.swift).
   // Wer mitarbeitet, sieht nur, was es für ihn auch in der App gibt.
   const aiItem: SideItem = { key: "ai", label: t("nav.connectAi"), icon: icon3d("assign"), active: false, go: () => openSettingsPanel("konnektoren") };
@@ -2151,6 +2162,8 @@ export default function AppShell({
       <SpellOverlay />
       <ShiftEndOverlay />
       <ShiftDetailHost />
+      <AvenVoice />
+      <JoinOverlay />
       <ProfileHost />
       <ImportWizardHost />
       <CreateMenuSheet place={section || tab} />
@@ -2236,14 +2249,16 @@ export default function AppShell({
         </div>
 
         <nav className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto pb-2" aria-label={t("nav.main")}>
-          {sideGroups.map((group, gi) => {
+          {/* Schmal stehen nur die Hauptpunkte; welche Gruppen offen waren,
+              bleibt gemerkt und ist beim Aufklappen wieder da. */}
+          {sideGroups.filter((_, gi) => !sbCollapsed || gi === 0).map((group, gi) => {
             const hasActive = group.items.some((i) => i.active);
-            const groupOpen = gi === 0 || !group.title || sbCollapsed || (sbGroupsOpen[group.title] ?? hasActive);
+            const groupOpen = gi === 0 || !group.title || (sbGroupsOpen[group.title] ?? hasActive);
             const groupKeys = group.items.map((i) => i.key);
             return (
             <div key={group.id} className={gi > 0 ? "mt-4" : ""}>
               {gi > 0 &&
-                (sbCollapsed || !group.title ? (
+                (!group.title ? (
                   <div className="mx-3 mb-3" aria-hidden />
                 ) : (
                   <button
@@ -2279,6 +2294,7 @@ export default function AppShell({
                       </span>
                     )}
                     {!sbCollapsed && item.badge ? <Badge count={item.badge} /> : null}
+                    {sbCollapsed && item.badge ? <i className="sb-dot" aria-hidden /> : null}
                   </button>
                 ))}
               </div>
@@ -2342,7 +2358,7 @@ export default function AppShell({
 
         <div
           key={section ? `section-${section}` : `tab-${tab}`}
-          className={`view-in flex-1 pb-[136px] page-w lg:pb-36 ${section === "objects" ? "obj-wide" : ""} ${section ? "pt-3 lg:pt-6" : "pt-6 lg:pt-10"}`}
+          className={`view-in flex-1 pb-[136px] page-w lg:pb-36 ${section ? "pt-3 lg:pt-6" : "pt-6 lg:pt-10"}`}
         >
           {section === "objects" && isAdmin ? (
             <div key={objectId || "alle"} className="obj-swap">
@@ -2427,10 +2443,6 @@ export default function AppShell({
                   <WeekView shifts={shifts} />
                   <PdfTiles only={["times", "plan", "history", "all"]} />
                   <Clock shifts={shifts} onChanged={loadShifts} part="records" />
-                  <section>
-                    <h3 className="text-section">{t("nav.asPdf")}</h3>
-                    <AccountDownloads only={["times", "history"]} className="mt-4" />
-                  </section>
                 </div>
               )}
               {tab === "chat" && <ChatView myName={userName} />}

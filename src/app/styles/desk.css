@@ -161,3 +161,5 @@
 /* Seitenleiste: Auswahl springt ohne Überblendung um (sonst sieht man beim
    Klick kurz zwei halbe Zustände, wirkt wie ein Flackern). */
 .sb-item.sb-item { transition: transform .28s cubic-bezier(.32,.72,0,1), opacity .2s; }
+
+.ph-field button.ph-voice { color: var(--color-ink); background: transparent; box-shadow: none; }

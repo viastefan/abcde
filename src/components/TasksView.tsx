@@ -353,6 +353,18 @@ function groupBySite<T extends Task>(list: T[], none: string): { name: string; t
   return [...map.entries()].map(([name, tasks]) => ({ name, tasks }));
 }
 
+/** Kopf eines Objekts: Bild, Name, Stand. */
+function TaskSiteHead({ g }: { g: { name: string; tasks: Task[] } }) {
+  const all = g.tasks.flatMap((t) => t.areas || []);
+  return (
+    <header className="tv-head">
+      <ObjectIcon name={g.name} size={52} mark />
+      <h3>{g.name}</h3>
+      {all.length > 0 && <span>{all.filter((a) => a.done).length}/{all.length}</span>}
+    </header>
+  );
+}
+
 /**
  * Aufgaben des Tages: oben der Tagesstand als große Zahl und eine
  * Leiste, die sich je Bereich füllt; darunter die offenen Aufgaben als
@@ -369,8 +381,7 @@ export default function TasksView({
   const { t: tr } = useT();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const [doneOpen, setDoneOpen] = useState(false);
+  const [doneOpen, setDoneOpen] = useState<boolean | null>(null);
   const [viewer, setViewer] = useState<Viewer | undefined>();
   const overlay = useTaskChecks();
   const kept = useRef(new Set<string>());
@@ -405,28 +416,30 @@ export default function TasksView({
   const allAreas = todays.flatMap((t) => t.areas);
   const doneAreas = allAreas.filter((a) => a.done).length;
   const shownDone = useCountUp(doneAreas);
-  const [barIn, setBarIn] = useState(false);
-  useEffect(() => {
-    if (!loaded) return;
-    const r = requestAnimationFrame(() => requestAnimationFrame(() => setBarIn(true)));
-    return () => cancelAnimationFrame(r);
-  }, [loaded]);
-
+  // Ist nichts mehr offen, zeigt die Seite gleich, was geschafft ist.
+  const showDone = doneOpen ?? open.length === 0;
   if (!loaded) return null;
 
+  const left = allAreas.length - doneAreas;
   const top = (
-    <div className="mt-4 flex items-end justify-between gap-4">
+    <div className="tv-top">
       {allAreas.length > 0 ? (
-        <p className="text-[52px] font-bold leading-none tracking-[-0.04em] tabular-nums" aria-label={tr("tasks.areasDone", { done: doneAreas, total: allAreas.length })}>
-          {shownDone}
-          <span className="text-soft">/{allAreas.length}</span>
-        </p>
+        <>
+          <ProgressRing done={doneAreas} total={allAreas.length} size={92} />
+          <div className="min-w-0 flex-1">
+            <p className="tv-big" aria-label={tr("tasks.areasDone", { done: doneAreas, total: allAreas.length })}>
+              {left === 0 ? tr("tasks.allDone") : tr("tasks.left", { n: left })}
+            </p>
+            <p className="tv-sub">{tr("tasks.areasDone", { done: shownDone, total: allAreas.length })}</p>
+          </div>
+        </>
       ) : (
         <span />
       )}
       {action}
     </div>
   );
+  const groups = groupBySite(open, tr("tasks.noSite"));
 
   if (relevant.length === 0) {
     if (!action && !heading) return null;
@@ -443,84 +456,43 @@ export default function TasksView({
     <section className="mt-6">
       {heading && <h3 className="text-section font-bold tracking-tight">{tr("section.tasks")}</h3>}
       {top}
-      {allAreas.length > 0 && (
-        <div className="mt-4 flex gap-1" aria-hidden>
-          {allAreas.map((a, i) => (
-            <span key={a.id} className="task-seg h-2.5 flex-1 overflow-hidden rounded-full">
-              <span
-                className="block h-full rounded-full"
-                style={{
-                  width: barIn && a.done ? "100%" : "0%",
-                  backgroundColor: taskIconColor(a.icon),
-                  transition: `width .7s cubic-bezier(.32,.72,0,1) ${i * 70}ms`,
-                }}
-              />
-            </span>
+      {/* Ein Objekt braucht keinen Kasten; bei mehreren bekommt jedes seinen (Stefan, 15.12.2026). */}
+      {groups.length === 1 ? (
+        <div className="tv-one">
+          <TaskSiteHead g={groups[0]} />
+          <ul>{groups[0].tasks.map((t, i) => <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} hideSite />)}</ul>
+        </div>
+      ) : (
+        <div className="tv-grid">
+          {groups.map((g, gi) => (
+            <section key={g.name} className="tv-card task-row-in" style={{ animationDelay: `${gi * 60}ms` }}>
+              <TaskSiteHead g={g} />
+              <ul>{g.tasks.map((t, i) => <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} hideSite />)}</ul>
+            </section>
           ))}
         </div>
       )}
-      {/* Nach Objekt geordnet (Stefan, 13.12.2026, 22:32 Uhr): Man sieht
-          sofort, welche Aufgabe wohin gehört. Je Objekt ein Block mit
-          Namen und Stand, darin die Aufgaben zum Abhaken. */}
-      {/* Projekte als Akkordeon (Stefan, 14.12.2026, 12:22 Uhr): je Objekt
-          ein kompakter Container, eingefahren; genau einer ist offen
-          (zuerst das erste), damit man den Überblick behält. */}
-      {open.length > 0 &&
-        groupBySite(open, tr("tasks.noSite")).map((g, gi, all) => {
-          const isOpen = (openGroup ?? all[0]?.name) === g.name;
-          const doneAreas = g.tasks.reduce((n, t) => n + (t.areas?.filter((a) => a.done).length || 0), 0);
-          const allAreasN = g.tasks.reduce((n, t) => n + (t.areas?.length || 0), 0);
-          return (
-            <div key={g.name} className={`task-group task-row-in ${isOpen ? "is-open" : ""}`} style={{ animationDelay: `${gi * 60}ms` }}>
-              <button type="button" className="task-group-head" aria-expanded={isOpen} onClick={() => setOpenGroup(isOpen ? "__none" : g.name)}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0 text-primary">
-                  <path d="M12 21s-6.5-5.4-6.5-11a6.5 6.5 0 0 1 13 0c0 5.6-6.5 11-6.5 11z" />
-                  <circle cx="12" cy="10" r="2.4" />
-                </svg>
-                <span className="min-w-0 flex-1 truncate text-left">{g.name}</span>
-                {allAreasN > 0 && (
-                  <span className="text-[14px] font-semibold tabular-nums text-soft">
-                    {doneAreas}/{allAreasN}
-                  </span>
-                )}
-                <span className="task-group-n tabular-nums">{g.tasks.length}</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="task-group-chev shrink-0 text-soft">
-                  <path d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-              <div className="task-group-body">
-                <div className="min-h-0 overflow-hidden">
-                  <ul className="flex flex-col">
-                    {g.tasks.map((t, i) => (
-                      <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} hideSite />
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          );
-        })}
       {done.length > 0 && (
         <>
           <button
             type="button"
-            onClick={() => setDoneOpen((v) => !v)}
-            aria-expanded={doneOpen}
-            className="mt-8 flex w-full items-center gap-2.5 text-left text-[19px] font-bold tracking-tight transition active:opacity-70"
+            onClick={() => setDoneOpen(!showDone)}
+            aria-expanded={showDone}
+            className="tv-done mt-10 flex w-full items-center gap-2.5 text-left text-[22px] font-bold tracking-tight transition active:opacity-70"
           >
             {tr("task.done")}
             <span className="grid h-7 min-w-7 place-items-center rounded-full px-2 text-[14px] font-bold tabular-nums tg tg-green">{done.length}</span>
             <svg
               width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden
-              className={`ml-auto shrink-0 text-soft transition-transform duration-300 ${doneOpen ? "rotate-90" : ""}`}
+              className={`ml-auto shrink-0 text-soft transition-transform duration-300 ${showDone ? "rotate-90" : ""}`}
             >
               <path d="M9 5l7 7-7 7" />
             </svg>
           </button>
-          <div className="grid transition-[grid-template-rows] duration-500" style={{ gridTemplateRows: doneOpen ? "1fr" : "0fr", transitionTimingFunction: "cubic-bezier(.32,.72,0,1)" }}>
+          <div className="grid transition-[grid-template-rows] duration-500" style={{ gridTemplateRows: showDone ? "1fr" : "0fr", transitionTimingFunction: "cubic-bezier(.32,.72,0,1)" }}>
             <div className="min-h-0 overflow-hidden">
               <ul className="flex flex-col pt-2">
-                {doneOpen && done.map((t, i) => <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} />)}
+                {showDone && done.map((t, i) => <TaskListRow key={t.id} task={t} today={today} onChanged={load} index={i} viewer={viewer} />)}
               </ul>
             </div>
           </div>

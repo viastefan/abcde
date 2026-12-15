@@ -1,3 +1,5 @@
+import { storePhoto } from "./photos";
+import { streetViewDataUrl } from "./remoteImage";
 import { getJson, listJson, putJson } from "./store";
 
 /**
@@ -17,6 +19,9 @@ export type SiteRecord = {
   icon?: string;
   /** Objektfarbe als Hex (z. B. "#2F7DE1") — färbt Badge und Heute-Karte. */
   color?: string;
+  /** Straßenansicht zur Adresse, solange es kein eigenes Foto gibt; `autoImageFor` merkt die geprüfte Adresse. */
+  autoImageUrl?: string;
+  autoImageFor?: string;
   updatedAt: string;
 };
 
@@ -39,6 +44,26 @@ export async function listSites(companyId: string): Promise<SiteRecord[]> {
   return listJson<SiteRecord>(prefix(companyId));
 }
 
+/**
+ * Objekte ohne Foto bekommen das Straßenbild ihrer Adresse (Stefan, 15.12.2026:
+ * „mach das überall, statt dem Icon"). Je Adresse wird genau einmal gefragt.
+ */
+export async function fillStreetImages(companyId: string, known: { name: string; address?: string; street?: string; zip?: string; city?: string }[]): Promise<void> {
+  const records = new Map((await listSites(companyId)).map((s) => [s.slug, s]));
+  let left = 6;
+  for (const k of known) {
+    const slug = siteSlug(k.name);
+    const rec = records.get(slug);
+    const address = (k.address || [k.street, [k.zip, k.city].filter(Boolean).join(" ")].filter(Boolean).join(", ") || rec?.address || "").trim();
+    // "" heißt: die Leitung hat das Bild bewusst entfernt.
+    if (!address || rec?.imageUrl || rec?.imageUrl === "" || rec?.autoImageFor === address || left-- <= 0) continue;
+    const dataUrl = await streetViewDataUrl(address).catch(() => null);
+    const url = dataUrl ? await storePhoto(`tmax/sites/${companyId}`, dataUrl).catch(() => undefined) : undefined;
+    const fresh = await getJson<SiteRecord>(path(companyId, slug));
+    await putJson(path(companyId, slug), { ...(fresh || { name: k.name.trim(), slug, address, updatedAt: new Date().toISOString() }), autoImageFor: address, ...(url ? { autoImageUrl: url } : { autoImageUrl: undefined }) });
+  }
+}
+
 export async function getSite(companyId: string, name: string): Promise<SiteRecord | null> {
   if (!name) return null;
   return getJson<SiteRecord>(path(companyId, siteSlug(name)));
@@ -57,6 +82,7 @@ export async function upsertSite(
     address: input.address !== undefined ? input.address.trim() || undefined : existing?.address,
     note: input.note !== undefined ? input.note.trim() || undefined : existing?.note,
     color: input.color !== undefined ? (/^#[0-9a-fA-F]{6}$/.test(input.color.trim()) ? input.color.trim().toUpperCase() : undefined) : existing?.color,
+    ...(existing?.autoImageFor ? { autoImageUrl: existing.autoImageUrl, autoImageFor: existing.autoImageFor } : {}),
     icon: input.icon !== undefined ? input.icon.trim().slice(0, 40) || undefined : existing?.icon,
     updatedAt: new Date().toISOString(),
   };

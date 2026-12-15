@@ -302,7 +302,7 @@ export default function AppTopBar({
               onClick={onOpenInbox}
               className="self-start rounded-full bg-fill px-3.5 py-1.5 text-[14px] font-semibold text-soft transition hover:text-ink"
             >
-              + {unread - fresh.length} weitere in der Inbox
+              + {unread - fresh.length} weitere in den Nachrichten
             </button>
           )}
         </div>

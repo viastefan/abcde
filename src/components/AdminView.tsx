@@ -1,5 +1,6 @@
 "use client";
 
+import ChatView from "./ChatView";
 import { useEffect, useState } from "react";
 import { taskProgress, type Source, type Task, type TimeCorrection } from "@/lib/types";
 import { coordsText, osmPointUrl } from "@/lib/geo";
@@ -115,9 +116,10 @@ type SystemStatus = {
   festagConfigured: boolean;
 };
 
-type TeamViewId = "team" | "zeiten" | "plan" | "loehne" | "firma";
+type TeamViewId = "team" | "chat" | "zeiten" | "plan" | "loehne" | "firma";
 const TEAM_VIEWS: [TeamViewId, string][] = [
-  ["team", "Team"],
+  ["team", "Leute"],
+  ["chat", "Chat"],
   ["zeiten", "Zeiten"],
   ["plan", "Planung"],
   ["loehne", "Löhne"],
@@ -143,6 +145,10 @@ export default function AdminView() {
     try { saved = sessionStorage.getItem("schifta:team-view"); } catch {}
     const v = fromHash || (TEAM_VIEWS.some(([id]) => id === saved) ? (saved as TeamViewId) : null);
     if (v) setView(v);
+    // „Schreiben" irgendwo in der App führt die Leitung hierher.
+    const on = () => setView("chat");
+    window.addEventListener("schifta:team-chat", on);
+    return () => window.removeEventListener("schifta:team-chat", on);
   }, []);
   const [members, setMembers] = useState<Member[]>([]);
   const [company, setCompany] = useState<CompanyInfo | null>(null);
@@ -647,7 +653,7 @@ export default function AdminView() {
   if (forbidden) {
     return (
       <section>
-        <h2 className="text-headline font-bold tracking-tight">Team</h2>
+        <h2 className="page-title">Team</h2>
         <p className="mt-3 text-[15px] text-soft">Nur für Admins.</p>
       </section>
     );
@@ -659,7 +665,7 @@ export default function AdminView() {
 
   return (
     <section>
-      <h2 className="text-headline font-bold tracking-tight">Team</h2>
+      <h2 className="page-title">Team</h2>
 
       {/* Team in vier Teile (13.12.2026): statt einer langen Seite oben
           ein Umschalter, darunter nur der gewählte Teil. */}
@@ -1554,6 +1560,7 @@ export default function AdminView() {
       </div>
       </>)}
 
+      {view === "chat" && <ChatView embedded />}
       {view === "plan" && <AdminPlanning />}
       {view === "loehne" && <EarningsCard page />}
     </section>

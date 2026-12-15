@@ -15,7 +15,6 @@ import ObjectIcon from "./ObjectIcon";
 import ObjectHead from "./ObjectHead";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
-import LabelPicker from "./LabelPicker";
 import DayCard, { type DayCrew } from "./DayCard";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
@@ -583,7 +582,6 @@ export default function Clock({
     return m;
   }, [allShifts]);
   const [, bumpIdle] = useState(0);
-  const [pickOpen, setPickOpen] = useState(false);
   const [pickedEntry, setPickedEntry] = useState("");
   const showRecent = !active && todayMs > 0 && lastEndMs > 0 && Date.now() - lastEndMs < 60 * 60 * 1000;
   useEffect(() => {
@@ -1129,19 +1127,6 @@ export default function Clock({
   const dayCrew: DayCrew[] = active
     ? crew.filter((m) => m.live).map((m) => ({ name: m.name, email: m.email, avatarUrl: m.avatarUrl, paused: m.paused, me: m.email.toLowerCase() === active.userEmail.toLowerCase() }))
     : [];
-  const siteChips = (
-    <div className="dc-chips" role="group" aria-label={tr("shift.pickSite")}>
-      {sites.slice(0, 12).map((s) => {
-        const sel = label.trim().toLowerCase() === s.name.toLowerCase();
-        return (
-          <button key={s.id} type="button" onClick={() => setLabel(sel ? "" : s.name)} aria-pressed={sel} className={sel ? "is-on" : ""}>
-            {s.name}
-          </button>
-        );
-      })}
-    </div>
-  );
-
   const activeId = active?.id;
   useEffect(() => {
     if (!activeId || !activeObjectName) return;
@@ -1220,16 +1205,6 @@ export default function Clock({
           pausedAt={openBreak ? clockTime(openBreak.startAt) : ""}
           crew={dayCrew}
           map={mapMarkers.length > 0 ? <GoogleMap markers={mapMarkers} height={190} plain /> : null}
-          picker={
-            !currentEntry && (sites.length === 0 || isAdminUser) ? (
-              <div className={`dc-pick ${pickOpen ? "is-open" : ""}`}>
-                <LabelPicker value={label} onChange={setLabel} sites={sites} onOpenChange={setPickOpen} />
-                {sites.length > 0 && !pickOpen && siteChips}
-              </div>
-            ) : !currentEntry ? (
-              <div className="dc-pick">{siteChips}</div>
-            ) : null
-          }
           sumToday={formatDuration(todayMs)}
           sumWeek={formatDuration(weekMs)}
           busy={busy}

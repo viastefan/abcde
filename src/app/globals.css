@@ -9,6 +9,7 @@
 @import "./styles/icons.css";
 @import "./styles/umzug.css";
 @import "./styles/day.css";
+@import "./styles/pages.css";
 
 /* Darkmode über die Klasse .dark am <html> (Theme-Wahl in den
    Einstellungen: Hell / Dunkel / System — lib/theme.ts). */

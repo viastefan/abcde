@@ -3,13 +3,12 @@
 import { useT } from "@/lib/i18n/client";
 import { useCallback, useEffect, useState } from "react";
 import type { ChatMessage } from "@/lib/types";
-import Avatar from "./Avatar";
 import { EmptyState } from "./UiStates";
 import { setChatTarget } from "@/lib/chat-context";
 import { useDetailLevel } from "@/lib/detail-nav";
 
 import { IrisLoader } from "./IrisMoments";
-import ChatThread from "./ChatThread";
+import ChatThread, { ChatFace } from "./ChatThread";
 /**
  * Team-Chat (Bündel 3): Konversationsliste mit Ungelesen-Markierung,
  * Verlauf je Person. Geschrieben wird über das EINE globale
@@ -19,8 +18,8 @@ import ChatThread from "./ChatThread";
  * 10). Hier stehen nur Nachrichten ans Team.
  */
 
-type Person = { name: string; email: string; role: string; avatarUrl?: string };
-type Convo = { person: Person; lastMessage?: { body: string; createdAt: string; fromEmail: string }; unread: number };
+type Person = { name: string; email: string; role: string; avatarUrl?: string; site?: string; members?: { name: string; email: string; avatarUrl?: string }[] };
+type Convo = { person: Person; lastMessage?: { body: string; createdAt: string; fromEmail: string; fromName?: string }; unread: number };
 function timeLabel(iso: string, locale: string): string {
   const d = new Date(iso);
   const today = new Date();
@@ -29,16 +28,31 @@ function timeLabel(iso: string, locale: string): string {
     : d.toLocaleDateString(locale, { day: "numeric", month: "short" });
 }
 
-export default function ChatView({ myName }: { myName: string }) {
+export default function ChatView({ embedded = false }: { myName?: string; /** Im Team-Bereich der Leitung: Überschrift steht schon darüber. */ embedded?: boolean }) {
   const { t: tr, locale } = useT();
   const [hasCompany, setHasCompany] = useState<boolean | null>(null);
   const [conversations, setConversations] = useState<Convo[]>([]);
   const [myEmail, setMyEmail] = useState("");
   const [openEmail, setOpenEmail] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  // Am Desktop ist immer ein Gespräch offen: zuerst das mit der neuesten Nachricht.
+  useEffect(() => {
+    if (!wide || openEmail || !conversations.length) return;
+    const best = [...conversations].sort((a, b) => (b.lastMessage?.createdAt || "").localeCompare(a.lastMessage?.createdAt || ""))[0];
+    setOpenEmail(best.person.email);
+  }, [wide, openEmail, conversations]);
 
   // Offener Verlauf = Detail-Ebene im App-Verlauf (kein Zurück-Knopf
   // auf der Seite; Seitenleiste bzw. Desktop-Zurück schließt ihn).
-  useDetailLevel(Boolean(openEmail), () => setOpenEmail(null));
+  useDetailLevel(Boolean(openEmail) && !wide, () => setOpenEmail(null));
   // Suche → Person: Gespräch direkt öffnen (sessionStorage-Übergabe,
   // weil die Ansicht erst nach dem Tab-Wechsel entsteht).
   useEffect(() => {
@@ -120,63 +134,66 @@ export default function ChatView({ myName }: { myName: string }) {
   if (!hasCompany) {
     return (
       <section>
-        <h2 className="text-headline font-bold tracking-tight">{tr("tab.chat")}</h2>
-        <p className="mt-3 max-w-md text-[15px] leading-[1.55] text-soft">
-          {tr("chat.joinCompany")}
-        </p>
+        {!embedded && <h2 className="page-title">{tr("tab.chat")}</h2>}
+        <p className="mt-3 max-w-md text-[16px] leading-[1.55] text-soft">{tr("chat.joinCompany")}</p>
       </section>
     );
   }
 
   const partner = conversations.find((c) => c.person.email === openEmail)?.person;
+  const thread = partner && (
+    <ChatThread
+      key={partner.email}
+      partner={partner}
+      myEmail={myEmail}
+      messages={messages}
+      pane={wide}
+      onSent={async () => {
+        await loadThread(partner.email);
+        void loadOverview();
+      }}
+    />
+  );
+  if (!wide && thread) return thread;
 
-  if (openEmail && partner) {
+  const q = query.trim().toLowerCase();
+  const shown = conversations.filter((c) => !q || c.person.name.toLowerCase().includes(q) || c.person.members?.some((m) => m.name.toLowerCase().includes(q)));
+  const groups = shown.filter((c) => c.person.role === "room");
+  const direct = shown.filter((c) => c.person.role !== "room");
+  const row = (c: Convo) => {
+    const mine = c.lastMessage?.fromEmail === myEmail;
+    const who = mine ? tr("chat.youPrefix") : c.person.role === "room" && c.lastMessage?.fromName ? `${c.lastMessage.fromName.split(" ")[0]}: ` : "";
     return (
-      <ChatThread
-        partner={partner}
-        myEmail={myEmail}
-        messages={messages}
-        onSent={async () => {
-          await loadThread(partner.email);
-          void loadOverview();
-        }}
-      />
+      <li key={c.person.email}>
+        <button type="button" onClick={() => setOpenEmail(c.person.email)} className={`tc-row ${wide && openEmail === c.person.email ? "is-on" : ""} ${c.unread ? "is-new" : ""}`}>
+          <ChatFace p={c.person} size={50} />
+          <span className="min-w-0 flex-1">
+            <span className="tc-top"><b>{c.person.name}</b>{c.lastMessage && <time>{timeLabel(c.lastMessage.createdAt, locale)}</time>}</span>
+            <span className="tc-last">
+              {c.lastMessage ? `${who}${c.lastMessage.body}` : c.person.role === "room" ? (c.person.site ? tr("chat.nPeople", { n: c.person.members?.length || 0 }) : tr("chat.everyone")) : tr("chat.noMessages")}
+            </span>
+          </span>
+          {c.unread > 0 && <span className="tc-n">{c.unread}</span>}
+        </button>
+      </li>
     );
-  }
+  };
 
   return (
     <section>
-      <h2 className="text-headline font-bold tracking-tight">{tr("tab.chat")}</h2>
-      <ul className="mt-5 flex flex-col">
-        {conversations.map((c) => (
-          <li key={c.person.email} className="">
-            <button onClick={() => setOpenEmail(c.person.email)} className="flex w-full items-center gap-3.5 py-3.5 text-left transition hover:opacity-75">
-              <Avatar name={c.person.name} email={c.person.email} avatarUrl={c.person.avatarUrl} size={48} />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-[16px] font-semibold tracking-tight">{c.person.name}</span>
-                  {c.lastMessage && <span className="shrink-0 text-[14px] text-faint">{timeLabel(c.lastMessage.createdAt, locale)}</span>}
-                </span>
-                <span className={`mt-0.5 block truncate text-sm ${c.unread > 0 ? "font-semibold text-ink" : "text-soft"}`}>
-                  {c.lastMessage
-                    ? `${c.lastMessage.fromEmail === myEmail ? tr("chat.youPrefix") : ""}${c.lastMessage.body}`
-                    : tr("chat.noMessages")}
-                </span>
-              </span>
-              {c.unread > 0 && (
-                <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[14px] font-bold text-white">
-                  {c.unread}
-                </span>
-              )}
-            </button>
-          </li>
-        ))}
-        {conversations.length === 0 && (
-          <li>
-            <EmptyState title={tr("chat.noMembers")} />
-          </li>
-        )}
-      </ul>
+      {!embedded && <h2 className="page-title">{tr("tab.chat")}</h2>}
+      <div className="tc">
+        <div className="tc-side">
+          <label className="tc-find">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("chat.search")} aria-label={tr("chat.search")} />
+          </label>
+          {conversations.length === 0 && <EmptyState title={tr("chat.noMembers")} />}
+          {groups.length > 0 && <><h3>{tr("chat.groups")}</h3><ul>{groups.map(row)}</ul></>}
+          {direct.length > 0 && <><h3>{tr("chat.direct")}</h3><ul>{direct.map(row)}</ul></>}
+        </div>
+        {wide && <div className="tc-main">{thread || <p className="tc-pick">{tr("chat.pick")}</p>}</div>}
+      </div>
     </section>
   );
 }

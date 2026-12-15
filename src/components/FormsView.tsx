@@ -142,7 +142,7 @@ export default function FormsView() {
   if (fillTemplate) {
     return (
       <section>
-        <h2 className="text-headline font-bold tracking-tight">{fillTemplate.name}</h2>
+        <h2 className="page-title">{fillTemplate.name}</h2>
         {fillTemplate.description && <p className="mt-1 text-[15px] leading-[1.5] text-soft">{fillTemplate.description}</p>}
         <div className="mt-5 flex flex-col gap-4">
           <label className="block">

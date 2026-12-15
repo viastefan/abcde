@@ -20,50 +20,67 @@ type Prefs = {
   quietTo?: string;
 };
 
-const KIND_GROUPS: { title: string; kinds: { kind: NotificationKind; label: string }[] }[] = [
+type Row = { kind: NotificationKind; label: string; lead?: boolean; me?: boolean };
+/** `lead`: nur für die Leitung sinnvoll, `me`: nur für Mitarbeitende. */
+const KIND_GROUPS: { title: string; icon: string; kinds: Row[] }[] = [
   {
-    title: "Schichten & Zeiten",
+    title: "Dienst",
+    icon: "uhr",
     kinds: [
-      { kind: "shift.reminder", label: "Schicht-Erinnerung" },
-      { kind: "assignment", label: "Neue oder geänderte Schicht" },
-      { kind: "cover.assigned", label: "Vertretung übernommen" },
-      { kind: "swap.request", label: "Tausch-Anfragen" },
-      { kind: "swap.decision", label: "Tausch entschieden" },
-      { kind: "shift.request", label: "Absage oder Verschieben angefragt" },
-      { kind: "shift.decision", label: "Absage oder Verschieben entschieden" },
-      { kind: "time.decision", label: "Zeiten freigegeben" },
+      { kind: "shift.start", label: "Jemand hat den Dienst begonnen", lead: true },
+      { kind: "shift.done", label: "Dienst beendet" },
+      { kind: "shift.reminder", label: "Erinnerung vor der Schicht", me: true },
+      { kind: "geo.flag", label: "Start nicht am Einsatzort", lead: true },
+      { kind: "time.decision", label: "Zeiten freigegeben", me: true },
     ],
   },
   {
-    title: "Anträge & Freigaben",
+    title: "Plan",
+    icon: "kalender",
     kinds: [
-      { kind: "absence.request", label: "Abwesenheits-Anträge" },
-      { kind: "absence.decision", label: "Abwesenheit entschieden" },
-      { kind: "correction.request", label: "Zeit-Nachträge" },
-      { kind: "correction.decision", label: "Nachtrag entschieden" },
-      { kind: "location.request", label: "Standort-Freigabe angefragt" },
-      { kind: "location.decision", label: "Standort-Freigabe entschieden" },
+      { kind: "assignment", label: "Neuer oder geänderter Einsatz" },
+      { kind: "plan.release", label: "Neuer Plan ist da", me: true },
+      { kind: "plan.response", label: "Antwort auf den Plan", lead: true },
+      { kind: "cover.assigned", label: "Vertretung übernommen" },
+      { kind: "swap.request", label: "Tausch angefragt" },
+      { kind: "swap.decision", label: "Tausch entschieden", me: true },
+      { kind: "shift.request", label: "Absage oder Verschieben angefragt", lead: true },
+      { kind: "shift.decision", label: "Absage oder Verschieben entschieden", me: true },
+    ],
+  },
+  {
+    title: "Anträge",
+    icon: "sanduhr",
+    kinds: [
+      { kind: "absence.request", label: "Urlaub oder krank gemeldet", lead: true },
+      { kind: "absence.decision", label: "Urlaub entschieden", me: true },
+      { kind: "correction.request", label: "Zeit nachgetragen", lead: true },
+      { kind: "correction.decision", label: "Nachtrag entschieden", me: true },
+      { kind: "location.request", label: "Standort angefragt" },
+      { kind: "location.decision", label: "Standort entschieden", me: true },
     ],
   },
   {
     title: "Betrieb",
+    icon: "objekte",
     kinds: [
-      { kind: "shift.done", label: "Schicht beendet" },
-      { kind: "report", label: "Neue Berichte" },
-      { kind: "inspection", label: "Kontrollen & Rundgänge" },
-      { kind: "geo.flag", label: "Start außerhalb des Einsatzorts" },
-      { kind: "material.request", label: "Materialbestellungen" },
-      { kind: "material.status", label: "Material-Status" },
-      { kind: "form.submitted", label: "Formulare eingereicht" },
-      { kind: "device.due", label: "Geräte-Wartung fällig" },
-      { kind: "invite", label: "Einladungen & neue Mitglieder" },
+      { kind: "report", label: "Neue Berichte", lead: true },
+      { kind: "inspection", label: "Kontrollen und Rundgänge" },
+      { kind: "handover.note", label: "Übergabe am Objekt" },
+      { kind: "material.request", label: "Material bestellt", lead: true },
+      { kind: "material.status", label: "Bestellung unterwegs", me: true },
+      { kind: "form.submitted", label: "Formular eingereicht", lead: true },
+      { kind: "device.due", label: "Wartung fällig", lead: true },
+      { kind: "contract.deadline", label: "Kündigungsfrist naht", lead: true },
     ],
   },
   {
-    title: "Team & Motivation",
+    title: "Team",
+    icon: "chat",
     kinds: [
-      { kind: "chat.message", label: "Chat-Nachrichten" },
-      { kind: "game.reward", label: "Punkte und Prämien" },
+      { kind: "chat.message", label: "Chat" },
+      { kind: "invite", label: "Einladungen und neue Leute" },
+      { kind: "game.reward", label: "Punkte und Prämien", me: true },
     ],
   },
 ];
@@ -77,12 +94,11 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return out;
 }
 
-const toggleCls = (on: boolean) =>
-  `relative h-[30px] w-[52px] shrink-0 rounded-full transition ${on ? "bg-primary" : "bg-line"}`;
-const knobCls = (on: boolean) =>
-  `absolute top-[3px] h-[24px] w-[24px] rounded-full bg-white shadow transition-all ${on ? "left-[25px]" : "left-[3px]"}`;
+function Toggle({ on, label, disabled, onClick }: { on: boolean; label: string; disabled?: boolean; onClick: () => void }) {
+  return <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={onClick} className={`pu-tog ${on ? "is-on" : ""}`}><i /></button>;
+}
 
-export default function PushPanel() {
+export default function PushPanel({ isAdmin = false }: { isAdmin?: boolean }) {
   const [configured, setConfigured] = useState<boolean | null>(null);
   const [publicKey, setPublicKey] = useState<string | null>(null);
   const [devices, setDevices] = useState(0);
@@ -131,7 +147,7 @@ export default function PushPanel() {
       const perm = await Notification.requestPermission();
       setPermission(perm);
       if (perm !== "granted") {
-        setNote("Die Berechtigung wurde nicht erteilt — Push bleibt aus. Du kannst sie in den Browser-Einstellungen für Schifta erlauben.");
+        setNote("Ohne deine Erlaubnis bleibt Push aus. Du kannst sie im Browser jederzeit geben.");
         return;
       }
       const reg = await navigator.serviceWorker.ready;
@@ -149,9 +165,9 @@ export default function PushPanel() {
         setDevices(d.devices || 0);
         setSubscribedHere(true);
         if (!prefs.enabled) await savePrefs({ ...prefs, enabled: true });
-        setNote("Push ist auf diesem Gerät aktiv ✓");
+        setNote("Push ist jetzt an.");
       } else {
-        setNote("Das Speichern der Push-Verbindung hat nicht geklappt — bitte noch einmal versuchen.");
+        setNote("Das hat nicht geklappt, bitte noch einmal.");
       }
     } catch {
       setNote("Push konnte auf diesem Gerät nicht aktiviert werden.");
@@ -189,132 +205,81 @@ export default function PushPanel() {
       body: JSON.stringify({ action: "test" }),
     }).catch(() => null);
     const d = res?.ok ? await res.json() : null;
-    setNote(d?.sent > 0 ? "Test-Push ist unterwegs ✓" : "Kein Gerät erreicht — ist Push hier aktiviert?");
+    setNote(d?.sent > 0 ? "Die Probe ist unterwegs." : "Kein Gerät erreicht. Schalte Push hier einmal aus und wieder an.");
     setBusy(false);
   }
 
-  const rowCls = "flex items-center justify-between gap-4 py-3";
-  const labelCls = "text-[15px] font-semibold";
+  const groups = KIND_GROUPS.map((g) => ({ ...g, kinds: g.kinds.filter((k) => (isAdmin ? !k.me : !k.lead)) })).filter((g) => g.kinds.length);
+  const quiet = Boolean(prefs.quietFrom && prefs.quietTo);
+  const active = subscribedHere && prefs.enabled;
+  const status =
+    configured === false
+      ? "Push ist auf dem Server noch nicht eingerichtet. Bis dahin steht alles in den Nachrichten."
+      : permission === "unsupported"
+        ? "Dieser Browser kann kein Push. Am iPhone geht es in der App oder über „Zum Home-Bildschirm“."
+        : permission === "denied"
+          ? "Im Browser gesperrt. Erlaube Schifta dort Mitteilungen, dann geht es hier weiter."
+          : active
+            ? devices > 1 ? `An auf diesem und ${devices - 1} weiteren ${devices === 2 ? "Gerät" : "Geräten"}.` : "An. Du bekommst alles, was unten eingeschaltet ist."
+            : "Noch aus. Schalte es ein, dann kommt alles sofort aufs Gerät.";
 
   return (
-    <section className="rounded-card bg-white p-5 card-soft">
-      <h3 className="text-[17px] font-bold tracking-tight">Push auf dein Gerät</h3>
-      {configured === false ? (
-        <p className="mt-2 text-[14.5px] font-medium leading-[1.5] text-soft">
-          Push ist auf diesem Server noch nicht eingerichtet — deine Benachrichtigungen stehen
-          wie bisher im App-Center und kommen per E-Mail.
-        </p>
-      ) : permission === "unsupported" ? (
-        <p className="mt-2 text-[14.5px] font-medium leading-[1.5] text-soft">
-          Dieser Browser unterstützt keine Push-Nachrichten. Auf dem iPhone geht Push, sobald
-          Schifta über „Zum Home-Bildschirm" installiert ist.
-        </p>
-      ) : (
-        <>
-          <p className="mt-2 text-[14.5px] font-medium leading-[1.5] text-soft">
-            {subscribedHere
-              ? `Aktiv auf diesem Gerät${devices > 1 ? ` (und ${devices - 1} weiteren)` : ""}.`
-              : "Noch nicht auf diesem Gerät aktiv."}
-            {permission === "denied" &&
-              " Die Berechtigung ist im Browser blockiert — bitte in den Browser-Einstellungen für Schifta erlauben."}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            {!subscribedHere ? (
-              <button
-                type="button"
-                onClick={() => void activate()}
-                disabled={busy || !publicKey}
-                className="rounded-full bg-ink px-6 py-3 text-[14.5px] font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
-              >
-                Push aktivieren
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => void testPush()}
-                  disabled={busy}
-                  className="rounded-full bg-ink px-6 py-3 text-[14.5px] font-semibold text-paper transition hover:opacity-90 disabled:opacity-50"
-                >
-                  Test-Push senden
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void deactivateHere()}
-                  disabled={busy}
-                  className="rounded-full bg-fill px-6 py-3 text-[14.5px] font-semibold transition hover:bg-line disabled:opacity-50"
-                >
-                  Auf diesem Gerät aus
-                </button>
-              </>
-            )}
-          </div>
-        </>
-      )}
-      {note && <p className="mt-3 text-[14px] font-semibold text-primary">{note}</p>}
-
-      <div className="mt-5">
-        <div className={rowCls}>
-          <span className={labelCls}>Alle Push-Nachrichten</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={prefs.enabled}
-            aria-label="Alle Push-Nachrichten"
-            onClick={() => void savePrefs({ ...prefs, enabled: !prefs.enabled })}
-            className={toggleCls(prefs.enabled)}
-          >
-            <span className={knobCls(prefs.enabled)} />
-          </button>
+    <div className="pu">
+      <section className={`pu-hero ${active ? "is-on" : ""}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons3d/glocke.png" alt="" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <h3>Auf diesem Gerät</h3>
+          <p>{status}</p>
         </div>
-        {KIND_GROUPS.map((g) => (
-          <div key={g.title} className="mt-2">
-            <p className="pt-3 text-[14px] font-bold uppercase tracking-[0.02em] text-faint">{g.title}</p>
+        {configured !== false && permission !== "unsupported" && permission !== "denied" && (
+          <Toggle on={active} label="Push auf diesem Gerät" disabled={busy || (!subscribedHere && !publicKey)} onClick={() => void (subscribedHere && prefs.enabled ? deactivateHere() : subscribedHere ? savePrefs({ ...prefs, enabled: true }) : activate())} />
+        )}
+      </section>
+      {note && <p className="pu-note" role="status">{note}</p>}
+      {active && <button type="button" className="pu-test" disabled={busy} onClick={() => void testPush()}>Probe schicken</button>}
+
+      {groups.map((g) => (
+        <section key={g.title} className="pu-group">
+          <header>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/icons3d/${g.icon}.png`} alt="" aria-hidden />
+            <h3>{g.title}</h3>
+          </header>
+          <ul>
             {g.kinds.map(({ kind, label }) => {
               const on = prefs.enabled && prefs.kinds[kind] !== false;
               return (
-                <div key={kind} className={rowCls}>
-                  <span className={`${labelCls} ${prefs.enabled ? "" : "text-faint"}`}>{label}</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={on}
-                    aria-label={label}
-                    disabled={!prefs.enabled}
-                    onClick={() =>
-                      void savePrefs({ ...prefs, kinds: { ...prefs.kinds, [kind]: !(prefs.kinds[kind] !== false) } })
-                    }
-                    className={`${toggleCls(on)} disabled:opacity-50`}
-                  >
-                    <span className={knobCls(on)} />
-                  </button>
-                </div>
+                <li key={kind}>
+                  <span className={on ? "" : "is-off"}>{label}</span>
+                  <Toggle on={on} label={label} disabled={!prefs.enabled} onClick={() => void savePrefs({ ...prefs, kinds: { ...prefs.kinds, [kind]: !(prefs.kinds[kind] !== false) } })} />
+                </li>
               );
             })}
-          </div>
-        ))}
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <label className="block">
-            <span className="text-[14px] font-semibold text-soft">Ruhezeit von</span>
-            <TimeInput
-              value={prefs.quietFrom || ""}
-              onChange={(e) => void savePrefs({ ...prefs, quietFrom: e.target.value })}
-              className="mt-1.5 w-full rounded-xl bg-fill px-3 py-2.5 text-[15px] font-semibold outline-none"
-            />
-          </label>
-          <label className="block">
-            <span className="text-[14px] font-semibold text-soft">bis</span>
-            <TimeInput
-              value={prefs.quietTo || ""}
-              onChange={(e) => void savePrefs({ ...prefs, quietTo: e.target.value })}
-              className="mt-1.5 w-full rounded-xl bg-fill px-3 py-2.5 text-[15px] font-semibold outline-none"
-            />
-          </label>
-        </div>
-        <p className="mt-2 text-[14px] font-medium text-faint">
-          In der Ruhezeit bleibt es still — die Nachrichten stehen trotzdem im App-Center.
-        </p>
-      </div>
-    </section>
+          </ul>
+        </section>
+      ))}
+
+      <section className="pu-group">
+        <header>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/sanduhr.png" alt="" aria-hidden />
+          <h3>Ruhezeit</h3>
+        </header>
+        <ul>
+          <li>
+            <span className={quiet ? "" : "is-off"}>Nachts still</span>
+            <Toggle on={quiet} label="Ruhezeit" onClick={() => void savePrefs(quiet ? { ...prefs, quietFrom: "", quietTo: "" } : { ...prefs, quietFrom: "22:00", quietTo: "06:00" })} />
+          </li>
+          {quiet && (
+            <li className="pu-times">
+              <label>Von<TimeInput value={prefs.quietFrom || ""} onChange={(e) => void savePrefs({ ...prefs, quietFrom: e.target.value })} className="pu-time" /></label>
+              <label>Bis<TimeInput value={prefs.quietTo || ""} onChange={(e) => void savePrefs({ ...prefs, quietTo: e.target.value })} className="pu-time" /></label>
+            </li>
+          )}
+        </ul>
+        <p>Was in der Ruhezeit kommt, steht danach in deinen Nachrichten.</p>
+      </section>
+    </div>
   );
 }

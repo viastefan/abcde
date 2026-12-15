@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { findUser } from "@/lib/auth";
 import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
-import { listSites, upsertSite } from "@/lib/sites";
+import { fillStreetImages, listSites, upsertSite } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
 
 /**
@@ -17,7 +17,9 @@ export async function GET() {
   if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
   const company = await companyOfUser(me);
   if (!company) return NextResponse.json({ sites: [] });
-  const sites = await listSites(company.id);
+  const sites = (await listSites(company.id)).map((s) => ({ ...s, imageUrl: s.imageUrl || (s.imageUrl === "" ? undefined : s.autoImageUrl) }));
+  // Ohne Karten-Schlüssel gar nicht erst fragen, sonst gälte die Adresse als geprüft.
+  if (process.env.GOOGLE_MAPS_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) after(() => fillStreetImages(company.id, company.sites || []).catch(() => undefined));
   return NextResponse.json({ sites });
 }
 

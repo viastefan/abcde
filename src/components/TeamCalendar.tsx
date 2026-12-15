@@ -615,7 +615,7 @@ export default function TeamCalendar({ mode }: { mode: "team" | "personal" }) {
   return (
     <section>
       <div className="cal3-top flex items-end justify-between gap-3">
-        <h2 className="flex min-w-0 items-baseline gap-2 text-[28px] font-extrabold sm:text-[30px] leading-none tracking-[-0.03em]">
+        <h2 className="flex min-w-0 items-baseline gap-2 page-title">
           {/* Kurzer Titel, nie abgeschnitten (14.12.2026): Woche „14.–20. Dez.",
               Tag „Mo., 14. Dez.". */}
           <span className="truncate">{view === "monat" ? monthLabel(cursorMonth, locale).split(" ")[0] : view === "woche" ? weekTitle(selectedDay, locale) : shortDay(selectedDay, locale)}</span>

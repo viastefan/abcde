@@ -725,7 +725,9 @@ export default function Iris({
       const thinkingNow = stNow === "thinking" || stNow === "analyzing" || stNow === "reasoning" || stNow === "generating";
       const bt = t - sim.burstAt;
       const burst = bt >= 0 && bt < 1.9 ? Math.sin((bt / 1.9) * Math.PI) : 0;
-      let morph = forming || sim.shown ? { shape: "dust" as Shape, w: 0 } : morphAt(t, thinkingNow);
+      // Immer die verformte Kugel (Stefan, 15.12.2026): keine Buchstaben und Formen
+      // mehr beim Denken; nur ein Wort oder „complete" verändert sie noch.
+      let morph = { shape: "dust" as Shape, w: 0 };
       if (burst > morph.w) morph = { shape: "dust", w: burst };
       gc.setTransform(dpr, 0, 0, dpr, 0, 0);
       gc.clearRect(0, 0, cw, ch);
@@ -742,9 +744,9 @@ export default function Iris({
         const voice = levelIn * 0.16 * Math.sin(p[1] * 6.0 - t * 4.2);
         // Verformung der Kopf-Iris: zwei langsame, nie deckungsgleiche
         // Wellen ziehen die Wolke zu einer weichen, wandernden Form.
-        const lobe = propsRef.current.mini
-          ? 0.2 * Math.sin(p[0] * 1.7 + t * 0.34) * Math.cos(p[1] * 1.4 - t * 0.27) +
-            0.13 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + t * 0.41 + 1.1)
+        const lobe = !forming
+          ? (propsRef.current.mini ? 1 : 0.95 + 0.35 * sim.twist) * (0.2 * Math.sin(p[0] * 1.7 + t * 0.34) * Math.cos(p[1] * 1.4 - t * 0.27) +
+            0.13 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + t * 0.41 + 1.1))
           : 0;
         const r = radius * (1 + (wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe + breath + voice) * (1 + 0.14 * sim.flat);
         // Formziel je Punkt, versetzt gestartet (fließt statt umzuschalten).

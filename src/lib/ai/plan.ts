@@ -20,6 +20,7 @@ export const READ_TOOLS = [
   "schifta_schedule_list",
   "schifta_tasks_list",
   "schifta_times_list",
+  "schifta_updates",
 ] as const;
 const TEAM_TOOLS = [
   "schifta_schedule_create",
@@ -51,6 +52,7 @@ const ABILITIES: Record<TarifId, string[]> = {
     "Berichte erstellen",
     "Notizen und Schäden an Objekten festhalten",
     "Plan-Vorschläge aus den Verfügbarkeiten machen",
+    "Live mit Aven sprechen",
   ],
   ultra: ["Den Plan für einen Zeitraum automatisch einteilen"],
 };

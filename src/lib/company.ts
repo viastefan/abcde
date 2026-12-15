@@ -229,6 +229,7 @@ export async function joinCompany(user: StoredUser, code: string, rawSource?: un
   const source = sanitizeSource(rawSource);
   if (source && !fresh.source) fresh.source = source;
   await saveUser(fresh);
+  if (user.companyId !== company.id) await (await import("./join-news")).announceJoin(company, fresh);
   return company;
 }
 

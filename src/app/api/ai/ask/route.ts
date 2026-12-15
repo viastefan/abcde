@@ -40,7 +40,7 @@ import type { Company, StoredUser } from "@/lib/types";
 
 type AnthropicMessage = { role: "user" | "assistant"; content: unknown };
 
-const READ_ONLY_TOOLS = new Set(["schifta_team_list", "schifta_schedule_list", "schifta_tasks_list", "schifta_times_list"]);
+const READ_ONLY_TOOLS = new Set(["schifta_team_list", "schifta_schedule_list", "schifta_tasks_list", "schifta_times_list", "schifta_updates"]);
 
 type StoredPending = { id: string; companyId: string; userEmail: string; actions: (PendingAction & { label: string; warnings: string[] })[]; createdAt: string };
 const pendingPath = (companyId: string, id: string) => `tmax/ai-pending/${companyId}/${id}.json`;
@@ -101,6 +101,12 @@ export async function POST(req: Request) {
   const text = typed ? typed + filesAsText(body.files) : "";
   if (!text) return NextResponse.json({ error: "Bitte etwas eingeben." }, { status: 400 });
 
+  // Live-Gespräch (Stefan, 15.12.2026): ab Plus.
+  const voice = body.voice === true;
+  if (voice && plan.tarif === "free") {
+    return NextResponse.json({ error: "Live mit Aven sprechen geht ab Plus.", upgrade: "team" }, { status: 402 });
+  }
+
   const resolved = await resolveAiKey(me.email);
   if (!resolved) return rulesAnswer(ctx, plan, typed, null);
 
@@ -120,7 +126,14 @@ export async function POST(req: Request) {
     description: t.description,
     input_schema: t.inputSchema,
   }));
-  const system = `${SCHIFTA_MASTER_PROMPT}\n\n${planPrompt(plan)}\n\n${await contextPrompt(ctx)}`;
+  // Der feste Teil (Werkzeuge + Anweisung) liegt im Zwischenspeicher des
+  // Modells: Folgefragen kosten dort nur noch einen Bruchteil.
+  const system = [
+    { type: "text", text: `${SCHIFTA_MASTER_PROMPT}\n\n${planPrompt(plan)}`, cache_control: { type: "ephemeral" } },
+    { type: "text", text: `${await contextPrompt(ctx)}${voice ? `\n${VOICE_PROMPT}` : ""}` },
+  ];
+  // Gespräche brauchen Tempo: Plus spricht mit dem schnellen Modell, Ultra mit dem großen.
+  const tier = voice && plan.tarif !== "ultra" ? "leicht" : TASK_TIER.ask;
   // Gesprächsverlauf (Chat, 13.12.2026): die letzten Wechsel als reiner
   // Text — nie Werkzeug-Ergebnisse aus dem Browser. Bilder (bis 3, je
   // ≤ 3,5 MB base64) hängen nur an der neuen Frage.
@@ -158,7 +171,7 @@ export async function POST(req: Request) {
   ];
   const actions: string[] = [];
   for (let round = 0; round < 6; round += 1) {
-    const res = await callAnthropic({ key: resolved.key, tier: TASK_TIER.ask, meter: { companyId: company.id, kind: "ask" }, body: { max_tokens: 1024, system, tools, messages } });
+    const res = await callAnthropic({ key: resolved.key, tier, meter: { companyId: company.id, kind: "ask" }, body: { max_tokens: voice ? 400 : 1024, system, tools, messages } });
     if (!res.ok) {
       // Modell nicht erreichbar → Regel-Modus beantwortet die Grund-Befehle.
       if (res.status === 401) {
@@ -361,6 +374,9 @@ function planInfo(plan: AiPlan) {
     next: plan.next ? { tarif: plan.next.tarif, name: TARIFE[plan.next.tarif].name, abilities: plan.next.abilities } : null,
   };
 }
+
+const VOICE_PROMPT =
+  "Die Person SPRICHT mit dir, deine Antwort wird vorgelesen. Antworte in ein bis zwei kurzen, natürlichen Sätzen, ohne Listen, Überschriften, Sternchen oder Klammern. Uhrzeiten sagst du wie im Gespräch (acht bis zwölf Uhr). Namen können falsch erkannt sein: nimm den ähnlichsten Namen aus Team und Objekten, frag nur bei echtem Zweifel nach.";
 
 function planPrompt(plan: AiPlan): string {
   const lines = [

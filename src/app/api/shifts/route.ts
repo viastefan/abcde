@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse, after } from "next/server";
 import { after as runAfter } from "next/server";
 import { findUser } from "@/lib/auth";
-import { companyOfUser } from "@/lib/company";
+import { companyMembers, companyOfUser } from "@/lib/company";
 import { evaluateGeoFlag } from "@/lib/geo";
 import { awardSafe, awardShiftDone, type AwardFeedback } from "@/lib/game";
 import { berlinDateStr } from "@/lib/planist";
@@ -261,16 +261,22 @@ export async function POST(req: Request) {
   if (flag) await flagAdmin({ me: user, company, flag });
   // Start-Meldung an den Admin (Stefan, 14.12.2026): Wer startet, erscheint
   // live bei der Leitung — als Eintrag in den Hinweisen und als Push.
-  const ownerMail = company?.ownerEmail?.toLowerCase();
-  if (company && ownerMail && ownerMail !== user.email.toLowerCase()) {
+  // Alle mit Leitung bekommen genau eine; wer sie nicht will, schaltet die Art aus.
+  if (company) {
+    const mine = user.email.toLowerCase();
     runAfter(async () => {
-      await notifyUser({
-        userEmail: ownerMail,
-        companyId: company.id,
-        kind: "shift.start",
-        title: `${(user.name || user.email).split(" ")[0]} hat die Schicht gestartet`,
-        body: shift.label ? shift.label : "Ohne Objekt",
-      }).catch(() => undefined);
+      const admins = (await companyMembers(company.id).catch(() => [])).filter((m) => m.memberRole === "admin").map((m) => m.email.toLowerCase());
+      const at = new Date(shift.startAt).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" });
+      for (const to of new Set([company.ownerEmail.toLowerCase(), ...admins])) {
+        if (to === mine) continue;
+        await notifyUser({
+          userEmail: to,
+          companyId: company.id,
+          kind: "shift.start",
+          title: `${(user.name || user.email).split(" ")[0]} hat den Dienst begonnen`,
+          body: `${shift.label || "Ohne Objekt"}, seit ${at} Uhr`,
+        }).catch(() => undefined);
+      }
     });
   }
   return NextResponse.json({ shift }, { status: 201 });

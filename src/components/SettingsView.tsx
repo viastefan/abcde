@@ -363,6 +363,7 @@ export default function SettingsView({
 }) {
   const { t, lang, locale } = useT();
   const [panel, setPanel] = useState<Panel>("main");
+  const [isAdmin, setIsAdmin] = useState(false);
   // Panel-Wunsch von aussen (Willkommens-Sheet „Verbinden", Stefan,
   // 12.12.2026, 11:57 Uhr): Die Shell legt ihn in die sessionStorage,
   // hier wird er EINMAL gelesen und das Panel direkt geöffnet.
@@ -444,6 +445,7 @@ export default function SettingsView({
       const data = await res.json();
       setProfile({ name: data.me.name, avatarUrl: data.me.avatarUrl });
       setName(data.me.name);
+      setIsAdmin(data.me.role === "lead");
     }
   }, []);
 
@@ -735,7 +737,7 @@ export default function SettingsView({
       <div className={layout === "page" ? "mx-auto w-full max-w-2xl" : undefined}>
         <BackButton arrow={layout === "page"} onClick={() => setPanel("main")} title={t("settings.benachrichtigungen")} />
         <div className="mt-6">
-          <PushPanel />
+          <PushPanel isAdmin={isAdmin} />
         </div>
       </div>
     );

@@ -1,7 +1,9 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { findUser, saveUser } from "@/lib/auth";
+import { companyById } from "@/lib/company";
 import { acceptInvite } from "@/lib/invites";
+import { announceJoin, announceWelcome } from "@/lib/join-news";
 import { verifyLoginCode } from "@/lib/otp";
 import { createDeviceSession } from "@/lib/sessions";
 import { sendWelcomeMail } from "@/lib/mail";
@@ -72,6 +74,13 @@ export async function POST(req: Request) {
       if (fresh) user = fresh;
     }
   }
+
+  // Vom Admin angelegt und zum ersten Mal da: zählt als angenommene Einladung.
+  if (existing && !existing.lastLoginAt && existing.invitedAt && existing.companyId && !body.inviteToken) {
+    const company = await companyById(existing.companyId);
+    if (company) await announceJoin(company, user);
+  }
+  if (created && !user.companyId) await announceWelcome(user);
 
   // Zugangs-Stand pflegen: erste Anmeldung macht das Konto „aktiv".
   user = { ...user, lastLoginAt: new Date().toISOString() };
