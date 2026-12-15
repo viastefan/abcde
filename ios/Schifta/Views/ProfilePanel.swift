@@ -102,20 +102,20 @@ struct ProfilePanel: View {
             ZStack {
                 HStack {
                     Button { close() } label: {
-                        Image(systemName: "chevron.left").font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink)
+                        Image(systemName: "chevron.left").font(.mark(17, .bold)).foregroundStyle(Palette.ink)
                             .frame(width: 44, height: 44).background(Palette.fill, in: Circle())
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Zurück"))
                     .opacity(Double(max(0, full * 3 - 2))).allowsHitTesting(full > 0.9)
                     Spacer()
                     Button { close() } label: {
-                        Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                        Image(systemName: "xmark").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
                             .frame(width: 44, height: 44).background(Palette.fill, in: Circle())
                     }
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
                     .opacity(Double(max(0, 1 - full * 3))).allowsHitTesting(full < 0.3)
                 }
-                Text(T("Dein Profil")).font(.system(size: 18, weight: .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
+                Text(T("Dein Profil")).font(.pt(18, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
                     .opacity(Double(max(0, full * 2 - 1)))
             }
             .padding(.horizontal, Metrics.pagePadding)
@@ -260,7 +260,7 @@ private struct ProfileContent: View {
                 Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 84, email: state.me?.email)
                     .overlay { if photoBusy { ProgressView().tint(.white).frame(width: 84, height: 84).background(.black.opacity(0.4), in: Circle()) } }
                     .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: "camera.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.startGlyph)
+                        Image(systemName: "camera.fill").font(.mark(12, .bold)).foregroundStyle(Palette.startGlyph)
                             .frame(width: 30, height: 30).background(Palette.ink, in: Circle())
                             .overlay(Circle().strokeBorder(Palette.paper, lineWidth: 2.5)).offset(x: 4, y: 4)
                     }
@@ -270,13 +270,13 @@ private struct ProfileContent: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     TextField(T("Dein Name"), text: bind(.name), axis: .vertical).lineLimit(1...2)
-                        .font(.system(size: 27, weight: .heavy)).foregroundStyle(Palette.ink)
+                        .font(.pt(27, .heavy)).foregroundStyle(Palette.ink)
                         .textContentType(.name).submitLabel(.done).focused($focus, equals: .name)
                         .onSubmit { focus = nil }
                     mark(.name)
                 }
                 Text([role, state.company?.company?.name].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
-                    .font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.soft).lineLimit(2)
+                    .font(.pt(17, .semibold)).foregroundStyle(Palette.soft).lineLimit(2)
                 if state.lens == .admin { TarifTag(tarif: state.company?.company?.tarif).padding(.top, 6) }
                 if let e = error, e.0 == .name { Text(e.1).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
             }
@@ -347,7 +347,7 @@ private struct ProfileContent: View {
                 Image(image).resizable().scaledToFit().frame(width: 32, height: 32)
                 Text(title).font(Typo.strong).foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
             }
             .padding(.horizontal, 18).frame(minHeight: 58).contentShape(Rectangle())
         }
@@ -356,7 +356,7 @@ private struct ProfileContent: View {
 
     private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(title).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
             content()
         }
         .padding(18)
@@ -369,7 +369,7 @@ private struct ProfileContent: View {
             Text(label).font(Typo.small).foregroundStyle(Palette.soft)
             HStack(spacing: 8) {
                 TextField(hint, text: bind(field))
-                    .font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .font(.pt(18, .semibold)).foregroundStyle(Palette.ink)
                     .keyboardType(keys).textContentType(content).autocorrectionDisabled()
                     .submitLabel(.done).focused($focus, equals: field).onSubmit { focus = nil }
                     .frame(minHeight: 32)
@@ -385,7 +385,7 @@ private struct ProfileContent: View {
     private func fixed(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(Typo.small).foregroundStyle(Palette.soft)
-            Text(value).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink).textSelection(.enabled)
+            Text(value).font(.pt(18, .semibold)).foregroundStyle(Palette.ink).textSelection(.enabled)
         }
     }
 
@@ -393,7 +393,7 @@ private struct ProfileContent: View {
     @ViewBuilder
     private func mark(_ field: Field) -> some View {
         if tick == field {
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.live)
+            Image(systemName: "checkmark.circle.fill").font(.mark(20, .bold)).foregroundStyle(Palette.live)
                 .transition(.scale.combined(with: .opacity)).accessibilityLabel(T("Gespeichert"))
         }
     }

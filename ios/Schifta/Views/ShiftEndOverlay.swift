@@ -32,7 +32,7 @@ struct ShiftEndOverlay: View {
                 DotSeal(size: 250, done: finished)
                 ZStack(alignment: .top) {
                     if !finished {
-                        Text(steps[min(step, steps.count - 1)]).font(.system(size: 19, weight: .bold)).foregroundStyle(Palette.soft)
+                        Text(steps[min(step, steps.count - 1)]).font(.pt(19, .bold)).foregroundStyle(Palette.soft)
                             .id(step).transition(.opacity.combined(with: .offset(y: 8)))
                     }
                     if landed { result }
@@ -42,7 +42,7 @@ struct ShiftEndOverlay: View {
                 Spacer(minLength: 0)
                 if landed {
                     Button { close() } label: {
-                        Text(T("Feierabend")).font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                        Text(T("Feierabend")).font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
                             .frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
@@ -60,19 +60,19 @@ struct ShiftEndOverlay: View {
     private var result: some View {
         VStack(spacing: 0) {
             LetterRise(text: T("Schicht beendet"), size: 38)
-            Text(ceremony.satz).font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.soft)
+            Text(ceremony.satz).font(.pt(18, .semibold)).foregroundStyle(Palette.soft)
                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8).padding(.horizontal, 10)
                 .modifier(Rise(on: shown > 0))
             HStack(spacing: 14) {
                 if let p = ceremony.place, !p.isEmpty { SitePhotoBadge(name: p, size: 46) }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(ceremony.place ?? T("Schicht")).font(.system(size: 18, weight: .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
+                    Text(ceremony.place ?? T("Schicht")).font(.pt(18, .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.75)
                     Text(T("gearbeitet")).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 8)
-                Text(ceremony.duration).font(.system(size: 22, weight: .heavy)).tracking(-0.5).monospacedDigit().foregroundStyle(Palette.ink)
+                Text(ceremony.duration).font(.pt(22, .heavy)).tracking(-0.5).monospacedDigit().foregroundStyle(Palette.ink)
                     .lineLimit(1).fixedSize()
             }
             .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 14)
@@ -85,14 +85,14 @@ struct ShiftEndOverlay: View {
 
     private var proof: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: "checkmark.shield.fill").font(.system(size: 30, weight: .semibold)).foregroundStyle(Palette.ink).frame(width: 46)
+            Image(systemName: "checkmark.shield.fill").font(.mark(30, .semibold)).foregroundStyle(Palette.ink).frame(width: 46)
             VStack(alignment: .leading, spacing: 3) {
-                Text(T("Im Protokoll gesichert")).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink)
+                Text(T("Im Protokoll gesichert")).font(.pt(17, .bold)).foregroundStyle(Palette.ink)
                 Text(T("Zeiten, Pausen und Ort sind festgeschrieben. Jede spätere Änderung bleibt sichtbar."))
                     .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 if let s = ceremony.seal {
                     HStack(spacing: 12) {
-                        Text(T("Eintrag %d", s.no)).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.soft)
+                        Text(T("Eintrag %d", s.no)).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
                         Text(grouped(s.checksum)).font(.system(size: 14, weight: .semibold, design: .monospaced)).foregroundStyle(Palette.ink)
                     }
                     .lineLimit(1).minimumScaleFactor(0.8).padding(.top, 5)

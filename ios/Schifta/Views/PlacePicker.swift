@@ -31,7 +31,7 @@ struct PlacePickerSheet: View {
                         onPick(hit.title); dismiss()
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "mappin.circle.fill").font(.system(size: 24)).foregroundStyle(Palette.live)
+                            Image(systemName: "mappin.circle.fill").font(.mark(24, .regular)).foregroundStyle(Palette.live)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(hit.title).font(Typo.strong).foregroundStyle(Palette.ink)
                                 if !hit.sub.isEmpty { Text(hit.sub).font(Typo.small).foregroundStyle(Palette.soft) }

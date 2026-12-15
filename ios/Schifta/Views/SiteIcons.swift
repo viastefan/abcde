@@ -205,12 +205,12 @@ struct SiteIconPicker: View {
                 let on = selection == k.id
                 Button { withAnimation(.schifta) { selection = k.id } } label: {
                     VStack(spacing: 5) {
-                        Image(systemName: k.symbol).font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
+                        Image(systemName: k.symbol).font(.mark(20, .bold)).foregroundStyle(.white)
                             .frame(width: 48, height: 48)
                             .background(Color(hex: k.color), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
                             .scaleEffect(on ? 1.06 : 1)
-                        Text(T(k.title)).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1)
+                        Text(T(k.title)).font(.pt(14, .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1)
                     }
                 }
                 .buttonStyle(PressStyle())
@@ -229,7 +229,7 @@ struct SiteColorPicker: View {
                     Button { withAnimation(.schifta) { selection = hex } } label: {
                         Circle().fill(Color(hex: hex)).frame(width: 34, height: 34)
                             .overlay(Circle().stroke(Palette.ink, lineWidth: on ? 2.5 : 0).padding(-4))
-                            .overlay { if on { Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy)).foregroundStyle(.white) } }
+                            .overlay { if on { Image(systemName: "checkmark").font(.mark(13, .heavy)).foregroundStyle(.white) } }
                     }
                     .buttonStyle(PressStyle())
                 }
@@ -315,13 +315,13 @@ struct CreateHubSheet: View {
         HStack(spacing: 12) {
             AvenIris(size: 38, count: 240, mood: trimmed.isEmpty ? .idle : .speaking, morphs: false).allowsHitTesting(false)
             TextField(T("Frag Aven …"), text: $question)
-                .font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
+                .font(.pt(18, .semibold)).foregroundStyle(Palette.ink)
                 .submitLabel(.send).focused($typing).onSubmit(ask)
                 .frame(maxHeight: .infinity)
             // Senden erscheint erst, wenn es wirkt; vorher führt der Pfeil in den Verlauf.
             Button(action: ask) {
                 Image(systemName: trimmed.isEmpty ? "chevron.right" : "arrow.up")
-                    .font(.system(size: 16, weight: .heavy)).contentTransition(.symbolEffect(.replace))
+                    .font(.mark(16, .heavy)).contentTransition(.symbolEffect(.replace))
                     .foregroundStyle(trimmed.isEmpty ? Palette.soft : Palette.startGlyph)
                     .frame(width: 44, height: 44)
                     .background(trimmed.isEmpty ? Color.clear : Palette.ink, in: Circle())
@@ -343,11 +343,11 @@ struct CreateHubSheet: View {
             HStack(spacing: 15) {
                 Image(m.image).resizable().scaledToFit().frame(width: 54, height: 54)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(m.title).font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
-                    Text(hint(k)).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(m.title).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text(hint(k)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "plus").font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                Image(systemName: "plus").font(.mark(15, .heavy)).foregroundStyle(Palette.startGlyph)
                     .frame(width: 36, height: 36).background(Palette.ink, in: Circle())
             }
             .padding(.leading, 16).padding(.trailing, 18)
@@ -376,7 +376,7 @@ struct CreateHubSheet: View {
         return Button { tap(k) } label: {
             VStack(spacing: 8) {
                 Image(m.image).resizable().scaledToFit().frame(width: 54, height: 54)
-                Text(m.title).font(.system(size: 16, weight: .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                Text(m.title).font(.pt(16, .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             .padding(.horizontal, 6)

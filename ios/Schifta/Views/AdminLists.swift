@@ -29,7 +29,7 @@ struct AreaShell<Content: View>: View {
 }
 
 private func pill(_ t: String, _ c: Color) -> some View {
-    Text(t).font(.system(size: 12, weight: .heavy)).foregroundStyle(c).padding(.horizontal, 10).padding(.vertical, 5).background(c.opacity(0.14), in: Capsule())
+    Text(t).font(.pt(14, .heavy)).foregroundStyle(c).padding(.horizontal, 10).padding(.vertical, 5).background(c.opacity(0.14), in: Capsule())
 }
 
 private func dateText(_ s: String?) -> String? {
@@ -98,7 +98,7 @@ struct ContractsNativeView: View {
                                 Label(name, systemImage: "person.crop.circle").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink)
                                 Spacer(minLength: 0)
                                 if let mail = c.contactEmail, let url = URL(string: "mailto:\(mail)") {
-                                    Button { openURL(url) } label: { Image(systemName: "envelope.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink).frame(width: 34, height: 34).background(Palette.fill, in: Circle()) }.buttonStyle(PressStyle())
+                                    Button { openURL(url) } label: { Image(systemName: "envelope.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink).frame(width: 34, height: 34).background(Palette.fill, in: Circle()) }.buttonStyle(PressStyle())
                                 }
                             }
                         }
@@ -111,8 +111,8 @@ struct ContractsNativeView: View {
 
     private func fact(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(v).font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.ink).lineLimit(1)
-            Text(l).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Palette.faint)
+            Text(v).font(.pt(15, .heavy)).foregroundStyle(Palette.ink).lineLimit(1)
+            Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.faint)
         }
     }
 
@@ -168,7 +168,7 @@ struct InvoicesNativeView: View {
                                 }
                                 Spacer(minLength: 8)
                                 VStack(alignment: .trailing, spacing: 4) {
-                                    Text(Money.eur(inv.totalGross)).font(.system(size: 18, weight: .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+                                    Text(Money.eur(inv.totalGross)).font(.pt(18, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
                                     if overdue { pill(T("Überfällig"), Palette.danger) }
                                     else if inv.status == "paid" { pill(T("Bezahlt"), Color(hex: 0x2F7DE1)) }
                                     else if inv.status == "open" { pill(T("Offen"), Palette.live) }
@@ -197,8 +197,8 @@ struct InvoicesNativeView: View {
 
     private func stat(_ v: String, _ l: String, _ c: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(v).font(.system(size: 20, weight: .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
-            Text(l).font(.system(size: 12.5, weight: .bold)).foregroundStyle(c)
+            Text(v).font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(l).font(.pt(14, .bold)).foregroundStyle(c)
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
@@ -253,13 +253,13 @@ struct MaterialNativeView: View {
                             HStack(spacing: 8) {
                                 ForEach([("offen", T("Offen")), ("bestellt", T("Bestellt")), ("erledigt", T("Erledigt"))], id: \.0) { s in
                                     Button { setStatus(o, s.0) } label: {
-                                        Text(s.1).font(.system(size: 13.5, weight: .bold)).foregroundStyle(o.status == s.0 ? Palette.startGlyph : Palette.ink)
+                                        Text(s.1).font(.pt(14, .bold)).foregroundStyle(o.status == s.0 ? Palette.startGlyph : Palette.ink)
                                             .frame(maxWidth: .infinity, minHeight: 38).background(o.status == s.0 ? Palette.ink : Palette.fill, in: Capsule())
                                     }.buttonStyle(PressStyle())
                                 }
                             }
                         } else if o.status == "offen", o.userEmail?.lowercased() == state.me?.email.lowercased() {
-                            Button { cancel(o) } label: { Text(T("Zurückziehen")).font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.danger) }.buttonStyle(PressStyle())
+                            Button { cancel(o) } label: { Text(T("Zurückziehen")).font(.pt(14, .bold)).foregroundStyle(Palette.danger) }.buttonStyle(PressStyle())
                         }
                     }
                 }
@@ -306,7 +306,7 @@ struct MaterialNewSheet: View {
                     TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(2...4).fieldStyle()
                     Button { send() } label: {
                         Group { if busy { ProgressView().tint(.white) } else { Text(T("Absenden")) } }
-                            .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
+                            .font(.pt(19, .heavy)).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
                     }.buttonStyle(PressStyle()).disabled(busy || lines.allSatisfy { $0.0.trimmingCharacters(in: .whitespaces).isEmpty })
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32)
@@ -352,14 +352,14 @@ struct DocumentsNativeView: View {
                 Button { if let u = absoluteURL(d.fileUrl) { openURL(u) } } label: {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
-                            Image(systemName: "doc.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
+                            Image(systemName: "doc.fill").font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
                                 .background(LinearGradient(colors: [Color(hex: 0xF4924F), Color(hex: 0xD9622A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
                                 Text([d.siteName, d.sizeBytes.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) }, dateText(d.createdAt)].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint)
+                            Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                     }
                 }.buttonStyle(PressStyle())

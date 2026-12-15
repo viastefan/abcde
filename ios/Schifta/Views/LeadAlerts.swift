@@ -165,7 +165,7 @@ struct LeadAlerts: View {
         .sheet(isPresented: $popup) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(T("Das ist wieder dran")).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                    Text(T("Das ist wieder dran")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                     ForEach(hot) { DueCard(due: $0, model: due, later: true) }
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
@@ -191,7 +191,7 @@ struct LeadAlerts: View {
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
         }
         .padding(16)
         .background(warn ? Palette.tintCopper : Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))

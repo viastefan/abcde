@@ -138,7 +138,7 @@ struct ShiftDetailSheet: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(text).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     // MARK: Kopf
@@ -148,17 +148,17 @@ struct ShiftDetailSheet: View {
             if isLive {
                 ShiftStatusPill(paused: active?.isPaused ?? false, accent: Palette.live, onColor: false)
             } else {
-                Text(T("Geplant")).font(.system(size: 14, weight: .heavy)).foregroundStyle(Palette.soft)
+                Text(T("Geplant")).font(.pt(14, .heavy)).foregroundStyle(Palette.soft)
                     .padding(.horizontal, 12).padding(.vertical, 8).background(Palette.fill, in: Capsule())
             }
-            Text(title).font(.system(size: 32, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Text(title).font(.pt(32, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             // Tag und Schicht (Stefan, 15.12.2026): Tag kräftig, Schicht dezent darunter.
             VStack(alignment: .leading, spacing: 2) {
                 if let day = dayLine { Text(day).foregroundStyle(Palette.ink) }
                 if let line = shiftLine { Text(line).foregroundStyle(Palette.soft) }
                 if foreign, let p = info.info?.person { Text(p.name).foregroundStyle(Palette.soft) }
             }
-            .font(.system(size: 20, weight: .bold)).tracking(-0.3)
+            .font(.pt(20, .bold)).tracking(-0.3)
         }
     }
 
@@ -192,7 +192,7 @@ struct ShiftDetailSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 Text(Fmt.clock(ms: shift.netMs(now: context.date)))
-                    .font(.system(size: 52, weight: .heavy)).monospacedDigit()
+                    .font(.pt(52, .heavy)).monospacedDigit()
                     .foregroundStyle(.white).minimumScaleFactor(0.6).lineLimit(1)
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -209,7 +209,7 @@ struct ShiftDetailSheet: View {
             if shift.isPaused {
                 Button { Haptics.notify(.success); Task { await state.shiftAction("resume", shift: shift) } } label: {
                     Label(T("Pause beenden"), systemImage: "play.fill")
-                        .font(.system(size: 19, weight: .heavy)).foregroundStyle(Color(hex: 0xA3441A))
+                        .font(.pt(19, .heavy)).foregroundStyle(Color(hex: 0xA3441A))
                         .frame(maxWidth: .infinity, minHeight: 58).background(Color.white, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
@@ -261,7 +261,7 @@ struct ShiftDetailSheet: View {
                         }
                     } label: {
                         Label(T("Schicht starten"), systemImage: "play.fill")
-                            .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                            .font(.pt(19, .heavy)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
                     }
                     .buttonStyle(PressStyle())
@@ -363,7 +363,7 @@ struct ShiftDetailSheet: View {
                 NavigationLink { TimesheetView() } label: {
                     HStack(spacing: 4) {
                         Text(T("Ganzer Stundenzettel"))
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold))
+                        Image(systemName: "chevron.right").font(.mark(13, .bold))
                     }
                     .font(Typo.strong).foregroundStyle(Palette.ink)
                 }

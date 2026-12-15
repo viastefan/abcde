@@ -203,7 +203,7 @@ private struct LiveHero: View {
                 }
             }
             .frame(height: 122)
-            Text(headline).font(.system(size: 28, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Text(headline).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center).contentTransition(.numericText(value: Double(members.count)))
         }
         .frame(maxWidth: .infinity).padding(.vertical, 24).padding(.horizontal, 18)

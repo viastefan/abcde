@@ -15,17 +15,17 @@ struct JoinOverlay: View {
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
                 if mine { DotSeal(size: 230, done: shown) } else { face }
-                Text(item.title ?? "").font(.system(size: 36, weight: .heavy)).tracking(-1.2).foregroundStyle(Palette.ink)
+                Text(item.title ?? "").font(.pt(36, .heavy)).tracking(-1.2).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).padding(.top, 26)
-                Text(item.body ?? "").font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.soft)
+                Text(item.body ?? "").font(.pt(18, .semibold)).foregroundStyle(Palette.soft)
                     .multilineTextAlignment(.center).padding(.top, 8).padding(.horizontal, 8)
                 Spacer(minLength: 0)
                 Button { close(); if !mine { state.openChat() } } label: {
-                    Text(mine ? T("Los geht's") : T("Hallo sagen")).font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                    Text(mine ? T("Los geht's") : T("Hallo sagen")).font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
                 }.buttonStyle(PressStyle())
                 if !mine {
-                    Button { close() } label: { Text(T("Später")).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 50) }
+                    Button { close() } label: { Text(T("Später")).font(.pt(17, .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 50) }
                         .buttonStyle(PressStyle())
                 }
             }

@@ -129,7 +129,7 @@ struct AdminHubView: View {
                                     NavigationLink { row.destination } label: {
                                         HStack(spacing: 14) {
                                             Image(systemName: row.symbol)
-                                                .font(.system(size: 17, weight: .semibold))
+                                                .font(.mark(17, .semibold))
                                                 .foregroundStyle(Palette.ink)
                                                 .frame(width: 38, height: 38)
                                                 .background(Palette.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -138,7 +138,7 @@ struct AdminHubView: View {
                                                 Text(row.hint).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                                             }
                                             Spacer(minLength: 0)
-                                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint)
+                                            Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                                         }
                                         .padding(.vertical, 8).padding(.horizontal, 10)
                                         .contentShape(Rectangle())

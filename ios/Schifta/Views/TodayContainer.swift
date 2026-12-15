@@ -95,7 +95,7 @@ struct TodayContainer: View {
             }
             if !entries.isEmpty && doneCount == entries.count {
                 HStack(spacing: 12) {
-                    Image(systemName: "checkmark.seal.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(Palette.live)
+                    Image(systemName: "checkmark.seal.fill").font(.mark(22, .bold)).foregroundStyle(Palette.live)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("Heute ist alles erledigt")).font(Typo.strong).foregroundStyle(Palette.ink)
                         Text(T("Alle Zeiten sind eingetragen und an die Leitung gemeldet.")).font(Typo.small).foregroundStyle(Palette.soft)
@@ -139,12 +139,12 @@ struct TodayContainer: View {
             HStack(spacing: 12) {
                 SitePhotoBadge(name: n, size: 40)
                     .overlay(alignment: .bottomTrailing) {
-                        if st == .done { Image(systemName: "checkmark.circle.fill").font(.system(size: 17, weight: .bold)).foregroundStyle(.white, Palette.live).offset(x: 5, y: 5) }
+                        if st == .done { Image(systemName: "checkmark.circle.fill").font(.mark(17, .bold)).foregroundStyle(.white, Palette.live).offset(x: 5, y: 5) }
                     }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
                     if st == .done {
-                        Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.live).lineLimit(1)
+                        Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.pt(14, .semibold)).foregroundStyle(Palette.live).lineLimit(1)
                     } else if let line = state.site(forEntry: e)?.addressLine {
                         Text(line).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                     }
@@ -153,7 +153,7 @@ struct TodayContainer: View {
                 Text(e.timeRange).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(st == .done ? Palette.faint : Palette.ink)
                     .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 if st != .done && state.activeShift == nil {
-                    Image(systemName: "play.fill").font(.system(size: 12, weight: .heavy)).foregroundStyle(.white)
+                    Image(systemName: "play.fill").font(.mark(12, .heavy)).foregroundStyle(.white)
                         .frame(width: 30, height: 30).background(c, in: Circle())
                 }
             }
@@ -168,7 +168,7 @@ struct TodayContainer: View {
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(T("Heute")).font(.system(size: 26, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                Text(T("Heute")).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                 Text(Fmt.dayLong(Date())).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
             }
             Spacer()
@@ -176,7 +176,7 @@ struct TodayContainer: View {
                 Text(T("%d von %d erledigt", doneCount, entries.count)).font(Typo.strong).foregroundStyle(Palette.soft)
             }
             Button { state.homeRoute = .plan } label: {
-                Image(systemName: "calendar").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                Image(systemName: "calendar").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
                     .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
             }
             .buttonStyle(PressStyle())
@@ -193,13 +193,13 @@ struct DayDoneSheet: View {
     var body: some View {
         VStack(spacing: 16) {
             IrisOrb(size: 70, speaking: true).padding(.top, 30)
-            Text(T("Geschafft. Heute ist alles erledigt.")).font(.system(size: 26, weight: .heavy)).tracking(-0.6).multilineTextAlignment(.center).foregroundStyle(Palette.ink)
+            Text(T("Geschafft. Heute ist alles erledigt.")).font(.pt(26, .heavy)).tracking(-0.6).multilineTextAlignment(.center).foregroundStyle(Palette.ink)
             Text(T("%d Objekte abgeschlossen. Deine Zeiten sind eingetragen und an die Leitung weitergeleitet.", count))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
             HStack(spacing: 8) { ForEach(names.prefix(5), id: \.self) { SiteBadge(name: $0, size: 30) } }
             Spacer(minLength: 0)
             Button { dismiss() } label: {
-                Text(T("Feierabend")).font(.system(size: 19, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                Text(T("Feierabend")).font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                     .frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
             }.buttonStyle(PressStyle())
         }

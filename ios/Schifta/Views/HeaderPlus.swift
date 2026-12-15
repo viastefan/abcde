@@ -26,7 +26,7 @@ struct PlusMenu: View {
         if state.lens != .client {
             Button { Haptics.tap(); hub = true } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 16, weight: .bold))
+                    .font(.mark(16, .bold))
                     .foregroundStyle(Palette.ink)
                     .frame(width: 36, height: 36)
                     .background(Palette.fill, in: Circle())
@@ -122,7 +122,7 @@ struct NewTaskSheet: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(text).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     private func addArea() {
@@ -143,7 +143,7 @@ struct NewTaskSheet: View {
                         label(T("Was ist zu tun?"))
                         TextField(T("Titel – für mehrere: eine pro Zeile"), text: $title, axis: .vertical).lineLimit(1...10).fieldStyle()
                         if titles.count > 1 {
-                            Text(T("%d Aufgaben erkannt", titles.count)).font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.live)
+                            Text(T("%d Aufgaben erkannt", titles.count)).font(.pt(14, .bold)).foregroundStyle(Palette.live)
                                 .transition(.opacity)
                         }
                     }
@@ -172,7 +172,7 @@ struct NewTaskSheet: View {
                                 .onSubmit(addArea)
                                 .fieldStyle()
                             Button(action: addArea) {
-                                Image(systemName: "plus").font(.system(size: 18, weight: .bold)).foregroundStyle(.white)
+                                Image(systemName: "plus").font(.mark(18, .bold)).foregroundStyle(.white)
                                     .frame(width: 50, height: 50).background(Palette.ink, in: Circle())
                             }
                             .buttonStyle(PressStyle())
@@ -211,7 +211,7 @@ struct NewTaskSheet: View {
                                             HStack(spacing: 8) {
                                                 Avatar(name: p.displayName, size: 28, email: p.email, url: p.avatarUrl)
                                                 Text(p.displayName).font(Typo.strong).foregroundStyle(on ? .white : Palette.ink)
-                                                if on { Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(.white) }
+                                                if on { Image(systemName: "checkmark").font(.mark(12, .heavy)).foregroundStyle(.white) }
                                             }
                                             .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
                                             .background(on ? Palette.ink : Palette.fill, in: Capsule())
@@ -261,7 +261,7 @@ struct NewTaskSheet: View {
                         Group {
                             if busy { ProgressView().tint(.white) } else { Text(total > 1 ? T("%d Aufgaben anlegen", total) : T("Anlegen")) }
                         }
-                        .font(.system(size: 19, weight: .heavy))
+                        .font(.pt(19, .heavy))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 58)
                         .background(canSave ? Palette.live : Palette.faint.opacity(0.55), in: Capsule())
@@ -390,15 +390,15 @@ struct EditAccountSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 Text(T("Konto bearbeiten")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
-                Text(T("Name")).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                Text(T("Name")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
                 TextField(T("Dein Name"), text: $name).fieldStyle()
-                Text(T("E-Mail")).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                Text(T("E-Mail")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
                 Text(state.me?.email ?? "").font(Typo.body).foregroundStyle(Palette.soft)
                 if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                 Spacer(minLength: 0)
                 Button { save() } label: {
                     Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }
-                        .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                        .font(.pt(19, .heavy)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 58)
                         .background(name.trimmingCharacters(in: .whitespaces).isEmpty ? Palette.faint.opacity(0.55) : Palette.live, in: Capsule())
                 }

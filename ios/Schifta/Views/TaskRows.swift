@@ -21,7 +21,7 @@ struct TaskCheck: View {
                     .scaleEffect(done ? 1 : 0.2)
                     .opacity(done ? 1 : 0)
                 Image(systemName: "checkmark")
-                    .font(.system(size: 13, weight: .heavy))
+                    .font(.mark(13, .heavy))
                     .foregroundStyle(.white)
                     .scaleEffect(done ? 1 : 0.2)
                     .opacity(done ? 1 : 0)
@@ -66,7 +66,7 @@ struct TaskCountChip: View {
 
     var body: some View {
         Text(verbatim: "\(done)/\(total)")
-            .font(.system(size: 14, weight: .bold))
+            .font(.pt(14, .bold))
             .monospacedDigit()
             .contentTransition(.numericText(value: Double(done)))
             .foregroundStyle(full ? Palette.live : Palette.soft)
@@ -113,14 +113,14 @@ struct TaskRowView: View {
             } label: {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(task.title ?? T("Aufgabe"))
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.pt(18, .semibold))
                         .tracking(-0.2)
                         .foregroundStyle(done ? Palette.faint : Palette.ink)
                         .strikethrough(done, color: Palette.faint)
                         .multilineTextAlignment(.leading)
                     if !meta.isEmpty {
                         Text(meta)
-                            .font(.system(size: 15, weight: .medium))
+                            .font(.pt(15, .medium))
                             .foregroundStyle(Palette.soft.opacity(done ? 0.6 : 1))
                             .multilineTextAlignment(.leading)
                             .lineLimit(3)
@@ -180,11 +180,11 @@ struct TaskGroupHeader: View {
             }
             .frame(width: 34, height: 34)
             Text(title)
-                .font(.system(size: 24, weight: .bold))
+                .font(.pt(24, .bold))
                 .tracking(-0.4)
                 .foregroundStyle(color)
             Text("\(count)")
-                .font(.system(size: 20, weight: .semibold))
+                .font(.pt(20, .semibold))
                 .foregroundStyle(Palette.faint)
             Spacer(minLength: 0)
         }

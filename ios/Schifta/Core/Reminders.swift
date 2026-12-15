@@ -221,7 +221,7 @@ struct PushSettingsRow: View {
                     Text(T("Push-Benachrichtigungen")).font(Typo.section).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     Text(reminders.prefs.on && !reminders.denied ? T("An") : T("Aus")).font(Typo.strong).foregroundStyle(Palette.soft)
-                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                    Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                 }
             }
         }
@@ -230,7 +230,7 @@ struct PushSettingsRow: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     (Text(T("Push-Benachrichtigungen.")).foregroundStyle(Palette.ink) + Text(" ") + Text(T("Du entscheidest, wann sich Schifta meldet.")).foregroundStyle(Palette.soft))
-                        .font(.system(size: 28, weight: .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
+                        .font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                     ReminderSettings()
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)

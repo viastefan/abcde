@@ -161,7 +161,7 @@ struct AvenAskSheet: View {
                     .buttonStyle(PressStyle()).accessibilityLabel(T("Neues Gespräch"))
                 HStack(spacing: 8) {
                     AvenIris(size: 32, count: 240, mood: mood, morphs: false)
-                    Text(T("Aven")).font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text(T("Aven")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                 }
                 .frame(maxWidth: .infinity)
             } else {
@@ -174,7 +174,7 @@ struct AvenAskSheet: View {
     }
 
     private func roundIcon(_ name: String) -> some View {
-        Image(systemName: name).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+        Image(systemName: name).font(.mark(15, .bold)).foregroundStyle(Palette.ink)
             .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
     }
 
@@ -183,16 +183,16 @@ struct AvenAskSheet: View {
             AvenIris(size: 128, mood: mood).frame(maxWidth: .infinity).padding(.vertical, 22)
             (Text(T("Frag, plane oder lass anlegen.")).foregroundStyle(Palette.ink)
                 + Text(" " + T("Geändert wird erst nach deinem OK.")).foregroundStyle(Palette.soft))
-                .font(.system(size: 26, weight: .heavy)).tracking(-0.6)
+                .font(.pt(26, .heavy)).tracking(-0.6)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 8) {
                 ForEach(ideas) { idea in
                     Button { send(idea.text) } label: {
                         HStack(spacing: 14) {
-                            Image(systemName: idea.icon).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.live).frame(width: 26)
+                            Image(systemName: idea.icon).font(.mark(17, .bold)).foregroundStyle(Palette.live).frame(width: 26)
                             Text(idea.text).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
-                            Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint)
+                            Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -209,7 +209,7 @@ struct AvenAskSheet: View {
                                 Text(T("Fotos, PDF oder Excel schicken, ich trage alles ein")).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint)
+                            Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -227,7 +227,7 @@ struct AvenAskSheet: View {
             HStack(spacing: 8) {
                 ForEach(ideas.filter { !asked.contains($0.text) }) { idea in
                     Button { send(idea.text) } label: {
-                        Text(idea.text).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.ink)
+                        Text(idea.text).font(.pt(15, .semibold)).foregroundStyle(Palette.ink)
                             .padding(.horizontal, 14).padding(.vertical, 10)
                             .background(Palette.fill, in: Capsule())
                     }
@@ -298,7 +298,7 @@ struct AvenAskSheet: View {
                             preview(a)
                                 .overlay(alignment: .topTrailing) {
                                     Button { withAnimation(.schifta) { images.removeAll { $0.id == a.id } } } label: {
-                                        Image(systemName: "xmark.circle.fill").font(.system(size: 20)).foregroundStyle(.white, .black.opacity(0.6))
+                                        Image(systemName: "xmark.circle.fill").font(.mark(20, .regular)).foregroundStyle(.white, .black.opacity(0.6))
                                     }
                                     .offset(x: 6, y: -6).accessibilityLabel(T("Anhang entfernen"))
                                 }
@@ -314,16 +314,16 @@ struct AvenAskSheet: View {
                         Button { choosingFile = true } label: { Label(T("Datei (PDF, Excel, CSV)"), systemImage: "doc") }
                         if isLead { Button { moving = Move(files: []) } label: { Label(T("Umzug aus anderer App"), systemImage: "shippingbox") } }
                     } label: {
-                        Image(systemName: "plus").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.ink)
+                        Image(systemName: "plus").font(.mark(16, .bold)).foregroundStyle(Palette.ink)
                             .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
                     }
                     .disabled(images.count >= Self.most || thinking)
                     .accessibilityLabel(T("Foto oder Datei anhängen"))
                     TextField(T("Frag Aven …"), text: $input, axis: .vertical).lineLimit(1...5).focused($focused)
-                        .font(.system(size: 17, weight: .medium)).frame(minHeight: 38)
+                        .font(.pt(17, .medium)).frame(minHeight: 38)
                     Button { if thinking { stop() } else if canSend { send(input) } else { focused = false; talkOpen = true } } label: {
                         Image(systemName: thinking ? "stop.fill" : canSend ? "arrow.up" : "waveform")
-                            .font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                            .font(.mark(15, .heavy)).foregroundStyle(Palette.startGlyph)
                             .contentTransition(.symbolEffect(.replace))
                             .frame(width: 38, height: 38)
                             .background(Palette.ink, in: Circle())
@@ -442,7 +442,7 @@ struct AvenAskSheet: View {
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         } else {
             HStack(spacing: 8) {
-                Image(systemName: a.mediaType == "application/pdf" ? "doc.richtext.fill" : "tablecells.fill").font(.system(size: 18, weight: .bold)).foregroundStyle(Palette.live)
+                Image(systemName: a.mediaType == "application/pdf" ? "doc.richtext.fill" : "tablecells.fill").font(.mark(18, .bold)).foregroundStyle(Palette.live)
                 Text(a.name).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1).truncationMode(.middle).frame(maxWidth: 150, alignment: .leading)
             }
             .padding(.horizontal, 14).frame(height: 60)

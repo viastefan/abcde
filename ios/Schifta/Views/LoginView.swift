@@ -48,7 +48,7 @@ struct LoginView: View {
                         .padding(.bottom, 4)
                     (Text((step == .email ? T("Mit E-Mail anmelden") : T("Code eingeben")) + ". ").foregroundStyle(Palette.ink)
                         + Text(step == .email ? T("Wir schicken dir einen Code, ganz ohne Passwort.") : T("Der Code ist unterwegs an %@.", cleanEmail)).foregroundStyle(Palette.soft))
-                        .font(.system(size: 26, weight: .heavy))
+                        .font(.pt(26, .heavy))
                         .tracking(-0.6)
                         .fixedSize(horizontal: false, vertical: true)
 

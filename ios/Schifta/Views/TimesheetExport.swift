@@ -54,7 +54,7 @@ struct TimesheetExportSheet: View {
     }
 
     private func lab(_ t: String) -> some View {
-        Text(t).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     private func chip(_ t: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
@@ -112,7 +112,7 @@ struct TimesheetExportSheet: View {
 
                     Button { download() } label: {
                         Group { if busy { ProgressView().tint(.white) } else { Label(T("Herunterladen"), systemImage: "arrow.down.circle.fill") } }
-                            .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                            .font(.pt(19, .heavy)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
                     }
                     .buttonStyle(PressStyle()).disabled(busy)

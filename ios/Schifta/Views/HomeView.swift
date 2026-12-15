@@ -119,7 +119,7 @@ struct HomeView: View {
 
                     if state.lens != .client {
                         VStack(alignment: .leading, spacing: Metrics.headingGap) {
-                            Text(T("Schnellzugriff")).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                            Text(T("Schnellzugriff")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                             QuickAccessStrip(isLead: isLead)
                         }
                     }
@@ -251,7 +251,7 @@ struct HomeView: View {
                 }
             }
         }
-        .font(.system(size: 30, weight: .heavy))
+        .font(.pt(30, .heavy))
         .tracking(-0.8)
         // Nie weiter als bis vor das Plus.
         .containerRelativeFrame(.horizontal, alignment: .leading) { w, _ in w * 0.8 - Metrics.pagePadding }
@@ -338,7 +338,7 @@ struct QuickStrip: View {
                     .scaledToFit()
                     .frame(width: 44, height: 44)
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.pt(14, .semibold))
                     .foregroundStyle(Palette.soft)
                     .lineLimit(1)
             }
@@ -367,7 +367,7 @@ struct TasksCard: View {
         VStack(alignment: .leading, spacing: Metrics.headingGap) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(T("Aufgaben"))
-                    .font(.system(size: 28, weight: .heavy))
+                    .font(.pt(28, .heavy))
                     .tracking(-0.7)
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
@@ -386,8 +386,8 @@ struct TasksCard: View {
             if !finished.isEmpty {
                 HStack(spacing: 8) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.live)
-                    Text(T("Heute erledigt")).font(.system(size: 17, weight: .heavy)).foregroundStyle(Palette.soft)
-                    Text("\(finished.count)").font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.faint)
+                    Text(T("Heute erledigt")).font(.pt(17, .heavy)).foregroundStyle(Palette.soft)
+                    Text("\(finished.count)").font(.pt(15, .heavy)).foregroundStyle(Palette.faint)
                 }
                 .padding(.top, 4)
                 ForEach(finished.prefix(5)) { task in
@@ -403,9 +403,9 @@ struct TasksCard: View {
                     // Mit Zahl: „Alle 13 Aufgaben ansehen", wenn hier nur das heutige Objekt steht.
                     let allOpen = state.tasks.filter { !$0.isComplete }.count
                     Text(allOpen > open.count ? T("Alle %d Aufgaben ansehen", allOpen) : T("%d Aufgaben ansehen", allOpen))
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold))
+                    Image(systemName: "chevron.right").font(.mark(12, .bold))
                 }
-                .font(.system(size: 16, weight: .semibold))
+                .font(.pt(16, .semibold))
                 .foregroundStyle(Palette.soft)
             }
             .buttonStyle(PressStyle())
@@ -429,13 +429,13 @@ struct TeamCard: View {
             VStack(alignment: .leading, spacing: Metrics.headingGap) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(T("Team"))
-                        .font(.system(size: 28, weight: .heavy)).tracking(-0.7)
+                        .font(.pt(28, .heavy)).tracking(-0.7)
                         .foregroundStyle(Palette.ink)
                     Spacer()
                     HStack(spacing: 6) {
                         StatusDot(color: live.isEmpty ? Palette.faint : Palette.live, size: 8)
                         Text(live.isEmpty ? T("Niemand live") : T("%d von %d live", live.count, members.count))
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.pt(14, .bold))
                             .foregroundStyle(live.isEmpty ? Palette.soft : Palette.live)
                     }
                     .padding(.horizontal, 12)
@@ -451,7 +451,7 @@ struct TeamCard: View {
                                         .overlay(Circle().strokeBorder(m.active != nil ? Palette.live : .clear, lineWidth: 2.5).padding(-3))
                                         .shadow(color: .black.opacity(appeared ? 0.08 : 0), radius: 8, y: 4)
                                     Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
-                                        .font(.system(size: 14, weight: .semibold))
+                                        .font(.pt(14, .semibold))
                                         .foregroundStyle(Palette.soft)
                                         .lineLimit(1)
                                         .opacity(appeared ? 1 : 0)
@@ -554,14 +554,14 @@ struct ShiftCard: View {
                 if let n = targetName { SitePhotoBadge(name: n, size: 66, onColor: true, mark: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(targetName ?? T("Keine Schicht geplant"))
-                        .font(.system(size: 24, weight: .heavy)).tracking(-0.5)
+                        .font(.pt(24, .heavy)).tracking(-0.5)
                         .foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
                     Text(upcoming.map { nextChip($0) } ?? (targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : T("Bereit")))
-                        .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.78))
+                        .font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.78))
                 }
                 Spacer(minLength: 8)
                 if upcoming != nil {
-                    Text(T("Nächste Schicht")).font(.system(size: 12.5, weight: .heavy)).foregroundStyle(accent.mix(with: .white, by: 0.72))
+                    Text(T("Nächste Schicht")).font(.pt(14, .heavy)).foregroundStyle(accent.mix(with: .white, by: 0.72))
                         .padding(.horizontal, 11).padding(.vertical, 7)
                         .background(Capsule().fill(accent.mix(with: .black, by: 0.22).shadow(.inner(color: .black.opacity(0.38), radius: 3, x: 0, y: 2))))
                 }
@@ -578,8 +578,8 @@ struct ShiftCard: View {
             Button(action: onStart) {
                 HStack(spacing: 12) {
                     if busy { ProgressView().tint(accent) } else {
-                        Image(systemName: "play.fill").font(.system(size: 20, weight: .bold))
-                        Text(T("Schicht starten")).font(.system(size: 20, weight: .heavy))
+                        Image(systemName: "play.fill").font(.mark(20, .bold))
+                        Text(T("Schicht starten")).font(.pt(20, .heavy))
                     }
                 }
                 .foregroundStyle(accent)
@@ -624,10 +624,10 @@ struct ShiftCard: View {
                 if !site.isEmpty { SitePhotoBadge(name: site, size: 66, onColor: true, mark: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(site.isEmpty ? T("Schicht") : site)
-                        .font(.system(size: 24, weight: .heavy)).tracking(-0.5)
+                        .font(.pt(24, .heavy)).tracking(-0.5)
                         .foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
                     Text(T("seit %@ Uhr", Fmt.time(iso: shift.startAt)))
-                        .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.72))
+                        .font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.72))
                 }
                 Spacer(minLength: 8)
                 ShiftStatusPill(paused: paused, accent: accent)
@@ -635,7 +635,7 @@ struct ShiftCard: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(paused ? T("Arbeitszeit · angehalten") : T("Arbeitszeit"))
-                    .font(.system(size: 12.5, weight: .heavy)).textCase(.uppercase).tracking(0.4)
+                    .font(.pt(14, .heavy)).textCase(.uppercase).tracking(0.4)
                     .foregroundStyle(.white.opacity(0.6))
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(Fmt.clock(ms: shift.netMs(now: context.date)))
@@ -652,12 +652,12 @@ struct ShiftCard: View {
             if paused, let since = shift.openBreakStart {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     HStack(spacing: 14) {
-                        Image(systemName: "cup.and.saucer.fill").font(.system(size: 19, weight: .bold)).foregroundStyle(accent)
+                        Image(systemName: "cup.and.saucer.fill").font(.mark(19, .bold)).foregroundStyle(accent)
                             .frame(width: 44, height: 44).background(Color.white, in: Circle())
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(T("Pause seit %@ Uhr", Fmt.time(since))).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.75))
+                            Text(T("Pause seit %@ Uhr", Fmt.time(since))).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.75))
                             Text(Fmt.clock(ms: max(0, context.date.timeIntervalSince(since) * 1000)))
-                                .font(.system(size: 28, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
+                                .font(.pt(28, .heavy)).monospacedDigit().foregroundStyle(.white)
                                 .contentTransition(.numericText())
                         }
                         Spacer(minLength: 0)
@@ -670,7 +670,7 @@ struct ShiftCard: View {
 
             if !paused && shift.breakMs() >= 60_000 {
                 Label(T("Pause bisher %@", Fmt.duration(ms: shift.breakMs())), systemImage: "cup.and.saucer.fill")
-                    .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
+                    .font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.8))
             }
 
             OnSiteCrew(site: site, overview: overview, own: shift)
@@ -680,8 +680,8 @@ struct ShiftCard: View {
             if paused {
                 Button(action: onResume) {
                     HStack(spacing: 12) {
-                        Image(systemName: "play.fill").font(.system(size: 20, weight: .bold))
-                        Text(T("Weiterarbeiten")).font(.system(size: 20, weight: .heavy))
+                        Image(systemName: "play.fill").font(.mark(20, .bold))
+                        Text(T("Weiterarbeiten")).font(.pt(20, .heavy))
                     }
                     .foregroundStyle(accent)
                     .frame(maxWidth: .infinity, minHeight: 62)
@@ -723,8 +723,8 @@ struct ShiftCard: View {
 
     private func fact(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(.system(size: 17, weight: .heavy)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
-            Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.65))
+            Text(value).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
+            Text(label).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.65))
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -776,13 +776,13 @@ struct OnSiteCrew: View {
                             .transition(.scale.combined(with: .opacity))
                     }
                     if all.count > 4 {
-                        Text(verbatim: "+\(all.count - 4)").font(.system(size: 14, weight: .heavy)).foregroundStyle(Palette.ink)
+                        Text(verbatim: "+\(all.count - 4)").font(.pt(14, .heavy)).foregroundStyle(Palette.ink)
                             .frame(width: 38, height: 38).background(Palette.surface, in: Circle())
                             .overlay(Circle().strokeBorder(.white, lineWidth: 2))
                     }
                 }
                 Text(T("Vor Ort: %@", all.map { $0.paused ? T("%@ (Pause)", $0.label) : $0.label }.joined(separator: ", ")))
-                    .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                    .font(.pt(15, .bold)).foregroundStyle(.white)
                     .lineLimit(2)
                 Spacer(minLength: 0)
             }
@@ -830,9 +830,9 @@ struct ShiftStatusPill: View {
 
     var body: some View {
         HStack(spacing: 7) {
-            if paused { Image(systemName: "pause.fill").font(.system(size: 12, weight: .heavy)) }
+            if paused { Image(systemName: "pause.fill").font(.mark(12, .heavy)) }
             else { LiveBars(color: ink, height: 13) }
-            Text(paused ? T("Pause") : T("Läuft")).font(.system(size: 14, weight: .heavy)).contentTransition(.opacity)
+            Text(paused ? T("Pause") : T("Läuft")).font(.pt(14, .heavy)).contentTransition(.opacity)
         }
         .foregroundStyle(ink)
         .padding(.horizontal, 13).padding(.vertical, 8)
@@ -899,7 +899,7 @@ struct LocationIntroSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Image(systemName: "location.fill")
-                .font(.system(size: 34, weight: .bold))
+                .font(.mark(34, .bold))
                 .foregroundStyle(Palette.primary)
                 .padding(.top, 8)
             Text(T("Standort nur beim Start und Ende"))
@@ -1039,7 +1039,7 @@ struct SitePickSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("Wo arbeitest du?")).font(.system(size: 28, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                    Text(T("Wo arbeitest du?")).font(.pt(28, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                     Text(T("Wähle das Objekt, dann startet die Zeit.")).font(Typo.body).foregroundStyle(Palette.soft)
                 }
                 .padding(.top, 26)
@@ -1053,7 +1053,7 @@ struct SitePickSheet: View {
                                     if let a = s.addressLine { Text(a).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
                                 }
                                 Spacer(minLength: 8)
-                                Image(systemName: "play.fill").font(.system(size: 13, weight: .heavy)).foregroundStyle(.white)
+                                Image(systemName: "play.fill").font(.mark(13, .heavy)).foregroundStyle(.white)
                                     .frame(width: 34, height: 34).background(SiteIconStore.shared.color(for: s.name), in: Circle())
                             }
                             .padding(.horizontal, 12).padding(.vertical, 10).contentShape(Rectangle())

@@ -143,7 +143,7 @@ struct OnSiteSection: View {
     private func block<C: View>(_ title: String, _ action: String?, _ target: Panel?, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(title).font(.system(size: 21, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(title).font(.pt(21, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                 Spacer(minLength: 8)
                 if canEdit, let action, let target {
                     Button { Haptics.tap(); panel = target } label: {
@@ -232,7 +232,7 @@ struct StepRow: View {
     let text: String
     var body: some View {
         HStack(spacing: 16) {
-            Text("\(number)").font(.system(size: 18, weight: .heavy)).foregroundStyle(.white).frame(width: 40, height: 40)
+            Text("\(number)").font(.pt(18, .heavy)).foregroundStyle(.white).frame(width: 40, height: 40)
                 .background(LinearGradient(colors: [Color(hex: 0xE08A52), Color(hex: 0xC2581F)], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
             Text(text).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -252,7 +252,7 @@ private struct SaveBar: View {
             Task { if await save() { dismiss() }; busy = false }
         } label: {
             Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Speichern")) } }
-                .font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
                 .frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(!enabled || busy).opacity(enabled ? 1 : 0.35)
@@ -280,7 +280,7 @@ struct ServicePick: View {
                                 Text(o.text).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: i == nil ? "circle" : "checkmark.circle.fill").font(.system(size: 24, weight: .semibold)).foregroundStyle(i == nil ? Palette.faint : Palette.live)
+                            Image(systemName: i == nil ? "circle" : "checkmark.circle.fill").font(.mark(24, .semibold)).foregroundStyle(i == nil ? Palette.faint : Palette.live)
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain)
                     if let i {

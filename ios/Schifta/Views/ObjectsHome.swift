@@ -72,8 +72,8 @@ struct HomeObjectsSection: View {
 
     private func header(count: Int) -> some View {
         HStack {
-            Text(T("Objekte")).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
-            Text("\(count)").font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
+            Text(T("Objekte")).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+            Text("\(count)").font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.faint)
             Spacer()
         }
     }
@@ -107,7 +107,7 @@ struct HomeObjectsSection: View {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
                             Image(systemName: "building.2.fill")
-                                .font(.system(size: 18, weight: .semibold))
+                                .font(.mark(18, .semibold))
                                 .foregroundStyle(Palette.ink)
                                 .frame(width: 44, height: 44)
                                 .background(Palette.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -116,7 +116,7 @@ struct HomeObjectsSection: View {
                                 Text(site.addressLine ?? T("Kein Einsatz geplant")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                         }
                     }
                 }
@@ -157,13 +157,13 @@ struct ObjectCardView: View {
                         if let image = phase.image { image.resizable().scaledToFill() } else { Color.clear }
                     }
                 } else {
-                    Image(systemName: "building.2.fill").font(.system(size: 34, weight: .semibold)).foregroundStyle(Palette.faint)
+                    Image(systemName: "building.2.fill").font(.mark(34, .semibold)).foregroundStyle(Palette.faint)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 if !live.isEmpty {
                     HStack(spacing: 6) {
                         StatusDot(color: Palette.live, size: 8)
-                        Text(T("%d live", live.count)).font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.ink)
+                        Text(T("%d live", live.count)).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                     }
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(.ultraThinMaterial, in: Capsule())
@@ -185,9 +185,9 @@ struct ObjectCardView: View {
                             HStack(spacing: 8) {
                                 Avatar(name: p.name, size: 34, email: p.email, url: p.avatarUrl)
                                 VStack(alignment: .leading, spacing: 0) {
-                                    Text(p.first).font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink)
+                                    Text(p.first).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                                     Text((p.paused ?? false) ? T("Pause") : T("seit %@", Fmt.time(iso: p.startAt ?? "")))
-                                        .font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.soft)
+                                        .font(.pt(14, .medium)).foregroundStyle(Palette.soft)
                                 }
                             }
                         }
@@ -202,7 +202,7 @@ struct ObjectCardView: View {
                         }
                         if (row.team ?? 0) > 4 {
                             Text("+\((row.team ?? 0) - 4)")
-                                .font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.soft)
+                                .font(.pt(14, .bold)).foregroundStyle(Palette.soft)
                                 .frame(width: 30, height: 30).background(Palette.fill, in: Circle())
                                 .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2))
                         }
@@ -217,7 +217,7 @@ struct ObjectCardView: View {
                 if !warn.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(warn, id: \.self) { w in
-                            Text(w).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.danger)
+                            Text(w).font(.pt(14, .semibold)).foregroundStyle(Palette.danger)
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .background(Palette.danger.opacity(0.12), in: Capsule())
                         }
@@ -240,8 +240,8 @@ struct ObjectCardView: View {
 
     private func fact(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(value).font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.ink)
-            Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.faint)
+            Text(value).font(.pt(18, .heavy)).foregroundStyle(Palette.ink)
+            Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.faint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -287,7 +287,7 @@ struct ShiftMapPreview: View {
                 .overlay(alignment: .topTrailing) {
                     Button { fullscreen = true } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                            .font(.mark(13, .bold)).foregroundStyle(.white)
                             .frame(width: 34, height: 34)
                             .background(.black.opacity(0.45), in: Circle())
                     }

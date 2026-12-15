@@ -292,7 +292,7 @@ struct AvenVoiceView: View {
             HStack {
                 Spacer()
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.ink)
+                    Image(systemName: "xmark").font(.mark(17, .bold)).foregroundStyle(Palette.ink)
                         .frame(width: 48, height: 48).background(Palette.fill, in: Circle())
                 }.buttonStyle(PressStyle()).accessibilityLabel(T("Schließen"))
             }
@@ -323,9 +323,9 @@ struct AvenVoiceView: View {
 
     private var words: some View {
         VStack(spacing: 10) {
-            Text(status).font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.soft).contentTransition(.opacity)
+            Text(status).font(.pt(16, .bold)).foregroundStyle(Palette.soft).contentTransition(.opacity)
             ScrollView {
-                Text(line).font(.system(size: 25, weight: .heavy)).tracking(-0.6)
+                Text(line).font(.pt(25, .heavy)).tracking(-0.6)
                     .foregroundStyle(talk.phase == .listen || talk.phase == .think ? Palette.soft : Palette.ink)
                     .multilineTextAlignment(.center).frame(maxWidth: .infinity)
             }
@@ -333,7 +333,7 @@ struct AvenVoiceView: View {
             .frame(maxHeight: 190)
             if talk.phase == .error {
                 Button { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } } label: {
-                    Text(T("iPhone-Einstellungen öffnen")).font(.system(size: 17, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                    Text(T("iPhone-Einstellungen öffnen")).font(.pt(17, .heavy)).foregroundStyle(Palette.startGlyph)
                         .padding(.horizontal, 24).frame(minHeight: 54).background(Palette.ink, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
@@ -343,7 +343,7 @@ struct AvenVoiceView: View {
 
     private var locked: some View {
         VStack(spacing: 10) {
-            Text(T("Sprechen statt tippen")).font(.system(size: 30, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Text(T("Sprechen statt tippen")).font(.pt(30, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             Text(T("Frag nach dem Plan, lass Einsätze anlegen und schreib dem Team, alles per Stimme. Ab Plus dabei."))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
         }

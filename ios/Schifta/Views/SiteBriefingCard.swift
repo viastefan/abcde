@@ -50,7 +50,7 @@ struct SiteBriefingCard: View {
                     VStack(alignment: .leading, spacing: 14) {
                         (Text(T("Vor Ort bei %@.", site) + " ").foregroundStyle(Palette.ink)
                             + Text(T("Das solltest du wissen.")).foregroundStyle(Palette.soft))
-                            .font(.system(size: 22, weight: .heavy))
+                            .font(.pt(22, .heavy))
                             .fixedSize(horizontal: false, vertical: true)
 
                         if let todo = hints?.todo, !todo.isEmpty {
@@ -77,7 +77,7 @@ struct SiteBriefingCard: View {
                                         }
                                     } label: {
                                         Text(copied ? T("Kopiert") : T("Kopieren"))
-                                            .font(.system(size: 15, weight: .bold))
+                                            .font(.pt(15, .bold))
                                             .foregroundStyle(Palette.startGlyph)
                                             .padding(.horizontal, 16)
                                             .frame(height: 40)
@@ -111,7 +111,7 @@ struct SiteBriefingCard: View {
                                     VStack(alignment: .leading, spacing: 1) {
                                         HStack(spacing: 8) {
                                             Text(note.authorName.split(separator: " ").first.map(String.init) ?? note.authorName)
-                                                .font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                                                .font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                                             Text(whenText(note.at)).font(Typo.small).foregroundStyle(Palette.soft)
                                         }
                                         Text(note.text).font(Typo.body).foregroundStyle(Palette.ink)
@@ -129,7 +129,7 @@ struct SiteBriefingCard: View {
                                 Task { await send() }
                             } label: {
                                 Image(systemName: "arrow.up")
-                                    .font(.system(size: 17, weight: .bold))
+                                    .font(.mark(17, .bold))
                                     .foregroundStyle(Palette.startGlyph)
                                     .frame(width: 48, height: 48)
                                     .background(Palette.startKey, in: Circle())

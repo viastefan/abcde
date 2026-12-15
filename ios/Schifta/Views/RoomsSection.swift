@@ -215,7 +215,7 @@ struct RoomsSection: View {
                 if let u = absoluteURL(d?.photo ?? r.photos?.last?.url) {
                     AsyncImage(url: u) { $0.image?.resizable().scaledToFill() }.frame(width: 46, height: 46).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-                if d != nil { Image(systemName: "checkmark.circle.fill").font(.system(size: 25, weight: .bold)).foregroundStyle(Color(hex: 0x2F9A5C)).accessibilityLabel(T("Erledigt")) }
+                if d != nil { Image(systemName: "checkmark.circle.fill").font(.mark(25, .bold)).foregroundStyle(Color(hex: 0x2F9A5C)).accessibilityLabel(T("Erledigt")) }
             }
             .padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 64)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -447,7 +447,7 @@ private struct RoomPage: View {
                     HStack(spacing: 16) {
                         PrioTag(index: index, size: 62)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(r.name).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
+                            Text(r.name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink)
                             Text(T("Priorität %@", RoomPriority.letter(index))).font(Typo.section).foregroundStyle(Palette.soft)
                         }
                     }
@@ -512,7 +512,7 @@ private struct RoomPage: View {
             if model.canEdit {
                 Button { camera = .info } label: {
                     Color.clear.aspectRatio(1, contentMode: .fit)
-                        .overlay { VStack(spacing: 6) { Image(systemName: "camera.fill").font(.system(size: 22, weight: .bold)); Text(T("Foto dazu")).font(Typo.small.weight(.bold)) }.foregroundStyle(Palette.ink) }
+                        .overlay { VStack(spacing: 6) { Image(systemName: "camera.fill").font(.mark(22, .bold)); Text(T("Foto dazu")).font(Typo.small.weight(.bold)) }.foregroundStyle(Palette.ink) }
                         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 .buttonStyle(PressStyle())
@@ -536,7 +536,7 @@ struct EveningWalk: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 (Text(ideas == nil ? T("Einmal durchgehen.") : T("Das schlägt Aven vor.")).foregroundStyle(Palette.ink) + Text(" ") + Text(ideas == nil ? T("Aven sagt, was morgen zuerst dran ist.") : T("Du kannst es danach noch verschieben.")).foregroundStyle(Palette.soft))
-                    .font(.system(size: 28, weight: .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
+                    .font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                 if let ideas { proposal(ideas) } else { capture }
                 if let e = model.error { Text(e).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
             }
@@ -589,7 +589,7 @@ struct EveningWalk: View {
                         Color.clear.aspectRatio(1, contentMode: .fit).overlay { Image(uiImage: s).resizable().scaledToFill() }
                             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                             .overlay(alignment: .topTrailing) {
-                                Button { withAnimation(.schifta) { _ = shots.remove(at: i) } } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(.white).frame(width: 30, height: 30).background(.black.opacity(0.5), in: Circle()).padding(6) }
+                                Button { withAnimation(.schifta) { _ = shots.remove(at: i) } } label: { Image(systemName: "xmark").font(.mark(12, .heavy)).foregroundStyle(.white).frame(width: 30, height: 30).background(.black.opacity(0.5), in: Circle()).padding(6) }
                                     .accessibilityLabel(T("Foto entfernen"))
                             }
                     }
@@ -604,7 +604,7 @@ struct EveningWalk: View {
     private func way(_ symbol: String, _ title: String, _ sub: String, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); go() } label: {
             VStack(alignment: .leading, spacing: 10) {
-                Image(systemName: symbol).font(.system(size: 26, weight: .bold)).foregroundStyle(Palette.live)
+                Image(systemName: symbol).font(.mark(26, .bold)).foregroundStyle(Palette.live)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(Typo.section).foregroundStyle(Palette.ink)
                     Text(sub).font(Typo.small).foregroundStyle(Palette.soft).multilineTextAlignment(.leading)

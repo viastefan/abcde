@@ -22,14 +22,14 @@ struct RegionPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 (Text(T("Wo arbeitet ihr?")).foregroundStyle(Palette.ink) + Text(" ") + Text(T("Danach richten sich Feiertage, Pausen und Regeln.")).foregroundStyle(Palette.soft))
-                    .font(.system(size: 30, weight: .heavy)).tracking(-0.8)
+                    .font(.pt(30, .heavy)).tracking(-0.8)
                 HStack(spacing: 10) {
                     ForEach(countries) { c in
                         let on = c.id == pick?.country
                         Button { Haptics.select(); withAnimation(.schifta) { if !on { pick = Pick(country: c.id, state: "") } } } label: {
                             VStack(spacing: 12) {
                                 FlagView(country: c.id)
-                                Text(c.name).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(c.name).font(.pt(15, .bold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 18).padding(.horizontal, 4)
                             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -44,7 +44,7 @@ struct RegionPage: View {
                         ForEach(country.states) { s in
                             let on = s.id == pick?.state
                             Button { choose(Pick(country: country.id, state: s.id)) } label: {
-                                Text(s.name).font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                                Text(s.name).font(.pt(16, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                                     .foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                     .frame(maxWidth: .infinity, minHeight: 46).padding(.horizontal, 10)
                                     .background(on ? Palette.ink : Palette.surface, in: Capsule())

@@ -79,7 +79,7 @@ struct ConnectorsNativeView: View {
     private var intro: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("Deine KI arbeitet mit Schifta"))
-                .font(.system(size: 26, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                .font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
             Text(T("1. Token erzeugen. 2. Adresse in Claude, ChatGPT oder Muse als Konnektor eintragen. 3. Master-Prompt einmal in ein neues Gespräch einfügen."))
                 .font(Typo.body).foregroundStyle(Palette.soft)
         }

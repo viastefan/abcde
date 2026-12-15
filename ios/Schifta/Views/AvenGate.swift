@@ -53,7 +53,7 @@ struct AvenPullHost: View {
                         .scaleEffect(0.6 + 0.4 * p + (gate.armed ? 0.08 : 0))
                         .animation(.spring(response: 0.3, dampingFraction: 0.5), value: gate.armed)
                     Text(gate.armed ? T("Loslassen für Aven") : T("Weiter hochziehen"))
-                        .font(.system(size: 20, weight: .heavy)).tracking(-0.4)
+                        .font(.pt(20, .heavy)).tracking(-0.4)
                         .foregroundStyle(gate.armed ? Palette.ink : Palette.soft)
                         .contentTransition(.opacity)
                         .opacity(p)

@@ -188,7 +188,7 @@ struct SettingsView: View {
                     Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 64, email: state.me?.email, ring: true)
                         .overlay(alignment: .bottomTrailing) {
                             Image(systemName: avatarBusy ? "hourglass" : "camera.fill")
-                                .font(.system(size: 11, weight: .bold))
+                                .font(.mark(11, .bold))
                                 .foregroundStyle(Palette.startGlyph)
                                 .frame(width: 24, height: 24)
                                 .background(Palette.ink, in: Circle())
@@ -216,7 +216,7 @@ struct SettingsView: View {
                             }
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.up").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.up").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                     }
                     .multilineTextAlignment(.leading)
                     .contentShape(Rectangle())
@@ -241,7 +241,7 @@ struct SettingsView: View {
                             Text(T("Claude und ChatGPT sagen dir, was im Betrieb passiert")).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                     }
                 }
             }
@@ -257,7 +257,7 @@ struct SettingsView: View {
                             Text(T("Verträge, Rechnungen, Lohn, Kontrollen und mehr")).font(Typo.small).foregroundStyle(Palette.soft)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                     }
                 }
             }

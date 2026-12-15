@@ -36,7 +36,7 @@ struct QuickAccessStrip: View {
                     Button { Haptics.tap(); target = e.0 } label: {
                         VStack(spacing: 6) {
                             Image(e.1).resizable().scaledToFit().frame(width: 46, height: 46)
-                            Text(e.2).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                            Text(e.2).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
                         }
                         // Jedes Wort in derselben Größe, lange Wörter bekommen einfach mehr Platz.
                         .frame(minWidth: 72).padding(.horizontal, 3).contentShape(Rectangle())
@@ -96,10 +96,10 @@ struct FirstStepsCard: View {
             if !off && imports != nil && !allDone {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(T("Erste Schritte")).font(.system(size: 22, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                        Text(T("Erste Schritte")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                         Spacer(minLength: 0)
                         Button { withAnimation(.schifta) { off = true } } label: {
-                            Image(systemName: "xmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(Palette.soft)
+                            Image(systemName: "xmark").font(.mark(12, .heavy)).foregroundStyle(Palette.soft)
                                 .frame(width: 32, height: 32).background(Palette.fill, in: Circle())
                         }.buttonStyle(PressStyle())
                     }
@@ -107,7 +107,7 @@ struct FirstStepsCard: View {
                     step("person", "i3d-team", T("Ersten Mitarbeiter einladen"), personDone, T("Einladen"))
                     HStack(spacing: 12) {
                         DotIcon(name: "i3d-dokumente", size: 36, ambient: false).opacity(importDone ? 0.5 : 1)
-                        Text(T("Daten übernehmen")).font(.system(size: 16, weight: .semibold)).foregroundStyle(importDone ? Palette.faint : Palette.ink)
+                        Text(T("Daten übernehmen")).font(.pt(16, .semibold)).foregroundStyle(importDone ? Palette.faint : Palette.ink)
                             .strikethrough(importDone, color: Palette.faint)
                         Spacer(minLength: 0)
                         if importDone { doneMark } else {
@@ -128,12 +128,12 @@ struct FirstStepsCard: View {
     }
 
     private var doneMark: some View {
-        Image(systemName: "checkmark").font(.system(size: 14, weight: .heavy)).foregroundStyle(Palette.live)
+        Image(systemName: "checkmark").font(.mark(14, .heavy)).foregroundStyle(Palette.live)
             .frame(width: 32, height: 32).background(Palette.live.opacity(0.15), in: Circle())
     }
 
     private func pill(_ t: String) -> some View {
-        Text(t).font(.system(size: 14.5, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+        Text(t).font(.pt(14.5, .heavy)).foregroundStyle(Palette.startGlyph)
             .padding(.horizontal, 16).frame(height: 38).background(Palette.ink, in: Capsule())
     }
 
@@ -142,7 +142,7 @@ struct FirstStepsCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
                 DotIcon(name: image, size: 36, ambient: false).opacity(done ? 0.5 : 1)
-                Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(done ? Palette.faint : Palette.ink)
+                Text(title).font(.pt(16, .semibold)).foregroundStyle(done ? Palette.faint : Palette.ink)
                     .strikethrough(done, color: Palette.faint)
                 Spacer(minLength: 0)
                 if done { doneMark }
@@ -159,12 +159,12 @@ struct FirstStepsCard: View {
                     if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                     HStack(spacing: 10) {
                         Button { withAnimation(.schifta) { open = nil } } label: {
-                            Text(T("Abbrechen")).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                            Text(T("Abbrechen")).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                                 .frame(maxWidth: .infinity, minHeight: 46).background(Palette.fill, in: Capsule())
                         }.buttonStyle(PressStyle())
                         Button { submit(key) } label: {
                             Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(T("Speichern")) } }
-                                .font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                                .font(.pt(15, .heavy)).foregroundStyle(Palette.startGlyph)
                                 .frame(maxWidth: .infinity, minHeight: 46).background(Palette.ink, in: Capsule())
                         }.buttonStyle(PressStyle()).disabled(busy || a.trimmingCharacters(in: .whitespaces).isEmpty)
                     }

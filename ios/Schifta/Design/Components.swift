@@ -173,7 +173,7 @@ struct GlassIconButton: View {
         if #available(iOS 26.0, *) {
             Button(action: action) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.mark(17, .semibold))
                     .foregroundStyle(Palette.ink)
                     .frame(width: 30, height: 30)
             }
@@ -183,7 +183,7 @@ struct GlassIconButton: View {
         } else {
             Button(action: action) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.mark(17, .semibold))
                     .foregroundStyle(Palette.ink)
                     .frame(width: 44, height: 44)
                     .background(.ultraThinMaterial, in: Circle())
@@ -418,7 +418,7 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 40, weight: .semibold))
+                .font(.mark(40, .semibold))
                 .foregroundStyle(Palette.faint)
             Text(title)
                 .font(Typo.section)
@@ -545,16 +545,16 @@ struct ProjectMenu: View {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(state.company?.company?.name ?? "Schifta")
-                        .font(.system(size: 16, weight: .heavy))
+                        .font(.pt(16, .heavy))
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1)
                     Text(activeSite.isEmpty ? T("Alle Projekte") : activeSite)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.pt(14, .semibold))
                         .foregroundStyle(Palette.soft)
                         .lineLimit(1)
                 }
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.mark(12, .bold))
                     .foregroundStyle(Palette.soft)
             }
             .fixedSize()
@@ -624,7 +624,7 @@ struct TarifTag: View {
         let ultra = tarif == "ultra", plus = tarif == "team"
         let tone = ultra ? Color(light: 0x1769E0, dark: 0x6FB0FF) : plus ? Color(light: 0x9A6A00, dark: 0xF0C75E) : Palette.soft
         Text(ultra ? "Ultra" : plus ? "Plus" : "Free")
-            .font(.system(size: 14, weight: .heavy)).foregroundStyle(tone)
+            .font(.pt(14, .heavy)).foregroundStyle(tone)
             .padding(.horizontal, 11).padding(.vertical, 5)
             .background(tone.opacity(0.15), in: Capsule())
             .accessibilityLabel(T("Tarif") + " " + (ultra ? "Ultra" : plus ? "Plus" : "Free"))

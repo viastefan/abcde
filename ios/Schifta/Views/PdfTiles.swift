@@ -59,7 +59,7 @@ struct PdfGlyph: View {
     var body: some View {
         UnevenRoundedRectangle(topLeadingRadius: 8, bottomLeadingRadius: 8, bottomTrailingRadius: 8, topTrailingRadius: 15, style: .continuous)
             .fill(LinearGradient(colors: [tone.opacity(0.16), tone.opacity(0.34)], startPoint: .topLeading, endPoint: .bottomTrailing))
-            .overlay(alignment: .bottom) { Text("PDF").font(.system(size: 12, weight: .heavy)).foregroundStyle(tone).padding(.bottom, 8) }
+            .overlay(alignment: .bottom) { Text("PDF").font(.pt(14, .heavy)).foregroundStyle(tone).padding(.bottom, 8) }
             .frame(width: 44, height: 54)
             .accessibilityHidden(true)
     }

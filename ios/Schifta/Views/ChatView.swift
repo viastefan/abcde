@@ -277,7 +277,7 @@ struct ChatThreadView: View {
         VStack(spacing: 14) {
             ChatFace(person: person, size: 88).padding(.top, 36)
             Text(person.displayName)
-                .font(.system(size: 26, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                .font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
             Text(person.isRoom ? T("Hier lesen alle mit, die bei %@ mitwirken.", person.displayName) : T("Schreib die erste Nachricht"))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
             VStack(spacing: 10) {
@@ -315,7 +315,7 @@ struct ChatThreadView: View {
                     send()
                 } label: {
                     Image(systemName: "arrow.up.circle.fill")
-                        .font(.system(size: 40, weight: .semibold))
+                        .font(.mark(40, .semibold))
                         .foregroundStyle(Palette.primary)
                 }
                 .buttonStyle(PressStyle())

@@ -63,7 +63,7 @@ struct AvatarEditorSheet: View {
                                 Image(uiImage: Self.apply(image.thumb(120), filter: i, brightness: 0)).resizable().scaledToFill()
                                     .frame(width: 58, height: 58).clipShape(Circle())
                                     .overlay(Circle().stroke(filter == i ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
-                                Text(T(filters[i])).font(.system(size: 12, weight: .semibold)).foregroundStyle(filter == i ? Palette.ink : Palette.soft)
+                                Text(T(filters[i])).font(.pt(14, .semibold)).foregroundStyle(filter == i ? Palette.ink : Palette.soft)
                             }
                         }.buttonStyle(PressStyle())
                     }
@@ -91,7 +91,7 @@ struct AvatarEditorSheet: View {
 
     private func tool(_ s: String, _ t: String, run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Label(t, systemImage: s).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+            Label(t, systemImage: s).font(.pt(15, .bold)).foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 46).background(Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }

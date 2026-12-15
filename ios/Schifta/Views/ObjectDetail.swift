@@ -119,7 +119,7 @@ struct PlaceImage: View {
         let k = SiteIconStore.shared.kind(for: name)
         return ZStack {
             LinearGradient(colors: [Color(hex: k.color).opacity(0.75), Color(hex: k.color)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            Image(systemName: k.symbol).font(.system(size: 44, weight: .bold)).foregroundStyle(.white.opacity(0.9))
+            Image(systemName: k.symbol).font(.mark(44, .bold)).foregroundStyle(.white.opacity(0.9))
         }
     }
 }
@@ -191,7 +191,7 @@ struct ObjectDetailView: View {
                         Button { openRoute() } label: { Label(T("Route"), systemImage: "arrow.triangle.turn.up.right.diamond") }
                     } label: {
                         // Kein eigener Kreis: iOS legt hier schon seinen Glas-Kreis an, wie beim Zurück-Pfeil.
-                        Image(systemName: "plus").font(.system(size: 16, weight: .bold)).foregroundStyle(Palette.ink)
+                        Image(systemName: "plus").font(.mark(16, .bold)).foregroundStyle(Palette.ink)
                     }
                 }
             }
@@ -220,8 +220,8 @@ struct ObjectDetailView: View {
             HStack(alignment: .bottom, spacing: 12) {
                 SiteBadge(name: row.name, size: 46)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(row.name).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
-                    if let a = address { Text(a).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1) }
+                    Text(row.name).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
+                    if let a = address { Text(a).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1) }
                 }
             }
             .padding(18)
@@ -230,7 +230,7 @@ struct ObjectDetailView: View {
         .overlay(alignment: .topTrailing) {
             if isAdmin {
                 Button { sheet = .edit } label: {
-                    Image(systemName: "camera.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(.white)
+                    Image(systemName: "camera.fill").font(.mark(14, .bold)).foregroundStyle(.white)
                         .frame(width: 38, height: 38).background(.ultraThinMaterial.opacity(0.9), in: Circle())
                 }
                 .padding(14)
@@ -257,8 +257,8 @@ struct ObjectDetailView: View {
     private func action(_ symbol: String, _ title: String, run: @escaping () -> Void) -> some View {
         Button(action: run) {
             HStack(spacing: 7) {
-                Image(systemName: symbol).font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.live)
-                Text(title).font(.system(size: 14.5, weight: .bold)).foregroundStyle(Palette.ink)
+                Image(systemName: symbol).font(.mark(14, .bold)).foregroundStyle(Palette.live)
+                Text(title).font(.pt(14.5, .bold)).foregroundStyle(Palette.ink)
             }
             .padding(.horizontal, 14).frame(height: 40)
             .background(Palette.surface, in: Capsule())
@@ -278,8 +278,8 @@ struct ObjectDetailView: View {
 
     private func tile(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.system(size: 19, weight: .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Palette.soft)
+            Text(value).font(.pt(19, .heavy)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 13)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -289,27 +289,27 @@ struct ObjectDetailView: View {
     private func economics(_ e: ObjectDetailResponse.Economics) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text(T("Wirtschaftlichkeit")).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.7))
+                Text(T("Wirtschaftlichkeit")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.7))
                 Spacer()
-                Text(T("letzte 30 Tage")).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.white.opacity(0.6))
+                Text(T("letzte 30 Tage")).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.6))
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(e.margin.map { Money.eur($0) } ?? "–").font(.system(size: 34, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
-                if let p = e.marginPct { Text(String(format: "%.0f %%", p)).font(.system(size: 15, weight: .heavy)).foregroundStyle(p >= 0 ? Color(hex: 0x7CF2A0) : Color(hex: 0xFF8A7A)) }
+                Text(e.margin.map { Money.eur($0) } ?? "–").font(.pt(34, .heavy)).monospacedDigit().foregroundStyle(.white)
+                if let p = e.marginPct { Text(String(format: "%.0f %%", p)).font(.pt(15, .heavy)).foregroundStyle(p >= 0 ? Color(hex: 0x7CF2A0) : Color(hex: 0xFF8A7A)) }
             }
-            Text(T("Marge")).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.7)).padding(.top, -10)
+            Text(T("Marge")).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.7)).padding(.top, -10)
             HStack(spacing: 8) {
                 econFact(e.revenue.map { Money.eur($0) } ?? "–", T("Umsatz"))
                 econFact(Money.eur(e.labor ?? 0), T("Lohnkosten"))
             }
             if let b = e.billing, let a = e.amount {
-                Text(billingLine(b, a)).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(.white.opacity(0.8))
+                Text(billingLine(b, a)).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.8))
             } else {
-                Text(T("Kein Vertragsbetrag hinterlegt – im Web unter Objekt-Akte eintragen.")).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white.opacity(0.75))
+                Text(T("Kein Vertragsbetrag hinterlegt – im Web unter Objekt-Akte eintragen.")).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.75))
             }
             if e.laborComplete == false {
                 Label(T("Bei manchen fehlt der Stundenlohn – Kosten sind zu niedrig."), systemImage: "exclamationmark.triangle.fill")
-                    .font(.system(size: 12.5, weight: .bold)).foregroundStyle(Color(hex: 0xF5B544))
+                    .font(.pt(12.5, .bold)).foregroundStyle(Color(hex: 0xF5B544))
             }
         }
         .padding(20)
@@ -326,8 +326,8 @@ struct ObjectDetailView: View {
 
     private func econFact(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(v).font(.system(size: 17, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
-            Text(l).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.65))
+            Text(v).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(.white)
+            Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.65))
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -358,7 +358,7 @@ struct ObjectDetailView: View {
                             if let p = c?.phone, let u = URL(string: "tel:" + p.filter { !$0.isWhitespace }) { contactButton("phone.fill", p) { openURL(u) } }
                             if let m = c?.email ?? client?.email, let u = URL(string: "mailto:" + m) { contactButton("envelope.fill", T("E-Mail")) { openURL(u) } }
                         }
-                        if detail?.file?.demo == true { Text(T("Beispiel-Daten")).font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.faint) }
+                        if detail?.file?.demo == true { Text(T("Beispiel-Daten")).font(.pt(14, .bold)).foregroundStyle(Palette.faint) }
                     }
                 }
             }
@@ -366,12 +366,12 @@ struct ObjectDetailView: View {
     }
 
     private func statePill(_ t: String, _ c: Color) -> some View {
-        Text(t).font(.system(size: 12, weight: .heavy)).foregroundStyle(c).padding(.horizontal, 10).padding(.vertical, 5).background(c.opacity(0.14), in: Capsule())
+        Text(t).font(.pt(14, .heavy)).foregroundStyle(c).padding(.horizontal, 10).padding(.vertical, 5).background(c.opacity(0.14), in: Capsule())
     }
 
     private func contactButton(_ s: String, _ t: String, run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Label(t, systemImage: s).font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink).lineLimit(1)
+            Label(t, systemImage: s).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
                 .padding(.horizontal, 14).frame(height: 40).background(Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle())
     }
@@ -384,25 +384,25 @@ struct ObjectDetailView: View {
                     ForEach(assigned) { p in
                         VStack(spacing: 6) {
                             Avatar(name: p.display, size: 58, email: p.email, url: p.avatarUrl)
-                            Text(p.display.components(separatedBy: " ").first ?? p.display).font(.system(size: 13.5, weight: .bold)).foregroundStyle(Palette.ink).lineLimit(1)
-                            Text(String(format: "%.1f h", hours(p.email))).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.soft)
-                            if let r = p.hourlyRate { Text(Money.eur(r) + "/h").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Palette.faint) }
+                            Text(p.display.components(separatedBy: " ").first ?? p.display).font(.pt(14, .bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                            Text(String(format: "%.1f h", hours(p.email))).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
+                            if let r = p.hourlyRate { Text(Money.eur(r) + "/h").font(.pt(14, .semibold)).foregroundStyle(Palette.faint) }
                         }
                         .frame(width: 76)
                     }
                     Button { sheet = .plan } label: {
                         VStack(spacing: 6) {
-                            Image(systemName: "plus").font(.system(size: 20, weight: .bold)).foregroundStyle(Palette.live)
+                            Image(systemName: "plus").font(.mark(20, .bold)).foregroundStyle(Palette.live)
                                 .frame(width: 58, height: 58).background(Palette.live.opacity(0.12), in: Circle())
                                 .overlay(Circle().strokeBorder(Palette.live.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4])))
-                            Text(T("Einteilen")).font(.system(size: 13.5, weight: .bold)).foregroundStyle(Palette.ink)
+                            Text(T("Einteilen")).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                         }.frame(width: 76)
                     }.buttonStyle(PressStyle())
                     Button { sheet = .invite } label: {
                         VStack(spacing: 6) {
-                            Image(systemName: "person.badge.plus").font(.system(size: 19, weight: .bold)).foregroundStyle(Palette.ink)
+                            Image(systemName: "person.badge.plus").font(.mark(19, .bold)).foregroundStyle(Palette.ink)
                                 .frame(width: 58, height: 58).background(Palette.fill, in: Circle())
-                            Text(T("Einladen")).font(.system(size: 13.5, weight: .bold)).foregroundStyle(Palette.ink)
+                            Text(T("Einladen")).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                         }.frame(width: 76)
                     }.buttonStyle(PressStyle())
                 }
@@ -443,8 +443,8 @@ struct ObjectDetailView: View {
         let d = Fmt.date(fromDayKey: date)
         return HStack(spacing: 12) {
             VStack(spacing: 0) {
-                Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.system(size: 11, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.live)
-                Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.system(size: 19, weight: .heavy)).foregroundStyle(Palette.ink)
+                Text(d.map { $0.formatted(.dateTime.weekday(.abbreviated)) } ?? "").font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.live)
+                Text(d.map { $0.formatted(.dateTime.day()) } ?? "").font(.pt(19, .heavy)).foregroundStyle(Palette.ink)
             }
             .frame(width: 44, height: 46).background(Palette.live.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
@@ -466,7 +466,7 @@ struct ObjectDetailView: View {
                         ZStack {
                             Circle().stroke(Palette.fill, lineWidth: 3.5)
                             Circle().trim(from: 0, to: Double(done) / Double(total)).stroke(done >= total ? Color(hex: 0x2F7DE1) : Palette.live, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
-                            if done >= total { Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(Color(hex: 0x2F7DE1)) }
+                            if done >= total { Image(systemName: "checkmark").font(.mark(10, .heavy)).foregroundStyle(Color(hex: 0x2F7DE1)) }
                         }.frame(width: 26, height: 26)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(t.title).font(Typo.strong).foregroundStyle(done >= total ? Palette.faint : Palette.ink).strikethrough(done >= total, color: Palette.faint).lineLimit(2)
@@ -508,9 +508,9 @@ struct ObjectDetailView: View {
                 VStack(spacing: 0) {
                     ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
                         HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: r.0).font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.live).frame(width: 30, height: 30).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            Image(systemName: r.0).font(.mark(14, .bold)).foregroundStyle(Palette.live).frame(width: 30, height: 30).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(r.1).font(.system(size: 12, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                                Text(r.1).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
                                 Text(r.2 ?? "").font(Typo.body).foregroundStyle(Palette.ink).textSelection(.enabled)
                             }
                             Spacer(minLength: 0)
@@ -548,13 +548,13 @@ struct ObjectDetailView: View {
         if let m = mine {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("Hier verdient")).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
-                    Text(m.earned.map { Money.eur($0) } ?? String(format: "%.1f h", m.hours ?? 0)).font(.system(size: 34, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
+                    Text(T("Hier verdient")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
+                    Text(m.earned.map { Money.eur($0) } ?? String(format: "%.1f h", m.hours ?? 0)).font(.pt(34, .heavy)).monospacedDigit().foregroundStyle(.white)
                     HStack(spacing: 8) {
                         econFact(String(format: "%.1f h", m.hours ?? 0), T("Stunden gesamt"))
                         econFact("\(m.shifts ?? 0)", T("Einsätze"))
                     }
-                    if let em = m.earnedMonth { Text(T("Diesen Monat %@ · %@ h", Money.eur(em), String(format: "%.1f", m.hoursMonth ?? 0))).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(.white.opacity(0.85)).padding(.top, 4) }
+                    if let em = m.earnedMonth { Text(T("Diesen Monat %@ · %@ h", Money.eur(em), String(format: "%.1f", m.hoursMonth ?? 0))).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.85)).padding(.top, 4) }
                 }
                 .padding(20).frame(maxWidth: .infinity, alignment: .leading)
                 .background(LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 30, style: .continuous))
@@ -564,16 +564,16 @@ struct ObjectDetailView: View {
                         HStack(spacing: 12) {
                             Avatar(name: e.name ?? e.company ?? "?", size: 46, email: e.email, url: e.avatarUrl)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(T("Arbeitgeber")).font(.system(size: 12, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                                Text(T("Arbeitgeber")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
                                 Text(e.company ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
                                 if let n = e.name { Text(n).font(Typo.small).foregroundStyle(Palette.soft) }
                             }
                             Spacer(minLength: 0)
                             if let p = e.phone, let u = URL(string: "tel:" + p.filter { !$0.isWhitespace }) {
-                                Button { openURL(u) } label: { Image(systemName: "phone.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Palette.fill, in: Circle()) }
+                                Button { openURL(u) } label: { Image(systemName: "phone.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Palette.fill, in: Circle()) }
                             }
                             if let mail = e.email, let u = URL(string: "mailto:" + mail) {
-                                Button { openURL(u) } label: { Image(systemName: "envelope.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Palette.fill, in: Circle()) }
+                                Button { openURL(u) } label: { Image(systemName: "envelope.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink).frame(width: 40, height: 40).background(Palette.fill, in: Circle()) }
                             }
                         }
                     }
@@ -593,7 +593,7 @@ struct ObjectDetailView: View {
                 .frame(height: 180).allowsHitTesting(false)
                 .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                 .overlay(alignment: .bottomTrailing) {
-                    Text(T("Route")).font(.system(size: 13, weight: .heavy)).foregroundStyle(.white)
+                    Text(T("Route")).font(.pt(14, .heavy)).foregroundStyle(.white)
                         .padding(.horizontal, 14).padding(.vertical, 8).background(Palette.ink.opacity(0.85), in: Capsule()).padding(12)
                 }
                 .contentShape(Rectangle())
@@ -605,7 +605,7 @@ struct ObjectDetailView: View {
                         Image(systemName: "location.fill").foregroundStyle(Palette.live)
                         Text(address).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
-                        Image(systemName: "arrow.up.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint)
+                        Image(systemName: "arrow.up.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
                     }
                     .padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }.buttonStyle(PressStyle())
@@ -622,7 +622,7 @@ struct ObjectDetailView: View {
                             Image(systemName: "doc.text.fill").foregroundStyle(Palette.live)
                             Text(d.title).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                             Spacer(minLength: 0)
-                            Image(systemName: "arrow.up.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.faint)
+                            Image(systemName: "arrow.up.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
                         }
                         .padding(14).background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }.buttonStyle(PressStyle())
@@ -634,10 +634,10 @@ struct ObjectDetailView: View {
     private func section<C: View>(_ title: String, trailing: (String, () -> Void)? = nil, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(title).font(.system(size: 21, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Text(title).font(.pt(21, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
                 Spacer()
                 if let t = trailing {
-                    Button(action: t.1) { Label(t.0, systemImage: "plus").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.live) }
+                    Button(action: t.1) { Label(t.0, systemImage: "plus").font(.pt(14, .bold)).foregroundStyle(Palette.live) }
                 }
             }
             content()

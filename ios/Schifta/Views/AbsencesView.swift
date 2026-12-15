@@ -151,7 +151,7 @@ struct AbsencesView: View {
         return Card(padding: 22) {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(Self.num(v.remaining ?? 0)).font(.system(size: 72, weight: .heavy)).tracking(-3.4).foregroundStyle(Palette.ink)
+                    Text(Self.num(v.remaining ?? 0)).font(.pt(72, .heavy)).tracking(-3.4).foregroundStyle(Palette.ink)
                         .contentTransition(.numericText()).frame(height: 62, alignment: .leading)
                     Text(T("Urlaubstage übrig in %@", String(v.year ?? Calendar.current.component(.year, from: Date())))).font(Typo.section).foregroundStyle(Palette.soft)
                 }
@@ -179,7 +179,7 @@ struct AbsencesView: View {
                 Button { withAnimation(.schifta) { rulesOpen.toggle() } } label: {
                     HStack(spacing: 8) {
                         Text(T("So wird gerechnet")).font(Typo.small.weight(.bold))
-                        Image(systemName: "chevron.down").font(.system(size: 12, weight: .heavy)).rotationEffect(.degrees(rulesOpen ? 180 : 0))
+                        Image(systemName: "chevron.down").font(.mark(12, .heavy)).rotationEffect(.degrees(rulesOpen ? 180 : 0))
                     }
                     .foregroundStyle(Palette.ink).padding(.horizontal, 16).frame(height: 42).background(Palette.fill, in: Capsule())
                 }
@@ -495,7 +495,7 @@ struct NewAbsenceSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                question.font(.system(size: 28, weight: .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
+                question.font(.pt(28, .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.opacity)
                 HStack(spacing: 8) {
                     ForEach(AbsenceKindPick.allCases) { k in
@@ -619,7 +619,7 @@ struct RangeCalendar: View {
 
     private func step(_ symbol: String, _ label: String, _ n: Int) -> some View {
         Button { Haptics.select(); withAnimation(.schifta) { month = cal.date(byAdding: .month, value: n, to: month) ?? month } } label: {
-            Image(systemName: symbol).font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+            Image(systemName: symbol).font(.mark(15, .heavy)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle())
         }
         .buttonStyle(PressStyle()).accessibilityLabel(label)
     }
@@ -631,7 +631,7 @@ struct RangeCalendar: View {
         let inside = from.map { d >= $0 && d <= (end ?? $0) } ?? false
         let holiday = holidays[Fmt.dayKey(d)]
         return Button { tap(d) } label: {
-            Text("\(cal.component(.day, from: d))").font(.system(size: 17, weight: .semibold)).monospacedDigit()
+            Text("\(cal.component(.day, from: d))").font(.pt(17, .semibold)).monospacedDigit()
                 .foregroundStyle(isA || isB ? Palette.startGlyph : weekend ? Palette.soft : Palette.ink)
                 .frame(width: 42, height: 42)
                 .background { if isA || isB { Circle().fill(Palette.ink) } else if cal.isDateInToday(d) { Circle().strokeBorder(Palette.ink.opacity(0.25), lineWidth: 2) } }
@@ -686,7 +686,7 @@ private struct VacationEditSheet: View {
             Card(padding: 18) {
                 Stepper(value: $days, in: 0...60) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("\(days)").font(.system(size: 34, weight: .heavy)).foregroundStyle(Palette.ink).contentTransition(.numericText())
+                        Text("\(days)").font(.pt(34, .heavy)).foregroundStyle(Palette.ink).contentTransition(.numericText())
                         Text(T("Tage im Jahr")).font(Typo.small).foregroundStyle(Palette.soft)
                     }
                 }

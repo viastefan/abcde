@@ -79,7 +79,7 @@ struct SiteEditorSheet: View {
                     if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                     Button { save() } label: {
                         Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }
-                            .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                            .font(.pt(19, .heavy)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 58)
                             .background(ready ? Palette.live : Palette.faint.opacity(0.55), in: Capsule())
                     }
@@ -100,7 +100,7 @@ struct SiteEditorSheet: View {
     }
 
     private func label(_ t: String) -> some View {
-        Text(t).font(.system(size: 12, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     private func save() {
@@ -215,7 +215,7 @@ struct InviteSheet: View {
                 ForEach(roles, id: \.0) { r in
                     let on = role == r.0
                     Button { Haptics.select(); role = r.0 } label: {
-                        Text(r.1).font(.system(size: 16, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(r.1).font(.pt(16, .bold)).lineLimit(1).minimumScaleFactor(0.8)
                             .foregroundStyle(on ? Palette.ink : Palette.soft)
                             .frame(maxWidth: .infinity, minHeight: 46)
                             .background { if on { Capsule().fill(Palette.lift).shadow(color: .black.opacity(0.08), radius: 8, y: 3) } }
@@ -270,13 +270,13 @@ struct InviteSheet: View {
     private func main(_ t: String, busy: Bool, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
             Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(t) } }
-                .font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
                 .frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
         }.buttonStyle(PressStyle())
     }
     private func quiet(_ t: String, _ go: @escaping () -> Void) -> some View {
         Button(action: go) {
-            Text(t).font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
+            Text(t).font(.pt(17, .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, minHeight: 50).contentShape(Rectangle())
         }.buttonStyle(PressStyle())
     }
 
@@ -387,7 +387,7 @@ struct FloatingFaces: View {
                 Circle().fill(Palette.surface).frame(width: 58, height: 58).overlay { SiteBadge(name: s.name, size: 32) }
             } else {
                 Circle().fill(Color(hex: Self.tints[i % Self.tints.count]).gradient).frame(width: 58, height: 58)
-                    .overlay { Image(systemName: "person.fill").font(.system(size: 24, weight: .semibold)).foregroundStyle(.white.opacity(0.9)) }
+                    .overlay { Image(systemName: "person.fill").font(.mark(24, .semibold)).foregroundStyle(.white.opacity(0.9)) }
             }
         }
         .shadow(color: Color(hex: 0x5A2A10).opacity(0.14), radius: 7, y: 4)
@@ -396,9 +396,9 @@ struct FloatingFaces: View {
     private var center: some View {
         ZStack {
             Circle().fill(initials.isEmpty && !done ? Palette.surface : Palette.live)
-            if done { Image(systemName: "checkmark").font(.system(size: 34, weight: .heavy)).foregroundStyle(.white).transition(.scale.combined(with: .opacity)) }
-            else if initials.isEmpty { Image(systemName: "plus").font(.system(size: 30, weight: .bold)).foregroundStyle(Palette.live) }
-            else { Text(initials).font(.system(size: 32, weight: .heavy)).foregroundStyle(.white).contentTransition(.numericText()) }
+            if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(.white).transition(.scale.combined(with: .opacity)) }
+            else if initials.isEmpty { Image(systemName: "plus").font(.mark(30, .bold)).foregroundStyle(Palette.live) }
+            else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(.white).contentTransition(.numericText()) }
         }
         .frame(width: 84, height: 84)
         .shadow(color: Color(hex: 0x963C12).opacity(0.26), radius: 16, y: 9)
@@ -465,8 +465,8 @@ struct PayrollAdminView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(T("Lohnsumme")).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
-                    Text(Money.eur(total)).font(.system(size: 38, weight: .heavy)).tracking(-1).foregroundStyle(.white)
+                    Text(T("Lohnsumme")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.75))
+                    Text(Money.eur(total)).font(.pt(38, .heavy)).tracking(-1).foregroundStyle(.white)
                     Text("\(lines.count) \(T("Personen")) · \(minutes / 60) h \(minutes % 60) min").font(Typo.body).foregroundStyle(.white.opacity(0.85))
                 }
                 .padding(24).frame(maxWidth: .infinity, alignment: .leading)
@@ -521,7 +521,7 @@ struct PayrollAdminView: View {
             default: return (T("Offen"), Palette.faint)
             }
         }()
-        return Text(t).font(.system(size: 12, weight: .heavy)).foregroundStyle(c).padding(.horizontal, 10).padding(.vertical, 5).background(c.opacity(0.14), in: Capsule())
+        return Text(t).font(.pt(14, .heavy)).foregroundStyle(c).padding(.horizontal, 10).padding(.vertical, 5).background(c.opacity(0.14), in: Capsule())
     }
 
     private func lineCard(_ l: WageLineItem) -> some View {
@@ -535,7 +535,7 @@ struct PayrollAdminView: View {
                     }
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 4) {
-                        Text(Money.eur(l.amount)).font(.system(size: 20, weight: .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+                        Text(Money.eur(l.amount)).font(.pt(20, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
                         statusPill(l.status)
                     }
                 }
@@ -557,7 +557,7 @@ struct PayrollAdminView: View {
 
     private func action(_ t: String, filled: Bool, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
-            Text(t).font(.system(size: 15, weight: .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
+            Text(t).font(.pt(15, .heavy)).foregroundStyle(filled ? Palette.startGlyph : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 44).background(filled ? Palette.ink : Palette.fill, in: Capsule())
         }.buttonStyle(PressStyle()).disabled(busy != nil)
     }
@@ -569,7 +569,7 @@ struct PayrollAdminView: View {
                 catch { state.handle(error) }
             }
         } label: {
-            Label(t, systemImage: "square.and.arrow.down").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink)
+            Label(t, systemImage: "square.and.arrow.down").font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 46).background(Palette.surface, in: Capsule())
         }.buttonStyle(PressStyle())
     }
@@ -601,7 +601,7 @@ struct SiteBadgePreview: View {
     let kind: SiteIconKind
     var color: UInt32 = 0
     var body: some View {
-        Image(systemName: kind.symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(.white)
+        Image(systemName: kind.symbol).font(.mark(22, .bold)).foregroundStyle(.white)
             .frame(width: 54, height: 54)
             .background(Color(hex: color == 0 ? kind.color : color), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
             .animation(.schifta, value: kind.id)

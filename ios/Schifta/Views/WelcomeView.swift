@@ -22,7 +22,7 @@ struct WelcomeView: View {
             // „Schifta." / „Zeiten und Schichten" / „für dein Team."
             (Text(AppConfig.brandName + ".\n").foregroundStyle(Palette.ink)
                 + Text(tagline).foregroundStyle(Palette.soft))
-                .font(.system(size: 30, weight: .heavy))
+                .font(.pt(30, .heavy))
                 .tracking(-0.6)
                 .lineSpacing(2)
                 .multilineTextAlignment(.center)

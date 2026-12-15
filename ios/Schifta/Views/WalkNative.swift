@@ -78,11 +78,11 @@ struct WalkNativeView: View {
             HouseScene(name: running?.title ?? site, color: UIColor(SiteIconStore.shared.color(for: running?.title ?? site)), grades: (running?.entries ?? []).compactMap { WalkGrade(rawValue: $0.category) })
                 .frame(height: 250).accessibilityHidden(true)
             if let r = running {
-                Text(r.title).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+                Text(r.title).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
                 PrimaryButton(title: T("Weitergehen"), isLoading: false) { live = r }
             } else {
                 VStack(spacing: 4) {
-                    Text(site.isEmpty ? T("Wo gehst du durch?") : site).font(.system(size: 28, weight: .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+                    Text(site.isEmpty ? T("Wo gehst du durch?") : site).font(.pt(28, .heavy)).tracking(-0.7).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
                         .contentTransition(.opacity)
                     if found { Label(T("Du bist hier"), systemImage: "location.fill").font(Typo.small.weight(.bold)).foregroundStyle(Palette.live) }
                 }
@@ -123,7 +123,7 @@ struct WalkNativeView: View {
                 HStack(spacing: 5) {
                     ForEach(WalkGrade.allCases.reversed()) { g in
                         let n = w.entries.filter { $0.category == g.rawValue }.count
-                        if n > 0 { Text("\(n)").font(.system(size: 14, weight: .heavy)).foregroundStyle(.white).frame(minWidth: 28, minHeight: 28).background(Color(hex: g.hex), in: Circle()).accessibilityLabel("\(n) " + g.title) }
+                        if n > 0 { Text("\(n)").font(.pt(14, .heavy)).foregroundStyle(.white).frame(minWidth: 28, minHeight: 28).background(Color(hex: g.hex), in: Circle()).accessibilityLabel("\(n) " + g.title) }
                     }
                 }
             }
@@ -237,7 +237,7 @@ struct WalkLiveView: View {
                 ForEach(WalkGrade.allCases) { g in
                     Button { Haptics.select(); withAnimation(.snappy(duration: 0.25)) { grade = g } } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: g.symbol).font(.system(size: 13, weight: .heavy))
+                            Image(systemName: g.symbol).font(.mark(13, .heavy))
                             Text(g.title).font(Typo.small.weight(.bold)).lineLimit(1).minimumScaleFactor(0.7)
                         }
                         .foregroundStyle(grade == g ? .white : Color(hex: g.hex)).frame(maxWidth: .infinity, minHeight: 46)
@@ -249,7 +249,7 @@ struct WalkLiveView: View {
             HStack(alignment: .bottom, spacing: 10) {
                 Button { Haptics.firm(); camera = true } label: {
                     Group {
-                        if let shot { Image(uiImage: shot).resizable().scaledToFill() } else { Image(systemName: "camera.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(Palette.ink) }
+                        if let shot { Image(uiImage: shot).resizable().scaledToFill() } else { Image(systemName: "camera.fill").font(.mark(22, .bold)).foregroundStyle(Palette.ink) }
                     }
                     .frame(width: 58, height: 58).background(Palette.fill).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
@@ -258,7 +258,7 @@ struct WalkLiveView: View {
                     .padding(.horizontal, 18).padding(.vertical, 17).background(Palette.fill, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                 if canAdd {
                     Button { add() } label: {
-                        Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.up").font(.system(size: 20, weight: .heavy)).foregroundStyle(Palette.startGlyph) } }
+                        Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Image(systemName: "arrow.up").font(.mark(20, .heavy)).foregroundStyle(Palette.startGlyph) } }
                             .frame(width: 58, height: 58).background(Palette.ink, in: Circle())
                     }
                     .buttonStyle(PressStyle()).disabled(busy).accessibilityLabel(T("Punkt hinzufügen")).transition(.scale.combined(with: .opacity))
@@ -313,7 +313,7 @@ struct WalkEntryCard: View {
                 Color.clear.frame(height: 210).overlay { AsyncImage(url: u) { $0.image?.resizable().scaledToFill() } }.background(Palette.fill).clipped()
             }
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: g.symbol).font(.system(size: 14, weight: .heavy)).foregroundStyle(.white).frame(width: 34, height: 34).background(Color(hex: g.hex), in: Circle()).accessibilityLabel(g.title)
+                Image(systemName: g.symbol).font(.mark(14, .heavy)).foregroundStyle(.white).frame(width: 34, height: 34).background(Color(hex: g.hex), in: Circle()).accessibilityLabel(g.title)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.note).font(Typo.strong).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     Text(T("%@ Uhr", Fmt.time(iso: entry.at))).font(Typo.small).foregroundStyle(Palette.soft)
@@ -341,7 +341,7 @@ struct WalkReportSheet: View {
                 HStack(spacing: 16) {
                     SitePhotoBadge(name: walk.title, size: 66, mark: true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(walk.title).font(.system(size: 26, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                        Text(walk.title).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                         Text(Fmt.stamp(iso: walk.startedAt)).font(Typo.body).foregroundStyle(Palette.soft)
                     }
                 }
@@ -349,7 +349,7 @@ struct WalkReportSheet: View {
                     ForEach(WalkGrade.allCases) { g in
                         let n = walk.entries.filter { $0.category == g.rawValue }.count
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("\(n)").font(.system(size: 32, weight: .heavy)).foregroundStyle(Color(hex: g.hex))
+                            Text("\(n)").font(.pt(32, .heavy)).foregroundStyle(Color(hex: g.hex))
                             Text(g.title).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.7)
                         }
                         .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: g.hex).opacity(0.11), in: RoundedRectangle(cornerRadius: 22, style: .continuous))

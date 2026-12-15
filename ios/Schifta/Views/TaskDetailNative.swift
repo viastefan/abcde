@@ -23,10 +23,10 @@ struct TaskThumb: View {
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(alignment: .topLeading) {
             if photo.kind == "soll" {
-                Text(T("Soll")).font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
+                Text(T("Soll")).font(.pt(14, .heavy)).foregroundStyle(.white)
                     .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.live, in: Capsule()).padding(6)
             } else if photo.kind == "schaden" {
-                Text(T("Schaden")).font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
+                Text(T("Schaden")).font(.pt(14, .heavy)).foregroundStyle(.white)
                     .padding(.horizontal, 8).padding(.vertical, 4).background(Palette.danger, in: Capsule()).padding(6)
             }
         }
@@ -44,7 +44,7 @@ struct PhotoViewer: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             Button { dismiss() } label: {
-                Image(systemName: "xmark").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
+                Image(systemName: "xmark").font(.mark(16, .bold)).foregroundStyle(.white)
                     .frame(width: 42, height: 42).background(.white.opacity(0.2), in: Circle())
             }
             .padding(20)
@@ -130,14 +130,14 @@ struct TaskDetailView: View {
     private struct AreaRef: Identifiable { let id: String }
 
     private func label(_ t: String) -> some View {
-        Text(t).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     private func header(_ task: SchiftaTask) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if task.isHigh {
                 Label(T("Wichtig"), systemImage: "flag.fill")
-                    .font(.system(size: 13, weight: .heavy)).foregroundStyle(.white)
+                    .font(.pt(13, .heavy)).foregroundStyle(.white)
                     .padding(.horizontal, 12).padding(.vertical, 6).background(Palette.live, in: Capsule())
             }
             Text(task.title ?? T("Aufgabe")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
@@ -176,7 +176,7 @@ struct AreaInlineCard: View {
                                 .font(Typo.strong).foregroundStyle(area.isDone ? Palette.soft : Palette.ink)
                                 .strikethrough(area.isDone, color: Palette.faint).multilineTextAlignment(.leading)
                             if area.isHigh && !area.isDone {
-                                Text(T("Zuerst")).font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
+                                Text(T("Zuerst")).font(.pt(14, .heavy)).foregroundStyle(.white)
                                     .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live, in: Capsule())
                             }
                             Spacer(minLength: 0)
@@ -186,7 +186,7 @@ struct AreaInlineCard: View {
                     .buttonStyle(PressStyle())
                     PhotosPicker(selection: $pick, maxSelectionCount: 4, matching: .images) {
                         Group {
-                            if busy { ProgressView() } else { Image(systemName: "camera.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink) }
+                            if busy { ProgressView() } else { Image(systemName: "camera.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink) }
                         }
                         .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
                     }
@@ -202,7 +202,7 @@ struct AreaInlineCard: View {
                 }
                 if isLead {
                     HStack(spacing: 8) {
-                        Image(systemName: "text.bubble.fill").font(.system(size: 13)).foregroundStyle(Palette.faint)
+                        Image(systemName: "text.bubble.fill").font(.mark(13, .regular)).foregroundStyle(Palette.faint)
                         TextField(T("Hinweis fürs Team …"), text: $hint, axis: .vertical)
                             .font(Typo.small).lineLimit(1...3).focused($focused).submitLabel(.done)
                             .onSubmit { save() }
@@ -324,7 +324,7 @@ struct AreaDetailSheet: View {
 
                         Button { Task { await state.toggleArea(taskId: task.id, areaId: area.id) } } label: {
                             Label(area.isDone ? T("Wieder öffnen") : T("Als erledigt markieren"), systemImage: area.isDone ? "arrow.uturn.backward" : "checkmark")
-                                .font(.system(size: 18, weight: .heavy)).foregroundStyle(.white)
+                                .font(.pt(18, .heavy)).foregroundStyle(.white)
                                 .frame(maxWidth: .infinity, minHeight: 56).background(Palette.live, in: Capsule())
                         }
                         .buttonStyle(PressStyle())
@@ -339,7 +339,7 @@ struct AreaDetailSheet: View {
     }
 
     private func label(_ t: String) -> some View {
-        Text(t).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     private func upload(_ items: [PhotosPickerItem]) async {

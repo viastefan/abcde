@@ -48,7 +48,7 @@ struct OnboardingView: View {
                 if page < last { withAnimation(.schifta) { page += 1 } } else { onFinish() }
             } label: {
                 Text(page < last ? T("Weiter") : T("Los geht's"))
-                    .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                    .font(.pt(19, .heavy)).foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 58).background(Palette.live, in: Capsule())
             }
             .buttonStyle(PressStyle())
@@ -96,7 +96,7 @@ struct OnboardingView: View {
             // Nur hier schreiben die Punkte ein Wort, danach sind es reine Zeichen (wie am Desktop).
             DotIcon(name: "i3d-home", size: 108, ambient: false, active: page == 0, intro: T("Hallo"), keepDots: true)
                 .padding(.bottom, 4)
-            Text(T("Hell oder dunkel?")).font(.system(size: 32, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Text(T("Hell oder dunkel?")).font(.pt(32, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
             Text(T("Such dir aus, wie Schifta für dich aussieht. Du kannst es jederzeit in den Einstellungen ändern."))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center).padding(.horizontal, 28)
             HStack(spacing: 14) {
@@ -126,7 +126,7 @@ struct OnboardingView: View {
     /// Überschrift „fett + grau im selben Satz" wie überall.
     private func headline(_ strong: String, _ soft: String) -> some View {
         (Text(strong + (strong.hasSuffix("?") ? " " : ". ")).foregroundStyle(Palette.ink) + Text(soft).foregroundStyle(Palette.soft))
-            .font(.system(size: 26, weight: .heavy)).tracking(-0.6)
+            .font(.pt(26, .heavy)).tracking(-0.6)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 28)

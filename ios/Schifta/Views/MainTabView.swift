@@ -138,12 +138,12 @@ struct FloatingTabBar: View {
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: on ? item.symbol + ".fill" : item.symbol)
-                            .font(.system(size: 20, weight: .semibold))
+                            .font(.mark(20, .semibold))
                             .overlay(alignment: .topTrailing) {
                                 if item.badge > 0 { StatusDot(color: Palette.live, size: 9).offset(x: 6, y: -3) }
                             }
                         Text(item.title)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.pt(14, .semibold))
                             .lineLimit(1)
                     }
                     .foregroundStyle(on ? Palette.ink : Palette.faint)

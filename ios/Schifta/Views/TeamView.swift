@@ -71,19 +71,19 @@ struct TeamView: View {
                         .animation(.spring(response: 0.5, dampingFraction: 0.75).delay(Double(i) * 0.06), value: appeared)
                 }
                 if members.count > 6 {
-                    Text("+\(members.count - 6)").font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.ink)
+                    Text("+\(members.count - 6)").font(.pt(15, .heavy)).foregroundStyle(Palette.ink)
                         .frame(width: 52, height: 52).background(Palette.fill, in: Circle()).overlay(Circle().stroke(Palette.surface, lineWidth: 3))
                 }
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(T("%d Personen", members.count)).font(.system(size: 26, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+                Text(T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
                 Text([T("%d aktiv", leads.count + active.count), pending.isEmpty ? nil : T("%d eingeladen", pending.count)].compactMap { $0 }.joined(separator: " · "))
                     .font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft)
             }
             if state.lens == .admin {
                 Button { showInvite = true } label: {
                     Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus")
-                        .font(.system(size: 16, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                        .font(.pt(16, .heavy)).foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 52).background(Palette.ink, in: Capsule())
                 }.buttonStyle(PressStyle())
             }
@@ -98,8 +98,8 @@ struct TeamView: View {
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(title).font(.system(size: 22, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
-                    Text("\(list.count)").font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.faint)
+                    Text(title).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text("\(list.count)").font(.pt(18, .heavy)).foregroundStyle(Palette.faint)
                     Spacer()
                 }
                 if let hint { Text(hint).font(Typo.small).foregroundStyle(Palette.soft).padding(.top, -6) }
@@ -121,14 +121,14 @@ struct TeamView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(m.displayName).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                    if me { Text(T("Du")).font(.system(size: 12, weight: .heavy)).foregroundStyle(Palette.live)
+                    if me { Text(T("Du")).font(.pt(14, .heavy)).foregroundStyle(Palette.live)
                         .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live.opacity(0.12), in: Capsule()) }
                 }
                 Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
             }
             Spacer(minLength: 8)
             if !me {
-                Image(systemName: "bubble.left.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.ink)
+                Image(systemName: "bubble.left.fill").font(.mark(14, .bold)).foregroundStyle(Palette.ink)
                     .frame(width: 38, height: 38).background(Palette.fill, in: Circle())
                     .accessibilityLabel(T("Chat öffnen"))
             }
@@ -281,7 +281,7 @@ struct SitesView: View {
                         }
                         if r.team != nil || r.openTasks != nil {
                             Text([r.team.map { "\($0) " + T("im Team") }, r.openTasks.map { "\($0) " + T("offen") }].compactMap { $0 }.joined(separator: " · "))
-                                .font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.live)
+                                .font(.pt(14, .semibold)).foregroundStyle(Palette.live)
                         }
                     }
                     Spacer(minLength: 0)
@@ -291,7 +291,7 @@ struct SitesView: View {
             .buttonStyle(PressStyle())
             if let url = mapURL(item) {
                 Button { openURL(url) } label: {
-                    Image(systemName: "map.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.ink)
+                    Image(systemName: "map.fill").font(.mark(15, .bold)).foregroundStyle(Palette.ink)
                         .frame(width: 40, height: 40).background(Palette.fill, in: Circle())
                 }
                 .buttonStyle(PressStyle()).accessibilityLabel(T("In Karten öffnen"))

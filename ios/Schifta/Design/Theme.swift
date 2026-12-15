@@ -84,6 +84,21 @@ enum Typo {
     static let small = Font.system(.subheadline, design: .default, weight: .medium)
 }
 
+/// Feste Größen, die trotzdem der Textgröße des Geräts folgen (Stefan, 15.12.2026:
+/// „so wie am Handy eingestellt"). Kleine Schrift wächst bis 1,6-fach, große bis
+/// 1,3-fach, Zeichen in runden Tasten nur bis 1,25-fach, damit nichts überläuft.
+extension Font {
+    private static func grown(_ size: CGFloat, _ most: CGFloat) -> CGFloat {
+        min(UIFontMetrics.default.scaledValue(for: size), size * most)
+    }
+    static func pt(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: grown(size, size >= 26 ? 1.3 : 1.6), weight: weight)
+    }
+    static func mark(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .system(size: grown(size, 1.25), weight: weight)
+    }
+}
+
 enum Metrics {
     /// Große Fenster von unten lassen oben Luft, der Griff bleibt gut erreichbar (Stefan, 15.12.2026).
     static let tall: Set<PresentationDetent> = [.fraction(0.88)]

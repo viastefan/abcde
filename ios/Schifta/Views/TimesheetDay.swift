@@ -102,7 +102,7 @@ struct ShiftLogRow: View {
                         Spacer(minLength: 4)
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(Fmt.duration(ms: shift.netMs())).font(Typo.strong).monospacedDigit().foregroundStyle(Palette.ink)
-                            if shift.approval?.status == "freigegeben" { Image(systemName: "checkmark.circle.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Color(hex: 0x2F9A5C)).accessibilityLabel(T("Freigegeben")) }
+                            if shift.approval?.status == "freigegeben" { Image(systemName: "checkmark.circle.fill").font(.mark(15, .bold)).foregroundStyle(Color(hex: 0x2F9A5C)).accessibilityLabel(T("Freigegeben")) }
                             else if shift.approval?.status == "zurueck" { Text(T("Zurückgegeben")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                         }
                     }
@@ -136,7 +136,7 @@ struct DayWagesCard: View {
             if visible {
                 VStack(alignment: .leading, spacing: Metrics.headingGap) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(home ? T("Heute gearbeitet") : T("Team")).font(home ? .system(size: 26, weight: .heavy) : Typo.title).foregroundStyle(Palette.ink)
+                        Text(home ? T("Heute gearbeitet") : T("Team")).font(home ? .pt(26, .heavy) : Typo.title).foregroundStyle(Palette.ink)
                         Spacer()
                         if let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(Typo.title).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
                     }

@@ -160,7 +160,7 @@ struct CalendarNativeView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Text(headline).font(.system(size: 28, weight: .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Text(headline).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.opacity)
             Spacer(minLength: 6)
             controls
@@ -182,7 +182,7 @@ struct CalendarNativeView: View {
 
     private func roundButton(_ symbol: String, filled: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .bold))
+            Image(systemName: symbol).font(.mark(15, .bold))
                 .foregroundStyle(filled ? Color.white : Palette.ink)
                 .frame(width: 40, height: 40)
                 .background(filled ? Palette.live : Palette.fill, in: Circle())
@@ -243,7 +243,7 @@ struct CalendarNativeView: View {
         VStack(spacing: 6) {
             HStack(spacing: 0) {
                 ForEach(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], id: \.self) { d in
-                    Text(d).font(.system(size: 12, weight: .heavy)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
+                    Text(d).font(.pt(14, .heavy)).foregroundStyle(Palette.faint).frame(maxWidth: .infinity)
                 }
             }
             let days = monthDays
@@ -307,7 +307,7 @@ struct CalendarNativeView: View {
     }
 
     private func doneMark(_ c: Color) -> some View {
-        Image(systemName: "checkmark").font(.system(size: 8, weight: .black)).foregroundStyle(c)
+        Image(systemName: "checkmark").font(.mark(8, .black)).foregroundStyle(c)
     }
 
     private var awayMark: some View { Capsule().fill(Palette.danger).frame(width: 18, height: 3) }
@@ -327,7 +327,7 @@ struct CalendarNativeView: View {
                 }
             }
             Spacer(minLength: 6)
-            legendItem(T("Erledigt")) { Image(systemName: "checkmark").font(.system(size: 11, weight: .black)).foregroundStyle(Palette.soft) }
+            legendItem(T("Erledigt")) { Image(systemName: "checkmark").font(.mark(11, .black)).foregroundStyle(Palette.soft) }
             Spacer(minLength: 6)
             legendItem(T("Abwesend")) { awayMark }
         }
@@ -338,7 +338,7 @@ struct CalendarNativeView: View {
     private func legendItem<S: View>(_ t: String, @ViewBuilder _ sign: () -> S) -> some View {
         HStack(spacing: 7) {
             sign()
-            Text(t).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+            Text(t).font(.pt(14, .semibold)).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
         }
         .accessibilityElement(children: .combine)
     }
@@ -352,9 +352,9 @@ struct CalendarNativeView: View {
                 let n = items(on: key(d)).count
                 Button { withAnimation(.schifta) { selected = d; } } label: {
                     VStack(spacing: 4) {
-                        Text(String(Fmt.dayShort(d).prefix(2))).font(.system(size: 12, weight: .heavy)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.8) : Palette.faint)
-                        Text("\(cal.component(.day, from: d))").font(.system(size: 18, weight: .heavy)).foregroundStyle(isSel ? Palette.startGlyph : Palette.ink)
-                        Text(n > 0 ? "\(n)" : "·").font(.system(size: 12, weight: .bold)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.9) : Palette.live)
+                        Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .heavy)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.8) : Palette.faint)
+                        Text("\(cal.component(.day, from: d))").font(.pt(18, .heavy)).foregroundStyle(isSel ? Palette.startGlyph : Palette.ink)
+                        Text(n > 0 ? "\(n)" : "·").font(.pt(14, .bold)).foregroundStyle(isSel ? Palette.startGlyph.opacity(0.9) : Palette.live)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 10)
                     .background(isSel ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -402,7 +402,7 @@ struct CalendarNativeView: View {
         Button { detail = .entry(item.entry) } label: {
             HStack(alignment: .top, spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(item.entry.startTime ?? "").font(.system(size: 18, weight: .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+                    Text(item.entry.startTime ?? "").font(.pt(18, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
                     if let end = item.entry.endTime, !end.isEmpty {
                         Text(end).font(Typo.small).monospacedDigit().foregroundStyle(Palette.faint)
                     }
@@ -425,7 +425,7 @@ struct CalendarNativeView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.faint)
+                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -490,7 +490,7 @@ struct CalendarNewEntrySheet: View {
     }
 
     private func lab(_ t: String) -> some View {
-        Text(t).font(.system(size: 13, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+        Text(t).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
     }
 
     private func chip(_ t: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
@@ -509,7 +509,7 @@ struct CalendarNewEntrySheet: View {
 
     private func timeTile(_ title: String, _ binding: Binding<Date>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.system(size: 12, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+            Text(title).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
             DatePicker("", selection: binding, displayedComponents: .hourAndMinute).labelsHidden().datePickerStyle(.compact)
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
@@ -564,8 +564,8 @@ struct CalendarNewEntrySheet: View {
                                     let on = Calendar.current.isDate(d, inSameDayAs: day)
                                     Button { withAnimation(.schifta) { day = d } } label: {
                                         VStack(spacing: 4) {
-                                            Text(String(Fmt.dayShort(d).prefix(2))).font(.system(size: 12, weight: .heavy)).foregroundStyle(on ? Palette.startGlyph.opacity(0.8) : Palette.faint)
-                                            Text("\(Calendar.current.component(.day, from: d))").font(.system(size: 20, weight: .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
+                                            Text(String(Fmt.dayShort(d).prefix(2))).font(.pt(14, .heavy)).foregroundStyle(on ? Palette.startGlyph.opacity(0.8) : Palette.faint)
+                                            Text("\(Calendar.current.component(.day, from: d))").font(.pt(20, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink)
                                         }
                                         .frame(width: 54, height: 66)
                                         .background(on ? Palette.ink : Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -579,9 +579,9 @@ struct CalendarNewEntrySheet: View {
                             ForEach(presets, id: \.0) { p in
                                 Button { withAnimation(.schifta) { apply(p.1, p.2) } } label: {
                                     VStack(spacing: 2) {
-                                        Image(systemName: p.0 == "Früh" ? "sunrise.fill" : (p.0 == "Tag" ? "sun.max.fill" : "sunset.fill")).font(.system(size: 18)).foregroundStyle(Palette.live)
+                                        Image(systemName: p.0 == "Früh" ? "sunrise.fill" : (p.0 == "Tag" ? "sun.max.fill" : "sunset.fill")).font(.mark(18, .regular)).foregroundStyle(Palette.live)
                                         Text(T(p.0)).font(Typo.strong).foregroundStyle(Palette.ink)
-                                        Text("\(p.1)–\(p.2)").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.soft)
+                                        Text("\(p.1)–\(p.2)").font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
                                     }
                                     .frame(maxWidth: .infinity).padding(.vertical, 12)
                                     .background(Palette.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -600,7 +600,7 @@ struct CalendarNewEntrySheet: View {
                                     let on = site == s.name
                                     Button { withAnimation(.schifta) { site = on ? "" : s.name } } label: {
                                         HStack(spacing: 12) {
-                                            SiteBadge(name: s.name, size: 34).overlay(alignment: .bottomTrailing) { if on { Image(systemName: "checkmark.circle.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(.white, Palette.live).offset(x: 5, y: 5) } }
+                                            SiteBadge(name: s.name, size: 34).overlay(alignment: .bottomTrailing) { if on { Image(systemName: "checkmark.circle.fill").font(.mark(15, .bold)).foregroundStyle(.white, Palette.live).offset(x: 5, y: 5) } }
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink)
                                                 if let line = s.addressLine { Text(line).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
@@ -625,7 +625,7 @@ struct CalendarNewEntrySheet: View {
                     if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                     Button { save() } label: {
                         Group { if busy { ProgressView().tint(.white) } else { Text(T("Einplanen")) } }
-                            .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                            .font(.pt(19, .heavy)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 58)
                             .background(canSave ? Palette.live : Palette.faint.opacity(0.55), in: Capsule())
                     }

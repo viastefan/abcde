@@ -165,7 +165,7 @@ struct ShiftActionsBlock: View {
                         Button { Haptics.tap(); model.error = nil; form = a } label: {
                             HStack(spacing: 10) {
                                 Image(a.image).resizable().scaledToFit().frame(width: 36, height: 36)
-                                Text(a.title(planned: info?.planned ?? true)).font(.system(size: 16, weight: .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
+                                Text(a.title(planned: info?.planned ?? true)).font(.pt(16, .bold)).tracking(-0.2).foregroundStyle(Palette.ink)
                                     .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
                                 Spacer(minLength: 0)
                             }
@@ -249,7 +249,7 @@ struct ShiftRequestForm: View {
                 HStack(alignment: .top, spacing: 14) {
                     Image(action.image).resizable().scaledToFit().frame(width: 54, height: 54)
                     (Text(action.title(planned: planned) + ". ").foregroundStyle(Palette.ink) + Text(action.line(planned: planned)).foregroundStyle(Palette.soft))
-                        .font(.system(size: 24, weight: .heavy)).tracking(-0.5).fixedSize(horizontal: false, vertical: true)
+                        .font(.pt(24, .heavy)).tracking(-0.5).fixedSize(horizontal: false, vertical: true)
                 }
                 if action == .krank {
                     field { DatePicker(T("Krank bis einschließlich"), selection: $until, in: first..., displayedComponents: .date) }
@@ -263,13 +263,13 @@ struct ShiftRequestForm: View {
                 }
                 if action != .absage || planned {
                     TextField(action == .frage ? T("Was möchtest du wissen?") : T("Kurzer Grund (wenn du magst)"), text: $note, axis: .vertical)
-                        .lineLimit(3...6).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.ink)
+                        .lineLimit(3...6).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
                         .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 Button { submit() } label: {
                     Group { if model.busy { ProgressView().tint(Palette.startGlyph) } else { Text(button) } }
-                        .font(.system(size: 18, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                        .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 56).background(Palette.ink, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
@@ -335,7 +335,7 @@ struct ShiftPeopleBlock: View {
             if let e = info.employer {
                 block(T("Arbeitgeber")) {
                     HStack(spacing: 13) {
-                        Text(String(e.name.prefix(1)).uppercased()).font(.system(size: 20, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                        Text(String(e.name.prefix(1)).uppercased()).font(.pt(20, .heavy)).foregroundStyle(Palette.startGlyph)
                             .frame(width: 46, height: 46).background(Palette.ink, in: RoundedRectangle(cornerRadius: 15, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink)
@@ -374,7 +374,7 @@ struct ShiftPeopleBlock: View {
 
     private func block<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 13) {
-            Text(title).font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(title).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
             content()
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
@@ -400,11 +400,11 @@ struct EmployersSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("Arbeitgeber")).font(.system(size: 20, weight: .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+            Text(T("Arbeitgeber")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
             ForEach(list) { e in
                 Button { choose(e) } label: {
                     HStack(spacing: 13) {
-                        Text(String(e.name.prefix(1)).uppercased()).font(.system(size: 19, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                        Text(String(e.name.prefix(1)).uppercased()).font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                             .frame(width: 44, height: 44).background(Palette.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(e.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
@@ -413,7 +413,7 @@ struct EmployersSection: View {
                         Spacer(minLength: 0)
                         if busy == e.id { ProgressView() }
                         else if list.count > 1 {
-                            Text(e.active == true ? T("Gewählt") : T("Wechseln")).font(.system(size: 15, weight: .bold))
+                            Text(e.active == true ? T("Gewählt") : T("Wechseln")).font(.pt(15, .bold))
                                 .foregroundStyle(e.active == true ? Palette.live : Palette.startGlyph)
                                 .padding(.horizontal, e.active == true ? 4 : 14).padding(.vertical, 8)
                                 .background(e.active == true ? Color.clear : Palette.ink, in: Capsule())
@@ -427,7 +427,7 @@ struct EmployersSection: View {
             if joining {
                 HStack(spacing: 10) {
                     TextField(T("Einladungs-Code"), text: $code).textInputAutocapitalization(.characters).autocorrectionDisabled()
-                        .font(.system(size: 17, weight: .semibold)).submitLabel(.join).onSubmit(join)
+                        .font(.pt(17, .semibold)).submitLabel(.join).onSubmit(join)
                         .padding(.horizontal, 16).frame(minHeight: 50).background(Palette.fill, in: Capsule())
                     Button(action: join) {
                         Group { if busy == "join" { ProgressView().tint(Palette.startGlyph) } else { Text(T("Beitreten")) } }
