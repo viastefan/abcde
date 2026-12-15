@@ -89,14 +89,6 @@
 @media (min-width: 1024px) { .sb-page .view-in h2.h1-w { max-width: none; } }
 @media (prefers-reduced-motion: reduce) { .ph-pop, .ph-shade { animation: none !important; } .sb-page .top-plus > button:hover { transform: none; } }
 
-/* Wunsch-Pop-up: Feld als Fläche, kein Rahmen, weniger Leerraum.
-   (Doppelte Klasse = gewinnt gegen die älteren Regeln in globals.css.) */
-.wsh-box.wsh-box { background: color-mix(in srgb, var(--color-ink) 7%, transparent); border-radius: 22px; }
-.wsh-box.wsh-box:focus-within,
-.dark .wsh-box.wsh-box:focus-within { box-shadow: none; background: color-mix(in srgb, var(--color-ink) 11%, transparent); }
-.wsh-ta.wsh-ta { min-height: 76px; padding: 14px 16px 10px; }
-.wsh-ta.wsh-ta:focus, .wsh-ta.wsh-ta:focus-visible { outline: none; box-shadow: none; }
-
 /* ── Laufende Zeit: rollende Ziffern (TickDigits) ── */
 .tick { display: inline-flex; align-items: baseline; font-variant-numeric: tabular-nums; }
 .tick-cell { display: inline-block; overflow: hidden; height: 1em; line-height: 1; vertical-align: bottom; }

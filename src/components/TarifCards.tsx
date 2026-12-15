@@ -80,11 +80,39 @@ export default function TarifCards({ active = true }: { active?: boolean }) {
     }
   }
 
+  // Eingeladene: Tarif kommt von der Firma, eigenes Plus gilt nur für sie.
+  const [own, setOwn] = useState<{ firma: TarifId; gilt: TarifId; eigen: string | null; endet: string | null; preis: number; buchbar: boolean } | null>(null);
+  const loadOwn = useCallback(() => {
+    void fetch("/api/me/plan", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => d && setOwn(d)).catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    if (active && stand && !stand.isOwner) loadOwn();
+  }, [active, stand, loadOwn]);
+  async function eigenes(on: boolean) {
+    setBusy("team");
+    setNote("");
+    const d = await fetch("/api/me/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on }) }).then((r) => r.json()).catch(() => null);
+    if (d?.url) return window.location.assign(d.url);
+    setBusy(null);
+    if (d?.error || !d) setNote(d?.error || t("tarif.failed"));
+    loadOwn();
+  }
+
   const aktuell: TarifId = stand?.tarif ?? "free";
   const darfWechseln = stand === null || stand.isOwner;
 
   return (
     <div>
+      {own && (
+        <section className="tc-mine">
+          <b>{own.firma !== "free" ? t("mine.title", { name: TARIFE[own.firma].name }) : own.eigen ? t("mine.ownTitle") : t("mine.freeTitle")}</b>
+          <p>{own.firma !== "free" ? t("mine.sub") : own.eigen ? (own.endet ? t("mine.ends", { d: new Date(own.endet).toLocaleDateString("de-DE") }) : t("mine.ownSub")) : t("mine.freeSub")}</p>
+          {own.buchbar && !own.eigen && (
+            <button type="button" disabled={busy !== null} onClick={() => void eigenes(true)}>{t("mine.book", { p: euro(own.preis) })}</button>
+          )}
+          {own.eigen && !own.endet && <button type="button" className="is-quiet" disabled={busy !== null} onClick={() => void eigenes(false)}>{t("mine.cancel")}</button>}
+        </section>
+      )}
       {bill.on && aktuell === "free" && (
         <div className="tm-seg" role="group">
           <button type="button" aria-pressed={!year} onClick={() => setYear(false)} className={`tm-seg-b ${year ? "" : "is-on"}`}>{t("tarif.monthly")}</button>

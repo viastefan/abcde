@@ -15,6 +15,7 @@ import ObjectIcon from "./ObjectIcon";
 import ObjectHead from "./ObjectHead";
 import ShiftGlyph, { shiftPart, shiftTitle } from "./ShiftGlyph";
 import ShiftSheet from "./ShiftSheet";
+import StartPlace from "./StartPlace";
 import DayCard, { type DayCrew } from "./DayCard";
 import { breakMsTotal, CONDITION_LABELS, driveMsTotal, formatDuration, netMs, type ConditionLevel, type JobSite, type ScheduleEntry, type Shift } from "@/lib/types";
 import { serverNow } from "@/lib/servertime";
@@ -335,6 +336,15 @@ export default function Clock({
     }
   }, []);
   const [busy, setBusy] = useState(false);
+  /** „Wo bist du gerade?": vor dem Start ohne Einsatz oder zum Ändern der laufenden Schicht. */
+  const [where, setWhere] = useState<"start" | "change" | null>(null);
+  const [startNow, setStartNow] = useState<string | null>(() => {
+    try {
+      const n = sessionStorage.getItem("schifta:start-now");
+      if (n) sessionStorage.removeItem("schifta:start-now");
+      return n;
+    } catch { return null; }
+  });
   // Schwebende Steuerung (Stefan, 14.12.2026): Liegt die Uhr mit Pause/Beenden
   // außerhalb des Bildschirms, steht sie unten als Leiste — Beenden ist immer erreichbar.
   const timerRowRef = useRef<HTMLDivElement | null>(null);
@@ -622,6 +632,33 @@ export default function Clock({
       );
     }
   }
+
+  /** Falsches Objekt erwischt: laufende Schicht umhängen, die Zeit läuft weiter. */
+  async function moveShift(name: string) {
+    if (!active || !name || name === active.label) return;
+    setHint("");
+    const r = await fetch("/api/shifts", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: active.id, action: "edit", label: name }) }).catch(() => null);
+    if (!r?.ok) setHint(((await r?.json().catch(() => null)) as { error?: string } | null)?.error || tr("wo.fail"));
+    try { await onChanged(); } catch { /* der nächste Takt holt es nach */ }
+  }
+
+  // „Schicht hier starten" am Objekt: sofort loslegen, ohne zweiten Tipp.
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  useEffect(() => {
+    if (!startNow) return;
+    const name = startNow;
+    setStartNow(null);
+    void (async () => {
+      try { await onChanged(); } catch { /* dann entscheidet der Server */ }
+      window.setTimeout(() => {
+        if (activeRef.current) setHint(tr("wo.running"));
+        else void act("start", name);
+      }, 60);
+    })();
+    // Nur einmal beim Öffnen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startNow]);
 
   async function act(kind: "start" | "pause" | "resume" | "stop", startLabel?: string) {
     const useLabel = startLabel !== undefined ? startLabel : label;
@@ -1232,7 +1269,9 @@ export default function Clock({
                 : window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "timesheet" } }))
           }
           onCalendar={() => window.dispatchEvent(new CustomEvent("schifta:go", { detail: { tab: "schedule" } }))}
-          onStart={() => void act("start", currentEntry ? entryName(currentEntry) : undefined)}
+          onStart={() => (currentEntry ? void act("start", entryName(currentEntry)) : label.trim() ? void act("start") : sites.length ? setWhere("start") : void act("start"))}
+          onPlace={sites.length ? () => setWhere(active ? "change" : "start") : undefined}
+          isAdmin={isAdminUser}
           onPause={() => void act("pause")}
           onResume={() => void act("resume")}
           onEnd={() => void act("stop")}
@@ -1247,6 +1286,19 @@ export default function Clock({
 
       </section>
 
+      <StartPlace
+        open={where !== null}
+        mode={where || "start"}
+        sites={sites}
+        current={active?.label}
+        onClose={() => setWhere(null)}
+        onPick={(name) => {
+          const change = where === "change";
+          setWhere(null);
+          if (change) void moveShift(name || "");
+          else void act("start", name || "");
+        }}
+      />
       <ShiftSheet
         shift={allShifts.find((x) => x.id === sheetShiftId) || null}
         onClose={() => setSheetShiftId(null)}

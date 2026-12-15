@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import PlaceCover, { placeQuery } from "../PlaceCover";
 import { DueList } from "../DuePopup";
 import OnSite from "../OnSite";
@@ -54,6 +55,17 @@ const NOTICE_UNIT: Record<string, [string, string]> = {
  * Pläne, Aufgaben, Verlauf, Material & Hinweise, Zahlen). Alles steht
  * auf den echten Daten; bearbeitet wird im Drag-Sheet (Stift).
  */
+/** Selbst hier anfangen: springt auf Heute und startet sofort (Stefan, 15.12.2026). */
+export function StartHere({ name }: { name: string }) {
+  const { t } = useT();
+  return (
+    <button type="button" className="obj-go press" onClick={() => window.dispatchEvent(new CustomEvent("schifta:start-at", { detail: { name, now: true } }))}>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 4.9v14.2a1 1 0 0 0 1.53.85l11.2-7.1a1 1 0 0 0 0-1.7L9.53 4.05A1 1 0 0 0 8 4.9z" /></svg>
+      {t("task.startShiftHere")}
+    </button>
+  );
+}
+
 export default function ObjectFileView({ id, onGone }: { id: string; onGone: () => void }) {
   const [data, setData] = useState<ObjectDetail | null>(null);
   const [error, setError] = useState("");
@@ -194,6 +206,7 @@ export default function ObjectFileView({ id, onGone }: { id: string; onGone: () 
             )}
           </div>
         )}
+        <StartHere name={site.name} />
         <p className="obj-summary obj-summary-lg">{data.summary.join(" ")}</p>
         <div className="obj-tags">{tags}</div>
         <a href={mapsRoute(site)} target="_blank" rel="noreferrer" className="task-card obj-card obj-addr press flex items-center gap-3 rounded-[20px] px-4 py-3">

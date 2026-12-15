@@ -1,6 +1,6 @@
 import { cleanRegion } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
-import { tarifIdOf } from "@/lib/tarif";
+import { tarifFuer, tarifIdOf } from "@/lib/tarif";
 import { readChurn, recordChurn, churnLabel } from "@/lib/churn";
 import { randomUUID } from "crypto";
 import { billingOn, cancelPlan } from "@/lib/billing";
@@ -95,6 +95,8 @@ export async function GET() {
       sites: leads ? company.sites || [] : (company.sites || []).map(({ clientEmail: _c, ...rest }) => rest),
       industry: company.industry,
       tarif: tarifIdOf(company),
+      // Was für mich selbst gilt (eigenes Plus zählt nur für mich).
+      meinTarif: tarifFuer(me, company),
       tarifSeit: company.tarifSeit,
       ultraJemals: company.ultraJemals,
       ultraRabattProzent: company.ultraRabattProzent,

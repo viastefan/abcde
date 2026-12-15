@@ -117,6 +117,20 @@ export function tarifIdOf(company: { tarif?: string } | null | undefined): Tarif
   return "free";
 }
 
+const RANG: Record<TarifId, number> = { free: 0, team: 1, ultra: 2 };
+
+/**
+ * Was für eine Person gilt (Stefan, 15.12.2026): der Tarif der Firma, in der
+ * sie arbeitet. Wer eingeladen ist, braucht also kein eigenes Abo. Hat die
+ * Person selbst Plus gebucht, gilt das bessere von beiden, aber nur für sie:
+ * Admin und Kollegen bekommen davon nichts ab.
+ */
+export function tarifFuer(user: { eigenerTarif?: string } | null | undefined, company: { tarif?: string } | null | undefined): TarifId {
+  const firma = tarifIdOf(company);
+  const eigen = tarifIdOf({ tarif: user?.eigenerTarif });
+  return RANG[eigen] > RANG[firma] ? eigen : firma;
+}
+
 /** Auto-Einteilung ist Ultra-exklusiv (Stefan, 11.12.2026, 20:27 Uhr). */
 export function hatAutoEinteilung(company: { tarif?: string } | null | undefined): boolean {
   return tarifIdOf(company) === "ultra";

@@ -73,7 +73,7 @@ const ACTIONS: Action[] = [
   { label: "Meine nächste Schicht", prompt: "Wann ist meine nächste Schicht?", icon: "sanduhr", tone: "coral", min: "free", worker: true },
 ];
 
-export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** Satz aus dem Eingabefeld unten — wird gleich gefragt. */ initial?: string }) {
+export default function AiControl({ isAdmin, initial, dock = false }: { isAdmin: boolean; /** Feste Spalte am Desktop (AvenDock). */ dock?: boolean; /** Satz aus dem Eingabefeld unten — wird gleich gefragt. */ initial?: string }) {
   const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [model, setModel] = useState<boolean | null>(null);
   const [text, setText] = useState("");
@@ -213,10 +213,10 @@ export default function AiControl({ isAdmin, initial }: { isAdmin: boolean; /** 
   const examples = (isAdmin ? EXAMPLES[tarif] : ["Wann ist meine nächste Schicht?", "Welche Aufgaben habe ich heute?", "Wie viele Stunden habe ich diese Woche gearbeitet?"]).slice(0, 3);
 
   // Ab zehn Nachrichten wird aus dem Blatt eine eigene Seite (Stefan, 15.12.2026).
-  const page = log.length >= 10;
+  const page = !dock && log.length >= 10;
   const view = (
     <div
-      className={`aik ${drag ? "is-drag" : ""} ${page ? "is-page" : ""} ${reply ? "is-talk" : ""}`}
+      className={`aik ${drag ? "is-drag" : ""} ${page ? "is-page" : ""} ${reply ? "is-talk" : ""} ${dock ? "is-dock" : ""}`}
       onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDrag(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrag(false); }}
       onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); setDrag(false); attach(e.dataTransfer.files); }}

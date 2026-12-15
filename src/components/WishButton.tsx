@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Sheet from "./Sheet";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Live-Anpassung in der App (Stefan, 13.12.2026): eine kleine, ruhige
@@ -17,14 +18,10 @@ type Wish = {
   createdAt: string;
 };
 
-const STATUS: Record<Wish["status"], { t: string; cls: string }> = {
-  eingegangen: { t: "Eingegangen", cls: "bg-paper text-soft" },
-  in_arbeit: { t: "In Arbeit", cls: "bg-ink text-paper" },
-  live: { t: "Live", cls: "wish-live text-white" },
-  abgelehnt: { t: "Nicht geplant", cls: "bg-paper text-soft" },
-};
+const KINDS = [["1", "zauber"], ["2", "wischmop"], ["3", "sanduhr"]] as const;
 
 export default function WishButton() {
+  const { t: tr } = useT();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,12 +57,12 @@ export default function WishButton() {
     const d = await res?.json().catch(() => null);
     setBusy(false);
     if (!res?.ok) {
-      setMsg({ ok: false, t: d?.error || "Gerade nicht gesendet. Bitte gleich noch einmal." });
+      setMsg({ ok: false, t: d?.error || tr("wsh.fail") });
       return;
     }
     setText("");
     setWishes((w) => [d.wish, ...(w || [])]);
-    setMsg({ ok: true, t: "Danke, dein Wunsch ist bei uns. Hier siehst du, wo er steht." });
+    setMsg({ ok: true, t: tr("wsh.ok") });
   }
 
   return (
@@ -74,7 +71,7 @@ export default function WishButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Wunsch an Schifta"
-        title="Fehlt dir etwas? Wunsch an Schifta"
+        title={tr("wsh.title")}
         className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink/[.06] text-soft transition hover:text-ink active:scale-90"
       >
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -82,63 +79,61 @@ export default function WishButton() {
         </svg>
       </button>
 
-      <Sheet open={open} onClose={() => setOpen(false)} label="Wunsch an Schifta">
-        <div className="pb-4">
-          {/* Stefan, 13.12.2026: Frage als weiße Überschrift oben, darunter
-              ein großes ruhiges Feld; der Senden-Button kommt erst, wenn
-              etwas dasteht. */}
-          <h2 className="wsh-h2 pr-12">Fehlt dir etwas?</h2>
-          <p className="wsh-sub">
-            Schreib es auf, wir bauen es ein.
-            {tarif === "free" ? " Umgesetzt wird in Plus und Ultra." : tarif === "ultra" ? " Ultra kommt zuerst dran." : ""}
-          </p>
-          <div className={`wsh-box ${text.trim() ? "has-text" : ""}`}>
-            <textarea
-              ref={field}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void send();
-              }}
-              rows={3}
-              maxLength={1500}
-              placeholder="Zum Beispiel: Urlaub per Foto vom Antrag einreichen."
-              className="wsh-ta"
-            />
-            <div className="wsh-foot" aria-hidden={!text.trim()}>
-              <span className="wsh-count">{text.trim().length < 6 ? "Noch ein paar Worte" : `${text.length} / 1500`}</span>
-              <button
-                type="button"
-                onClick={() => void send()}
-                disabled={busy || text.trim().length < 6}
-                tabIndex={text.trim() ? 0 : -1}
-                className="wsh-send"
-              >
-                {busy ? "Sendet …" : "Senden"}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
-                </svg>
-              </button>
-            </div>
+      <Sheet open={open} onClose={() => setOpen(false)} label={tr("wsh.title")}>
+        <div className="wsh">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons3d/wunsch.png" alt="" aria-hidden className="wsh-ic" />
+          <h2>{tr("wsh.title")}</h2>
+          <p className="wsh-sub">{tr("wsh.sub")} {tarif === "free" ? tr("wsh.free") : tarif === "ultra" ? tr("wsh.ultra") : ""}</p>
+
+          <div className="wsh-kinds">
+            {KINDS.map(([n, icon]) => {
+              const lead = tr(`wsh.p${n}`);
+              const on = text.startsWith(lead);
+              return (
+                <button key={n} type="button" aria-pressed={on} onClick={() => {
+                  const rest = KINDS.reduce((v, [m]) => (v.startsWith(tr(`wsh.p${m}`)) ? v.slice(tr(`wsh.p${m}`).length) : v), text);
+                  setText(on ? rest : lead + rest);
+                  field.current?.focus();
+                }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/icons3d/${icon}.png`} alt="" aria-hidden />
+                  {tr(`wsh.k${n}`)}
+                </button>
+              );
+            })}
           </div>
-          {msg && (
-            <p className={`mt-3 rounded-[16px] px-4 py-3 text-[15px] font-semibold ${msg.ok ? "bg-live/15 text-live" : "bg-danger/10 text-danger"}`}>{msg.t}</p>
-          )}
+
+          <textarea
+            ref={field}
+            className="wsh-field"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void send();
+            }}
+            rows={4}
+            maxLength={1500}
+            placeholder={tr("wsh.ph")}
+            aria-label={tr("wsh.title")}
+          />
+          <button type="button" className="wsh-go" onClick={() => void send()} disabled={busy || text.trim().length < 6}>
+            {busy ? tr("wsh.busy") : tr("wsh.send")}
+          </button>
+          {msg && <p className={`wsh-msg ${msg.ok ? "is-ok" : ""}`} role="status">{msg.t}</p>}
 
           {wishes && wishes.length > 0 && (
-            <ul className="mt-6 space-y-2.5">
-              {wishes.map((w) => (
-                <li key={w.id} className="rounded-[20px] bg-fill px-4 py-3.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="min-w-0 flex-1 text-[16px] font-bold leading-snug">{w.shape?.titel || w.text}</p>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[14px] font-bold ${STATUS[w.status].cls}`}>{STATUS[w.status].t}</span>
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-[14px] font-semibold text-soft">
-                    {w.shape?.satz || new Date(w.createdAt).toLocaleDateString("de-DE", { day: "numeric", month: "long" })}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <section className="wsh-mine">
+              <h3>{tr("wsh.mine")}</h3>
+              <ul>
+                {wishes.map((w) => (
+                  <li key={w.id}>
+                    <span><b>{w.shape?.titel || w.text}</b>{w.shape?.satz || new Date(w.createdAt).toLocaleDateString("de-DE", { day: "numeric", month: "long" })}</span>
+                    <em className={`is-${w.status}`}>{tr(`wsh.${w.status}`)}</em>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </div>
       </Sheet>

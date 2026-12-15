@@ -18,7 +18,8 @@ import {
   abrechenbareMitarbeiter, EINRICHTUNG_EUR, einstieg, inklusive, JAHR_BEZAHLTE_MONATE, monatspreis, proKopf, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR,
   ULTRA_STAFFEL_EUR, ultraRabattFuer, type TarifId,
 } from "./tarif";
-import type { Company } from "./types";
+import type { Company, StoredUser } from "./types";
+import { findUser, saveUser } from "./auth";
 
 export type Paid = Exclude<TarifId, "free">;
 export type Interval = "month" | "year";
@@ -134,8 +135,53 @@ export async function cancelPlan(company: Company, end = true): Promise<boolean>
   return true;
 }
 
+/* ── Eigenes Plus einer einzelnen Person (gilt nur für sie) ── */
+
+const ownLive = (u: StoredUser) => Boolean(u.eigenesAbo?.subscriptionId && ["active", "trialing", "past_due"].includes(u.eigenesAbo.status || ""));
+
+export async function bookOwnPlan(user: StoredUser, origin: string): Promise<string | undefined> {
+  if (ownLive(user)) {
+    await applySubscription(await stripe().subscriptions.update(user.eigenesAbo!.subscriptionId!, { cancel_at_period_end: false }));
+    return undefined;
+  }
+  const auto = process.env.STRIPE_TAX === "auto";
+  const rate = process.env.STRIPE_TAX_RATE?.trim();
+  const session = await stripe().checkout.sessions.create({
+    mode: "subscription",
+    ...(user.eigenesAbo?.customerId ? { customer: user.eigenesAbo.customerId, customer_update: { name: "auto" as const, address: "auto" as const } } : { customer_email: user.email }),
+    line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(proKopf("team") ?? 0), recurring: { interval: "month" }, tax_behavior: "exclusive", product_data: { name: "Schifta Plus, nur für dich" } } }],
+    billing_address_collection: "required",
+    ...(auto ? { automatic_tax: { enabled: true } } : {}),
+    subscription_data: { metadata: { person: user.email.toLowerCase() }, ...(!auto && rate ? { default_tax_rates: [rate] } : {}) },
+    locale: "auto",
+    success_url: `${origin}/app?tarif=gebucht`,
+    cancel_url: `${origin}/app?tarif=abgebrochen`,
+  });
+  return session.url || undefined;
+}
+
+export async function cancelOwnPlan(user: StoredUser): Promise<boolean> {
+  if (!ownLive(user)) return false;
+  await applySubscription(await stripe().subscriptions.update(user.eigenesAbo!.subscriptionId!, { cancel_at_period_end: true }));
+  return true;
+}
+
+async function applyOwn(email: string, sub: Stripe.Subscription): Promise<void> {
+  const user = await findUser(email);
+  if (!user) return;
+  const on = ["active", "trialing", "past_due"].includes(sub.status);
+  if (!on && user.eigenesAbo?.subscriptionId && user.eigenesAbo.subscriptionId !== sub.id) return;
+  const ends = sub.cancel_at_period_end ? sub.items.data[0]?.current_period_end : null;
+  await saveUser({
+    ...user,
+    eigenerTarif: on ? "team" : undefined,
+    eigenesAbo: { customerId: typeof sub.customer === "string" ? sub.customer : sub.customer.id, subscriptionId: sub.id, status: sub.status, endsAt: ends ? new Date(ends * 1000).toISOString() : undefined },
+  });
+}
+
 /** Stand eines Abos an der Firma festhalten: die eine Stelle, die freischaltet. */
 export async function applySubscription(sub: Stripe.Subscription): Promise<void> {
+  if (sub.metadata?.person) return applyOwn(sub.metadata.person, sub);
   const companyId = sub.metadata?.companyId;
   const company = companyId ? await companyById(companyId) : null;
   if (!company) return;

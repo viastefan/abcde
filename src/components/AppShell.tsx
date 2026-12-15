@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { BRAND } from "@/lib/brand";
 import { TARIFE, preisLabelFuer, tarifIdOf, type TarifId } from "@/lib/tarif";
 import { FarbenPersonSync, RoleHaloAvatar, RoleMark } from "./RoleHalo";
+import AvenDock from "./AvenDock";
 import WishButton from "./WishButton";
 import Logo from "./Logo";
 import { roleKindOf, type RoleKind } from "@/lib/rolehalo";
@@ -196,14 +197,14 @@ const ICON3D: Record<string, string> = {
   contracts: "/icons3d/vertrag.png",
   invoices: "/icons3d/rechnung.png",
   walk: "/icons3d/rundgang.png",
-  devices: "/icons3d/geraet.png",
+  devices: "/icons3d/wischmop.png",
   documents: "/icons3d/dokumente.png",
   fortschritt: "/icons3d/pokal.png",
   assign: "/icons3d/einstellungen.png",
   settings: "/icons3d/einstellungen.png",
   objects: "/icons3d/objekte.png",
   absences: "/icons3d/sanduhr.png",
-  materials: "/icons3d/preise.png",
+  materials: "/icons3d/putzmittel.png",
   forms: "/icons3d/freigabe.png",
   earnings: "/icons3d/geld.png",
   keys: "/icons3d/schluessel.png",
@@ -1600,7 +1601,7 @@ export default function AppShell({
       setAdminEmail(data.company?.ownerEmail);
       if (data.company?.region) setActiveRegion(data.company.region);
       setFree(!data.company && data.freelance === true);
-      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.tarif, tarifSeit: data.company.tarifSeit } : null);
+      setCompanyInfo(data.company ? { name: data.company.name, logoUrl: data.company.logoUrl, industry: data.company.industry, tarif: data.company.meinTarif || data.company.tarif, tarifSeit: data.company.tarifSeit } : null);
     }
   }, []);
 
@@ -1848,9 +1849,9 @@ export default function AppShell({
   // merken, in die Schicht-Ansicht wechseln; Clock liest es beim Öffnen.
   useEffect(() => {
     const go = (e: Event) => {
-      const name = (e as CustomEvent<{ name?: string }>).detail?.name;
+      const { name, now } = (e as CustomEvent<{ name?: string; now?: boolean }>).detail || {};
       try {
-        if (name) sessionStorage.setItem("schifta:start-at", name);
+        if (name) sessionStorage.setItem(now ? "schifta:start-now" : "schifta:start-at", name);
       } catch {
         /* egal — dann wählt man das Objekt in der Ansicht. */
       }
@@ -2258,6 +2259,7 @@ export default function AppShell({
         onPlan={() => goTab("schedule")}
       />
       <AiSignHost paid={roleAnimated} />
+      {!embed && roleKind !== "client" && roleAnimated && <AvenDock isAdmin={isAdmin} />}
       <AppSearchSheet
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
@@ -2266,7 +2268,7 @@ export default function AppShell({
           ...visibleTabs.map((id) => ({ key: id as string, label: tabLabel(id), kind: "tab" as const, icon: ICON3D[id], words: TAB_WORDS[id] })),
           ...sectionItems.map((item) => ({ key: item.id as string, label: item.label, kind: "section" as const, icon: ICON3D[item.id === "inspections" ? "inspection" : item.id] })),
           { key: "forms", label: sectionTitle("forms"), kind: "section" as const, icon: "/icons3d/dokumente.png", words: "formular checkliste vorlage" },
-          { key: "materials", label: t("nav.material"), kind: "section" as const, icon: "/icons3d/geraet.png", words: "materialbestellung bestellen putzmittel" },
+          { key: "materials", label: t("nav.material"), kind: "section" as const, icon: "/icons3d/putzmittel.png", words: "materialbestellung bestellen putzmittel" },
           { key: "absences", label: t("nav.absences"), kind: "section" as const, icon: "/icons3d/kalender.png", words: "urlaub krank abwesenheit frei" },
           ...SETTINGS_TARGETS.map((s) => ({ ...s, label: t(`settings.${s.key}`) === `settings.${s.key}` ? s.label : t(`settings.${s.key}`) })),
         ]}

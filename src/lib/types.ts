@@ -65,6 +65,10 @@ export type StoredUser = {
   /** Optional seit dem passwortlosen Zugang (11.12.2026) — Altbestand behält seinen Hash, neue Konten haben keinen. */
   passwordHash?: string;
   role: UserRole;
+  /** Selbst gebuchtes Plus, gilt nur für diese Person (lib/tarif: tarifFuer). */
+  eigenerTarif?: "team";
+  /** Stripe-Abo zu `eigenerTarif`. */
+  eigenesAbo?: { customerId?: string; subscriptionId?: string; status?: string; endsAt?: string };
   /**
    * Profilbild aus dem Social-Login (Google liefert eine Bild-URL;
    * Apple liefert keins). Wird bei der Anmeldung übernommen und im

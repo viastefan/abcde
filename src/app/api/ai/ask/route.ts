@@ -23,7 +23,7 @@ import { NextResponse } from "next/server";
 import { entryConflicts, loadPeople, planningSettings } from "@/lib/assignment";
 import { callAnthropic, TASK_TIER, textOf } from "@/lib/ai/config";
 import { SCHIFTA_MASTER_PROMPT } from "@/lib/ai/master-prompt";
-import { aiPlanOf, type AiPlan } from "@/lib/ai/plan";
+import { aiPlanFor, type AiPlan } from "@/lib/ai/plan";
 import { parseRules, type PendingAction } from "@/lib/ai/rules";
 import { takeAiCall, usedToday } from "@/lib/ai/usage";
 import { recordAudit } from "@/lib/audit";
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   }
   const body = await req.json().catch(() => ({}));
   const ctx = await contextFromUser(me, company);
-  const plan = aiPlanOf(company);
+  const { plan, meter } = aiPlanFor(me, company);
 
   // ── Bestätigungs-Runde: nur gespeicherte Vorschläge derselben Person ──
   if (body.confirm === true) {
@@ -110,7 +110,7 @@ export async function POST(req: Request) {
   const resolved = await resolveAiKey(me.email);
   if (!resolved) return rulesAnswer(ctx, plan, typed, null);
 
-  if (!(await takeAiCall(company.id, plan.dailyLimit))) {
+  if (!(await takeAiCall(meter, plan.dailyLimit))) {
     return NextResponse.json(
       {
         error: plan.next
@@ -410,8 +410,8 @@ export async function GET() {
   const me = await findUser(session.email);
   if (!me) return NextResponse.json({ error: "Nutzer nicht gefunden." }, { status: 404 });
   const company = await companyOfUser(me);
-  const plan = aiPlanOf(company);
-  const used = company ? await usedToday(company.id) : 0;
+  const { plan, meter } = aiPlanFor(me, company);
+  const used = company ? await usedToday(meter) : 0;
   const key = await resolveAiKey(me.email);
   return NextResponse.json({ plan: planInfo(plan), usedToday: used, model: Boolean(key), source: key?.source || null });
 }

@@ -9,6 +9,7 @@
  */
 import { randomUUID } from "crypto";
 import { aiPlanOf, tarifForTool } from "../ai/plan";
+import { tarifFuer } from "../tarif";
 import { TARIFE } from "../tarif";
 import { findUser } from "../auth";
 import { viewAs } from "../employers";
@@ -757,7 +758,7 @@ export async function runTool(
   if (name === "schifta_report" && !ctx.client) {
     return { ok: false, data: { error: "Nur über eine KI-Verbindung." }, summary: "Bericht nur über eine KI-Verbindung." };
   }
-  if (name !== "schifta_report" && !aiPlanOf(ctx.company).tools.includes(name)) {
+  if (name !== "schifta_report" && !aiPlanOf({ tarif: tarifFuer(ctx.user, ctx.company) }).tools.includes(name)) {
     const need = TARIFE[tarifForTool(name)].name;
     const error = `Das kann die KI ab dem Tarif ${need}.`;
     return { ok: false, data: { error, upgrade: tarifForTool(name) }, summary: error };
