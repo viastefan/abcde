@@ -18,12 +18,12 @@ struct QuickAccessStrip: View {
                 item("i3d-kalender", T("Abwesenheit")) { AbsencesView() }
                 item("i3d-preise", T("Material")) { MaterialNativeView() }
                 item("i3d-aufgaben", T("Aufgaben")) { TasksView(embedded: true) }
-                item("i3d-vertrag", T("Formulare")) { web(T("Formulare"), section: "forms") }
+                item("i3d-freigabe", T("Formulare")) { web(T("Formulare"), section: "forms") }
                 item("i3d-pokal", T("Punkte")) { RewardsView() }
                 item("i3d-dokumente", T("Dokumente")) { DocumentsNativeView() }
                 if isLead {
                     item("i3d-vertrag", T("Verträge")) { ContractsNativeView() }
-                    item("i3d-preise", T("Rechnungen")) { InvoicesNativeView() }
+                    item("i3d-rechnung", T("Rechnungen")) { InvoicesNativeView() }
                     item("i3d-uhr", T("Löhne")) { PayrollAdminView() }
                     item("i3d-kontrolle", T("Kontrolle")) { InspectionsNativeView() }
                     item("i3d-rundgang", T("Rundgang")) { web(T("Begehung"), section: "walk") }
@@ -34,15 +34,14 @@ struct QuickAccessStrip: View {
         .padding(.horizontal, -Metrics.pagePadding)
     }
 
-    /// 3D-Zeichen ohne Fläche: dezent grau mit einem Hauch Orange.
+    /// 3D-Zeichen wie in „Mehr" (Stefan, 15.12.2026): frei stehend, ohne Fläche.
     private func item<D: View>(_ image: String, _ title: String, @ViewBuilder destination: @escaping () -> D) -> some View {
         NavigationLink { destination() } label: {
-            VStack(spacing: 5) {
-                Image(image).resizable().scaledToFit().frame(width: 50, height: 50)
-                    .saturation(0.55).brightness(0.14).colorMultiply(Color(hex: 0xFFD2AE))
-                Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.8)
+            VStack(spacing: 6) {
+                Image(image).resizable().scaledToFit().frame(width: 46, height: 46)
+                Text(title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
             }
-            .frame(width: 80).contentShape(Rectangle())
+            .frame(width: 76).contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
     }

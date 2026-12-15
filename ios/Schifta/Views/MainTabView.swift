@@ -92,6 +92,7 @@ struct MainTabView: View {
             }
         }
         .toolbar(AppConfig.useSidebar ? .hidden : .automatic, for: .tabBar)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .overlay(alignment: .bottom) { if state.lens != .client { MiniSearch() } }
     }
 

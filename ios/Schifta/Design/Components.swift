@@ -233,7 +233,7 @@ struct Avatar: View {
                 fallback
             }
         }
-        .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.tarif == "ultra") } }
+        .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.tarif == "ultra", url: photoURL) } }
         .accessibilityHidden(true)
     }
 }
@@ -244,26 +244,51 @@ struct Avatar: View {
 struct ProRing: View {
     let size: CGFloat
     var ultra: Bool = false
-    @State private var breathe = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var url: URL? = nil
+    @State private var tones: [Color] = []
 
     var body: some View {
-        let glow = size * 1.4
-        ZStack {
-            Circle()
-                .fill(LinearGradient(colors: ultra
-                    ? [Color(hex: 0x7B5CFF), Color(hex: 0x2FA8FF)]
-                    : [Color(hex: 0xF08A4B), Color(hex: 0xF2C230).opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: glow, height: glow)
-                .blur(radius: size * 0.28)
-                .opacity(ultra ? (breathe ? 0.52 : 0.34) : 0.2)
+        Circle()
+            .fill(LinearGradient(colors: tones.isEmpty ? [Palette.faint.opacity(0.5)] : tones, startPoint: .topLeading, endPoint: .bottomTrailing))
+            .frame(width: size * 1.3, height: size * 1.3)
+            .blur(radius: size * 0.2)
+            .opacity(tones.isEmpty ? 0 : (ultra ? 0.42 : 0.26))
+            .frame(width: size, height: size)
+            .allowsHitTesting(false)
+            .task(id: url) {
+                guard let url else { return }
+                let cols = await AvatarTones.shared.tones(url)
+                withAnimation(.easeOut(duration: 0.6)) { tones = cols }
+            }
+    }
+}
+
+/// Farben aus dem Profilbild (oben/unten gemittelt), damit der Schein zum Bild passt.
+actor AvatarTones {
+    static let shared = AvatarTones()
+    private var cache: [URL: [Color]] = [:]
+
+    func tones(_ url: URL) async -> [Color] {
+        if let hit = cache[url] { return hit }
+        guard let (data, _) = try? await URLSession.shared.data(from: url), let img = UIImage(data: data)?.cgImage else { return [] }
+        var px = [UInt8](repeating: 0, count: 2 * 2 * 4)
+        let ok: Bool = px.withUnsafeMutableBytes { buf in
+            guard let ctx = CGContext(data: buf.baseAddress, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 8, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.interpolationQuality = .medium
+            ctx.draw(img, in: CGRect(x: 0, y: 0, width: 2, height: 2))
+            return true
         }
-        .frame(width: size, height: size)
-        .allowsHitTesting(false)
-        .onAppear {
-            guard ultra, !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 3.6).repeatForever(autoreverses: true)) { breathe = true }
+        guard ok else { return [] }
+        func c(_ i: Int) -> Color {
+            // Etwas sättigen, damit graue Bilder nicht matt wirken.
+            let u = UIColor(red: CGFloat(px[i]) / 255, green: CGFloat(px[i + 1]) / 255, blue: CGFloat(px[i + 2]) / 255, alpha: 1)
+            var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            u.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+            return Color(hue: Double(h), saturation: Double(min(1, s * 1.35 + 0.08)), brightness: Double(max(0.55, b)))
         }
+        let out = [c(0), c(12)]
+        cache[url] = out
+        return out
     }
 }
 
@@ -279,6 +304,26 @@ struct RowLabel: View {
         "doc.text.fill": "i3d-dokumente",
         "hand.raised.fill": "i3d-kontrolle",
         "envelope.fill": "i3d-chat",
+        // Alle Zeilen in „Mehr" als 3D-Zeichen, gleiche Familie wie am Desktop (15.12.2026).
+        "star.circle.fill": "i3d-pokal",
+        "eurosign.circle": "i3d-preise",
+        "eurosign.circle.fill": "i3d-preise",
+        "banknote": "i3d-rechnung",
+        "key": "i3d-freigabe",
+        "key.fill": "i3d-freigabe",
+        "airplane": "i3d-kalender",
+        "dot.radiowaves.left.and.right": "i3d-team",
+        "person.2.fill": "i3d-team",
+        "lightbulb.fill": "i3d-zauber",
+        "lifepreserver.fill": "i3d-chat",
+        "square.and.arrow.up": "i3d-dokumente",
+        "location.fill": "i3d-rundgang",
+        "gearshape.fill": "i3d-einstellungen",
+        "iphone": "i3d-geraet",
+        "house.fill": "i3d-home",
+        "doc.plaintext.fill": "i3d-rechnung",
+        "signature": "i3d-vertrag",
+        "chart.bar": "i3d-preise",
     ]
     let symbol: String
     let title: String
@@ -495,10 +540,12 @@ struct SoftScrollEdges: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content
-                .scrollEdgeEffectStyle(.soft, for: .all)
+                .scrollEdgeEffectStyle(.soft, for: .bottom)
+                .scrollEdgeEffectHidden(true, for: .top)
                 .toolbarBackground(.hidden, for: .navigationBar)
+                .overlay(alignment: .top) { GlassTopEdge() }
         } else {
-            content
+            content.overlay(alignment: .top) { GlassTopEdge() }
         }
     }
 }
@@ -536,4 +583,26 @@ struct PageTitleText: View {
 
 extension View {
     func pageTitle(_ title: String) -> some View { modifier(PageTitleModifier(title: title)) }
+}
+
+
+/// Oberer Rand als Glas (Stefan, 15.12.2026): Inhalt verschwimmt beim Scrollen
+/// unter dem Kopf wie hinter Milchglas, statt weiß/schwarz auszublenden.
+struct GlassTopEdge: View {
+    var body: some View {
+        GeometryReader { geo in
+            // Nur im Kopfbereich (nie über dem Inhalt): oben 100 % Glas, ab der halben
+            // Kopfhöhe 0 %. In Pop-ups ohne Kopf gar nichts — dort wird nichts überdeckt.
+            let top = geo.safeAreaInsets.top
+            if top > 40 {
+                Rectangle().fill(.ultraThinMaterial)
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.35), .init(color: .clear, location: 0.8)], startPoint: .top, endPoint: .bottom))
+                    .frame(height: top)
+                    .offset(y: -top)
+            }
+        }
+        .frame(height: 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
 }

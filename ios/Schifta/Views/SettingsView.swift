@@ -264,7 +264,7 @@ struct SettingsView: View {
                         NavigationLink {
                             PayrollAdminView()
                         } label: {
-                            RowLabel(symbol: "eurosign.circle", title: T("Löhne"), showsChevron: true)
+                            RowLabel(symbol: "banknote", title: T("Löhne"), showsChevron: true)
                                 .padding(.horizontal, 12)
                         }
                         NavigationLink {

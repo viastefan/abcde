@@ -43,37 +43,109 @@ struct TodayContainer: View {
 
     private var doneCount: Int { entries.filter { status($0) == .done }.count }
 
+    @ObservedObject private var siteColors = SiteIconStore.shared
+    @State private var dayDone = false
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             header
-            if entries.count > 0 { plan }
-            ShiftCard(
-                shift: state.activeShift,
-                next: current,
-                more: 0,
-                sites: state.sites,
-                selectedSite: $selectedSite,
-                busy: state.busyShift,
-                onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd
-            )
-            .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-            .onTapGesture {
-                if state.activeShift != nil { onOpen(.active) }
-                else if let e = current { onOpen(.entry(e)) }
-                else { onOpen(.idle) }
+            ForEach(entries) { e in
+                let st = status(e)
+                if current?.id == e.id && st != .done {
+                    ShiftCard(
+                        shift: state.activeShift,
+                        next: e,
+                        more: 0,
+                        sites: state.sites,
+                        selectedSite: $selectedSite,
+                        busy: state.busyShift,
+                        onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd
+                    )
+                    .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .onTapGesture {
+                        if state.activeShift != nil { onOpen(.active) } else { onOpen(.entry(e)) }
+                    }
+                    .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
+                } else {
+                    row(e, st)
+                }
+            }
+            if entries.isEmpty {
+                ShiftCard(shift: state.activeShift, next: nil, more: 0, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
+                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
+                    .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                    .onTapGesture { onOpen(state.activeShift != nil ? .active : .idle) }
+            }
+            if !entries.isEmpty && doneCount == entries.count {
+                HStack(spacing: 12) {
+                    Image(systemName: "checkmark.seal.fill").font(.system(size: 22, weight: .bold)).foregroundStyle(Palette.live)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("Heute ist alles erledigt")).font(Typo.strong).foregroundStyle(Palette.ink)
+                        Text(T("Alle Zeiten sind eingetragen und an die Leitung gemeldet.")).font(Typo.small).foregroundStyle(Palette.soft)
+                    }
+                }
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
         }
-        .padding(14)
+        .padding(12)
         .background {
-            ZStack {
-                Palette.surface
-                LinearGradient(colors: [Palette.live.opacity(0.10), Palette.live.opacity(0.02)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
+            Palette.surface
+                .clipShape(RoundedRectangle(cornerRadius: 40, style: .continuous))
         }
         .onChange(of: current?.id) { _, _ in if let c = current, state.activeShift == nil { selectedSite = name(c) } }
         .onAppear { if let c = current, state.activeShift == nil, selectedSite == nil { selectedSite = name(c) } }
+        .onChange(of: doneCount) { old, new in
+            guard new > old, !entries.isEmpty, new == entries.count else { return }
+            let key = "schifta.dayDone." + today
+            guard !UserDefaults.standard.bool(forKey: key) else { return }
+            UserDefaults.standard.set(true, forKey: key)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) { dayDone = true }
+        }
+        .sheet(isPresented: $dayDone) {
+            DayDoneSheet(count: entries.count, names: entries.map { name($0) })
+                .presentationDetents([.medium]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
         .animation(.schifta, value: current?.id)
+        .animation(.schifta, value: doneCount)
+    }
+
+    /// Kompakte Zeile je Objekt in seiner Farbe; Tipp wählt es (die Play-Karte klappt dort auf).
+    private func row(_ e: ScheduleEntry, _ st: Status) -> some View {
+        let n = name(e)
+        let c = siteColors.color(for: n)
+        return Button {
+            guard state.activeShift == nil, st != .done else { onOpen(.entry(e)); return }
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            withAnimation(.schifta) { selectedId = e.id }
+        } label: {
+            HStack(spacing: 12) {
+                SiteBadge(name: n, size: 40)
+                    .overlay(alignment: .bottomTrailing) {
+                        if st == .done { Image(systemName: "checkmark.circle.fill").font(.system(size: 17, weight: .bold)).foregroundStyle(.white, Palette.live).offset(x: 5, y: 5) }
+                    }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(n).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    if st == .done {
+                        Text(T("Abgeschlossen · an die Leitung gemeldet")).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.live).lineLimit(1)
+                    } else if let line = state.site(forEntry: e)?.addressLine {
+                        Text(line).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 8)
+                Text(e.timeRange).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(st == .done ? Palette.faint : Palette.ink)
+                    .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                if st != .done && state.activeShift == nil {
+                    Image(systemName: "play.fill").font(.system(size: 12, weight: .heavy)).foregroundStyle(.white)
+                        .frame(width: 30, height: 30).background(c, in: Circle())
+                }
+            }
+            .padding(.horizontal, 12).padding(.vertical, 11)
+            .background(c.opacity(st == .done ? 0.06 : 0.11), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(c.opacity(st == .done ? 0 : 0.25), lineWidth: 1))
+            .opacity(st == .done ? 0.8 : 1)
+        }
+        .buttonStyle(PressStyle())
     }
 
     private var header: some View {
@@ -92,43 +164,30 @@ struct TodayContainer: View {
             }
             .buttonStyle(PressStyle())
         }
-        .padding(.horizontal, 8).padding(.top, 6)
+        .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 2)
     }
+}
 
-    private var plan: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(entries.enumerated()), id: \.element.id) { i, e in
-                let st = status(e)
-                let isCurrent = current?.id == e.id
-                Button {
-                    guard state.activeShift == nil, st != .done else { return }
-                    withAnimation(.schifta) { selectedId = e.id }
-                } label: {
-                    HStack(spacing: 14) {
-                        ZStack {
-                            Circle().stroke(st == .done ? Palette.live : (isCurrent ? Palette.live : Palette.faint), lineWidth: 2.5).frame(width: 26, height: 26)
-                            if st == .done { Circle().fill(Palette.live).frame(width: 26, height: 26); Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(.white) }
-                            else if st == .running { Circle().fill(Palette.live).frame(width: 10, height: 10) }
-                        }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name(e)).font(Typo.strong).foregroundStyle(st == .done ? Palette.faint : Palette.ink)
-                                .strikethrough(st == .done, color: Palette.faint)
-                                .lineLimit(2).minimumScaleFactor(0.85)
-                            if let line = state.site(forEntry: e)?.addressLine { Text(line).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
-                        }
-                        Spacer(minLength: 8)
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(e.timeRange).font(Typo.small.weight(.bold)).monospacedDigit().foregroundStyle(st == .done ? Palette.faint : Palette.ink)
-                                .lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                            if st == .running { Text(T("Läuft")).font(.system(size: 12, weight: .heavy)).foregroundStyle(Palette.live) }
-                        }
-                    }
-                    .padding(.horizontal, 12).padding(.vertical, 12)
-                    .background(isCurrent && st != .done ? Palette.live.opacity(0.12) : Color.clear, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                if i < entries.count - 1 { Divider().padding(.leading, 52).opacity(0.5) }
-            }
+/// Pop-up nach dem letzten Objekt des Tages.
+struct DayDoneSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let count: Int
+    let names: [String]
+    var body: some View {
+        VStack(spacing: 16) {
+            IrisOrb(size: 70, speaking: true).padding(.top, 30)
+            Text(T("Geschafft. Heute ist alles erledigt.")).font(.system(size: 26, weight: .heavy)).tracking(-0.6).multilineTextAlignment(.center).foregroundStyle(Palette.ink)
+            Text(T("%d Objekte abgeschlossen. Deine Zeiten sind eingetragen und an die Leitung weitergeleitet.", count))
+                .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
+            HStack(spacing: 8) { ForEach(names.prefix(5), id: \.self) { SiteBadge(name: $0, size: 30) } }
+            Spacer(minLength: 0)
+            Button { dismiss() } label: {
+                Text(T("Feierabend")).font(.system(size: 19, weight: .heavy)).foregroundStyle(Palette.startGlyph)
+                    .frame(maxWidth: .infinity, minHeight: 58).background(Palette.ink, in: Capsule())
+            }.buttonStyle(PressStyle())
         }
+        .padding(.horizontal, Metrics.pagePadding).padding(.bottom, 20)
+        .pageBackground()
+        .onAppear { UINotificationFeedbackGenerator().notificationOccurred(.success) }
     }
 }

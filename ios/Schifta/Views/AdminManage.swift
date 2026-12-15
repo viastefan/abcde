@@ -13,6 +13,8 @@ struct SiteEditorSheet: View {
     @State private var name = ""
     @State private var address = ""
     @State private var note = ""
+    @State private var icon = ""
+    @State private var color: UInt32 = 0
     @State private var photoItem: PhotosPickerItem?
     @State private var photoData: Data?
     @State private var busy = false
@@ -49,7 +51,14 @@ struct SiteEditorSheet: View {
 
                     VStack(alignment: .leading, spacing: 10) {
                         label(T("Name"))
-                        TextField(T("z. B. Praxis Dr. Sommer"), text: $name).fieldStyle().disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
+                        HStack(spacing: 12) {
+                            SiteBadgePreview(kind: SiteIconKind.by(icon) ?? SiteIconKind.guess(name), color: color)
+                            TextField(T("z. B. Praxis Dr. Sommer"), text: $name).fieldStyle().disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
+                        }
+                        label(T("Icon"))
+                        SiteIconPicker(selection: Binding(get: { icon.isEmpty ? SiteIconKind.guess(name).id : icon }, set: { icon = $0 }))
+                        label(T("Farbe"))
+                        SiteColorPicker(selection: Binding(get: { color == 0 ? (SiteIconKind.by(icon) ?? SiteIconKind.guess(name)).color : color }, set: { color = $0 }))
                         label(T("Adresse"))
                         TextField(T("Straße, PLZ Ort"), text: $address, axis: .vertical).lineLimit(1...3).fieldStyle()
                         label(T("Hinweis fürs Team"))
@@ -70,7 +79,7 @@ struct SiteEditorSheet: View {
             .pageBackground()
             .scrollDismissesKeyboard(.interactively)
             .onAppear {
-                if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? "" }
+                if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0 }
             }
         }
     }
@@ -87,8 +96,14 @@ struct SiteEditorSheet: View {
             if !address.trimmingCharacters(in: .whitespaces).isEmpty { body["address"] = address.trimmingCharacters(in: .whitespaces) }
             if !note.trimmingCharacters(in: .whitespaces).isEmpty { body["note"] = note.trimmingCharacters(in: .whitespaces) }
             if let d = photoData, let url = PhotoEncoder.dataURL(from: d, maxSide: 1400, quality: 0.75) { body["imageDataUrl"] = url }
+            let chosen = icon.isEmpty ? SiteIconKind.guess(name).id : icon
+            body["icon"] = chosen
+            let chosenColor = color == 0 ? (SiteIconKind.by(chosen) ?? SiteIconKind.guess(name)).color : color
+            body["color"] = SiteIconStore.hexString(chosenColor)
             do {
                 let _: Ignore = try await state.api.request("POST", "api/sites", body: body)
+                SiteIconStore.shared.set(name.trimmingCharacters(in: .whitespaces), chosen)
+                SiteIconStore.shared.setColor(name.trimmingCharacters(in: .whitespaces), chosenColor)
                 await state.refreshAll()
                 onDone()
                 dismiss()
@@ -391,5 +406,17 @@ struct PayrollAdminView: View {
         if let month { q["month"] = month }
         if let r: PayrollResponse = try? await state.api.get("api/wages", query: q) { res = r; if month == nil { month = r.month } }
         loaded = true
+    }
+}
+
+
+struct SiteBadgePreview: View {
+    let kind: SiteIconKind
+    var color: UInt32 = 0
+    var body: some View {
+        Image(systemName: kind.symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(.white)
+            .frame(width: 54, height: 54)
+            .background(Color(hex: color == 0 ? kind.color : color), in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+            .animation(.schifta, value: kind.id)
     }
 }

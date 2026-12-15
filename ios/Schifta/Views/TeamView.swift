@@ -1,4 +1,5 @@
 import SwiftUI
+import MapKit
 import UIKit
 
 /// Team der Firma. Daten: `GET /api/company` (Mitglieder mit Rolle).
@@ -149,12 +150,6 @@ struct SitesView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                if state.lens == .admin {
-                    Button { creating = true } label: {
-                        Label(T("Neues Objekt anlegen"), systemImage: "plus").font(.system(size: 16, weight: .heavy)).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 52).background(Palette.live, in: Capsule())
-                    }.buttonStyle(PressStyle())
-                }
                 if items.isEmpty {
                     EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: T("Objekte sind die Orte, an denen gearbeitet wird. Die Leitung legt sie an."))
                 }
@@ -188,15 +183,11 @@ struct SitesView: View {
         return HStack(spacing: 12) {
             Button { selected = r } label: {
                 HStack(alignment: .center, spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.live.opacity(0.12))
-                        if let url = absoluteURL(rec?.imageUrl ?? r.imageUrl) {
-                            AsyncImage(url: url) { ph in if let img = ph.image { img.resizable().scaledToFill() } else { Image("i3d-objekte").resizable().scaledToFit().padding(12) } }
-                        } else {
-                            Image("i3d-objekte").resizable().scaledToFit().padding(12)
-                        }
-                    }
-                    .frame(width: 68, height: 68).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    PlaceImage(name: item.name, imageUrl: rec?.imageUrl ?? r.imageUrl,
+                               coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
+                               size: CGSize(width: 200, height: 200))
+                        .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        .overlay(alignment: .bottomTrailing) { SiteBadge(name: item.name, size: 24).offset(x: 6, y: 6) }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.name).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
                         if let address = item.address, !address.isEmpty {
@@ -248,6 +239,7 @@ struct SitesView: View {
         if let res: SitesResponse = try? await state.api.get("api/sites", cacheKey: "sites") {
             let fresh = res.sites?.items ?? []
             if fresh != records { records = fresh }
+            for s in fresh { if let i = s.icon, !i.isEmpty { SiteIconStore.shared.set(s.name, i) }; if let c = SiteIconStore.parse(s.color) { SiteIconStore.shared.setColor(s.name, c) } }
         }
         if state.lens == .admin, let o: ObjectsResponse = try? await state.api.get("api/objects", cacheKey: "objects") { rows = o.objects ?? [] }
         await company

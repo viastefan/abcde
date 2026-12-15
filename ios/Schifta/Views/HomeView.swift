@@ -98,7 +98,7 @@ struct HomeView: View {
                         }
                     }
 
-                    if state.lens != .client { QuickAccessStrip(isLead: isLead).padding(.top, -16) }
+                    if state.lens != .client { QuickAccessStrip(isLead: isLead).padding(.top, 4) }
                     if isLead && !overview.isEmpty { TeamCard(members: overview) }
 
                     TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
@@ -155,6 +155,7 @@ struct HomeView: View {
             }
             .task {
                 await loadGreeting()
+                await SiteIconStore.shared.load(state)
             }
             .task {
                 if let cached = state.api.cached(AdminOverview.self, key: "overview") {
@@ -340,30 +341,31 @@ struct TeamCard: View {
         NavigationLink {
             LiveView(embedded: true)
         } label: {
-            Card(padding: 20) {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Text(T("Team"))
-                            .font(.system(size: 22, weight: .heavy))
-                            .foregroundStyle(Palette.ink)
-                        Spacer()
-                        HStack(spacing: 6) {
-                            StatusDot(color: live.isEmpty ? Palette.faint : Palette.live, size: 8)
-                            Text(live.isEmpty ? T("Niemand live") : T("%d von %d live", live.count, members.count))
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(live.isEmpty ? Palette.soft : Palette.live)
-                        }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background((live.isEmpty ? Palette.fill : Palette.live.opacity(0.12)), in: Capsule())
+            // Überschrift steht draußen wie bei „Aufgaben"; im Container nur die Leute.
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("Team"))
+                        .font(.system(size: 30, weight: .heavy)).tracking(-0.8)
+                        .foregroundStyle(Palette.ink)
+                    Spacer()
+                    HStack(spacing: 6) {
+                        StatusDot(color: live.isEmpty ? Palette.faint : Palette.live, size: 8)
+                        Text(live.isEmpty ? T("Niemand live") : T("%d von %d live", live.count, members.count))
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(live.isEmpty ? Palette.soft : Palette.live)
                     }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background((live.isEmpty ? Palette.fill : Palette.live.opacity(0.12)), in: Capsule())
+                }
+                Card(padding: 16) {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 14) {
                             ForEach(Array(members.sorted { ($0.active != nil ? 0 : 1) < ($1.active != nil ? 0 : 1) }.enumerated()), id: \.element.id) { i, m in
                                 VStack(spacing: 6) {
                                     Avatar(name: m.displayName, size: 54, email: m.email)
                                         .overlay(Circle().strokeBorder(m.active != nil ? Palette.live : .clear, lineWidth: 2.5).padding(-3))
-                                        .shadow(color: Color(hex: 0x963C12).opacity(appeared ? 0.14 : 0), radius: 8, y: 4)
+                                        .shadow(color: .black.opacity(appeared ? 0.08 : 0), radius: 8, y: 4)
                                     Text(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName)
                                         .font(.system(size: 14, weight: .semibold))
                                         .foregroundStyle(Palette.soft)
@@ -407,27 +409,34 @@ struct ShiftCard: View {
     let onEnd: () -> Void
 
     @ScaledMetric(relativeTo: .largeTitle) private var timerSize: CGFloat = 54
+    @ObservedObject private var siteColors = SiteIconStore.shared
+
+    /// Farbe des Objekts (Stefan, 15.12.2026): die Karte nimmt die Objektfarbe an.
+    private func tint(_ name: String?) -> Color {
+        guard let n = name, !n.isEmpty else { return Color(hex: 0xC2581F) }
+        return siteColors.color(for: n)
+    }
 
     var body: some View {
         Group {
             if let shift {
                 running(shift)
-                    .padding(24)
+                    .padding(22)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        CardWave(color: tint(shift.label), calm: shift.isPaused),
                         in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                     )
-                    .shadow(color: Color(hex: 0x963C12).opacity(0.3), radius: 22, y: 14)
+                    .shadow(color: tint(shift.label).opacity(0.3), radius: 22, y: 14)
             } else {
                 idle
                     .padding(24)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        LinearGradient(colors: [Color(hex: 0xD96D2F), Color(hex: 0xC2581F), Color(hex: 0xA3441A)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        CardWave(color: tint(next?.label ?? next?.title ?? selectedSite), calm: false),
                         in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                     )
-                    .shadow(color: Color(hex: 0x963C12).opacity(0.35), radius: 22, y: 14)
+                    .shadow(color: tint(next?.label ?? next?.title ?? selectedSite).opacity(0.32), radius: 22, y: 14)
             }
         }
         .animation(.schifta, value: shift?.status)
@@ -555,63 +564,91 @@ struct ShiftCard: View {
         if let url = comps?.url { openURL(url) }
     }
 
+    /// Laufende Schicht (Stefan, 15.12.2026): Objekt groß mit Icon oben, Status-Pille,
+    /// Arbeitszeit groß. In der Pause wird die Karte dunkel, die Arbeitszeit steht
+    /// sichtbar still und ein eigener Pausen-Block zählt mit — man sieht es sofort.
     private func running(_ shift: Shift) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 10) {
-                Circle().fill(Color.white).frame(width: 10, height: 10)
-                Text(shift.isPaused ? T("Pause") : (shift.label ?? T("Schicht läuft")))
-                    .font(Typo.title)
-                    .foregroundStyle(.white)
-                    .lineLimit(2)
-            }
-
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text(Fmt.clock(ms: shift.netMs(now: context.date)))
-                    .font(.system(size: timerSize, weight: .heavy))
-                    .monospacedDigit()
-                    .foregroundStyle(.white)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                    .accessibilityLabel(T("Arbeitszeit %@", Fmt.duration(ms: shift.netMs(now: context.date))))
+        let site = shift.label ?? ""
+        let paused = shift.isPaused
+        let accent = tint(shift.label)
+        return VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .center, spacing: 12) {
+                if !site.isEmpty { SiteBadge(name: site, size: 46, onColor: true) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(site.isEmpty ? T("Schicht") : site)
+                        .font(.system(size: 24, weight: .heavy)).tracking(-0.5)
+                        .foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
+                    Text(T("seit %@ Uhr", Fmt.time(iso: shift.startAt)))
+                        .font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.72))
+                }
+                Spacer(minLength: 8)
+                HStack(spacing: 6) {
+                    if paused { Image(systemName: "pause.fill").font(.system(size: 11, weight: .heavy)) }
+                    else { PulseDot() }
+                    Text(paused ? T("Pause") : T("Läuft")).font(.system(size: 13.5, weight: .heavy))
+                }
+                .foregroundStyle(paused ? accent : .white)
+                .padding(.horizontal, 11).padding(.vertical, 7)
+                .background(paused ? Color.white : Color.white.opacity(0.22), in: Capsule())
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("Beginn %@ Uhr", Fmt.time(iso: shift.startAt)))
-                if let label = shift.label, !label.isEmpty {
-                    Text(label)
-                }
-                if shift.isPaused, let since = shift.openBreakStart {
-                    TimelineView(.periodic(from: .now, by: 1)) { context in
-                        Text(T("Pause seit %@ Uhr · %@", Fmt.time(since), Fmt.clock(ms: max(0, context.date.timeIntervalSince(since) * 1000))))
-                            .font(Typo.strong)
-                            .foregroundStyle(.white)
-                    }
-                }
-                if shift.breakMs() >= 60_000 {
-                    Text(T("Pause gesamt %@", Fmt.duration(ms: shift.breakMs())))
+                Text(paused ? T("Arbeitszeit · angehalten") : T("Arbeitszeit"))
+                    .font(.system(size: 12.5, weight: .heavy)).textCase(.uppercase).tracking(0.4)
+                    .foregroundStyle(.white.opacity(0.6))
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    Text(Fmt.clock(ms: shift.netMs(now: context.date)))
+                        .font(.system(size: timerSize, weight: .heavy))
+                        .monospacedDigit()
+                        .foregroundStyle(.white.opacity(paused ? 0.42 : 1))
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                        .contentTransition(.numericText())
+                        .accessibilityLabel(T("Arbeitszeit %@", Fmt.duration(ms: shift.netMs(now: context.date))))
                 }
             }
-            .font(Typo.body)
-            .foregroundStyle(.white.opacity(0.85))
 
-            ShiftMapPreview(site: sites.first { $0.name.lowercased() == (shift.label ?? "").lowercased() })
+            if paused, let since = shift.openBreakStart {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    HStack(spacing: 14) {
+                        Image(systemName: "cup.and.saucer.fill").font(.system(size: 19, weight: .bold)).foregroundStyle(accent)
+                            .frame(width: 44, height: 44).background(Color.white, in: Circle())
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(T("Pause seit %@ Uhr", Fmt.time(since))).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white.opacity(0.75))
+                            Text(Fmt.clock(ms: max(0, context.date.timeIntervalSince(since) * 1000)))
+                                .font(.system(size: 28, weight: .heavy)).monospacedDigit().foregroundStyle(.white)
+                                .contentTransition(.numericText())
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(14)
+                    .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.35), lineWidth: 1))
+                }
+            }
 
-            if shift.isPaused {
-                // Pause beenden = der große Play-Knopf; danach läuft die Schicht sofort weiter.
+            HStack(spacing: 8) {
+                fact(Fmt.time(iso: shift.startAt), T("Beginn"))
+                fact(shift.breakMs() >= 60_000 ? Fmt.duration(ms: shift.breakMs()) : "–", T("Pause gesamt"))
+            }
+
+            ShiftMapPreview(site: sites.first { $0.name.lowercased() == site.lowercased() })
+
+            if paused {
                 Button(action: onResume) {
                     HStack(spacing: 12) {
-                        Image(systemName: "play.fill").font(.system(size: 22, weight: .bold))
-                        Text(T("Pause beenden")).font(.system(size: 20, weight: .heavy))
+                        Image(systemName: "play.fill").font(.system(size: 20, weight: .bold))
+                        Text(T("Weiterarbeiten")).font(.system(size: 20, weight: .heavy))
                     }
-                    .foregroundStyle(Color(hex: 0xA3441A))
-                    .frame(maxWidth: .infinity, minHeight: 64)
+                    .foregroundStyle(accent)
+                    .frame(maxWidth: .infinity, minHeight: 62)
                     .background(Color.white, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
                 Button(action: onEnd) {
                     Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Color.white.opacity(0.2), in: Capsule())
+                        .background(Color.white.opacity(0.14), in: Capsule())
                 }
                 .buttonStyle(PressStyle())
             } else {
@@ -626,10 +663,10 @@ struct ShiftCard: View {
                     .buttonStyle(PressStyle())
                     Button(action: onEnd) {
                         Group {
-                            if busy { ProgressView().tint(Color(hex: 0xA3441A)) } else { Text(T("Beenden")) }
+                            if busy { ProgressView().tint(accent) } else { Text(T("Beenden")) }
                         }
                         .font(Typo.strong)
-                        .foregroundStyle(Color(hex: 0xA3441A))
+                        .foregroundStyle(accent)
                         .frame(maxWidth: .infinity, minHeight: 56)
                         .background(Color.white, in: Capsule())
                     }
@@ -638,6 +675,27 @@ struct ShiftCard: View {
                 }
             }
         }
+        .animation(.schifta, value: paused)
+    }
+
+    private func fact(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(value).font(.system(size: 17, weight: .heavy)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
+            Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white.opacity(0.65))
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
+/// Kleiner pulsierender Punkt für „Läuft".
+struct PulseDot: View {
+    @State private var on = false
+    var body: some View {
+        Circle().fill(Color(hex: 0x7CF2A0)).frame(width: 8, height: 8)
+            .overlay(Circle().stroke(Color(hex: 0x7CF2A0).opacity(on ? 0 : 0.7), lineWidth: 2).scaleEffect(on ? 2.4 : 1))
+            .onAppear { withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) { on = true } }
     }
 }
 
@@ -759,5 +817,23 @@ struct ShiftRowCard: View {
                     .foregroundStyle(Palette.ink)
             }
         }
+    }
+}
+
+
+/// Hintergrund der Heute-Karte: Objektfarbe als ruhige Welle (Stefan, 15.12.2026).
+/// In der Pause wird sie gedämpft, damit man es sofort sieht — ohne neue Farbe.
+struct CardWave: ShapeStyle {
+    let color: Color
+    var calm: Bool = false
+    func resolve(in environment: EnvironmentValues) -> some ShapeStyle {
+        LinearGradient(
+            stops: [
+                .init(color: color.mix(with: .white, by: calm ? 0.05 : 0.14), location: 0),
+                .init(color: color, location: 0.5),
+                .init(color: color.mix(with: .black, by: calm ? 0.42 : 0.24), location: 1),
+            ],
+            startPoint: .topLeading, endPoint: .bottomTrailing
+        )
     }
 }

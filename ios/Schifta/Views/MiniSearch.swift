@@ -1,82 +1,84 @@
 import SwiftUI
 
-/// Mini-Suche unten (wie in der Festag-App): eine winzige Kapsel über der
-/// Leiste. Antippen öffnet das Feld direkt über der Tastatur, darüber die Treffer.
+/// Mini-Suche unten (wie in der Festag-App): winzige Kapsel über der Leiste.
+/// Antippen öffnet das Feld direkt über der Tastatur; darüber eine Vorschau,
+/// die sich mit jeder Eingabe ändert (Aufgaben, Objekte, Personen, Bereiche).
 struct MiniSearch: View {
     @EnvironmentObject private var state: AppState
     @State private var open = false
     @State private var query = ""
+    @State private var openTask: String?
     @FocusState private var focused: Bool
+
+    private enum Lead { case symbol(String), site(String), person(String, String?) }
 
     private struct Hit: Identifiable {
         let id: String
-        let symbol: String
+        let lead: Lead
         let title: String
         let sub: String?
+        var progress: Double? = nil
         let run: () -> Void
     }
 
-    private var hits: [Hit] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        var out: [Hit] = []
-        func go(_ r: HomeRoute) { close(); state.selectedTab = 0; state.homeRoute = r }
-        let sections: [(String, String, HomeRoute)] = [
-            (T("Aufgaben"), "checklist", .tasks), (T("Plan"), "calendar", .plan), (T("Stundenzettel"), "clock", .hours),
-            (T("Eingang"), "tray", .inbox), (T("Objekte"), "building.2", .sites), (T("Abwesenheiten"), "airplane", .absences),
-            (T("Verdienst"), "eurosign.circle", .earnings), (T("Schlüssel"), "key", .keys),
+    private var q: String { query.trimmingCharacters(in: .whitespaces).lowercased() }
+
+    private func go(_ r: HomeRoute) { close(); state.selectedTab = 0; state.homeRoute = r }
+
+    private var sections: [Hit] {
+        var list: [(String, String, HomeRoute)] = [
+            (T("Aufgaben"), "checklist", .tasks), (T("Plan"), "calendar", .plan), (T("Stundenzettel"), "clock.fill", .hours),
+            (T("Eingang"), "tray.fill", .inbox), (T("Objekte"), "building.2.fill", .sites), (T("Abwesenheiten"), "airplane", .absences),
+            (T("Verdienst"), "eurosign.circle.fill", .earnings), (T("Schlüssel"), "key.fill", .keys),
         ]
-        for s in sections where q.isEmpty || s.0.lowercased().contains(q) { out.append(Hit(id: "s-" + s.0, symbol: s.1, title: s.0, sub: nil, run: { go(s.2) })) }
-        guard !q.isEmpty else { return Array(out.prefix(5)) }
-        for t in state.tasks where (t.title ?? "").lowercased().contains(q) {
-            out.append(Hit(id: "t-" + t.id, symbol: "checkmark.circle", title: t.title ?? "", sub: T("Aufgabe"), run: { go(.tasks) }))
+        if state.lens != .admin { list.removeAll { $0.2 == .sites && false } }
+        return list.filter { q.isEmpty || $0.0.lowercased().contains(q) }
+            .map { s in Hit(id: "s-" + s.0, lead: .symbol(s.1), title: s.0, sub: nil, run: { go(s.2) }) }
+    }
+
+    private var taskHits: [Hit] {
+        let open = state.tasks.filter { $0.completedAt == nil }
+        let src = q.isEmpty ? Array(open.prefix(3)) : state.tasks.filter {
+            ($0.title ?? "").lowercased().contains(q) || ($0.siteName ?? "").lowercased().contains(q)
+                || $0.areaList.contains { ($0.label ?? "").lowercased().contains(q) }
         }
-        for s in state.sites where s.name.lowercased().contains(q) || (s.addressLine ?? "").lowercased().contains(q) {
-            out.append(Hit(id: "o-" + s.name, symbol: "building.2.fill", title: s.name, sub: s.addressLine, run: { go(.sites) }))
+        return src.prefix(5).map { t in
+            Hit(id: "t-" + t.id, lead: t.siteName.map { .site($0) } ?? .symbol("checklist"), title: t.title ?? T("Aufgabe"),
+                sub: [t.siteName, t.totalCount > 0 ? "\(t.doneCount)/\(t.totalCount)" : nil, t.isHigh ? T("Wichtig") : nil].compactMap { $0 }.joined(separator: " · "),
+                progress: t.totalCount > 0 ? Double(t.doneCount) / Double(t.totalCount) : nil,
+                run: { focused = false; openTask = t.id })
         }
-        for m in state.company?.members?.items ?? [] where m.displayName.lowercased().contains(q) || m.email.lowercased().contains(q) {
-            out.append(Hit(id: "m-" + m.email, symbol: "person.fill", title: m.displayName, sub: m.email, run: { close(); state.selectedTab = 3 }))
-        }
-        return Array(out.prefix(7))
+    }
+
+    private var siteHits: [Hit] {
+        guard !q.isEmpty else { return [] }
+        return state.sites.filter { $0.name.lowercased().contains(q) || ($0.addressLine ?? "").lowercased().contains(q) }.prefix(4)
+            .map { s in Hit(id: "o-" + s.name, lead: .site(s.name), title: s.name, sub: s.addressLine, run: { go(.sites) }) }
+    }
+
+    private var peopleHits: [Hit] {
+        guard !q.isEmpty else { return [] }
+        return (state.company?.members?.items ?? []).filter { $0.displayName.lowercased().contains(q) || $0.email.lowercased().contains(q) }.prefix(4)
+            .map { m in Hit(id: "m-" + m.email, lead: .person(m.displayName, m.email), title: m.displayName, sub: m.email, run: { close(); state.selectedTab = 3 }) }
+    }
+
+    private var groups: [(String, [Hit])] {
+        [(T("Aufgaben"), taskHits), (T("Objekte"), siteHits), (T("Personen"), peopleHits), (T("Bereiche"), Array(sections.prefix(q.isEmpty ? 4 : 6)))]
+            .filter { !$0.1.isEmpty }
     }
 
     var body: some View {
         ZStack(alignment: .bottom) {
             if open {
-                Color.black.opacity(0.18).ignoresSafeArea().onTapGesture { close() }.transition(.opacity)
+                Color.black.opacity(0.22).ignoresSafeArea().onTapGesture { close() }.transition(.opacity)
                 VStack(spacing: 8) {
-                    if !hits.isEmpty {
-                        VStack(spacing: 0) {
-                            ForEach(hits) { h in
-                                Button { h.run() } label: {
-                                    HStack(spacing: 12) {
-                                        Image(systemName: h.symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.live).frame(width: 26)
-                                        VStack(alignment: .leading, spacing: 1) {
-                                            Text(h.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
-                                            if let s = h.sub { Text(s).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
-                                        }
-                                        Spacer(minLength: 0)
-                                    }
-                                    .padding(.horizontal, 16).padding(.vertical, 11).contentShape(Rectangle())
-                                }.buttonStyle(.plain)
-                            }
-                        }
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                        .shadow(color: .black.opacity(0.12), radius: 18, y: 8)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                    }
-                    HStack(spacing: 10) {
-                        Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.soft)
-                        TextField(T("Suchen"), text: $query).focused($focused).submitLabel(.search).font(.system(size: 17, weight: .semibold))
-                        if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) } }
-                    }
-                    .padding(.horizontal, 16).frame(height: 48)
-                    .background(.regularMaterial, in: Capsule())
-                    .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
+                    results
+                    field
                 }
                 .padding(.horizontal, 14).padding(.bottom, 8)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
-                Button { withAnimation(.schifta) { open = true }; focused = true } label: {
+                Button { withAnimation(.schifta) { open = true }; DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { focused = true } } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .bold))
                         Text(T("Suchen")).font(.system(size: 12, weight: .bold))
@@ -87,16 +89,88 @@ struct MiniSearch: View {
                 }
                 .buttonStyle(PressStyle())
                 .padding(.bottom, 56)
+                .ignoresSafeArea(.keyboard)
                 .transition(.opacity)
             }
         }
         .animation(.schifta, value: open)
-        .animation(.schifta, value: query)
+        .animation(.snappy(duration: 0.22), value: query)
+        .sheet(item: Binding(get: { openTask.map { IdBox(id: $0) } }, set: { openTask = $0?.id })) { box in
+            NavigationStack { TaskDetailView(taskId: box.id) }
+                .presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .onDisappear { close() }
+        }
+    }
+
+    private struct IdBox: Identifiable { let id: String }
+
+    private var results: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 4) {
+                if groups.isEmpty {
+                    Text(T("Nichts gefunden für „%@“", query)).font(Typo.body).foregroundStyle(Palette.soft).padding(16)
+                }
+                ForEach(groups, id: \.0) { g in
+                    Text(g.0).font(.system(size: 12, weight: .heavy)).textCase(.uppercase).foregroundStyle(Palette.faint)
+                        .padding(.horizontal, 16).padding(.top, 10)
+                    ForEach(g.1) { h in row(h) }
+                }
+            }
+            .padding(.vertical, 6)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxHeight: 380)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .shadow(color: .black.opacity(0.12), radius: 18, y: 8)
+    }
+
+    private func row(_ h: Hit) -> some View {
+        Button { h.run() } label: {
+            HStack(spacing: 12) {
+                Group {
+                    switch h.lead {
+                    case .symbol(let s): Image(systemName: s).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.live).frame(width: 32, height: 32).background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    case .site(let n): SiteBadge(name: n, size: 32)
+                    case .person(let n, let e): Avatar(name: n, size: 32, email: e)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(h.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                    if let s = h.sub, !s.isEmpty { Text(s).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                }
+                Spacer(minLength: 0)
+                if let p = h.progress {
+                    ZStack {
+                        Circle().stroke(Palette.fill, lineWidth: 3.5)
+                        Circle().trim(from: 0, to: p).stroke(Palette.live, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
+                    }.frame(width: 22, height: 22)
+                } else {
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.faint)
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 8).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var field: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.soft)
+            TextField(T("Aufgaben, Objekte, Personen …"), text: $query).focused($focused).submitLabel(.search)
+                .font(.system(size: 17, weight: .semibold))
+                .onSubmit { groups.first?.1.first?.run() }
+            if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.faint) } }
+            Button { close() } label: { Text(T("Fertig")).font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.live) }
+        }
+        .padding(.horizontal, 16).frame(height: 50)
+        .background(.regularMaterial, in: Capsule())
+        .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
     }
 
     private func close() {
         focused = false
-        query = ""
         withAnimation(.schifta) { open = false }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { query = "" }
     }
 }

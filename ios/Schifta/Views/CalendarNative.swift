@@ -130,8 +130,8 @@ struct CalendarNativeView: View {
                 }
             }
             .padding(.horizontal, Metrics.pagePadding)
-            .padding(.top, 8)
-            .padding(.bottom, 40)
+            .padding(.top, 20)
+            .padding(.bottom, 120)
         }
         .pageBackground()
         .task(id: windowKey) { await load() }
@@ -439,9 +439,11 @@ struct CalendarNewEntrySheet: View {
     @State private var busy = false
     @State private var error: String?
 
-    init(date: Date, members: [CalMember], onDone: @escaping () async -> Void) {
+    init(date: Date, members: [CalMember], presetSite: String = "", presetWho: String = "", onDone: @escaping () async -> Void) {
         self.date = date; self.members = members; self.onDone = onDone
         _day = State(initialValue: date)
+        _site = State(initialValue: presetSite)
+        _who = State(initialValue: presetWho)
     }
 
     private var isLead: Bool { state.lens == .admin }
@@ -570,7 +572,7 @@ struct CalendarNewEntrySheet: View {
                                     let on = site == s.name
                                     Button { withAnimation(.schifta) { site = on ? "" : s.name } } label: {
                                         HStack(spacing: 12) {
-                                            Image(systemName: on ? "checkmark.circle.fill" : "building.2.fill").foregroundStyle(on ? Palette.live : Palette.faint).font(.system(size: 20))
+                                            SiteBadge(name: s.name, size: 34).overlay(alignment: .bottomTrailing) { if on { Image(systemName: "checkmark.circle.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(.white, Palette.live).offset(x: 5, y: 5) } }
                                             VStack(alignment: .leading, spacing: 2) {
                                                 Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink)
                                                 if let line = s.addressLine { Text(line).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }

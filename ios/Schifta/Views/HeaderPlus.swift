@@ -3,21 +3,27 @@ import SwiftUI
 /// Das „+“ rechts im Header, auf jeder Hauptseite gleich (Stefan, 15.12.2026).
 struct PlusMenu: View {
     @EnvironmentObject private var state: AppState
-    @State private var newTask = false
-    @State private var newSite = false
-    @State private var invite = false
+    @State private var hub = false
+    @State private var pending: CreateKind?
+    @State private var active: CreateKind?
+
+    /// Reihenfolge nach Seite: auf Objekte zuerst Objekt, bei Aufgaben/Plan zuerst Planung usw.
+    private var order: [CreateKind] {
+        let admin = state.lens == .admin
+        guard admin else { return [.task, .absence, .material, .message] }
+        if state.selectedTab == 2 { return [.site, .task, .plan, .invite, .absence, .material, .message] }
+        if state.selectedTab == 1 { return [.invite, .plan, .task, .site, .absence, .material, .message] }
+        if state.homeRoute == .plan { return [.plan, .task, .site, .invite, .absence, .material, .message] }
+        return [.task, .plan, .site, .invite, .absence, .material, .message]
+    }
+
+    private var calMembers: [CalMember] {
+        (state.company?.members?.items ?? []).filter { $0.memberRole != "client" }.map { CalMember(name: $0.displayName, email: $0.email, role: $0.memberRole) }
+    }
 
     var body: some View {
         if state.lens != .client {
-            Menu {
-                Button { newTask = true } label: { Label(T("Aufgabe anlegen"), systemImage: "checklist") }
-                if state.lens == .admin {
-                    Button { newSite = true } label: { Label(T("Objekt anlegen"), systemImage: "building.2") }
-                    Button { invite = true } label: { Label(T("Mitarbeiter einladen"), systemImage: "person.badge.plus") }
-                }
-                Button { state.selectedTab = 0; state.homeRoute = .absences } label: { Label(T("Abwesenheit melden"), systemImage: "airplane") }
-                Button { state.selectedTab = 3 } label: { Label(T("Nachricht schreiben"), systemImage: "bubble.left") }
-            } label: {
+            Button { UIImpactFeedbackGenerator(style: .light).impactOccurred(); hub = true } label: {
                 Image(systemName: "plus")
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(Palette.ink)
@@ -25,15 +31,36 @@ struct PlusMenu: View {
                     .background(Palette.fill, in: Circle())
                     .contentShape(Circle())
             }
+            .buttonStyle(PressStyle())
             .accessibilityLabel(T("Neu"))
-            .sheet(isPresented: $newSite) { SiteEditorSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
-            .sheet(isPresented: $invite) { InviteSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
-            .sheet(isPresented: $newTask) {
-                NewTaskSheet()
-                    .presentationDetents([.large])
+            .sheet(isPresented: $hub, onDismiss: { if let p = pending { pending = nil; go(p) } }) {
+                CreateHubSheet(order: order) { pending = $0 }
+                    .presentationDetents([.height(state.lens == .admin ? 330 : 250)])
                     .presentationDragIndicator(.visible)
                     .presentationCornerRadius(40)
             }
+            .sheet(item: $active) { kind in
+                Group {
+                    switch kind {
+                    case .task: NewTaskSheet()
+                    case .site: SiteEditorSheet()
+                    case .invite: InviteSheet()
+                    case .plan: CalendarNewEntrySheet(date: Date(), members: calMembers) { await state.refreshSchedule() }
+                    case .material: MaterialNewSheet(onDone: {})
+                    case .ai: AvenAskSheet()
+                    default: EmptyView()
+                    }
+                }
+                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            }
+        }
+    }
+
+    private func go(_ k: CreateKind) {
+        switch k {
+        case .absence: state.selectedTab = 0; state.homeRoute = .absences
+        case .message: state.selectedTab = 3
+        default: active = k
         }
     }
 }
@@ -46,8 +73,10 @@ struct NewTaskSheet: View {
     @State private var title = ""
     @State private var areasText = ""
     @State private var date = Date()
-    @State private var who = ""
+    var presetSite: String = ""
+    @State private var whoSet: Set<String> = []
     @State private var site = ""
+    @State private var days = 1
     @State private var note = ""
     @State private var busy = false
     @State private var error: String?
@@ -61,7 +90,13 @@ struct NewTaskSheet: View {
         let list = allAreas
         return list.isEmpty ? [title.trimmingCharacters(in: .whitespaces)].filter { !$0.isEmpty } : list
     }
-    private var canSave: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty && (!isLead || !who.isEmpty) }
+    /// Eine Zeile = eine Aufgabe; so legt man zehn Aufgaben in einem Rutsch an.
+    private var titles: [String] {
+        title.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "^[-•*]\\s*", with: "", options: .regularExpression) }.filter { !$0.isEmpty }
+    }
+    private var targets: [String] { isLead ? Array(whoSet) : [""] }
+    private var total: Int { titles.count * max(1, targets.count) * days }
+    private var canSave: Bool { !titles.isEmpty && (!isLead || !whoSet.isEmpty) }
 
     @State private var newArea = ""
     @State private var areas: [String] = []
@@ -104,7 +139,11 @@ struct NewTaskSheet: View {
 
                     VStack(alignment: .leading, spacing: 10) {
                         label(T("Was ist zu tun?"))
-                        TextField(T("Titel"), text: $title).fieldStyle()
+                        TextField(T("Titel – für mehrere: eine pro Zeile"), text: $title, axis: .vertical).lineLimit(1...10).fieldStyle()
+                        if titles.count > 1 {
+                            Text(T("%d Aufgaben erkannt", titles.count)).font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.live)
+                                .transition(.opacity)
+                        }
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -151,6 +190,12 @@ struct NewTaskSheet: View {
                                 DatePicker("", selection: $date, displayedComponents: .date).labelsHidden()
                             }
                         }
+                        .scrollClipDisabled()
+                        HStack(spacing: 8) {
+                            chip(T("Einmal"), selected: days == 1) { days = 1 }
+                            chip(T("5 Tage"), selected: days == 5) { days = 5 }
+                            chip(T("7 Tage"), selected: days == 7) { days = 7 }
+                        }
                     }
 
                     if isLead {
@@ -159,18 +204,21 @@ struct NewTaskSheet: View {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 10) {
                                     ForEach(people) { p in
-                                        Button { who = p.email } label: {
+                                        let on = whoSet.contains(p.email)
+                                        Button { withAnimation(.schifta) { if on { whoSet.remove(p.email) } else { whoSet.insert(p.email) } } } label: {
                                             HStack(spacing: 8) {
                                                 Avatar(name: p.displayName, size: 28, email: p.email, url: p.avatarUrl)
-                                                Text(p.displayName).font(Typo.strong).foregroundStyle(who == p.email ? .white : Palette.ink)
+                                                Text(p.displayName).font(Typo.strong).foregroundStyle(on ? .white : Palette.ink)
+                                                if on { Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(.white) }
                                             }
                                             .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
-                                            .background(who == p.email ? Palette.ink : Palette.fill, in: Capsule())
+                                            .background(on ? Palette.ink : Palette.fill, in: Capsule())
                                         }
                                         .buttonStyle(PressStyle())
                                     }
                                 }
                             }
+                            .scrollClipDisabled()
                         }
                     }
 
@@ -181,10 +229,20 @@ struct NewTaskSheet: View {
                                 HStack(spacing: 8) {
                                     chip(T("Ohne Objekt"), selected: site.isEmpty) { site = "" }
                                     ForEach(state.sites) { s in
-                                        chip(s.name, selected: site == s.name) { site = (site == s.name ? "" : s.name) }
+                                        let on = site == s.name
+                                        Button { withAnimation(.schifta) { site = on ? "" : s.name } } label: {
+                                            HStack(spacing: 8) {
+                                                SiteBadge(name: s.name, size: 28)
+                                                Text(s.name).font(Typo.strong).foregroundStyle(on ? .white : Palette.ink).lineLimit(1)
+                                            }
+                                            .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 6)
+                                            .background(on ? Palette.ink : Palette.fill, in: Capsule())
+                                        }
+                                        .buttonStyle(PressStyle())
                                     }
                                 }
                             }
+                            .scrollClipDisabled()
                         }
                     }
 
@@ -199,7 +257,7 @@ struct NewTaskSheet: View {
                     }
                     Button { save() } label: {
                         Group {
-                            if busy { ProgressView().tint(.white) } else { Text(T("Anlegen")) }
+                            if busy { ProgressView().tint(.white) } else { Text(total > 1 ? T("%d Aufgaben anlegen", total) : T("Anlegen")) }
                         }
                         .font(.system(size: 19, weight: .heavy))
                         .foregroundStyle(.white)
@@ -213,9 +271,14 @@ struct NewTaskSheet: View {
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 20)
                 .padding(.bottom, 32)
+                .animation(.schifta, value: titles.count)
             }
             .pageBackground()
             .scrollDismissesKeyboard(.interactively)
+            .onAppear {
+                if site.isEmpty, !presetSite.isEmpty { site = presetSite }
+                if !isLead { whoSet = [] }
+            }
         }
     }
 
@@ -223,22 +286,37 @@ struct NewTaskSheet: View {
         guard canSave, !busy else { return }
         busy = true
         error = nil
-        var body: [String: Any] = [
-            "title": title.trimmingCharacters(in: .whitespaces),
-            "areas": areaLabels.map { ["label": $0] },
-            "date": Fmt.dayKey(date),
-        ]
-        if isLead { body["forEmail"] = who }
-        if !site.isEmpty { body["siteName"] = site }
         let n = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !n.isEmpty { body["note"] = n }
+        let list = titles
+        let shared = areas
+        let people = targets
+        let dayCount = days
         Task {
+            var made = 0
             do {
-                _ = try await state.api.raw("POST", "api/tasks", body: body)
+                for d in 0..<dayCount {
+                    let day = Calendar.current.date(byAdding: .day, value: d, to: date) ?? date
+                    for person in people {
+                        for t in list {
+                            var body: [String: Any] = [
+                                "title": t,
+                                "areas": (list.count == 1 && !shared.isEmpty ? shared : [t]).map { ["label": $0] },
+                                "date": Fmt.dayKey(day),
+                            ]
+                            if !person.isEmpty { body["forEmail"] = person }
+                            if !site.isEmpty { body["siteName"] = site }
+                            if !n.isEmpty { body["note"] = n }
+                            _ = try await state.api.raw("POST", "api/tasks", body: body)
+                            made += 1
+                        }
+                    }
+                }
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
                 await state.refreshTasks()
                 dismiss()
             } catch {
-                self.error = state.handle(error)
+                self.error = (made > 0 ? T("%d angelegt, dann Fehler: ", made) : "") + state.handle(error)
+                await state.refreshTasks()
             }
             busy = false
         }

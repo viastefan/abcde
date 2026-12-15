@@ -422,6 +422,8 @@ struct SiteRecord: Decodable, Equatable, Identifiable {
     var address: String?
     var note: String?
     var imageUrl: String?
+    var icon: String?
+    var color: String?
 }
 
 struct SitesResponse: Decodable {
