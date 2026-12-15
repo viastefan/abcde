@@ -395,30 +395,57 @@ struct ObjectDetailView: View {
 /// darunter die Adresse. Ohne Objekt-Koordinaten zeigt sie nur den eigenen Standort.
 struct ShiftMapPreview: View {
     let site: JobSite?
+    @State private var fullscreen = false
+    @State private var position: MapCameraPosition = .automatic
 
     private var coordinate: CLLocationCoordinate2D? {
         guard let lat = site?.lat, let lng = site?.lng, !(lat == 0 && lng == 0) else { return nil }
         return CLLocationCoordinate2D(latitude: lat, longitude: lng)
     }
 
+    private var initial: MapCameraPosition {
+        if let c = coordinate { return .region(MKCoordinateRegion(center: c, latitudinalMeters: 450, longitudinalMeters: 450)) }
+        return .userLocation(fallback: .automatic)
+    }
+
+    private func map(full: Bool) -> some View {
+        Map(initialPosition: initial, interactionModes: full ? .all : [.zoom]) {
+            if let c = coordinate { Marker(site?.name ?? "", coordinate: c) }
+            UserAnnotation()
+        }
+        .mapControls {
+            MapUserLocationButton()
+            if full { MapCompass(); MapScaleView() }
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Group {
-                if let c = coordinate {
-                    Map(initialPosition: .region(MKCoordinateRegion(center: c, latitudinalMeters: 450, longitudinalMeters: 450))) {
-                        Marker(site?.name ?? "", coordinate: c)
-                        UserAnnotation()
+            map(full: false)
+                .frame(height: 170)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    Button { fullscreen = true } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                            .frame(width: 34, height: 34)
+                            .background(.black.opacity(0.45), in: Circle())
                     }
-                } else {
-                    Map(initialPosition: .userLocation(fallback: .automatic)) { UserAnnotation() }
+                    .padding(8)
+                    .accessibilityLabel(T("Karte vergrößern"))
                 }
-            }
-            .frame(height: 130)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .allowsHitTesting(false)
             if let line = site?.addressLine {
                 Label(line, systemImage: "mappin.and.ellipse")
-                    .font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                    .font(Typo.small).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
+            }
+        }
+        .fullScreenCover(isPresented: $fullscreen) {
+            NavigationStack {
+                map(full: true)
+                    .ignoresSafeArea(edges: .bottom)
+                    .navigationTitle(site?.name ?? T("Karte"))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("Fertig")) { fullscreen = false } } }
             }
         }
     }

@@ -36,13 +36,17 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
     /// oder `nil` ohne Erlaubnis bzw. ohne Fix nach acht Sekunden.
     func currentPoint() async -> [String: Any]? {
         guard isAllowed, fixContinuation == nil else { return nil }
+        // Letzter bekannter Punkt reicht, wenn er frisch ist – Start ohne Wartezeit.
+        if let last = manager.location, abs(last.timestamp.timeIntervalSinceNow) < 120, last.horizontalAccuracy >= 0, last.horizontalAccuracy <= 150 {
+            return ["lat": last.coordinate.latitude, "lng": last.coordinate.longitude, "accuracy": last.horizontalAccuracy]
+        }
         return await withCheckedContinuation { (cont: CheckedContinuation<[String: Any]?, Never>) in
             fixContinuation = cont
             fixGeneration += 1
             let generation = fixGeneration
             manager.requestLocation()
             Task { @MainActor [weak self] in
-                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                try? await Task.sleep(nanoseconds: 2_500_000_000)
                 guard let self, self.fixGeneration == generation else { return }
                 self.finishFix(lat: nil, lng: nil, accuracy: nil)
             }

@@ -55,6 +55,10 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 22) {
                     greeting
 
+                    NewsStrip()
+
+                    if !isLead { UpcomingShiftsCard() }
+
                     ShiftCard(
                         shift: state.activeShift,
                         sites: state.sites,
@@ -73,6 +77,8 @@ struct HomeView: View {
                     if !isLead, let briefSite = briefingSite {
                         SiteBriefingCard(site: briefSite)
                     }
+
+                    if !isLead { EmployerCard() }
 
                     if isLead && !overview.isEmpty {
                         TeamCard(members: overview)
@@ -99,15 +105,7 @@ struct HomeView: View {
             }
             .toolbar {
                 MenuToolbar()
-                if !AppConfig.useSidebar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button { state.selectedTab = state.lens == .client ? 2 : 4 } label: {
-                            Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 36, email: state.me?.email)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("Profil"))
-                    }
-                }
+                if !AppConfig.useSidebar { AvatarToolbar() }
                 PlusToolbar()
             }
             .onChange(of: state.homeRoute) { _, r in
@@ -482,11 +480,18 @@ struct ShiftCard: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("Beginn %@ Uhr", Fmt.time(iso: shift.startAt)))
-                if shift.isPaused, let label = shift.label {
+                if let label = shift.label, !label.isEmpty {
                     Text(label)
                 }
+                if shift.isPaused, let since = shift.openBreakStart {
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        Text(T("Pause seit %@ Uhr · %@", Fmt.time(since), Fmt.clock(ms: max(0, context.date.timeIntervalSince(since) * 1000))))
+                            .font(Typo.strong)
+                            .foregroundStyle(.white)
+                    }
+                }
                 if shift.breakMs() >= 60_000 {
-                    Text(T("Pause bisher %@", Fmt.duration(ms: shift.breakMs())))
+                    Text(T("Pause gesamt %@", Fmt.duration(ms: shift.breakMs())))
                 }
             }
             .font(Typo.body)
@@ -494,26 +499,46 @@ struct ShiftCard: View {
 
             ShiftMapPreview(site: sites.first { $0.name.lowercased() == (shift.label ?? "").lowercased() })
 
-            HStack(spacing: 12) {
-                Button(action: shift.isPaused ? onResume : onPause) {
-                    Label(shift.isPaused ? T("Weiter") : T("Pause"), systemImage: shift.isPaused ? "play.fill" : "pause.fill")
-                        .font(Typo.strong)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        .background(Color.white.opacity(0.2), in: Capsule())
-                }
-                .buttonStyle(PressStyle())
-                Button(action: onEnd) {
-                    Group {
-                        if busy { ProgressView().tint(Color(hex: 0xA3441A)) } else { Text(T("Beenden")) }
+            if shift.isPaused {
+                // Pause beenden = der große Play-Knopf; danach läuft die Schicht sofort weiter.
+                Button(action: onResume) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "play.fill").font(.system(size: 22, weight: .bold))
+                        Text(T("Pause beenden")).font(.system(size: 20, weight: .heavy))
                     }
-                    .font(Typo.strong)
                     .foregroundStyle(Color(hex: 0xA3441A))
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .frame(maxWidth: .infinity, minHeight: 64)
                     .background(Color.white, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
-                .disabled(busy)
+                Button(action: onEnd) {
+                    Text(T("Schicht beenden")).font(Typo.strong).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Color.white.opacity(0.2), in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            } else {
+                HStack(spacing: 12) {
+                    Button(action: onPause) {
+                        Label(T("Pause"), systemImage: "pause.fill")
+                            .font(Typo.strong)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 56)
+                            .background(Color.white.opacity(0.2), in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                    Button(action: onEnd) {
+                        Group {
+                            if busy { ProgressView().tint(Color(hex: 0xA3441A)) } else { Text(T("Beenden")) }
+                        }
+                        .font(Typo.strong)
+                        .foregroundStyle(Color(hex: 0xA3441A))
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(Color.white, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                    .disabled(busy)
+                }
             }
         }
     }

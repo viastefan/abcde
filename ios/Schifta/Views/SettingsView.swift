@@ -15,6 +15,8 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
 
     @State private var avatarPick: PhotosPickerItem?
+    @State private var showAvatarPicker = false
+    @State private var showEditAccount = false
     @State private var avatarBusy = false
     @State private var privacy: PrivacyOverview?
     @State private var exporting = false
@@ -83,6 +85,14 @@ struct SettingsView: View {
             .pageTitle(T("Mehr"))
             .toolbar { MenuToolbar(); PlusToolbar() }
             .task { await loadPrivacy() }
+            .photosPicker(isPresented: $showAvatarPicker, selection: $avatarPick, matching: .images)
+            .sheet(isPresented: $showEditAccount) { EditAccountSheet().presentationDetents([.medium, .large]).presentationDragIndicator(.visible) }
+            .onChange(of: state.pickAvatarRequest) { _, on in if on { showAvatarPicker = true; state.pickAvatarRequest = false } }
+            .onChange(of: state.editAccountRequest) { _, on in if on { showEditAccount = true; state.editAccountRequest = false } }
+            .onAppear {
+                if state.pickAvatarRequest { showAvatarPicker = true; state.pickAvatarRequest = false }
+                if state.editAccountRequest { showEditAccount = true; state.editAccountRequest = false }
+            }
             .onChange(of: avatarPick) { _, item in
                 guard let item else { return }
                 Task { await uploadAvatar(item) }
@@ -135,7 +145,7 @@ struct SettingsView: View {
         Card(padding: 20) {
             HStack(spacing: 16) {
                 PhotosPicker(selection: $avatarPick, matching: .images) {
-                    Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 64, email: state.me?.email)
+                    Avatar(name: state.me?.name ?? state.me?.email ?? "", size: 64, email: state.me?.email, ring: true)
                         .overlay(alignment: .bottomTrailing) {
                             Image(systemName: avatarBusy ? "hourglass" : "camera.fill")
                                 .font(.system(size: 11, weight: .bold))

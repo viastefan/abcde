@@ -103,6 +103,7 @@ struct AdminHubView: View {
                 Row(symbol: "doc.plaintext", title: T("Rechnungen"), hint: T("Schreiben und versenden"), destination: web(T("Rechnungen"), section: "invoices")),
                 Row(symbol: "folder", title: T("Dokumente"), hint: T("Ablage"), destination: web(T("Dokumente"), section: "documents")),
                 Row(symbol: "iphone.gen3", title: T("Geräte"), hint: T("Angemeldete Geräte"), destination: web(T("Geräte"), section: "devices")),
+                Row(symbol: "link.badge.plus", title: T("KI verbinden"), hint: T("Claude, ChatGPT, Muse, Master-Prompt"), destination: AnyView(ConnectorsNativeView())),
                 Row(symbol: "gearshape.2", title: T("Admin und System"), hint: T("Lohn-Export, Spesen, Protokoll, Einladungen, Konnektoren"), destination: web(T("Admin und System"), tab: "admin")),
             ]),
         ]

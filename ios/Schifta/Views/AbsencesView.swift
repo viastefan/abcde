@@ -54,28 +54,64 @@ struct AbsencesView: View {
     @State private var vacation: VacationBalance?
     @State private var loaded = false
     @State private var showNew = false
+    @State private var newKind = "urlaub"
+
+    private func startNew(_ kind: String) { newKind = kind; showNew = true }
+
+    private func kindTile(_ kind: String, symbol: String, tint: Color) -> some View {
+        Button { startNew(kind) } label: {
+            VStack(spacing: 8) {
+                Image(systemName: symbol).font(.system(size: 22, weight: .semibold)).foregroundStyle(tint)
+                    .frame(width: 48, height: 48).background(tint.opacity(0.14), in: Circle())
+                Text(Self.kindLabel(kind)).font(Typo.strong).foregroundStyle(Palette.ink)
+            }
+            .frame(maxWidth: .infinity).padding(.vertical, 16)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(PressStyle())
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let v = vacation, let rest = v.remaining {
-                    Card(padding: 20) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(T("Resturlaub"))
-                                .font(Typo.small.weight(.semibold))
-                                .foregroundStyle(Palette.soft)
+                    let total = max(v.entitlement ?? (rest + (v.approvedDays ?? 0)), 1)
+                    let used = v.approvedDays ?? 0
+                    let pending = v.pendingDays ?? 0
+                    Card(padding: 22) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(T("Resturlaub")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
+                                Spacer()
+                                Text(T("%@ Tage im Jahr", Self.num(total))).font(Typo.small).foregroundStyle(Palette.faint)
+                            }
                             Text(T("%@ Tage", Self.num(rest)))
-                                .font(.system(size: 30, weight: .heavy))
-                                .foregroundStyle(Palette.ink)
-                            if let used = v.approvedDays, let ent = v.entitlement {
-                                Text(T("%@ von %@ Tagen genommen", Self.num(used), Self.num(ent)))
-                                    .font(Typo.small)
-                                    .foregroundStyle(Palette.soft)
+                                .font(.system(size: 42, weight: .heavy)).tracking(-1).foregroundStyle(Palette.ink)
+                            GeometryReader { geo in
+                                ZStack(alignment: .leading) {
+                                    Capsule().fill(Palette.fill)
+                                    Capsule().fill(Palette.sun.opacity(0.8))
+                                        .frame(width: geo.size.width * min(1, (used + pending) / total))
+                                    Capsule().fill(Palette.live)
+                                        .frame(width: geo.size.width * min(1, used / total))
+                                }
+                            }
+                            .frame(height: 12)
+                            HStack(spacing: 18) {
+                                legend(Palette.live, T("Genommen"), Self.num(used))
+                                legend(Palette.sun, T("Beantragt"), Self.num(pending))
+                                legend(Palette.faint, T("Übrig"), Self.num(rest))
                             }
                         }
                     }
                 }
-                PrimaryButton(title: T("Abwesenheit melden"), isLoading: false) { showNew = true }
+                Text(T("Neue Abwesenheit")).font(Typo.section).foregroundStyle(Palette.ink).padding(.top, 4)
+                HStack(spacing: 12) {
+                    kindTile("urlaub", symbol: "airplane", tint: Palette.live)
+                    kindTile("krank", symbol: "cross.case.fill", tint: Palette.danger)
+                    kindTile("sonstiges", symbol: "ellipsis.circle.fill", tint: Palette.soft)
+                }
+                if !items.isEmpty { Text(T("Deine Anträge")).font(Typo.section).foregroundStyle(Palette.ink).padding(.top, 8) }
                 if items.isEmpty && loaded {
                     EmptyState(symbol: "calendar.badge.clock", title: T("Noch nichts gemeldet"), text: T("Urlaub oder Krankmeldung legst du hier an."))
                 } else {
@@ -97,10 +133,20 @@ struct AbsencesView: View {
         .refreshable { await load() }
         .task { await load() }
         .sheet(isPresented: $showNew) {
-            NewAbsenceSheet { await load() }
+            NewAbsenceSheet(initialKind: newKind) { await load() }
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(40)
+        }
+    }
+
+    private func legend(_ color: Color, _ title: String, _ value: String) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 9, height: 9)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(value).font(Typo.strong).foregroundStyle(Palette.ink)
+                Text(title).font(Typo.small).foregroundStyle(Palette.soft)
+            }
         }
     }
 
@@ -236,7 +282,12 @@ struct NewAbsenceSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     let onDone: () async -> Void
-    @State private var kind = "urlaub"
+    @State private var kind: String
+
+    init(initialKind: String = "urlaub", onDone: @escaping () async -> Void) {
+        self.onDone = onDone
+        _kind = State(initialValue: initialKind)
+    }
     @State private var from = Date()
     @State private var to = Date()
     @State private var note = ""
@@ -257,6 +308,8 @@ struct NewAbsenceSheet: View {
                     DatePicker(T("Von"), selection: $from, displayedComponents: .date)
                         .onChange(of: from) { _, v in if to < v { to = v } }
                     DatePicker(T("Bis"), selection: $to, in: from..., displayedComponents: .date)
+                    let days = (Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: from), to: Calendar.current.startOfDay(for: to)).day ?? 0) + 1
+                    Text(days == 1 ? T("1 Tag") : T("%d Tage", days)).font(Typo.strong).foregroundStyle(Palette.soft)
                     TextField(T("Notiz (optional)"), text: $note, axis: .vertical)
                         .lineLimit(2...5)
                         .fieldStyle()
@@ -265,7 +318,13 @@ struct NewAbsenceSheet: View {
                             .font(Typo.small).foregroundStyle(Palette.soft)
                     }
                     if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
-                    PrimaryButton(title: T("Senden"), isLoading: busy) { send() }
+                    Button { send() } label: {
+                        Group { if busy { ProgressView().tint(.white) } else { Text(T("Senden")) } }
+                            .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, minHeight: 58)
+                            .background(Palette.live, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle()).disabled(busy)
                 }
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)

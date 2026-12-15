@@ -170,7 +170,7 @@ struct ChatThreadView: View {
             ScrollView {
                 LazyVStack(spacing: 10) {
                     if loaded && messages.isEmpty {
-                        EmptyState(symbol: "bubble.left", title: T("Schreib die erste Nachricht"))
+                        intro
                     }
                     ForEach(messages) { message in
                         bubble(message)
@@ -256,6 +256,35 @@ struct ChatThreadView: View {
         }
         .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
         .padding(mine ? .leading : .trailing, 44)
+    }
+
+    /// Leerer Verlauf: Person mit Foto und ein paar Sätze zum Antippen.
+    private var intro: some View {
+        VStack(spacing: 14) {
+            Avatar(name: person.displayName, size: 88, email: person.email, ring: true)
+                .padding(.top, 36)
+            Text(person.displayName)
+                .font(.system(size: 26, weight: .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
+            Text(T("Schreib die erste Nachricht"))
+                .font(Typo.body).foregroundStyle(Palette.soft)
+            VStack(spacing: 10) {
+                ForEach([T("Hallo 👋"), T("Bin gleich da."), T("Ich brauche Material."), T("Kannst du mich anrufen?"), T("Wann ist meine nächste Schicht?")], id: \.self) { phrase in
+                    Button {
+                        draft = phrase
+                        send()
+                    } label: {
+                        Text(phrase)
+                            .font(Typo.strong).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 18).padding(.vertical, 12)
+                            .background(Palette.surface, in: Capsule())
+                            .overlay(Capsule().stroke(Palette.fill, lineWidth: 1.5))
+                    }
+                    .buttonStyle(PressStyle())
+                }
+            }
+            .padding(.top, 10)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private var composer: some View {

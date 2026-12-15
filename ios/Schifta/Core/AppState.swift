@@ -47,6 +47,9 @@ final class AppState: ObservableObject {
     @Published var menuOpen = false
     @Published var selectedTab = 0
     @Published var homeRoute: HomeRoute?
+    /// Langes Drücken aufs Profilbild: Foto ändern bzw. Konto bearbeiten in „Mehr“.
+    @Published var pickAvatarRequest = false
+    @Published var editAccountRequest = false
     @Published var shifts: [Shift] = []
     @Published var tasks: [SchiftaTask] = []
     @Published var schedule: [ScheduleEntry] = []
@@ -290,17 +293,38 @@ final class AppState: ObservableObject {
         guard !busyShift else { return }
         busyShift = true
         defer { busyShift = false }
+        // Sofort laufen lassen, der Server bestätigt gleich danach.
+        let temp = Shift(id: "pending-start", status: "running", startAt: ISODate.string(Date()), label: label)
+        upsert(temp)
         let geo = await location.currentPoint()
         var body: [String: Any] = [:]
         if let label, !label.isEmpty { body["label"] = label }
         if let geo { body["geo"] = geo }
         do {
             let res: ShiftResponse = try await api.request("POST", "api/shifts", body: body)
+            shifts.removeAll { $0.id == "pending-start" }
             if let shift = res.shift { upsert(shift) }
         } catch {
+            shifts.removeAll { $0.id == "pending-start" }
             notice = handle(error)
             await refreshShifts()
         }
+    }
+
+    /// Pause/Weiter sofort anzeigen, bevor der Server antwortet.
+    private func optimistic(_ action: String, _ shift: Shift) -> Shift {
+        var copy = shift
+        var items = copy.breaks?.items ?? []
+        let now = ISODate.string(Date())
+        if action == "pause" {
+            items.append(Period(id: "pending-break", startAt: now, endAt: nil))
+            copy.status = "paused"
+        } else {
+            for i in items.indices where items[i].endAt == nil { items[i].endAt = now }
+            copy.status = "running"
+        }
+        copy.breaks = LossyList(items: items)
+        return copy
     }
 
     /// Pause, Weiter, Beenden: `PATCH /api/shifts` mit `action`.
@@ -309,6 +333,7 @@ final class AppState: ObservableObject {
         guard !busyShift else { return }
         busyShift = true
         defer { busyShift = false }
+        if action == "pause" || action == "resume" { upsert(optimistic(action, shift)) }
         var body: [String: Any] = ["id": shift.id, "action": action]
         if action == "stop", let geo = await location.currentPoint() {
             body["geo"] = geo

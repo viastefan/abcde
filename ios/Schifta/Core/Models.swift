@@ -44,6 +44,8 @@ enum ISODate {
         return f
     }()
 
+    static func string(_ date: Date) -> String { withFraction.string(from: date) }
+
     static func parse(_ s: String?) -> Date? {
         guard let s, !s.isEmpty else { return nil }
         return withFraction.date(from: s) ?? plain.date(from: s)
@@ -354,9 +356,11 @@ struct CompanyInfo: Decodable, Equatable {
     var name: String?
     var ownerEmail: String?
     var sites: LossyList<JobSite>?
+    /// "free" | "team" (Plus) | "ultra"
+    var tarif: String?
 
     static func == (lhs: CompanyInfo, rhs: CompanyInfo) -> Bool {
-        lhs.id == rhs.id && lhs.name == rhs.name && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
+        lhs.id == rhs.id && lhs.name == rhs.name && lhs.tarif == rhs.tarif && (lhs.sites?.items ?? []) == (rhs.sites?.items ?? [])
     }
 }
 

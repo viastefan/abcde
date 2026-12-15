@@ -28,7 +28,33 @@ struct PlanView: View {
         }
     }
 
+    @State private var mode = 0
+
+    /// Plan (Liste) und Kalender (komplette Web-Ansicht: Woche, Monat, Wünsche,
+    /// Tausch, KI-Planung …) an einem Ort – für Mitarbeit und Leitung.
     private var content: some View {
+        Group {
+            if mode == 0 { listContent } else {
+                WebSectionView(section: nil, tab: "schedule")
+                    .ignoresSafeArea(edges: .bottom)
+                    .background(Palette.paper)
+                    .pageTitle(T("Plan"))
+                    .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Picker("", selection: $mode) {
+                Text(T("Liste")).tag(0)
+                Text(T("Kalender")).tag(1)
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, Metrics.pagePadding)
+            .padding(.vertical, 8)
+            .background(Palette.paper)
+        }
+    }
+
+    private var listContent: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if days.isEmpty {
