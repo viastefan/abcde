@@ -8,6 +8,9 @@ struct TeamView: View {
     @EnvironmentObject private var state: AppState
 
     @State private var showInvite = false
+    @State private var opened: Invitation?
+    /// Einladungen an Adressen, die noch kein Konto in der Firma haben (Link per Mail).
+    @State private var invitations: [Invitation] = []
     @State private var appeared = false
     @AppStorage("schifta.team.mode") private var mode = 0
     private var members: [Member] { (state.company?.members?.items ?? []).filter { $0.memberRole != "client" } }
@@ -16,6 +19,19 @@ struct TeamView: View {
     private var leads: [Member] { members.filter { isLead($0) } }
     private var active: [Member] { members.filter { !isLead($0) && $0.accessState != "ausstehend" } }
     private var pending: [Member] { members.filter { !isLead($0) && $0.accessState == "ausstehend" } }
+
+    /// Alle offenen Einladungen: angelegte Personen und reine Mail-Einladungen.
+    private var waiting: [Invitation] {
+        let people = pending.map { m in invitations.first { $0.id == m.id } ?? Invitation(email: m.email, name: m.name, role: m.memberRole) }
+        let known = Set((state.company?.members?.items ?? []).map(\.id))
+        return people + invitations.filter { !known.contains($0.id) }
+    }
+
+    private func reload() async {
+        await state.refreshCompany()
+        guard state.lens == .admin else { return }
+        if let r: InvitationsResponse = try? await state.api.get("api/admin/invitations") { withAnimation(.schifta) { invitations = r.invitations?.items ?? [] } }
+    }
 
     var body: some View {
         Group {
@@ -47,7 +63,7 @@ struct TeamView: View {
                     }
                     group(T("Leitung"), leads)
                     group(T("Im Team"), active)
-                    group(T("Eingeladen"), pending, hint: T("Hat sich noch nicht angemeldet"))
+                    if state.lens == .admin { invited } else { group(T("Eingeladen"), pending, hint: T("Hat sich noch nicht angemeldet")) }
                 }
                 .padding(.horizontal, Metrics.pagePadding)
                 .padding(.top, 8)
@@ -58,9 +74,15 @@ struct TeamView: View {
             .pageBackground()
             .pageTitle(T("Team"))
             .toolbar { MenuToolbar(); PlusToolbar() }
-            .refreshable { await state.refreshCompany() }
-            .task { await state.refreshCompany() }
+            .refreshable { await reload() }
+            .task { await reload() }
+            .onChange(of: showInvite) { _, on in if !on { Task { await reload() } } }
             .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { appeared = true } }
+            .sheet(item: $opened) { i in
+                InvitationSheet(invitation: i) { await reload() }
+                    .environmentObject(state)
+                    .presentationDetents(Metrics.tall).presentationDragIndicator(.hidden).presentationCornerRadius(40)
+            }
             .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).presentationDragIndicator(.hidden).presentationCornerRadius(40) }
         }
     }
@@ -84,7 +106,7 @@ struct TeamView: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-                Text([T("%d aktiv", leads.count + active.count), pending.isEmpty ? nil : T("%d eingeladen", pending.count)].compactMap { $0 }.joined(separator: " · "))
+                Text([T("%d aktiv", leads.count + active.count), waiting.isEmpty ? nil : T("%d eingeladen", waiting.count)].compactMap { $0 }.joined(separator: " · "))
                     .font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft)
             }
             if state.lens == .admin {
@@ -98,6 +120,42 @@ struct TeamView: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+    }
+
+    /// Offene Einladungen: jede eine eigene runde Box. Antippen zeigt alle Einzelheiten.
+    @ViewBuilder
+    private var invited: some View {
+        if !waiting.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("Eingeladen")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                    Text("\(waiting.count)").font(.pt(18, .heavy)).foregroundStyle(Palette.faint)
+                }
+                VStack(spacing: 10) {
+                    ForEach(waiting) { i in
+                        Button { Haptics.tap(); opened = i } label: {
+                            HStack(spacing: 14) {
+                                Avatar(name: i.title, size: 46, email: i.email)
+                                    .opacity(0.55)
+                                    .overlay { Circle().strokeBorder(Palette.ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.6, dash: [4, 4])) }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(i.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                                    Label(i.line, systemImage: i.symbol).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                                }
+                                Spacer(minLength: 8)
+                                Image(systemName: "chevron.right").font(.mark(13, .bold)).foregroundStyle(Palette.faint)
+                            }
+                            .padding(.horizontal, 18).padding(.vertical, 16)
+                            .background { PendingGlow() }
+                            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                            .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        }
+                        .buttonStyle(PressStyle())
+                        .accessibilityHint(T("Zeigt alle Einzelheiten"))
+                    }
+                }
+            }
+        }
     }
 
     @ViewBuilder

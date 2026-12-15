@@ -46,6 +46,54 @@ type Row = {
   at: string;
 };
 
+/** Alle Einzelheiten einer Einladung: kommt beim Aufklappen vom Server. */
+type Detail = {
+  by?: string; via: "konto" | "link"; createdAt: string; lastSentAt?: string; mailSent?: boolean; expiresAt?: string; phone?: string; startDate?: string; weeklyHours?: number;
+  steps?: { at: string; kind: "created" | "resent"; by: string; mailSent: boolean }[];
+};
+
+function stamp(iso: string): string {
+  return `${new Date(iso).toLocaleString("de-DE", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" })} Uhr`;
+}
+
+function InviteDetail({ email, version }: { email: string; version: string }) {
+  const [d, setD] = useState<Detail | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let off = false;
+    void fetch(`/api/admin/invitations?email=${encodeURIComponent(email)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((j) => {
+        if (off) return;
+        if (j?.invitation) setD(j.invitation);
+        else setFailed(true);
+      });
+    return () => { off = true; };
+  }, [email, version]);
+  if (failed) return <p className="tp-facts-wait">Einzelheiten gerade nicht verfügbar.</p>;
+  if (!d) return <p className="tp-facts-wait">Lädt …</p>;
+  const facts: [string, string][] = [
+    ["E-Mail", email],
+    ["Worüber", d.via === "konto" ? "E-Mail, Anmeldung mit Code" : "E-Mail mit Einladungslink"],
+    ...(d.by ? [["Eingeladen von", d.by] as [string, string]] : []),
+    ["Eingeladen am", stamp(d.createdAt)],
+    ...(d.lastSentAt && Math.abs(Date.parse(d.lastSentAt) - Date.parse(d.createdAt)) > 60_000 ? [["Zuletzt gesendet", stamp(d.lastSentAt)] as [string, string]] : []),
+    ...(d.mailSent === undefined ? [] : [["Mail", d.mailSent ? "Verschickt" : "Nicht verschickt"] as [string, string]]),
+    ...(d.expiresAt ? [["Link gültig bis", stamp(d.expiresAt)] as [string, string]] : []),
+    ...(d.phone ? [["Telefon", d.phone] as [string, string]] : []),
+    ...(d.weeklyHours ? [["Wochenstunden", String(d.weeklyHours).replace(".", ",")] as [string, string]] : []),
+  ];
+  return (
+    <div className="tp-facts">
+      <dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {(d.steps?.length || 0) > 1 && (
+        <ol>{d.steps!.map((s) => <li key={s.at}><b>{s.kind === "created" ? "Eingeladen" : "Erneut gesendet"}</b> {stamp(s.at)} · {s.by}{s.mailSent ? "" : " · Mail nicht verschickt"}</li>)}</ol>
+      )}
+    </div>
+  );
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function dateDe(iso: string): string {
@@ -271,6 +319,7 @@ export default function TeamInvites() {
                     <path d="m6 9 6 6 6-6" />
                   </svg>
                 </button>
+                {open && it.row && (it.row.state === "offen" || it.row.state === "abgelaufen") && <InviteDetail email={it.row.email} version={`${it.row.at}-${result?.email === it.row.email}-${busy === it.key}`} />}
                 {open && (
                   <div className="tp-actions">
                     {it.row && (it.row.state === "offen" || it.row.state === "abgelaufen") && (
