@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
-import AppAusschnitt from "./AppAusschnitt";
+import AppSzene from "./AppSzene";
 import PreisText from "./PreisText";
 
 /**
@@ -22,13 +22,15 @@ const ADMIN: Thema[] = [
 ];
 const AUFTRAGNEHMER: Thema[] = [
   { id: "schicht", doc: "schicht-starten", tab: "home" },
+  { id: "aufgaben", doc: "" },
+  { id: "melden", doc: "" },
 ];
 
 export default function SiteSzenen() {
   return (
     <div id="funktionen" className="scroll-mt-28 sz-wrap">
-      <Block themen={ADMIN} k="admin" />
       <PreisText />
+      <Block themen={ADMIN} k="admin" />
       <Block themen={AUFTRAGNEHMER} k="worker" />
     </div>
   );
@@ -74,7 +76,7 @@ function Block({ themen: THEMEN, k }: { themen: Thema[]; k: "admin" | "worker" }
 
   return (
     <>
-      <section ref={box} className={k === "worker" ? "sz sz-spiegel sz-solo" : "sz"} data-thema={aktiv} style={{ height: `${THEMEN.length * 48 + 52}vh` }} aria-label={t(`site.szenen.${k}.h2a`)}>
+      <section ref={box} className={k === "worker" ? "sz sz-spiegel" : "sz"} data-thema={aktiv} style={{ height: `${THEMEN.length * 48 + 52}vh` }} aria-label={t(`site.szenen.${k}.h2a`)}>
         <div className="sz-stick">
           <div className="sz-in">
             <h2 className="sz-h">
@@ -111,7 +113,7 @@ function Block({ themen: THEMEN, k }: { themen: Thema[]; k: "admin" | "worker" }
               </ul>
             </div>
             <div className="sz-right">
-              <AppAusschnitt als={k === "admin" ? "lead" : "worker"} vorschau={k === "admin" ? "/media/probieren/lead-mac.jpg" : "/media/probieren/worker-mac.jpg"} tab={THEMEN[aktiv].tab} section={THEMEN[aktiv].section} />
+              <AppSzene id={THEMEN[aktiv].id} />
               <div className="sz-dots" role="tablist" aria-hidden hidden={THEMEN.length < 2}>
                 {THEMEN.map((x, i) => (
                   <button key={x.id} type="button" tabIndex={-1} className={i === aktiv ? "is-on" : ""} onClick={() => waehlen(i)} />

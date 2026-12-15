@@ -22,21 +22,27 @@ export function HeroGrow({ children }: { children: ReactNode }) {
  */
 export default function HeroStory() {
   const { t } = useT();
-  // Kopf liegt durchsichtig über dem Film: solange der Film oben im Bild ist,
-  // bekommt <html> die Klasse hero-on (weiße Schrift im Kopf).
+  // Kopf liegt durchsichtig über dem Film (Klasse hero-on am <html>, weiße Schrift),
+  // solange der Film oben im Bild ist.
   useEffect(() => {
     const root = document.documentElement;
-    const on = () => root.classList.toggle("hero-on", window.scrollY < window.innerHeight * 0.55);
+    const on = () => root.classList.toggle("hero-on", window.scrollY < 24);
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => { window.removeEventListener("scroll", on); root.classList.remove("hero-on"); };
   }, []);
+  // Zwei Zeilen: erster Satz, zweiter Satz.
+  const full = `${t("site.hero.line1")} ${t("site.hero.line2")} ${t("site.hero.line3")}`.replace(/\s+/g, " ").trim();
+  const cut = full.indexOf(". ");
+  const lines = cut > 0 ? [full.slice(0, cut + 1), full.slice(cut + 2)] : [full];
   return (
     <div className="hero-stage">
     <HeroFilm />
     <section className="hero-ap hero-top hero-center relative mx-auto w-full max-w-[1220px] px-6 pb-10 pt-14 sm:px-10 lg:px-16">
       <h1 className="hero-h1 hero-ap-h1 hero-one text-ink">
-        {t("site.hero.line1")} {t("site.hero.line2")} {t("site.hero.line3")}
+        {lines.map((l, i) => (
+          <span key={i} className="hl">{l}</span>
+        ))}
       </h1>
       <HeroCards
         lead={

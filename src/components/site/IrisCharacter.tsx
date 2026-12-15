@@ -26,6 +26,20 @@ const ORBIT = Array.from({ length: 18 }, (_, i) => ({
   tone: i % 4 === 0 ? "c" : i % 4 === 1 ? "i" : "s",
 }));
 
+/** Echte Reinigungsfotos (Symbolbilder), kreisförmig um Iris, mit Scroll-Parallaxe. */
+const FOTOS = [
+  { n: "reinigung-treppenhaus", a: -90, r: 49, s: 92, v: 60 },
+  { n: "glas-reinigung-1", a: -52, r: 47, s: 74, v: -40 },
+  { n: "boden-saugen-1", a: -12, r: 50, s: 104, v: 90 },
+  { n: "sanitaer-reinigung-1", a: 24, r: 47, s: 80, v: -70 },
+  { n: "team-einsatz-1", a: 58, r: 50, s: 98, v: 50 },
+  { n: "material-1", a: 92, r: 48, s: 70, v: -50 },
+  { n: "hotel-reinigung-1", a: 128, r: 50, s: 100, v: 80 },
+  { n: "fenster-reinigung-1", a: 164, r: 47, s: 76, v: -60 },
+  { n: "reinigungswagen-1", a: 200, r: 50, s: 90, v: 40 },
+  { n: "praxis-raum-1", a: 238, r: 47, s: 72, v: -80 },
+].map((f) => ({ ...f, x: 50 + f.r * Math.cos((f.a * Math.PI) / 180), y: 50 + f.r * Math.sin((f.a * Math.PI) / 180) }));
+
 export default function IrisCharacter() {
   const { t } = useT();
   const { ref, seen, visible } = useInView<HTMLElement>(0.35);
@@ -34,6 +48,25 @@ export default function IrisCharacter() {
   const m = MOODS[mood];
   const [auto, setAuto] = useState(true);
   const stage = useRef<HTMLDivElement | null>(null);
+
+  // Scroll-Fortschritt 0→1 (Eintritt unten bis Austritt oben) als --ip.
+  useEffect(() => {
+    const el = ref.current as HTMLElement | null;
+    if (!el) return;
+    let raf = 0;
+    const calc = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const ip = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height)));
+      el.style.setProperty("--ip", ip.toFixed(3));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
+    calc();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
+  }, [ref]);
 
   // Von selbst durch die Stimmungen, solange sichtbar und niemand tippt.
   useEffect(() => {
@@ -80,6 +113,9 @@ export default function IrisCharacter() {
           ))}
         </span>
         <span className="irc-pulse" />
+        {FOTOS.map((f) => (
+          <span key={f.n} className="irc-foto" style={{ left: `${f.x}%`, top: `${f.y}%`, width: f.s, height: f.s, ["--v" as string]: f.v, backgroundImage: `url(/photos/${f.n}.jpg)` }} />
+        ))}
         <span className="irc-core">
           <Iris state={seen ? m.state : "idle"} tone="farben" size={170} spell={spell} />
         </span>

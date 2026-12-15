@@ -15,17 +15,22 @@ export default function HeroFilm() {
     const el = v.current;
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Handy: Autoplay kann erst nach dem ersten Antippen/Scrollen starten (Strom-Sparmodus), dann nachholen.
+    const retry = () => { if (el.paused) void el.play().catch(() => undefined); };
+    window.addEventListener("touchstart", retry, { once: true, passive: true });
+    window.addEventListener("scroll", retry, { once: true, passive: true });
+    el.addEventListener("loadeddata", retry);
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) void el.play().catch(() => undefined);
       else el.pause();
     }, { threshold: 0.2 });
     io.observe(el);
-    return () => io.disconnect();
+    return () => { io.disconnect(); window.removeEventListener("touchstart", retry); window.removeEventListener("scroll", retry); el.removeEventListener("loadeddata", retry); };
   }, []);
 
   return (
     <div className="hero-film" aria-hidden>
-      <video ref={v} src="/media/hero/laptop.mp4" poster="/media/hero/laptop-poster.jpg" muted loop playsInline preload="metadata" />
+      <video ref={v} src="/media/hero/laptop.mp4" poster="/media/hero/laptop-poster.jpg" autoPlay muted loop playsInline preload="auto" />
     </div>
   );
 }

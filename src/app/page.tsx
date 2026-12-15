@@ -1,5 +1,4 @@
 import ScrollFx from "@/components/ScrollFx";
-import HeroWelt from "@/components/HeroWelt";
 import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
 import SiteNav from "@/components/SiteNav";
@@ -15,6 +14,7 @@ import SiteSicher from "@/components/site/SiteSicher";
 import { TARIFE, monatspreis } from "@/lib/tarif";
 import PriceBand from "@/components/PriceBand";
 import SiteChat from "@/components/SiteChat";
+import AppStoreBar from "@/components/AppStoreBar";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 
 
@@ -78,14 +78,12 @@ export default function Home() {
         {/* Verkaufskette (Website-Umbau 13.12.2026): Hero → Beweis →
             Vorteile → Wechsel → Preise → Vertrauen → Finale. Ein Gedanke
             je Abschnitt, höchstens eine Haupttaste, keine Kicker. */}
-        <SiteNav />
+        <SiteNav infoBar />
         <ScrollFx />
 
         <HeroGrow>
           <HeroStory />
         </HeroGrow>
-
-        <HeroWelt />
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
           <SiteSzenen />
@@ -102,6 +100,7 @@ export default function Home() {
         </div>
       </main>
       <SiteChat />
+      <AppStoreBar />
     </div>
   );
 }

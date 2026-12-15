@@ -2,7 +2,7 @@
 <resources>
     <color name="paper">#FFFFFF</color>
     <color name="schifta_orange">#C2581F</color>
-    <color name="icon_top">#E7783E</color>
-    <color name="icon_bottom">#C2581F</color>
+    <color name="icon_top">#FFFFFF</color>
+    <color name="icon_bottom">#FFFFFF</color>
     <bool name="light_bars">true</bool>
 </resources>

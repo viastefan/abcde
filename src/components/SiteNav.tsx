@@ -76,13 +76,21 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
 
   return (
     <>
+      {infoBar && (
+        <div className="site-bar">
+          <p>
+            {t("site.bar.text")}{" "}
+            <Link href="/preise" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></Link>
+          </p>
+        </div>
+      )}
       <header className="site-head sticky top-0 z-50 w-full text-ink">
         <div className="site-nav-in relative flex h-[56px] w-full items-center justify-between pl-3 pr-2.5 sm:pl-3.5 sm:pr-3 lg:pl-4">
           <Link href="/" aria-label={t("site.nav.home")} className="shrink-0 min-[1180px]:mr-6">
             <span className="site-brand relative top-[3px] inline-flex items-center gap-[6px]"><Iris size={20} tone="farben" /><Logo size={20} /></span>
           </Link>
           <nav
-            className="hidden items-center gap-4 text-[12.5px] leading-none font-[560] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"
+            className="hidden items-center gap-4 text-[12.5px] leading-none font-[580] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"
             aria-label={t("site.nav.main")}
           >
             {SITE_NAV.map((n) => (
@@ -97,7 +105,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
           </nav>
           <div className="ml-auto flex items-center gap-2.5 min-[1180px]:gap-3.5">
             <SiteCodeJoin />
-            <Link href="/login" className="hidden text-[14px] font-[560] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
+            <Link href="/login" className="hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
               {t("site.cta.login")}
             </Link>
             <span className="hidden sm:contents"><SiteAccountButton /></span>
@@ -187,14 +195,6 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
           <SiteLangSwitch className="mt-6 px-2" />
         </div>
       </header>
-      {infoBar && (
-        <div className="site-bar">
-          <p>
-            {t("site.bar.text")}{" "}
-            <Link href="/marktplatz" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></Link>
-          </p>
-        </div>
-      )}
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des
           Headers (sein backdrop-blur würde fixed sonst verbiegen). */}
       <div
