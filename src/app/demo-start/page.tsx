@@ -51,7 +51,10 @@ export default function DemoStartPage() {
         // (Stefan, 11.12.2026, 16:09 Uhr). Im Vollbild (eigener Tab)
         // läuft die Demo uneingeschränkt.
         const embedded = window.self !== window.top && q.get("ganz") !== "1";
-        if (!cancelled) window.location.replace(embedded ? "/app?preview=1" : "/app");
+        // Website-Ausschnitt: optional direkt auf einen Reiter/Bereich (?tab=, ?section=).
+        const extra = ["tab", "section"].filter((k) => q.get(k)).map((k) => `${k}=${encodeURIComponent(q.get(k) || "")}`);
+        const base = embedded || q.get("fest") === "1" ? ["preview=1", ...extra] : extra;
+        if (!cancelled) window.location.replace(base.length ? `/app?${base.join("&")}` : "/app");
       } catch {
         if (!cancelled) setFailed(true);
       }

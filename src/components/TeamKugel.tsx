@@ -81,7 +81,80 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
   const [zug, setZug] = useState<{ i: number; sx: number; sy: number; bx: number; by: number } | null>(null);
   const [fus, setFus] = useState<Record<number, true>>({});
   const [blitz, setBlitz] = useState<number[]>([]);
+  const [ebene, setEbene] = useState<Record<number, number>>({});
+  const stufe = useRef(60);
   const zog = useRef(false);
+  // Weiches Schweben + Maus-Folgen (Stefan, 15.12.2026, 21:25): ein rAF-Takt
+  // schreibt translate/scale direkt an die Kreise (kein React-Render pro Frame,
+  // kein Hover-Umschalten -> kein Flackern). Alle Kreise ziehen ruhig zur Maus,
+  // die nahen etwas mehr und wachsen sanft; ohne Maus schweben sie leicht.
+  const els = useRef<(HTMLSpanElement | null)[]>([]);
+  const offRef = useRef(off);
+  offRef.current = off;
+  const zugRef = useRef<number | null>(null);
+  zugRef.current = zug?.i ?? null;
+  const maus = useRef<{ x: number; y: number; an: boolean }>({ x: 0, y: 0, an: false });
+  const jetzt = useRef(kreise.map(() => ({ x: 0, y: 0, s: 1 })));
+
+  useEffect(() => {
+    if (!ziehen) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const disc = ref.current?.querySelector(".kugel__disc") as HTMLElement | null;
+    if (!disc) return;
+    const onMove = (e: PointerEvent) => {
+      const r = disc.getBoundingClientRect();
+      maus.current = { x: e.clientX - r.left, y: e.clientY - r.top, an: true };
+    };
+    const onLeave = () => { maus.current.an = false; };
+    const stage = ref.current!;
+    stage.addEventListener("pointermove", onMove);
+    stage.addEventListener("pointerleave", onLeave);
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const W = disc.clientWidth;
+      const H = disc.clientHeight;
+      const m = maus.current;
+      const t = (now - t0) / 1000;
+      kreise.forEach((c, i) => {
+        const el = els.current[i];
+        if (!el) return;
+        const o = offRef.current[i] ?? { x: 0, y: 0 };
+        const cur = jetzt.current[i];
+        if (zugRef.current === i) {
+          cur.x += (o.x - cur.x) * 0.35; cur.y += (o.y - cur.y) * 0.35; cur.s += (1.06 - cur.s) * 0.12;
+        } else {
+          const tiefe = 0.4 + c.zi / 10;
+          let zx = o.x + Math.sin(t * 0.5 + i * 1.7) * 3 * tiefe;
+          let zy = o.y + Math.cos(t * 0.42 + i * 2.3) * 3 * tiefe;
+          let zs = 1;
+          if (m.an) {
+            const cx = (c.tx / 100) * W + o.x;
+            const cy = (c.ty / 100) * H + o.y;
+            const dx = m.x - cx;
+            const dy = m.y - cy;
+            const d = Math.hypot(dx, dy);
+            const nah = Math.exp(-d / 140);
+            zx += (m.x - W / 2) * 0.035 * tiefe + dx * 0.08 * nah;
+            zy += (m.y - H / 2) * 0.035 * tiefe + dy * 0.08 * nah;
+            zs = 1 + 0.08 * nah;
+          }
+          cur.x += (zx - cur.x) * 0.035;
+          cur.y += (zy - cur.y) * 0.035;
+          cur.s += (zs - cur.s) * 0.045;
+        }
+        el.style.translate = `${cur.x.toFixed(2)}px ${cur.y.toFixed(2)}px`;
+        el.style.scale = cur.s.toFixed(4);
+      });
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerleave", onLeave);
+    };
+  }, [ziehen]);
   const { t } = useT();
 
   useEffect(() => {
@@ -146,11 +219,14 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
     if (best < 0) return;
     const b = mitte(best, box.width, box.height);
     const len = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
-    const abst = ((kreise[i].d + kreise[best].d) / 2) * 0.86;
+    // halb dahinter: der gezogene Kreis rutscht zur Hälfte hinter den anderen
+    const abst = (kreise[i].d + kreise[best].d) / 4;
     const nx = b.x + ((a.x - b.x) / len) * abst;
     const ny = b.y + ((a.y - b.y) / len) * abst;
     setOff((o) => ({ ...o, [i]: { x: nx - (kreise[i].tx / 100) * box.width, y: ny - (kreise[i].ty / 100) * box.height } }));
     setFus((f) => ({ ...f, [i]: true, [best]: true }));
+    stufe.current += 2;
+    setEbene((e) => ({ ...e, [i]: stufe.current, [best]: stufe.current + 1 }));
     setBlitz([i, best]);
     window.setTimeout(() => setBlitz([]), 800);
   };
@@ -173,7 +249,7 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
         {kreise.map((c, i) => (
           <span
             key={i}
-            className={`kugel__c${armed && !entered ? " kugel__c--scatter" : ""}${pop === i ? " kugel__c--pop" : ""}${ziehen ? " kugel__c--zieh" : ""}${zug?.i === i ? " is-zug" : ""}${fus[i] ? " is-fus" : ""}${blitz.includes(i) ? " is-blitz" : ""}`}
+            className={`kugel__c${armed && !entered ? " kugel__c--scatter" : ""}${pop === i ? " kugel__c--pop" : ""}${ziehen ? " kugel__c--zieh" : ""}${zug?.i === i ? " is-zug" : ""}${blitz.includes(i) ? " is-blitz" : ""}`}
             style={
               {
                 left: `${c.tx}%`,
@@ -181,9 +257,10 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
                 width: c.d,
                 height: c.d,
                 opacity: c.to,
-                zIndex: zug?.i === i ? 40 : fus[i] ? 20 + c.zi : c.zi,
-                translate: off[i] ? `${off[i].x}px ${off[i].y}px` : undefined,
-                transitionDelay: entered ? `${c.dly}s` : "0s",
+                zIndex: zug?.i === i ? 999 : ebene[i] ?? c.zi,
+                "--z": zug?.i === i ? 999 : ebene[i] ?? c.zi,
+                translate: !ziehen && off[i] ? `${off[i].x}px ${off[i].y}px` : undefined,
+                transitionDelay: entered && !ziehen ? `${c.dly}s` : "0s",
                 "--scx": `${c.scx}px`,
                 "--scy": `${c.scy}px`,
                 "--so": c.so,
@@ -191,6 +268,7 @@ export default function TeamKugel({ bilder, ziehen = false }: { bilder?: readonl
               } as React.CSSProperties
             }
             onClick={() => onPop(i)}
+            ref={(el) => { els.current[i] = el; }}
             onPointerDown={(e) => greifen(i, e)}
             onPointerMove={bewegen}
             onPointerUp={loslassen}

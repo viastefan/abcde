@@ -1925,6 +1925,16 @@ export default function AppShell({
     ? ["home", "inbox", "schedule", "timesheet", "admin"]
     : ["home", "inbox", "schedule", "timesheet", "chat"];
 
+  // Website-Ausschnitt (Demo-Einbettung): ?tab= / ?section= öffnen direkt den passenden Bereich.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const tb = q.get("tab") as Tab | null;
+    if (tb && visibleTabs.includes(tb)) setTab(tb);
+    const sc = q.get("section");
+    if (sc && ["tasks", "materials", "absences", "earnings", "walk"].includes(sc)) setSection(sc as Section);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Bereiche mit denselben Namen und in derselben Ordnung wie in der App
   // (Stefan, 15.12.2026): SideMenu.swift, HeaderPlus.swift und „Mehr".
   const sectionItems: { id: Section; label: string; icon: ReactNode; color: string; tile: string }[] = (

@@ -75,7 +75,7 @@ export default function SiteAccountButton({
   // Bis der Status da ist: Platzhalter in Button-Größe, damit nichts springt.
   if (!loaded) {
     return profileOnly ? (
-      <span className="h-[34px] w-[34px] shrink-0" aria-hidden />
+      <span className="h-[30px] w-[30px] shrink-0" aria-hidden />
     ) : (
       <span className="h-[30px] w-[118px] shrink-0" aria-hidden />
     );
@@ -106,7 +106,7 @@ export default function SiteAccountButton({
         onClick={() => setOpen((v) => !v)}
         aria-label={t("site.account.open")}
         aria-expanded={open}
-        className="block h-[34px] w-[34px] overflow-hidden rounded-full transition active:scale-95 hover:opacity-90"
+        className="block h-[30px] w-[30px] overflow-hidden rounded-full transition active:scale-95 hover:opacity-90"
       >
         {me.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element

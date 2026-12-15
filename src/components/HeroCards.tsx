@@ -45,33 +45,7 @@ export default function HeroCards({ lead }: { lead?: ReactNode }) {
       <div className="hero-split">
         <div className="hero-lead">
           {lead}
-          <button type="button" className="hero-card is-video" onClick={() => show("video")} aria-label={t("site.hero.clipPlay")}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <span className="hc-thumb" aria-hidden>
-              <img className="hc-mac" src="/media/probieren/lead-mac.jpg" alt="" fetchPriority="high" />
-              <img className="hc-ph" src="/media/probieren/worker-handy.jpg" alt="" />
-            </span>
-            <span className="hero-card-cap">
-              <span className="hero-card-play" aria-hidden>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
-              </span>
-              {t("site.hero.clip")}
-            </span>
-          </button>
         </div>
-        <button type="button" className="mac-scene" onClick={() => show("dash")} aria-label={t("site.hero.try")}>
-          <span className="mac-aven" aria-hidden><Iris size={30} tone="farben" state="thinking" /><span>{t("site.hero.aven")}</span></span>
-          <span className="mac">
-            <span className="mac-lid">
-              <span className="mac-screen">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/media/probieren/lead-mac.jpg" alt="" width={1600} height={1000} fetchPriority="high" />
-              </span>
-            </span>
-            <span className="mac-base"><span className="mac-notch" /></span>
-          </span>
-          <span className="mac-desk" aria-hidden />
-        </button>
       </div>
 
       {open &&

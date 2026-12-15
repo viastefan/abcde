@@ -5241,3 +5241,6 @@ html:not(.dark) .au-root { --au-fill: #f2f2f2; --au-fill-2: #e6e6e6; --au-soft: 
   .au-root .au-switch, .au-root .au-desk-extra .au-text-btn { color: var(--au-soft) !important; font-weight: 650; }
   .au-root .au-switch:hover, .au-root .au-desk-extra .au-text-btn:hover { color: var(--au-link) !important; }
 }
+
+/* Nie ein blauer Fokus-Rahmen um Buttons, Tabs oder Links (Stefan, 15.12.2026) */
+button:focus, button:focus-visible, [role="tab"]:focus, [role="tab"]:focus-visible, a:focus, a:focus-visible, [tabindex]:focus, [tabindex]:focus-visible { outline: none !important; }

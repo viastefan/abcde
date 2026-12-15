@@ -2,6 +2,7 @@
 
 import HeroDownload from "./HeroDownload";
 import HeroCards from "./HeroCards";
+import HeroFilm from "./HeroFilm";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/client";
@@ -22,7 +23,8 @@ export function HeroGrow({ children }: { children: ReactNode }) {
 export default function HeroStory() {
   const { t } = useT();
   return (
-    <section className="hero-ap hero-top hero-center relative mx-auto w-full max-w-[1320px] px-5 pb-10 pt-14 sm:px-8 lg:px-12">
+    <>
+    <section className="hero-ap hero-top hero-center relative mx-auto w-full max-w-[1220px] px-6 pb-10 pt-14 sm:px-10 lg:px-16">
       <h1 className="hero-h1 hero-ap-h1 hero-one text-ink">
         {t("site.hero.line1")} {t("site.hero.line2")} {t("site.hero.line3")}
       </h1>
@@ -37,5 +39,7 @@ export default function HeroStory() {
         }
       />
     </section>
+    <HeroFilm />
+    </>
   );
 }

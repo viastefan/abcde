@@ -42,17 +42,13 @@ export default function HeroWelt() {
         <div className="welt-grid">
           <div className="welt-kugel">
             <TeamKugel bilder={ORTE} ziehen />
-            <p className="kugel-hint">{t("site.kugel.hint")}</p>
-            <p className="welt-sym">{t("site.menschen.symbol")}</p>
           </div>
           <div className="welt-text">
             <p className="welt-big">
               {t("site.welt.l1")}{" "}
-              {/* eslint-disable @next/next/no-img-element */}
-              <img className="welt-logo is-claude" src="/connectors/claude-glyph.png" alt="Claude" />{" "}
-              <img className="welt-logo" src="/connectors/chatgpt.svg" alt="ChatGPT" />{" "}
-              <img className="welt-logo" src="/connectors/meta.svg" alt="Meta" />
-              {/* eslint-enable @next/next/no-img-element */}{" "}
+              {[["/connectors/claude-glyph.png", "Claude", true], ["/connectors/chatgpt.svg", "ChatGPT", false], ["/connectors/meta.svg", "Meta", false]].map(([src, alt, cl]) => (
+                <span key={alt as string} className={`welt-logo ${cl ? "is-claude" : alt === "ChatGPT" ? "is-gpt" : "is-meta"}`} role="img" aria-label={alt as string} style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` }} />
+              ))}{" "}
               {t("site.welt.l2")}
             </p>
             <Link href="/konnektoren" className="welt-link">{t("site.welt.link")} <span aria-hidden>›</span></Link>
