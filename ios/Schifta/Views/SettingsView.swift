@@ -234,15 +234,18 @@ struct SettingsView: View {
                 ConnectorsNativeView()
             } label: {
                 Card(padding: 18) {
-                    HStack(spacing: 14) {
-                        Image("i3d-zauber").resizable().scaledToFit().frame(width: 42, height: 42)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("KI verbinden")).font(Typo.section).foregroundStyle(Palette.ink)
-                            Text(T("Claude und ChatGPT sagen dir, was im Betrieb passiert")).font(Typo.small).foregroundStyle(Palette.soft)
+                    VStack(alignment: .leading, spacing: 16) {
+                        HStack {
+                            BrandCircles()
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
                         }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.mark(14, .bold)).foregroundStyle(Palette.faint)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(T("KI verbinden")).font(Typo.title).foregroundStyle(Palette.ink)
+                            Text(T("Frag deine KI, was im Betrieb los ist.")).font(Typo.body).foregroundStyle(Palette.soft)
+                        }
                     }
+                    .multilineTextAlignment(.leading)
                 }
             }
             .buttonStyle(PressStyle())
