@@ -4,9 +4,14 @@ import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/l
 import { companyOfUser } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
 import { currentUser } from "@/lib/session";
+import type { StoredUser } from "@/lib/types";
 
 /**
- * Profil (Bündel 10, Einstellungen): Name und Foto selbst pflegen.
+ * Profil (Bündel 10, Einstellungen): Name und Foto selbst pflegen,
+ * seit 15.12.2026 auch Telefon, Anschrift und Notfall-Kontakt. Was die
+ * Leitung festlegt (Eintritt, Stunden, Urlaub, Lohn), ist hier nur zu
+ * lesen; wer selbst die Firma führt, ändert Eintritt und Stunden selbst.
+ * Anschrift und Notfall-Kontakt gibt nur diese Route heraus.
  * Das Foto läuft über die zentrale Foto-Ablage (lib/photos); nach
  * einer Namensänderung wird die Session mit dem neuen Namen frisch
  * ausgestellt, damit die App ihn sofort zeigt.
@@ -18,6 +23,36 @@ function cleanText(value: unknown, max: number): string | undefined {
   return trimmed ? trimmed.slice(0, max) : undefined;
 }
 
+const PHONE_RE = /^[+0-9][0-9 ()/.-]{4,24}$/;
+/** Freie Textfelder, die die Person selbst pflegt. Leer = löschen. */
+const OWN = [
+  ["phone", "Telefon", 30],
+  ["street", "Straße", 120],
+  ["zip", "PLZ", 10],
+  ["city", "Ort", 80],
+  ["emergencyName", "Notfall-Kontakt", 80],
+  ["emergencyPhone", "Notfall-Telefon", 30],
+] as const;
+
+function profileOf(me: StoredUser) {
+  return {
+    name: me.name,
+    email: me.email,
+    avatarUrl: me.avatarUrl,
+    phone: me.phone || "",
+    street: me.street || "",
+    zip: me.zip || "",
+    city: me.city || "",
+    emergencyName: me.emergencyName || "",
+    emergencyPhone: me.emergencyPhone || "",
+    startDate: me.startDate || null,
+    weeklyHours: me.weeklyHours ?? null,
+    vacationDays: me.vacationDays ?? null,
+    qualifications: me.qualifications || [],
+    hourlyRate: me.payroll?.hourlyRate ?? null,
+  };
+}
+
 export async function GET() {
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
@@ -26,11 +61,9 @@ export async function GET() {
   const company = await companyOfUser(me);
   return NextResponse.json({
     me: {
-      name: me.name,
-      email: me.email,
+      ...profileOf(me),
       role: me.role,
       memberRole: me.memberRole || "worker",
-      avatarUrl: me.avatarUrl,
       loginId: me.loginId,
       liveLocationOptIn: Boolean(me.liveLocationOptIn),
     },
@@ -38,7 +71,7 @@ export async function GET() {
   });
 }
 
-/** { name?, avatar? (Data-URL) } — leere Werte ändern nichts. */
+/** { name?, avatar? (Data-URL), phone?, street?, … } — fehlende Werte ändern nichts. */
 export async function PATCH(req: Request) {
   const session = await currentUser();
   if (!session) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
@@ -55,6 +88,36 @@ export async function PATCH(req: Request) {
   if (typeof body.liveLocationOptIn === "boolean" && body.liveLocationOptIn !== Boolean(me.liveLocationOptIn)) {
     me.liveLocationOptIn = body.liveLocationOptIn;
     changed.push("Live-Standort");
+  }
+  for (const [key, label, max] of OWN) {
+    if (typeof body[key] !== "string") continue;
+    const value = cleanText(body[key], max);
+    if (value === (me[key] || undefined)) continue;
+    if (value && key.toLowerCase().endsWith("phone") && !PHONE_RE.test(value)) {
+      return NextResponse.json({ error: "Diese Telefonnummer sieht nicht richtig aus.", field: key }, { status: 400 });
+    }
+    if (value && key === "zip" && !/^[0-9A-Za-z -]{3,10}$/.test(value)) {
+      return NextResponse.json({ error: "Diese Postleitzahl sieht nicht richtig aus.", field: key }, { status: 400 });
+    }
+    me[key] = value;
+    changed.push(label);
+  }
+  // Vertragliches ändert nur, wer die Firma selbst führt.
+  if (me.role === "lead") {
+    if (body.startDate === null || (typeof body.startDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.startDate))) {
+      const next = body.startDate || undefined;
+      if (next !== me.startDate) {
+        me.startDate = next;
+        changed.push("Eintritt");
+      }
+    }
+    if (body.weeklyHours === null || (typeof body.weeklyHours === "number" && body.weeklyHours >= 0 && body.weeklyHours <= 80)) {
+      const next = body.weeklyHours ?? undefined;
+      if (next !== me.weeklyHours) {
+        me.weeklyHours = next;
+        changed.push("Wochenstunden");
+      }
+    }
   }
   if (body.avatar !== undefined) {
     // Festag-Muster: avatar: null entfernt das Bild (Initialen-Avatar).
@@ -73,7 +136,7 @@ export async function PATCH(req: Request) {
       changed.push("Foto");
     }
   }
-  if (!changed.length) return NextResponse.json({ me: { name: me.name, avatarUrl: me.avatarUrl } });
+  if (!changed.length) return NextResponse.json({ me: profileOf(me) });
   await saveUser(me);
   await recordAudit({
     actorEmail: me.email,
@@ -83,9 +146,9 @@ export async function PATCH(req: Request) {
     summary: `Profil geändert: ${changed.join(" + ")}`,
   });
   // Session mit frischem Namen neu ausstellen (Cookie im Response).
-  const token = createSessionToken({ id: me.id, email: me.email, name: me.name, role: me.role, epoch: me.sessionEpoch || 0 });
+  const token = createSessionToken({ id: me.id, email: me.email, name: me.name, role: me.role, epoch: me.sessionEpoch || 0, demo: session.demo, sid: session.sid });
   return NextResponse.json(
-    { me: { name: me.name, email: me.email, avatarUrl: me.avatarUrl } },
+    { me: profileOf(me) },
     { headers: { "Set-Cookie": sessionCookieHeader(token) } },
   );
 }

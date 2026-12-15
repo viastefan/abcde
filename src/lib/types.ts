@@ -105,6 +105,12 @@ export type StoredUser = {
   phone?: string;
   startDate?: string;
   weeklyHours?: number;
+  /** Selbst gepflegt im eigenen Profil (15.12.2026): Anschrift und Notfall-Kontakt. */
+  street?: string;
+  zip?: string;
+  city?: string;
+  emergencyName?: string;
+  emergencyPhone?: string;
   /** Aus einer Daten-Übernahme angelegt (Charge) — „importiert, noch nicht eingeladen", bis invitedAt gesetzt ist. */
   importBatchId?: string;
   createdAt: string;
