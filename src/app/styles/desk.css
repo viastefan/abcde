@@ -150,3 +150,6 @@
 .sb-item.sb-item { transition: transform .28s cubic-bezier(.32,.72,0,1), opacity .2s; }
 
 .ph-field button.ph-voice { color: var(--color-ink); background: transparent; box-shadow: none; }
+
+/* Iris im Plus-Feld ist selbst die Taste zu Aven. */
+.ph-field button.ph-iris, .ph-field.has-text button.ph-iris { width: 44px; height: 44px; background: transparent; }
