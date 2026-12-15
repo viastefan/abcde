@@ -57,6 +57,11 @@ export default function PwaRegister() {
   useEffect(() => {
     let interval: number | undefined;
     let reg: ServiceWorkerRegistration | undefined;
+    // Auf localhost kein Service-Worker und kein Versions-Check: sonst zeigt der Browser alte Stände.
+    if (process.env.NODE_ENV === "development") {
+      navigator.serviceWorker?.getRegistrations().then((l) => l.forEach((r) => void r.unregister())).catch(() => {});
+      return;
+    }
     const onVisible = () => {
       if (document.visibilityState === "visible") void checkVersion();
       if (document.visibilityState === "visible" && reg) {
