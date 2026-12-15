@@ -1,4 +1,5 @@
 "use client";
+import Iris from "./Iris";
 
 import SiteCodeJoin from "./site/SiteCodeJoin";
 import { useEffect, useState } from "react";
@@ -7,7 +8,6 @@ import { usePathname } from "next/navigation";
 import Logo from "@/components/Logo";
 import SiteAccountButton from "@/components/SiteAccountButton";
 import InstallButton from "@/components/InstallButton";
-import HeroDownload from "@/components/HeroDownload";
 import { SITE_NAV } from "@/lib/sitenav";
 import { useT } from "@/lib/i18n/client";
 import { navKey } from "@/lib/i18n/site";
@@ -39,10 +39,13 @@ const MENU_SEARCH: { href: string }[] = [
   { href: "/register" },
 ];
 
-// infoBar bleibt als Prop erhalten (alte Aufrufer), zeigt aber nichts mehr:
-// Website-Umbau 13.12.2026 — keine Info-Leiste über dem Kopf.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export default function SiteNav(_props: { infoBar?: boolean } = {}) {
+/**
+ * Kopf nach dem Vorbild von apple.com (Stefan, 15.12.2026, 20:30 Uhr): schmale,
+ * mittige Leiste. Am Rechner nur das S-Zeichen (kein Schriftzug), dann die
+ * Seiten, Code, Anmelden. Die graue Info-Leiste darunter (infoBar) gibt es
+ * nur auf der Startseite und scrollt mit weg; der Kopf bleibt stehen.
+ */
+export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const pathname = usePathname();
@@ -73,13 +76,13 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-paper text-ink">
-        <div className="relative flex h-14 items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
-          <Link href="/" aria-label={t("site.nav.home")} className="shrink-0">
-            <Logo size={32} />
+      <header className="site-head sticky top-0 z-50 w-full text-ink">
+        <div className="relative mx-auto flex h-10 w-full max-w-[1440px] items-center justify-between px-4 sm:px-5 lg:px-6">
+          <Link href="/" aria-label={t("site.nav.home")} className="shrink-0 min-[1180px]:mr-10">
+            <span className="site-brand inline-flex items-center gap-[6px]"><Iris size={20} tone="farben" /><Logo size={20} /></span>
           </Link>
           <nav
-            className="hidden min-w-0 items-center gap-[clamp(14px,1.9vw,32px)] whitespace-nowrap text-[14.5px] font-[560] tracking-[-0.005em] text-soft min-[1180px]:flex"
+            className="hidden items-center gap-7 text-[12.5px] font-[560] tracking-[-0.01em] text-ink/75 min-[1180px]:flex"
             aria-label={t("site.nav.main")}
           >
             {SITE_NAV.map((n) => (
@@ -92,13 +95,12 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
               </Link>
             ))}
           </nav>
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="ml-auto flex items-center gap-2.5 min-[1180px]:gap-3.5">
             <SiteCodeJoin />
-            <Link href="/login" className="hidden px-2 text-[15px] font-semibold text-soft transition-colors hover:text-ink min-[1180px]:inline-flex">
+            <Link href="/login" className="hidden text-[14px] font-[560] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
               {t("site.cta.login")}
             </Link>
-            <HeroDownload className="site-btn hidden h-9 items-center rounded-full px-4 text-[14px] font-bold transition sm:inline-flex" />
-            <SiteAccountButton profileOnly />
+            <SiteAccountButton />
             <InstallButton variant="nav" className="sm:hidden" />
             <button
               type="button"
@@ -119,7 +121,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
             Typografie, KEINE Linien. Bleibt montiert, damit das
             Schließen weich ausblenden kann. */}
         <div
-          className={`absolute inset-x-0 top-full max-h-[calc(100dvh-56px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
+          className={`absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
             open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
           }`}
         >
@@ -185,6 +187,14 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
           <SiteLangSwitch className="mt-6 px-2" />
         </div>
       </header>
+      {infoBar && (
+        <div className="site-bar">
+          <p>
+            {t("site.bar.text")}{" "}
+            <Link href="/marktplatz" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></Link>
+          </p>
+        </div>
+      )}
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des
           Headers (sein backdrop-blur würde fixed sonst verbiegen). */}
       <div
