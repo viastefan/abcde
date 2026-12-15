@@ -23,8 +23,7 @@ struct AreaShell<Content: View>: View {
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
         }
         .pageBackground()
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.large)
+        .pageTitle(title)
         .refreshable { await onRefresh() }
     }
 }

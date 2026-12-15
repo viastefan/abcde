@@ -487,8 +487,7 @@ struct PayrollAdminView: View {
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
         }
         .pageBackground()
-        .navigationTitle(T("Löhne"))
-        .navigationBarTitleDisplayMode(.large)
+        .pageTitle(T("Löhne"))
         .refreshable { await load() }
         .task { await load() }
         .confirmationDialog(T("Lohn freigeben?"), isPresented: Binding(get: { confirmApprove != nil }, set: { if !$0 { confirmApprove = nil } }), titleVisibility: .visible) {

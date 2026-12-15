@@ -584,19 +584,21 @@ struct SoftScrollEdges: ViewModifier {
 }
 
 
-/// Seitentitel (h1) ganz oben im Kopf, links (Stefan, 15.12.2026) — kein großer Titel mehr im Inhalt.
+/// Seitentitel im Kopf, immer an derselben Stelle (Stefan, 15.12.2026): auf den
+/// Hauptseiten links oben, auf Unterseiten klein rechts neben dem Pfeil. Nie darunter.
 struct PageTitleModifier: ViewModifier {
     let title: String
+    @Environment(\.isPresented) private var pushed
     func body(content: Content) -> some View {
         content
             .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if #available(iOS 26.0, *) {
-                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title) }
+                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title, small: pushed) }
                         .sharedBackgroundVisibility(.hidden)
                 } else {
-                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title) }
+                    ToolbarItem(placement: .topBarLeading) { PageTitleText(text: title, small: pushed) }
                 }
             }
     }
@@ -604,13 +606,56 @@ struct PageTitleModifier: ViewModifier {
 
 struct PageTitleText: View {
     let text: String
+    var small = false
     var body: some View {
         Text(text)
-            .font(.system(size: 26, weight: .heavy))
-            .tracking(-0.6)
+            .font(.system(size: small ? 20 : 26, weight: .heavy))
+            .tracking(small ? -0.4 : -0.6)
             .foregroundStyle(Palette.ink)
+            .lineLimit(1)
             .fixedSize()
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Welcher Tarif gerade läuft: klein und farbig, im Profil und in den Einstellungen.
+struct TarifTag: View {
+    let tarif: String?
+    var body: some View {
+        let ultra = tarif == "ultra", plus = tarif == "team"
+        let tone = ultra ? Color(light: 0x1769E0, dark: 0x6FB0FF) : plus ? Color(light: 0x9A6A00, dark: 0xF0C75E) : Palette.soft
+        Text(ultra ? "Ultra" : plus ? "Plus" : "Free")
+            .font(.system(size: 14, weight: .heavy)).foregroundStyle(tone)
+            .padding(.horizontal, 11).padding(.vertical, 5)
+            .background(tone.opacity(0.15), in: Capsule())
+            .accessibilityLabel(T("Tarif") + " " + (ultra ? "Ultra" : plus ? "Plus" : "Free"))
+    }
+}
+
+/// Schreibt einen Satz Wort für Wort: jedes Wort taucht wie hinter Glas auf,
+/// erst unscharf und groß, dann klar (Stefan, 15.12.2026). Bei „Bewegung reduzieren" sofort da.
+struct GlassWords: View {
+    let text: String
+    var color: Color = Palette.ink
+    /// Wörter davor im selben Satz, damit es durchläuft.
+    var offset = 0
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var on = false
+    var body: some View {
+        let words = text.split(separator: " ").map(String.init)
+        HStack(spacing: 0) {
+            ForEach(Array(words.enumerated()), id: \.offset) { i, w in
+                Text(i == words.count - 1 ? w : w + " ")
+                    .foregroundStyle(color)
+                    .blur(radius: on || calm ? 0 : 14)
+                    .opacity(on || calm ? 1 : 0)
+                    .scaleEffect(on || calm ? 1 : 1.28, anchor: .bottomLeading)
+                    .offset(y: on || calm ? 0 : 12)
+                    .animation(.spring(response: 0.62, dampingFraction: 0.8).delay(Double(i + offset) * 0.11), value: on)
+            }
+        }
+        .onAppear { on = true }
+        .accessibilityElement(children: .ignore).accessibilityLabel(text)
     }
 }
 

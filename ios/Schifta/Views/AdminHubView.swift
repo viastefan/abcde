@@ -82,7 +82,7 @@ struct AdminHubView: View {
     }
 
     private func web(_ title: String, section: String? = nil, tab: String? = nil) -> AnyView {
-        AnyView(WebSectionView(section: section, tab: tab).ignoresSafeArea(edges: .bottom).background(Palette.paper).navigationTitle(title).navigationBarTitleDisplayMode(.inline))
+        AnyView(WebSectionView(section: section, tab: tab).ignoresSafeArea(edges: .bottom).background(Palette.paper).pageTitle(title))
     }
 
     private var groups: [(String, [Row])] {
@@ -91,8 +91,8 @@ struct AdminHubView: View {
                 Row(symbol: "dot.radiowaves.left.and.right", title: T("Team live"), hint: T("Wer arbeitet gerade wo"), destination: AnyView(LiveView(embedded: true))),
                 Row(symbol: "checklist", title: T("Aufgaben"), hint: T("Verteilen und abhaken"), destination: AnyView(TasksView(embedded: true))),
                 Row(symbol: "calendar", title: T("Plan"), hint: T("Einsätze und Überschneidungen"), destination: AnyView(PlanView(embedded: true))),
-                Row(symbol: "sparkles", title: T("Zuteilung"), hint: T("Personal automatisch zuordnen"), destination: web(T("Zuteilung"), section: "assign")),
-                Row(symbol: "figure.walk", title: T("Rundgang"), hint: T("Punkte mit Foto festhalten"), destination: web(T("Rundgang"), section: "walk")),
+                Row(symbol: "sparkles", title: T("Ausfall und Planung"), hint: T("Aven plant um, wenn jemand krank ist"), destination: web(T("Ausfall und Planung"), section: "assign")),
+                Row(symbol: "figure.walk", title: T("Rundgang"), hint: T("Punkte mit Foto festhalten"), destination: AnyView(WalkNativeView())),
                 Row(symbol: "hand.raised", title: T("Kontrollen"), hint: T("Qualität prüfen"), destination: AnyView(InspectionsNativeView())),
                 Row(symbol: "shippingbox", title: T("Material"), hint: T("Bestand und Bedarf"), destination: AnyView(MaterialNativeView())),
                 Row(symbol: "list.clipboard", title: T("Formulare"), hint: T("Checklisten und Berichte"), destination: web(T("Formulare"), section: "forms")),
@@ -155,7 +155,6 @@ struct AdminHubView: View {
             .padding(.bottom, 40)
         }
         .pageBackground()
-        .navigationTitle(T("Verwaltung"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(T("Verwaltung"))
     }
 }

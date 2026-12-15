@@ -54,8 +54,7 @@ struct SettingsView: View {
                     SectionTitle(text: T("Darstellung")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     appearanceCard
 
-                    SectionTitle(text: T("Push-Benachrichtigungen")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
-                    ReminderSettings()
+                    PushSettingsRow()
 
                     SectionTitle(text: T("Standort")).padding(.top, Metrics.sectionGap - Metrics.headingGap)
                     LocationSettingCard(location: state.location)
@@ -200,9 +199,10 @@ struct SettingsView: View {
                 Button { state.profileOpen = true } label: {
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(state.me?.name ?? "")
-                                .font(Typo.title)
-                                .foregroundStyle(Palette.ink)
+                            HStack(spacing: 9) {
+                                Text(state.me?.name ?? "").font(Typo.title).foregroundStyle(Palette.ink)
+                                if state.lens == .admin { TarifTag(tarif: state.company?.company?.tarif) }
+                            }
                             Text(state.me?.email ?? "")
                                 .font(Typo.small)
                                 .foregroundStyle(Palette.soft)
@@ -313,18 +313,6 @@ struct SettingsView: View {
                             LiveView(embedded: true)
                         } label: {
                             RowLabel(symbol: "dot.radiowaves.left.and.right", title: T("Team live"), showsChevron: true)
-                                .padding(.horizontal, 12)
-                        }
-                        NavigationLink {
-                            TasksView(embedded: true)
-                        } label: {
-                            RowLabel(symbol: "checklist", title: T("Aufgaben"), showsChevron: true)
-                                .padding(.horizontal, 12)
-                        }
-                        NavigationLink {
-                            PlanView(embedded: true)
-                        } label: {
-                            RowLabel(symbol: "calendar", title: T("Mein Plan"), showsChevron: true)
                                 .padding(.horizontal, 12)
                         }
                     } else {

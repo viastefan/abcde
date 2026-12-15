@@ -108,8 +108,7 @@ struct RewardsView: View {
             .padding(.horizontal, Metrics.pagePadding).padding(.top, 8).padding(.bottom, 40)
         }
         .pageBackground()
-        .navigationTitle(T("Punkte"))
-        .navigationBarTitleDisplayMode(.large)
+        .pageTitle(T("Punkte"))
         .refreshable { await load() }
         .task {
             me = state.api.cached(GameMe.self, key: "game")

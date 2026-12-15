@@ -75,6 +75,7 @@ struct NewTaskSheet: View {
     @State private var areasText = ""
     @State private var date = Date()
     var presetSite: String = ""
+    var presetTitle: String = ""
     @State private var whoSet: Set<String> = []
     @State private var site = ""
     @State private var days = 1
@@ -277,6 +278,7 @@ struct NewTaskSheet: View {
             .pageBackground()
             .scrollDismissesKeyboard(.interactively)
             .onAppear {
+                if title.isEmpty, !presetTitle.isEmpty { title = presetTitle }
                 if site.isEmpty, !presetSite.isEmpty { site = presetSite }
                 if !isLead { whoSet = [] }
             }

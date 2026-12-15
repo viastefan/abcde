@@ -410,6 +410,6 @@ struct WebAreaView: View {
     var device: String? = nil
     var body: some View {
         WebSectionView(section: section, tab: nil, device: device).ignoresSafeArea(edges: .bottom).background(Palette.paper)
-            .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+            .pageTitle(title)
     }
 }

@@ -209,6 +209,39 @@ struct ReminderSync: ViewModifier {
 
 // MARK: - Einstellungen
 
+/// Eine Zeile in „Mehr". Erst ein Tipp öffnet das Fenster mit allen Schaltern (Stefan, 15.12.2026).
+struct PushSettingsRow: View {
+    @ObservedObject private var reminders = Reminders.shared
+    @State private var open = false
+    var body: some View {
+        Button { Haptics.tap(); open = true } label: {
+            Card(padding: 18) {
+                HStack(spacing: 14) {
+                    Image("i3d-glocke").resizable().scaledToFit().frame(width: 42, height: 42)
+                    Text(T("Push-Benachrichtigungen")).font(Typo.section).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                    Text(reminders.prefs.on && !reminders.denied ? T("An") : T("Aus")).font(Typo.strong).foregroundStyle(Palette.soft)
+                    Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.faint)
+                }
+            }
+        }
+        .buttonStyle(PressStyle())
+        .sheet(isPresented: $open) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    (Text(T("Push-Benachrichtigungen.")).foregroundStyle(Palette.ink) + Text(" ") + Text(T("Du entscheidest, wann sich Schifta meldet.")).foregroundStyle(Palette.soft))
+                        .font(.system(size: 28, weight: .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
+                    ReminderSettings()
+                }
+                .padding(.horizontal, Metrics.pagePadding).padding(.top, 34).padding(.bottom, 32)
+            }
+            .background(Palette.paper)
+            .presentationDetents([.medium, .fraction(0.88)]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
+        .task { await reminders.refreshStatus() }
+    }
+}
+
 /// Schalter für die Erinnerungen, gleich in „Mehr" und in der Einführung.
 struct ReminderSettings: View {
     @ObservedObject private var reminders = Reminders.shared

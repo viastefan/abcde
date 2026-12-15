@@ -111,6 +111,9 @@ struct HomeView: View {
                         }
                     }
 
+                    // Fällt jemand aus oder ist etwas wieder dran, steht das gleich unter „Heute".
+                    if isLead { LeadAlerts() }
+
                     // Reihenfolge (Stefan, 15.12.2026): Heute, Aufgaben, Schnellzugriff, Team.
                     TasksCard(due: dueTasks, open: openTasks, isLead: isLead)
 
@@ -120,6 +123,7 @@ struct HomeView: View {
                             QuickAccessStrip(isLead: isLead)
                         }
                     }
+                    if isLead { DayWagesCard(home: true) }
                     if isLead && !overview.isEmpty { TeamCard(members: overview) }
 
                     if !isLead { PointsChip() }
@@ -233,16 +237,18 @@ struct HomeView: View {
         }
         // Zwei Zeilen: oben die Anrede, darunter ein Gedanke. Passt er nicht, bleibt nur sein erster Teil.
         let short = soft.firstIndex(of: ",").map { String(soft[..<$0]) + "." } ?? soft
+        let words = strong.split(separator: " ").count + 1
         return VStack(alignment: .leading, spacing: 0) {
-            (Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun) + Text(" ") + Text(strong).foregroundStyle(Palette.ink))
-                .lineLimit(1).minimumScaleFactor(0.7)
+            ViewThatFits(in: .horizontal) {
+                helloLine(strong)
+                helloLine(strong).scaleEffect(0.8, anchor: .leading)
+            }
             if !soft.isEmpty {
                 ViewThatFits(in: .horizontal) {
-                    Text(soft).lineLimit(1).fixedSize()
-                    Text(short).lineLimit(1).fixedSize()
-                    Text(short).lineLimit(1).minimumScaleFactor(0.62)
+                    GlassWords(text: soft, color: Palette.soft, offset: words).fixedSize()
+                    GlassWords(text: short, color: Palette.soft, offset: words).fixedSize()
+                    Text(short).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.62)
                 }
-                .foregroundStyle(Palette.soft)
             }
         }
         .font(.system(size: 30, weight: .heavy))
@@ -252,6 +258,14 @@ struct HomeView: View {
         .id(strong + soft)
         .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.16)), removal: .opacity.animation(.easeIn(duration: 0.14))))
         .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+    }
+
+    private func helloLine(_ strong: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "hand.wave.fill").foregroundStyle(Palette.sun)
+            GlassWords(text: strong, offset: 1)
+        }
+        .fixedSize()
     }
 
     private func loadGreeting() async {
@@ -358,6 +372,7 @@ struct TasksCard: View {
                     .foregroundStyle(Palette.ink)
                 Spacer(minLength: 0)
             }
+            RoomsTodayStrip()
             if open.isEmpty {
                 Text(due.isEmpty ? T("Heute steht nichts an.") : T("Alles erledigt."))
                     .font(Typo.body).foregroundStyle(Palette.soft)

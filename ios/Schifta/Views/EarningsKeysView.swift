@@ -93,8 +93,7 @@ struct EarningsView: View {
             .padding(.bottom, 120)
         }
         .pageBackground()
-        .navigationTitle(T("Verdienst"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(T("Verdienst"))
         .refreshable { await load() }
         .task { await load() }
     }
@@ -280,8 +279,7 @@ struct KeysView: View {
             .padding(.bottom, 120)
         }
         .pageBackground()
-        .navigationTitle(T("Schlüssel"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(T("Schlüssel"))
         .toolbar {
             if isAdmin {
                 ToolbarItem(placement: .topBarTrailing) {

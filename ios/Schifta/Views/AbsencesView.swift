@@ -11,6 +11,7 @@ struct AbsenceEntry: Decodable, Identifiable, Hashable {
     var note: String?
     var status: String?
     var userName: String?
+    var userEmail: String?
     var attachment: AbsenceAttachment?
 }
 
@@ -19,136 +20,278 @@ struct AbsenceAttachment: Decodable, Hashable {
     var name: String?
 }
 
+/// Urlaubskonto eines Jahres, gerechnet auf dem Server (Web: lib/vacation.ts).
 struct VacationBalance: Decodable, Hashable {
+    var year: Int?
     var entitlement: Double?
+    var full: Double?
+    var carry: Double?
+    var carryUntil: String?
     var approvedDays: Double?
+    var taken: Double?
+    var planned: Double?
     var pendingDays: Double?
     var remaining: Double?
+    var lastYearLeft: Double?
+    var rules: [String]?
+}
+
+struct TeamBalance: Decodable, Identifiable, Hashable {
+    var email: String
+    var name: String
+    var year: Int?
+    var entitlement: Double?
+    var full: Double?
+    var carry: Double?
+    var taken: Double?
+    var planned: Double?
+    var pendingDays: Double?
+    var remaining: Double?
+    var lastYearLeft: Double?
+    var id: String { email.lowercased() }
 }
 
 struct AbsencesResponse: Decodable {
+    struct Me: Decodable { var email: String?; var role: String? }
     var absences: [AbsenceEntry]?
     var vacation: VacationBalance?
+    var balances: LossyList<TeamBalance>?
+    var me: Me?
 }
 
 /// Verkleinert ein Foto auf höchstens 1600 px und gibt eine JPEG-Data-URL zurück.
 enum PhotoEncoder {
     static func dataURL(from data: Data, maxSide: CGFloat = 1600, quality: CGFloat = 0.82) -> String? {
         guard let image = UIImage(data: data) else { return nil }
+        return dataURL(from: image, maxSide: maxSide, quality: quality)
+    }
+
+    static func dataURL(from image: UIImage, maxSide: CGFloat = 1600, quality: CGFloat = 0.82) -> String? {
         let longest = max(image.size.width, image.size.height)
         let scale = longest > maxSide ? maxSide / longest : 1
         let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-        let renderer = UIGraphicsImageRenderer(size: size)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
         let scaled = renderer.image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
         guard let jpeg = scaled.jpegData(compressionQuality: quality) else { return nil }
         return "data:image/jpeg;base64," + jpeg.base64EncodedString()
     }
 }
 
-// MARK: - Liste
+// MARK: - Seite
 
-/// Urlaub, Krankmeldung, Sonstiges: eigene Anträge, Resturlaub, neuer Antrag.
+/// Abwesenheiten (Stefan, 15.12.2026): jeder Urlaubstag ein Punkt, drei große Tasten,
+/// der Kalender im Fenster. Die Leitung entscheidet hier und sieht den Urlaub im Team.
 struct AbsencesView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [AbsenceEntry] = []
     @State private var vacation: VacationBalance?
+    @State private var team: [TeamBalance] = []
+    @State private var myEmail = ""
     @State private var loaded = false
-    @State private var showNew = false
-    @State private var newKind = "urlaub"
+    @State private var newKind: AbsenceKindPick?
+    @State private var rulesOpen = false
+    @State private var busy = false
+    @State private var person: TeamBalance?
 
-    private func startNew(_ kind: String) { newKind = kind; showNew = true }
-
-    private func kindTile(_ kind: String, symbol: String, tint: Color) -> some View {
-        Button { startNew(kind) } label: {
-            VStack(spacing: 8) {
-                Image(systemName: symbol).font(.system(size: 22, weight: .semibold)).foregroundStyle(tint)
-                    .frame(width: 48, height: 48).background(tint.opacity(0.14), in: Circle())
-                Text(Self.kindLabel(kind)).font(Typo.strong).foregroundStyle(Palette.ink)
-            }
-            .frame(maxWidth: .infinity).padding(.vertical, 16)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        }
-        .buttonStyle(PressStyle())
-    }
+    private var mine: [AbsenceEntry] { items.filter { $0.userEmail == nil || $0.userEmail?.lowercased() == myEmail } }
+    private var waiting: [AbsenceEntry] { team.isEmpty ? [] : items.filter { $0.status == "beantragt" } }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if let v = vacation, let rest = v.remaining {
-                    let total = max(v.entitlement ?? (rest + (v.approvedDays ?? 0)), 1)
-                    let used = v.approvedDays ?? 0
-                    let pending = v.pendingDays ?? 0
-                    Card(padding: 22) {
-                        VStack(alignment: .leading, spacing: 14) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(T("Resturlaub")).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
-                                Spacer()
-                                Text(T("%@ Tage im Jahr", Self.num(total))).font(Typo.small).foregroundStyle(Palette.faint)
+            VStack(alignment: .leading, spacing: 18) {
+                if let v = vacation { account(v) } else if !loaded { SkeletonCards(count: 1, height: 220) }
+                HStack(spacing: 10) {
+                    ForEach(AbsenceKindPick.allCases) { k in
+                        Button { Haptics.tap(); newKind = k } label: {
+                            VStack(spacing: 10) {
+                                Image(k.image).resizable().scaledToFit().frame(width: 46, height: 46)
+                                Text(k.title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
                             }
-                            Text(T("%@ Tage", Self.num(rest)))
-                                .font(.system(size: 42, weight: .heavy)).tracking(-1).foregroundStyle(Palette.ink)
-                            GeometryReader { geo in
-                                ZStack(alignment: .leading) {
-                                    Capsule().fill(Palette.fill)
-                                    Capsule().fill(Palette.sun.opacity(0.8))
-                                        .frame(width: geo.size.width * min(1, (used + pending) / total))
-                                    Capsule().fill(Palette.live)
-                                        .frame(width: geo.size.width * min(1, used / total))
-                                }
-                            }
-                            .frame(height: 12)
-                            HStack(spacing: 18) {
-                                legend(Palette.live, T("Genommen"), Self.num(used))
-                                legend(Palette.sun, T("Beantragt"), Self.num(pending))
-                                legend(Palette.faint, T("Übrig"), Self.num(rest))
-                            }
+                            .frame(maxWidth: .infinity).padding(.vertical, 18)
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                            .shadow(color: .black.opacity(0.045), radius: 14, y: 6)
                         }
-                    }
-                }
-                Text(T("Neue Abwesenheit")).font(Typo.section).foregroundStyle(Palette.ink).padding(.top, 4)
-                HStack(spacing: 12) {
-                    kindTile("urlaub", symbol: "airplane", tint: Palette.live)
-                    kindTile("krank", symbol: "cross.case.fill", tint: Palette.danger)
-                    kindTile("sonstiges", symbol: "ellipsis.circle.fill", tint: Palette.soft)
-                }
-                if !items.isEmpty { Text(T("Deine Anträge")).font(Typo.section).foregroundStyle(Palette.ink).padding(.top, 8) }
-                if items.isEmpty && loaded {
-                    EmptyState(symbol: "calendar.badge.clock", title: T("Noch nichts gemeldet"), text: T("Urlaub oder Krankmeldung legst du hier an."))
-                } else {
-                    ForEach(items) { item in
-                        NavigationLink {
-                            AbsenceDetail(item: item) { await load() }
-                        } label: { row(item) }
                         .buttonStyle(PressStyle())
                     }
                 }
+                if !waiting.isEmpty { waitingCard }
+                if !mine.isEmpty {
+                    SectionTitle(text: T("Deine Anträge")).padding(.top, 10)
+                    VStack(spacing: 10) {
+                        ForEach(mine) { item in
+                            NavigationLink { AbsenceDetail(item: item) { await load() } } label: { row(item) }.buttonStyle(PressStyle())
+                        }
+                    }
+                }
+                if team.count > 1 { teamCard }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
         .pageBackground()
-        .navigationTitle(T("Abwesenheiten"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(T("Abwesenheiten"))
         .refreshable { await load() }
         .task { await load() }
-        .sheet(isPresented: $showNew) {
-            NewAbsenceSheet(initialKind: newKind) { await load() }
-                .presentationDetents(Metrics.tall)
-                .presentationDragIndicator(.visible)
-                .presentationCornerRadius(40)
+        .sheet(item: $newKind) { k in
+            NewAbsenceSheet(initialKind: k.rawValue) { await load() }
+                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
+        .sheet(item: $person) { p in
+            VacationEditSheet(person: p) { await load() }
+                .presentationDetents([.medium]).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
     }
 
-    private func legend(_ color: Color, _ title: String, _ value: String) -> some View {
-        HStack(spacing: 6) {
-            Circle().fill(color).frame(width: 9, height: 9)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(value).font(Typo.strong).foregroundStyle(Palette.ink)
-                Text(title).font(Typo.small).foregroundStyle(Palette.soft)
+    // MARK: Konto
+
+    private func account(_ v: VacationBalance) -> some View {
+        let all = Int((v.entitlement ?? 0) + (v.carry ?? 0)), taken = Int(v.taken ?? 0), approved = Int(v.approvedDays ?? 0), open = Int(v.pendingDays ?? 0)
+        return Card(padding: 22) {
+            VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Self.num(v.remaining ?? 0)).font(.system(size: 72, weight: .heavy)).tracking(-3.4).foregroundStyle(Palette.ink)
+                        .contentTransition(.numericText()).frame(height: 62, alignment: .leading)
+                    Text(T("Urlaubstage übrig in %@", String(v.year ?? Calendar.current.component(.year, from: Date())))).font(Typo.section).foregroundStyle(Palette.soft)
+                }
+                .accessibilityElement(children: .combine)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 10), spacing: 7) {
+                    ForEach(0..<min(60, max(0, all)), id: \.self) { i in
+                        Dot(index: i, fill: i < taken ? Palette.ink : i < approved ? Palette.live : Palette.live.opacity(i < approved + open ? 0.5 : 0.17))
+                    }
+                }
+                .accessibilityHidden(true)
+                let legend = [(taken, Palette.ink, T("genommen")), (approved - taken, Palette.live, T("geplant")), (open, Palette.live.opacity(0.5), T("angefragt"))].filter { $0.0 > 0 }
+                if !legend.isEmpty {
+                    HStack(spacing: 16) {
+                        ForEach(Array(legend.enumerated()), id: \.offset) { _, l in
+                            HStack(spacing: 6) {
+                                Circle().fill(l.1).frame(width: 11, height: 11)
+                                Text("\(l.0) " + l.2).font(Typo.small).foregroundStyle(Palette.soft)
+                            }
+                        }
+                    }
+                }
+                if let c = v.carry, c > 0, let d = Fmt.date(fromDayKey: v.carryUntil) {
+                    Text(T("Davon %@ aus dem Vorjahr, gültig bis %@.", Self.num(c), Fmt.date(d))).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.live)
+                }
+                Button { withAnimation(.schifta) { rulesOpen.toggle() } } label: {
+                    HStack(spacing: 8) {
+                        Text(T("So wird gerechnet")).font(Typo.small.weight(.bold))
+                        Image(systemName: "chevron.down").font(.system(size: 12, weight: .heavy)).rotationEffect(.degrees(rulesOpen ? 180 : 0))
+                    }
+                    .foregroundStyle(Palette.ink).padding(.horizontal, 16).frame(height: 42).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+                if rulesOpen {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(v.rules ?? [], id: \.self) { Text($0).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
             }
         }
     }
+
+    private struct Dot: View {
+        let index: Int
+        let fill: Color
+        @Environment(\.accessibilityReduceMotion) private var calm
+        @State private var on = false
+        var body: some View {
+            Circle().fill(fill).aspectRatio(1, contentMode: .fit)
+                .scaleEffect(on || calm ? 1 : 0.01)
+                .animation(.spring(response: 0.4, dampingFraction: 0.65).delay(Double(index) * 0.014), value: on)
+                .onAppear { on = true }
+        }
+    }
+
+    // MARK: Leitung
+
+    private var waitingCard: some View {
+        Card(padding: 18) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(T("Wartet auf dich")).font(Typo.title).foregroundStyle(Palette.ink)
+                ForEach(waiting) { a in
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 12) {
+                            Avatar(name: a.userName ?? "", size: 48, email: a.userEmail)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(a.userName ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
+                                Text(Self.kindLabel(a.kind) + ", " + Self.range(a)).font(Typo.small).foregroundStyle(Palette.soft)
+                                if let n = a.note, !n.isEmpty { Text("„" + n + "“").font(Typo.small).foregroundStyle(Palette.soft) }
+                            }
+                        }
+                        HStack(spacing: 10) {
+                            choice(T("Zustimmen"), main: true) { decide(a, "genehmigt") }
+                            choice(T("Ablehnen"), main: false) { decide(a, "abgelehnt") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func choice(_ t: String, main: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(t).font(Typo.strong).foregroundStyle(main ? Palette.startGlyph : Palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 48).background(main ? Palette.ink : Palette.fill, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).disabled(busy)
+    }
+
+    private var teamCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionTitle(text: T("Urlaub im Team")).padding(.top, 10)
+            Card(padding: 8) {
+                VStack(spacing: 0) {
+                    ForEach(team.sorted { $0.name < $1.name }) { p in
+                        Button { person = p } label: {
+                            let all = max(1, (p.entitlement ?? 0) + (p.carry ?? 0))
+                            HStack(spacing: 14) {
+                                Avatar(name: p.name, size: 46, email: p.email)
+                                VStack(alignment: .leading, spacing: 7) {
+                                    Text(p.name).font(Typo.strong).foregroundStyle(Palette.ink)
+                                    GeometryReader { g in
+                                        HStack(spacing: 2) {
+                                            Capsule().fill(Palette.ink).frame(width: g.size.width * (p.taken ?? 0) / all)
+                                            Capsule().fill(Palette.live).frame(width: g.size.width * (p.planned ?? 0) / all)
+                                            Spacer(minLength: 0)
+                                        }
+                                        .background(Palette.fill, in: Capsule()).clipShape(Capsule())
+                                    }
+                                    .frame(height: 8)
+                                }
+                                VStack(alignment: .trailing, spacing: 0) {
+                                    Text(Self.num(p.remaining ?? 0)).font(Typo.title).foregroundStyle(Palette.ink)
+                                    Text(T("übrig")).font(Typo.small).foregroundStyle(Palette.soft)
+                                }
+                            }
+                            .padding(.horizontal, 12).padding(.vertical, 11).contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressStyle())
+                    }
+                }
+            }
+        }
+    }
+
+    private func decide(_ a: AbsenceEntry, _ d: String) {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                _ = try await state.api.raw("PATCH", "api/absences", body: ["action": "decide", "id": a.id, "decision": d])
+                Haptics.notify(.success)
+            } catch { state.notice = state.handle(error) }
+            await load()
+            busy = false
+        }
+    }
+
+    // MARK: Teile
 
     static func num(_ v: Double) -> String { v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v) }
 
@@ -160,74 +303,96 @@ struct AbsencesView: View {
         }
     }
 
-    static func range(_ a: AbsenceEntry) -> String {
-        a.from == a.to ? a.from : "\(a.from) – \(a.to)"
+    static func range(_ a: AbsenceEntry) -> String { range(a.from, a.to) }
+    static func range(_ a: String, _ b: String) -> String {
+        let f = { (k: String) in Fmt.date(fromDayKey: k).map { Fmt.dayMonth($0) } ?? k }
+        return a == b ? f(a) : T("%@ bis %@", f(a), f(b))
+    }
+
+    static func statusLabel(_ s: String?) -> String {
+        switch s {
+        case "genehmigt": return T("Genehmigt")
+        case "abgelehnt": return T("Abgelehnt")
+        default: return T("Offen")
+        }
     }
 
     private func row(_ a: AbsenceEntry) -> some View {
-        Card(padding: 16) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(Self.kindLabel(a.kind))
-                        .font(Typo.body.weight(.bold))
-                        .foregroundStyle(Palette.ink)
-                    Text(Self.range(a))
-                        .font(Typo.small)
-                        .foregroundStyle(Palette.soft)
+        Card(padding: 14) {
+            HStack(spacing: 14) {
+                Image((AbsenceKindPick(rawValue: a.kind) ?? .sonstiges).image).resizable().scaledToFit().frame(width: 38, height: 38)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Self.kindLabel(a.kind)).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(Self.range(a)).font(Typo.small).foregroundStyle(Palette.soft)
                 }
                 Spacer(minLength: 8)
-                if a.attachment != nil {
-                    Image(systemName: "paperclip").foregroundStyle(Palette.soft)
-                }
-                Text(a.status ?? "")
-                    .font(Typo.small.weight(.semibold))
-                    .foregroundStyle(a.status == "abgelehnt" ? Palette.danger : (a.status == "genehmigt" ? Palette.ink : Palette.soft))
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(Palette.fill, in: Capsule())
+                if a.attachment != nil { Image(systemName: "paperclip").foregroundStyle(Palette.soft) }
+                Text(Self.statusLabel(a.status))
+                    .font(Typo.small.weight(.bold))
+                    .foregroundStyle(a.status == "genehmigt" ? Color(light: 0x25814C, dark: 0x8FE0B0) : a.status == "abgelehnt" ? Palette.danger : Palette.soft)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background((a.status == "genehmigt" ? Color(hex: 0x2F9A5C) : a.status == "abgelehnt" ? Palette.danger : Palette.soft).opacity(0.14), in: Capsule())
             }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private func load() async {
         do {
-            let res: AbsencesResponse = try await state.api.get("api/absences")
-            items = (res.absences ?? []).sorted { $0.from > $1.from }
-            vacation = res.vacation
-        } catch {
-            _ = state.handle(error)
-        }
+            let res: AbsencesResponse = try await state.api.get("api/absences", cacheKey: "absences")
+            withAnimation(.schifta) {
+                items = (res.absences ?? []).sorted { $0.from > $1.from }
+                vacation = res.vacation
+                team = res.balances?.items ?? []
+                myEmail = (res.me?.email ?? state.me?.email ?? "").lowercased()
+            }
+        } catch { _ = state.handle(error) }
         loaded = true
     }
+}
+
+enum AbsenceKindPick: String, CaseIterable, Identifiable {
+    case urlaub, krank, sonstiges
+    var id: String { rawValue }
+    var title: String { AbsencesView.kindLabel(rawValue) }
+    var image: String { self == .urlaub ? "i3d-kalender" : self == .krank ? "i3d-glocke" : "i3d-sanduhr" }
 }
 
 // MARK: - Detail mit Foto der Krankmeldung
 
 struct AbsenceDetail: View {
     @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
     let item: AbsenceEntry
     let onChange: () async -> Void
     @State private var picked: PhotosPickerItem?
     @State private var busy = false
     @State private var message: String?
 
+    private var sickNow: Bool {
+        let k = Fmt.dayKey(Date())
+        return item.kind == "krank" && item.status != "abgelehnt" && item.from < k && item.to >= k
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Card(padding: 20) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(AbsencesView.kindLabel(item.kind)).font(Typo.title).foregroundStyle(Palette.ink)
-                        Text(AbsencesView.range(item)).font(Typo.body).foregroundStyle(Palette.soft)
-                        if let note = item.note, !note.isEmpty {
-                            Text(note).font(Typo.body).foregroundStyle(Palette.ink).padding(.top, 4)
+                Card(padding: 22) {
+                    HStack(alignment: .top, spacing: 16) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(AbsencesView.range(item)).font(Typo.title).foregroundStyle(Palette.ink)
+                            Text(AbsencesView.statusLabel(item.status)).font(Typo.strong).foregroundStyle(Palette.soft)
+                            if let note = item.note, !note.isEmpty { Text(note).font(Typo.body).foregroundStyle(Palette.ink).padding(.top, 4) }
                         }
-                        Text(item.status ?? "").font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft).padding(.top, 2)
+                        Spacer(minLength: 0)
+                        Image((AbsenceKindPick(rawValue: item.kind) ?? .sonstiges).image).resizable().scaledToFit().frame(width: 64, height: 64)
                     }
                 }
                 if item.kind == "krank" {
                     if let urlString = item.attachment?.url, let url = URL(string: urlString, relativeTo: AppConfig.baseURL)?.absoluteURL {
                         AsyncImage(url: url) { phase in
                             if let image = phase.image {
-                                image.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                image.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                             } else {
                                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
                             }
@@ -235,28 +400,45 @@ struct AbsenceDetail: View {
                     }
                     PhotosPicker(selection: $picked, matching: .images) {
                         Text(item.attachment == nil ? T("Krankmeldung als Foto hinzufügen") : T("Foto ersetzen"))
-                            .font(Typo.body.weight(.bold))
-                            .foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(Palette.fill, in: RoundedRectangle(cornerRadius: Metrics.fieldRadius, style: .continuous))
+                            .font(Typo.strong).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 56).background(Palette.surface, in: Capsule())
                     }
                     .disabled(busy)
-                    if let message {
-                        Text(message).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft)
-                    }
+                    if sickNow { PrimaryButton(title: T("Ich bin wieder fit"), isLoading: busy) { back() } }
                 }
+                if item.status == "beantragt" {
+                    Button { withdraw() } label: { Text(T("Zurückziehen")).font(Typo.strong).foregroundStyle(Palette.danger).frame(maxWidth: .infinity, minHeight: 50) }
+                        .buttonStyle(PressStyle()).disabled(busy)
+                }
+                if let message { Text(message).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.soft) }
             }
             .padding(.horizontal, Metrics.pagePadding)
             .padding(.top, 8)
         }
         .pageBackground()
-        .navigationTitle(AbsencesView.kindLabel(item.kind))
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(AbsencesView.kindLabel(item.kind))
         .onChange(of: picked) { _, new in
             guard let new else { return }
             Task { await upload(new) }
         }
     }
+
+    private func patch(_ body: [String: Any]) {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                _ = try await state.api.raw("PATCH", "api/absences", body: body.merging(["id": item.id]) { a, _ in a })
+                Haptics.notify(.success)
+                await onChange()
+                await state.refreshSchedule()
+                dismiss()
+            } catch { message = state.handle(error) }
+            busy = false
+        }
+    }
+    private func withdraw() { patch(["action": "cancel"]) }
+    private func back() { patch(["action": "back", "lastDay": Fmt.dayKey(Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date())]) }
 
     private func upload(_ pick: PhotosPickerItem) async {
         busy = true
@@ -279,77 +461,257 @@ struct AbsenceDetail: View {
 // MARK: - Neuer Antrag
 
 struct NewAbsenceSheet: View {
+    private struct Preview: Decodable, Equatable { var days: Int; var holidays: [String]?; var left: Int?; var shifts: Int?; var othersOff: Int?; var overlap: Bool? }
+    private struct Envelope: Decodable { var preview: Preview? }
+
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     let onDone: () async -> Void
-    @State private var kind: String
-
-    init(initialKind: String = "urlaub", onDone: @escaping () async -> Void) {
-        self.onDone = onDone
-        _kind = State(initialValue: initialKind)
-    }
-    @State private var from = Date()
-    @State private var to = Date()
+    @State private var kind: AbsenceKindPick
+    @State private var from: Date?
+    @State private var to: Date?
     @State private var note = ""
     @State private var busy = false
     @State private var error: String?
+    @State private var info: Preview?
+
+    init(initialKind: String = "urlaub", onDone: @escaping () async -> Void) {
+        self.onDone = onDone
+        _kind = State(initialValue: AbsenceKindPick(rawValue: initialKind) ?? .urlaub)
+        // Krank heißt fast immer: ab heute.
+        _from = State(initialValue: initialKind == "krank" ? Calendar.current.startOfDay(for: Date()) : nil)
+        _to = State(initialValue: initialKind == "krank" ? Calendar.current.startOfDay(for: Date()) : nil)
+    }
+
+    private var question: Text {
+        let a: String, b: String
+        switch kind {
+        case .urlaub: a = T("Wann hast du frei?"); b = T("Erster Tag, letzter Tag.")
+        case .krank: a = T("Gute Besserung."); b = T("Bis wann bist du krank?")
+        case .sonstiges: a = T("Wann bist du weg?"); b = T("Schreib kurz dazu, warum.")
+        }
+        return Text(a).foregroundStyle(Palette.ink) + Text(" ") + Text(b).foregroundStyle(Palette.soft)
+    }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(T("Abwesenheit melden")).font(Typo.largeTitle).foregroundStyle(Palette.ink)
-                    Picker(T("Art"), selection: $kind) {
-                        Text(T("Urlaub")).tag("urlaub")
-                        Text(T("Krank")).tag("krank")
-                        Text(T("Sonstiges")).tag("sonstiges")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                question.font(.system(size: 28, weight: .heavy)).tracking(-0.7).fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
+                HStack(spacing: 8) {
+                    ForEach(AbsenceKindPick.allCases) { k in
+                        Button { Haptics.select(); withAnimation(.schifta) { kind = k } } label: {
+                            HStack(spacing: 7) {
+                                Image(k.image).resizable().scaledToFit().frame(width: 24, height: 24)
+                                Text(k.title).font(Typo.small.weight(.bold)).lineLimit(1).minimumScaleFactor(0.75)
+                            }
+                            .foregroundStyle(kind == k ? Palette.startGlyph : Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                            .background(kind == k ? Palette.ink : Palette.surface, in: Capsule())
+                        }
+                        .buttonStyle(PressStyle()).accessibilityAddTraits(kind == k ? .isSelected : [])
                     }
-                    .pickerStyle(.segmented)
-                    DatePicker(T("Von"), selection: $from, displayedComponents: .date)
-                        .onChange(of: from) { _, v in if to < v { to = v } }
-                    DatePicker(T("Bis"), selection: $to, in: from..., displayedComponents: .date)
-                    let days = (Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: from), to: Calendar.current.startOfDay(for: to)).day ?? 0) + 1
-                    Text(days == 1 ? T("1 Tag") : T("%d Tage", days)).font(Typo.strong).foregroundStyle(Palette.soft)
-                    TextField(T("Notiz (optional)"), text: $note, axis: .vertical)
-                        .lineLimit(2...5)
-                        .fieldStyle()
-                    if kind == "krank" {
-                        Text(T("Das Foto der Krankmeldung fügst du danach in der Liste hinzu."))
-                            .font(Typo.small).foregroundStyle(Palette.soft)
-                    }
-                    if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
-                    Button { send() } label: {
-                        Group { if busy { ProgressView().tint(.white) } else { Text(T("Senden")) } }
-                            .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 58)
-                            .background(Palette.live, in: Capsule())
-                    }
-                    .buttonStyle(PressStyle()).disabled(busy)
                 }
-                .font(Typo.body)
-                .foregroundStyle(Palette.ink)
-                .padding(.horizontal, Metrics.pagePadding)
-                .padding(.top, 20)
-                .padding(.bottom, 32)
+                Card(padding: 16) { RangeCalendar(from: $from, to: $to) }
+                if let from {
+                    Card(padding: 20) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(AbsencesView.range(Fmt.dayKey(from), Fmt.dayKey(to ?? from))).font(Typo.title).foregroundStyle(Palette.ink)
+                            if let info { Text(line(info)).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true).transition(.opacity) }
+                        }
+                    }
+                }
+                TextField(T("Notiz (optional)"), text: $note, axis: .vertical).lineLimit(1...4)
+                    .font(Typo.body).foregroundStyle(Palette.ink).padding(18)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
+                PrimaryButton(title: kind == .urlaub ? T("Urlaub anfragen") : kind == .krank ? T("Krank melden") : T("Senden"), isLoading: busy) { send() }
+                    .opacity(from == nil ? 0.4 : 1).disabled(from == nil)
+                if kind == .krank {
+                    Text(T("Das Foto der Krankmeldung fügst du danach in der Liste hinzu.")).font(Typo.small).foregroundStyle(Palette.soft)
+                }
             }
-            .pageBackground()
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 32)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Palette.paper)
+        .task(id: "\(kind.rawValue)\(from.map { Fmt.dayKey($0) } ?? "")\(to.map { Fmt.dayKey($0) } ?? "")") { await look() }
+    }
+
+    private func days(_ n: Int) -> String { n == 1 ? T("1 Tag") : T("%d Tage", n) }
+
+    private func line(_ p: Preview) -> String {
+        var out: [String] = []
+        if p.overlap == true { out.append(T("In der Zeit ist schon etwas eingetragen.")) }
+        out.append(kind == .urlaub ? T("Kostet %@ Urlaub.", days(p.days)) : days(p.days) + ".")
+        if kind == .urlaub, let h = p.holidays, !h.isEmpty { out.append(T("%@ zählt nicht.", h.joined(separator: ", "))) }
+        if let l = p.left { out.append(l < 0 ? T("Das sind %@ mehr, als noch übrig sind.", days(-l)) : T("Danach bleiben %@.", days(l))) }
+        if let s = p.shifts, s > 0 { out.append(s == 1 ? T("1 Einsatz fällt in die Zeit.") : T("%d Einsätze fallen in die Zeit.", s)) }
+        if kind == .urlaub, let o = p.othersOff, o > 0 { out.append(o == 1 ? T("1 Person aus dem Team ist auch weg.") : T("%d aus dem Team sind auch weg.", o)) }
+        return out.joined(separator: " ")
+    }
+
+    private func look() async {
+        guard let from else { info = nil; return }
+        let q = ["kind": kind.rawValue, "from": Fmt.dayKey(from), "to": Fmt.dayKey(to ?? from)]
+        if let e: Envelope = try? await state.api.get("api/absences", query: q), !Task.isCancelled { withAnimation(.schifta) { info = e.preview } }
     }
 
     private func send() {
-        guard !busy else { return }
+        guard !busy, let from else { return }
         busy = true
         error = nil
         let n = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let body: [String: Any] = ["kind": kind, "from": Fmt.dayKey(from), "to": Fmt.dayKey(to), "note": n]
+        let body: [String: Any] = ["kind": kind.rawValue, "from": Fmt.dayKey(from), "to": Fmt.dayKey(to ?? from), "note": n]
         Task {
             do {
                 _ = try await state.api.raw("POST", "api/absences", body: body)
+                Haptics.notify(.success)
                 await onDone()
                 dismiss()
             } catch {
+                Haptics.notify(.error)
                 self.error = state.handle(error)
             }
+            busy = false
+        }
+    }
+}
+
+/// Zeitraum antippen: erster Tag, letzter Tag. Feiertage tragen einen Punkt. Wie im Web.
+struct RangeCalendar: View {
+    @EnvironmentObject private var state: AppState
+    @Binding var from: Date?
+    @Binding var to: Date?
+    @State private var month = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date())) ?? Date()
+    @State private var holidays: [String: String] = [:]
+    private let cal: Calendar = { var c = Calendar(identifier: .gregorian); c.firstWeekday = 2; return c }()
+
+    private var cells: [Date?] {
+        let lead = (cal.component(.weekday, from: month) + 5) % 7
+        let n = cal.range(of: .day, in: .month, for: month)?.count ?? 30
+        return Array(repeating: nil, count: lead) + (0..<n).map { cal.date(byAdding: .day, value: $0, to: month) }
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                Text(Fmt.month(month)).font(Typo.section).foregroundStyle(Palette.ink).contentTransition(.opacity)
+                Spacer()
+                step("chevron.left", T("Monat davor"), -1)
+                step("chevron.right", T("Monat danach"), 1)
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 4) {
+                ForEach(0..<7, id: \.self) { i in
+                    Text(T(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"][i])).font(Typo.small).foregroundStyle(Palette.soft).accessibilityHidden(true)
+                }
+                ForEach(Array(cells.enumerated()), id: \.offset) { i, d in
+                    if let d { day(d, weekend: i % 7 > 4) } else { Color.clear.frame(height: 44) }
+                }
+            }
+            .id(month).transition(.opacity)
+        }
+        .task(id: cal.component(.year, from: month)) {
+            struct R: Decodable { var holidays: [String: String]? }
+            let y = String(cal.component(.year, from: month))
+            if let r: R = try? await state.api.get("api/region", query: ["year": y], cacheKey: "holidays-\(y)") { holidays.merge(r.holidays ?? [:]) { _, n in n } }
+        }
+    }
+
+    private func step(_ symbol: String, _ label: String, _ n: Int) -> some View {
+        Button { Haptics.select(); withAnimation(.schifta) { month = cal.date(byAdding: .month, value: n, to: month) ?? month } } label: {
+            Image(systemName: symbol).font(.system(size: 15, weight: .heavy)).foregroundStyle(Palette.ink).frame(width: 44, height: 44).background(Palette.fill, in: Circle())
+        }
+        .buttonStyle(PressStyle()).accessibilityLabel(label)
+    }
+
+    private func day(_ d: Date, weekend: Bool) -> some View {
+        let end = to ?? from
+        let isA = from.map { cal.isDate($0, inSameDayAs: d) } ?? false
+        let isB = end.map { cal.isDate($0, inSameDayAs: d) } ?? false
+        let inside = from.map { d >= $0 && d <= (end ?? $0) } ?? false
+        let holiday = holidays[Fmt.dayKey(d)]
+        return Button { tap(d) } label: {
+            Text("\(cal.component(.day, from: d))").font(.system(size: 17, weight: .semibold)).monospacedDigit()
+                .foregroundStyle(isA || isB ? Palette.startGlyph : weekend ? Palette.soft : Palette.ink)
+                .frame(width: 42, height: 42)
+                .background { if isA || isB { Circle().fill(Palette.ink) } else if cal.isDateInToday(d) { Circle().strokeBorder(Palette.ink.opacity(0.25), lineWidth: 2) } }
+                .overlay(alignment: .bottom) { if holiday != nil { Circle().fill(Palette.live).frame(width: 5, height: 5).padding(.bottom, 4) } }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background {
+                    if inside && !(isA && isB) {
+                        GeometryReader { g in
+                            Rectangle().fill(Palette.ink.opacity(0.08)).frame(width: isA || isB ? g.size.width / 2 : g.size.width, height: 42)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isA ? .trailing : .leading)
+                        }
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Fmt.dayLong(d) + (holiday.map { ", " + $0 } ?? "")).accessibilityAddTraits(inside ? .isSelected : [])
+    }
+
+    private func tap(_ d: Date) {
+        Haptics.select()
+        withAnimation(.snappy(duration: 0.25)) {
+            if let f = from, to == nil || cal.isDate(to ?? f, inSameDayAs: f), d >= f { to = d } else { from = d; to = d }
+        }
+    }
+}
+
+/// Leitung: Urlaubstage einer Person und der Rest vom Vorjahr.
+private struct VacationEditSheet: View {
+    @EnvironmentObject private var state: AppState
+    @Environment(\.dismiss) private var dismiss
+    let person: TeamBalance
+    let onDone: () async -> Void
+    @State private var days: Int
+    @State private var busy = false
+
+    init(person: TeamBalance, onDone: @escaping () async -> Void) {
+        self.person = person
+        self.onDone = onDone
+        _days = State(initialValue: Int(person.full ?? 30))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 14) {
+                Avatar(name: person.name, size: 56, email: person.email)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(person.name).font(Typo.title).foregroundStyle(Palette.ink)
+                    Text(T("%@ von %@ Tagen übrig", AbsencesView.num(person.remaining ?? 0), AbsencesView.num((person.entitlement ?? 0) + (person.carry ?? 0)))).font(Typo.body).foregroundStyle(Palette.soft)
+                }
+            }
+            Card(padding: 18) {
+                Stepper(value: $days, in: 0...60) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("\(days)").font(.system(size: 34, weight: .heavy)).foregroundStyle(Palette.ink).contentTransition(.numericText())
+                        Text(T("Tage im Jahr")).font(Typo.small).foregroundStyle(Palette.soft)
+                    }
+                }
+            }
+            if let left = person.lastYearLeft, left > 0 {
+                QuietButton(title: T("%@ Tage vom Vorjahr übernehmen", AbsencesView.num(left))) { save(["carry": true, "days": left]) }
+            }
+            PrimaryButton(title: T("Speichern"), isLoading: busy) { save(["days": days]) }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Metrics.pagePadding).padding(.top, 34)
+        .background(Palette.paper)
+    }
+
+    private func save(_ body: [String: Any]) {
+        guard !busy else { return }
+        busy = true
+        Task {
+            do {
+                _ = try await state.api.raw("PATCH", "api/absences", body: body.merging(["action": "vacationDays", "email": person.email]) { a, _ in a })
+                Haptics.notify(.success)
+                await onDone()
+                dismiss()
+            } catch { state.notice = state.handle(error) }
             busy = false
         }
     }

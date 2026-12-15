@@ -164,6 +164,7 @@ struct ObjectDetailView: View {
                 upcoming
                 if isAdmin, let tasks = detail?.tasks, !tasks.isEmpty { taskSection(tasks) }
                 if isAdmin, let c = detail?.file?.contract { contractCard(c) }
+                RoomsSection(site: row.name)
                 OnSiteSection(site: row.name)
                 hintsCard
                 mapCard

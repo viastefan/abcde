@@ -8,6 +8,7 @@ struct InboxView: View {
     @State private var items: [AppNotification] = []
     @State private var loaded = false
     @State private var shift: ShiftTarget?
+    @State private var area: InboxArea?
 
     private var unreadCount: Int { items.filter { $0.isUnread }.count }
 
@@ -52,6 +53,17 @@ struct InboxView: View {
         .refreshable { await load() }
         .task { await load() }
         .sheet(item: $shift) { ShiftDetailSheet(target: $0) }
+        .sheet(item: $area) { a in
+            NavigationStack {
+                Group {
+                    switch a {
+                    case .autopilot: WebAreaView(title: T("Ausfall und Planung"), section: "assign")
+                    case .rooms, .service: ObjectsWithDue()
+                    }
+                }
+            }
+            .presentationDragIndicator(.visible).presentationCornerRadius(40)
+        }
     }
 
     /// „Heute", „Gestern", „Früher" über der ersten Nachricht des jeweiligen Tages.
@@ -128,6 +140,7 @@ struct InboxView: View {
                 if item.isUnread { change("read", item) }
                 if item.ref?.type == "shift", let id = item.ref?.id { openShift(id, item.ref?.email) }
                 else if item.kind == "chat.message" { state.openChat() }
+                else if let a = InboxArea(item.ref?.type) { area = a }
             } label: {
                 card
             }
@@ -136,6 +149,13 @@ struct InboxView: View {
         } else {
             card
         }
+    }
+
+    /// Nachrichten, die in einen Bereich führen: Umplanung, Räume, wieder fällige Reinigungen.
+    enum InboxArea: String, Identifiable {
+        case autopilot, rooms, service
+        var id: String { rawValue }
+        init?(_ type: String?) { guard let type, let a = InboxArea(rawValue: type) else { return nil }; self = a }
     }
 
     private func openShift(_ id: String, _ email: String?) {

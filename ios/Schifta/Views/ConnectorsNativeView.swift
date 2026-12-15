@@ -69,8 +69,7 @@ struct ConnectorsNativeView: View {
             .padding(.bottom, 40)
         }
         .pageBackground()
-        .navigationTitle(T("KI verbinden"))
-        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle(T("KI verbinden"))
         .task { await load() }
         .refreshable { await load() }
     }

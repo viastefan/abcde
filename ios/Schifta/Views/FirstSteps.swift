@@ -8,21 +8,23 @@ struct QuickAccessStrip: View {
 
     private func web(_ title: String, section: String) -> some View {
         WebSectionView(section: section, tab: nil).ignoresSafeArea(edges: .bottom).background(Palette.paper)
-            .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+            .pageTitle(title)
     }
 
     /// Ziel per Zustand statt NavigationLink im Scroll-Streifen: tippt zuverlässig (Stefan, 15.12.2026).
     @State private var target: String?
 
     private var entries: [(String, String, String)] {
+        // Rundgang steht vorn, er ist das Wichtigste vor Ort (Stefan, 15.12.2026).
         var list: [(String, String, String)] = [
+            ("rundgang", "i3d-rundgang", T("Rundgang")),
             ("nachtrag", "i3d-sanduhr", T("Nachtragen")), ("abwesenheit", "i3d-kalender", T("Abwesenheit")),
             ("material", "i3d-preise", T("Material")), ("aufgaben", "i3d-aufgaben", T("Aufgaben")),
             ("formulare", "i3d-freigabe", T("Formulare")), ("punkte", "i3d-pokal", T("Punkte")), ("dokumente", "i3d-dokumente", T("Dokumente")),
         ]
         if isLead {
             list += [("vertraege", "i3d-vertrag", T("Verträge")), ("rechnungen", "i3d-rechnung", T("Rechnungen")),
-                     ("loehne", "i3d-uhr", T("Löhne")), ("kontrolle", "i3d-kontrolle", T("Kontrolle")), ("rundgang", "i3d-rundgang", T("Rundgang"))]
+                     ("loehne", "i3d-uhr", T("Löhne")), ("kontrolle", "i3d-kontrolle", T("Kontrolle"))]
         }
         return list
     }
@@ -62,7 +64,7 @@ struct QuickAccessStrip: View {
         case "rechnungen": InvoicesNativeView()
         case "loehne": PayrollAdminView()
         case "kontrolle": InspectionsNativeView()
-        default: web(T("Begehung"), section: "walk")
+        default: WalkNativeView()
         }
     }
 }

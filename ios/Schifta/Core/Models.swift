@@ -84,6 +84,14 @@ enum Fmt {
         return f.string(from: date)
     }
 
+    /// „15. Dez.“
+    static func dayMonth(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.setLocalizedDateFormatFromTemplate("dMMM")
+        return f.string(from: date)
+    }
+
     /// „Dezember 2026“
     static func month(_ date: Date) -> String {
         let f = DateFormatter()
@@ -351,6 +359,9 @@ struct ScheduleEntry: Decodable, Identifiable, Equatable {
     var label: String?
     var note: String?
     var coverFrom: String?
+    /// Von Aven als Ersatz eingeteilt: damit kann die Person „Geht nicht" sagen.
+    struct Autopilot: Decodable, Equatable { var event: String; var move: String }
+    var autopilot: Autopilot?
     /// Person dieses Einsatzes (Leitung sieht auch fremde).
     var userEmail: String?
     /// Nur bei mehreren Arbeitgebern gesetzt.

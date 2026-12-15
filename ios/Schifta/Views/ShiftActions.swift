@@ -39,6 +39,20 @@ final class ShiftInfoModel: ObservableObject {
         do { info = try await api.get("api/schedule/detail", query: q) } catch { if info == nil { self.error = error.localizedDescription } }
     }
 
+    /// Aven hat mich als Ersatz eingeteilt, es passt aber nicht: der Nächste rückt nach.
+    func cannot(_ pilot: ScheduleEntry.Autopilot, _ state: AppState) async {
+        struct R: Decodable { var next: String? }
+        guard !busy else { return }
+        busy = true; error = nil
+        defer { busy = false }
+        do {
+            let r: R = try await api.request("POST", "api/autopilot", body: ["action": "cannot", "event": pilot.event, "move": pilot.move])
+            Haptics.notify(.success)
+            withAnimation(.schifta) { done = r.next.map { T("Kein Problem. %@ übernimmt.", $0) } ?? T("Kein Problem, deine Leitung weiß Bescheid."); gone = true }
+            await state.refreshSchedule()
+        } catch { self.error = state.handle(error) }
+    }
+
     @discardableResult
     func send(_ method: String, _ entry: ScheduleEntry, _ body: [String: Any], _ state: AppState) async -> Bool {
         guard !busy else { return false }
@@ -134,6 +148,14 @@ struct ShiftActionsBlock: View {
                     .font(Typo.strong).foregroundStyle(Palette.live)
                     .padding(16).frame(maxWidth: .infinity, alignment: .leading)
                     .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+            if mine, !past, !model.gone, let pilot = entry.autopilot ?? info?.entry?.autopilot {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(T("Du springst für %@ ein.", (entry.coverFrom ?? info?.entry?.coverFrom ?? "").components(separatedBy: " ").first ?? "")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    pill(T("Geht bei mir nicht"), main: false) { Task { await model.cannot(pilot, state) } }
+                }
+                .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                .background(Palette.live.opacity(0.12), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
             if let r = request, !model.gone { requestCard(r) }
             if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
