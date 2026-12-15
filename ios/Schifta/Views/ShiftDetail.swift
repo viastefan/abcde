@@ -97,6 +97,7 @@ struct ShiftDetailSheet: View {
                     if let e = detailEntry { ShiftActionsBlock(entry: e, live: isLive, model: info) }
                     locationCard
                     if let i = info.info { ShiftPeopleBlock(info: i) }
+                    if let n = siteName, !n.isEmpty { OnSiteSection(site: n) }
                     if !foreign { timesheetCard }
                     if !tasksHere.isEmpty { tasksCard }
                     if detailEntry == nil { EmployerCard() }

@@ -628,9 +628,9 @@ struct GlassTopEdge: View {
             let top = geo.safeAreaInsets.top
             VStack(spacing: 0) {
                 if top > 40 {
-                    Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.5))
-                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.72), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-                        .frame(height: top + 18)
+                    Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.78))
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.8), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+                        .frame(height: top + 32)
                 }
                 Spacer(minLength: 0)
             }

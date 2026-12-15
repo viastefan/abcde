@@ -20,6 +20,11 @@ struct SiteEditorSheet: View {
     @State private var busy = false
     @State private var error: String?
 
+    /// Neues Objekt: ohne Reinigungsart geht es nicht weiter (Stefan, 15.12.2026).
+    @State private var services: [OnSiteResponse.Service] = []
+    @State private var options: OnSiteResponse.Options?
+    private var ready: Bool { !name.trimmingCharacters(in: .whitespaces).isEmpty && (existing != nil || !services.isEmpty || options == nil) }
+
     private struct Ignore: Decodable {}
 
     var body: some View {
@@ -64,20 +69,30 @@ struct SiteEditorSheet: View {
                         label(T("Hinweis fürs Team"))
                         TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(3...6).fieldStyle()
                     }
+                    if existing == nil, let options {
+                        VStack(alignment: .leading, spacing: 10) {
+                            label(T("Reinigungsart"))
+                            ServicePick(options: options, value: $services)
+                        }
+                    }
 
                     if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                     Button { save() } label: {
                         Group { if busy { ProgressView().tint(.white) } else { Text(T("Speichern")) } }
                             .font(.system(size: 19, weight: .heavy)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 58)
-                            .background(name.trimmingCharacters(in: .whitespaces).isEmpty ? Palette.faint.opacity(0.55) : Palette.live, in: Capsule())
+                            .background(ready ? Palette.live : Palette.faint.opacity(0.55), in: Capsule())
                     }
-                    .buttonStyle(PressStyle()).disabled(busy || name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .buttonStyle(PressStyle()).disabled(busy || !ready)
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32)
             }
             .pageBackground()
             .scrollDismissesKeyboard(.interactively)
+            .task {
+                struct R: Decodable { var options: OnSiteResponse.Options? }
+                if existing == nil, let r: R = try? await state.api.get("api/onsite", query: ["options": "1"]) { options = r.options }
+            }
             .onAppear {
                 if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0 }
             }
@@ -102,6 +117,9 @@ struct SiteEditorSheet: View {
             body["color"] = SiteIconStore.hexString(chosenColor)
             do {
                 let _: Ignore = try await state.api.request("POST", "api/sites", body: body)
+                if existing == nil, !services.isEmpty {
+                    let _: Ignore? = try? await state.api.request("PUT", "api/onsite", body: ["site": name.trimmingCharacters(in: .whitespaces), "services": ServicePick.payload(services)])
+                }
                 SiteIconStore.shared.set(name.trimmingCharacters(in: .whitespaces), chosen)
                 SiteIconStore.shared.setColor(name.trimmingCharacters(in: .whitespaces), chosenColor)
                 await state.refreshAll()
@@ -160,16 +178,16 @@ struct InviteSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 FloatingFaces(members: members, newName: cleanName.isEmpty ? cleanEmail : cleanName, done: sent)
-                    .frame(height: focus == nil ? 236 : 168)
+                    .frame(height: focus == nil ? 224 : 150)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title).font(Typo.largeTitle).foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.75)
                         .contentTransition(.opacity)
                     Text(subtitle).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, 24)
-                if !sent { form.padding(.top, 24) }
+                .padding(.top, 14)
+                if !sent { form.padding(.top, 18) }
             }
-            .padding(.horizontal, Metrics.pagePadding).padding(.top, Metrics.pagePadding).padding(.bottom, 20)
+            .padding(.horizontal, Metrics.pagePadding).padding(.top, 30).padding(.bottom, 12)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
@@ -303,14 +321,24 @@ struct InviteSheet: View {
     }
 }
 
-/// Das Team schwebt um einen freien Platz. Der füllt sich beim Tippen mit der neuen Person.
+/// Das Team als Kugel: Gesichter, Objekte und freie Plätze drehen sich ruhig umeinander und
+/// folgen dem Finger. Vorn steht der Platz der neuen Person und füllt sich beim Tippen.
 struct FloatingFaces: View {
+    @EnvironmentObject private var state: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let members: [Member]
     var newName = ""
     var done = false
-    /// Lage in Anteilen der Fläche (vom Mittelpunkt), Größe in Punkten. Alles bleibt in der Fläche.
-    private static let spots: [(CGFloat, CGFloat, CGFloat)] = [(-0.33, -0.17, 74), (0.33, -0.19, 68), (-0.27, 0.27, 56), (0.29, 0.25, 62), (-0.11, -0.35, 40), (0.13, 0.37, 38)]
+    @State private var turned: Double = 0
+    @GestureState private var drag: Double = 0
+
+    private static let count = 26
+    /// Gleichmäßig über die Kugel verteilt (goldener Winkel).
+    private static let points: [(x: Double, y: Double, z: Double)] = (0..<count).map { i in
+        let y = 1 - 2 * (Double(i) + 0.5) / Double(count), r = (1 - y * y).squareRoot(), a = Double(i) * 2.39996
+        return (cos(a) * r, y, sin(a) * r)
+    }
+    private static let tints: [UInt32] = [0xE8B08E, 0xE9C9A0, 0xC9B7A6, 0xD98F6C, 0xB9A89A]
 
     private var initials: String {
         let l = newName.split(whereSeparator: { " @.".contains($0) }).prefix(newName.contains("@") ? 1 : 2).compactMap(\.first).map(String.init).joined()
@@ -319,38 +347,62 @@ struct FloatingFaces: View {
 
     var body: some View {
         GeometryReader { g in
+            let radius = min(g.size.height * 0.40, g.size.width * 0.34)
             TimelineView(.animation(minimumInterval: 1 / 60, paused: reduceMotion)) { ctx in
-                let t = ctx.date.timeIntervalSinceReferenceDate
+                let a = (reduceMotion ? 0 : ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600) * 0.22) + turned + drag
                 ZStack {
-                    RadialGradient(colors: [Palette.live.opacity(0.22), Palette.live.opacity(0.08)], center: .center, startRadius: 10, endRadius: g.size.width * 0.6)
-                    ForEach(Array(Self.spots.enumerated()), id: \.offset) { i, s in
-                        if i < members.count {
-                            Avatar(name: members[i].displayName, size: s.2, email: members[i].email)
-                                .background(Palette.surface, in: Circle())
-                                .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 3))
-                                .shadow(color: Color(hex: 0x963C12).opacity(0.16), radius: 10, y: 6)
-                                .position(x: g.size.width * (0.5 + s.0) + sin(t * 0.7 + Double(i) * 1.3) * 5,
-                                          y: g.size.height * (0.5 + s.1) + cos(t * 0.6 + Double(i) * 0.9) * 5)
-                        }
+                    ForEach(0..<Self.count, id: \.self) { i in
+                        let p = Self.points[i]
+                        let x = p.x * cos(a) + p.z * sin(a), z0 = p.z * cos(a) - p.x * sin(a)
+                        // Leicht nach vorn geneigt, wie von oben gesehen.
+                        let y = p.y * 0.95 - z0 * 0.3, z = z0 * 0.95 + p.y * 0.3
+                        let near = (z + 1) / 2
+                        ball(i)
+                            .scaleEffect(0.62 + near * 0.38)
+                            .opacity(0.4 + near * 0.6)
+                            .position(x: g.size.width / 2 + x * radius * 1.25, y: g.size.height / 2 + y * radius)
+                            .zIndex(z)
                     }
-                    center.position(x: g.size.width / 2, y: g.size.height / 2 + sin(t * 0.8) * 3)
+                    center.position(x: g.size.width / 2, y: g.size.height / 2).zIndex(2)
                 }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 6).updating($drag) { v, s, _ in s = Double(v.translation.width) * 0.011 }
+            .onEnded { v in
+                turned += Double(v.translation.width) * 0.011
+                withAnimation(.easeOut(duration: 0.9)) { turned += Double(v.predictedEndTranslation.width - v.translation.width) * 0.006 }
+            })
         .accessibilityHidden(true)
+    }
+
+    /// Zuerst das Team, dazwischen die Objekte, der Rest sind freie Plätze.
+    @ViewBuilder private func ball(_ i: Int) -> some View {
+        let m = i * 7 % Self.count
+        Group {
+            if m < members.count {
+                Avatar(name: members[m].displayName, size: 58, email: members[m].email).background(Palette.surface, in: Circle())
+            } else if m - members.count < state.sites.count {
+                let s = state.sites[m - members.count]
+                Circle().fill(Palette.surface).frame(width: 58, height: 58).overlay { SiteBadge(name: s.name, size: 32) }
+            } else {
+                Circle().fill(Color(hex: Self.tints[i % Self.tints.count]).gradient).frame(width: 58, height: 58)
+                    .overlay { Image(systemName: "person.fill").font(.system(size: 24, weight: .semibold)).foregroundStyle(.white.opacity(0.9)) }
+            }
+        }
+        .shadow(color: Color(hex: 0x5A2A10).opacity(0.14), radius: 7, y: 4)
     }
 
     private var center: some View {
         ZStack {
             Circle().fill(initials.isEmpty && !done ? Palette.surface : Palette.live)
-            if done { Image(systemName: "checkmark").font(.system(size: 40, weight: .heavy)).foregroundStyle(.white).transition(.scale.combined(with: .opacity)) }
-            else if initials.isEmpty { Image(systemName: "plus").font(.system(size: 34, weight: .bold)).foregroundStyle(Palette.live) }
-            else { Text(initials).font(.system(size: 38, weight: .heavy)).foregroundStyle(.white).contentTransition(.numericText()) }
+            if done { Image(systemName: "checkmark").font(.system(size: 34, weight: .heavy)).foregroundStyle(.white).transition(.scale.combined(with: .opacity)) }
+            else if initials.isEmpty { Image(systemName: "plus").font(.system(size: 30, weight: .bold)).foregroundStyle(Palette.live) }
+            else { Text(initials).font(.system(size: 32, weight: .heavy)).foregroundStyle(.white).contentTransition(.numericText()) }
         }
-        .frame(width: 100, height: 100)
-        .shadow(color: Color(hex: 0x963C12).opacity(0.22), radius: 16, y: 9)
-        .scaleEffect(done ? 1.08 : 1)
+        .frame(width: 84, height: 84)
+        .shadow(color: Color(hex: 0x963C12).opacity(0.26), radius: 16, y: 9)
+        .scaleEffect(done ? 1.1 : 1)
         .animation(.spring(response: 0.42, dampingFraction: 0.68), value: initials)
         .animation(.spring(response: 0.42, dampingFraction: 0.6), value: done)
     }

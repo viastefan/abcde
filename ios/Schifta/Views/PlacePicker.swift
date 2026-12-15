@@ -49,7 +49,7 @@ struct PlacePickerSheet: View {
             .onChange(of: query) { _, q in search(q) }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("Schließen")) { dismiss() } } }
         }
-        .presentationDetents([.large])
+        .presentationDetents(Metrics.tall)
     }
 
     private func search(_ q: String) {

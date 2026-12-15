@@ -141,7 +141,7 @@ struct AvenAskSheet: View {
         }
         .sheet(item: $moving) { m in
             ImportFlow(files: m.files).environmentObject(state)
-                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
         .fullScreenCover(isPresented: $talkOpen) { AvenVoiceView().environmentObject(state).preferredColorScheme(state.theme.scheme) }
         .confirmationDialog(T("Neues Gespräch beginnen?"), isPresented: $askNew, titleVisibility: .visible) {

@@ -134,7 +134,7 @@ struct TimesheetView: View {
         .navigationBarTitleDisplayMode(.inline)
         .quickLookPreview($pdfURL)
         .sheet(isPresented: $showExport) {
-            TimesheetExportSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(36)
+            TimesheetExportSheet().presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(36)
         }
         .refreshable {
             await state.refreshShifts()

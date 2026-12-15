@@ -84,6 +84,8 @@ enum Typo {
 }
 
 enum Metrics {
+    /// Große Fenster von unten lassen oben Luft, der Griff bleibt gut erreichbar (Stefan, 15.12.2026).
+    static let tall: Set<PresentationDetent> = [.fraction(0.88)]
     static let cardRadius: CGFloat = 28
     static let fieldRadius: CGFloat = 18
     static let pagePadding: CGFloat = 20

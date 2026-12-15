@@ -551,7 +551,7 @@ struct ImportFlow: View {
                 ImportRowEditor(title: d.kind.title, fields: model.fieldList(d.kind), draft: d, index: row.id,
                                 errors: model.checks.indices.contains(row.id) ? model.checks[row.id].errors : [],
                                 save: { model.save(row.id, $0) }, remove: { model.remove(row.id) })
-                    .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                    .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
             }
         }
         .interactiveDismissDisabled(model.busy)

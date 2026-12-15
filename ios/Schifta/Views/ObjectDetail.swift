@@ -164,6 +164,7 @@ struct ObjectDetailView: View {
                 upcoming
                 if isAdmin, let tasks = detail?.tasks, !tasks.isEmpty { taskSection(tasks) }
                 if isAdmin, let c = detail?.file?.contract { contractCard(c) }
+                OnSiteSection(site: row.name)
                 hintsCard
                 mapCard
                 if let docs = detail?.documents, !docs.isEmpty { docsSection(docs) }
@@ -203,7 +204,7 @@ struct ObjectDetailView: View {
                 case .invite: InviteSheet()
                 }
             }
-            .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
         .task { await load() }
         .refreshable { await load() }

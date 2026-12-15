@@ -147,7 +147,7 @@ struct ProfileData: Decodable, Equatable {
 
 private struct ProfileContent: View {
     private enum Field: Hashable { case name, phone, street, zip, city, emergencyName, emergencyPhone, hours }
-    private enum Place: String, Identifiable { case hours, absences, earnings, documents; var id: String { rawValue } }
+    private enum Place: String, Identifiable { case hours, absences, earnings, documents, devices, learn; var id: String { rawValue } }
     private struct Envelope: Decodable { var me: ProfileData? }
 
     @EnvironmentObject private var state: AppState
@@ -231,6 +231,8 @@ private struct ProfileContent: View {
                     case .absences: AbsencesView()
                     case .earnings: EarningsView()
                     case .documents: DocumentsNativeView()
+                    case .devices: WebAreaView(title: T("Geräte"), section: "devices")
+                    case .learn: WebAreaView(title: T("Wissen"), section: "learn")
                     }
                 }
                 .toolbar {
@@ -331,6 +333,8 @@ private struct ProfileContent: View {
             link("i3d-kalender", T("Abwesenheiten"), .absences)
             link("i3d-preise", T("Verdienst"), .earnings)
             link("i3d-dokumente", T("Dokumente"), .documents)
+            link("i3d-geraet", T("Geräte"), .devices)
+            link("i3d-zauber", T("Wissen"), .learn)
         }
         .padding(.vertical, 6)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))

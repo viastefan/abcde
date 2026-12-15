@@ -134,7 +134,7 @@ struct AbsencesView: View {
         .task { await load() }
         .sheet(isPresented: $showNew) {
             NewAbsenceSheet(initialKind: newKind) { await load() }
-                .presentationDetents([.large])
+                .presentationDetents(Metrics.tall)
                 .presentationDragIndicator(.visible)
                 .presentationCornerRadius(40)
         }

@@ -9,8 +9,10 @@ import WebKit
 struct WebSectionView: UIViewRepresentable {
     let section: String?
     let tab: String?
+    /// Gerät, das gleich offen sein soll.
+    var device: String? = nil
 
-    func makeCoordinator() -> Coordinator { Coordinator(section: section, tab: tab) }
+    func makeCoordinator() -> Coordinator { Coordinator(section: section, tab: tab, device: device) }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -45,15 +47,19 @@ struct WebSectionView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate {
         let section: String?
         let tab: String?
+        let device: String?
         weak var web: WKWebView?
-        init(section: String?, tab: String?) { self.section = section; self.tab = tab }
+        init(section: String?, tab: String?, device: String?) { self.section = section; self.tab = tab; self.device = device }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             let detail = section != nil ? "{section:'\(section!)'}" : "{tab:'\(tab ?? "home")'}"
+            let id = String((device ?? "").filter { $0.isLetter || $0.isNumber || $0 == "-" })
+            let open = id.isEmpty ? "" : "sessionStorage.setItem('schifta:device','" + id + "');"
             // Warten, bis die Web-App gestartet ist, dann das Ziel einmal öffnen.
             let js = """
             (function(){var n=0;var t=setInterval(function(){n++;
               if(document.querySelector('.glass-header')||n>40){clearInterval(t);
+                \(open)
                 window.dispatchEvent(new CustomEvent('schifta:go',{detail:\(detail)}));}
             },250);})();
             """
@@ -86,7 +92,7 @@ struct AdminHubView: View {
                 Row(symbol: "checklist", title: T("Aufgaben"), hint: T("Verteilen und abhaken"), destination: AnyView(TasksView(embedded: true))),
                 Row(symbol: "calendar", title: T("Plan"), hint: T("Einsätze und Überschneidungen"), destination: AnyView(PlanView(embedded: true))),
                 Row(symbol: "sparkles", title: T("Zuteilung"), hint: T("Personal automatisch zuordnen"), destination: web(T("Zuteilung"), section: "assign")),
-                Row(symbol: "figure.walk", title: T("Begehung"), hint: T("Rundgang mit Fotos"), destination: web(T("Begehung"), section: "walk")),
+                Row(symbol: "figure.walk", title: T("Rundgang"), hint: T("Punkte mit Foto festhalten"), destination: web(T("Rundgang"), section: "walk")),
                 Row(symbol: "hand.raised", title: T("Kontrollen"), hint: T("Qualität prüfen"), destination: AnyView(InspectionsNativeView())),
                 Row(symbol: "shippingbox", title: T("Material"), hint: T("Bestand und Bedarf"), destination: AnyView(MaterialNativeView())),
                 Row(symbol: "list.clipboard", title: T("Formulare"), hint: T("Checklisten und Berichte"), destination: web(T("Formulare"), section: "forms")),
@@ -97,13 +103,14 @@ struct AdminHubView: View {
                 Row(symbol: "eurosign.circle", title: T("Löhne"), hint: T("Freigeben, auszahlen, Export"), destination: AnyView(PayrollAdminView())),
                 Row(symbol: "chart.bar", title: T("Verdienst"), hint: T("Lohn mit Zuschlägen"), destination: AnyView(EarningsView())),
                 Row(symbol: "key", title: T("Schlüssel"), hint: T("Wer hat welchen"), destination: AnyView(KeysView())),
+                Row(symbol: "book", title: T("Wissen"), hint: T("Kurse, Regeln und Feiertage"), destination: web(T("Wissen"), section: "learn")),
                 Row(symbol: "trophy", title: T("Fortschritt"), hint: T("Belohnungen und Verlauf"), destination: AnyView(RewardsView())),
             ]),
             (T("Verwaltung"), [
                 Row(symbol: "doc.text", title: T("Verträge"), hint: T("Verträge mit Kunden"), destination: AnyView(ContractsNativeView())),
                 Row(symbol: "doc.plaintext", title: T("Rechnungen"), hint: T("Schreiben und versenden"), destination: AnyView(InvoicesNativeView())),
                 Row(symbol: "folder", title: T("Dokumente"), hint: T("Ablage"), destination: AnyView(DocumentsNativeView())),
-                Row(symbol: "iphone.gen3", title: T("Geräte"), hint: T("Angemeldete Geräte"), destination: AnyView(DevicesNativeView())),
+                Row(symbol: "wrench.and.screwdriver", title: T("Geräte"), hint: T("Wo sie stehen, Anleitung, Defekte"), destination: web(T("Geräte"), section: "devices")),
                 Row(symbol: "link.badge.plus", title: T("KI verbinden"), hint: T("Claude, ChatGPT, Muse, Master-Prompt"), destination: AnyView(ConnectorsNativeView())),
                 Row(symbol: "gearshape.2", title: T("Admin und System"), hint: T("Lohn-Export, Spesen, Protokoll, Einladungen, Konnektoren"), destination: web(T("Admin und System"), tab: "admin")),
             ]),

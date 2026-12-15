@@ -231,12 +231,27 @@ struct HomeView: View {
                 soft = String(serverGreeting[serverGreeting.index(after: comma)...]).trimmingCharacters(in: .whitespaces)
             } else { strong = serverGreeting; soft = "" }
         }
-        return (Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun) + Text(" ") + Text(strong).foregroundStyle(Palette.ink) + Text(" " + soft).foregroundStyle(Palette.soft))
-            .font(.system(size: 30, weight: .heavy))
-            .tracking(-0.8)
-            .lineSpacing(-2)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 0)
+        // Zwei Zeilen: oben die Anrede, darunter ein Gedanke. Passt er nicht, bleibt nur sein erster Teil.
+        let short = soft.firstIndex(of: ",").map { String(soft[..<$0]) + "." } ?? soft
+        return VStack(alignment: .leading, spacing: 0) {
+            (Text(Image(systemName: "hand.wave.fill")).foregroundStyle(Palette.sun) + Text(" ") + Text(strong).foregroundStyle(Palette.ink))
+                .lineLimit(1).minimumScaleFactor(0.7)
+            if !soft.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    Text(soft).lineLimit(1).fixedSize()
+                    Text(short).lineLimit(1).fixedSize()
+                    Text(short).lineLimit(1).minimumScaleFactor(0.62)
+                }
+                .foregroundStyle(Palette.soft)
+            }
+        }
+        .font(.system(size: 30, weight: .heavy))
+        .tracking(-0.8)
+        // Nie weiter als bis vor das Plus.
+        .containerRelativeFrame(.horizontal, alignment: .leading) { w, _ in w * 0.8 - Metrics.pagePadding }
+        .id(strong + soft)
+        .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.16)), removal: .opacity.animation(.easeIn(duration: 0.14))))
+        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
     }
 
     private func loadGreeting() async {
@@ -521,7 +536,7 @@ struct ShiftCard: View {
         let site = targetName.flatMap { n in sites.first { $0.name.lowercased() == n.lowercased() } }
         return VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center, spacing: 12) {
-                if let n = targetName { SiteBadge(name: n, size: 46, onColor: true) }
+                if let n = targetName { SitePhotoBadge(name: n, size: 66, onColor: true, mark: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(targetName ?? T("Keine Schicht geplant"))
                         .font(.system(size: 24, weight: .heavy)).tracking(-0.5)
@@ -591,7 +606,7 @@ struct ShiftCard: View {
         let accent = tint(shift.label)
         return VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center, spacing: 12) {
-                if !site.isEmpty { SitePhotoBadge(name: site, size: 46, onColor: true) }
+                if !site.isEmpty { SitePhotoBadge(name: site, size: 66, onColor: true, mark: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(site.isEmpty ? T("Schicht") : site)
                         .font(.system(size: 24, weight: .heavy)).tracking(-0.5)

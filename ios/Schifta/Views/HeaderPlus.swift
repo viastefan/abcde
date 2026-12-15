@@ -52,7 +52,7 @@ struct PlusMenu: View {
                     default: EmptyView()
                     }
                 }
-                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
             }
         }
     }

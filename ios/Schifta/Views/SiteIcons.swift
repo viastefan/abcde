@@ -147,6 +147,8 @@ struct SitePhotoBadge: View {
     let name: String
     var size: CGFloat = 46
     var onColor: Bool = false
+    /// Kleines Objekt-Zeichen unten rechts am Bild.
+    var mark = false
     @ObservedObject private var store = SiteIconStore.shared
     @State private var auto: UIImage?
 
@@ -188,6 +190,7 @@ struct SitePhotoBadge: View {
             .frame(width: size, height: size)
             .clipShape(shape)
             .overlay(shape.strokeBorder(.white.opacity(onColor ? 0.9 : 0.22), lineWidth: onColor ? 2 : 1))
+            .overlay(alignment: .bottomTrailing) { if mark { SiteBadge(name: name, size: size * 0.4, onColor: onColor).offset(x: size * 0.1, y: size * 0.1) } }
     }
 }
 

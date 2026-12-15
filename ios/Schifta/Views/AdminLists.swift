@@ -267,7 +267,7 @@ struct MaterialNativeView: View {
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { showNew = true } label: { Image(systemName: "plus") } } }
-        .sheet(isPresented: $showNew) { MaterialNewSheet(onDone: { Task { await load() } }).presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        .sheet(isPresented: $showNew) { MaterialNewSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
         .task { await load() }
     }
 
@@ -374,54 +374,23 @@ struct DocumentsNativeView: View {
     }
 }
 
-// MARK: - Geräte (`GET /api/devices`)
+// MARK: - Geräte (`GET /api/devices`), Seite: eingebettet über WebAreaView
 
 struct DeviceRow: Decodable, Identifiable, Equatable {
+    struct Loan: Decodable, Equatable { var siteName: String?; var until: String? }
     var id: String
     var name: String?
     var kind: String?
     var siteName: String?
-    var maintenanceDate: String?
-    var note: String?
-    var dueState: String?
+    var count: Int?
+    var photoUrl: String?
+    var loan: Loan?
+    var line: String {
+        if let u = Fmt.date(fromDayKey: loan?.until) { return T("Geliehen bis %@", Fmt.date(u)) }
+        return (count ?? 1) > 1 ? T("%d Stück", count ?? 1) : (kind ?? "")
+    }
 }
 struct DevicesResponse: Decodable { var devices: LossyList<DeviceRow>? }
-
-struct DevicesNativeView: View {
-    @EnvironmentObject private var state: AppState
-    @State private var items: [DeviceRow] = []
-    @State private var loaded = false
-
-    var body: some View {
-        AreaShell(title: T("Geräte"), subtitle: T("Maschinen und Wartungstermine."), loaded: loaded, isEmpty: items.isEmpty, emptyTitle: T("Noch keine Geräte"), emptyText: T("Geräte mit Wartungsterminen legst du am Computer an."), onRefresh: load) {
-            ForEach(items) { d in
-                Card {
-                    HStack(alignment: .top, spacing: 14) {
-                        Image(systemName: "wrench.and.screwdriver.fill").font(.system(size: 18, weight: .bold)).foregroundStyle(.white).frame(width: 44, height: 44)
-                            .background(LinearGradient(colors: [Color(hex: 0xF4924F), Color(hex: 0xD9622A)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(d.name ?? "").font(Typo.strong).foregroundStyle(Palette.ink)
-                            Text([d.kind, d.siteName].compactMap { $0 }.joined(separator: " · ")).font(Typo.small).foregroundStyle(Palette.soft)
-                            if let n = d.note, !n.isEmpty { Text(n).font(Typo.small).foregroundStyle(Palette.faint) }
-                        }
-                        Spacer(minLength: 8)
-                        if let m = dateText(d.maintenanceDate) {
-                            VStack(alignment: .trailing, spacing: 4) {
-                                Text(m).font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
-                                switch d.dueState { case "faellig": pill(T("Fällig"), Palette.danger); case "bald": pill(T("Bald"), Palette.live); default: pill(T("In Ordnung"), Palette.faint) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .task { await load() }
-    }
-    private func load() async {
-        if let r: DevicesResponse = try? await state.api.get("api/devices") { items = r.devices?.items ?? [] }
-        loaded = true
-    }
-}
 
 // MARK: - Kontrollen (`GET /api/inspections`)
 

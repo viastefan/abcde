@@ -65,7 +65,7 @@ struct AvenPullHost: View {
         .allowsHitTesting(false)
         .sheet(isPresented: $gate.open) {
             AvenAskSheet()
-                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
     }
 }

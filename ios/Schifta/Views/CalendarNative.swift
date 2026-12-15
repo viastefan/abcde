@@ -58,6 +58,8 @@ struct CalendarNativeView: View {
     @State private var showNew = false
     @State private var quickPlanning = false
     @State private var detail: ShiftTarget?
+    /// Feiertage der Region (Tag → Name), je Jahr geladen.
+    @State private var holidays: [String: String] = [:]
 
     private var isLead: Bool { state.lens == .admin }
     private var cal: Calendar { var c = Calendar(identifier: .gregorian); c.firstWeekday = 2; return c }
@@ -135,6 +137,12 @@ struct CalendarNativeView: View {
         }
         .pageBackground()
         .task(id: windowKey) { await load() }
+        .task(id: cal.component(.year, from: selected)) {
+            struct R: Decodable { var holidays: [String: String]? }
+            let y = String(cal.component(.year, from: selected))
+            guard !holidays.keys.contains(where: { $0.hasPrefix(y) }) else { return }
+            if let r: R = try? await state.api.get("api/region", query: ["year": y], cacheKey: "holidays-\(y)") { holidays.merge(r.holidays ?? [:]) { _, new in new } }
+        }
         // Das Plus oben plant für den Tag, der hier gewählt ist.
         .onAppear { state.planDay = selected }
         .onDisappear { state.planDay = nil }
@@ -143,7 +151,7 @@ struct CalendarNativeView: View {
         .refreshable { await load(); await state.refreshSchedule() }
         .sheet(isPresented: $showNew, onDismiss: { quickPlanning = false }) {
             CalendarNewEntrySheet(date: selected, members: members.isEmpty ? [] : members) { await load(); await state.refreshSchedule() }
-                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(36)
+                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(36)
         }
         .sheet(item: $detail) { ShiftDetailSheet(target: $0) }
     }
@@ -276,7 +284,7 @@ struct CalendarNativeView: View {
         return VStack(spacing: 4) {
             Text("\(cal.component(.day, from: d))")
                 .font(.system(size: 16, weight: isToday || isSel ? .heavy : .semibold))
-                .foregroundStyle(isSel ? Palette.startGlyph : (isToday ? Palette.live : Palette.ink))
+                .foregroundStyle(isSel ? Palette.startGlyph : (isToday || holidays[k] != nil ? Palette.live : Palette.ink))
             HStack(spacing: 3) {
                 if doneOn(k) { doneMark(isSel ? Palette.startGlyph : Palette.soft) }
                 ForEach(Array(colors.enumerated()), id: \.offset) { _, c in
@@ -363,7 +371,7 @@ struct CalendarNativeView: View {
         let k = key(d)
         let list = items(on: k)
         let away = absences(on: k)
-        if !compact || !list.isEmpty || !away.isEmpty {
+        if !compact || !list.isEmpty || !away.isEmpty || holidays[k] != nil {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text(cal.isDateInToday(d) ? T("Heute") + ", " + Fmt.dayShort(d) : Fmt.dayLong(d))
@@ -371,7 +379,8 @@ struct CalendarNativeView: View {
                     Spacer()
                     if !list.isEmpty { Text("\(list.count)").font(Typo.strong).foregroundStyle(Palette.faint) }
                 }
-                if list.isEmpty && away.isEmpty {
+                if let h = holidays[k] { Text(h).font(Typo.strong).foregroundStyle(Palette.live) }
+                if list.isEmpty && away.isEmpty && holidays[k] == nil {
                     Text(T("Nichts geplant.")).font(Typo.body).foregroundStyle(Palette.soft)
                 }
                 ForEach(away) { a in

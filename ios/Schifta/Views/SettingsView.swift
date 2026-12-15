@@ -120,11 +120,11 @@ struct SettingsView: View {
             }
             .sheet(item: $editing) { e in
                 AvatarEditorSheet(image: e.image) { out in Task { await uploadEdited(out) } }
-                    .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                    .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
             }
         }
         .sheet(isPresented: $showImport) {
-            ImportFlow().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+            ImportFlow().presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
         .sheet(item: $sharedFile) { file in
             ShareSheet(items: [file.url])

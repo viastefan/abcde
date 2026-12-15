@@ -54,7 +54,7 @@ struct TeamView: View {
             .refreshable { await state.refreshCompany() }
             .task { await state.refreshCompany() }
             .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { appeared = true } }
-            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
         }
     }
 
@@ -255,8 +255,8 @@ struct SitesView: View {
         .refreshable { await load() }
         .task { await load() }
         .navigationDestination(item: $selected) { ObjectDetailView(row: $0) }
-        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
-        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
+        .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40) }
     }
 
     private func row(for item: Item) -> ObjectRow {

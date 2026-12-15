@@ -26,14 +26,14 @@ struct OnboardingView: View {
 
     /// Die Leitung wird zuerst gefragt, ob es schon Daten in einer anderen App gibt.
     private var asksImport: Bool { state.lens == .admin }
-    private var first: Int { asksImport ? 2 : 1 }
+    private var first: Int { asksImport ? 3 : 1 }
     private var last: Int { steps.count + first }
 
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $page) {
                 themePage.tag(0)
-                if asksImport { importPage.tag(1) }
+                if asksImport { RegionPage().tag(1); importPage.tag(2) }
                 ForEach(Array(steps.enumerated()), id: \.offset) { i, step in stepPage(step, active: page == i + first).tag(i + first) }
                 reminderPage.tag(last)
             }
@@ -63,7 +63,7 @@ struct OnboardingView: View {
         .onChange(of: page) { _, _ in Haptics.select() }
         .sheet(item: $importFrom) { s in
             ImportFlow(start: s).environmentObject(state)
-                .presentationDetents([.large]).presentationDragIndicator(.visible).presentationCornerRadius(40)
+                .presentationDetents(Metrics.tall).presentationDragIndicator(.visible).presentationCornerRadius(40)
         }
     }
 
