@@ -91,7 +91,7 @@ export default function SiteNav(_props: { infoBar?: boolean } = {}) {
             ))}
           </nav>
           <div className="flex items-center gap-2.5">
-            <SiteCodeJoin className="hidden md:inline-flex" />
+            <SiteCodeJoin />
             <Link href="/login" className="hidden px-2 text-[15px] font-semibold text-soft transition-colors hover:text-ink lg:inline-flex">
               {t("site.cta.login")}
             </Link>

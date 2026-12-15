@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Sheet from "@/components/Sheet";
 import { useEffect, useRef, useState } from "react";
 import { rememberJoin } from "@/lib/joinCode";
 import { useT } from "@/lib/i18n/client";
@@ -17,8 +18,18 @@ export default function SiteCodeJoin({ className = "" }: { className?: string })
   const [code, setCode] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLFormElement>(null);
+  // Handy/Touch: Eingabe im Sheet mit Griff (Stefan, 15.12.2026) — nur
+  // mobil, am Desktop bleibt das Feld im Kopf.
+  const [touch, setTouch] = useState(false);
   useEffect(() => {
-    if (!open) return;
+    const q = window.matchMedia("(max-width: 767px), (pointer: coarse)");
+    const on = () => setTouch(q.matches);
+    on();
+    q.addEventListener("change", on);
+    return () => q.removeEventListener("change", on);
+  }, []);
+  useEffect(() => {
+    if (!open || touch) return;
     input.current?.focus();
     const away = (e: PointerEvent) => {
       if (box.current && !box.current.contains(e.target as Node) && !code) setOpen(false);
@@ -30,13 +41,53 @@ export default function SiteCodeJoin({ className = "" }: { className?: string })
       document.removeEventListener("pointerdown", away);
       document.removeEventListener("keydown", esc);
     };
-  }, [open, code]);
+  }, [open, code, touch]);
   const go = () => {
     const c = code.trim();
     if (c.length < 4) return;
     rememberJoin(c);
     router.push(`/register?von=code&code=${encodeURIComponent(c.toUpperCase())}`);
   };
+  if (touch) {
+    return (
+      <>
+        <button type="button" className={`scj-btn ${className}`} onClick={() => setOpen(true)} aria-label={t("site.code.open")}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <circle cx="8" cy="15" r="4" />
+            <path d="M11 12l9-9M17 6l3 3M15 8l2 2" />
+          </svg>
+          {t("site.code.btn")}
+        </button>
+        <Sheet open={open} onClose={() => setOpen(false)} label={t("site.code.open")} title={t("site.code.title")}>
+          <form
+            className="scj-sheet"
+            onSubmit={(e) => {
+              e.preventDefault();
+              go();
+            }}
+          >
+            <h2 className="scj-sheet-h">{t("site.code.title")}</h2>
+            <p className="scj-sheet-p">{t("site.code.hint")}</p>
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder={t("site.code.ph")}
+              aria-label={t("site.code.open")}
+              autoCapitalize="characters"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
+              className="scj-sheet-in"
+            />
+            <button type="submit" className="scj-sheet-go" disabled={code.trim().length < 4}>
+              {t("site.code.go")}
+            </button>
+          </form>
+        </Sheet>
+      </>
+    );
+  }
   return (
     <form
       ref={box}

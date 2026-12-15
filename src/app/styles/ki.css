@@ -659,3 +659,15 @@
 .site-scope.site-scope .szene-h2 { font-size: clamp(27px, 3.1vw, 44px); line-height: 1.12; letter-spacing: -.035em; max-width: none; font-weight: 700; text-wrap: balance; }
 .site-scope.site-scope .szene-h2 .lead-soft { font-weight: 700; }
 .szene-copy .site-arrow-link { margin-top: 28px; font-size: 18px; }
+
+/* Code-Eingabe als Sheet mit Griff (mobil, 15.12.2026) */
+.scj-sheet { display: flex; flex-direction: column; gap: 14px; padding: 4px 2px 8px; }
+.scj-sheet-h { font-size: 28px; font-weight: 850; letter-spacing: -.02em; line-height: 1.1; }
+.scj-sheet-p { font-size: 15px; font-weight: 520; line-height: 1.45; color: var(--color-soft); }
+.scj-sheet-in { height: 64px; width: 100%; border-radius: 20px; padding: 0 20px; background: var(--color-fill); color: var(--color-ink); outline: none; font-size: 26px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; box-shadow: inset 0 0 0 2px transparent; transition: box-shadow .2s; }
+.scj-sheet-in:focus { box-shadow: inset 0 0 0 2px var(--color-primary); }
+.scj-sheet-in::placeholder { letter-spacing: 0; font-size: 18px; font-weight: 560; text-transform: none; color: var(--color-faint); }
+.scj-sheet-go { height: 56px; border-radius: 999px; font-size: 16.5px; font-weight: 750; color: var(--color-paper); background: var(--color-primary); transition: opacity .2s, transform .15s; }
+.dark .scj-sheet-go { color: #121110; }
+.scj-sheet-go:disabled { opacity: .35; }
+.scj-sheet-go:active:not(:disabled) { transform: scale(.98); }

@@ -90,6 +90,29 @@ export default function Sheet({
   const drag = useRef<{ y0: number; h0: number; dy: number; t: number; vel: number; moved: boolean } | null>(null);
   const settle = useRef<number | null>(null);
 
+  // Tastatur (15.12.2026): Öffnet sich unten die Tastatur, hebt sich die
+  // Karte darüber, statt dahinter zu verschwinden (iPhone-Safari lässt
+  // fixierte Elemente sonst hinter der Tastatur).
+  const [kb, setKb] = useState(0);
+  const [vvH, setVvH] = useState(0);
+  useEffect(() => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    if (!open || !vv) return;
+    const on = () => {
+      const lift = Math.round(window.innerHeight - vv.height - vv.offsetTop);
+      setKb(lift > 100 ? lift : 0);
+      setVvH(Math.round(vv.height));
+    };
+    on();
+    vv.addEventListener("resize", on);
+    vv.addEventListener("scroll", on);
+    return () => {
+      vv.removeEventListener("resize", on);
+      vv.removeEventListener("scroll", on);
+      setKb(0);
+    };
+  }, [open]);
+
   const vh = () => (typeof window === "undefined" ? 800 : window.innerHeight);
   // Flacker-Fix (14.12.2026): onClose kommt oft als neue Funktion pro
   // Render (z. B. jede Sekunde aus der Uhr). Hing der Öffnen-Effekt daran,
@@ -359,9 +382,9 @@ export default function Sheet({
         style={{
           left: inset,
           right: inset,
-          bottom: inset,
+          bottom: inset + kb,
           height: h ?? undefined,
-          maxHeight: h === null ? `calc(${size === "lg" ? 94 : 88}dvh - ${INSET}px)` : undefined,
+          maxHeight: h === null ? (kb > 0 && vvH > 0 ? `${vvH - INSET * 2}px` : `calc(${size === "lg" ? 94 : 88}dvh - ${INSET}px)`) : undefined,
           borderRadius: `${radius}px ${radius}px ${RADIUS_BOTTOM * (1 - p)}px ${RADIUS_BOTTOM * (1 - p)}px`,
           transform: `translateY(${enterY}px)`,
           transition: anim,
