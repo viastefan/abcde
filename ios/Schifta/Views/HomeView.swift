@@ -244,19 +244,29 @@ struct HomeView: View {
                 soft = String(serverGreeting[serverGreeting.index(after: comma)...]).trimmingCharacters(in: .whitespaces)
             } else { strong = serverGreeting; soft = "" }
         }
-        // Ein Satz in einer Größe, der normal umbricht. Nie kleiner, nie abgeschnitten (Stefan, 16.12.2026).
-        let words = strong.split(separator: " ").map(String.init), rest = soft.split(separator: " ").map(String.init)
-        return WrapRow(spacing: 8, rows: -2) {
-            Image(systemName: "hand.wave.fill").foregroundStyle(Palette.sun).padding(.vertical, 2)
-            ForEach(Array((words + rest).enumerated()), id: \.offset) { i, w in
-                GlassWords(text: w, color: i < words.count ? Palette.ink : Palette.soft, offset: i + 1)
+        // Genau zwei Zeilen: oben die Anrede, darunter ein Gedanke, beide gleich groß und eng
+        // beieinander (Stefan, 16.12.2026). Der Server schickt nur Sätze, die in eine Zeile passen.
+        let count = strong.split(separator: " ").count + 1
+        return VStack(alignment: .leading, spacing: -4) {
+            HStack(spacing: 8) {
+                Image(systemName: "hand.wave.fill").font(.pt(25, .heavy)).foregroundStyle(Palette.sun)
+                greetingLine(strong, Palette.ink, 1)
             }
+            if !soft.isEmpty { greetingLine(soft, Palette.soft, count) }
         }
-        .font(.pt(32, .heavy))
+        .font(.pt(29, .heavy))
         .tracking(-0.9)
         .id(strong + soft)
         .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.3).delay(0.16)), removal: .opacity.animation(.easeIn(duration: 0.14))))
         .accessibilityElement(children: .ignore).accessibilityLabel(strong + " " + soft).accessibilityAddTraits(.isHeader)
+    }
+
+    /// Nur ein sehr langer Name oder große Systemschrift macht die Zeile schmaler, sonst nie.
+    private func greetingLine(_ text: String, _ color: Color, _ offset: Int) -> some View {
+        ViewThatFits(in: .horizontal) {
+            GlassWords(text: text, color: color, offset: offset).fixedSize()
+            Text(text).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+        }
     }
 
     private func loadGreeting() async {
