@@ -228,3 +228,8 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Zum Plan führt immer `state.openPlan()` (eigener Reiter), nie eine Plan-Seite innerhalb von „Heute".
 - Personen-Auswahl: Gesicht oder Initialen mit weißem Rand, keine farbigen Ringe.
 - Website, Abschnitt „Für Admins" und „Für unsere Putzfeen": nur einzelne Elemente der App (`BuehneApp.tsx`), nie ganze Bildschirme, nie rote Flächen.
+
+## Objekt-Fenster im Web (16.12.2026)
+- Bild, Zeichen, Farbe und Anhänge: immer `SiteLookFields` + `saveSiteLook` (Anlegen, Bearbeiten, Akte). Kennungen und Farben in `lib/site-look.ts` gleich halten wie `SiteIcons.swift`.
+- Ein gewähltes Zeichen (`icon`) gilt vor dem Namen, `ObjectIcon` macht das selbst. Beim Umbenennen nimmt `renameSite` Bild und Zeichen mit.
+- `npm audit` bleibt bei 0: feste Versionen in `overrides` (package.json), kein "latest".

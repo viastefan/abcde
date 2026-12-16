@@ -8,8 +8,8 @@
  */
 import { useEffect, useState } from "react";
 
-export type SiteLook = { color: string; imageUrl?: string; address?: string };
-type Raw = { color?: string; icon?: string; imageUrl?: string; address?: string };
+export type SiteLook = { color: string; imageUrl?: string; address?: string; icon?: string };
+type Raw = { imageOff?: boolean; color?: string; icon?: string; imageUrl?: string; address?: string };
 
 const KINDS: [string, string, string[]][] = [
   ["praxis", "#E0483A", ["praxis", "arzt", "dr.", "zahn", "physio", "therap"]],
@@ -29,6 +29,22 @@ const KINDS: [string, string, string[]][] = [
   ["kirche", "#8A7A64", ["kirche", "rathaus", "amt", "gemeinde"]],
   ["buero", "#2F7DE1", ["büro", "buero", "office", "kanzlei", "agentur", "gmbh"]],
 ];
+/** Zum Auswählen, gleiche Kennungen und Reihenfolge wie SiteIconKind.all (SiteIcons.swift). */
+export const SITE_KINDS: { id: string; title: string }[] = [
+  ["praxis", "Praxis"], ["klinik", "Klinik"], ["buero", "Büro"], ["fitness", "Fitness"], ["schule", "Schule"], ["kita", "Kita"], ["hotel", "Hotel"], ["gastro", "Gastro"], ["laden", "Laden"],
+  ["lager", "Lager"], ["wohnen", "Wohnen"], ["treppenhaus", "Treppenhaus"], ["bank", "Bank"], ["auto", "Autohaus"], ["werkstatt", "Werkstatt"], ["kirche", "Öffentlich"], ["sonst", "Sonstiges"],
+].map(([id, title]) => ({ id, title }));
+/** Suchwort für /api/object-icon je Zeichen. */
+export const KIND_WORD: Record<string, string> = { praxis: "praxis", klinik: "klinik", buero: "büro", fitness: "fitness", schule: "schule", kita: "kita", hotel: "hotel", gastro: "restaurant", laden: "laden", lager: "lager", wohnen: "wohnhaus", treppenhaus: "treppenhaus", bank: "bank", auto: "autohaus", werkstatt: "werkstatt", kirche: "rathaus", sonst: "gebäude" };
+/** Farben zur Auswahl (SiteIconStore.palette). */
+export const SITE_COLORS = ["#3A4A5C", "#2F7DE1", "#18A3A3", "#2FA36B", "#8E5CE6", "#E25C9B", "#D69A1E", "#E0483A", "#5B5BD6", "#E0763A"];
+/** Zeichen aus dem Namen, leer wenn nichts passt. */
+export function guessKind(name: string): string {
+  const n = name.trim().toLowerCase();
+  return (n && KINDS.find(([, , words]) => words.some((w) => n.includes(w)))?.[0]) || "";
+}
+/** Was für ein Objekt gespeichert ist (für das Bearbeiten). */
+export const savedSiteLook = async (name: string) => { refreshSiteLooks(); return (await load()).get(key(name)); };
 const REST = ["#2F7DE1", "#8E5CE6", "#18A3A3", "#E25C9B", "#D69A1E", "#2FA36B", "#5B5BD6"];
 /** Ohne Objekt: Kupfer, wie die Schicht-Karte der App. */
 export const NO_SITE_COLOR = "#2A2826";
@@ -87,7 +103,7 @@ export function refreshSiteLooks() {
 function lookOf(name: string | undefined, m: Map<string, Raw> | null): SiteLook {
   const raw = name ? m?.get(key(name)) : undefined;
   const byIcon = raw?.icon ? KINDS.find(([id]) => id === raw.icon)?.[1] : undefined;
-  return { color: raw?.color || byIcon || (name ? guessColor(name) : NO_SITE_COLOR), imageUrl: raw?.imageUrl, address: raw?.address };
+  return { color: raw?.color || byIcon || (name ? guessColor(name) : NO_SITE_COLOR), imageUrl: raw?.imageUrl, address: raw?.address, icon: raw?.icon };
 }
 
 export function useSiteLook(name?: string): SiteLook {

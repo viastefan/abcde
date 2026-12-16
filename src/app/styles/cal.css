@@ -1008,3 +1008,17 @@ html { background: var(--color-paper); }
 .pc > iframe, .pc-pin { animation: oiFade .8s ease both; }
 .pc-aven { display: inline-grid; place-items: center; flex: none; }
 @media (prefers-reduced-motion: reduce) { .oi-in, .pc > iframe, .pc-pin { animation: none; } }
+
+/* Objekt-Fenster am Desktop und im Web wie am iPhone (SiteLookFields.tsx, 16.12.2026) */
+.slf { display: grid; gap: 10px; margin-top: 18px; }
+.slf-cover { position: relative; overflow: hidden; border-radius: 28px; background: var(--color-fill); aspect-ratio: 16 / 9; max-height: 300px; width: 100%; }
+.slf-cover > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.slf-ph { position: absolute; inset: 0 0 52px; display: grid; place-content: center; justify-items: center; gap: 12px; } .slf-ph small { font-size: 15px; font-weight: 650; color: var(--color-soft); }
+.slf-acts { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 6px; padding: 4px; border-radius: 99px; background: color-mix(in srgb, var(--color-paper) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.slf-acts button { flex: 1; height: 42px; border-radius: 99px; font-size: 15px; font-weight: 700; color: var(--color-soft); white-space: nowrap; } .slf-acts button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }
+.slf-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 10px 20px 10px 12px; border-radius: 24px; background: var(--color-fill); text-align: left; } .slf-row b { flex: 1; font-size: 17px; font-weight: 700; letter-spacing: -.015em; } .slf-row > svg { color: var(--color-soft); transition: transform .25s; } .slf-row > svg.is-up { transform: rotate(180deg); }
+.slf-look { display: grid; gap: 16px; padding: 18px; border-radius: 24px; background: var(--color-fill); }
+.slf-colors { display: flex; flex-wrap: wrap; gap: 12px; } .slf-colors button { width: 36px; height: 36px; border-radius: 50%; } .slf-colors button[aria-checked="true"] { box-shadow: 0 0 0 3px var(--color-fill), 0 0 0 6px var(--color-ink); }
+.slf-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; } .slf-kinds button { display: grid; justify-items: center; gap: 7px; padding: 14px 4px 12px; border-radius: 18px; background: var(--color-paper); font-size: 14px; font-weight: 650; } .slf-kinds svg { color: inherit !important; } .slf-kinds button[aria-checked="true"] { background: var(--color-ink); color: var(--color-paper); }
+.slf-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .slf-files li { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 20px; border-radius: 20px; background: var(--color-fill); } .slf-files span { flex: 1; min-width: 0; display: grid; } .slf-files b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 680; } .slf-files small { font-size: 14px; color: var(--color-soft); }
+.slf-files button { flex: none; display: grid; place-items: center; height: 40px; min-width: 40px; padding: 0 14px; border-radius: 99px; background: var(--color-paper); font-size: 14.5px; font-weight: 700; } .slf-files button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }

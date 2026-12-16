@@ -1,5 +1,5 @@
 import { healSites } from "@/lib/sitelink";
-import { getSite, NEW_SITE_COLOR, upsertSite } from "@/lib/sites";
+import { getSite, NEW_SITE_COLOR, renameSite, upsertSite } from "@/lib/sites";
 import { cleanRegion } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
 import { tarifFuer, tarifIdOf } from "@/lib/tarif";
@@ -659,6 +659,7 @@ export async function POST(req: Request) {
     const zip = cleanText(body.zip, 12);
     const city = cleanText(body.city, 80);
     const composed = composeAddress({ street, zip, city }) || cleanText(body.address, 160);
+    const oldName = site.name;
     site.name = name;
     site.lat = lat;
     site.lng = lng;
@@ -668,6 +669,7 @@ export async function POST(req: Request) {
     if (city) site.city = city; else delete site.city;
     if (composed) site.address = composed; else delete site.address;
     await mergeCompany(company, { ...company, sites });
+    await renameSite(company.id, oldName, name);
     await recordAudit({
       actorEmail: user.email,
       actorName: user.name,
