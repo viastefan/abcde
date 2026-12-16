@@ -15,7 +15,7 @@ type El = { a: Crop; b: Crop; fade?: boolean };
 const c = (src: string, x0: number, y0: number, x1: number, y1: number): Crop => ({ src, x0, y0, x1, y1 });
 const ADMIN_ELS: [El, El] = [
   { a: c("kalender", 24, 420, 756, 1240), b: c("chat", 24, 280, 756, 1000) },
-  { a: c("admin-heute", 24, 960, 756, 1688), b: c("aufgaben", 24, 390, 756, 990), fade: true },
+  { a: c("admin-heute", 24, 1112, 756, 1688), b: c("aufgaben", 24, 390, 756, 990), fade: true },
 ];
 
 const ICON: Record<string, ReactNode> = {
@@ -86,12 +86,6 @@ function ObjektSzene({ n }: { n: number }) {
   const drueck = n >= 94 && n < 100;
   return (
     <div className="bz-obj" aria-hidden>
-      <div className="bz-obj-mosaik">
-        {["p03", "p05", "p08"].map((x) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={x} src={`/kugel/${x}.webp`} alt="" draggable={false} />
-        ))}
-      </div>
       <h4 className="bz-obj-h">Neues Objekt<span>Name eintippen, der Rest füllt sich selbst.</span></h4>
       <div className="bz-obj-feld is-name"><b>{OBJ_NAME.slice(0, len)}<i className={`bz-caret${n < 32 ? " is-on" : ""}`} /></b></div>
       <div className={`bz-obj-gruppe${n >= 34 ? " is-in" : ""}`}>
@@ -291,8 +285,7 @@ function Text({ ids }: { ids: string[] }) {
     <p className="bz-big">
       {ids.map((id) => (
         <Fragment key={id}>
-          <strong>{t(`site.szene.${id}`)}</strong>
-          <i className="bz-ic" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICON[id]}</svg></i>{" "}
+          <strong>{(() => { const w = t(`site.szene.${id}`); const k = w.indexOf(" "); return (<><span className="bz-nb"><i className="bz-ic" aria-hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICON[id]}</svg></i>{k < 0 ? w : w.slice(0, k)}</span>{k < 0 ? "" : w.slice(k)}</>); })()}</strong>{" "}
           <span className="bz-soft"><Rich s={erster(t(`site.szene.${id}.p`))} /></span>{" "}
         </Fragment>
       ))}
@@ -334,6 +327,8 @@ export default function BuehneApp({ admin, worker }: { admin: string[]; worker: 
     return () => { tr.removeEventListener("scroll", on); cancelAnimationFrame(raf); };
   }, []);
 
+  const moved = useRef(false);
+  useEffect(() => { moved.current = true; }, [akt]);
   const anim = useRef(0);
   const gehe = (i: number) => {
     const tr = track.current;
@@ -367,7 +362,7 @@ export default function BuehneApp({ admin, worker }: { admin: string[]; worker: 
       <div className="fsl-head">
         <h2 className="bz-h fsl-title">{t("site.szenen.h2a")} <span>{t("site.szenen.h2b")}</span></h2>
         <div className="fsl-tabs" role="tablist" style={{ ["--i" as string]: akt }}>
-          <span className="fsl-pill" aria-hidden />
+          <span className="fsl-pill" aria-hidden><i key={akt} className={moved.current ? (akt === 0 ? "to-l" : "to-r") : ""} /></span>
           {slides.map((s, i) => (
             <button key={s.k} type="button" role="tab" aria-selected={akt === i} className={akt === i ? "is-on" : ""} onClick={() => gehe(i)} onMouseEnter={() => schweben(i)} onMouseLeave={() => { if (hov.current) clearTimeout(hov.current); }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

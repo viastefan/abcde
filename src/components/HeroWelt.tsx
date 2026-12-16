@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import TeamKugel from "./TeamKugel";
-import Iris from "./Iris";
 import EinzugsButton from "./EinzugsButton";
 import { useT } from "@/lib/i18n/client";
 
@@ -59,11 +58,7 @@ export default function HeroWelt() {
         </h2>
         <div className="welt-grid">
           <div className="welt-kugel">
-            <TeamKugel bilder={ORTE} ziehen luecke mitte={
-              <span className="welt-iris" aria-hidden>
-                <span className="welt-iris-core"><Iris state="generating" tone="grau" size={100} /></span>
-              </span>
-            } />
+            <TeamKugel bilder={ORTE} ziehen />
           </div>
           <div className="welt-text">
             <p className="welt-big">
