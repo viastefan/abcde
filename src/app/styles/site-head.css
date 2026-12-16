@@ -2045,3 +2045,27 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope .site-head .site-menu .sm-install { display: flex !important; width: 100% !important; max-width: none !important; align-items: center; justify-content: center; border-radius: 999px; }
 .site-scope .site-menu .sm-lang { gap: 14px !important; }
 .site-scope .site-menu .sm-lang button { letter-spacing: -.02em; }
+
+.site-scope .welt .welt-text p.welt-big .welt-logo.is-gemini, .dark .site-scope .welt .welt-text p.welt-big .welt-logo.is-gemini { background-color: #8E75B2; }
+
+/* ===== Hero-Video-Reihe OHNE Pin-Effekt: normal scrollend, sofort in voller Groesse (Stefan 16.12.2026) ===== */
+.site-scope main .vr.vr--hero { height: auto !important; width: 100% !important; margin: 0 !important; }
+.site-scope main .vr--hero .vr-pin { position: relative !important; top: auto !important; height: auto !important; overflow: visible !important; }
+.site-scope main .vr--hero .vr-stage { position: relative !important; inset: auto !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important; margin: 0 12px; width: auto; height: min(82svh, 860px); border-radius: 6px !important; }
+.site-scope main .vr--hero .vr-strip { position: static !important; height: auto !important; padding: 10px 12px 6px !important; background: transparent; }
+.site-scope main .vr--hero .vr-tabs { padding-top: 6px !important; }
+@media (max-width: 860px) {
+  .site-scope main .vr--hero .vr-stage { margin: 0 8px; width: calc(100% - 16px); height: min(70svh, 66vw) !important; aspect-ratio: auto; max-height: none; }
+  .site-scope main .vr--hero .vr-strip { padding: 10px 8px 4px !important; }
+  .site-scope main .vr--hero .vr-card { flex-basis: 46vw; }
+}
+@media (max-width: 639px) {
+  .site-scope main .vr--hero .vr-stage { height: min(72svh, calc((100vw - 16px) * 1.22)) !important; }
+  .site-scope main .vr--hero .vr-card { flex-basis: 84vw; }
+}
+
+/* REGEL (Stefan, 16.12.2026): Store-Icon im Button IMMER exakt vertikal mittig,
+   Abstand zum Text klein und gleichmaessig (Icon-ViewBox ist auf das Zeichen zugeschnitten). */
+.site-scope main .hero-ap-btn { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; }
+.site-scope main .hero-ap-btn svg { display: block !important; flex: none !important; margin: 0 !important; }
+@media (max-width: 860px) { .site-scope main .hero-ap-links .hero-ap-btn { gap: 8px !important; } .site-scope main .hero-ap-links .hero-ap-btn svg { height: 24px !important; width: auto !important; } }

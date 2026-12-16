@@ -9,8 +9,8 @@ import { useT } from "@/lib/i18n/client";
  * folgt das nächste. Nur das Konnektoren-Video ist echt, die anderen sind Platzhalter.
  */
 const VIDS = [
-  { id: 0, dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg", exts: ["mp4"] },
-  { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=5", exts: ["webm", "mp4"] },
+  { id: 0, dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg?v=6", exts: ["mp4"] },
+  { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=6", exts: ["webm", "mp4"] },
   { id: 3, dur: 20, shot: "/screens/heute.png" },
   { id: 4, dur: 22, shot: "/screens/aufgaben.png" },
 ] as const;
@@ -82,7 +82,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
         <div className="vr-stage" onClick={(e) => { if (!(e.target as HTMLElement).closest(".vr-ctl")) setPlay((x) => !x); }}>
           <div className="vr-media" key={cur.id}>
             {"real" in cur ? (
-              <video ref={vid} poster={cur.poster} muted playsInline preload="metadata"
+              <video ref={vid} poster={cur.poster} muted playsInline preload="auto"
                 onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
                 {cur.exts.map((x) => <source key={x} src={`${cur.real}.${x}?v=6`} type={`video/${x}`} />)}
               </video>
