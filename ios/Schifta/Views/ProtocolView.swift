@@ -105,7 +105,7 @@ struct ProtocolView: View {
             Text(ok ? T("Jeder Eintrag trägt eine Nummer und hängt am Eintrag davor. Ändert jemand etwas nachträglich, fällt es hier auf.") : T("Ein Eintrag wurde nachträglich verändert oder entfernt.")).font(Typo.small).foregroundStyle(.white.opacity(0.75))
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(hex: 0x2B2622), Color(hex: 0x16130F)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+        .background(LinearGradient(colors: [Color(hex: 0x24221F), Color(hex: 0x121110)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
         .onAppear { shown = true }
     }
     private var sealLine: String {

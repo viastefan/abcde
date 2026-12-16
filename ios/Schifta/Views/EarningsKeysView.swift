@@ -112,7 +112,7 @@ struct EarningsView: View {
             .padding(.top, 10)
         }
         .padding(22).frame(maxWidth: .infinity, alignment: .leading)
-        .background(LinearGradient(colors: [Color(hex: 0x2B2622), Color(hex: 0x16130F)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+        .background(LinearGradient(colors: [Color(hex: 0x24221F), Color(hex: 0x121110)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
         .overlay(alignment: .topTrailing) { Image("i3d-preise").resizable().scaledToFit().frame(width: 64, height: 64).padding(16).opacity(0.95) }
     }
 
