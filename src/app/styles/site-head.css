@@ -1414,3 +1414,7 @@ html.hero-on .site-head .site-nav-in .site-btn, html.hero-on .site-head .site-na
 .ma-ok { display: flex; align-items: center; gap: 12px; margin: 0; height: 56px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; animation: ma-in .45s cubic-bezier(.2,.8,.2,1) both; }
 .ma-check { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #c2581f; }
 @keyframes ma-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* 00:59 Hero-Container reicht auf jedem Bildschirm genau bis zum unteren Rand */
+.site-scope main .hero-stage { --hs-top: 42px; height: calc(100vh - var(--hs-top)) !important; height: calc(100svh - var(--hs-top)) !important; min-height: 460px !important; max-height: none !important; aspect-ratio: auto !important; }
+@media (max-width: 639px) { .site-scope main .hero-stage { --hs-top: 40px; min-height: 420px !important; } }
