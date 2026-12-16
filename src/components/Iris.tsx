@@ -714,8 +714,8 @@ export default function Iris({
       hov += ((hover && !drag ? 1 : 0) - hov) * (1 - Math.exp(-dtI * 8));
       tiltX += ((hover ? Math.max(-0.5, Math.min(0.5, (mx - ccx) / sz)) : 0) - tiltX) * (1 - Math.exp(-dtI * 6));
       tiltY += ((hover ? Math.max(-0.5, Math.min(0.5, (my - ccy) / sz)) : 0) - tiltY) * (1 - Math.exp(-dtI * 6));
-      const yaw = sim.phase * 1.5 + spinYaw + tiltX * 0.5;
-      const pitch = 0.32 + 0.62 * sim.flat + spinPitch + tiltY * 0.4;
+      const yaw = sim.phase * 1.5 + spinYaw + tiltX * 0.9;
+      const pitch = 0.32 + 0.62 * sim.flat + spinPitch + tiltY * 0.7;
       const cyaw = Math.cos(yaw);
       const syaw = Math.sin(yaw);
       const cp = Math.cos(pitch);
@@ -761,7 +761,11 @@ export default function Iris({
         const melt = fl
           ? 1.6 * (0.22 * Math.sin(p[0] * 1.7 + ft * 0.42) * Math.cos(p[1] * 1.4 - ft * 0.33) + 0.15 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + ft * 0.5 + 1.1) + 0.09 * Math.sin(p[0] * 2.3 + ft * 0.55) * Math.sin(p[1] * 2.9 - ft * 0.45))
           : 0;
-        const r = fl ? radius * (1 + melt) : radius * (1 + ((wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe) + breath + voice) * (1 + 0.14 * sim.flat);
+        // Zeiger-Verformung (Stefan, 16.12.2026): ruhig, aber die Kugel dehnt sich zur Zeigerseite
+        // (links/rechts/oben/unten) und wird auf der Gegenseite kleiner; dazu ein langsames Atmen.
+        const hvx = Math.max(-1, Math.min(1, tiltX * 2)), hvy = Math.max(-1, Math.min(1, tiltY * 2));
+        const hv = 1 + hov * (0.42 * (hvx * p[0] + hvy * p[1]) + 0.07 * Math.sin(t * 1.1 + p[2] * 1.6) + 0.08);
+        const r = fl ? radius * hv * (1 + melt) : radius * hv * (1 + ((wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe) + breath + voice) * (1 + 0.14 * sim.flat);
         // Formziel je Punkt, versetzt gestartet (fließt statt umzuschalten).
         let q0 = p[0], q1 = p[1], q2 = p[2], dust = 0;
         if (morph.w > 0.001) {
