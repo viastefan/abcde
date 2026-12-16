@@ -6,8 +6,8 @@ import SiteChat from "@/components/SiteChat";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
 import { KontaktAnliegen, KontaktHeroButtons } from "@/components/KontaktActions";
 import { getServerT } from "@/lib/i18n/server";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app").replace(/\/$/, "");
 
 const OG_LOCALE = { de: "de_DE", en: "en_GB", pl: "pl_PL", ru: "ru_RU" } as const;
 

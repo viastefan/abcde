@@ -3,18 +3,26 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
+import StadtSeite, { stadtMeta } from "@/components/site/StadtSeite";
+import { STAEDTE, stadtOf, stadtSlug } from "@/lib/staedte";
 import { ARTICLES, articleOf } from "@/lib/wissen";
 
-export const generateStaticParams = () => ARTICLES.map((a) => ({ slug: a.slug }));
+export const generateStaticParams = () => [...ARTICLES.map((a) => ({ slug: a.slug })), ...STAEDTE.map((s) => ({ slug: stadtSlug(s) }))];
 type P = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
-  const a = articleOf((await params).slug);
+  const { slug } = await params;
+  const stadt = stadtOf(slug);
+  if (stadt) return stadtMeta(stadt);
+  const a = articleOf(slug);
   return a ? { title: `${a.title} | Schifta`, description: a.text, alternates: { canonical: `/blog/${a.slug}` }, openGraph: { images: [a.img] } } : { title: "Schifta" };
 }
 
 export default async function ArticlePage({ params }: P) {
-  const a = articleOf((await params).slug);
+  const { slug } = await params;
+  const stadt = stadtOf(slug);
+  if (stadt) return <StadtSeite s={stadt} />;
+  const a = articleOf(slug);
   if (!a) notFound();
   const more = ARTICLES.filter((x) => x.slug !== a.slug).slice(0, 3);
   const ld = { "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.text, datePublished: a.iso, author: { "@type": "Organization", name: "Schifta" } };

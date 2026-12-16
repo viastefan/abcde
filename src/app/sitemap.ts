@@ -1,11 +1,11 @@
+import { SITE_URL } from "@/lib/siteurl";
+import { STAEDTE, stadtSlug } from "@/lib/staedte";
 import { ARTICLES } from "@/lib/wissen";
 import type { MetadataRoute } from "next";
 
 /** Nur die öffentliche Website — App-, Login- und Register-Routen gehören nicht in die Sitemap. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = (
-    process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-  ).replace(/\/$/, "");
+  const base = SITE_URL;
   const now = new Date();
   return [
     { url: `${base}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/blog`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 },
     { url: `${base}/feiertage`, lastModified: now, changeFrequency: "yearly" as const, priority: 0.7 },
     ...ARTICLES.map((a) => ({ url: `${base}/blog/${a.slug}`, lastModified: new Date(a.iso), changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...STAEDTE.map((s) => ({ url: `${base}/blog/${stadtSlug(s)}`, lastModified: new Date("2026-12-16"), changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: `${base}/datenschutz`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 }

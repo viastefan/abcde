@@ -485,13 +485,13 @@ struct FloatingFaces: View {
 
     private func newcomer(_ core: CGFloat) -> some View {
         ZStack {
-            Circle().fill(Palette.live)
-            if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(.white).transition(.scale.combined(with: .opacity)) }
-            else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(.white).contentTransition(.numericText()) }
+            Circle().fill(Palette.ink)
+            if done { Image(systemName: "checkmark").font(.mark(34, .heavy)).foregroundStyle(Palette.startGlyph).transition(.scale.combined(with: .opacity)) }
+            else { Text(initials).font(.pt(32, .heavy)).foregroundStyle(Palette.startGlyph).contentTransition(.numericText()) }
         }
         .frame(width: core, height: core)
         .padding(3).background(Palette.paper, in: Circle())
-        .shadow(color: Color(hex: 0x963C12).opacity(0.26), radius: 16, y: 9)
+        .shadow(color: Color.black.opacity(0.18), radius: 16, y: 9)
         .scaleEffect(done ? 1.06 : 1)
     }
 }
@@ -664,7 +664,7 @@ struct PayrollAdminView: View {
         Button {
             Task {
                 do { exportURL = try await state.api.download("GET", "api/admin/payroll/export", query: ["month": month ?? res?.month ?? "", "format": format], fallbackName: "lohn-export.\(format)") }
-                catch { state.handle(error) }
+                catch { state.notice = state.handle(error) }
             }
         } label: {
             Label(t, systemImage: "square.and.arrow.down").font(.pt(14, .bold)).foregroundStyle(Palette.ink)
@@ -682,7 +682,7 @@ struct PayrollAdminView: View {
                 let _: Ok = try await state.api.request("POST", "api/wages", body: body)
                 message = action == "approve" ? T("Freigegeben. Die Person ist benachrichtigt.") : (action == "pay" ? T("Vermerkt. Die Person bekommt Bescheid: Lohn ist da.") : T("Freigabe zurückgenommen."))
                 await load()
-            } catch { state.handle(error) }
+            } catch { state.notice = state.handle(error) }
         }
     }
 

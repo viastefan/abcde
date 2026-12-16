@@ -130,7 +130,7 @@ struct ConversationCard: View {
     var body: some View {
         Card(padding: 18) {
             HStack(spacing: 14) {
-                ChatFace(person: convo.person, size: 48)
+                ChatFace(person: convo.person, size: 60)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(convo.person.displayName)
                         .font(Typo.strong)
@@ -449,17 +449,7 @@ struct ChatFace: View {
         } else if let site = person.site {
             SitePhotoBadge(name: site, size: size)
         } else {
-            let faces = Array((person.members ?? []).prefix(3))
-            let s = size * 0.58
-            let spots: [CGPoint] = [CGPoint(x: 0.29, y: 0.29), CGPoint(x: 0.71, y: 0.41), CGPoint(x: 0.42, y: 0.71)]
-            ZStack {
-                ForEach(Array(faces.enumerated()), id: \.offset) { i, m in
-                    Avatar(name: m.name ?? m.email, size: s, email: m.email)
-                        .overlay(Circle().strokeBorder(Palette.surface, lineWidth: 2))
-                        .position(x: spots[i].x * size, y: spots[i].y * size)
-                }
-            }
-            .frame(width: size, height: size)
+            TeamSwarm(people: person.members ?? [], size: size)
         }
     }
 }

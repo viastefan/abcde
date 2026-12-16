@@ -10,10 +10,8 @@ import CookieBanner from "@/components/CookieBanner";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
 import { BRAND } from "@/lib/brand";
 import { getServerLang } from "@/lib/i18n/server";
+import { SITE_URL } from "@/lib/siteurl";
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL || "https://abcde-festag.vercel.app"
-).replace(/\/$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

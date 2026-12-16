@@ -43,7 +43,7 @@ export async function GET() {
   if (!company) return NextResponse.json({ company: null, documents: [] });
   const documents = visibleDocuments(me, company, await listDocuments(company.id));
   return NextResponse.json({
-    company: { id: company.id, name: company.name, sites: company.sites || [] },
+    company: { id: company.id, name: company.name, sites: me.role === "lead" ? company.sites || [] : (company.sites || []).map(({ clientEmail: _c, ...rest }) => rest) },
     me: { email: me.email, name: me.name, role: me.role, memberRole: me.memberRole || "worker" },
     documents,
   });

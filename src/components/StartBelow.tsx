@@ -11,7 +11,7 @@ import { useT } from "@/lib/i18n/client";
 const ORTE = [
   "praxis-raum-1", "schule-raum-1", "objekt-bad", "gastro-kueche", "restaurant-reinigung-1", "restaurant-reinigung-2",
   "hotel-reinigung-2", "kueche-reinigung-1", "boden-reinigung-1", "boden-reinigung-2", "boden-saugen-1", "fenster-reinigung-1",
-  "glas-reinigung-1", "glas-reinigung-2", "reinigung-treppenhaus", "reinigungswagen-1", "sanitaer-reinigung-1", "sanitaer-detail-1",
+  "glas-reinigung-1", "glas-reinigung-2", "studio-putzfee", "reinigungswagen-1", "sanitaer-reinigung-1", "sanitaer-detail-1",
   "team-einsatz-1", "team-einsatz-2", "team-einsatz-fenster", "reinigung-einsatz", "hotel-reinigung-1", "material-1",
 ].map((n) => `/photos/${n}.jpg`);
 

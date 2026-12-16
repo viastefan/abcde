@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import BlogGrid from "@/components/BlogGrid";
+import { StadtListe } from "@/components/site/StadtSeite";
 import { SiteFooter, SiteHeader, siteScopeClass } from "@/components/SiteChrome";
 
 export const metadata: Metadata = {
   title: "Wissen & Anleitungen — Schifta",
-  description: "Anleitungen und Vergleiche rund um Zeiterfassung, Planung und Reinigung — kurz und ehrlich.",
+  description: "Anleitungen und Vergleiche rund um Zeiterfassung, Planung und Reinigung, dazu eine Seite für jede große Stadt in Deutschland, Österreich und der Schweiz.",
+  alternates: { canonical: "/blog" },
 };
 
 export default function BlogPage() {
@@ -22,6 +24,7 @@ export default function BlogPage() {
           <div className="mt-12">
             <BlogGrid />
           </div>
+          <StadtListe />
         </section>
         <SiteFooter />
       </main>

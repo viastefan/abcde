@@ -183,7 +183,7 @@ struct OnSiteSection: View {
             Haptics.notify(.success)
             withAnimation(.schifta) { data?.onsite = r.onsite }
             return true
-        } catch { state.handle(error); return false }
+        } catch { state.notice = state.handle(error); return false }
     }
     private func remove(_ s: OnSiteResponse.Supply) {
         Task { if await put(["supplies": supplies.filter { $0.key != s.key }.map(\.body)]) { supply = nil } }

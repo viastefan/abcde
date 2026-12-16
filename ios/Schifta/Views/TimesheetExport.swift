@@ -111,7 +111,7 @@ struct TimesheetExportSheet: View {
                     if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
 
                     Button { download() } label: {
-                        Group { if busy { ProgressView().tint(.white) } else { Label(T("Herunterladen"), systemImage: "arrow.down.circle.fill") } }
+                        Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Label(T("Herunterladen"), systemImage: "arrow.down.circle.fill") } }
                             .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                             .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
                     }

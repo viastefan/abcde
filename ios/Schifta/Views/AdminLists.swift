@@ -7,6 +7,8 @@ struct AreaShell<Content: View>: View {
     let title: String
     var loaded: Bool
     var isEmpty: Bool
+    /// Laden ging schief und es gibt nichts Gemerktes: dann nie so tun, als wäre es leer.
+    var failed = false
     /// 3D-Zeichen der leeren Seite, dieselbe Familie wie in „Mehr".
     var icon: String
     var emptyTitle: String
@@ -20,6 +22,7 @@ struct AreaShell<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if !loaded { SkeletonCards(count: 3, height: 96) }
+                else if isEmpty, failed { LoadFailed { Task { await onRefresh() } }.containerRelativeFrame(.vertical, alignment: .center) { h, _ in h * 0.8 } }
                 else if isEmpty { empty }
                 else { content() }
             }
@@ -80,11 +83,12 @@ struct ContractsNativeView: View {
     @Environment(\.openURL) private var openURL
     @State private var items: [ContractItem] = []
     @State private var loaded = false
+    @State private var failed = false
 
     private static let services = ["unterhalt": "Unterhaltsreinigung", "glas": "Glasreinigung", "grund": "Grundreinigung", "bau": "Bauendreinigung", "treppenhaus": "Treppenhaus", "sonder": "Sonderreinigung"]
 
     var body: some View {
-        AreaShell(title: T("Verträge"), loaded: loaded, isEmpty: items.isEmpty,
+        AreaShell(title: T("Verträge"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
                   icon: "i3d-vertrag", emptyTitle: T("Noch keine Verträge"), emptyText: T("Neue Verträge legst du am Computer an. Hier siehst du sie unterwegs."), onRefresh: load) {
             ForEach(items) { c in
                 Card {
@@ -133,7 +137,7 @@ struct ContractsNativeView: View {
     }
 
     private func load() async {
-        if let r: ContractsResponse = try? await state.api.get("api/contracts", cacheKey: "contracts") { items = r.contracts?.items ?? [] }
+        do { let r: ContractsResponse = try await state.api.get("api/contracts", cacheKey: "contracts"); items = r.contracts?.items ?? []; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
         loaded = true
     }
 }
@@ -160,13 +164,14 @@ struct InvoicesNativeView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [InvoiceRow] = []
     @State private var loaded = false
+    @State private var failed = false
     @State private var open: String?
 
     private var openSum: Double { items.filter { $0.status == "open" }.reduce(0) { $0 + ($1.totalGross ?? 0) } }
     private var paidSum: Double { items.filter { $0.status == "paid" }.reduce(0) { $0 + ($1.totalGross ?? 0) } }
 
     var body: some View {
-        AreaShell(title: T("Rechnungen"), loaded: loaded, isEmpty: items.isEmpty,
+        AreaShell(title: T("Rechnungen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
                   icon: "i3d-rechnung", emptyTitle: T("Noch keine Rechnungen"), emptyText: T("Rechnungen entstehen aus den erfassten Zeiten und Verträgen."), onRefresh: load) {
             HStack(spacing: 10) {
                 stat(Money.eur(openSum), T("Offen"), Palette.live)
@@ -220,7 +225,7 @@ struct InvoicesNativeView: View {
     }
 
     private func load() async {
-        if let r: InvoicesResponse = try? await state.api.get("api/invoices", cacheKey: "invoices") { items = r.invoices?.items ?? [] }
+        do { let r: InvoicesResponse = try await state.api.get("api/invoices", cacheKey: "invoices"); items = r.invoices?.items ?? []; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
         loaded = true
     }
 }
@@ -244,12 +249,13 @@ struct MaterialNativeView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [MaterialOrderRow] = []
     @State private var loaded = false
+    @State private var failed = false
     @State private var start: Start?
     private struct Ok: Decodable {}
     private struct Start: Identifiable { let id = UUID(); let label: String? }
 
     var body: some View {
-        AreaShell(title: T("Material"), loaded: loaded, isEmpty: items.isEmpty,
+        AreaShell(title: T("Material"), loaded: loaded, isEmpty: items.isEmpty, failed: failed,
                   icon: "i3d-putzmittel", emptyTitle: T("Alles da?"), emptyText: T("Tippe an, was fehlt."), emptyMore: AnyView(quick), onRefresh: load) {
             ForEach(items) { o in order(o) }
         }
@@ -314,13 +320,13 @@ struct MaterialNativeView: View {
     }
 
     private func setStatus(_ o: MaterialOrderRow, _ s: String) {
-        Task { do { let _: Ok = try await state.api.request("PATCH", "api/materials", body: ["id": o.id, "action": "status", "status": s]); await load() } catch { state.handle(error) } }
+        Task { do { let _: Ok = try await state.api.request("PATCH", "api/materials", body: ["id": o.id, "action": "status", "status": s]); await load() } catch { state.notice = state.handle(error) } }
     }
     private func cancel(_ o: MaterialOrderRow) {
-        Task { do { let _: Ok = try await state.api.request("PATCH", "api/materials", body: ["id": o.id, "action": "cancel"]); await load() } catch { state.handle(error) } }
+        Task { do { let _: Ok = try await state.api.request("PATCH", "api/materials", body: ["id": o.id, "action": "cancel"]); await load() } catch { state.notice = state.handle(error) } }
     }
     private func load() async {
-        if let r: MaterialResponse = try? await state.api.get("api/materials") { items = r.orders?.items ?? [] }
+        do { let r: MaterialResponse = try await state.api.get("api/materials"); items = r.orders?.items ?? []; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
         loaded = true
     }
 }
@@ -437,9 +443,10 @@ struct DocumentsNativeView: View {
     @State private var file: URL?
     @State private var items: [DocRow] = []
     @State private var loaded = false
+    @State private var failed = false
 
     var body: some View {
-        AreaShell(title: T("Dokumente"), loaded: loaded, isEmpty: items.isEmpty, icon: "i3d-dokumente", emptyTitle: T("Noch keine Dokumente"), emptyText: T("Pläne, Anweisungen und Verträge der Firma liegen hier."), onRefresh: load) {
+        AreaShell(title: T("Dokumente"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-dokumente", emptyTitle: T("Noch keine Dokumente"), emptyText: T("Pläne, Anweisungen und Verträge der Firma liegen hier."), onRefresh: load) {
             ForEach(items) { d in
                 Button { open(d) } label: {
                     Card(padding: 16) {
@@ -466,7 +473,7 @@ struct DocumentsNativeView: View {
         }
     }
     private func load() async {
-        if let r: DocsResponse = try? await state.api.get("api/documents") { items = r.documents?.items ?? [] }
+        do { let r: DocsResponse = try await state.api.get("api/documents"); items = r.documents?.items ?? []; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
         loaded = true
     }
 }
@@ -508,9 +515,10 @@ struct InspectionsNativeView: View {
     @EnvironmentObject private var state: AppState
     @State private var items: [InspectionRow] = []
     @State private var loaded = false
+    @State private var failed = false
 
     var body: some View {
-        AreaShell(title: T("Kontrollen"), loaded: loaded, isEmpty: items.isEmpty, icon: "i3d-kontrolle", emptyTitle: T("Noch keine Kontrollen"), emptyText: T("Kontrollen von Leitung und Auftraggebern stehen hier."), onRefresh: load) {
+        AreaShell(title: T("Kontrollen"), loaded: loaded, isEmpty: items.isEmpty, failed: failed, icon: "i3d-kontrolle", emptyTitle: T("Noch keine Kontrollen"), emptyText: T("Kontrollen von Leitung und Auftraggebern stehen hier."), onRefresh: load) {
             ForEach(items) { i in
                 let areas = i.areas ?? []
                 let done = areas.filter { $0.done == true }.count
@@ -540,7 +548,7 @@ struct InspectionsNativeView: View {
         .task { await load() }
     }
     private func load() async {
-        if let r: InspectionsResponse = try? await state.api.get("api/inspections") { items = r.inspections?.items ?? [] }
+        do { let r: InspectionsResponse = try await state.api.get("api/inspections"); items = r.inspections?.items ?? []; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
         loaded = true
     }
 }

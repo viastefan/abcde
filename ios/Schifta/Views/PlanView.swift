@@ -29,6 +29,7 @@ struct PlanView: View {
     }
 
     @State private var mode = 0
+    @State private var chosen = false
 
     /// Plan (Liste) und Kalender (komplette Web-Ansicht: Woche, Monat, Wünsche,
     /// Tausch, KI-Planung …) an einem Ort – für Mitarbeit und Leitung.
@@ -40,6 +41,8 @@ struct PlanView: View {
                     .toolbar { if !embedded { MenuToolbar(); PlusToolbar() } }
             }
         }
+        // Die Liste zeigt nur die eigenen Einsätze. Die Leitung will zuerst alle sehen.
+        .onAppear { if !chosen { chosen = true; if state.lens == .admin { mode = 1 } } }
         .safeAreaInset(edge: .top, spacing: 0) {
             Picker("", selection: $mode) {
                 Text(T("Liste")).tag(0)
