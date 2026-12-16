@@ -1,6 +1,5 @@
 "use client";
 
-import MailAnfrage from "./MailAnfrage";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { EINRICHTUNG_EUR, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro, monatspreis, proKopf, type TarifId } from "@/lib/tarif";
@@ -126,11 +125,10 @@ export default function PreisText() {
             <input type="range" min={1} max={60} step={1} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ ["--p" as string]: `${((n - 1) / 59) * 100}%` }} aria-label={bsp.kopf} />
             <b>{n}</b> <span>{bsp.wort}</span>
           </label>
-          <span className="pt-calc-r"><em>Free</em> 0 €</span>
-          <span className="pt-calc-r"><em>Plus</em> {nb(euro(monatspreis("team", n)))}</span>
-          <span className="pt-calc-r"><em>Ultra</em> {nb(euro(monatspreis("ultra", n)))}</span>
+          <span className="pt-calc-r"><em>Free</em><b>0 €</b></span>
+          <span className="pt-calc-r"><em>Plus</em><b>{nb(euro(monatspreis("team", n)))}</b></span>
+          <span className="pt-calc-r"><em>Ultra</em><b>{nb(euro(monatspreis("ultra", n)))}</b></span>
         </div>
-        <MailAnfrage />
       </div>
     </section>
   );
