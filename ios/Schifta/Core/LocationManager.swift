@@ -38,7 +38,9 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         guard isAllowed, fixContinuation == nil else { return nil }
         // Letzter bekannter Punkt reicht, wenn er frisch ist – Start ohne Wartezeit.
         if let last = manager.location, abs(last.timestamp.timeIntervalSinceNow) < 120, last.horizontalAccuracy >= 0, last.horizontalAccuracy <= 150 {
-            return ["lat": last.coordinate.latitude, "lng": last.coordinate.longitude, "accuracy": last.horizontalAccuracy]
+            var point: [String: Any] = ["lat": last.coordinate.latitude, "lng": last.coordinate.longitude, "accuracy": last.horizontalAccuracy]
+            if last.sourceInformation?.isSimulatedBySoftware == true { point["simulated"] = true }
+            return point
         }
         return await withCheckedContinuation { (cont: CheckedContinuation<[String: Any]?, Never>) in
             fixContinuation = cont
@@ -53,7 +55,7 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         }
     }
 
-    private func finishFix(lat: Double?, lng: Double?, accuracy: Double?) {
+    private func finishFix(lat: Double?, lng: Double?, accuracy: Double?, simulated: Bool = false) {
         guard let cont = fixContinuation else { return }
         fixContinuation = nil
         guard let lat, let lng else {
@@ -62,6 +64,8 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         }
         var point: [String: Any] = ["lat": lat, "lng": lng]
         if let accuracy, accuracy >= 0 { point["accuracy"] = accuracy }
+        // Ein künstlich gesetzter Standort ist ein Hinweis für die Leitung, kein Verbot.
+        if simulated { point["simulated"] = true }
         cont.resume(returning: point)
     }
 
@@ -83,7 +87,8 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
         let lat = location.coordinate.latitude
         let lng = location.coordinate.longitude
         let accuracy = location.horizontalAccuracy
-        Task { @MainActor in self.finishFix(lat: lat, lng: lng, accuracy: accuracy) }
+        let simulated = location.sourceInformation?.isSimulatedBySoftware == true
+        Task { @MainActor in self.finishFix(lat: lat, lng: lng, accuracy: accuracy, simulated: simulated) }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {

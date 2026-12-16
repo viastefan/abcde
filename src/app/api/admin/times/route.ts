@@ -1,3 +1,4 @@
+import { OWN_CASE_TEXT, ownCase } from "@/lib/wage-terms";
 import { shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -165,10 +166,15 @@ export async function PATCH(req: Request) {
   const now = new Date().toISOString();
   let decided = 0;
   let locked = 0;
+  let own = 0;
   const perPerson = new Map<string, { name: string; count: number }>();
   for (const group of groups) {
     for (const shift of group.shifts) {
       if (!wanted.has(shift.id)) continue;
+      if (decision === "freigegeben" && ownCase(company, user.email, group.email)) {
+        own += 1;
+        continue;
+      }
       // Gesperrt (Sicherheits-Runde): Eine freigegebene Schicht wird nie
       // neu entschieden — weder zurückgeschickt noch erneut freigegeben.
       // Änderungen laufen ausschließlich über den Korrektur-Vorgang.
@@ -201,6 +207,7 @@ export async function PATCH(req: Request) {
       perPerson.set(group.email, agg);
     }
   }
+  if (!decided && own) return NextResponse.json({ error: OWN_CASE_TEXT, own }, { status: 403 });
   if (!decided && locked) {
     return NextResponse.json(
       { error: "Schon freigegeben und gesperrt. Änderungen bitte als Korrektur anlegen.", locked },
@@ -233,7 +240,7 @@ export async function PATCH(req: Request) {
       });
     }
   }
-  return NextResponse.json({ ok: true, decided, locked });
+  return NextResponse.json({ ok: true, decided, locked, ...(own ? { own } : {}) });
 }
 
 /**
@@ -288,6 +295,7 @@ export async function POST(req: Request) {
   if (!owner || !original) {
     return NextResponse.json({ error: "Schicht in deiner Firma nicht gefunden." }, { status: 404 });
   }
+  if (ownCase(company, user.email, owner.email)) return NextResponse.json({ error: OWN_CASE_TEXT }, { status: 403 });
   if (original.approval?.status !== "freigegeben") {
     return NextResponse.json(
       { error: "Diese Schicht ist noch nicht freigegeben — eine Korrektur braucht es erst nach der Freigabe." },

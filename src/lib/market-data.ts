@@ -36,6 +36,9 @@ export type PersonLite = { email: string; name: string; avatarUrl?: string };
 /** Was die andere Seite über eine Person sieht, wenn sie sich meldet. */
 export type PersonCard = PersonLite & { /** Gewerbe, Steuerdaten und Haftpflicht sind hinterlegt. */ checked?: boolean; city: string; about?: string; kinds: GigKind[]; stars?: number; ratings: number; jobs: number; kept: number; since: string } & Skills;
 
+/** Eine Person, wie Betriebe sie beim Suchen sehen: ohne E-Mail, Nachname und Foto (lib/market-people.ts). */
+export type PersonPublic = { key: string; name: string; city: string; km: number; kinds: GigKind[]; about?: string; stars?: number; ratings: number; jobs: number; score: number } & Skills;
+
 export type BookingView = { person: PersonCard; /** Nur für den Betrieb: wie gut die Person zum Auftrag passt. */ match?: Match; size: number; team?: { name: string; people: PersonLite[] }; status: BookingStatus; at: string; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating; /** Der Beleg zur Zusage ist da. */ deal?: boolean };
 export type GigView = {
   id: string; title: string; kind: GigKind; date: string; start: string; end: string; pay: Pay; spots: number; taken: number; mode: "sofort" | "auswahl";
@@ -43,10 +46,11 @@ export type GigView = {
   company: { name: string; stars?: number; ratings: number; jobs: number }; createdAt: string; state: "offen" | "voll" | "vorbei" | "abgesagt";
   /** Nur nach der Zusage oder für den Betrieb selbst. */
   address?: string; site?: string; contact?: string;
+  /** Der Betrieb hat mich dafür gefragt. */ asked?: boolean; /** Nur für den Betrieb: wen er gefragt hat (Kennungen). */ askedKeys?: string[];
   mine?: BookingView; /** Nur für den Betrieb. */ bookings?: BookingView[];
 };
 export type TeamView = { id: string; name: string; code: string; owner: string; people: PersonLite[] };
-export type PersonView = PersonCard & { zip: string; lat: number; lng: number; radiusKm: number; active: boolean; /** 0 bis 100: wie vollständig das Profil ist. */ complete: number } & Wishes;
+export type PersonView = PersonCard & { zip: string; lat: number; lng: number; radiusKm: number; active: boolean; /** Betriebe dürfen mich finden und fragen. */ findable: boolean; /** 0 bis 100: wie vollständig das Profil ist. */ complete: number } & Wishes;
 /* ── Freischaltung (lib/market-pass.ts) ─────────────────────────────────── */
 /** Fassung der Erklärungen. Ändert sich ein Text, hochzählen: dann bestätigt jeder neu. */
 export const PASS_VERSION = 1;
@@ -70,7 +74,7 @@ export const DEAL_POINTS = {
 };
 export type PassView = { ok: boolean; at?: string; name?: string; firm?: string; form?: PassForm; country?: PassCountry; birth?: string; street?: string; zip?: string; city?: string; insurer?: string; taxEnd?: string; idEnd?: string; vatId?: string; doc?: string };
 
-export type MarketData = { /** Darf ich annehmen? Anschauen geht immer. */ pass: PassView; me: PersonView | null; here: { city: string; zip: string; lat: number; lng: number; radiusKm: number }; gigs: GigView[]; mine: GigView[]; posted: GigView[] | null; team: TeamView | null; myEmail: string; myName: string };
+export type MarketData = { /** Darf ich annehmen? Anschauen geht immer. */ pass: PassView; me: PersonView | null; here: { city: string; zip: string; lat: number; lng: number; radiusKm: number }; gigs: GigView[]; mine: GigView[]; posted: GigView[] | null; /** Nur für Betriebe: Leute in der Nähe. */ people: PersonPublic[] | null; team: TeamView | null; myEmail: string; myName: string };
 
 const min = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 /** Dauer in Minuten, auch über Mitternacht. */

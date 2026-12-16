@@ -3697,3 +3697,10 @@ html:not(.dark) .site-scope.site-scope.site-scope.site-scope.site-scope main .pt
 .site-scope.site-scope.site-scope.site-scope main img.sg-hi { display: inline-block !important; }
 .storebar .storebar-t { white-space: normal !important; width: 100%; margin: 0 !important; }
 .storebar .storebar-i { background: #111; padding: 6px; box-sizing: border-box; }
+/* Buchstabenabstand (16.12.2026): Überschriften etwas luftiger, die Titel der Video-Reihe etwas enger, damit beides zusammenpasst. */
+.site-scope.site-scope.site-scope main :is(h1, h2, .welt-h, .vr-h, .bz-h, .pt-h, .km-h, .av-h, .kp-h), .site-scope.site-scope.site-scope :is(.welt-h, .vr-h) { letter-spacing: -.028em !important; }
+.site-scope.site-scope.site-scope main .hero-stage .hero-ap-h1, .site-scope.site-scope.site-scope main .hero-stage .hero-ap-h1 .hl { letter-spacing: -.032em !important; }
+.site-scope.site-scope.site-scope main h3:not(.bz-h):not(.pt-h) { letter-spacing: -.024em !important; }
+.site-scope.site-scope.site-scope main .vr-tx strong { letter-spacing: -.028em !important; }
+.site-scope.site-scope.site-scope main .vr-tx :is(.vr-t, em), .site-scope.site-scope.site-scope main .vr-time { letter-spacing: -.018em !important; }
+.site-scope.site-scope.site-scope main .vr-tx em { font-variant-numeric: normal; }

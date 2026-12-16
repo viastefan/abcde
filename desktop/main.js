@@ -1,7 +1,7 @@
 // Schifta für den Mac: ein eigenes Fenster auf die Schifta-App, mit
 // eigener Sitzung, Dock-Symbol und Mitteilungen. Fremde Links öffnen
 // im Browser, das Fenster bleibt bei Schifta.
-const { app, BrowserWindow, shell, Menu, session } = require("electron");
+const { app, BrowserWindow, shell, Menu, nativeTheme, session } = require("electron");
 const path = require("path");
 
 const ORIGIN = process.env.SCHIFTA_URL || "https://cleum.vercel.app";
@@ -25,7 +25,7 @@ function createWindow() {
     minWidth: 380,
     minHeight: 600,
     title: "Schifta",
-    backgroundColor: "#f4f3ee",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#0b0b0a" : "#ffffff",
     titleBarStyle: "hiddenInset",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });

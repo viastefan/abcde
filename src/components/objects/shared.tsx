@@ -48,7 +48,7 @@ export type ObjectDetail = {
   plans: CleaningPlan[];
   entries: ScheduleEntry[];
   absences: Absence[];
-  people: { email: string; name: string; avatarUrl?: string; hourlyRate: number | null; assigned: boolean }[];
+  people: { email: string; name: string; avatarUrl?: string; hourlyRate: number | null; assigned: boolean; owner?: boolean }[];
   tasks: (Task & { progress: { done: number; total: number; complete: boolean } })[];
   inspections: (Omit<Inspection, "photo"> & { photo?: boolean })[];
   reports: { id: string; from: string; to: string; createdAt: string; shiftCount: number }[];

@@ -259,6 +259,12 @@ struct Avatar: View {
 
     private var isPaid: Bool { (state.company?.company?.tarif ?? "free") != "free" }
 
+    private var isLive: Bool {
+        guard let mail = email?.lowercased(), !mail.isEmpty else { return false }
+        if mail == state.me?.email.lowercased() { return state.activeShift != nil }
+        return state.working[mail] != nil
+    }
+
     private var initials: String {
         let parts = name.split(separator: " ").prefix(2)
         let letters = parts.compactMap { $0.first }.map { String($0) }.joined()
@@ -302,6 +308,18 @@ struct Avatar: View {
                 fallback
             }
         }
+        // Arbeitet gerade: kleiner grüner Punkt links unten, genau auf der Kreislinie.
+        .overlay(alignment: .bottomLeading) {
+            if isLive {
+                let d = max(8, size * 0.22)
+                let rim = max(1.5, size * 0.045)
+                Circle().fill(Color(light: 0x22A75D, dark: 0x3BD67F)).frame(width: d, height: d)
+                    .padding(rim).background(onCard ? Palette.surface : Palette.paper, in: Circle())
+                    .offset(x: size * 0.1464 - d / 2 - rim, y: -(size * 0.1464 - d / 2 - rim))
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(.schifta, value: isLive)
         .background { if ring && isPaid { ProRing(size: size, ultra: state.company?.company?.tarif == "ultra", url: photoURL) } }
         .accessibilityHidden(true)
     }

@@ -58,6 +58,13 @@ export type ProtocolKind =
   | "employment.offer"
   | "employment.manual"
   | "employment.sign"
+  // Vertragsänderungen und Prüfung (16.12.2026)
+  | "employment.change"
+  | "employment.change.accept"
+  | "employment.change.decline"
+  | "employment.change.withdraw"
+  | "shift.check"
+  | "shift.explain"
   // Alles, was Wege über lib/logged.ts melden; refType = Bereich.
   | "log";
 

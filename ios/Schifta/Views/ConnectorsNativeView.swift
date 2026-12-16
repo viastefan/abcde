@@ -105,8 +105,8 @@ struct ConnectorsNativeView: View {
         Button { copy(text, key: key) } label: {
             Label(copied == key ? T("Kopiert") : title, systemImage: copied == key ? "checkmark" : "doc.on.doc")
                 .font(Typo.strong).foregroundStyle(Palette.ink)
-                .padding(.horizontal, 14).padding(.vertical, 9)
-                .background(Palette.fill, in: Capsule())
+                .padding(.horizontal, 18).frame(minHeight: 48)
+                .background(Palette.lift, in: Capsule())
         }
         .buttonStyle(PressStyle())
     }
@@ -121,9 +121,9 @@ struct ConnectorsNativeView: View {
                 Text(T("Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Schifta – Schichten planen, Aufgaben anlegen, Team fragen."))
                     .font(Typo.small).foregroundStyle(Palette.soft)
                 VStack(spacing: 10) {
-                    clientButton("Claude", "https://claude.ai/settings/connectors")
-                    clientButton("ChatGPT", "https://chatgpt.com/#settings/Connectors")
-                    clientButton("Gemini", "https://gemini.google.com/")
+                    clientButton("Claude", "brand-claude", "https://claude.ai/settings/connectors")
+                    clientButton("ChatGPT", "brand-openai", "https://chatgpt.com/#settings/Connectors")
+                    clientButton("Gemini", "brand-gemini", "https://gemini.google.com/")
                 }
                 Text(T("Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA."))
                     .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
@@ -132,13 +132,24 @@ struct ConnectorsNativeView: View {
         }
     }
 
-    private func clientButton(_ title: String, _ url: String) -> some View {
-        Button { if let u = URL(string: url) { openURL(u) } } label: {
-            Label(title, systemImage: "arrow.up.right")
-                .font(Typo.strong).foregroundStyle(Palette.startGlyph)
-                .frame(maxWidth: .infinity, minHeight: 46).background(Palette.action, in: Capsule())
+    /// Eine Zeile je KI: echtes Zeichen, Name, kleine weiße Taste.
+    private func clientButton(_ title: String, _ brand: String, _ url: String) -> some View {
+        Button { Haptics.tap(); if let u = URL(string: url) { openURL(u) } } label: {
+            HStack(spacing: 14) {
+                Image(brand).resizable().scaledToFit().frame(width: 28, height: 28).frame(width: 50, height: 50).background(Palette.surface, in: Circle())
+                Text(title).font(.pt(19, .heavy)).tracking(-0.3).foregroundStyle(Palette.ink)
+                Spacer(minLength: 8)
+                HStack(spacing: 6) {
+                    Text(T("Öffnen")).font(Typo.strong)
+                    Image(systemName: "arrow.up.right").font(.mark(12, .heavy))
+                }
+                .foregroundStyle(Palette.ink).padding(.horizontal, 15).frame(height: 40).background(Palette.surface, in: Capsule())
+            }
+            .padding(.leading, 10).padding(.trailing, 14).frame(minHeight: 72)
+            .background(Palette.lift, in: RoundedRectangle(cornerRadius: 30, style: .continuous))
+            .contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle())
+        .buttonStyle(PressStyle()).accessibilityLabel(title + ", " + T("Öffnen"))
     }
 
     private var addressCard: some View {

@@ -505,3 +505,35 @@ html.dark { --color-danger: #ff8378; }
 
 /* „Zuerst dran" zeigt schon etwas: dann nicht darunter „Heute steht nichts an." */
 .tb2 > :not(.home-h) + .tb2-empty { display: none; }
+
+/* Neues Objekt: was noch fehlt, auf der farbigen Karte */
+.dc-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 20px; }
+.dc-setup button { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 62px; padding: 8px 18px 8px 10px; border-radius: 99px; color: #fff; background: rgb(255 255 255 / .15); text-align: left; transition: background .2s, transform .2s; }
+.dc-setup button:hover { background: rgb(255 255 255 / .24); }
+.dc-setup button:active { transform: scale(.98); }
+.dc-setup i { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgb(255 255 255 / .18); }
+.dc-setup span { min-width: 0; font-size: 14.5px; font-weight: 600; opacity: .95; }
+.dc-setup b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16.5px; font-weight: 750; letter-spacing: -.015em; }
+
+/* Objekt ist angelegt */
+.pcs-added { position: relative; justify-self: center; align-self: center; width: max-content; margin: 14px auto 22px; animation: pcs-pop .5s cubic-bezier(.3,1.4,.5,1) both; }
+.pcs-added i { position: absolute; right: -14px; top: -14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--color-paper); background: var(--color-ink); box-shadow: 0 0 0 4px var(--color-paper); animation: pcs-pop .45s .18s cubic-bezier(.3,1.6,.5,1) both; }
+.pcs-added ~ .pcs-h { text-align: center; padding: 0; margin-bottom: 20px; }
+.pcs-added ~ .pcs-h .pcs-h2 { display: block; margin-top: 8px; font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.35; }
+.pcs-next { width: 100%; height: 52px; margin-top: 4px; font-size: 17px; font-weight: 700; color: var(--color-soft); }
+@keyframes pcs-pop { from { opacity: 0; transform: scale(.6); } }
+
+/* Jetzt vor Ort */
+.tn { margin-top: 24px; }
+.tn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin-top: 12px; }
+.tn article { padding: 18px; border-radius: 32px; background: #f5f5f7; }
+.dark .tn article { background: #151413; }
+.tn header { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.tn header b { min-width: 0; font-size: 19px; font-weight: 770; letter-spacing: -.025em; }
+.tn article > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; text-align: left; }
+.tn article > button b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16.5px; font-weight: 700; }
+.tn em { font-style: normal; font-size: 15px; font-weight: 600; color: var(--color-soft); font-variant-numeric: tabular-nums; }
+.tn-face { position: relative; flex: none; }
+.tn-face::after { content: ""; position: absolute; left: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #22a75d; box-shadow: 0 0 0 2.5px #f5f5f7; }
+.dark .tn-face::after { background: #3bd67f; box-shadow: 0 0 0 2.5px #151413; }
+@media (prefers-reduced-motion: reduce) { .pcs-added, .pcs-added i { animation: none; } }

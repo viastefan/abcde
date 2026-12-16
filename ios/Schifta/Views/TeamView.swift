@@ -60,6 +60,7 @@ struct TeamView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
                     hero
+                    if state.lens == .admin { TeamNowSection(members: members) }
                     if members.isEmpty {
                         EmptyState(symbol: "person.2", title: T("Noch niemand im Team"))
                     }
@@ -104,15 +105,12 @@ struct TeamView: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(members.count == 1 ? T("1 Person") : T("%d Personen", members.count)).font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-                Text([T("%d aktiv", leads.count + active.count), waiting.isEmpty ? nil : T("%d eingeladen", waiting.count)].compactMap { $0 }.joined(separator: " · "))
-                    .font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft)
+                // Wer gerade arbeitet, zeigt der grüne Punkt am Bild.
+                if !waiting.isEmpty { Text(T("%d eingeladen", waiting.count)).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.soft) }
             }
             if state.lens == .admin {
                 Button { showInvite = true } label: {
-                    HStack(alignment: .center, spacing: 9) {
-                        Image(systemName: "plus").font(.mark(15, .heavy))
-                        Text(T("Mitarbeiter einladen")).font(.pt(17, .heavy))
-                    }
+                    Text(T("Mitarbeiter einladen")).font(.pt(17, .heavy))
                         .foregroundStyle(Palette.startGlyph)
                         .frame(maxWidth: .infinity, minHeight: 52).background(Palette.action, in: Capsule())
                 }.buttonStyle(PressStyle())
@@ -205,6 +203,7 @@ struct TeamView: View {
                         .padding(.horizontal, 8).padding(.vertical, 3).background(Palette.live.opacity(0.12), in: Capsule()) }
                 }
                 if waiting { Label(T("Anmeldung offen"), systemImage: "hourglass").font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
+                else if let w = state.working[m.email.lowercased()] { Text([w.site ?? "", w.paused == true ? T("Pause") : T("seit %@", Fmt.time(iso: w.since ?? ""))].filter { !$0.isEmpty }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
                 else { Text(m.email).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1) }
             }
             Spacer(minLength: 8)
@@ -376,7 +375,6 @@ struct SitesView: View {
                                coordinate: state.sites.first { $0.name.lowercased() == item.name.lowercased() }.flatMap { s in s.lat.flatMap { la in s.lng.map { CLLocationCoordinate2D(latitude: la, longitude: $0) } } },
                                size: CGSize(width: 200, height: 200), address: item.address)
                         .frame(width: 64, height: 64).clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        .overlay(alignment: .bottomTrailing) { SiteBadge(name: item.name, size: 24).offset(x: 6, y: 6) }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.name).font(Typo.strong).foregroundStyle(Palette.ink).multilineTextAlignment(.leading).lineLimit(2)
                         if let address = item.address, !address.isEmpty {

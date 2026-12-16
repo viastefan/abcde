@@ -1,4 +1,6 @@
 /** Adresse → Koordinaten: Google Places mit Schlüssel, sonst Photon (OpenStreetMap). */
+import { searchPlaces } from "./places";
+
 export type Addr = { label: string; name?: string; street?: string; zip?: string; city?: string; country?: string; lat: number; lng: number };
 
 const DACH = new Set(["DE", "AT", "CH"]);
@@ -66,7 +68,7 @@ export async function google(q: string, bias: Bias): Promise<Addr[]> {
 }
 
 export async function photon(q: string, bias: Bias): Promise<Addr[]> {
-  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=de&bbox=5.8,45.8,17.2,55.1${bias ? `&lat=${bias.lat}&lon=${bias.lng}` : ""}`;
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=15&lang=de&bbox=5.8,45.8,17.2,55.1${bias ? `&lat=${bias.lat}&lon=${bias.lng}` : ""}`;
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 2500);
   try {
@@ -89,12 +91,66 @@ export async function photon(q: string, bias: Bias): Promise<Addr[]> {
       const poi = p.name && p.type !== "street" && p.type !== "house" && p.name !== p.street ? p.name : undefined;
       out.push({ label, name: poi, street: street || undefined, zip: p.postcode, city, country: cc, lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] });
     }
-    return out.slice(0, 6);
+    return out;
   } catch {
     return [];
   } finally {
     clearTimeout(t);
   }
+}
+
+const flat = (v: string) =>
+  v.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/strasse\b/g, "str").replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Wie gut passt ein Treffer zu den getippten Wörtern? Reihenfolge und Umlaute sind egal. */
+export function fit(a: Addr, q: string): number {
+  const hay = ` ${flat([a.name, a.street, a.zip, a.city, a.label].filter(Boolean).join(" "))}`;
+  const words = flat(q).split(" ").filter(Boolean);
+  if (!words.length) return 0;
+  return words.reduce((n, w) => n + (hay.includes(` ${w}`) ? 1 : hay.includes(w) && w.length > 3 ? 0.6 : 0), 0) / words.length;
+}
+
+/**
+ * Steckt ein Ort in der Eingabe („Altötting injoy", „injoy 84503"), gibt es ihn
+ * getrennt vom Rest zurück: dann lässt sich der Rest rund um diesen Ort suchen.
+ */
+export function splitTown(q: string): { rest: string; at: { lat: number; lng: number } } | null {
+  const words = q.split(/[\s,]+/).filter(Boolean).slice(0, 8);
+  if (words.length < 2) return null;
+  for (let len = Math.min(3, words.length - 1); len >= 1; len--) {
+    // Orte stehen meist am Ende oder am Anfang.
+    for (const i of [words.length - len, 0]) {
+      const town = words.slice(i, i + len).join(" ");
+      if (town.length < 3 || (/^\d+$/.test(town) && town.length < 4)) continue;
+      const hit = searchPlaces(town, 1)[0];
+      if (!hit || (hit.zip !== town && flat(hit.place) !== flat(town))) continue;
+      const rest = [...words.slice(0, i), ...words.slice(i + len)].join(" ");
+      if (rest.length >= 2) return { rest, at: { lat: hit.lat, lng: hit.lng } };
+    }
+  }
+  return null;
+}
+
+/** Adressen, Firmen und Objekte in DACH. Mehrere Anläufe, das Passendste zuerst. */
+export async function findAddresses(q: string, bias: Bias, limit = 7): Promise<Addr[]> {
+  const town = splitTown(q);
+  const [g, whole, near] = await Promise.all([google(q, bias), photon(q, town?.at ?? bias), town ? photon(town.rest, town.at) : Promise.resolve([])]);
+  const at = town?.at ?? bias;
+  const far = (a: Addr) => (at ? Math.hypot(a.lat - at.lat, (a.lng - at.lng) * 0.67) : 0);
+  const seen = new Set<string>();
+  return [...g, ...near, ...whole]
+    .filter((a) => {
+      const k = flat([a.name || "", a.street || "", a.zip || a.city || ""].join(" "));
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    // Rund um den genannten Ort zählt der Ort als getroffen (Nachbarort, anderer Ortsteil).
+    .map((a, i) => ({ a, s: (town && far(a) < 0.15 ? Math.max(fit(a, q), fit(a, town.rest) * 0.95) : fit(a, q)) + (g.includes(a) ? 0.3 : 0) - Math.min(far(a), 4) * 0.05 - i * 0.002 }))
+    .filter((x) => x.s > 0.2)
+    .sort((x, y) => y.s - x.s)
+    .slice(0, limit)
+    .map((x) => x.a);
 }
 
 /** Genaue Adresse (mit Hausnummer) zu einem Punkt, sonst null: ein geratener Ort würde Starts falsch markieren. */

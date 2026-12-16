@@ -7,6 +7,7 @@ import { savedSiteLook } from "@/lib/site-look";
 import SiteLookFields, { currentSiteLook, saveSiteLook, type SiteLookValue } from "../SiteLookFields";
 import { SkeletonRows } from "../UiStates";
 import Sheet from "../Sheet";
+import { AmendForm } from "../Protection";
 import { SITES_CHANGED_EVENT } from "../ProjectCreateSheet";
 import { WEEKDAY_SHORT, type CleaningPlan } from "@/lib/types";
 import type { ObjectBilling, ObjectContract, ObjectCustomer, ObjectHints } from "@/lib/objectfile";
@@ -636,16 +637,17 @@ function RatesPanel({ data, onDone }: { data: ObjectDetail; onDone: () => void }
       <div>
         <p className="mb-3 text-[17px] font-extrabold">Stundenlohn je Person</p>
         <ul className="flex flex-col gap-2">
-          {people.map((p) => (
-            <RateRow key={p.email} person={p} onDone={onDone} />
-          ))}
+          {people.map((p) =>
+            p.owner ? <OwnRateRow key={p.email} person={p} onDone={onDone} /> : <RateRow key={p.email} person={p} onDone={onDone} />,
+          )}
         </ul>
       </div>
     </div>
   );
 }
 
-function RateRow({ person, onDone }: { person: ObjectDetail["people"][number]; onDone: () => void }) {
+/** Nur für die Inhaberin selbst: ihr eigener Rechenwert, kein Arbeitsvertrag. */
+function OwnRateRow({ person, onDone }: { person: ObjectDetail["people"][number]; onDone: () => void }) {
   const [v, setV] = useState(person.hourlyRate !== null ? String(person.hourlyRate).replace(".", ",") : "");
   const [state, setState] = useState<"" | "busy" | "ok" | "err">("");
   const initial = person.hourlyRate !== null ? String(person.hourlyRate).replace(".", ",") : "";
@@ -672,6 +674,24 @@ function RateRow({ person, onDone }: { person: ObjectDetail["people"][number]; o
         className="!h-10 !w-[92px] text-right"
       />
       <span className="w-14 shrink-0 text-[15px] font-bold">{state === "ok" ? "✓ €/h" : state === "err" ? "Fehler" : "€/h"}</span>
+    </li>
+  );
+}
+
+/** Der Lohn steht im Vertrag: hier nur sehen und eine Vertragsänderung vorschlagen. */
+function RateRow({ person, onDone }: { person: ObjectDetail["people"][number]; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li className="obj-calm flex items-center gap-3 rounded-[18px] px-3 py-2.5">
+      <Avatar name={person.name} email={person.email} avatarUrl={person.avatarUrl} size={36} />
+      <span className="min-w-0 flex-1 truncate text-[15.5px] font-extrabold">{person.name}</span>
+      <span className="shrink-0 text-[15px] font-bold tabular-nums">{person.hourlyRate !== null ? `${person.hourlyRate.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €` : "Kein Vertrag"}</span>
+      {person.hourlyRate !== null && (
+        <button type="button" onClick={() => setOpen(true)} className="shrink-0 rounded-full bg-paper px-3.5 py-1.5 text-[14.5px] font-bold">Ändern</button>
+      )}
+      <Sheet open={open} onClose={() => setOpen(false)} label={`Vertrag ändern: ${person.name}`}>
+        {open && person.hourlyRate !== null && <AmendForm email={person.email} name={person.name} rate={person.hourlyRate} onDone={() => { setOpen(false); onDone(); }} />}
+      </Sheet>
     </li>
   );
 }

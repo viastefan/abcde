@@ -19,9 +19,9 @@ import type { Company, ScheduleEntry, StoredUser } from "./types";
 export type Booking = PersonLite & { size: number; team?: { id: string; name: string; people: PersonLite[] }; status: BookingStatus; at: string; late?: boolean; /** Bestätigt beim Annehmen (DEAL_POINTS). */ agreed?: { v: number; at: string }; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating };
 export type Gig = {
   id: string; companyId: string; companyName: string; demo?: boolean | string; postedBy: string; title: string; kind: GigKind; date: string; start: string; end: string; pay: Pay; spots: number;
-  mode: "sofort" | "auswahl"; note?: string; material: boolean; zip: string; city: string; lat: number; lng: number; address?: string; site?: string; cancelled?: boolean; createdAt: string; bookings: Booking[]; /** Vom Betrieb beim Einstellen bestätigt. */ agreed?: { v: number; at: string };
+  mode: "sofort" | "auswahl"; note?: string; material: boolean; zip: string; city: string; lat: number; lng: number; address?: string; site?: string; cancelled?: boolean; /** Vom Betrieb direkt gefragt. */ invited?: string[]; /** Ersatz bei Ausfall (lib/autopilot.ts). */ cover?: { event: string; move: string }; createdAt: string; bookings: Booking[]; /** Vom Betrieb beim Einstellen bestätigt. */ agreed?: { v: number; at: string };
 };
-export type Person = PersonLite & { zip: string; city: string; lat: number; lng: number; radiusKm: number; kinds: GigKind[]; about?: string; active: boolean; demo?: boolean | string; createdAt: string; teamId?: string } & Skills & Wishes;
+export type Person = PersonLite & { zip: string; city: string; lat: number; lng: number; radiusKm: number; kinds: GigKind[]; about?: string; active: boolean; findable?: boolean; demo?: boolean | string; createdAt: string; teamId?: string } & Skills & Wishes;
 export type Team = { id: string; name: string; code: string; owner: string; people: PersonLite[]; createdAt: string };
 
 const low = (s: string) => s.trim().toLowerCase();
@@ -52,8 +52,9 @@ function card(p: Person | null, b: PersonLite, all: Gig[]): PersonCard {
 }
 const skillsOf = (p: Person | null): Skills => (p ? { ...(p.years !== undefined ? { years: p.years } : {}), ...(p.gear?.length ? { gear: p.gear } : {}), ...(p.langs?.length ? { langs: p.langs } : {}), ...(p.insured ? { insured: true } : {}) } : {});
 const kmTo = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => Math.max(1, Math.round(distanceMeters(a, b) / 1000));
+export const cardOf = (p: Person, all: Gig[]) => card(p, p, all);
 /** Schon geschaffte Aufträge derselben Art. */
-const doneOf = (email: string, kind: GigKind, all: Gig[]) => all.filter((g) => g.kind === kind && stateOf(g) === "vorbei" && g.bookings.some((b) => b.status === "bestaetigt" && inTeam(b, email))).length;
+export const doneOf = (email: string, kind: GigKind, all: Gig[]) => all.filter((g) => g.kind === kind && stateOf(g) === "vorbei" && g.bookings.some((b) => b.status === "bestaetigt" && inTeam(b, email))).length;
 
 /** Passt der Auftrag zu mir? Eigene Zusagen und der Dienstplan zählen als „keine Zeit". */
 export function matchFor(p: Person, g: Gig, all: Gig[], plan: ScheduleEntry[]): Match {
@@ -63,7 +64,7 @@ export function matchFor(p: Person, g: Gig, all: Gig[], plan: ScheduleEntry[]): 
 }
 
 export function personView(p: Person, all: Gig[]): PersonView {
-  return { ...card(p, p, all), zip: p.zip, lat: p.lat, lng: p.lng, radiusKm: p.radiusKm, active: p.active, ...(p.days?.length ? { days: p.days } : {}), ...(p.slots?.length ? { slots: p.slots } : {}), ...(p.minRate ? { minRate: p.minRate } : {}), complete: profileComplete(p) };
+  return { ...card(p, p, all), zip: p.zip, lat: p.lat, lng: p.lng, radiusKm: p.radiusKm, active: p.active, findable: p.findable === true, ...(p.days?.length ? { days: p.days } : {}), ...(p.slots?.length ? { slots: p.slots } : {}), ...(p.minRate ? { minRate: p.minRate } : {}), complete: profileComplete(p) };
 }
 
 /** Ein Auftrag aus Sicht einer Person. `full` = der Betrieb selbst. */
@@ -80,6 +81,7 @@ export function gigView(g: Gig, email: string, all: Gig[], people: Map<string, P
     company: { name: g.companyName, ...avg(own.flatMap((x) => x.bookings.map((b) => b.forLead))), jobs: own.filter((x) => stateOf(x) === "vorbei" && takenOf(x) > 0).length },
     createdAt: g.createdAt, state: stateOf(g),
     ...(open ? { ...(g.address ? { address: g.address } : {}), ...(g.site ? { site: g.site } : {}), contact: g.postedBy } : {}),
+    ...(!opts.full && g.invited?.includes(email) ? { asked: true } : {}),
     ...(mineB ? { mine: view(mineB) } : {}),
     ...(opts.full ? { bookings: g.bookings.filter((b) => b.status !== "zurueck").map(view) } : {}),
   };
@@ -119,7 +121,7 @@ export async function savePerson(u: StoredUser, side: string, raw: Record<string
     kinds: Array.isArray(raw.kinds) ? GIG_KINDS.filter((k) => (raw.kinds as unknown[]).includes(k)) : old?.kinds || [],
     ...("about" in raw ? (txt(raw.about, 300) ? { about: txt(raw.about, 300) } : {}) : old?.about ? { about: old.about } : {}),
     ...wishesOf(raw, old),
-    active: typeof raw.active === "boolean" ? raw.active : old?.active ?? true, ...(side ? { demo: side } : {}), createdAt: old?.createdAt || new Date().toISOString(), ...(old?.teamId ? { teamId: old.teamId } : {}),
+    active: typeof raw.active === "boolean" ? raw.active : old?.active ?? true, findable: typeof raw.findable === "boolean" ? raw.findable : old?.findable ?? false, ...(side ? { demo: side } : {}), createdAt: old?.createdAt || new Date().toISOString(), ...(old?.teamId ? { teamId: old.teamId } : {}),
   };
   await putJson(personPath(u.email), next);
   return next;
@@ -276,3 +278,11 @@ export async function leaveTeam(email: string): Promise<void> {
   await updateJson<Team>(teamPath(team.id), (t) => (t ? { ...t, people: owner ? [] : t.people.filter((p) => low(p.email) !== low(email)), ...(owner ? { code: "" } : {}) } : undefined));
 }
 
+
+/** Leute direkt fragen: sie sehen den Auftrag ganz oben. Zugesagt ist damit noch nichts. */
+export const inviteTo = (id: string, emails: string[]) => change(id, (g) => {
+  if (stateOf(g) !== "offen") throw new MarketError("Dieser Auftrag ist nicht mehr offen.", 409);
+  g.invited = [...new Set([...(g.invited || []), ...emails.map(low)])].slice(0, 20);
+  return g;
+});
+export const linkCover = (id: string, cover: { event: string; move: string }) => change(id, (g) => ({ ...g, cover }));

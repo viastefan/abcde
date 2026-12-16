@@ -409,6 +409,8 @@ struct JobSite: Decodable, Identifiable, Equatable {
     var lat: Double?
     var lng: Double?
     var radiusM: Double?
+    /// Wann angelegt: frische Objekte stehen bei „Heute", auch ohne Schicht.
+    var addedAt: String?
 
     var id: String { name.lowercased() }
 
@@ -445,6 +447,14 @@ struct Member: Decodable, Identifiable, Equatable {
 
     var id: String { email.lowercased() }
     var displayName: String { (name?.isEmpty == false ? name : nil) ?? email }
+}
+
+/// Laufende Schicht einer Person (`/api/live?who=1`, nur für die Leitung).
+struct WorkingNow: Decodable, Equatable {
+    var email: String
+    var site: String?
+    var since: String?
+    var paused: Bool?
 }
 
 struct CompanyResponse: Decodable {

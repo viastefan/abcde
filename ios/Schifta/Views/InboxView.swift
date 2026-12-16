@@ -75,7 +75,8 @@ struct InboxView: View {
         if k == "form.submitted" || k == "report" { return "dokumente" }
         if k == "inspection" { return "kontrolle" }
         if k.hasPrefix("geo") || k.hasPrefix("location") { return "rundgang" }
-        if k == "contract.deadline" { return "vertrag" }
+        if k == "wage.paid" { return "geld" }
+        if k == "contract.deadline" || k == "wage.change" { return "vertrag" }
         if k == "device.due" { return "geraet" }
         if k == "game.reward" { return "pokal" }
         return "glocke"

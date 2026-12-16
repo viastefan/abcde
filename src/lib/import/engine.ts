@@ -428,7 +428,8 @@ export async function runChunk(opts: {
             ...existing,
             ...extra,
             ...(quals.length ? { qualifications: [...new Set([...(existing.qualifications || []), ...quals])] } : {}),
-            ...(rate !== null && rate > 0 && rate < 500 ? { payroll: { ...(existing.payroll || {}), hourlyRate: rate } } : {}),
+            // Ein vereinbarter Lohn wird nie per Import überschrieben (lib/amendments.ts).
+            ...(rate !== null && rate > 0 && rate < 500 && !existing.payroll?.hourlyRate ? { payroll: { ...(existing.payroll || {}), hourlyRate: rate } } : {}),
           };
           await saveUser(merged);
           res.updated++;

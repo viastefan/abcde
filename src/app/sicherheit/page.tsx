@@ -10,7 +10,7 @@ import { SITE_URL } from "@/lib/siteurl";
 export const metadata: Metadata = {
   title: `Sicherheit & Prüfsicherheit — ${BRAND.name}`,
   description:
-    "Schiftas Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Lohn- und Steuer-Export, Änderungen für immer sichtbar. Dazu gesperrte Freigaben, Zugriff nach Rollen und Standort nur beim Schichtstart.",
+    "Schiftas Arbeitsprotokoll ist fälschungssicher: Hash-Kette, Prüf-ID auf jedem Lohn- und Steuer-Export, Änderungen für immer sichtbar. Dazu gesperrte Freigaben, Zugriff nach Rollen und Standort nur bei Start und Ende.",
   alternates: { canonical: "/sicherheit" },
   openGraph: {
     type: "website",
@@ -52,8 +52,8 @@ const points = [
     text: "Wer was wann geändert hat, steht im Protokoll — für Admins einsehbar, nicht löschbar.",
   },
   {
-    title: "Standort nur beim Schichtstart",
-    text: "Der Ort wird im Moment des Schichtstarts erfasst, als Nachweis. Live-Standort gibt es nur, wenn eine Kraft ihn für ihre Schicht selbst freigibt — und nur, solange ihre Schicht läuft.",
+    title: "Standort nur bei Start und Ende",
+    text: "Der Ort wird beim Anfangen und Beenden erfasst, als Nachweis. Live-Standort gibt es nur, wenn eine Kraft ihn für ihre Schicht selbst freigibt — und nur, solange ihre Schicht läuft.",
   },
   {
     title: "Freigaben sind gesperrt",

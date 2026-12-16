@@ -71,6 +71,8 @@ final class SiteIconStore: ObservableObject {
     /// Objekte, die bewusst kein Bild haben.
     @Published var bare: Set<String> = []
     private var loadedAt: Date?
+    /// Einmal geladen: erst dann ist klar, welches Objekt ein Bild hat.
+    @Published private(set) var ready = false
 
     /// Auswahl im Objekt-Editor: ruhige, klare Farben.
     static let palette: [UInt32] = [0x3A4A5C, 0x2F7DE1, 0x18A3A3, 0x2FA36B, 0x8E5CE6, 0xE25C9B, 0xD69A1E, 0xE0483A, 0x5B5BD6, 0x7C8896]
@@ -113,7 +115,8 @@ final class SiteIconStore: ObservableObject {
             colors = cols
             setPhotos(r.sites?.items ?? [])
             loadedAt = Date()
-        }
+            ready = true
+        } else if !ready { ready = true }
     }
 }
 
@@ -155,6 +158,8 @@ struct SitePhotoBadge: View {
     var mark = false
     @ObservedObject private var store = SiteIconStore.shared
     @State private var auto: UIImage?
+    @State private var settled = false
+    private var bare: Bool { store.bare.contains(name.lowercased()) }
 
     private var photo: URL? { absoluteURL(store.photos[name.lowercased()]) }
     private var coordinate: CLLocationCoordinate2D? {
@@ -166,13 +171,14 @@ struct SitePhotoBadge: View {
     var body: some View {
         Group {
             if let photo {
-                AsyncImage(url: photo) { phase in
-                    if let img = phase.image { framed(img) } else { icon }
-                }
-            } else if let auto {
-                framed(Image(uiImage: auto)).transition(.opacity)
-            } else {
+                framedView(SitePicture(url: photo) { icon })
+            } else if let img = auto ?? PlaceImageCache.shared.images[name.lowercased() + "#badge"], !bare {
+                framed(Image(uiImage: img)).transition(.opacity)
+            } else if bare || coordinate == nil || settled {
                 icon
+            } else {
+                // Gleich kommt ein Bild vom Ort: bis dahin ruhiges Grau statt eines Zeichens, das wieder verschwindet.
+                framedView(onColor ? Color.white.opacity(0.25) : Palette.fill)
             }
         }
         .frame(width: size, height: size)
@@ -183,15 +189,17 @@ struct SitePhotoBadge: View {
             // Eigener Schlüssel: das kleine Bild darf das große der Objekt-Seite nicht ersetzen.
             let img = await PlaceImageCache.shared.image(for: name.lowercased() + "#badge", coordinate: c, size: CGSize(width: 200, height: 200))
             guard !Task.isCancelled else { return }
-            withAnimation(.schifta) { auto = img }
+            withAnimation(.schifta) { auto = img; settled = true }
         }
     }
 
     private var icon: some View { SiteBadge(name: name, size: size, onColor: onColor) }
 
-    private func framed(_ image: Image) -> some View {
+    private func framed(_ image: Image) -> some View { framedView(image.resizable().scaledToFill()) }
+
+    private func framedView<V: View>(_ content: V) -> some View {
         let shape = RoundedRectangle(cornerRadius: size * 0.32, style: .continuous)
-        return image.resizable().scaledToFill()
+        return content
             .frame(width: size, height: size)
             .clipShape(shape)
             .overlay(shape.strokeBorder(.white.opacity(onColor ? 0.9 : 0.22), lineWidth: onColor ? 2 : 1))

@@ -4,9 +4,11 @@ import { findUser, saveUser } from "@/lib/auth";
 import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
 import { marketSide, sideOf } from "@/lib/demo-room";
 import { distanceMeters } from "@/lib/geo";
-import { announce, cancelGig, decideGig, employersIds, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, matchFor, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
+import { announce, cancelGig, decideGig, employersIds, inviteTo, linkCover, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, matchFor, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
 import type { GigKind, MarketData } from "@/lib/market-data";
 import { dealPdf, getPass, passOk, passView, recordDeal, savePass } from "@/lib/market-pass";
+import { findPeople, personKey, type Need } from "@/lib/market-people";
+import { coverState } from "@/lib/autopilot";
 import { ensureDemoMarket } from "@/lib/market-demo";
 import { notifyUser } from "@/lib/notify";
 import { nearestPlace, searchPlaces } from "@/lib/places";
@@ -34,6 +36,12 @@ async function who() {
 }
 type Who = NonNullable<Awaited<ReturnType<typeof who>>>;
 
+const staffOf = async (own: NonNullable<Who["own"]>) => new Set([low(own.ownerEmail), ...(await companyMembers(own.id)).map((m) => low(m.email))]);
+/** Für das Objekt, sonst rund um den Betrieb. */
+async function nearby(w: Who, at: { lat: number; lng: number }, need?: Need, limit?: number) {
+  return w.own ? findPeople({ side: w.demo, staff: await staffOf(w.own), at, gigs: await listGigs(w.demo), need, limit }) : [];
+}
+
 async function data(w: Who, req: Request): Promise<MarketData> {
   const email = low(w.me.email);
   const [pass, gigs, list, person, plan] = await Promise.all([getPass(email), listGigs(w.demo), listJson<Person>("tmax/market/people/"), getPerson(email), listJson<ScheduleEntry>(`tmax/schedule/${encodeURIComponent(email)}/`)]);
@@ -57,9 +65,11 @@ async function data(w: Who, req: Request): Promise<MarketData> {
     pass: passView(pass),
     me: person ? personView(person, gigs) : null,
     here,
-    gigs: foreign.filter((g) => stateOf(g) === "offen" && distanceMeters(from, g) <= here.radiusKm * 1000).map((g) => ({ ...view(g), ...(person ? { match: matchFor(person, g, gigs, plan) } : {}) })).filter((g) => !g.mine || g.mine.status === "zurueck" || g.mine.status === "abgelehnt").sort((a, b) => (b.match?.score || 0) - (a.match?.score || 0) || byTime(a, b)).slice(0, 120),
+    // Getrennte Seiten: Betriebe sehen Leute, Selbstständige sehen Aufträge.
+    people: w.own ? (await nearby(w, from)).map((x) => x.view) : null,
+    gigs: w.own ? [] : foreign.filter((g) => stateOf(g) === "offen" && distanceMeters(from, g) <= here.radiusKm * 1000).map((g) => ({ ...view(g), ...(person ? { match: matchFor(person, g, gigs, plan) } : {}) })).filter((g) => !g.mine || g.mine.status === "zurueck" || g.mine.status === "abgelehnt").sort((a, b) => Number(b.asked || false) - Number(a.asked || false) || (b.match?.score || 0) - (a.match?.score || 0) || byTime(a, b)).slice(0, 120),
     mine: foreign.map((g) => view(g)).filter((g) => g.mine && g.mine.status !== "zurueck" && g.mine.status !== "abgelehnt").sort((a, b) => byTime(b, a)).slice(0, 60),
-    posted: w.own ? gigs.filter((g) => g.companyId === w.own!.id).map((g) => view(g, true)).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 80) : null,
+    posted: w.own ? gigs.filter((g) => g.companyId === w.own!.id).map((g) => ({ ...view(g, true), ...(g.invited?.length ? { askedKeys: g.invited.map(personKey) } : {}) })).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 80) : null,
     team: team && team.people.length ? teamView(team) : null,
     myEmail: email,
     myName: w.me.name,
@@ -72,6 +82,17 @@ export async function GET(req: Request) {
   if (w.client) return bad("Der Marktplatz ist für Betriebe und Selbstständige.", 403);
   const places = new URL(req.url).searchParams.get("places");
   if (places !== null) return NextResponse.json({ places: searchPlaces(txt(places, 60), 6).map((p) => ({ zip: p.zip, city: p.place, state: p.state })) });
+  // Ersatz gesucht: wer passt zu Objekt und Zeit und hat da noch nichts vor?
+  if (new URL(req.url).searchParams.get("cover") === "1") {
+    if (!w.own) return bad("Nur für die Leitung eines Betriebs.", 403);
+    if (w.demo) await ensureDemoMarket(w.own, w.demo);
+    const q = new URL(req.url).searchParams;
+    const date = txt(q.get("date"), 10), start = txt(q.get("start"), 5), end = txt(q.get("end"), 5), site = low(txt(q.get("site"), 80));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end)) return bad("Datum und Zeit fehlen.", 400);
+    const s = (w.own.sites || []).find((x) => low(x.name) === site && x.lat) || (w.own.sites || []).find((x) => x.lat);
+    if (!s) return NextResponse.json({ people: [] });
+    return NextResponse.json({ people: (await nearby(w, s, { date, start, end }, 6)).map((x) => x.view) });
+  }
   // Beleg zur Zusage als PDF: für die Person selbst und den Betrieb, der vergeben hat.
   const deal = new URL(req.url).searchParams.get("deal");
   if (deal) {
@@ -105,6 +126,19 @@ export async function POST(req: Request) {
     if (!g || !w.own || g.companyId !== w.own.id) throw new MarketError("Das ist kein Auftrag deines Betriebs.", 403);
     return g;
   };
+  /** Ausgewählte Leute fragen, die der Betrieb auch sehen darf. */
+  const ask = async (g: Gig, keys: unknown) => {
+    const want = new Set((Array.isArray(keys) ? keys : []).map((k) => txt(k, 24)).filter(Boolean).slice(0, 10));
+    if (!want.size) return g;
+    const found = (await nearby(w, g, undefined, 60)).filter((x) => want.has(x.view.key) && !g.invited?.includes(low(x.person.email)));
+    if (!found.length) return g;
+    const next = await inviteTo(g.id, found.map((x) => x.person.email));
+    for (const x of found) await tell(x.person.email, "market.booked", `${g.companyName} fragt dich an`, `${g.city}, ${day(g)}, ${g.start} bis ${g.end}. Schau dir den Auftrag an und entscheide selbst.`);
+    await log(`${found.length} ${found.length === 1 ? "Person" : "Leute"} im Marktplatz gefragt: ${g.city}, ${g.date}.`);
+    return next;
+  };
+  /** Ersatz bei Ausfall: Stand des Einsatzes mitführen. */
+  const cover = async (g: Gig) => { if (w.own && g.companyId === w.own.id ? true : Boolean(g.cover)) await coverState(g).catch(() => undefined); };
   try {
     if (action === "profile") {
       const p = await savePerson(w.me, w.demo, b);
@@ -122,13 +156,18 @@ export async function POST(req: Request) {
       await leaveTeam(email);
     } else if (action === "post") {
       if (!w.own) return bad("Aufträge stellt die Leitung eines Betriebs ein.", 403);
-      const g = await postGig(w.own, w.me, b);
+      let g = await postGig(w.own, w.me, b);
+      const c = (b.cover || {}) as { event?: unknown; move?: unknown };
+      if (txt(c.event, 64) && txt(c.move, 64)) { g = await linkCover(g.id, { event: txt(c.event, 64), move: txt(c.move, 64) }); await cover(g); }
+      await ask(g, b.ask);
       const staff = new Set([low(w.own.ownerEmail), ...(await companyMembers(w.own.id)).map((m) => low(m.email))]);
       await log(`Auftrag eingestellt: ${g.city}, ${g.date}, ${g.start} bis ${g.end}, ${g.spots} Plätze.`);
       after(() => announce(g, staff).catch(() => undefined));
+    } else if (action === "ask") {
+      await ask(await ownGig(), b.people);
     } else if (action === "cancel") {
       const g = await ownGig();
-      await cancelGig(id);
+      await cover(await cancelGig(id));
       await log(`Auftrag abgesagt: ${g.city}, ${g.date}.`);
       for (const x of g.bookings.filter((y) => y.status === "bestaetigt" || y.status === "angefragt")) for (const p of x.team?.people || [x]) await tell(p.email, "market.decision", "Auftrag abgesagt", `${g.companyName} hat den Auftrag am ${day(g)} in ${g.city} abgesagt.`);
     } else if (action === "decide") {
@@ -138,21 +177,23 @@ export async function POST(req: Request) {
       if (yes && before && !w.demo) await checked(before.team?.people || [before]);
       const g = await decideGig(id, person, yes);
       const won = g.bookings.find((y) => low(y.email) === person && y.status === "bestaetigt");
-      if (yes && won) await recordDeal(g, won, KIND[g.kind]);
+      if (yes && won) { await recordDeal(g, won, KIND[g.kind]); await cover(g); }
       await log(`${before?.name}: ${yes ? "zugesagt" : "abgelehnt"} (${g.city}, ${g.date}).`, person);
       for (const p of before?.team?.people || (before ? [before] : [])) await tell(p.email, "market.decision", yes ? "Du hast den Auftrag" : "Diesmal nicht", yes ? `${g.companyName} hat zugesagt, ${day(g)} um ${g.start}. Adresse und Kontakt stehen jetzt im Auftrag.` : `${g.companyName} hat sich für jemand anderen entschieden.`);
     } else if (action === "take") {
+      if (w.own) throw new MarketError("Als Betrieb vergibst du hier Aufträge. Annehmen geht mit einem Konto für Selbstständige.", 403);
       const mine = await getPerson(email);
       await checked([{ email, name: w.me.name }, ...(b.asTeam === true ? ((await getTeam(mine?.teamId))?.people || []).filter((p) => low(p.email) !== email) : [])]);
       if (b.agree !== true) throw new MarketError("Bitte bestätige die Punkte zum Auftrag.");
       const { gig, booking } = await takeGig(id, w.me, b.asTeam === true, w.demo, w.employers);
       const fix = booking.status === "bestaetigt";
-      if (fix) await recordDeal(gig, booking, KIND[gig.kind]);
+      if (fix) { await recordDeal(gig, booking, KIND[gig.kind]); await cover(gig); }
       await log(`Auftrag ${fix ? "angenommen" : "angefragt"}: ${gig.companyName}, ${gig.city}, ${gig.date}.`);
       await tell(gig.postedBy, "market.booked", `${booking.team ? `${booking.team.name} (${booking.size} Leute)` : w.me.name} ${fix ? "übernimmt" : "möchte übernehmen"}`, `${gig.city}, ${day(gig)}, ${gig.start} bis ${gig.end}`);
       for (const p of booking.team?.people || []) await tell(p.email, "market.booked", `${booking.team!.name}: neuer Auftrag`, `${first} hat für euch ${fix ? "angenommen" : "angefragt"}: ${gig.city}, ${day(gig)}, ${gig.start} bis ${gig.end}`);
     } else if (action === "leave") {
       const g = await leaveGig(id, email);
+      await cover(g);
       await log(`Vom Auftrag zurückgetreten: ${g.companyName}, ${g.date}.`);
       await tell(g.postedBy, "market.booked", `${w.me.name} kann doch nicht`, `${g.city}, ${day(g)}, ${g.start} bis ${g.end}. Der Platz ist wieder frei.`);
     } else if (action === "write" || action === "rate") {

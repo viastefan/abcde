@@ -131,23 +131,29 @@ struct PlaceImage: View {
     var address: String? = nil
     @State private var auto: UIImage?
     @ObservedObject private var store = SiteIconStore.shared
+    @State private var settled = false
     private var bare: Bool { store.bare.contains(name.lowercased()) }
+    private var photo: URL? { absoluteURL(imageUrl?.isEmpty == false ? imageUrl : store.photos[name.lowercased()]) }
 
     var body: some View {
         // Das Bild füllt nur den Rahmen und bestimmt NIE die Breite: sonst wird die Seite
         // breiter als der Bildschirm und lässt sich seitlich schieben (Stefan, 15.12.2026).
         Color.clear.overlay {
-            if let url = absoluteURL(imageUrl) {
-                AsyncImage(url: url) { ph in if let img = ph.image { img.resizable().scaledToFill() } else { fallback } }
-            } else if let auto, !bare {
-                Image(uiImage: auto).resizable().scaledToFill().transition(.opacity)
-            } else {
+            if let url = photo {
+                SitePicture(url: url) { fallback }
+            } else if let img = auto ?? PlaceImageCache.shared.images[name.lowercased()], !bare {
+                Image(uiImage: img).resizable().scaledToFill().transition(.opacity)
+            } else if bare || settled {
                 fallback
+            } else {
+                // Noch nicht klar, ob es ein Bild gibt: kein Zeichen, das gleich wieder verschwindet.
+                Palette.fill
             }
         }
         .clipped()
-        .task(id: "\(name)|\(imageUrl ?? "")|\(address ?? "")|\(bare)") {
-            guard absoluteURL(imageUrl) == nil, !bare else { return }
+        .task(id: "\(name)|\(photo?.absoluteString ?? "")|\(address ?? "")|\(bare)|\(store.ready)") {
+            guard photo == nil, !bare, store.ready else { return }
+            defer { if !Task.isCancelled { withAnimation(.schifta) { settled = true } } }
             var place = coordinate
             if place == nil { place = await PlaceImageCache.shared.locate(name.lowercased(), address: address) }
             guard let c = place else { return }
@@ -157,7 +163,11 @@ struct PlaceImage: View {
     }
 
     private var fallback: some View {
-        BigSiteIcon(symbol: store.kind(for: name).symbol, color: store.colorHex(for: name), size: 72)
+        // Das Zeichen richtet sich nach der Fläche und passt immer ganz hinein.
+        GeometryReader { g in
+            BigSiteIcon(symbol: store.kind(for: name).symbol, color: store.colorHex(for: name), size: min(72, min(g.size.width, g.size.height) * 0.42))
+                .frame(width: g.size.width, height: g.size.height)
+        }
     }
 }
 
@@ -375,34 +385,39 @@ struct ObjectDetailView: View {
     }
 
     // Wirtschaftlichkeit
+    /// Ruhige graue Karte wie alle anderen auf der Seite, Farbe nur für Plus und Minus.
     private func economics(_ e: ObjectDetailResponse.Economics) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(T("Wirtschaftlichkeit")).font(.pt(14, .heavy)).textCase(.uppercase).foregroundStyle(.white.opacity(0.7))
-                Spacer()
-                Text(T("letzte 30 Tage")).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.6))
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("Wirtschaftlichkeit")).font(.pt(20, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)
+                Spacer(minLength: 8)
+                Text(T("letzte 30 Tage")).font(Typo.small).foregroundStyle(Palette.soft)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(e.margin.map { Money.eur($0) } ?? "–").font(.pt(34, .heavy)).monospacedDigit().foregroundStyle(.white)
-                if let p = e.marginPct { Text(String(format: "%.0f %%", p)).font(.pt(15, .heavy)).foregroundStyle(p >= 0 ? Color(hex: 0x7CF2A0) : Color(hex: 0xFF8A7A)) }
+            if let m = e.margin {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(Money.eur(m)).font(.pt(36, .heavy)).tracking(-0.8).monospacedDigit().foregroundStyle(m < 0 ? Palette.danger : Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
+                        if let p = e.marginPct { Text(String(format: "%.0f %%", p)).font(.pt(16, .heavy)).foregroundStyle(p >= 0 ? Color(light: 0x23794A, dark: 0x7CF2A0) : Palette.danger) }
+                    }
+                    Text(T("Marge")).font(Typo.body).foregroundStyle(Palette.soft)
+                }
             }
-            Text(T("Marge")).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.7)).padding(.top, -10)
             HStack(spacing: 8) {
-                econFact(e.revenue.map { Money.eur($0) } ?? "–", T("Umsatz"))
+                if let r = e.revenue { econFact(Money.eur(r), T("Umsatz")) }
                 econFact(Money.eur(e.labor ?? 0), T("Lohnkosten"))
             }
             if let b = e.billing, let a = e.amount {
-                Text(billingLine(b, a)).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.8))
+                Text(billingLine(b, a)).font(Typo.small).foregroundStyle(Palette.soft)
             } else {
-                Text(T("Kein Vertragsbetrag hinterlegt – im Web unter Objekt-Akte eintragen.")).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.75))
+                Text(T("Für Umsatz und Marge fehlt der Vertragsbetrag. Trag ihn im Web in der Objekt-Akte ein.")).font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             if e.laborComplete == false {
                 Label(T("Bei manchen fehlt der Stundenlohn – Kosten sind zu niedrig."), systemImage: "exclamationmark.triangle.fill")
-                    .font(.pt(12.5, .bold)).foregroundStyle(Color(hex: 0xF5B544))
+                    .font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink)
             }
         }
-        .padding(20)
-        .background(LinearGradient(colors: [Color(hex: 0x24221F), Color(hex: 0x121110)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 34, style: .continuous))
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 34, style: .continuous)).environment(\.onCard, true)
     }
 
     private func billingLine(_ b: String, _ a: Double) -> String {
@@ -415,11 +430,11 @@ struct ObjectDetailView: View {
 
     private func econFact(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(v).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(.white)
-            Text(l).font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.65))
+            Text(v).font(.pt(17, .heavy)).monospacedDigit().foregroundStyle(Palette.ink)
+            Text(l).font(.pt(14, .semibold)).foregroundStyle(Palette.soft)
         }
-        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .padding(.horizontal, 16).padding(.vertical, 13).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.lift, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     // Auftraggeber
@@ -481,9 +496,8 @@ struct ObjectDetailView: View {
                     }
                     Button { sheet = .plan } label: {
                         VStack(spacing: 6) {
-                            Image(systemName: "plus").font(.mark(20, .bold)).foregroundStyle(Palette.live)
-                                .frame(width: 58, height: 58).background(Palette.live.opacity(0.12), in: Circle())
-                                .overlay(Circle().strokeBorder(Palette.live.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4])))
+                            Image(systemName: "calendar.badge.clock").font(.mark(20, .bold)).foregroundStyle(Palette.ink)
+                                .frame(width: 58, height: 58).background(Palette.fill, in: Circle())
                             Text(T("Einteilen")).font(.pt(14, .bold)).foregroundStyle(Palette.ink)
                         }.frame(width: 76)
                     }.buttonStyle(PressStyle())

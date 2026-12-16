@@ -252,3 +252,16 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Beleg je Zusage (`recordDeal`) wird einmal geschrieben, PDF über `/api/market?deal=`. Texte sind noch nicht anwaltlich geprüft.
 - **App-Dunkel = Website-Dunkel** (16.12.2026): Grund `#0b0b0a`, Karten `#151413`/`#161514`, nächste Stufe `#1e1c1a`, Linien `#262421`. Kein warmes Braungrau (`#161513`, `#262420`) mehr als Fläche. Hell = `styles/light.css` (Weiß, `#f5f5f7`).
 - iOS zieht mit: `Palette.paper` dunkel `0x0B0B0A`, `surface` `0x161514`, `fill` `0x22201E`, `lift` `0x2B2926`.
+- `UIUserInterfaceStyle` steht auf Automatic, sonst bleibt „System" immer hell. Startbild bleibt weiß, weil die App ab Werk hell ist.
+- **Adresssuche**: iOS `Core/AddressFinder.swift` (Apple Karten + `/api/places`), Server `findAddresses` in `lib/geocode.ts` (Google mit Schlüssel, sonst Photon; Ort wird aus der Eingabe getrennt). Gewählter Punkt geht als `spot` an `POST /api/sites`. Keine heruntergeladene Adress-Datenbank.
+- **Neues Objekt**: `JobSite.addedAt` (nur frisch angelegte). „Heute" zeigt es der Leitung bis zu 14 Tage auch ohne Schicht (`TodayContainer.fresh`, `SiteSetupRows`), danach oder mit der ersten Schicht die normale Karte. Einladungen aus dem Objekt tragen `site`.
+- **Grüner Punkt am Profilbild** heißt: laufende Schicht (`state.working`, `GET /api/live?who=1`, nur Leitung; man selbst über `activeShift`). Keine Anzeige, wer die App offen hat.
+- Objekt-Bilder auf iOS immer über `SitePicture`/`PictureStore`; das Zeichen nur, wenn es kein Bild gibt.
+- **Marktplatz, zwei Seiten** (16.12.2026): Betriebe (`own`) sehen „Vergeben" und „Leute", nie fremde Aufträge, und können nichts annehmen. Selbstständige sehen „Finden" und „Meine". Leute erscheinen nur mit `findable`, Freischaltung und ohne E-Mail, Nachname, Foto (`lib/market-people.ts`).
+- **Ausfall → Marktplatz**: Einsatz ohne Ersatz im Team (`offen`) zeigt sofort passende Leute (`GET /api/market?cover=1`), sonst per Taste. Auftrag und Einsatz hängen über `Gig.cover` zusammen (`coverState`, Zustand `markt`).
+- Objekt im Fenster „Wo bist du gerade?" wählen startet keine Zeit. Nur „Schicht starten" startet.
+- **Frische Objekte** kommen für Web und iOS aus `GET /api/sites/fresh` (nur der Server kennt den Plan aller). Web: `FreshSite.tsx`, `DayCard`, `TeamNow` in `TeamLive.tsx`.
+- **Lohn ist festgeschrieben** (16.12.2026): Niemand überschreibt `payroll.hourlyRate` oder einen gültigen `Employment`, nicht per Objekt, Einstellung, Import oder API. Änderung nur über `lib/amendments.ts` (Vorschlag der Leitung, Zustimmung der Person mit Namen). Neue Wege zum Lohn müssen dort durch. Satz je Tag immer mit `rateOn()` aus `lib/wage-terms.ts` lesen, nie `hourlyRate` direkt. Weniger Lohn nie rückwirkend.
+- **Niemand entscheidet über sich selbst** (`ownCase`): eingeladene Admins geben weder eigene Zeiten noch eigenen Lohn frei, nur die Inhaberin.
+- **Prüfung von Ort und Zeit** (`lib/shift-check.ts`): feste Regeln, nur Hinweise (Art. 22 DSGVO), keine Kürzung, keine Sperre. Person und Leitung sehen denselben Wortlaut. Nie Koordinaten ausgeben, nur die Entfernung. Kein Standort zwischen Anfang und Ende.
+- Ansicht: Web `Protection.tsx` (unter Löhne/Verdienst), iOS `ProtectionView.swift`, beide aus `GET /api/protection`.

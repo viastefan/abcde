@@ -15,14 +15,17 @@ import { DEFAULT_SITE_RADIUS_M, type Company, type JobSite } from "./types";
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-export async function linkSite(companyId: string, input: { name: string; address?: string }): Promise<void> {
+/** Aus der Suche gewählter Ort: schon geprüft, keine zweite Abfrage nötig. */
+export type Spot = { lat: number; lng: number; street?: string; zip?: string; city?: string };
+
+export async function linkSite(companyId: string, input: { name: string; address?: string; spot?: Spot; old?: boolean }): Promise<void> {
   const name = input.name.trim().slice(0, 80);
   const address = (input.address || "").trim().slice(0, 160);
   const before = await companyById(companyId);
   if (!before || !name) return;
   const known = (before.sites || []).find((s) => same(s.name, name));
-  if (known && (!address || (known.address && same(known.address, address)))) return;
-  const spot = address ? await geocode(address) : null;
+  if (known && !input.spot && (!address || (known.address && same(known.address, address)))) return;
+  const spot = input.spot || (address ? await geocode(address) : null);
   // Frisch lesen: während der Adress-Suche kann sich die Firma geändert haben.
   const company = (await companyById(companyId)) || before;
   const place = {
@@ -35,7 +38,7 @@ export async function linkSite(companyId: string, input: { name: string; address
   };
   const sites: JobSite[] = (company.sites || []).some((s) => same(s.name, name))
     ? (company.sites || []).map((s) => (same(s.name, name) ? { ...s, ...place } : s))
-    : [...(company.sites || []), { id: randomUUID(), name, ...place, radiusM: DEFAULT_SITE_RADIUS_M }];
+    : [...(company.sites || []), { id: randomUUID(), name, ...(input.old ? {} : { addedAt: new Date().toISOString() }), ...place, radiusM: DEFAULT_SITE_RADIUS_M }];
   await mergeCompany(company, { ...company, sites });
 }
 
@@ -44,6 +47,6 @@ export async function healSites(company: Company): Promise<Company> {
   if (company.sites?.length) return company;
   const records = await listSites(company.id);
   if (!records.length || (await listPaths(`tmax/archive/sites/${company.id}/`)).length) return company;
-  for (const r of records.slice(0, 50)) await linkSite(company.id, { name: r.name, address: r.address });
+  for (const r of records.slice(0, 50)) await linkSite(company.id, { name: r.name, address: r.address, old: true });
   return (await companyById(company.id)) || company;
 }

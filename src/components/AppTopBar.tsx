@@ -40,6 +40,7 @@ const KIND_DOT: Record<string, string> = {
   "swap.decision": "#8a8f98",
   "task.done": "#2f9a5c",
   "wage.paid": "#2f9a5c",
+  "wage.change": "#1a1916",
   "time.decision": "#6b6560",
   "correction.request": "#6b6560",
   "correction.decision": "#6b6560",

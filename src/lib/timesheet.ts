@@ -4,6 +4,7 @@
  * Unterschriften, Ende, Freigabe. „Aufrunden" ist Kulanz der Leitung: die
  * Arbeitszeit bleibt, wie sie war, nur bezahlt wird mehr.
  */
+import { rateOn } from "./wage-terms";
 import { companyMembers } from "./company";
 import { findUser } from "./auth";
 import { berlinDateStr } from "./planist";
@@ -30,8 +31,8 @@ export type DayRow = {
 };
 
 async function rateOf(company: Company, user: StoredUser): Promise<number | undefined> {
-  const r = user.payroll?.hourlyRate;
-  if (typeof r === "number" && r > 0) return r;
+  const r = rateOn(user.payroll);
+  if (r) return r;
   const e = await getEmployment(company.id, user.email).catch(() => null);
   return employmentActive(e) && e!.hourlyRate > 0 ? e!.hourlyRate : undefined;
 }
@@ -47,9 +48,10 @@ export async function rangeRows(company: Company, from: string, to: string, only
   for (const p of people) {
     const shifts = (await shiftsAt(company.id, p.email)).filter((s) => !s.correctsShiftId && berlinDateStr(s.startAt) >= from && berlinDateStr(s.startAt) <= to);
     if (!shifts.length) continue;
-    const [rate, plan] = await Promise.all([rateOf(company, p), entriesAt(company.id, p.email)]);
+    const [base, plan] = await Promise.all([rateOf(company, p), entriesAt(company.id, p.email)]);
     for (const s of shifts) {
       const day = berlinDateStr(s.startAt);
+      const rate = rateOn(p.payroll, day) ?? base;
       const minutes = Math.round(netMs(s) / 60000);
       // Zwei Einsätze am selben Ort: es zählt der, dessen Beginn am nächsten liegt.
       const at = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));

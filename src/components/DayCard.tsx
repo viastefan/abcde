@@ -11,6 +11,7 @@ import { useT } from "@/lib/i18n/client";
 import { useSiteColors, useSiteLook } from "@/lib/site-look";
 import type { ScheduleEntry, Shift } from "@/lib/types";
 import Avatar from "./Avatar";
+import { SetupRows, type FreshData } from "./FreshSite";
 import ObjectIcon from "./ObjectIcon";
 
 export type DayCrew = { name: string; email: string; avatarUrl?: string; me?: boolean; paused?: boolean };
@@ -83,7 +84,14 @@ export default function DayCard({
   onPause,
   onResume,
   onEnd,
+  fresh: added,
+  freshMap,
+  onStartSite,
 }: {
+  /** Neu angelegte Objekte ohne Schicht (nur Leitung). */
+  fresh: FreshData;
+  freshMap: ReactNode;
+  onStartSite: (name: string) => void;
   shift: Shift | null;
   /** Alle eigenen Einsätze von heute. */
   entries: ScheduleEntry[];
@@ -141,6 +149,9 @@ export default function DayCard({
   }, [ended.length]);
   const fresh = ended.filter((s) => now - Date.parse(s.endAt) < 5 * 60_000).sort((a, b) => b.endAt.localeCompare(a.endAt));
   const hm = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  // Steht sonst nichts an, bekommt das neueste Objekt die große Karte, weitere eine Zeile.
+  const big = !shift && !current && !objectName && entries.length === 0 && ended.length === 0 ? added.sites[0] : undefined;
+  const extra = shift ? [] : added.sites.filter((s) => s !== big && s.name.toLowerCase() !== objectName.toLowerCase()).slice(0, 3);
   const day = new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 
   return (
@@ -172,6 +183,16 @@ export default function DayCard({
         </button>
           {onPlace && <button type="button" className="dc-move is-plain" onClick={onPlace}>{t("wo.more")}</button>}
         </>
+      ) : big ? (
+        <div className="dc-card is-idle" style={{ ["--obj" as string]: colorOf(big.name) }}>
+          <Waves calm />
+          <div className="dc-top">
+            <div className="dc-obj"><ObjectIcon name={big.name} size={64} onColor mark /><span className="min-w-0"><b>{big.name}</b><span>{t("fs.new")}</span></span></div>
+          </div>
+          <SetupRows site={big.name} data={added} />
+          <div className="dc-start"><button type="button" onClick={() => onStartSite(big.name)} disabled={busy} className="dc-go">{busy ? <span className="shift-start-spin" aria-hidden /> : <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 4.9v14.2a1 1 0 0 0 1.53.85l11.2-7.1a1 1 0 0 0 0-1.7L9.53 4.05A1 1 0 0 0 8 4.9z" /></svg>}{t("plus.shift")}</button></div>
+          {freshMap && <div className="dc-map">{freshMap}</div>}
+        </div>
       ) : !shift && !current && !objectName ? (
         /* Wo heute gearbeitet wird, legt die Leitung im Plan fest: ohne Einsatz keine Suche. */
         <div className="dc-none">
@@ -282,6 +303,16 @@ export default function DayCard({
               </li>
             );
           })}
+        </ul>
+      )}
+      {extra.length > 0 && (
+        <ul className="dc-rows">
+          {extra.map((s) => (
+            <li key={s.name} style={{ ["--obj" as string]: colorOf(s.name) }}>
+              <div className="dc-row"><span className="dc-ic"><ObjectIcon name={s.name} size={50} /></span><span className="min-w-0 flex-1"><b>{s.name}</b><span>{t("fs.none")}</span></span></div>
+              <button type="button" className="dc-play" disabled={busy} onClick={() => onStartSite(s.name)} aria-label={t("day.startName", { name: s.name })}><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg><span>{t("day.startShort")}</span></button>
+            </li>
+          ))}
         </ul>
       )}
     </section>

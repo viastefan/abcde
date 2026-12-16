@@ -4,6 +4,7 @@ import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
 import { notifyUser } from "@/lib/notify";
 import { recordProtocol } from "@/lib/protocol";
 import { currentUser } from "@/lib/session";
+import { OWN_CASE_TEXT, ownCase } from "@/lib/wage-terms";
 import { getEmployment, listEmployments, saveEmployment, signEmployment } from "@/lib/wages";
 
 const euro = (v: number) => v.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
     const email = typeof body.email === "string" ? body.email.toLowerCase() : "";
     const members = await companyMembers(company.id);
     if (!members.some((m) => m.email.toLowerCase() === email)) return NextResponse.json({ error: "Diese Person gehört nicht zur Firma." }, { status: 403 });
+    if (ownCase(company, me.email, email)) return NextResponse.json({ error: OWN_CASE_TEXT }, { status: 403 });
     const rate = Number(String(body.hourlyRate ?? "").replace(",", "."));
     if (!Number.isFinite(rate) || rate <= 0 || rate > 500) return NextResponse.json({ error: "Bitte einen Stundenlohn zwischen 0 und 500 € angeben." }, { status: 400 });
     const hpw = body.hoursPerWeek === undefined || body.hoursPerWeek === "" ? undefined : Number(body.hoursPerWeek);
@@ -91,6 +93,9 @@ export async function POST(req: Request) {
     });
     if (mode !== "manuell") {
       await notifyUser({ userEmail: email, companyId: company.id, kind: "invite", title: "Dein Arbeitsvertrag wartet", body: `${euro(e.hourlyRate)} je Stunde, ${e.kind}. Lesen und unterschreiben unter Einstellungen, Einkünfte.`, mail: true }).catch(() => undefined);
+    }
+    if (mode === "manuell" && email !== me.email.toLowerCase()) {
+      await notifyUser({ userEmail: email, companyId: company.id, kind: "wage.change", title: "Dein Vertrag steht in der App", body: `${me.name} hat deinen Papiervertrag eingetragen. Vergleich ihn unter Verdienst. Stimmt etwas nicht, sag es deiner Leitung.` }).catch(() => undefined);
     }
     return NextResponse.json({ ok: true, employment: e });
   } catch (err) {

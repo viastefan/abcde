@@ -4,6 +4,8 @@ export type GeoPoint = {
   lng: number;
   /** gemessene Genauigkeit in Metern (wird mitgespeichert, nichts vorgetäuscht) */
   accuracy?: number;
+  /** Das Gerät meldet einen künstlich gesetzten Standort (iPhone). */
+  simulated?: boolean;
   at: string; // ISO
 };
 
@@ -159,6 +161,8 @@ export type JobSite = {
   id: string;
   /** Name des Orts — wird gegen das Schicht-Label (Ort/Kunde) abgeglichen. */
   name: string;
+  /** Wann angelegt: frische Objekte stehen bei „Heute", auch ohne Schicht. */
+  addedAt?: string;
   /** Adresse des Objekts (Bündel 11) — wird an Starten und in der
       Live-Übersicht mit angezeigt. Fehlt = nur Koordinaten. Wird aus
       den strukturierten Teilen (street/zip/city) zusammengesetzt,
@@ -322,6 +326,8 @@ export type InviteRole = "worker" | "client" | "admin";
  */
 export type PayrollProfile = {
   hourlyRate?: number;
+  /** Frühere und künftige Sätze mit Datum (lib/wage-terms.ts). Fehlt = immer hourlyRate. */
+  rates?: { from: string; rate: number }[];
   employmentKind?: string;
   note?: string;
 };
@@ -390,6 +396,8 @@ export type CompanyInvite = {
   /** Adresse, an die die Einladung ging (nur bei Einladung per E-Mail).
    *  Damit findet die App offene Einladungen eines Kontos von selbst. */
   invitedEmail?: string;
+  /** Objekt, in dem die Einladung verschickt wurde. */
+  site?: string;
   /** Letzter Versuch, die Einladung per Mail zu schicken (Team-Paket). */
   lastSentAt?: string;
   /** Ging die letzte Einladungs-Mail wirklich raus? */
@@ -651,6 +659,8 @@ export type Shift = {
    * PDF-Bericht; der Admin sieht den Status „unterschrieben".
    */
   employeeSignature?: ReportSignature;
+  /** Erklärung der Person zu einem Hinweis der Prüfung (lib/shift-check.ts). */
+  checkNote?: { text: string; at: string };
   /** Zeit-Freigabe des Admins (9.4) — fehlt = offen. */
   approval?: ShiftApproval;
   /** Kulanz: bezahlte Minuten zusätzlich zur Arbeitszeit, von der Leitung (lib/timesheet.ts). */
@@ -1431,6 +1441,7 @@ export type NotificationKind =
   | "report" // neuer Bericht (Rundgang fertig / Session-Bericht gesendet)
   | "invite" // Einladung erhalten / neues Mitglied beigetreten
   | "task.done" // Aufgabe abgeschlossen (an die Leitung)
+  | "wage.change" // Vertragsänderung: Vorschlag, Zustimmung, Ablehnung
   | "wage.paid" // Lohn ist ausgezahlt (an den Mitarbeiter)
   | "time.decision" // Zeiten freigegeben / zurückgeschickt (an den Mitarbeiter)
   | "inspection" // neue Kontrolle/Rundgang zu einem Objekt

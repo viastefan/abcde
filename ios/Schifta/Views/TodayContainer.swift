@@ -19,6 +19,52 @@ struct TodayContainer: View {
     var onPlace: (() -> Void)? = nil
 
     @State private var selectedId: String?
+    @State private var invitations: [Invitation] = []
+    @State private var freshNames: Set<String> = []
+
+    /// Neu angelegt, noch nie geplant und noch nicht bearbeitet: steht trotzdem schon hier (nur Leitung).
+    private var fresh: [JobSite] {
+        guard isLead, state.activeShift == nil else { return [] }
+        // Ob jemand anderes dort schon eingeteilt ist, weiß nur der Server. Der eigene Plan kommt sofort dazu.
+        let used = Set(state.schedule.map { name($0).lowercased() } + state.shifts.compactMap { $0.label?.lowercased() })
+        return state.sites.filter { freshNames.contains($0.name.lowercased()) && !used.contains($0.name.lowercased()) }
+        .sorted { ($0.addedAt ?? "") > ($1.addedAt ?? "") }
+    }
+    /// Im Fenster gewählt, steht aber nicht im Plan von heute: bekommt die große Karte, startet aber noch nicht.
+    private var elsewhere: String? {
+        guard state.activeShift == nil, let n = selectedSite, !n.isEmpty, state.sites.contains(where: { $0.name.lowercased() == n.lowercased() }),
+              !entries.contains(where: { name($0).lowercased() == n.lowercased() }), !fresh.contains(where: { $0.name.lowercased() == n.lowercased() }) else { return nil }
+        return n
+    }
+    private func startAt(_ site: String) {
+        selectedSite = site
+        DispatchQueue.main.async { onStart() }
+    }
+
+    private func freshCard(_ s: JobSite) -> some View {
+        ShiftCard(shift: nil, overview: overview, fresh: s.name, invitations: invitations, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
+                  onStart: { startAt(s.name) }, onPause: onPause, onResume: onResume, onEnd: onEnd)
+            .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
+    }
+    /// Neben geplanten Schichten oder einem zweiten neuen Objekt genügt eine Zeile.
+    private func freshRow(_ s: JobSite) -> some View {
+        let c = siteColors.color(for: s.name)
+        return HStack(spacing: 12) {
+            SitePhotoBadge(name: s.name, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(s.name).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(T("Noch keine Schicht")).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            Button { Haptics.firm(); startAt(s.name) } label: {
+                Image(systemName: "play.fill").font(.mark(14, .heavy)).foregroundStyle(.white).frame(width: 40, height: 40).background(c, in: Circle())
+            }
+            .buttonStyle(PressStyle()).disabled(state.busyShift).accessibilityLabel(T("%@ starten", s.name))
+        }
+        .padding(.horizontal, 12).padding(.vertical, 11)
+        .background(c.opacity(0.11), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .transition(.opacity)
+    }
 
     private var today: String { Fmt.dayKey(Date()) }
 
@@ -116,10 +162,15 @@ struct TodayContainer: View {
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(.active) }
             }
+            if let own = elsewhere {
+                ShiftCard(shift: nil, overview: isLead ? overview : [], chosen: own, sites: state.sites, selectedSite: $selectedSite, busy: state.busyShift,
+                          onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
+                    .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
+            }
             // Ohne ein einziges Objekt gibt es hier nichts zu starten.
             ForEach(state.needsFirstSite ? [] : entries) { e in
                 let st = status(e)
-                if current?.id == e.id && st != .done {
+                if current?.id == e.id && st != .done && elsewhere == nil {
                     ShiftCard(
                         shift: state.activeShift,
                         next: e,
@@ -141,6 +192,11 @@ struct TodayContainer: View {
             }
             if state.needsFirstSite {
                 FirstSiteCard()
+            } else if entries.isEmpty, elsewhere != nil {
+                ForEach(fresh.prefix(3)) { freshRow($0) }
+            } else if entries.isEmpty, let s = fresh.first {
+                freshCard(s)
+                ForEach(fresh.dropFirst().prefix(2)) { freshRow($0) }
             } else if entries.isEmpty && state.activeShift == nil && endedToday && !again {
                 Button { Haptics.tap(); selectedSite = nil; withAnimation(.schifta) { again = true } } label: {
                     HStack(spacing: 10) {
@@ -157,6 +213,7 @@ struct TodayContainer: View {
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(state.activeShift != nil ? .active : .idle) }
             }
+            if !entries.isEmpty { ForEach(fresh.prefix(3)) { freshRow($0) } }
             // Läuft schon eine Schicht ohne Objekt: gleich eins anlegen.
             if state.sites.isEmpty, state.activeShift != nil, state.lens == .admin {
                 Button { Haptics.tap(); state.noteTarget = .site } label: {
@@ -168,7 +225,7 @@ struct TodayContainer: View {
                 }
                 .buttonStyle(PressStyle()).frame(maxWidth: .infinity)
             }
-            if let onPlace, !state.sites.isEmpty, state.activeShift != nil || !entries.isEmpty {
+            if let onPlace, !state.sites.isEmpty, state.activeShift != nil || !entries.isEmpty || elsewhere != nil {
                 Button { Haptics.tap(); onPlace() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "mappin.and.ellipse").font(.mark(15, .bold))
@@ -210,9 +267,22 @@ struct TodayContainer: View {
         }
         .animation(.schifta, value: current?.id)
         .animation(.schifta, value: doneCount)
+        .animation(.schifta, value: fresh.map(\.id))
+        .task(id: "\(state.sites.count)|\(state.company?.members?.items.count ?? 0)|\(state.livePulse)|\(state.planTick)") {
+            guard isLead else { return }
+            struct New: Decodable { struct Site: Decodable { var name: String }; var sites: [Site]? }
+            if let r: New = try? await state.api.get("api/sites/fresh") { withAnimation(.schifta) { freshNames = Set((r.sites ?? []).map { $0.name.lowercased() }) } }
+            guard !freshNames.isEmpty else { return }
+            if let r: InvitationsResponse = try? await state.api.get("api/admin/invitations") { withAnimation(.schifta) { invitations = r.invitations?.items ?? [] } }
+        }
         .animation(.spring(response: 0.55, dampingFraction: 0.82), value: ended.map(\.id))
         .onReceive(tick) { now = $0 }
-        .onChange(of: state.activeShift?.id) { _, _ in now = Date(); again = false }
+        .onChange(of: state.activeShift?.id) { _, id in
+            now = Date(); again = false
+            // Nach dem Ende steht wieder der Plan da, nicht das zuletzt gewählte Objekt.
+            if id == nil { selectedSite = current.map { name($0) } }
+        }
+        .animation(.schifta, value: elsewhere)
     }
 
     /// Beendete Schicht, zusammengefahren: Name, „Abgeschlossen" und die Uhrzeit.
@@ -251,7 +321,7 @@ struct TodayContainer: View {
         return HStack(spacing: 8) { Button {
             guard state.activeShift == nil, st != .done else { onOpen(.entry(e)); return }
             Haptics.tap()
-            withAnimation(.schifta) { selectedId = e.id }
+            withAnimation(.schifta) { selectedId = e.id; selectedSite = n }
         } label: {
             HStack(spacing: 12) {
                 SitePhotoBadge(name: n, size: 40)
@@ -328,7 +398,7 @@ struct DayDoneSheet: View {
             Text(T("Geschafft. Heute ist alles erledigt.")).font(.pt(26, .heavy)).tracking(-0.6).multilineTextAlignment(.center).foregroundStyle(Palette.ink)
             Text(T("%d Objekte abgeschlossen. Deine Zeiten sind eingetragen und an die Leitung weitergeleitet.", count))
                 .font(Typo.body).foregroundStyle(Palette.soft).multilineTextAlignment(.center)
-            HStack(spacing: 8) { ForEach(names.prefix(5), id: \.self) { SiteBadge(name: $0, size: 30) } }
+            HStack(spacing: 8) { ForEach(names.prefix(5), id: \.self) { SitePhotoBadge(name: $0, size: 30) } }
             Spacer(minLength: 0)
             Button { dismiss() } label: {
                 Text(T("Feierabend")).font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)

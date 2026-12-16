@@ -437,7 +437,7 @@ export async function POST(req: Request) {
     }
     // Einladungs-LINK erzeugen + per Mail schicken (Stefan, 23:52 Uhr):
     // Die App erkennt den Link auf /einladung/<token> automatisch.
-    const linkInvite = await createInvite(company, inviteRole, { email: user.email, name: user.name }, to);
+    const linkInvite = await createInvite(company, inviteRole, { email: user.email, name: user.name }, to, cleanText(body.site, 80));
     const appUrl = appBaseUrl();
     const sent = await sendInviteLinkMail({
       to,
@@ -705,6 +705,7 @@ export async function POST(req: Request) {
       const site: JobSite = {
         id: randomUUID(),
         name,
+        addedAt: new Date().toISOString(),
         ...(address ? { address } : {}),
         ...(street ? { street } : {}),
         ...(zip ? { zip } : {}),

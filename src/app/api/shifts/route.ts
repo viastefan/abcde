@@ -1,3 +1,4 @@
+import { logShiftCheck } from "@/lib/protection";
 import { healSites } from "@/lib/sitelink";
 import { randomUUID } from "crypto";
 import { NextResponse, after } from "next/server";
@@ -89,7 +90,7 @@ function cleanGeo(input: unknown): GeoPoint | undefined {
     typeof g.accuracy === "number" && Number.isFinite(g.accuracy) && g.accuracy >= 0 && g.accuracy <= 100000
       ? g.accuracy
       : undefined;
-  return { lat: g.lat, lng: g.lng, accuracy, at: new Date().toISOString() };
+  return { lat: g.lat, lng: g.lng, accuracy, ...((input as { simulated?: unknown }).simulated === true ? { simulated: true } : {}), at: new Date().toISOString() };
 }
 
 /**
@@ -550,6 +551,7 @@ export async function PATCH(req: Request) {
         `Schicht beendet · Ende ${stampAt}${shift.endGeo ? " · Start-Ort erfasst" : ""} · Orts-Hinweis: ${flag.distanceM} m von ${flag.siteName} entfernt (Radius ${flag.radiusM} m)`,
       );
       await flagAdmin({ me: user, company, flag });
+      after(() => logShiftCheck(user, shift));
       const game = await gameFeedbackForStop(user, shift);
       return NextResponse.json({ shift, ...sealOf(entry), ...(game ? { game } : {}) });
     }
@@ -578,6 +580,7 @@ export async function PATCH(req: Request) {
     // eigene Handy und an den Admin — je nach Push-Einstellungen. Die
     // Person selbst bekommt nur den Push, der Admin zusätzlich den
     // Eintrag in seinen Hinweisen. Fehler blockieren den Stopp nie.
+    after(() => logShiftCheck(user, shift));
     after(async () => {
       const dur = formatDuration(netMs(shift));
       const where = shift.label ? ` · ${shift.label}` : "";

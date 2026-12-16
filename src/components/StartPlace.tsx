@@ -25,8 +25,8 @@ export default function StartPlace({ open, mode, sites, current, onClose, onPick
   /** Objekt der laufenden Schicht (nur beim Ändern). */
   current?: string;
   onClose: () => void;
-  /** null = ohne Objekt. */
-  onPick: (name: string | null) => void;
+  /** null = ohne Objekt. `go`: die Taste „Schicht hier starten". Sonst ist es nur gewählt. */
+  onPick: (name: string | null, go: boolean) => void;
 }) {
   const { t } = useT();
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
@@ -67,7 +67,7 @@ export default function StartPlace({ open, mode, sites, current, onClose, onPick
         {looking ? (
           <div className="wp-radar" aria-hidden><i /><i /><i /><b /></div>
         ) : best && !w ? (
-          <Best name={best.s.name} address={best.s.address} dist={t("wo.away", { d: far(best.m!) })} go={t(mode === "change" ? "wo.take" : "wo.start")} onPick={() => onPick(best.s.name)} />
+          <Best name={best.s.name} address={best.s.address} dist={t("wo.away", { d: far(best.m!) })} go={t(mode === "change" ? "wo.take" : "wo.start")} onPick={() => onPick(best.s.name, true)} />
         ) : null}
 
         {!looking && best && !w && rest.length > 0 && <p className="wp-or">{t("wo.other")}</p>}
@@ -76,7 +76,7 @@ export default function StartPlace({ open, mode, sites, current, onClose, onPick
           <ul className="wp-rows">
             {rest.map(({ s, m }) => (
               <li key={s.id}>
-                <button type="button" onClick={() => onPick(s.name)} aria-current={s.name === current || undefined}>
+                <button type="button" onClick={() => onPick(s.name, false)} aria-current={s.name === current || undefined}>
                   <ObjectIcon name={s.name} size={46} />
                   <span><b>{s.name}</b>{s.address}</span>
                   <em>{s.name === current ? t("wo.now") : m != null ? far(m) : ""}</em>
@@ -85,7 +85,7 @@ export default function StartPlace({ open, mode, sites, current, onClose, onPick
             ))}
           </ul>
         )}
-        {!looking && mode === "start" && <button type="button" className="wp-none" onClick={() => onPick(null)}>{t("wo.without")}</button>}
+        {!looking && mode === "start" && <button type="button" className="wp-none" onClick={() => onPick(null, true)}>{t("wo.without")}</button>}
       </div>
     </Sheet>
   );

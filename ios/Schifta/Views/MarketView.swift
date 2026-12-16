@@ -27,6 +27,35 @@ struct MarketPerson: Decodable, Equatable {
     var slots: [String]?
     var minRate: Double?
     var complete: Int?
+    /// Betriebe dürfen mich finden und fragen.
+    var findable: Bool?
+}
+/// Eine Person, wie Betriebe sie beim Suchen sehen: ohne E-Mail, Nachname und Foto.
+struct MarketHelper: Decodable, Equatable, Identifiable {
+    var key: String
+    var name: String
+    var city: String
+    var km: Int
+    var kinds: [String]?
+    var about: String?
+    var stars: Double?
+    var ratings: Int?
+    var jobs: Int?
+    var score: Int
+    var years: Int?
+    var gear: [String]?
+    var langs: [String]?
+    var id: String { key }
+}
+/// Ausfall: Objekt und Zeit stehen schon fest.
+struct CoverNeed: Equatable, Identifiable {
+    var site: String
+    var date: String
+    var start: String
+    var end: String
+    var event: String
+    var move: String
+    var id: String { event + move }
 }
 /// Wie gut Auftrag und Person zusammenpassen, mit Gründen (lib/market-data.ts).
 struct MarketMatch: Decodable, Equatable {
@@ -78,6 +107,10 @@ struct MarketGig: Decodable, Equatable, Identifiable {
     var state: String
     var address: String?
     var site: String?
+    /// Der Betrieb hat mich dafür gefragt.
+    var asked: Bool?
+    /// Nur für den Betrieb: wen er gefragt hat.
+    var askedKeys: [String]?
     var mine: MarketBooking?
     var bookings: [MarketBooking]?
 
@@ -122,6 +155,8 @@ struct MarketResponse: Decodable {
     var gigs: LossyList<MarketGig>
     var mine: LossyList<MarketGig>
     var posted: LossyList<MarketGig>?
+    /// Nur für Betriebe: Leute in der Nähe.
+    var people: LossyList<MarketHelper>?
     var team: MarketTeam?
     var myEmail: String
     var myName: String?
@@ -247,12 +282,15 @@ final class MarketModel: ObservableObject {
 struct MarketView: View {
     @EnvironmentObject private var state: AppState
     @StateObject private var model = MarketModel()
-    private enum Tab: String, CaseIterable { case post, find, mine }
+    private enum Tab: String, CaseIterable { case post, people, find, mine }
     private enum Panel: String, Identifiable { case profile, post, pass; var id: String { rawValue } }
     @State private var tab: Tab?
     @State private var kind = ""
     @State private var openId: String?
     @State private var panel: Panel?
+    /// Wer gleich gefragt werden soll.
+    @State private var helper: MarketHelper?
+    @State private var choosing = false
     /// Auftrag, für den gerade Profil oder Freischaltung ausgefüllt wird: danach geht es dort weiter.
     @State private var back: String?
     private func move(_ next: @escaping () -> Void) {
@@ -267,7 +305,7 @@ struct MarketView: View {
 
     private var gigs: [MarketGig] { (model.data?.gigs.items ?? []).filter { kind.isEmpty || $0.kind == kind } }
     private var posted: [MarketGig]? { model.data?.posted?.items }
-    private var current: Tab { tab ?? (posted != nil && model.data?.me == nil ? .post : .find) }
+    private var current: Tab { tab ?? (posted != nil ? .post : .find) }
     private var asks: Int { (posted ?? []).filter { $0.state == "offen" }.reduce(0) { $0 + ($1.bookings ?? []).filter { $0.status == "angefragt" }.count } }
     private func gig(_ id: String) -> MarketGig? {
         guard let d = model.data else { return nil }
@@ -283,6 +321,7 @@ struct MarketView: View {
                     case .find: find(d)
                     case .mine: mineList(d)
                     case .post: postList
+                    case .people: helpers(d)
                     }
                 } else if let e = model.error {
                     Text(e).font(Typo.body).foregroundStyle(Palette.soft)
@@ -306,12 +345,19 @@ struct MarketView: View {
                     .presentationDetents(Metrics.tall).schiftaSheet()
             } else { Color.clear.onAppear { openId = nil } }
         }
+        .confirmationDialog(T("Für welchen Auftrag?"), isPresented: $choosing, titleVisibility: .visible, presenting: helper) { h in
+            ForEach((posted ?? []).filter { $0.state == "offen" && $0.askedKeys?.contains(h.key) != true }.prefix(5)) { g in
+                Button((g.site ?? g.city) + ", " + MarketKind.day(g.date) + ", " + g.start) { Task { if await model.call(state, ["action": "ask", "id": g.id, "people": [h.key]]) { Haptics.notify(.success) } } }
+            }
+            Button(T("Neuer Auftrag")) { panel = .post }
+            Button(T("Abbrechen"), role: .cancel) {}
+        }
         .sheet(item: $panel) { p in
             Group {
                 switch p {
                 case .profile: MarketProfileSheet(model: model, onPass: { move { panel = .pass } }, onSaved: goOn)
                 case .pass: MarketPassSheet(model: model, onSaved: goOn)
-                case .post: MarketPostSheet(model: model) { tab = .post }
+                case .post: MarketPostSheet(model: model, ask: helper.map { [$0] } ?? []) { tab = .post }
                 }
             }
             .presentationDetents(Metrics.tall).schiftaSheet()
@@ -322,16 +368,24 @@ struct MarketView: View {
     private func top(_ d: MarketResponse) -> some View {
         HStack(spacing: 8) {
             HStack(spacing: 2) {
-                if posted != nil { seg(.post, T("Vergeben"), asks) }
-                seg(.find, T("Finden"), 0)
-                seg(.mine, T("Meine"), d.mine.items.filter(\.isLive).count)
+                // Zwei Seiten: Betriebe vergeben und finden Leute, Selbstständige finden Aufträge.
+                if posted != nil {
+                    seg(.post, T("Vergeben"), asks)
+                    seg(.people, T("Leute"), 0)
+                    if !d.mine.items.isEmpty { seg(.mine, T("Meine"), d.mine.items.filter(\.isLive).count) }
+                } else {
+                    seg(.find, T("Finden"), 0)
+                    seg(.mine, T("Meine"), d.mine.items.filter(\.isLive).count)
+                }
             }
             .padding(4).background(Palette.fill, in: Capsule())
             Spacer(minLength: 0)
-            Button { model.error = nil; back = nil; panel = .profile } label: {
-                Avatar(name: d.myName ?? d.me?.name ?? "", size: 46, email: d.myEmail)
+            if posted == nil {
+                Button { model.error = nil; back = nil; panel = .profile } label: {
+                    Avatar(name: d.myName ?? d.me?.name ?? "", size: 46, email: d.myEmail)
+                }
+                .buttonStyle(PressStyle()).accessibilityLabel(T("Dein Profil"))
             }
-            .buttonStyle(PressStyle()).accessibilityLabel(T("Dein Profil"))
         }
     }
     private func seg(_ t: Tab, _ title: String, _ n: Int) -> some View {
@@ -383,6 +437,26 @@ struct MarketView: View {
         ForEach(gigs) { g in GigCard(gig: g, fresh: model.fresh.contains(g.id)) { openId = g.id } }
     }
 
+    @ViewBuilder private func helpers(_ d: MarketResponse) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("Wer kann einspringen?")).font(.pt(28, .heavy)).tracking(-0.8).foregroundStyle(Palette.ink)
+            Text(T("Selbstständige in deiner Nähe. Frag direkt an, sie entscheiden selbst.")).font(Typo.body).foregroundStyle(Palette.soft)
+        }
+        .padding(.top, 8)
+        let list = d.people?.items ?? []
+        if list.isEmpty {
+            empty(T("Gerade ist niemand in der Nähe"), T("Stell den Auftrag trotzdem ein. Wer passt, bekommt sofort Bescheid."), T("Auftrag einstellen")) { helper = nil; panel = .post }
+        }
+        let open = (posted ?? []).filter { $0.state == "offen" }
+        ForEach(list) { h in
+            HelperCard(person: h, asked: open.contains { $0.askedKeys?.contains(h.key) == true }) {
+                model.error = nil; helper = h
+                if open.isEmpty { panel = .post } else { choosing = true }
+            }
+        }
+        if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
+    }
+
     @ViewBuilder private func mineList(_ d: MarketResponse) -> some View {
         let past = d.mine.items.filter { !$0.isLive }
         let earned = past.filter { $0.state == "vorbei" && $0.mine?.status == "bestaetigt" }.reduce(0.0) { $0 + $1.total }
@@ -404,7 +478,7 @@ struct MarketView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("Heute fehlt jemand?")).font(.pt(32, .heavy)).tracking(-1.2).foregroundStyle(.white)
             Text(T("Stell den Auftrag ein. Selbstständige in der Nähe sehen ihn sofort.")).font(Typo.body).foregroundStyle(.white.opacity(0.74))
-            Button { model.error = nil; panel = .post } label: {
+            Button { model.error = nil; helper = nil; panel = .post } label: {
                 Text(T("Auftrag einstellen")).font(.pt(18, .heavy)).foregroundStyle(Color(hex: 0x1D1D1F)).frame(maxWidth: .infinity, minHeight: 56).background(.white, in: Capsule())
             }
             .buttonStyle(PressStyle()).padding(.top, 10)
@@ -425,6 +499,88 @@ struct MarketView: View {
         }
         .multilineTextAlignment(.center).padding(.horizontal, 22).padding(.vertical, 40).frame(maxWidth: .infinity)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 38, style: .continuous)).environment(\.onCard, true)
+    }
+}
+
+/// Eine Person aus Sicht des Betriebs. `go` fehlt: nur ansehen (kleine Zeile beim Ausfall).
+struct HelperCard: View {
+    let person: MarketHelper
+    var asked = false
+    var go: (() -> Void)? = nil
+
+    private var sub: String {
+        var p: [String] = []
+        if let s = person.stars, (person.ratings ?? 0) > 0 { p.append("★ " + String(format: "%.1f", locale: Locale.current, s)) }
+        p.append(person.city); p.append("\(person.km) km")
+        return p.filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+    private var tags: [String] {
+        (person.years.map { [MarketSkill.years($0)] } ?? []) + (person.kinds ?? []).prefix(3).map { MarketKind.name($0) } + (person.langs ?? []).prefix(3).map { MarketSkill.lang($0) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                MatchRing(score: person.score, size: go == nil ? 44 : 56)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(person.name).font(go == nil ? Typo.strong : .pt(20, .heavy)).foregroundStyle(Palette.ink).lineLimit(1)
+                    Text(sub).font(Typo.small).foregroundStyle(Palette.soft).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            if let go {
+                if let a = person.about, !a.isEmpty { Text(a).font(Typo.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true) }
+                if !tags.isEmpty {
+                    WrapRow { ForEach(tags, id: \.self) { t in Text(t).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.ink).padding(.horizontal, 12).frame(minHeight: 34).background(Palette.fill, in: Capsule()) } }
+                }
+                Button { Haptics.tap(); go() } label: {
+                    Text(asked ? T("Angefragt") : T("Anfragen")).font(.pt(17, .heavy)).foregroundStyle(asked ? Palette.ink : Palette.startGlyph)
+                        .frame(maxWidth: .infinity, minHeight: 52).background(asked ? Palette.fill : Palette.action, in: Capsule())
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        .padding(go == nil ? 12 : 18).frame(maxWidth: .infinity, alignment: .leading)
+        .background(go == nil ? Palette.lift : Palette.surface, in: RoundedRectangle(cornerRadius: go == nil ? 26 : 34, style: .continuous)).environment(\.onCard, true)
+    }
+}
+
+/// Niemand im Team frei: wer im Marktplatz könnte (Stefan, 16.12.2026). `auto` sucht von selbst,
+/// sonst erst auf Tipp. Gefragt wird nur, wenn die Leitung es will.
+struct MarketCoverBox: View {
+    @EnvironmentObject private var state: AppState
+    let need: CoverNeed
+    let auto: Bool
+    let onDone: () -> Void
+    @StateObject private var model = MarketModel()
+    @State private var people: [MarketHelper]?
+    @State private var posting = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let people {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("Im Marktplatz")).font(Typo.strong).foregroundStyle(Palette.ink)
+                    Text(people.isEmpty ? T("Auftrag einstellen, wer passt, bekommt Bescheid.") : T("%d in der Nähe könnten einspringen", people.count)).font(Typo.small).foregroundStyle(Palette.soft)
+                }
+                ForEach(people) { HelperCard(person: $0) }
+            }
+            Button { Haptics.tap(); Task { if people == nil { await find() }; posting = true } } label: {
+                Text((people ?? []).isEmpty ? T("Im Marktplatz suchen") : T("Anfragen")).font(Typo.strong).foregroundStyle(auto ? Palette.startGlyph : Palette.ink)
+                    .frame(maxWidth: .infinity, minHeight: 48).background(auto ? Palette.action : Palette.fill, in: Capsule())
+            }
+            .buttonStyle(PressStyle())
+        }
+        .task(id: need.id) { if auto { await find() } }
+        .sheet(isPresented: $posting) {
+            MarketPostSheet(model: model, ask: people ?? [], cover: need, onDone: onDone).environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet()
+        }
+    }
+
+    private func find() async {
+        struct R: Decodable { var people: LossyList<MarketHelper>? }
+        let r: R? = try? await state.api.get("api/market", query: ["cover": "1", "site": need.site, "date": need.date, "start": need.start, "end": need.end])
+        withAnimation(.schifta) { people = Array((r?.people?.items ?? []).prefix(3)) }
     }
 }
 
@@ -472,6 +628,7 @@ struct GigCard: View {
             return b.status == "bestaetigt" ? (T("Du bist dabei"), Color(hex: 0x2F9A5C)) : (T("Angefragt"), gig.color)
         }
         if let m = gig.match { return (T("%d %% passt", m.score), MatchRing.tint(m.score)) }
+        if gig.asked == true, gig.mine == nil { return (T("Fragt dich an"), Palette.live) }
         return fresh ? (T("Neu"), Palette.live) : nil
     }
     private var place: String {
