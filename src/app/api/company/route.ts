@@ -1,3 +1,4 @@
+import { healSites } from "@/lib/sitelink";
 import { cleanRegion } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
 import { tarifFuer, tarifIdOf } from "@/lib/tarif";
@@ -57,7 +58,9 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Nicht eingeloggt." }, { status: 401 });
   const me = await findUser(user.email);
   if (!me) return NextResponse.json({ error: "Konto nicht gefunden." }, { status: 404 });
-  const company = await companyOfUser(me);
+  const found = await companyOfUser(me);
+  // Früher angelegte Objekte nachtragen, die nur als Datensatz da sind.
+  const company = found && !found.sites?.length ? await healSites(found).catch(() => found) : found;
   if (!company) {
     // Noch ohne Firma: offene Einladungen an dieses Konto gleich mitgeben —
     // die Home bietet sie mit einem Tipp an (kein Code, kein Mail-Umweg).

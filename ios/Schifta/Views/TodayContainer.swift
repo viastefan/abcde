@@ -116,7 +116,8 @@ struct TodayContainer: View {
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(.active) }
             }
-            ForEach(entries) { e in
+            // Ohne ein einziges Objekt gibt es hier nichts zu starten.
+            ForEach(state.needsFirstSite ? [] : entries) { e in
                 let st = status(e)
                 if current?.id == e.id && st != .done {
                     ShiftCard(
@@ -155,6 +156,17 @@ struct TodayContainer: View {
                           onStart: onStart, onPause: onPause, onResume: onResume, onEnd: onEnd)
                     .contentShape(RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
                     .onTapGesture { onOpen(state.activeShift != nil ? .active : .idle) }
+            }
+            // Läuft schon eine Schicht ohne Objekt: gleich eins anlegen.
+            if state.sites.isEmpty, state.activeShift != nil, state.lens == .admin {
+                Button { Haptics.tap(); state.noteTarget = .site } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus").font(.mark(15, .heavy))
+                        Text(T("Objekt hinzufügen")).font(Typo.small.weight(.bold))
+                    }
+                    .foregroundStyle(Palette.ink).padding(.horizontal, 18).frame(height: 44).background(Palette.fill, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).frame(maxWidth: .infinity)
             }
             if let onPlace, !state.sites.isEmpty, state.activeShift != nil || !entries.isEmpty {
                 Button { Haptics.tap(); onPlace() } label: {

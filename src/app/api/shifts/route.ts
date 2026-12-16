@@ -1,3 +1,4 @@
+import { healSites } from "@/lib/sitelink";
 import { randomUUID } from "crypto";
 import { NextResponse, after } from "next/server";
 import { after as runAfter } from "next/server";
@@ -237,6 +238,12 @@ export async function POST(req: Request) {
     ? (await listEntries(user.email).catch(() => [])).find((e) => e.date === berlinDateStr(new Date(shift.startAt)) && (e.label || e.title || "").trim().toLowerCase() === place)
     : undefined;
   const company = me ? (plan?.companyId ? await employerOf(me, plan) : null) || (await companyOfUser(me)) : null;
+  // Erst das Objekt, dann die Schicht (Stefan, 16.12.2026). Offline Erfasstes
+  // geht nie verloren: das wird trotzdem angenommen.
+  if (company && !shift.offline && !(company.sites || []).length && !(await healSites(company)).sites?.length) {
+    const lead = company.ownerEmail === user.email.toLowerCase() || me?.memberRole === "admin";
+    return NextResponse.json({ error: lead ? "Leg zuerst ein Objekt an, dann kannst du die Schicht starten." : "Es gibt noch kein Objekt. Deine Leitung legt zuerst eins an.", reason: "no-site" }, { status: 409 });
+  }
   if (company) shift.companyId = company.id;
   const flag = evaluateGeoFlag({ sites: company?.sites, label: shift.label, geo: shift.startGeo, at: "start" });
   if (flag) shift.geoFlag = flag;

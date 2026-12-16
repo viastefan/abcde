@@ -14,6 +14,7 @@
  * - Positiv motivierend (Produkt-Prinzip), korrekte Großschreibung.
  * - Kurz: Anrede + Satz ≈ max. 48 Zeichen — die Headline läuft auf
  *   höchstens ZWEI Zeilen (Regel Stefan, 12.12.2026, 14:14 Uhr).
+ *   Nach der Anrede höchstens 23 Zeichen, sonst fällt der Satz raus.
  * - Das Wort „Stempel/stempeln" und das Wort „Macher" kommen in
  *   Schifta-Texten NIRGENDS vor (Wort-Verbote).
  * - Keine erfundenen Fakten (kein Wetter, keine Orte ohne Daten).
@@ -618,6 +619,18 @@ export const GREETING_POOL_SIZE = Object.values(GREETING_POOL).reduce(
   0,
 );
 
+/**
+ * Zwei Zeilen, immer (Stefan, 16.12.2026): oben „Guten Tag Stefan,", darunter ein
+ * Gedanke, der auf dem iPhone in EINE Zeile passt. Länger als 23 Zeichen, nur ein
+ * Wort oder Telegramm-Stil („Pause: Tag wartet.") kommt nicht in die Auswahl.
+ */
+function fitsTwoLines(text: string): boolean {
+  const i = text.indexOf(",");
+  if (i < 0) return false;
+  const rest = text.slice(i + 1).trim();
+  return rest.length >= 8 && rest.length <= 23 && !/\p{L}: /u.test(rest) && !/(bereit|Kurs gut|auf Kurs|, Einsatz|nah, gut)\.$/u.test(rest);
+}
+
 const PLACEHOLDER_KEYS = ["anrede", "zeit", "ort", "name", "x", "y"] as const;
 
 /** Setzt die Platzhalter eines Satzes ein; null, wenn ein Wert fehlt. */
@@ -660,7 +673,8 @@ export function pickGreeting(
   const rendered = pool
     .map((template, index) => ({ index, text: renderGreeting(template, fills) }))
     .filter((c): c is { index: number; text: string } => c.text !== null);
-  const usable = rendered.length > 0 ? rendered : [{ index: 0, text: pool[0] }];
+  const short = rendered.filter((c) => fitsTwoLines(c.text));
+  const usable = short.length > 0 ? short : rendered.length > 0 ? rendered : [{ index: 0, text: pool[0] }];
   const fresh = usable.filter((c) => c.text !== avoidText);
   const list = fresh.length > 0 ? fresh : usable;
   const pick = list[hashSeed(`${seed}|${group}|${avoidText ?? ""}`) % list.length];

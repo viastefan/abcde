@@ -1107,7 +1107,7 @@ export default function Clock({
           },
         ]
       : []),
-    ...(activeSite
+    ...(activeSite && (activeSite.lat || activeSite.lng)
       ? [
           {
             id: "site",
@@ -1162,7 +1162,7 @@ export default function Clock({
   const mapMarkers =
     clockMarkers.length > 0
       ? clockMarkers
-      : preSite
+      : preSite && (preSite.lat || preSite.lng)
         ? [
             {
               id: "site",

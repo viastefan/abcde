@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import LightMap, { type LightMapMarker } from "./LightMap";
 import MapControls from "./MapControls";
 
@@ -89,7 +89,14 @@ const NIGHT_STYLES = [
   { featureType: "water", elementType: "geometry", stylers: [{ color: "#161514" }] },
 ];
 
-export default function GoogleMap({
+/** Objekte ohne genaue Adresse haben 0/0 (lib/sitelink): kein Punkt, und ganz ohne Punkt keine Karte. */
+export default function GoogleMap(props: Parameters<typeof MapView>[0]) {
+  const known = useMemo(() => props.markers.filter((m) => m.lat || m.lng), [props.markers]);
+  if (props.markers.length > 0 && known.length === 0) return null;
+  return <MapView {...props} markers={known} />;
+}
+
+function MapView({
   markers,
   height = 260,
   plain = false,

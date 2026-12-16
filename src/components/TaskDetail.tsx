@@ -1,5 +1,6 @@
 "use client";
 
+import { mapsDest } from "@/lib/geo";
 import { useRef, useState, type ReactNode } from "react";
 import GoogleMap from "./GoogleMap";
 import ObjectIcon from "./ObjectIcon";
@@ -91,7 +92,7 @@ export default function TaskDetail({
   const { t, locale } = useT();
   const progress = taskProgress(task);
   const objectName = task.siteName || task.title;
-  const mapsUrl = site ? `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}` : null;
+  const mapsUrl = site ? `https://www.google.com/maps/dir/?api=1&destination=${mapsDest(site)}` : null;
   const timeLabel = entry
     ? t("time.clock", { time: `${entry.startTime}${entry.endTime ? `–${entry.endTime}` : ""}` })
     : task.dueTime
