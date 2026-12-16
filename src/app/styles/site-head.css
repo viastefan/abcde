@@ -1522,3 +1522,11 @@ html.hero-on .site-head .site-nav-in .site-btn, html.hero-on .site-head .site-na
   html:not(.hero-on) body:has(.hero-stage) .site-head { background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(255,255,255,.82)) !important; -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
   html.dark:not(.hero-on) body:has(.hero-stage) .site-head { background: linear-gradient(180deg, rgba(12,12,12,.92), rgba(12,12,12,.8)) !important; }
 }
+
+/* Info-Leiste: etwas größer, dünner. Hero näher an der Leiste, gleiche Seitenränder wie Linear, keine Neigung */
+.site-scope .site-bar p { font-size: 13px !important; font-weight: 500 !important; letter-spacing: -.01em; }
+.site-scope .site-bar p a, .site-scope .site-bar p strong { font-weight: 600 !important; }
+.site-scope main .hero-stage { transform: none !important; }
+@media (min-width: 640px) {
+  .site-scope main .hero-stage { --hs-top: 42px; margin-top: -18px !important; margin-left: calc(8px * (1 - var(--p, 0))) !important; margin-right: calc(8px * (1 - var(--p, 0))) !important; width: auto !important; max-width: none !important; }
+}
