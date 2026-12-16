@@ -500,6 +500,6 @@ async function wipeRoom(room: string): Promise<void> {
   const paths = await listPaths("tmax/");
   const mine = new Set(paths.filter((p) => (p.includes("/demo-") && p.includes(tag)) || (id && p.includes(id)) || p === a.pointer));
   for (const t of await listJson<Task>("tmax/tasks/")) if (id && t.companyId === id) mine.add(`tmax/tasks/${t.id}.json`);
-  for (const g of await listJson<{ id: string; demo?: boolean | string }>("tmax/market/gigs/")) if (g.demo === `demo-${room}`) mine.add(`tmax/market/gigs/${g.id}.json`);
+  for (const g of await listJson<{ id: string; demo?: boolean | string }>("tmax/market/gigs/")) if (g.demo === `demo-${room}`) { mine.add(`tmax/market/gigs/${g.id}.json`); for (const p of paths) if (p.startsWith(`tmax/market/deals/${g.id}-`)) mine.add(p); }
   await Promise.all([...mine].map((p) => deleteJson(p).catch(() => undefined)));
 }

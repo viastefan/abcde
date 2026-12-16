@@ -5,7 +5,8 @@ import { adminCompanyOf, companyMembers, companyOfUser } from "@/lib/company";
 import { marketSide, sideOf } from "@/lib/demo-room";
 import { distanceMeters } from "@/lib/geo";
 import { announce, cancelGig, decideGig, employersIds, getGig, getPerson, getTeam, gigView, joinTeam, leaveGig, leaveTeam, listGigs, makeTeam, matchFor, MarketError, personView, postGig, rateGig, savePerson, stateOf, takeGig, teamView, txt, writeGig, type Gig, type Person } from "@/lib/market";
-import type { MarketData } from "@/lib/market-data";
+import type { GigKind, MarketData } from "@/lib/market-data";
+import { dealPdf, getPass, passOk, passView, recordDeal, savePass } from "@/lib/market-pass";
 import { ensureDemoMarket } from "@/lib/market-demo";
 import { notifyUser } from "@/lib/notify";
 import { nearestPlace, searchPlaces } from "@/lib/places";
@@ -22,6 +23,7 @@ import type { ScheduleEntry } from "@/lib/types";
  */
 const bad = (error: string, status: number) => NextResponse.json({ error }, { status });
 const low = (s: string) => s.trim().toLowerCase();
+const KIND: Record<GigKind, string> = { unterhalt: "Unterhaltsreinigung", grund: "Grundreinigung", glas: "Glasreinigung", treppenhaus: "Treppenhausreinigung", bau: "Bauendreinigung", sonder: "Sonderreinigung" };
 
 async function who() {
   const s = await currentUser();
@@ -34,7 +36,7 @@ type Who = NonNullable<Awaited<ReturnType<typeof who>>>;
 
 async function data(w: Who, req: Request): Promise<MarketData> {
   const email = low(w.me.email);
-  const [gigs, list, person, plan] = await Promise.all([listGigs(w.demo), listJson<Person>("tmax/market/people/"), getPerson(email), listJson<ScheduleEntry>(`tmax/schedule/${encodeURIComponent(email)}/`)]);
+  const [pass, gigs, list, person, plan] = await Promise.all([getPass(email), listGigs(w.demo), listJson<Person>("tmax/market/people/"), getPerson(email), listJson<ScheduleEntry>(`tmax/schedule/${encodeURIComponent(email)}/`)]);
   const people = new Map(list.map((p) => [low(p.email), p]));
   // Ohne Profil: grob aus der Verbindung, sonst das erste Objekt, sonst München.
   const h = req.headers;
@@ -52,6 +54,7 @@ async function data(w: Who, req: Request): Promise<MarketData> {
   const foreign = gigs.filter((g) => !w.employers.has(g.companyId));
   const team = await getTeam(person?.teamId);
   return {
+    pass: passView(pass),
     me: person ? personView(person, gigs) : null,
     here,
     gigs: foreign.filter((g) => stateOf(g) === "offen" && distanceMeters(from, g) <= here.radiusKm * 1000).map((g) => ({ ...view(g), ...(person ? { match: matchFor(person, g, gigs, plan) } : {}) })).filter((g) => !g.mine || g.mine.status === "zurueck" || g.mine.status === "abgelehnt").sort((a, b) => (b.match?.score || 0) - (a.match?.score || 0) || byTime(a, b)).slice(0, 120),
@@ -69,6 +72,14 @@ export async function GET(req: Request) {
   if (w.client) return bad("Der Marktplatz ist für Betriebe und Selbstständige.", 403);
   const places = new URL(req.url).searchParams.get("places");
   if (places !== null) return NextResponse.json({ places: searchPlaces(txt(places, 60), 6).map((p) => ({ zip: p.zip, city: p.place, state: p.state })) });
+  // Beleg zur Zusage als PDF: für die Person selbst und den Betrieb, der vergeben hat.
+  const deal = new URL(req.url).searchParams.get("deal");
+  if (deal) {
+    const g = await getGig(deal), lead = Boolean(g && w.own && g.companyId === w.own.id);
+    const pdf = g && sideOf(g.demo) === w.demo ? await dealPdf(g.id, lead ? txt(new URL(req.url).searchParams.get("email"), 120) : low(w.me.email)) : null;
+    if (!pdf) return bad("Dazu gibt es keinen Beleg.", 404);
+    return new NextResponse(new Uint8Array(pdf.data), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${pdf.name}"`, "Cache-Control": "private, no-store" } });
+  }
   if (w.demo) await ensureDemoMarket(w.own, w.demo);
   return NextResponse.json(await data(w, req));
 }
@@ -84,6 +95,10 @@ export async function POST(req: Request) {
   const tell = async (to: string, kind: "market.booked" | "market.decision" | "market.message", title: string, body: string) => { if (low(to) !== email) await notifyUser({ userEmail: to, kind, title, body }).catch(() => undefined); };
   const first = w.me.name.split(" ")[0];
   const day = (g: Gig) => `${g.date.slice(8)}.${g.date.slice(5, 7)}.`;
+  /** Alle, die kommen, müssen freigeschaltet sein. */
+  const checked = async (people: { email: string; name: string }[]) => {
+    for (const p of people) if (!passOk(await getPass(p.email))) throw new MarketError(low(p.email) === email ? "Schalte dich zuerst frei, dann kannst du Aufträge annehmen." : `${p.name.split(" ")[0]} ist noch nicht freigeschaltet.`, 403);
+  };
   /** Auftrag des eigenen Betriebs, sonst 403. */
   const ownGig = async () => {
     const g = await getGig(id);
@@ -95,6 +110,9 @@ export async function POST(req: Request) {
       const p = await savePerson(w.me, w.demo, b);
       if (!w.me.freelance) await saveUser({ ...w.me, freelance: true });
       await log(`Marktplatz-Profil gespeichert: ${p.city}, ${p.radiusKm} km.`);
+    } else if (action === "pass") {
+      await savePass(w.me, b, Boolean(w.demo));
+      await log("Für den Marktplatz freigeschaltet: Gewerbe, Steuerdaten und Erklärungen hinterlegt.");
     } else if (action === "team.make") {
       await makeTeam(email, txt(b.name, 40));
     } else if (action === "team.join") {
@@ -117,12 +135,19 @@ export async function POST(req: Request) {
       await ownGig();
       const person = low(txt(b.email, 120)), yes = b.yes === true;
       const before = (await getGig(id))!.bookings.find((y) => low(y.email) === person && y.status === "angefragt");
+      if (yes && before && !w.demo) await checked(before.team?.people || [before]);
       const g = await decideGig(id, person, yes);
+      const won = g.bookings.find((y) => low(y.email) === person && y.status === "bestaetigt");
+      if (yes && won) await recordDeal(g, won, KIND[g.kind]);
       await log(`${before?.name}: ${yes ? "zugesagt" : "abgelehnt"} (${g.city}, ${g.date}).`, person);
       for (const p of before?.team?.people || (before ? [before] : [])) await tell(p.email, "market.decision", yes ? "Du hast den Auftrag" : "Diesmal nicht", yes ? `${g.companyName} hat zugesagt, ${day(g)} um ${g.start}. Adresse und Kontakt stehen jetzt im Auftrag.` : `${g.companyName} hat sich für jemand anderen entschieden.`);
     } else if (action === "take") {
+      const mine = await getPerson(email);
+      await checked([{ email, name: w.me.name }, ...(b.asTeam === true ? ((await getTeam(mine?.teamId))?.people || []).filter((p) => low(p.email) !== email) : [])]);
+      if (b.agree !== true) throw new MarketError("Bitte bestätige die Punkte zum Auftrag.");
       const { gig, booking } = await takeGig(id, w.me, b.asTeam === true, w.demo, w.employers);
       const fix = booking.status === "bestaetigt";
+      if (fix) await recordDeal(gig, booking, KIND[gig.kind]);
       await log(`Auftrag ${fix ? "angenommen" : "angefragt"}: ${gig.companyName}, ${gig.city}, ${gig.date}.`);
       await tell(gig.postedBy, "market.booked", `${booking.team ? `${booking.team.name} (${booking.size} Leute)` : w.me.name} ${fix ? "übernimmt" : "möchte übernehmen"}`, `${gig.city}, ${day(gig)}, ${gig.start} bis ${gig.end}`);
       for (const p of booking.team?.people || []) await tell(p.email, "market.booked", `${booking.team!.name}: neuer Auftrag`, `${first} hat für euch ${fix ? "angenommen" : "angefragt"}: ${gig.city}, ${day(gig)}, ${gig.start} bis ${gig.end}`);

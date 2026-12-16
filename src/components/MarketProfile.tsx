@@ -18,7 +18,7 @@ const Step = ({ label, sub, value, down, up }: { label: string; sub?: string; va
   <div className="mk-step"><span>{label}{sub && <small>{sub}</small>}</span><button type="button" onClick={down} aria-label={`${label} −`}>−</button><b>{value}</b><button type="button" onClick={up} aria-label={`${label} +`}>+</button></div>
 );
 
-export default function MarketProfile({ data, call, busy, err, teamMax, onDone }: { data: MarketData; call: MarketCall; busy: boolean; err: string; teamMax: number; onDone: () => void }) {
+export default function MarketProfile({ data, call, busy, err, teamMax, onPass, onSaved }: { data: MarketData; call: MarketCall; busy: boolean; err: string; teamMax: number; onPass: () => void; onSaved: (d: MarketData) => void }) {
   const { t, locale } = useT();
   const me = data.me;
   const [days, setDays] = useState<number[]>(me?.days || []);
@@ -85,8 +85,9 @@ export default function MarketProfile({ data, call, busy, err, teamMax, onDone }
       ) : (
         <button type="button" role="switch" aria-checked={business} className="ko-follow" onClick={() => setBusiness(!business)}><span><b>{t("mk.pf.business")}</b>{t("mk.pf.businessSub")}</span><i aria-hidden /></button>
       )}
+      {me && <button type="button" className="mk-passrow" onClick={onPass}>{t("mk.ps.biz")}<span>{t(data.pass.ok ? "mk.ps.ok" : "mk.ps.open")}</span></button>}
       {err && <p className="sd-err" role="alert">{err}</p>}
-      <button type="button" className="mk-go" disabled={busy || !place || (!me && !business)} onClick={async () => { if (await call({ action: "profile", place, radiusKm, kinds, about, active, business, days, slots, gear, langs, insured, years, minRate: rate })) onDone(); }}>{t(me ? "ctr.save" : "mk.profileMake")}</button>
+      <button type="button" className="mk-go" disabled={busy || !place || (!me && !business)} onClick={async () => { const d = await call({ action: "profile", place, radiusKm, kinds, about, active, business, days, slots, gear, langs, insured, years, minRate: rate }); if (d) onSaved(d); }}>{t(me ? "ctr.save" : "mk.profileMake")}</button>
 
       {me && (
         <section className="mk-team">

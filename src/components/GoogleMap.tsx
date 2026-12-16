@@ -144,7 +144,7 @@ function MapView({
         // Eigene runde Glas-Tasten statt der Google-Bedienelemente.
         zoomControl: false,
         styles: document.documentElement.classList.contains("dark") ? NIGHT_STYLES : CALM_STYLES,
-        backgroundColor: document.documentElement.classList.contains("dark") ? "#1f1e1b" : "#f2f1ec",
+        backgroundColor: document.documentElement.classList.contains("dark") ? "#161514" : "#f0f0f3",
         // Zwei Finger zoomen und schieben, ein Finger scrollt die Seite weiter.
         gestureHandling: "cooperative",
         clickableIcons: false,

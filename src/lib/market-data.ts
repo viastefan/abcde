@@ -34,9 +34,9 @@ export type BookingStatus = "angefragt" | "bestaetigt" | "abgelehnt" | "zurueck"
 export type MarketMessage = { by: string; name: string; text: string; at: string };
 export type PersonLite = { email: string; name: string; avatarUrl?: string };
 /** Was die andere Seite über eine Person sieht, wenn sie sich meldet. */
-export type PersonCard = PersonLite & { city: string; about?: string; kinds: GigKind[]; stars?: number; ratings: number; jobs: number; kept: number; since: string } & Skills;
+export type PersonCard = PersonLite & { /** Gewerbe, Steuerdaten und Haftpflicht sind hinterlegt. */ checked?: boolean; city: string; about?: string; kinds: GigKind[]; stars?: number; ratings: number; jobs: number; kept: number; since: string } & Skills;
 
-export type BookingView = { person: PersonCard; /** Nur für den Betrieb: wie gut die Person zum Auftrag passt. */ match?: Match; size: number; team?: { name: string; people: PersonLite[] }; status: BookingStatus; at: string; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating };
+export type BookingView = { person: PersonCard; /** Nur für den Betrieb: wie gut die Person zum Auftrag passt. */ match?: Match; size: number; team?: { name: string; people: PersonLite[] }; status: BookingStatus; at: string; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating; /** Der Beleg zur Zusage ist da. */ deal?: boolean };
 export type GigView = {
   id: string; title: string; kind: GigKind; date: string; start: string; end: string; pay: Pay; spots: number; taken: number; mode: "sofort" | "auswahl";
   note?: string; material: boolean; zip: string; city: string; /** Auf etwa 1 km gerundet, bis die Zusage steht. */ lat: number; lng: number; km?: number; /** Wie gut der Auftrag zu mir passt, nur mit Profil. */ match?: Match;
@@ -47,7 +47,30 @@ export type GigView = {
 };
 export type TeamView = { id: string; name: string; code: string; owner: string; people: PersonLite[] };
 export type PersonView = PersonCard & { zip: string; lat: number; lng: number; radiusKm: number; active: boolean; /** 0 bis 100: wie vollständig das Profil ist. */ complete: number } & Wishes;
-export type MarketData = { me: PersonView | null; here: { city: string; zip: string; lat: number; lng: number; radiusKm: number }; gigs: GigView[]; mine: GigView[]; posted: GigView[] | null; team: TeamView | null; myEmail: string; myName: string };
+/* ── Freischaltung (lib/market-pass.ts) ─────────────────────────────────── */
+/** Fassung der Erklärungen. Ändert sich ein Text, hochzählen: dann bestätigt jeder neu. */
+export const PASS_VERSION = 1;
+export const PASS_COUNTRIES = ["DE", "AT", "CH"] as const;
+export const PASS_FORMS = ["einzel", "gbr", "gmbh"] as const;
+export type PassCountry = (typeof PASS_COUNTRIES)[number];
+export type PassForm = (typeof PASS_FORMS)[number];
+/** Was die Person einmal bestätigt. Der deutsche Wortlaut gilt und wird gespeichert, die App zeigt ihn übersetzt (mk.ps.p.<key>). */
+export const PASS_POINTS = [
+  { key: "gewerbe", text: "Ich arbeite selbstständig auf eigene Rechnung und mein Gewerbe ist angemeldet." },
+  { key: "frei", text: "Ich entscheide selbst, welche Aufträge ich annehme und wie ich sie ausführe. Ich arbeite nicht auf Dauer nur für einen einzigen Betrieb." },
+  { key: "abgaben", text: "Um Steuern, Krankenversicherung und Vorsorge kümmere ich mich selbst." },
+  { key: "haftung", text: "Ich bin betrieblich haftpflichtversichert und stehe für meine Arbeit ein." },
+  { key: "team", text: "Wer mit mir kommt, ist selbst selbstständig oder bei mir angemeldet und bekommt mindestens den Mindestlohn." },
+  { key: "schifta", text: "Schifta vermittelt nur. Der Vertrag entsteht zwischen dem Betrieb und mir. Meine Angaben stimmen, und Schifta darf sie speichern und melden, wo das Gesetz es verlangt." },
+] as const;
+/** Was bei jedem einzelnen Auftrag bestätigt und in den Beleg geschrieben wird. */
+export const DEAL_POINTS = {
+  person: ["Ich nehme diesen Auftrag als selbstständiges Unternehmen an, zu Zeit, Ort und Preis wie angegeben.", "Ich führe ihn eigenverantwortlich aus und stelle dem Betrieb selbst eine Rechnung."],
+  betrieb: ["Wir vergeben diesen Auftrag an ein selbstständiges Unternehmen, nicht an Angestellte.", "Wir geben nur das Ergebnis vor, gliedern niemanden in unser Team ein und zahlen die Rechnung direkt."],
+};
+export type PassView = { ok: boolean; at?: string; name?: string; firm?: string; form?: PassForm; country?: PassCountry; birth?: string; street?: string; zip?: string; city?: string; insurer?: string; taxEnd?: string; idEnd?: string; vatId?: string; doc?: string };
+
+export type MarketData = { /** Darf ich annehmen? Anschauen geht immer. */ pass: PassView; me: PersonView | null; here: { city: string; zip: string; lat: number; lng: number; radiusKm: number }; gigs: GigView[]; mine: GigView[]; posted: GigView[] | null; team: TeamView | null; myEmail: string; myName: string };
 
 const min = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 /** Dauer in Minuten, auch über Mitternacht. */

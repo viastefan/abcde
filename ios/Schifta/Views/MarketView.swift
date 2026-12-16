@@ -20,6 +20,8 @@ struct MarketPerson: Decodable, Equatable {
     var gear: [String]?
     var langs: [String]?
     var insured: Bool?
+    /// Gewerbe und Haftpflicht sind hinterlegt.
+    var checked: Bool?
     /// Nur im eigenen Profil: Tage (0 = Montag), Tageszeiten, Wunsch je Stunde, wie vollständig.
     var days: [Int]?
     var slots: [String]?
@@ -46,6 +48,8 @@ struct MarketBooking: Decodable, Equatable, Identifiable {
     var messages: [MarketMessage]?
     var forWorker: MarketRating?
     var forLead: MarketRating?
+    /// Der Beleg zur Zusage liegt bereit.
+    var deal: Bool?
     var id: String { person.email + at }
     var isOn: Bool { status == "angefragt" || status == "bestaetigt" }
 }
@@ -92,7 +96,26 @@ struct MarketGig: Decodable, Equatable, Identifiable {
     var isLive: Bool { state == "offen" || state == "voll" }
 }
 struct MarketTeam: Decodable, Equatable { var id: String; var name: String; var code: String; var owner: String; var people: [MarketFace] }
+/// Freischaltung (lib/market-pass.ts): anschauen geht immer, annehmen nur damit.
+struct MarketPass: Decodable, Equatable {
+    var ok: Bool
+    var at: String?
+    var name: String?
+    var firm: String?
+    var form: String?
+    var country: String?
+    var birth: String?
+    var street: String?
+    var zip: String?
+    var city: String?
+    var insurer: String?
+    var taxEnd: String?
+    var idEnd: String?
+    var vatId: String?
+    var doc: String?
+}
 struct MarketResponse: Decodable {
+    var pass: MarketPass?
     struct Here: Decodable { var city: String; var lat: Double; var lng: Double; var radiusKm: Int }
     var me: MarketPerson?
     var here: Here
@@ -225,11 +248,22 @@ struct MarketView: View {
     @EnvironmentObject private var state: AppState
     @StateObject private var model = MarketModel()
     private enum Tab: String, CaseIterable { case post, find, mine }
-    private enum Panel: String, Identifiable { case profile, post; var id: String { rawValue } }
+    private enum Panel: String, Identifiable { case profile, post, pass; var id: String { rawValue } }
     @State private var tab: Tab?
     @State private var kind = ""
     @State private var openId: String?
     @State private var panel: Panel?
+    /// Auftrag, für den gerade Profil oder Freischaltung ausgefüllt wird: danach geht es dort weiter.
+    @State private var back: String?
+    private func move(_ next: @escaping () -> Void) {
+        openId = nil; panel = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: next)
+    }
+    private func goOn() {
+        guard let id = back else { return }
+        let needsPass = model.data?.pass?.ok != true
+        move { if needsPass { panel = .pass } else { back = nil; openId = id } }
+    }
 
     private var gigs: [MarketGig] { (model.data?.gigs.items ?? []).filter { kind.isEmpty || $0.kind == kind } }
     private var posted: [MarketGig]? { model.data?.posted?.items }
@@ -268,14 +302,15 @@ struct MarketView: View {
         }
         .sheet(item: Binding(get: { openId.map { SheetId(id: $0) } }, set: { openId = $0?.id; if $0 == nil { model.error = nil; model.won = nil } })) { s in
             if let g = gig(s.id) {
-                GigSheet(gig: g, model: model, onProfile: { openId = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { panel = .profile } })
+                GigSheet(gig: g, model: model, onProfile: { back = s.id; move { panel = .profile } }, onPass: { back = s.id; move { panel = .pass } })
                     .presentationDetents(Metrics.tall).schiftaSheet()
             } else { Color.clear.onAppear { openId = nil } }
         }
         .sheet(item: $panel) { p in
             Group {
                 switch p {
-                case .profile: MarketProfileSheet(model: model)
+                case .profile: MarketProfileSheet(model: model, onPass: { move { panel = .pass } }, onSaved: goOn)
+                case .pass: MarketPassSheet(model: model, onSaved: goOn)
                 case .post: MarketPostSheet(model: model) { tab = .post }
                 }
             }
@@ -293,7 +328,7 @@ struct MarketView: View {
             }
             .padding(4).background(Palette.fill, in: Capsule())
             Spacer(minLength: 0)
-            Button { model.error = nil; panel = .profile } label: {
+            Button { model.error = nil; back = nil; panel = .profile } label: {
                 Avatar(name: d.myName ?? d.me?.name ?? "", size: 46, email: d.myEmail)
             }
             .buttonStyle(PressStyle()).accessibilityLabel(T("Dein Profil"))

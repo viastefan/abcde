@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "crypto";
 import { marketSide, sideOf } from "./demo-room";
 import { distanceMeters } from "./geo";
-import { GEAR, GIG_KINDS, LANGS, RADII, SLOTS, TEAM_MAX, gigMinutes, matchGig, matchPerson, overlaps, profileComplete, type Match, type Skills, type Wishes, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
+import { GEAR, GIG_KINDS, LANGS, PASS_VERSION, RADII, SLOTS, TEAM_MAX, gigMinutes, matchGig, matchPerson, overlaps, profileComplete, type Match, type Skills, type Wishes, type BookingStatus, type BookingView, type GigKind, type GigView, type MarketMessage, type Pay, type PersonCard, type PersonLite, type PersonView, type Rating, type TeamView } from "./market-data";
 import { notifyUser } from "./notify";
 import { berlinDateStr, berlinWallMs } from "./planist";
 import { nearestPlace, searchPlaces } from "./places";
@@ -16,10 +16,10 @@ import type { Company, ScheduleEntry, StoredUser } from "./types";
  * - Schifta nimmt kein Geld an; bezahlt wird direkt zwischen beiden Seiten.
  * - Demo-Aufträge und echte Aufträge sehen einander nie.
  */
-export type Booking = PersonLite & { size: number; team?: { id: string; name: string; people: PersonLite[] }; status: BookingStatus; at: string; late?: boolean; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating };
+export type Booking = PersonLite & { size: number; team?: { id: string; name: string; people: PersonLite[] }; status: BookingStatus; at: string; late?: boolean; /** Bestätigt beim Annehmen (DEAL_POINTS). */ agreed?: { v: number; at: string }; messages: MarketMessage[]; forWorker?: Rating; forLead?: Rating };
 export type Gig = {
   id: string; companyId: string; companyName: string; demo?: boolean | string; postedBy: string; title: string; kind: GigKind; date: string; start: string; end: string; pay: Pay; spots: number;
-  mode: "sofort" | "auswahl"; note?: string; material: boolean; zip: string; city: string; lat: number; lng: number; address?: string; site?: string; cancelled?: boolean; createdAt: string; bookings: Booking[];
+  mode: "sofort" | "auswahl"; note?: string; material: boolean; zip: string; city: string; lat: number; lng: number; address?: string; site?: string; cancelled?: boolean; createdAt: string; bookings: Booking[]; /** Vom Betrieb beim Einstellen bestätigt. */ agreed?: { v: number; at: string };
 };
 export type Person = PersonLite & { zip: string; city: string; lat: number; lng: number; radiusKm: number; kinds: GigKind[]; about?: string; active: boolean; demo?: boolean | string; createdAt: string; teamId?: string } & Skills & Wishes;
 export type Team = { id: string; name: string; code: string; owner: string; people: PersonLite[]; createdAt: string };
@@ -68,7 +68,7 @@ export function personView(p: Person, all: Gig[]): PersonView {
 
 /** Ein Auftrag aus Sicht einer Person. `full` = der Betrieb selbst. */
 export function gigView(g: Gig, email: string, all: Gig[], people: Map<string, Person>, opts: { full?: boolean; from?: { lat: number; lng: number } } = {}): GigView {
-  const view = (b: Booking): BookingView => { const p = people.get(low(b.email)) || null, c = card(p, b, all); return { person: c, ...(opts.full ? { match: matchPerson(c, g, { km: p ? kmTo(p, g) : null, reach: p?.radiusKm || 25, done: doneOf(low(b.email), g.kind, all) }) } : {}), size: b.size, ...(b.team ? { team: { name: b.team.name, people: b.team.people } } : {}), status: b.status, at: b.at, messages: b.messages, forWorker: b.forWorker, forLead: b.forLead }; };
+  const view = (b: Booking): BookingView => { const p = people.get(low(b.email)) || null, c = card(p, b, all); return { person: { ...c, ...(b.agreed ? { checked: true } : {}) }, ...(b.agreed && b.status === "bestaetigt" ? { deal: true } : {}), ...(opts.full ? { match: matchPerson(c, g, { km: p ? kmTo(p, g) : null, reach: p?.radiusKm || 25, done: doneOf(low(b.email), g.kind, all) }) } : {}), size: b.size, ...(b.team ? { team: { name: b.team.name, people: b.team.people } } : {}), status: b.status, at: b.at, messages: b.messages, forWorker: b.forWorker, forLead: b.forLead }; };
   const mineB = opts.full ? undefined : [...g.bookings].reverse().find((b) => inTeam(b, email));
   const open = opts.full || mineB?.status === "bestaetigt";
   const round = (n: number) => Math.round(n * 100) / 100;
@@ -126,6 +126,7 @@ export async function savePerson(u: StoredUser, side: string, raw: Record<string
 }
 
 export async function postGig(company: Company, u: StoredUser, raw: Record<string, unknown>): Promise<Gig> {
+  if (raw.agree !== true) throw new MarketError("Bitte bestätige zuerst, dass ihr an Selbstständige vergebt.");
   const date = txt(raw.date, 10), start = txt(raw.start, 5), end = txt(raw.end, 5);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(end) || start === end) throw new MarketError("Datum, Beginn und Ende fehlen noch.");
   if (berlinWallMs(date, start) < Date.now()) throw new MarketError("Der Beginn liegt schon in der Vergangenheit.");
@@ -147,7 +148,7 @@ export async function postGig(company: Company, u: StoredUser, raw: Record<strin
     id: randomUUID(), companyId: company.id, companyName: company.name, ...(company.demo ? { demo: marketSide(company.ownerEmail, true) } : {}), postedBy: low(u.email), title: txt(raw.title, 80) || "", kind, date, start, end, pay: { type, amount }, spots,
     mode: raw.mode === "sofort" ? "sofort" : "auswahl", ...(txt(raw.note, 600) ? { note: txt(raw.note, 600) } : {}), material: raw.material !== false,
     zip: s?.zip || place?.zip || "", city: s?.city || place?.city || (s ? nearestPlace(s.lat, s.lng) : "") || (s ? (s.address || "").split(",").pop()?.replace(/\d+/g, "").trim() || "" : ""), lat: s?.lat ?? place!.lat, lng: s?.lng ?? place!.lng,
-    ...(s ? { site: s.name, ...(s.address ? { address: s.address } : {}) } : txt(raw.address, 160) ? { address: txt(raw.address, 160) } : {}), createdAt: new Date().toISOString(), bookings: [],
+    ...(s ? { site: s.name, ...(s.address ? { address: s.address } : {}) } : txt(raw.address, 160) ? { address: txt(raw.address, 160) } : {}), createdAt: new Date().toISOString(), bookings: [], agreed: { v: PASS_VERSION, at: new Date().toISOString() },
   };
   await putJson(gigPath(gig.id), gig);
   return gig;
@@ -186,7 +187,7 @@ export async function takeGig(id: string, u: StoredUser, asTeam: boolean, side: 
     const plan = await listJson<ScheduleEntry>(`tmax/schedule/${enc(e)}/`);
     if (plan.some((x) => x.endTime && overlaps({ date: x.date, start: x.startTime, end: x.endTime }, gig))) throw new MarketError(`${who} zu dieser Zeit schon eine Schicht.`, 409);
   }
-  const booking: Booking = { email: low(u.email), name: u.name, ...(u.avatarUrl ? { avatarUrl: u.avatarUrl } : {}), size: people.length, ...(team ? { team: { id: team.id, name: team.name, people } } : {}), status: gig.mode === "sofort" ? "bestaetigt" : "angefragt", at: new Date().toISOString(), messages: [] };
+  const booking: Booking = { email: low(u.email), name: u.name, ...(u.avatarUrl ? { avatarUrl: u.avatarUrl } : {}), size: people.length, ...(team ? { team: { id: team.id, name: team.name, people } } : {}), status: gig.mode === "sofort" ? "bestaetigt" : "angefragt", at: new Date().toISOString(), agreed: { v: PASS_VERSION, at: new Date().toISOString() }, messages: [] };
   const saved = await change(id, (g) => {
     if (stateOf(g) === "abgesagt") throw new MarketError("Dieser Auftrag wurde abgesagt.", 409);
     if (stateOf(g) !== "offen") throw new MarketError("Da war jemand schneller, der Auftrag ist vergeben.", 409);
