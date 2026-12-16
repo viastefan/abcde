@@ -2398,3 +2398,7 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope.site-scope main .pt .pt-tok { color: #C2581F !important; -webkit-text-stroke: .4px #C2581F; background: rgba(194, 88, 31, .13) !important; text-decoration: none !important; padding: 0 .22em; margin: 0 -.04em; border-radius: 7px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background .25s ease; }
 .site-scope.site-scope.site-scope main .pt .pt-tok:hover, .site-scope.site-scope.site-scope main .pt .pt-tok.is-on { background: rgba(194, 88, 31, .24) !important; }
 .dark .site-scope.site-scope.site-scope main .pt .pt-tok { color: #F08A4B !important; -webkit-text-stroke-color: #F08A4B; background: rgba(240, 138, 75, .16) !important; }
+/* Aven im Cluster: kleiner, ein Stück nach links oben in die freie weiße Lücke */
+.site-scope.site-scope .welt-iris { translate: -28px -18px; }
+.site-scope.site-scope .welt-iris-core { width: 76px !important; height: 76px !important; }
+@media (max-width: 639px) { .site-scope.site-scope .welt-iris { translate: -11px -10px; } .site-scope.site-scope .welt-iris-core { width: 44px !important; height: 44px !important; } }
