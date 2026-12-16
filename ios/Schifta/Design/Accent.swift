@@ -39,22 +39,22 @@ enum Accent {
     }
 
     /// Beim Standard und Schwarz/Weiß bleiben Tasten schwarz.
-    static func hexIsPlain(_ c: UInt32) -> Bool { c == linkBlue || tones(c).dark == 0xF1ECE3 }
+    static func hexIsPlain(_ c: UInt32) -> Bool { c == linkBlue || tones(c).dark == 0xEEF0F6 }
 
     static func tones(_ c: UInt32) -> Tones {
         if c == linkBlue {
             // Standard (Stefan, 16.12.2026: „weg vom Orange"): alles in Tinte, Blau nur an Links (`Palette.link`).
-            return Tones(light: 0x1D1D1F, dark: 0xF1ECE3, top: 0x3A3733, bottom: 0x1A1916, tintLight: 0xEFEFF2, tintDark: 0x1E1C1A, bubbleLight: 0xE9E9EE, bubbleDark: 0x2B2926)
+            return Tones(light: 0x1D1D1F, dark: 0xEEF0F6, top: 0x3A3733, bottom: 0x1A1916, tintLight: 0xEFEFF2, tintDark: 0x0A0F1D, bubbleLight: 0xE9E9EE, bubbleDark: 0x1B2540)
         }
         let p = rgb(c)
         if (p.max() ?? 0) - (p.min() ?? 0) < 0.09 {
-            return Tones(light: 0x1D1D1F, dark: 0xF1ECE3, top: 0x3A3733, bottom: 0x1A1916, tintLight: 0xEFEFF2, tintDark: 0x1E1C1A, bubbleLight: 0xE9E9EE, bubbleDark: 0x2B2926)
+            return Tones(light: 0x1D1D1F, dark: 0xEEF0F6, top: 0x3A3733, bottom: 0x1A1916, tintLight: 0xEFEFF2, tintDark: 0x0A0F1D, bubbleLight: 0xE9E9EE, bubbleDark: 0x1B2540)
         }
         let light = until(c, 0x000000) { contrast($0, 0xFFFFFF) >= 4.6 }
-        let dark = until(c, 0xFFFFFF) { contrast($0, 0x0B0B0A) >= 6.5 }
+        let dark = until(c, 0xFFFFFF) { contrast($0, 0x03060F) >= 6.5 }
         return Tones(light: light, dark: dark, top: light, bottom: mix(light, 0x000000, 0.28),
-                     tintLight: mix(light, 0xFFFFFF, 0.88), tintDark: mix(dark, 0x0B0B0A, 0.9),
-                     bubbleLight: mix(light, 0xFFFFFF, 0.82), bubbleDark: mix(dark, 0x0B0B0A, 0.78))
+                     tintLight: mix(light, 0xFFFFFF, 0.88), tintDark: mix(dark, 0x03060F, 0.9),
+                     bubbleLight: mix(light, 0xFFFFFF, 0.82), bubbleDark: mix(dark, 0x03060F, 0.78))
     }
 
     private static func until(_ c: UInt32, _ to: UInt32, _ ok: (UInt32) -> Bool) -> UInt32 {

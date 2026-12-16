@@ -1,6 +1,6 @@
 /* ── „Heute" wie in der App (Stefan, 15.12.2026) ── */
 .dc { padding: 10px; border-radius: 40px; background: #fff; box-shadow: 0 14px 40px -24px rgb(0 0 0 / .18); }
-.dark .dc { background: #151413; box-shadow: none; }
+.dark .dc { background: #070b19; box-shadow: none; }
 .dc-head { display: flex; align-items: center; gap: 18px; padding: 10px 12px 14px 14px; }
 .dc-head > div:first-child { flex: 1; }
 .dc-head h2 { font-size: 28px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
@@ -131,7 +131,7 @@
 .tb2 .tcr-title { white-space: normal; font-size: 17.5px; font-weight: 700; letter-spacing: -.025em; line-height: 1.28; }
 .tb2 .tcr-meta { margin-top: 1px; white-space: normal; font-size: 15px; font-weight: 600; }
 .tb2 .tcr-box.is-on, .dark .tb2 .tcr-box.is-on { background: var(--color-live); color:var(--on-live); }
-.dark .tb2 .tcr-box.is-on { color: #121110; }
+.dark .tb2 .tcr-box.is-on { color: #060916; }
 .tb2-n { flex: none; margin-top: 2px; padding: 4px 11px; border-radius: 99px; background: var(--color-fill); font-size: 14.5px; font-weight: 760; font-variant-numeric: tabular-nums; color: var(--color-soft); }
 .tb2-n.is-on { color: var(--color-live); background: color-mix(in srgb, var(--color-live) 12%, transparent); }
 .tb2-done { margin-top: 2px; }
@@ -200,7 +200,7 @@
 .home-h { font-size: 28px; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
 .home-qk .qk.qk { margin-top: 14px; }
 .home-qk .qk-t { color: var(--color-ink); }
-.dark .qk .qk-n { background: #f1ece3; color: #171717; }
+.dark .qk .qk-n { background: #eef0f6; color: #080c1d; }
 .home-qk .qk-i { width: 52px; height: 52px; }
 .home-qk .qk-i img { width: 48px; height: 48px; }
 
@@ -290,7 +290,7 @@
 /* Desktop: X und Zurück liegen über dem Inhalt, darum deckend. */
 @media (min-width: 640px) {
   [role="dialog"] .sheet-x.sheet-x { background: #fff; box-shadow: 0 4px 14px -4px rgb(0 0 0 / .22); }
-  .dark [role="dialog"] .sheet-x.sheet-x { background: #23211e; }
+  .dark [role="dialog"] .sheet-x.sheet-x { background: #0b1128; }
 }
 .dark .pf-field > input, .dark .pf-field .tf, .dark .pf-join input, .dark .pf .sd-sec, .dark .pf-emp:not(.is-on) { background: rgb(255 255 255 / .07); }
 .pf .pf-name.pf-name { font-size: 27px !important; }
@@ -317,7 +317,7 @@
 .aik-atts img { width: 62px; height: 62px; border-radius: 16px; object-fit: cover; }
 .aik-atts > span button { position: absolute; right: -6px; top: -6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--color-paper); background: var(--color-ink); }
 .aik-take { height: 46px; padding: 0 20px; border-radius: 99px; font-size: 16px; font-weight: 760; color:var(--on-live); background: var(--color-live); }
-.dark .aik-take { color: #171717; }
+.dark .aik-take { color: #080c1d; }
 .aik-box .aik-add { flex: none; margin-left: -8px; }
 .aik-again { display: block; margin: 12px 0 0 !important; }
 
@@ -350,13 +350,13 @@
 
 /* ── Zeichen neben dem Objektfoto ── */
 .oi-mark { position: absolute; right: 0; bottom: -4px; box-shadow: 0 0 0 2.5px var(--color-card, #fff); }
-.dark .oi-mark { box-shadow: 0 0 0 2.5px #151413; }
+.dark .oi-mark { box-shadow: 0 0 0 2.5px #070b19; }
 .dc-card .oi-mark { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--obj) 88%, #000); }
 
 /* ── Tarif im Kopf: Free ruhig, Plus golden, Ultra blau und glänzend ── */
 .sb-tarif.sb-tarif.is-team, .sb-tarif.sb-tarif.is-ultra { position: relative; overflow: hidden; font-weight: 800; }
 .sb-tarif.sb-tarif.is-team { color: #a87400; background: linear-gradient(120deg, rgb(242 183 5 / .16), rgb(255 214 94 / .3) 55%, rgb(242 183 5 / .14)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 0 0 1px rgb(242 183 5 / .16); }
-.dark .sb-tarif.sb-tarif.is-team { color: #ffcf4a; box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 0 0 1px rgb(255 207 74 / .16); }
+.dark .sb-tarif.sb-tarif.is-team { color: #8db8ff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 0 0 1px rgb(141 184 255 / .16); }
 .sb-tarif.sb-tarif.is-ultra { color: #0a6cff; background: linear-gradient(120deg, rgb(10 108 255 / .1), rgb(86 176 255 / .24) 55%, rgb(10 108 255 / .1)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), inset 0 0 0 1px rgb(10 108 255 / .12); }
 .dark .sb-tarif.sb-tarif.is-ultra { color: #5aa9ff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), inset 0 0 0 1px rgb(90 169 255 / .16); }
 .sb-tarif.is-team::after, .sb-tarif.is-ultra::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .75) 50%, transparent 65%); transform: translateX(-120%); animation: sb-shine 5.5s ease-in-out infinite; }
@@ -384,7 +384,7 @@
 /* ── Deine Objekte (Mitarbeit) ── */
 .wo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 18px; }
 .wo-card { display: flex; flex-direction: column; overflow: hidden; width: 100%; border-radius: 32px; text-align: left; background: #fff; box-shadow: 0 14px 36px -24px rgb(0 0 0 / .22); transition: transform .3s cubic-bezier(.32,.72,0,1), box-shadow .3s; }
-.dark .wo-card { background: #151413; box-shadow: none; }
+.dark .wo-card { background: #070b19; box-shadow: none; }
 .wo-card:hover { transform: translateY(-3px); box-shadow: 0 22px 44px -24px rgb(0 0 0 / .3); }
 .wo-card:active { transform: scale(.985); }
 .wo-cover { --obj: var(--color-live); position: relative; display: grid; place-items: center; height: 148px; margin: 10px 10px 0; overflow: hidden; border-radius: 24px; background: color-mix(in srgb, var(--obj) 14%, var(--color-paper)); }
@@ -407,7 +407,7 @@
 .pdf h3 { font-size: 22px; font-weight: 790; letter-spacing: -.03em; }
 .pdf ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
 .pdf button { --tone: var(--color-live); position: relative; display: flex; align-items: center; gap: 15px; width: 100%; min-height: 92px; padding: 14px 18px 14px 14px; border-radius: 28px; text-align: left; background: #fff; box-shadow: 0 10px 28px -20px rgb(0 0 0 / .2); transition: transform .28s cubic-bezier(.32,.72,0,1), box-shadow .28s; }
-.dark .pdf button { background: #151413; box-shadow: none; }
+.dark .pdf button { background: #070b19; box-shadow: none; }
 .pdf button:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -20px rgb(0 0 0 / .28); }
 .pdf button:active { transform: scale(.98); }
 .pdf button:disabled { opacity: .6; }
@@ -463,7 +463,7 @@ html:not(.dark) .dc-ended { background: color-mix(in srgb, var(--obj) 11%, #fff)
 .plan-card:active { transform: scale(.985); }
 .plan-card.is-free { background: rgb(0 0 0 / .045); color: var(--color-ink); }
 .dark .plan-card.is-free { background: rgb(255 255 255 / .07); }
-.plan-card.is-team { color: #3d2a00; background: radial-gradient(120% 130% at 100% 0%, #ffe9a6 0%, rgb(255 233 166 / 0) 58%), linear-gradient(150deg, #ffd45c 0%, #f3b41f 100%); }
+.plan-card.is-team { color: #0f1d3d; background: radial-gradient(120% 130% at 100% 0%, #e9f1ff 0%, rgb(233 241 255 / 0) 58%), linear-gradient(150deg, #bcd3ff 0%, #8fb4ff 100%); }
 .plan-card.is-ultra { color: #fff; background: radial-gradient(120% 130% at 100% 0%, #57b0ff 0%, rgb(87 176 255 / 0) 58%), linear-gradient(150deg, #1a70f2 0%, #0a49c2 100%); }
 .plan-name { display: flex; width: 100%; align-items: center; gap: .28em; font-size: 17px; font-weight: 620; letter-spacing: -.02em; }
 .plan-name b { font-weight: 820; }
@@ -487,11 +487,11 @@ html.dark { --color-danger: #ff8378; }
 /* Standort-Freigabe (15.12.2026): ruhige, klare Zustände statt Grau auf Grau. */
 .lv-status { background: #f5f5f7; }
 .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 13%, #fff); }
-.dark .lv-status { background: #1e1c1a; }
-.dark .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 18%, #141312); }
+.dark .lv-status { background: #0a0f22; }
+.dark .lv-status.is-live { background: color-mix(in srgb, var(--color-live) 18%, #060a18); }
 .lv-opt { background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
 .lv-opt.is-on { box-shadow: 0 0 0 2px var(--color-ink); }
-.dark .lv-opt { background: #23211e; }
+.dark .lv-opt { background: #0b1128; }
 
 /* Desktop (15.12.2026): das Plus oben rechts darf das Kalender-Symbol der Heute-Karte nie überdecken. */
 @media (min-width: 1024px) { .sb-page .dc-cal { margin-right: 60px; } }
@@ -527,7 +527,7 @@ html.dark { --color-danger: #ff8378; }
 .tn { margin-top: 24px; }
 .tn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; margin-top: 12px; }
 .tn article { padding: 18px; border-radius: 32px; background: #f5f5f7; }
-.dark .tn article { background: #151413; }
+.dark .tn article { background: #070b19; }
 .tn header { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 .tn header b { min-width: 0; font-size: 19px; font-weight: 770; letter-spacing: -.025em; }
 .tn article > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; text-align: left; }
@@ -535,5 +535,33 @@ html.dark { --color-danger: #ff8378; }
 .tn em { font-style: normal; font-size: 15px; font-weight: 600; color: var(--color-soft); font-variant-numeric: tabular-nums; }
 .tn-face { position: relative; flex: none; }
 .tn-face::after { content: ""; position: absolute; left: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; background: #22a75d; box-shadow: 0 0 0 2.5px #f5f5f7; }
-.dark .tn-face::after { background: #3bd67f; box-shadow: 0 0 0 2.5px #151413; }
+.dark .tn-face::after { background: #3bd67f; box-shadow: 0 0 0 2.5px #070b19; }
 @media (prefers-reduced-motion: reduce) { .pcs-added, .pcs-added i { animation: none; } }
+
+/* ── Stundenzettel gezielt laden (TimesheetFilter.tsx, 16.12.2026) ── */
+.tsf { padding: 26px; border-radius: 32px; background: #fff; box-shadow: 0 10px 28px -20px rgb(0 0 0 / .2); }
+.dark .tsf { background: #070b19; box-shadow: none; }
+.tsf h3 { font-size: 22px; font-weight: 790; letter-spacing: -.03em; }
+.tsf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 24px 32px; margin-top: 18px; }
+.tsf-part { min-width: 0; }
+.tsf-part > p { margin-bottom: 10px; font-size: 15px; font-weight: 600; color: var(--color-soft); }
+.tsf-wrap { max-height: 150px; overflow-y: auto; scrollbar-width: none; }
+.tsf-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tsf-days button { height: 46px; border-radius: 99px; font-size: 15.5px; font-weight: 720; color: var(--color-soft); background: var(--color-fill); transition: transform .2s, background .2s, color .2s; }
+.tsf-days button[aria-pressed="true"] { color: var(--color-paper); background: var(--color-ink); }
+.tsf-days button:active { transform: scale(.93); }
+.tsf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; animation: tsf-in .35s cubic-bezier(.32,.72,0,1) both; }
+@keyframes tsf-in { from { opacity: 0; transform: translateY(-6px); } }
+.tsf-two label { display: grid; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; color: var(--color-soft); }
+.tsf-two input { width: 100%; min-width: 0; height: 50px; padding: 0 14px; border-radius: 18px; font-size: 16px; font-weight: 640; color: var(--color-ink); background: var(--color-fill); outline: none; }
+.dark .tsf-two input { color-scheme: dark; }
+.tsf footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 26px; }
+.tsf footer p { font-size: 16px; font-weight: 560; color: var(--color-soft); }
+.tsf footer p b { display: inline-block; margin-right: 4px; font-size: 28px; font-weight: 800; letter-spacing: -.035em; color: var(--color-ink); animation: tsf-in .35s cubic-bezier(.32,.72,0,1) both; }
+.tsf footer div { display: flex; flex-wrap: wrap; gap: 10px; }
+.tsf footer button { height: 52px; padding: 0 24px; border-radius: 99px; font-size: 16px; font-weight: 700; color: var(--color-ink); background: var(--color-fill); transition: transform .25s cubic-bezier(.32,.72,0,1), opacity .2s; }
+.tsf footer button.is-main { color: var(--color-paper); background: var(--color-ink); }
+.tsf footer button:active { transform: scale(.97); }
+.tsf footer button:disabled { opacity: .4; }
+@media (max-width: 640px) { .tsf { padding: 22px 18px; border-radius: 28px; } .tsf footer div, .tsf footer button { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .tsf * { animation: none !important; } }

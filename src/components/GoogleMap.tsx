@@ -78,7 +78,7 @@ const CALM_STYLES = [
 
 /** Dunkle Karte für den Darkmode: tiefe, ruhige Flächen, helle Namen. */
 const NIGHT_STYLES = [
-  { elementType: "geometry", stylers: [{ color: "#1c1a18" }] },
+  { elementType: "geometry", stylers: [{ color: "#0a0f1d" }] },
   { elementType: "labels.text.fill", stylers: [{ color: "#9aa0ab" }] },
   { elementType: "labels.text.stroke", stylers: [{ color: "#14161a" }] },
   { featureType: "poi", stylers: [{ visibility: "off" }] },
@@ -86,7 +86,7 @@ const NIGHT_STYLES = [
   { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
   { featureType: "road", elementType: "geometry", stylers: [{ color: "#2b2f38" }] },
   { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#363b46" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#161514" }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: "#03060f" }] },
 ];
 
 /** Objekte ohne genaue Adresse haben 0/0 (lib/sitelink): kein Punkt, und ganz ohne Punkt keine Karte. */
@@ -144,7 +144,7 @@ function MapView({
         // Eigene runde Glas-Tasten statt der Google-Bedienelemente.
         zoomControl: false,
         styles: document.documentElement.classList.contains("dark") ? NIGHT_STYLES : CALM_STYLES,
-        backgroundColor: document.documentElement.classList.contains("dark") ? "#161514" : "#f0f0f3",
+        backgroundColor: document.documentElement.classList.contains("dark") ? "#03060f" : "#f0f0f3",
         // Zwei Finger zoomen und schieben, ein Finger scrollt die Seite weiter.
         gestureHandling: "cooperative",
         clickableIcons: false,

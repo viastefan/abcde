@@ -1,7 +1,10 @@
 import SwiftUI
 
 /// Was Avens Punkte bauen können: vier Gebäude im Wechsel und der Kalender.
-enum DotForm: CaseIterable { case tower, home, shop, school, calendar, tasks }
+enum DotForm: CaseIterable {
+    case tower, home, shop, school, calendar, tasks
+    var isBuilding: Bool { self != .calendar && self != .tasks }
+}
 
 /// Das Zeichen für „Dein erstes Objekt" (Stefan, 16.12.2026): Avens Kugel baut ein Gebäude.
 /// Dieselben Punkte sammeln sich, wachsen von unten nach oben, die Fenster gehen nacheinander
@@ -76,6 +79,22 @@ struct DotHouse: View {
         let height = bottom - top
         let rows = Int((height / gap).rounded())
         let floors = max(0, (rows - 5) / 5)
+        let from = out.count
+        // Kanten leicht rund, oben und an den vier Ecken (Stefan, 16.12.2026).
+        defer {
+            let r = min(0.15, wide * 0.16), hw = wide / 2 - r, hd = deep / 2 - r
+            for i in from..<out.count {
+                let d = out[i]
+                let x = d.at.x - cx
+                let core = SIMD3<Double>(min(hw, max(-hw, x)), lid ? max(top + r, d.at.y) : d.at.y, min(hd, max(-hd, d.at.z)))
+                let v = SIMD3<Double>(x, d.at.y, d.at.z) - core
+                let len = (v.x * v.x + v.y * v.y + v.z * v.z).squareRoot()
+                guard len > r else { continue }
+                let n = v / len
+                let p = core + n * r
+                out[i] = Dot(at: SIMD3(p.x + cx, p.y, p.z), normal: n, part: d.part, lit: d.lit)
+            }
+        }
 
         func face(_ length: Double, door: Bool, shift: Int, normal: SIMD3<Double>, keep: (Double) -> Bool = { _ in true }, place: (Double, Double) -> SIMD3<Double>) {
             let cols = Int((length / gap).rounded())
@@ -265,12 +284,15 @@ struct DotHouse: View {
         let yaw = 0.62 * sin(t * 0.55 + 0.9), pitch = 0.27 + 0.05 * sin(t * 0.8)
         let cw = cos(yaw), sw = sin(yaw), cp = cos(pitch), sp = sin(pitch)
         let dark = scheme == .dark
-        let ink: SIMD3<Double> = dark ? SIMD3(0.96, 0.93, 0.89) : SIMD3(0.13, 0.12, 0.11)
-        let off: SIMD3<Double> = dark ? SIMD3(0.35, 0.33, 0.3) : SIMD3(0.81, 0.78, 0.74)
-        // Licht in den Fenstern: warmes Gelb, kein Orange. Die Tür bleibt grau.
-        let warm: SIMD3<Double> = dark ? SIMD3(0.95, 0.78, 0.25) : SIMD3(0.95, 0.75, 0.16)
+        let ink: SIMD3<Double> = dark ? SIMD3(0.95, 0.96, 1) : SIMD3(0.09, 0.095, 0.115)
+        let off: SIMD3<Double> = dark ? SIMD3(0.3, 0.35, 0.47) : SIMD3(0.76, 0.78, 0.83)
         let round = reduceMotion ? 0 : Int(t / Self.loop)
         guard let shape = Self.shapes[forms[(first + round) % max(1, forms.count)]] else { return }
+        // Gelb gibt es nur hier: Licht in den Fenstern der Gebäude. Kalender und Listen leuchten blau (Stefan, 16.12.2026).
+        let form = forms[(first + round) % max(1, forms.count)]
+        let warm: SIMD3<Double> = form.isBuilding
+            ? (dark ? SIMD3(0.98, 0.82, 0.32) : SIMD3(0.95, 0.75, 0.16))
+            : (dark ? SIMD3(0.42, 0.66, 1) : SIMD3(0.04, 0.38, 0.91))
         let n = shape.dots.count
         let lightsOut = 1 - Self.ease((c - 9.2) / 0.4)
 

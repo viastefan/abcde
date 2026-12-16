@@ -33,8 +33,8 @@ export function isDarkActive(mode: ThemeMode): boolean {
 export const SITE_THEME_KEY = "schifta-site-theme";
 const APP_PATHS = /^\/(app|login|register|einladung|demo-start|passwort-setzen)(\/|$)/;
 
-/** Anmelden und Beitreten sind immer hell (.auth-stage): die Seiten haben nur
- *  helle Flächen. Mit .dark wurden Links und Tasten dort creme auf weiß. */
+/** Anmelden trägt dasselbe Dunkel wie die App (Stefan, 16.12.2026): eine Wahl auf
+ *  der Website gilt, sonst die der App bzw. des Geräts. Gleiche Regel in layout.tsx. */
 const AUTH_PATHS = /^\/(login|register)(\/|$)/;
 
 export function isSitePath(pathname: string): boolean {
@@ -49,6 +49,12 @@ export function isSiteDark(): boolean {
   }
 }
 
+function isAuthDark(mode: ThemeMode): boolean {
+  let site: string | null = null;
+  try { site = window.localStorage.getItem(SITE_THEME_KEY); } catch { /* ohne Speicher gilt das Gerät */ }
+  return site ? site === "dunkel" : isDarkActive(mode);
+}
+
 export function setSiteDark(dark: boolean): void {
   try {
     window.localStorage.setItem(SITE_THEME_KEY, dark ? "dunkel" : "hell");
@@ -61,7 +67,7 @@ export function setSiteDark(dark: boolean): void {
 
 export function applyTheme(mode: ThemeMode): void {
   const path = window.location.pathname;
-  const dark = AUTH_PATHS.test(path) ? isSiteDark() : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
+  const dark = AUTH_PATHS.test(path) ? isAuthDark(mode) : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
   setSchemeNow(dark);
   applyAccent(!isSitePath(path) && !AUTH_PATHS.test(path));
 }

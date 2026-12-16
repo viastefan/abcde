@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 
 type Pal = { bg: string; card: string; ink: string; soft: string; dot: string };
 const LIGHT: Pal = { bg: "#fafafa", card: "#FFFFFF", ink: "#17181C", soft: "#DDDDDD", dot: "#1a1916" };
-const DARK: Pal = { bg: "#0b0b0a", card: "#1e1c1a", ink: "#fafafa", soft: "#45413A", dot: "#f1ece3" };
+const DARK: Pal = { bg: "#03060f", card: "#131b2e", ink: "#eef0f6", soft: "#3a4563", dot: "#eef0f6" };
 
 function Screen({ pal }: { pal: Pal }) {
   return (

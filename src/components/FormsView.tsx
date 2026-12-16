@@ -219,7 +219,7 @@ export default function FormsView() {
       {hint && <p className="text-[14px] font-medium text-live">{hint}</p>}
 
       {activeTemplates.length === 0 && (
-        <PageHero icon="dokumente" title={isLead ? "Das erste Formular" : "Noch keine Formulare"} text={isLead ? "Nimm eine fertige Vorlage oder bau deine eigene. Das Team füllt sie am Handy aus." : "Sobald die Leitung eins anlegt, füllst du es hier aus."} />
+        <PageHero icon="aufgaben" title={isLead ? "Das erste Formular" : "Noch keine Formulare"} text={isLead ? "Nimm eine fertige Vorlage oder bau deine eigene. Das Team füllt sie am Handy aus." : "Sobald die Leitung eins anlegt, füllst du es hier aus."} />
       )}
       {activeTemplates.length > 0 && <h3 className="pg-h">Ausfüllen</h3>}
       <ul className="fo-grid">

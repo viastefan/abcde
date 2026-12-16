@@ -83,6 +83,11 @@ export default function MaterialsView() {
   const [category, setCategory] = useState<MaterialCategory>("material");
   const [filter, setFilter] = useState<MaterialCategory | "alle">("alle");
   const [note, setNote] = useState("");
+  const [sites, setSites] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<string[]>([]);
+  const [urgent, setUrgent] = useState(false);
+  /** Mehrere Objekte mit eigener Liste: was schon fertig zugeordnet ist. */
+  const [ready, setReady] = useState<{ siteName: string; items: Item[] }[]>([]);
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState("");
 
@@ -97,6 +102,13 @@ export default function MaterialsView() {
 
   useEffect(() => {
     void load();
+    void (async () => {
+      const r = await fetch("/api/company", { cache: "no-store" }).catch(() => null);
+      if (!r?.ok) return;
+      const names = ((await r.json()).company?.sites || []).map((s: { name: string }) => s.name).filter(Boolean) as string[];
+      setSites(names);
+      if (names.length === 1) setChosen((c) => (c.length ? c : names));
+    })();
   }, [load]);
 
   if (hasCompany === null || !hasCompany) return null;
@@ -120,14 +132,27 @@ export default function MaterialsView() {
     });
   }
 
+  /** Für jedes gewählte Objekt eine eigene Liste; „Alle Objekte" gibt es nur für die Leitung. */
+  const current = filled.length ? (chosen.length ? chosen : [""]).map((siteName) => ({ siteName, items: filled })) : [];
+  const batch = [...ready, ...current];
+  const placed = isLead || !filled.length || chosen.length > 0;
+
+  /** Diese Liste ist fertig, die nächste ist für andere Objekte. */
+  function next() {
+    if (!current.length || !placed) return;
+    setReady((r) => [...r, ...current]);
+    setItems([{ label: "", qty: "" }]);
+    setChosen([]);
+  }
+
   async function submit() {
-    if (!filled.length) return;
+    if (!batch.length || !placed) return;
     setBusy(true);
     setHint("");
     const res = await fetch("/api/materials", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items: filled, category, note: note.trim() || undefined }),
+      body: JSON.stringify({ orders: batch, category, urgent, note: note.trim() || undefined }),
     }).catch(() => null);
     setBusy(false);
     if (!res?.ok) {
@@ -137,7 +162,10 @@ export default function MaterialsView() {
     }
     setItems([{ label: "", qty: "" }]);
     setNote("");
-    setHint("Bestellung ist raus.");
+    setReady([]);
+    setUrgent(false);
+    if (sites.length !== 1) setChosen([]);
+    setHint(batch.length > 1 ? `${batch.length} Bestellungen sind raus.` : "Bestellung ist raus.");
     void load();
   }
 
@@ -194,6 +222,22 @@ export default function MaterialsView() {
       </div>
       <div className="mt2-cart">
         <h3>Deine Bestellung</h3>
+        {ready.length > 0 && (
+          <ul className="mt2-ready">
+            {ready.map((r, i) => (
+              <li key={`${r.siteName}-${i}`}>
+                <span><b>{r.siteName || "Alle Objekte"}</b>{r.items.map((x) => `${x.label}${x.qty ? ` × ${x.qty}` : ""}`).join(", ")}</span>
+                <button type="button" onClick={() => setReady((p) => p.filter((_, n) => n !== i))} aria-label={`Liste für ${r.siteName || "alle Objekte"} entfernen`}>Entfernen</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {sites.length > 0 ? (
+          <div className="nb-chips mt2-sites" role="group" aria-label="Für welche Objekte?">
+            {isLead && <button type="button" aria-pressed={!chosen.length} onClick={() => setChosen([])}>Alle Objekte</button>}
+            {sites.map((s) => <button key={s} type="button" aria-pressed={chosen.includes(s)} onClick={() => setChosen((c) => (c.includes(s) ? c.filter((x) => x !== s) : [...c, s]))}>{s}</button>)}
+          </div>
+        ) : !isLead && <p className="mt-3 text-[16px] font-semibold text-soft">Es gibt noch kein Objekt. Deine Leitung legt zuerst eins an.</p>}
 
         {/* Positionen */}
         <div className="mt-4 flex flex-col gap-2">
@@ -259,12 +303,20 @@ export default function MaterialsView() {
           className="mat-row mt-3 w-full rounded-2xl px-4 py-3.5 text-[17px] font-semibold outline-none placeholder:font-medium placeholder:text-faint"
         />
 
+        <div className="nb-chips mt2-sites" role="radiogroup" aria-label="Wie eilig?">
+          <button type="button" role="radio" aria-checked={!urgent} aria-pressed={!urgent} onClick={() => setUrgent(false)}>Normal</button>
+          <button type="button" role="radio" aria-checked={urgent} aria-pressed={urgent} onClick={() => setUrgent(true)}>Dringend</button>
+        </div>
+        {filled.length > 0 && placed && sites.length > 1 && (
+          <button type="button" onClick={next} className="mt2-next">Noch eine Liste für ein anderes Objekt</button>
+        )}
+
         <button
           onClick={submit}
-          disabled={busy || !filled.length}
+          disabled={busy || !batch.length || !placed}
           className="mt-5 w-full rounded-full bg-ink py-3 text-[17px] font-bold text-paper transition active:scale-[.98] disabled:opacity-40"
         >
-          {filled.length > 1 ? `${filled.length} Positionen bestellen` : "Bestellen"}
+          {!placed ? "Wähle zuerst ein Objekt" : batch.length > 1 ? `Für ${batch.length} Objekte bestellen` : filled.length > 1 ? `${filled.length} Positionen bestellen` : "Bestellen"}
         </button>
         {hint && <p className="mt-3 text-center text-[16px] font-semibold text-soft">{hint}</p>}
       </div>
@@ -300,7 +352,7 @@ export default function MaterialsView() {
         <ul className="mt-4 flex flex-col gap-3">
           {shown.map((o) => {
             const cat = (o.category || "material") as MaterialCategory;
-            const sub = [o.urgent ? "Dringend" : "", o.siteName || "", isLead ? o.userName : "", dateLabel(o.createdAt), o.note ? `„${o.note}"` : ""].filter(Boolean).join(", ");
+            const sub = [o.urgent ? "Dringend" : "", o.siteName || "Alle Objekte", isLead ? o.userName : "", dateLabel(o.createdAt), o.note ? `„${o.note}"` : ""].filter(Boolean).join(", ");
             return (
               <li key={o.id} className={`mom-card rounded-[26px] p-4 sm:p-5 ${o.status === "erledigt" ? "opacity-70" : ""}`}>
                 <div className="flex items-start gap-3.5">

@@ -64,7 +64,7 @@ enum class Area(
                 k == "contract.deadline" -> CONTRACTS
                 k == "inspection" -> INSPECTIONS
                 k == "form.submitted" -> FORMS
-                k == "report" -> DOCUMENTS
+                k == "report" || k == "agreement" -> DOCUMENTS
                 k == "device.due" || k == "note.damage" -> DEVICES
                 k.startsWith("invoice") -> INVOICES
                 k.startsWith("market") -> MARKET

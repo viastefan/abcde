@@ -280,3 +280,10 @@ Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
 - **Abmelden:** eine einzelne 401 meldet niemanden ab, erst eine zweite Nachfrage bestätigt es (iOS `confirmSignedOut`, Android `confirmLost`).
 - **Speicher (`lib/store.ts`):** „gibt es nicht" (null) und „gerade nicht lesbar" (Fehler nach drei Versuchen) sind zweierlei. Nie einen Lesefehler zu null machen, sonst überschreibt die nächste Änderung echte Daten.
 - Tarife und Preise zeigt keine Handy-App, beide Stores verlangen das.
+
+## Verträge, Objekte, Stundenzettel (16.12.2026)
+
+- Verträge zum Unterschreiben: `lib/agreements.ts`, `/api/agreements`, Web `Agreements.tsx`, iOS `AgreementsNative.swift`. Jede Textänderung ist eine neue Fassung, Unterschriften hängen an der Prüfsumme der Fassung. Solange Lücken (`____`) im Text sind, wird nicht unterschrieben. Befristung, Kündigung und Aufhebung brauchen Papier: den Hinweis aus `paperNote` nie weglassen.
+- Keine Schicht und keine Bestellung ohne Objekt, sobald es Objekte gibt. Ausnahme: offline Erfasstes wird immer angenommen, die Leitung darf Material für alle Objekte bestellen.
+- Stundenzettel filtern nur über `/api/export` (Tage, Uhrzeit, Objekte, Personen). `count=1` liefert dieselbe Auswahl als Zahl.
+- Dunkel ist überall Schwarzblau (`#03060f` Grund). Gelb gibt es nur als Licht in Fenstern der Punkthäuser.

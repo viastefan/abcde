@@ -5,7 +5,8 @@ import SwiftUI
 enum NoteTarget: Identifiable {
     case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, protection, forms, devices, inspections, documents, autopilot, objects
     case shift(ShiftTarget)
-    var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; return "\(self)" }
+    case agreement(String)
+    var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; if case .agreement(let a) = self { return "agreement-\(a)" }; return "\(self)" }
 }
 
 extension AppState {
@@ -17,6 +18,7 @@ extension AppState {
         switch n.ref?.type {
         case "welcome": nextSetupStep(); return
         case "shift": if let id = n.ref?.id { openShift(id, n.ref?.email); return }
+        case "agreement": if let id = n.ref?.id { noteTarget = .agreement(id) } else { noteTarget = .documents }; return
         case "autopilot": noteTarget = .autopilot; return
         case "rooms", "service": noteTarget = .objects; return
         default: break
@@ -29,6 +31,7 @@ extension AppState {
         else if k.hasPrefix("time") || k.hasPrefix("correction") || k.hasPrefix("wage") { route(.hours) }
         else if k == "task.done" { route(.tasks) }
         else if k.hasPrefix("material") { noteTarget = .material }
+        else if k == "agreement" { noteTarget = .documents }
         else if k == "contract.deadline" { noteTarget = .contracts }
         else if k == "inspection" { noteTarget = .inspections }
         else if k == "form.submitted" { noteTarget = .forms }
@@ -77,6 +80,7 @@ struct NoteSheets: ViewModifier {
                 case .invite: InviteSheet()
                 case .plan: CalendarNewEntrySheet(date: Date(), members: people) { await state.refreshSchedule(); state.planTick += 1 }
                 case .shift(let s): ShiftDetailSheet(target: s)
+                case .agreement(let id): AgreementSheet(id: id)
                 case .material: NavigationStack { MaterialNativeView() }
                 case .contracts: NavigationStack { ContractsNativeView() }
                 case .forms: NavigationStack { FormsNativeView() }

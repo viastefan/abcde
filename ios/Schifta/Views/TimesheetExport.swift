@@ -27,6 +27,14 @@ struct TimesheetExportSheet: View {
     @State private var who = "me"          // "me" | "all" | E-Mail
     @State private var members: [CalMember] = []
     @State private var busy = false
+    /// 1 = Montag. Leer = alle Tage.
+    @State private var days: Set<Int> = []
+    @State private var byTime = false
+    @State private var start = Calendar.current.date(bySettingHour: 6, minute: 0, second: 0, of: Date()) ?? Date()
+    @State private var end = Calendar.current.date(bySettingHour: 14, minute: 0, second: 0, of: Date()) ?? Date()
+    @State private var places: Set<String> = []
+    @State private var hits: Hits?
+    private struct Hits: Decodable { var count: Int; var ms: Double }
     @State private var fileURL: URL?
     @State private var error: String?
 
@@ -84,30 +92,60 @@ struct TimesheetExportSheet: View {
                         }
                     }
 
+                    VStack(alignment: .leading, spacing: 10) {
+                        lab(T("Nur an diesen Tagen"))
+                        HStack(spacing: 6) {
+                            ForEach(1...7, id: \.self) { d in dayKey(d) }
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Toggle(isOn: $byTime) { Text(T("Nur zu bestimmten Uhrzeiten")).font(Typo.strong).foregroundStyle(Palette.ink) }.tint(Palette.switchOn)
+                        if byTime {
+                            DatePicker(T("Beginn ab"), selection: $start, displayedComponents: .hourAndMinute)
+                            DatePicker(T("Beginn bis"), selection: $end, displayedComponents: .hourAndMinute)
+                        }
+                    }
+
+                    if state.sites.count > 1 {
+                        VStack(alignment: .leading, spacing: 10) {
+                            lab(T("Objekte"))
+                            WrapRow(spacing: 8) {
+                                chip(T("Alle"), places.isEmpty) { places = [] }
+                                ForEach(state.sites) { s in
+                                    chip(s.name, places.contains(s.name)) { if places.contains(s.name) { places.remove(s.name) } else { places.insert(s.name) } }
+                                }
+                            }
+                        }
+                    }
+
                     if isLead {
                         VStack(alignment: .leading, spacing: 10) {
                             lab(T("Für wen"))
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
                                     chip(T("Ich"), who == "me") { who = "me" }
-                                    chip(T("Ganzes Team"), who == "all") { who = "all"; format = "csv" }
+                                    chip(T("Ganzes Team"), who == "all") { who = "all" }
                                     ForEach(members) { m in
                                         chip(m.displayName.split(separator: " ").first.map(String.init) ?? m.displayName, who == m.email.lowercased()) { who = m.email.lowercased() }
                                     }
                                 }
                             }
-                            if who == "all" { Text(T("Das ganze Team gibt es als Tabelle (CSV), eine Person auch als PDF.")).font(Typo.small).foregroundStyle(Palette.soft) }
                         }
                     }
 
                     VStack(alignment: .leading, spacing: 10) {
                         lab(T("Format"))
                         HStack(spacing: 8) {
-                            if who != "all" { chip("PDF", format == "pdf") { format = "pdf" } }
+                            chip("PDF", format == "pdf") { format = "pdf" }
                             chip(T("Tabelle (CSV)"), format == "csv") { format = "csv" }
                         }
                     }
 
+                    if let hits {
+                        Text(hits.count == 0 ? T("Dafür gibt es keine Zeiten.") : hits.count == 1 ? T("1 Schicht, %@", Fmt.duration(ms: hits.ms)) : T("%1$d Schichten, %2$@", hits.count, Fmt.duration(ms: hits.ms)))
+                            .font(Typo.strong).foregroundStyle(hits.count == 0 ? Palette.soft : Palette.ink).contentTransition(.numericText())
+                    }
                     if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
 
                     Button { download() } label: {
@@ -115,13 +153,20 @@ struct TimesheetExportSheet: View {
                             .font(.pt(19, .heavy)).foregroundStyle(Palette.startGlyph)
                             .frame(maxWidth: .infinity, minHeight: 58).background(Palette.action, in: Capsule())
                     }
-                    .buttonStyle(PressStyle()).disabled(busy)
+                    .buttonStyle(PressStyle()).disabled(busy || hits?.count == 0).opacity(hits?.count == 0 ? 0.4 : 1)
                 }
                 .padding(.horizontal, Metrics.pagePadding).padding(.top, 20).padding(.bottom, 32)
             }
             .pageBackground()
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { dismiss() } label: { HeadIcon("xmark") }.accessibilityLabel(T("Schließen")) } }
             .quickLookPreview($fileURL)
+            .task(id: filter) {
+                // Gleich zeigen, was im Zettel stehen wird.
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                guard !Task.isCancelled else { return }
+                let h: Hits? = try? await state.api.get("api/export", query: filter.merging(["count": "1"]) { $1 })
+                if !Task.isCancelled { withAnimation(.schifta) { hits = h } }
+            }
             .task {
                 guard isLead else { return }
                 if let res: CalResponse = try? await state.api.get("api/admin/calendar") { members = res.members ?? [] }
@@ -129,12 +174,37 @@ struct TimesheetExportSheet: View {
         }
     }
 
+    private func dayKey(_ d: Int) -> some View {
+        let on = days.contains(d)
+        // 4. Januar 2021 war ein Montag.
+        let name = cal.date(from: DateComponents(year: 2021, month: 1, day: 3 + d)).map { Fmt.weekdayShort($0) } ?? ""
+        return Button { Haptics.select(); if on { days.remove(d) } else { days.insert(d) } } label: {
+            Text(name).font(.pt(15, .heavy)).foregroundStyle(on ? Palette.startGlyph : Palette.ink).lineLimit(1).minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, minHeight: 46).background(on ? Palette.action : Palette.fill, in: Capsule())
+        }
+        .buttonStyle(PressStyle()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// Alles Gewählte, für Zählen und Laden gleich.
+    private var filter: [String: String] {
+        let (a, b) = bounds()
+        var q = ["from": Fmt.dayKey(a), "to": Fmt.dayKey(b)]
+        if !days.isEmpty, days.count < 7 { q["days"] = days.sorted().map(String.init).joined(separator: ",") }
+        if byTime { q["fromTime"] = hm(start); q["toTime"] = hm(end) }
+        if !places.isEmpty { q["site"] = places.sorted().joined(separator: "\n") }
+        if isLead && who != "me" { q["who"] = who }
+        return q
+    }
+    private func hm(_ d: Date) -> String {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+        return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    }
+
     private func download() {
         busy = true; error = nil
         let (a, b) = bounds()
         let f = Fmt.dayKey(a), t = Fmt.dayKey(b)
-        var query = ["format": format, "from": f, "to": t]
-        if isLead && who != "me" { query["who"] = who }
+        let query = filter.merging(["format": format]) { $1 }
         Task {
             do {
                 fileURL = try await state.api.download("GET", "api/export", query: query, fallbackName: "zeiten-\(f)-bis-\(t).\(format)")

@@ -72,15 +72,15 @@ struct OnboardingView: View {
         return Button { withAnimation(.schifta) { state.setTheme(theme) } } label: {
             VStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Capsule().fill(dark ? Color(hex: 0xC9C5BC) : Color(hex: 0x3A3835)).frame(width: 70, height: 10)
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(dark ? Color(hex: 0x1E1C1A) : .white).frame(height: 44)
-                        .overlay(alignment: .leading) { Capsule().fill(dark ? Color(hex: 0x8A857C) : Color(hex: 0x8F8F8F)).frame(width: 60, height: 8).padding(.leading, 12) }
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(dark ? Color(hex: 0x1E1C1A) : .white).frame(height: 30)
+                    Capsule().fill(dark ? Color(hex: 0xC3CADB) : Color(hex: 0x3A3835)).frame(width: 70, height: 10)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(dark ? Color(hex: 0x131B2E) : .white).frame(height: 44)
+                        .overlay(alignment: .leading) { Capsule().fill(dark ? Color(hex: 0x8A93A8) : Color(hex: 0x8F8F8F)).frame(width: 60, height: 8).padding(.leading, 12) }
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(dark ? Color(hex: 0x131B2E) : .white).frame(height: 30)
                         .overlay(alignment: .leading) { Capsule().fill(Palette.live).frame(width: 40, height: 8).padding(.leading, 12) }
                     Spacer(minLength: 0)
                 }
                 .padding(14).frame(height: 190)
-                .background(dark ? Color(hex: 0x0B0B0A) : Color(hex: 0xF5F5F7), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .background(dark ? Color(hex: 0x03060F) : Color(hex: 0xF5F5F7), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 Text(theme.label).font(Typo.strong).foregroundStyle(Palette.ink)
             }
             .padding(10)

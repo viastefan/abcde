@@ -24,6 +24,7 @@ const KIND_ICON: Record<string, string> = {
   "task.done": "aufgaben",
   "wage.paid": "geld",
   "wage.change": "vertrag",
+  agreement: "vertrag",
   "time.decision": "uhr",
   "correction.request": "uhr",
   "correction.decision": "uhr",
@@ -77,6 +78,7 @@ const MODULES: { id: ModuleId; title: string; kinds: string[] }[] = [
       "task.done",
       "wage.paid",
       "wage.change",
+      "agreement",
       "time.decision",
       "form.submitted",
     ],
@@ -392,6 +394,11 @@ export default function InboxView() {
       {n.ref?.type === "autopilot" && (
         <button type="button" className="sd-main mt-6" onClick={() => { setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "assign" } })); }}>
           {tr("sd.openPlan")}
+        </button>
+      )}
+      {n.ref?.type === "agreement" && (
+        <button type="button" className="sd-main mt-6" onClick={() => { const id = n.ref!.id; setDetailOpen(false); window.dispatchEvent(new CustomEvent("schifta:go", { detail: { section: "documents" } })); window.setTimeout(() => window.dispatchEvent(new CustomEvent("schifta:agreement", { detail: { id } })), 700); }}>
+          {tr("agr.sign")}
         </button>
       )}
       {n.kind === "chat.message" && (

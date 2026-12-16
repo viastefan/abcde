@@ -69,6 +69,14 @@ enum Fmt {
     }
 
     /// „Mo., 15. Dez.“
+    /// „Mo", „Di" in der Sprache der App.
+    static func weekdayShort(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: L10n.shared.localeIdentifier)
+        f.setLocalizedDateFormatFromTemplate("EEE")
+        return String(f.string(from: date).prefix(while: { $0 != "." }))
+    }
+
     static func dayShort(_ date: Date) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: L10n.shared.localeIdentifier)
