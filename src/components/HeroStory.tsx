@@ -39,7 +39,7 @@ export default function HeroStory() {
   // Zwei Zeilen: erster Satz, zweiter Satz.
   const full = `${t("site.hero.line1")} ${t("site.hero.line2")} ${t("site.hero.line3")}`.replace(/\s+/g, " ").trim();
   const cut = full.indexOf(". ");
-  const lines = [full]; void cut;
+  const lines = [`${t("site.hero.line1")} ${t("site.hero.line2")}`.replace(/\s+/g, " ").trim()]; void cut; void full;
   return (
     <div className="hero-stage">
     <HeroFilm />
@@ -49,6 +49,7 @@ export default function HeroStory() {
           <span key={i} className="hl">{l}</span>
         ))}
       </h1>
+      <p className="hero-sub">{t("site.hero.line3")}</p>
       <HeroCards
         lead={
           <>
