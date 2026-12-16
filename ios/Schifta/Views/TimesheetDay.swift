@@ -238,11 +238,12 @@ struct DayWagesCard: View {
         VStack(spacing: 0) {
             if visible {
                 VStack(alignment: .leading, spacing: Metrics.headingGap) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(home ? T("Heute gearbeitet") : T("Team")).font(home ? .pt(26, .heavy) : Typo.title).foregroundStyle(Palette.ink)
+                    // Im Stundenzettel ohne eigene Überschrift, der Titel steht schon oben.
+                    if home || (data?.total ?? 0) > 0 { HStack(alignment: .firstTextBaseline) {
+                        if home { Text(T("Heute gearbeitet")).font(.pt(26, .heavy)).foregroundStyle(Palette.ink) }
                         Spacer()
                         if let t = data?.total, t > 0 { Text(Fmt.euro(t)).font(Typo.title).monospacedDigit().foregroundStyle(Palette.ink).contentTransition(.numericText(value: t)) }
-                    }
+                    } }
                     if !home { dayRow }
                     Card(padding: 8) {
                         VStack(spacing: 0) {

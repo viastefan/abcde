@@ -299,6 +299,7 @@ async function rulesAnswer(ctx: McpContext, plan: AiPlan, text: string, why: str
 const TOOL_LABEL: Record<string, string> = {
   schifta_schedule_create: "Einsatz anlegen",
   schifta_task_create: "Aufgabe anlegen",
+  schifta_site_create: "Objekt anlegen",
   schifta_chat_send: "Nachricht senden",
   schifta_report_create: "Bericht erstellen",
   schifta_plan_propose: "Plan-Vorschläge erstellen",
@@ -320,7 +321,7 @@ async function storePending(ctx: McpContext, list: PendingAction[]): Promise<Sto
     if (typeof inp.date === "string") bits.push(de(inp.date));
     if (typeof inp.startTime === "string") bits.push(typeof inp.endTime === "string" ? `${inp.startTime}–${inp.endTime} Uhr` : `${inp.startTime} Uhr`);
     if (typeof inp.from === "string" && typeof inp.to === "string") bits.push(`${de(inp.from)}–${de(inp.to)}`);
-    for (const k of ["title", "siteName", "body", "text"]) {
+    for (const k of ["title", "name", "address", "siteName", "body", "text"]) {
       const v = inp[k];
       if (typeof v === "string" && v.trim()) bits.push(v.length > 60 ? `${v.slice(0, 60)}…` : v);
     }

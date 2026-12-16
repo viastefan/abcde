@@ -188,9 +188,9 @@ struct BigButton: View {
     var body: some View {
         Button(action: go) {
             Group { if busy { ProgressView().tint(Palette.startGlyph) } else { Text(title) } }
-                .font(.pt(18, .heavy)).foregroundStyle(Palette.startGlyph)
-                .frame(maxWidth: .infinity, minHeight: 62).background(Palette.ink, in: Capsule())
-                .opacity(isOn ? 1 : 0.35)
+                // Noch nicht bereit: ruhig grau, aber lesbar.
+                .font(.pt(18, .heavy)).foregroundStyle(isOn || busy ? Palette.startGlyph : Palette.soft)
+                .frame(maxWidth: .infinity, minHeight: 62).background(isOn || busy ? Palette.action : Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle()).disabled(busy)
     }

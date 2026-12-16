@@ -432,6 +432,7 @@ struct SettingsView: View {
         Card(padding: 8) {
             VStack(alignment: .leading, spacing: 0) {
                 AvenConsentToggle()
+                AllPdfButton(row: true)
                 Button {
                     exportData()
                 } label: {

@@ -337,7 +337,7 @@ struct SitesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if items.isEmpty {
-                    EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: T("Objekte sind die Orte, an denen gearbeitet wird. Die Leitung legt sie an."))
+                    EmptyState(symbol: "building.2", title: T("Noch keine Objekte"), text: (state.lens == .admin ? T("Tippe oben auf das Plus und leg das erste an.") : T("Deine Leitung legt sie an.")))
                 }
                 ForEach(items) { item in
                     siteCard(item)
@@ -354,6 +354,7 @@ struct SitesView: View {
         .refreshable { await load() }
         .task { await load() }
         .navigationDestination(item: $selected) { ObjectDetailView(row: $0) }
+        .onChange(of: state.sites.count) { _, _ in Task { await load() } }
         .sheet(isPresented: $creating) { SiteEditorSheet(onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
         .sheet(item: $editing) { rec in SiteEditorSheet(existing: rec, onDone: { Task { await load() } }).presentationDetents(Metrics.tall).schiftaSheet() }
     }

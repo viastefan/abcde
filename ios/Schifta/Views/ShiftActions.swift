@@ -393,6 +393,7 @@ struct EmployersSection: View {
     @State private var list: [EmployerOption] = []
     @State private var busy: String?
     @State private var joining = false
+    @State private var founding = false
     @State private var code = ""
     @State private var error: String?
 
@@ -441,6 +442,14 @@ struct EmployersSection: View {
                         .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
                 }
                 .buttonStyle(PressStyle())
+                // Aus Versehen als Mitarbeiter da, oder jetzt selbst Chef.
+                if !list.contains(where: { $0.role == "owner" }), !state.isDemo {
+                    Button { Haptics.tap(); founding = true } label: {
+                        Text(T("Eigene Firma gründen")).font(Typo.strong).foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity, minHeight: 50).background(Palette.fill, in: Capsule())
+                    }
+                    .buttonStyle(PressStyle())
+                }
             }
             if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
             Text(T("Du kannst bei mehreren Firmen arbeiten. Jede sieht nur ihre eigenen Schichten.")).font(Typo.small).foregroundStyle(Palette.soft)
@@ -448,6 +457,7 @@ struct EmployersSection: View {
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .sheet(isPresented: $founding) { OwnCompanySheet().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         .task { await load() }
     }
 

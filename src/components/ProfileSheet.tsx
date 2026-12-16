@@ -7,6 +7,7 @@
  * Öffnen: Event „schifta:profile". In den Einstellungen liegt derselbe
  * Inhalt (ProfileContent) direkt auf der Seite.
  */
+import OwnCompany from "./OwnCompany";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import Avatar from "./Avatar";
@@ -215,6 +216,7 @@ export function ProfileContent() {
             <button type="submit" disabled={!code.trim() || switching === "join"}>{t("pf.join")}</button>
           </form>
         )}
+        {employers.length > 0 && !employers.some((e) => e.role === "owner") && <OwnCompany />}
         {note?.key === "join" && <i className="pf-err" role="alert">{note.text}</i>}
         <p className="pf-hint">{t("pf.employersHint")}</p>
       </section>

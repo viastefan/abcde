@@ -387,6 +387,29 @@ export const MCP_TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "schifta_site_create",
+    description: "Objekt (Einsatzort) anlegen: Name, Adresse, Hinweis fürs Team. Nur Admins. Für mehrere Objekte mehrfach aufrufen.",
+    inputSchema: {
+      type: "object",
+      required: ["name"],
+      properties: {
+        name: { type: "string", description: "Name des Objekts, z. B. „Praxis Dr. Sommer\"" },
+        address: { type: "string", description: "Straße und Nummer, PLZ Ort (optional)" },
+        note: { type: "string", description: "Hinweis fürs Team, z. B. Schlüssel (optional)" },
+      },
+    },
+    async run(ctx, args) {
+      const fail = (error: string) => ({ ok: false, data: { error }, summary: error });
+      if (!ctx.isAdmin) return fail("Objekte legt die Leitung an.");
+      const name = cleanText(args.name, 80);
+      if (!name) return fail("Das Objekt braucht einen Namen.");
+      const { listSites, upsertSite } = await import("../sites");
+      if ((await listSites(ctx.company.id)).some((s) => s.name.toLowerCase() === name.toLowerCase())) return fail(`„${name}" gibt es schon.`);
+      const site = await upsertSite(ctx.company.id, { name, address: cleanText(args.address, 200), note: cleanText(args.note, 400) });
+      return { ok: true, data: { site: { name: site.name, address: site.address } }, summary: `Objekt angelegt: ${site.name}${site.address ? `, ${site.address}` : ""}` };
+    },
+  },
+  {
     name: "schifta_chat_send",
     description: "Eine Nachricht an eine Person aus dem Team schicken (Team-Chat).",
     inputSchema: {

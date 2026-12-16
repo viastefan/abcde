@@ -3,7 +3,7 @@ import SwiftUI
 /// Wohin eine Nachricht führt (Stefan, 16.12.2026): ein Tipp bringt dich genau dorthin, wo es
 /// etwas zu tun gibt, aus den Nachrichten, von „Heute" und aus einer Push-Mitteilung.
 enum NoteTarget: Identifiable {
-    case site, invite, plan, material, contracts, inspections, documents, autopilot, objects
+    case site, siteAven, importSites, connectors, task, invite, plan, material, contracts, inspections, documents, autopilot, objects
     case shift(ShiftTarget)
     var id: String { if case .shift(let s) = self { return "shift-\(s.id)" }; return "\(self)" }
 }
@@ -67,6 +67,10 @@ struct NoteSheets: ViewModifier {
             Group {
                 switch t {
                 case .site: SiteEditorSheet()
+                case .siteAven: SiteEditorSheet(aven: true)
+                case .importSites: ImportFlow()
+                case .connectors: NavigationStack { ConnectorsNativeView() }
+                case .task: NewTaskSheet()
                 case .invite: InviteSheet()
                 case .plan: CalendarNewEntrySheet(date: Date(), members: people) { await state.refreshSchedule(); state.planTick += 1 }
                 case .shift(let s): ShiftDetailSheet(target: s)

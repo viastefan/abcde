@@ -37,6 +37,7 @@ import LocationConsentPanel from "./LocationConsentPanel";
 import LocationVisibilityPanel from "./LocationVisibilityPanel";
 import PushPanel, { Toggle } from "./PushPanel";
 import { saveAiConsent } from "./AiConsent";
+import { savePdf } from "./PdfTiles";
 import AccentPicker from "./AccentPicker";
 import AvailabilityView from "./AvailabilityView";
 // SettingsAiInput ist geparkt (Stefan, 12.12.2026): Das KI-Feld
@@ -695,6 +696,12 @@ export default function SettingsView({
         <a href="/datenschutz" target="_blank" rel="noreferrer" className="mt-6 flex h-12 items-center justify-center rounded-full bg-fill text-base font-semibold transition hover:bg-line">
           {t("st.readPolicy")}
         </a>
+        <button
+          onClick={() => void savePdf("/api/export/pdf?kind=all").then((ok) => { if (!ok) setError(t("pdf.failed")); })}
+          className="mt-3 w-full rounded-full bg-ink py-3.5 text-base font-semibold text-paper transition active:scale-[0.99]"
+        >
+          {t("st.allPdf")}
+        </button>
         <button
           onClick={() => void exportData()}
           className="mt-6 w-full rounded-full bg-fill py-3.5 text-base font-semibold transition hover:bg-line"

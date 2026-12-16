@@ -8,8 +8,16 @@ struct SiteEditorSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
     var existing: SiteRecord? = nil
+    /// Gleich mit dem Aven-Feld öffnen.
+    var aven = false
     var onDone: () -> Void = {}
 
+    @State private var telling = false
+    @State private var told = ""
+    @State private var reading = false
+    @State private var importing = false
+    @State private var tellPhoto: PhotosPickerItem?
+    @FocusState private var tellFocus: Bool
     @State private var name = ""
     @State private var address = ""
     @State private var note = ""
@@ -30,13 +38,21 @@ struct SiteEditorSheet: View {
 
     private var kindNow: SiteIconKind { SiteIconKind.by(icon) ?? SiteIconKind.guess(name) }
     private var serviceText: String {
-        if services.isEmpty { return T("Auswählen") }
+        if services.isEmpty { return T("Wählen") }
         if services.count > 1 { return T("%d gewählt", services.count) }
         return options?.services?.items.first { $0.id == services[0].id }?.name ?? T("1 gewählt")
     }
 
     var body: some View {
         FormSheet(title: existing == nil ? T("Neues Objekt") : T("Objekt bearbeiten"), button: T("Speichern"), ready: ready, busy: busy, error: error, go: save) {
+            if existing == nil {
+                if telling { avenBox } else {
+                    HStack(spacing: 10) {
+                        quick("sparkles", T("Mit Aven")) { telling = true; tellFocus = true }
+                        quick("square.and.arrow.down", T("Übernehmen")) { importing = true }
+                    }
+                }
+            }
             VStack(spacing: 10) {
                 HStack(spacing: 14) {
                     SiteBadgePreview(kind: kindNow, color: color)
@@ -73,8 +89,81 @@ struct SiteEditorSheet: View {
             struct R: Decodable { var options: OnSiteResponse.Options? }
             if existing == nil, let r: R = try? await state.api.get("api/onsite", query: ["options": "1"]) { withAnimation(.schifta) { options = r.options } }
         }
+        .sheet(isPresented: $importing, onDismiss: { if !state.sites.isEmpty { onDone() } }) { ImportFlow().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         .onAppear {
+            if aven, existing == nil { telling = true; tellFocus = true }
             if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0 }
+        }
+    }
+
+    private func quick(_ symbol: String, _ title: String, _ go: @escaping () -> Void) -> some View {
+        Button { Haptics.tap(); withAnimation(.schifta) { go() } } label: {
+            HStack(spacing: 9) {
+                Image(systemName: symbol).font(.mark(16, .bold))
+                Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
+        }
+        .buttonStyle(PressStyle())
+    }
+
+    /// Ein Satz oder ein Foto, Aven füllt die Felder darunter aus. Gespeichert wird erst mit der Taste.
+    private var avenBox: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                AvenIris(size: 40, count: 220, mood: reading ? .thinking : .idle).frame(width: 40, height: 40)
+                TextField("", text: $told, prompt: Text(T("Praxis Sommer, Hauptstr. 5, Landshut, Schlüssel im Kasten")).foregroundStyle(Palette.faint), axis: .vertical)
+                    .font(Typo.body).foregroundStyle(Palette.ink).lineLimit(2...6).focused($tellFocus)
+            }
+            HStack(spacing: 10) {
+                PhotosPicker(selection: $tellPhoto, matching: .images) {
+                    Image(systemName: "camera.fill").font(.mark(17, .bold)).foregroundStyle(Palette.ink).frame(width: 50, height: 50).background(Palette.fill, in: Circle())
+                }
+                .accessibilityLabel(T("Foto"))
+                Button { tell(nil) } label: {
+                    Group { if reading { ProgressView().tint(Palette.startGlyph) } else { Text(T("Ausfüllen")) } }
+                        .font(Typo.strong).foregroundStyle(Palette.startGlyph).frame(maxWidth: .infinity, minHeight: 50).background(Palette.action, in: Capsule())
+                }
+                .buttonStyle(PressStyle()).disabled(reading || told.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .padding(18).background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+        .onChange(of: tellPhoto) { _, item in
+            guard let item else { return }
+            Task {
+                if let d = try? await item.loadTransferable(type: Data.self), let url = PhotoEncoder.dataURL(from: d, maxSide: 1400, quality: 0.75) { tell(url) }
+                tellPhoto = nil
+            }
+        }
+    }
+
+    private struct DraftReply: Decodable {
+        struct D: Decodable { var name: String?; var address: String?; var note: String?; var services: [String]? }
+        var draft: D?
+    }
+
+    private func tell(_ photo: String?) {
+        guard !reading else { return }
+        reading = true; error = nil; tellFocus = false
+        Haptics.firm()
+        Task {
+            defer { reading = false }
+            var body: [String: Any] = ["text": told]
+            if let photo { body["photo"] = photo }
+            do {
+                let (data, _) = try await state.api.raw("POST", "api/ai/site", body: body, timeout: 45)
+                guard let d = try JSONDecoder().decode(DraftReply.self, from: data).draft else { return }
+                withAnimation(.schifta) {
+                    if let v = d.name, !v.isEmpty { name = v }
+                    if let v = d.address, !v.isEmpty { address = v }
+                    if let v = d.note, !v.isEmpty { note = v }
+                    let known = Set((options?.services?.items ?? []).map(\.id))
+                    let found = (d.services ?? []).filter { known.contains($0) }
+                    if !found.isEmpty { services = found.map { OnSiteResponse.Service(id: $0) } }
+                    telling = false
+                }
+                Haptics.notify(.success)
+            } catch { self.error = state.handle(error) }
         }
     }
 
@@ -124,7 +213,7 @@ struct SiteEditorSheet: View {
                 await state.refreshAll()
                 onDone()
                 dismiss()
-            } catch { state.handle(error) }
+            } catch { self.error = state.handle(error) }
         }
     }
 }

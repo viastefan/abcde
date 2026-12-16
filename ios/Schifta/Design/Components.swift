@@ -650,8 +650,9 @@ struct PageTitleText: View {
     var small = false
     var body: some View {
         Text(text)
-            .font(.system(size: small ? 20 : 26, weight: .heavy))
-            .tracking(small ? -0.4 : -0.6)
+            // Überall groß, auch im Fenster und neben dem Zurück-Pfeil; nur sehr lange Titel kleiner (Stefan, 16.12.2026).
+            .font(.system(size: text.count <= 15 ? (small ? 30 : 28) : (text.count <= 20 ? 25 : 21), weight: .heavy))
+            .tracking(-0.8)
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
             .fixedSize()
