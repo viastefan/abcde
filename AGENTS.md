@@ -261,3 +261,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - **Ausfall → Marktplatz**: Einsatz ohne Ersatz im Team (`offen`) zeigt sofort passende Leute (`GET /api/market?cover=1`), sonst per Taste. Auftrag und Einsatz hängen über `Gig.cover` zusammen (`coverState`, Zustand `markt`).
 - Objekt im Fenster „Wo bist du gerade?" wählen startet keine Zeit. Nur „Schicht starten" startet.
 - **Frische Objekte** kommen für Web und iOS aus `GET /api/sites/fresh` (nur der Server kennt den Plan aller). Web: `FreshSite.tsx`, `DayCard`, `TeamNow` in `TeamLive.tsx`.
+- **Lohn ist festgeschrieben** (16.12.2026): Niemand überschreibt `payroll.hourlyRate` oder einen gültigen `Employment`, nicht per Objekt, Einstellung, Import oder API. Änderung nur über `lib/amendments.ts` (Vorschlag der Leitung, Zustimmung der Person mit Namen). Neue Wege zum Lohn müssen dort durch. Satz je Tag immer mit `rateOn()` aus `lib/wage-terms.ts` lesen, nie `hourlyRate` direkt. Weniger Lohn nie rückwirkend.
+- **Niemand entscheidet über sich selbst** (`ownCase`): eingeladene Admins geben weder eigene Zeiten noch eigenen Lohn frei, nur die Inhaberin.
+- **Prüfung von Ort und Zeit** (`lib/shift-check.ts`): feste Regeln, nur Hinweise (Art. 22 DSGVO), keine Kürzung, keine Sperre. Person und Leitung sehen denselben Wortlaut. Nie Koordinaten ausgeben, nur die Entfernung. Kein Standort zwischen Anfang und Ende.
+- Ansicht: Web `Protection.tsx` (unter Löhne/Verdienst), iOS `ProtectionView.swift`, beide aus `GET /api/protection`.

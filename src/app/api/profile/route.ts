@@ -1,3 +1,4 @@
+import { rateOn } from "@/lib/wage-terms";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
 import { createSessionToken, findUser, saveUser, sessionCookieHeader } from "@/lib/auth";
@@ -49,7 +50,7 @@ function profileOf(me: StoredUser) {
     weeklyHours: me.weeklyHours ?? null,
     vacationDays: me.vacationDays ?? null,
     qualifications: me.qualifications || [],
-    hourlyRate: me.payroll?.hourlyRate ?? null,
+    hourlyRate: rateOn(me.payroll) ?? null,
   };
 }
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Sheet from "./Sheet";
+import Protection, { AmendForm } from "./Protection";
 import { DateInput } from "./TimeField";
 import { useT } from "@/lib/i18n/client";
 
@@ -78,7 +79,7 @@ function useFmt(): Fmt {
     day: (iso) => (iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) : ""),
     method: (m) => t(`wages.method.${m}`),
     status: (st) => t(`wages.status.${st}`),
-    kind: (k) => (KINDS.includes(k) ? t(`wages.kind.${k}`) : k),
+    kind: (k) => { const hit = KINDS.find((x) => x.toLowerCase() === k.toLowerCase()); return hit ? t(`wages.kind.${hit}`) : k; },
   };
 }
 
@@ -122,6 +123,9 @@ export default function WagesPanel({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     void load();
+    const again = () => void load();
+    window.addEventListener("schifta:wages", again);
+    return () => window.removeEventListener("schifta:wages", again);
   }, [load]);
 
   if (err) return <p className={`${className} text-[15px] font-semibold text-soft`}>{err}</p>;
@@ -208,6 +212,7 @@ function LeadWages({
       <p className="mt-4 text-[14px] font-medium text-soft">
         {f.t("wages.leadNote")}
       </p>
+      <Protection />
 
       <LeadSheet line={open} month={month} onClose={() => setOpen(null)} onDone={async () => { setOpen(null); await reload(); }} />
     </div>
@@ -342,6 +347,7 @@ function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
 function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Promise<void>; onBack: () => void }) {
   const f = useFmt();
   const e = line.employment;
+  const [amend, setAmend] = useState(false);
   const [rate, setRate] = useState(e ? String(e.hourlyRate).replace(".", ",") : line.hourlyRate ? String(line.hourlyRate).replace(".", ",") : "");
   const [kind, setKind] = useState(e?.kind || "Minijob");
   const [hpw, setHpw] = useState(e?.hoursPerWeek ? String(e.hoursPerWeek) : "");
@@ -356,6 +362,9 @@ function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Pr
     if (!r.ok) setError(r.error || "");
     else await onSaved();
   };
+  // Ein gültiger Vertrag hat keine Eingabefelder mehr: nur die Vertragsänderung.
+  const valid = e && e.status !== "angeboten" ? e : null;
+  if (amend && valid) return <AmendForm email={line.email} name={line.name} rate={valid.hourlyRate} kind={valid.kind} hoursPerWeek={valid.hoursPerWeek} onDone={onSaved} onBack={() => setAmend(false)} />;
   const field = "h-12 w-full rounded-full bg-fill px-5 text-[16px] font-semibold outline-none placeholder:text-soft focus:ring-2 focus:ring-ink/30";
   return (
     <div className="pb-4">
@@ -366,6 +375,23 @@ function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Pr
           {f.t("wages.contractPdf")}
         </a>
       )}
+      {valid ? (
+        <div className="mt-5">
+          <div className="rounded-[22px] bg-fill px-5 py-4 text-[15px] font-medium leading-relaxed">
+            <Row k={f.t("wages.rate")} v={f.euro(valid.hourlyRate)} />
+            <Row k={f.t("wages.kindLabel")} v={f.kind(valid.kind)} />
+            {valid.hoursPerWeek ? <Row k={f.t("wages.hpw")} v={String(valid.hoursPerWeek)} /> : null}
+          </div>
+          <p className="mt-3 text-[15px] font-medium text-soft">{f.t("prot.wageLead")}</p>
+          <button type="button" onClick={() => setAmend(true)} className="mt-6 w-full rounded-full bg-ink py-3 text-[16px] font-semibold text-paper">
+            {f.t("prot.amendTitle")}
+          </button>
+          <button type="button" onClick={onBack} className="mt-2 w-full py-2 text-[15px] font-semibold text-soft">
+            {f.t("wages.backToWage")}
+          </button>
+        </div>
+      ) : (
+      <>
       <div className="mt-5 flex flex-col gap-3">
         <input value={rate} onChange={(x) => setRate(x.target.value)} inputMode="decimal" placeholder={f.t("wages.ratePh")} className={field} aria-label={f.t("wages.rateAria")} />
         <div className="flex flex-wrap gap-2">
@@ -390,6 +416,8 @@ function ContractForm({ line, onSaved, onBack }: { line: Line; onSaved: () => Pr
           {f.t("wages.backToWage")}
         </button>
       </div>
+      </>
+      )}
     </div>
   );
 }
@@ -405,6 +433,7 @@ function MyEarnings({ className, lines, employment, reload }: { className: strin
 
   return (
     <div className={className}>
+      <Protection only="open" />
       {employment?.status === "angeboten" && (
         <button type="button" onClick={() => setSign(true)} className="tile-blue mb-5 flex w-full items-center gap-4 rounded-card p-5 text-left">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -460,6 +489,7 @@ function MyEarnings({ className, lines, employment, reload }: { className: strin
         )}
       </div>
       <p className="mt-4 text-[14px] font-medium text-soft">{f.t("wages.workerNote")}</p>
+      <Protection only="rest" />
 
       <Sheet open={!!open} onClose={() => setOpen(null)} label={open ? f.monthName(open.month) : f.t("wages.month")}>
         {open && (

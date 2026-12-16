@@ -33,6 +33,7 @@ struct AdminHubView: View {
                 Row(icon: "i3d-sanduhr", title: T("Stunden"), destination: AnyView(TimesheetView())),
                 Row(icon: "i3d-krank", title: T("Abwesenheiten"), destination: AnyView(AbsencesView())),
                 Row(icon: "i3d-geld", title: T("Löhne"), destination: AnyView(PayrollAdminView())),
+                Row(icon: "i3d-vertrag", title: T("Lohn und Zeiten geschützt"), destination: AnyView(ProtectionView())),
                 Row(icon: "i3d-preise", title: T("Verdienst"), destination: AnyView(EarningsView())),
                 Row(icon: "i3d-schluessel", title: T("Schlüssel"), destination: AnyView(KeysView())),
                 Row(icon: "i3d-wunsch", title: T("Wissen"), destination: web(T("Wissen"), section: "learn")),

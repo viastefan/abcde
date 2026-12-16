@@ -69,9 +69,11 @@ struct EarningsView: View {
                     SkeletonCards(count: 3, height: 150)
                 } else if rows.isEmpty {
                     EmptyState(symbol: "eurosign.circle", title: T("Noch kein Verdienst"), text: T("Sobald Schichten freigegeben sind, steht er hier."))
+                    ProtectionLink()
                 } else {
                     hero
                     if !isLead, let r = rows.first { breakdown(r) }
+                    if !isLead { ProtectionLink() }
                     if isLead {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(T("Pro Person")).font(.pt(22, .heavy)).tracking(-0.4).foregroundStyle(Palette.ink)

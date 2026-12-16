@@ -26,6 +26,7 @@ const KIND_COLOR: Partial<Record<NotificationKind, string>> = {
   assignment: "#1a1916",
   "task.done": "#2f9a5c",
   "wage.paid": "#2f9a5c",
+  "wage.change": "#1a1916",
   "time.decision": "#6b6560",
   inspection: "#4e4337",
   "absence.request": "#6b6560",

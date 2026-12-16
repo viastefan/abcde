@@ -615,6 +615,7 @@ struct PayrollAdminView: View {
                 if !loaded { SkeletonCards(count: 3, height: 110) }
                 else if lines.isEmpty { Card { Text(T("Für diesen Monat gibt es noch keine Zeiten.")).font(Typo.body).foregroundStyle(Palette.soft) } }
                 ForEach(lines) { l in lineCard(l) }
+                ProtectionLink()
 
                 HStack(spacing: 10) {
                     exportButton("Lohn-Export CSV", "csv")

@@ -4,6 +4,8 @@ export type GeoPoint = {
   lng: number;
   /** gemessene Genauigkeit in Metern (wird mitgespeichert, nichts vorgetäuscht) */
   accuracy?: number;
+  /** Das Gerät meldet einen künstlich gesetzten Standort (iPhone). */
+  simulated?: boolean;
   at: string; // ISO
 };
 
@@ -324,6 +326,8 @@ export type InviteRole = "worker" | "client" | "admin";
  */
 export type PayrollProfile = {
   hourlyRate?: number;
+  /** Frühere und künftige Sätze mit Datum (lib/wage-terms.ts). Fehlt = immer hourlyRate. */
+  rates?: { from: string; rate: number }[];
   employmentKind?: string;
   note?: string;
 };
@@ -655,6 +659,8 @@ export type Shift = {
    * PDF-Bericht; der Admin sieht den Status „unterschrieben".
    */
   employeeSignature?: ReportSignature;
+  /** Erklärung der Person zu einem Hinweis der Prüfung (lib/shift-check.ts). */
+  checkNote?: { text: string; at: string };
   /** Zeit-Freigabe des Admins (9.4) — fehlt = offen. */
   approval?: ShiftApproval;
   /** Kulanz: bezahlte Minuten zusätzlich zur Arbeitszeit, von der Leitung (lib/timesheet.ts). */
@@ -1435,6 +1441,7 @@ export type NotificationKind =
   | "report" // neuer Bericht (Rundgang fertig / Session-Bericht gesendet)
   | "invite" // Einladung erhalten / neues Mitglied beigetreten
   | "task.done" // Aufgabe abgeschlossen (an die Leitung)
+  | "wage.change" // Vertragsänderung: Vorschlag, Zustimmung, Ablehnung
   | "wage.paid" // Lohn ist ausgezahlt (an den Mitarbeiter)
   | "time.decision" // Zeiten freigegeben / zurückgeschickt (an den Mitarbeiter)
   | "inspection" // neue Kontrolle/Rundgang zu einem Objekt

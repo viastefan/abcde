@@ -1,3 +1,4 @@
+import { findUser, saveUser } from "./auth";
 import { chatPath, convoKey } from "./chat";
 import { demoAccounts } from "./demo-room";
 import { berlinDateStr, berlinWallMs } from "./planist";
@@ -35,11 +36,14 @@ export async function seedDemoWeek(company: Company, room: string, lena: StoredU
       if (wd === 3) put(a.lena, date, "08:00", "11:00", "Glasreinigung", buero);
     }
   }
+  const farDay = [1, 2, 3].map((n) => new Date(now - n * 86_400_000)).filter((d) => ![0, 6].includes(d.getUTCDay())).map(berlinDateStr)[0];
   // Was schon gearbeitet wurde, damit Stundenzettel und Löhne nicht leer sind.
   const done = (email: string, date: string, start: string, end: string, label: string, pause = 0) => {
     const from = berlinWallMs(date, start), to = berlinWallMs(date, end), iso = (ms: number) => new Date(ms).toISOString();
-    const at = { lat: 48.5442, lng: 12.1467 };
-    const s: Shift = { id: `demo-war-${date}-${start.replace(":", "")}`, userEmail: email, status: "done", startAt: iso(from), endAt: iso(to), startGeo: { ...at, at: iso(from) }, endGeo: { ...at, at: iso(to) }, breaks: pause ? [{ id: `demo-p-${date}`, startAt: iso(from + 2 * 3600_000), endAt: iso(from + 2 * 3600_000 + pause * 60_000) }] : [], label, createdAt: iso(from) } as Shift;
+    // Am Objekt erfasst; ein Start liegt weiter weg, damit die Prüfung etwas zeigt.
+    const spot = company.sites?.find((x) => x.name === label);
+    const at = { lat: spot?.lat ?? 48.5442, lng: spot?.lng ?? 12.1467 }, far = date === farDay && email === a.marco;
+    const s: Shift = { id: `demo-war-${date}-${start.replace(":", "")}`, userEmail: email, status: "done", startAt: iso(from), endAt: iso(to), startGeo: { ...at, ...(far ? { lat: at.lat + 0.0075 } : {}), at: iso(from) }, endGeo: { ...at, at: iso(to) }, breaks: pause ? [{ id: `demo-p-${date}`, startAt: iso(from + 2 * 3600_000), endAt: iso(from + 2 * 3600_000 + pause * 60_000) }] : [], label, createdAt: iso(from) } as Shift;
     writes.push(putJson(`tmax/shifts/${encodeURIComponent(email)}/${s.id}.json`, s));
   };
   for (let n = 1; n <= 18; n++) {
@@ -72,6 +76,8 @@ export async function seedDemoWeek(company: Company, room: string, lena: StoredU
   for (const [email, rate] of [[a.worker, 15.5], [a.marco, 16], [a.lena, 15]] as const) {
     const e: Employment = { email, companyId: company.id, hourlyRate: rate, kind: "teilzeit", hoursPerWeek: 25, startDate: `${today.slice(0, 4)}-03-01`, status: "manuell", byEmail: a.admin, byName: "Petra Beispiel", at: new Date(now).toISOString(), termsDigest: "" };
     writes.push(putJson(`tmax/employment/${company.id}/${encodeURIComponent(email)}.json`, e));
+    const u = await findUser(email);
+    if (u) writes.push(saveUser({ ...u, payroll: { hourlyRate: rate, employmentKind: "teilzeit" } }));
   }
   const key = (n: number, siteName: string, label: string, holder?: [string, string]) => {
     const at = new Date(now - n * 86_400_000).toISOString(), by = "Petra Beispiel";

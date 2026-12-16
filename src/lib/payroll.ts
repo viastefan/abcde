@@ -16,6 +16,7 @@
  * Feiertage Bayerns (Standort der Betreiber im Raum Landshut) —
  * als berechnete Liste gekennzeichnet, ohne Gewähr.
  */
+import { berlinDay, rateOn } from "./wage-terms";
 import { shiftsAt } from "./workdata";
 import { effectiveApproved } from "./approval";
 import { companyMembers } from "./company";
@@ -187,6 +188,8 @@ export type PayrollRow = {
   name: string;
   employmentKind?: string;
   hourlyRate?: number;
+  /** Galten im Monat mehrere Sätze: wie viel Zeit zu welchem. */
+  rates?: { rate: number; minutes: number }[];
   /** Freigegebene, abgeschlossene Schichten im Monat (Basis des Exports). */
   shiftsApproved: number;
   /** Abgeschlossene Schichten ohne Freigabe — NICHT im Export enthalten. */
@@ -266,30 +269,40 @@ export async function payrollMonth(
       else otherDays += days;
     }
 
-    const rate = person.payroll?.hourlyRate;
-    const hasRate = typeof rate === "number" && Number.isFinite(rate) && rate > 0;
+    // Je Schicht zählt der Satz, der an ihrem Tag galt (lib/wage-terms.ts).
+    const region = regionOf(company);
+    const byRate = new Map<number, Shift[]>();
+    let unrated = 0;
+    for (const s of approved) {
+      const r = rateOn(person.payroll, berlinParts(new Date(s.startAt).getTime()).dateStr);
+      if (r) byRate.set(r, [...(byRate.get(r) || []), s]);
+      else unrated += 1;
+    }
+    const today = berlinDay();
+    const rate = rateOn(person.payroll, end < today ? end : today);
+    const hasRate = !!rate && unrated === 0;
+    const sums = { base: 0, night: 0, sunday: 0, holiday: 0 };
+    const rates: { rate: number; minutes: number }[] = [];
+    for (const [r, list] of byRate) {
+      const part = byRate.size === 1 ? split : categorizeIntervals(list.flatMap(workedIntervals), settings, region);
+      const minutes = byRate.size === 1 ? split.total : part.total + list.reduce((sum, s) => sum + (s.goodwill?.minutes || 0), 0);
+      rates.push({ rate: r, minutes });
+      sums.base += (minutes / 60) * r;
+      sums.night += ((part.night / 60) * r * settings.nightPct) / 100;
+      sums.sunday += ((part.sunday / 60) * r * settings.sundayPct) / 100;
+      sums.holiday += ((part.holiday / 60) * r * settings.holidayPct) / 100;
+    }
     const amounts = hasRate
-      ? {
-          baseAmount: round2((split.total / 60) * rate),
-          nightAmount: round2(((split.night / 60) * rate * settings.nightPct) / 100),
-          sundayAmount: round2(((split.sunday / 60) * rate * settings.sundayPct) / 100),
-          holidayAmount: round2(((split.holiday / 60) * rate * settings.holidayPct) / 100),
-        }
+      ? { baseAmount: round2(sums.base), nightAmount: round2(sums.night), sundayAmount: round2(sums.sunday), holidayAmount: round2(sums.holiday) }
       : {};
-    const totalAmount = hasRate
-      ? round2(
-          (amounts as { baseAmount: number }).baseAmount +
-            (amounts as { nightAmount: number }).nightAmount +
-            (amounts as { sundayAmount: number }).sundayAmount +
-            (amounts as { holidayAmount: number }).holidayAmount,
-        )
-      : undefined;
+    const totalAmount = hasRate ? round2(round2(sums.base) + round2(sums.night) + round2(sums.sunday) + round2(sums.holiday)) : undefined;
 
     rows.push({
       email: person.email,
       name: person.name,
       employmentKind: person.payroll?.employmentKind,
-      hourlyRate: hasRate ? rate : undefined,
+      hourlyRate: hasRate ? (rates.length === 1 ? rates[0].rate : rate) : undefined,
+      ...(hasRate && rates.length > 1 ? { rates } : {}),
       shiftsApproved: approved.length,
       shiftsOpen: monthShifts.filter((s) => s.approval?.status !== "freigegeben").length,
       corrections: approved.filter((s) => s.correction).length,

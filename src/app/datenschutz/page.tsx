@@ -31,7 +31,7 @@ const sections: Section[] = [
     paragraphs: ["Nur das, was du oder dein Team eingebt, und was für den Betrieb nötig ist."],
     list: [
       ["Konto", "Name, E-Mail-Adresse, Profilbild, Rolle, Sprache und angemeldete Geräte."],
-      ["Arbeit", "Zeiten, Pausen, Fahrten, Pläne, Aufgaben, Abwesenheiten und Verfügbarkeit. Je nach Firma auch Stundenlohn, Löhne und Verträge."],
+      ["Arbeit", "Zeiten, Pausen, Fahrten, Pläne, Aufgaben, Abwesenheiten und Verfügbarkeit. Je nach Firma auch Stundenlohn, Löhne, Verträge und Vertragsänderungen mit deiner Antwort."],
       ["Abwesenheit", "Bei einer Krankmeldung nur, dass und wie lange du fehlst. Trag bitte keine Diagnose ein."],
       ["Standort", "Beim Start und Ende einer Schicht und wenn du ihn selbst teilst."],
       ["Fotos und Dateien", "Aus Rundgängen, Chat, Belegen, Objekten und Formularen, und was du Aven schickst."],
@@ -44,6 +44,7 @@ const sections: Section[] = [
     title: "Standort",
     paragraphs: [
       "Schifta erfasst deinen Standort, wenn du eine Schicht startest oder beendest. So steht der Einsatzort bei deiner Arbeitszeit. Im Hintergrund ortet die App nicht, und ohne Erlaubnis funktioniert sie genauso.",
+      "Nach jeder Schicht vergleicht Schifta nach festen Regeln Ort, Plan und Zeiten: Entfernung zum Objekt, Abweichung vom Plan, Pausen, Länge, Überschneidungen und ob das iPhone einen künstlichen Standort meldet. Heraus kommt nur ein Hinweis. Du siehst ihn im selben Wortlaut wie deine Leitung und kannst ihn erklären. Er ändert weder Zeit noch Lohn, darüber entscheidet ein Mensch.",
       "Live zeigt die App deinen Standort nur, wenn deine Leitung es freigibt und du selbst zustimmst. Du wählst, wer ihn sieht. Mit dem Schichtende ist er weg. Im Chat teilst du einen Ort nur, wenn du ihn selbst schickst.",
       "Auf dem Marktplatz schätzen wir beim ersten Öffnen deine Stadt aus der IP-Adresse, damit du Aufträge in der Nähe siehst. Gespeichert wird erst der Ort, den du im Profil einträgst.",
     ],

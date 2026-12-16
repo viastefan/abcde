@@ -1,3 +1,4 @@
+import { rateOn } from "@/lib/wage-terms";
 import { entriesAt, shiftsAt } from "@/lib/workdata";
 import { NextResponse } from "next/server";
 import { recordAudit } from "@/lib/audit";
@@ -352,7 +353,7 @@ export async function GET(req: Request) {
     cur.shifts += 1;
     perPerson.set(key, cur);
   }
-  const rateOf = (email: string) => shared.people.find((p) => norm(p.email) === email)?.payroll?.hourlyRate ?? null;
+  const rateOf = (email: string, day?: string) => rateOn(shared.people.find((p) => norm(p.email) === email)?.payroll, day) ?? null;
   let labor = 0;
   let laborKnown = true;
   for (const [email, v] of perPerson) {
@@ -400,8 +401,9 @@ export async function GET(req: Request) {
       email: norm(p.email),
       name: p.name,
       avatarUrl: p.avatarUrl,
-      hourlyRate: p.payroll?.hourlyRate ?? null,
+      hourlyRate: rateOn(p.payroll) ?? null,
       assigned: slice.assignees.includes(norm(p.email)),
+      ...(norm(p.email) === norm(company.ownerEmail) ? { owner: true } : {}),
     }));
 
   const absentNames = [...new Set(slice.absences.map((a) => a.userName))];
@@ -478,7 +480,7 @@ async function workerObject(siteName: string) {
   const monthStart = today.slice(0, 8) + "01";
   const ms = shifts.reduce((t, s) => t + netMs(s), 0);
   const msMonth = shifts.filter((s) => s.startAt.slice(0, 10) >= monthStart).reduce((t, s) => t + netMs(s), 0);
-  const rate = me.payroll?.hourlyRate ?? null;
+  const rate = rateOn(me.payroll) ?? null;
   const entries = (await listEntries(email).catch(() => []))
     .filter((e) => e.date >= today && norm(e.label || e.title || "") === norm(site.name))
     .sort((a, b) => `${a.date}T${a.startTime}`.localeCompare(`${b.date}T${b.startTime}`))
@@ -584,6 +586,12 @@ export async function POST(req: Request) {
     if (rate !== undefined && (!Number.isFinite(rate) || rate < 0 || rate > 10000)) {
       return NextResponse.json({ error: "Stundenlohn ungültig." }, { status: 400 });
     }
+    // Der Lohn anderer steht im Vertrag (Stefan, 16.12.2026): ändern nur mit
+    // einer Vertragsänderung, der die Person zustimmt (lib/amendments.ts).
+    // Frei eintragen kann nur die Inhaberin ihren eigenen Rechenwert.
+    if (email !== norm(company.ownerEmail) || norm(me.email) !== email) {
+      return NextResponse.json({ error: "Der Lohn steht im Vertrag. Er ändert sich nur mit einer Vertragsänderung, der die Person zustimmt.", reason: "contract" }, { status: 409 });
+    }
     const members = await companyMembers(company.id);
     const person = norm(me.email) === email ? me : members.find((m) => norm(m.email) === email);
     if (!person || (person.memberRole || "worker") === "client") {
@@ -591,7 +599,7 @@ export async function POST(req: Request) {
     }
     await saveUser({
       ...person,
-      payroll: { ...(person.payroll || {}), hourlyRate: rate === undefined ? undefined : Math.round(rate * 100) / 100 },
+      payroll: { ...(person.payroll || {}), rates: undefined, hourlyRate: rate === undefined ? undefined : Math.round(rate * 100) / 100 },
     });
     await recordAudit({
       actorEmail: me.email,

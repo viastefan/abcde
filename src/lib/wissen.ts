@@ -163,7 +163,7 @@ export const ARTICLES: Article[] = [
       { p: "Am 8. Dezember 2026 endete die vierte Tarifrunde zwischen der IG BAU und dem Bundesinnungsverband ohne Einigung. Der Mindestlohn-Tarifvertrag mit 15,00 € in Lohngruppe 1 und 18,40 € in Lohngruppe 6 läuft am 31. Dezember aus." },
       { h: "Was ab Januar gilt", p: "Wer keinen eigenen Anspruch aus einem Tarifvertrag hat, bekommt ab dem 1. Januar 2027 mindestens den gesetzlichen Mindestlohn von 14,60 €. Bestehende Arbeitsverträge, in denen ein höherer Lohn steht, gelten weiter. In tarifgebundenen Betrieben wirken die Löhne von 2026 für bestehende Arbeitsverhältnisse nach." },
       { h: "Was du jetzt tun kannst", list: ["Verträge durchsehen: Steht dort ein fester Betrag oder nur „Tariflohn“?", "Mit dem Team offen reden. Wer den Lohn hält, hält auch die Leute.", "Angebote für 2027 mit Luft rechnen. Zuletzt standen 15,47 € ab Mai im Raum.", "Warnstreiks sind möglich. Plane für wichtige Objekte eine Vertretung ein."] },
-      { p: "Schifta rechnet mit dem Stundenlohn, den du je Person einträgst. Ändert sich der Tarif, passt du ihn an einer Stelle an." },
+      { p: "Schifta rechnet mit dem Stundenlohn aus dem Vertrag. Ändert sich der Tarif, schickst du eine Vertragsänderung. Sie gilt ab dem gewählten Tag, sobald die Person zustimmt." },
       { link: { label: "Mitteilung der IG BAU", url: "https://igbau.de/Gebaeudereiniger-Handwerk-Dann-muss-die-Arbeit-eben-stillstehen..html" } },
     ],
   },

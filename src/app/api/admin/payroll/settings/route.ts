@@ -1,3 +1,5 @@
+import { notifyUser } from "@/lib/notify";
+import { rateOn } from "@/lib/wage-terms";
 import { logged } from "@/lib/logged";
 import { NextResponse } from "next/server";
 import { findUser, saveUser } from "@/lib/auth";
@@ -28,7 +30,7 @@ function profileOf(u: StoredUser) {
   return {
     email: u.email,
     name: u.name,
-    payroll: u.payroll || {},
+    payroll: { ...(u.payroll || {}), hourlyRate: rateOn(u.payroll) },
     qualifications: u.qualifications || [],
   };
 }
@@ -80,7 +82,17 @@ async function runPut(req: Request) {
         { status: 400 },
       );
     }
+    const changed = (Object.keys(next) as (keyof PayrollSettings)[]).some((k) => next[k] !== cur[k]);
     await saveCompanyPayroll(ctx.company, next);
+    // Zuschläge treffen den Lohn aller: Jede Person erfährt es, niemand ändert es still.
+    if (changed) {
+      const pct = (a: number, b: number, w: string) => (a === b ? "" : `${w} ${a} auf ${b} %`);
+      const what = [pct(cur.nightPct, next.nightPct, "Nacht"), pct(cur.sundayPct, next.sundayPct, "Sonntag"), pct(cur.holidayPct, next.holidayPct, "Feiertag"), cur.nightFrom !== next.nightFrom || cur.nightTo !== next.nightTo ? `Nacht gilt von ${next.nightFrom} bis ${next.nightTo} Uhr` : ""].filter(Boolean).join(", ");
+      for (const m of await companyMembers(ctx.company.id)) {
+        if (m.memberRole === "client" || m.email.toLowerCase() === ctx.me.email.toLowerCase()) continue;
+        await notifyUser({ userEmail: m.email, companyId: ctx.company.id, kind: "wage.change", title: "Zuschläge geändert", body: `${ctx.me.name}: ${what}. Passt das nicht zu deinem Vertrag, sprich deine Leitung an.` }).catch(() => undefined);
+      }
+    }
   }
 
   if (Array.isArray(body.profiles)) {
@@ -102,8 +114,15 @@ async function runPut(req: Request) {
         if (rate !== undefined && (!Number.isFinite(rate) || rate < 0 || rate > 10000)) {
           return NextResponse.json({ error: "Stundenlohn ungültig." }, { status: 400 });
         }
+        // Der Lohn anderer ändert sich nur mit Vertragsänderung (lib/amendments.ts).
+        const mineAsOwner = email === ctx.company.ownerEmail.toLowerCase() && ctx.me.email.toLowerCase() === email;
+        const kindNow = typeof p.employmentKind === "string" ? p.employmentKind.trim().slice(0, 60) || undefined : undefined;
+        if (!mineAsOwner && ((rate ?? null) !== (rateOn(person.payroll) ?? null) || (person.payroll?.employmentKind && kindNow !== person.payroll.employmentKind))) {
+          return NextResponse.json({ error: `Lohn und Anstellung von ${person.name} stehen im Vertrag. Sie ändern sich nur mit einer Vertragsänderung, der ${person.name.split(" ")[0]} zustimmt.`, reason: "contract" }, { status: 409 });
+        }
         updated.payroll = {
-          hourlyRate: rate,
+          ...(mineAsOwner ? {} : person.payroll?.rates ? { rates: person.payroll.rates } : {}),
+          hourlyRate: mineAsOwner ? rate : person.payroll?.hourlyRate,
           employmentKind:
             typeof p.employmentKind === "string" ? p.employmentKind.trim().slice(0, 60) || undefined : undefined,
           note: typeof p.note === "string" ? p.note.trim().slice(0, 200) || undefined : undefined,
