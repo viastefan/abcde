@@ -6,7 +6,6 @@ import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n/client";
 import Iris from "@/components/Iris";
 import SiteSchutz from "./SiteSchutz";
-import MapArt from "./MapArt";
 import { useInView } from "./useInView";
 
 /**
@@ -21,16 +20,28 @@ const Haken = () => (
 function Jobs() {
   const { t } = useT();
   const [an, setAn] = useState(false);
+  const [km, setKm] = useState(2);
   const jobs = [
-    { n: "Praxis am Stadtpark", z: t("site.kp.j1") },
-    { n: "Kita Sonnenhof", z: t("site.kp.j2") },
+    { n: "Praxis am Stadtpark", z: t("site.kp.j1"), ico: "objekte" },
+    { n: "Kita Sonnenhof", z: t("site.kp.j2"), ico: "home" },
   ];
+  // Umkreis wechselt von selbst (5, 10, 25 km), ein Klick wählt direkt.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setKm((k) => (k + 1) % 3), 2600);
+    return () => window.clearInterval(id);
+  }, []);
   return (
-    <div className="kp-vis kp-jobs kp-map" aria-hidden>
-      <MapArt mode="radius" />
-      <span className="kp-km">25 km</span>
+    <div className="kp-vis kp-jobs kp-mk" aria-hidden>
+      <div className="kp-mk-km">
+        {[5, 10, 25].map((v, i) => (
+          <button key={v} type="button" tabIndex={-1} className={i === km ? "is-on" : ""} onClick={() => setKm(i)}>{v} km</button>
+        ))}
+      </div>
       {jobs.map((j, i) => (
-        <div key={j.n} className="kp-c kp-job" style={{ ["--n" as string]: i }}>
+        <div key={j.n} className="kp-c kp-job kp-mk-job" style={{ ["--n" as string]: i }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="kp-mk-ico" src={`/icons3d/bunt/${j.ico}.png`} alt="" width={52} height={52} draggable={false} />
           <span className="kp-ct"><b>{j.n}</b><small>{j.z}</small></span>
           {i === 0
             ? <button type="button" tabIndex={-1} className={`kp-take${an ? " is-on" : ""}`} onClick={() => setAn((x) => !x)}><em>{t("site.kp.take")}</em><em><Haken />{t("site.kp.taken")}</em></button>

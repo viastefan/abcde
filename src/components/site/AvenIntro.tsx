@@ -130,9 +130,9 @@ export default function AvenIntro() {
     if (!sicht || gestartet.current) return;
     gestartet.current = true;
     if (ruhig) { setHand(2); return; }
-    const a = window.setTimeout(() => setHand(1), 120);
-    const b = window.setTimeout(() => setHand(2), 1300);
-    return () => { window.clearTimeout(a); window.clearTimeout(b); };
+    // Timer bewusst nicht aufräumen: sonst bricht ein Neustart des Effekts (z. B. Strict Mode, Sichtwechsel) den Gruß ab.
+    window.setTimeout(() => setHand(1), 120);
+    window.setTimeout(() => setHand(2), 1300);
   }, [sicht, ruhig]);
 
   // Der "Film": Schritt für Schritt, danach die nächste Szene, am Ende wieder von vorn.

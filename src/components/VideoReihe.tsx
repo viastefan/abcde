@@ -38,7 +38,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const [modus, setModus] = useState<"desktop" | "app">("desktop");
   const stage = useRef<HTMLDivElement>(null);
   // Handy (bis 860 px): beim Laden direkt die App-Fassung, sonst Desktop.
-  useEffect(() => { if (window.matchMedia("(max-width: 860px)").matches) setModus("app"); }, []);
+  // Beim Ankommen immer Desktop zeigen, auch mobil (Stefan, 16.12.2026, 22:46).
   const [play, setPlay] = useState(true);
   const [sicht, setSicht] = useState(false);
   const [weg, setWeg] = useState(false);
@@ -74,6 +74,12 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
       // Hero (Stefan, 16.12.2026): kein Live-Beschnitt mehr (das hat gewackelt). Ab ca. 20 % Hochscrollen
       // pausiert das Video von selbst (kein Ausblenden mehr); es laeuft weiter, sobald man zurueckscrollt.
       const st = stage.current;
+      // Hero: Rand und Eckenradius wachsen beim Scrollen von Rand auf volle Breite (--hg 0 bis 1), beim Hochscrollen kommt der Rand zurueck.
+      if (hero) {
+        const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const hg = ruhig ? 0 : Math.min(1, Math.max(0, window.scrollY / (vh * 0.4)));
+        el.style.setProperty("--hg", hg.toFixed(3));
+      }
       if (hero && st) {
         const h = st.offsetHeight || vh * 0.8;
         // Kopfzeile ~56px; sobald das Video ~20 % seiner Hoehe darueber hinaus ist, faehrt es raus (mit Hysterese zurueck).
@@ -112,9 +118,13 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   useEffect(() => {
     const v = vid.current;
     if (!v) return;
+    // iOS spielt nur stumm automatisch ab: muted als Eigenschaft setzen, nicht nur als Attribut.
+    v.muted = true;
+    v.defaultMuted = true;
     if (play && sicht && !weg) void v.play().catch(() => undefined);
     else v.pause();
-  }, [play, sicht, weg, sel]);
+    // cur.id/modus: nach einem Wechsel ist es ein neues Video-Element, das wieder gestartet werden muss.
+  }, [play, sicht, weg, sel, modus, cur.id]);
 
   const p = Math.min(1, zeit / dur);
 
