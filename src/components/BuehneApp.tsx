@@ -136,7 +136,7 @@ function AdminElemente({ sicht }: { sicht: boolean }) {
     const id = window.setInterval(() => setN((v) => {
       if (v >= OBJ_ENDE) { setSzene("app"); turn.current = 0; return v; }
       return v + 1;
-    }), 80);
+    }), 46);
     return () => window.clearInterval(id);
   }, [play, sicht, szene]);
   // Szene 2: die App-Ausschnitte wechseln, danach wieder von vorn.
@@ -145,7 +145,7 @@ function AdminElemente({ sicht }: { sicht: boolean }) {
     const id = window.setInterval(() => {
       if (turn.current >= 4) { setSzene("obj"); setN(0); return; }
       flip((turn.current++ % 2) as 0 | 1);
-    }, 2600);
+    }, 1900);
     return () => window.clearInterval(id);
   }, [play, sicht, szene, flip]);
   return (
@@ -175,13 +175,13 @@ const hms = (sec: number) => `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(se
 
 /** Fällige Aufgaben, nach Priorität sortiert (Hoch zuerst). Reinigung hakt nicht alles täglich ab, nur was fällig ist. */
 const FAELLIG = [
-  { t: "Behandlungsräume wischen", pr: "Hoch", at: 2600 },
-  { t: "Wartezimmer + Empfang reinigen", pr: "Normal", at: 4600 },
-  { t: "Papierkörbe leeren", pr: "Niedrig", at: 9800 },
+  { t: "Behandlungsräume wischen", pr: "Hoch", at: 1700 },
+  { t: "Wartezimmer + Empfang reinigen", pr: "Normal", at: 3000 },
+  { t: "Papierkörbe leeren", pr: "Niedrig", at: 6400 },
 ];
 /** Drehbuch der Demo in Millisekunden (Echtzeit); die Arbeitszeit läuft dabei schneller. */
-const PAUSE_VON = 6200, PAUSE_BIS = 8200, ENDE = 12000, ZURUECK = 12000 + 4200;
-const SIM = 560; // 1 s Echtzeit = 560 s Arbeitszeit → 12 s ≈ 1:50 Std
+const PAUSE_VON = 4000, PAUSE_BIS = 5300, ENDE = 7800, ZURUECK = 7800 + 3000;
+const SIM = 860; // 1 s Echtzeit = 560 s Arbeitszeit → 12 s ≈ 1:50 Std
 
 type Phase = "idle" | "run" | "ende";
 
@@ -197,7 +197,7 @@ function SchichtKarte({ sicht }: { sicht: boolean }) {
   // Von selbst starten, bis jemand selbst klickt.
   useEffect(() => {
     if (!sicht || eigen || phase !== "idle") return;
-    const id = window.setTimeout(() => setPhase("run"), 2200);
+    const id = window.setTimeout(() => setPhase("run"), 1200);
     return () => window.clearTimeout(id);
   }, [sicht, eigen, phase]);
 

@@ -2858,3 +2858,46 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 .site-scope.site-scope main .av-liste b { font-size: 19px; font-weight: 780; letter-spacing: -.025em; }
 .site-scope.site-scope main .av-liste span { font-size: 15px; line-height: 1.4; font-weight: 560; color: var(--color-soft); }
 @media (max-width: 760px) { .site-scope.site-scope main .av-liste { grid-template-columns: 1fr; } .site-scope.site-scope main .av-h { max-width: none; } }
+
+/* ===== v5 (Stefan, 16.12.2026): Preise immer mit dunklem Bild + weisser Schrift, mittig; Popup; Hero-Logo; Fotos hinter dem Kopf ===== */
+.site-scope.site-scope main .pt::before, .dark .site-scope.site-scope main .pt::before { background-image: url(/preis/gym-dunkel.webp); }
+.site-scope.site-scope main .pt::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: rgba(8,8,8,.34); border-radius: inherit; }
+html:not(.dark) .site-scope.site-scope main .pt { --color-ink: #f5f2ec; --color-soft: rgba(245,242,236,.62); --color-paper: #0b0b0a; color: #f5f2ec; }
+html:not(.dark) .site-scope.site-scope main .pt .pt-card, html:not(.dark) .site-scope.site-scope main .pt .pt-card * { --color-ink: #1d1d1f; --color-soft: rgba(29,29,31,.6); }
+html:not(.dark) .site-scope.site-scope main .pt .pt-card { color: #1d1d1f; }
+html:not(.dark) .site-scope.site-scope main .pt .pt-h, html:not(.dark) .site-scope.site-scope main .pt .pt-p { color: #f5f2ec !important; }
+html:not(.dark) .site-scope.site-scope main .pt .pt-tok, html:not(.dark) .site-scope.site-scope main .pt .pt-tok:hover, html:not(.dark) .site-scope.site-scope main .pt .pt-tok.is-on { background: rgba(0,0,0,.26) !important; color: #6aa6ff; }
+html:not(.dark) .site-scope.site-scope main .pt .pt-tok:hover, html:not(.dark) .site-scope.site-scope main .pt .pt-tok.is-on { background: rgba(0,0,0,.4) !important; }
+html:not(.dark) .site-scope.site-scope main .pt-calc, html:not(.dark) .site-scope.site-scope main .pt-chip { background: rgba(255,255,255,.1); }
+html:not(.dark) .site-scope.site-scope main .pt-chip.is-link { color: #6aa6ff; }
+@media (min-width: 761px) {
+  .site-scope.site-scope main .pt { display: flex; align-items: center; padding: clamp(80px, 10vw, 150px) 0; min-height: clamp(720px, 58vw, 940px); }
+  .site-scope.site-scope main .pt .pt-in { width: 100%; }
+}
+/* Fotokugeln der Iris nie ueber dem Kopf */
+.site-scope .irc { position: relative; z-index: 0; isolation: isolate; }
+.site-head { z-index: 60 !important; }
+/* Hero: Schifta-Logo vor dem Namen */
+.site-scope main .hero-sch { display: inline-flex; vertical-align: middle; margin: -4px 7px 0 0; }
+/* Popup */
+.gar { padding: 0 !important; }
+.gar-top { margin: 0 0 14px; padding: 26px 26px 24px; border-radius: 26px; color: #fff; background: radial-gradient(120% 140% at 0% 0%, #34343a 0%, #1b1b1e 60%, #121214 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+.gar-top .gar-h { color: #fff; font-size: 22px; padding-right: 48px; }
+.gar-top .gar-lead { color: #fff; opacity: .6; margin: 4px 0 0; }
+.gar-top .gar-num { margin: 12px 0 0; }
+.gar-top .gar-num b { color: #fff; }
+.gar-top .gar-num span { color: #fff; opacity: .6; }
+.gar-list { gap: 4px; }
+.gar-list li { padding: 12px 6px; background: none !important; border-radius: 0; animation: garIn .55s cubic-bezier(.3,1.2,.5,1) both; animation-delay: calc(var(--k, 0) * 90ms + 120ms); }
+.gar-list img { width: 60px; height: 60px; }
+@keyframes garIn { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+.gar-det { margin: 10px 0 4px; padding: 14px 16px; border-radius: 18px; background: rgba(120,120,128,.1); }
+.gar-det summary { cursor: pointer; list-style: none; font-size: 14.5px; font-weight: 750; outline: none !important; display: flex; align-items: center; justify-content: space-between; }
+.gar-det summary::-webkit-details-marker { display: none; }
+.gar-det summary::after { content: "+"; font-size: 20px; font-weight: 600; opacity: .55; transition: transform .3s; }
+.gar-det[open] summary::after { transform: rotate(45deg); }
+.gar-det .gar-klein { margin-top: 12px; }
+.site-scope main .hero-ap-links { margin-top: clamp(14px, 2.2vw, 30px) !important; }
+html:not(.dark) .site-scope.site-scope main .pt .pt-tok, html:not(.dark) .site-scope.site-scope main .pt .pt-tok:hover { color: #7db0ff !important; } .dark .site-scope.site-scope main .pt .pt-tok { color: #7db0ff !important; }
+.site-scope main .hero-sw { white-space: nowrap; }
+.site-scope main .hero-with-l { white-space: nowrap; }

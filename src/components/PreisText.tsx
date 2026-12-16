@@ -159,22 +159,26 @@ function GarantieInhalt() {
   ];
   return (
     <div className="gar">
-      <h3 className="gar-h">{t("site.garantie.t")}</h3>
-      <p className="gar-lead">{t("site.garantie.lead")}</p>
-      <p className="gar-num"><b>{euro(GARANTIE_EUR)}</b><span>{t("site.garantie.sub")}</span></p>
+      <div className="gar-top">
+        <h3 className="gar-h">{t("site.garantie.t")}</h3>
+        <p className="gar-lead">{t("site.garantie.lead")}</p>
+        <p className="gar-num"><b>{euro(GARANTIE_EUR)}</b><span>{t("site.garantie.sub")}</span></p>
+      </div>
       <ul className="gar-list">
-        {pkt.map((x) => (
-          <li key={x.i}>
+        {pkt.map((x, k) => (
+          <li key={x.i} style={{ ["--k" as string]: k }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/icons3d/${x.i}.png`} alt="" draggable={false} />
             <div><b>{t(x.h)}</b><p>{t(x.p)}</p></div>
           </li>
         ))}
       </ul>
-      <p className="gar-rk">{t("site.garantie.r")}</p>
-      <ul className="gar-klein">
-        {["r1", "r2", "r3", "r4"].map((k) => <li key={k}>{t(`site.garantie.${k}`)}</li>)}
-      </ul>
+      <details className="gar-det">
+        <summary>{t("site.garantie.r")}</summary>
+        <ul className="gar-klein">
+          {["r1", "r2", "r3", "r4"].map((k) => <li key={k}>{t(`site.garantie.${k}`)}</li>)}
+        </ul>
+      </details>
     </div>
   );
 }

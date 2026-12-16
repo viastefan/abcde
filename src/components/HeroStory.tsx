@@ -5,6 +5,7 @@ import HeroCards from "./HeroCards";
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/client";
+import Iris from "@/components/Iris";
 import BrandLogo, { type BrandId } from "./BrandLogo";
 
 const KI: { id: BrandId; name: string }[] = [
@@ -103,7 +104,7 @@ export default function HeroStory() {
       </h1>
       <p className="hero-sub">
         {t("site.hero.line3")}{" "}
-        <span className="hero-with-l">{t("site.hero.with")}</span>{" "}
+        <span className="hero-with-l"><span className="hero-sw"><span className="hero-sch" aria-hidden><Iris size={22} tone="farben" /></span>{t("site.hero.with").split(" ")[0]}</span>{" "}{t("site.hero.with").split(" ").slice(1).join(" ")}</span>{" "}
         {KI.map((k, i) => (
           <span key={k.id} className="hero-with-i"><BrandLogo id={k.id} size={22} label={k.name} /><span>{k.name}{i < KI.length - 1 ? "," : "."}</span></span>
         ))}
