@@ -51,6 +51,8 @@ export default function HeroWelt() {
           <div className="welt-text">
             <p className="welt-big">
               {t("site.welt.l1")}{" "}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/favicon-site.svg" alt="Schifta" className="welt-logo-schifta" width={28} height={28} />{" "}
               {[["/connectors/claude-glyph.png", "Claude", true], ["/connectors/chatgpt.svg", "ChatGPT", false], ["/connectors/meta.svg", "Muse", false], ["/connectors/gemini.svg", "Gemini", false]].map(([src, alt, cl]) => (
                 <span key={alt as string} className={`welt-logo ${cl ? "is-claude" : alt === "ChatGPT" ? "is-gpt" : alt === "Gemini" ? "is-gemini" : "is-meta"}`} role="img" aria-label={alt as string} style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` }} />
               ))}{" "}

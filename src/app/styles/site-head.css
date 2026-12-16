@@ -2093,3 +2093,6 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 /* Schrift noch dicker: H1/H2 ueberall wie die App, T1-Texte kraeftiger */
 .site-scope main :is(h1, h2), .site-scope .welt-h, .site-scope .vr-h { font-weight: 800 !important; -webkit-text-stroke: .9px currentColor !important; letter-spacing: -.052em !important; }
 .site-scope main .hero-sub, .site-scope main .hero-top p, .site-scope .welt .welt-text p.welt-big { font-weight: 700 !important; -webkit-text-stroke: .35px currentColor; }
+
+/* Schifta-Zeichen vor den KI-Logos im Welt-Text */
+.site-scope .welt .welt-text p.welt-big .welt-logo-schifta { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .22em 0 .04em; vertical-align: -0.2em; object-fit: contain; }
