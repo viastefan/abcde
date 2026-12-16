@@ -2123,3 +2123,14 @@ html.site-authed .site-login-link { display: none !important; }
   .dark .site-scope .welt-kugel .kugel__c { opacity: 1 !important; }
   .dark .site-scope .welt-kugel .kugel__img img { filter: brightness(.92); }
 }
+
+/* Orange raus (Stefan, 16.12.2026): Karte/Ringe in Ink-Grau; Orange nur noch bei Links, und kleiner */
+.site-scope .dk-at, .dk.is-mini .dk-at { fill: color-mix(in srgb, var(--color-ink) 55%, transparent); }
+.dk.is-mini .dk-at { fill: var(--color-ink); opacity: .6; }
+.site-scope .dk-dot { fill: var(--color-ink); }
+.site-scope .dk-ring { stroke: var(--color-ink); }
+.site-scope .ez-leg .is-at { background: color-mix(in srgb, var(--color-ink) 55%, transparent); }
+.site-scope .kugel__c.is-fus .kugel__img { box-shadow: 0 0 0 2.5px var(--color-ink), 0 16px 34px -14px rgba(0, 0, 0, .35); }
+.site-scope .welt-link, .site-scope .welt-acts .welt-link { font-size: 15px !important; font-weight: 650 !important; }
+/* Aven mittig im Cluster (liegt jetzt im Kreis-Feld selbst) */
+.site-scope .welt-kugel .kugel__disc > .welt-iris { left: 50%; top: 50%; }

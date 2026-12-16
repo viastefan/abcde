@@ -74,7 +74,7 @@ const kreiseNormal = baue(false);
 const kreiseLuecke = baue(true);
 
 
-export default function TeamKugel({ bilder, ziehen = false, luecke = false }: { bilder?: readonly string[]; ziehen?: boolean; luecke?: boolean } = {}) {
+export default function TeamKugel({ bilder, ziehen = false, luecke = false, mitte: mitteKnoten }: { bilder?: readonly string[]; ziehen?: boolean; luecke?: boolean; mitte?: React.ReactNode } = {}) {
   const kreise = luecke ? kreiseLuecke : kreiseNormal;
   const ref = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
@@ -252,6 +252,7 @@ export default function TeamKugel({ bilder, ziehen = false, luecke = false }: { 
       aria-label={t("site.menschen.kugel")}
     >
       <div className="kugel__disc">
+        {mitteKnoten}
         {kreise.map((c, i) => (
           <span
             key={i}

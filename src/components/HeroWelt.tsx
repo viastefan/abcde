@@ -43,10 +43,11 @@ export default function HeroWelt() {
         </h2>
         <div className="welt-grid">
           <div className="welt-kugel">
-            <TeamKugel bilder={ORTE} ziehen luecke />
-            <span className="welt-iris" aria-hidden>
-              <span className="welt-iris-core"><Iris state={on ? "generating" : "idle"} tone="farben" size={100} /></span>
-            </span>
+            <TeamKugel bilder={ORTE} ziehen luecke mitte={
+              <span className="welt-iris" aria-hidden>
+                <span className="welt-iris-core"><Iris state="generating" tone="farben" size={100} /></span>
+              </span>
+            } />
           </div>
           <div className="welt-text">
             <p className="welt-big">
