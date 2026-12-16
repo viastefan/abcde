@@ -1597,3 +1597,24 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope main .bu-dots b { width: 6px; height: 6px; border-radius: 99px; background: rgba(20,20,19,.2); transition: width .35s ease, background .35s ease; }
 .site-scope main .bu-dots b.is-on { width: 20px; background: var(--color-ink); }
 @media (prefers-reduced-motion: reduce) { .site-scope main .bu-app, .site-scope main .bu-win { transform: none; opacity: 1; } }
+
+/* ===== Bühne v2: App-Fenster in der Mitte, echte App-Bildschirme als Handys dahinter ===== */
+.site-scope main .bu-canvas, .site-scope main .bu-canvas * { text-align: left; }
+.site-scope main .bu-deck { position: relative; display: flex; align-items: center; justify-content: center; width: min(1240px, 100vw); --ph: min(250px, 24vw, calc((100svh - 360px) * .46)); }
+.site-scope main .bu-app { position: relative; z-index: 3; flex: none; width: min(840px, 78vw, calc((100svh - 330px) * 1.27)); opacity: calc(.15 + .85 * var(--i)); transform: translateY(calc((1 - var(--i)) * 22vh)); }
+.site-scope main .bu-win { box-shadow: 0 60px 110px -40px rgba(20,20,19,.5), 0 0 0 1px rgba(20,20,19,.07); }
+.site-scope main .bu-bar { position: relative; align-items: center; background: linear-gradient(#f4f3f1, #ecebe8); padding: 11px 16px; }
+.site-scope main .bu-bar span { position: absolute; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 650; color: rgba(20,20,19,.45); letter-spacing: -.01em; }
+.site-scope main .bu-bar i:nth-child(1) { background: #ff5f57; } .site-scope main .bu-bar i:nth-child(2) { background: #febc2e; } .site-scope main .bu-bar i:nth-child(3) { background: #28c840; }
+.site-scope main .bu-ph { position: relative; z-index: 1; flex: none; width: var(--ph); aspect-ratio: 780 / 1688; border-radius: calc(var(--ph) * .17); overflow: hidden; background: #fff; border: calc(var(--ph) * .034) solid #151515; box-shadow: 0 50px 80px -34px rgba(20,20,19,.55), 0 0 0 1px rgba(255,255,255,.1) inset; opacity: calc(.1 + .9 * var(--i)); }
+.site-scope main .bu-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.site-scope main .bu-ph-l { margin-right: calc(var(--ph) * -.34); transform: translate(calc((1 - var(--i)) * 14vw), calc((1 - var(--i)) * 26vh + 5vh)) rotate(calc(-7deg + (1 - var(--i)) * 14deg)) scale(.9); }
+.site-scope main .bu-ph-r { margin-left: calc(var(--ph) * -.34); transform: translate(calc((1 - var(--i)) * -14vw), calc((1 - var(--i)) * 26vh + 5vh)) rotate(calc(7deg - (1 - var(--i)) * 14deg)) scale(.9); }
+.site-scope main .bu-cap span { font-size: clamp(17px, 1.7vw, 22px); }
+@media (max-width: 760px) {
+  .site-scope main .bu-deck { --ph: min(34vw, calc((100svh - 380px) * .46)); }
+  .site-scope main .bu-app { width: min(88vw, calc((100svh - 330px) * 1.27)); }
+  .site-scope main .bu-ph-l { margin-right: calc(var(--ph) * -.78); }
+  .site-scope main .bu-ph-r { margin-left: calc(var(--ph) * -.78); }
+}
+.dark .site-scope main .bu-bar, .site-scope.dark main .bu-bar { background: linear-gradient(#2a2a2c, #232325); }

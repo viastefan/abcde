@@ -9,7 +9,7 @@ import AppSzene from "./AppSzene";
  * Beim Scrollen fährt die App aus der Tiefe hoch und richtet sich auf, danach
  * wechselt sie von Szene zu Szene. Nur Überschrift, App und eine kurze Bildunterschrift.
  */
-export default function BuehneApp({ k, ids }: { k: "admin" | "worker"; ids: string[] }) {
+export default function BuehneApp({ k, ids, phones }: { k: "admin" | "worker"; ids: string[]; phones: [string, string] }) {
   const { t } = useT();
   const box = useRef<HTMLElement>(null);
   const [aktiv, setAktiv] = useState(0);
@@ -45,11 +45,15 @@ export default function BuehneApp({ k, ids }: { k: "admin" | "worker"; ids: stri
           {t(`site.szenen.${k}.h2a`)}
           <span>{t(`site.szenen.${k}.h2b`)}</span>
         </h2>
-        <div className="bu-app">
-          <div className="bu-win">
-            <div className="bu-bar" aria-hidden><i /><i /><i /></div>
-            <div className="bu-canvas"><AppSzene id={ids[aktiv]} /></div>
+        <div className="bu-deck">
+          <div className="bu-ph bu-ph-l" aria-hidden><img src={`/screens/${phones[0]}.png`} alt="" loading="lazy" draggable={false} /></div>
+          <div className="bu-app">
+            <div className="bu-win">
+              <div className="bu-bar" aria-hidden><i /><i /><i /><span>Schifta</span></div>
+              <div className="bu-canvas"><AppSzene id={ids[aktiv]} /></div>
+            </div>
           </div>
+          <div className="bu-ph bu-ph-r" aria-hidden><img src={`/screens/${phones[1]}.png`} alt="" loading="lazy" draggable={false} /></div>
         </div>
         <div className="bu-cap" aria-hidden>
           <span key={ids[aktiv]}>{t(`site.szene.${ids[aktiv]}`)}</span>

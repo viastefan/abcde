@@ -30,8 +30,8 @@ const AUFTRAGNEHMER: Thema[] = [
 export function SiteBuehnen() {
   return (
     <div id="funktionen" className="scroll-mt-28">
-      <BuehneApp k="admin" ids={ADMIN.map((x) => x.id)} />
-      <BuehneApp k="worker" ids={AUFTRAGNEHMER.map((x) => x.id)} />
+      <BuehneApp k="admin" ids={ADMIN.map((x) => x.id)} phones={["kalender", "admin-heute"]} />
+      <BuehneApp k="worker" ids={AUFTRAGNEHMER.map((x) => x.id)} phones={["aufgaben", "fortschritt"]} />
     </div>
   );
 }
