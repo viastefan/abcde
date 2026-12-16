@@ -3,7 +3,7 @@
 import MailAnfrage from "./MailAnfrage";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { EINRICHTUNG_EUR, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro, proKopf, type TarifId } from "@/lib/tarif";
+import { EINRICHTUNG_EUR, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro, monatspreis, proKopf, type TarifId } from "@/lib/tarif";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -18,11 +18,19 @@ const TOKEN = { free: "{free}", team: "{plus}", ultra: "{ultra}" } as const;
 const nb = (x: string) => x.replace(/ (€|%)/g, "\u00A0$1").replace(/(\d) (je|pro) /g, "$1 $2 ");
 
 export default function PreisText() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const wrap = useRef<HTMLDivElement>(null);
   const [offen, setOffen] = useState<TarifId | null>(null);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const zu = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const BSP: Record<string, { kopf: string; fuss: string }> = {
+    de: { kopf: "Beispiel: 10 Mitarbeiter im Monat", fuss: "Preise aus der Preisliste, ohne Einrichtung." },
+    en: { kopf: "Example: 10 employees per month", fuss: "Prices from the price list, excluding setup." },
+    pl: { kopf: "Przykład: 10 pracowników miesięcznie", fuss: "Ceny z cennika, bez wdrożenia." },
+    ru: { kopf: "Пример: 10 сотрудников в месяц", fuss: "Цены из прайса, без настройки." },
+  };
+  const bsp = BSP[lang as string] || BSP.de;
 
   const label = (id: TarifId) =>
     id === "free" ? t("site.preis3.free") : t(id === "team" ? "site.preis3.plus" : "site.preis3.ultra", { p: euro(proKopf(id) ?? 0) });
@@ -112,9 +120,23 @@ export default function PreisText() {
           </p>
           {offen && karte(offen)}
         </div>
-        <figure className="pt-bild">
-          <img src="/photos/portrait-kraft-1.jpg" alt="Lächelnde Reinigungskraft in dunkler Arbeitskleidung mit Sprühflasche" width={1600} height={2400} loading="lazy" decoding="async" />
+        <div className="pt-duo">
+          <figure className="pt-bild pt-bild-a">
+            <img src="/photos/portrait-kraft-1.jpg" alt="Lächelnde Reinigungskraft in dunkler Arbeitskleidung mit Sprühflasche" width={1600} height={2400} loading="lazy" decoding="async" />
         </figure>
+          <figure className="pt-bild pt-bild-b" style={{ backgroundImage: "url(/photos/reinigungswagen-1.jpg)" }} aria-label={bsp.kopf}>
+            <div className="pt-glas">
+              <p className="pt-glas-k">{bsp.kopf}</p>
+              {(["free", "team", "ultra"] as TarifId[]).map((id) => (
+                <p key={id} className="pt-glas-z">
+                  <span>{TARIFE[id].name}</span>
+                  <b>{id === "free" ? "0 €" : `${euro(monatspreis(id, 10))}`}</b>
+                </p>
+              ))}
+              <p className="pt-glas-f">{bsp.fuss}</p>
+            </div>
+          </figure>
+        </div>
         <MailAnfrage />
       </div>
     </section>
