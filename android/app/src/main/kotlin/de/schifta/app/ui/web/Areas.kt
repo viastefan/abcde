@@ -22,7 +22,7 @@ enum class Area(
     WALK("walk", R.string.area_walk, R.drawable.i3d_rundgang, "section=walk", null),
     INSPECTIONS("inspections", R.string.area_inspections, R.drawable.i3d_kontrolle, "section=inspections", null),
     KEYS("keys", R.string.area_keys, R.drawable.i3d_schluessel, "section=keys", "section=keys"),
-    DEVICES("devices", R.string.area_devices, R.drawable.i3d_geraet, "section=devices", "section=devices"),
+    DEVICES("devices", R.string.area_devices, R.drawable.i3d_wischmop, "section=devices", "section=devices"),
     MATERIALS("materials", R.string.area_materials, R.drawable.i3d_putzmittel, "section=materials", "section=materials"),
     FORMS("forms", R.string.area_forms, R.drawable.i3d_freigabe, "section=forms", "section=forms"),
 

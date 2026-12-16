@@ -6,7 +6,6 @@ import androidx.annotation.StringRes
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -34,8 +33,24 @@ class RundgangTest {
 
     private fun s(@StringRes id: Int): String = context.getString(id)
 
-    private fun find(text: String, wait: Long = 20_000): UiObject2? =
-        device.wait(Until.findObject(By.text(text)), wait) ?: device.findObject(By.desc(text))
+    /** Ab Android 14 merkt sich das Testwerkzeug alte Bildschirme. Vor jedem Suchen vergessen. */
+    private fun fresh() {
+        if (Build.VERSION.SDK_INT >= 34) InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+    }
+
+    private fun look(text: String): UiObject2? {
+        fresh()
+        return device.findObject(By.text(text)) ?: device.findObject(By.desc(text))
+    }
+
+    private fun find(text: String, wait: Long = 20_000): UiObject2? {
+        val end = System.currentTimeMillis() + wait
+        while (true) {
+            look(text)?.let { return it }
+            if (System.currentTimeMillis() > end) return null
+            Thread.sleep(300)
+        }
+    }
 
     /** Der Emulator selbst hängt manchmal („System UI reagiert nicht"): warten, nicht schließen. */
     private fun calm() {
@@ -60,18 +75,29 @@ class RundgangTest {
         device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), 0.5f, 70)
     }
 
-    /** Nach unten suchen, dann antippen. */
+    /** Nach unten suchen. Was unter der Leiste liegt, zählt noch nicht. */
     private fun reach(text: String): UiObject2? {
-        repeat(9) {
-            device.findObject(By.text(text))?.let { o ->
-                if (o.visibleCenter.y < device.displayHeight * 0.88) return o
+        find(text, 4_000)
+        repeat(12) {
+            look(text)?.let { o ->
+                val y = runCatching { o.visibleCenter.y }.getOrDefault(Int.MAX_VALUE)
+                if (y < device.displayHeight * 0.9) return o
             }
-            val list = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() } ?: return find(text, 3_000)
-            list.setGestureMargin(device.displayHeight / 8)
-            list.scroll(Direction.DOWN, 0.6f)
-            device.waitForIdle(1_500)
+            // Einfache Wischgeste: klappt in Listen, Seiten und Fenstern gleich.
+            val x = device.displayWidth / 2
+            device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 4 / 10, 25)
+            Thread.sleep(700)
         }
-        return device.findObject(By.text(text))
+        return look(text)
+    }
+
+    /** Antippen, bis es wirkt: ein Tipp mitten im Drehen oder Neuzeichnen geht auch beim Menschen ins Leere. */
+    private fun tapUntil(tap: String, then: String) {
+        repeat(3) {
+            runCatching { (device.findObject(By.desc(tap)) ?: need(tap)).click() }
+            if (find(then, 12_000) != null) return
+        }
+        need(then)
     }
 
     @Before
@@ -134,6 +160,7 @@ class RundgangTest {
             var texts = 0
             for (i in 0 until 25) {
                 if (device.hasObject(By.text(s(R.string.web_missing))) || device.hasObject(By.text(s(R.string.error_network)))) break
+                fresh()
                 texts = device.findObject(By.clazz("android.webkit.WebView"))?.findObjects(By.text(Pattern.compile("(?s).*\\S.*")))?.size ?: 0
                 if (texts >= 3) break
                 Thread.sleep(1_000)
@@ -155,19 +182,22 @@ class RundgangTest {
     fun mitarbeiter() {
         demo(R.string.demo_as_worker)
         // Schicht: starten ohne Standort, Pause, weiter, beenden.
-        need(s(R.string.start_shift)).let { device.findObject(By.desc(s(R.string.start_shift)))?.click() ?: it.click() }
-        find(s(R.string.location_decline), 6_000)?.click()
-        need(s(R.string.pause), 30_000).click()
-        photo("ma-laeuft")
-        need(s(R.string.resume), 30_000).click()
+        need(s(R.string.start_shift))
+        (device.findObject(By.desc(s(R.string.start_shift))) ?: need(s(R.string.start_shift))).click()
+        // Auf kleinen Bildschirmen steht die Taste weiter unten.
+        if (find(s(R.string.location_title), 8_000) != null) reach(s(R.string.location_decline))?.click()
         need(s(R.string.pause), 30_000)
+        photo("ma-laeuft")
+        tapUntil(s(R.string.pause), s(R.string.resume))
+        photo("ma-pause")
+        tapUntil(s(R.string.resume), s(R.string.pause))
         // Drehen darf nichts verlieren.
         device.setOrientationLeft()
         Thread.sleep(2_000)
         photo("ma-quer")
         device.setOrientationNatural()
         Thread.sleep(1_500)
-        need(s(R.string.end_shift)).click()
+        tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
         (reach(s(R.string.end_now)) ?: need(s(R.string.end_now))).click()
         need(s(R.string.start_shift), 30_000)
         photo("ma-fertig")
@@ -193,7 +223,11 @@ class RundgangTest {
     private fun chat(prefix: String) {
         need(s(R.string.tab_chat)).click()
         Thread.sleep(2_000)
-        val row = device.findObjects(By.clickable(true)).firstOrNull { it.visibleBounds.top > device.displayHeight / 6 && it.visibleBounds.width() > device.displayWidth / 2 }
+        fresh()
+        val row = device.findObjects(By.clickable(true)).firstOrNull { o ->
+            val box = runCatching { o.visibleBounds }.getOrNull()
+            box != null && box.top > device.displayHeight / 10 && box.width() > device.displayWidth / 2
+        }
         if (row == null) {
             problems += "$prefix: kein Gespräch"
             return
@@ -201,7 +235,7 @@ class RundgangTest {
         row.click()
         Thread.sleep(2_500)
         photo("$prefix-gespraech")
-        find(s(R.string.rules_ok), 3_000)?.click()
+        find(s(R.string.rules_ok), 5_000)?.click()
         val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), 15_000)
         if (field == null) {
             problems += "$prefix: kein Eingabefeld"
@@ -215,6 +249,6 @@ class RundgangTest {
             if (!device.hasObject(By.text("Hallo vom Prüfstand"))) problems += "$prefix: Nachricht nicht zu sehen"
         }
         device.findObject(By.desc(s(R.string.close)))?.click()
-        device.wait(Until.hasObject(By.text(s(R.string.tab_today))), 8_000)
+        find(s(R.string.tab_today), 8_000)
     }
 }

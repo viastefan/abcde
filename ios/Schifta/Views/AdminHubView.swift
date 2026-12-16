@@ -41,7 +41,7 @@ struct AdminHubView: View {
                 Row(icon: "i3d-vertrag", title: T("Verträge"), destination: AnyView(ContractsNativeView())),
                 Row(icon: "i3d-rechnung", title: T("Rechnungen"), destination: AnyView(InvoicesNativeView())),
                 Row(icon: "i3d-dokumente", title: T("Dokumente"), destination: AnyView(DocumentsNativeView())),
-                Row(icon: "i3d-geraet", title: T("Geräte"), destination: AnyView(DevicesNativeView())),
+                Row(icon: "i3d-wischmop", title: T("Geräte"), destination: AnyView(DevicesNativeView())),
                 Row(icon: "i3d-chat", title: T("KI verbinden"), destination: AnyView(ConnectorsNativeView())),
                 Row(icon: "i3d-einstellungen", title: T("Firma"), destination: AnyView(CompanyNativeView())),
             ]),

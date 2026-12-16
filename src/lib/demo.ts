@@ -466,8 +466,19 @@ export async function claimDemoRoom(): Promise<string> {
     await updateJson<Room>(roomPath(r.room), (cur) => ((won = Boolean(cur?.ready)) ? { room: r.room, usedAt: Date.now() } : undefined));
     if (won) return r.room;
   }
-  const got = pick(all.filter((r) => !r.busy || Date.now() - r.busy > 120_000)) || pick(all);
-  await putJson(roomPath(got.room), { room: got.room, usedAt: Date.now() });
+  // Keiner fertig: den am längsten unbenutzten nehmen. Auch hier gewinnt genau einer,
+  // sonst landen zwei Besucher im selben Raum und stören einander.
+  const free = all.filter((r) => !r.busy || Date.now() - r.busy > 120_000).sort((a, b) => a.usedAt - b.usedAt);
+  let got: Room | undefined;
+  for (const r of free) {
+    let won = false;
+    await updateJson<Room>(roomPath(r.room), (cur) => ((won = (cur?.usedAt || 0) === r.usedAt) ? { room: r.room, usedAt: Date.now() } : undefined));
+    if (won) {
+      got = r;
+      break;
+    }
+  }
+  got ||= pick(all);
   if (got.usedAt && Date.now() - got.usedAt > ROOM_MS) await wipeRoom(got.room);
   return got.room;
 }

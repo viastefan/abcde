@@ -1,6 +1,6 @@
 # Schifta für Android: Google Play
 
-Stand: 13.12.2026. Dieses Dokument beschreibt, was die App wirklich tut, und was davon in die
+Stand: 16.12.2026. Dieses Dokument beschreibt, was die App wirklich tut, und was davon in die
 Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 
 ## 1. Eckdaten
@@ -9,13 +9,14 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 |---|---|
 | App-Name | Schifta |
 | Paketname (applicationId) | `de.schifta.app` (Debug: `de.schifta.app.debug`) |
-| minSdk / targetSdk / compileSdk | 26 / 35 / 35 |
+| minSdk / targetSdk / compileSdk | 26 / 36 / 36 (36 ist seit 31.08.2026 Pflicht für neue Apps) |
 | Version | 1.0.0 (versionCode 1) |
 | Kategorie | Büro / Produktivität (Vorschlag: „Business“) |
 | Sprachen | Deutsch (Standard), Englisch, Polnisch, Russisch |
 | Datenschutzerklärung | https://www.schifta.de/datenschutz |
 | Konto löschen (Web) | https://www.schifta.de/konto-loeschen |
 | Support-Adresse | stefandirnberger@viawen.com (aus dem Impressum der Web-App) |
+| Store-Texte und Bilder | `android/store/` |
 | Werbung | keine |
 | In-App-Käufe | keine |
 
@@ -26,10 +27,9 @@ Play Console gehört. Am Ende steht ehrlich, was nicht geprüft werden konnte.
 | `INTERNET` | Verbindung zum Schifta-Server | immer |
 | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` | ein einzelner Standort beim Start und beim Ende einer Schicht | nur im Vordergrund, nur nach eigener Erklär-Seite und Zustimmung |
 
-Nicht angefordert: Hintergrund-Standort, Kamera, Medien/Speicher, Kontakte, Benachrichtigungen,
-exakte Alarme, `QUERY_ALL_PACKAGES`. Die App lädt keine Fotos hoch und braucht darum auch keinen
-Foto-Zugriff; kommt das später dazu, dann über den System-Foto-Picker (`PickVisualMedia`), nie über
-`READ_MEDIA_IMAGES`.
+Nicht angefordert: Hintergrund-Standort, Kamera, Mikrofon, Medien/Speicher, Kontakte, Benachrichtigungen,
+exakte Alarme, `QUERY_ALL_PACKAGES`. Fotos kommen über die Foto-Auswahl von Android (`PickVisualMedia`) oder
+die Kamera-App des Handys (`ACTION_IMAGE_CAPTURE`), beides ohne eigene Rechte.
 
 ## 3. Datensicherheit (Formular „Data safety“)
 
@@ -51,17 +51,21 @@ Datenschutzerklärung prüfen (siehe Abschnitt 11).
 | Standort → Genauer Standort | ein Punkt bei Schichtstart und Schichtende (Breite, Länge, Genauigkeit) | ja | freiwillig | App-Funktion (Nachweis des Einsatzorts für die Firma) |
 | Standort → Ungefährer Standort | wie oben, wenn nur „ungefähr“ erlaubt wird | ja | freiwillig | App-Funktion |
 | Nachrichten → Andere In-App-Nachrichten | Chat-Nachrichten im Team | ja | freiwillig | App-Funktion |
+| Fotos und Videos → Fotos, Videos | Anhänge im Chat, Fotos zu Objekt, Gerät, Kontrolle, Schaden, Profilbild | ja | freiwillig | App-Funktion |
+| Dateien und Dokumente | Anhänge im Chat, Dokumente und Krankmeldungen, die jemand selbst hochlädt | ja | freiwillig | App-Funktion |
+| Finanzdaten → Andere Finanzdaten | Stundenlohn, Verdienst, Vertrag und Rechnungen der Firma | ja | Pflicht, wenn die Firma es nutzt | App-Funktion |
+| Gesundheit → Gesundheitsdaten | nur dass jemand krank ist und von wann bis wann; Foto der Krankmeldung, wenn selbst hochgeladen | ja | freiwillig | App-Funktion |
 | App-Aktivität → Andere von Nutzern erstellte Inhalte | Arbeitszeiten (Start, Pausen, Ende), Notiz und Zustand am Schichtende, abgehakte Aufgaben | ja | Pflicht für die Kernfunktion | App-Funktion |
 
-Nicht erhoben: Finanzdaten, Gesundheitsdaten, Kontakte, Fotos/Videos, Audio, Dateien, Kalender,
-Web-Verlauf, Geräte-IDs oder Werbe-ID, Diagnose- und Absturzdaten.
+Nicht erhoben: Zahlungsdaten, Kontakte, Audio, Kalender des Handys, Web-Verlauf, Geräte-IDs oder Werbe-ID,
+Diagnose- und Absturzdaten.
 
 Alle Daten sind mit dem Konto verknüpft („linked to the user“). Nichts davon dient Werbung oder Tracking.
 
 **Auf dem Gerät gespeichert:** das Sitzungs-Cookie (AES-GCM mit einem Schlüssel aus dem Android Keystore),
 ein Zwischenspeicher der zuletzt geladenen Listen (`files/state/*.json`, privat), Einstellungen
 (Darstellung, Standort-Wahl). Geräte-Backup ist aus (`allowBackup=false`, dazu Ausschluss-Regeln).
-Abmelden und Konto löschen leeren Cookie und Zwischenspeicher.
+Abmelden und Konto löschen leeren Cookie, Zwischenspeicher, Chat-Fotos und die Daten der eingebetteten Bereiche.
 
 ## 4. Standort: Offenlegung („Prominent disclosure“)
 
@@ -95,10 +99,15 @@ Start und Ende am Einsatzort waren. Die Freigabe ist freiwillig.“
 ## 6. Inhalte von Nutzern (Chat)
 
 Der Chat läuft nur innerhalb einer Firma, zwischen Menschen, die dort eingeladen wurden (kein offener
-Bereich, keine Fremden). Langes Drücken auf eine Nachricht öffnet „Nachricht melden“: eine vorbereitete
-E-Mail an die Support-Adresse mit Absender, Zeit, Kennung und Text der Nachricht. Eine Melde-API gibt es
-auf dem Server nicht. **Nicht vorhanden:** Nutzer blockieren, Nutzungsbedingungen mit Zustimmung vor dem
-ersten Chat. Bei der Einstufung der Inhalte „Nutzer können miteinander kommunizieren: ja“ angeben.
+Bereich, keine Fremden). Alles, was Google für Inhalte von Nutzern verlangt, ist in der App:
+
+- **Regeln vor der ersten Nachricht:** ohne „Einverstanden“ gibt es kein Eingabefeld.
+- **Melden:** lange auf eine Nachricht drücken, Grund wählen. Die Leitung entscheidet in der App, geht es um
+  die einzige Leitung, bekommt es der Schifta-Support (`POST /api/chat/safety`).
+- **Blockieren:** lange auf eine Nachricht drücken. Wirkt in beide Richtungen, in Gruppen verschwindet die Person.
+- **Entfernen:** die Leitung löscht gemeldete Nachrichten für alle.
+
+Bei der Einstufung „Nutzer können miteinander kommunizieren: ja“ angeben.
 
 ## 7. Einstufung, Zielgruppe, Erklärungen
 
@@ -158,7 +167,7 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 
 | Anforderung | Umsetzung |
 |---|---|
-| Ziel-API 35 | `app/build.gradle.kts` (`targetSdk = 35`) |
+| Ziel-API 36 | `app/build.gradle.kts` (`targetSdk = 36`) |
 | Nur genutzte Berechtigungen | `app/src/main/AndroidManifest.xml` |
 | Kein Hintergrund-Standort, keine exakten Alarme, kein `QUERY_ALL_PACKAGES` | `AndroidManifest.xml` (`<queries>` nur für https, PDF, mailto) |
 | Standort-Offenlegung vor dem System-Dialog, App ohne Standort voll nutzbar | `ui/home/LocationGate.kt`, `core/LocationProvider.kt`, Texte `location_*` |
@@ -167,7 +176,8 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 | Datenschutz vor der Anmeldung und in den Einstellungen | `ui/auth/AuthFlow.kt` (Startseite), `ui/settings/SettingsPage.kt` |
 | Daten-Export | `ui/settings/SettingsPage.kt`, `ApiClient.exportMyData`, FileProvider |
 | Keine Preise, keine Kauf-Links | `SettingsPage.kt` (nur Text `plan_managed`) |
-| Chat-Inhalte melden | `ui/chat/ChatScreens.kt`, `ui/Intents.kt` (`mailSupport`) |
+| Chat: Regeln, Melden, Blockieren, Entfernen | `ui/chat/ChatParts.kt`, `ui/chat/ChatScreens.kt`, `lib/chat-safety.ts` |
+| Eingebettete Bereiche nur von der eigenen Adresse, fremde Links im Browser | `ui/web/WebArea.kt` |
 | Kein Geräte-Backup der Sitzung | `AndroidManifest.xml` (`allowBackup=false`), `res/xml/data_extraction_rules.xml`, `backup_rules.xml` |
 | Kein Klartext-Verkehr | `res/xml/network_security_config.xml`, `usesCleartextTraffic=false` |
 | Sitzung verschlüsselt gespeichert | `core/SessionStore.kt` |
@@ -177,28 +187,21 @@ Die Anleitung auf Englisch einreichen (die Prüfer lesen Englisch):
 | Edge-to-edge (Pflicht ab API 35) | `MainActivity.kt` (`enableEdgeToEdge`), Insets in `ui/components/Components.kt` und `ui/Root.kt` |
 | Barrierefreiheit: Schriftgröße des Geräts, Beschreibungen für Zeichen-Tasten | `ui/theme/Theme.kt` (sp), `contentDescription` in den Ansichten |
 
-## 11. Nicht geprüft (ehrlich)
+## 11. Geprüft und nicht geprüft
 
-- **Nicht mit dem Android SDK gebaut.** In der Schreib-Umgebung war kein SDK vorhanden und `dl.google.com`
-  nicht erreichbar; `./gradlew assembleDebug` scheiterte schon beim Laden des Android-Gradle-Plugins.
-  Ersatzprüfung: der gesamte Kotlin-Code wurde mit Kotlin 2.0.21 (samt Compose- und Serialisierungs-Plugin)
-  gegen Compose Multiplatform 1.7.3 und die Android-15-Plattformklassen übersetzt; AndroidX-Teile, die es
-  dort nicht gibt (Activity, AppCompat, Navigation, Lifecycle, Play-Dienste Standort), waren von Hand
-  nachgebildet. Ergebnis: fehlerfrei. Das beweist Syntax und Typen, nicht den echten Build.
-- Ressourcen (aapt2), Manifest-Zusammenführung, Lint und R8 liefen nie. Die XML-Dateien sind nur auf
-  Wohlgeformtheit und auf aufgelöste Verweise geprüft.
-- **Kein Lauf auf Gerät oder Emulator.** Abstände, Insets, Tastatur, Dunkelmodus, große Schrift und
-  TalkBack sind ungeprüft.
-- **Nicht gegen den Live-Server getestet** (der Host war aus der Schreib-Umgebung gesperrt). Alle Anfragen
-  sind aus dem Code der API-Routen abgeleitet, nicht aus echten Antworten.
-- Die Web-Seiten `/datenschutz`, `/impressum`, `/konto-loeschen` wurden nicht im Browser geöffnet;
-  `/konto-loeschen` existiert als Route im Repository. Ob die Datenschutzerklärung die Android-App, den
-  Standort und die Auftragsverarbeiter (Hoster, Mail-Versand) nennt, muss ein Mensch prüfen.
+**Geprüft bei jeder Änderung** (GitHub, `.github/workflows/android.yml`):
+
+- Debug- und Release-Build mit R8, Lint ohne Fehler.
+- `RundgangTest.kt` bedient die App im Emulator auf Android 8, 11, 14 und 16 mit dem Demo-Konto gegen den
+  echten Server: Schicht starten, Pause, weiter, beenden, drehen, alle Reiter, Chat mit Regeln, alle Bereiche,
+  abmelden. Bilder davon liegen auf dem Zweig `pruefstand`.
+
+**Noch nicht geprüft:**
+
+- Ein echtes Handy, besonders Samsung, Xiaomi und Huawei. Vor dem Einreichen einmal den Release-Build auf
+  mindestens zwei Geräten durchgehen (Standort, Kamera, PDF öffnen).
+- TalkBack und sehr große Schrift von Hand.
 - Polnische und russische Texte sind nicht von Muttersprachlern gelesen.
-- Das Icon stammt aus dem iOS-Icon (weißes Zeichen auf Blau `#2563EB`), nur in einer Dichte (xxxhdpi,
-  Android skaliert). Das Play-Icon 512 × 512 und die Store-Grafiken fehlen noch.
-- Die Schrift ist die System-Schrift; die Hausschrift der Web-App liegt nicht als Datei im Repository.
-- Chat: kein Blockieren von Personen, keine Melde-API (nur E-Mail). Für einen geschlossenen Firmen-Chat
-  vermutlich ausreichend, eine Rückfrage der Prüfung ist möglich.
-- Die Angabe zu 12 Testern und 14 Tagen entspricht Googles Regel für neue private Konten nach meinem
-  Wissensstand; vor dem Einreichen in der Play Console gegenlesen.
+- Push gibt es auf Android noch nicht (braucht ein Firebase-Projekt von Stefan).
+- Die Datenschutzerklärung muss ein Mensch gegen Abschnitt 3 lesen.
+- 12 Tester und 14 Tage für neue private Konten: vor dem Einreichen in der Play Console gegenlesen.

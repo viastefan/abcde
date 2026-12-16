@@ -1,11 +1,12 @@
 # Schifta für Android
 
 Native Android-App (Kotlin, Jetpack Compose). Sie spricht dieselbe HTTP-API wie die Web-App
-(`https://cleum.vercel.app`), kein WebView.
+(`https://www.schifta.de`). Schicht, Aufgaben, Plan, Chat und Eingang sind nativ, alle weiteren Bereiche
+kommen eingebettet aus der Web-App (`ui/web/`), damit sie immer auf demselben Stand sind.
 
 ## Voraussetzungen
 
-- Android Studio (Ladybug oder neuer) mit Android SDK 35
+- Android Studio (Ladybug oder neuer) mit Android SDK 36
 - JDK 17 oder 21 (das mitgelieferte JDK von Android Studio reicht)
 
 ## Öffnen und starten
@@ -44,6 +45,7 @@ app/src/main/kotlin/de/schifta/app/
                                    Cache (zuerst der gemerkte Stand, dann frisch), Settings, LocationProvider
   ui/theme/                        Farben und Schrift (hell und dunkel, keine dynamischen Farben)
   ui/components/                   Tasten, Karten, Sheet, Listen-Gerüst
+  ui/web/                          alle weiteren Bereiche (Areas.kt = Liste, WebArea.kt = Ansicht)
   ui/auth, home, tasks, plan, chat, inbox, times, admin, settings
 app/src/main/res/                  Texte (de, en, pl, ru), Icon, XML-Regeln
 tools/strings.py                   Quelle aller Texte; schreibt die vier strings.xml

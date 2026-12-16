@@ -1,5 +1,7 @@
 package de.schifta.app.ui.web
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -29,9 +31,12 @@ import de.schifta.app.ui.components.SectionTitle
 import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.theme.Schifta
 
-/** Zeile mit dem 3D-Zeichen des Bereichs. */
 @Composable
-fun AreaRow(area: Area, onClick: () -> Unit) {
+fun AreaRow(area: Area, onClick: () -> Unit) = IconRow(area.icon, area.title, onClick)
+
+/** Zeile mit 3D-Zeichen: überall gleich, für Bereiche und für eigene Seiten. */
+@Composable
+fun IconRow(@DrawableRes icon: Int, @StringRes title: Int, onClick: () -> Unit) {
     val c = Schifta.colors
     Row(
         modifier = Modifier
@@ -41,9 +46,9 @@ fun AreaRow(area: Area, onClick: () -> Unit) {
             .padding(horizontal = 18.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(painterResource(area.icon), contentDescription = null, modifier = Modifier.size(38.dp))
+        Image(painterResource(icon), contentDescription = null, modifier = Modifier.size(38.dp))
         Spacer(Modifier.width(16.dp))
-        Text(stringResource(area.title), style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.weight(1f))
+        Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = c.ink, modifier = Modifier.weight(1f))
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = c.faint, modifier = Modifier.size(22.dp))
     }
 }

@@ -62,7 +62,6 @@ import de.schifta.app.core.Shift
 import de.schifta.app.ui.MainViewModel
 import de.schifta.app.ui.components.Avatar
 import de.schifta.app.ui.components.PauseGlyph
-import de.schifta.app.ui.components.NavRow
 import de.schifta.app.ui.components.Pill
 import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.QuietButton
@@ -77,6 +76,7 @@ import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.web.Area
 import de.schifta.app.ui.web.AreaRow
+import de.schifta.app.ui.web.IconRow
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -155,7 +155,7 @@ fun TodayScreen(vm: MainViewModel, profile: ProfileResponse, onSettings: () -> U
             VSpace(28.dp)
             RowGroup {
                 listOf(Area.OBJECTS, Area.EARNINGS, Area.ABSENCES, Area.MATERIALS).forEach { area -> AreaRow(area) { onArea(area) } }
-                NavRow(stringResource(R.string.hub_title), onHub)
+                IconRow(R.drawable.i3d_home, R.string.hub_title, onHub)
             }
         }
     }

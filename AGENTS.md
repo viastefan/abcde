@@ -270,3 +270,13 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - **Zeichen im Kopf des Objekts** (iOS): Tippen öffnet `SiteLookSheet`. Die Wahl gilt sofort, gespeichert wird beim Schließen, bei Fehler zurück auf den alten Stand.
 - **Chat sicher** (16.12.2026, `lib/chat-safety.ts`, `ChatSafety.tsx`, `ChatSafety.swift`): Regeln, Melden, Blockieren, Entfernen. Jeder neue Weg, eine Direktnachricht zu schicken, ruft vorher `talkStop`. Wer gemeldet wurde, sieht die Meldung nie.
 - **Adresse der Apps ist `https://www.schifta.de`** (mit www, die Adresse ohne leitet weiter und verliert Sitzung und POST). iOS und Desktop nehmen die alte Anmeldung von cleum.vercel.app einmal mit.
+
+## Je Plattform richtig (Stefan, 16.12.2026)
+Eine Logik, ein Server, aber jede App verhält sich wie ihr Gerät es erwartet.
+- **Prüfstand:** `.github/workflows/ios.yml` baut die iPhone-App mit Xcode 26, `android.yml` baut Android, prüft mit Lint und lässt `RundgangTest.kt` die App auf Android 8, 11, 14 und 16 wirklich bedienen. Bilder davon: Zweig `pruefstand`. Nichts gilt als fertig, bevor beide grün sind.
+- **iPhone:** alles nativ, kein Web-Fenster. **Android:** tägliche Dinge nativ, der Rest eingebettet über `ui/web/WebArea.kt` (`/app?embed=1&thema=…`). Ein neuer Bereich kommt in `Areas.kt` und `SECTION_TITLES`. **Mac/Windows:** die Web-App im Fenster (`desktop/`).
+- **Android:** Zurück geht erst in der Seite zurück, dann schließt es sie. Keine Kamera-, Medien- oder Hintergrund-Rechte. Ziel-API 36 ist Pflicht. Handys ohne Google-Dienste bekommen den Standort vom Gerät selbst.
+- **Standort:** Fake-GPS geht auf beiden Handys gekennzeichnet mit (`simulated`).
+- **Abmelden:** eine einzelne 401 meldet niemanden ab, erst eine zweite Nachfrage bestätigt es (iOS `confirmSignedOut`, Android `confirmLost`).
+- **Speicher (`lib/store.ts`):** „gibt es nicht" (null) und „gerade nicht lesbar" (Fehler nach drei Versuchen) sind zweierlei. Nie einen Lesefehler zu null machen, sonst überschreibt die nächste Änderung echte Daten.
+- Tarife und Preise zeigt keine Handy-App, beide Stores verlangen das.

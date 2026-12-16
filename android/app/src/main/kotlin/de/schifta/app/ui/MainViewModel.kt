@@ -23,6 +23,7 @@ import de.schifta.app.core.Fmt
 import de.schifta.app.core.NotificationsResponse
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.core.ScheduleEntry
+import de.schifta.app.core.ServerClock
 import de.schifta.app.core.Shift
 import de.schifta.app.core.Task
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
@@ -83,12 +85,23 @@ class Resource<T>(
     val error: StateFlow<UiText?> = _error.asStateFlow()
     private var job: Job? = null
 
+    /** Zählt jede Änderung. Eine Antwort, die vor einem Tipp losging, darf ihn nicht wieder rückgängig machen. */
+    private var version = 0
+
     fun refresh() {
         if (job?.isActive == true) return
         job = scope.launch {
             _loading.value = true
             try {
-                set(fetch())
+                var tries = 0
+                while (true) {
+                    val before = version
+                    val fresh = fetch()
+                    if (version == before || ++tries >= 3) {
+                        set(fresh)
+                        break
+                    }
+                }
                 _error.value = null
             } catch (e: ApiException) {
                 _error.value = e.toUiText()
@@ -99,6 +112,7 @@ class Resource<T>(
     }
 
     fun set(value: T) {
+        version++
         _data.value = value
         scope.launch(Dispatchers.IO) { cache.write(key, serializer, value) }
     }
@@ -143,10 +157,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _thread = MutableStateFlow<ChatThread?>(null)
     val thread: StateFlow<ChatThread?> = _thread.asStateFlow()
     private var threadEmail: String? = null
+    private var threadVersion = 0
 
     init {
         createResources()
-        api.onSessionLost = { viewModelScope.launch { dropSession(R.string.session_expired) } }
+        api.onSessionLost = { viewModelScope.launch { confirmLost() } }
         start()
     }
 
@@ -193,6 +208,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun retryStart() {
         _session.value = SessionState.Loading
         viewModelScope.launch { loadProfile(showUnreachable = true) }
+    }
+
+    private var confirming = false
+
+    /** Eine einzelne Absage des Servers meldet niemanden ab: erst wenn eine zweite Nachfrage sie bestätigt. */
+    private suspend fun confirmLost() {
+        if (confirming || _session.value is SessionState.SignedOut) return
+        confirming = true
+        try {
+            delay(1_200)
+            val gone = try {
+                api.profile().me == null
+            } catch (e: ApiException) {
+                e.isUnauthorized
+            }
+            if (gone) dropSession(R.string.session_expired)
+        } finally {
+            confirming = false
+        }
     }
 
     private fun dropSession(@StringRes message: Int?) {
@@ -369,8 +403,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Verlauf laden und als gelesen markieren. Liefert false bei einem Fehler. */
     suspend fun loadThread(email: String, silent: Boolean): Boolean = try {
+        val before = threadVersion
         val fresh = api.thread(email)
-        if (threadEmail == email) {
+        // Wurde inzwischen etwas geschrieben, ist diese Antwort veraltet; die nächste kommt gleich.
+        if (threadEmail == email && before == threadVersion) {
             _thread.value = fresh
             withContext(Dispatchers.IO) { cache.write(threadKey(email), ChatThread.serializer(), fresh) }
         }
@@ -386,16 +422,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Nachricht senden (POST /api/chat { toEmail, body }). */
-    suspend fun sendMessage(email: String, text: String, files: List<String> = emptyList()): Boolean = try {
-        val sent: ChatMessage = api.sendMessage(email, text, files)
-        if (threadEmail == email) {
-            _thread.update { t -> (t ?: ChatThread()).let { it.copy(messages = it.messages + sent) } }
+    suspend fun sendMessage(email: String, text: String, files: List<String> = emptyList()): Boolean {
+        // Sofort zeigen, dann durch die echte Nachricht ersetzen.
+        val mine = (session.value as? SessionState.SignedIn)?.profile?.me?.email.orEmpty()
+        val draft = ChatMessage(id = "neu-" + System.nanoTime(), fromEmail = mine, toEmail = email, body = text, createdAt = java.time.Instant.ofEpochMilli(ServerClock.now()).toString())
+        fun change(block: (List<ChatMessage>) -> List<ChatMessage>) {
+            threadVersion++
+            if (threadEmail == email) _thread.update { t -> (t ?: ChatThread()).let { it.copy(messages = block(it.messages)) } }
         }
-        chats.refresh()
-        true
-    } catch (e: ApiException) {
-        _messages.trySend(e.toUiText())
-        false
+        if (text.isNotEmpty()) change { it + draft }
+        return try {
+            val sent: ChatMessage = api.sendMessage(email, text, files)
+            change { list -> list.filterNot { it.id == draft.id || it.id == sent.id } + sent }
+            chats.refresh()
+            true
+        } catch (e: ApiException) {
+            change { list -> list.filterNot { it.id == draft.id } }
+            _messages.trySend(e.toUiText())
+            false
+        }
     }
 
     /** Fotos und Dateien schicken. Fotos werden vorher auf handliche 2000 Punkte gebracht. */

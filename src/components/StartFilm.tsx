@@ -9,8 +9,8 @@ import { useT } from "@/lib/i18n/client";
  * vier Video-Tabs. Nur das Konnektoren-Video ist echt, die anderen Platzhalter.
  */
 const VIDS = [
-  { id: 0, dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg", exts: ["mp4"] },
-  { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=5", exts: ["webm", "mp4"] },
+  { id: 0, dur: 18, real: "/media/serie/desktop/alles-im-blick", poster: "/media/serie/desktop/alles-im-blick-poster.jpg?v=8", exts: ["mp4", "webm"] },
+  { id: 1, dur: 15, real: "/media/serie/desktop/konnektoren", poster: "/media/serie/desktop/konnektoren-poster.jpg?v=8", exts: ["mp4", "webm"] },
   { id: 3, dur: 20, shot: "/screens/heute.png" },
   { id: 4, dur: 22, shot: "/screens/aufgaben.png" },
 ] as const;
@@ -75,7 +75,7 @@ export default function StartFilm() {
         {"real" in cur ? (
           <video ref={vid} poster={cur.poster} autoPlay muted playsInline preload="auto"
             onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
-            {cur.exts.map((x) => <source key={x} src={`${cur.real}.${x}?v=6`} type={`video/${x}`} />)}
+            {cur.exts.map((x) => <source key={x} src={`${cur.real}.${x}?v=7`} type={`video/${x}`} />)}
           </video>
         ) : (
           <div className="sf-ph">

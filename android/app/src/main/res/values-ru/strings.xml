@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
+    <string name="open_play">Открыть Play Маркет</string>
     <string name="help">Помощь по почте</string>
     <string name="yes">Да</string>
     <string name="ok">Понятно</string>

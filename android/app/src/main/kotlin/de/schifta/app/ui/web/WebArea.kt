@@ -69,7 +69,9 @@ import de.schifta.app.ui.UiText
 import de.schifta.app.ui.components.LoadingBox
 import de.schifta.app.ui.components.Page
 import de.schifta.app.ui.components.PrimaryButton
+import de.schifta.app.ui.components.QuietButton
 import de.schifta.app.ui.components.ScreenPadding
+import de.schifta.app.ui.components.VSpace
 import de.schifta.app.ui.home.appLocale
 import de.schifta.app.ui.theme.Schifta
 import kotlinx.coroutines.CoroutineScope
@@ -186,7 +188,16 @@ fun WebAreaPage(vm: MainViewModel, title: String, query: String, onClose: () -> 
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(bottom = 20.dp),
                         )
-                        PrimaryButton(stringResource(R.string.retry), { run++ })
+                        if (web == null) {
+                            PrimaryButton(stringResource(R.string.open_play), {
+                                val id = "com.google.android.webview"
+                                if (!Intents.openUrl(context, "market://details?id=$id")) Intents.openUrl(context, "https://play.google.com/store/apps/details?id=$id")
+                            })
+                            VSpace(8.dp)
+                            QuietButton(stringResource(R.string.retry), { run++ }, Modifier.fillMaxWidth())
+                        } else {
+                            PrimaryButton(stringResource(R.string.retry), { run++ })
+                        }
                     }
                     !ready -> Box(Modifier.fillMaxSize().background(c.paper), contentAlignment = Alignment.TopCenter) { LoadingBox() }
                 }

@@ -30,13 +30,16 @@ object Fmt {
 
     fun dayKey(date: LocalDate): String = date.format(isoDay)
 
+    /** Den Punkt hinter dem Tag gibt es nur im Deutschen. */
+    private fun dot(locale: Locale): String = if (locale.language == "de") "." else ""
+
     /** „Mo., 15. Dez." in der Sprache der App. */
     fun dayShort(date: LocalDate, locale: Locale): String =
-        date.format(DateTimeFormatter.ofPattern("EEE, d. MMM", locale))
+        date.format(DateTimeFormatter.ofPattern("EEE, d${dot(locale)} MMM", locale))
 
     /** „Montag, 15. Dezember" in der Sprache der App. */
     fun dayLong(date: LocalDate, locale: Locale): String =
-        date.format(DateTimeFormatter.ofPattern("EEEE, d. MMMM", locale))
+        date.format(DateTimeFormatter.ofPattern("EEEE, d${dot(locale)} MMMM", locale))
 
     fun dateMedium(date: LocalDate, locale: Locale): String =
         date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
