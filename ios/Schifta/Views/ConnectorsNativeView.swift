@@ -56,8 +56,8 @@ struct ConnectorsNativeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 intro
-                clientsCard
                 addressCard
+                clientsCard
                 tokensCard
                 promptCard
                 byokCard
@@ -80,7 +80,7 @@ struct ConnectorsNativeView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("Deine KI arbeitet mit Schifta"))
                 .font(.pt(26, .heavy)).tracking(-0.6).foregroundStyle(Palette.ink)
-            Text(T("1. Token erzeugen. 2. Adresse in Claude, ChatGPT oder Muse als Konnektor eintragen. 3. Master-Prompt einmal in ein neues Gespräch einfügen."))
+            Text(T("1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Schifta anmelden und erlauben."))
                 .font(Typo.body).foregroundStyle(Palette.soft)
         }
     }
@@ -110,10 +110,13 @@ struct ConnectorsNativeView: View {
                 Text(T("Konnektor einrichten")).font(Typo.section).foregroundStyle(Palette.ink)
                 Text(T("Öffne deine KI, füge die Adresse unten als Konnektor ein und arbeite von dort aus mit Schifta – Schichten planen, Aufgaben anlegen, Team fragen."))
                     .font(Typo.small).foregroundStyle(Palette.soft)
-                HStack(spacing: 10) {
+                VStack(spacing: 10) {
                     clientButton("Claude", "https://claude.ai/settings/connectors")
                     clientButton("ChatGPT", "https://chatgpt.com/#settings/Connectors")
+                    clientButton("Gemini", "https://gemini.google.com/")
                 }
+                Text(T("Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA."))
+                    .font(Typo.small).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

@@ -140,7 +140,7 @@ Kleintext.
   Verändernde Schritte laufen nie direkt: erst Vorschlag, dann „Ausführen".
 - **Gemessen wird jeder Aufruf** (KI-Nutzung); ohne Schlüssel antwortet die
   KI ruhig mit einfachen Regeln, nie mit einem Fehler.
-- Externe KIs (Claude, ChatGPT, Muse) verbinden sich per MCP;
+- Externe KIs (Claude, ChatGPT, Gemini, Muse) verbinden sich per MCP. Claude, ChatGPT und Gemini melden die Person über Schifta an (OAuth 2.1 mit PKCE: `lib/mcp/oauth.ts`, `/verbinden`, `/api/oauth/*`, `/.well-known/*`); Muse und Cursor nehmen ein Zugriffs-Token;
   Master-Prompt in `docs/master-prompt.md` und
   `src/lib/ai/external-master-prompt.ts` — nur gemeinsam ändern.
 

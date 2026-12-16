@@ -15,7 +15,7 @@ struct OnboardingView: View {
         ? [
             Step(symbol: "i3d-team", title: T("Dein Team live"), text: T("Sieh, wer gerade wo arbeitet – mit Karte, Fotos und Objekt.")),
             Step(symbol: "i3d-kalender", title: T("Planen mit Überblick"), text: T("Einsätze im Kalender einplanen, Überschneidungen werden markiert.")),
-            Step(symbol: "BrandMark", title: T("KI verbinden"), text: T("Claude, ChatGPT oder Muse arbeiten über den Konnektor mit Schifta.")),
+            Step(symbol: "BrandMark", title: T("KI verbinden"), text: T("Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Schifta.")),
         ]
         : [
             Step(symbol: "i3d-uhr", title: T("Schicht starten"), text: T("Ein Tipp startet die Zeit. Pause und Ende gehen genauso schnell.")),

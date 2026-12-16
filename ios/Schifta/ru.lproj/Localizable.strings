@@ -1091,3 +1091,8 @@
 "Höchstens 10 Anhänge auf einmal." = "Не более 10 вложений за раз.";
 "Importieren" = "Импорт";
 "Für dich oder dein Team" = "Для вас или команды";
+"Claude, ChatGPT, Gemini, Muse und mehr" = "Claude, ChatGPT, Gemini, Muse и другие";
+"1. Adresse kopieren. 2. In deiner KI als eigenen Konnektor eintragen. 3. Bei Schifta anmelden und erlauben." = "1. Скопируйте адрес. 2. Добавьте его в свой ИИ как собственный коннектор. 3. Войдите в Schifta и разрешите.";
+"Gemini: am Computer unter Settings, Connected Apps, Custom apps. Google schaltet das nach und nach frei, offiziell bisher nur in den USA." = "Gemini: на компьютере в Settings, Connected Apps, Custom apps. Google открывает это постепенно, официально пока только в США.";
+"Claude, ChatGPT, Gemini und Muse" = "Claude, ChatGPT, Gemini и Muse";
+"Claude, ChatGPT oder Gemini arbeiten über den Konnektor mit Schifta." = "Claude, ChatGPT или Gemini работают со Schifta через коннектор.";

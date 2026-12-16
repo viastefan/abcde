@@ -17,7 +17,7 @@ import { CONSENT_OPEN_EVENT, readConsent, writeConsent } from "@/lib/consent";
  * Der Banner erscheint nur auf der öffentlichen Website — in der App,
  * im Login und in der eingebetteten Demo hat er nichts verloren.
  */
-const HIDDEN_PREFIXES = ["/app", "/login", "/register", "/demo-start", "/einladung", "/passwort-setzen"];
+const HIDDEN_PREFIXES = ["/verbinden", "/app", "/login", "/register", "/demo-start", "/einladung", "/passwort-setzen"];
 
 export default function CookieBanner() {
   const { t } = useT();

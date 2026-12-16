@@ -121,7 +121,7 @@ const groups: FaqGroup[] = [
       },
       {
         q: "Brauche ich eine eigene KI für Schifta?",
-        a: "Nein. Der Assistent ist eingebaut: Du tippst oder sprichst ins Eingabefeld, Schifta legt Einsätze, Aufgaben und Berichte zur Bestätigung vor. Wer schon eine eigene KI nutzt — Claude, ChatGPT oder Muse — kann sie zusätzlich per MCP mit den Firmendaten verbinden.",
+        a: "Nein. Der Assistent ist eingebaut: Du tippst oder sprichst ins Eingabefeld, Schifta legt Einsätze, Aufgaben und Berichte zur Bestätigung vor. Wer schon eine eigene KI nutzt — Claude, ChatGPT, Gemini oder Muse — kann sie zusätzlich per MCP mit den Firmendaten verbinden.",
       },
     ],
   },
