@@ -8,6 +8,8 @@ for f in $(find apk -name '*.apk'); do adb install -r -t "$f" || exit 1; done
 timeout 60 adb wait-for-device || { echo "Emulator weg"; exit 1; }
 adb logcat -G 8M; adb logcat -c
 OK=0
+# Nacheinander anfangen, damit nicht alle zugleich einen Demo-Raum holen.
+sleep $(( ($(adb shell getprop ro.build.version.sdk | tr -d "\r") % 5) * 15 ))
 for t in mitarbeiter leitung; do
   # Jeder Durchgang beginnt wie frisch installiert.
   adb shell pm clear $APP

@@ -139,7 +139,7 @@ struct DevicesNativeView: View {
     private var shown: [DeviceItem] { site.isEmpty ? all : all.filter { $0.siteName == site } }
 
     var body: some View {
-        AreaShell(title: T("Geräte"), loaded: loaded, isEmpty: all.isEmpty, failed: failed, icon: "i3d-geraet",
+        AreaShell(title: T("Geräte"), loaded: loaded, isEmpty: all.isEmpty, failed: failed, icon: "i3d-wischmop",
                   emptyTitle: lead ? T("Das erste Gerät") : T("Noch keine Geräte"),
                   emptyText: lead ? T("Ein Foto reicht. Dein Team sieht dann vor Ort, was da ist und wie man es bedient.") : T("Für deine Objekte ist noch nichts hinterlegt."),
                   emptyMore: lead ? AnyView(BigButton(title: T("Gerät anlegen"), busy: false) { adding = true }) : nil,
@@ -572,7 +572,7 @@ struct DeviceFormSheet: View {
             if reading { Text(T("Aven schaut sich das Gerät an")).font(Typo.body).foregroundStyle(Palette.soft) }
             FormHero(hint: T("Name, zum Beispiel Sauger im Keller"), text: $name)
             FormCard {
-                FormRow(id: "kind", symbol: "i3d-geraet", title: T("Art"), value: kind, open: $open) {
+                FormRow(id: "kind", symbol: "i3d-wischmop", title: T("Art"), value: kind, open: $open) {
                     WrapRow(spacing: 8) { ForEach(kinds, id: \.self) { k in PickChip(k, on: kind == k) { kind = k } } }
                 }
                 FormRow(id: "site", symbol: "i3d-objekte", title: T("Objekt"), value: siteName, open: $open) {

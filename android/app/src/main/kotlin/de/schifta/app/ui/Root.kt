@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -271,7 +273,13 @@ private fun MainTabs(
     val inbox by vm.inbox.data.collectAsStateWithLifecycle()
     val badges = listOf(false, false, false, (chats?.totalUnread ?: 0) > 0, (inbox?.unread ?: 0) > 0)
 
-    Column(Modifier.fillMaxSize().background(c.paper)) {
+    // Quer liegen Kamera-Ausschnitt und Navigationsleiste an der Seite.
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(c.paper)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+    ) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (tab) {
                 0 -> if (me.isLead) {

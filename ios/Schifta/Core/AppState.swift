@@ -252,14 +252,35 @@ final class AppState: ObservableObject {
         phase = .signedOut
     }
 
+    private var confirmingSignOut = false
+
+    /// Eine einzelne Absage des Servers meldet niemanden ab: erst wenn eine zweite Nachfrage sie bestätigt.
+    private func confirmSignedOut() {
+        guard !confirmingSignOut else { return }
+        confirmingSignOut = true
+        Task {
+            defer { confirmingSignOut = false }
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            do {
+                let res: MeResponse = try await api.get("api/auth/me")
+                if res.user != nil { return }
+            } catch {
+                guard let e = error as? APIError, e.isUnauthorized else { return }
+            }
+            guard phase == .signedIn else { return }
+            clearLocal()
+            notice = T("Deine Sitzung ist abgelaufen. Bitte melde dich neu an.")
+            phase = .signedOut
+        }
+    }
+
     /// Fehler einordnen: Bei abgelaufener Sitzung geht es zurück zur Anmeldung.
     @discardableResult
     func handle(_ error: Error) -> String {
         if error is CancellationError { return "" }
         if let apiError = error as? APIError, apiError.isUnauthorized, phase == .signedIn {
-            clearLocal()
-            notice = T("Deine Sitzung ist abgelaufen. Bitte melde dich neu an.")
-            phase = .signedOut
+            confirmSignedOut()
+            return ""
         }
         return error.localizedDescription
     }
@@ -292,11 +313,19 @@ final class AppState: ObservableObject {
     }
 
     /// `GET /api/shifts`
+    private var shiftVersion = 0
+
     func refreshShifts() async {
         do {
-            let res: ShiftsResponse = try await api.get("api/shifts", cacheKey: "shifts")
-            let fresh = res.shifts?.items ?? []
-            if fresh != shifts { shifts = fresh }
+            for attempt in 0..<3 {
+                let before = shiftVersion
+                let res: ShiftsResponse = try await api.get("api/shifts", cacheKey: "shifts")
+                // Eine Antwort, die vor einem Tipp losging, darf ihn nicht wieder rückgängig machen.
+                guard before == shiftVersion || attempt == 2 else { continue }
+                let fresh = res.shifts?.items ?? []
+                if fresh != shifts { shifts = fresh }
+                return
+            }
         } catch {
             handle(error)
         }
@@ -343,6 +372,7 @@ final class AppState: ObservableObject {
     // MARK: Schicht
 
     private func upsert(_ shift: Shift) {
+        shiftVersion += 1
         if let index = shifts.firstIndex(where: { $0.id == shift.id }) {
             shifts[index] = shift
         } else {
@@ -372,9 +402,11 @@ final class AppState: ObservableObject {
         if let geo { body["geo"] = geo }
         do {
             let res: ShiftResponse = try await api.request("POST", "api/shifts", body: body)
+            shiftVersion += 1
             shifts.removeAll { $0.id == "pending-start" }
             if let shift = res.shift { upsert(shift) }
         } catch {
+            shiftVersion += 1
             shifts.removeAll { $0.id == "pending-start" }
             notice = handle(error)
             await refreshShifts()

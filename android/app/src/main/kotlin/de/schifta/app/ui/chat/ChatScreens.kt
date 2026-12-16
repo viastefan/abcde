@@ -207,10 +207,10 @@ fun ChatThreadPage(vm: MainViewModel, email: String, myEmail: String, onClose: (
     val send: () -> Unit = {
         val text = draft.trim()
         if (text.isNotEmpty() && !sending) {
-            sending = true
+            // Das Feld ist sofort frei; klappt es nicht, steht der Text wieder da.
+            draft = ""
             scope.launch {
-                if (vm.sendMessage(email, text)) draft = ""
-                sending = false
+                if (!vm.sendMessage(email, text) && draft.isEmpty()) draft = text
             }
         }
     }

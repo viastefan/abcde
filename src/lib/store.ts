@@ -28,7 +28,7 @@
  * Bestands-Datensätze ohne `_v` erhalten ihre Version lazy beim ersten
  * Schreibzugriff bzw. gesammelt über migrateRecordVersions() (Job-Lauf).
  */
-import { del, get, list, put } from "@vercel/blob";
+import { BlobNotFoundError, del, get, list, put } from "@vercel/blob";
 
 export type DataBackend = "memory" | "blob" | "file";
 
@@ -82,14 +82,38 @@ export function blobAccess(): "public" | "private" {
 /** Datei/Datensatz aus Blob über den Server-Schlüssel lesen (beide Zugriffsarten). */
 export async function readBlobFile(path: string): Promise<{ data: Buffer; contentType: string } | null> {
   if (activeBackend() !== "blob") return null;
-  try {
-    const res = await get(path, { access: blobAccess(), useCache: false });
-    if (!res || res.statusCode !== 200 || !res.stream) return null;
+  return readBlob(path).catch(() => null);
+}
+
+/**
+ * „Gibt es nicht" und „gerade nicht lesbar" sind zweierlei (16.12.2026): Ein
+ * Aussetzer des Speichers kam vorher als leer zurück. Dann galt ein Konto als
+ * gelöscht (abgemeldet), und wer einen Datensatz ändert, hätte einen leeren
+ * darüber geschrieben. Jetzt: dreimal versuchen, danach ein echter Fehler.
+ */
+const pauseMs = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function patiently<T>(read: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i += 1) {
+    try {
+      return await read();
+    } catch (e) {
+      if (i >= 2) throw e;
+      await pauseMs(i ? 400 : 120);
+    }
+  }
+}
+
+async function readBlob(path: string): Promise<{ data: Buffer; contentType: string } | null> {
+  return patiently(async () => {
+    const res = await get(path, { access: blobAccess(), useCache: false }).catch((e: unknown) => {
+      if (e instanceof BlobNotFoundError) return null;
+      throw e;
+    });
+    if (!res) return null;
+    if (res.statusCode !== 200 || !res.stream) throw new Error(`Speicher antwortet mit ${res.statusCode}.`);
     const buf = Buffer.from(await new Response(res.stream).arrayBuffer());
     return { data: buf, contentType: res.blob.contentType || "application/octet-stream" };
-  } catch {
-    return null;
-  }
+  });
 }
 
 /* ── Roh-Schicht (Strings) je Adapter ──────────────────────────────────── */
@@ -212,13 +236,12 @@ const fileRaw: RawAdapter = {
 /* ── Adapter: Vercel Blob (ein JSON-Objekt pro Datensatz) ──────────────── */
 
 async function fetchText(url: string): Promise<string | null> {
-  try {
+  return patiently(async () => {
     const res = await fetch(url, { cache: "no-store" });
-    if (!res.ok) return null;
-    return await res.text();
-  } catch {
-    return null;
-  }
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`Speicher antwortet mit ${res.status}.`);
+    return res.text();
+  });
 }
 
 /** URL-Zuordnung je Pfad im Prozess merken (Performance, 23:56 Uhr):
@@ -240,7 +263,7 @@ async function blobHit(path: string): Promise<{ url: string } | null> {
 const blobRaw: RawAdapter = {
   async getRaw(path) {
     if (blobAccess() === "private") {
-      const file = await readBlobFile(path);
+      const file = await readBlob(path);
       return file ? file.data.toString("utf8") : null;
     }
     const hit = await blobHit(path);

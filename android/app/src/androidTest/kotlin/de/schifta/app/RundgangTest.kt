@@ -6,7 +6,6 @@ import androidx.annotation.StringRes
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -60,18 +59,29 @@ class RundgangTest {
         device.takeScreenshot(File(dir, "%02d-%s.png".format(shot++, name)), 0.5f, 70)
     }
 
-    /** Nach unten suchen, dann antippen. */
+    /** Nach unten suchen. Was unter der Leiste liegt, zählt noch nicht. */
     private fun reach(text: String): UiObject2? {
-        repeat(9) {
+        find(text, 4_000)
+        repeat(12) {
             device.findObject(By.text(text))?.let { o ->
-                if (o.visibleCenter.y < device.displayHeight * 0.88) return o
+                val y = runCatching { o.visibleCenter.y }.getOrDefault(Int.MAX_VALUE)
+                if (y < device.displayHeight * 0.9) return o
             }
-            val list = device.findObjects(By.scrollable(true)).maxByOrNull { it.visibleBounds.height() } ?: return find(text, 3_000)
-            list.setGestureMargin(device.displayHeight / 8)
-            list.scroll(Direction.DOWN, 0.6f)
-            device.waitForIdle(1_500)
+            // Einfache Wischgeste: klappt in Listen, Seiten und Fenstern gleich.
+            val x = device.displayWidth / 2
+            device.swipe(x, device.displayHeight * 7 / 10, x, device.displayHeight * 4 / 10, 25)
+            Thread.sleep(700)
         }
         return device.findObject(By.text(text))
+    }
+
+    /** Antippen, bis es wirkt: ein Tipp mitten im Drehen oder Neuzeichnen geht auch beim Menschen ins Leere. */
+    private fun tapUntil(tap: String, then: String) {
+        repeat(3) {
+            runCatching { (device.findObject(By.desc(tap)) ?: need(tap)).click() }
+            if (find(then, 12_000) != null) return
+        }
+        need(then)
     }
 
     @Before
@@ -155,19 +165,22 @@ class RundgangTest {
     fun mitarbeiter() {
         demo(R.string.demo_as_worker)
         // Schicht: starten ohne Standort, Pause, weiter, beenden.
-        need(s(R.string.start_shift)).let { device.findObject(By.desc(s(R.string.start_shift)))?.click() ?: it.click() }
-        find(s(R.string.location_decline), 6_000)?.click()
-        need(s(R.string.pause), 30_000).click()
-        photo("ma-laeuft")
-        need(s(R.string.resume), 30_000).click()
+        need(s(R.string.start_shift))
+        (device.findObject(By.desc(s(R.string.start_shift))) ?: need(s(R.string.start_shift))).click()
+        // Auf kleinen Bildschirmen steht die Taste weiter unten.
+        if (find(s(R.string.location_title), 8_000) != null) reach(s(R.string.location_decline))?.click()
         need(s(R.string.pause), 30_000)
+        photo("ma-laeuft")
+        tapUntil(s(R.string.pause), s(R.string.resume))
+        photo("ma-pause")
+        tapUntil(s(R.string.resume), s(R.string.pause))
         // Drehen darf nichts verlieren.
         device.setOrientationLeft()
         Thread.sleep(2_000)
         photo("ma-quer")
         device.setOrientationNatural()
         Thread.sleep(1_500)
-        need(s(R.string.end_shift)).click()
+        tapUntil(s(R.string.end_shift), s(R.string.end_shift_title))
         (reach(s(R.string.end_now)) ?: need(s(R.string.end_now))).click()
         need(s(R.string.start_shift), 30_000)
         photo("ma-fertig")
