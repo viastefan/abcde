@@ -267,3 +267,4 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - Ansicht: Web `Protection.tsx` (unter Löhne/Verdienst), iOS `ProtectionView.swift`, beide aus `GET /api/protection`.
 - **Beide Seiten bestätigen** (16.12.2026): Korrigiert die Leitung eine freigegebene Zeit, antwortet die Person (`Shift.fixAnswer`); „ausgezahlt" bestätigt sie selbst (`WageRecord.receipt`). Widerspruch ändert nichts still, er steht daneben, im Protokoll und bei der Leitung.
 - **Freigaben**: Web `TimeApprovals.tsx`, iOS `ApprovalsView.swift`. Hinweise werden nie mit „Alle freigeben" durchgewunken. Keine Koordinaten oder Kartenlinks anzeigen.
+- **Zeichen im Kopf des Objekts** (iOS): Tippen öffnet `SiteLookSheet`. Die Wahl gilt sofort, gespeichert wird beim Schließen, bei Fehler zurück auf den alten Stand.
