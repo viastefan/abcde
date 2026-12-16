@@ -17,12 +17,13 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "de.schifta.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "de.schifta.app"
         minSdk = 26
-        targetSdk = 35
+        // Pflicht bei Google Play seit 31.08.2026.
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
@@ -65,9 +66,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -78,6 +76,12 @@ android {
     }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

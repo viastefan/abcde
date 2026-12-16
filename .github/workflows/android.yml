@@ -45,14 +45,14 @@ jobs:
   bedienen:
     needs: bauen
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
         include:
           - { api: 26, target: default, profile: "Nexus 5" }
           - { api: 30, target: google_apis, profile: "pixel_3a" }
-          - { api: 35, target: google_apis, profile: "pixel_7" }
+          - { api: 36, target: google_apis, profile: "pixel_7" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
