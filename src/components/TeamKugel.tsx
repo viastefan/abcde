@@ -53,7 +53,7 @@ function baue(luecke: boolean): Kreis[] {
   return Array.from({ length: N }, (_, i) => {
     const r0 = Math.sqrt((i + 0.5) / N);
     // Mit Lücke: kleine freie Mitte für Aven, dicht überlappende Sonnenblumen-Anordnung wie bei forma.si.
-    const r = luecke ? 0.34 + 0.66 * r0 : r0;
+    const r = luecke ? 0.2 + 0.8 * r0 : r0;
     const winkel = i * GOLDEN;
     const z = 1 - r * r;
     return {
@@ -61,7 +61,7 @@ function baue(luecke: boolean): Kreis[] {
       ty: 50 + 40 * r * Math.sin(winkel),
       scx: Math.round((rnd() - 0.5) * 340),
       scy: Math.round((rnd() - 0.5) * 260),
-      d: Math.round((46 + 50 * z) * (luecke ? 1.02 : 1)),
+      d: Math.round((46 + 50 * z) * (luecke ? 1 : 1)),
       to: Math.round((0.6 + 0.4 * z) * 100) / 100,
       so: Math.round((0.25 + rnd() * 0.4) * 100) / 100,
       dly: luecke ? Math.round((r * 0.7 + rnd() * 0.12) * 1000) / 1000 : Math.round(r * 0.18 * 1000) / 1000,

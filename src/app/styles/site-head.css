@@ -2194,8 +2194,9 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 /* Welt (Stefan, 16.12.2026): Aven mittig, VOR den Fotos und gut erkennbar; der runde Container dahinter ist nur noch dezentes Liquid Glass. */
 .site-scope .welt-iris { z-index: 3000 !important; }
 .site-scope .welt-kugel .kugel__disc { z-index: 1; }
-.site-scope .welt-iris-core { position: relative; width: 84px !important; height: 84px !important; overflow: visible; }
-.site-scope .welt-iris-core::before { content: ""; position: absolute; left: 50%; top: 50%; width: 148%; height: 148%; transform: translate(-50%, -50%); border-radius: 50%; z-index: -1; background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.22), rgba(255,255,255,.05) 55%, rgba(255,255,255,.02)); -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5); box-shadow: inset 0 1px 1px rgba(255,255,255,.5), inset 0 -1px 2px rgba(255,255,255,.12), 0 8px 30px -14px rgba(0,0,0,.35); }
+.site-scope .welt-iris-core { position: relative; width: 96px !important; height: 96px !important; overflow: visible; }
+/* Kein Hintergrund und keine Linie um Aven (Stefan, 16.12.2026). */
+.site-scope .welt-iris-core::before, .site-scope .welt-iris-core::after { content: none !important; display: none !important; }
 .site-scope .welt-iris-core canvas { position: relative; z-index: 1; }
 @media (max-width: 639px) {
   .site-scope .welt-kugel { --kd: .9 !important; }
@@ -2222,3 +2223,11 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
 /* Website (Stefan, 16.12.2026): kein Orange. Die verformte Aven-Iris ist auf der Website grau/weiss, der Schein dahinter neutral. */
 .site-scope .iris-cv, .site-keep .iris-cv { filter: grayscale(1) contrast(1.15); }
 .site-scope .kih-bg, .kih-bg { background: radial-gradient(60% 50% at 50% 34%, color-mix(in srgb, #fff 9%, transparent), transparent 70%), radial-gradient(40% 40% at 20% 70%, rgba(28,26,24,.3), transparent 70%), radial-gradient(40% 40% at 82% 64%, rgba(26,25,22,.25), transparent 70%) !important; animation: none !important; }
+
+/* Abschnittsabstaende (Stefan, 16.12.2026): ueberall gleich und deutlich kleiner. Ein Wert fuer alle Abschnitte der Startseite. */
+.site-scope { --sec: clamp(28px, 3.6vw, 48px); }
+.site-scope main section:is(.welt, .bz, .hb, .dp, .irc, .kx, .mp, .sec-sec, .uz),
+.site-scope main > div.mx-auto > section,
+.site-scope main > div.mx-auto > .sz-wrap { padding-top: var(--sec) !important; padding-bottom: var(--sec) !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+.site-scope main section.welt { margin-top: 0 !important; }
+.site-scope main .scroll-mt-28 > section.bz { padding-top: var(--sec) !important; padding-bottom: var(--sec) !important; }
