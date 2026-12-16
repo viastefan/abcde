@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n/client";
 import Iris from "@/components/Iris";
 import SiteSchutz from "./SiteSchutz";
+import MapArt from "./MapArt";
 import { useInView } from "./useInView";
 
 /**
@@ -24,7 +26,9 @@ function Jobs() {
     { n: "Kita Sonnenhof", z: t("site.kp.j2") },
   ];
   return (
-    <div className="kp-vis kp-jobs" aria-hidden>
+    <div className="kp-vis kp-jobs kp-map" aria-hidden>
+      <MapArt mode="radius" />
+      <span className="kp-km">25 km</span>
       {jobs.map((j, i) => (
         <div key={j.n} className="kp-c kp-job" style={{ ["--n" as string]: i }}>
           <span className="kp-ct"><b>{j.n}</b><small>{j.z}</small></span>
@@ -54,7 +58,49 @@ function Umzug() {
   );
 }
 
+
+/** Popup "So einfach geht's": die vier Schritte des Umzugs, oben die kleine Zeichnung. */
+function UmzugPopup({ onClose }: { onClose: () => void }) {
+  const { t } = useT();
+  const [da, setDa] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setDa(true));
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", esc);
+    const alt = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { cancelAnimationFrame(id); document.removeEventListener("keydown", esc); document.body.style.overflow = alt; };
+  }, [onClose]);
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div className={`site-scope kp-pop${da ? " is-in" : ""}`} role="dialog" aria-modal="true" aria-label={t("site.uz.pop.h")} onClick={onClose}>
+      <div className="kp-pop-card kp is-sicht" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="kp-pop-x" onClick={onClose} aria-label={t("site.uz.pop.close")}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <h3 className="kp-pop-h">{t("site.uz.pop.h")}</h3>
+        <p className="kp-pop-p">{t("site.uz.pop.p")}</p>
+        <Umzug />
+        <ol className="kp-pop-steps">
+          {[1, 2, 3, 4].map((n) => (
+            <li key={n} style={{ ["--n" as string]: n }}>
+              <i>{n}</i>
+              <span><b>{t(`site.uz.s${n}.h`)}</b><em>{t(`site.uz.s${n}.p`)}</em></span>
+            </li>
+          ))}
+        </ol>
+        <div className="kp-pop-act">
+          <Link href="/register?von=umzug" className="kp-btn">{t("site.uz.btn")}</Link>
+          <small>{t("site.uz.note")}</small>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 export default function SiteKompakt() {
+  const [pop, setPop] = useState(false);
   const { t } = useT();
   const { ref, visible } = useInView<HTMLElement>(0.25);
   return (
@@ -69,11 +115,16 @@ export default function SiteKompakt() {
           </div>
           <div className="kp-card">
             <h3>{t("site.uz.h2a")} <span>{t("site.uz.h2b")}</span></h3>
+            <p className="kp-from">{t("site.uz.from")}</p>
             <Umzug />
-            <Link href="/wechsel" prefetch className="kp-btn">{t("site.uz.btn")}</Link>
+            <div className="kp-acts">
+              <Link href="/wechsel" prefetch className="kp-btn">{t("site.uz.btn")}</Link>
+              <button type="button" className="kp-more" onClick={() => setPop(true)}>{t("site.uz.pop.btn")}</button>
+            </div>
           </div>
         </div>
       </section>
+      {pop && <UmzugPopup onClose={() => setPop(false)} />}
     </>
   );
 }

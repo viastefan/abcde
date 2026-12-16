@@ -1,5 +1,6 @@
 "use client";
 
+import MapArt from "./MapArt";
 import { useT } from "@/lib/i18n/client";
 import Iris from "@/components/Iris";
 import { useInView } from "./useInView";
@@ -37,6 +38,11 @@ export default function SiteSchutz() {
         <article className="sg-card">
           <div className="sg-tx"><h3>{t("site.schutz.s1t")}</h3><p>{t("site.schutz.s1p")}</p></div>
           <div className="sg-vis" aria-hidden>
+            <div className="sg-geo">
+              <MapArt mode="geo" />
+              <span className="sg-live"><u />Live</span>
+              <span className="sg-m">12 m</span>
+            </div>
             <div className="sg-c sg-ort">
               <span className="sg-pin"><i /><i /><Pin /></span>
               <span className="sg-ct"><b>Büro am Stadtpark</b>

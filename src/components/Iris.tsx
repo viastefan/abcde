@@ -320,6 +320,12 @@ const SHAPES: Record<string, { stroke?: string; fill?: string }> = {
   camera: { stroke: "M3 8h4l2-2.5h6L17 8h4v11H3zM12 10.5a3 3 0 1 0 0 6a3 3 0 0 0 0-6z" },
   bolt: { fill: "M13 2L4 14h7l-1 8 9-12h-7z" },
   calendar: { stroke: "M4 5.5h16v14.5H4zM4 10h16M8.5 3v4M15.5 3v4" },
+  // Putzzeug für das Website-Logo (Stefan, 16.12.2026): Wischmopp, Lappen, Besen, Sprühflasche.
+  mop: { stroke: "M12 2.5v11M6 14h12l1.6 7.5H4.4zM9 14.5v6.5M12 14.5v6.5M15 14.5v6.5" },
+  cloth: { stroke: "M3.5 7c3-2.2 5 2.2 8.5 0s5.5 2.2 8.5 0v11c-3 2.2-5-2.2-8.5 0s-5.5-2.2-8.5 0zM8 11.2h8M8 14.6h5.5" },
+  broom: { stroke: "M18 2.5l-6.5 10.5M6.5 14l9-3.2 2.8 7-9.6 3.4zM9.4 19.2l-1.2 2.6M12.6 18l-.9 2.9M15.6 17l-.5 2.4" },
+  hand: { stroke: "M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" },
+  spray: { stroke: "M8.5 10h7v11h-7zM10 6.5h4V10M14 7l5-1.6M19.5 9.2h1.4M19.5 12h1.4" },
 };
 
 function shapeTargets(name: string, count: number, size: number): Goal[] {
@@ -516,6 +522,14 @@ export function buildPersonFarbenPalette(baseHex: string, secondHex: string): [n
   ];
 }
 
+/** Frische Farben für Putzzeug-Formen aus Punkten (Logo oben links). */
+const FORM_FARBEN: [number, number, number][] = [
+  [31, 107, 255],
+  [0, 168, 150],
+  [245, 176, 0],
+  [236, 84, 100],
+  [132, 92, 235],
+];
 const colorCache = new Map<string, string>();
 function dotColor(tone: IrisTone, front: number, alpha: number, dark = false, seed = 0): string {
   const fq = Math.round(front * 24);
@@ -564,6 +578,7 @@ export default function Iris({
   size = 34,
   level = 0,
   spell = null,
+  calm = false,
   tone = "grau",
   className = "",
   mini = false,
@@ -575,6 +590,7 @@ export default function Iris({
   level?: number;
   /** Wort, das die Punkte schreiben (z. B. „Los"); null holt sie zurück. */
   spell?: string | null;
+  calm?: boolean;
   tone?: IrisTone;
   className?: string;
   /** Kopf-Iris neben dem Profilbild (Stefan, 13.12.2026, „wie bei Muse"):
@@ -587,8 +603,8 @@ export default function Iris({
   const wrapRef = useRef<HTMLSpanElement>(null);
   const simRef = useRef<IrisSim | null>(null);
   if (!simRef.current) simRef.current = new IrisSim();
-  const propsRef = useRef({ state, level, spell, tone, size, mini, flow });
-  propsRef.current = { state, level, spell, tone, size, mini, flow };
+  const propsRef = useRef({ state, level, spell, tone, size, mini, flow, calm });
+  propsRef.current = { state, level, spell, tone, size, mini, flow, calm };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -698,7 +714,7 @@ export default function Iris({
       const logo = tn !== "weiss";
       const [amount, thick, cut] = sz < 24 ? [110, 3.3, 0.46] : sz < 34 ? [170, 2.7, 0.44] : sz < 60 ? [230, 2.15, 0.4] : sz < 120 ? [340, 1.7, 0] : [460, 1.4, 0];
       // Wörter brauchen mehr Punkte als die Kugel.
-      const pts = lattice(logo ? (sim.shown && (sim.word || t - sim.spellEnd < 1) ? Math.max(amount, count) : amount) : count);
+      const pts = lattice(logo ? (sim.shown && !propsRef.current.calm && (sim.word || t - sim.spellEnd < 1) ? Math.max(amount, count) : amount) : count);
       // Präsentation (Stefan, 11.12.2026, 16:08 Uhr): Netz etwas
       // kompakter als im Original (Faktor 0.9), Punkte dafür dicker
       // (s. Sichtbarkeits-Anhebung unten) — Kugel wirkt dichter.
@@ -866,10 +882,21 @@ export default function Iris({
           const k = front + (1 - front) * spelled;
           const [far, near] = dark ? [102, 243] : [177, 28];
           const g = Math.round(far + (near - far) * k);
-          gc.fillStyle = `rgba(${g},${g - 1},${g - 2},${(see + (1 - see) * spelled).toFixed(3)})`;
+          const aLogo = see + (1 - see) * spelled;
+          const bunt = spelled > 0.02 && !!sim.shown && sim.shown.startsWith("icon:") && !propsRef.current.calm;
+          gc.fillStyle = `rgba(${g},${g - 1},${g - 2},${(bunt ? aLogo * (1 - spelled) : aLogo).toFixed(3)})`;
           gc.beginPath();
           gc.arc(px, py, out / 2, 0, Math.PI * 2);
           gc.fill();
+          if (bunt) {
+            // Formen aus Putzzeug: jeder Punkt in einer eigenen frischen Farbe.
+            const cs = Math.abs(Math.sin(p[0] * 12.9898 + p[1] * 78.233 + p[2] * 37.719) * 43758.5453) * 997;
+            const c = FORM_FARBEN[Math.abs(Math.trunc(cs)) % FORM_FARBEN.length];
+            gc.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, aLogo * spelled).toFixed(3)})`;
+            gc.beginPath();
+            gc.arc(px, py, out / 2, 0, Math.PI * 2);
+            gc.fill();
+          }
           continue;
         }
         // Sichtbarkeits-Anhebung (s. Kopf): erst NACH der Original-Rechnung.

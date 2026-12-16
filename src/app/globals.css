@@ -557,16 +557,16 @@ html.is-welcome .welcome-splash { display: flex; }
    alle Flächen laufen über Tokens, Karten (bg-white) bekommen im
    Dunkeln die Fill-Stufe, damit keine hellen Reste blitzen. */
 .dark {
-  --color-paper: #0b0b0a;
-  --color-ink: #f2f0eb;
-  --color-soft: #b8b4aa;
-  --color-faint: #8d897e;
-  --color-line: #262421;
-  --color-divider: #171614;
-  --color-fill: #151413;
-  --color-primary-soft: #262421; /* Field-Familie auf Dunkel (40 %) */
-  --color-primary-faint: #1a1917; /* Field-Familie auf Dunkel (26 %) */
-  --color-secondary-soft: #2a2825; /* Field-Familie auf Dunkel (50 %) — kein Violett mehr */
+  --color-paper: #03060f; /* ganz tiefes Blau, fast Schwarz (16.12.2026) */
+  --color-ink: #eef0f6;
+  --color-soft: #aab2c4;
+  --color-faint: #7b849a;
+  --color-line: #131b2e;
+  --color-divider: #0a1020;
+  --color-fill: #0a0f1d;
+  --color-primary-soft: #131b2e; /* Field-Familie auf Dunkel (40 %) */
+  --color-primary-faint: #0c1222; /* Field-Familie auf Dunkel (26 %) */
+  --color-secondary-soft: #162037; /* Field-Familie auf Dunkel (50 %) — kein Violett mehr */
 }
 .dark .bg-white {
   background-color: var(--color-fill);
@@ -2417,7 +2417,7 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
 }
 @media (min-width: 1024px) { .page-title { font-size: 32px; } }
 :root { --page-card: #ffffff; --page-field: #f2f2f2; }
-.dark { --page-card: #161514; --page-field: #22201e; }
+.dark { --page-card: #0a0f1d; --page-field: #131b2e; }
 .page-body :is(.rounded-card, .card-soft) {
   border-radius: 24px;
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 30px -18px rgb(0 0 0 / 0.16);

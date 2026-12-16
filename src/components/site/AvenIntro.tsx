@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import Iris, { type IrisState, type IrisTone } from "@/components/Iris";
+import { useEffect, useRef, useState } from "react";
+import Iris from "@/components/Iris";
 import BrandLogo, { type BrandId } from "@/components/BrandLogo";
 import { useT } from "@/lib/i18n/client";
 
@@ -18,152 +18,259 @@ const KI: { id: BrandId; name: string }[] = [
   { id: "cursor", name: "Cursor" },
   { id: "gemini", name: "Gemini" },
 ];
-const IRIS: { state: IrisState; tone: IrisTone; size: number; mood: string }[] = [
-  { state: "listening", tone: "grau", size: 112, mood: "hoert" },
-  { state: "reasoning", tone: "blau", size: 128, mood: "denkt" },
-  { state: "complete", tone: "violett", size: 104, mood: "fertig" },
+
+const OBJ = [
+  { n: "Praxis am Stadtpark", img: "/media/aven/obj-praxis.webp", k: "a" },
+  { n: "Hotel Alpenblick", img: "/media/aven/obj-hotel.webp", k: "b" },
+  { n: "Grundschule Nord", img: "/media/aven/obj-schule.webp", k: "c" },
 ];
 
 const Haken = () => (
   <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>
 );
 
+/** Tippt einen Text Buchstabe für Buchstabe, sobald `on` wahr ist (ruhig: sofort fertig). */
+function useTyper(text: string, on: boolean, ruhig: boolean, ms = 30) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!on) { setN(0); return; }
+    if (ruhig) { setN(text.length); return; }
+    setN(0);
+    let i = 0;
+    const id = window.setInterval(() => { i += 1; setN(i); if (i >= text.length) window.clearInterval(id); }, ms);
+    return () => window.clearInterval(id);
+  }, [text, on, ruhig, ms]);
+  return text.slice(0, n);
+}
+
+/** Zeitplan je Szene: Wartezeit (ms) vor dem nächsten Schritt; die letzte Zeit ist das Halten vor der nächsten Szene. */
+const PLAN: number[][] = [
+  // 0 Zuhören: 1 tippt im Eingabefeld, 2 gesendet, 3 Aven denkt, 4 Antwort
+  [300, 1700, 500, 800, 2600],
+  // 1 Objekte: 1 Fotos und Text im Feld, 2 gesendet, 3 prüft, 4 angelegt, 5 Haken
+  [300, 1500, 500, 900, 900, 2400],
+  [300, 900, 1200, 2400],
+  // 3 Konnektoren: läuft als Dauerschleife (Umlauf, Kamerafahrt)
+  [250, 8000],
+  [250, 600, 600, 600, 2600],
+];
+
+
+/** Eingabefeld unten im Film: hier wird getippt, beim Absenden wandert der Text als Nachricht nach oben. */
+function Feld({ text, fotos, platzhalter }: { text: string; fotos: boolean; platzhalter: string }) {
+  return (
+    <div className="fb-comp">
+      <span className="fb-comp-in">
+        {fotos && (
+          <span className="fb-comp-pics">
+            {OBJ.map((o) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={o.n} src={o.img} alt="" width={34} height={34} draggable={false} />
+            ))}
+          </span>
+        )}
+        <span className={`fb-comp-t${text ? " is-typing" : ""}`}>
+          {text || platzhalter}
+          {text ? <b className="fb-cur" /> : null}
+        </span>
+      </span>
+      <span className="fb-comp-mic" aria-hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
+      </span>
+      <span className={`fb-comp-send${text ? " is-on" : ""}`} aria-hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>
+      </span>
+    </div>
+  );
+}
+
 export default function AvenIntro() {
   const { t } = useT();
   const box = useRef<HTMLElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const raf = useRef(0);
   const [sicht, setSicht] = useState(false);
-  const [akt, setAkt] = useState(0);
+  const [ruhig, setRuhig] = useState(false);
+  const [szene, setSzene] = useState(0);
+  // Begrüßung: erst die Kugel, dann formen die Punkte eine Hand, dann wird daraus das Emoji.
+  const [hand, setHand] = useState(0);
+  const gestartet = useRef(false);
+  const [step, setStep] = useState(0);
 
   useEffect(() => {
+    setRuhig(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const el = box.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setSicht(e.isIntersecting), { threshold: 0.2 });
+    const io = new IntersectionObserver(([e]) => setSicht(e.isIntersecting), { threshold: 0.25 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // Welche Karte vorne steht: nächste Karte zur linken Kante der Leiste (am Ende immer die letzte).
-  const lesen = useCallback(() => {
-    raf.current = 0;
-    const tr = track.current;
-    if (!tr) return;
-    const karten = Array.from(tr.children) as HTMLElement[];
-    const pad = parseFloat(getComputedStyle(tr).paddingLeft) || 0;
-    if (tr.scrollLeft >= tr.scrollWidth - tr.clientWidth - 4) { setAkt(karten.length - 1); return; }
-    let best = 0, d = Infinity;
-    karten.forEach((k, i) => { const x = Math.abs(k.offsetLeft - pad - tr.scrollLeft); if (x < d) { d = x; best = i; } });
-    setAkt(best);
-  }, []);
-  const onScroll = () => { if (!raf.current) raf.current = requestAnimationFrame(lesen); };
-  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
+  useEffect(() => {
+    if (!sicht || gestartet.current) return;
+    gestartet.current = true;
+    if (ruhig) { setHand(2); return; }
+    const a = window.setTimeout(() => setHand(1), 350);
+    const b = window.setTimeout(() => setHand(2), 3200);
+    return () => { window.clearTimeout(a); window.clearTimeout(b); };
+  }, [sicht, ruhig]);
 
-  const wahl = (i: number) => {
-    const tr = track.current;
-    const k = tr?.children[i] as HTMLElement | undefined;
-    if (!tr || !k) return;
-    const pad = parseFloat(getComputedStyle(tr).paddingLeft) || 0;
-    tr.scrollTo({ left: k.offsetLeft - pad, behavior: "smooth" });
+  // Der "Film": Schritt für Schritt, danach die nächste Szene, am Ende wieder von vorn.
+  useEffect(() => {
+    if (!sicht) return;
+    const D = PLAN[szene];
+    const id = window.setTimeout(() => {
+      if (step < D.length - 1) setStep(step + 1);
+      else { setSzene((szene + 1) % PLAN.length); setStep(0); }
+    }, ruhig ? 60000 : D[step]);
+    return () => window.clearTimeout(id);
+  }, [sicht, szene, step, ruhig]);
+
+  const zeige = (n: number) => ruhig || step >= n;
+  // Eingabefeld unten: Der Text wird dort getippt, beim Absenden erscheint er oben als Nachricht.
+  const tippt = !ruhig && szene === 0 && step === 1;
+  const tipptFoto = !ruhig && szene === 1 && step === 1;
+  const frage = useTyper(t("site.aven.s.q"), tippt, ruhig, 28);
+  const fotoText = useTyper(t("site.aven.s.foto"), tipptFoto, ruhig, 36);
+  const antwort = useTyper(t("site.aven.s.r"), szene === 0 && zeige(4), ruhig, 13);
+  const feld = szene === 0 ? (tippt ? frage : "") : szene === 1 ? (tipptFoto ? fotoText : "") : "";
+  const mitFotos = szene === 1 && !ruhig && step === 1;
+  const [dir, setDir] = useState(0);
+  const wahl = (i: number) => { setDir(i === szene ? 0 : i > szene ? 1 : -1); setSzene(i); setStep(0); };
+  const weiter = (d: number) => wahl((szene + d + PLAN.length) % PLAN.length);
+  // Mit Maus ziehen, mit dem Finger wischen oder seitlich am Trackpad scrollen: nächste/vorige Szene.
+  const x0 = useRef<number | null>(null);
+  const sperre = useRef(0);
+  const down = (e: React.PointerEvent) => { x0.current = e.clientX; };
+  const up = (e: React.PointerEvent) => {
+    if (x0.current === null) return;
+    const dx = e.clientX - x0.current; x0.current = null;
+    if (Math.abs(dx) > 48) weiter(dx < 0 ? 1 : -1);
   };
-
-  const kopf = (i: number) => (
-    <>
-      <h3 className="avs-t">{t(`site.aven.a${i + 1}t`)}</h3>
-      <p className="avs-d">{t(`site.aven.a${i + 1}p`)}</p>
-    </>
-  );
-
-  const iris = (i: number, act: boolean) => {
-    const c = IRIS[i];
-    return (
-      <div className={`avs-irw avs-irw-${i + 1}`}>
-        <span className="avs-iris">
-          {i === 0 && <><i className="avs-ring" /><i className="avs-ring" /><i className="avs-ring" /></>}
-          {i === 1 && <span className="avs-orbit"><i /><i /><i /></span>}
-          {i === 2 && <><i className="avs-ring avs-ring-1" /><span className="avs-badge"><Haken /></span></>}
-          <Iris state={sicht && act ? c.state : "idle"} size={c.size} tone={c.tone} />
-        </span>
-        <span className="avs-mood">{t(`site.iris.m.${c.mood}`)}</span>
-      </div>
-    );
+  const rad = (e: React.WheelEvent) => {
+    if (Math.abs(e.deltaX) < 28 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+    const jetzt = Date.now();
+    if (jetzt < sperre.current) return;
+    sperre.current = jetzt + 650;
+    weiter(e.deltaX > 0 ? 1 : -1);
   };
 
   return (
     <section ref={box} className={`av${sicht ? " is-sicht" : ""}`} aria-label={t("site.aven.h1")}>
       <div className="av-in">
-        <h2 className="av-h">{t("site.aven.h1")} <span>{t("site.aven.h2")}</span></h2>
-
+        <h2 className="av-h">
+          <span className="av-ico" aria-hidden>
+            <span className={`av-ico-cv${hand >= 2 ? " is-weg" : ""}`}><Iris state="idle" size={112} tone="grau" calm spell={hand === 1 ? "icon:hand" : null} /></span>
+            <span className={`av-hand${hand >= 2 ? " is-da" : ""}`}>👋</span>
+          </span>
+          {t("site.aven.h1")}
+        </h2>
       </div>
 
-      <div className="avs-track" ref={track} onScroll={onScroll}>
-            {/* 1 Zuhören */}
-            <div className={`avs-sl${akt === 0 ? " is-act" : ""}`}>
-              <div className="avs-tx">{kopf(0)}</div>
-              <div className="avs-vis avs-chat" aria-hidden>
-                <div className="avs-c avs-me"><span className="avs-mic"><i /><i /><i /></span><span>{t("site.aven.s.q")}</span></div>
-                <div className="avs-c avs-ai">
-                  <Iris state={sicht && akt === 0 ? "listening" : "idle"} size={30} tone="grau" />
-                  <span className="avs-dots3"><i /><i /><i /></span>
-                  <span className="avs-rep">{t("site.aven.s.r")}</span>
+      <div className="afm">
+        <div className={`afm-stage${szene === 0 || szene === 2 ? " has-ph" : ""}${szene === 1 ? " is-col" : ""}${dir ? (dir > 0 ? " from-r" : " from-l") : ""}`} key={`b${szene}`} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { x0.current = null; }} onWheel={rad} aria-hidden>
+          {szene === 0 && (
+            <>
+              <span className={`fb-ph${zeige(2) ? " is-on" : ""}`}><img src="/media/mockups/ki-sagen.webp" alt="" width={300} height={649} draggable={false} /></span>
+              <div className="fb-chat">
+                <div className="fb-msgs">
+                  <div className={`fb fb-me${zeige(2) ? " is-on" : ""}`}>
+                    <span className="fb-txt">{t("site.aven.s.q")}</span>
+                  </div>
+                  <div className={`fb fb-ai${zeige(3) ? " is-on" : ""}`}>
+                    <Iris state="idle" size={30} tone="grau" />
+                    {step < 4 && !ruhig ? <span className="avs-dots3"><i /><i /><i /></span> : <span className="fb-txt">{antwort}</span>}
+                  </div>
                 </div>
+                <Feld text={feld} fotos={false} platzhalter={t("site.aven.s.ph")} />
               </div>
-            </div>
-            {/* 2 Mitdenken */}
-            <div className={`avs-sl${akt === 1 ? " is-act" : ""}`}>
-              <div className="avs-tx">{kopf(1)}</div>
-              <div className="avs-vis" aria-hidden>
-                <div className="avs-c avs-hd"><Iris state={sicht && akt === 1 ? "reasoning" : "idle"} size={30} tone="blau" /><b>{t("site.aven.s.chk")}</b><span className="avs-spin" /></div>
-                <ul className="avs-s2">
-                  {["c1", "c2", "c3"].map((c, n) => (
-                    <li key={c} style={{ ["--n" as string]: n }}><span><Haken /></span>{t(`site.aven.s.${c}`)}</li>
+            </>
+          )}
+          {szene === 1 && (
+            <div className="fb-chat">
+              <div className="fb-msgs">
+                <div className={`fb fb-me fb-foto${zeige(2) ? " is-on" : ""}`}>
+                  <span className="fb-fotos">{OBJ.map((o) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={o.n} src={o.img} alt="" width={64} height={48} draggable={false} />
+                  ))}</span>
+                  <span className="fb-txt">{t("site.aven.s.foto")}</span>
+                </div>
+                <div className={`fb fb-ai${zeige(3) ? " is-on" : ""}`}><Iris state="idle" size={30} tone="blau" /><b>{step >= 4 ? t("site.aven.s.angelegt") : t("site.aven.s.chk")}</b>{step < 4 && <span className="avs-spin" />}</div>
+                <div className="fb-objs">
+                  {OBJ.map((o, n) => (
+                    <div key={o.n} className={`fb fb-obj${zeige(4) ? " is-on" : ""}`} style={{ transitionDelay: `${n * 140}ms` }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={o.img} alt="" width={72} height={54} draggable={false} />
+                      <span className="fb-obj-t">
+                        <b>{o.n}</b>
+                        <span className="fb-chips">
+                          <em className={step >= 5 || ruhig ? "is-on" : ""} style={{ transitionDelay: `${n * 160}ms` }}><Haken />{t(`site.live.check.${o.k}`)}<i className="fb-lbl" style={{ transitionDelay: `${n * 160 + 420}ms` }}>{o.n}</i></em>
+                        </span>
+                      </span>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
+              <Feld text={feld} fotos={mitFotos} platzhalter={t("site.aven.s.ph")} />
             </div>
-            {/* 3 Bestätigen */}
-            <div className={`avs-sl${akt === 2 ? " is-act" : ""}`}>
-              <div className="avs-tx">{kopf(2)}</div>
-              <div className="avs-vis" aria-hidden>
-                <div className="avs-s3">
-                  <div className="avs-plan"><Iris state="idle" size={34} tone="violett" /><span className="avs-pl-t"><b>{t("site.aven.s.pl")}</b><span>{t("site.aven.s.pl2")}</span></span></div>
-                  <span className="avs-btn"><em>{t("site.aven.s.ok")}</em><em><Haken />{t("site.aven.s.done")}</em></span>
+          )}
+          {szene === 2 && (
+            <>
+              <span className={`fb-ph${zeige(1) ? " is-on" : ""}`}><img src={step >= 3 ? "/media/mockups/ki-fertig.webp" : "/media/mockups/ki-pruefen.webp"} alt="" width={300} height={649} draggable={false} /></span>
+              <div className="fb-chat">
+                <div className="fb-msgs">
+                  <div className={`fb fb-ai fb-wide${zeige(1) ? " is-on" : ""}`}>
+                    <Iris state="idle" size={34} tone="violett" />
+                    <span className="fb-pl"><b>{t("site.aven.s.pl")}</b><span>{t("site.aven.s.pl2")}</span></span>
+                  </div>
+                  <div className={`fb fb-btn${zeige(2) ? " is-on" : ""}${step >= 3 ? " is-done" : ""}`}>
+                    {step >= 3 ? <><Haken />{t("site.aven.s.done")}</> : t("site.aven.s.ok")}
+                  </div>
+                </div>
+                <Feld text="" fotos={false} platzhalter={t("site.aven.s.ph")} />
+              </div>
+            </>
+          )}
+          {szene === 3 && (
+            <div className="fb-orb">
+              <div className="fb-orb-cam">
+                <span className="fb-orb-ai"><Iris flow state="generating" size={170} tone="blau" /></span>
+                <div className="fb-orb-ring">
+                  {KI.map((k, n) => (
+                    <span key={k.id} className="fb-orb-slot" style={{ ["--a" as string]: `${n * 72}deg` }}>
+                      <span className="fb-orb-l"><BrandLogo id={k.id} size={38} label={k.name} /></span>
+                    </span>
+                  ))}
                 </div>
               </div>
             </div>
-            {/* 4 Konnektoren */}
-            <div className={`avs-sl avs-sl-k${akt === 3 ? " is-act" : ""}`}>
-              <div className="avs-tx">
-                <h3 className="avs-t">{t("site.aven.a4t")}</h3>
-                <p className="avs-d">{t("site.aven.a4p")}</p>
-              </div>
-              <ul className="avs-logos">
-                {KI.map((k, n) => (
-                  <li key={k.id} style={{ ["--n" as string]: n }}><BrandLogo id={k.id} size={26} label={k.name} /><span>{k.name}</span></li>
-                ))}
-              </ul>
+          )}
+          {szene === 4 && (
+            <div className="fb-sec4">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className={`fb fb-sc fb-sc${n}${zeige(n) ? " is-on" : ""}`}>
+                  <span className="sc-vis" aria-hidden>
+                    {n === 1 && <><Iris state="idle" size={34} tone="blau" /><em className="sc-pill">{t("site.aven.s.ok")}</em></>}
+                    {n === 2 && <>{[0, 1, 2].map((i) => <span key={i} className="sc-blk" style={{ ["--i" as string]: i }}><Haken /></span>)}</>}
+                    {n === 3 && <>{[6, 2].map((lit, r) => <span key={r} className="sc-row">{[0, 1, 2, 3, 4, 5].map((d) => <i key={d} className={d < lit ? "is-on" : ""} />)}</span>)}</>}
+                    {n === 4 && (
+                      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z" /></svg>
+                    )}
+                  </span>
+                  <b>{t(`site.sec.c${n}.h`)}</b>
+                  <span className="sc-p">{t(`site.sec.c${n}.p`)}</span>
+                </div>
+              ))}
             </div>
-            {/* 5 Sicher */}
-            <div className={`avs-sl avs-sl-s${akt === 4 ? " is-act" : ""}`}>
-              <div className="avs-tx">
-                <h3 className="avs-t">{t("site.aven.a5t")}</h3>
-                <p className="avs-d">{t("site.aven.a5p")}</p>
-              </div>
-              <ul className="avs-sec">
-                {[1, 2, 3, 4].map((n) => (
-                  <li key={n} style={{ ["--n" as string]: n - 1 }}><b>{t(`site.sec.c${n}.h`)}</b><span>{t(`site.sec.c${n}.p`)}</span></li>
-                ))}
-              </ul>
-            </div>
-      </div>
-      <div className="avs-dots" role="tablist" aria-label={t("site.aven.h1")}>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <button key={i} type="button" role="tab" aria-selected={i === akt} aria-label={t(`site.aven.tab${i + 1}`)} className={i === akt ? "is-on" : ""} onClick={() => wahl(i)} />
-        ))}
-      </div>
-      <div className="sl-nav" aria-hidden={false}>
-        <button type="button" className="sl-nav-b" aria-label="Zurück" disabled={akt === 0} onClick={() => wahl(Math.max(0, akt - 1))}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button type="button" className="sl-nav-b" aria-label="Weiter" disabled={akt === 4} onClick={() => wahl(Math.min(4, akt + 1))}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7"/></svg></button>
+          )}
+        </div>
+
+        <p className="afm-cap" key={`c${szene}`}>{t(`site.aven.a${szene + 1}p`)}</p>
+
+        <div className="afm-dots" role="tablist" aria-label={t("site.aven.h1")}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <button key={i} type="button" role="tab" aria-selected={i === szene} aria-label={t(`site.aven.tab${i + 1}`)} className={i === szene ? "is-on" : ""} onClick={() => wahl(i)} />
+          ))}
+        </div>
       </div>
     </section>
   );

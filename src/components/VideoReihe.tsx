@@ -8,13 +8,15 @@ import { useT } from "@/lib/i18n/client";
  * gewählten Video, darunter vier dezente Karten als Auswahl. Der Timer läuft ab, danach
  * folgt das nächste. Alle fünf Videos sind echt; die ersten drei (Zeit, Stundenzettel, Aufgaben) ohne den Anmelde-Bildschirm geschnitten.
  */
-type Vid = { id: number; dur: number; real?: string; poster?: string; exts?: readonly string[]; shot?: string };
+type Vid = { id: number; m: "desktop" | "app"; dur: number; real?: string; poster?: string; exts?: readonly string[]; shot?: string };
 const VIDS: readonly Vid[] = [
-  { id: 5, dur: 16, real: "/media/hero/tag2", poster: "/media/hero/tag2-poster.jpg?v=7", exts: ["mp4"] },
-  { id: 3, dur: 16, real: "/media/hero/tag3", poster: "/media/hero/tag3-poster.jpg?v=7", exts: ["mp4"] },
-  { id: 4, dur: 16, real: "/media/hero/tag4", poster: "/media/hero/tag4-poster.jpg?v=7", exts: ["mp4"] },
-  { id: 0, dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg?v=6", exts: ["mp4"] },
-  { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=6", exts: ["webm", "mp4"] },
+  { id: 5, m: "desktop", dur: 16, real: "/media/hero/tag2", poster: "/media/hero/tag2-poster.jpg?v=7", exts: ["mp4"] },
+  { id: 3, m: "desktop", dur: 16, real: "/media/hero/tag3", poster: "/media/hero/tag3-poster.jpg?v=7", exts: ["mp4"] },
+  { id: 4, m: "desktop", dur: 10, real: "/media/hero/desk-aufgaben", poster: "/media/hero/desk-aufgaben-poster.jpg?v=1", exts: ["mp4"] },
+  { id: 0, m: "desktop", dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg?v=6", exts: ["mp4"] },
+  { id: 1, m: "desktop", dur: 15, real: "/media/hero/desk-ki", poster: "/media/hero/desk-ki-poster.jpg?v=1", exts: ["mp4"] },
+  { id: 6, m: "app", dur: 12, real: "/media/hero/app-schicht", poster: "/media/hero/app-schicht-poster.jpg?v=1", exts: ["mp4"] },
+  { id: 7, m: "app", dur: 12, real: "/media/hero/app-ki", poster: "/media/hero/app-ki-poster.jpg?v=1", exts: ["mp4"] },
 ];
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -39,7 +41,8 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
     ctlT.current = setTimeout(() => setCtl(false), 5000);
   };
   useEffect(() => { zeigen(); return () => { if (ctlT.current) clearTimeout(ctlT.current); }; /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
-  const cur = VIDS[sel];
+  const LISTE = VIDS.filter((v) => v.m === modus);
+  const cur = LISTE[Math.min(sel, LISTE.length - 1)];
   const dur = cur.dur;
   const echt = !!cur.real;
 
@@ -77,7 +80,8 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", onResize); if (raf) cancelAnimationFrame(raf); };
   }, [hero]);
 
-  const weiter = () => { setSel((i) => (i + 1) % VIDS.length); setZeit(0); };
+  const weiter = () => { setSel((i) => (i + 1) % LISTE.length); setZeit(0); };
+  const umschalten = (m: "desktop" | "app") => { if (m === modus) return; setModus(m); setSel(0); setZeit(0); setPlay(true); };
   const wahl = (i: number) => { setSel(i); setZeit(0); setPlay(true); };
 
   // Platzhalter: Timer läuft selbst
@@ -117,11 +121,11 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
         }}>
           {hero && (
             <div className="vr-modus" role="tablist" aria-label="Ansicht" onClick={(e) => e.stopPropagation()}>
-              <button type="button" role="tab" aria-selected={modus === "desktop"} className={modus === "desktop" ? "is-on" : ""} onClick={() => setModus("desktop")}>
+              <button type="button" role="tab" aria-selected={modus === "desktop"} className={modus === "desktop" ? "is-on" : ""} onClick={() => umschalten("desktop")}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
                 Desktop
               </button>
-              <button type="button" role="tab" aria-selected={modus === "app"} className={modus === "app" ? "is-on" : ""} onClick={() => setModus("app")}>
+              <button type="button" role="tab" aria-selected={modus === "app"} className={modus === "app" ? "is-on" : ""} onClick={() => umschalten("app")}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
                 App
               </button>
@@ -156,7 +160,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
 
         <div className="vr-strip">
           <div className="vr-tabs" role="tablist">
-            {VIDS.map((v, i) => (
+            {LISTE.map((v, i) => (
               <button key={v.id} type="button" role="tab" aria-selected={i === sel} className={`vr-card${i === sel ? " is-on" : ""}`} onClick={() => wahl(i)}>
                 <span className="vr-thumb">
                   <img src={v.poster ?? v.shot} alt="" loading="lazy" draggable={false} />
