@@ -2545,3 +2545,14 @@ html .site-bar p, html .site-bar > * { background: transparent !important; backg
   .site-scope.site-scope main .fsl-card.is-rev .fsl-vis { order: 2; }
   .site-scope.site-scope main .fsl-tabs button { min-width: 0; padding: 0 12px; }
 }
+
+/* Logos im Konnektoren-Absatz: alle gleich gross, gleiche Abstaende (Stefan, 16.12.2026) */
+.site-scope.site-scope .welt .welt-text p.welt-big .welt-logo,
+.site-scope.site-scope .welt .welt-text p.welt-big .welt-logo.is-claude { display: inline-block; width: 1.15em !important; height: 1.15em !important; margin: 0 .16em !important; vertical-align: -.2em !important; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.site-scope.site-scope .welt .welt-text p.welt-big .welt-logo.is-meta { width: 1.45em !important; }
+.site-scope.site-scope .welt .welt-text p.welt-big .welt-logo.is-claude { -webkit-mask-size: 135%; mask-size: 135%; }
+.site-scope.site-scope .welt .welt-text p.welt-big .welt-logo-schifta { width: 1.15em !important; height: 1.15em !important; margin: 0 .16em !important; vertical-align: -.2em !important; }
+.site-scope.site-scope .welt .welt-text p.welt-big .welt-logo.is-claude { -webkit-mask-size: 168%; mask-size: 168%; }
+.site-scope.site-scope .welt .welt-text p.welt-big .welt-logo.is-gemini { -webkit-mask-size: 122%; mask-size: 122%; }
+.site-scope.site-scope .welt .welt-text p.welt-big .welt-logo.is-claude { -webkit-mask-size: 150%; mask-size: 150%; }
+.site-scope.site-scope .welt .welt-text p.welt-big .welt-logo-schifta { margin-right: 0 !important; }
