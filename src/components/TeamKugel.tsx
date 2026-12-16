@@ -52,8 +52,8 @@ function baue(luecke: boolean): Kreis[] {
   }
   return Array.from({ length: N }, (_, i) => {
     const r0 = Math.sqrt((i + 0.5) / N);
-    // Mit Lücke: Mitte bleibt frei (für die Iris), alle Kreise liegen drumherum.
-    const r = luecke ? 0.44 + 0.56 * r0 : r0;
+    // Mit Lücke: kleine freie Mitte für Aven, dicht überlappende Sonnenblumen-Anordnung wie bei forma.si.
+    const r = luecke ? 0.17 + 0.83 * r0 : r0;
     const winkel = i * GOLDEN;
     const z = 1 - r * r;
     return {
@@ -61,10 +61,10 @@ function baue(luecke: boolean): Kreis[] {
       ty: 50 + 40 * r * Math.sin(winkel),
       scx: Math.round((rnd() - 0.5) * 340),
       scy: Math.round((rnd() - 0.5) * 260),
-      d: Math.round((46 + 50 * z) * (luecke ? 0.88 : 1)),
+      d: Math.round((46 + 50 * z) * (luecke ? 1 : 1)),
       to: Math.round((0.6 + 0.4 * z) * 100) / 100,
       so: Math.round((0.25 + rnd() * 0.4) * 100) / 100,
-      dly: Math.round(r * 0.18 * 1000) / 1000,
+      dly: luecke ? Math.round((r * 0.7 + rnd() * 0.12) * 1000) / 1000 : Math.round(r * 0.18 * 1000) / 1000,
       zi: Math.round(z * 10),
       bild: bilder[i],
     };
@@ -74,7 +74,7 @@ const kreiseNormal = baue(false);
 const kreiseLuecke = baue(true);
 
 
-export default function TeamKugel({ bilder, ziehen = false, luecke = false }: { bilder?: readonly string[]; ziehen?: boolean; luecke?: boolean } = {}) {
+export default function TeamKugel({ bilder, ziehen = false, luecke = false, mitte: mitteKnoten }: { bilder?: readonly string[]; ziehen?: boolean; luecke?: boolean; mitte?: React.ReactNode } = {}) {
   const kreise = luecke ? kreiseLuecke : kreiseNormal;
   const ref = useRef<HTMLDivElement>(null);
   const [entered, setEntered] = useState(false);
@@ -252,6 +252,7 @@ export default function TeamKugel({ bilder, ziehen = false, luecke = false }: { 
       aria-label={t("site.menschen.kugel")}
     >
       <div className="kugel__disc">
+        {mitteKnoten}
         {kreise.map((c, i) => (
           <span
             key={i}
@@ -266,8 +267,10 @@ export default function TeamKugel({ bilder, ziehen = false, luecke = false }: { 
                 zIndex: zug?.i === i ? 999 : ebene[i] ?? c.zi,
                 "--z": zug?.i === i ? 999 : ebene[i] ?? c.zi,
                 translate: !ziehen && off[i] ? `${off[i].x}px ${off[i].y}px` : undefined,
-                transitionDelay: entered && !ziehen ? `${c.dly}s` : "0s",
+                transitionDelay: entered && (!ziehen || luecke) ? `${c.dly}s` : "0s",
                 "--scx": `${c.scx}px`,
+                "--dx": Math.round((50 - c.tx) * 10) / 10,
+                "--dy": Math.round((50 - c.ty) * 10) / 10,
                 "--scy": `${c.scy}px`,
                 "--so": c.so,
                 "--to": c.to,
@@ -288,7 +291,7 @@ export default function TeamKugel({ bilder, ziehen = false, luecke = false }: { 
                 alt=""
                 width={192}
                 height={192}
-                loading="lazy"
+                loading="eager"
                 decoding="async"
               />
             </span>

@@ -9,8 +9,8 @@ import { useT } from "@/lib/i18n/client";
  * folgt das nächste. Nur das Konnektoren-Video ist echt, die anderen sind Platzhalter.
  */
 const VIDS = [
-  { id: 0, dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg", exts: ["mp4"] },
-  { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=5", exts: ["webm", "mp4"] },
+  { id: 0, dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg?v=6", exts: ["mp4"] },
+  { id: 1, dur: 18, real: "/media/hero/konnektoren", poster: "/media/hero/konnektoren-poster.jpg?v=6", exts: ["webm", "mp4"] },
   { id: 3, dur: 20, shot: "/screens/heute.png" },
   { id: 4, dur: 22, shot: "/screens/aufgaben.png" },
 ] as const;
@@ -22,8 +22,11 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const box = useRef<HTMLElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
   const [sel, setSel] = useState(0);
+  const [modus, setModus] = useState<"desktop" | "app">("desktop");
+  const stage = useRef<HTMLDivElement>(null);
   const [play, setPlay] = useState(true);
   const [sicht, setSicht] = useState(false);
+  const [weg, setWeg] = useState(false);
   const [zeit, setZeit] = useState(0);
   const cur = VIDS[sel];
   const dur = cur.dur;
@@ -33,19 +36,34 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
     const el = box.current;
     if (!el) return;
     let raf = 0;
+    let lastWeg = false;
+    let lastSicht = false;
     const calc = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight || 800;
-      const g = Math.max(0, Math.min(1, (-r.top + (hero ? 0 : vh * 0.15)) / (vh * 0.7)));
-      el.style.setProperty("--g", g.toFixed(4));
-      setSicht(r.bottom > 0 && r.top < vh);
+      if (!hero) {
+        const g = Math.max(0, Math.min(1, (-r.top + vh * 0.15) / (vh * 0.7)));
+        el.style.setProperty("--g", g.toFixed(4));
+      }
+      // Hero (Stefan, 16.12.2026): kein Live-Beschnitt mehr (das hat gewackelt). Ab ca. 20 % Hochscrollen
+      // pausiert das Video von selbst (kein Ausblenden mehr); es laeuft weiter, sobald man zurueckscrollt.
+      const st = stage.current;
+      if (hero && st) {
+        const h = st.offsetHeight || vh * 0.8;
+        // Kopfzeile ~56px; sobald das Video ~20 % seiner Hoehe darueber hinaus ist, faehrt es raus (mit Hysterese zurueck).
+        const weg = r.top < 56 - h * (lastWeg ? 0.04 : 0.2);
+        if (weg !== lastWeg) { lastWeg = weg; setWeg(weg); }
+      }
+      const s = r.bottom > 0 && r.top < vh;
+      if (s !== lastSicht) { lastSicht = s; setSicht(s); }
     };
+    const onResize = () => on();
     const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
     calc();
     window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); if (raf) cancelAnimationFrame(raf); };
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", onResize); if (raf) cancelAnimationFrame(raf); };
   }, [hero]);
 
   const weiter = () => { setSel((i) => (i + 1) % VIDS.length); setZeit(0); };
@@ -53,7 +71,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
 
   // Platzhalter: Timer läuft selbst
   useEffect(() => {
-    if (echt || !play || !sicht) return;
+    if (echt || !play || !sicht || weg) return;
     const id = window.setInterval(() => {
       setZeit((z) => {
         if (z + 0.1 >= dur) { window.setTimeout(weiter, 0); return dur; }
@@ -62,15 +80,15 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
     }, 100);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sel, play, sicht, echt, dur]);
+  }, [sel, play, sicht, weg, echt, dur]);
 
   // Echtes Video folgt Play/Pause und Sichtbarkeit
   useEffect(() => {
     const v = vid.current;
     if (!v) return;
-    if (play && sicht) void v.play().catch(() => undefined);
+    if (play && sicht && !weg) void v.play().catch(() => undefined);
     else v.pause();
-  }, [play, sicht, sel]);
+  }, [play, sicht, weg, sel]);
 
   const p = Math.min(1, zeit / dur);
 
@@ -79,10 +97,22 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
       <div className="vr-pin">
         {!hero && <h2 className="vr-h">{t("site.vid.h2a")}<span>{t("site.vid.h2b")}</span></h2>}
 
-        <div className="vr-stage" onClick={(e) => { if (!(e.target as HTMLElement).closest(".vr-ctl")) setPlay((x) => !x); }}>
+        <div ref={stage} className="vr-stage" data-modus={modus} onClick={(e) => { if (!(e.target as HTMLElement).closest(".vr-ctl")) setPlay((x) => !x); }}>
+          {hero && (
+            <div className="vr-modus" role="tablist" aria-label="Ansicht" onClick={(e) => e.stopPropagation()}>
+              <button type="button" role="tab" aria-selected={modus === "desktop"} className={modus === "desktop" ? "is-on" : ""} onClick={() => setModus("desktop")}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
+                Desktop
+              </button>
+              <button type="button" role="tab" aria-selected={modus === "app"} className={modus === "app" ? "is-on" : ""} onClick={() => setModus("app")}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg>
+                App
+              </button>
+            </div>
+          )}
           <div className="vr-media" key={cur.id}>
             {"real" in cur ? (
-              <video ref={vid} poster={cur.poster} muted playsInline preload="metadata"
+              <video ref={vid} poster={cur.poster} muted playsInline preload="auto"
                 onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
                 {cur.exts.map((x) => <source key={x} src={`${cur.real}.${x}?v=6`} type={`video/${x}`} />)}
               </video>

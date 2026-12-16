@@ -44,6 +44,7 @@ const DE: Dict = {
 
   "site.cta.start": "Kostenlos starten",
   "site.cta.login": "Anmelden",
+  "site.cta.docs": "Docs",
 
   // Hero
   "site.hero.line1": "Dienstplan und Zeiterfassung für",
@@ -56,8 +57,11 @@ const DE: Dict = {
   "site.hero.app.ios": "Aufs iPhone laden",
   "site.hero.app.android": "App laden",
   "site.hero.bookLine": "Oder ein Gespräch buchen →",
-  "site.bar.text": "Neu: 15 % Anfangsrabatt auf die Preise.",
-  "site.bar.link": "Zu den Preisen",
+  "site.bar.text": "Schreib uns jetzt direkt auf WhatsApp: alles zum Thema",
+  "site.bar.w1": "Cleaning",
+  "site.bar.w2": "Putzen",
+  "site.bar.w3": "Reinigung",
+  "site.bar.link": "Zu WhatsApp",
   "site.hero.pill": "Kostenlos starten, Plus ab {p} € je Mitarbeiter und Monat.",
   "site.hero.try": "Neu testen",
   "site.stores.title": "Schifta gibt es jetzt als iOS-App.",
@@ -92,7 +96,7 @@ const DE: Dict = {
   "site.hero.line3": "Ihr Partner für Effizienz im DACH-Raum.",
   "site.hero.with": "Wir arbeiten mit",
   "site.welt.l1": "Schifta arbeitet mit deiner KI:",
-  "site.welt.l2": "Sie sprechen per MCP direkt mit deinen Einsätzen, Zeiten und Berichten. Einmal verbunden, bleibt alles in deiner Hand.",
+  "site.welt.l2": "Sie legen per MCP deine Objekte an, tragen Schichten ein und lesen Zeiten und Berichte, ganz einfach. Einmal verbunden, bleibt alles in deiner Hand.",
   "site.welt.link": "Konnektoren ansehen",
   "site.welt.gebiet": "Einzugsgebiet",
   "site.gebiet.h": "Wo wir arbeiten",
@@ -436,7 +440,7 @@ const DE: Dict = {
     "Wird ein Mittel knapp, meldet das Team es mit einem Tipp in der App. Du siehst die Bestellung sofort, mit Objekt und Menge. Den Beleg vom Einkauf fotografierst du, Schifta trägt Betrag und Kategorie ein.",
 
   // Menschen
-  "site.menschen.h2a": "Menschen, die mit Schifta arbeiten.",
+  "site.menschen.h2a": "Menschen, die mit Schifta reinigen.",
   "site.menschen.h2b": "Werde Teil davon.",
   "site.menschen.symbol": "Symbolbilder",
   "site.menschen.tabs": "Wie du einsteigst",
@@ -882,6 +886,7 @@ const EN: Dict = {
 
   "site.cta.start": "Start for free",
   "site.cta.login": "Sign in",
+  "site.cta.docs": "Docs",
 
   "site.hero.line1": "Scheduling and time tracking for",
   "site.hero.line2": "cleaning companies. Hassle-free.",
@@ -893,8 +898,11 @@ const EN: Dict = {
   "site.hero.app.ios": "Get it on iPhone",
   "site.hero.app.android": "Get the app",
   "site.hero.bookLine": "Or book a call →",
-  "site.bar.text": "New: 15% launch discount on pricing.",
-  "site.bar.link": "See pricing",
+  "site.bar.text": "Message us on WhatsApp now: everything about",
+  "site.bar.w1": "cleaning",
+  "site.bar.w2": "housekeeping",
+  "site.bar.w3": "janitorial",
+  "site.bar.link": "Open WhatsApp",
   "site.hero.pill": "Start for free, Plus from €{p} per employee per month.",
   "site.hero.try": "Test it now",
   "site.stores.title": "Schifta is now available as an iOS app.",
@@ -929,7 +937,7 @@ const EN: Dict = {
   "site.hero.line3": "Your partner for efficiency in the DACH region.",
   "site.hero.with": "We work with",
   "site.welt.l1": "Schifta works with your AI:",
-  "site.welt.l2": "They talk to your shifts, hours and reports directly via MCP. Connect once, and everything stays in your hands.",
+  "site.welt.l2": "They create your sites, enter shifts and read hours and reports via MCP, simply. Connect once, and everything stays in your hands.",
   "site.welt.link": "See connectors",
   "site.welt.gebiet": "Service area",
   "site.gebiet.h": "Where we work",
@@ -1267,7 +1275,7 @@ const EN: Dict = {
   "site.objekte.matText":
     "When a product runs low, your team reports it with one tap in the app. You see the order right away, with site and quantity. Snap a photo of the purchase receipt and Schifta records the amount and category.",
 
-  "site.menschen.h2a": "People who work with Schifta.",
+  "site.menschen.h2a": "People who clean with Schifta.",
   "site.menschen.h2b": "Join them.",
   "site.menschen.symbol": "Stock photos",
   "site.menschen.tabs": "How you get started",
@@ -1722,6 +1730,7 @@ const PL: Dict = {
 
   "site.cta.start": "Zacznij za darmo",
   "site.cta.login": "Zaloguj się",
+  "site.cta.docs": "Docs",
 
   "site.hero.line1": "Grafik i ewidencja czasu dla",
   "site.hero.line2": "firm sprzątających. Bez stresu.",
@@ -1733,8 +1742,11 @@ const PL: Dict = {
   "site.hero.app.ios": "Pobierz na iPhone’a",
   "site.hero.app.android": "Pobierz aplikację",
   "site.hero.bookLine": "Albo umów rozmowę →",
-  "site.bar.text": "Nowość: 15% rabatu startowego na ceny.",
-  "site.bar.link": "Zobacz ceny",
+  "site.bar.text": "Napisz do nas na WhatsApp: wszystko o",
+  "site.bar.w1": "sprzątaniu",
+  "site.bar.w2": "czyszczeniu",
+  "site.bar.w3": "myciu",
+  "site.bar.link": "Otwórz WhatsApp",
   "site.hero.pill": "Zacznij za darmo, Plus od {p} € za pracownika miesięcznie.",
   "site.hero.try": "Przetestuj",
   "site.stores.title": "Schifta jest już dostępna jako aplikacja na iOS.",
@@ -1769,7 +1781,7 @@ const PL: Dict = {
   "site.hero.line3": "Twój partner w efektywności w regionie DACH.",
   "site.hero.with": "Pracujemy z",
   "site.welt.l1": "Schifta działa z Twoją AI:",
-  "site.welt.l2": "Rozmawiają przez MCP bezpośrednio z Twoimi zmianami, czasem pracy i raportami. Połącz raz, a wszystko zostaje w Twoich rękach.",
+  "site.welt.l2": "Przez MCP dodają Twoje obiekty, wpisują zmiany i czytają czas pracy oraz raporty, po prostu. Połącz raz, a wszystko zostaje w Twoich rękach.",
   "site.welt.link": "Zobacz konektory",
   "site.welt.gebiet": "Obszar działania",
   "site.gebiet.h": "Gdzie działamy",
@@ -2107,7 +2119,7 @@ const PL: Dict = {
   "site.objekte.matText":
     "Gdy jakiegoś środka zaczyna brakować, zespół zgłasza to jednym dotknięciem w aplikacji. Od razu widzisz zamówienie, z obiektem i ilością. Paragon z zakupów fotografujesz, a Schifta wpisuje kwotę i kategorię.",
 
-  "site.menschen.h2a": "Ludzie, którzy pracują ze Schiftą.",
+  "site.menschen.h2a": "Ludzie, którzy sprzątają ze Schiftą.",
   "site.menschen.h2b": "Dołącz do nich.",
   "site.menschen.symbol": "Zdjęcia poglądowe",
   "site.menschen.tabs": "Jak zacząć",
@@ -2562,6 +2574,7 @@ const RU: Dict = {
 
   "site.cta.start": "Начать бесплатно",
   "site.cta.login": "Войти",
+  "site.cta.docs": "Docs",
 
   "site.hero.line1": "График и учёт времени",
   "site.hero.line2": "для клининга. Без хлопот.",
@@ -2573,8 +2586,11 @@ const RU: Dict = {
   "site.hero.app.ios": "Скачать на iPhone",
   "site.hero.app.android": "Скачать приложение",
   "site.hero.bookLine": "Или записаться на звонок →",
-  "site.bar.text": "Новинка: стартовая скидка 15% на цены.",
-  "site.bar.link": "Смотреть цены",
+  "site.bar.text": "Напишите нам в WhatsApp: всё про",
+  "site.bar.w1": "уборку",
+  "site.bar.w2": "чистку",
+  "site.bar.w3": "мытьё",
+  "site.bar.link": "Открыть WhatsApp",
   "site.hero.pill": "Начните бесплатно, Plus от {p} € за сотрудника в месяц.",
   "site.hero.try": "Протестировать",
   "site.stores.title": "Schifta теперь доступна как приложение для iOS.",
@@ -2609,7 +2625,7 @@ const RU: Dict = {
   "site.hero.line3": "Ваш партнёр по эффективности в регионе DACH.",
   "site.hero.with": "Мы работаем с",
   "site.welt.l1": "Schifta работает с вашим ИИ:",
-  "site.welt.l2": "Они общаются по MCP напрямую с вашими сменами, часами и отчётами. Подключите один раз, и всё остаётся в ваших руках.",
+  "site.welt.l2": "Они по MCP создают ваши объекты, вносят смены и читают часы и отчёты — просто. Подключите один раз, и всё остаётся в ваших руках.",
   "site.welt.link": "Смотреть коннекторы",
   "site.welt.gebiet": "Регион работы",
   "site.gebiet.h": "Где мы работаем",
@@ -2947,7 +2963,7 @@ const RU: Dict = {
   "site.objekte.matText":
     "Когда средство на исходе, команда сообщает об этом одним касанием в приложении. Вы сразу видите заявку с объектом и количеством. Чек о покупке вы фотографируете, а Schifta вносит сумму и категорию.",
 
-  "site.menschen.h2a": "Люди, которые работают со Schifta.",
+  "site.menschen.h2a": "Люди, которые убирают со Schifta.",
   "site.menschen.h2b": "Присоединяйтесь.",
   "site.menschen.symbol": "Иллюстративные фото",
   "site.menschen.tabs": "Как начать",

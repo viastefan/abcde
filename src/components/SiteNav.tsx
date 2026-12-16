@@ -12,6 +12,7 @@ import { SITE_NAV } from "@/lib/sitenav";
 import { useT } from "@/lib/i18n/client";
 import { navKey } from "@/lib/i18n/site";
 import SiteLangSwitch from "@/components/SiteLangSwitch";
+import { WHATSAPP_NUMMER } from "@/components/KontaktActions";
 
 /**
  * Website-Kopf EXAKT nach dem forma.si-Muster (Stefan, 11.12.2026,
@@ -79,8 +80,11 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
       {infoBar && (
         <div className="site-bar">
           <p>
-            {t("site.bar.text")}{" "}
-            <Link href="/preise" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></Link>
+            <span className="site-bar-t">{t("site.bar.text")}</span>
+            <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 12a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v7a2 2 0 0 1 -2 2h-4a2 2 0 0 1 -2 -2l0 -7" /><path d="M6 10v-4a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v4" /><path d="M15 7h.01" /><path d="M18 9h.01" /><path d="M18 5h.01" /><path d="M21 3h.01" /><path d="M21 7h.01" /><path d="M21 11h.01" /><path d="M10 7h1" /></svg>{t("site.bar.w1")}</span>
+            <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 7a8 4 0 1 0 16 0a8 4 0 1 0 -16 0" /><path d="M4 7c0 .664 .088 1.324 .263 1.965l2.737 10.035c.5 1.5 2.239 2 5 2s4.5 -.5 5 -2c.333 -1 1.246 -4.345 2.737 -10.035a7.45 7.45 0 0 0 .263 -1.965" /></svg>{t("site.bar.w2")}</span>
+            <span className="site-bar-w"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 21v-4a4 4 0 1 1 4 4h-4" /><path d="M21 3a16 16 0 0 0 -12.8 10.2" /><path d="M21 3a16 16 0 0 1 -10.2 12.8" /><path d="M10.6 9a9 9 0 0 1 4.4 4.4" /></svg>{t("site.bar.w3")}</span>
+            <a href={`https://wa.me/${WHATSAPP_NUMMER}`} target="_blank" rel="noopener noreferrer" className="site-bar-link">{t("site.bar.link")} <span aria-hidden>›</span></a>
           </p>
         </div>
       )}
@@ -105,8 +109,8 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
           </nav>
           <div className="ml-auto flex items-center gap-2.5 min-[1180px]:gap-3.5">
             <SiteCodeJoin />
-            <Link href="/login" className="hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
-              {t("site.cta.login")}
+            <Link href="/docs" className="hidden text-[14px] font-[580] text-ink/80 transition-colors hover:text-ink min-[1180px]:inline-flex">
+              {t("site.cta.docs")}
             </Link>
             <span className="hidden sm:contents"><SiteAccountButton /></span>
             <button
@@ -128,7 +132,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
             Typografie, KEINE Linien. Bleibt montiert, damit das
             Schließen weich ausblenden kann. */}
         <div
-          className={`absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
+          className={`site-menu absolute inset-x-0 top-full max-h-[calc(100dvh-40px)] overflow-y-auto bg-paper px-4 pb-7 pt-3 shadow-2xl transition-all duration-300 ease-out sm:px-6 lg:px-10 ${
             open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
           }`}
         >
@@ -168,7 +172,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               ))}
             </nav>
           ) : (
-            <nav className="mt-2 flex flex-col" aria-label={t("site.nav.menu")}>
+            <nav className="sm-nav mt-2 flex flex-col" aria-label={t("site.nav.menu")}>
               {SITE_NAV.map((n) => (
                 <Link
                   key={n.href}
@@ -180,19 +184,19 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               ))}
             </nav>
           )}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="sm-acts mt-5 flex flex-wrap items-center gap-2.5">
             <Link
               href="/register?von=menue"
               className="site-btn inline-flex h-12 items-center rounded-full px-6 text-[16px] font-bold transition"
             >
               {t("site.cta.start")}
             </Link>
-            <Link href="/login" className="px-4 py-3 text-[16px] font-bold text-ink transition hover:text-soft">
-              {t("site.cta.login")}
+            <Link href="/docs" className="px-4 py-3 text-[16px] font-bold text-ink transition hover:text-soft">
+              {t("site.cta.docs")}
             </Link>
           </div>
-          <InstallButton variant="website" className="mt-5 sm:hidden" />
-          <SiteLangSwitch className="mt-6 px-2" />
+          <InstallButton variant="website" className="sm-install mt-5 sm:hidden" />
+          <SiteLangSwitch className="sm-lang mt-6 px-2" />
         </div>
       </header>
       {/* Verdunkelung hinter dem Menü — bewusst AUSSERHALB des

@@ -61,7 +61,7 @@ export function setSiteDark(dark: boolean): void {
 
 export function applyTheme(mode: ThemeMode): void {
   const path = window.location.pathname;
-  const dark = AUTH_PATHS.test(path) ? false : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
+  const dark = AUTH_PATHS.test(path) ? isSiteDark() : isSitePath(path) ? isSiteDark() : isDarkActive(mode);
   setSchemeNow(dark);
   applyAccent(!isSitePath(path) && !AUTH_PATHS.test(path));
 }

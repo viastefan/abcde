@@ -58,6 +58,16 @@ export default function ThemeSync() {
   }, [pathname]);
 
   useEffect(() => {
+    // Website (Stefan, 16.12.2026): KEINE Farbe fuer Statusleiste/Browserleiste
+    // (iOS Safari, Android). Ohne theme-color nimmt der Browser den Seiteninhalt
+    // durchscheinend; sonst blieb unten ein dunkler Balken bei hellem System-Modus.
+    if (isSitePath(pathname)) {
+      const strip = () => document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+      strip();
+      const mo0 = new MutationObserver(strip);
+      mo0.observe(document.head, { childList: true });
+      return () => mo0.disconnect();
+    }
     // Next legt das theme-color-Meta beim Rendern gelegentlich NEU an
     // (Metadata aus layout.tsx). Darum hier nie ein Element merken,
     // sondern jedes Mal alle passenden Metas setzen — sonst schreibt die

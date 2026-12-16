@@ -6,6 +6,8 @@ import { useT } from "@/lib/i18n/client";
  * Kontakt-Tasten (Website, 13.12.2026): öffnen den Website-Chat
  * („schifta:open-chat", optional direkt im Anliegen) oder die Mail.
  */
+/** WhatsApp-Nummer (nur Ziffern, mit Landesvorwahl) für wa.me. */
+export const WHATSAPP_NUMMER = "491637044875";
 export const KONTAKT_MAIL = "stefandirnberger@viawen.com";
 
 export function openSiteChat(topic?: string) {

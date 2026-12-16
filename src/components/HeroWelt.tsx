@@ -43,16 +43,19 @@ export default function HeroWelt() {
         </h2>
         <div className="welt-grid">
           <div className="welt-kugel">
-            <TeamKugel bilder={ORTE} ziehen luecke />
-            <span className="welt-iris" aria-hidden>
-              <span className="welt-iris-core"><Iris state={on ? "generating" : "idle"} tone="farben" size={100} /></span>
-            </span>
+            <TeamKugel bilder={ORTE} ziehen luecke mitte={
+              <span className="welt-iris" aria-hidden>
+                <span className="welt-iris-core"><Iris state="generating" tone="grau" size={100} /></span>
+              </span>
+            } />
           </div>
           <div className="welt-text">
             <p className="welt-big">
               {t("site.welt.l1")}{" "}
-              {[["/connectors/claude-glyph.png", "Claude", true], ["/connectors/chatgpt.svg", "ChatGPT", false], ["/connectors/meta.svg", "Meta", false]].map(([src, alt, cl]) => (
-                <span key={alt as string} className={`welt-logo ${cl ? "is-claude" : alt === "ChatGPT" ? "is-gpt" : "is-meta"}`} role="img" aria-label={alt as string} style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` }} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/favicon-site.svg" alt="Schifta" className="welt-logo-schifta" width={28} height={28} />{" "}
+              {[["/connectors/claude-glyph.png", "Claude", true], ["/connectors/chatgpt.svg", "ChatGPT", false], ["/connectors/meta.svg", "Muse", false], ["/connectors/gemini.svg", "Gemini", false]].map(([src, alt, cl]) => (
+                <span key={alt as string} className={`welt-logo ${cl ? "is-claude" : alt === "ChatGPT" ? "is-gpt" : alt === "Gemini" ? "is-gemini" : "is-meta"}`} role="img" aria-label={alt as string} style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` }} />
               ))}{" "}
               {t("site.welt.l2")}
             </p>

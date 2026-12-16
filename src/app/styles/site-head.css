@@ -2017,3 +2017,256 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
   .site-scope .site-head .site-brand .wordmark { font-size: 21px !important; line-height: 1 !important; display: block; transform: translateY(1px); }
   .site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl { font-size: clamp(25px, 7.8vw, 30px) !important; }
 }
+
+/* Ueberschriften noch fetter, wie in der App (Stefan 16.12.2026) */
+.site-scope main :is(h1, h2),
+.site-scope main .welt-h, .site-scope main .vr-h {
+  font-weight: 800 !important; font-variation-settings: "wght" 800; letter-spacing: -.05em !important; -webkit-text-stroke: .5px currentColor;
+}
+.site-scope main h3 { font-weight: 780 !important; font-variation-settings: "wght" 780; letter-spacing: -.04em !important; -webkit-text-stroke: .35px currentColor; }
+
+/* ===== Menue (Handy + Tablet) neu: gross, fett, wie die App (Stefan 16.12.2026) ===== */
+.site-scope .site-bar { position: relative; z-index: 45; }
+.site-scope .site-head .site-menu { padding: 14px 16px 28px !important; background: var(--color-paper) !important; box-shadow: 0 30px 60px -30px rgba(0,0,0,.35) !important; }
+.site-scope .site-menu input { font-size: 17px !important; font-weight: 600 !important; }
+.site-scope .site-menu > div:first-child { height: 52px; padding: 0 18px !important; }
+.site-scope .site-menu .sm-nav { margin-top: 10px !important; }
+.site-scope .site-menu .sm-nav a, .site-scope .site-menu nav a { font-size: 32px !important; line-height: 1.08 !important; font-weight: 800 !important; font-variation-settings: "wght" 800; letter-spacing: -.05em !important; -webkit-text-stroke: .5px currentColor; padding: 12px 6px !important; border-radius: 14px; }
+.site-scope .site-menu .sm-acts { display: grid !important; grid-template-columns: 1fr; gap: 10px !important; margin-top: 18px !important; }
+.site-scope .site-menu .sm-acts a { display: flex !important; align-items: center; justify-content: center; height: 56px !important; padding: 0 22px !important; border-radius: 999px; font-size: 18px !important; font-weight: 750 !important; letter-spacing: -.02em; }
+.site-scope .site-menu .sm-acts a:last-child { background: var(--color-fill, #f3f3f4); color: var(--color-ink); }
+.site-scope .site-menu .sm-install, .site-scope .site-menu .sm-install button, .site-scope .site-menu .sm-install a { width: 100% !important; height: 56px; justify-content: center; font-size: 18px !important; }
+.site-scope .site-menu .sm-lang { margin-top: 22px !important; font-size: 17px !important; font-weight: 700 !important; gap: 4px; }
+@media (min-width: 640px) {
+  .site-scope .site-head .site-menu { padding: 18px 28px 30px !important; }
+  .site-scope .site-menu .sm-nav a, .site-scope .site-menu nav a { font-size: 40px !important; padding: 12px 8px !important; }
+  .site-scope .site-menu .sm-acts { grid-template-columns: 1fr 1fr; max-width: 560px; }
+}
+.site-scope .site-head .site-menu .sm-install { display: flex !important; width: 100% !important; max-width: none !important; align-items: center; justify-content: center; border-radius: 999px; }
+.site-scope .site-menu .sm-lang { gap: 14px !important; }
+.site-scope .site-menu .sm-lang button { letter-spacing: -.02em; }
+
+.site-scope .welt .welt-text p.welt-big .welt-logo.is-gemini, .dark .site-scope .welt .welt-text p.welt-big .welt-logo.is-gemini { background-color: #8E75B2; }
+
+/* ===== Hero-Video-Reihe OHNE Pin-Effekt: normal scrollend, sofort in voller Groesse (Stefan 16.12.2026) ===== */
+.site-scope main .vr.vr--hero { height: auto !important; width: 100% !important; margin: 0 !important; }
+.site-scope main .vr--hero .vr-pin { position: relative !important; top: auto !important; height: auto !important; overflow: visible !important; }
+.site-scope main .vr--hero .vr-stage { position: relative !important; inset: auto !important; top: auto !important; left: auto !important; right: auto !important; bottom: auto !important; margin: 0 12px; width: auto; height: min(82svh, 860px); border-radius: 6px !important; }
+.site-scope main .vr--hero .vr-strip { position: static !important; height: auto !important; padding: 10px 12px 6px !important; background: transparent; }
+.site-scope main .vr--hero .vr-tabs { padding-top: 6px !important; }
+@media (max-width: 860px) {
+  .site-scope main .vr--hero .vr-stage { margin: 0 8px; width: calc(100% - 16px); height: min(70svh, 66vw) !important; aspect-ratio: auto; max-height: none; }
+  .site-scope main .vr--hero .vr-strip { padding: 10px 8px 4px !important; }
+  .site-scope main .vr--hero .vr-card { flex-basis: 46vw; }
+}
+@media (max-width: 639px) {
+  .site-scope main .vr--hero .vr-stage { height: min(72svh, calc((100vw - 16px) * 1.22)) !important; }
+  .site-scope main .vr--hero .vr-card { flex-basis: 84vw; }
+}
+
+/* REGEL (Stefan, 16.12.2026): Store-Icon im Button IMMER exakt vertikal mittig,
+   Abstand zum Text klein und gleichmaessig (Icon-ViewBox ist auf das Zeichen zugeschnitten). */
+.site-scope main .hero-ap-btn { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; }
+.site-scope main .hero-ap-btn svg { display: block !important; flex: none !important; margin: 0 !important; }
+@media (max-width: 860px) { .site-scope main .hero-ap-links .hero-ap-btn { gap: 8px !important; } .site-scope main .hero-ap-links .hero-ap-btn svg { height: 24px !important; width: auto !important; } }
+
+/* Welt (Stefan, 16.12.2026): Iris kleiner und HINTER den Fotos; Fotos fliessen
+   aus der Mitte (Iris) nach aussen und setzen sich zum Cluster zusammen. */
+.site-scope .welt-iris { z-index: 0 !important; }
+.site-scope .welt-kugel .kugel__disc { z-index: 1; }
+.site-scope .welt-iris-core { width: 76px !important; height: 76px !important; }
+.site-scope .welt-kugel .kugel__c.kugel__c--zieh {
+  transition: transform 2.2s cubic-bezier(.16, 1, .3, 1) calc(var(--i, 0) * 0s), opacity 1.1s ease, filter 1.6s ease !important;
+}
+.site-scope .welt-kugel .kugel__c.kugel__c--zieh.kugel__c--scatter {
+  transform: translate(-50%, -50%) translate(calc(var(--dx) * 1cqw), calc(var(--dy) * 1cqh)) scale(.15) !important;
+  opacity: 0 !important; filter: blur(6px) !important;
+}
+@media (max-width: 639px) {
+  .site-scope .welt-kugel { margin-inline: -14px; }
+  .site-scope .welt-kugel .kugel__stage { height: min(100vw, 520px); }
+  .site-scope .welt-kugel .kugel__disc { width: min(100cqw, 100cqh) !important; }
+  .site-scope .welt-kugel { --kd: 1.12 !important; }
+  .site-scope .welt-iris-core { width: 60px !important; height: 60px !important; }
+}
+
+/* Schrift noch dicker: H1/H2 ueberall wie die App, T1-Texte kraeftiger */
+.site-scope main :is(h1, h2), .site-scope .welt-h, .site-scope .vr-h { font-weight: 800 !important; -webkit-text-stroke: .9px currentColor !important; letter-spacing: -.052em !important; }
+.site-scope main .hero-sub, .site-scope main .hero-top p, .site-scope .welt .welt-text p.welt-big { font-weight: 700 !important; -webkit-text-stroke: .35px currentColor; }
+
+/* Schifta-Zeichen vor den KI-Logos im Welt-Text */
+.site-scope .welt .welt-text p.welt-big .welt-logo-schifta { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .22em 0 .04em; vertical-align: -0.2em; object-fit: contain; }
+
+/* Angemeldet (Profilbild sichtbar): kein "Anmelden" daneben */
+html.site-authed .site-login-link { display: none !important; }
+
+/* Infobar: ein einheitliches Grau wie das Einladungs-Code-Feld (auch im Dunkelmodus, kein Zweiton-Bug) */
+.site-scope .site-bar { background: var(--color-fill) !important; background-image: none !important; isolation: isolate; }
+.site-scope .site-bar::before, .site-scope .site-bar::after { content: none !important; }
+/* Logo-Namen im Hero im selben dezenten Grau wie der Text */
+.site-scope main .hero-with-i { color: var(--color-soft) !important; }
+/* Hero-Video endet kurz vor dem Header, obere Ecken bleiben sichtbar */
+.site-scope main .vr--hero .vr-stage { clip-path: inset(var(--cut, 0px) 0 0 0 round 6px); }
+
+/* Ansicht-Umschalter im Hero-Video: Desktop | App (pro Thema spaeter je ein eigenes Video) */
+.site-scope main .vr-modus { position: absolute; z-index: 6; top: 14px; left: 50%; transform: translateX(-50%); display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: 0 6px 22px -10px rgba(0,0,0,.4); }
+.site-scope main .vr-modus button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: #1a1916; font: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -.02em; cursor: pointer; transition: background .25s ease, color .25s ease; outline: none !important; }
+.site-scope main .vr-modus button.is-on { background: #161513; color: #fff; }
+.dark .site-scope main .vr-modus { background: rgba(30,29,27,.62); }
+.dark .site-scope main .vr-modus button { color: #f2f0ea; }
+.dark .site-scope main .vr-modus button.is-on { background: #f2f0ea; color: #161513; }
+
+/* Welt-Cluster (Desktop): groesser, ruhiger, Fotos im Dunkelmodus heller */
+@media (min-width: 640px) {
+  .site-scope .welt-kugel { --kd: 1; }
+  .site-scope .welt-kugel .kugel__stage { height: clamp(460px, 44vw, 640px); }
+  .dark .site-scope .welt-kugel .kugel__c { opacity: 1 !important; }
+  .dark .site-scope .welt-kugel .kugel__img img { filter: brightness(.92); }
+}
+
+/* Orange raus (Stefan, 16.12.2026): Karte/Ringe in Ink-Grau; Orange nur noch bei Links, und kleiner */
+.site-scope .dk-at, .dk.is-mini .dk-at { fill: color-mix(in srgb, var(--color-ink) 55%, transparent); }
+.dk.is-mini .dk-at { fill: var(--color-ink); opacity: .6; }
+.site-scope .dk-dot { fill: var(--color-ink); }
+.site-scope .dk-ring { stroke: var(--color-ink); }
+.site-scope .ez-leg .is-at { background: color-mix(in srgb, var(--color-ink) 55%, transparent); }
+.site-scope .kugel__c.is-fus .kugel__img { box-shadow: 0 0 0 2.5px var(--color-ink), 0 16px 34px -14px rgba(0, 0, 0, .35); }
+.site-scope .welt-link, .site-scope .welt-acts .welt-link { font-size: 15px !important; font-weight: 650 !important; }
+/* Aven mittig im Cluster (liegt jetzt im Kreis-Feld selbst) */
+.site-scope .welt-kugel .kugel__disc > .welt-iris { left: 50%; top: 50%; }
+
+/* Hero-Buttons: enger Innenabstand, Breite nach Inhalt (Stefan, 16.12.2026) */
+.site-scope main .hero-stage .hero-ap-links { width: auto !important; align-items: center !important; }
+.site-scope main .hero-stage .hero-ap-links > .hero-ap-btn { width: auto !important; min-width: 0 !important; padding-left: 18px !important; padding-right: 18px !important; }
+
+/* Infobar: auch der innere Container ohne eigenen Hintergrund (kein Hinger links/rechts im Dunkelmodus) */
+.site-scope .site-bar p, .site-scope .site-bar > * { background: transparent !important; }
+/* Ruhiges Scrollen: Video auf eigener Ebene, kein Layout-Zucken */
+.site-scope main .vr--hero .vr-stage { will-change: clip-path; contain: paint; }
+.site-scope main .vr--hero video { transform: translateZ(0); }
+
+/* Hover: Buttons bewegen sich nicht mehr (kein Absacken), nur minimal dunkler/heller */
+@media (hover: hover) {
+  .site-scope .hero-ap-btn:hover, .site-scope .site-btn:hover, .site-scope a.site-cta:hover, .site-scope .site-cta:hover, .site-scope .scj-btn:hover { transform: none !important; }
+}
+.site-scope .site-cta, .site-scope a.site-cta { will-change: auto; }
+
+/* Mehr Luft zwischen Video-Reihe und Welt-Ueberschrift: +40px */
+.site-scope main section.welt { padding-top: calc(clamp(56px, 6vw, 84px) + 40px) !important; }
+
+/* Welt: Aven loest sich in die Fotos auf — Fotos steigen ring-weise (innen zuerst) aus Aven auf */
+@keyframes irisLoes { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); filter: blur(10px); } 35% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); filter: blur(0); } 100% { opacity: .95; transform: translate(-50%, -50%) scale(1); filter: blur(0); } }
+@keyframes irisPuls { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(.9); filter: blur(.4px); } }
+.welt.is-in .welt-iris-core { animation: irisLoes 1.6s cubic-bezier(.2, .8, .2, 1) .1s both, irisPuls 6s ease-in-out 1.8s infinite !important; }
+.site-scope .welt-kugel .kugel__c.kugel__c--zieh { transition: transform 1.9s cubic-bezier(.16, 1, .3, 1), opacity 1.3s ease, filter 1.7s ease !important; }
+/* Links ohne Orange */
+.site-scope .welt-link, .dark .site-scope .welt-link, .site-scope .welt-acts .welt-link { color: var(--color-ink) !important; }
+@media (prefers-reduced-motion: reduce) { .welt.is-in .welt-iris-core { animation: none !important; } }
+
+/* Aven im Welt-Abschnitt ohne Orange: Logo-Punkte in Grau */
+.site-scope .welt-iris-core canvas { filter: grayscale(1) contrast(1.15); }
+
+/* Video-Karten: Titel und Text minimal dicker */
+.site-scope main .vr-tx strong { font-weight: 780 !important; }
+.site-scope main .vr-tx .vr-t { font-weight: 620 !important; }
+.site-scope main .vr-tx em { font-weight: 620 !important; }
+
+/* Infobar final: undurchsichtig, ein Ton, inneres p ohne Hintergrund (auch ohne .site-scope-Vorfahre) */
+html .site-bar { background: color-mix(in srgb, var(--color-ink, #000) 5%, var(--color-paper, #fff)) !important; background-image: none !important; }
+html .site-bar p, html .site-bar > * { background: transparent !important; background-image: none !important; box-shadow: none !important; }
+.dark .site-scope .site-bar { background: color-mix(in srgb, #fff 5%, var(--color-paper, #0b0b0a)) !important; }
+.dark .site-scope .site-bar p { background: transparent !important; }
+
+/* Funktionsabschnitte (Stefan, 16.12.2026): Text links wie in der Welt-Sektion, rechts eine echte App-Grafik ohne Geraete-Rahmen. */
+.site-scope main .bz { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); max-width: 1180px; gap: clamp(28px, 6vw, 90px); }
+.site-scope main .bz-text { padding-left: clamp(0px, 3vw, 50px); }
+.site-scope main .bz-h { font-weight: 820; letter-spacing: -.04em; }
+.site-scope main .bz-list { gap: clamp(22px, 2.6vw, 34px); }
+.site-scope main .bz-list b { font-size: clamp(21px, 2.1vw, 28px); font-weight: 760; letter-spacing: -.03em; line-height: 1.15; margin-bottom: 6px; color: var(--color-ink); }
+.site-scope main .bz-list p { font-size: clamp(17px, 1.55vw, 21px); line-height: 1.38; font-weight: 580; letter-spacing: -.02em; opacity: 1; color: var(--color-soft, #8a857b); max-width: 40ch; }
+.site-scope main .bz-list p strong { font-weight: 680; color: var(--color-ink); }
+.site-scope main .bz-ui { justify-content: center; opacity: 0; transform: translateY(30px); transition: opacity .9s ease .2s, transform 1s cubic-bezier(.2,.7,.2,1) .2s; }
+.site-scope main .bz.is-in .bz-ui { opacity: 1; transform: none; }
+.site-scope main .bz-shot { display: block; width: min(100%, 400px); aspect-ratio: 780 / 1240; object-fit: cover; object-position: top; border-radius: 8px; box-shadow: 0 40px 90px -36px rgba(0,0,0,.45), 0 0 0 1px rgba(20,20,19,.06); -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+.dark .site-scope main .bz-shot, .site-scope.dark main .bz-shot { box-shadow: 0 40px 90px -36px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.08); }
+@media (max-width: 860px) { .site-scope main .bz { grid-template-columns: 1fr; } .site-scope main .bz-text { padding-left: 0; } .site-scope main .bz-shot { width: min(86%, 340px); margin: 0 auto; } }
+
+/* Welt (Stefan, 16.12.2026): Aven mittig, VOR den Fotos und gut erkennbar; der runde Container dahinter ist nur noch dezentes Liquid Glass. */
+.site-scope .welt-iris { z-index: 3000 !important; }
+.site-scope .welt-kugel .kugel__disc { z-index: 1; }
+.site-scope .welt-iris-core { position: relative; width: 96px !important; height: 96px !important; overflow: visible; }
+/* Kein Hintergrund und keine Linie um Aven (Stefan, 16.12.2026). */
+.site-scope .welt-iris-core::before, .site-scope .welt-iris-core::after { content: none !important; display: none !important; }
+.site-scope .welt-iris-core canvas { position: relative; z-index: 1; }
+@media (max-width: 639px) {
+  .site-scope .welt-kugel { --kd: .9 !important; }
+  .site-scope .welt-iris-core { width: 70px !important; height: 70px !important; }
+}
+
+/* Hero-Video (Stefan, 16.12.2026): kein scroll-gebundener Beschnitt mehr. Ab ~20 % Hochscrollen faehrt es weich raus. */
+.site-scope main .vr--hero .vr-stage { clip-path: none !important; contain: none !important; will-change: transform, opacity; transition: transform 1s cubic-bezier(.22, 1, .36, 1), opacity .8s cubic-bezier(.22, 1, .36, 1), filter .8s ease; }
+.site-scope main .vr--hero.vr--weg .vr-stage { transform: translate3d(0, -7vh, 0) scale(.965); opacity: 0; filter: blur(6px); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .site-scope main .vr--hero .vr-stage { transition: opacity .2s linear; } .site-scope main .vr--hero.vr--weg .vr-stage { transform: none; filter: none; } }
+
+/* Lade-/Scroll-Linie oben: duenn, weiss, dezent (hell: dunkel-transparent, damit sie sichtbar bleibt). */
+.fx-bar { height: 1px !important; background: rgba(20, 20, 19, .3) !important; }
+.dark .fx-bar, .dark .site-scope .fx-bar { background: rgba(255, 255, 255, .5) !important; }
+
+/* Infobar (Stefan, 16.12.2026): echte Reinigungs-Icons, Link dezent grau (erst bei Hover/Klick hell), Schrift minimal kleiner. */
+.site-scope .site-bar p { font-size: 12.5px !important; }
+.site-scope .site-bar-ic { display: inline-flex; align-items: center; gap: 5px; margin-right: 3px; color: var(--color-soft, #8a857b); }
+.site-scope .site-bar-ic svg { display: block; width: 17px; height: 17px; flex: none; }
+.site-scope .site-bar-link, .dark .site-scope .site-bar-link { color: var(--color-soft, #8a857b) !important; font-weight: 640 !important; transition: color .18s ease; text-decoration: none !important; }
+.site-scope .site-bar-link:hover, .site-scope .site-bar-link:active, .site-scope .site-bar-link:focus-visible { color: var(--color-ink) !important; }
+@media (max-width: 639px) { .site-scope .site-bar p { font-size: 11.5px !important; } .site-scope .site-bar-ic { display: none; } }
+
+/* Website (Stefan, 16.12.2026): kein Orange. Die verformte Aven-Iris ist auf der Website grau/weiss, der Schein dahinter neutral. */
+.site-scope .iris-cv, .site-keep .iris-cv { filter: grayscale(1) contrast(1.15); }
+.site-scope .kih-bg, .kih-bg { background: radial-gradient(60% 50% at 50% 34%, color-mix(in srgb, #fff 9%, transparent), transparent 70%), radial-gradient(40% 40% at 20% 70%, rgba(28,26,24,.3), transparent 70%), radial-gradient(40% 40% at 82% 64%, rgba(26,25,22,.25), transparent 70%) !important; animation: none !important; }
+
+/* Abschnittsabstaende (Stefan, 16.12.2026): ueberall gleich und deutlich kleiner. Ein Wert fuer alle Abschnitte der Startseite. */
+.site-scope { --sec: clamp(28px, 3.6vw, 48px); }
+.site-scope main section:is(.welt, .bz, .hb, .dp, .irc, .kx, .mp, .sec-sec, .uz),
+.site-scope main > div.mx-auto > section,
+.site-scope main > div.mx-auto > .sz-wrap { padding-top: var(--sec) !important; padding-bottom: var(--sec) !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+.site-scope main section.welt { margin-top: 0 !important; }
+.site-scope main .scroll-mt-28 > section.bz { padding-top: var(--sec) !important; padding-bottom: var(--sec) !important; }
+
+/* Funktionsabschnitte (Stefan, 16.12.2026): Ueberschrift und Text GENAU wie in der Welt-Sektion darueber; unter der Ueberschrift links Text, rechts die App-Grafik. */
+.site-scope main .bz { display: block; max-width: 1120px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+.site-scope main .bz-h { max-width: 16ch; margin: 0 0 24px !important; font-size: clamp(28px, 3.2vw, 46px); line-height: 1.06; font-weight: 740; letter-spacing: -0.05em; text-align: left; color: var(--color-ink); }
+.site-scope main .bz-h span { display: block; color: var(--color-soft, #8a857b); }
+.site-scope main .bz-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(24px, 5vw, 80px); }
+.site-scope main .bz-text { padding-left: 0; }
+.site-scope main .bz-list { gap: 22px; }
+.site-scope main .bz-list p { margin: 0; max-width: none; font-size: clamp(18px, 1.55vw, 22px); line-height: 1.3; font-weight: 700; letter-spacing: -0.012em; -webkit-text-stroke: .35px currentColor; color: var(--color-soft, #8a857b); opacity: 1; }
+.site-scope main .bz-list p b, .site-scope main .bz-list p strong { display: inline; margin: 0; font-size: inherit; font-weight: 700; letter-spacing: inherit; color: var(--color-ink); }
+.site-scope main .bz-ui { justify-content: center; }
+@media (max-width: 860px) { .site-scope main .bz-grid { grid-template-columns: 1fr; } .site-scope main .bz { padding-left: 16px; padding-right: 16px; } }
+.site-scope main .bz-shot { aspect-ratio: 780 / 980; width: min(100%, 360px); }
+
+/* Infobar (Stefan, 16.12.2026): WhatsApp-Hinweis, drei Reinigungs-Icons (Tabler, wie in der App) direkt im Text, exakt vertikal mittig. */
+.site-scope .site-bar p { display: flex !important; flex-wrap: wrap; align-items: center !important; justify-content: center; gap: 4px 12px !important; line-height: 1 !important; }
+.site-scope .site-bar-t { display: inline-flex; align-items: center; line-height: 1; margin-right: -4px; }
+.site-scope .site-bar-w { display: inline-flex; align-items: center; gap: 5px; line-height: 1; white-space: nowrap; color: var(--color-ink); }
+.site-scope .site-bar-w svg { display: block; flex: none; width: 15px; height: 15px; color: var(--color-soft, #8a857b); }
+.site-scope .site-bar-link { display: inline-flex; align-items: center; line-height: 1; margin-left: 2px; }
+@media (max-width: 639px) { .site-scope .site-bar-w svg { width: 13px; height: 13px; } .site-scope .site-bar p { gap: 4px 8px !important; } .site-scope .site-bar-t { margin-right: 0; width: 100%; justify-content: center; } }
+.site-scope .site-bar-link { gap: 3px; }
+@media (max-width: 639px) { .site-scope .site-bar p { flex-wrap: wrap !important; white-space: normal !important; padding: 6px 0 !important; min-height: 0 !important; } .site-scope .site-bar { padding-left: 12px; padding-right: 12px; } }
+
+/* 16.12.2026: Funktionsabschnitt = EIN Absatz im Stil von .welt-big; Abschnittsabstand mobil groesser (ueberall gleich). */
+.site-scope main .bz-big { margin: 0; max-width: 28em; font-size: clamp(18px, 1.55vw, 22px); line-height: 1.3; font-weight: 700; letter-spacing: -0.012em; -webkit-text-stroke: .35px currentColor; color: var(--color-ink); }
+@media (max-width: 639px) { .site-scope { --sec: 56px; } }
+.site-scope main .bz-grid { align-items: start; }
+
+/* Mobil-Hero (Stefan, 16.12.2026): groessere H1 mit mehr Luft oben, kleineres Logo, schmalere Buttons, engerer Apple-Zeichen-Abstand. */
+@media (max-width: 639px) {
+  .site-scope .site-brand { zoom: .78; }
+  .site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl { font-size: clamp(38px, 10.6vw, 44px) !important; line-height: 1.04 !important; }
+  .site-scope main .hero-stage .hero-ap-h1 { margin-top: 36px !important; }
+  .site-scope main .hero-stage .hero-ap-links { align-items: center !important; }
+  .site-scope main .hero-stage .hero-ap-links > .hero-ap-btn { width: auto !important; min-width: 0 !important; padding-left: 28px !important; padding-right: 28px !important; }
+  .site-scope main .hero-ap-links .hero-ap-btn { gap: 5px !important; }
+  .site-scope main .hero-ap-links .hero-ap-btn svg { width: 18px !important; height: 18px !important; }
+}

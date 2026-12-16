@@ -530,7 +530,7 @@ export default function AuthForm({
   const hasOauth = oauth.google || oauth.apple;
 
   return (
-    <main ref={rootRef} className={`auth-stage au-root ${formOpen ? "is-open" : ""}`}>
+    <main ref={rootRef} data-keep-dark className={`auth-stage au-root ${formOpen ? "is-open" : ""}`}>
       {/* Handy: Video edge-to-edge hinter der Statusleiste (Glas). */}
       <div className="au-bg" aria-hidden>
         <LoginVideo />
@@ -547,7 +547,18 @@ export default function AuthForm({
           auf der Seite (nicht mehr in der Karte), oben rechts die Doku
           mit kleinem Pop-up, ganz unten mittig die Datenschutz-Zeile. */}
       <div className="au-desk-top">
-        <Link href="/" className="au-desk-logo" aria-label={BRAND.name}>
+        <Link
+          href="/"
+          className="au-desk-logo"
+          aria-label={t("auth.back")}
+          onClick={(e) => {
+            // Als eigenes Fenster geoeffnet (Kostenlos starten): Zurueck schliesst es.
+            if (typeof window !== "undefined" && window.opener) { e.preventDefault(); window.close(); }
+          }}
+        >
+          <span className="au-desk-back" aria-hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          </span>
           <span>{BRAND.name}</span>
         </Link>
         <div className="au-docs">
@@ -645,7 +656,7 @@ export default function AuthForm({
               <span className="au-grip" aria-hidden />
               <button
                 type="button"
-                className="au-back"
+                className={`au-back${step === "code" ? " au-back--code" : ""}`}
                 onClick={() => {
                   if (step === "code") {
                     setStep("email");
