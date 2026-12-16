@@ -2165,3 +2165,8 @@ html.site-authed .site-login-link { display: none !important; }
 
 /* Aven im Welt-Abschnitt ohne Orange: Logo-Punkte in Grau */
 .site-scope .welt-iris-core canvas { filter: grayscale(1) contrast(1.15); }
+
+/* Video-Karten: Titel und Text minimal dicker */
+.site-scope main .vr-tx strong { font-weight: 780 !important; }
+.site-scope main .vr-tx .vr-t { font-weight: 620 !important; }
+.site-scope main .vr-tx em { font-weight: 620 !important; }
