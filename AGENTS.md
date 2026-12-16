@@ -182,7 +182,7 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - App-Icon: weiße Iris auf Orange (`public/icons/icon-any.svg`, iOS `AppIcon`).
 
 - **Pop-ups am Desktop (15.12.2026):** Pfeil links, X rechts, beide oben in den Ecken; die Überschrift des Inhalts steht auf derselben Linie und ist 30 px groß (`Sheet.tsx` setzt `.sheet-title-up`). Pause/Weiter warten höchstens 0,4 s auf den Standort. Ein Tipp auf einen Kalendertag öffnet ihn für alle Konten (Leitung: einteilen, Mitarbeiter: eigener Tag mit Urlaub/Krank).
-- Marke (16.12.2026): das Logo ist die graue Punkt-Kugel des App-Icons. Startbild, Laden (`WordLoader`) und Aven zeigen überall genau diese Kugel (`lib/logo-dots.ts`, iOS `LogoDots.swift`, `AvenIris`; Bilder aus `scripts/gen-logo-dots.py`). Der Zauberstab (`zauber`) steht nirgends mehr. Icons: `scripts/gen_wordmark_icons.py`.
+- Marke (16.12.2026): das Logo ist Aven, die weich verformte Iris aus Festag, schwarz und grau, NIE eine glatte runde Kugel und nie orange. Startbild, Laden (`WordLoader`), App-Icon, Favicon und Aven zeigen überall genau sie (`Iris.tsx`, iOS `AvenIris`, Bilder aus `scripts/gen-aven.py`, gleiche Formel an drei Stellen). Der Zauberstab (`zauber`) steht nirgends mehr. Icons: `scripts/gen_wordmark_icons.py`.
 - Preise: 48 € / 69 € je Mitarbeiter, Mindestpreis 148 / 699, Einrichtung 899 / 1.499 einmalig; alles in `lib/tarif.ts`.
 
 ## Logos im Fließtext (Stefan, 15.12.2026)
@@ -202,4 +202,4 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 ## Weg vom Orange (Stefan, 16.12.2026, 13:46 Uhr)
 - Kein Zeichen, keine Fläche und kein Logo in Orange. `live` ist in der App Tinte. Kupfer gibt es nur noch an Links und winzigen Punkten: iOS `Palette.link`, Web `--color-link` / `.text-link`.
 - 3D-Zeichen ohne Orange: `scripts/icons3d-ohne-orange.py`, Web und iPhone zeigen dieselben Bilder. Neue Zeichen vorher durch das Skript schicken.
-- App-Icon, Favicon, Startbild und Aven: dieselbe graue Kugel. Start am iPhone: Standbild, weiches Losdrehen, Welle, dann fliegen die Punkte auseinander (`LaunchView`).
+- App-Icon, Favicon, Startbild und Aven: dieselbe verformte Iris. Start am iPhone: Standbild, weiches Losdrehen, Welle, dann fliegen die Punkte auseinander (`LaunchView`).

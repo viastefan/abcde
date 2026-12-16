@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { LOGO_DOTS, LOGO_TONES } from "@/lib/logo-dots";
 
 /**
  * IRIS — die Netz-Kugel aus Festag (AvenOrb.swift, NetIrisOrb).
@@ -691,10 +690,12 @@ export default function Iris({
     ) => {
       const sz = propsRef.current.size;
       const count = propsRef.current.mini ? Math.trunc(Math.min(600, Math.max(140, sz * sz * 0.05))) : Math.trunc(Math.min(900, Math.max(150, sz * sz * 0.085 + 130)));
-      // Aven trägt überall das Logo (Stefan, 16.12.2026): dieselben Punkte und Farben wie das App-Icon.
+      // Aven = Logo: die weich verformte Iris, schwarz und grau, nie orange (Stefan, 16.12.2026).
+      // Zahl und Stärke der Punkte wie in scripts/gen-aven.py und AvenIris am iPhone.
       const logo = tn !== "weiss";
-      const tiny = sz < 60;
-      const pts: readonly (readonly number[])[] = logo ? LOGO_DOTS : lattice(count);
+      const [amount, thick, cut] = sz < 24 ? [110, 3.3, 0.46] : sz < 34 ? [170, 2.7, 0.44] : sz < 60 ? [230, 2.15, 0.4] : sz < 120 ? [340, 1.7, 0] : [460, 1.4, 0];
+      // Wörter brauchen mehr Punkte als die Kugel.
+      const pts = lattice(logo ? (sim.shown && (sim.word || t - sim.spellEnd < 1) ? Math.max(amount, count) : amount) : count);
       // Präsentation (Stefan, 11.12.2026, 16:08 Uhr): Netz etwas
       // kompakter als im Original (Faktor 0.9), Punkte dafür dicker
       // (s. Sichtbarkeits-Anhebung unten) — Kugel wirkt dichter.
@@ -752,15 +753,14 @@ export default function Iris({
           ? (propsRef.current.mini ? 1 : 0.95 + 0.35 * sim.twist) * (0.2 * Math.sin(p[0] * 1.7 + t * 0.34) * Math.cos(p[1] * 1.4 - t * 0.27) +
             0.13 * Math.sin(p[2] * 2.3 + p[1] * 0.8 + t * 0.41 + 1.1))
           : 0;
-        const calm = logo ? 0.3 : 1;
-        const r = radius * (1 + ((wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe) * calm + breath + voice) * (1 + 0.14 * sim.flat);
+        const r = radius * (1 + ((wave + ripple) * swell * (propsRef.current.mini ? 1.6 : 1) + lobe) + breath + voice) * (1 + 0.14 * sim.flat);
         // Formziel je Punkt, versetzt gestartet (fließt statt umzuschalten).
         let q0 = p[0], q1 = p[1], q2 = p[2], dust = 0;
         if (morph.w > 0.001) {
           const lag = frac(Math.sin(i * 91.17 + 0.3) * 51231.13);
           const wi = smooth01(morph.w * 1.45 - lag * 0.45);
           if (wi > 0) {
-            const g = shapeVec(morph.shape, p as [number, number, number], i, t);
+            const g = shapeVec(morph.shape, p, i, t);
             q0 += (g[0] - q0) * wi;
             q1 += (g[1] - q1) * wi;
             q2 += (g[2] - q2) * wi;
@@ -847,12 +847,14 @@ export default function Iris({
           }
         }
         if (logo) {
-          // Größe und Deckkraft wie im App-Icon; ganz klein nur die Vorderseite, dafür kräftiger.
-          if (tiny && front < 0.5 && spelled < 0.02) continue;
-          const dot = radius * (0.0374 + 0.0404 * front) * (tiny ? 1.5 : 1) * 1.04;
-          const see = Math.min(1, 0.22 + 0.78 * front + (tiny ? 0.2 : 0));
+          if (front < cut && spelled < 0.02) continue;
+          const dot = (radius / 46) * (0.8 + 0.75 * front) * scale * thick;
+          const see = Math.min(1, 0.2 + 0.76 * front * front + (cut ? 0.2 : 0));
           const out = dot + (dia * 1.3 + 0.3 - dot) * spelled;
-          gc.fillStyle = `rgba(${LOGO_TONES[dark ? "dark" : "light"][p[3]]},${(see + (1 - see) * spelled).toFixed(3)})`;
+          const k = front + (1 - front) * spelled;
+          const [far, near] = dark ? [102, 243] : [177, 28];
+          const g = Math.round(far + (near - far) * k);
+          gc.fillStyle = `rgba(${g},${g - 1},${g - 2},${(see + (1 - see) * spelled).toFixed(3)})`;
           gc.beginPath();
           gc.arc(px, py, out / 2, 0, Math.PI * 2);
           gc.fill();

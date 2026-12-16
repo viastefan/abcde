@@ -59,8 +59,8 @@ struct RootView: View {
     }
 }
 
-/// Start (Stefan, 16.12.2026): die Kugel des App-Icons, genau dort und so, wie das Startbild des
-/// Systems sie zeigt (`LaunchSphere`, 148 Punkt). Sie dreht sich weich los, eine Welle läuft durch die
+/// Start (Stefan, 16.12.2026): die verformte Iris des App-Icons, genau dort und so, wie das Startbild des
+/// Systems sie zeigt (`LaunchAven`, Größe 148). Sie dreht sich weich los, eine Welle läuft durch die
 /// Punkte, und sobald die App geladen ist, fliegen sie auseinander und geben sie frei.
 struct LaunchView: View {
     let ready: Bool

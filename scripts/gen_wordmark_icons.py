@@ -67,4 +67,4 @@ png(svg(word('Schifta', 56, 50, 50, ORA)[0], bg=False), 432, f'{R}/android/app/s
 mac = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect x="100" y="100" width="824" height="824" rx="185" fill="{GRUND}"/>{word("Schifta", 620, 512, 512, ORA)[0]}</svg>'
 png(mac, 1024, f'{R}/desktop/build/icon.png')
 
-# App-Icon, Startbild und Logo-Kugel: scripts/gen-iris-icon.py und scripts/gen-logo-dots.py
+# App-Icon, Startbild und Logo-Kugel: scripts/gen-aven.py
