@@ -240,6 +240,8 @@ struct MaterialOrderRow: Decodable, Identifiable, Equatable {
     var category: String?
     var items: [Line]?
     var note: String?
+    var siteName: String?
+    var urgent: Bool?
     var status: String?
     var createdAt: String?
 }
@@ -295,6 +297,14 @@ struct MaterialNativeView: View {
                     Spacer(minLength: 8)
                     switch o.status { case "erledigt": pill(T("Erledigt"), Color(hex: 0x2F7DE1)); case "bestellt": pill(T("Bestellt"), Palette.live); default: pill(T("Offen"), Palette.soft) }
                 }
+                if o.siteName != nil || o.urgent == true {
+                    HStack(spacing: 8) {
+                        if let site = o.siteName, !site.isEmpty {
+                            Label(site, systemImage: "mappin.and.ellipse").font(Typo.small.weight(.bold)).foregroundStyle(Palette.ink).lineLimit(1)
+                        }
+                        if o.urgent == true { pill(T("Dringend"), Palette.danger) }
+                    }
+                }
                 if let n = o.note, !n.isEmpty { Text(n).font(Typo.body).foregroundStyle(Palette.ink) }
                 Text([o.userName, dateText(o.createdAt)].compactMap { $0 }.joined(separator: ", ")).font(Typo.small).foregroundStyle(Palette.soft)
                 // Nur der nächste Schritt, nicht drei Knöpfe nebeneinander.
@@ -326,7 +336,11 @@ struct MaterialNativeView: View {
         Task { do { let _: Ok = try await state.api.request("PATCH", "api/materials", body: ["id": o.id, "action": "cancel"]); await load() } catch { state.notice = state.handle(error) } }
     }
     private func load() async {
-        do { let r: MaterialResponse = try await state.api.get("api/materials"); items = r.orders?.items ?? []; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
+        do { let r: MaterialResponse = try await state.api.get("api/materials"); items = (r.orders?.items ?? []).sorted { a, b in
+                let ra = (a.status == "offen" ? 0 : 1) * 2 + (a.urgent == true ? 0 : 1)
+                let rb = (b.status == "offen" ? 0 : 1) * 2 + (b.urgent == true ? 0 : 1)
+                return ra < rb
+            }; failed = false } catch { failed = !(error is CancellationError); state.handle(error) }
         loaded = true
     }
 }
@@ -340,6 +354,8 @@ struct MaterialNewSheet: View {
     @State private var lines: [Line] = []
     @State private var other = ""
     @State private var note = ""
+    @State private var site: String?
+    @State private var urgent = false
     @State private var busy = false
     @State private var error: String?
     private struct Ok: Decodable {}
@@ -359,15 +375,51 @@ struct MaterialNewSheet: View {
         withAnimation(.schifta) { add(typed); other = "" }
     }
 
+    private var siteNames: [String] { state.sites.map(\.name).filter { !$0.isEmpty } }
+    private func label(_ text: String) -> some View {
+        Text(text).font(.pt(15, .bold)).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading)
+    }
+    /// Wer die Meldung bekommt: die Leitung, sonst gehört sie dir selbst.
+    private var receiver: String {
+        state.lens == .admin ? T("Du siehst sie unter Material und kannst sie bestellen.") : T("Geht direkt an deine Leitung, du bekommst Bescheid, sobald bestellt ist.")
+    }
+
     var body: some View {
         FormSheet(title: T("Was fehlt?"), button: T("Absenden"), ready: !lines.isEmpty || !typed.isEmpty, busy: busy, error: error, go: send) {
-            if !lines.isEmpty {
-                FormCard { ForEach(lines) { l in row(l) } }
-                    .transition(.opacity.combined(with: .scale(scale: 0.97)))
+            Text(receiver).font(Typo.body).foregroundStyle(Palette.soft).frame(maxWidth: .infinity, alignment: .leading).padding(.top, -12)
+            if !siteNames.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    label(T("Für welches Objekt?"))
+                    WrapRow(spacing: 9) {
+                        ForEach(siteNames, id: \.self) { n in
+                            PickChip(title: n, on: site == n, go: { site = (site == n) ? nil : n }) {
+                                Image(systemName: "mappin.and.ellipse").font(.mark(14, .bold))
+                            }
+                        }
+                    }
+                }
             }
-            WrapRow(spacing: 9) {
-                ForEach(usual.filter { u in !lines.contains { $0.label == u } }, id: \.self) { u in
-                    PickChip(u, on: false) { add(u) }
+            VStack(alignment: .leading, spacing: 10) {
+                label(T("Was fehlt?"))
+                if !lines.isEmpty {
+                    FormCard { ForEach(lines) { l in row(l) } }
+                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                }
+                WrapRow(spacing: 9) {
+                    ForEach(usual.filter { u in !lines.contains { $0.label == u } }, id: \.self) { u in
+                        PickChip(title: u, on: false, go: { add(u) }) {
+                            Image(systemName: "plus").font(.mark(12, .bold)).foregroundStyle(Palette.faint)
+                        }
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: 10) {
+                label(T("Wie eilig?"))
+                HStack(spacing: 9) {
+                    PickChip(T("Normal"), on: !urgent) { urgent = false }
+                    PickChip(title: T("Dringend, heute nötig"), on: urgent, go: { urgent = true }) {
+                        Image(systemName: "bolt.fill").font(.mark(13, .bold))
+                    }
                 }
             }
             VStack(spacing: 10) {
@@ -383,7 +435,14 @@ struct MaterialNewSheet: View {
                 TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(1...4).fieldStyle()
             }
         }
-        .onAppear { if let first, lines.isEmpty { add(first) } }
+        .onAppear {
+            if let first, lines.isEmpty { add(first) }
+            // Das Objekt vorbelegen: wo du gerade arbeitest, sonst das einzige.
+            if site == nil {
+                if let l = state.activeShift?.label, siteNames.contains(where: { $0.lowercased() == l.lowercased() }) { site = siteNames.first { $0.lowercased() == l.lowercased() } }
+                else if siteNames.count == 1 { site = siteNames.first }
+            }
+        }
     }
 
     private func change(_ id: UUID, _ by: Int) {
@@ -415,7 +474,7 @@ struct MaterialNewSheet: View {
         Task {
             defer { busy = false }
             do {
-                let _: Ok = try await state.api.request("POST", "api/materials", body: ["items": items, "note": note, "category": "material"])
+                let _: Ok = try await state.api.request("POST", "api/materials", body: ["items": items, "note": note, "category": "material", "siteName": site ?? "", "urgent": urgent] as [String: Any])
                 Haptics.notify(.success)
                 onDone(); dismiss()
             } catch { self.error = state.handle(error) }

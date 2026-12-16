@@ -256,7 +256,7 @@ struct HomeView: View {
         let count = strong.split(separator: " ").count + 1
         return VStack(alignment: .leading, spacing: -4) {
             HStack(spacing: 8) {
-                Image(systemName: "hand.wave.fill").font(.pt(25, .heavy)).foregroundStyle(Palette.sun)
+                GreetingMark()
                 greetingLine(strong, Palette.ink, 1)
             }
             if !soft.isEmpty { greetingLine(soft, Palette.soft, count) }
@@ -1144,6 +1144,62 @@ private struct PlaceRadar: View {
                 Circle().fill(Palette.live).frame(width: 18, height: 18).padding(5).background(.white, in: Circle())
                     .shadow(color: .black.opacity(0.2), radius: 7, y: 3)
             }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+
+/// Erst die winkende Hand, dann wechselt sie weich zum Saison-Symbol (Stefan, 16.12.2026):
+/// Nikolaus bis Weihnachten, Osterhase zu Ostern, dazu Silvester und Halloween. Sonst bleibt die Hand.
+enum Season {
+    static func emoji(_ now: Date = Date()) -> String? {
+        let cal = Calendar(identifier: .gregorian)
+        let c = cal.dateComponents([.year, .month, .day], from: now)
+        guard let y = c.year, let m = c.month, let d = c.day else { return nil }
+        if let easter = easterSunday(y, cal),
+           let from = cal.date(byAdding: .day, value: -7, to: easter),
+           let to = cal.date(byAdding: .day, value: 1, to: easter) {
+            let today = cal.startOfDay(for: now)
+            if today >= from && today <= to { return "🐰" }
+        }
+        if m == 12 && d <= 26 { return "🎅" }
+        if (m == 12 && d >= 27) || (m == 1 && d <= 2) { return "🎆" }
+        if m == 10 && d >= 24 { return "🎃" }
+        return nil
+    }
+
+    /// Gaußsche Osterformel.
+    private static func easterSunday(_ y: Int, _ cal: Calendar) -> Date? {
+        let a = y % 19, b = y / 100, c = y % 100
+        let d = b / 4, e = b % 4, f = (b + 8) / 25
+        let g = (b - f + 1) / 3, h = (19 * a + b - d - g + 15) % 30
+        let i = c / 4, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7
+        let m = (a + 11 * h + 22 * l) / 451
+        let month = (h + l - 7 * m + 114) / 31
+        let day = ((h + l - 7 * m + 114) % 31) + 1
+        return cal.date(from: DateComponents(year: y, month: month, day: day))
+    }
+}
+
+struct GreetingMark: View {
+    @State private var season = false
+    private let emoji = Season.emoji()
+    @Environment(\.accessibilityReduceMotion) private var calm
+
+    var body: some View {
+        ZStack {
+            Image(systemName: "hand.wave.fill").font(.pt(25, .heavy)).foregroundStyle(Palette.sun)
+                .opacity(season ? 0 : 1).scaleEffect(season ? 0.4 : 1).rotationEffect(.degrees(season ? -24 : 0))
+            if let emoji {
+                Text(emoji).font(.system(size: 25))
+                    .opacity(season ? 1 : 0).scaleEffect(season ? 1 : 0.4).rotationEffect(.degrees(season ? 0 : 24))
+            }
+        }
+        .task {
+            guard emoji != nil else { return }
+            if !calm { try? await Task.sleep(nanoseconds: 1_600_000_000) }
+            withAnimation(calm ? nil : .spring(response: 0.55, dampingFraction: 0.6)) { season = true }
         }
         .accessibilityHidden(true)
     }

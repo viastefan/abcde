@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { GARANTIE_EUR, STAFFEL_AB, TEAM_MINDEST_EUR, TEAM_PREIS_EUR_PRO_PERSON, ULTRA_MINDEST_EUR, ULTRA_PREIS_EUR_PRO_PERSON, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro, proKopf, type TarifId } from "@/lib/tarif";
 import { useT } from "@/lib/i18n/client";
@@ -17,6 +16,21 @@ const TOKEN = { free: "{free}", team: "{plus}", ultra: "{ultra}" } as const;
 /** Zahl und € bleiben zusammen, keine Zeile beginnt mit „€.“ */
 const nb = (x: string) => x.replace(/ (€|%)/g, "\u00A0$1").replace(/(\d) (je|pro) /g, "$1 $2 ");
 
+/** „Schifta App“ im Satz: davor das App-Symbol im Apple-Format (abgerundetes Quadrat), direkt am Text. */
+function appName(text: string) {
+  return text.split(/(Schifta(?: [Aa]pp)?)/).map((part, i) =>
+    /^Schifta/.test(part) ? (
+      <span key={i} className="pt-app">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icons/apple-touch-icon.png?v=66" alt="" width={44} height={44} aria-hidden />
+        <span>{part}</span>
+      </span>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  );
+}
+
 export default function PreisText() {
   const { t, lang } = useT();
   const wrap = useRef<HTMLDivElement>(null);
@@ -32,6 +46,18 @@ export default function PreisText() {
     setPos({ left: Math.max(0, Math.min(el.offsetLeft, w.clientWidth - breite)), top: el.offsetTop + el.offsetHeight + 12 });
     setOffen(id);
   };
+  // Tippen außerhalb oder Escape schließt die Karte (auf dem Handy gibt es kein Mouseover).
+  useEffect(() => {
+    if (!offen) return;
+    const zuKlick = (e: PointerEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (!el?.closest?.(".pt-pop, .pt-tok")) setOffen(null);
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOffen(null); };
+    document.addEventListener("pointerdown", zuKlick);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", zuKlick); document.removeEventListener("keydown", esc); };
+  }, [offen]);
   const spaeter = () => { if (zu.current) clearTimeout(zu.current); zu.current = setTimeout(() => setOffen(null), 160); };
   const halten = () => { if (zu.current) clearTimeout(zu.current); };
   const karte = (id: TarifId) => {
@@ -67,9 +93,9 @@ export default function PreisText() {
               if (s === "{garantie}") {
                 return <button key={i} type="button" className="pt-tok" onClick={() => setGar(true)}>{t("site.preis3.garantie", { p: euro(GARANTIE_EUR) })}</button>;
               }
-              if (!id) return <Fragment key={i}>{s}</Fragment>;
+              if (!id) return <Fragment key={i}>{appName(s)}</Fragment>;
               return (
-                <Link key={i} href="/preise" className="pt-tok" onMouseEnter={(e) => oeffnen(id, e.currentTarget)} onMouseLeave={spaeter} onFocus={(e) => oeffnen(id, e.currentTarget)} onBlur={spaeter}>{label(id)}</Link>
+                <button key={i} type="button" className={`pt-tok pt-tok-${id}`} aria-expanded={offen === id} onMouseEnter={(e) => oeffnen(id, e.currentTarget)} onMouseLeave={spaeter} onClick={(e) => oeffnen(id, e.currentTarget)} onFocus={(e) => oeffnen(id, e.currentTarget)}>{label(id)}</button>
               );
             })}
           </p>

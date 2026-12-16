@@ -22,6 +22,12 @@ struct ShiftEndOverlay: View {
     @State private var shown = 0
     @State private var minTimePassed = false
 
+    /// Farbe des Objekt-Typs (gewählt oder die des Icons); ohne Objekt die ruhige Hauptfarbe.
+    private var sealColor: Color {
+        if let p = ceremony.place, !p.isEmpty { return SiteIconStore.shared.color(for: p) }
+        return Palette.primary
+    }
+
     private var steps: [String] { [T("Zeiten werden geprüft"), T("Standort wird abgeglichen"), T("Protokoll wird gesichert")] }
 
     var body: some View {
@@ -29,7 +35,17 @@ struct ShiftEndOverlay: View {
             Rectangle().fill(.regularMaterial).overlay(Palette.paper.opacity(0.45)).ignoresSafeArea()
             VStack(spacing: 0) {
                 Spacer(minLength: 0)
-                DotSeal(size: 250, done: finished)
+                // Beim Sichern die Aven-Iris, die sich fließend verformt; zum Schluss ein neuer Haken
+                // in der Farbe des Objekt-Typs (Stefan, 16.12.2026).
+                ZStack {
+                    AvenIris(size: 112, progress: 1, room: 2.4, launch: true)
+                        .opacity(finished ? 0 : 1)
+                        .scaleEffect(finished ? 0.55 : 1)
+                        .animation(.easeIn(duration: 0.28), value: finished)
+                        .allowsHitTesting(false)
+                    if finished { SealCheck(color: sealColor, size: 250) }
+                }
+                .frame(width: 250, height: 250)
                 ZStack(alignment: .top) {
                     if !finished {
                         Text(steps[min(step, steps.count - 1)]).font(.pt(19, .bold)).foregroundStyle(Palette.soft)
@@ -393,5 +409,61 @@ struct DotBurst: View {
         }
         .onAppear { start = Date() }
         .allowsHitTesting(false)
+    }
+}
+
+
+private struct CheckShape: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.55))
+        p.addLine(to: CGPoint(x: r.minX + r.width * 0.36, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
+        return p
+    }
+}
+
+/// Haken zum Schluss: Eine Scheibe in der Objekt-Farbe springt auf, zwei Wellen laufen nach außen,
+/// dann zeichnet sich der Haken in einem Zug. Ruhig, rund, ohne Orange.
+struct SealCheck: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var color: Color
+    var size: CGFloat = 250
+    @State private var pop = false
+    @State private var draw: CGFloat = 0
+    @State private var ripple = false
+
+    var body: some View {
+        let disc = size * 0.52
+        ZStack {
+            ForEach(0..<2, id: \.self) { i in
+                Circle().stroke(color.opacity(0.4), lineWidth: 2.5)
+                    .frame(width: disc, height: disc)
+                    .scaleEffect(ripple ? 1.7 + CGFloat(i) * 0.45 : 1)
+                    .opacity(ripple ? 0 : 0.9)
+                    .animation(.easeOut(duration: 1.25).delay(0.12 + Double(i) * 0.2), value: ripple)
+            }
+            Circle()
+                .fill(LinearGradient(colors: [color.opacity(0.78), color], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(Circle().strokeBorder(Color.white.opacity(0.28), lineWidth: 1.5))
+                .frame(width: disc, height: disc)
+                .shadow(color: color.opacity(0.42), radius: 26, y: 12)
+                .scaleEffect(pop ? 1 : 0.15)
+                .opacity(pop ? 1 : 0)
+            CheckShape()
+                .trim(from: 0, to: draw)
+                .stroke(Color.white, style: StrokeStyle(lineWidth: size * 0.05, lineCap: .round, lineJoin: .round))
+                .frame(width: disc * 0.42, height: disc * 0.31)
+                .shadow(color: .black.opacity(0.18), radius: 3, y: 2)
+            DotBurst(color: color).frame(width: size, height: size)
+        }
+        .frame(width: size, height: size)
+        .onAppear {
+            if reduceMotion { pop = true; draw = 1; return }
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.58)) { pop = true }
+            withAnimation(.easeInOut(duration: 0.5).delay(0.22)) { draw = 1 }
+            ripple = true
+        }
+        .accessibilityHidden(true)
     }
 }

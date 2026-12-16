@@ -149,6 +149,15 @@ export async function saveCompanyWorkdays(company: Company, workdays: number[]):
   return updated || { ...company, workdays: clean };
 }
 
+/** Ab dem wievielten Krankheitstag ein Krankenschein verlangt wird (0 = nie). */
+export async function saveCompanySickNote(company: Company, fromDay: number): Promise<Company> {
+  const n = Number.isInteger(fromDay) && fromDay >= 1 && fromDay <= 14 ? fromDay : 0;
+  const updated = await updateJson<Company>(companyPath(company.id), (current) =>
+    current ? { ...current, sickNoteFromDay: n } : { ...company, sickNoteFromDay: n },
+  );
+  return updated || { ...company, sickNoteFromDay: n };
+}
+
 /** Tarif der Firma speichern (Free ↔ Team, nur Inhaber). */
 export async function saveCompanyTarif(
   company: Company,

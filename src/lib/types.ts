@@ -207,6 +207,8 @@ export type Company = {
    * Fehlt das Feld, gelten Mo–Fr als Arbeitstage.
    */
   workdays?: number[];
+  /** Krankenschein verlangt ab dem N-ten Krankheitstag (1 = immer, 0 oder fehlt = nie). Setzt die Leitung. */
+  sickNoteFromDay?: number;
   /** Einsatzorte mit Start-Radius (Standort-Alarm), vom Admin gepflegt. */
   sites?: JobSite[];
   /** Planungs-Einstellungen (Integrationsplan): Ruhezeit, Wochen-Cap, Fehlzeiten-Modus, Rundung. */
@@ -1600,6 +1602,10 @@ export type MaterialOrder = {
   category?: MaterialCategory;
   items: MaterialItem[];
   note?: string;
+  /** Für welches Objekt der Bedarf gemeldet wurde (Name aus company.sites). */
+  siteName?: string;
+  /** Dringend: wird heute noch gebraucht. */
+  urgent?: boolean;
   status: MaterialStatus;
   statusBy?: string;
   statusAt?: string;

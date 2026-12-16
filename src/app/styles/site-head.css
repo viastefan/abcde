@@ -3777,7 +3777,7 @@ img.sg-hi { margin-left: .14em !important; margin-right: .02em !important; }
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-wrap { max-width: 100% !important; width: 100%; }
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-p { font-size: clamp(23px, 6.4vw, 30px) !important; line-height: 1.42 !important; text-align: left !important; }
   html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok { display: inline !important; padding: .02em .32em !important; text-align: left !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; white-space: normal; }
-  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-pop { display: none !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-pop { display: block !important; width: min(300px, 100%) !important; z-index: 30; }
 }
 
 /* Lightmode: neues helles Studio-Foto (Putzfee mit Handy) */
@@ -3792,4 +3792,122 @@ html:not(.dark) .site-scope.site-scope.site-scope main .pt::after { content: "";
 @media (max-width: 860px) {
   .site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage.bz-stage-admin { height: 486px !important; }
   .site-scope.site-scope.site-scope.site-scope main .fsl .bz-stage-admin .bz-scene.bz-scene-app { justify-content: flex-start; padding-top: 6px; }
+}
+
+/* Hover-Leuchten gestaffelt: Free nur weiß, Plus ein bisschen, Ultra am meisten */
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok-free:hover, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok-free:focus-visible { text-shadow: none !important; box-shadow: none !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok-team:hover, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok-team:focus-visible { text-shadow: 0 0 10px rgba(255,255,255,.5) !important; box-shadow: 0 0 14px rgba(255,255,255,.16) !important; }
+html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok-ultra:hover, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok-ultra:focus-visible { text-shadow: 0 0 14px rgba(255,255,255,.85), 0 0 34px rgba(255,255,255,.5) !important; box-shadow: 0 0 30px rgba(255,255,255,.34) !important; }
+
+/* Welt: Einleitung unter der Überschrift */
+.site-scope.site-scope main .welt-intro { max-width: 640px; margin: 22px 0 0; font-size: clamp(17px, 1.45vw, 20px); line-height: 1.5; font-weight: 600; letter-spacing: -.012em; color: var(--color-soft, #6b665c); text-wrap: pretty; }
+@media (max-width: 860px) { .site-scope.site-scope main .welt-intro { margin-top: 16px; font-size: 17px; } }
+
+/* Slider-Pfeile mobil: kleine, dezente Navigation wie bei Apple */
+.sl-nav { display: none; }
+@media (max-width: 860px) {
+  .site-scope .sl-nav { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px 0; }
+  .site-scope .sl-nav-b { width: 34px; height: 34px; border-radius: 50%; border: 0; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 8%, transparent); -webkit-tap-highlight-color: transparent; outline: none !important; box-shadow: none !important; transition: opacity .2s, background .2s; }
+  .site-scope .sl-nav-b svg { display: block; }
+  .site-scope .sl-nav-b:active { background: color-mix(in srgb, var(--color-ink) 16%, transparent); }
+  .site-scope .sl-nav-b:disabled { opacity: .28; cursor: default; }
+}
+
+/* Welt: zweiter Teil des rechten Textes grau */
+.site-scope.site-scope main .welt-big .welt-grau { color: var(--color-soft, #8a857b); }
+
+/* Preisbereich mobil: Foto reicht bis nach oben, Text liegt weiß und scharf darin */
+@media (max-width: 860px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt { padding-top: 64px !important; padding-bottom: clamp(280px, 78vw, 380px) !important; min-height: 0 !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::before { top: 0 !important; height: 100% !important; bottom: 0 !important; background-size: cover !important; background-position: 62% 100% !important; border-radius: inherit; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::after { content: "" !important; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(8,8,10,.74) 0%, rgba(8,8,10,.64) 48%, rgba(8,8,10,.12) 80%, rgba(8,8,10,0) 100%) !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-p { color: #fff !important; text-shadow: 0 1px 14px rgba(0,0,0,.28); }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-tok { color: rgba(255,255,255,.78) !important; border-color: rgba(255,255,255,.5) !important; background: rgba(255,255,255,.1) !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chips, html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chips * { color: rgba(255,255,255,.92) !important; }
+}
+@media (max-width: 860px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-in { min-height: 0 !important; height: auto !important; }
+}
+@media (max-width: 860px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::after { display: block !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-in { padding-bottom: 0 !important; }
+}
+
+/* Ein einheitliches Grau für alle grauen Texte (Überschrift-Zweitteile, Fließtext) */
+html .site-scope { --site-gray: #9a9a9f; }
+html.dark .site-scope { --site-gray: #8d8b87; }
+html .site-scope.site-scope.site-scope.site-scope main :is(.bz-h span:not(.fsl-h1l), .fsl-title span, .av-h span, .pt-h span, .km-h span, .welt-soft, .welt-grau, .sg-h > span:not(.sg-h1l), .vr-h span, .bz-big .bz-soft) { color: var(--site-gray) !important; }
+html .site-scope.site-scope.site-scope.site-scope main .bz-big .bz-soft b { color: var(--color-ink) !important; }
+
+/* Zweite Karte rastet an derselben Stelle ein wie die erste (mittig, ohne Leerraum rechts) */
+.site-scope.site-scope.site-scope main .fsl-track { padding-right: max(20px, calc(100vw - min(1080px, 100vw - 64px) - max(20px, calc((100vw - 1120px) / 2 + 20px)))); }
+
+/* ── Stefan, 16.12.2026, 19:25 ────────────────────────────────────────── */
+/* H1: weniger Abstand zwischen Wischmopp-Symbol und dem Wort danach. */
+.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-ap-h1 .hbd { margin: 0 -.1em 0 .14em; }
+
+/* Hero-Untertext: zwei klare Zeilen, ruhige Schrift. */
+.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub { max-width: 60ch; text-wrap: balance; }
+.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-a { display: block; font-size: clamp(18px, 1.75vw, 23px); font-weight: 700 !important; line-height: 1.28; letter-spacing: -.028em; color: var(--color-ink); }
+.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-b { display: block; margin-top: 12px; font-size: clamp(14.5px, 1.2vw, 16.5px); font-weight: 600 !important; line-height: 1.7; letter-spacing: -.012em; color: var(--site-gray); }
+.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-b .hero-with-l { color: var(--site-gray); white-space: normal; }
+.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub .hero-sub-b .hero-with-i { font-weight: 650 !important; color: var(--color-ink) !important; gap: 5px; margin-right: .4em; }
+@media (max-width: 639px) { .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .hero-stage .hero-sub { max-width: 32ch; } }
+
+/* Info-Leiste: kleines X ganz rechts, ohne Hintergrund. */
+.site-scope .site-bar { position: relative; }
+.site-bar-x { position: absolute; right: 14px; top: 50%; margin-top: -9px; width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; background: none !important; color: var(--color-soft); opacity: .8; cursor: pointer; outline: none !important; box-shadow: none !important; }
+.site-bar-x:hover { color: var(--color-ink); opacity: 1; }
+.site-bar-x:focus-visible { outline: none !important; }
+
+/* Admin-/Putzfeen-Karte: nur kurze Überschrift mit Symbol vor dem Punkt, Text direkt darunter wie ein Block. */
+.site-scope.site-scope.site-scope.site-scope main .fsl .bz-h.fsl-kurz { font-size: clamp(16px, 1.45vw, 19px) !important; line-height: 1.2 !important; letter-spacing: -.03em !important; margin: 0 0 4px !important; }
+.site-scope.site-scope.site-scope.site-scope main .fsl .bz-h.fsl-kurz .fsl-hi-in { width: .95em; height: .95em; margin-left: .2em; margin-right: .02em; }
+
+/* Footer wie bei forma-si.de: eine ruhige, große Karte mit echtem Logo. */
+.site-scope .site-foot { padding-left: clamp(10px, 2vw, 24px); padding-right: clamp(10px, 2vw, 24px); }
+.site-scope .site-foot .site-foot-card { background: var(--page-card, color-mix(in srgb, var(--color-ink) 4%, var(--color-paper))); border-radius: clamp(22px, 3vw, 36px); padding: clamp(28px, 5vw, 72px) clamp(22px, 5vw, 80px) clamp(22px, 2.6vw, 34px); }
+.site-scope .site-foot .site-foot-stores { margin-top: 22px; }
+.site-scope .site-foot .site-foot-stores .store-badge { background: #14161a !important; color: #fff !important; box-shadow: none !important; }
+.dark .site-scope .site-foot .site-foot-stores .store-badge { background: #fff !important; color: #14161a !important; }
+.site-scope .site-foot .site-foot-bottom { margin-top: clamp(40px, 5vw, 64px); }
+.site-scope .site-foot .site-foot-mark { color: var(--color-ink); }
+
+/* Preisbereich mobil: Text nur 90 % der Bildbreite, Chips links ohne Container und gut lesbar. */
+@media (max-width: 860px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-in { width: 90%; max-width: 90%; margin-left: auto; margin-right: auto; padding-left: 0; padding-right: 0; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chips { align-items: flex-start; gap: 8px; margin-top: 22px !important; padding: 0; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip,
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chip.is-link { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; font-size: 16px !important; font-weight: 700 !important; color: #fff !important; text-shadow: 0 1px 10px rgba(0,0,0,.5); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chips * { color: #fff !important; }
+}
+
+/* Video mobil: Zeit unten links, kleiner Pause-Knopf unten rechts, nach 5 s ohne Tippen weg. */
+@media (max-width: 860px) {
+  html .site-scope.site-scope.site-scope.site-scope main .vr-ctl { left: 16px !important; right: 16px !important; bottom: 10px !important; justify-content: space-between; transition: opacity .35s ease; }
+  html .site-scope.site-scope.site-scope.site-scope main .vr-play { width: 28px !important; height: 28px !important; }
+  html .site-scope.site-scope.site-scope.site-scope main .vr-play svg { width: 11px; height: 11px; }
+  html .site-scope.site-scope.site-scope.site-scope main .vr-time { font-size: 14px; }
+  html .site-scope.site-scope.site-scope.site-scope main .vr-stage.ctl-aus .vr-ctl { opacity: 0; pointer-events: none; }
+}
+
+/* „Schifta App“ im Preis-Satz: das App-Symbol mit Apple-Rundung direkt vor dem Namen (Stefan, 16.12.2026) */
+.site-scope .pt-app { display: inline-flex; align-items: center; gap: .26em; white-space: nowrap; vertical-align: baseline; }
+.site-scope .pt-app img { width: .98em; height: .98em; border-radius: 22.37%; flex: none; display: block; transform: translateY(.06em); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 2px 6px rgba(0, 0, 0, .1); }
+.dark .site-scope .pt-app img { box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 6px rgba(0, 0, 0, .4); }
+
+/* Preisbereich mobil (Stefan, 16.12.2026, 19:50): Ein hohes Bild, oben frei, der Text liegt ganz unten im Bild. */
+@media (max-width: 860px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt { display: flex !important; flex-direction: column; justify-content: flex-end !important; align-items: stretch !important; min-height: max(150vw, 640px) !important; padding-top: 0 !important; padding-bottom: 34px !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::before { background-size: cover !important; background-position: 62% 0 !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::after { background: linear-gradient(180deg, rgba(8,8,10,0) 0%, rgba(8,8,10,0) 34%, rgba(8,8,10,.62) 62%, rgba(8,8,10,.86) 100%) !important; }
+}
+
+/* Preisbereich mobil (20:25): Text oben, nur die Tags ganz unten links im hohen Bild. */
+@media (max-width: 860px) {
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt { justify-content: flex-start !important; padding-top: 64px !important; padding-bottom: 28px !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-in { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; height: auto !important; min-height: 0 !important; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-wrap { flex: none; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt .pt-chips { margin-top: auto !important; padding-top: 24px; align-items: flex-start; }
+  html .site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope.site-scope main .pt::after { background: linear-gradient(180deg, rgba(8,8,10,.74) 0%, rgba(8,8,10,.6) 42%, rgba(8,8,10,0) 66%, rgba(8,8,10,0) 80%, rgba(8,8,10,.55) 100%) !important; }
 }

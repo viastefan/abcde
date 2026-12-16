@@ -83,6 +83,12 @@ export async function POST(req: Request) {
   const category: MaterialCategory = (MATERIAL_CATEGORIES as string[]).includes(body.category)
     ? (body.category as MaterialCategory)
     : "material";
+  // Das Objekt gilt nur, wenn es in der Firma existiert; sonst bleibt die Meldung ohne Zuordnung.
+  const wantedSite = cleanText(body.siteName, 120);
+  const siteName = wantedSite
+    ? (company.sites || []).find((s) => s.name.trim().toLowerCase() === wantedSite.toLowerCase())?.name
+    : undefined;
+  const urgent = body.urgent === true;
   const order: MaterialOrder = {
     id: randomUUID(),
     companyId: company.id,
@@ -91,6 +97,8 @@ export async function POST(req: Request) {
     category,
     items,
     note: cleanText(body.note, 300),
+    ...(siteName ? { siteName } : {}),
+    ...(urgent ? { urgent: true } : {}),
     status: "offen",
     createdAt: new Date().toISOString(),
   };
@@ -100,14 +108,14 @@ export async function POST(req: Request) {
     actorName: me.name,
     targetEmail: me.email,
     action: "material.create",
-    summary: `Materialbestellung eingereicht: ${items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ")}`,
+    summary: `Materialbestellung${siteName ? ` für ${siteName}` : ""} eingereicht${urgent ? " (dringend)" : ""}: ${items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ")}`,
   });
   if (company.ownerEmail !== me.email.toLowerCase()) {
     await notifyUser({
       userEmail: company.ownerEmail,
       companyId: company.id,
       kind: "material.request",
-      title: `Materialbestellung von ${me.name}`,
+      title: `${urgent ? "Dringend: " : ""}Material${siteName ? ` für ${siteName}` : ""} von ${me.name}`,
       body: `${items.map((i) => `${i.label}${i.qty ? ` × ${i.qty}` : ""}`).join(", ")}${order.note ? ` · „${order.note}"` : ""} — Status steht auf „Offen".`,
     });
   }

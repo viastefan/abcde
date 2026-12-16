@@ -161,6 +161,10 @@ export default function AvenIntro() {
           <button key={i} type="button" role="tab" aria-selected={i === akt} aria-label={t(`site.aven.tab${i + 1}`)} className={i === akt ? "is-on" : ""} onClick={() => wahl(i)} />
         ))}
       </div>
+      <div className="sl-nav" aria-hidden={false}>
+        <button type="button" className="sl-nav-b" aria-label="Zurück" disabled={akt === 0} onClick={() => wahl(Math.max(0, akt - 1))}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" className="sl-nav-b" aria-label="Weiter" disabled={akt === 4} onClick={() => wahl(Math.min(4, akt + 1))}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
     </section>
   );
 }

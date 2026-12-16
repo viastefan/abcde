@@ -130,6 +130,11 @@ struct NewTaskSheet: View {
     @State private var note = ""
     @State private var busy = false
     @State private var error: String?
+    // Mit Aven: Satz sprechen oder schreiben, Aven füllt die Felder darunter aus.
+    @State private var told = ""
+    @State private var hearing = false
+    @State private var reading = false
+    @FocusState private var tellFocus: Bool
 
     private var isLead: Bool { state.lens == .admin }
     private var people: [Member] {
@@ -183,6 +188,8 @@ struct NewTaskSheet: View {
 
     var body: some View {
         FormSheet(title: T("Aufgabe anlegen"), button: total > 1 ? T("%d Aufgaben anlegen", total) : T("Anlegen"), ready: canSave, busy: busy, error: error, go: save) {
+            AvenTalkBox(text: $told, hint: T("Morgen Fenster putzen in der Praxis Sommer, für Anna"), button: T("Ausfüllen"), busy: reading, live: $hearing, focus: $tellFocus, go: tell) { EmptyView() }
+            if !hearing {
             FormHero(hint: T("Was ist zu tun?"), text: $title)
             FormCard {
                 FormRow(id: "when", symbol: "calendar", title: T("Wann"), value: whenText, open: $open) { whenPick }
@@ -193,6 +200,7 @@ struct NewTaskSheet: View {
                     FormRow(id: "site", symbol: "building.2.fill", title: T("Objekt"), value: site.isEmpty ? T("Ohne") : site, open: $open) { sitePick }
                 }
                 FormRow(id: "more", symbol: "ellipsis", title: T("Mehr"), value: moreText, open: $open) { morePick }
+            }
             }
         }
         .onAppear {
@@ -258,6 +266,44 @@ struct NewTaskSheet: View {
                 }
             }
             TextField(T("Notiz"), text: $note, axis: .vertical).lineLimit(1...5).fieldStyle()
+        }
+    }
+
+    private struct TaskDraft: Decodable {
+        struct D: Decodable { var titles: [String]?; var day: String?; var days: Int?; var site: String?; var who: [String]? }
+        var draft: D?
+    }
+
+    /// Ein Satz an Aven: Aufgaben, Tag, Objekt und Personen werden unten eingetragen. Angelegt wird erst mit der Taste.
+    private func tell() {
+        guard !reading else { return }
+        let said = told.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !said.isEmpty else { return }
+        reading = true; error = nil; tellFocus = false
+        Haptics.firm()
+        Task {
+            defer { reading = false }
+            let body: [String: Any] = ["text": said, "sites": state.sites.map(\.name), "people": people.map(\.displayName)]
+            do {
+                let (data, _) = try await state.api.raw("POST", "api/ai/task", body: body, timeout: 45)
+                guard let d = try JSONDecoder().decode(TaskDraft.self, from: data).draft else { return }
+                withAnimation(.schifta) {
+                    if let t = d.titles, !t.isEmpty { title = t.joined(separator: "\n") }
+                    let c = Calendar.current
+                    switch d.day { case "morgen": date = c.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+                    case "übermorgen": date = c.date(byAdding: .day, value: 2, to: Date()) ?? Date()
+                    case "heute": date = Date()
+                    default: break }
+                    if let n = d.days, [5, 7].contains(n) { days = n }
+                    if let sName = d.site, !sName.isEmpty, state.sites.contains(where: { $0.name == sName }) { site = sName }
+                    if isLead, let w = d.who, !w.isEmpty {
+                        let mails = people.filter { p in w.contains { $0.lowercased() == p.displayName.lowercased() } }.map(\.email)
+                        if !mails.isEmpty { whoSet = Set(mails) }
+                    }
+                    told = ""
+                }
+                Haptics.notify(.success)
+            } catch { self.error = state.handle(error) }
         }
     }
 

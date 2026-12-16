@@ -126,7 +126,14 @@ export type VerifyResult =
 
 export async function verifyLoginCode(email: string, code: string, opts: { keep?: boolean } = {}): Promise<VerifyResult> {
   const clean = email.trim().toLowerCase();
-  const record = await getJson<OtpRecord>(path(clean));
+  let record = await getJson<OtpRecord>(path(clean));
+  // Frisch angeforderter Code: Der Speicher (Blob) zeigt einen eben geschriebenen Datensatz auf einem
+  // anderen Server-Knoten manchmal erst nach einem Moment. Statt gleich „kein gültiger Code" zu melden,
+  // kurz nachsehen (Stefan, 16.12.2026: der erste Versuch scheiterte immer, obwohl unter 5 Minuten).
+  for (let i = 0; !record && i < 3; i++) {
+    await new Promise((r) => setTimeout(r, 450));
+    record = await getJson<OtpRecord>(path(clean));
+  }
   if (!record) return { ok: false, reason: "none" };
   const now = Date.now();
   // Aktive Sperre: NICHT anfassen — früher verlängerte jeder weitere

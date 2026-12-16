@@ -68,7 +68,10 @@ export default function HeroWelt() {
               {[["/connectors/claude-glyph.png", "Claude", true], ["/connectors/chatgpt.svg", "ChatGPT", false], ["/connectors/meta.svg", "Muse", false], ["/connectors/gemini.svg", "Gemini", false]].map(([src, alt, cl]) => (
                 <span key={alt as string} className={`welt-logo ${cl ? "is-claude" : alt === "ChatGPT" ? "is-gpt" : alt === "Gemini" ? "is-gemini" : "is-meta"}`} role="img" aria-label={alt as string} style={{ WebkitMaskImage: `url(${src})`, maskImage: `url(${src})` }} />
               ))}{" "}
-              {t("site.welt.l2")}
+              {(() => {
+                const sätze = t("site.welt.l2").split(/(?<=[.!?])\s+/);
+                return (<>{sätze.slice(0, 2).join(" ")}{sätze.length > 2 && <span className="welt-grau"> {sätze.slice(2).join(" ")}</span>}</>);
+              })()}
             </p>
             <div className="welt-acts">
               <Link href="/konnektoren" className="welt-link">{t("site.welt.link")} <span aria-hidden>›</span></Link>

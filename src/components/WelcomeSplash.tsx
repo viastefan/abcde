@@ -62,6 +62,13 @@ export default function WelcomeSplash() {
       <div className={`relative flex flex-col items-center ${phase === "leave" ? "splash-out" : "splash-in"}`}>
         <Iris size={88} flow />
       </div>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute left-0 right-0 text-center text-[11px] font-bold uppercase tracking-[0.3em] text-faint/80"
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 40px)" }}
+      >
+        Schifta
+      </span>
     </div>
   );
 }
