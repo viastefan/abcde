@@ -101,7 +101,16 @@ final class AppState: ObservableObject {
         return full.split(separator: " ").first.map(String.init) ?? ""
     }
 
-    var sites: [JobSite] { company?.company?.sites?.items ?? [] }
+    var sites: [JobSite] {
+        // 0/0 heißt: keine genaue Adresse bekannt. Dann gibt es keinen Punkt auf der Karte.
+        (company?.company?.sites?.items ?? []).map { s in
+            guard s.lat == 0, s.lng == 0 else { return s }
+            var copy = s
+            copy.lat = nil
+            copy.lng = nil
+            return copy
+        }
+    }
     var activeShift: Shift? { shifts.first { $0.isActive } }
 
     func setTheme(_ value: AppTheme) {
@@ -332,14 +341,14 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// Firma da, aber noch kein Objekt und nichts geplant: erst anlegen, dann starten (Stefan, 16.12.2026).
-    var needsFirstSite: Bool { company?.company != nil && sites.isEmpty && schedule.isEmpty && activeShift == nil }
+    /// Firma da, aber noch kein Objekt: erst anlegen, dann starten (Stefan, 16.12.2026).
+    var needsFirstSite: Bool { company?.company != nil && sites.isEmpty && activeShift == nil }
 
     /// Schicht starten: `POST /api/shifts` mit Objekt und, falls erlaubt, Standort.
     func startShift(label: String?) async {
         guard !busyShift else { return }
         // Ohne ein einziges Objekt gibt es nichts zu starten.
-        if needsFirstSite, (label ?? "").isEmpty {
+        if needsFirstSite {
             if lens == .admin { noteTarget = .site } else { notice = T("Deine Leitung legt zuerst ein Objekt an.") }
             return
         }

@@ -49,7 +49,7 @@ import ObjectHead from "./ObjectHead";
 import { myObjects, nextLabel, hm } from "./MyObjects";
 import { runShiftAction, type ShiftActionKind } from "@/lib/shiftaction";
 import { loadQueue, OFFLINE_QUEUE_EVENT } from "@/lib/offlinequeue";
-import { matchSite, osmPointUrl } from "@/lib/geo";
+import { mapsDest, matchSite } from "@/lib/geo";
 import { EmptyState } from "./UiStates";
 import { useT } from "@/lib/i18n/client";
 
@@ -131,7 +131,7 @@ function dayLabelFor(date: string, tr: TFn, locale: string): string {
 /** Google-Maps-Navigation zum Objekt (Stefan, 12.12.2026, 14:15 Uhr):
     Deep-Link mit den exakten Koordinaten — ein Tipp und die Route steht. */
 function mapsRouteUrl(site: JobSite): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${site.lat},${site.lng}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${mapsDest(site)}`;
 }
 
 /** Großer Fortschritts-Ring der Stundenzettel-Karte (Primärfarbe). */
@@ -1483,7 +1483,7 @@ export default function HomeView({
                   <span className="text-right text-[15px] font-bold">
                     {site.address || tr("home.addressSaved")}
                     {" "}
-                    <a href={osmPointUrl(site.lat, site.lng)} target="_blank" rel="noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
+                    <a href={`https://www.google.com/maps/search/?api=1&query=${mapsDest(site)}`} target="_blank" rel="noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
                       {tr("home.map")}
                     </a>
                   </span>

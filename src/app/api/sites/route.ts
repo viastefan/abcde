@@ -5,6 +5,7 @@ import { companyOfOwner, companyOfUser , adminCompanyOf } from "@/lib/company";
 import { storePhoto } from "@/lib/photos";
 import { fillStreetImages, listSites, upsertSite } from "@/lib/sites";
 import { currentUser } from "@/lib/session";
+import { linkSite } from "@/lib/sitelink";
 
 /**
  * Objekte (Sites): Firmenmitglieder lesen die Objekt-Daten (Bild +
@@ -53,6 +54,7 @@ async function runPost(req: Request) {
     color: body?.color,
     ...(imageUrl ? { imageUrl } : {}),
   });
+  await linkSite(company.id, { name, address: body?.address });
   return NextResponse.json({ site });
 }
 

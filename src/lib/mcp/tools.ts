@@ -406,6 +406,7 @@ export const MCP_TOOLS: ToolDef[] = [
       const { listSites, upsertSite } = await import("../sites");
       if ((await listSites(ctx.company.id)).some((s) => s.name.toLowerCase() === name.toLowerCase())) return fail(`„${name}" gibt es schon.`);
       const site = await upsertSite(ctx.company.id, { name, address: cleanText(args.address, 200), note: cleanText(args.note, 400) });
+      await (await import("../sitelink")).linkSite(ctx.company.id, { name, address: cleanText(args.address, 160) });
       return { ok: true, data: { site: { name: site.name, address: site.address } }, summary: `Objekt angelegt: ${site.name}${site.address ? `, ${site.address}` : ""}` };
     },
   },
