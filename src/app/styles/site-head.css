@@ -1469,3 +1469,33 @@ html.hero-on .site-head .site-nav-in .site-btn, html.hero-on .site-head .site-na
 
 /* Handy-Hero: Überschrift und Buttons höher */
 @media (max-width: 639px) { .site-scope main .hero-stage > section.hero-top { bottom: 20svh !important; } }
+
+/* Bildabschnitt „Handy bei der Arbeit?": Foto + Wort für Wort in Liquid Glass */
+.site-scope main .hb { position: relative; overflow: hidden; isolation: isolate; border-radius: clamp(22px, 3vw, 36px); margin: clamp(48px, 8vw, 120px) 0; aspect-ratio: 16 / 8.2; min-height: 380px; background: #0b0b0b; }
+.site-scope main .hb-bild { position: absolute; inset: 0; background-size: cover; background-position: 58% 50%; transform: scale(1.08); transition: transform 2.4s cubic-bezier(.2,.7,.2,1); z-index: -2; }
+.site-scope main .hb.is-in .hb-bild { transform: scale(1); }
+.site-scope main .hb-schatten { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.28) 48%, rgba(0,0,0,0) 72%), linear-gradient(0deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 45%); }
+.site-scope main .hb-h { position: absolute; left: clamp(20px, 4.5vw, 64px); bottom: clamp(24px, 4.5vw, 64px); max-width: min(760px, 68%); margin: 0; display: flex; flex-direction: column; gap: clamp(8px, 1vw, 14px); font-size: clamp(28px, 4vw, 58px); line-height: 1.04; font-weight: 800; letter-spacing: -.035em; color: #fff; }
+.site-scope main .hb-zeile { display: flex; flex-wrap: wrap; gap: clamp(6px, .8vw, 12px); }
+.site-scope main .hb-wort { position: relative; display: inline-block; padding: .08em .3em .14em; border-radius: .42em; opacity: 0; transform: translateY(.5em) scale(.86); filter: blur(10px); }
+.site-scope main .hb-glas { position: absolute; inset: 0; border-radius: inherit; z-index: 0; overflow: hidden; background: linear-gradient(135deg, rgba(255,255,255,.26), rgba(255,255,255,.07) 55%, rgba(255,255,255,.16)); -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.12); backdrop-filter: blur(16px) saturate(1.9) brightness(1.12); box-shadow: inset 0 1px 1px rgba(255,255,255,.55), inset 0 -1px 2px rgba(255,255,255,.18), inset 0 0 16px rgba(255,255,255,.08), 0 10px 30px -10px rgba(0,0,0,.55); }
+.site-scope main .hb-glas::after { content: ""; position: absolute; top: -20%; bottom: -20%; width: 45%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-18deg); opacity: 0; }
+.site-scope main .hb-txt { position: relative; z-index: 1; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
+.site-scope main .hb-zeile:last-child .hb-wort:last-child .hb-txt { color: #F08A4B; }
+.site-scope main .hb.is-in .hb-wort { animation: hb-wort .5s var(--d, 0ms) cubic-bezier(.2,.9,.25,1.12) forwards; }
+.site-scope main .hb.is-in .hb-glas::after { animation: hb-glanz .9s calc(var(--d, 0ms) + 180ms) ease-out forwards; }
+@keyframes hb-wort { 0% { opacity: 0; transform: translateY(.5em) scale(.86); filter: blur(10px); } 100% { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes hb-glanz { 0% { opacity: 0; left: -60%; } 25% { opacity: 1; } 100% { opacity: 0; left: 130%; } }
+@media (max-width: 639px) {
+  .site-scope main .hb { aspect-ratio: auto; height: min(118vw, 560px); min-height: 0; border-radius: 22px; }
+  .site-scope main .hb-bild { background-position: 62% 50%; }
+  .site-scope main .hb-schatten { background: linear-gradient(0deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.25) 50%, rgba(0,0,0,0) 75%); }
+  .site-scope main .hb-h { max-width: calc(100% - 40px); font-size: clamp(30px, 9.4vw, 44px); }
+}
+@media (prefers-reduced-motion: reduce) { .site-scope main .hb.is-in .hb-wort { animation: none; opacity: 1; transform: none; filter: none; } .site-scope main .hb-bild { transition: none; transform: none; } .site-scope main .hb-glas::after { display: none; } }
+
+/* Handy-Header: Logo und Buttons näher an die Ränder (im Hero und beim Scrollen) */
+@media (max-width: 639px) {
+  html.hero-on .site-head .site-nav-in { padding-left: 8px !important; padding-right: 4px !important; }
+  html:not(.hero-on) .site-head .site-nav-in { padding-left: 4px !important; padding-right: 2px !important; }
+}
