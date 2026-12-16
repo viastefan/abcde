@@ -858,10 +858,11 @@ export function deviceDueState(device: { maintenanceDate?: string }, todayStr: s
 
 /* ── Bündel 10: Dokumente ─────────────────────────────────────────────── */
 
-/** Wer ein Dokument sehen darf: nur Team, nur Auftraggeber oder alle. */
-export type DocumentVisibility = "team" | "clients" | "all";
+/** Wer ein Dokument sehen darf: nur die Leitung, nur Team, nur Auftraggeber oder alle. */
+export type DocumentVisibility = "lead" | "team" | "clients" | "all";
 
 export const DOCUMENT_VISIBILITY_LABELS: Record<DocumentVisibility, string> = {
+  lead: "Nur Leitung",
   team: "Team",
   clients: "Auftraggeber",
   all: "Alle",
@@ -882,6 +883,8 @@ export type CompanyDocument = {
   fileName: string;
   /** Blob-/Datei-URL (produktiv) oder Data-URL (Vorschau-Modus). */
   fileUrl: string;
+  /** In Stücken hochgeladen (bis 25 MB, jede Art): Ablage in lib/chat-files, Ausgabe über /api/documents/file. */
+  fileId?: string;
   contentType: string;
   sizeBytes: number;
   siteId?: string;

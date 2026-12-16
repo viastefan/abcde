@@ -69,7 +69,7 @@ const ACTIONS: Action[] = [
   { label: "Meine Stunden", prompt: "Wie viele Stunden habe ich diese Woche gearbeitet?", icon: "uhr", tone: "sky", min: "free", worker: true },
   { label: "Einsatz planen", prompt: "Plane ", icon: "kalender", tone: "coral", min: "team", fill: true, admin: true },
   { label: "Team schreiben", prompt: "Schreib dem Team: ", icon: "chat", tone: "violet", min: "team", fill: true, admin: true },
-  { label: "Plan-Vorschläge", prompt: "Mach Plan-Vorschläge für nächste Woche", icon: "zauber", tone: "sand", min: "team", admin: true },
+  { label: "Plan-Vorschläge", prompt: "Mach Plan-Vorschläge für nächste Woche", icon: "kalender", tone: "sand", min: "team", admin: true },
   { label: "Automatisch einteilen", prompt: "Teile nächste Woche automatisch ein", icon: "freigabe", tone: "blue", min: "ultra", admin: true },
   { label: "Meine nächste Schicht", prompt: "Wann ist meine nächste Schicht?", icon: "sanduhr", tone: "coral", min: "free", worker: true },
 ];

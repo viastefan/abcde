@@ -327,7 +327,7 @@ struct AreaDetailSheet: View {
                         VStack(alignment: .leading, spacing: 8) {
                             label(T("Hinweis"))
                             if editingHint {
-                                TextField(T("z. B. Hinten rechts besonders gründlich"), text: $hintDraft, axis: .vertical).lineLimit(2...5).fieldStyle()
+                                TextField(T("z. B. Hinten rechts besonders gründlich"), text: $hintDraft, axis: .vertical).lineLimit(1...5).fieldStyle()
                                 Button { Task { await TaskEdit.setHint(state, task: task, areaId: area.id, hint: hintDraft); editingHint = false } } label: {
                                     Text(T("Speichern")).font(Typo.strong).foregroundStyle(Palette.startGlyph)
                                         .padding(.horizontal, 20).padding(.vertical, 11).background(Palette.action, in: Capsule())

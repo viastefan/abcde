@@ -27,7 +27,7 @@ struct SiteIconKind: Identifiable, Equatable {
         .init(id: "auto", symbol: "car.fill", color: 0x3A4A5C, title: "Autohaus"),
         .init(id: "werkstatt", symbol: "wrench.and.screwdriver.fill", color: 0x7A5A2E, title: "Werkstatt"),
         .init(id: "kirche", symbol: "building.columns.fill", color: 0x8A7A64, title: "Öffentlich"),
-        .init(id: "sonst", symbol: "sparkles", color: 0xC2581F, title: "Sonstiges"),
+        .init(id: "sonst", symbol: "tag.fill", color: 0xC2581F, title: "Sonstiges"),
     ]
 
     static func by(_ id: String?) -> SiteIconKind? { all.first { $0.id == id } }
@@ -68,6 +68,8 @@ final class SiteIconStore: ObservableObject {
     @Published var colors: [String: UInt32] = [:]
     /// Hochgeladene Objekt-Fotos (Adresse je Objektname).
     @Published var photos: [String: String] = [:]
+    /// Objekte, die bewusst kein Bild haben.
+    @Published var bare: Set<String> = []
     private var loadedAt: Date?
 
     /// Auswahl im Objekt-Editor: ruhige, klare Farben.
@@ -88,6 +90,8 @@ final class SiteIconStore: ObservableObject {
         var map: [String: String] = [:]
         for s in records { if let u = s.imageUrl, !u.isEmpty { map[s.name.lowercased()] = u } }
         if map != photos { photos = map }
+        let off = Set(records.filter { $0.imageOff == true }.map { $0.name.lowercased() })
+        if off != bare { bare = off }
     }
 
     static func parse(_ s: String?) -> UInt32? {
@@ -173,7 +177,8 @@ struct SitePhotoBadge: View {
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
-        .task(id: "\(name)|\(photo?.absoluteString ?? "")|\(coordinate?.latitude ?? 0)|\(coordinate?.longitude ?? 0)") {
+        .task(id: "\(name)|\(photo?.absoluteString ?? "")|\(coordinate?.latitude ?? 0)|\(coordinate?.longitude ?? 0)|\(store.bare.contains(name.lowercased()))") {
+            guard !store.bare.contains(name.lowercased()) else { auto = nil; return }
             guard photo == nil, let c = coordinate else { return }
             // Eigener Schlüssel: das kleine Bild darf das große der Objekt-Seite nicht ersetzen.
             let img = await PlaceImageCache.shared.image(for: name.lowercased() + "#badge", coordinate: c, size: CGSize(width: 200, height: 200))
@@ -208,7 +213,7 @@ struct SiteIconPicker: View {
                         Image(systemName: k.symbol).font(.mark(20, .bold)).foregroundStyle(.white)
                             .frame(width: 48, height: 48)
                             .background(Color(hex: k.color), in: RoundedRectangle(cornerRadius: 15, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
+                            .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous).stroke(on ? Palette.ink : .clear, lineWidth: 2.5).padding(-4))
                             .scaleEffect(on ? 1.06 : 1)
                         Text(T(k.title)).font(.pt(14, .semibold)).foregroundStyle(on ? Palette.ink : Palette.soft).lineLimit(1).minimumScaleFactor(0.7)
                     }
@@ -253,7 +258,6 @@ enum CreateKind: String, Identifiable {
 struct CreateHubSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     let order: [CreateKind]
     let pick: (CreateKind) -> Void
     @State private var question = ""
@@ -274,16 +278,16 @@ struct CreateHubSheet: View {
         return 38 + 62 + 16 + wide + rows * (tall + gap) + 14
     }
 
-    private func meta(_ k: CreateKind) -> (image: String, title: String, tone: UInt32) {
+    private func meta(_ k: CreateKind) -> (image: String, title: String) {
         switch k {
-        case .task: return ("i3d-aufgaben", T("Aufgaben"), 0x4F8A6B)
-        case .plan: return ("i3d-kalender", T("Planen"), 0x4C74A8)
-        case .site: return ("i3d-home", T("Objekt"), 0x3F8C8C)
-        case .invite: return ("i3d-team", T("Einladen"), 0x7A64A8)
-        case .absence: return ("i3d-sanduhr", T("Abwesend"), 0xB08A3C)
-        case .material: return ("i3d-putzmittel", T("Material"), 0x8A7360)
-        case .message: return ("i3d-chat", T("Nachricht"), 0xC2581F)
-        case .ai: return ("i3d-zauber", T("Aven"), 0x1A1916)
+        case .task: return ("i3d-aufgaben", T("Aufgaben"))
+        case .plan: return ("i3d-kalender", T("Planen"))
+        case .site: return ("i3d-home", T("Objekt"))
+        case .invite: return ("i3d-team", T("Einladen"))
+        case .absence: return ("i3d-sanduhr", T("Abwesend"))
+        case .material: return ("i3d-putzmittel", T("Material"))
+        case .message: return ("i3d-chat", T("Nachricht"))
+        case .ai: return ("BrandMark", T("Aven"))
         }
     }
 
@@ -353,21 +357,19 @@ struct CreateHubSheet: View {
                     Text(hint(k)).font(.pt(15, .semibold)).foregroundStyle(Palette.soft).lineLimit(1).minimumScaleFactor(0.85)
                 }
                 Spacer(minLength: 0)
-                // In der Farbe der Kachel, im Dunkeln etwas heller.
-                Image(systemName: "plus").font(.mark(16, .heavy)).foregroundStyle(.white)
-                    .frame(width: 40, height: 40)
-                    .background(Color(hex: m.tone).mix(with: .white, by: scheme == .dark ? 0.14 : 0), in: Circle())
+                Image(systemName: "plus").font(.mark(16, .heavy)).foregroundStyle(Palette.startGlyph)
+                    .frame(width: 40, height: 40).background(Palette.action, in: Circle())
             }
             .padding(.leading, 16).padding(.trailing, 18)
             .frame(maxWidth: .infinity).frame(height: Self.wide)
-            .background(Color(hex: m.tone).opacity(0.16), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }
 
     private func hint(_ k: CreateKind) -> String {
         switch k {
-        case .task: return T("Für dich oder jemanden im Team")
+        case .task: return T("Für dich oder dein Team")
         case .plan: return T("Wer, wann und wo")
         case .site: return T("Adresse und Fotos")
         case .invite: return T("Per Link oder E-Mail")
@@ -378,7 +380,7 @@ struct CreateHubSheet: View {
         }
     }
 
-    /// Alle Kacheln gleich: Zeichen oben, Wort darunter, überall dieselbe Schriftgröße.
+    /// Alle Kacheln gleich und hellgrau, Farbe bringt nur das Zeichen mit (Stefan, 16.12.2026): Zeichen oben, Wort darunter, überall dieselbe Schriftgröße.
     private func tile(_ k: CreateKind) -> some View {
         let m = meta(k)
         return Button { tap(k) } label: {
@@ -389,7 +391,7 @@ struct CreateHubSheet: View {
             }
             .padding(.horizontal, 6)
             .frame(maxWidth: .infinity).frame(height: Self.tall)
-            .background(Color(hex: m.tone).opacity(0.15), in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
         }
         .buttonStyle(PressStyle())
     }

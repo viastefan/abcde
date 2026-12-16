@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import QuickLook
 
 // MARK: - Daten der Objekt-Akte (`GET api/objects?id=` → { object })
 
@@ -10,7 +11,7 @@ struct ObjectDetailResponse: Decodable {
     struct Person: Decodable, Identifiable, Hashable { var email: String; var name: String?; var avatarUrl: String?; var hourlyRate: Double?; var assigned: Bool?; var id: String { email }; var display: String { (name?.isEmpty == false ? name : nil) ?? email } }
     struct Progress: Decodable, Hashable { var done: Int?; var total: Int? }
     struct TaskItem: Decodable, Identifiable, Hashable { var id: String; var title: String; var date: String?; var forEmail: String?; var priority: String?; var progress: Progress? }
-    struct Doc: Decodable, Identifiable, Hashable { var id: String; var title: String; var fileUrl: String? }
+    struct Doc: Decodable, Identifiable, Hashable { var id: String; var title: String; var fileName: String?; var fileUrl: String? }
     struct PersonHours: Decodable, Hashable { var email: String; var minutes: Double?; var shifts: Int? }
     struct Numbers: Decodable, Hashable { var shifts: Int?; var hours: Double?; var byPerson: [PersonHours]? }
     struct Entry: Decodable, Hashable, Identifiable { var id: String?; var date: String; var startTime: String?; var endTime: String?; var userEmail: String?; var label: String?; var title: String?
@@ -68,6 +69,14 @@ final class PlaceImageCache {
     var places: [String: CLLocationCoordinate2D] = [:]
     var maps: [String: UIImage] = [:]
 
+    /// Nach dem Speichern: Bild, Karte und Ort neu holen, die Adresse kann eine andere sein.
+    func forget(_ name: String) {
+        let n = name.lowercased()
+        for k in [n, n + "#badge"] { images[k] = nil; misses.remove(k) }
+        for k in [n + "-d", n + "-h"] { maps[k] = nil }
+        places[n] = nil
+    }
+
     /// Kein Standort gespeichert: aus der Adresse ermitteln (nur mit Hausnummer, sonst wäre es irgendwo im Ort).
     func locate(_ key: String, address: String?) async -> CLLocationCoordinate2D? {
         if let hit = places[key] { return hit }
@@ -121,6 +130,8 @@ struct PlaceImage: View {
     var size = CGSize(width: 800, height: 520)
     var address: String? = nil
     @State private var auto: UIImage?
+    @ObservedObject private var store = SiteIconStore.shared
+    private var bare: Bool { store.bare.contains(name.lowercased()) }
 
     var body: some View {
         // Das Bild füllt nur den Rahmen und bestimmt NIE die Breite: sonst wird die Seite
@@ -128,15 +139,15 @@ struct PlaceImage: View {
         Color.clear.overlay {
             if let url = absoluteURL(imageUrl) {
                 AsyncImage(url: url) { ph in if let img = ph.image { img.resizable().scaledToFill() } else { fallback } }
-            } else if let auto {
+            } else if let auto, !bare {
                 Image(uiImage: auto).resizable().scaledToFill().transition(.opacity)
             } else {
                 fallback
             }
         }
         .clipped()
-        .task(id: name) {
-            guard absoluteURL(imageUrl) == nil else { return }
+        .task(id: "\(name)|\(imageUrl ?? "")|\(address ?? "")|\(bare)") {
+            guard absoluteURL(imageUrl) == nil, !bare else { return }
             var place = coordinate
             if place == nil { place = await PlaceImageCache.shared.locate(name.lowercased(), address: address) }
             guard let c = place else { return }
@@ -146,11 +157,7 @@ struct PlaceImage: View {
     }
 
     private var fallback: some View {
-        let k = SiteIconStore.shared.kind(for: name)
-        return ZStack {
-            LinearGradient(colors: [Color(hex: k.color).opacity(0.75), Color(hex: k.color)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            Image(systemName: k.symbol).font(.mark(44, .bold)).foregroundStyle(.white.opacity(0.9))
-        }
+        BigSiteIcon(symbol: store.kind(for: name).symbol, color: store.colorHex(for: name), size: 72)
     }
 }
 
@@ -207,6 +214,7 @@ struct ObjectDetailView: View {
     @State private var record: SiteRecord?
     @State private var loaded = false
     @State private var sheet: Sheet?
+    @State private var file: URL?
 
     private enum Sheet: String, Identifiable { case edit, task, plan, invite; var id: String { rawValue } }
 
@@ -287,6 +295,7 @@ struct ObjectDetailView: View {
             }
             .presentationDetents(Metrics.tall).schiftaSheet()
         }
+        .quickLookPreview($file)
         .task { await load() }
         .refreshable { await load() }
     }
@@ -693,13 +702,20 @@ struct ObjectDetailView: View {
         }
     }
 
+    private func openDoc(_ d: ObjectDetailResponse.Doc) {
+        Haptics.tap()
+        Task {
+            do { file = try await SiteFiles.open(d.id, name: d.fileName ?? d.title, api: state.api) } catch { state.notice = state.handle(error) }
+        }
+    }
+
     private func docsSection(_ docs: [ObjectDetailResponse.Doc]) -> some View {
-        section(T("Dokumente")) {
+        section(T("Anhänge")) {
             VStack(spacing: 8) {
                 ForEach(docs) { d in
-                    Button { if let u = absoluteURL(d.fileUrl) { openURL(u) } } label: {
+                    Button { openDoc(d) } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "doc.text.fill").foregroundStyle(Palette.live)
+                            Image(systemName: SiteFiles.symbol(d.fileName ?? d.title)).foregroundStyle(Palette.ink)
                             Text(d.title).font(Typo.body.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
                             Spacer(minLength: 0)
                             Image(systemName: "arrow.up.right").font(.mark(12, .bold)).foregroundStyle(Palette.faint)

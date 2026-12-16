@@ -127,9 +127,24 @@ struct ChatPlace: Decodable, Equatable { var lat: Double; var lng: Double }
 
 /// Das Plus im Eingabefeld: natives Apple-Menü mit allem, was man anhängen kann.
 struct ChatPlusMenu: View {
-    @EnvironmentObject private var state: AppState
     @Binding var files: [ChatDraftFile]
     let sendPlace: (CLLocationCoordinate2D) -> Void
+    var body: some View {
+        AttachMenu(files: $files, sendPlace: sendPlace) { busy in
+            Group {
+                if busy { ProgressView() } else { Image(systemName: "plus").font(.mark(18, .heavy)).foregroundStyle(Palette.ink) }
+            }
+            .frame(width: 40, height: 40).background(Palette.lift, in: Circle()).contentShape(Circle())
+        }
+    }
+}
+
+/// Dasselbe Menü mit eigenem Aussehen, zum Beispiel als Zeile „Anhänge" im Objekt.
+struct AttachMenu<Face: View>: View {
+    @EnvironmentObject private var state: AppState
+    @Binding var files: [ChatDraftFile]
+    var sendPlace: ((CLLocationCoordinate2D) -> Void)? = nil
+    @ViewBuilder let face: (Bool) -> Face
 
     private enum Cam: String, Identifiable { case photo, video; var id: String { rawValue } }
     @State private var cam: Cam?
@@ -149,14 +164,12 @@ struct ChatPlusMenu: View {
                 Button { scanning = true } label: { Label(T("Dokument scannen"), systemImage: "doc.viewfinder") }
             }
             Button { choosingFiles = true } label: { Label(T("Datei auswählen"), systemImage: "folder") }
-            Divider()
-            Button { place() } label: { Label(T("Standort senden"), systemImage: "location") }
-        } label: {
-            Group {
-                if busy { ProgressView() } else { Image(systemName: "plus").font(.mark(18, .heavy)).foregroundStyle(Palette.ink) }
+            if sendPlace != nil {
+                Divider()
+                Button { place() } label: { Label(T("Standort senden"), systemImage: "location") }
             }
-            .frame(width: 40, height: 40).background(Palette.lift, in: Circle()).contentShape(Circle())
-        }
+        } label: { face(busy) }
+        .buttonStyle(.plain)
         .menuOrder(.fixed)
         .disabled(busy)
         .accessibilityLabel(T("Anhängen"))
@@ -180,7 +193,7 @@ struct ChatPlusMenu: View {
     private func add(_ f: ChatDraftFile?) {
         guard let f else { state.notice = T("Die Datei konnte nicht gelesen werden."); return }
         guard f.data.count <= ChatFiles.limit else { state.notice = T("„%@“ ist zu groß, höchstens 25 MB.", f.name); return }
-        guard files.count < ChatFiles.most else { state.notice = T("Höchstens 10 Anhänge je Nachricht."); return }
+        guard files.count < ChatFiles.most else { state.notice = T("Höchstens 10 Anhänge auf einmal."); return }
         Haptics.tap()
         withAnimation(.schifta) { files.append(f) }
     }
@@ -190,17 +203,6 @@ struct ChatPlusMenu: View {
         let f = await ChatFiles.video(url)
         busy = false
         add(f)
-    }
-
-    private struct Movie: Transferable {
-        let url: URL
-        static var transferRepresentation: some TransferRepresentation {
-            FileRepresentation(importedContentType: .movie) { got in
-                let to = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + got.file.pathExtension)
-                try FileManager.default.copyItem(at: got.file, to: to)
-                return Movie(url: to)
-            }
-        }
     }
 
     private func take(_ items: [PhotosPickerItem]) async {
@@ -230,12 +232,23 @@ struct ChatPlusMenu: View {
                 state.notice = T("Kein Standort. Erlaube ihn in den iPhone-Einstellungen.")
                 return
             }
-            sendPlace(CLLocationCoordinate2D(latitude: lat, longitude: lng))
+            sendPlace?(CLLocationCoordinate2D(latitude: lat, longitude: lng))
         }
     }
 }
 
 /// Dokument mit der Kamera einscannen, alle Seiten werden ein PDF.
+private struct Movie: Transferable {
+    let url: URL
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(importedContentType: .movie) { got in
+            let to = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + got.file.pathExtension)
+            try FileManager.default.copyItem(at: got.file, to: to)
+            return Movie(url: to)
+        }
+    }
+}
+
 private struct DocumentScanner: UIViewControllerRepresentable {
     let done: (ChatDraftFile?) -> Void
     @Environment(\.dismiss) private var dismiss

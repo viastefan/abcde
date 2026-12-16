@@ -210,7 +210,7 @@ const ICON3D: Record<string, string> = {
   earnings: "/icons3d/geld.png",
   keys: "/icons3d/schluessel.png",
   protokoll: "/icons3d/kontrolle.png",
-  learn: "/icons3d/zauber.png",
+  learn: "/icons3d/dokumente.png",
   market: "/icons3d/geld.png",
 };
 
@@ -237,7 +237,7 @@ const TAB_WORDS: Partial<Record<Tab, string>> = {
 const SETTINGS_TARGETS: { key: string; label: string; kind: "settings"; icon: string; words?: string }[] = [
   { key: "profil", label: "Profil", kind: "settings", icon: "/icons3d/einstellungen.png", words: "name foto bild passwort konto" },
   { key: "verfuegbarkeit", label: "Verfügbarkeit & Pensum", kind: "settings", icon: "/icons3d/kalender.png", words: "stunden zeiten wann" },
-  { key: "konnektoren", label: "Konnektoren", kind: "settings", icon: "/icons3d/zauber.png", words: "ki claude chatgpt mcp verbinden" },
+  { key: "konnektoren", label: "Konnektoren", kind: "settings", icon: "/icons/logo-mark.svg", words: "ki claude chatgpt mcp verbinden" },
   { key: "geraete", label: "Geräte & Sitzungen", kind: "settings", icon: "/icons3d/geraet.png", words: "abmelden handy login" },
   { key: "datenschutz", label: "Datenschutz", kind: "settings", icon: "/icons3d/kontrolle.png", words: "daten export löschen dsgvo" },
   { key: "standort", label: "Standort-Freigabe", kind: "settings", icon: "/icons3d/rundgang.png", words: "gps ort live" },

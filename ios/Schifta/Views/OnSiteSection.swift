@@ -369,7 +369,7 @@ private struct SupplyPickSheet: View {
                         }.buttonStyle(PressStyle())
                     }
                 }
-                TextField(T("Anleitung, ein Schritt pro Zeile"), text: $how, axis: .vertical).lineLimit(4...9).fieldStyle()
+                TextField(T("Anleitung, ein Schritt pro Zeile"), text: $how, axis: .vertical).lineLimit(1...9).fieldStyle()
                 TextField(T("Warnung"), text: opt(\.caution), axis: .vertical).fieldStyle()
                 TextField(T("Wo steht es?"), text: opt(\.place)).fieldStyle()
             }.padding(Metrics.pagePadding).padding(.top, 16)

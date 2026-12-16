@@ -68,7 +68,12 @@ struct FormRowLabel: View {
     var open: Bool? = nil
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.mark(18, .semibold)).foregroundStyle(Palette.ink).frame(width: 28)
+            // „i3d-…" sind die 3D-Zeichen der App, alles andere Apple-Symbole.
+            if symbol.hasPrefix("i3d-") {
+                Image(symbol).resizable().scaledToFit().frame(width: 36, height: 36).padding(.leading, -4)
+            } else {
+                Image(systemName: symbol).font(.mark(18, .semibold)).foregroundStyle(Palette.ink).frame(width: 28)
+            }
             Text(title).font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(1).layoutPriority(1)
             Spacer(minLength: 4)
             Text(value).minimumScaleFactor(0.8).font(Typo.body).foregroundStyle(missing ? Palette.live : Palette.soft).lineLimit(1)

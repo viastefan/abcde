@@ -23,8 +23,9 @@ struct SiteEditorSheet: View {
     @State private var note = ""
     @State private var icon = ""
     @State private var color: UInt32 = 0
-    @State private var photoItem: PhotosPickerItem?
-    @State private var photoData: Data?
+    @State private var cover: SiteCoverPick = .aven(nil)
+    @State private var files: [SiteDraftFile] = []
+    @State private var looking = false
     @State private var busy = false
     @State private var error: String?
 
@@ -48,14 +49,23 @@ struct SiteEditorSheet: View {
             if existing == nil {
                 if telling { avenBox } else {
                     HStack(spacing: 10) {
-                        quick("sparkles", T("Mit Aven")) { telling = true; tellFocus = true }
-                        quick("square.and.arrow.down", T("Übernehmen")) { importing = true }
+                        quick(T("Mit Aven")) { telling = true; tellFocus = true }
+                        quick(T("Importieren")) { importing = true }
                     }
                 }
             }
             VStack(spacing: 10) {
+                SiteCover(pick: $cover, kind: kindNow, color: color, address: address) { looking = true }
                 HStack(spacing: 14) {
-                    SiteBadgePreview(kind: kindNow, color: color)
+                    Button { Haptics.tap(); looking = true } label: {
+                        SiteBadgePreview(kind: kindNow, color: color)
+                            .overlay(alignment: .bottomTrailing) {
+                                Image(systemName: "pencil").font(.mark(10, .heavy)).foregroundStyle(Palette.startGlyph)
+                                    .frame(width: 22, height: 22).background(Palette.action, in: Circle())
+                                    .overlay(Circle().stroke(Palette.surface, lineWidth: 2.5).padding(-1)).offset(x: 6, y: 6)
+                            }
+                    }
+                    .buttonStyle(PressStyle()).accessibilityLabel(T("Zeichen und Farbe"))
                     TextField(T("Name"), text: $name, prompt: Text(T("Name")).foregroundStyle(Palette.faint))
                         .font(.pt(24, .bold)).tracking(-0.4).foregroundStyle(Palette.ink)
                         .disabled(existing != nil).opacity(existing != nil ? 0.6 : 1)
@@ -69,19 +79,13 @@ struct SiteEditorSheet: View {
             }
             FormCard {
                 if existing == nil, let options {
-                    FormRow(id: "service", symbol: "sparkles", title: T("Reinigungsart"), value: serviceText, missing: services.isEmpty, open: $open) {
+                    FormRow(id: "service", symbol: "i3d-putzmittel", title: T("Reinigungsart"), value: serviceText, missing: services.isEmpty, open: $open) {
                         ServicePick(options: options, value: $services, plain: true)
                     }
                 }
-                FormRow(id: "kind", symbol: kindNow.symbol, title: T("Branche"), value: T(kindNow.title), open: $open) {
-                    VStack(alignment: .leading, spacing: 18) {
-                        SiteIconPicker(selection: shownIcon)
-                        SiteColorPicker(selection: shownColor)
-                    }
-                }
-                photoField
-                FormRow(id: "note", symbol: "key.fill", title: T("Hinweis fürs Team"), value: note.isEmpty ? "" : "1", open: $open) {
-                    TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(2...6).fieldStyle()
+                SiteFilesField(site: existing?.name ?? "", drafts: $files)
+                FormRow(id: "note", symbol: "i3d-schluessel", title: T("Hinweis fürs Team"), value: note.isEmpty ? "" : "1", open: $open) {
+                    TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(1...6).fieldStyle()
                 }
             }
         }
@@ -89,19 +93,21 @@ struct SiteEditorSheet: View {
             struct R: Decodable { var options: OnSiteResponse.Options? }
             if existing == nil, let r: R = try? await state.api.get("api/onsite", query: ["options": "1"]) { withAnimation(.schifta) { options = r.options } }
         }
+        .sheet(isPresented: $looking) { SiteLookSheet(symbol: kindNow.symbol, icon: shownIcon, color: shownColor).presentationDetents(Metrics.tall).schiftaSheet() }
         .sheet(isPresented: $importing, onDismiss: { if !state.sites.isEmpty { onDone() } }) { ImportFlow().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         .onAppear {
+            // Neue Objekte starten in Orange (Stefan, 16.12.2026), auch wenn sich die Branche ändert.
+            if existing == nil, color == 0 { color = SiteIconStore.palette[0] }
             if aven, existing == nil { telling = true; tellFocus = true }
-            if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0 }
+            if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0
+                if let u = e.imageUrl, !u.isEmpty { cover = .saved(u) } else if e.imageOff == true { cover = .off }
+            }
         }
     }
 
-    private func quick(_ symbol: String, _ title: String, _ go: @escaping () -> Void) -> some View {
+    private func quick(_ title: String, _ go: @escaping () -> Void) -> some View {
         Button { Haptics.tap(); withAnimation(.schifta) { go() } } label: {
-            HStack(spacing: 9) {
-                Image(systemName: symbol).font(.mark(16, .bold))
-                Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.8)
-            }
+            Text(title).font(Typo.strong).lineLimit(1).minimumScaleFactor(0.8)
             .foregroundStyle(Palette.ink).frame(maxWidth: .infinity, minHeight: 52).background(Palette.fill, in: Capsule())
         }
         .buttonStyle(PressStyle())
@@ -112,8 +118,18 @@ struct SiteEditorSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
                 AvenIris(size: 40, count: 220, mood: reading ? .thinking : .idle).frame(width: 40, height: 40)
-                TextField("", text: $told, prompt: Text(T("Praxis Sommer, Hauptstr. 5, Landshut, Schlüssel im Kasten")).foregroundStyle(Palette.faint), axis: .vertical)
-                    .font(Typo.body).foregroundStyle(Palette.ink).lineLimit(2...6).focused($tellFocus)
+                // Eigener Beispieltext hinter dem Feld: mit dem von Apple steht der Cursor bei
+                // mehrzeiligen Feldern über der Schrift. Deshalb auch nie mehr als eine Zeile Mindesthöhe.
+                ZStack(alignment: .topLeading) {
+                    if told.isEmpty {
+                        Text(T("Praxis Sommer, Hauptstr. 5, Landshut, Schlüssel im Kasten")).foregroundStyle(Palette.faint)
+                            .fixedSize(horizontal: false, vertical: true).allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                    TextField("", text: $told, axis: .vertical).foregroundStyle(Palette.ink).lineLimit(1...6).focused($tellFocus)
+                        .accessibilityLabel(T("Mit Aven"))
+                }
+                .font(Typo.body).padding(.top, 8)
+                .contentShape(Rectangle()).onTapGesture { tellFocus = true }
             }
             HStack(spacing: 10) {
                 PhotosPicker(selection: $tellPhoto, matching: .images) {
@@ -174,23 +190,6 @@ struct SiteEditorSheet: View {
     private var shownColor: Binding<UInt32> {
         Binding(get: { color == 0 ? kindNow.color : color }, set: { color = $0 })
     }
-    private var photoField: some View {
-        PhotosPicker(selection: $photoItem, matching: .images) {
-            VStack(spacing: 0) {
-                FormRowLabel(symbol: "camera.fill", title: T("Foto"), value: photoData == nil ? "" : T("Ändern"))
-                if let d = photoData, let ui = UIImage(data: d) {
-                    Image(uiImage: ui).resizable().scaledToFill().frame(maxWidth: .infinity).frame(height: 160)
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .padding(.horizontal, 14).padding(.bottom, 10)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .onChange(of: photoItem) { _, item in
-            Task { if let d = try? await item?.loadTransferable(type: Data.self) { withAnimation(.schifta) { photoData = d } } }
-        }
-    }
-
     private func save() {
         busy = true; error = nil
         Task {
@@ -198,18 +197,33 @@ struct SiteEditorSheet: View {
             var body: [String: Any] = ["name": name.trimmingCharacters(in: .whitespaces)]
             if !address.trimmingCharacters(in: .whitespaces).isEmpty { body["address"] = address.trimmingCharacters(in: .whitespaces) }
             if !note.trimmingCharacters(in: .whitespaces).isEmpty { body["note"] = note.trimmingCharacters(in: .whitespaces) }
-            if let d = photoData, let url = PhotoEncoder.dataURL(from: d, maxSide: 1400, quality: 0.75) { body["imageDataUrl"] = url }
+            switch cover {
+            case .own(let ui): if let url = PhotoEncoder.dataURL(from: ui, maxSide: 1600, quality: 0.78) { body["imageDataUrl"] = url }
+            case .off: body["image"] = "none"
+            case .aven(.some(.stock(let n))): body["image"] = "stock:" + n
+            case .aven: body["image"] = "auto"
+            case .saved: break
+            }
+            // Unbekannte Branche bleibt offen, sonst würde aus dem Haus ein anderes Zeichen.
             let chosen = icon.isEmpty ? SiteIconKind.guess(name).id : icon
-            body["icon"] = chosen
-            let chosenColor = color == 0 ? (SiteIconKind.by(chosen) ?? SiteIconKind.guess(name)).color : color
+            let known = !(icon.isEmpty && chosen == "sonst")
+            if known { body["icon"] = chosen }
+            let chosenColor = color == 0 ? kindNow.color : color
             body["color"] = SiteIconStore.hexString(chosenColor)
             do {
                 let _: Ignore = try await state.api.request("POST", "api/sites", body: body)
                 if existing == nil, !services.isEmpty {
                     let _: Ignore? = try? await state.api.request("PUT", "api/onsite", body: ["site": name.trimmingCharacters(in: .whitespaces), "services": ServicePick.payload(services)])
                 }
-                SiteIconStore.shared.set(name.trimmingCharacters(in: .whitespaces), chosen)
+                if known { SiteIconStore.shared.set(name.trimmingCharacters(in: .whitespaces), chosen) }
                 SiteIconStore.shared.setColor(name.trimmingCharacters(in: .whitespaces), chosenColor)
+                PlaceImageCache.shared.forget(name.trimmingCharacters(in: .whitespaces))
+                // Was geklappt hat, fällt aus der Liste: ein zweiter Versuch lädt nur den Rest.
+                while let next = files.first {
+                    try await SiteFiles.upload(next, site: name.trimmingCharacters(in: .whitespaces), api: state.api)
+                    files.removeFirst()
+                }
+                await SiteIconStore.shared.load(state, force: true)
                 await state.refreshAll()
                 onDone()
                 dismiss()

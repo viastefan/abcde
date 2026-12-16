@@ -25,6 +25,16 @@ export type SiteRecord = {
   updatedAt: string;
 };
 
+/** Bilder, die Aven nach Branche zuordnet (public/photos, Beispielbilder). Dieselbe Liste in ios SiteCover.swift. */
+export const STOCK_IMAGES = new Set([
+  "praxis-raum-1", "schule-raum-1", "gym-schifta", "studio-putzfee", "handy-arbeit", "hotel-reinigung-1", "hotel-reinigung-2",
+  "restaurant-reinigung-1", "restaurant-reinigung-2", "gastro-kueche", "reinigung-treppenhaus", "boden-reinigung-1", "boden-reinigung-2",
+  "objekt-bad", "glas-reinigung-2", "team-buero", "fenster-reinigung-1", "reinigungswagen-1", "boden-saugen-1",
+]);
+
+/** Neue Objekte starten in Orange, bis jemand eine andere Farbe wählt (Stefan, 16.12.2026). */
+export const NEW_SITE_COLOR = "#E0763A";
+
 export function siteSlug(name: string): string {
   return name
     .toLowerCase()
@@ -71,14 +81,15 @@ export async function getSite(companyId: string, name: string): Promise<SiteReco
 
 export async function upsertSite(
   companyId: string,
-  input: { name: string; imageUrl?: string; address?: string; note?: string; icon?: string; color?: string },
+  input: { name: string; imageUrl?: string | null; address?: string; note?: string; icon?: string; color?: string },
 ): Promise<SiteRecord> {
   const slug = siteSlug(input.name);
   const existing = await getJson<SiteRecord>(path(companyId, slug));
   const record: SiteRecord = {
     name: input.name.trim(),
     slug,
-    imageUrl: input.imageUrl !== undefined ? input.imageUrl : existing?.imageUrl,
+    // null = wieder automatisch, "" = bewusst ohne Bild.
+    imageUrl: input.imageUrl === null ? undefined : input.imageUrl !== undefined ? input.imageUrl : existing?.imageUrl,
     address: input.address !== undefined ? input.address.trim() || undefined : existing?.address,
     note: input.note !== undefined ? input.note.trim() || undefined : existing?.note,
     color: input.color !== undefined ? (/^#[0-9a-fA-F]{6}$/.test(input.color.trim()) ? input.color.trim().toUpperCase() : undefined) : existing?.color,

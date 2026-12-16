@@ -1,3 +1,4 @@
+import QuickLook
 import SwiftUI
 
 // MARK: - Gemeinsame Hülle für native Bereichs-Listen
@@ -433,17 +434,17 @@ struct DocsResponse: Decodable { var documents: LossyList<DocRow>? }
 
 struct DocumentsNativeView: View {
     @EnvironmentObject private var state: AppState
-    @Environment(\.openURL) private var openURL
+    @State private var file: URL?
     @State private var items: [DocRow] = []
     @State private var loaded = false
 
     var body: some View {
         AreaShell(title: T("Dokumente"), loaded: loaded, isEmpty: items.isEmpty, icon: "i3d-dokumente", emptyTitle: T("Noch keine Dokumente"), emptyText: T("Pläne, Anweisungen und Verträge der Firma liegen hier."), onRefresh: load) {
             ForEach(items) { d in
-                Button { if let u = absoluteURL(d.fileUrl) { openURL(u) } } label: {
+                Button { open(d) } label: {
                     Card(padding: 16) {
                         HStack(spacing: 14) {
-                            Image(systemName: "doc.fill").font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
+                            Image(systemName: SiteFiles.symbol(d.fileName ?? "")).font(.mark(20, .bold)).foregroundStyle(.white).frame(width: 46, height: 46)
                                 .background(Palette.hero, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(d.title ?? d.fileName ?? "").font(Typo.strong).foregroundStyle(Palette.ink).lineLimit(2).multilineTextAlignment(.leading)
@@ -456,7 +457,13 @@ struct DocumentsNativeView: View {
                 }.buttonStyle(PressStyle())
             }
         }
+        .quickLookPreview($file)
         .task { await load() }
+    }
+    private func open(_ d: DocRow) {
+        Task {
+            do { file = try await SiteFiles.open(d.id, name: d.fileName ?? d.title ?? "", api: state.api) } catch { state.notice = state.handle(error) }
+        }
     }
     private func load() async {
         if let r: DocsResponse = try? await state.api.get("api/documents") { items = r.documents?.items ?? [] }

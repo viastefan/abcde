@@ -369,7 +369,7 @@ struct MarketProfileSheet: View {
                             HStack(spacing: 6) { ForEach([10, 25, 50, 100], id: \.self) { r in radiusKey(r) } }
                         }
                     }
-                    FormRow(id: "work", symbol: "sparkles", title: T("Arbeit"), value: kinds.isEmpty ? T("Alle") : MarketKind.all.filter { kinds.contains($0) }.map { MarketKind.name($0) }.joined(separator: ", "), open: $open) {
+                    FormRow(id: "work", symbol: "briefcase.fill", title: T("Arbeit"), value: kinds.isEmpty ? T("Alle") : MarketKind.all.filter { kinds.contains($0) }.map { MarketKind.name($0) }.joined(separator: ", "), open: $open) {
                         WrapRow(spacing: 8) { ForEach(MarketKind.all, id: \.self) { k in
                             PickChip(title: MarketKind.name(k), on: kinds.contains(k), go: { flip(&kinds, k) }) { Circle().fill(MarketKind.color(k)).frame(width: 11, height: 11) }
                         } }
@@ -386,7 +386,7 @@ struct MarketProfileSheet: View {
                         WrapRow(spacing: 8) { ForEach(MarketSkill.langs, id: \.self) { l in PickChip(MarketSkill.lang(l), on: langs.contains(l)) { flip(&langs, l) } } }
                     }
                     FormRow(id: "about", symbol: "text.quote", title: T("Über dich"), value: about, open: $open) {
-                        TextField(T("Ein Satz über dich, z. B. eigenes Auto und Leitern"), text: $about, axis: .vertical).lineLimit(2...4).fieldStyle()
+                        TextField(T("Ein Satz über dich, z. B. eigenes Auto und Leitern"), text: $about, axis: .vertical).lineLimit(1...4).fieldStyle()
                     }
                 }
 
@@ -635,7 +635,7 @@ struct MarketPostSheet: View {
                 Text(instant ? T("Wer zuerst annimmt, ist fest dabei.") : T("Du siehst Profil und Sterne und sagst zu.")).font(Typo.small).foregroundStyle(Palette.soft).padding(.horizontal, 6)
                 Toggle(isOn: $material) { Text(T("Material ist vor Ort")).font(Typo.strong).foregroundStyle(Palette.ink) }
                     .tint(Color(hex: 0x2F9A5C)).padding(16).background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-                TextField(T("Was ist zu tun? Schlüssel, Zugang, Besonderes"), text: $note, axis: .vertical).lineLimit(2...5).fieldStyle()
+                TextField(T("Was ist zu tun? Schlüssel, Zugang, Besonderes"), text: $note, axis: .vertical).lineLimit(1...5).fieldStyle()
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
                 else if tooLow { Text(T("Mindestens 15 € je Stunde, weniger ist für Selbstständige nicht fair.")).font(Typo.strong).foregroundStyle(Palette.danger) }
                 HStack(alignment: .firstTextBaseline) {

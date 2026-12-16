@@ -11,7 +11,7 @@ export type OnSite = { services: Service[]; supplies: Supply[]; cloths: Record<C
 
 export const SERVICES: { id: ServiceId; name: string; text: string; icon: string }[] = [
   { id: "unterhalt", name: "Unterhaltsreinigung", text: "Regelmäßig: Böden, Flächen, Sanitär, Müll", icon: "aufgaben" },
-  { id: "grund", name: "Grundreinigung", text: "Gründlich bis in die Ecken, alte Schichten runter", icon: "zauber" },
+  { id: "grund", name: "Grundreinigung", text: "Gründlich bis in die Ecken, alte Schichten runter", icon: "wischmop" },
   { id: "fenster", name: "Fensterreinigung", text: "Glas, Rahmen und Falze", icon: "objekte" },
   { id: "treppenhaus", name: "Treppenhaus", text: "Stufen, Geländer, Eingang", icon: "home" },
   { id: "sanitaer", name: "Sanitärreinigung", text: "WC, Waschräume, Duschen", icon: "freigabe" },

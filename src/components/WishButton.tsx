@@ -18,7 +18,7 @@ type Wish = {
   createdAt: string;
 };
 
-const KINDS = [["1", "zauber"], ["2", "wischmop"], ["3", "sanduhr"]] as const;
+const KINDS = [["1", "wunsch"], ["2", "wischmop"], ["3", "sanduhr"]] as const;
 
 export default function WishButton() {
   const { t: tr } = useT();

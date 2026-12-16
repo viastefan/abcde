@@ -373,7 +373,7 @@ struct RowLabel: View {
         "airplane": "i3d-sanduhr",
         "dot.radiowaves.left.and.right": "i3d-team",
         "person.2.fill": "i3d-team",
-        "lightbulb.fill": "i3d-zauber",
+        "lightbulb.fill": "i3d-wunsch",
         "lifepreserver.fill": "i3d-chat",
         "square.and.arrow.up": "i3d-dokumente",
         "location.fill": "i3d-rundgang",
@@ -386,7 +386,7 @@ struct RowLabel: View {
         "globe": "i3d-chat",
         "hand.tap.fill": "i3d-geraet",
         "bell.fill": "i3d-glocke",
-        "link.badge.plus": "i3d-zauber",
+        "link.badge.plus": "BrandMark",
         "square.grid.2x2.fill": "i3d-einstellungen",
     ]
     let symbol: String

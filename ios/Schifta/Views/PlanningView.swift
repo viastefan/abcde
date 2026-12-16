@@ -321,7 +321,7 @@ struct PlanningView: View {
             VStack(spacing: 4) {
                 modeRow("aus", "hand.raised.fill", T("Nichts tun"), T("Du planst selbst um."), nil)
                 modeRow("vorschlag", "person.2.fill", T("Ersatz vorschlagen"), T("Aven sucht sofort, du bestätigst."), "team")
-                modeRow("auto", "sparkles", T("Selbst umplanen"), T("Der Plan stellt sich um, alle wissen Bescheid."), "ultra")
+                modeRow("auto", "arrow.triangle.2.circlepath", T("Selbst umplanen"), T("Der Plan stellt sich um, alle wissen Bescheid."), "ultra")
             }
             .padding(6).background(Palette.surface, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
             if !m.canSet { Text(T("Das stellt die Inhaberin oder der Inhaber ein.")).font(Typo.small).foregroundStyle(Palette.soft) }

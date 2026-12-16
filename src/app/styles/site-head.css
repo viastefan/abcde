@@ -1765,7 +1765,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 /* Dezenter Mouseover für Buttons (hell/dunkel) */
 .site-scope .hero-ap-btn, .site-scope .site-btn, .site-scope a.site-cta, .site-scope .scj-btn, .site-scope .sec-btn { transition: filter .2s ease, transform .2s ease, background-color .2s ease, box-shadow .2s ease; }
 @media (hover: hover) {
-  .site-scope .hero-ap-btn:hover, .site-scope .site-btn:hover, .site-scope a.site-cta:hover { filter: brightness(.93); transform: translateY(-1px); }
+  .site-scope .hero-ap-btn:hover, .site-scope .site-btn:hover, .site-scope a.site-cta:hover { filter: brightness(.93); transform: translateY(1px); }
   .site-scope .scj-btn:hover { background-color: rgba(20,20,19,.07) !important; }
   .dark .site-scope .hero-ap-btn:hover, .dark .site-scope .site-btn:hover, .dark .site-scope a.site-cta:hover { filter: brightness(1.12); }
   .dark .site-scope .scj-btn:hover { background-color: rgba(255,255,255,.1) !important; }
@@ -1773,7 +1773,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 .site-scope .site-head > div[class*="top-full"] { height: auto !important; }
 
 /* ===== Hero: Untertitel; Einladungs-Feld grau ohne Linien ===== */
-.site-scope main .hero-stage .hero-sub { margin: 12px auto 0; max-width: 64ch; text-align: center; font-size: clamp(16px, 1.5vw, 20px); font-weight: 620; line-height: 1.35; letter-spacing: -.015em; color: var(--color-soft, #6b6560); }
+.site-scope main .hero-stage .hero-sub { margin: 12px auto 0; max-width: 64ch; text-align: center; font-size: clamp(16px, 1.5vw, 20px); font-weight: 620; line-height: 1.35; letter-spacing: -.015em; color: var(--color-ink, #1a1916); }
 .site-scope main .hero-stage .hero-ap-h1 { max-width: none !important; }
 @media (max-width: 639px) { .site-scope main .hero-stage .hero-sub { font-size: 15px; max-width: 30ch; } }
 .site-scope .site-head .scj.is-open, html.hero-on .site-head .site-nav-in .scj.is-open { background: #f5f5f7 !important; box-shadow: none !important; border: 0 !important; outline: 0 !important; }
@@ -2013,6 +2013,7 @@ body:has(.hero-stage) .site-head a, body:has(.hero-stage) .site-head button, bod
 
 /* Handy: Logo und H1 minimal kleiner (Stefan 16.12.2026) */
 @media (max-width: 639px) {
-  .site-scope .site-head .site-brand { zoom: .9; }
+  .site-scope .site-head .site-brand { top: 0 !important; align-items: center !important; gap: 7px !important; }
+  .site-scope .site-head .site-brand .wordmark { font-size: 21px !important; line-height: 1 !important; display: block; transform: translateY(1px); }
   .site-scope main .hero-stage .hero-ap-h1, .site-scope main .hero-stage .hero-ap-h1 .hl { font-size: clamp(25px, 7.8vw, 30px) !important; }
 }

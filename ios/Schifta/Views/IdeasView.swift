@@ -47,7 +47,7 @@ struct IdeasView: View {
                 .pickerStyle(.segmented)
 
                 TextField(kind == .idea ? T("Ich wünsche mir …") : T("Ich brauche Hilfe bei …"), text: $text, axis: .vertical)
-                    .lineLimit(4...10).fieldStyle()
+                    .lineLimit(1...10).frame(minHeight: 96, alignment: .topLeading).fieldStyle()
 
                 if let error { Text(error).font(Typo.small.weight(.semibold)).foregroundStyle(Palette.danger) }
                 if sent { Label(T("Danke, ist angekommen."), systemImage: "checkmark.circle.fill").font(Typo.strong).foregroundStyle(Palette.live) }

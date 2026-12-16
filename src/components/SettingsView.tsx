@@ -180,7 +180,7 @@ const SETTINGS_ICONS: Record<string, React.ReactNode> = {
 const SETTINGS_3D: Record<string, string> = {
   profil: "/icons3d/team.png",
   calendar: "/icons3d/kalender.png",
-  plug: "/icons3d/zauber.png",
+  plug: "/icons/logo-mark.svg",
   geraete: "/icons3d/geraet.png",
   downloads: "/icons3d/dokumente.png",
   shield: "/icons3d/kontrolle.png",

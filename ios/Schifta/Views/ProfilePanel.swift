@@ -341,7 +341,7 @@ private struct ProfileContent: View {
             link("i3d-preise", T("Verdienst"), .earnings)
             link("i3d-dokumente", T("Dokumente"), .documents)
             link("i3d-wischmop", T("Geräte"), .devices)
-            link("i3d-zauber", T("Wissen"), .learn)
+            link("i3d-dokumente", T("Wissen"), .learn)
         }
         .padding(.vertical, 6)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))

@@ -463,6 +463,8 @@ struct SiteRecord: Decodable, Equatable, Identifiable {
     var address: String?
     var note: String?
     var imageUrl: String?
+    /// Bewusst ohne Bild: überall steht das Zeichen.
+    var imageOff: Bool?
     var icon: String?
     var color: String?
 }

@@ -84,14 +84,6 @@ enum ShiftAction: String, Identifiable, CaseIterable {
         case .frage: return "i3d-chat"
         }
     }
-    var tone: UInt32 {
-        switch self {
-        case .krank: return 0xC2581F
-        case .absage: return 0xB08A3C
-        case .verschieben: return 0x4C74A8
-        case .frage: return 0x4F8A6B
-        }
-    }
     func title(planned: Bool) -> String {
         switch self {
         case .krank: return T("Krank melden")
@@ -170,7 +162,7 @@ struct ShiftActionsBlock: View {
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 68)
-                            .background(Color(hex: a.tone).opacity(0.15), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                         }
                         .buttonStyle(PressStyle())
                     }
@@ -263,7 +255,7 @@ struct ShiftRequestForm: View {
                 }
                 if action != .absage || planned {
                     TextField(action == .frage ? T("Was möchtest du wissen?") : T("Kurzer Grund (wenn du magst)"), text: $note, axis: .vertical)
-                        .lineLimit(3...6).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
+                        .lineLimit(1...6).font(.pt(17, .medium)).foregroundStyle(Palette.ink).frame(minHeight: 62, alignment: .topLeading)
                         .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 }
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }
