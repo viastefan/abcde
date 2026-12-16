@@ -85,7 +85,7 @@ struct SiteEditorSheet: View {
                 }
                 SiteFilesField(site: existing?.name ?? "", drafts: $files)
                 FormRow(id: "note", symbol: "i3d-schluessel", title: T("Hinweis fürs Team"), value: note.isEmpty ? "" : "1", open: $open) {
-                    TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(2...6).fieldStyle()
+                    TextField(T("Schlüssel, Zugang, Besonderheiten"), text: $note, axis: .vertical).lineLimit(1...6).fieldStyle()
                 }
             }
         }
@@ -96,6 +96,8 @@ struct SiteEditorSheet: View {
         .sheet(isPresented: $looking) { SiteLookSheet(symbol: kindNow.symbol, icon: shownIcon, color: shownColor).presentationDetents(Metrics.tall).schiftaSheet() }
         .sheet(isPresented: $importing, onDismiss: { if !state.sites.isEmpty { onDone() } }) { ImportFlow().environmentObject(state).presentationDetents(Metrics.tall).schiftaSheet() }
         .onAppear {
+            // Neue Objekte starten in Orange (Stefan, 16.12.2026), auch wenn sich die Branche ändert.
+            if existing == nil, color == 0 { color = SiteIconStore.palette[0] }
             if aven, existing == nil { telling = true; tellFocus = true }
             if let e = existing { name = e.name; address = e.address ?? ""; note = e.note ?? ""; icon = e.icon ?? SiteIconStore.shared.icons[e.name.lowercased()] ?? ""; color = SiteIconStore.parse(e.color) ?? SiteIconStore.shared.colors[e.name.lowercased()] ?? 0
                 if let u = e.imageUrl, !u.isEmpty { cover = .saved(u) } else if e.imageOff == true { cover = .off }
@@ -116,8 +118,18 @@ struct SiteEditorSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
                 AvenIris(size: 40, count: 220, mood: reading ? .thinking : .idle).frame(width: 40, height: 40)
-                TextField("", text: $told, prompt: Text(T("Praxis Sommer, Hauptstr. 5, Landshut, Schlüssel im Kasten")).foregroundStyle(Palette.faint), axis: .vertical)
-                    .font(Typo.body).foregroundStyle(Palette.ink).lineLimit(2...6).focused($tellFocus)
+                // Eigener Beispieltext hinter dem Feld: mit dem von Apple steht der Cursor bei
+                // mehrzeiligen Feldern über der Schrift. Deshalb auch nie mehr als eine Zeile Mindesthöhe.
+                ZStack(alignment: .topLeading) {
+                    if told.isEmpty {
+                        Text(T("Praxis Sommer, Hauptstr. 5, Landshut, Schlüssel im Kasten")).foregroundStyle(Palette.faint)
+                            .fixedSize(horizontal: false, vertical: true).allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                    TextField("", text: $told, axis: .vertical).foregroundStyle(Palette.ink).lineLimit(1...6).focused($tellFocus)
+                        .accessibilityLabel(T("Mit Aven"))
+                }
+                .font(Typo.body).padding(.top, 8)
+                .contentShape(Rectangle()).onTapGesture { tellFocus = true }
             }
             HStack(spacing: 10) {
                 PhotosPicker(selection: $tellPhoto, matching: .images) {

@@ -255,7 +255,7 @@ struct ShiftRequestForm: View {
                 }
                 if action != .absage || planned {
                     TextField(action == .frage ? T("Was möchtest du wissen?") : T("Kurzer Grund (wenn du magst)"), text: $note, axis: .vertical)
-                        .lineLimit(3...6).font(.pt(17, .medium)).foregroundStyle(Palette.ink)
+                        .lineLimit(1...6).font(.pt(17, .medium)).foregroundStyle(Palette.ink).frame(minHeight: 62, alignment: .topLeading)
                         .padding(16).background(Palette.fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 }
                 if let e = model.error { Text(e).font(Typo.strong).foregroundStyle(Palette.danger) }

@@ -1,4 +1,5 @@
 import { healSites } from "@/lib/sitelink";
+import { getSite, NEW_SITE_COLOR, upsertSite } from "@/lib/sites";
 import { cleanRegion } from "@/lib/region";
 import { regionOf } from "@/lib/region-server";
 import { tarifFuer, tarifIdOf } from "@/lib/tarif";
@@ -714,6 +715,7 @@ export async function POST(req: Request) {
       sites.push(site);
       const updated: Company = { ...company, sites };
       await mergeCompany(company, updated);
+      if (!(await getSite(company.id, name))?.color) await upsertSite(company.id, { name, color: NEW_SITE_COLOR });
       await recordAudit({
         actorEmail: user.email,
         actorName: user.name,

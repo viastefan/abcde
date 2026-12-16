@@ -196,3 +196,5 @@ damit parallel arbeitende KIs sich nicht in die Quere kommen.
 - „Importieren" statt „Übernehmen", wenn Daten von woanders kommen.
 - Zeilen im Objekt-Formular tragen 3D-Zeichen (`FormRowLabel` nimmt `i3d-…`): Reinigungsart = Putzmittel, Anhänge = Dokumente, Hinweis = Schlüssel.
 - Kacheln in Menüs (Plus, Aktionen an der Schicht) sind alle gleich hellgrau. Farbe bringt nur das 3D-Zeichen mit.
+- Mehrzeilige Felder am iPhone: `lineLimit(1...n)`, nie mit höherer Untergrenze, sonst steht der Cursor über dem Beispieltext.
+- Neue Objekte sind orange (`NEW_SITE_COLOR`, iOS `SiteIconStore.palette[0]`).

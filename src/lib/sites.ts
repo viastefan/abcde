@@ -32,6 +32,9 @@ export const STOCK_IMAGES = new Set([
   "objekt-bad", "glas-reinigung-2", "team-buero", "fenster-reinigung-1", "reinigungswagen-1", "boden-saugen-1",
 ]);
 
+/** Neue Objekte starten in Orange, bis jemand eine andere Farbe wählt (Stefan, 16.12.2026). */
+export const NEW_SITE_COLOR = "#E0763A";
+
 export function siteSlug(name: string): string {
   return name
     .toLowerCase()
