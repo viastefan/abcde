@@ -9,7 +9,7 @@ import { useT } from "@/lib/i18n/client";
  * eine Glasscheibe fährt darüber). Daneben die Taste zum Verbinden eines Agenten: ein Klick kopiert
  * die Anweisung samt MCP-Adresse in die Zwischenablage.
  */
-const KEYS = ["site.finale.h2", "site.finale.v2", "site.finale.v3", "site.finale.v4", "site.finale.v5"];
+const KEYS = ["site.finale.v0", "site.finale.h2", "site.finale.v2", "site.finale.v3", "site.finale.v4", "site.finale.v5"];
 
 /** Wörter einzeln einblenden (kurze Staffel, ruhig). Erster Satz kräftig, Rest grau wie bei splitLead. */
 function Woerter({ text }: { text: string }) {

@@ -2602,10 +2602,10 @@ html:not(.dark) .shift-list { background: rgba(255, 251, 243, 0.6); }
   -webkit-tap-highlight-color: transparent;
 }
 .dark .au-root[data-keep-dark] {
-  --au-ground: #03060f;
-  --au-card: #070b1b;
-  --au-fill: #0b1127;
-  --au-fill-2: #0d152f;
+  --au-ground: #01030a;
+  --au-card: #070c1a;
+  --au-fill: #0d1528;
+  --au-fill-2: #141e36;
   --au-ink: #eef0f6;
   --au-soft: #aab2c4;
   --au-faint: #8a93a8;
@@ -5306,3 +5306,26 @@ html.has-accent.dark .bg-live.text-white, html.has-accent.dark .bg-live .text-wh
 .lm-faces span { overflow: hidden; padding: 0; }
 .lm-faces span img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.25); }
 @media (max-width: 480px) { .au-root .au-legal-bottom { flex-wrap: nowrap; gap: 10px; font-size: 12px; } .au-root .au-legal-bottom > * { white-space: nowrap; } }
+
+/* 23:58 Login Handy: animierte Iris statt Foto, App zuerst (Store-Knöpfe), Browser nur als Notweg */
+@media (max-width: 1023px) {
+  .au-root .au-bg { background: var(--au-ground, #01030a); overflow: hidden; }
+  .au-root .au-bg-dim { display: none !important; }
+  .au-root .au-iris { position: absolute; left: 0; right: 0; top: 0; height: 52svh; display: grid; place-items: center; padding-top: 28px; pointer-events: none; }
+  .au-root .au-iris::before { content: ""; position: absolute; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, #1f6bff 26%, transparent) 0%, transparent 66%); filter: blur(10px); }
+  .au-root .au-iris > * { position: relative; }
+  .au-root .au-brand { z-index: 3; }
+  .au-root .au-start-title { font-size: 28px; line-height: 1.08; }
+  .au-stores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+  .au-store { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 0 14px; border-radius: 999px; background: var(--au-fill); color: var(--au-ink); text-decoration: none; transition: transform .18s var(--au-ease), background-color .2s ease; }
+  .au-store:active { transform: scale(.97); }
+  .au-store:hover { background: var(--au-fill-2); }
+  .au-store span { display: flex; flex-direction: column; line-height: 1.05; text-align: left; }
+  .au-store small { font-size: 11px; font-weight: 640; color: var(--au-faint); letter-spacing: .01em; }
+  .au-store b { font-size: 17px; font-weight: 780; letter-spacing: -.02em; }
+  .au-start-minor { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .au-start-minor .au-demo-link { margin-top: 0; font-size: 15px; font-weight: 680; }
+}
+@media (min-width: 1024px) { .au-stores, .au-start-minor .au-demo-link:first-child:not(:last-child) { display: none; } }
+
+@media (max-width: 1023px) { .au-root .au-brand, .au-root .au-brand span { color: var(--au-ink, var(--color-ink)) !important; } .au-root .au-iris::before { width: 420px; height: 420px; } }

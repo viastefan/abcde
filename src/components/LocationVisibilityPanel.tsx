@@ -147,7 +147,7 @@ export default function LocationVisibilityPanel() {
             aria-label="Live-Standort während der Schicht"
             onClick={() => void toggleLive(!stand.optIn)}
             disabled={busy}
-            className={`relative h-[34px] w-[58px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${liveOn ? "bg-live" : "bg-[#c9c9ce] dark:bg-[#4a463f]"}`}
+            className={`relative h-[34px] w-[58px] shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${liveOn ? "bg-live" : "bg-[#c9c9ce] dark:bg-[#1b2742]"}`}
           >
             <span className={`absolute top-[3px] h-7 w-7 rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/.28)] transition-all duration-200 ${liveOn ? "left-[27px]" : "left-[3px]"}`} />
           </button>
