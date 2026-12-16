@@ -1,61 +1,186 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Iris, { type IrisState } from "@/components/Iris";
+import Link from "next/link";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import Iris, { type IrisState, type IrisTone } from "@/components/Iris";
+import BrandLogo, { type BrandId } from "@/components/BrandLogo";
 import { useT } from "@/lib/i18n/client";
 
 /**
- * Aven, die KI von Schifta (Stefan, 16.12.2026): mittige Vorstellung vor dem KI-Abschnitt.
- * Grosse Iris-Kugel (grau/weiss, nie orange), drei Zustände zum Antippen oder automatisch,
- * darunter drei ruhige Fähigkeiten. Texte in allen vier Sprachen.
+ * Aven, die KI von Schifta (Stefan, 16.12.2026): ein kleiner Slider wie bei "Ein Tag mit Schifta".
+ * Drei Schritte mit je eigener Iris (Hört zu, Denkt nach, Fertig), dazu zwei Container:
+ * Konnektoren mit den echten Logos und "Sicher mit Schifta". Text immer linksbündig, kein Kasten
+ * hinter den Szenen. Alle Texte kommen aus vorhandenen Schlüsseln.
  */
-const ZUSTAENDE: { id: string; state: IrisState; spell: string }[] = [
-  { id: "a1", state: "listening", spell: "Ja" },
-  { id: "a2", state: "reasoning", spell: "Hmm" },
-  { id: "a3", state: "complete", spell: "Fertig" },
+const KI: { id: BrandId; name: string }[] = [
+  { id: "claude", name: "Claude" },
+  { id: "openai", name: "ChatGPT" },
+  { id: "meta", name: "Muse" },
+  { id: "cursor", name: "Cursor" },
+  { id: "gemini", name: "Gemini" },
 ];
+const IRIS: { state: IrisState; tone: IrisTone; size: number; mood: string }[] = [
+  { state: "listening", tone: "grau", size: 112, mood: "hoert" },
+  { state: "reasoning", tone: "blau", size: 128, mood: "denkt" },
+  { state: "complete", tone: "violett", size: 104, mood: "fertig" },
+];
+
+const Haken = () => (
+  <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2.5 6.4l2.3 2.3 4.7-5" /></svg>
+);
 
 export default function AvenIntro() {
   const { t } = useT();
   const box = useRef<HTMLElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  const btn = useRef<(HTMLButtonElement | null)[]>([]);
+  const hover = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sicht, setSicht] = useState(false);
-  const [i, setI] = useState(0);
-  const [eigen, setEigen] = useState(false);
+  const [akt, setAkt] = useState(0);
+  const [pill, setPill] = useState({ l: 0, w: 0 });
 
   useEffect(() => {
     const el = box.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setSicht(e.isIntersecting), { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => setSicht(e.isIntersecting), { threshold: 0.2 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
+  const messen = useCallback(() => {
+    const b = btn.current[akt];
+    if (b) setPill({ l: b.offsetLeft, w: b.offsetWidth });
+  }, [akt]);
+  useLayoutEffect(() => {
+    messen();
+    window.addEventListener("resize", messen);
+    document.fonts?.ready.then(messen).catch(() => {});
+    return () => window.removeEventListener("resize", messen);
+  }, [messen]);
+  // aktiven Tab bei schmalem Bildschirm in die Mitte der Leiste holen
   useEffect(() => {
-    if (!sicht || eigen) return;
-    const id = window.setInterval(() => setI((x) => (x + 1) % ZUSTAENDE.length), 3600);
-    return () => window.clearInterval(id);
-  }, [sicht, eigen]);
+    const b = btn.current[akt];
+    const w = tabs.current;
+    if (b && w && w.scrollWidth > w.clientWidth) w.scrollTo({ left: b.offsetLeft - (w.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+  }, [akt]);
 
-  const z = ZUSTAENDE[i];
+  const wahl = (i: number) => { if (hover.current) clearTimeout(hover.current); setAkt(i); };
+  const schweben = (i: number, e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    if (hover.current) clearTimeout(hover.current);
+    hover.current = setTimeout(() => setAkt(i), 140);
+  };
+
+  const kopf = (i: number) => (
+    <>
+      <h3 className="avs-t">{t(`site.aven.a${i + 1}t`)}</h3>
+      <p className="avs-d">{t(`site.aven.a${i + 1}p`)}</p>
+    </>
+  );
+
+  const iris = (i: number, act: boolean) => {
+    const c = IRIS[i];
+    return (
+      <div className={`avs-irw avs-irw-${i + 1}`}>
+        <span className="avs-iris">
+          {i === 0 && <><i className="avs-ring" /><i className="avs-ring" /><i className="avs-ring" /></>}
+          {i === 1 && <span className="avs-orbit"><i /><i /><i /></span>}
+          {i === 2 && <><i className="avs-ring avs-ring-1" /><span className="avs-badge"><Haken /></span></>}
+          <Iris state={sicht && act ? c.state : "idle"} size={c.size} tone={c.tone} />
+        </span>
+        <span className="avs-mood">{t(`site.iris.m.${c.mood}`)}</span>
+      </div>
+    );
+  };
+
   return (
-    <section ref={box} className="av" aria-label={t("site.aven.h1")}>
+    <section ref={box} className={`av${sicht ? " is-sicht" : ""}`} aria-label={t("site.aven.h1")}>
       <div className="av-in">
-        <div className="av-ball" aria-hidden>
-          <span className="av-glow" />
-          <Iris state={sicht ? z.state : "idle"} size={250} tone="grau" />
-        </div>
         <h2 className="av-h">{t("site.aven.h1")} <span>{t("site.aven.h2")}</span></h2>
         <p className="av-p">{t("site.aven.p")}</p>
-        <ul className="av-liste">
-          {ZUSTAENDE.map((x, k) => (
-            <li key={x.id}>
-              <button type="button" className={k === i ? "is-on" : ""} onClick={() => { setEigen(true); setI(k); }} onMouseEnter={() => { setEigen(true); setI(k); }}>
-                <b>{t(`site.aven.${x.id}t`)}</b>
-                <span>{t(`site.aven.${x.id}p`)}</span>
-              </button>
-            </li>
+
+        <div className="avs-tabs" role="tablist" ref={tabs}>
+          <span className="avs-pill" aria-hidden style={{ transform: `translateX(${pill.l}px)`, width: pill.w, opacity: pill.w ? 1 : 0 }} />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <button
+              key={i}
+              ref={(el) => { btn.current[i] = el; }}
+              type="button"
+              role="tab"
+              aria-selected={i === akt}
+              className={i === akt ? "is-on" : ""}
+              onClick={() => wahl(i)}
+              onPointerEnter={(e) => schweben(i, e)}
+              onPointerLeave={() => hover.current && clearTimeout(hover.current)}
+            >
+              {t(`site.aven.tab${i + 1}`)}
+            </button>
           ))}
-        </ul>
+        </div>
+
+        <div className="avs-box">
+          <div className="avs-track" style={{ transform: `translateX(${-akt * 100}%)` }}>
+            {/* 1 Zuhören */}
+            <div className={`avs-sl${akt === 0 ? " is-act" : ""}`} aria-hidden={akt !== 0} inert={akt !== 0}>
+              <div className="avs-tx">{kopf(0)}</div>
+              <div className="avs-vis" aria-hidden>
+                {iris(0, akt === 0)}
+                <div className="avs-s1">
+                  <span className="avs-wave"><i /><i /><i /><i /><i /><i /><i /></span>
+                  <span className="avs-type"><b>{t("site.aven.s.q")}</b></span>
+                </div>
+              </div>
+            </div>
+            {/* 2 Mitdenken */}
+            <div className={`avs-sl${akt === 1 ? " is-act" : ""}`} aria-hidden={akt !== 1} inert={akt !== 1}>
+              <div className="avs-tx">{kopf(1)}</div>
+              <div className="avs-vis" aria-hidden>
+                {iris(1, akt === 1)}
+                <ul className="avs-s2">
+                  {["c1", "c2", "c3"].map((c, n) => (
+                    <li key={c} style={{ ["--n" as string]: n }}><span><Haken /></span>{t(`site.aven.s.${c}`)}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            {/* 3 Bestätigen */}
+            <div className={`avs-sl${akt === 2 ? " is-act" : ""}`} aria-hidden={akt !== 2} inert={akt !== 2}>
+              <div className="avs-tx">{kopf(2)}</div>
+              <div className="avs-vis" aria-hidden>
+                {iris(2, akt === 2)}
+                <div className="avs-s3">
+                  <div className="avs-plan"><b>{t("site.aven.s.pl")}</b><span>{t("site.aven.s.pl2")}</span></div>
+                  <span className="avs-btn"><em>{t("site.aven.s.ok")}</em><em><Haken />{t("site.aven.s.done")}</em></span>
+                </div>
+              </div>
+            </div>
+            {/* 4 Konnektoren */}
+            <div className={`avs-sl avs-sl-k${akt === 3 ? " is-act" : ""}`} aria-hidden={akt !== 3} inert={akt !== 3}>
+              <div className="avs-tx">
+                <h3 className="avs-t">{t("site.connectors.h2")}</h3>
+                <p className="avs-d">{t("site.connectors.text")}</p>
+                <Link href="/konnektoren" prefetch className="site-arrow-link avs-more">{t("site.ki.more")} <span aria-hidden>→</span></Link>
+              </div>
+              <ul className="avs-logos">
+                {KI.map((k, n) => (
+                  <li key={k.id} style={{ ["--n" as string]: n }}><BrandLogo id={k.id} size={26} label={k.name} /><span>{k.name}</span></li>
+                ))}
+              </ul>
+            </div>
+            {/* 5 Sicher */}
+            <div className={`avs-sl avs-sl-s${akt === 4 ? " is-act" : ""}`} aria-hidden={akt !== 4} inert={akt !== 4}>
+              <div className="avs-tx">
+                <h3 className="avs-t">{t("site.sec.h")}</h3>
+                <p className="avs-d">{t("site.sec.lead")}</p>
+              </div>
+              <ul className="avs-sec">
+                {[1, 2, 3, 4].map((n) => (
+                  <li key={n} style={{ ["--n" as string]: n - 1 }}><b>{t(`site.sec.c${n}.h`)}</b><span>{t(`site.sec.c${n}.p`)}</span></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
