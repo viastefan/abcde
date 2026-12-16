@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
+    <string name="welcome_claim">Zmiany, które po prostu działają.</string>
+    <string name="quick_access">Szybki dostęp</string>
+    <string name="choose_site">Wybierz obiekt</string>
+    <string name="no_site_yet">Nie ma jeszcze obiektu.</string>
+    <string name="no_site_text">Gdy zostanie dodany, zaczniesz tu zmianę.</string>
+    <string name="add_site">Dodaj obiekt</string>
+    <string name="all_tasks">Wszystkie zadania</string>
+    <string name="open_count">Do zrobienia: %1$d, dasz radę.</string>
+    <string name="all_done">Na dziś wszystko zrobione.</string>
+    <string name="app_section">Aplikacja i konto</string>
+    <string name="working_now">Teraz w pracy</string>
     <string name="open_play">Otwórz Sklep Play</string>
     <string name="help">Pomoc e-mailem</string>
     <string name="yes">Tak</string>
@@ -81,9 +92,6 @@
     <string name="unreachable_text">Schifta nie może teraz połączyć się z serwerem. Pozostajesz zalogowany.</string>
     <string name="time_range">%1$s – %2$s</string>
     <string name="time_from">Od %1$s</string>
-    <string name="welcome_title">Rejestruj czas i sprawdzaj grafik.</string>
-    <string name="welcome_text">Dla firm sprzątających i ich zespołów. Zacznij zmianę jednym dotknięciem, odhaczaj zadania, pisz z zespołem.</string>
-    <string name="login_with_email">Zaloguj się e-mailem</string>
     <string name="demo_view">Zobacz demo</string>
     <string name="demo_text">Zobacz Schiftę z przykładowymi danymi. Nic z tego nie jest prawdziwe, nie potrzebujesz konta.</string>
     <string name="demo_as_worker">Zobacz jako pracownik</string>

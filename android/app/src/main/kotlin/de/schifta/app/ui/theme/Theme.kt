@@ -11,9 +11,14 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import de.schifta.app.R
 
 /**
  * Schifta-Farbwelt wie iOS und Web (Stefan, 15.12.2026): weißer Grund, graue
@@ -35,7 +40,6 @@ data class SchiftaColors(
     val live: Color,
     /** Status „Pause". */
     val pause: Color,
-    val yellow: Color,
     val danger: Color,
     /** Die eine Haupttaste: dunkel im Hellen, hell im Dunkeln. */
     val buttonBg: Color,
@@ -59,8 +63,7 @@ val LightSchifta = SchiftaColors(
     accent = LinkBlue,
     accentSoft = Color(0xFFE7F0FE),
     live = Color(0xFF0A60E8),
-    pause = Color(0xFFB7ACA2),
-    yellow = Color(0xFFF2C94C),
+    pause = Color(0xFF8A93A8),
     danger = Color(0xFFC93A22),
     buttonBg = Color(0xFF1D1D1F),
     buttonFg = Color(0xFFFFFFFF),
@@ -69,21 +72,21 @@ val LightSchifta = SchiftaColors(
     isDark = false,
 )
 
+/** Dunkel ist Schwarzblau, dieselben Werte wie iOS (Theme.swift) und Web (globals.css). */
 val DarkSchifta = SchiftaColors(
-    paper = Color(0xFF141412),
-    card = Color(0xFF1F1E1B),
-    fill = Color(0xFF2A2824),
-    ink = Color(0xFFF3F0E8),
-    soft = Color(0xFFB9B4A9),
-    faint = Color(0xFFA39D90),
+    paper = Color(0xFF03060F),
+    card = Color(0xFF0A0F1D),
+    fill = Color(0xFF131B2E),
+    ink = Color(0xFFEEF0F6),
+    soft = Color(0xFFAAB2C4),
+    faint = Color(0xFF8A93A8),
     accent = LinkBlueLight,
-    accentSoft = Color(0xFF1A2740),
+    accentSoft = Color(0xFF111B33),
     live = Color(0xFF6CA8FF),
-    pause = Color(0xFFB7ACA2),
-    yellow = Color(0xFFF2C94C),
-    danger = Color(0xFFFF8A80),
-    buttonBg = Color(0xFFF3F0E8),
-    buttonFg = Color(0xFF141412),
+    pause = Color(0xFF8A93A8),
+    danger = Color(0xFFF28B82),
+    buttonBg = Color(0xFFEEF0F6),
+    buttonFg = Color(0xFF03060F),
     startBg = LinkBlue,
     startFg = Color(0xFFFFFFFF),
     isDark = true,
@@ -107,7 +110,7 @@ private fun scheme(c: SchiftaColors) = if (c.isDark) {
         background = c.paper, onBackground = c.ink, surface = c.paper, onSurface = c.ink,
         surfaceVariant = c.fill, onSurfaceVariant = c.soft, surfaceTint = c.paper,
         inverseSurface = c.ink, inverseOnSurface = c.paper,
-        error = c.danger, onError = c.paper, errorContainer = Color(0xFF4A2320), onErrorContainer = c.ink,
+        error = c.danger, onError = c.paper, errorContainer = Color(0xFF3A1A1C), onErrorContainer = c.ink,
         outline = c.faint, outlineVariant = c.fill, scrim = Color(0xFF000000),
         surfaceBright = c.fill, surfaceDim = c.paper,
         surfaceContainer = c.card, surfaceContainerHigh = c.fill, surfaceContainerHighest = c.fill,
@@ -130,31 +133,39 @@ private fun scheme(c: SchiftaColors) = if (c.isDark) {
     )
 }
 
-/** Schrift: nie unter 14 sp, nie dünn (kleinstes Gewicht Medium). sp folgt der Schriftgröße des Geräts. */
-private fun style(size: Int, line: Int, weight: FontWeight) = TextStyle(
-    fontFamily = FontFamily.SansSerif,
+/** Inter wie im Web, eine Datei für alle Stärken (SIL Open Font License, tools/INTER-LICENSE.txt). */
+@OptIn(ExperimentalTextApi::class)
+private val Inter = FontFamily(
+    listOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold).map { w ->
+        Font(R.font.inter, weight = w, variationSettings = FontVariation.Settings(FontVariation.weight(w.weight)))
+    },
+)
+
+/** Schrift: nie unter 14 sp, nie dünn (kleinstes Gewicht Medium), Überschriften eng. sp folgt der Schriftgröße des Geräts. */
+private fun style(size: Int, line: Int, weight: FontWeight, tight: Double = -0.011) = TextStyle(
+    fontFamily = Inter,
     fontWeight = weight,
     fontSize = size.sp,
     lineHeight = line.sp,
-    letterSpacing = 0.sp,
+    letterSpacing = tight.em,
 )
 
 private val SchiftaTypography = Typography(
-    displayLarge = style(52, 56, FontWeight.ExtraBold),
-    displayMedium = style(44, 48, FontWeight.ExtraBold),
-    displaySmall = style(36, 40, FontWeight.ExtraBold),
-    headlineLarge = style(32, 36, FontWeight.ExtraBold),
-    headlineMedium = style(28, 32, FontWeight.ExtraBold),
-    headlineSmall = style(24, 28, FontWeight.ExtraBold),
-    titleLarge = style(21, 26, FontWeight.Bold),
-    titleMedium = style(18, 24, FontWeight.Bold),
-    titleSmall = style(16, 22, FontWeight.Bold),
-    bodyLarge = style(17, 25, FontWeight.Medium),
-    bodyMedium = style(16, 23, FontWeight.Medium),
+    displayLarge = style(54, 58, FontWeight.ExtraBold, -0.045),
+    displayMedium = style(44, 46, FontWeight.ExtraBold, -0.042),
+    displaySmall = style(36, 39, FontWeight.ExtraBold, -0.038),
+    headlineLarge = style(32, 35, FontWeight.ExtraBold, -0.034),
+    headlineMedium = style(28, 31, FontWeight.ExtraBold, -0.032),
+    headlineSmall = style(24, 28, FontWeight.ExtraBold, -0.028),
+    titleLarge = style(21, 26, FontWeight.Bold, -0.022),
+    titleMedium = style(17, 23, FontWeight.Bold, -0.018),
+    titleSmall = style(16, 22, FontWeight.Bold, -0.015),
+    bodyLarge = style(17, 24, FontWeight.Medium),
+    bodyMedium = style(15, 21, FontWeight.Medium),
     bodySmall = style(14, 20, FontWeight.Medium),
-    labelLarge = style(16, 22, FontWeight.SemiBold),
-    labelMedium = style(14, 20, FontWeight.SemiBold),
-    labelSmall = style(14, 20, FontWeight.SemiBold),
+    labelLarge = style(17, 22, FontWeight.SemiBold, -0.015),
+    labelMedium = style(14, 18, FontWeight.SemiBold),
+    labelSmall = style(14, 18, FontWeight.SemiBold),
 )
 
 @Composable

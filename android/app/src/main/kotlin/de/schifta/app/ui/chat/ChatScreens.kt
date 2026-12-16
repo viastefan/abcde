@@ -104,6 +104,7 @@ fun ChatListScreen(vm: MainViewModel, isLead: Boolean, onChat: (String) -> Unit)
                 EmptyState(
                     stringResource(R.string.chat_empty_title),
                     text = stringResource(if (overview.company == null) R.string.chat_no_company else R.string.chat_empty_text),
+                    icon = R.drawable.i3d_chat,
                 )
             }
         }
@@ -119,7 +120,7 @@ private fun ConversationRow(convo: Conversation, locale: Locale, onClick: () -> 
     val unread = convo.unread > 0
     SoftCard(onClick = onClick, padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(convo.person.name.ifBlank { convo.person.email })
+            Avatar(convo.person.name.ifBlank { convo.person.email }, photo = convo.person.avatarUrl)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -144,10 +145,10 @@ private fun ConversationRow(convo: Conversation, locale: Locale, onClick: () -> 
                 if (time.isNotEmpty()) Text(time, style = MaterialTheme.typography.bodySmall, color = c.soft)
                 if (unread) {
                     Box(
-                        Modifier.padding(top = 4.dp).clip(CircleShape).background(c.yellow).padding(horizontal = 9.dp, vertical = 2.dp),
+                        Modifier.padding(top = 4.dp).clip(CircleShape).background(c.accent).padding(horizontal = 9.dp, vertical = 2.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(convo.unread.toString(), style = MaterialTheme.typography.labelMedium, color = androidx.compose.ui.graphics.Color(0xFF171410))
+                        Text(convo.unread.toString(), style = MaterialTheme.typography.labelMedium, color = c.paper)
                     }
                 }
             }
@@ -220,7 +221,7 @@ fun ChatThreadPage(vm: MainViewModel, email: String, myEmail: String, onClose: (
             when {
                 current == null && failed -> EmptyState(stringResource(R.string.error_generic))
                 current == null -> LoadingBox()
-                messages.isEmpty() -> EmptyState(stringResource(R.string.chat_start_title), text = if (room) null else stringResource(R.string.chat_start_text))
+                messages.isEmpty() -> EmptyState(stringResource(R.string.chat_start_title), text = if (room) null else stringResource(R.string.chat_start_text), icon = R.drawable.i3d_chat)
                 else -> LazyColumn(
                     state = listState,
                     reverseLayout = true,

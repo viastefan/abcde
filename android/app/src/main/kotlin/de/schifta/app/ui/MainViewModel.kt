@@ -318,12 +318,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         e.toUiText()
     }
 
+    private val _greeting = MutableStateFlow<String?>(null)
+    val greeting: StateFlow<String?> = _greeting.asStateFlow()
+
+    /** Der Satz oben kommt vom Server, nie zweimal derselbe. Die Sätze gibt es nur auf Deutsch. */
+    fun loadGreeting(german: Boolean) {
+        if (!german) {
+            _greeting.value = null
+            return
+        }
+        viewModelScope.launch {
+            runCatching { api.greeting(_greeting.value) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { _greeting.value = it }
+        }
+    }
+
     // ── Laden ───────────────────────────────────────────────────────────
 
     fun refreshHome(isLead: Boolean) {
         shifts.refresh()
         company.refresh()
         schedule.refresh()
+        tasks.refresh()
         inbox.refresh()
         chats.refresh()
         if (isLead) overview.refresh()

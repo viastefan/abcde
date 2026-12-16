@@ -51,21 +51,21 @@ import de.schifta.app.ui.theme.Schifta
 
 /** Aufgaben: heute, offen von früher, kommende. Bereiche lassen sich direkt abhaken. */
 @Composable
-fun TasksScreen(vm: MainViewModel, isLead: Boolean) {
+fun TasksScreen(vm: MainViewModel, isLead: Boolean, page: Boolean = false) {
     val company by vm.company.data.collectAsStateWithLifecycle()
     val names = company?.members.orEmpty().associate { it.email.lowercase() to it.name }
     val locale = appLocale()
     val todayKey = Fmt.dayKey(Fmt.today())
     val horizon = Fmt.dayKey(Fmt.today().plusDays(14))
 
-    ResourceList(vm.tasks, title = stringResource(R.string.tab_tasks)) { all ->
+    ResourceList(vm.tasks, title = if (page) null else stringResource(R.string.tab_tasks), statusBarInset = !page) { all ->
         val today = all.filter { it.date == todayKey }.sortedBy { it.dueTime ?: "99" }
         val earlier = all.filter { it.date < todayKey && !it.isComplete && it.completedAt == null }.sortedBy { it.date }
         val upcoming = all.filter { it.date > todayKey && it.date <= horizon }.sortedWith(compareBy({ it.date }, { it.dueTime ?: "99" }))
 
         if (today.isEmpty() && earlier.isEmpty() && upcoming.isEmpty()) {
             item(key = "empty") {
-                EmptyState(stringResource(R.string.tasks_empty_title), text = stringResource(R.string.tasks_empty_text))
+                EmptyState(stringResource(R.string.tasks_empty_title), text = stringResource(R.string.tasks_empty_text), icon = R.drawable.i3d_aufgaben)
             }
         }
         if (today.isNotEmpty()) {

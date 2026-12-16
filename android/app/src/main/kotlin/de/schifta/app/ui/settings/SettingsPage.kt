@@ -1,5 +1,9 @@
 package de.schifta.app.ui.settings
 
+import de.schifta.app.ui.components.SectionTitle
+import de.schifta.app.ui.web.Area
+import de.schifta.app.ui.web.AreaRow
+import de.schifta.app.ui.web.IconRow
 import android.Manifest
 import android.app.Activity
 import androidx.appcompat.app.AppCompatDelegate
@@ -64,10 +68,10 @@ fun SettingsPage(
     vm: MainViewModel,
     profile: ProfileResponse,
     demo: Boolean,
-    onClose: () -> Unit,
+    onClose: (() -> Unit)?,
     onTimes: () -> Unit,
-    onTeam: () -> Unit,
-    onHub: () -> Unit,
+    onInbox: () -> Unit,
+    onArea: (Area) -> Unit,
 ) {
     val c = Schifta.colors
     val context = LocalContext.current
@@ -95,7 +99,7 @@ fun SettingsPage(
     Page(stringResource(R.string.settings_title), onClose = onClose) {
         SoftCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Avatar(me.name.ifBlank { me.email }, size = 56.dp)
+                Avatar(me.name.ifBlank { me.email }, size = 60.dp, photo = me.avatarUrl)
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
                     Text(me.name.ifBlank { me.email }, style = MaterialTheme.typography.titleLarge, color = c.ink)
@@ -111,12 +115,16 @@ fun SettingsPage(
             }
         }
         VSpace(14.dp)
-        if (!me.isClient) RowGroup {
-            NavRow(stringResource(R.string.hub_title), onHub)
-            NavRow(stringResource(R.string.timesheet_title), onTimes)
-            if (me.isLead) NavRow(stringResource(R.string.team_title), onTeam)
+        RowGroup {
+            IconRow(R.drawable.i3d_glocke, R.string.tab_inbox, onInbox)
+            if (!me.isClient) IconRow(R.drawable.i3d_uhr, R.string.timesheet_title, onTimes)
         }
-        VSpace(14.dp)
+        // Alle Bereiche, nach Gruppen. Jede Person sieht nur, was es für sie gibt.
+        if (!me.isClient) Area.groups.forEach { (title, areas) ->
+            SectionTitle(stringResource(title), Modifier.padding(top = 28.dp, bottom = 12.dp))
+            RowGroup { areas.filter { it.query(me.isLead) != null }.forEach { area -> AreaRow(area) { onArea(area) } } }
+        }
+        SectionTitle(stringResource(R.string.app_section), Modifier.padding(top = 28.dp, bottom = 12.dp))
         RowGroup {
             NavRow(stringResource(R.string.language), { languageSheet = true }, value = languageName)
             NavRow(

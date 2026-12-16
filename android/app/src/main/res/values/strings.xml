@@ -2,6 +2,17 @@
 <!-- Erzeugt von tools/strings.py — nicht von Hand ändern. -->
 <resources>
     <string name="app_name" translatable="false">Schifta</string>
+    <string name="welcome_claim">Schichten, die einfach laufen.</string>
+    <string name="quick_access">Schnellzugriff</string>
+    <string name="choose_site">Objekt wählen</string>
+    <string name="no_site_yet">Es gibt noch kein Objekt.</string>
+    <string name="no_site_text">Sobald eins angelegt ist, startest du hier deine Schicht.</string>
+    <string name="add_site">Objekt anlegen</string>
+    <string name="all_tasks">Alle Aufgaben</string>
+    <string name="open_count">%1$d offen, du packst das.</string>
+    <string name="all_done">Heute ist alles erledigt.</string>
+    <string name="app_section">App und Konto</string>
+    <string name="working_now">Gerade im Einsatz</string>
     <string name="open_play">Play Store öffnen</string>
     <string name="help">Hilfe per E-Mail</string>
     <string name="yes">Ja</string>
@@ -82,9 +93,6 @@
     <string name="unreachable_text">Schifta erreicht den Server gerade nicht. Deine Anmeldung bleibt erhalten.</string>
     <string name="time_range">%1$s – %2$s Uhr</string>
     <string name="time_from">Ab %1$s Uhr</string>
-    <string name="welcome_title">Zeit erfassen und den Dienstplan sehen.</string>
-    <string name="welcome_text">Für Reinigungsfirmen und ihre Teams. Schicht mit einem Tipp starten, Aufgaben abhaken, mit dem Team schreiben.</string>
-    <string name="login_with_email">Mit E-Mail anmelden</string>
     <string name="demo_view">Demo ansehen</string>
     <string name="demo_text">Sieh dir Schifta mit Beispieldaten an. Nichts davon ist echt, du brauchst kein Konto.</string>
     <string name="demo_as_worker">Als Mitarbeiter ansehen</string>

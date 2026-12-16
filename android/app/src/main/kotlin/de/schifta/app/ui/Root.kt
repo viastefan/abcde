@@ -1,5 +1,15 @@
 package de.schifta.app.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.res.painterResource
+import de.schifta.app.ui.admin.SitesScreen
+import de.schifta.app.ui.admin.TeamScreen
+import de.schifta.app.ui.components.LocalPhotos
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -23,12 +33,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
@@ -39,14 +43,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,7 +67,6 @@ import androidx.navigation.navArgument
 import de.schifta.app.R
 import de.schifta.app.core.ProfileResponse
 import de.schifta.app.ui.admin.OverviewScreen
-import de.schifta.app.ui.admin.TeamPage
 import de.schifta.app.ui.auth.AuthFlow
 import de.schifta.app.ui.chat.ChatListScreen
 import de.schifta.app.ui.chat.ChatThreadPage
@@ -76,7 +77,6 @@ import de.schifta.app.ui.components.PrimaryButton
 import de.schifta.app.ui.components.ScreenPadding
 import de.schifta.app.ui.components.StatusDot
 import de.schifta.app.ui.home.HomeHeader
-import de.schifta.app.ui.home.ShiftSection
 import de.schifta.app.ui.home.TodayScreen
 import de.schifta.app.ui.inbox.InboxScreen
 import de.schifta.app.ui.plan.PlanScreen
@@ -86,7 +86,6 @@ import de.schifta.app.ui.theme.Schifta
 import de.schifta.app.ui.times.TimesheetPage
 import de.schifta.app.ui.web.Area
 import de.schifta.app.ui.web.AreaRow
-import de.schifta.app.ui.web.HubPage
 import de.schifta.app.ui.web.WebAreaPage
 
 @Composable
@@ -107,7 +106,7 @@ fun SchiftaRoot(vm: MainViewModel) {
     }
 
     Surface(color = c.paper, contentColor = c.ink, modifier = Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalPhotos provides vm.images) { Box(Modifier.fillMaxSize()) {
             when (val s = session) {
                 SessionState.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingBox() }
                 SessionState.SignedOut -> AuthFlow(vm)
@@ -131,7 +130,7 @@ fun SchiftaRoot(vm: MainViewModel) {
                     Text(data.visuals.message, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-        }
+        } }
     }
 }
 
@@ -159,10 +158,11 @@ private fun UnreachableScreen(onRetry: () -> Unit, onSignOut: () -> Unit) {
 private object Routes {
     const val MAIN = "main"
     const val SETTINGS = "settings"
+    const val INBOX = "inbox"
+    const val SITE = "site/{id}"
+    fun site(id: String) = "site/" + android.net.Uri.encode(id)
     const val TIMES = "times"
-    const val TEAM = "team"
-    const val SHIFT = "shift"
-    const val HUB = "hub"
+    const val TASKS = "tasks"
     const val AREA = "area/{key}"
     fun area(area: Area) = "area/" + area.key
     const val CHAT = "chat/{email}"
@@ -178,18 +178,19 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
 
     NavHost(navController = nav, startDestination = Routes.MAIN, modifier = Modifier.fillMaxSize()) {
         composable(Routes.MAIN) {
-            MainTabs(
-                vm = vm,
-                profile = profile,
-                onSettings = { go(Routes.SETTINGS) },
-                onChat = { email -> go(Routes.chat(email)) },
-                onOwnShift = { go(Routes.SHIFT) },
-                onTeam = { go(Routes.TEAM) },
-                onHub = { go(Routes.HUB) },
-                onArea = { area -> go(Routes.area(area)) },
-            )
+            MainTabs(vm, profile, demo, go)
         }
-        composable(Routes.HUB) { HubPage(me.isLead, onClose = close, onArea = { area -> go(Routes.area(area)) }) }
+        composable(Routes.INBOX) {
+            Page(stringResource(R.string.tab_inbox), onClose = close, scroll = false) {
+                InboxScreen(vm, isLead = me.isLead, page = true, onArea = { area -> go(Routes.area(area)) })
+            }
+        }
+        composable(Routes.SITE, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+            val id = entry.arguments?.getString("id").orEmpty()
+            val company by vm.company.data.collectAsStateWithLifecycle()
+            val name = company?.company?.sites.orEmpty().firstOrNull { it.id == id }?.name
+            WebAreaPage(vm, name ?: stringResource(R.string.sites_title), "objekt=" + android.net.Uri.encode(id), onClose = close)
+        }
         composable(Routes.AREA, arguments = listOf(navArgument("key") { type = NavType.StringType })) { entry ->
             val area = Area.byKey(entry.arguments?.getString("key"))
             // Auftraggeber sehen im Web nur ihre eigene Ansicht, dort gilt immer das Ziel für Mitarbeitende.
@@ -197,23 +198,12 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
             if (area != null && query != null) WebAreaPage(vm, stringResource(area.title), query, onClose = close)
         }
         composable(Routes.SETTINGS) {
-            SettingsPage(
-                vm = vm,
-                profile = profile,
-                demo = demo,
-                onClose = close,
-                onTimes = { go(Routes.TIMES) },
-                onTeam = { go(Routes.TEAM) },
-                onHub = { go(Routes.HUB) },
-            )
+            SettingsPage(vm, profile, demo, onClose = close, onTimes = { go(Routes.TIMES) }, onInbox = { go(Routes.INBOX) }, onArea = { area -> go(Routes.area(area)) })
+        }
+        composable(Routes.TASKS) {
+            Page(stringResource(R.string.tab_tasks), onClose = close, scroll = false) { TasksScreen(vm, isLead = me.isLead, page = true) }
         }
         composable(Routes.TIMES) { TimesheetPage(vm, onClose = close) }
-        composable(Routes.TEAM) { TeamPage(vm, myEmail = me.email, onClose = close, onChat = { email -> go(Routes.chat(email)) }) }
-        composable(Routes.SHIFT) {
-            Page(stringResource(R.string.my_shift), onClose = close) {
-                ShiftSection(vm)
-            }
-        }
         composable(Routes.CHAT, arguments = listOf(navArgument("email") { type = NavType.StringType })) { entry ->
             val email = entry.arguments?.getString("email").orEmpty()
             ChatThreadPage(vm, email = email, myEmail = me.email, onClose = close)
@@ -223,7 +213,7 @@ private fun SignedIn(vm: MainViewModel, profile: ProfileResponse, demo: Boolean)
 
 /** Auftraggeber: nur ihre Kontrollen und freigegebenen Dokumente, keine Schicht, kein Team. */
 @Composable
-private fun ClientHome(profile: ProfileResponse, onSettings: () -> Unit, onArea: (Area) -> Unit) {
+private fun ClientHome(vm: MainViewModel, profile: ProfileResponse, onInbox: () -> Unit, onSettings: () -> Unit, onArea: (Area) -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -232,7 +222,7 @@ private fun ClientHome(profile: ProfileResponse, onSettings: () -> Unit, onArea:
             .padding(horizontal = ScreenPadding, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        HomeHeader(profile.me?.name.orEmpty(), onSettings)
+        HomeHeader(vm, profile, onSettings, onInbox)
         RowGroup {
             AreaRow(Area.INSPECTIONS) { onArea(Area.INSPECTIONS) }
             AreaRow(Area.DOCUMENTS) { onArea(Area.DOCUMENTS) }
@@ -240,38 +230,44 @@ private fun ClientHome(profile: ProfileResponse, onSettings: () -> Unit, onArea:
     }
 }
 
-private data class Tab(val icon: ImageVector, val label: Int)
+private enum class Tab(val icon: Int, val label: Int) {
+    TODAY(R.drawable.tab_sun, R.string.tab_today),
+    TASKS(R.drawable.tab_check, R.string.tab_tasks),
+    TEAM(R.drawable.tab_team, R.string.team_title),
+    SITES(R.drawable.tab_house, R.string.sites_title),
+    PLAN(R.drawable.tab_calendar, R.string.tab_plan),
+    CHAT(R.drawable.tab_chat, R.string.tab_chat),
+    MORE(R.drawable.tab_more, R.string.settings_title),
+}
 
+/** Dieselben Reiter wie auf dem iPhone (MainTabView.swift): Leitung und Team sehen je ihre fünf. */
 @Composable
-private fun MainTabs(
-    vm: MainViewModel,
-    profile: ProfileResponse,
-    onSettings: () -> Unit,
-    onChat: (String) -> Unit,
-    onOwnShift: () -> Unit,
-    onTeam: () -> Unit,
-    onHub: () -> Unit,
-    onArea: (Area) -> Unit,
-) {
+private fun MainTabs(vm: MainViewModel, profile: ProfileResponse, demo: Boolean, go: (String) -> Unit) {
     val c = Schifta.colors
     val me = profile.me ?: return
+    val onArea: (Area) -> Unit = { area -> go(Routes.area(area)) }
+    val onInbox = { go(Routes.INBOX) }
+    val onChat: (String) -> Unit = { email -> go(Routes.chat(email)) }
     if (me.isClient) {
-        ClientHome(profile, onSettings = onSettings, onArea = onArea)
+        ClientHome(vm, profile, onInbox = onInbox, onSettings = { go(Routes.SETTINGS) }, onArea = onArea)
         return
     }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = remember {
-        listOf(
-            Tab(Icons.Filled.Home, R.string.tab_today),
-            Tab(Icons.Filled.CheckCircle, R.string.tab_tasks),
-            Tab(Icons.Filled.DateRange, R.string.tab_plan),
-            Tab(Icons.Filled.Email, R.string.tab_chat),
-            Tab(Icons.Filled.Notifications, R.string.tab_inbox),
-        )
-    }
+    val tabs = if (me.isLead) listOf(Tab.TODAY, Tab.TEAM, Tab.SITES, Tab.PLAN, Tab.MORE) else listOf(Tab.TODAY, Tab.TASKS, Tab.PLAN, Tab.CHAT, Tab.MORE)
+    var name by rememberSaveable { mutableStateOf(Tab.TODAY.name) }
+    val tab = tabs.firstOrNull { it.name == name } ?: Tab.TODAY
+    val show: (Tab) -> Unit = { name = it.name }
+    BackHandler(enabled = tab != Tab.TODAY) { show(Tab.TODAY) }
     val chats by vm.chats.data.collectAsStateWithLifecycle()
     val inbox by vm.inbox.data.collectAsStateWithLifecycle()
-    val badges = listOf(false, false, false, (chats?.totalUnread ?: 0) > 0, (inbox?.unread ?: 0) > 0)
+    val news = { t: Tab ->
+        when (t) {
+            Tab.CHAT, Tab.TEAM -> (chats?.totalUnread ?: 0) > 0
+            Tab.MORE -> (inbox?.unread ?: 0) > 0
+            else -> false
+        }
+    }
+    // Jeder Reiter merkt sich, wie weit man gescrollt hat.
+    val keep = rememberSaveableStateHolder()
 
     // Quer liegen Kamera-Ausschnitt und Navigationsleiste an der Seite.
     Column(
@@ -281,59 +277,66 @@ private fun MainTabs(
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (tab) {
-                0 -> if (me.isLead) {
-                    OverviewScreen(vm, profile, onSettings = onSettings, onOwnShift = onOwnShift, onTeam = onTeam, onHub = onHub, onArea = onArea, onChat = onChat)
-                } else {
-                    TodayScreen(vm, profile, onSettings = onSettings, onHub = onHub, onArea = onArea)
+            keep.SaveableStateProvider(tab.name) {
+                when (tab) {
+                    Tab.TODAY -> if (me.isLead) {
+                        OverviewScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { go(Routes.TASKS) }, onArea = onArea, onChat = onChat)
+                    } else {
+                        TodayScreen(vm, profile, onSettings = { show(Tab.MORE) }, onInbox = onInbox, onTasks = { show(Tab.TASKS) }, onArea = onArea)
+                    }
+                    Tab.TASKS -> TasksScreen(vm, isLead = me.isLead)
+                    Tab.TEAM -> TeamScreen(vm, myEmail = me.email, onChat = onChat)
+                    Tab.SITES -> SitesScreen(vm, onSite = { id -> go(Routes.site(id)) }, onAll = { onArea(Area.OBJECTS) })
+                    Tab.PLAN -> PlanScreen(vm)
+                    Tab.CHAT -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat)
+                    Tab.MORE -> SettingsPage(vm, profile, demo, onClose = null, onTimes = { go(Routes.TIMES) }, onInbox = onInbox, onArea = onArea)
                 }
-                1 -> TasksScreen(vm, isLead = me.isLead)
-                2 -> PlanScreen(vm)
-                3 -> ChatListScreen(vm, isLead = me.isLead, onChat = onChat)
-                else -> InboxScreen(vm, isLead = me.isLead, onArea = onArea)
             }
         }
-        // Untere Leiste: keine Linie, keine Fläche hinter dem Icon — gewählt ist, was dunkel und kräftig ist.
+        // Untere Leiste wie auf dem iPhone: eine schwebende Kapsel, gewählt ist die helle Fläche darin.
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .background(c.paper)
+                .align(Alignment.CenterHorizontally)
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = 4.dp, vertical = 4.dp),
+                .padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 8.dp)
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
+                .clip(CircleShape)
+                .background(c.card)
+                .padding(5.dp),
         ) {
-            tabs.forEachIndexed { index, item ->
-                val selected = tab == index
-                val label = stringResource(item.label)
+            tabs.forEach { item ->
+                val selected = tab == item
+                val plate by animateColorAsState(if (selected) (if (c.isDark) c.fill else c.paper) else c.card, label = "reiter")
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(CircleShape)
+                        .background(plate)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                             role = Role.Tab,
-                            onClick = { tab = index },
+                            onClick = { show(item) },
                         )
                         .semantics { this.selected = selected }
-                        .defaultMinSize(minHeight = 60.dp)
-                        .padding(vertical = 6.dp),
+                        .defaultMinSize(minHeight = 56.dp)
+                        .padding(vertical = 5.dp, horizontal = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Box {
-                        Icon(item.icon, contentDescription = null, tint = if (selected) c.ink else c.faint, modifier = Modifier.size(26.dp))
-                        if (badges[index]) {
-                            StatusDot(c.yellow, Modifier.align(Alignment.TopEnd), size = 9.dp)
-                        }
+                        Icon(painterResource(item.icon), contentDescription = null, tint = if (selected) c.ink else c.faint, modifier = Modifier.size(25.dp))
+                        if (news(item)) StatusDot(c.accent, Modifier.align(Alignment.TopEnd), size = 9.dp)
                     }
                     Text(
-                        label,
+                        stringResource(item.label),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
                         color = if (selected) c.ink else c.faint,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 2.dp),
+                        modifier = Modifier.padding(top = 1.dp),
                     )
                 }
             }

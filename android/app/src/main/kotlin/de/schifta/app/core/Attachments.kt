@@ -79,7 +79,7 @@ object Attachments {
     }
 }
 
-/** Fotos aus dem Chat: erst Arbeitsspeicher, dann Ablage auf dem Gerät, dann Server. */
+/** Fotos aus Chat und Profil: erst Arbeitsspeicher, dann Ablage auf dem Gerät, dann Server. */
 class ChatImages(context: Context, private val api: ApiClient) {
     private val dir = File(context.cacheDir, "chat")
     private val memory = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8).coerceAtMost(48L * 1024 * 1024).toInt()) {
@@ -89,12 +89,14 @@ class ChatImages(context: Context, private val api: ApiClient) {
     fun now(id: String): Bitmap? = memory.get(id)
 
     suspend fun load(id: String): Bitmap? = now(id) ?: withContext(Dispatchers.IO) {
-        val file = File(dir, id.filter { it.isLetterOrDigit() || it == '-' })
+        // Eine Adresse (Profilbild) oder die Nummer eines Chat-Fotos.
+        val address = if (id.contains('/')) id else "/api/chat/file?id=$id"
+        val file = File(dir, if (id.contains('/')) "p" + Integer.toHexString(id.hashCode()) + id.length else id.filter { it.isLetterOrDigit() || it == '-' })
         runCatching {
             if (file.length() == 0L) {
                 // Erst ganz laden, dann umbenennen: ein Abbruch lässt kein halbes Bild zurück.
                 val part = File(dir, file.name + ".teil")
-                api.download("/api/chat/file?id=$id") { part }
+                api.image(address, part)
                 part.renameTo(file)
             }
             Attachments.decode(file.readBytes(), 900)?.also { memory.put(id, it) }

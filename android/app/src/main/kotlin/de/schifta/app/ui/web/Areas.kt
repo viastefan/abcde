@@ -24,7 +24,7 @@ enum class Area(
     KEYS("keys", R.string.area_keys, R.drawable.i3d_schluessel, "section=keys", "section=keys"),
     DEVICES("devices", R.string.area_devices, R.drawable.i3d_wischmop, "section=devices", "section=devices"),
     MATERIALS("materials", R.string.area_materials, R.drawable.i3d_putzmittel, "section=materials", "section=materials"),
-    FORMS("forms", R.string.area_forms, R.drawable.i3d_freigabe, "section=forms", "section=forms"),
+    FORMS("forms", R.string.area_forms, R.drawable.i3d_aufgaben, "section=forms", "section=forms"),
 
     APPROVALS("approvals", R.string.area_approvals, R.drawable.i3d_uhr, "tab=admin&view=zeiten", null),
     PLANNING("planning", R.string.area_planning, R.drawable.i3d_kalender, "tab=admin&view=plan", null),
