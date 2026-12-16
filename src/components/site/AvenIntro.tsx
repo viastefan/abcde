@@ -106,10 +106,13 @@ export default function AvenIntro() {
   const [sicht, setSicht] = useState(false);
   const [ruhig, setRuhig] = useState(false);
   const [szene, setSzene] = useState(0);
-  // Begrüßung: erst die Kugel, dann formen die Punkte eine Hand, dann wird daraus das Emoji.
+  // Begrüßung (Stefan, 16.12.2026, 23:03): kein Emoji und keine Hand mehr. Das Logo steht groß mittig oben,
+  // baut sich auf, zieht sich kurz zusammen und platzt dann kräftig auseinander; danach erscheinen der Satz
+  // und darunter das Eingabefeld. 0 wartet, 1 baut auf, 2 lädt, 3 Knall, 4 Satz, 5 Eingabefeld.
   const [hand, setHand] = useState(0);
-  const [irisGr, setIrisGr] = useState(72);
-  useEffect(() => { if (window.matchMedia("(max-width: 699px)").matches) setIrisGr(46); }, []);
+  const [knall, setKnall] = useState(0);
+  const [irisGr, setIrisGr] = useState(250);
+  useEffect(() => { if (window.matchMedia("(max-width: 699px)").matches) setIrisGr(172); }, []);
   const gestartet = useRef(false);
   const [step, setStep] = useState(0);
 
@@ -131,16 +134,13 @@ export default function AvenIntro() {
   useEffect(() => {
     if (!sicht || gestartet.current) return;
     gestartet.current = true;
-    if (ruhig) { setHand(3); return; }
-    // Ablauf: 1 Aven als Punkte, 2 die Punkte werden zur winkenden Hand, 3 "Hallo, ich bin Aven.",
-    // 4 nur in der Weihnachtszeit (1. bis 26. Dezember): danach ein Weihnachtsemoji.
+    if (ruhig) { setHand(5); return; }
     // Timer bewusst nicht aufräumen: sonst bricht ein Neustart des Effekts (z. B. Strict Mode, Sichtwechsel) den Gruß ab.
-    const d = new Date();
-    const weihnacht = d.getMonth() === 11 && d.getDate() <= 26;
-    window.setTimeout(() => setHand(1), 100);
+    window.setTimeout(() => setHand(1), 80);
     window.setTimeout(() => setHand(2), 1500);
-    window.setTimeout(() => setHand(3), 2100);
-    if (weihnacht) window.setTimeout(() => setHand(4), 5200);
+    window.setTimeout(() => { setKnall(1); setHand(3); }, 1950);
+    window.setTimeout(() => setHand(4), 2700);
+    window.setTimeout(() => setHand(5), 3500);
   }, [sicht, ruhig]);
 
   // Der "Film": Schritt für Schritt, danach die nächste Szene, am Ende wieder von vorn.
@@ -154,6 +154,13 @@ export default function AvenIntro() {
     return () => window.clearTimeout(id);
   }, [sicht, szene, step, ruhig]);
 
+  const gruss = useTyper(t("site.aven.s.q"), hand >= 5, ruhig, 32);
+  const zumFilm = () => {
+    const el = box.current?.querySelector<HTMLElement>(".afm");
+    if (!el) return;
+    setSzene(0); setStep(0); setDir(0);
+    el.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "center" });
+  };
   const zeige = (n: number) => ruhig || step >= n;
   // Eingabefeld unten: Der Text wird dort getippt, beim Absenden erscheint er oben als Nachricht.
   const tippt = !ruhig && szene === 0 && step === 1;
@@ -186,14 +193,22 @@ export default function AvenIntro() {
   return (
     <section ref={box} className={`av${sicht ? " is-sicht" : ""}`} aria-label={t("site.aven.h1")}>
       <div className="av-in">
+        <div className={`av-logo av-p${hand}${knall ? " is-knall" : ""}`} style={{ ["--lg" as string]: `${irisGr}px` }} aria-hidden>
+          <span className="av-glow" />
+          <span className="av-core"><Iris state="generating" size={irisGr} tone="blau" blast={knall} /></span>
+        </div>
         <h2 className="av-h">
-          <span className={`av-ico av-ico-${hand}`} aria-hidden>
-            <span className="av-ico-iris"><Iris state="generating" size={irisGr} tone="blau" /></span>
-            <span className="av-ico-wave">👋</span>
-            <span className="av-ico-xmas">🎄</span>
-          </span>
-          <span className={`av-hallo${hand >= 3 ? " is-da" : ""}`}>{t("site.aven.h1")}</span>
+          <span className={`av-hallo${hand >= 4 ? " is-da" : ""}`}>{t("site.aven.h1")}</span>
         </h2>
+        <button type="button" className={`av-prompt${hand >= 5 ? " is-da" : ""}`} onClick={zumFilm} aria-label={t("site.aven.s.ph")}>
+          <span className={`av-prompt-t${gruss ? " is-typing" : ""}`}>{gruss || t("site.aven.s.ph")}{gruss && gruss.length < t("site.aven.s.q").length ? <b className="fb-cur" /> : null}</span>
+          <span className="av-prompt-mic" aria-hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
+          </span>
+          <span className={`av-prompt-send${gruss ? " is-on" : ""}`} aria-hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>
+          </span>
+        </button>
       </div>
 
       <div className="afm">

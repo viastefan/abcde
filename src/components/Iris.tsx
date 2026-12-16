@@ -67,6 +67,8 @@ class IrisSim {
   level = 0;
   prevState: IrisState = "idle";
   burstAt = -100;
+  blastAt = -100;
+  blastSeen = 0;
 
   smooth(raw: number, now: number): number {
     const dt = this.last === 0 ? 0.016 : Math.min(0.1, now - this.last);
@@ -584,6 +586,7 @@ export default function Iris({
   mini = false,
   mono = false,
   flow = false,
+  blast,
 }: {
   state?: IrisState;
   size?: number;
@@ -601,13 +604,15 @@ export default function Iris({
   mono?: boolean;
   /** Laden: stärker verformt, fließt weich und dreht langsam (wie das Startbild am iPhone). */
   flow?: boolean;
+  /** Zähler: bei jeder Erhöhung platzt die Kugel auseinander und setzt sich wieder zusammen (kräftiger als „complete"). */
+  blast?: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const simRef = useRef<IrisSim | null>(null);
   if (!simRef.current) simRef.current = new IrisSim();
-  const propsRef = useRef({ state, level, spell, tone, size, mini, flow, calm, mono });
-  propsRef.current = { state, level, spell, tone, size, mini, flow, calm, mono };
+  const propsRef = useRef({ state, level, spell, tone, size, mini, flow, calm, mono, blast });
+  propsRef.current = { state, level, spell, tone, size, mini, flow, calm, mono, blast };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -619,7 +624,8 @@ export default function Iris({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const cw = size * 3.4;
-    const ch = size * 1.5;
+    // Mit Zähler „blast" braucht die Fläche Platz nach allen Seiten, damit die Punkte nicht abgeschnitten werden.
+    const ch = propsRef.current.blast !== undefined ? size * 3.4 : size * 1.5;
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
 
@@ -687,6 +693,11 @@ export default function Iris({
       if (st !== sim.prevState) {
         if (st === "complete") sim.burstAt = now;
         sim.prevState = st;
+      }
+      const bl = propsRef.current.blast ?? 0;
+      if (bl !== sim.blastSeen) {
+        if (bl > sim.blastSeen) sim.blastAt = now;
+        sim.blastSeen = bl;
       }
       if (sp !== sim.word) {
         if (sp) {
@@ -798,6 +809,19 @@ export default function Iris({
             if (morph.shape === "dust") dust = wi;
           }
         }
+        // Knall: jeder Punkt fliegt mit eigener Wucht radial nach außen (bis ~3,6 × Radius) und kehrt dann
+        // mit Verzögerung zurück; die Kugel ordnet sich neu.
+        let boom = 0;
+        const bu = t - sim.blastAt;
+        if (bu >= 0 && bu < 3.2) {
+          const hb = frac(Math.sin(i * 53.31 + 2.1) * 9137.7);
+          const up = Math.min(1, bu / 0.38);
+          const eo = 1 - (1 - up) * (1 - up) * (1 - up);
+          const back = bu < 0.7 ? 0 : smooth01((bu - 0.7) / (2.1 - hb * 0.7));
+          boom = eo * (1 - back);
+          const k = 1 + (0.9 + 2.7 * hb) * boom;
+          q0 *= k; q1 *= k; q2 *= k;
+        }
         const tw = sim.twist * q1 * 1.1 * Math.sin(t * 0.7);
         const px0 = q0 * Math.cos(tw) - q2 * Math.sin(tw);
         const pz0 = q0 * Math.sin(tw) + q2 * Math.cos(tw);
@@ -827,8 +851,8 @@ export default function Iris({
           }
         }
         // Staub: feinere, leicht flimmernde Punkte.
-        let dia = d * (1 - 0.32 * dust);
-        let al = alpha * (1 - 0.22 * dust * (0.6 + 0.4 * Math.sin(t * 3 + i)));
+        let dia = d * (1 - 0.32 * dust) * (1 + 0.5 * boom);
+        let al = alpha * (1 - 0.22 * dust * (0.6 + 0.4 * Math.sin(t * 3 + i))) * (1 - 0.45 * boom);
         let spelled = 0;
         if (i < goals.length) {
           const goal = goals[i];
@@ -968,7 +992,7 @@ export default function Iris({
         className="iris-cv"
         style={{
           width: size * 3.4,
-          height: size * 1.5,
+          height: blast !== undefined ? size * 3.4 : size * 1.5,
           position: "absolute",
           left: "50%",
           top: "50%",
