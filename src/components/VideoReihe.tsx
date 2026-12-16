@@ -8,15 +8,24 @@ import { useT } from "@/lib/i18n/client";
  * gewählten Video, darunter vier dezente Karten als Auswahl. Der Timer läuft ab, danach
  * folgt das nächste. Alle fünf Videos sind echt; die ersten drei (Zeit, Stundenzettel, Aufgaben) ohne den Anmelde-Bildschirm geschnitten.
  */
-type Vid = { id: number; m: "desktop" | "app"; dur: number; real?: string; poster?: string; exts?: readonly string[]; shot?: string };
+type Vid = { id: number; tx?: number; m: "desktop" | "app"; dur: number; real?: string; poster?: string; exts?: readonly string[]; shot?: string };
+// Quellen: public/media/serie (Desktop 1920x1080, Handy 1080x1350). MP4 zuerst, WebM als zweite Quelle.
+const D = "/media/serie/desktop/";
+const H = "/media/serie/handy/";
+const VQ = 7;  // Version der Videodateien (Cache)
+const PQ = 8;  // Version der Poster
 const VIDS: readonly Vid[] = [
-  { id: 5, m: "desktop", dur: 16, real: "/media/hero/tag2", poster: "/media/hero/tag2-poster.jpg?v=7", exts: ["mp4"] },
-  { id: 3, m: "desktop", dur: 16, real: "/media/hero/tag3", poster: "/media/hero/tag3-poster.jpg?v=7", exts: ["mp4"] },
-  { id: 4, m: "desktop", dur: 10, real: "/media/hero/desk-aufgaben", poster: "/media/hero/desk-aufgaben-poster.jpg?v=1", exts: ["mp4"] },
-  { id: 0, m: "desktop", dur: 18, real: "/media/hero/laptop", poster: "/media/hero/laptop-poster.jpg?v=6", exts: ["mp4"] },
-  { id: 1, m: "desktop", dur: 15, real: "/media/hero/desk-ki", poster: "/media/hero/desk-ki-poster.jpg?v=1", exts: ["mp4"] },
-  { id: 6, m: "app", dur: 12, real: "/media/hero/app-schicht", poster: "/media/hero/app-schicht-poster.jpg?v=1", exts: ["mp4"] },
-  { id: 7, m: "app", dur: 12, real: "/media/hero/app-ki", poster: "/media/hero/app-ki-poster.jpg?v=1", exts: ["mp4"] },
+  { id: 5, m: "desktop", dur: 18, real: `${D}anmelden-schicht-ablauf`, poster: `${D}anmelden-schicht-ablauf-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 3, m: "desktop", dur: 10, real: `${D}stundenzettel`, poster: `${D}stundenzettel-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 4, m: "desktop", dur: 10, real: `${D}aufgaben-vor-ort`, poster: `${D}aufgaben-vor-ort-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 0, m: "desktop", dur: 18, real: `${D}alles-im-blick`, poster: `${D}alles-im-blick-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 1, m: "desktop", dur: 15, real: `${D}konnektoren`, poster: `${D}konnektoren-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  // Mobil: gleiche Reihenfolge und Texte wie am Desktop. Stundenzettel und Konnektoren haben keine eigene Handy-Fassung, dort läuft die Desktop-Datei.
+  { id: 6, m: "app", dur: 12, real: `${H}schicht-starten`, poster: `${H}schicht-starten-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 13, tx: 3, m: "app", dur: 10, real: `${D}stundenzettel`, poster: `${D}stundenzettel-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 14, tx: 4, m: "app", dur: 12, real: `${H}aufgaben-abhaken`, poster: `${H}aufgaben-abhaken-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 16, tx: 0, m: "app", dur: 12, real: `${H}objekt-anlegen`, poster: `${H}objekt-anlegen-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
+  { id: 11, tx: 1, m: "app", dur: 15, real: `${D}konnektoren`, poster: `${D}konnektoren-poster.jpg?v=${PQ}`, exts: ["mp4", "webm"] },
 ];
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -28,6 +37,8 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
   const [sel, setSel] = useState(0);
   const [modus, setModus] = useState<"desktop" | "app">("desktop");
   const stage = useRef<HTMLDivElement>(null);
+  // Handy (bis 860 px): beim Laden direkt die App-Fassung, sonst Desktop.
+  useEffect(() => { if (window.matchMedia("(max-width: 860px)").matches) setModus("app"); }, []);
   const [play, setPlay] = useState(true);
   const [sicht, setSicht] = useState(false);
   const [weg, setWeg] = useState(false);
@@ -135,7 +146,7 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
             {cur.real ? (
               <video ref={vid} poster={cur.poster} muted playsInline preload="auto"
                 onTimeUpdate={(e) => setZeit(e.currentTarget.currentTime)} onEnded={weiter}>
-                {(cur.exts ?? []).map((x) => <source key={x} src={`${cur.real}.${x}?v=6`} type={`video/${x}`} />)}
+                {(cur.exts ?? []).map((x) => <source key={x} src={`${cur.real}.${x}?v=${VQ}`} type={`video/${x}`} />)}
               </video>
             ) : (
               <div className="vr-ph">
@@ -167,8 +178,8 @@ export default function VideoReihe({ hero = false }: { hero?: boolean } = {}) {
                   {i === sel && <span className="vr-tbar"><b style={{ transform: `scaleX(${p})` }} /></span>}
                 </span>
                 <span className="vr-tx">
-                  <strong>{t(`site.vid.${v.id}.h`)}</strong>
-                  <span className="vr-t">{t(`site.vid.${v.id}.t`)}</span>
+                  <strong>{t(`site.vid.${v.tx ?? v.id}.h`)}</strong>
+                  <span className="vr-t">{t(`site.vid.${v.tx ?? v.id}.t`)}</span>
                   <em>{fmt(v.dur)}</em>
                 </span>
               </button>
