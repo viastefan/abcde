@@ -26,7 +26,12 @@ export default function HeroStory() {
   // solange der Film oben im Bild ist.
   useEffect(() => {
     const root = document.documentElement;
-    const on = () => root.classList.toggle("hero-on", window.scrollY < 24);
+    const on = () => {
+      // Kopf bleibt oben im Film, bis der Film hinter ihm verschwindet
+      const st = document.querySelector(".hero-stage");
+      const bottom = st ? st.getBoundingClientRect().bottom : 0;
+      root.classList.toggle("hero-on", bottom > 76);
+    };
     on();
     window.addEventListener("scroll", on, { passive: true });
     return () => { window.removeEventListener("scroll", on); root.classList.remove("hero-on"); };
