@@ -1,10 +1,10 @@
 "use client";
 
-import MailAnfrage from "./MailAnfrage";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
-import { EINRICHTUNG_EUR, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro, monatspreis, proKopf, type TarifId } from "@/lib/tarif";
+import { GARANTIE_EUR, STAFFEL_AB, TARIFE, TEAM_STAFFEL_EUR, ULTRA_STAFFEL_EUR, einstieg, euro, monatspreis, proKopf, type TarifId } from "@/lib/tarif";
 import { useT } from "@/lib/i18n/client";
+import Sheet from "./Sheet";
 
 /**
  * Preise als Fließtext (Stefan, 15.12.2026, 21:40): ein ruhiger Absatz, die
@@ -20,15 +20,17 @@ const nb = (x: string) => x.replace(/ (€|%)/g, "\u00A0$1").replace(/(\d) (je|p
 export default function PreisText() {
   const { t, lang } = useT();
   const wrap = useRef<HTMLDivElement>(null);
+  const [n, setN] = useState(10);
   const [offen, setOffen] = useState<TarifId | null>(null);
+  const [gar, setGar] = useState(false);
   const [pos, setPos] = useState({ left: 0, top: 0 });
   const zu = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const BSP: Record<string, { kopf: string; fuss: string }> = {
-    de: { kopf: "Beispiel: 10 Mitarbeiter im Monat", fuss: "Preise aus der Preisliste, ohne Einrichtung." },
-    en: { kopf: "Example: 10 employees per month", fuss: "Prices from the price list, excluding setup." },
-    pl: { kopf: "Przykład: 10 pracowników miesięcznie", fuss: "Ceny z cennika, bez wdrożenia." },
-    ru: { kopf: "Пример: 10 сотрудников в месяц", fuss: "Цены из прайса, без настройки." },
+  const BSP: Record<string, { kopf: string; fuss: string; wort: string }> = {
+    de: { wort: "Mitarbeiter", kopf: "Beispiel: 10 Mitarbeiter im Monat", fuss: "Preise aus der Preisliste, ohne Einrichtung." },
+    en: { wort: "employees", kopf: "Example: 10 employees per month", fuss: "Prices from the price list, excluding setup." },
+    pl: { wort: "pracowników", kopf: "Przykład: 10 pracowników miesięcznie", fuss: "Ceny z cennika, bez wdrożenia." },
+    ru: { wort: "сотрудников", kopf: "Пример: 10 сотрудников в месяц", fuss: "Цены из прайса, без настройки." },
   };
   const bsp = BSP[lang as string] || BSP.de;
 
@@ -59,7 +61,7 @@ export default function PreisText() {
   }, []);
 
   const text = t("site.preis3.text", { n: String(STAFFEL_AB) });
-  const teile = text.split(/(\{free\}|\{plus\}|\{ultra\})/);
+  const teile = text.split(/(\{free\}|\{plus\}|\{ultra\}|\{garantie\})/);
 
   const karte = (id: TarifId) => {
     const staffel = id === "team" ? TEAM_STAFFEL_EUR : ULTRA_STAFFEL_EUR;
@@ -75,7 +77,7 @@ export default function PreisText() {
             <br />
             {nb(t("site.preis3.staffel", { n: String(STAFFEL_AB), p: euro(staffel) }))}
             <br />
-            {nb(t("site.preise.setup", { p: euro(EINRICHTUNG_EUR[id]) }))}. {nb(t("site.preis3.netto"))}
+            {nb(t("site.preis3.setup0", { p: euro(GARANTIE_EUR) }))}. {nb(t("site.preis3.netto"))}
           </p>
         ) : (
           <p className="pt-card-preis"><b>0 €</b></p>
@@ -101,6 +103,9 @@ export default function PreisText() {
           <p className="pt-p">
             {teile.map((s, i) => {
               const id = IDS.find((x) => TOKEN[x] === s);
+              if (s === "{garantie}") {
+                return <button key={i} type="button" className="pt-tok" onClick={() => setGar(true)}>{t("site.preis3.garantie", { p: euro(GARANTIE_EUR) })}</button>;
+              }
               if (!id) return <Fragment key={i}>{s}</Fragment>;
               return (
                 <button
@@ -120,24 +125,60 @@ export default function PreisText() {
           </p>
           {offen && karte(offen)}
         </div>
-        <div className="pt-duo">
-          <figure className="pt-bild pt-bild-a">
-            <img src="/photos/portrait-kraft-1.jpg" alt="Lächelnde Putzfee in dunkler Arbeitskleidung mit Sprühflasche" width={1600} height={2400} loading="lazy" decoding="async" />
-        </figure>
-          <figure className="pt-bild pt-bild-b" style={{ backgroundImage: "url(/photos/studio-putzfee.jpg)" }} aria-label={bsp.kopf}>
-            <div className="pt-glas">
-              <p className="pt-glas-k">{bsp.kopf}</p>
-              {(["free", "team", "ultra"] as TarifId[]).map((id) => (
-                <p key={id} className="pt-glas-z">
-                  <span>{TARIFE[id].name}</span>
-                  <b>{id === "free" ? "0 €" : `${euro(monatspreis(id, 10))}`}</b>
-                </p>
-              ))}
-            </div>
-          </figure>
+        <div className="pt-calc" aria-label={bsp.kopf}>
+          <label className="pt-calc-n">
+            <input type="range" min={1} max={60} step={1} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ ["--p" as string]: `${((n - 1) / 59) * 100}%` }} aria-label={bsp.kopf} />
+            <b>{n}</b> <span>{bsp.wort}</span>
+          </label>
+          <span className="pt-calc-r"><em>Free</em><b>0 €</b></span>
+          <span className="pt-calc-r"><em>Plus</em><b>{nb(euro(monatspreis("team", n)))}</b></span>
+          <span className="pt-calc-r"><em>Ultra</em><b>{nb(euro(monatspreis("ultra", n)))}</b></span>
         </div>
-        <MailAnfrage />
+        <div className="pt-chips">
+          <span className="pt-chip">{t("site.preis3.chip0")}</span>
+          <button type="button" className="pt-chip is-link" onClick={() => setGar(true)}>
+            {t("site.preis3.chip1", { p: euro(GARANTIE_EUR) })}
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 9h.01" /><path d="M11 12h1v4h1" /><circle cx="12" cy="12" r="9" /></svg>
+          </button>
+        </div>
       </div>
+      <Sheet open={gar} onClose={() => setGar(false)} label={t("site.garantie.t")} title={t("site.garantie.t")}>
+        <GarantieInhalt />
+      </Sheet>
     </section>
+  );
+}
+
+/** Garantie erklärt: grosse Zahl, drei Punkte mit 3D-Icons, das Kleingedruckte verständlich. */
+function GarantieInhalt() {
+  const { t } = useT();
+  const pkt = [
+    { i: "wunsch", h: "site.garantie.1t", p: "site.garantie.1p" },
+    { i: "geld", h: "site.garantie.2t", p: "site.garantie.2p" },
+    { i: "kalender", h: "site.garantie.3t", p: "site.garantie.3p" },
+  ];
+  return (
+    <div className="gar">
+      <div className="gar-top">
+        <h3 className="gar-h">{t("site.garantie.t")}</h3>
+        <p className="gar-lead">{t("site.garantie.lead")}</p>
+        <p className="gar-num"><b>{euro(GARANTIE_EUR)}</b><span>{t("site.garantie.sub")}</span></p>
+      </div>
+      <ul className="gar-list">
+        {pkt.map((x, k) => (
+          <li key={x.i} style={{ ["--k" as string]: k }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/icons3d/${x.i}.png`} alt="" draggable={false} />
+            <div><b>{t(x.h)}</b><p>{t(x.p)}</p></div>
+          </li>
+        ))}
+      </ul>
+      <details className="gar-det">
+        <summary>{t("site.garantie.r")}</summary>
+        <ul className="gar-klein">
+          {["r1", "r2", "r3", "r4"].map((k) => <li key={k}>{t(`site.garantie.${k}`)}</li>)}
+        </ul>
+      </details>
+    </div>
   );
 }

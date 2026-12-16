@@ -29,6 +29,15 @@ export const ULTRA_MINDEST_EUR = 699;
 export const EINRICHTUNG_EUR: Record<"team" | "ultra", number> = { team: 899, ultra: 1499 };
 
 /**
+ * Garantie (Stefan, 16.12.2026): Auf der Website kostet die Einrichtung 0 €; stattdessen gibt es
+ * eine Garantie für 12 Monate zu 899 € (netto, einmalig beim ersten Buchen). Änderungswünsche des
+ * Kunden werden sofort in der App umgesetzt, wenn sie zu den Branchen passen. Nur Anzeige auf der
+ * Website: die Abrechnung (billing.ts) läuft weiter über EINRICHTUNG_EUR, bis das entschieden ist.
+ */
+export const GARANTIE_EUR = 899;
+export const GARANTIE_MONATE = 12;
+
+/**
  * Aktion, seit 15.12.2026 AUS (passt nicht zu „Ultra ab 699"): Ultra für Neukunden −20 %. Gilt auf den
  * Preis je Mitarbeiter (12 € → 9,60 €, Staffel und Mindestpreis ebenso).
  * Wer zum ersten Mal zu Ultra wechselt, behält den Rabatt auch nach der

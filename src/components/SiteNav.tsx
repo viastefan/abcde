@@ -101,6 +101,7 @@ export default function SiteNav({ infoBar = false }: { infoBar?: boolean } = {})
               <Link
                 key={n.href}
                 href={n.href}
+                prefetch
                 className="transition-colors duration-200 hover:text-ink"
               >
                 {t(navKey(n.href))}

@@ -1,21 +1,14 @@
 import HeroWelt from "@/components/HeroWelt";
 import VideoReihe from "@/components/VideoReihe";
-import KiMotion from "@/components/KiMotion";
+import AvenIntro from "@/components/site/AvenIntro";
+import SiteKompakt from "@/components/site/SiteKompakt";
 import ScrollFx from "@/components/ScrollFx";
 import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
 import SiteNav from "@/components/SiteNav";
-import DemoPlay from "@/components/DemoPlay";
 import SiteSzenen, { SiteBuehnen } from "@/components/SiteSzenen";
-import ConnectorsBand from "@/components/ConnectorsBand";
 import FinaleBand from "@/components/FinaleBand";
-import SiteUmzug from "@/components/SiteUmzug";
-import SiteMarkt from "@/components/site/SiteMarkt";
-import SiteKi from "@/components/site/SiteKi";
-import IrisCharacter from "@/components/site/IrisCharacter";
-import SiteSicher from "@/components/site/SiteSicher";
 import { TARIFE, monatspreis } from "@/lib/tarif";
-import PriceBand from "@/components/PriceBand";
 import SiteChat from "@/components/SiteChat";
 import AppStoreBar from "@/components/AppStoreBar";
 import { SiteFooter, siteScopeClass } from "@/components/SiteChrome";
@@ -91,17 +84,10 @@ export default function Home() {
         <HeroWelt />
         <SiteBuehnen />
         <SiteSzenen />
-        <KiMotion />
+        <AvenIntro />
+        <SiteKompakt />
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
-          <DemoPlay />
-          <IrisCharacter />
-          <SiteKi />
-          <SiteMarkt />
-          <ConnectorsBand />
-          <SiteSicher />
-          <SiteUmzug />
-          <PriceBand />
           <FinaleBand />
           <SiteFooter />
         </div>
