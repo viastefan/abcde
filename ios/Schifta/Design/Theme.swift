@@ -57,6 +57,10 @@ enum Palette {
     /// Tasten sind schwarz, nie orange (Stefan, 16.12.2026). Wer selbst eine Farbe wählt, bekommt sie auch auf den Tasten.
     static var action: Color { plain ? ink : live }
     private static var plain: Bool { Accent.hexIsPlain(Accent.hex) }
+    /// Schicht ohne Objekt: fast schwarz statt orange (Stefan, 16.12.2026). Objekte behalten ihre eigene Farbe.
+    static var noSite: Color { plain ? Color(hex: 0x2A2826) : Color(hex: Accent.now.light) }
+    /// „Keine Schicht geplant": hell weiß, dunkel dunkel.
+    static let quietCard = Color(light: 0xFFFFFF, dark: 0x2A2622)
     /// Große Karten mit weißer Schrift.
     static var hero: LinearGradient { Accent.now.gradient }
     /// Gelb, nur klein: wartet, ungelesen.

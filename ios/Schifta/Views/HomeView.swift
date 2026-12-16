@@ -476,7 +476,7 @@ struct ShiftCard: View {
 
     /// Farbe des Objekts (Stefan, 15.12.2026): die Karte nimmt die Objektfarbe an.
     private func tint(_ name: String?) -> Color {
-        guard let n = name, !n.isEmpty else { return Color(hex: Accent.now.light) }
+        guard let n = name, !n.isEmpty else { return Palette.noSite }
         return siteColors.color(for: n)
     }
 
@@ -496,10 +496,10 @@ struct ShiftCard: View {
                     .padding(24)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        CardWave(color: tint(next?.label ?? next?.title ?? selectedSite), calm: false),
+                        targetName == nil ? AnyShapeStyle(Palette.quietCard) : AnyShapeStyle(CardWave(color: tint(targetName), calm: false)),
                         in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
                     )
-                    .shadow(color: tint(next?.label ?? next?.title ?? selectedSite).opacity(0.32), radius: 22, y: 14)
+                    .shadow(color: targetName == nil ? .black.opacity(0.06) : tint(targetName).opacity(0.32), radius: 22, y: targetName == nil ? 8 : 14)
             }
         }
         .animation(.schifta, value: shift?.status)
@@ -517,6 +517,8 @@ struct ShiftCard: View {
 
     private var idle: some View {
         let accent = tint(targetName)
+        // Ohne Schicht ruhig: weiße Karte mit schwarzer Taste, dunkel umgekehrt. Mit Objekt dessen Farbe.
+        let quiet = targetName == nil
         let site = targetName.flatMap { n in sites.first { $0.name.lowercased() == n.lowercased() } }
         return VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center, spacing: 12) {
@@ -524,9 +526,9 @@ struct ShiftCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(targetName ?? T("Keine Schicht geplant"))
                         .font(.pt(24, .heavy)).tracking(-0.5)
-                        .foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
+                        .foregroundStyle(quiet ? Palette.ink : .white).lineLimit(2).minimumScaleFactor(0.8)
                     Text(upcoming.map { nextChip($0) } ?? (targetName == nil ? T("Starte trotzdem, du wählst das Objekt.") : T("Bereit")))
-                        .font(.pt(14, .semibold)).foregroundStyle(.white.opacity(0.78))
+                        .font(.pt(quiet ? 16 : 14, .semibold)).foregroundStyle(quiet ? Palette.soft : .white.opacity(0.78))
                 }
                 Spacer(minLength: 8)
                 if upcoming != nil {
@@ -546,15 +548,15 @@ struct ShiftCard: View {
 
             Button(action: onStart) {
                 HStack(spacing: 12) {
-                    if busy { ProgressView().tint(accent) } else {
+                    if busy { ProgressView().tint(quiet ? Palette.startGlyph : accent) } else {
                         Image(systemName: "play.fill").font(.mark(20, .bold))
                         Text(T("Schicht starten")).font(.pt(20, .heavy))
                     }
                 }
-                .foregroundStyle(accent)
+                .foregroundStyle(quiet ? Palette.startGlyph : accent)
                 .frame(maxWidth: .infinity, minHeight: 62)
-                .background(Color.white, in: Capsule())
-                .shadow(color: .black.opacity(0.18), radius: 14, y: 8)
+                .background(quiet ? Palette.action : Color.white, in: Capsule())
+                .shadow(color: .black.opacity(quiet ? 0 : 0.18), radius: 14, y: 8)
             }
             .buttonStyle(PressStyle())
             .disabled(busy)

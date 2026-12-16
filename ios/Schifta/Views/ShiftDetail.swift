@@ -46,7 +46,7 @@ struct ShiftDetailSheet: View {
     @ObservedObject private var siteColors = SiteIconStore.shared
     /// Farbe des Objekts, genau wie auf der Karte „Heute" (Stefan, 15.12.2026, 21:54 Uhr).
     private var tint: Color {
-        guard let n = siteName, !n.isEmpty else { return Color(hex: Accent.now.light) }
+        guard let n = siteName, !n.isEmpty else { return Palette.noSite }
         return siteColors.color(for: n)
     }
 
