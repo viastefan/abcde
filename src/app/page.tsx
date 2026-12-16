@@ -1,6 +1,6 @@
 import HeroWelt from "@/components/HeroWelt";
 import VideoReihe from "@/components/VideoReihe";
-import HandyBand from "@/components/HandyBand";
+import KiMotion from "@/components/KiMotion";
 import ScrollFx from "@/components/ScrollFx";
 import { BRAND } from "@/lib/brand";
 import HeroStory, { HeroGrow } from "@/components/HeroStory";
@@ -92,10 +92,10 @@ export default function Home() {
 
         <HeroWelt />
         <SiteBuehnen />
+        <SiteSzenen />
+        <KiMotion />
 
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
-          <SiteSzenen />
-          <HandyBand />
           <DemoPlay />
           <IrisCharacter />
           <SiteKi />
