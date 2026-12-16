@@ -2144,3 +2144,9 @@ html.site-authed .site-login-link { display: none !important; }
 /* Ruhiges Scrollen: Video auf eigener Ebene, kein Layout-Zucken */
 .site-scope main .vr--hero .vr-stage { will-change: clip-path; contain: paint; }
 .site-scope main .vr--hero video { transform: translateZ(0); }
+
+/* Hover: Buttons bewegen sich nicht mehr (kein Absacken), nur minimal dunkler/heller */
+@media (hover: hover) {
+  .site-scope .hero-ap-btn:hover, .site-scope .site-btn:hover, .site-scope a.site-cta:hover, .site-scope .site-cta:hover, .site-scope .scj-btn:hover { transform: none !important; }
+}
+.site-scope .site-cta, .site-scope a.site-cta { will-change: auto; }
