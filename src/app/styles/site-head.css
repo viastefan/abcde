@@ -2150,3 +2150,6 @@ html.site-authed .site-login-link { display: none !important; }
   .site-scope .hero-ap-btn:hover, .site-scope .site-btn:hover, .site-scope a.site-cta:hover, .site-scope .site-cta:hover, .site-scope .scj-btn:hover { transform: none !important; }
 }
 .site-scope .site-cta, .site-scope a.site-cta { will-change: auto; }
+
+/* Mehr Luft zwischen Video-Reihe und Welt-Ueberschrift: +40px */
+.site-scope main section.welt { padding-top: calc(clamp(56px, 6vw, 84px) + 40px) !important; }
